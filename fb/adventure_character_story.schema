@@ -1,0 +1,63 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_stories",
+                    "type": ["character_story"]
+                }
+            ]
+        },
+        {
+            "name": "character_story",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "chara_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "stories",
+                    "type": ["story"]
+                }
+            ]
+        },
+        {
+            "name": "story",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "story_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "chara_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": null
+                },
+                {
+                    "name": "story_type",
+                    "type": "string"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

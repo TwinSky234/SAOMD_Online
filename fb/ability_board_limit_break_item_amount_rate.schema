@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "ability_board_limit_break_item_amount_rates",
+                    "type": ["ability_board_limit_break_item_amount_rate"]
+                }
+            ]
+        },
+        {
+            "name": "ability_board_limit_break_item_amount_rate",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "rarity",
+                    "type": "uint8"
+                },
+                {
+                    "name": "rate",
+                    "type": "float"
+                }
+            ]
+        }
+    ]
+}

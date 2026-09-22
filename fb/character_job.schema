@@ -1,0 +1,87 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_jobs",
+                    "type": ["job"]
+                }
+            ]
+        },
+        {
+            "name": "job",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_job_id",
+                    "type": "uint8"
+                },
+                {
+                    "name": "job_name",
+                    "type": "string"
+                },
+                {
+                    "name": "description_1",
+                    "type": "string"
+                },
+                {
+                    "name": "description_2",
+                    "type": "string"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f007",
+                    "type": null
+                },
+                {
+                    "name": "base_weapon_sprite",
+                    "type": "string"
+                },
+                {
+                    "name": "f009",
+                    "type": null
+                },
+                {
+                    "name": "f010",
+                    "type": "Struct_0"
+                },
+                {
+                    "name": "f011",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f012",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "Struct_0",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "f00",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f01",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

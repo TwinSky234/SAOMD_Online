@@ -1,0 +1,49 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "story_effects",
+                    "type": ["story_effect"]
+                }
+            ]
+        },
+        {
+            "name": "story_effect",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "path",
+                    "type": "string"
+                },
+                {
+                    "name": "file",
+                    "type": "string"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f005",
+                    "type": "float"
+                },
+                {
+                    "name": "f006",
+                    "type": "float"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,55 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "colors",
+                    "type": ["color_set"]
+                }
+            ]
+        },
+        {
+            "name": "color_set",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "sets",
+                    "type": ["Table_0"]
+                }
+            ]
+        },
+        {
+            "name": "Table_0",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "color",
+                    "type": "string"
+                },
+                {
+                    "name": "sprite",
+                    "type": "string"
+                },
+                {
+                    "name": "outfit_id",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

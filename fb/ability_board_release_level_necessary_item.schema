@@ -1,0 +1,39 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "ability_board_release_level_necessary_items_2",
+                    "type": [
+                        "ability_board_release_level_necessary_item_2"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "ability_board_release_level_necessary_item_2",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "release_level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "item_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "amount",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

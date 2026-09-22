@@ -1,0 +1,33 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_levels",
+                    "type": ["character_level"]
+                }
+            ]
+        },
+        {
+            "name": "character_level",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_level_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "max_exp",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,389 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "bullets",
+                    "type": ["bullet"]
+                }
+            ]
+        },
+        {
+            "name": "bullet",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "directory",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint16"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint16"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f007",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f010",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f011",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f012",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f013",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f014",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f015",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f016",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f017",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f018",
+                    "type": "uint32"
+                },
+                {
+                    "name": "animations",
+                    "type": ["animation"]
+                },
+                {
+                    "name": "f020",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f021",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f022",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f023",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f024",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f025",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f026",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f027",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f028",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f029",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f030",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f031",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f032",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f033",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f034",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f035",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f036",
+                    "type": null
+                },
+                {
+                    "name": "f037",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f038",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f039",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f040",
+                    "type": null
+                },
+                {
+                    "name": "f041",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f042",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f043",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f044",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f045",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f046",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f047",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f048",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f049",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f050",
+                    "type": "string"
+                },
+                {
+                    "name": "f051",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f052",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f053",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f054",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f055",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f056",
+                    "type": null
+                },
+                {
+                    "name": "f057",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f058",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f059",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f060",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f061",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f062",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f063",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f064",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f065",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f066",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f067",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f068",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f069",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f070",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f071",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "animation",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f001",
+                    "type": null
+                },
+                {
+                    "name": "fps",
+                    "type": "uint32"
+                },
+                {
+                    "name": "frames",
+                    "type": ["frame"]
+                }
+            ]
+        },
+        {
+            "name": "frame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "no",
+                    "type": "uint32"
+                },
+                {
+                    "name": "actions",
+                    "type": ["action"]
+                }
+            ]
+        },
+        {
+            "name": "action",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frame_no",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                },
+                {
+                    "name": "camera",
+                    "type": "position"
+                }
+            ]
+        },
+        {
+            "name": "position",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "x",
+                    "type": "float"
+                },
+                {
+                    "name": "y",
+                    "type": "float"
+                }
+            ]
+        }
+    ]
+}

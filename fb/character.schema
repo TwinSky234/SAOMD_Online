@@ -1,0 +1,487 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["character"]
+                }
+            ]
+        },
+        {
+            "name": "character",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "rarity",
+                    "type": "uint8"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "job",
+                    "type": "uint8"
+                },
+                {
+                    "name": "ss_folder_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "typography",
+                    "type": "string"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "cost",
+                    "type": "uint16"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint8"
+                },
+                {
+                    "name": "attribute",
+                    "type": "uint8"
+                },
+                {
+                    "name": "sex",
+                    "type": "uint8"
+                },
+                {
+                    "name": "speed",
+                    "type": "uint32"
+                },
+                {
+                    "name": "attack_speed",
+                    "type": "uint32"
+                },
+                {
+                    "name": "dash_distance",
+                    "type": "uint32"
+                },
+                {
+                    "name": "hit_box_height",
+                    "type": "uint32"
+                },
+                {
+                    "name": "knockback",
+                    "type": "uint32"
+                },
+                {
+                    "name": "ability_board_id",
+                    "type": "uint16"
+                },
+                {
+                    "name": "sprite_image",
+                    "type": "string"
+                },
+                {
+                    "name": "animations",
+                    "type": ["animation"]
+                },
+                {
+                    "name": "attacks",
+                    "type": ["string"]
+                },
+                {
+                    "name": "f020",
+                    "type": null
+                },
+                {
+                    "name": "f021",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f022",
+                    "type": "string"
+                },
+                {
+                    "name": "f023",
+                    "type": null
+                },
+                {
+                    "name": "f024",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f025",
+                    "type": null
+                },
+                {
+                    "name": "f026",
+                    "type": "uint32"
+                },
+                {
+                    "name": "vc_battle_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "hp",
+                    "type": "stat"
+                },
+                {
+                    "name": "mp",
+                    "type": "stat"
+                },
+                {
+                    "name": "attack",
+                    "type": "stat"
+                },
+                {
+                    "name": "defense",
+                    "type": "stat"
+                },
+                {
+                    "name": "critical_chance",
+                    "type": "stat"
+                },
+                {
+                    "name": "mental",
+                    "type": "stat"
+                },
+                {
+                    "name": "f034",
+                    "type": ["uint32"]
+                },
+                {
+                    "name": "sword_skills",
+                    "type": ["uint32"]
+                },
+                {
+                    "name": "passive_skills",
+                    "type": ["uint32"]
+                },
+                {
+                    "name": "height",
+                    "type": "uint32"
+                },
+                {
+                    "name": "supporter_ai_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f039",
+                    "type": null
+                },
+                {
+                    "name": "f040",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f041",
+                    "type": null
+                },
+                {
+                    "name": "f042",
+                    "type": null
+                },
+                {
+                    "name": "f043",
+                    "type": ["uint32"]
+                },
+                {
+                    "name": "character_name",
+                    "type": "string"
+                },
+                {
+                    "name": "skill_switch_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "mp_recovery_rate",
+                    "type": "uint32"
+                },
+                {
+                    "name": "attack_range",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f048",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f049",
+                    "type": "uint32"
+                },
+                {
+                    "name": "guard_mitigation",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f051",
+                    "type": "uint32"
+                },
+                {
+                    "name": "world_type_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "character_type_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "alo_faction",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f055",
+                    "type": "uint32"
+                },
+                {
+                    "name": "battle_cutin_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "battle_cutin_image",
+                    "type": "string"
+                },
+                {
+                    "name": "skill_cutin_image",
+                    "type": "string"
+                },
+                {
+                    "name": "accuracy",
+                    "type": "stat"
+                },
+                {
+                    "name": "evasion",
+                    "type": "stat"
+                },
+                {
+                    "name": "f061",
+                    "type": "uint32"
+                },
+                {
+                    "name": "special_voice_line_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "pop_star_icon_x",
+                    "type": "uint32"
+                },
+                {
+                    "name": "pop_star_icon_y",
+                    "type": "uint32"
+                },
+                {
+                    "name": "is_lottery_character",
+                    "type": "uint8"
+                },
+                {
+                    "name": "trial_partner_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f067",
+                    "type": "uint32"
+                },
+                {
+                    "name": "evolution_character_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "shield_image",
+                    "type": "string"
+                },
+                {
+                    "name": "skill_cutin_offset_x",
+                    "type": "float"
+                },
+                {
+                    "name": "skill_cutin_offset_y",
+                    "type": "float"
+                },
+                {
+                    "name": "bob_ai_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "voice_line_id_1",
+                    "type": "uint32"
+                },
+                {
+                    "name": "voice_line_id_2",
+                    "type": "uint32"
+                },
+                {
+                    "name": "voice_line_id_3",
+                    "type": "uint32"
+                },
+                {
+                    "name": "illustration_image_override",
+                    "type": "string"
+                },
+                {
+                    "name": "idle_animation_id",
+                    "type": "string"
+                },
+                {
+                    "name": "limit_break_artwork_enabled",
+                    "type": "uint32"
+                },
+                {
+                    "name": "crossing_skill_cutin_x",
+                    "type": "float"
+                },
+                {
+                    "name": "crossing_skill_cutin_y",
+                    "type": "float"
+                },
+                {
+                    "name": "bgm_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "ability_filter_1",
+                    "type": "uint32"
+                },
+                {
+                    "name": "ability_filter_2",
+                    "type": "uint32"
+                },
+                {
+                    "name": "ability_filter_3",
+                    "type": "uint32"
+                },
+                {
+                    "name": "ability_filter_4",
+                    "type": "uint32"
+                },
+                {
+                    "name": "ability_filter_5",
+                    "type": "uint32"
+                },
+                {
+                    "name": "ability_filter_6",
+                    "type": "uint32"
+                },
+                {
+                    "name": "call_for_assistance_ai_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f089",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f090",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f091",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "animation",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f001",
+                    "type": null
+                },
+                {
+                    "name": "fps",
+                    "type": "uint32"
+                },
+                {
+                    "name": "frames",
+                    "type": ["frame"]
+                }
+            ]
+        },
+        {
+            "name": "stat",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "base_value",
+                    "type": "uint32"
+                },
+                {
+                    "name": "max_value",
+                    "type": "uint32"
+                },
+                {
+                    "name": "limit_break_max_value",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "frame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frame",
+                    "type": "uint32"
+                },
+                {
+                    "name": "actions",
+                    "type": ["action"]
+                }
+            ]
+        },
+        {
+            "name": "action",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frame",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "value",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                },
+                {
+                    "name": "camera",
+                    "type": "position"
+                }
+            ]
+        },
+        {
+            "name": "position",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "x",
+                    "type": "float"
+                },
+                {
+                    "name": "y",
+                    "type": "float"
+                }
+            ]
+        }
+    ]
+}

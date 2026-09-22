@@ -1,0 +1,47 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "ability_boards",
+                    "type": ["ability_board"]
+                }
+            ]
+        },
+        {
+            "name": "ability_board",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "nodes",
+                    "type": ["node"]
+                }
+            ]
+        },
+        {
+            "name": "node",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "node_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "value",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

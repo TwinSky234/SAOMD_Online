@@ -1,0 +1,81 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": ["Table_0"]
+                }
+            ]
+        },
+        {
+            "name": "Table_0",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "file",
+                    "type": "string"
+                },
+                {
+                    "name": "f001",
+                    "type": "float"
+                },
+                {
+                    "name": "f002",
+                    "type": "float"
+                },
+                {
+                    "name": "f003",
+                    "type": "float"
+                },
+                {
+                    "name": "f004",
+                    "type": "float"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f006",
+                    "type": "float"
+                },
+                {
+                    "name": "f007",
+                    "type": "float"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f009",
+                    "type": "float"
+                },
+                {
+                    "name": "f010",
+                    "type": "float"
+                },
+                {
+                    "name": "f011",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f012",
+                    "type": "float"
+                },
+                {
+                    "name": "f013",
+                    "type": "float"
+                },
+                {
+                    "name": "f014",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

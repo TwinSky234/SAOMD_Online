@@ -1,0 +1,55 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["character_slot_skills"]
+                }
+            ]
+        },
+        {
+            "name": "character_slot_skills",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "slot_skills",
+                    "type": ["slot_skill"]
+                }
+            ]
+        },
+        {
+            "name": "slot_skill",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "slot_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "index",
+                    "type": "uint32"
+                },
+                {
+                    "name": "skill",
+                    "type": "uint32"
+                },
+                {
+                    "name": "max_level",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

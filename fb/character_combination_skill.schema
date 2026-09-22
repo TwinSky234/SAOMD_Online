@@ -1,0 +1,63 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "combinaison",
+                    "type": ["combinaison"]
+                }
+            ]
+        },
+        {
+            "name": "combinaison",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "partner",
+                    "type": ["partner"]
+                },
+                {
+                    "name": "f001",
+                    "type": ["partner"]
+                }
+            ]
+        },
+        {
+            "name": "partner",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "type_1",
+                    "type": "uint8"
+                },
+                {
+                    "name": "id_1",
+                    "type": "uint32"
+                },
+                {
+                    "name": "buff",
+                    "type": "uint32"
+                },
+                {
+                    "name": "type_2",
+                    "type": "uint8"
+                },
+                {
+                    "name": "id_2",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

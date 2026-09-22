@@ -1,0 +1,37 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "banks",
+                    "type": ["bank"]
+                }
+            ]
+        },
+        {
+            "name": "bank",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

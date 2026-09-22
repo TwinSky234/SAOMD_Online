@@ -1,0 +1,37 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "missions",
+                    "type": ["mission_contents"]
+                }
+            ]
+        },
+        {
+            "name": "mission_contents",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "mission_contents_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "bonus_mission_type",
+                    "type": "uint32"
+                },
+                {
+                    "name": "condition",
+                    "type": "uint32"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

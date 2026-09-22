@@ -1,0 +1,33 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_max_level_rarity",
+                    "type": ["max_level_rarity"]
+                }
+            ]
+        },
+        {
+            "name": "max_level_rarity",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "rarity",
+                    "type": "uint8"
+                },
+                {
+                    "name": "max_level",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

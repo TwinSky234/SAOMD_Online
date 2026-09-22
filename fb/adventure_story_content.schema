@@ -1,0 +1,185 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["story_contents"]
+                }
+            ]
+        },
+        {
+            "name": "story_contents",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "story_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "contents",
+                    "type": ["content"]
+                }
+            ]
+        },
+        {
+            "name": "content",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "part",
+                    "type": "uint32"
+                },
+                {
+                    "name": "dialogs",
+                    "type": ["dialog"]
+                }
+            ]
+        },
+        {
+            "name": "dialog",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "story_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "part",
+                    "type": "uint32"
+                },
+                {
+                    "name": "character_image",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": null
+                },
+                {
+                    "name": "speaker",
+                    "type": "string"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                },
+                {
+                    "name": "text_box_effect",
+                    "type": "uint8"
+                },
+                {
+                    "name": "location",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint8"
+                },
+                {
+                    "name": "background",
+                    "type": "string"
+                },
+                {
+                    "name": "f011",
+                    "type": "uint8"
+                },
+                {
+                    "name": "item_image",
+                    "type": "string"
+                },
+                {
+                    "name": "f013",
+                    "type": "uint32"
+                },
+                {
+                    "name": "still_image",
+                    "type": "string"
+                },
+                {
+                    "name": "f015",
+                    "type": "uint8"
+                },
+                {
+                    "name": "screen_effect",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f017",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f018",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f019",
+                    "type": "uint8"
+                },
+                {
+                    "name": "character_effect",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f021",
+                    "type": "uint8"
+                },
+                {
+                    "name": "text_vibration",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f023",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f024",
+                    "type": "uint32"
+                },
+                {
+                    "name": "voice_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "sound_effect_id_1",
+                    "type": "uint32"
+                },
+                {
+                    "name": "sound_effect_id_2",
+                    "type": "uint32"
+                },
+                {
+                    "name": "bgm_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f029",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f030",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f031",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f032",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f033",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

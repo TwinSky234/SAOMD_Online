@@ -1,0 +1,103 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "states",
+                    "type": ["state"]
+                }
+            ]
+        },
+        {
+            "name": "state",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "statuses",
+                    "type": ["status"]
+                },
+                {
+                    "name": "f002",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "status",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "status_id",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f001",
+                    "type": ["Table_1"]
+                },
+                {
+                    "name": "f002",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "Table_1",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "name": "Table_2",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

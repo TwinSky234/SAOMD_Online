@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": ["token"]
+                }
+            ]
+        },
+        {
+            "name": "token",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "string"
+                },
+                {
+                    "name": "f001",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

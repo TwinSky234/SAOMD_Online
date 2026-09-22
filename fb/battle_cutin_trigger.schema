@@ -1,0 +1,45 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "battle_cutin_triggers",
+                    "type": ["battle_cutin_trigger"]
+                }
+            ]
+        },
+        {
+            "name": "battle_cutin_trigger",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "trigger_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

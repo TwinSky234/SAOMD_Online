@@ -1,0 +1,55 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "ability_board_limit_break_growth_node_items",
+                    "type": ["ability_board_limit_break_growth_node_item"]
+                }
+            ]
+        },
+        {
+            "name": "ability_board_limit_break_growth_node_item",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "ability_board_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "items",
+                    "type": ["node"]
+                }
+            ]
+        },
+        {
+            "name": "node",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "ability_board_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "type",
+                    "type": "uint32"
+                },
+                {
+                    "name": "item_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "amount",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

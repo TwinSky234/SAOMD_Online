@@ -1,0 +1,57 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "images",
+                    "type": ["images"]
+                }
+            ]
+        },
+        {
+            "name": "images",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "directory",
+                    "type": "string"
+                },
+                {
+                    "name": "body",
+                    "type": "string"
+                },
+                {
+                    "name": "emotion",
+                    "type": "string"
+                },
+                {
+                    "name": "detail",
+                    "type": "string"
+                },
+                {
+                    "name": "head",
+                    "type": "string"
+                },
+                {
+                    "name": "f006",
+                    "type": "float"
+                },
+                {
+                    "name": "f007",
+                    "type": "float"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

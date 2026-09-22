@@ -1,0 +1,55 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "ability_boards",
+                    "type": ["ability_board"]
+                }
+            ]
+        },
+        {
+            "name": "ability_board",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "board_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "requires",
+                    "type": ["requirements"]
+                }
+            ]
+        },
+        {
+            "name": "requirements",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "board_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "item_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "quantity",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

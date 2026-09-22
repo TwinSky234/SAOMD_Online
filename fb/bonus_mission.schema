@@ -1,0 +1,51 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "bonus_missions",
+                    "type": ["bonus_mission"]
+                }
+            ]
+        },
+        {
+            "name": "bonus_mission",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "bonus_mission_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "bonus_mission_details",
+                    "type": ["details"]
+                }
+            ]
+        },
+        {
+            "name": "details",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "bonus_mission_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "slot",
+                    "type": "uint32"
+                },
+                {
+                    "name": "bonus_mission_contents_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reward_group_id",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

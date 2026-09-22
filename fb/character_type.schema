@@ -1,0 +1,33 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": ["character"]
+                }
+            ]
+        },
+        {
+            "name": "character",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

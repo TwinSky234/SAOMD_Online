@@ -1,0 +1,24 @@
+{
+  "roottype": "root", "types": [
+    {
+      "name": "root", "type": "table",
+      "fields": [
+          {"name": "items", "type": ["bgm"]}
+        ]
+    },
+    {
+      "name": "bgm", "type": "table",
+      "fields": [
+          {"name": "id", "type": "uint32"},
+          {"name": "name", "type": "string"},
+          {"name": "f002", "type": "uint32"},
+          {"name": "f003", "type": null},
+          {"name": "f004", "type": "uint8"},
+          {"name": "f005", "type": "uint32"},
+          {"name": "f006", "type": "uint32"},
+          {"name": "f007", "type": "float"},
+          {"name": "f008", "type": "uint32"},
+          {"name": "f009", "type": "uint32"}
+        ]
+    }
+  ]}

@@ -1,0 +1,93 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_battle_cutins",
+                    "type": ["character_battle_cutins_data"]
+                }
+            ]
+        },
+        {
+            "name": "character_battle_cutins_data",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_type_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "battle_cutins",
+                    "type": ["battle_cutin"]
+                }
+            ]
+        },
+        {
+            "name": "battle_cutin",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": null
+                },
+                {
+                    "name": "trigger",
+                    "type": "uint32"
+                },
+                {
+                    "name": "battle_cutin",
+                    "type": ["battle_cutin_data"]
+                }
+            ]
+        },
+        {
+            "name": "battle_cutin_data",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "character_type_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": null
+                },
+                {
+                    "name": "battle_cutin_trigger",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint8"
+                },
+                {
+                    "name": "battle_cutin_text",
+                    "type": "string"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint32"
+                },
+                {
+                    "name": "battle_cutin_voice",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

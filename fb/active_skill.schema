@@ -1,0 +1,167 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["active_skill"]
+                }
+            ]
+        },
+        {
+            "name": "active_skill",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "name_short",
+                    "type": "string"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint8"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "element",
+                    "type": "uint8"
+                },
+                {
+                    "name": "mp_cost",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f007",
+                    "type": "uint16"
+                },
+                {
+                    "name": "active_skill_icon",
+                    "type": "string"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f010",
+                    "type": null
+                },
+                {
+                    "name": "f011",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f012",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f013",
+                    "type": "uint16"
+                },
+                {
+                    "name": "f014",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f015",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f016",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f017",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f018",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f019",
+                    "type": "Struct_0"
+                },
+                {
+                    "name": "effect_cellmap_name",
+                    "type": "string"
+                },
+                {
+                    "name": "effect_image_name",
+                    "type": "string"
+                },
+                {
+                    "name": "f022",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f023",
+                    "type": "uint8"
+                },
+                {
+                    "name": "skill_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f025",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f026",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f027",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f028",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f029",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f030",
+                    "type": "string"
+                },
+                {
+                    "name": "f031",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "Struct_0",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "f00",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f01",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f02",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

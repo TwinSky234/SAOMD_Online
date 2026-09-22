@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "assets",
+                    "type": ["Asset"]
+                }
+            ]
+        },
+        {
+            "name": "Asset",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "file_name",
+                    "type": "string"
+                },
+                {
+                    "name": "hash",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}
