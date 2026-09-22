@@ -15,7 +15,7 @@ def convert(source, schema_path, output, mode="xxtea"):
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(encoded,encoding='utf-8')
     vectors = {k:len(v) for k,v in value.items() if isinstance(v,list)}
-    return {'source':source.name,'schema':schema_path.name,'schema_sha256':hashlib.sha256(schema_path.read_bytes()).hexdigest(),'sha256':hashlib.sha256(data).hexdigest(),
+    return {'source':source.name,'schema':schema_path.name,'schema_sha256':hashlib.sha256(json.dumps(json.loads(schema_path.read_text()),sort_keys=True,separators=(',',':')).encode()).hexdigest(),'sha256':hashlib.sha256(data).hexdigest(),
             'json_sha256':hashlib.sha256(encoded.encode()).hexdigest(),
             'output':output.name,'vectors':vectors,'omitted_fields':sorted(decoder.omitted),'status':'decoded'}
 

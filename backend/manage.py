@@ -52,7 +52,7 @@ def import_assets(directory,allow_incomplete=False):
         raw=path.read_bytes()
         if hashlib.sha256(raw).hexdigest()!=entry['json_sha256']:raise ValueError(f'JSON hash mismatch: {path.name}')
         schema=ROOT/'fb'/entry['schema']
-        schema_hash=hashlib.sha256(schema.read_bytes()).hexdigest()
+        schema_hash=hashlib.sha256(json.dumps(json.loads(schema.read_text()),sort_keys=True,separators=(',',':')).encode()).hexdigest()
         if entry.get('schema_sha256',schema_hash)!=schema_hash:raise ValueError(f'Schema changed: {schema.name}; decode again')
         data=json.loads(raw)
         name=Path(entry['source']).stem

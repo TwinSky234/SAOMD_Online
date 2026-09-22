@@ -1,6 +1,6 @@
 # Asset conversion report
 
-Snapshot: 154 binary assets, 132 decoded, 155,046 top-level records. Source files were checked against their Git blob hashes after download. The manifest records SHA-256 fingerprints for source, schema and generated JSON.
+Snapshot: 154 binary assets, 132 decoded, 155,046 top-level records. Source files were checked against their Git blob hashes after download. The manifest records SHA-256 fingerprints for source, canonical schema JSON and generated JSON. Canonical schema hashing ignores line endings and JSON formatting.
 
 The seven CCZp files need container decoding before the FlatBuffers converter applies. Both stage.bin and unit.bin also fail with the uploaded original converter, confirming unresolved schema/data compatibility rather than a batch-only issue.
 
