@@ -1,8 +1,27 @@
 # Connecting the original SAOMD client
 
-The repository snapshot contains `fb/`, data `.bin` files and an asset-pack AndroidManifest. There is no base APK, DEX, native client library, network implementation, or original request/response capture to inspect. Imported master data describes content; it does not reconstruct the retired server's protocol or re-enable compiled-out menus.
+The base APK, ARMv7 split, language splits and density split are now present on GitHub. The ARM64 split was supplied separately and inspected locally. It contains a stripped AArch64 `libcocos2dcpp.so` (38,381,824 bytes), with surviving C++ type-name and string evidence for scout and ranking implementations. Image files were not supplied with this split.
 
-Required next input: the matching base APK (and other splits if relevant), or extracted/decompiled code for launch/login, endpoint selection, scout menu, draw requests, quest completion and ranking screens. Preserve the original app and your save data before modifying a copy.
+See [reproducible native evidence](native-arm64-evidence.json). Generate it with `python -m tools.inspect_native_apk split_config.arm64_v8a.apk --output evidence.json`. The APK SHA-256 is `3bca0af7d4ef762ca7059a4acabd41add75501cf466a3e7ce3c1d8a68ec633e8`.
+
+The downloaded base APK contains `classes.dex`, package identifier string `com.bandainamcoent.saomdeu`, ARM64/ARMv7 native-library path strings and `setOfflineMode` references. These are DEX string observations, not a manifest/version compatibility check. Its Git blob SHA-1 is `7fd4c8ee0111c051e8ad6230c8b093f0e3364d2f`.
+
+## Verified static findings
+
+| File offset in ARM64 library | Literal | Implication / limit |
+|---|---|---|
+| `0x1b8f198` | `lottery/active-list` | Candidate original scout-list route; method and body unverified |
+| `0x1b8f23b` | `lottery/draw` | Candidate original draw route; response structure unverified |
+| `0x1b8f1e0` | `master_lottery_id` | Field name present; ownership and type need code tracing |
+| `0x1b8f2bb` | `event/{0}/high-score-ranking` | Candidate event ranking route template |
+| `0x1b4c3ce` | `setOfflineMode` | Offline-mode identifier exists; does not establish an unlock patch |
+| `0x1c286f9` | `lottery_list` | Candidate serialized field near `function_lock` |
+
+Surviving type strings identify `LotteryLayer`, `LotteryScene`, `DrawLotteryPopupLayer`, `CharacterLotteryAnimationWidget`, and `EventQuestRankingDetailWindow`. This supports investigating retained implementations; strings alone do not prove these paths execute in this build.
+
+Referenced asset families include `ui/lottery/`, `ui/lottery_s/`, `images/lottery/`, `images/lottery_character/`, `images/lottery_equipment/`, `ss/others/character_lottery_s/`, and `ss/others/equipment_lottery_s/`. These are references, not recovered images or a complete required-file list. Do not request individual image uploads until runtime/code tracing narrows dependencies.
+
+No APK has been patched, signed, installed or verified on-device. Preserve the original app and save data before modifying a copy. The next technical step is cross-reference/disassembly of route construction, response parsing and offline/menu checks, followed by a controlled client run against a local capture/compatibility adapter. Do not redirect payment or moderation endpoints to the personal backend.
 
 ## Integration work still needed
 
@@ -23,7 +42,7 @@ Required next input: the matching base APK (and other splits if relevant), or ex
 
 ## Custom API contract
 
-All `/v1` routes require `Authorization: Bearer <player token>`. The only unauthenticated endpoints are health and the API documentation. OpenAPI is available at `/openapi.json`.
+All `/v1` routes require `Authorization: Bearer <player token>`. Health is public. The optional Python service additionally exposes API documentation and `/openapi.json`; those documentation routes are not part of the hosted Edge API.
 
 | Purpose | Route |
 |---|---|

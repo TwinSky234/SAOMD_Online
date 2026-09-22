@@ -28,6 +28,6 @@ The private saomd schema has RLS and no direct client grants. Player bearer toke
 
 ## Remaining client work
 
-The original Android app is not connected or unlocked. A matching base APK and relevant splits/native libraries, or the decompiled client network layer, are needed to identify its endpoint protocol and disabled scout/ranking paths. Custom `/v1/` routes are not claimed compatible with the original protocol.
+The original Android app is not connected or unlocked. The base APK and native splits have now been supplied. Initial static findings are documented in CLIENT_INTEGRATION.md; request/response parsing and disabled scout/ranking paths still need code tracing and device verification. Custom `/v1/` routes are not claimed compatible with the original protocol.
 
 Twenty-two binary assets remain unresolved: 13 missing schemas, seven CCZp containers and two schema mismatches. Unknown field meanings and omitted null-type fields are recorded in the [conversion report](conversion-report.json). Original binaries are preserved.

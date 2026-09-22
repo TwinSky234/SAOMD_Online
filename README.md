@@ -2,7 +2,7 @@
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 
-**Status:** the Supabase database and custom Edge API are live; 155,046 records are imported and gacha/ranking persistence is verified. The original Android app is **not yet connected or unlocked**. This repository currently has schemas and an install-time data pack, but no base APK/client code or captured network protocol. A database alone cannot restore the original app's disabled scout menu or battle requests.
+**Status:** the Supabase database and custom Edge API are live; 155,046 records are imported and gacha/ranking persistence is verified. The original Android app is **not yet connected or unlocked**. The base APK and native splits are now available; static inspection found retained scout/ranking identifiers and route names, but their protocol and runtime behavior are not yet verified. A database alone cannot restore the original app's disabled scout menu or battle requests.
 
 ## What works
 
@@ -78,7 +78,7 @@ Unknown schema fields are omitted from JSON and listed in each report entry. Ori
 
 ## Original app integration
 
-The next required input is the matching **base APK**, other relevant splits/native libraries, or a decompiled client/network layer. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md). Custom `/v1/` endpoints do not impersonate unverified original endpoints.
+The base APK and native libraries are available. The next step is tracing offline/menu checks and request/response code, then testing a compatibility adapter. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md). Custom `/v1/` endpoints do not impersonate unverified original endpoints.
 
 ## Verification and downloadable data
 
