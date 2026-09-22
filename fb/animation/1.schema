@@ -1,0 +1,49 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                { "name": "id", "type": "uint32" },
+                { "name": "format_version", "type": "uint8" },
+                { "name": "pack", "type": "string" },
+                { "name": "animations", "type": ["animation"] }
+            ]
+        },
+        {
+            "name": "animation",
+            "type": "table",
+            "fields": [
+                { "name": "name", "type": "string" },
+                { "name": "frames_count", "type": "uint32" },
+                { "name": "fps", "type": "uint32" },
+                { "name": "frames", "type": ["frame"] }
+            ]
+        },
+        {
+            "name": "frame",
+            "type": "table",
+            "fields": [
+                { "name": "no", "type": "uint32" },
+                { "name": "f001", "type": ["part"] },
+                { "name": "parts", "type": ["part"] }
+            ]
+        },
+        {
+            "name": "part",
+            "type": "table",
+            "fields": [
+                { "name": "f000", "type": "uint8" },
+                { "name": "position_x", "type": "float" },
+                { "name": "position_y", "type": "float" },
+                { "name": "rotation", "type": "float" },
+                { "name": "size_x", "type": "float" },
+                { "name": "size_y", "type": "float" },
+                { "name": "scale_x", "type": "float" },
+                { "name": "scale_y", "type": "float" },
+                { "name": "f008", "type": "uint8" }
+            ]
+        }
+    ]
+}
