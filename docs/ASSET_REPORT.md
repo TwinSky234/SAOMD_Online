@@ -33,4 +33,4 @@ Main collections: 955 characters, 2,810 equipment records, 6,096 quest records, 
 
 Unnamed `fNNN` fields are retained. Schema fields with a null type are omitted and listed per file. A decoded record count is not proof that every unnamed field has a correct semantic interpretation. Original binaries remain authoritative.
 
-Local validation: 18 tests passed; two native-PostgreSQL concurrency tests were skipped under PGlite. All 132 decoded files imported, producing the counts above. GitHub CI runs the entire suite on PostgreSQL 17.
+Validation: GitHub CI passed 20 Python tests against PostgreSQL 17 and 12 Edge API tests (one Python-specific fault-injection test skipped for Edge). Native concurrency checks passed. All 132 decoded files / 155,046 records are imported into the hosted Supabase project; per-source counts match the manifest. Fourteen live API checks passed, including retry/concurrency behavior and player isolation. See [deployment results](DEPLOYMENT.md).

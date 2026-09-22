@@ -2,15 +2,19 @@
 
 ## Database
 
-Use a dedicated project for this restoration. The connection step was completed in ChatGPT, but project listing/SQL/deployment operations were not exposed to this session; nothing has been deployed remotely.
+The existing **SAOMD** project (`dwttylsjxqgpukszxayf`, Singapore) is active. Its database is populated and the `saomd-api` Edge Function is deployed. See [deployment results](DEPLOYMENT.md).
 
-1. Obtain the project's PostgreSQL **session pooler** connection string from its Connect dialog. Keep the password server-side and use SSL (`sslmode=require`, or certificate verification where configured).
-2. Set `DATABASE_URL` in the backend environment. Do not commit `.env` or put this URL in the APK or browser.
-3. Apply `supabase/migrations/20260922110505_personal_backend.sql` through your normal migration process or run `python -m backend.manage init-db` using the migration-owner database connection. These are alternative ways to apply the same idempotent schema.
-4. Decode the assets, review the manifest, and run `python -m backend.manage import-assets --allow-incomplete` against that project.
-5. Run `seed-personal` and `create-player`; securely keep the returned player token.
-6. Host the Python API on a service that runs Python/Docker with HTTPS, using the same server-side database connection. Supabase stores the database; this Python application is not a Supabase Edge Function.
-7. Verify `/health`, authenticated `/v1/me`, one draw, retry of the same draw, inventory, history, and a ranking run before connecting a client.
+The Edge API uses the server-side `SUPABASE_DB_URL` secret and pinned postgres.js dependency. Deploy `supabase/functions/saomd-api/index.ts` with its `deno.json` import map. Gateway JWT verification is disabled because the function validates its own hashed personal bearer tokens on every private route. `/health` is public. Do not place a database password or service-role key in a client.
+
+For a separate deployment:
+
+1. Apply the migrations in `supabase/migrations/` in filename order to a dedicated project.
+2. Obtain its PostgreSQL session-pooler connection string and set `DATABASE_URL` server-side with SSL.
+3. Decode assets, review the manifest, run `python -m backend.manage import-assets --directory decoded --allow-incomplete`, then `seed-personal` and `create-player`.
+4. Deploy the Edge API, or host the optional Python API with HTTPS and the same database connection.
+5. Verify authentication, draw retries, inventory, ranking persistence and player isolation before connecting a client.
+
+The deployed import helper accepts only expiring, hashed import-job tokens and exact preauthorized batch hashes. All 352 initial batches completed; their authorizations have expired. Keep audit tables for verification. Provision a fresh job through a trusted administrator for a future batch import; do not reuse credentials or reset existing players.
 
 The backend uses a private `saomd` schema. Do not add it to Data API exposed schemas. All tables have RLS enabled; PUBLIC, anon, and authenticated roles have no schema/table grants. The backend currently connects as the migration owner, so it enforces player ownership in every private API query. No public SQL RPC or definer function is needed. A leaked database password would bypass these API checks; the app client receives only a revocable player token.
 
@@ -29,7 +33,7 @@ from pg_class c join pg_namespace n on n.oid=c.relnamespace
 where n.nspname='saomd' and c.relkind='r';
 ```
 
-Run Supabase's database/security advisors after applying the schema. This session could verify the local private-schema/RLS configuration, but could not run hosted project advisors without project tools.
+Hosted security advisors reported no errors or warnings. Informational RLS-without-policy notices are deliberate: direct client access is denied and the private API enforces ownership. See [the advisor explanation](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy). Source foreign-key indexes were added after the performance review. The pre-existing empty public.banners table was preserved and secured.
 
 ## Updating data
 

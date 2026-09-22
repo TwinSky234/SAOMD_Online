@@ -1,9 +1,3 @@
-INSERT INTO saomd.banners(id,name,cost,rules_note) VALUES('personal-all-4plus','Personal archive scout (4+)',25,'Experimental personal pool: every imported rarity 4+ character has equal weight; independent pulls; no pity, guarantee, step-up or official rates.') ON CONFLICT(id) DO NOTHING;
-
-INSERT INTO saomd.banner_pool(banner_id,character_id,weight) SELECT 'personal-all-4plus',id,1 FROM saomd.characters WHERE rarity>=4 ON CONFLICT DO NOTHING;
-
-INSERT INTO saomd.ranking_events(id,name,score_cap,max_duration_ms,rules_note) VALUES('personal-freeplay','Solo practice records',1000000000,86400000,'Client-reported personal score, higher is better; equal scores use shorter duration. No original score formula or battle validation is claimed.') ON CONFLICT(id) DO NOTHING;
-
 INSERT INTO saomd.characters(id,name,rarity,attribute,job,sprite_image,source_name)
                     SELECT DISTINCT ON ((payload->>'id')::bigint) (payload->>'id')::bigint,
                     coalesce(payload->>'name',''),(payload->>'rarity')::integer,
@@ -28,3 +22,9 @@ INSERT INTO saomd.quests(id,name,world_id,payload,source_name)
                     ORDER BY (payload->>'quest_id')::bigint,ordinal DESC
                     ON CONFLICT(id) DO UPDATE SET name=excluded.name,world_id=excluded.world_id,payload=excluded.payload,
                     source_name=excluded.source_name;
+
+INSERT INTO saomd.banners(id,name,cost,rules_note) VALUES('personal-all-4plus','Personal archive scout (4+)',25,'Experimental personal pool: every imported rarity 4+ character has equal weight; independent pulls; no pity, guarantee, step-up or official rates.') ON CONFLICT(id) DO NOTHING;
+
+INSERT INTO saomd.banner_pool(banner_id,character_id,weight) SELECT 'personal-all-4plus',id,1 FROM saomd.characters WHERE rarity>=4 ON CONFLICT DO NOTHING;
+
+INSERT INTO saomd.ranking_events(id,name,score_cap,max_duration_ms,rules_note) VALUES('personal-freeplay','Solo practice records',1000000000,86400000,'Client-reported personal score, higher is better; equal scores use shorter duration. No original score formula or battle validation is claimed.') ON CONFLICT(id) DO NOTHING;

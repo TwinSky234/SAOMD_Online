@@ -2,7 +2,7 @@
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 
-**Status:** asset decoding and a persistent custom API are implemented. The original Android app is **not yet connected or unlocked**. This repository currently has schemas and an install-time data pack, but no base APK/client code or captured network protocol. A database alone cannot restore the original app's disabled scout menu or battle requests.
+**Status:** the Supabase database and custom Edge API are live; 155,046 records are imported and gacha/ranking persistence is verified. The original Android app is **not yet connected or unlocked**. This repository currently has schemas and an install-time data pack, but no base APK/client code or captured network protocol. A database alone cannot restore the original app's disabled scout menu or battle requests.
 
 ## What works
 
@@ -62,9 +62,13 @@ There is no purchase or billing integration.
 
 ## Supabase
 
-See [docs/SUPABASE.md](docs/SUPABASE.md). The same PostgreSQL schema and importer work with a server-side connection to Supabase. A migration is included under `supabase/migrations/`.
+The existing **SAOMD** project now hosts both the database and API:
 
-**No Supabase project has been created, migrated, or deployed by this change.** The plugin connection was confirmed, but its project-management tools were not exposed in the working session. Do not treat local test results as evidence of a hosted deployment.
+`https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api`
+
+Use this base URL in place of `http://127.0.0.1:8000` in the examples. Your private player token is delivered separately and is never committed here. The personal account starts with 10,000 diamonds. Python hosting is optional for local development.
+
+See [deployment results](docs/DEPLOYMENT.md) and [Supabase operations](docs/SUPABASE.md). The original game still needs client integration.
 
 ## Conversion gaps
 
