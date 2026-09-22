@@ -1,0 +1,405 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["enemy"]
+                }
+            ]
+        },
+        {
+            "name": "enemy",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "full_name",
+                    "type": "string"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "ss_folder",
+                    "type": "uint32"
+                },
+                {
+                    "name": "thumbnail",
+                    "type": "string"
+                },
+                {
+                    "name": "attribute",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f007",
+                    "type": null
+                },
+                {
+                    "name": "f008",
+                    "type": "string"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f010",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f011",
+                    "type": null
+                },
+                {
+                    "name": "f012",
+                    "type": "uint32"
+                },
+                {
+                    "name": "animations",
+                    "type": ["animation"]
+                },
+                {
+                    "name": "attacks",
+                    "type": ["string"]
+                },
+                {
+                    "name": "cellmaps",
+                    "type": ["string"]
+                },
+                {
+                    "name": "stats",
+                    "type": ["stats"]
+                },
+                {
+                    "name": "f017",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f018",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f019",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f020",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f021",
+                    "type": "float"
+                },
+                {
+                    "name": "f022",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f023",
+                    "type": ["uint32"]
+                },
+                {
+                    "name": "weapon_sprite",
+                    "type": "string"
+                },
+                {
+                    "name": "f025",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f026",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f027",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f028",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f029",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f030",
+                    "type": "uint8"
+                },
+                {
+                    "name": "passive_skills",
+                    "type": ["passive_skill"]
+                },
+                {
+                    "name": "f032",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f033",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f034",
+                    "type": "string"
+                },
+                {
+                    "name": "f035",
+                    "type": null
+                },
+                {
+                    "name": "f036",
+                    "type": null
+                },
+                {
+                    "name": "f037",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f038",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "animation",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f001",
+                    "type": null
+                },
+                {
+                    "name": "fps",
+                    "type": "uint32"
+                },
+                {
+                    "name": "frames",
+                    "type": ["frame"]
+                }
+            ]
+        },
+        {
+            "name": "frame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frame",
+                    "type": "uint32"
+                },
+                {
+                    "name": "actions",
+                    "type": ["action"]
+                }
+            ]
+        },
+        {
+            "name": "action",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frame",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "value",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                },
+                {
+                    "name": "camera",
+                    "type": "position"
+                }
+            ]
+        },
+        {
+            "name": "position",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "x",
+                    "type": "float"
+                },
+                {
+                    "name": "y",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "stats",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "f00",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f01",
+                    "type": "uint32"
+                },
+                {
+                    "name": "hp",
+                    "type": "uint32"
+                },
+                {
+                    "name": "mp",
+                    "type": "uint32"
+                },
+                {
+                    "name": "attack",
+                    "type": "uint32"
+                },
+                {
+                    "name": "defense",
+                    "type": "uint32"
+                },
+                {
+                    "name": "critical",
+                    "type": "uint32"
+                },
+                {
+                    "name": "mental",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f08",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f09",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f10",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f11",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f12",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f13",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f14",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f15",
+                    "type": "uint32"
+                },
+                {
+                    "name": "accuracy",
+                    "type": "uint32"
+                },
+                {
+                    "name": "evasion",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f18",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f19",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f20",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f21",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f22",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f23",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f24",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f25",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f26",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f27",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f28",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f29",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f30",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f31",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "passive_skill",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "enemy_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "passive_skill_id",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}
