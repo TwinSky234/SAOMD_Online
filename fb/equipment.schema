@@ -1,0 +1,147 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "equipments",
+                    "type": [
+                        "equipment"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "equipment",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "category",
+                    "type": "uint8"
+                },
+                {
+                    "name": "type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint8"
+                },
+                {
+                    "name": "element",
+                    "type": "uint8"
+                },
+                {
+                    "name": "rarity",
+                    "type": "uint8"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f007",
+                    "type": "string"
+                },
+                {
+                    "name": "evolution_master_equipment_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "max_rarity",
+                    "type": "uint8"
+                },
+                {
+                    "name": "base_selling_price",
+                    "type": "uint32"
+                },
+                {
+                    "name": "image",
+                    "type": "string"
+                },
+                {
+                    "name": "ability_atk",
+                    "type": "stat"
+                },
+                {
+                    "name": "ability_def",
+                    "type": "stat"
+                },
+                {
+                    "name": "ability_critical_chance",
+                    "type": "stat"
+                },
+                {
+                    "name": "ability_mental",
+                    "type": "stat"
+                },
+                {
+                    "name": "ability_hp",
+                    "type": "stat"
+                },
+                {
+                    "name": "ability_mp",
+                    "type": "stat"
+                },
+                {
+                    "name": "f018",
+                    "type": "stat"
+                },
+                {
+                    "name": "f019",
+                    "type": "stat"
+                },
+                {
+                    "name": "passive_skills",
+                    "type": [
+                        "uint32"
+                    ]
+                },
+                {
+                    "name": "strengthen_item_group_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f022",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f023",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f024",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f025",
+                    "type": "stat"
+                },
+                {
+                    "name": "f026",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "stat",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "base_stat",
+                    "type": "uint32"
+                },
+                {
+                    "name": "max_stat",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

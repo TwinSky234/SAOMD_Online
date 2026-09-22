@@ -1,0 +1,37 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "download_tips",
+                    "type": ["download_tip"]
+                }
+            ]
+        },
+        {
+            "name": "download_tip",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "download_tip_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "image",
+                    "type": "string"
+                },
+                {
+                    "name": "character",
+                    "type": "string"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

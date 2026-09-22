@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "reward_boxes",
+                    "type": ["reward_box"]
+                }
+            ]
+        },
+        {
+            "name": "reward_box",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "reward_box_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reward_box_reason",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

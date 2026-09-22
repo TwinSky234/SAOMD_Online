@@ -1,0 +1,73 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "sounds",
+                    "type": ["sound"]
+                }
+            ]
+        },
+        {
+            "name": "sound",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "sound_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "sound_name",
+                    "type": "string"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f003",
+                    "type": null
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f007",
+                    "type": null
+                },
+                {
+                    "name": "f008",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f010",
+                    "type": null
+                },
+                {
+                    "name": "f011",
+                    "type": null
+                },
+                {
+                    "name": "f012",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

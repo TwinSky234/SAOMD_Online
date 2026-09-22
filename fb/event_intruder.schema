@@ -1,0 +1,49 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_intruders",
+                    "type": ["event_intruder"]
+                }
+            ]
+        },
+        {
+            "name": "event_intruder",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reward_box_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f002",
+                    "type": ["uint32"]
+                },
+                {
+                    "name": "event_map_file",
+                    "type": "string"
+                },
+                {
+                    "name": "f004",
+                    "type": "float"
+                },
+                {
+                    "name": "f005",
+                    "type": "string"
+                },
+                {
+                    "name": "f006",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

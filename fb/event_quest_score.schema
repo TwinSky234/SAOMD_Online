@@ -1,0 +1,71 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["event_scores"]
+                }
+            ]
+        },
+        {
+            "name": "event_scores",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "quest_scores",
+                    "type": ["quest_score"]
+                }
+            ]
+        },
+        {
+            "name": "quest_score",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "quest_difficulty",
+                    "type": "uint8"
+                },
+                {
+                    "name": "clear_score",
+                    "type": "uint32"
+                },
+                {
+                    "name": "clear_max_time_bonus",
+                    "type": "uint32"
+                },
+                {
+                    "name": "clear_bonus_time",
+                    "type": "uint32"
+                },
+                {
+                    "name": "received_damage_multiplier",
+                    "type": "uint32"
+                },
+                {
+                    "name": "dealt_damage_multiplier",
+                    "type": "uint32"
+                },
+                {
+                    "name": "parry_bonus_damage_multiplier",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

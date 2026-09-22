@@ -1,0 +1,33 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["Entry"]
+                }
+            ]
+        },
+        {
+            "name": "Entry",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "object_id",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

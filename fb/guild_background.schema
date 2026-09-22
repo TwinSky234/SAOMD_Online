@@ -1,0 +1,63 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": ["Table_0"]
+                }
+            ]
+        },
+        {
+            "name": "Table_0",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "directory",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": ["Table_1"]
+                }
+            ]
+        },
+        {
+            "name": "Table_1",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "directory",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "passive",
+                    "type": "uint32"
+                },
+                {
+                    "name": "background",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

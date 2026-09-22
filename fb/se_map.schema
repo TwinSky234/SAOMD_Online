@@ -1,0 +1,37 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "sounds_map",
+                    "type": ["map"]
+                }
+            ]
+        },
+        {
+            "name": "map",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "base_sound",
+                    "type": "uint32"
+                },
+                {
+                    "name": "replacement_sound",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

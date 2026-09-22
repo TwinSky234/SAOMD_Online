@@ -1,0 +1,25 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["reward_group"]
+                }
+            ]
+        },
+        {
+            "name": "reward_group",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

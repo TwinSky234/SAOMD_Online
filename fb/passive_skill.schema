@@ -1,0 +1,359 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "passive_skills",
+                    "type": [
+                        "passive_skill"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "passive_skill",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "f003",
+                    "type": "Table_1"
+                },
+                {
+                    "name": "f004",
+                    "type": "Table_2"
+                },
+                {
+                    "name": "f005",
+                    "type": "Table_3"
+                },
+                {
+                    "name": "f006",
+                    "type": "Table_4"
+                },
+                {
+                    "name": "f007",
+                    "type": "Table_5"
+                },
+                {
+                    "name": "f008",
+                    "type": "Table_6"
+                },
+                {
+                    "name": "f009",
+                    "type": "Table_7"
+                },
+                {
+                    "name": "buffs",
+                    "type": [
+                        "buff"
+                    ]
+                },
+                {
+                    "name": "f011",
+                    "type": "string"
+                },
+                {
+                    "name": "f012",
+                    "type": [
+                        "Table_2"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Table_1",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": null
+                },
+                {
+                    "name": "f002",
+                    "type": null
+                },
+                {
+                    "name": "f003",
+                    "type": null
+                },
+                {
+                    "name": "f004",
+                    "type": null
+                },
+                {
+                    "name": "f005",
+                    "type": null
+                },
+                {
+                    "name": "play_mode",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f007",
+                    "type": "uint8"
+                },
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "Table_2",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "character_sex",
+                    "type": "uint8"
+                },
+                {
+                    "name": "character_weapon_type_id",
+                    "type": "uint8"
+                },
+                {
+                    "name": "character_element_id",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f005",
+                    "type": null
+                },
+                {
+                    "name": "f006",
+                    "type": "uint8"
+                },
+                {
+                    "name": "threshold_value",
+                    "type": "uint32"
+                },
+                {
+                    "name": "value_type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f010",
+                    "type": null
+                },
+                {
+                    "name": "f011",
+                    "type": "uint8"
+                },
+                {
+                    "name": "trigger_action",
+                    "type": "uint8"
+                },
+                {
+                    "name": "character_type_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "world_type_id",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "Table_3",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f002",
+                    "type": null
+                },
+                {
+                    "name": "f003",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "Table_4",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint8"
+                },
+                {
+                    "name": "element_id",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f004",
+                    "type": null
+                },
+                {
+                    "name": "f005",
+                    "type": null
+                },
+                {
+                    "name": "weapon_type_id",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f007",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "Table_5",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "Table_6",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "Table_7",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "buff",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "buff_type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "stat_change_type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint8"
+                },
+                {
+                    "name": "amount",
+                    "type": "uint32"
+                },
+                {
+                    "name": "amount_type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f007",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

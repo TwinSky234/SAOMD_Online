@@ -1,0 +1,113 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["event"]
+                }
+            ]
+        },
+        {
+            "name": "event",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f003",
+                    "type": "string"
+                },
+                {
+                    "name": "banner_image",
+                    "type": "string"
+                },
+                {
+                    "name": "top_image",
+                    "type": "string"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint32"
+                },
+                {
+                    "name": "is_ranking",
+                    "type": "uint8"
+                },
+                {
+                    "name": "ongoing_event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint8"
+                },
+                {
+                    "name": "ended_event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "event_item_image",
+                    "type": "string"
+                },
+                {
+                    "name": "f012",
+                    "type": null
+                },
+                {
+                    "name": "f013",
+                    "type": "uint8"
+                },
+                {
+                    "name": "store_label",
+                    "type": "string"
+                },
+                {
+                    "name": "f015",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f016",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f017",
+                    "type": "uint32"
+                },
+                {
+                    "name": "extra_event_tab",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f019",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f020",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f021",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f022",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

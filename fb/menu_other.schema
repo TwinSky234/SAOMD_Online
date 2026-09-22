@@ -1,0 +1,33 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": ["MenuOther"]
+                }
+            ]
+        },
+        {
+            "name": "MenuOther",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint8"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f00",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

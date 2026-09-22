@@ -1,0 +1,71 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "quest_conditions",
+                    "type": ["quest_condition"]
+                }
+            ]
+        },
+        {
+            "name": "quest_condition",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "conditions",
+                    "type": ["condition"]
+                }
+            ]
+        },
+        {
+            "name": "condition",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "condition_type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "condition",
+                    "type": "uint32"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "condition_scope",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint8"
+                },
+                {
+                    "name": "item_amount",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f007",
+                    "type": "uint32"
+                },
+                {
+                    "name": "stage_id",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,63 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["special_attacks"]
+                }
+            ]
+        },
+        {
+            "name": "special_attacks",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "bonuses",
+                    "type": ["bonus"]
+                }
+            ]
+        },
+        {
+            "name": "bonus",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "boosted_type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "boosted_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "damage_dealt_multiplier",
+                    "type": "uint32"
+                },
+                {
+                    "name": "damage_taken_multiplier",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                },
+                {
+                    "name": "enemy_id",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

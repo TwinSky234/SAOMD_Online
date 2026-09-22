@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "reasons",
+                    "type": ["reason"]
+                }
+            ]
+        },
+        {
+            "name": "reason",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "reason_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reason_text",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

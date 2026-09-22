@@ -1,0 +1,55 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["event_item"]
+                }
+            ]
+        },
+        {
+            "name": "event_item",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "items",
+                    "type": ["item"]
+                }
+            ]
+        },
+        {
+            "name": "item",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "item_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "slot",
+                    "type": "uint32"
+                },
+                {
+                    "name": "boost_type",
+                    "type": "uint32"
+                },
+                {
+                    "name": "item_boost_multiplier",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

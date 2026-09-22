@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": ["Table_0"]
+                }
+            ]
+        },
+        {
+            "name": "Table_0",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "enemy_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "part",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "equipment_evolve_prices",
+                    "type": ["equipment_evolve_price"]
+                }
+            ]
+        },
+        {
+            "name": "equipment_evolve_price",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "rarity",
+                    "type": "uint8"
+                },
+                {
+                    "name": "price",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,41 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": ["Table_0"]
+                }
+            ]
+        },
+        {
+            "name": "Table_0",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "necessary_item_group_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "item",
+                    "type": "uint32"
+                },
+                {
+                    "name": "amount",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

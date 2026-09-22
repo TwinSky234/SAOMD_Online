@@ -1,0 +1,153 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["quest"]
+                },
+                {
+                    "name": "ordered_items",
+                    "type": ["ordered_quest"]
+                }
+            ]
+        },
+        {
+            "name": "quest",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "world_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "no",
+                    "type": "uint32"
+                },
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "chapter_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint8"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "tag",
+                    "type": "string"
+                },
+                {
+                    "name": "type",
+                    "type": "string"
+                },
+                {
+                    "name": "thumbnail",
+                    "type": "string"
+                },
+                {
+                    "name": "clear_conditions",
+                    "type": "string"
+                },
+                {
+                    "name": "f011",
+                    "type": null
+                },
+                {
+                    "name": "f012",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f013",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f014",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f015",
+                    "type": null
+                },
+                {
+                    "name": "f016",
+                    "type": "uint16"
+                },
+                {
+                    "name": "f017",
+                    "type": null
+                },
+                {
+                    "name": "f018",
+                    "type": "uint8"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "f020",
+                    "type": "uint8"
+                },
+                {
+                    "name": "reward_group_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f022",
+                    "type": "uint8"
+                },
+                {
+                    "name": "warning",
+                    "type": "string"
+                },
+                {
+                    "name": "f024",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "name": "ordered_quest",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "chapter_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "items",
+                    "type": ["Table_2"]
+                }
+            ]
+        },
+        {
+            "name": "Table_2",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "quests",
+                    "type": ["quest"]
+                }
+            ]
+        }
+    ]
+}

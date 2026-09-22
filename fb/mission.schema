@@ -1,0 +1,57 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "missions",
+                    "type": ["mission"]
+                }
+            ]
+        },
+        {
+            "name": "mission",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "master_mission_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint32"
+                },
+                {
+                    "name": "mission_type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "clear_conditions",
+                    "type": "string"
+                },
+                {
+                    "name": "required_mission",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reward_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "category",
+                    "type": "uint32"
+                },
+                {
+                    "name": "is_challenge",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

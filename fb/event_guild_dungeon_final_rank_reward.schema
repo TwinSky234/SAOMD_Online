@@ -1,0 +1,47 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_guild_dungeon_final_rank_rewards",
+                    "type": ["event_guild_dungeon_final_rank_reward"]
+                }
+            ]
+        },
+        {
+            "name": "event_guild_dungeon_final_rank_reward",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "rank_rewards",
+                    "type": ["rewards"]
+                }
+            ]
+        },
+        {
+            "name": "rewards",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "rank",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reward_group_id",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

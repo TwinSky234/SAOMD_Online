@@ -1,0 +1,49 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["appearance"]
+                }
+            ]
+        },
+        {
+            "name": "appearance",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "stage_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint8"
+                },
+                {
+                    "name": "required_cleared_quest",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

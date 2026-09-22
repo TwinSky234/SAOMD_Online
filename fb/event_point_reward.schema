@@ -1,0 +1,55 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["event_points"]
+                }
+            ]
+        },
+        {
+            "name": "event_points",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "points",
+                    "type": ["point_reward"]
+                }
+            ]
+        },
+        {
+            "name": "point_reward",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "points",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reward_group_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

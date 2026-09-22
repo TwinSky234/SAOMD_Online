@@ -1,0 +1,137 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["slot_skill_level"]
+                }
+            ]
+        },
+        {
+            "name": "slot_skill_level",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "slot_skill_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "levels",
+                    "type": ["slot_skill"]
+                }
+            ]
+        },
+        {
+            "name": "slot_skill",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "passive_skill_slot",
+                    "type": "uint32"
+                },
+                {
+                    "name": "passive_skill_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "active_skill_slot",
+                    "type": "uint32"
+                },
+                {
+                    "name": "active_skill_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "skill_icon_image",
+                    "type": "string"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint32"
+                },
+                {
+                    "name": "required_consumables",
+                    "type": ["required_consumable"]
+                },
+                {
+                    "name": "f011",
+                    "type": "uint8"
+                },
+                {
+                    "name": "required_character_rarity",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f013",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f014",
+                    "type": "uint32"
+                },
+                {
+                    "name": "assist_arrival_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f016",
+                    "type": "uint8"
+                },
+                {
+                    "name": "assist_status_inheritance_id",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "required_consumable",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "slot",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "item_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "amount",
+                    "type": "uint32"
+                },
+                {
+                    "name": "selectable",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

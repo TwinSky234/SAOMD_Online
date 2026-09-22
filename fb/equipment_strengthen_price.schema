@@ -1,0 +1,47 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "equipment_strengthen_prices",
+                    "type": ["equipment_strengthen_price"]
+                }
+            ]
+        },
+        {
+            "name": "equipment_strengthen_price",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "rarity",
+                    "type": "uint8"
+                },
+                {
+                    "name": "strengthen_prices",
+                    "type": ["strengthen_price"]
+                }
+            ]
+        },
+        {
+            "name": "strengthen_price",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "rarity",
+                    "type": "uint32"
+                },
+                {
+                    "name": "price",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

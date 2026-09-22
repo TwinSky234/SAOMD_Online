@@ -1,0 +1,1721 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "version",
+                    "type": "string"
+                },
+                {
+                    "name": "textures",
+                    "type": ["string"]
+                },
+                {
+                    "name": "texturePngs",
+                    "type": ["string"]
+                },
+                {
+                    "name": "nodeTree",
+                    "type": "NodeTree"
+                },
+                {
+                    "name": "action",
+                    "type": "NodeAction"
+                },
+                {
+                    "name": "animationList",
+                    "type": ["AnimationInfo"]
+                }
+            ]
+        },
+        {
+            "name": "NodeTree",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "classname",
+                    "type": "string"
+                },
+                {
+                    "name": "children",
+                    "type": ["NodeTree"]
+                },
+                {
+                    "name": "options",
+                    "type": "Options",
+                    "type_prefix": "classname"
+                },
+                {
+                    "name": "customClassName",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "name": "Options",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "optionsData",
+                    "type": "WidgetOptions"
+                }
+            ]
+        },
+        {
+            "name": "NodeOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                }
+            ]
+        },
+        {
+            "name": "WidgetOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "actionTag",
+                    "type": "int32",
+                    "default": 0
+                },
+                {
+                    "name": "rotationSkew",
+                    "type": "RotationSkew"
+                },
+                {
+                    "name": "zOrder",
+                    "type": "int32"
+                },
+                {
+                    "name": "visible",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "alpha",
+                    "type": "uint8",
+                    "default": 255
+                },
+                {
+                    "name": "tag",
+                    "type": "int32",
+                    "default": 0
+                },
+                {
+                    "name": "position",
+                    "type": "Position"
+                },
+                {
+                    "name": "scale",
+                    "type": "Scale"
+                },
+                {
+                    "name": "anchorPoint",
+                    "type": "AnchorPoint"
+                },
+                {
+                    "name": "color",
+                    "type": "Color"
+                },
+                {
+                    "name": "size",
+                    "type": "FlatSize"
+                },
+                {
+                    "name": "flipX",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "flipY",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "ignoreSize",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "touchEnabled",
+                    "type": "uint8"
+                },
+                {
+                    "name": "frameEvent",
+                    "type": "string"
+                },
+                {
+                    "name": "customProperty",
+                    "type": "string"
+                },
+                {
+                    "name": "callBackType",
+                    "type": "string"
+                },
+                {
+                    "name": "callBackName",
+                    "type": "string"
+                },
+                {
+                    "name": "layoutComponent",
+                    "type": "LayoutComponentTable"
+                }
+            ]
+        },
+        {
+            "name": "LayoutComponentTable",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "positionXPercentEnabled",
+                    "type": "uint8"
+                },
+                {
+                    "name": "positionYPercentEnabled",
+                    "type": "uint8"
+                },
+                {
+                    "name": "positionXPercent",
+                    "type": "float"
+                },
+                {
+                    "name": "positionYPercent",
+                    "type": "float"
+                },
+                {
+                    "name": "sizeXPercentEnable",
+                    "type": "uint8"
+                },
+                {
+                    "name": "sizeYPercentEnable",
+                    "type": "uint8"
+                },
+                {
+                    "name": "sizeXPercent",
+                    "type": "float"
+                },
+                {
+                    "name": "sizeYPercent",
+                    "type": "float"
+                },
+                {
+                    "name": "stretchHorizontalEnabled",
+                    "type": "uint8"
+                },
+                {
+                    "name": "stretchVerticalEnabled",
+                    "type": "uint8"
+                },
+                {
+                    "name": "horizontalEdge",
+                    "type": "string"
+                },
+                {
+                    "name": "verticalEdge",
+                    "type": "string"
+                },
+                {
+                    "name": "leftMargin",
+                    "type": "float"
+                },
+                {
+                    "name": "rightMargin",
+                    "type": "float"
+                },
+                {
+                    "name": "topMargin",
+                    "type": "float"
+                },
+                {
+                    "name": "bottomMargin",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "SingleNodeOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "SingleNodeOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "SingleNodeOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "WidgetOptions",
+                    "type": "WidgetOptions"
+                }
+            ]
+        },
+        {
+            "name": "SpriteOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "SpriteOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "SpriteOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "fileNameData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "blendFunc",
+                    "type": "BlendFunc"
+                }
+            ]
+        },
+        {
+            "name": "ParticleSystemOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "fileNameData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "blendFunc",
+                    "type": "BlendFunc"
+                }
+            ]
+        },
+        {
+            "name": "GameMapOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "fileNameData",
+                    "type": "ResourceData"
+                }
+            ]
+        },
+        {
+            "name": "ButtonOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "ButtonOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "ButtonOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "normalData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "pressedData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "disabledData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "fontResource",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                },
+                {
+                    "name": "fontName",
+                    "type": "string"
+                },
+                {
+                    "name": "fontSize",
+                    "type": "int32"
+                },
+                {
+                    "name": "textColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "capInsets",
+                    "type": "CapInsets"
+                },
+                {
+                    "name": "scale9Size",
+                    "type": "FlatSize"
+                },
+                {
+                    "name": "scale9Enabled",
+                    "type": "uint8"
+                },
+                {
+                    "name": "displaystate",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "outlineEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "outlineColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "outlineSize",
+                    "type": "int32",
+                    "default": 1
+                },
+                {
+                    "name": "shadowEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "shadowColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "shadowOffsetX",
+                    "type": "float",
+                    "default": 2
+                },
+                {
+                    "name": "shadowOffsetY",
+                    "type": "float",
+                    "default": -2
+                },
+                {
+                    "name": "shadowBlurRadius",
+                    "type": "int32"
+                }
+            ]
+        },
+        {
+            "name": "CheckBoxOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "backGroundBoxData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "backGroundBoxSelectedData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "frontCrossData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "backGroundBoxDisabledData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "frontCrossDisabledData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "selectedState",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "displaystate",
+                    "type": "uint8",
+                    "default": true
+                }
+            ]
+        },
+        {
+            "name": "ImageViewOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "ImageViewOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "ImageViewOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "fileNameData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "capInsets",
+                    "type": "CapInsets"
+                },
+                {
+                    "name": "scale9Size",
+                    "type": "FlatSize"
+                },
+                {
+                    "name": "scale9Enabled",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "TextAtlasOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "charMapFileData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "stringValue",
+                    "type": "string"
+                },
+                {
+                    "name": "startCharMap",
+                    "type": "string"
+                },
+                {
+                    "name": "itemWidth",
+                    "type": "int32"
+                },
+                {
+                    "name": "itemHeight",
+                    "type": "int32"
+                }
+            ]
+        },
+        {
+            "name": "TextBMFontOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "TextBMFontOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "TextBMFontOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "fileNameData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                },
+                {
+                    "name": "isLocalized",
+                    "type": "uint8",
+                    "default": false
+                }
+            ]
+        },
+        {
+            "name": "TextOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "TextOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "TextOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "fontResource",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "fontName",
+                    "type": "string"
+                },
+                {
+                    "name": "fontSize",
+                    "type": "int32"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                },
+                {
+                    "name": "isLocalized",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "areaWidth",
+                    "type": "int32"
+                },
+                {
+                    "name": "areaHeight",
+                    "type": "int32"
+                },
+                {
+                    "name": "hAlignment",
+                    "type": "int32"
+                },
+                {
+                    "name": "vAlignment",
+                    "type": "int32"
+                },
+                {
+                    "name": "touchScaleEnable",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "isCustomSize",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "outlineEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "outlineColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "outlineSize",
+                    "type": "int32",
+                    "default": 1
+                },
+                {
+                    "name": "shadowEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "shadowColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "shadowOffsetX",
+                    "type": "float",
+                    "default": 2
+                },
+                {
+                    "name": "shadowOffsetY",
+                    "type": "float",
+                    "default": -2
+                },
+                {
+                    "name": "shadowBlurRadius",
+                    "type": "int32"
+                }
+            ]
+        },
+        {
+            "name": "TextFieldOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "TextFieldOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "TextFieldOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "fontResource",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "fontName",
+                    "type": "string"
+                },
+                {
+                    "name": "fontSize",
+                    "type": "int32"
+                },
+                {
+                    "name": "text",
+                    "type": "string"
+                },
+                {
+                    "name": "isLocalized",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "placeHolder",
+                    "type": "string"
+                },
+                {
+                    "name": "passwordEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "passwordStyleText",
+                    "type": "string"
+                },
+                {
+                    "name": "maxLengthEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "maxLength",
+                    "type": "int32"
+                },
+                {
+                    "name": "areaWidth",
+                    "type": "int32"
+                },
+                {
+                    "name": "areaHeight",
+                    "type": "int32"
+                },
+                {
+                    "name": "isCustomSize",
+                    "type": "uint8",
+                    "default": false
+                }
+            ]
+        },
+        {
+            "name": "LoadingBarOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "LoadingBarOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "LoadingBarOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "textureData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "percent",
+                    "type": "int32",
+                    "default": 80
+                },
+                {
+                    "name": "direction",
+                    "type": "int32",
+                    "default": 0
+                }
+            ]
+        },
+        {
+            "name": "SliderOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "SliderOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "SliderOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "barFileNameData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "ballNormalData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "ballPressedData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "ballDisabledData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "progressBarData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "percent",
+                    "type": "int32",
+                    "default": 50
+                },
+                {
+                    "name": "displaystate",
+                    "type": "uint8",
+                    "default": true
+                }
+            ]
+        },
+        {
+            "name": "PanelOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "PanelOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "PanelOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "backGroundImageData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "clipEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "bgColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "bgStartColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "bgEndColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "colorType",
+                    "type": "int32",
+                    "default": 0
+                },
+                {
+                    "name": "bgColorOpacity",
+                    "type": "uint8",
+                    "default": 255
+                },
+                {
+                    "name": "colorVector",
+                    "type": "ColorVector"
+                },
+                {
+                    "name": "capInsets",
+                    "type": "CapInsets"
+                },
+                {
+                    "name": "scale9Size",
+                    "type": "FlatSize"
+                },
+                {
+                    "name": "backGroundScale9Enabled",
+                    "type": "uint8",
+                    "default": false
+                }
+            ]
+        },
+        {
+            "name": "ScrollViewOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "ScrollViewOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "ScrollViewOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "backGroundImageData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "clipEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "bgColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "bgStartColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "bgEndColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "colorType",
+                    "type": "int32",
+                    "default": 0
+                },
+                {
+                    "name": "bgColorOpacity",
+                    "type": "uint8",
+                    "default": 255
+                },
+                {
+                    "name": "colorVector",
+                    "type": "ColorVector"
+                },
+                {
+                    "name": "capInsets",
+                    "type": "CapInsets"
+                },
+                {
+                    "name": "scale9Size",
+                    "type": "FlatSize"
+                },
+                {
+                    "name": "backGroundScale9Enabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "innerSize",
+                    "type": "FlatSize"
+                },
+                {
+                    "name": "direction",
+                    "type": "int32"
+                },
+                {
+                    "name": "bounceEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "scrollbarEnabeld",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "scrollbarAutoHide",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "scrollbarAutoHideTime",
+                    "type": "float",
+                    "default": 0.2
+                }
+            ]
+        },
+        {
+            "name": "PageViewOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "PageViewOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "PageViewOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "backGroundImageData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "clipEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "bgColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "bgStartColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "bgEndColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "colorType",
+                    "type": "int32",
+                    "default": 0
+                },
+                {
+                    "name": "bgColorOpacity",
+                    "type": "uint8",
+                    "default": 255
+                },
+                {
+                    "name": "colorVector",
+                    "type": "ColorVector"
+                },
+                {
+                    "name": "capInsets",
+                    "type": "CapInsets"
+                },
+                {
+                    "name": "scale9Size",
+                    "type": "FlatSize"
+                },
+                {
+                    "name": "backGroundScale9Enabled",
+                    "type": "uint8",
+                    "default": false
+                }
+            ]
+        },
+        {
+            "name": "ListViewOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "options",
+                    "type": "ListViewOptionsData"
+                }
+            ]
+        },
+        {
+            "name": "ListViewOptionsData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "backGroundImageData",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "clipEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "bgColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "bgStartColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "bgEndColor",
+                    "type": "Color"
+                },
+                {
+                    "name": "colorType",
+                    "type": "int32",
+                    "default": 0
+                },
+                {
+                    "name": "bgColorOpacity",
+                    "type": "uint8",
+                    "default": 255
+                },
+                {
+                    "name": "colorVector",
+                    "type": "ColorVector"
+                },
+                {
+                    "name": "capInsets",
+                    "type": "CapInsets"
+                },
+                {
+                    "name": "scale9Size",
+                    "type": "FlatSize"
+                },
+                {
+                    "name": "backGroundScale9Enabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "innerSize",
+                    "type": "FlatSize"
+                },
+                {
+                    "name": "direction",
+                    "type": "int32"
+                },
+                {
+                    "name": "bounceEnabled",
+                    "type": "uint8",
+                    "default": false
+                },
+                {
+                    "name": "itemMargin",
+                    "type": "int32",
+                    "default": 0
+                },
+                {
+                    "name": "directionType",
+                    "type": "string"
+                },
+                {
+                    "name": "horizontalType",
+                    "type": "string"
+                },
+                {
+                    "name": "verticalType",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "name": "ProjectNodeOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "fileName",
+                    "type": "string"
+                },
+                {
+                    "name": "innerActionSpeed",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "ComponentOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "type",
+                    "type": "string"
+                },
+                {
+                    "name": "comAudioOptions",
+                    "type": "ComAudioOptions"
+                }
+            ]
+        },
+        {
+            "name": "ComAudioOptions",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "widgetOptions",
+                    "type": "WidgetOptions"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "enabled",
+                    "type": "uint8"
+                },
+                {
+                    "name": "loop",
+                    "type": "uint8"
+                },
+                {
+                    "name": "volume",
+                    "type": "int32"
+                },
+                {
+                    "name": "fileNameData",
+                    "type": "ResourceData"
+                }
+            ]
+        },
+        {
+            "name": "AnimationInfo",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "startIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "endIndex",
+                    "type": "int32"
+                }
+            ]
+        },
+        {
+            "name": "NodeAction",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "duration",
+                    "type": "int32"
+                },
+                {
+                    "name": "speed",
+                    "type": "float"
+                },
+                {
+                    "name": "timeLines",
+                    "type": ["TimeLine"]
+                },
+                {
+                    "name": "currentAnimationName",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "name": "TimeLine",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "property",
+                    "type": "string"
+                },
+                {
+                    "name": "actionTag",
+                    "type": "int32"
+                },
+                {
+                    "name": "frames",
+                    "type": ["Frame"]
+                }
+            ]
+        },
+        {
+            "name": "Frame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "pointFrame",
+                    "type": "PointFrame"
+                },
+                {
+                    "name": "scaleFrame",
+                    "type": "ScaleFrame"
+                },
+                {
+                    "name": "colorFrame",
+                    "type": "ColorFrame"
+                },
+                {
+                    "name": "textureFrame",
+                    "type": "TextureFrame"
+                },
+                {
+                    "name": "eventFrame",
+                    "type": "EventFrame"
+                },
+                {
+                    "name": "intFrame",
+                    "type": "IntFrame"
+                },
+                {
+                    "name": "boolFrame",
+                    "type": "BoolFrame"
+                },
+                {
+                    "name": "innerActionFrame",
+                    "type": "InnerActionFrame"
+                },
+                {
+                    "name": "blendFrame",
+                    "type": "BlendFrame"
+                }
+            ]
+        },
+        {
+            "name": "PointFrame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "tween",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "position",
+                    "type": "Position"
+                },
+                {
+                    "name": "easingData",
+                    "type": "EasingData"
+                }
+            ]
+        },
+        {
+            "name": "ScaleFrame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "tween",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "scale",
+                    "type": "Scale"
+                },
+                {
+                    "name": "easingData",
+                    "type": "EasingData"
+                }
+            ]
+        },
+        {
+            "name": "ColorFrame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "tween",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "color",
+                    "type": "Color"
+                },
+                {
+                    "name": "easingData",
+                    "type": "EasingData"
+                }
+            ]
+        },
+        {
+            "name": "TextureFrame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "tween",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "textureFile",
+                    "type": "ResourceData"
+                },
+                {
+                    "name": "easingData",
+                    "type": "EasingData"
+                }
+            ]
+        },
+        {
+            "name": "EventFrame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "tween",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "value",
+                    "type": "string"
+                },
+                {
+                    "name": "easingData",
+                    "type": "EasingData"
+                }
+            ]
+        },
+        {
+            "name": "IntFrame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "tween",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "value",
+                    "type": "int32"
+                },
+                {
+                    "name": "easingData",
+                    "type": "EasingData"
+                }
+            ]
+        },
+        {
+            "name": "BoolFrame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "tween",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "value",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "easingData",
+                    "type": "EasingData"
+                }
+            ]
+        },
+        {
+            "name": "InnerActionFrame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "tween",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "innerActionType",
+                    "type": "int32"
+                },
+                {
+                    "name": "currentAniamtionName",
+                    "type": "string"
+                },
+                {
+                    "name": "singleFrameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "easingData",
+                    "type": "EasingData"
+                }
+            ]
+        },
+        {
+            "name": "EasingData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "type",
+                    "type": "int32",
+                    "default": -1
+                },
+                {
+                    "name": "points",
+                    "type": ["Position"]
+                }
+            ]
+        },
+        {
+            "name": "RotationSkew",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "rotationSkewX",
+                    "type": "float"
+                },
+                {
+                    "name": "rotationSkewY",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "Position",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "x",
+                    "type": "float"
+                },
+                {
+                    "name": "y",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "Scale",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "scaleX",
+                    "type": "float"
+                },
+                {
+                    "name": "scaleY",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "AnchorPoint",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "scaleX",
+                    "type": "float"
+                },
+                {
+                    "name": "scaleY",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "Color",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "a",
+                    "type": "uint8"
+                },
+                {
+                    "name": "r",
+                    "type": "uint8"
+                },
+                {
+                    "name": "g",
+                    "type": "uint8"
+                },
+                {
+                    "name": "b",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "ColorVector",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "vectorX",
+                    "type": "float"
+                },
+                {
+                    "name": "vectorY",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "FlatSize",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "width",
+                    "type": "float"
+                },
+                {
+                    "name": "height",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "CapInsets",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "x",
+                    "type": "float"
+                },
+                {
+                    "name": "y",
+                    "type": "float"
+                },
+                {
+                    "name": "width",
+                    "type": "float"
+                },
+                {
+                    "name": "height",
+                    "type": "float"
+                }
+            ]
+        },
+        {
+            "name": "BlendFunc",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "src",
+                    "type": "int32"
+                },
+                {
+                    "name": "dst",
+                    "type": "int32"
+                }
+            ]
+        },
+        {
+            "name": "ResourceData",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "path",
+                    "type": "string"
+                },
+                {
+                    "name": "plistFile",
+                    "type": "string"
+                },
+                {
+                    "name": "resourceType",
+                    "type": "int32"
+                }
+            ]
+        },
+        {
+            "name": "BlendFrame",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "frameIndex",
+                    "type": "int32"
+                },
+                {
+                    "name": "tween",
+                    "type": "uint8",
+                    "default": true
+                },
+                {
+                    "name": "blendFunc",
+                    "type": "BlendFunc"
+                },
+                {
+                    "name": "easingData",
+                    "type": "EasingData"
+                }
+            ]
+        }
+    ]
+}

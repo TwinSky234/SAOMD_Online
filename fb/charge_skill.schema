@@ -1,0 +1,35 @@
+{
+    "roottype": "root", "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "charge_skills",
+                    "type": ["ChargeSkill"]
+                }
+            ]
+        },
+        {
+            "name": "ChargeSkill", "type": "table",
+            "fields": [
+                {
+                    "name": "skill_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "charge_time",
+                    "type": ["float"]
+                },
+                {
+                    "name": "mp_cost",
+                    "type": ["uint32"]
+                },
+                {
+                    "name": "multiplier",
+                    "type": ["float"]
+                }
+            ]
+        }
+    ]
+}

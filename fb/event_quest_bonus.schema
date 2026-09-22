@@ -1,0 +1,45 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_quest_bonuses",
+                    "type": ["event_quest_bonus"]
+                }
+            ]
+        },
+        {
+            "name": "event_quest_bonus",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "quest_bonus_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "bonus_type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "bonus_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

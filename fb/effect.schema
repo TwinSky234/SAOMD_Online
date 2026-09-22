@@ -1,0 +1,111 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "effects",
+                    "type": [
+                        "effect"
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "effect",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f003",
+                    "type": "float"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f006",
+                    "type": "float"
+                },
+                {
+                    "name": "f007",
+                    "type": "float"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f009",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f010",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f011",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f012",
+                    "type": "uint8"
+                },
+                {
+                    "name": "sound_effect",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f014",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f015",
+                    "type": "uint32"
+                },
+                {
+                    "name": "sprite",
+                    "type": "string"
+                },
+                {
+                    "name": "f017",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f018",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f019",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f020",
+                    "type": "float"
+                },
+                {
+                    "name": "f021",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

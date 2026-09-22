@@ -1,0 +1,163 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["quest"]
+                }
+            ]
+        },
+        {
+            "name": "quest",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "levels",
+                    "type": ["level"]
+                }
+            ]
+        },
+        {
+            "name": "level",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "difficulty",
+                    "type": "uint8"
+                },
+                {
+                    "name": "bonus_missions_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "clear_s_rank_time",
+                    "type": "uint32"
+                },
+                {
+                    "name": "clear_a_rank_time",
+                    "type": "uint32"
+                },
+                {
+                    "name": "clear_b_rank_time",
+                    "type": "uint32"
+                },
+                {
+                    "name": "enemy_level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f007",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint32"
+                },
+                {
+                    "name": "clear_rank_exp",
+                    "type": "uint32"
+                },
+                {
+                    "name": "clear_character_exp",
+                    "type": "uint32"
+                },
+                {
+                    "name": "clear_gold",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f012",
+                    "type": "uint32"
+                },
+                {
+                    "name": "supporters",
+                    "type": ["supporter"]
+                },
+                {
+                    "name": "f014",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f015",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f016",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f017",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "supporter",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "supporter_allowed",
+                    "type": "uint8"
+                },
+                {
+                    "name": "character_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "character_level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "equipments",
+                    "type": ["equipment"]
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "character_name",
+                    "type": "string"
+                },
+                {
+                    "name": "f007",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint32"
+                }
+            ]
+        },
+        {
+            "name": "equipment",
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "equipment_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "equipment_level",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

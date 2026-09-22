@@ -1,0 +1,57 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "reward_box_contents",
+                    "type": ["contents"]
+                }
+            ]
+        },
+        {
+            "name": "contents",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "reward_box_contents_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reward_box_type",
+                    "type": "uint32"
+                },
+                {
+                    "name": "item",
+                    "type": "uint32"
+                },
+                {
+                    "name": "content_description",
+                    "type": "string"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                },
+                {
+                    "name": "item_amount",
+                    "type": "uint32"
+                },
+                {
+                    "name": "level",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f008",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,59 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": ["Table_0"]
+                }
+            ]
+        },
+        {
+            "name": "Table_0",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f000",
+                    "type": ["Table_1"]
+                }
+            ]
+        },
+        {
+            "name": "Table_1",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "floor",
+                    "type": "uint32"
+                },
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "quantity",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reward",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                },
+                {
+                    "name": "world",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,63 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["ranking_rewards"]
+                }
+            ]
+        },
+        {
+            "name": "ranking_rewards",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "rewards",
+                    "type": ["reward"]
+                }
+            ]
+        },
+        {
+            "name": "reward",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "local_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "event_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "reward_group_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint8"
+                },
+                {
+                    "name": "minimum_required_rank",
+                    "type": "uint32"
+                },
+                {
+                    "name": "maximum_required_rank",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

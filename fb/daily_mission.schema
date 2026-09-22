@@ -1,0 +1,45 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "daily_missions",
+                    "type": ["daily_mission"]
+                }
+            ]
+        },
+        {
+            "name": "daily_mission",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "master_mission_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint32"
+                },
+                {
+                    "name": "type",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f004",
+                    "type": null
+                },
+                {
+                    "name": "reward_id",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}
