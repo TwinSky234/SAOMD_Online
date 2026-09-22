@@ -1,0 +1,104 @@
+-- Isolated, non-Data-API schema. Application connections own these tables.
+CREATE SCHEMA IF NOT EXISTS saomd;
+REVOKE ALL ON SCHEMA saomd FROM PUBLIC;
+CREATE TABLE IF NOT EXISTS saomd.asset_sources (
+ name text PRIMARY KEY, source_sha256 text NOT NULL, schema_sha256 text NOT NULL,
+ decoded_sha256 text NOT NULL, metadata jsonb NOT NULL,
+ imported_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS saomd.master_records (
+ source_name text NOT NULL REFERENCES saomd.asset_sources(name),
+ collection text NOT NULL, ordinal integer NOT NULL CHECK (ordinal >= 0),
+ record_key text, payload jsonb NOT NULL,
+ PRIMARY KEY(source_name,collection,ordinal)
+);
+CREATE INDEX IF NOT EXISTS master_record_lookup ON saomd.master_records(source_name,record_key);
+CREATE TABLE IF NOT EXISTS saomd.characters (
+ id bigint PRIMARY KEY, name text NOT NULL, rarity integer NOT NULL CHECK(rarity BETWEEN 0 AND 255),
+ attribute integer NOT NULL DEFAULT 0, job integer NOT NULL DEFAULT 0, sprite_image text,
+ source_name text NOT NULL REFERENCES saomd.asset_sources(name)
+);
+CREATE TABLE IF NOT EXISTS saomd.equipment (
+ id bigint PRIMARY KEY, name text NOT NULL, rarity integer NOT NULL CHECK(rarity BETWEEN 0 AND 255),
+ category integer NOT NULL, image text, source_name text NOT NULL REFERENCES saomd.asset_sources(name)
+);
+CREATE TABLE IF NOT EXISTS saomd.quests (
+ id bigint PRIMARY KEY, name text NOT NULL, world_id bigint, payload jsonb NOT NULL,
+ source_name text NOT NULL REFERENCES saomd.asset_sources(name)
+);
+CREATE TABLE IF NOT EXISTS saomd.players (
+ id uuid PRIMARY KEY, display_name text NOT NULL, token_sha256 text NOT NULL UNIQUE,
+ diamonds bigint NOT NULL DEFAULT 0 CHECK(diamonds >= 0), created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS saomd.banners (
+ id text PRIMARY KEY, name text NOT NULL, cost integer NOT NULL CHECK(cost >= 0),
+ active boolean NOT NULL DEFAULT true, starts_at timestamptz, ends_at timestamptz,
+ rules_note text NOT NULL, CHECK(ends_at IS NULL OR starts_at IS NULL OR ends_at>starts_at)
+);
+CREATE TABLE IF NOT EXISTS saomd.banner_pool (
+ banner_id text NOT NULL REFERENCES saomd.banners(id),
+ character_id bigint NOT NULL REFERENCES saomd.characters(id),
+ weight integer NOT NULL CHECK(weight>0), PRIMARY KEY(banner_id,character_id)
+);
+CREATE INDEX IF NOT EXISTS pool_character_idx ON saomd.banner_pool(character_id);
+CREATE TABLE IF NOT EXISTS saomd.draws (
+ id uuid PRIMARY KEY, player_id uuid NOT NULL REFERENCES saomd.players(id),
+ request_key text NOT NULL, banner_id text NOT NULL REFERENCES saomd.banners(id),
+ pull_count integer NOT NULL CHECK(pull_count IN (1,10)), cost bigint NOT NULL CHECK(cost>=0),
+ response jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(player_id,request_key)
+);
+CREATE INDEX IF NOT EXISTS draws_history_idx ON saomd.draws(player_id,created_at DESC,id);
+CREATE INDEX IF NOT EXISTS draws_banner_idx ON saomd.draws(banner_id);
+CREATE TABLE IF NOT EXISTS saomd.inventory (
+ player_id uuid NOT NULL REFERENCES saomd.players(id),
+ character_id bigint NOT NULL REFERENCES saomd.characters(id),
+ copies bigint NOT NULL CHECK(copies>0), level integer NOT NULL DEFAULT 1 CHECK(level>0),
+ PRIMARY KEY(player_id,character_id)
+);
+CREATE INDEX IF NOT EXISTS inventory_character_idx ON saomd.inventory(character_id);
+CREATE TABLE IF NOT EXISTS saomd.currency_ledger (
+ id uuid PRIMARY KEY, player_id uuid NOT NULL REFERENCES saomd.players(id),
+ delta bigint NOT NULL, balance_after bigint NOT NULL CHECK(balance_after>=0),
+ reason text NOT NULL, request_key text NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(player_id,request_key)
+);
+CREATE INDEX IF NOT EXISTS ledger_history_idx ON saomd.currency_ledger(player_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS saomd.ranking_events (
+ id text PRIMARY KEY, name text NOT NULL, master_event_id bigint,
+ active boolean NOT NULL DEFAULT true, score_cap bigint NOT NULL CHECK(score_cap>0),
+ max_duration_ms bigint NOT NULL CHECK(max_duration_ms>0),
+ rules_note text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS saomd.ranking_runs (
+ id uuid PRIMARY KEY, player_id uuid NOT NULL REFERENCES saomd.players(id),
+ event_id text NOT NULL REFERENCES saomd.ranking_events(id),
+ request_key text NOT NULL, score bigint NOT NULL CHECK(score>=0),
+ duration_ms bigint NOT NULL CHECK(duration_ms>0), quest_id bigint REFERENCES saomd.quests(id),
+ created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(player_id,request_key)
+);
+CREATE INDEX IF NOT EXISTS ranking_best_idx ON saomd.ranking_runs(event_id,player_id,score DESC,duration_ms,created_at,id);
+CREATE INDEX IF NOT EXISTS ranking_history_idx ON saomd.ranking_runs(player_id,created_at DESC,id);
+CREATE INDEX IF NOT EXISTS ranking_quest_idx ON saomd.ranking_runs(quest_id);
+CREATE TABLE IF NOT EXISTS saomd.quest_progress (
+ player_id uuid NOT NULL REFERENCES saomd.players(id), quest_id bigint NOT NULL REFERENCES saomd.quests(id),
+ clear_count bigint NOT NULL CHECK(clear_count>0), best_duration_ms bigint NOT NULL CHECK(best_duration_ms>0),
+ last_run_id uuid NOT NULL REFERENCES saomd.ranking_runs(id), PRIMARY KEY(player_id,quest_id)
+);
+CREATE INDEX IF NOT EXISTS progress_quest_idx ON saomd.quest_progress(quest_id);
+CREATE INDEX IF NOT EXISTS progress_last_run_idx ON saomd.quest_progress(last_run_id);
+-- Deny direct access from all client roles. The private API connects as owner.
+DO $$ DECLARE t record; BEGIN
+ FOR t IN SELECT tablename FROM pg_tables WHERE schemaname='saomd' LOOP
+  EXECUTE format('ALTER TABLE saomd.%I ENABLE ROW LEVEL SECURITY',t.tablename);
+  EXECUTE format('REVOKE ALL ON saomd.%I FROM PUBLIC',t.tablename);
+ END LOOP;
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='anon') THEN
+  REVOKE ALL ON SCHEMA saomd FROM anon;
+  REVOKE ALL ON ALL TABLES IN SCHEMA saomd FROM anon;
+ END IF;
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN
+  REVOKE ALL ON SCHEMA saomd FROM authenticated;
+  REVOKE ALL ON ALL TABLES IN SCHEMA saomd FROM authenticated;
+ END IF;
+END $$;

@@ -1,2 +1,88 @@
 # SAOMD_Online
-Here is the trail for getting SAOMD back online
+
+Personal-use SAO Memory Defrag data recovery and backend work.
+
+**Status:** asset decoding and a persistent custom API are implemented. The original Android app is **not yet connected or unlocked**. This repository currently has schemas and an install-time data pack, but no base APK/client code or captured network protocol. A database alone cannot restore the original app's disabled scout menu or battle requests.
+
+## What works
+
+- Decode FlatBuffers and XXTEA strings using the uploaded `fb/fb.py` key and repository schemas.
+- Import **132 decoded files / 155,046 top-level records** into PostgreSQL, preserving JSON and source/schema hashes.
+- Query **955 characters, 2,810 equipment records, 6,096 quests**, and all other decoded collections.
+- Authenticated personal currency, weighted character draws, inventory, saved draw details, and currency ledger.
+- Solo ranking submissions, best results, full run history, and quest-clear counters.
+- Atomic writes, retry protection, private database schema, and player isolation.
+
+A personal experimental banner contains 899 imported rarity-4+ character records with equal weight. It costs 25 personal diamonds per pull. This is explicitly **not a recovered official scout pool**: there are no verified official rates, pity, guarantees, duplicate exchange, or step-up rules. Equipment catalog data is imported; weapon draws are not implemented.
+
+## Setup locally
+
+Requires Python 3.12 and Docker Compose (or an existing PostgreSQL database).
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+
+docker compose up -d db
+export DATABASE_URL='postgresql://saomd:local-development-only@127.0.0.1:5432/saomd'
+python -m backend.manage init-db
+python -m tools.decode_assets --output decoded --allow-partial
+# Read decoded/manifest.json before explicitly accepting the known gaps:
+python -m backend.manage import-assets --directory decoded --allow-incomplete
+python -m backend.manage seed-personal
+python -m backend.manage create-player --name 'Personal player' --diamonds 10000
+python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Save the token printed by `create-player` privately. The database stores only its SHA-256 hash. Open `http://127.0.0.1:8000/docs`, choose **Authorize**, and enter the token. This is a test interface for the custom backend, not the game client.
+
+`docker compose up --build api` is an alternative after initialization. Local Docker credentials are development-only. The API and database bind to localhost in Compose.
+
+### Try a scout
+
+Set `SAOMD_TOKEN` privately in your terminal, then:
+
+```bash
+curl http://127.0.0.1:8000/v1/gacha/draw \
+  -H "Authorization: Bearer $SAOMD_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"banner_id":"personal-all-4plus","count":10,"request_key":"my-first-scout-001"}'
+```
+
+Reuse the same request key only when retrying that exact operation. It returns the original draw without charging again; a different request with that key is rejected. Use a new key for another scout.
+
+The admin-only CLI can add personal currency:
+
+```bash
+python -m backend.manage credit PLAYER_UUID 10000 --request-key manual-credit-001
+```
+
+There is no purchase or billing integration.
+
+## Supabase
+
+See [docs/SUPABASE.md](docs/SUPABASE.md). The same PostgreSQL schema and importer work with a server-side connection to Supabase. A migration is included under `supabase/migrations/`.
+
+**No Supabase project has been created, migrated, or deployed by this change.** The plugin connection was confirmed, but its project-management tools were not exposed in the working session. Do not treat local test results as evidence of a hosted deployment.
+
+## Conversion gaps
+
+Of 154 `.bin` files: 132 decoded, 13 lack a matching schema, seven use a `CCZp` container, and two fail their supplied schema. See [docs/ASSET_REPORT.md](docs/ASSET_REPORT.md) and the machine-readable [conversion report](docs/conversion-report.json).
+
+Unknown schema fields are omitted from JSON and listed in each report entry. Original `.bin` files are retained. `fNNN` fields retain their original names; no meaning is invented. The supplied converter remains available for JSON→BIN, but schema gaps mean round-tripping arbitrary assets is not guaranteed lossless.
+
+## Original app integration
+
+The next required input is the matching **base APK**, other relevant splits/native libraries, or a decompiled client/network layer. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md). Custom `/v1/` endpoints do not impersonate unverified original endpoints.
+
+## Verification and downloadable data
+
+```bash
+# Converter tests only:
+python -m pytest tests/test_decoder.py -q
+# Full suite: use a DISPOSABLE PostgreSQL database; it resets the saomd schema.
+TEST_DATABASE_URL='postgresql://...' ALLOW_TEST_DB_RESET=1 python -m pytest -q
+```
+
+The GitHub Actions workflow runs the full suite against PostgreSQL 17, converts/imports the actual assets, checks the committed gap report, and uploads decoded JSON plus a compressed SQL export as `saomd-personal-data`. This export contains master data and personal banner/event definitions, with no player tokens or accounts. Download it from a successful workflow run's **Artifacts** section. Import the SQL into a fresh database; do not overwrite an existing deployment with it.

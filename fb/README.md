@@ -1,46 +1,23 @@
-# Flatbuffer Converter
+# FlatBuffer converter
 
-- [Flatbuffer Converter](#flatbuffer-converter)
-  - [Requirements](#requirements)
-    - [Install dependencies (xxtea)](#install-dependencies-xxtea)
-  - [Usage](#usage)
-    - [Convert `.bin` → `.json`](#convert-bin--json)
-    - [Convert `.json` → `.bin`](#convert-json--bin)
-    - [Schema](#schema)
-    - [Useful arguments](#useful-arguments)
+`fb.py` is the uploaded converter. Its default text mode is XXTEA, using its existing key. `-u` selects plain UTF-8 and `-x` selects hex. Schemas now resolve beside `fb.py`, with `fb/schema/` retained as a fallback; an absent schema raises a clear error.
 
-## Requirements
-
-- Download and install Python 3 from [python.org](https://www.python.org/downloads/)  (Linux users usually have it preinstalled).
-
-### Install dependencies (xxtea)
-
-```sh
+```bash
 pip install -r requirements.txt
+python fb/fb.py -j split_InstallTimeAssetPack/assets/character.bin -o character.json
+python fb/fb.py character.json -o character.bin
+# Explicit schema:
+python fb/fb.py -j input.bin -s fb/character.schema -o output.json
 ```
 
-## Usage
+The encoder is preserved, but unknown fields and incompatible schemas mean arbitrary assets are not guaranteed to round-trip without data loss. Keep the original binaries.
 
-### Convert `.bin` → `.json`
+For database imports, use the bounds-checked batch reader:
 
-```sh
-python fb.py -j {binary_file}.bin
+```bash
+python -m tools.decode_assets --output decoded
 ```
 
-### Convert `.json` → `.bin`
+It follows these schemas and uses the key from `fb.py`. It validates offsets and encrypted string lengths, handles schema defaults, reports null/unknown fields, writes UTF-8 JSON plus hashes and a manifest, and skips files with missing schemas or unsupported `CCZp` containers. Unexpected decode errors return a nonzero exit status; `--allow-partial` explicitly allows a partial conversion. The importer separately requires `--allow-incomplete` when the manifest has gaps.
 
-```sh
-python fb.py {json_file}.json
-```
-
-### Schema
-
-To create/modify a schema, please use the provided schema files in `schema/` as a reference, they are somewhat self explanatory.
-
-### Useful arguments
-
-| Argument         | Description |
-|------------------|-------------|
-| -o {output_file} | Specify output file name (otherwise it will use the input file name with the appropriate extension wherever fb.py is located). e.g. `python fb.py -j {binary_file}.bin -o {output_file_with_extension}` |
-| -s {schema_file} | Specify schema file (otherwise it will look for a schema with the same name as the input file inside `schema/`). e.g. `python fb.py -j {binary_file}.bin -s {schema_file}.schema` |
-
+Current results and unresolved assets: [../docs/ASSET_REPORT.md](../docs/ASSET_REPORT.md).

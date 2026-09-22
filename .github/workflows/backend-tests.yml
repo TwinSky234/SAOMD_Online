@@ -1,0 +1,49 @@
+name: Backend and converter tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: saomd_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/saomd_test
+      ALLOW_TEST_DB_RESET: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Decode and verify the actual asset snapshot
+        run: |
+          python -m tools.decode_assets --allow-partial
+          python -m tools.check_report
+      - name: Build master database export (no player data)
+        env:
+          DATABASE_URL: postgresql://postgres:test-only@localhost:5432/saomd_test
+        run: |
+          python - <<'PY'
+          from backend.db import connect
+          with connect() as db:
+              db.execute('TRUNCATE saomd.asset_sources,saomd.players,saomd.banners,saomd.ranking_events CASCADE')
+          PY
+          python -m backend.manage import-assets --allow-incomplete
+          python -m backend.manage seed-personal
+          docker exec "$(docker ps -q --filter ancestor=postgres:17)" pg_dump -U postgres -d saomd_test --schema=saomd --no-owner | gzip > decoded/saomd-master.sql.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saomd-personal-data
+          path: decoded/
+          retention-days: 14

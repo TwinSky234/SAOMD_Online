@@ -1,0 +1,1926 @@
+[
+  {
+    "source": "ability_board_limit_break_growth_node_item.bin",
+    "schema": "ability_board_limit_break_growth_node_item.schema",
+    "schema_sha256": "b2f0ccf7e2e3cf185f5f10f796efab772c8dbe583165b6b49fffc4e70005fca0",
+    "sha256": "317d6fc6a642f23d8b403767823d287f0328627a259e548a046685aee3f0c2e6",
+    "json_sha256": "15d3a2b3f85144883bd687e6ed35e68fd901992414d013fa0155a481669101eb",
+    "output": "ability_board_limit_break_growth_node_item.json",
+    "vectors": {
+      "ability_board_limit_break_growth_node_items": 72
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "ability_board_necessary_item.bin",
+    "schema": "ability_board_necessary_item.schema",
+    "schema_sha256": "14be839b93e7eadbe7ef4bc584fad766faf7147eee07632bbe3c2a020a4791ef",
+    "sha256": "5afc762ae4c6f705d9e3d0c7eb5f713692825805fd87184e4df296ae8964744c",
+    "json_sha256": "601d5aaa95a6d3c2aefae182bd86c0ff305f73a0918a149e1a21deb73ab121db",
+    "output": "ability_board_necessary_item.json",
+    "vectors": {
+      "ability_board_necessary_items": 4104
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "ability_board_node.bin",
+    "schema": "ability_board_node.schema",
+    "schema_sha256": "df4470426663cd30f0e84ec404fc30b77af966d18fa149476e2b84ab8de609c5",
+    "sha256": "4b67a9c93a77d809c753bf660dba890ba72ccc8de5057f756ea40a4b048d934c",
+    "json_sha256": "a548b35ffde84de5dbe9b799daa57af600db951461ec908dabae4178c7a80586",
+    "output": "ability_board_node.json",
+    "vectors": {
+      "ability_boards": 72
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "ability_board_normal_node.bin",
+    "schema": "ability_board_normal_node.schema",
+    "schema_sha256": "b0430e4ba9d0e5f991533c0ab191c4f76be64f2bc8c2b1b0f1cf41cb4b938b82",
+    "sha256": "ae8ccf2074eaf870653bf89ff63837b937a7ce3368e6447bd543d1edb0eb89dd",
+    "json_sha256": "864a6fbade6aa77116ef239e8976df6534b8163736832b8978c1ca4fd1d82383",
+    "output": "ability_board_normal_node.json",
+    "vectors": {
+      "ability_boards": 945
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "ability_board_release_level_necessary_item.bin",
+    "schema": "ability_board_release_level_necessary_item.schema",
+    "schema_sha256": "e58326ab4468d369d99513dad05074629ce55e56c5e2eb5c29e2286653ffbac8",
+    "sha256": "bf360da896bb694e6ff4b3fe253b7007e734692e928c6adb5fd94139f97cec49",
+    "json_sha256": "d738f859cb844a36ae0a20db0f59e1d57fc40ee797f82acd65f505f0be3804bd",
+    "output": "ability_board_release_level_necessary_item.json",
+    "vectors": {
+      "ability_board_release_level_necessary_items_2": 9
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "ability_board_release_level_necessary_item_2.bin",
+    "schema": "ability_board_release_level_necessary_item_2.schema",
+    "schema_sha256": "acb99d164e61575830d83644f2e7cbb45afcd46787b95d49751d71fc3e5c9173",
+    "sha256": "bb970b9bf4b7c0ab8c2c48c09364be29cfdaf253decfa7ad70ef3c6ceb1bb3e8",
+    "json_sha256": "7a5fc1385a19ddbb0eff6688c3daf5fc1a8812bd7c18a6ed7739975c8445449d",
+    "output": "ability_board_release_level_necessary_item_2.json",
+    "vectors": {
+      "ability_boards": 75
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "active_skill.bin",
+    "schema": "active_skill.schema",
+    "schema_sha256": "28812c24c1e30ac77925466275c7e261860a646209a170592aa0b5bde43f18c7",
+    "sha256": "aa008ad7c10c7c6ae2defa0b33ed40c2df2d64af7004059e3749a6a71cefcc10",
+    "json_sha256": "f14a0f9c388ee7b520874f8c83ea67ce64ddc7b5fbaf89965078936a890337b1",
+    "output": "active_skill.json",
+    "vectors": {
+      "items": 1709
+    },
+    "omitted_fields": [
+      "active_skill.f010"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "adjust_token.bin",
+    "schema": "adjust_token.schema",
+    "schema_sha256": "4839e8370a1bae95532ed541e68cd943dcdb9929ee268c306042d4e0f5060f1c",
+    "sha256": "82aed48f206ceb179bade29599e586b692599584d51b4fa313205ce894f5e9f8",
+    "json_sha256": "110c30867a36cb883f2d71c85730d53887ec49f50cd173d7967c02f25b80e121",
+    "output": "adjust_token.json",
+    "vectors": {
+      "f000": 120
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "adventure_character_story.bin",
+    "schema": "adventure_character_story.schema",
+    "schema_sha256": "c1b843d2ad2e4088391e5593de8c190afa31ced9ee46bc14c97783d48a15fef5",
+    "sha256": "67e5be768ba0356370ca0f97df8a08ee666ef0f63054ead58784eea8a548a6bf",
+    "json_sha256": "cbdd9fc6b112d69757dcc9dffa2ca6a43047c3a4858d7e84ba00ce74feb8a1ea",
+    "output": "adventure_character_story.json",
+    "vectors": {
+      "character_stories": 446
+    },
+    "omitted_fields": [
+      "story.f004"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "adventure_quest_story.bin",
+    "schema": "adventure_quest_story.schema",
+    "schema_sha256": "f4163e5ade040f78749d20e3cd19ceae71259cf566a5a195105a936a1364d349",
+    "sha256": "b7c3170679d96a5f169f7bd877cf934c9fed72aeeb2ef655b014f6d7cc89c737",
+    "json_sha256": "c5e9d4c26ce2c228972cb1d49a31ccfa8dbed36115392ca01126c9e62785602f",
+    "output": "adventure_quest_story.json",
+    "vectors": {
+      "items": 2570
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "adventure_story_character_image.bin",
+    "schema": "adventure_story_character_image.schema",
+    "schema_sha256": "81935d4d61ca6f881e963bb4d6d394d5416612a952ce4af4b2174f5000c05bd7",
+    "sha256": "158c891ec5e6e9293da4be3e2a7f501d8f1eba937f25adaf0a0c2ae700014e46",
+    "json_sha256": "27f2d35d768c00a34b176b2cead5d6defcc59ba8b8a948971b416caa4bb9851b",
+    "output": "adventure_story_character_image.json",
+    "vectors": {
+      "images": 16195
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "adventure_story_effect.bin",
+    "schema": "adventure_story_effect.schema",
+    "schema_sha256": "f2a779d9bc9bfef69d2eb300ad7ce675cd40c5daa8a28053f6561cb5e8b67447",
+    "sha256": "b5614b5fcf8e53724639859216dffaea60db5fb62f355eb5d949c16a151a2852",
+    "json_sha256": "ee1417716deb6763220f1f3e5b28c5f5de2c9ce8cd6109388a6ea0a531dc84f1",
+    "output": "adventure_story_effect.json",
+    "vectors": {
+      "story_effects": 31
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "adventure_story_section.bin",
+    "schema": "adventure_story_section.schema",
+    "schema_sha256": "42c95e919cd84645e674555d66ddf7fd2ae3b0f6d78b105ca8005e1def9a3996",
+    "sha256": "5dc8e625f0e966f5f02f4101ce767159d62e70445027fbdd663408db858dba1a",
+    "json_sha256": "289861e9fd86221d9cf913611b6471a7872081e5b7927e3e27b5e85c09ad0fe2",
+    "output": "adventure_story_section.json",
+    "vectors": {
+      "f000": 1
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "ai.bin",
+    "schema": "ai.schema",
+    "schema_sha256": "09fe71b0b7f11a89a5ffcc17b1a75b70625869d18a89de0ced3da315925522fe",
+    "sha256": "f41e3043a376d75cd5f460be1840a4433a3a3247a5675d82741a64a0d8362cf3",
+    "json_sha256": "c737e89023ac3ccf0185896dd8f56e032f383ed921980e3521be3a9a5c607d08",
+    "output": "ai.json",
+    "vectors": {
+      "f000": 1173,
+      "f001": 137
+    },
+    "omitted_fields": [
+      "Table_0.f004",
+      "Table_2.f025",
+      "Table_2.f026",
+      "Table_2.f035",
+      "Table_2.f041",
+      "Table_3.f010",
+      "Table_4.f015",
+      "Table_5.f016",
+      "Table_5.f017",
+      "Table_5.f019",
+      "Table_5.f026",
+      "Table_5.f027",
+      "Table_5.f039",
+      "Table_5.f040",
+      "Table_5.f060",
+      "Table_5.f061",
+      "Table_5.f064",
+      "Table_5.f065"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "area_route.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "arrival_skill.bin",
+    "schema": "arrival_skill.schema",
+    "schema_sha256": "8ca3a16f4cf36f111cc5be5049e6b1c6b497861dcb92e3d39e76135b2e412c21",
+    "sha256": "f1c00b037d1cbf07a70ba48bb1b5f212ab841f029be2f4b375ae3bbffd858972",
+    "json_sha256": "eb75eecbcb4293b2df247e78d791b95cbc816907c3ae9a1eb66aecddeac62525",
+    "output": "arrival_skill.json",
+    "vectors": {
+      "items": 45
+    },
+    "omitted_fields": [
+      "Table_2.f002"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "asset_hash.bin",
+    "schema": "asset_hash.schema",
+    "schema_sha256": "9607a744b457a5934bf15588520b8bd74e068db83e0e55179071710544a5dfcc",
+    "sha256": "f69ff49516c2117eefc010f1b8155872db52f3c5b285dedc01986d2296c2cde5",
+    "json_sha256": "0dbf1154141aa351c513c51eaab84f5cdd5a783e463c7442095379afe0e38ee5",
+    "output": "asset_hash.json",
+    "vectors": {
+      "assets": 2679
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "assist_offset_position.bin",
+    "schema": "assist_offset_position.schema",
+    "schema_sha256": "a345e8a7d0aa0127ab8d82bc786f8e49076ce1806d0879876ef766d2da6fbc98",
+    "sha256": "a6c3f96d872dfd131607d565d418a3a6fb68139c81fb6fa687af827de1ac058e",
+    "json_sha256": "e2f94a67a9e945c670ec42b8d0fc2bb6892c74af460d295160b9d0f1bed02532",
+    "output": "assist_offset_position.json",
+    "vectors": {
+      "f000": 11
+    },
+    "omitted_fields": [
+      "f000.f002"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "assist_status_inheritance_skill.bin",
+    "schema": "assist_status_inheritance_skill.schema",
+    "schema_sha256": "8f22c1509136863017903d2f9d437c00aaf1abca44f6eb56e66e41c0fb0eb934",
+    "sha256": "3a4a5be21e578fdeed019706d0b84940a1c270baa4e744cdc426340c5b9d2d43",
+    "json_sha256": "d1b8e7bc45efd929153a77562ccb272100b040c607b0752feed2e192b5f6a343",
+    "output": "assist_status_inheritance_skill.json",
+    "vectors": {
+      "f000": 253
+    },
+    "omitted_fields": [
+      "Table_0.f001"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "attack.bin",
+    "schema": "attack.schema",
+    "schema_sha256": "8be1472d6281240ae8735c35f3dad72f7a45e91ebeddfb3699c3568df4134871",
+    "sha256": "5ee429c722482a9aca17f21bf02d67c7bbffc020311168134d5fb689eb3986a4",
+    "json_sha256": "108cc139660811823071ec9c5247c78be33bed372096bbc83ac6f1e38ba187db",
+    "output": "attack.json",
+    "vectors": {
+      "attacks": 8916
+    },
+    "omitted_fields": [
+      "attack.f024",
+      "attack.f039",
+      "attack.f041",
+      "attack.f047",
+      "attack.f050",
+      "attack.f051",
+      "attack.f055"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "attack_affect.bin",
+    "schema": "attack_affect.schema",
+    "schema_sha256": "8db922e0689458b9f962eb4fdb2c17fffbf0a6eeacc11c86ffc554560c5f2f8f",
+    "sha256": "35c6bef64e5dd67b6453052f1dd3d94e65ae97de860cf95167d27aa3fcf01b6c",
+    "json_sha256": "e492d5d556570d52bb7b83bf1f111948d33b787b4a81a6af4d6db2896b04e72c",
+    "output": "attack_affect.json",
+    "vectors": {
+      "f000": 8
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "bank.bin",
+    "schema": "bank.schema",
+    "schema_sha256": "f05bca1781545a1ead9a3cbc759cd369c18f85a26dc4d768c15931dcb38697da",
+    "sha256": "731aae6f3a858cbae5c2c48932ef4b5141d28fc035074c2d5ef10f4b867139f8",
+    "json_sha256": "6a21f989f78daa3b9b7afb795dc7cf935ad13a5aa845e142f4030142f1d12707",
+    "output": "bank.json",
+    "vectors": {
+      "banks": 183
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "banner.bin",
+    "schema": "banner.schema",
+    "schema_sha256": "2376686365aece88078562b1f40a5c2150623c2befd78048ea5d8abe25f20a90",
+    "sha256": "c277c4338dd4f3a20d49946c112f1319b2efb91b678523041a07af50cf9b72f4",
+    "json_sha256": "7a8e5d4937e7cea676e5078a8e5e9353a17b5b6a74f267d4335592911624d48f",
+    "output": "banner.json",
+    "vectors": {
+      "items": 1536
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "battle_cutin.bin",
+    "schema": "battle_cutin.schema",
+    "schema_sha256": "69ceb8d18b2b4cc22bd095e3dfe9880b981c2e3e6bb320dc58fe24bdf9e7b47e",
+    "sha256": "c01989c50da15a2597520776e5c89668ac7296fbd2c6d98d836020ce732f4cbf",
+    "json_sha256": "20708933dbf9a5b470494dc81aaab73c3046cc3e715aa3bfee3da5141d1ba35c",
+    "output": "battle_cutin.json",
+    "vectors": {
+      "character_battle_cutins": 64
+    },
+    "omitted_fields": [
+      "battle_cutin.f000",
+      "battle_cutin_data.f001"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "battle_cutin_trigger.bin",
+    "schema": "battle_cutin_trigger.schema",
+    "schema_sha256": "a6fdfadb64e6af3de4e108cbb55f074c3da239fb889a689cf7b118ddc4fce695",
+    "sha256": "734215e6a50d3389e7b341b24191a423e8d0484cca5d6982098caf6b1a8a12aa",
+    "json_sha256": "725a5f196182cc641326af8f66131109a5a97db2bb7641035feef2d24930a7d2",
+    "output": "battle_cutin_trigger.json",
+    "vectors": {
+      "battle_cutin_triggers": 42
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "bgm.bin",
+    "schema": "bgm.schema",
+    "schema_sha256": "7dd2b4480b93c51e3ce36aa3de911d6effe67c9107e8a1cf37ad96287b27f61e",
+    "sha256": "2f485cd2bab226513c3d14601ff512d04698e3f6784284da9d859cba4325fa73",
+    "json_sha256": "e7c61f2dab726ab0105caab44a597843aee48ef36f6d7c7da6d5e0e9df3a0b03",
+    "output": "bgm.json",
+    "vectors": {
+      "items": 73
+    },
+    "omitted_fields": [
+      "bgm.f003"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "bullet.bin",
+    "schema": "bullet.schema",
+    "schema_sha256": "6da2bf550b4c3aefd689849ce4ca67115729e69ea71b8e469a94b33868db68b1",
+    "sha256": "cd73280385323d7df94f7036b5f0eeb995ebbc559364ada3939bad0a721210d3",
+    "json_sha256": "aaeb709d8e512ca0abda3c18c3310d4466df0db904f9b6cadd02a597459e6296",
+    "output": "bullet.json",
+    "vectors": {
+      "bullets": 4425
+    },
+    "omitted_fields": [
+      "animation.f001",
+      "bullet.f036",
+      "bullet.f040",
+      "bullet.f056"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "challenge_point_bonus.bin",
+    "schema": "challenge_point_bonus.schema",
+    "schema_sha256": "5991b503ab7135927b2eb62fcb174431cfda1ec08bf40dd6257aaaaa549bee51",
+    "sha256": "0828065c10f34eacf41df8a919213d8427e7113cc41314a59825723325cf57ac",
+    "json_sha256": "488ce06f72669928616f7db1ff52812ed6a4dfb2ae2f7b0b8a6e429b25e7383f",
+    "output": "challenge_point_bonus.json",
+    "vectors": {
+      "f000": 46
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "channel.bin",
+    "schema": "channel.schema",
+    "schema_sha256": "c79e009401b3a34939820193167ba704016ac49d21ae2af36864bc56c11b3414",
+    "sha256": "5e0877417423d2f738213d87da3367d0e9a73cd7266b5ce6ea190b317ae13b17",
+    "json_sha256": "2cc5c57c51694693fe536b31f6291f1c02e7ebd0ffb12518c6c7b6962a5c90c2",
+    "output": "channel.json",
+    "vectors": {
+      "f000": 4
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "chapter_story_content.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "chapter_story_effect.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "character.bin",
+    "schema": "character.schema",
+    "schema_sha256": "e3e7dc2c569dbab8b8dc2b62a6b42d63ceb454d478e62dac2df58d267e8c3b2b",
+    "sha256": "9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf",
+    "json_sha256": "9af4b990cddc3d672e3345bd496aeb5b49d5e9fa8d7ec7f7d55bd0d069ea41b6",
+    "output": "character.json",
+    "vectors": {
+      "items": 955
+    },
+    "omitted_fields": [
+      "animation.f001",
+      "character.f020",
+      "character.f023",
+      "character.f025",
+      "character.f039",
+      "character.f041",
+      "character.f042"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "character_color.bin",
+    "schema": "character_color.schema",
+    "schema_sha256": "147b7009b389e2b914af132e12856547bec56117ace36d14d7b2ae9d3a833b8e",
+    "sha256": "eefd4fc1ec41654f0058970df20ae9d16f80efbf72aa136129d3c1e68cdb50df",
+    "json_sha256": "010683721a15c172fa0b50b283d5905f2f7a8fc2dd2328609f04482e604663d4",
+    "output": "character_color.json",
+    "vectors": {
+      "colors": 19
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "character_combination_skill.bin",
+    "schema": "character_combination_skill.schema",
+    "schema_sha256": "c8ca1b00e28c54bf9bc4eb2224bd57befa86714c8c069ed5a838bef4636399c0",
+    "sha256": "b6674f07cf1ebd2510a240adbe8151f5d4c20de4d35d6529449863ea3cbdc9cf",
+    "json_sha256": "b4c153610bb30009feb165b7e82a7537968ac0fdc5a6803dc658f992fc143592",
+    "output": "character_combination_skill.json",
+    "vectors": {
+      "combinaison": 668
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "character_evolve_item.bin",
+    "schema": "character_evolve_item.schema",
+    "schema_sha256": "8785c1121978d9e8cab54683091be83d4f07b1d09ff6d662dc2359df1f0eec44",
+    "sha256": "b8ba8b4f1baac2734268209f114cecc41e6978cb5ec3b2aa850c7b5573ad4b29",
+    "json_sha256": "9de8347b9efc5ff3bcd96e2cd1c21ca51d0044f88281d49d5a64f6a6c1ea7676",
+    "output": "character_evolve_item.json",
+    "vectors": {
+      "f000": 55
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "character_hidden_animation_part.bin",
+    "schema": "character_hidden_animation_part.schema",
+    "schema_sha256": "b9d0f25e7b665e40ecdf987f5f411093153572b72cc5936b249787675c2ee42a",
+    "sha256": "c3a25c87e119ec548061d62fb902277d7a6eb692a42ba8411b58521aa4194fe3",
+    "json_sha256": "8cd964092f0a0bed747677c03064277d14d6c6b42b3f92b3e47b7dca0502124a",
+    "output": "character_hidden_animation_part.json",
+    "vectors": {
+      "f000": 16
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "character_image_offset.bin",
+    "schema": "character_image_offset.schema",
+    "schema_sha256": "4f987113ef424792b79478afc13d08a3893030a929421f58de43ab00e5b05988",
+    "sha256": "054195b4a36f89aebfe4eb0e24fdc29f3dd596a19838c2d91cdc1ff7ffa1dfed",
+    "json_sha256": "1e62682dd62021aafcd45983875b2e44f0285865bf817ad9600b4d89dbb0f919",
+    "output": "character_image_offset.json",
+    "vectors": {
+      "f000": 200
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "character_max_level_rarity.bin",
+    "schema": "character_max_level_rarity.schema",
+    "schema_sha256": "e73a4bcbc55bb940352da0524f2b31b7d62b507e69b777ddc4c520452b3c4a21",
+    "sha256": "1493e33581d9783541adb0b01900d95027fecfe111a37f655ce4726dff867c7b",
+    "json_sha256": "176b9bafa8101c2de6397600cbfe1f86d13b13277fbd4723898eba00e7f59aac",
+    "output": "character_max_level_rarity.json",
+    "vectors": {
+      "character_max_level_rarity": 6
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "character_slot_skill.bin",
+    "schema": "character_slot_skill.schema",
+    "schema_sha256": "074cb8fb19f39e7e7eb431d249a72a4150b882578df0a132aa02376a58859ae8",
+    "sha256": "2b7c529071a8428517b86ddafa34086b6f49dc5c837b32850ec3ca877f8594dc",
+    "json_sha256": "6f1dcd8f6374c0eb340f75b49fa8d6b42c1815f125e79cb92fd9bf3ba45b7978",
+    "output": "character_slot_skill.json",
+    "vectors": {
+      "items": 698
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "character_type.bin",
+    "schema": "character_type.schema",
+    "schema_sha256": "34777656b0c4879b4964f63356fb1dd1f52579893a71c3578951f03467668f0d",
+    "sha256": "16dc2889e97c1020125a974194ebc60f50ace419aa1dc4f113f6402aa7ea935e",
+    "json_sha256": "1ca9d58d7deba31ed4b3230832f0247c7ba31442f01e572e1375d6a2fe29b730",
+    "output": "character_type.json",
+    "vectors": {
+      "f000": 87
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "charge_skill.bin",
+    "schema": "charge_skill.schema",
+    "schema_sha256": "a51e6eec427c4574c3aeb4356fdc2eed1d91aa053aa4869083f46be06ec6cce6",
+    "sha256": "2d2af6f130a5810cd4b104335981ddf4ebdf4acc1143b358925205e0ed9cb8bf",
+    "json_sha256": "78622213b8084548ee91c0008cfc27fe4d8011229983008c3e1de1adf384ee3e",
+    "output": "charge_skill.json",
+    "vectors": {
+      "charge_skills": 46
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "combo_buff_bonus.bin",
+    "schema": "combo_buff_bonus.schema",
+    "schema_sha256": "1d45c012533f7a5cc9be02d9458d7044a835b9d131cb3ff07937bb94cb2b7481",
+    "sha256": "a702bec8dd404a7e7936c6ee8bf353a06a76fe0936389e1ffc49c334629de9af",
+    "json_sha256": "1c7be15b78e96a3e696ad621d60b3d47391178c3b94a04cef9ede719db5e152f",
+    "output": "combo_buff_bonus.json",
+    "vectors": {
+      "f000": 8
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "daily_bonus_campaign.bin",
+    "schema": "daily_bonus_campaign.schema",
+    "schema_sha256": "288591a3f5f5ee8993da33a72c03206e294d263dd705082c5cfa31ef94bb8fbb",
+    "sha256": "f5106f7d342d02aab69df95cc8afcf83a7dff19a14f0f2d069fba4228f4f9054",
+    "json_sha256": "9c7bf41cf172ab6f91e8706abf8bacccc8539c398a4d828e9489f6cad73e900a",
+    "output": "daily_bonus_campaign.json",
+    "vectors": {
+      "daily_bonus_campaigns": 912
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "daily_mission.bin",
+    "schema": "daily_mission.schema",
+    "schema_sha256": "876b08a462d6af699af58381bf4aa48145074b1c095ab714dd11d24c66cebec9",
+    "sha256": "8633a2019bd23ff09905d396592f0b94884fe278464bc218ae8df05405794fba",
+    "json_sha256": "0a6282ba99594c8cb2d4eb0436239f0888b24aa765a2d9e477bf90e164b8a073",
+    "output": "daily_mission.json",
+    "vectors": {
+      "daily_missions": 15
+    },
+    "omitted_fields": [
+      "daily_mission.f004"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "damage.bin",
+    "schema": "damage.schema",
+    "schema_sha256": "038d1d63a41ad1f4e777c2bfd07e53d869c8a8e1dc1f96996d78935ed53aaf43",
+    "sha256": "f256d5fd06639640a2b246c6f2989716bd9941b48ee9bd1efb47d548b4815999",
+    "json_sha256": "9b62694e1fcb2a75250b06533e33164b73323f09a9b14b871f5fdef8cb290d01",
+    "output": "damage.json",
+    "vectors": {
+      "f000": 466
+    },
+    "omitted_fields": [
+      "Table_0.f019"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "define.bin",
+    "schema": "define.schema",
+    "schema_sha256": "7bc1d1966a99f37c9c2eff00af900ff2ba9b0fafb908b9296bd2396605bf6581",
+    "sha256": "783959461ff504b4cf38a2f4ff090da72a23dbe648b5596f2e6fddcce62e4157",
+    "json_sha256": "9cc1171acd64953e83eb878d68f2460732104cedc2962da5cfd0d75d6bdecb35",
+    "output": "define.json",
+    "vectors": {
+      "f000": 124
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "diamond_cost.bin",
+    "schema": "diamond_cost.schema",
+    "schema_sha256": "a4426e3f6969b2da0a68a108599909d3dbe6721837431b9b211fd6aece214a6b",
+    "sha256": "3845ecec3f9a3a5f18f0208a0489916b1b6257f5b160b6a84fb7ee5b949827d1",
+    "json_sha256": "9ca85045d15062ba90f2a060e900b4e3ed095f60c277f6625456137d2154c042",
+    "output": "diamond_cost.json",
+    "vectors": {
+      "f000": 6
+    },
+    "omitted_fields": [
+      "f000.f002"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "drop.bin",
+    "schema": "drop.schema",
+    "schema_sha256": "0017bea6b84a6d50b62d3f924bce1d295fc9e8d76b5ff6b2307f86f546236d9b",
+    "sha256": "9a6f743c91f080b26ac4e73ea797d87029391a8b6cf50a6893495eff9cdb88de",
+    "json_sha256": "86233a5173767a3bca98220eca2179dde1a40209624c777fa2528388825a93e2",
+    "output": "drop.json",
+    "vectors": {
+      "drops": 1532
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "effect.bin",
+    "schema": "effect.schema",
+    "schema_sha256": "0e8d02981893542f1f9b227c1a363041e64c9ed9e92110fc4b521cf03cbf23fe",
+    "sha256": "9b97c50d4e4f40ddcd9f67dfc615bac29204ad70a15b42238725c159d6effd79",
+    "json_sha256": "7eb3e3c1caad710f19bffa0cae3eaa8027bc7c17635ece3d1eacfbd4c51befc0",
+    "output": "effect.json",
+    "vectors": {
+      "effects": 413
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "enemy.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "enemy_hidden_animation_part.bin",
+    "schema": "enemy_hidden_animation_part.schema",
+    "schema_sha256": "3e296e490760dfabdc3b43fe08255d6add16096b2ad4116703a832e4adf0283c",
+    "sha256": "fc9cccc72cee4ca19df7a88bda246eaad1c799e0f3b9b9dfe1632cf50b9ff1f2",
+    "json_sha256": "b3c8817e565c23d86b63a5bd214ad7c7fe56b80561692cddd418b55bfd569a95",
+    "output": "enemy_hidden_animation_part.json",
+    "vectors": {
+      "f000": 8
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "equipment.bin",
+    "schema": "equipment.schema",
+    "schema_sha256": "e40bf140e6e0fb862e1fe13b709083b1c7bf80b8b7f9defbc6a3b77855ed0e51",
+    "sha256": "749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb",
+    "json_sha256": "a458cba18ce5aab8fdbd42bdc0a155eaad523cd2b17c9353a746aacfcaaab945",
+    "output": "equipment.json",
+    "vectors": {
+      "equipments": 2810
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "equipment_evolve_price.bin",
+    "schema": "equipment_evolve_price.schema",
+    "schema_sha256": "8f52b54d465d0fa7d71d4a4aa0223d566fe1239f7a5c0efef576d70f9d9f9115",
+    "sha256": "ff62f449356b64e5040677773df3158934bba62df88db52fa792e9f98da788df",
+    "json_sha256": "012010ebda308e13105b88ff62c08f94508465894bbae847f773d428aee1b37e",
+    "output": "equipment_evolve_price.json",
+    "vectors": {
+      "equipment_evolve_prices": 4
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "equipment_max_level_rarity.bin",
+    "schema": "equipment_max_level_rarity.schema",
+    "schema_sha256": "f01b2fdb93adab74b724e8959c72d600ea2b1463d3c874a5b7fef7c70fa90b87",
+    "sha256": "14ec5ee27e34a2c8c9c0133d6135da1fa47c2e47a9ff24218cb0f8e3d5aaece2",
+    "json_sha256": "46cb38533e4c65acf0845eb7d91aaee9738da9f5678713707a2f00f062579639",
+    "output": "equipment_max_level_rarity.json",
+    "vectors": {
+      "equipment_max_rarities": 5
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "equipment_strengthen_campaign.bin",
+    "schema": "equipment_strengthen_campaign.schema",
+    "schema_sha256": "b261b91abcf60776f50cd04cc513bf72f854bfcc032e338e8e25ee0921155ab6",
+    "sha256": "55140cbf2401ffb3a1dbfcf0276a0cec6c74d041cc9c0ced08af8b28d0859faf",
+    "json_sha256": "bf8a9e722a15469e6a51ca5bd26819c5a94b1457c042a5d68fc70966225af1f0",
+    "output": "equipment_strengthen_campaign.json",
+    "vectors": {
+      "equipment_strengthen_campaigns": 1
+    },
+    "omitted_fields": [
+      "equipment_strengthen_campaign.f002",
+      "equipment_strengthen_campaign.f003"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "equipment_strengthen_item.bin",
+    "schema": "equipment_strengthen_item.schema",
+    "schema_sha256": "1a421bc90788196d1db7a7be55195eed236b22df7e95f7beeb97dc6143749b50",
+    "sha256": "cecf5d1cdcff8aa6aae2cfc66620a175d8a8dae2aa581f97101f00d6987a3d89",
+    "json_sha256": "16f3463abccb569ec5bb6718dcfd0c8d89825f87d1312041ecec8b8a09e09c8e",
+    "output": "equipment_strengthen_item.json",
+    "vectors": {
+      "equipment_strengthen_items": 35
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "equipment_strengthen_price.bin",
+    "schema": "equipment_strengthen_price.schema",
+    "schema_sha256": "69a9618f728d38dd8a3611eecaf5c6ed308923ea175e5504a91faf032dc0781b",
+    "sha256": "f69c111550cac44b62414ab9d4e620098be0b17c4cac95912f48bebbf8524381",
+    "json_sha256": "75dd86598d6da274569e6dbc8c5f7dad58064c2aa9bffeb76096b2b165582376",
+    "output": "equipment_strengthen_price.json",
+    "vectors": {
+      "equipment_strengthen_prices": 5
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event.bin",
+    "schema": "event.schema",
+    "schema_sha256": "f947fc6da58d7018c9825a23e4592c96a1120a555f2dadb117ce674ae26f39bd",
+    "sha256": "99751baab5b92c6437f659423e7b0ed27bfcabe5d3219eba1d92d71545337873",
+    "json_sha256": "7dcd6558102dc10e178c3e2b0e1a19a6d7b724f4741ab964ddcd1f1ad0dc3200",
+    "output": "event.json",
+    "vectors": {
+      "items": 835
+    },
+    "omitted_fields": [
+      "event.f012"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "event_enemy_break.bin",
+    "schema": "event_enemy_break.schema",
+    "schema_sha256": "af12a3e486521d16c561ff8b69d7d2561e4835bfd51a682691482d50525244b0",
+    "sha256": "f9c99b091e4a0bb66fa5181578e8fbd704d136ceef52cc5b56f1e9dd40ce6796",
+    "json_sha256": "17ae83bccac3b4d3f7e6161f7dd8f11e1f35313421197695fa71cf595771b662",
+    "output": "event_enemy_break.json",
+    "vectors": {
+      "event_enemy_breaks": 12
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_floor_reward.bin",
+    "schema": "event_floor_reward.schema",
+    "schema_sha256": "177b14001e297724ee4b23ad234645da2b749e354272f135830e0e042d4ffc90",
+    "sha256": "ae029a3bc327ed8e8211eb4200966edb72f98c0dd48c0acd1435bd08b0239352",
+    "json_sha256": "72c035ebdcd7fa63c144586d32cf4d56be1ffb88768ee205c5948a82c01af5a3",
+    "output": "event_floor_reward.json",
+    "vectors": {
+      "f000": 19
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_guild_dungeon_final_rank_reward.bin",
+    "schema": "event_guild_dungeon_final_rank_reward.schema",
+    "schema_sha256": "efb2a2bec3954f7f1e31bed0913bc5937ed33594f98f0717c3c928dc84ddac79",
+    "sha256": "6e4f42c2df05da6af533687abb3fc37faa9d5916dd2f831d68cf3b811e249034",
+    "json_sha256": "795353de358e46a826e1b4627495d1f0445e63c69605087b7845f3becfc7157f",
+    "output": "event_guild_dungeon_final_rank_reward.json",
+    "vectors": {
+      "event_guild_dungeon_final_rank_rewards": 2
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_guild_dungeon_rank_condition.bin",
+    "schema": "event_guild_dungeon_rank_condition.schema",
+    "schema_sha256": "e6dd6f5d43bc9985c2407b0b8868c0f10319fdff5f7c347b57f9544d5d51af51",
+    "sha256": "a409e89c9ebaad43156dabb779329c0951bb17d818ab4442cd6f20a7adf565e3",
+    "json_sha256": "8b0645f741c6552a43adbc6859e001962a278045502424e09db30a1a3f9b0b75",
+    "output": "event_guild_dungeon_rank_condition.json",
+    "vectors": {
+      "event_guild_dungeon_rank_conditions": 2
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_guild_score.bin",
+    "schema": "event_guild_score.schema",
+    "schema_sha256": "3160ea6522007f219cc7188f9935f68425ebd36893fd4081d570cb6c7b8b92a8",
+    "sha256": "691bc321375bb8608d9d3640a5a0f38cbd6f982c7d3b70724e67817d33825cb6",
+    "json_sha256": "e6b34c87b395790945d503c9cea91658c598d7079c329546977f93fbb63deca7",
+    "output": "event_guild_score.json",
+    "vectors": {
+      "f000": 32
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_intruder.bin",
+    "schema": "event_intruder.schema",
+    "schema_sha256": "2ef65f02de62ec5b75a30d7bdddb41203892b631e95ca2496cc8271f0b4b840f",
+    "sha256": "17f1d71605d5bc4e73f1b77cc576f50bb02dfe39635d780617363806d87dfe3c",
+    "json_sha256": "e2addff7d8f2c38f15a63536194cf324ce94adb0097811d3bc3571e5ddbeae00",
+    "output": "event_intruder.json",
+    "vectors": {
+      "event_intruders": 9
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_item.bin",
+    "schema": "event_item.schema",
+    "schema_sha256": "3497e8d60ca4fd490476851e1534371f039eba71a6b3be79b5378f4f4cc00c91",
+    "sha256": "dbc6f8c3121e9b8e52984e978be9c05937216bc9667d5a696a0c19d67f13da54",
+    "json_sha256": "e9a75575d60a9108d0d793886f5b71d5528c4b664340dada82eaf37a32064d89",
+    "output": "event_item.json",
+    "vectors": {
+      "items": 9
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_point_reward.bin",
+    "schema": "event_point_reward.schema",
+    "schema_sha256": "de03cd8374622356b73fc3097b55875dae3abf3ac54e4fd4ea63dd92119d5668",
+    "sha256": "fce6fcbacdb97fe9c8a1f6145d4e4bf86e68130647197fcdd02144e854179d34",
+    "json_sha256": "c1ac541036f4033e9de809bd13d80f8e941597a76142fd920b6b290af101ea42",
+    "output": "event_point_reward.json",
+    "vectors": {
+      "items": 256
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_pvp_rank_condition.bin",
+    "schema": "event_pvp_rank_condition.schema",
+    "schema_sha256": "4e9a3c0217595694ac0d196059bdbcdc97136d6a57457b31aa5e6d20c6d95308",
+    "sha256": "9a6ec89d1fd4a884d4519c0058e98b4b117ef5f9032445042d724ed2f870aae2",
+    "json_sha256": "9bf9396e52a1dc953e0dcb1e05870d08e70f4fd4d8c830d68f0fdb4da52f824b",
+    "output": "event_pvp_rank_condition.json",
+    "vectors": {
+      "event_pvp_rank_conditions": 4
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_pvp_rank_first_reach_reward.bin",
+    "schema": "event_pvp_rank_first_reach_reward.schema",
+    "schema_sha256": "ea4f8b26f2b8b08a9e86fd3c1ff5b80aa7ebf915ff0932213e3dc5240903717d",
+    "sha256": "8666d0806001bd6999fbb7ad015af50e7270c342622df39677c11f63595a9422",
+    "json_sha256": "ba7ef61d9073801953e2271c0e8bf340c11b5f43a742646e51404a5dcc0c5326",
+    "output": "event_pvp_rank_first_reach_reward.json",
+    "vectors": {
+      "event_pvp_rank_first_reach_rewards": 4
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_quest_2.bin",
+    "schema": "event_quest_2.schema",
+    "schema_sha256": "b19afd3d5656fdbebd7dddf5df57a4dcd82e3a98465976280dd46a4b864d74c8",
+    "sha256": "8dd51db8cc2c222992e270eb32485b1737a9623200e3cd6b3b4d17860c4b45c4",
+    "json_sha256": "4403b1064a69decf6a34af01cf3708eb239c191f1c68aa16ed5c1a7faa0a63d6",
+    "output": "event_quest_2.json",
+    "vectors": {
+      "items": 687
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_quest_bonus.bin",
+    "schema": "event_quest_bonus.schema",
+    "schema_sha256": "758e038517613b4d5313370039f62f65023d0941a6a84acb5b43e51be376c365",
+    "sha256": "fec6a9a173637d3a0c5e087239e3cb1f9aec6acc85db6b9222e4ab38cbb297dd",
+    "json_sha256": "7515f94aee478267effcd3b117a6c9a1234306cdd3301674be78d5d67aaaf0ba",
+    "output": "event_quest_bonus.json",
+    "vectors": {
+      "event_quest_bonuses": 17
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_quest_group.bin",
+    "schema": "event_quest_group.schema",
+    "schema_sha256": "2ab4f22493bb7e3efb7d75d454f9a1e86b5ef65653ab6169381502c6afc8c40b",
+    "sha256": "a773dbd2b55a487d2dccd111959e0c82b3e83ee259505609c77340d6a009c4f3",
+    "json_sha256": "0e74aa046b93f2b67db069be7f6394794e2d637f1631fe219c83f97d5b376ee6",
+    "output": "event_quest_group.json",
+    "vectors": {
+      "f000": 19
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_quest_intruder.bin",
+    "schema": "event_quest_intruder.schema",
+    "schema_sha256": "f566834114e793061b11bff1b46f3fe19ebaf0b0f79be13f2b33a283c0f2d8d2",
+    "sha256": "3d7d890b39fa0eb46c3777fd87b880eb8b129dfb94e9d7273b9cc1cb4b19d55c",
+    "json_sha256": "c1e9db9c71251408a89e751865f7f3362cfda83cdf5d9a2b2116a0d095d98964",
+    "output": "event_quest_intruder.json",
+    "vectors": {
+      "event_quest_intruders": 44
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_quest_score.bin",
+    "schema": "event_quest_score.schema",
+    "schema_sha256": "b5ed79dd1021f2849684177d64f5e1edfd0dce9e5d4875e808f4d1e828242218",
+    "sha256": "fa368c850e43757d488e033c8ff93b5b4b86f27790f2660253c04ed63f5ce10b",
+    "json_sha256": "87e7a745f7a9f8aef46d11952897c2869096591d697e2b592e873358bf33df2b",
+    "output": "event_quest_score.json",
+    "vectors": {
+      "items": 155
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_ranking_reward.bin",
+    "schema": "event_ranking_reward.schema",
+    "schema_sha256": "5cae74c65e3cb8ee7c530a64c47a4ad9aea10bbe6addc5551b9bd5bc71fc5f1d",
+    "sha256": "192ceee623558699d5e64450cf87eb2338657b25c2f556dec96e665d9abe53ed",
+    "json_sha256": "5a5e6007b67a46b5b2b837f385e9f307a4cb3a576ae165a51e14ec4ed4f57d78",
+    "output": "event_ranking_reward.json",
+    "vectors": {
+      "items": 137
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_score_reward.bin",
+    "schema": "event_score_reward.schema",
+    "schema_sha256": "174ab068f7cb225bcf498664f8650303019910e10bd70dcd813e30b4e7dc65d2",
+    "sha256": "245f8d91b7b5ff906183f1e1574e239487a92f33c8d7cd570221069357b5442f",
+    "json_sha256": "c0714085442c1eab309b478aeb8af6f2637983fef59e7522b726d7d671507b57",
+    "output": "event_score_reward.json",
+    "vectors": {
+      "items": 16
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "event_tab_text.bin",
+    "schema": "event_tab_text.schema",
+    "schema_sha256": "adb9bcfa8c344865a6f8777271e965d5bc5cb29438195586525ee83e295ab1a8",
+    "sha256": "fd8aee8676ef92ae6f71a7c066d14169104efc17e10f1134530d66a518fa9777",
+    "json_sha256": "1f9f322acac27ad4e7c1d929a6b00731a38f854cbcf6c696ded43d27a2551f89",
+    "output": "event_tab_text.json",
+    "vectors": {
+      "items": 542
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "exchange_necessary_item.bin",
+    "schema": "exchange_necessary_item.schema",
+    "schema_sha256": "be705db7f6c32e3a26388268be4662a86f5ccbfce083574e52e910fdd748bfec",
+    "sha256": "9e775828782876384c0f8615feda505621559ed9839c1ba7f740d4b633e9f5f3",
+    "json_sha256": "2a3bfd276047ab1a2423e31e48300040ab7298785e06f1983140ae29cc62a74c",
+    "output": "exchange_necessary_item.json",
+    "vectors": {
+      "f000": 197
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "fairy_type.bin",
+    "schema": "fairy_type.schema",
+    "schema_sha256": "e98fe42ead74897dc5cf841920775ad7908c52ce5277beb2e3c19f2951e8be1e",
+    "sha256": "397964f0e2273ba325556c6f4f6d0e9c690c186e80156942b081d209a73491ca",
+    "json_sha256": "d5131fecc8dba0239695b45c3b8c8e38357f033b9267a74d8c966243b4a8043f",
+    "output": "fairy_type.json",
+    "vectors": {
+      "type": 11
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "fixed_message.bin",
+    "schema": "fixed_message.schema",
+    "schema_sha256": "489984a34219f77980ee66d5c23754e2d60340a0836c92f635e131cdf26f12bf",
+    "sha256": "cbe173f6f19729fd54b381a6b04d3b3232d649dfd54c73cf011025fbf2f9af31",
+    "json_sha256": "5c37a143531b54378faa4895e193f2f8516c5dfc72ada359d77e959e2598d71f",
+    "output": "fixed_message.json",
+    "vectors": {
+      "f000": 7
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "guild_background.bin",
+    "schema": "guild_background.schema",
+    "schema_sha256": "d036657d18f32c207b6c58392218d3766205cc5a6a741e67b9cc1808988ce405",
+    "sha256": "34dbc168541b83c3ca03c37529fc33e7ba8ef2f2497cb945bdccf795107501e3",
+    "json_sha256": "64ce7ac0f31c43744ff6ac9d48d8fa4901ef4e2ced09bad8a8ff222ca5f9ade7",
+    "output": "guild_background.json",
+    "vectors": {
+      "f000": 10
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "guild_icon.bin",
+    "schema": "guild_icon.schema",
+    "schema_sha256": "27ff6d08c137cf4505021ac372759c6d956c6dee1f3db0bd77a6517cc2123ab1",
+    "sha256": "44c21b2a9ec63b1c7dcd69c368d52c56a23da32aef4b4a99c52d0e158d714c2f",
+    "json_sha256": "410dea43eca0c7f29f2215e2c689f40a0eb6042610ed855cbfe66a4f99b07b91",
+    "output": "guild_icon.json",
+    "vectors": {
+      "f000": 3
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "guild_item_effect.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "guild_landing.bin",
+    "schema": "guild_landing.schema",
+    "schema_sha256": "e7161a2eeee2b12ee071eeeeea8671ff4893204c0c7483d082336c18cbb4e6a2",
+    "sha256": "453c2d40b8d84f3fe36b23c609d4d56f47e11f5ec4a25063c8cb81b73c8db59c",
+    "json_sha256": "1c2dc8255c68c924fa3a1d67240e579cc09078b0223b1d3117b844a39831a110",
+    "output": "guild_landing.json",
+    "vectors": {
+      "f000": 4
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "guild_level.bin",
+    "schema": "guild_level.schema",
+    "schema_sha256": "50cc2550be646c0159db26b659649d9bd6eaed76f6cdafbd072d63a94925becf",
+    "sha256": "9d8af49cf9ec1fe15006920fc30cb2a6f416329ca7093a1254c977fc59e21f6e",
+    "json_sha256": "01c5f3596c011f367a70adb1a7306baf375d2d6994679ac2a2a767acee8708e9",
+    "output": "guild_level.json",
+    "vectors": {
+      "f000": 1
+    },
+    "omitted_fields": [
+      "Table_0.f002"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "guild_shop.bin",
+    "schema": "guild_shop.schema",
+    "schema_sha256": "d4ae5f23fc320f05eaa6f002e7e65cc6db36cf7e4c144b26003892832525e3b0",
+    "sha256": "0a192c85e32821452170df04f1ddeb84ee40b8b45b145bfcf01c0cb311304aaf",
+    "json_sha256": "a54f2fe14cfb1f7ef0a5fd09d6b2e597e173e4f6be36c76bbc4abff6895dc5c5",
+    "output": "guild_shop.json",
+    "vectors": {
+      "f000": 9
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "how_to_play.bin",
+    "schema": "how_to_play.schema",
+    "schema_sha256": "d7c184b9d8f7db1e7d1ac1bbd57861f57c5c6b45577ccbdb7f7659364b30ccc7",
+    "sha256": "be05866269014109484f786ee9fc9987e2436be273a1f662c9026ca8aed2676e",
+    "json_sha256": "f89dce024144d188ea91fce6bc368b0b4c19581db159b2da1d2303b842db4d51",
+    "output": "how_to_play.json",
+    "vectors": {
+      "f000": 17
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "infinity_used_ids.bin",
+    "schema": "infinity_used_ids.schema",
+    "schema_sha256": "229b3478c1251acc142685870fcabcd1417add83c7913abbf52ef7955d9ee94e",
+    "sha256": "8fb43e22d2f11d13733f5ef390ab7ba1a236c96f31f59cd6fd214de67db02cce",
+    "json_sha256": "26609bfec6e1bb7b7a4e085fc9e1430788ecfb5894fe54e3679a3233d3f5a6d2",
+    "output": "infinity_used_ids.json",
+    "vectors": {
+      "items": 18433
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "instant_item.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "item.bin",
+    "schema": "item.schema",
+    "schema_sha256": "d2408a19f0814f12eb541481d1a55714fe2e5aaa395fd4a523b7510f05a05373",
+    "sha256": "8f6bdcdf0a1862e0348ab60dbbe2280853523b29803a6b2429a1ccf970a395e9",
+    "json_sha256": "f6630fb2947acf9a0022e32ad21fb338a869cc8a5e07de4de2b6b55da035447d",
+    "output": "item.json",
+    "vectors": {
+      "items": 735
+    },
+    "omitted_fields": [
+      "item.f003",
+      "item.f007"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "item_type.bin",
+    "schema": "item_type.schema",
+    "schema_sha256": "6989d650a48a1e793336972d367ea7117846f47019ade1c80759fe8ef687692c",
+    "sha256": "1105bfb10416eb9edd6f228d3954d05a7918cef47e93babe1954b77bfdff1739",
+    "json_sha256": "72689d59c3ac6f71930e56bd8ed2f73dee18c671bdd6256f1b8950cdbd41bf65",
+    "output": "item_type.json",
+    "vectors": {
+      "item_types": 29
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "localization_error.bin",
+    "schema": "localization_error.schema",
+    "schema_sha256": "aa3353c633ef7bbeb2f39129c954963141dffef7afb9c8dc101ec015e429b399",
+    "sha256": "4da7d8134dd4a10bcda50d76c4e1ad7c33316fcc49d63b836c3935dd1e37e6ca",
+    "json_sha256": "cee2cdcb8d13012f646ae4599477dfc82504051037a36f43005cd926d0e9dd63",
+    "output": "localization_error.json",
+    "vectors": {
+      "error": 231
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "localization_info.bin",
+    "schema": "localization_info.schema",
+    "schema_sha256": "d4276febcc49a406904918a64166798c5ee193776332b53e7330f9e4d466fb64",
+    "sha256": "c8371e309aa994762ca3951279555862439aae1d29ea7928e6e7bbe023f81758",
+    "json_sha256": "88229750b6caeb04fb17593eedde9b9fdae13889311b1fa32b205168062ba8ed",
+    "output": "localization_info.json",
+    "vectors": {
+      "info": 1038
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "menu_other.bin",
+    "schema": "menu_other.schema",
+    "schema_sha256": "f7f6402e863723c815f83974259cfda8ba4f71745ce24550db3eb13aaf6a87e4",
+    "sha256": "70804c0a1378c4ab231e610b35c0807bccd51aab2170fa673c8cbc8a4b8fba8b",
+    "json_sha256": "f93af75d943e8d2f83c630044fa3c9d959a1725b7f3f4c874c45cd074d8a2f1a",
+    "output": "menu_other.json",
+    "vectors": {
+      "f000": 5
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "mission.bin",
+    "schema": "mission.schema",
+    "schema_sha256": "8297e538e0fc6dd1e2f1b31f63d6a66cbaeaca5ea40302d0e5b5cfd914f8ff6d",
+    "sha256": "0b9757215e94723f1fcec980bccee5dc4ee5b913f3e27b7a4305f6e93802281a",
+    "json_sha256": "4116950e86a16113a40fbae11c458e3d36685da0e8ff1423f646d4bebe82753d",
+    "output": "mission.json",
+    "vectors": {
+      "missions": 6844
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "mission_category.bin",
+    "schema": "mission_category.schema",
+    "schema_sha256": "4540b45f33a5ab64cc3439352bd1689a182257ea5ac80652d57ef41ce35ad636",
+    "sha256": "0b58e5c1da856b7abf16349e51a15d6302241d66d1831f3fc07e20eee22b9113",
+    "json_sha256": "cc77a46e139b0a31ce2ecc08d9baae1f743422bee1a5de41cac4591907a2620e",
+    "output": "mission_category.json",
+    "vectors": {
+      "categories": 182
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "obstacle.bin",
+    "schema": "obstacle.schema",
+    "schema_sha256": "04a18c310eb4ee2d545bbce1e31d564dc42f21b01ba5b7ed19df61efc2b756fa",
+    "sha256": "eff92c751c1d8ea0441dfa778e838ef80daa3ea57cdc122d66e7bae51dc613d7",
+    "json_sha256": "a91ea865a5e85548d24b39c735b6c4b9b91ee278fe08d55904b8c336ad548152",
+    "output": "obstacle.json",
+    "vectors": {
+      "f000": 6
+    },
+    "omitted_fields": [
+      "animations.f001",
+      "frame_sets.f002"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "passive_skill.bin",
+    "schema": "passive_skill.schema",
+    "schema_sha256": "4b6ab845348afd83805d6c727bf8c7cfe898e876e86bc6fd761d8bd236c6f562",
+    "sha256": "40d02307ecfeb15ceeff0dc02e0db275a50dcbb0cd6c0fe5643010961448af93",
+    "json_sha256": "7c7832aee8d751c70946bd80ca6e039e84fe5116938259d41d11bf565573e4e2",
+    "output": "passive_skill.json",
+    "vectors": {
+      "passive_skills": 1435
+    },
+    "omitted_fields": [
+      "Table_1.f001",
+      "Table_1.f002",
+      "Table_1.f003",
+      "Table_1.f004",
+      "Table_1.f005",
+      "Table_2.f005",
+      "Table_2.f010",
+      "Table_3.f002",
+      "Table_4.f004",
+      "Table_4.f005"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "preload_announcement_policy.bin",
+    "status": "unsupported_container",
+    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+  },
+  {
+    "source": "preload_localization_error.bin",
+    "status": "unsupported_container",
+    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+  },
+  {
+    "source": "preload_localization_info.bin",
+    "status": "unsupported_container",
+    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+  },
+  {
+    "source": "preload_se.bin",
+    "status": "unsupported_container",
+    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+  },
+  {
+    "source": "preload_special_pattern.bin",
+    "status": "unsupported_container",
+    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+  },
+  {
+    "source": "preload_ui_file.bin",
+    "status": "unsupported_container",
+    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+  },
+  {
+    "source": "preload_ui_text.bin",
+    "status": "unsupported_container",
+    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+  },
+  {
+    "source": "priority_table.bin",
+    "schema": "priority_table.schema",
+    "schema_sha256": "79e3f60b6bc0ed6f9f682e8e5a1212af29b938fcc259f9a153c0b4e12864666a",
+    "sha256": "a028ed4e2e7923bfa885f2af12ffbe759d53b21167691abcfcf916bfafc7bd4c",
+    "json_sha256": "667fcad35906430371f5e62c6127f321c9c222473278947c0cfc5689c0025d7e",
+    "output": "priority_table.json",
+    "vectors": {
+      "f000": 4
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "quest.bin",
+    "schema": "quest.schema",
+    "schema_sha256": "baf70b9924151d5acc10b940e4f8badd7be83bc8229c4ac317efd7177d072841",
+    "sha256": "c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b",
+    "json_sha256": "d093e23f57a13a9f7817ee3a1c6e7f80ebf159ee714302fe00a67bffba4208da",
+    "output": "quest.json",
+    "vectors": {
+      "items": 6096,
+      "ordered_items": 517
+    },
+    "omitted_fields": [
+      "quest.f011",
+      "quest.f015",
+      "quest.f017"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "quest_appearance.bin",
+    "schema": "quest_appearance.schema",
+    "schema_sha256": "7e6663d0c8c40f4d3db70b93d66c2b5212c6c745b216b8a8d3304085902cc078",
+    "sha256": "9153a827c6c3acf0fd02f45e25316c00096950016909e55bfc1c75dc8ae5aa00",
+    "json_sha256": "d4a16e93aa264c30093522e525321630614b3366356b4de38d1a18902020e048",
+    "output": "quest_appearance.json",
+    "vectors": {
+      "items": 4936
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "quest_bonus_campaign.bin",
+    "schema": "quest_bonus_campaign.schema",
+    "schema_sha256": "9d3e25df2dabe2cc9bbbe3e664fb09d4694d5c4b8269d587023d599195df9033",
+    "sha256": "0dc6a1ac48e5d13307027fed8c90c630db6b1aa593e9525d276c1e17542a2009",
+    "json_sha256": "1ae16e589730a7276ba8ddcb3e03ef390ac9d3f64e272ed7de36fddb3d7e94aa",
+    "output": "quest_bonus_campaign.json",
+    "vectors": {
+      "quest_bonus_campaigns": 4098
+    },
+    "omitted_fields": [
+      "quest_bonus_campaign.f002"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "quest_condition.bin",
+    "schema": "quest_condition.schema",
+    "schema_sha256": "1cb1524d74b6bb73cbfe5b17a90349798b09b1e33b6d2cf3d620f40ebbe3d26f",
+    "sha256": "184cc944401c825b98648190804634456c37bc99ef325a45b0fe34464f90b409",
+    "json_sha256": "d8f8724aad7ee042a896790ea5f7e102830d655752169759d2832d0156c51998",
+    "output": "quest_condition.json",
+    "vectors": {
+      "quest_conditions": 214
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "quest_failed_condition.bin",
+    "schema": "quest_failed_condition.schema",
+    "schema_sha256": "25b603ed19a6178a735005b9909785022a7f26449f867ef7a524bdbdcf69d59e",
+    "sha256": "7a9c3983e2bcffb2b8394dda91c7a1be53555a3dd0c0e5c5a12deac9ecf6f466",
+    "json_sha256": "6cf4a0af91e3e991f3cbae4d2d391a939419da6d412cb1cb008e5f7a91633783",
+    "output": "quest_failed_condition.json",
+    "vectors": {
+      "f000": 23
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "quest_level.bin",
+    "schema": "quest_level.schema",
+    "schema_sha256": "f95932868fcbb80cde363ba4687de7776ea82a3f6c5db8eb7fc4d14cccaf59f6",
+    "sha256": "a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc",
+    "json_sha256": "50a961bea799b4b5956e094c1b9647e355080e4ed91b8a3480e64350d74349ef",
+    "output": "quest_level.json",
+    "vectors": {
+      "items": 6437
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "raid_grade.bin",
+    "schema": "raid_grade.schema",
+    "schema_sha256": "aa2cd8201beed62ee4698b38ecf90e0ff5a3b9e8b0f427eab6427fc147ab0302",
+    "sha256": "3290c0d124890bce7439637183ee9d19a0968ccc18864db5fc53f52f49177d73",
+    "json_sha256": "4bae0c7dda83c2b005a49a161f58c9ea91539a0434ed48db97d97192a866eb89",
+    "output": "raid_grade.json",
+    "vectors": {
+      "f000": 5
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "reason.bin",
+    "schema": "reason.schema",
+    "schema_sha256": "932e1c0d9f5649a908f1f023fa4253b0d920c7ec8ac6f69a0d8a9809970fe60b",
+    "sha256": "639cba02244f02966e91a7f23d48d5dfc67e7a6ef3463028494a40e360451be5",
+    "json_sha256": "71e9a35888eefe948415c3968e940dd98f462868e62c1643bcc7e0d348996ff6",
+    "output": "reason.json",
+    "vectors": {
+      "reasons": 143
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "reward_box.bin",
+    "schema": "reward_box.schema",
+    "schema_sha256": "a34559206fecd1ae6a624f73b1be40c0efb0a7eb9f7d8250823d34cd41fafedb",
+    "sha256": "0e775803592e62c4674aff2cd1df3f198f3a8580a3478dc665108153b6fa27c6",
+    "json_sha256": "399f72588be619ab053a0c83d1a0fda27057e113389bb58132b23527c6458626",
+    "output": "reward_box.json",
+    "vectors": {
+      "reward_boxes": 81
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "reward_box_content.bin",
+    "schema": "reward_box_content.schema",
+    "schema_sha256": "7f5959c345e64b2aa6b259f50239ea8682694eacd881f6e54844b6bf2564e7db",
+    "sha256": "a7d313fbb339fc3c754adba3c0c9b6f222fa0a174f7cd7d0ae5c4dfedf474e91",
+    "json_sha256": "1c5a67728ed243536224c0d440cd049b5191bf94cd8632abacb3c767cdd2cb74",
+    "output": "reward_box_content.json",
+    "vectors": {
+      "reward_box_contents": 657
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "reward_content.bin",
+    "schema": "reward_content.schema",
+    "schema_sha256": "4e09a91dc0f503e99c32adc94891d1f3b5e33eb574243eb2df8e9b4a2333965d",
+    "sha256": "16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf",
+    "json_sha256": "1c3083c01a1536cde09cb344829cb1bb1d9c007d7b8652bca823f374422006bd",
+    "output": "reward_content.json",
+    "vectors": {
+      "items": 15616
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "reward_group.bin",
+    "schema": "reward_group.schema",
+    "schema_sha256": "29864cd73271d92fa93efb1536ef2657db4ec5cd9fc5bf51b8d1dfaaa1686df3",
+    "sha256": "b47ca49b36457395adf889dae136ee5b6d63a47601e9cc55a753ecc04e3b2c50",
+    "json_sha256": "0976ccb22a574cdf6899e54c465df47a2b629c8bce929f6f01725fd2471d3b5a",
+    "output": "reward_group.json",
+    "vectors": {
+      "items": 15616
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "se.bin",
+    "schema": "se.schema",
+    "schema_sha256": "1074589d17d9c3fa621dd377871d5c51f98c90379a43842939a82bb85a64486f",
+    "sha256": "e895c66f1f8fa4b4f58ed911934c32d21f961d4664d256e24676464e8580f68f",
+    "json_sha256": "2737cf235eb4cbec3476c136d0f7ead14553d2f223ce2a39300b0c8e97376016",
+    "output": "se.json",
+    "vectors": {
+      "sounds": 946
+    },
+    "omitted_fields": [
+      "sound.f003",
+      "sound.f007",
+      "sound.f010",
+      "sound.f011"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "se_map.bin",
+    "schema": "se_map.schema",
+    "schema_sha256": "06811d30688e7803db91b5f0675c07bcdd26752b9344c9494d4e1a850ef74ac3",
+    "sha256": "973c815d33711c1195480f8628df601a9002b0234fc21744e83bf97db7da0afc",
+    "json_sha256": "59c0b011be389f463f116cac92b119f6013a154f6a1b039b7c80110ceb898d6f",
+    "output": "se_map.json",
+    "vectors": {
+      "sounds_map": 19
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "sheet_table.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "slot_skill.bin",
+    "schema": "slot_skill.schema",
+    "schema_sha256": "ac62a0c535e1e16f5722079e5922cc4c011f57f5d0ecd2f0a7c87e28e85eb78b",
+    "sha256": "e9c9eb30607d4d0762aa248cfa65b1c8993653fa66be38d1e00b728a425a2b39",
+    "json_sha256": "507b732b3df1b0eab9775cc4e5481cb39f9d6e84c21b24c8dffb640c0671d416",
+    "output": "slot_skill.json",
+    "vectors": {
+      "items": 1256
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "special_assist_call_count.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "special_attack.bin",
+    "schema": "special_attack.schema",
+    "schema_sha256": "4dadb2dad204ed8a6776e456300df46892e8a4119ce4a24806bf73495b531783",
+    "sha256": "13fa8623eaf84e38e37bd323bfa5099d5181b09fafbb54cdbeecaf775c704b0d",
+    "json_sha256": "09579d1953eba91ee554fd000d64dd3f1984e25726670349f23f5ce3534cdbcc",
+    "output": "special_attack.json",
+    "vectors": {
+      "items": 169
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "special_skill.bin",
+    "schema": "special_skill.schema",
+    "schema_sha256": "99b7cb527449ab79ded2c7916470e2d71b8267bf59e8e670fd92b5c1b2c62d94",
+    "sha256": "0de4b55fe9f9cda1f5f7237489e023fb636470e7443fc2b7cc015eb1181a8d5c",
+    "json_sha256": "7469877ff678a2792d59f65eaa79071428ef9881b6c6058ba0433739e4837bca",
+    "output": "special_skill.json",
+    "vectors": {
+      "f000": 6
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "spread_sheet.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "stage.bin",
+    "status": "error",
+    "error": "Out of bounds: offset=1910308, size=1310732, file=1910620"
+  },
+  {
+    "source": "stage_clear_condition.bin",
+    "schema": "stage_clear_condition.schema",
+    "schema_sha256": "9b1f588a894412e96113a08369bf4e6d042e1f8f4eaded31a616609f5b465244",
+    "sha256": "15159e0cf8139e7af76ee4cd17ad4ea1992094b43a23bd004cf8df419d63e0a0",
+    "json_sha256": "02fab7a0637d5fd6926c87cfdb6608fcea6588df138ac15c51c30019e3e7f96d",
+    "output": "stage_clear_condition.json",
+    "vectors": {
+      "f000": 22
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "stage_story.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "story.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "tips_blacksmith.bin",
+    "schema": "tips_blacksmith.schema",
+    "schema_sha256": "0d87b11bc89aa3710ab017172e546693081b5e935df38536cdb8161bc58cc1ac",
+    "sha256": "0895771f3b7500d9d6635312297efac9ed572a3a663af2c067f475549919e946",
+    "json_sha256": "810f9cc8b32ab26076726a82e62b5bf170a6084b6edb6cd529c5adeda63ad3e2",
+    "output": "tips_blacksmith.json",
+    "vectors": {
+      "f000": 3
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "tips_character_lottery.bin",
+    "schema": "tips_character_lottery.schema",
+    "schema_sha256": "53d6ce8320195d7fcb6042dbd22ff31d0a1414ed430622dae298334f7b8739ff",
+    "sha256": "31fb4c64cf9146d47e33d324a69d8e969143e8d54a92cc154be429787e041682",
+    "json_sha256": "1ea91b2b253484aad9d69f4921d1a8354530eb2db737ba35c67a4a533d6581e9",
+    "output": "tips_character_lottery.json",
+    "vectors": {
+      "f000": 2
+    },
+    "omitted_fields": [
+      "f000.f004",
+      "f000.f005"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "tips_download.bin",
+    "schema": "tips_download.schema",
+    "schema_sha256": "82ac493d1d44e1f181026d4bc20459945c571c09e4f03e2cb88f32a14b7a1f2c",
+    "sha256": "659f40744748abfc66b5ba539ff1ab587674490d659bf04a245d4f89379060e3",
+    "json_sha256": "36e4bd82e0b4a6edfec4ca349a6e3cc7616aa11402d547abafb5bdf41a2da8a4",
+    "output": "tips_download.json",
+    "vectors": {
+      "download_tips": 8
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "tips_equipment_lottery.bin",
+    "schema": "tips_equipment_lottery.schema",
+    "schema_sha256": "53d6ce8320195d7fcb6042dbd22ff31d0a1414ed430622dae298334f7b8739ff",
+    "sha256": "92a5904fad9175a8a6f27e5cb5de9a58b9f4547923458fd3466b514006aca38e",
+    "json_sha256": "eb52f50ad8d4f683591b08b7625244f5f391ba994dcee069cb455a775466d5c9",
+    "output": "tips_equipment_lottery.json",
+    "vectors": {
+      "f000": 2
+    },
+    "omitted_fields": [
+      "f000.f004",
+      "f000.f005"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "tips_loading.bin",
+    "schema": "tips_loading.schema",
+    "schema_sha256": "9722609c62e562b264e78bc907b2c8115bfcf5ae7aba44e66df3206eec232207",
+    "sha256": "bf9054eb140c5cbb6973ede4bbfd6229e8ccded6ea0d99f7216a31d8c3dacbda",
+    "json_sha256": "a04c7d776571b99a6a6301fcbf9663cd2ca8873c72a8a648972af30bca196163",
+    "output": "tips_loading.json",
+    "vectors": {
+      "loading_tips": 1
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "tips_quest.bin",
+    "schema": "tips_quest.schema",
+    "schema_sha256": "cb2654bd2ec07df780ed62fe4bc333c4d628521fb2847e4a7c7f9df7b3db5a8c",
+    "sha256": "6a44d41c868403a1e1a7da023acac65267a54d6e7f9fce501fc801fa7c6fe292",
+    "json_sha256": "31b31f3c9a95f503e99953f83b4aee105e5f233169f1707ad164f25f4a01e175",
+    "output": "tips_quest.json",
+    "vectors": {
+      "quest_tips": 19
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "title.bin",
+    "schema": "title.schema",
+    "schema_sha256": "4591342c9c710600c2bbcf9bc8bf707a328f645bff5930edca504e87d9128cae",
+    "sha256": "516a7ee75949aef540d1b2932ce195463b6f6ed9b15fd67548895cce3889e223",
+    "json_sha256": "2eaefa9a54e81e1ba9905ceb5d5790a61ff4f52f1b6ba7b30357e80564e0a243",
+    "output": "title.json",
+    "vectors": {
+      "items": 1504
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "title_mask_color.bin",
+    "schema": "title_mask_color.schema",
+    "schema_sha256": "a0c47809ddd70575472f15f3fac42d07c53034b7fe2f21986b0879d2dc298290",
+    "sha256": "07489994900f5189235082f3cb6a8877fb4b4fb5250a6cc243760f1e4dd7b765",
+    "json_sha256": "098f337c0512b0e1e7b510045843452b3e1929c2270ab90662b9c0098070d1f8",
+    "output": "title_mask_color.json",
+    "vectors": {
+      "title_mask_colors": 9
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "tower.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "tower_floor.bin",
+    "status": "missing_schema"
+  },
+  {
+    "source": "town_background.bin",
+    "schema": "town_background.schema",
+    "schema_sha256": "e30c9a2690c56dd0d90cab605e8542f4c6291007f6b99c6d41de84617d3d3a32",
+    "sha256": "88770c9aba75d696d0ecc7549ea040231af252ad738fd2826e253b9dd193994c",
+    "json_sha256": "11fa6e8dce7c6417053136501068383688121e4ed8f30f51e2a4b50892c6dc50",
+    "output": "town_background.json",
+    "vectors": {
+      "town_backgrounds": 49
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "town_object.bin",
+    "schema": "town_object.schema",
+    "schema_sha256": "9fd6645a71bbe3998650f9ca8843c956681e9acac06b465bacfd1d7c14253288",
+    "sha256": "c2fbce7f8579699d1d538cccfd85dab92f28a4530b3da65b2e7a528fda3889cf",
+    "json_sha256": "a80a607303e3d5060f486769a4845bcd18a7076524adfa9acea3416c5fdcdcde",
+    "output": "town_object.json",
+    "vectors": {
+      "town_objects": 2
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "town_object_button.bin",
+    "schema": "town_object_button.schema",
+    "schema_sha256": "d49eabc84e5cd613a14b5050fcb531e779ad635f68e0cd8b9d39feb3e6f6bcf2",
+    "sha256": "1e22eebafbe199fa2d955c385151fca7c2cd33c8b0cd10f39c3a0d08473385d8",
+    "json_sha256": "7bfe922bbe87e6d6c0afe2565796d86b10be2330922ae89c8d2f429afe5aa079",
+    "output": "town_object_button.json",
+    "vectors": {
+      "town_object_buttons": 8
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "town_object_pattern.bin",
+    "schema": "town_object_pattern.schema",
+    "schema_sha256": "2eb53046902728514a9f19de152e7920d63dbee3970b574a12fd35b5302654c6",
+    "sha256": "dbec63ce3f3bea557c083b731f0a27b084ed5efa9b7838b098454f551db3430c",
+    "json_sha256": "4bde109721fe4ff8b9e1c9c632d32e51ed68a290b106e9bc8a10ec1ce963add4",
+    "output": "town_object_pattern.json",
+    "vectors": {
+      "town_object_patterns": 2
+    },
+    "omitted_fields": [
+      "pattern_data.f006",
+      "pattern_data.f007"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "town_opening.bin",
+    "schema": "town_opening.schema",
+    "schema_sha256": "bca227a5cc45e36a3fd532fab0a07f047cb2c47606353d9b4a091a7816bf3424",
+    "sha256": "64943cc84eebedf8b45640a4f75bcb615fcf91f01fdadf2db6cf63cfff7e52f7",
+    "json_sha256": "f70db321c609679684928dfe36d9d3c91741b51a7f777f474b28c216ad65a7d1",
+    "output": "town_opening.json",
+    "vectors": {
+      "town_openings": 21
+    },
+    "omitted_fields": [
+      "town_opening.f005"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "tutorial_battle_cutin.bin",
+    "schema": "tutorial_battle_cutin.schema",
+    "schema_sha256": "a94b756c967a09d0bd453252baa0fbd2fb5f8dd78e79c24f0c48f10d15757b71",
+    "sha256": "a2077951151c731fb00c856f32d7db8a3c263cf0751a2f919e1019c5da74912a",
+    "json_sha256": "4546785f0d60062b3caef2797993ad64392542fcb1b9673dff213a4d835e9b48",
+    "output": "tutorial_battle_cutin.json",
+    "vectors": {
+      "tutorial_battle_cutins": 12
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "tutorial_navigation.bin",
+    "schema": "tutorial_navigation.schema",
+    "schema_sha256": "ff7353294b444aa374bfa9dc4b6dd20fba0256cab3588ef77a72f627d4b80ddc",
+    "sha256": "e17655c3338d3e63fe50406a0d459ff32251f1a14d98eb9afc6a749fa6b1cff4",
+    "json_sha256": "6823c4d5b9c144ad06ad5cb93a871631ef299ccce245c542b7183527ea7f86fe",
+    "output": "tutorial_navigation.json",
+    "vectors": {
+      "f000": 1
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "tutorial_release.bin",
+    "schema": "tutorial_release.schema",
+    "schema_sha256": "02c7e827479acb1a4778cf7c7737cf18c3c7cba6aab5b249946fae8a972a18b5",
+    "sha256": "354a545fd8a4e731e78b08c7e83aa070d0f66f4ca7f71338e8e657ec497a3439",
+    "json_sha256": "40a368e43301a2391421acc572a573d6d0338171cc2ee3f911d1e7a4775baa96",
+    "output": "tutorial_release.json",
+    "vectors": {
+      "tutorial_releases": 18
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "ui_file.bin",
+    "schema": "ui_file.schema",
+    "schema_sha256": "74d857a81e20bce9eddc219bb7fb5af08392603037ea961353a124d58bc2b029",
+    "sha256": "5b86f04d67d36d0b3bb16cef69d667d69cc45020a6997c9b4cb798481d56c9f6",
+    "json_sha256": "6a530d8775304e6b39ef601b1a8d5c90f8e8dfd1b936211c9676d678fb7b7725",
+    "output": "ui_file.json",
+    "vectors": {
+      "ui_files": 461
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "ui_text.bin",
+    "schema": "ui_text.schema",
+    "schema_sha256": "ee2a6e73c441c6a13cd7b90e2e0b49f5f2cc1ac64c782ce425403d4603fcc7f0",
+    "sha256": "27039bfe59bd30d15f04a920bb4ae1399276e700e1e1259122f817208863e03a",
+    "json_sha256": "6035912954387c9f68450928608e7e0150ccfa1f2dd418d3a3b3d0deca566019",
+    "output": "ui_text.json",
+    "vectors": {
+      "ui_texts": 255
+    },
+    "omitted_fields": [
+      "data.f000"
+    ],
+    "status": "decoded"
+  },
+  {
+    "source": "unit.bin",
+    "status": "error",
+    "error": "Out of bounds: offset=6621234, size=1, file=67592"
+  },
+  {
+    "source": "unit_animation_name.bin",
+    "schema": "unit_animation_name.schema",
+    "schema_sha256": "5e33b5caaa8fed03d1bbcea7969f8c0852d602ae0d8531c48ea290f7b34a1989",
+    "sha256": "72fee9a9ba3a8f3b4abe67203a44045d7001447ad33f317b0deb68ebba53d76d",
+    "json_sha256": "bafc1ccb2341de944f8ce00d7771cb7bce2aeb319df3e3fa3a1e5090912b2555",
+    "output": "unit_animation_name.json",
+    "vectors": {
+      "unit_animations": 197
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "voice.bin",
+    "schema": "voice.schema",
+    "schema_sha256": "a9c92b228e98f88daf58132309960fa2763bf38b52bedb8b0b5efbce45bb1bbe",
+    "sha256": "eff3407e644b54023b81f68734835e5f03fdb18a7d1b971ef4af34de7d18648e",
+    "json_sha256": "c162575d8e846d533ca4de025fd3aa2cd889227bcabcc81809af6ba689c81d66",
+    "output": "voice.json",
+    "vectors": {
+      "voices": 8553
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "world.bin",
+    "schema": "world.schema",
+    "schema_sha256": "04e2545be0b7aa300765003741bb560e7489b72c085c347bad254e7d8c7879cc",
+    "sha256": "c75d5ddd6ed6e18588d70521c23737c5d7345446f12a38f08c94add5e32c103b",
+    "json_sha256": "aaa04a6ea9bd063bbafbb2019374bcd002c3a6fe144780a5372ca37102361edd",
+    "output": "world.json",
+    "vectors": {
+      "worlds": 5
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  },
+  {
+    "source": "world_type.bin",
+    "schema": "world_type.schema",
+    "schema_sha256": "c57e843c3f42239d8c1f036f382c0b242fa3161cf2b9e592b9b2f3f100d735e2",
+    "sha256": "2302b721528e5c63a1bfb1686e3213068acb82ed8906ef43ac713797381335cd",
+    "json_sha256": "e400528e925a25c20cd3ed77eead22051f75f43361d79961c03a8d46799a972e",
+    "output": "world_type.json",
+    "vectors": {
+      "types": 17
+    },
+    "omitted_fields": [],
+    "status": "decoded"
+  }
+]

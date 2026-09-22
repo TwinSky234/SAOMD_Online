@@ -1,0 +1,169 @@
+import concurrent.futures
+import json
+import os
+from pathlib import Path
+import uuid
+import pytest
+from fastapi.testclient import TestClient
+from psycopg.types.json import Jsonb
+from backend.app import app
+from backend.db import connect
+from backend.manage import create_player,credit,init_db,import_assets
+
+@pytest.fixture()
+def setup(monkeypatch):
+    url=os.environ.get('TEST_DATABASE_URL')
+    if not url:pytest.skip('Set TEST_DATABASE_URL to a disposable PostgreSQL database')
+    if os.environ.get('ALLOW_TEST_DB_RESET')!='1':pytest.fail('Tests reset the saomd schema: set ALLOW_TEST_DB_RESET=1 for a disposable DB only')
+    monkeypatch.setenv('DATABASE_URL',url)
+    init_db()
+    with connect() as db:
+        db.execute('TRUNCATE saomd.asset_sources,saomd.players,saomd.banners,saomd.ranking_events CASCADE')
+        db.execute("INSERT INTO saomd.asset_sources VALUES('test','a','b','c','{}',now())")
+        db.execute("INSERT INTO saomd.characters(id,name,rarity,source_name) VALUES(1,'Kirito',4,'test'),(2,'Asuna',4,'test')")
+        db.execute("INSERT INTO saomd.quests(id,name,source_name,payload) VALUES(1,'Test quest','test','{}')")
+        db.execute("INSERT INTO saomd.banners(id,name,cost,rules_note) VALUES('test','Test scout',25,'Test only')")
+        db.execute("INSERT INTO saomd.banner_pool VALUES('test',1,1),('test',2,1)")
+        db.execute("INSERT INTO saomd.ranking_events(id,name,score_cap,max_duration_ms,rules_note) VALUES('solo','Test event',1000,100000,'Test only')")
+    p=create_player('Tester',500)
+    client=TestClient(app,headers={'Authorization':'Bearer '+p['token']})
+    return client,p
+
+def request(count=10,key='draw-00001'):
+    return {'banner_id':'test','count':count,'request_key':key}
+
+def test_auth_and_input_validation(setup):
+    c,p=setup
+    assert TestClient(app).get('/v1/me').status_code==401
+    assert c.get('/v1/me',headers={'Authorization':'Bearer wrong'}).status_code==401
+    assert c.post('/v1/gacha/draw',json=request(count=9)).status_code==422
+    assert c.post('/v1/gacha/draw',json=dict(request(),cost=0)).status_code==422
+    assert c.get('/v1/catalog/characters?limit=10000').status_code==422
+
+def test_draw_persistence_and_idempotency(setup):
+    c,p=setup
+    first=c.post('/v1/gacha/draw',json=request());assert first.status_code==200,first.text
+    response=first.json();assert len(response['results'])==10 and response['balance']==250
+    assert c.post('/v1/gacha/draw',json=request()).json()==response
+    assert c.post('/v1/gacha/draw',json=request(count=1)).status_code==409
+    assert sum(r['copies'] for r in c.get('/v1/inventory').json())==10
+    assert len(c.get('/v1/gacha/history').json())==1
+    assert c.get('/v1/gacha/history/'+response['draw_id']).json()['response']==response
+    assert len(c.get('/v1/wallet/ledger').json())==2
+    with TestClient(app,headers={'Authorization':'Bearer '+p['token']}) as reopened:
+        assert reopened.get('/v1/me').json()['diamonds']==250
+
+def test_no_overspend_and_rollback(setup):
+    c,p=setup
+    for i in range(2):assert c.post('/v1/gacha/draw',json=request(key=f'draw-{i:05d}')).status_code==200
+    assert c.post('/v1/gacha/draw',json=request(key='draw-00003')).status_code==409
+    assert c.get('/v1/me').json()['diamonds']==0
+    assert sum(r['copies'] for r in c.get('/v1/inventory').json())==20
+    assert len(c.get('/v1/gacha/history').json())==2
+
+def test_transaction_rolls_back_on_internal_failure(setup,monkeypatch):
+    c,p=setup
+    import backend.app as api
+    original=api.choose
+    calls=0
+    def failing(pool):
+        nonlocal calls
+        calls+=1
+        if calls==2:raise RuntimeError('Simulated failure after inventory write')
+        return original(pool)
+    monkeypatch.setattr(api,'choose',failing)
+    with pytest.raises(RuntimeError):c.post('/v1/gacha/draw',json=request())
+    assert c.get('/v1/inventory').json()==[]
+    assert c.get('/v1/me').json()['diamonds']==500
+    assert c.get('/v1/gacha/history').json()==[]
+
+@pytest.mark.skipif(os.environ.get('TEST_PGLITE')=='1',reason='PGlite has one PostgreSQL connection; concurrency requires native PostgreSQL in CI')
+def test_concurrent_retry_charged_once(setup):
+    c,p=setup
+    def call(_):
+        with TestClient(app,headers={'Authorization':'Bearer '+p['token']}) as other:
+            response=other.post('/v1/gacha/draw',json=request());assert response.status_code==200,response.text
+            return response.json()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:results=list(pool.map(call,range(4)))
+    assert all(r==results[0] for r in results)
+    assert c.get('/v1/me').json()['diamonds']==250
+    assert sum(r['copies'] for r in c.get('/v1/inventory').json())==10
+
+@pytest.mark.skipif(os.environ.get('TEST_PGLITE')=='1',reason='PGlite has one PostgreSQL connection; concurrency requires native PostgreSQL in CI')
+def test_concurrent_different_draws_no_overspend(setup):
+    c,p=setup
+    def call(i):
+        with TestClient(app,headers={'Authorization':'Bearer '+p['token']}) as other:
+            return other.post('/v1/gacha/draw',json=request(key=f'unique-{i:05d}')).status_code
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:results=list(pool.map(call,range(4)))
+    assert sorted(results)==[200,200,409,409]
+    assert c.get('/v1/me').json()['diamonds']==0
+
+def test_disabled_banner_and_empty_pool(setup):
+    c,p=setup
+    with connect() as db:db.execute("UPDATE saomd.banners SET active=false WHERE id='test'")
+    assert c.post('/v1/gacha/draw',json=request()).status_code==404
+    with connect() as db:
+        db.execute("UPDATE saomd.banners SET active=true WHERE id='test'")
+        db.execute('DELETE FROM saomd.banner_pool')
+    assert c.post('/v1/gacha/draw',json=request()).status_code==409
+    assert c.get('/v1/me').json()['diamonds']==500
+
+def test_ranking_history_best_and_quest_progress(setup):
+    c,p=setup
+    run={'event_id':'solo','request_key':'run-00001','score':500,'duration_ms':5000,'quest_id':1}
+    first=c.post('/v1/ranking/runs',json=run);assert first.status_code==200,first.text
+    assert c.post('/v1/ranking/runs',json=run).json()==first.json()
+    assert c.post('/v1/ranking/runs',json=dict(run,score=400)).status_code==409
+    second=c.post('/v1/ranking/runs',json=dict(run,request_key='run-00002',duration_ms=4000)).json()
+    c.post('/v1/ranking/runs',json=dict(run,request_key='run-00003',score=100,duration_ms=1000))
+    assert c.get('/v1/ranking/solo/leaderboard').json()[0]['id']==second['id']
+    assert len(c.get('/v1/ranking/runs').json())==3
+    progress=c.get('/v1/progress').json()[0]
+    assert progress['clear_count']==3 and progress['best_duration_ms']==1000
+    assert c.get('/v1/ranking/runs/'+first.json()['id']).status_code==200
+    assert c.post('/v1/ranking/runs',json=dict(run,request_key='run-00004',score=1001)).status_code==422
+    assert c.post('/v1/ranking/runs',json=dict(run,request_key='run-00005',quest_id=9999)).status_code==422
+
+def test_other_player_cannot_access_history(setup):
+    c,p=setup
+    draw=c.post('/v1/gacha/draw',json=request()).json()
+    run=c.post('/v1/ranking/runs',json={'event_id':'solo','request_key':'run-00001','score':1,'duration_ms':100}).json()
+    other=create_player('Other',1)
+    with TestClient(app,headers={'Authorization':'Bearer '+other['token']}) as second:
+        assert second.get('/v1/gacha/history/'+draw['draw_id']).status_code==404
+        assert second.get('/v1/ranking/runs/'+run['id']).status_code==404
+        assert second.get('/v1/ranking/solo/leaderboard').json()==[]
+        assert second.get('/v1/inventory').json()==[]
+
+def test_credit_idempotency(setup):
+    c,p=setup
+    assert credit(p['player_id'],100,'credit-001')==600
+    assert credit(p['player_id'],100,'credit-001')==600
+    with pytest.raises(ValueError):credit(p['player_id'],200,'credit-001')
+    assert c.get('/v1/me').json()['diamonds']==600
+
+def test_schema_private_and_rls(setup):
+    with connect() as db:
+        rows=db.execute("SELECT relname,relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE n.nspname='saomd' AND relkind='r'").fetchall()
+        assert len(rows)>=10 and all(r['relrowsecurity'] for r in rows)
+        db.execute('CREATE ROLE saomd_test_anon NOLOGIN') if not db.execute("SELECT 1 FROM pg_roles WHERE rolname='saomd_test_anon'").fetchone() else None
+        assert db.execute("SELECT has_schema_privilege('saomd_test_anon','saomd','USAGE') AS allowed").fetchone()['allowed'] is False
+
+def test_import_hash_and_idempotency(setup,tmp_path):
+    import hashlib
+    root=Path(__file__).resolve().parents[1]
+    payload={'items':[{'id':7,'rarity':4,'name':'Imported'}]}
+    raw=json.dumps(payload).encode();(tmp_path/'character.json').write_bytes(raw)
+    entry={'source':'character.bin','schema':'character.schema','sha256':'a'*64,'json_sha256':hashlib.sha256(raw).hexdigest(),'output':'character.json','status':'decoded'}
+    (tmp_path/'manifest.json').write_text(json.dumps([entry]))
+    assert import_assets(tmp_path)['imported']==1
+    assert import_assets(tmp_path)['unchanged']==1
+    with connect() as db:assert db.execute('SELECT name FROM saomd.characters WHERE id=7').fetchone()['name']=='Imported'
+    (tmp_path/'character.json').write_text('{}')
+    with pytest.raises(ValueError,match='hash mismatch'):import_assets(tmp_path)
+
+def test_incomplete_import_requires_explicit_flag(setup,tmp_path):
+    (tmp_path/'manifest.json').write_text('[{"status":"missing_schema","source":"unknown.bin"}]')
+    with pytest.raises(ValueError,match='not decoded'):import_assets(tmp_path)
+    assert len(import_assets(tmp_path,True)['not_imported'])==1
