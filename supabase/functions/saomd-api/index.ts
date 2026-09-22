@@ -1,0 +1,101 @@
+import postgres from "postgres";
+const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
+class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
+const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+function fail(status:number,message:string):never{throw new ApiError(status,message);}
+const str=(v:unknown,name:string,min=1,max=100):string=>typeof v==="string"&&v.length>=min&&v.length<=max?v:fail(422,`Invalid ${name}`);
+const integer=(v:unknown,name:string,min:number,max:number):number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=min&&v<=max?v:fail(422,`Invalid ${name}`);
+const uuid=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v:fail(422,"Invalid ID");
+const key=(v:unknown)=>{const k=str(v,"request_key",8,100);return /^[A-Za-z0-9_-]+$/.test(k)?k:fail(422,"Invalid request_key");};
+function fields(body:Record<string,unknown>,allowed:string[]){if(Object.keys(body).some(k=>!allowed.includes(k)))fail(422,"Unknown request fields");}
+async function body(req:Request){
+ const reader=req.body?.getReader();if(!reader)fail(422,"Missing request body");
+ let size=0;const chunks:Uint8Array[]=[];
+ while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>8192){await reader.cancel();fail(413,"Request too large");}chunks.push(value);}
+ const data=new Uint8Array(size);let offset=0;for(const c of chunks){data.set(c,offset);offset+=c.length;}
+ try{const value=JSON.parse(new TextDecoder().decode(data));if(value===null||typeof value!=="object"||Array.isArray(value))fail(422,"Object required");return value as Record<string,unknown>;}catch(e){if(e instanceof ApiError)throw e;return fail(422,"Invalid JSON");}
+}
+async function digest(token:string){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token)))).map(x=>x.toString(16).padStart(2,"0")).join("");}
+function page(url:URL,max=100,defaultLimit=50){
+ const parse=(name:string,fallback:number,cap:number)=>{const v=url.searchParams.get(name);if(v===null)return fallback;if(!/^\d+$/.test(v))fail(422,`Invalid ${name}`);return integer(Number(v),name,name==="limit"?1:0,cap);};
+ return {limit:parse("limit",defaultLimit,max),offset:parse("offset",0,1_000_000)};
+}
+function pick(pool:postgres.Row[]){
+ const total=pool.reduce((n,r)=>n+Number(r.weight),0);if(!Number.isSafeInteger(total)||total<=0)fail(409,"Invalid pool");
+ const bound=BigInt(total),range=1n<<64n,cap=range-range%bound;let n:bigint;
+ do{n=crypto.getRandomValues(new BigUint64Array(1))[0];}while(n>=cap);
+ let ticket=Number(n%bound);for(const r of pool){ticket-=Number(r.weight);if(ticket<0)return r;}return fail(500,"Draw failed");
+}
+Deno.serve(async req=>{
+ try{
+  const url=new URL(req.url),path=url.pathname.split("/saomd-api").pop()||"/",method=req.method;
+  if(path==="/health"&&method==="GET"){await sql`select 1 from saomd.players limit 1`;return response({status:"ok",client_protocol:"custom-v1",runtime:"supabase-edge"});}
+  const authorization=req.headers.get("Authorization")??"";
+  if(!authorization.startsWith("Bearer "))fail(401,"Bearer token required");
+  const token=authorization.slice(7);if(token.length<32||token.length>256)fail(401,"Invalid token");
+  const users=await sql`select id from saomd.players where token_sha256=${await digest(token)}`;
+  if(!users.length)fail(401,"Invalid token");const user=users[0].id;
+  if(method==="GET"&&path==="/v1/me")return response((await sql`select id,display_name,diamonds,created_at from saomd.players where id=${user}`)[0]);
+  if(method==="GET"&&path==="/v1/catalog/characters"){const {limit,offset}=page(url,200);return response(await sql`select * from saomd.characters order by id limit ${limit} offset ${offset}`);}
+  if(method==="GET"&&path==="/v1/catalog/equipment"){const {limit,offset}=page(url,200);return response(await sql`select * from saomd.equipment order by id limit ${limit} offset ${offset}`);}
+  if(method==="GET"&&path==="/v1/catalog/quests"){const {limit,offset}=page(url,200);return response(await sql`select id,name,world_id from saomd.quests order by id limit ${limit} offset ${offset}`);}
+  if(method==="GET"&&path==="/v1/catalog/sources")return response(await sql`select * from saomd.asset_sources order by name`);
+  let match=path.match(/^\/v1\/catalog\/([^/]+)\/records$/);
+  if(method==="GET"&&match){const {limit,offset}=page(url,50,20);return response(await sql`select collection,ordinal,record_key,payload from saomd.master_records where source_name=${decodeURIComponent(match[1])} order by collection,ordinal limit ${limit} offset ${offset}`);}
+  if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) order by id`);
+  match=path.match(/^\/v1\/banners\/([^/]+)\/rates$/);
+  if(method==="GET"&&match){const id=decodeURIComponent(match[1]);const rows=await sql`select p.character_id,c.name,c.rarity,p.weight from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where p.banner_id=${id} order by p.character_id`;if(!rows.length)fail(404,"No pool for this banner");const total=rows.reduce((n,r)=>n+r.weight,0);return response({banner_id:id,total_weight:total,items:rows.map(r=>({...r,probability:r.weight/total}))});}
+  if(method==="POST"&&path==="/v1/gacha/draw"){
+   const b=await body(req);fields(b,["banner_id","count","request_key"]);const bannerId=str(b.banner_id,"banner_id"),requestKey=key(b.request_key),count=integer(b.count??1,"count",1,10);if(count!==1&&count!==10)fail(422,"Count must be 1 or 10");
+   const result=await sql.begin(async tx=>{
+    const wallet=(await tx`select diamonds from saomd.players where id=${user} for update`)[0];
+    const old=await tx`select banner_id,pull_count,response from saomd.draws where player_id=${user} and request_key=${requestKey}`;
+    if(old.length){if(old[0].banner_id!==bannerId||old[0].pull_count!==count)fail(409,"Request key already used with different parameters");return old[0].response;}
+    const banners=await tx`select * from saomd.banners where id=${bannerId} and active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) for share`;
+    if(!banners.length)fail(404,"Banner is not available");
+    const pool=await tx`select p.character_id,p.weight,c.name,c.rarity from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where banner_id=${bannerId} order by character_id for share of p`;
+    if(!pool.length)fail(409,"Banner pool is empty");
+    const cost=banners[0].cost*count;if(wallet.diamonds<cost)fail(409,"Not enough personal-use diamonds");
+    const results=[];
+    for(let i=0;i<count;i++){
+     const selected=pick(pool);
+     const owned=(await tx`insert into saomd.inventory(player_id,character_id,copies) values(${user},${selected.character_id},1) on conflict(player_id,character_id) do update set copies=saomd.inventory.copies+1 returning copies`)[0];
+     results.push({character_id:selected.character_id,name:selected.name,rarity:selected.rarity,copies:owned.copies,is_new:owned.copies===1});
+    }
+    const balance=wallet.diamonds-cost,id=crypto.randomUUID(),result={draw_id:id,banner_id:bannerId,cost,balance,results};
+    await tx`update saomd.players set diamonds=${balance} where id=${user}`;
+    await tx`insert into saomd.draws(id,player_id,request_key,banner_id,pull_count,cost,response) values(${id},${user},${requestKey},${bannerId},${count},${cost},${tx.json(result)})`;
+    await tx`insert into saomd.currency_ledger(id,player_id,delta,balance_after,reason,request_key) values(${crypto.randomUUID()},${user},${-cost},${balance},${"gacha:"+bannerId},${"draw:"+requestKey})`;
+    return result;
+   });return response(result);
+  }
+  if(method==="GET"&&path==="/v1/inventory"){const {limit,offset}=page(url,200);return response(await sql`select i.character_id,c.name,c.rarity,i.copies,i.level from saomd.inventory i join saomd.characters c on c.id=i.character_id where player_id=${user} order by i.character_id limit ${limit} offset ${offset}`);}
+  if(method==="GET"&&path==="/v1/gacha/history"){const {limit,offset}=page(url,100,20);return response(await sql`select id,created_at,response from saomd.draws where player_id=${user} order by created_at desc,id desc limit ${limit} offset ${offset}`);}
+  match=path.match(/^\/v1\/gacha\/history\/([^/]+)$/);
+  if(method==="GET"&&match){const rows=await sql`select id,created_at,response from saomd.draws where id=${uuid(match[1])} and player_id=${user}`;if(!rows.length)fail(404,"Draw not found");return response(rows[0]);}
+  if(method==="GET"&&path==="/v1/wallet/ledger"){const {limit,offset}=page(url);return response(await sql`select id,delta,balance_after,reason,created_at from saomd.currency_ledger where player_id=${user} order by created_at desc,id desc limit ${limit} offset ${offset}`);}
+  if(method==="GET"&&path==="/v1/ranking/events")return response(await sql`select * from saomd.ranking_events where active order by id`);
+  if(method==="POST"&&path==="/v1/ranking/runs"){
+   const b=await body(req);fields(b,["event_id","request_key","score","duration_ms","quest_id"]);
+   const eventId=str(b.event_id,"event_id"),requestKey=key(b.request_key),score=integer(b.score,"score",0,1_000_000_000),duration=integer(b.duration_ms,"duration_ms",1,86400000),quest=b.quest_id==null?null:integer(b.quest_id,"quest_id",1,4294967295);
+   return response(await sql.begin(async tx=>{
+    await tx`select id from saomd.players where id=${user} for update`;
+    const old=await tx`select * from saomd.ranking_runs where player_id=${user} and request_key=${requestKey}`;
+    if(old.length){if(old[0].event_id!==eventId||old[0].score!==score||old[0].duration_ms!==duration||old[0].quest_id!==quest)fail(409,"Request key already used with different parameters");return old[0];}
+    const events=await tx`select * from saomd.ranking_events where id=${eventId} and active for share`;
+    if(!events.length)fail(404,"Ranking event is not available");if(score>events[0].score_cap||duration>events[0].max_duration_ms)fail(422,"Run exceeds personal event limits");
+    if(quest!==null&&!(await tx`select id from saomd.quests where id=${quest}`).length)fail(422,"Unknown quest");
+    const id=crypto.randomUUID();const row=(await tx`insert into saomd.ranking_runs(id,player_id,event_id,request_key,score,duration_ms,quest_id) values(${id},${user},${eventId},${requestKey},${score},${duration},${quest}) returning *`)[0];
+    if(quest!==null)await tx`insert into saomd.quest_progress(player_id,quest_id,clear_count,best_duration_ms,last_run_id) values(${user},${quest},1,${duration},${id}) on conflict(player_id,quest_id) do update set clear_count=saomd.quest_progress.clear_count+1,best_duration_ms=least(saomd.quest_progress.best_duration_ms,excluded.best_duration_ms),last_run_id=excluded.last_run_id`;
+    return row;
+   }));
+  }
+  if(method==="GET"&&path==="/v1/ranking/runs"){const {limit,offset}=page(url);return response(await sql`select * from saomd.ranking_runs where player_id=${user} order by created_at desc,id desc limit ${limit} offset ${offset}`);}
+  match=path.match(/^\/v1\/ranking\/runs\/([^/]+)$/);
+  if(method==="GET"&&match){const rows=await sql`select * from saomd.ranking_runs where id=${uuid(match[1])} and player_id=${user}`;if(!rows.length)fail(404,"Run not found");return response(rows[0]);}
+  match=path.match(/^\/v1\/ranking\/([^/]+)\/leaderboard$/);
+  if(method==="GET"&&match)return response((await sql`select id,score,duration_ms,quest_id,created_at from saomd.ranking_runs where event_id=${decodeURIComponent(match[1])} and player_id=${user} order by score desc,duration_ms,created_at,id limit 1`).map(r=>({...r,rank:1})));
+  if(method==="GET"&&path==="/v1/progress"){const {limit,offset}=page(url,200);return response(await sql`select * from saomd.quest_progress where player_id=${user} order by quest_id limit ${limit} offset ${offset}`);}
+  fail(404,"Route not found");
+ }catch(e){if(e instanceof ApiError)return response({detail:e.message},e.status);console.error("API failed",e instanceof Error?e.name:"error");return response({detail:"Internal server error"},500);}
+});

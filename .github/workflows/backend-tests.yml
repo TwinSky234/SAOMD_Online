@@ -47,3 +47,20 @@ jobs:
           name: saomd-personal-data
           path: decoded/
           retention-days: 14
+      - name: Typecheck hosted functions and test Edge API against PostgreSQL
+        env:
+          SUPABASE_DB_URL: postgresql://postgres:test-only@localhost:5432/saomd_test
+          EDGE_BASE_URL: http://127.0.0.1:8000
+        run: |
+          npm ci --prefix supabase/functions/saomd-api
+          npm ci --prefix supabase/functions/saomd-import
+          npx --yes deno@2.9.6 check --node-modules-dir=manual --config supabase/functions/saomd-import/deno.json supabase/functions/saomd-import/index.ts
+          npx --yes deno@2.9.6 check --node-modules-dir=manual --config supabase/functions/saomd-api/deno.json supabase/functions/saomd-api/index.ts
+          npx --yes deno@2.9.6 run --node-modules-dir=manual --allow-env --allow-net --config supabase/functions/saomd-api/deno.json supabase/functions/saomd-api/index.ts &
+          edge_pid=$!
+          trap 'kill "$edge_pid"' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health; then break; fi
+            sleep 1
+          done
+          python -m pytest tests/test_backend.py -q

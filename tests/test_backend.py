@@ -5,10 +5,18 @@ from pathlib import Path
 import uuid
 import pytest
 from fastapi.testclient import TestClient
+import httpx
 from psycopg.types.json import Jsonb
 from backend.app import app
 from backend.db import connect
 from backend.manage import create_player,credit,init_db,import_assets
+
+
+def make_client(token=None):
+    headers={'Authorization':'Bearer '+token} if token else {}
+    if os.environ.get('EDGE_BASE_URL'):
+        return httpx.Client(base_url=os.environ['EDGE_BASE_URL'],headers=headers,timeout=30)
+    return TestClient(app,headers=headers)
 
 @pytest.fixture()
 def setup(monkeypatch):
@@ -26,7 +34,7 @@ def setup(monkeypatch):
         db.execute("INSERT INTO saomd.banner_pool VALUES('test',1,1),('test',2,1)")
         db.execute("INSERT INTO saomd.ranking_events(id,name,score_cap,max_duration_ms,rules_note) VALUES('solo','Test event',1000,100000,'Test only')")
     p=create_player('Tester',500)
-    client=TestClient(app,headers={'Authorization':'Bearer '+p['token']})
+    client=make_client(p['token'])
     return client,p
 
 def request(count=10,key='draw-00001'):
@@ -34,7 +42,7 @@ def request(count=10,key='draw-00001'):
 
 def test_auth_and_input_validation(setup):
     c,p=setup
-    assert TestClient(app).get('/v1/me').status_code==401
+    assert make_client().get('/v1/me').status_code==401
     assert c.get('/v1/me',headers={'Authorization':'Bearer wrong'}).status_code==401
     assert c.post('/v1/gacha/draw',json=request(count=9)).status_code==422
     assert c.post('/v1/gacha/draw',json=dict(request(),cost=0)).status_code==422
@@ -50,7 +58,7 @@ def test_draw_persistence_and_idempotency(setup):
     assert len(c.get('/v1/gacha/history').json())==1
     assert c.get('/v1/gacha/history/'+response['draw_id']).json()['response']==response
     assert len(c.get('/v1/wallet/ledger').json())==2
-    with TestClient(app,headers={'Authorization':'Bearer '+p['token']}) as reopened:
+    with make_client(p['token']) as reopened:
         assert reopened.get('/v1/me').json()['diamonds']==250
 
 def test_no_overspend_and_rollback(setup):
@@ -61,6 +69,7 @@ def test_no_overspend_and_rollback(setup):
     assert sum(r['copies'] for r in c.get('/v1/inventory').json())==20
     assert len(c.get('/v1/gacha/history').json())==2
 
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Python failure injection is covered by the Python API suite')
 def test_transaction_rolls_back_on_internal_failure(setup,monkeypatch):
     c,p=setup
     import backend.app as api
@@ -81,7 +90,7 @@ def test_transaction_rolls_back_on_internal_failure(setup,monkeypatch):
 def test_concurrent_retry_charged_once(setup):
     c,p=setup
     def call(_):
-        with TestClient(app,headers={'Authorization':'Bearer '+p['token']}) as other:
+        with make_client(p['token']) as other:
             response=other.post('/v1/gacha/draw',json=request());assert response.status_code==200,response.text
             return response.json()
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:results=list(pool.map(call,range(4)))
@@ -93,7 +102,7 @@ def test_concurrent_retry_charged_once(setup):
 def test_concurrent_different_draws_no_overspend(setup):
     c,p=setup
     def call(i):
-        with TestClient(app,headers={'Authorization':'Bearer '+p['token']}) as other:
+        with make_client(p['token']) as other:
             return other.post('/v1/gacha/draw',json=request(key=f'unique-{i:05d}')).status_code
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:results=list(pool.map(call,range(4)))
     assert sorted(results)==[200,200,409,409]
@@ -130,7 +139,7 @@ def test_other_player_cannot_access_history(setup):
     draw=c.post('/v1/gacha/draw',json=request()).json()
     run=c.post('/v1/ranking/runs',json={'event_id':'solo','request_key':'run-00001','score':1,'duration_ms':100}).json()
     other=create_player('Other',1)
-    with TestClient(app,headers={'Authorization':'Bearer '+other['token']}) as second:
+    with make_client(other['token']) as second:
         assert second.get('/v1/gacha/history/'+draw['draw_id']).status_code==404
         assert second.get('/v1/ranking/runs/'+run['id']).status_code==404
         assert second.get('/v1/ranking/solo/leaderboard').json()==[]
