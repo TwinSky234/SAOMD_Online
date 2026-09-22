@@ -1,0 +1,53 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "items",
+                    "type": ["title"]
+                }
+            ]
+        },
+        {
+            "name": "title",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "applied_passive_skill",
+                    "type": "uint32"
+                },
+                {
+                    "name": "adventure_character_thumbnail_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f006",
+                    "type": "string"
+                },
+                {
+                    "name": "f007",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

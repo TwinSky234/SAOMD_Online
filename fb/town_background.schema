@@ -1,0 +1,45 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "town_backgrounds",
+                    "type": ["town_background"]
+                }
+            ]
+        },
+        {
+            "name": "town_background",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "background_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "condition",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "start_date",
+                    "type": "uint32"
+                },
+                {
+                    "name": "end_date",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

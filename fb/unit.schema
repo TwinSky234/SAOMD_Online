@@ -1,0 +1,113 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": ["Unit"]
+                }
+            ]
+        },
+        {
+            "name": "Unit",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f002",
+                    "type": "string"
+                },
+                {
+                    "name": "f003",
+                    "type": "string"
+                },
+                {
+                    "name": "f004",
+                    "type": "string"
+                },
+                {
+                    "name": "f005",
+                    "type": "string"
+                },
+                {
+                    "name": "f006",
+                    "type": "float"
+                },
+                {
+                    "name": "f007",
+                    "type": "float"
+                },
+                {
+                    "name": "f008",
+                    "type": "float"
+                },
+                {
+                    "name": "f009",
+                    "type": "float"
+                },
+                {
+                    "name": "f010",
+                    "type": "float"
+                },
+                {
+                    "name": "f011",
+                    "type": "string"
+                },
+                {
+                    "name": "f012",
+                    "type": null
+                },
+                {
+                    "name": "f013",
+                    "type": ["uint32"]
+                },
+                {
+                    "name": "f014",
+                    "type": ["string"]
+                },
+                {
+                    "name": "f015",
+                    "type": null
+                },
+                {
+                    "name": "f016",
+                    "type": ["uint32"]
+                },
+                {
+                    "name": "f017",
+                    "type": null
+                },
+                {
+                    "name": "f018",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f019",
+                    "type": ["string"]
+                },
+                {
+                    "name": "f020",
+                    "type": "string"
+                },
+                {
+                    "name": "f021",
+                    "type": ["string"]
+                },
+                {
+                    "name": "f022",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

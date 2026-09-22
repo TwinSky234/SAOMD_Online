@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "tutorial_releases",
+                    "type": ["tutorial_release"]
+                }
+            ]
+        },
+        {
+            "name": "tutorial_release",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "release_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

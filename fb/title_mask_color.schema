@@ -1,0 +1,37 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "title_mask_colors",
+                    "type": ["title_mask_color"]
+                }
+            ]
+        },
+        {
+            "name": "title_mask_color",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "tçtle_mask_color_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "title_mask_color_name",
+                    "type": "string"
+                },
+                {
+                    "name": "title_mask_color_code",
+                    "type": "string"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

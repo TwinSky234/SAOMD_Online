@@ -1,0 +1,49 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "voices",
+                    "type": ["voice"]
+                }
+            ]
+        },
+        {
+            "name": "voice",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "sound_bank_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

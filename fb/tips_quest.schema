@@ -1,0 +1,57 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "quest_tips",
+                    "type": ["quest_tip"]
+                }
+            ]
+        },
+        {
+            "name": "quest_tip",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "quest_tip_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "image",
+                    "type": "string"
+                },
+                {
+                    "name": "title",
+                    "type": "string"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint8"
+                },
+                {
+                    "name": "quest_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "stage_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f008",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

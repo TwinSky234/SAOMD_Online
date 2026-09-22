@@ -1,0 +1,71 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "town_object_patterns",
+                    "type": ["town_object_pattern"]
+                }
+            ]
+        },
+        {
+            "name": "town_object_pattern",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "town_object_pattern_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "town_object_pattern_data",
+                    "type": ["pattern_data"]
+                }
+            ]
+        },
+        {
+            "name": "pattern_data",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "pattern_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "object_pattern_position_x",
+                    "type": "float"
+                },
+                {
+                    "name": "f003",
+                    "type": "float"
+                },
+                {
+                    "name": "object_pattern_position_y",
+                    "type": "float"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f006",
+                    "type": null
+                },
+                {
+                    "name": "f007",
+                    "type": null
+                },
+                {
+                    "name": "f008",
+                    "type": "uint8"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "ui_files",
+                    "type": ["ui_file"]
+                }
+            ]
+        },
+        {
+            "name": "ui_file",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "ui_file_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "ui_file_name",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

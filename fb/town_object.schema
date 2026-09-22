@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "town_objects",
+                    "type": ["town_object"]
+                }
+            ]
+        },
+        {
+            "name": "town_object",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "town_object_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "town_object_text",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

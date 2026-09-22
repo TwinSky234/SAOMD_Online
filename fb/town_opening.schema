@@ -1,0 +1,57 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "town_openings",
+                    "type": ["town_opening"]
+                }
+            ]
+        },
+        {
+            "name": "town_opening",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "town_opening_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint8"
+                },
+                {
+                    "name": "story_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "opening_name",
+                    "type": "string"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f005",
+                    "type": null
+                },
+                {
+                    "name": "f006",
+                    "type": "uint32"
+                },
+                {
+                    "name": "start_date",
+                    "type": "uint32"
+                },
+                {
+                    "name": "end_date",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

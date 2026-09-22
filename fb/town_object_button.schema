@@ -1,0 +1,83 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "town_object_buttons",
+                    "type": ["town_object_button"]
+                }
+            ]
+        },
+        {
+            "name": "town_object_button",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "town_object_button_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "location",
+                    "type": "string"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "button_text",
+                    "type": "string"
+                },
+                {
+                    "name": "button_position_x",
+                    "type": "float"
+                },
+                {
+                    "name": "button_position_h",
+                    "type": "float"
+                },
+                {
+                    "name": "button_position_y",
+                    "type": "float"
+                },
+                {
+                    "name": "f006",
+                    "type": "uint8"
+                }
+            ]
+        },
+        {
+            "name": "Asset_2",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "f000",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f002",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f003",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                },
+                {
+                    "name": "f005",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

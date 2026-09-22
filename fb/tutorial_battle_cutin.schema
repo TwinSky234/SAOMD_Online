@@ -1,0 +1,55 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "tutorial_battle_cutins",
+                    "type": ["tutorial_battle_cutin"]
+                }
+            ]
+        },
+        {
+            "name": "tutorial_battle_cutin",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "tutorial_battle_cutin_id",
+                    "type": "uint8"
+                },
+                {
+                    "name": "tutorial_battle_cutin_data",
+                    "type": ["data"]
+                }
+            ]
+        },
+        {
+            "name": "data",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "tutorial_battle_cutin_id",
+                    "type": "uint8"
+                },
+                {
+                    "name": "f001",
+                    "type": "uint32"
+                },
+                {
+                    "name": "battle_cutin_image",
+                    "type": "string"
+                },
+                {
+                    "name": "battle_cutin_text",
+                    "type": "string"
+                },
+                {
+                    "name": "f004",
+                    "type": "uint32"
+                }
+            ]
+        }
+    ]
+}

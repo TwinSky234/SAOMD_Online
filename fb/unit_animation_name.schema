@@ -1,0 +1,29 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "unit_animations",
+                    "type": ["animations"]
+                }
+            ]
+        },
+        {
+            "name": "animations",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "names",
+                    "type": ["string"]
+                }
+            ]
+        }
+    ]
+}

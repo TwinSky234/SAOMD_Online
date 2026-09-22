@@ -1,0 +1,51 @@
+{
+    "roottype": "root",
+    "types": [
+        {
+            "name": "root",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "loading_tips",
+                    "type": ["tips"]
+                }
+            ]
+        },
+        {
+            "name": "tips",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "loading_tips_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "loading_tips_data",
+                    "type": ["loading_tip"]
+                }
+            ]
+        },
+        {
+            "name": "loading_tip",
+            "type": "table",
+            "fields": [
+                {
+                    "name": "loading_tip_id",
+                    "type": "uint32"
+                },
+                {
+                    "name": "description",
+                    "type": "string"
+                },
+                {
+                    "name": "title",
+                    "type": "string"
+                },
+                {
+                    "name": "image",
+                    "type": "string"
+                }
+            ]
+        }
+    ]
+}

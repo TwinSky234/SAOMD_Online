@@ -1,0 +1,37 @@
+{
+     "roottype": "root",
+     "types": [
+         {
+             "name": "root",
+             "type": "table",
+             "fields": [
+                 {
+                     "name": "worlds",
+                     "type": ["world"]
+                 }
+             ]
+         },
+         {
+             "name": "world",
+             "type": "table",
+             "fields": [
+                 {
+                     "name": "id",
+                     "type": "uint32"
+                 },
+                 {
+                     "name": "name",
+                     "type": "string"
+                 },
+                 {
+                     "name": "csb_file",
+                     "type": "string"
+                 },
+                 {
+                     "name": "short_name",
+                     "type": "string"
+                 }
+             ]
+         }
+     ]
+}
