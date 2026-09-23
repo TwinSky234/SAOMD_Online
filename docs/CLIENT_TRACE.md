@@ -59,3 +59,40 @@ The real draw callback at `0x1335974` reads an optional `data` map (falling back
 `RealDriver::drawLottery` calls transport wrapper `0xe43bf4`, which passes request-type 1 to `0xe42e64`. That transport combines the GameApi base address with the route, serializes the request map, constructs headers, and conditionally transforms the body according to a runtime flag at a settings-object offset `0x4a`. This makes a simple URL-only replacement insufficient evidence of compatibility. No traffic was sent to retired official endpoints during analysis.
 
 All three complete asset packs are now received and verified. See [client test instructions](CLIENT_TESTING.md) for the BlueStacks ABI metadata check and the separate native-ARM64 observation probe. The latter is not assumed to work through BlueStacks native translation. Runtime compatibility is still unverified.
+
+## Menu gates and scout-list parser
+
+The reproducible tracer now resolves the footer button pointer table through ELF
+relocations. Footer tag 22 is `button_equipment_lottery`; tag 23 is
+`button_character_lottery`. Their touch callback at `0x1176e44` forwards the
+widget tag to scene dispatch at `0xe7fdf4`, which first calls availability
+function `0xe80e30`. The two scout branches are distinct.
+
+Equipment scout maps to release ID 6 through the table at `0x1bac720`.
+`0xdeffb4` checks release availability (`0xfc4fc0`) and the inverse of a saved
+`function_lock_{0}` setting (`0xfc50e8`). In the offline branch, release IDs
+1–18 use mask `0x2f5e`; bit 5 for release ID 6 is zero. This identifies one
+equipment-scout gate, not every gate on the character scout path. It does not
+justify making all features available or changing the global offline predicate.
+
+The active-list success callback is `0x1338560`, resolved from its callback
+vtable at `0x2208868`, invoke slot `+0x30`. It looks up `lottery_list` in its
+input map and passes each element to the Lottery parser at `0xc5e14c`.
+That parser first reads a nested `info` map. Verified info fields include
+`id` (uint32), `type` (int32), `name` and `description` (strings),
+`master_announcement_id`, `is_force_display_announcement`, `opened_at`,
+`closed_at`, `step_type` (array), and `label_image` (array). It separately
+parses `price_list`, including `consume_type`, `consume_master_item_id`,
+`remain_limit_count`, `count_type`, and `button_image_path`. The surrounding
+transport envelope and enum semantics are still unverified.
+
+The observation probe now distinguishes active-list and draw parsing and
+records string-field names as well as numeric/container-field names. It still
+emits no field values and changes no execution. Its existing ARM64 runtime
+restriction remains: this is not a working rootless BlueStacks installation.
+
+The supplied base APK declares `allowBackup=false`, omits `debuggable`, and
+uses `extractNativeLibs=true`. The user's device reports `su: not found`.
+An ordinary root-based attach workflow is unavailable; a rebuilt diagnostic
+or integration APK needs separate signing and device verification. No such
+APK is produced by these tracing changes.

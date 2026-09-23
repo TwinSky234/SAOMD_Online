@@ -110,15 +110,20 @@ function install(module) {
       }
     });
     attach(0x1335974, {
-      onEnter() { enterScope(responseScopes, this.threadId, true); emit('draw-response-enter'); },
+      onEnter() { enterScope(responseScopes, this.threadId, 'draw'); emit('draw-response-enter'); },
       onLeave() { leaveScope(responseScopes, this.threadId); emit('draw-response-leave'); }
     });
-    for (const [kind, offset] of [['int',0xfcff30],['uint',0xfcff70],['bool',0xfd0194],['map',0xfd020c],['list',0xfd01d4]]) {
+    attach(0x1338560, {
+      onEnter() { enterScope(responseScopes, this.threadId, 'list'); emit('list-response-enter'); },
+      onLeave() { leaveScope(responseScopes, this.threadId); emit('list-response-leave'); }
+    });
+    for (const [kind, offset] of [['int',0xfcff30],['uint',0xfcff70],['bool',0xfd0194],['map',0xfd020c],['list',0xfd01d4],['string',0xfd00c4]]) {
       attach(offset, {onEnter(args) {
-        if (scope(responseScopes, this.threadId)) attempt('response-field', () => {
+        const operation = scope(responseScopes, this.threadId);
+        if (operation) attempt('response-field', () => {
           const key = stdString(args[1], 128);
           if (!/^[a-z][a-z0-9_]*$/.test(key) || /token|password|secret|session|cookie/.test(key)) return;
-          emit('draw-response-field', {key, kind});
+          emit(operation + '-response-field', {key, kind});
         });
       }});
     }
