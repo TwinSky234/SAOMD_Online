@@ -82,3 +82,25 @@ profile is enabled and no HTTP route is added by this work.
 New database tests cover migration of pre-existing inventory, repeat migration,
 duplicate/retry stability, different IDs for different owners, rejected foreign
 inventory, and rollback when metadata attempts to override an owned ID.
+
+## Verification and deployment
+
+Commit `6b73541d1e817188dc7f9dfb1c388f5ae97146c9` passed the full workflow:
+51 Python tests, client probe checks, asset conversion/export, and 12 Edge API
+tests (10 Python-specific tests skipped in the Edge run).
+
+The additive inventory-ID migration was applied to project
+`dwttylsjxqgpukszxayf` as version `20260923174214`. The repository migration
+filename matches the recorded hosted version. Post-deployment checks confirmed
+integer identity generation, range 1–2147483647, NO CYCLE, a unique index,
+inventory RLS, and no direct schema access for anon/authenticated roles.
+The live database still had 10,000 diamonds, zero inventory rows and zero draws.
+The security advisor returned the same informational default-deny tables
+without policies; no grants or permissive policies were introduced.
+[Advisor explanation](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+
+These IDs are for the personal backend. They do not import or reconcile IDs
+already present in the original offline save. Client inventory bootstrap and
+save synchronization must be designed before exposing them to that save.
+The Python renderer is committed but not deployed as a native-compatible HTTP
+service; the hosted API remains custom-v1.
