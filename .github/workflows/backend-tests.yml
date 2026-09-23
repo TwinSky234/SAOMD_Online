@@ -26,6 +26,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Check client probe and guarded diagnostic logic
+        run: |
+          node --check client/scout_probe.js
+          node --test tests/client_probe_test.cjs
       - name: Decode and verify the actual asset snapshot
         run: |
           python -m tools.decode_assets --allow-partial

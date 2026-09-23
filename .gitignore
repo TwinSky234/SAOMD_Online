@@ -8,3 +8,7 @@ decoded/
 *.log
 supabase/.temp/
 node_modules/
+
+# Private device diagnostics and large upload staging
+client-capture*.jsonl
+upload-parts/

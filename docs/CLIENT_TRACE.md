@@ -17,9 +17,9 @@ RTTI and AArch64 relative relocations identify these vtables and method targets 
 | Draw / `0x2a8` | `0x12e27e0` | `0x12c7798`: `ret` |
 | Ranking call / `0x2c8` | `0x12e3754` | `0x12c7b0c`: nontrivial body |
 
-The list and draw call sites load slots `0x298` and `0x2a8` from the driver object at caller offset `+0x10`. RealDriver callback type names independently identify `fetchLotteryActiveList`, `fetchLotteryDetail` and `drawLottery`. The dummy implementations of the three scout slots immediately return. This is verified code behavior when those methods are called; selection of the dummy driver during actual startup is **not yet proven**. The ranking dummy method is not a no-op and must be examined separately.
+The list and draw call sites load slots `0x298` and `0x2a8` from the driver object at caller offset `+0x10`. RealDriver callback type names independently identify `fetchLotteryActiveList`, `fetchLotteryDetail` and `drawLottery`. The dummy implementations of the three scout slots immediately return. This is verified code behavior when those methods are called; startup selection is now resolved statically: the factory at `0xdce210` calls `0xba3f5c`, which is `mov w0, #1; ret`; the branch at `0xdce26c` therefore falls into dummy-driver allocation. Its GOT entry at `0x2488240` relocates to dummy vtable header `0x2203148`. A device run is still needed to verify the loaded client matches this code and the full UI flow. The ranking dummy method is not a no-op and must be examined separately.
 
-Only references to driver vtable headers found by the initial ADRP/ADD scan are at `0x12bb0c0` (dummy) and `0x12ccb78` (real). Their initialization callers are the next selection-tracing targets. Changing every driver globally would risk breaking the existing offline quest/save flow; a scoped scout adapter is a candidate, not an implemented fix.
+Only references to driver vtable headers found by the initial ADRP/ADD scan are at `0x12bb0c0` (dummy) and `0x12ccb78` (real). The dummy reference at `0x12bb0c0` is in its destructor; it was not the constructor. Actual dummy initialization is inline in the startup factory through the GOT. The real constructor is called at `0xdce2b8` and `0xdf0f9c` (the latter inside a maintenance request path). Changing every driver globally would risk breaking the existing offline quest/save flow; a scoped scout adapter is a candidate, not an implemented fix.
 
 ## Request construction
 
@@ -49,3 +49,13 @@ python -m tools.trace_arm64_client split_config.arm64_v8a.apk --output trace.jso
 The tool checks the exact APK hash, resolves driver RTTI/vtables, translates virtual addresses through ELF load segments, and disassembles the relevant windows. [Committed evidence](native-arm64-trace.json) includes instructions and hashes. Manifest/DEX inspection used androguard 4.1.4. No original APK or hosted database was modified during this trace.
 
 Still required before an installable restoration: driver-selection and UI-lock tracing, transport and response parsing, an adapter using authenticated backend operations, asset dependency checks, signed build creation and on-device launch/draw/restart/ranking tests. There is no tested unlock patch yet.
+
+## Scout-first continuation (2026-09-23)
+
+The offline predicate has 70 direct call sites in this native image. Globally returning false changes paths beyond scouting, including user, UI and resource behavior; no blanket offline-switch patch is shipped.
+
+The real draw callback at `0x1335974` reads an optional `data` map (falling back to the response map), then `items`. Item parsing references `master_data_id`, `user_data_id`, `character_replace_item_id`, `replace_item_amount`, `item_type`, `amount`, `total`, `animation_rarity`, `is_new`, and `is_evolution`. Additional result parsing references `new_price`, `remain_limit_count`, `remain_resource`, `new_added_gift_count`, `new_step_type`, `new_label_image`, and `reward_bonus_item`. These accesses identify required compatibility work, not a validated full response contract or a justification to fabricate all fields with zero.
+
+`RealDriver::drawLottery` calls transport wrapper `0xe43bf4`, which passes request-type 1 to `0xe42e64`. That transport combines the GameApi base address with the route, serializes the request map, constructs headers, and conditionally transforms the body according to a runtime flag at a settings-object offset `0x4a`. This makes a simple URL-only replacement insufficient evidence of compatibility. No traffic was sent to retired official endpoints during analysis.
+
+See [client test instructions](CLIENT_TESTING.md) for the executable-fingerprint-checked observation probe and whole-pack upload workaround. Runtime compatibility is still unverified.

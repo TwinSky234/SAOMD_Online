@@ -11,6 +11,8 @@ from elftools.elf.elffile import ELFFile
 
 APK_SHA256 = '3bca0af7d4ef762ca7059a4acabd41add75501cf466a3e7ce3c1d8a68ec633e8'
 WINDOWS = {
+    'offline_predicate': (0xba3f5c, 0xba3f64),
+    'driver_selection': (0xdce258, 0xdce2bc),
     'adjust_offline_bridge': (0xb3da98, 0xb3db10),
     'scout_list_builder': (0xdecce0, 0xdece50),
     'scout_draw_builder': (0xded2d8, 0xded4e0),
