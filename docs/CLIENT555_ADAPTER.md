@@ -40,11 +40,21 @@ it on retries. Hashing the request body is insufficient: two intentional draws
 can have identical parameters. Authentication must retain existing player-token
 checks; native IDs must never be treated as credentials.
 
-The draw transaction must allocate stable native owned-item IDs, apply the
-inventory and wallet changes, render/validate the native response and persist
-that exact response before committing. Calling the existing draw API and then
-trying conversion could fail after a debit. The module therefore has no server
-or database calls while this transaction integration is unfinished.
+The Python backend now provides an internal `draw_native555` entry point. It
+translates the request and runs the existing draw transaction with a native
+renderer callback. Provisional wallet and inventory updates, renderer writes,
+strict JSON serialization, saved response and currency ledger commit together.
+Exceptions roll the transaction back. Native retries use a reserved `build555:`
+key namespace, compare the full native request (including step), and return the
+saved native response without rerunning its renderer. Custom `/v1/gacha/draw`
+behavior is preserved. History stores the normal custom result plus a
+`native_build555` object containing the native request and response.
+
+The renderer is trusted server code, receives the same transaction connection,
+and must validate native semantics and allocate persistent owned-item IDs.
+There is no default renderer, HTTP route, or hosted Edge implementation yet.
+Authentication must be enforced by the eventual route before invoking this
+internal function. This does not connect the APK.
 
 Thirteen synthetic tests cover explicit mappings, retry identity, rejected
 requests, response nesting and numeric bounds. These are not Android runtime

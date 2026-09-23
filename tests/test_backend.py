@@ -176,3 +176,74 @@ def test_incomplete_import_requires_explicit_flag(setup,tmp_path):
     (tmp_path/'manifest.json').write_text('[{"status":"missing_schema","source":"unknown.bin"}]')
     with pytest.raises(ValueError,match='not decoded'):import_assets(tmp_path)
     assert len(import_assets(tmp_path,True)['not_imported'])==1
+
+
+def native_mapping():
+    from backend.client555 import BannerMapping,DrawOption
+    # Synthetic enum values: not an original-game profile.
+    return BannerMapping(123,'test',(DrawOption(82,10,0),DrawOption(82,10,1)))
+
+
+def native_request(step=0):
+    return {'master_lottery_id':123,'count_type':82,'step':step,'numbers':[]}
+
+
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Internal Python adapter is not exposed by Edge')
+@pytest.mark.parametrize('failure',['exception','nan','nonobject'])
+def test_native_renderer_failure_rolls_back_entire_draw(setup,failure):
+    from backend.app import draw_native555
+    c,p=setup
+    def renderer(db,user,result):
+        # Prove invocation happens after provisional wallet/inventory writes.
+        assert db.execute('SELECT diamonds FROM saomd.players WHERE id=%s',(user,)).fetchone()['diamonds']==250
+        assert db.execute('SELECT sum(copies) AS n FROM saomd.inventory WHERE player_id=%s',(user,)).fetchone()['n']==10
+        db.execute("UPDATE saomd.players SET display_name='must roll back' WHERE id=%s",(user,))
+        if failure=='exception':raise RuntimeError('Conversion failed')
+        return {'bad':float('nan')} if failure=='nan' else []
+    with pytest.raises((RuntimeError,ValueError)):
+        draw_native555(native_request(),uuid.UUID(p['player_id']),native_mapping(),'native-key-001',renderer)
+    assert c.get('/v1/me').json()['diamonds']==500
+    assert c.get('/v1/me').json()['display_name']=='Tester'
+    assert c.get('/v1/inventory').json()==[]
+    assert c.get('/v1/gacha/history').json()==[]
+    assert len(c.get('/v1/wallet/ledger').json())==1
+
+
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Internal Python adapter is not exposed by Edge')
+def test_native_retry_uses_saved_response_and_rejects_changed_step(setup):
+    from fastapi import HTTPException
+    from backend.app import draw_native555
+    c,p=setup;user=uuid.UUID(p['player_id'])
+    calls=[]
+    def renderer(db,user,result):
+        calls.append(1)
+        return {'data':{'synthetic_test':True,'remain_resource':result['balance']}}
+    result=draw_native555(native_request(),user,native_mapping(),'native-key-002',renderer)
+    def must_not_render(*args):raise AssertionError('Retry must not re-render')
+    assert draw_native555(native_request(),user,native_mapping(),'native-key-002',must_not_render)==result
+    assert len(calls)==1
+    with pytest.raises(HTTPException) as caught:
+        draw_native555(native_request(step=1),user,native_mapping(),'native-key-002',must_not_render)
+    assert caught.value.status_code==409
+    assert c.get('/v1/me').json()['diamonds']==250
+    history=c.get('/v1/gacha/history').json()
+    assert len(history)==1
+    assert history[0]['response']['native_build555']['response']==result
+    # Identical user key in custom-v1 belongs to a separate protocol namespace.
+    custom=c.post('/v1/gacha/draw',json=request(count=1,key='native-key-002'))
+    assert custom.status_code==200 and custom.json()['balance']==225
+    assert 'native_build555' not in custom.json()
+
+
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Internal Python adapter is not exposed by Edge')
+def test_concurrent_native_retry_commits_once(setup):
+    from backend.app import draw_native555
+    c,p=setup;user=uuid.UUID(p['player_id'])
+    def renderer(db,user,result):return {'data':{'synthetic_test':True,'balance':result['balance']}}
+    def perform(_):return draw_native555(native_request(),user,native_mapping(),'native-key-003',renderer)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        a,b=list(pool.map(perform,range(2)))
+    assert a==b
+    assert c.get('/v1/me').json()['diamonds']==250
+    assert sum(r['copies'] for r in c.get('/v1/inventory').json())==10
+    assert len(c.get('/v1/gacha/history').json())==1

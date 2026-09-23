@@ -99,12 +99,40 @@ def choose(pool):
 
 @app.post('/v1/gacha/draw')
 def draw(body:DrawRequest,user:Player):
+    return execute_draw(body,user)
+
+
+def draw_native555(body,user,mapping,request_key,renderer):
+    """Internal only: caller must authenticate user and supply a verified profile.
+
+    renderer(db, user, custom_response) must allocate native IDs and validate
+    its response on this SAME transaction connection. No HTTP route is enabled.
+    """
+    from .client555 import translate_draw
+    custom=DrawRequest(**translate_draw(body,mapping,request_key))
+    # Freeze the original request before executing code supplied by the adapter.
+    native_request=json.loads(json.dumps(body,allow_nan=False))
+    return execute_draw(custom,user,native_request=native_request,renderer=renderer)
+
+
+def execute_draw(body,user,*,native_request=None,renderer=None):
+    native=native_request is not None
+    if native != (renderer is not None) or (native and not callable(renderer)):
+        raise ValueError('Native draws require both their original request and renderer')
+    # ':' is disallowed in public DrawRequest keys, keeping protocol retries separate.
+    request_key=('build555:'+body.request_key) if native else body.request_key
     with connect() as db:
         wallet=db.execute('SELECT diamonds FROM saomd.players WHERE id=%s FOR UPDATE',(user,)).fetchone()
-        old=db.execute('SELECT banner_id,pull_count,response FROM saomd.draws WHERE player_id=%s AND request_key=%s',(user,body.request_key)).fetchone()
+        if not wallet:raise HTTPException(404,'Player not found')
+        old=db.execute('SELECT banner_id,pull_count,response FROM saomd.draws WHERE player_id=%s AND request_key=%s',(user,request_key)).fetchone()
         if old:
             if old['banner_id']!=body.banner_id or old['pull_count']!=body.count:
                 raise HTTPException(409,'Request key already used with different draw parameters')
+            if native:
+                stored=old['response'].get('native_build555')
+                if not isinstance(stored,dict) or stored.get('request')!=native_request:
+                    raise HTTPException(409,'Request key already used with different native parameters')
+                return stored['response']
             return old['response']
         banner=db.execute('SELECT * FROM saomd.banners WHERE id=%s AND active AND (starts_at IS NULL OR starts_at<=now()) AND (ends_at IS NULL OR ends_at>now()) FOR SHARE',(body.banner_id,)).fetchone()
         if not banner:raise HTTPException(404,'Banner is not available')
@@ -121,9 +149,17 @@ def draw(body:DrawRequest,user:Player):
         draw_id=uuid4()
         response={'draw_id':str(draw_id),'banner_id':body.banner_id,'cost':cost,'balance':balance,'results':result}
         db.execute('UPDATE saomd.players SET diamonds=%s WHERE id=%s',(balance,user))
-        db.execute('INSERT INTO saomd.draws(id,player_id,request_key,banner_id,pull_count,cost,response) VALUES(%s,%s,%s,%s,%s,%s,%s)',(draw_id,user,body.request_key,body.banner_id,body.count,cost,Jsonb(response)))
-        db.execute('INSERT INTO saomd.currency_ledger(id,player_id,delta,balance_after,reason,request_key) VALUES(%s,%s,%s,%s,%s,%s)',(uuid4(),user,-cost,balance,'gacha:'+body.banner_id,'draw:'+body.request_key))
-        return response
+        if native:
+            # Rendering and strict JSON serialization happen BEFORE committing.
+            # Any exception rolls back the wallet, inventory and renderer's writes.
+            native_response=renderer(db,user,json.loads(json.dumps(response)))
+            if type(native_response) is not dict:
+                raise ValueError('Native renderer must return a JSON object')
+            native_response=json.loads(json.dumps(native_response,allow_nan=False))
+            response['native_build555']={'request':native_request,'response':native_response}
+        db.execute('INSERT INTO saomd.draws(id,player_id,request_key,banner_id,pull_count,cost,response) VALUES(%s,%s,%s,%s,%s,%s,%s)',(draw_id,user,request_key,body.banner_id,body.count,cost,Jsonb(response)))
+        db.execute('INSERT INTO saomd.currency_ledger(id,player_id,delta,balance_after,reason,request_key) VALUES(%s,%s,%s,%s,%s,%s)',(uuid4(),user,-cost,balance,'gacha:'+body.banner_id,'draw:'+request_key))
+        return native_response if native else response
 
 @app.get('/v1/inventory')
 def inventory(user:Player,limit:int=Query(50,ge=1,le=200),offset:int=Query(0,ge=0)):
