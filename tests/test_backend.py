@@ -247,3 +247,84 @@ def test_concurrent_native_retry_commits_once(setup):
     assert c.get('/v1/me').json()['diamonds']==250
     assert sum(r['copies'] for r in c.get('/v1/inventory').json())==10
     assert len(c.get('/v1/gacha/history').json())==1
+
+
+def synthetic_character_metadata(result):
+    # Test policy only; these enum values and duplicate rules are not verified.
+    return {'item_type':99,'animation_rarity':99,'character_replace_item_id':0,
+            'replace_item_amount':0,'amount':1,'total':result['copies'],'is_evolution':False}
+
+
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Internal Python native renderer')
+def test_native_owned_ids_stable_across_duplicates_retries_and_players(setup,monkeypatch):
+    import backend.app as api
+    from backend.client555 import BannerMapping,DrawOption
+    from backend.native_inventory import character_renderer
+    c,p=setup;user=uuid.UUID(p['player_id'])
+    monkeypatch.setattr(api,'choose',lambda pool:pool[0])
+    mapping=BannerMapping(123,'test',(DrawOption(71,1,0),))
+    body={'master_lottery_id':123,'count_type':71,'step':0,'numbers':[]}
+    render=character_renderer(synthetic_character_metadata)
+    a=api.draw_native555(body,user,mapping,'owned-id-001',render)
+    b=api.draw_native555(body,user,mapping,'owned-id-002',render)
+    first=a['data']['items'][0];second=b['data']['items'][0]
+    assert first['user_data_id']==second['user_data_id']
+    assert 0<first['user_data_id']<2**31
+    assert first['is_new'] is True and second['is_new'] is False
+    assert second['total']==2
+    assert api.draw_native555(body,user,mapping,'owned-id-002',render)==b
+    other=create_player('Other owner',500)
+    third=api.draw_native555(body,uuid.UUID(other['player_id']),mapping,'owned-id-001',render)
+    assert third['data']['items'][0]['master_data_id']==first['master_data_id']
+    assert third['data']['items'][0]['user_data_id']!=first['user_data_id']
+    assert c.get('/v1/me').json()['diamonds']==450
+    assert sum(r['copies'] for r in c.get('/v1/inventory').json())==2
+
+
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Internal Python native renderer')
+def test_native_renderer_cannot_use_another_players_inventory(setup):
+    from backend.native_inventory import character_renderer
+    from backend.client555 import ContractError
+    c,p=setup
+    c.post('/v1/gacha/draw',json=request(count=1))
+    character=c.get('/v1/inventory').json()[0]['character_id']
+    other=create_player('No inventory',500)
+    forged={'balance':475,'results':[{'character_id':character,'is_new':False,'copies':1}]}
+    with connect() as db,pytest.raises(ContractError,match='not owned'):
+        character_renderer(synthetic_character_metadata)(db,uuid.UUID(other['player_id']),forged)
+
+
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Internal Python native renderer')
+def test_native_metadata_identity_override_rolls_back(setup):
+    from backend.app import draw_native555
+    from backend.native_inventory import character_renderer
+    from backend.client555 import ContractError
+    c,p=setup
+    def bad_metadata(result):return dict(synthetic_character_metadata(result),user_data_id=12345)
+    with pytest.raises(ContractError,match='override'):
+        draw_native555(native_request(),uuid.UUID(p['player_id']),native_mapping(),
+                       'owned-id-bad',character_renderer(bad_metadata))
+    assert c.get('/v1/me').json()['diamonds']==500
+    assert c.get('/v1/inventory').json()==[]
+    assert c.get('/v1/gacha/history').json()==[]
+
+
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Disposable database migration test')
+def test_native_id_migration_backfills_and_is_repeatable(setup):
+    c,p=setup
+    root=Path(__file__).resolve().parents[1]
+    migration=next((root/'supabase/migrations').glob('*_native_inventory_ids.sql')).read_text()
+    with connect() as db:
+        db.execute('INSERT INTO saomd.inventory(player_id,character_id,copies) VALUES(%s,1,3),(%s,2,4)',(p['player_id'],p['player_id']))
+        # Simulate the pre-migration shape in this disposable test database only.
+        db.execute('ALTER TABLE saomd.inventory DROP COLUMN native_id')
+        db.execute(migration)
+        before=db.execute('SELECT character_id,copies,native_id FROM saomd.inventory ORDER BY character_id').fetchall()
+        assert [r['copies'] for r in before]==[3,4]
+        assert len({r['native_id'] for r in before})==2
+        assert all(0<r['native_id']<2**31 for r in before)
+        db.execute(migration)
+        after=db.execute('SELECT character_id,copies,native_id FROM saomd.inventory ORDER BY character_id').fetchall()
+        assert before==after
+        identity=db.execute("SELECT identity_generation FROM information_schema.columns WHERE table_schema='saomd' AND table_name='inventory' AND column_name='native_id'").fetchone()
+        assert identity['identity_generation']=='ALWAYS'

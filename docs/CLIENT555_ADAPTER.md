@@ -61,3 +61,24 @@ requests, response nesting and numeric bounds. These are not Android runtime
 tests. Still outstanding: native enum/metadata profiles, complete banner/detail
 and result contracts, transport/auth integration, inventory and save handling,
 the scoped native driver, signing, and a BlueStacks launch/draw/restart test.
+
+## Stable owned-character IDs
+
+`inventory.native_id` is a unique positive signed-32-bit identity column. The
+migration backfills existing inventory rows, retains the `(player_id,
+character_id)` ownership key and does not change copy counts or balances.
+Duplicate draws update the existing row, retaining its native ID. Sequence gaps
+from rolled-back or conflicting inserts are expected; IDs must never be reset
+or inferred from row order. Deleting and recreating inventory is not a supported
+way to preserve a client's saved native IDs.
+
+`backend.native_inventory.character_renderer` resolves owned IDs using both the
+player and master-character IDs on the draw transaction connection. The native
+metadata policy supplies still-unverified enum, animation and duplicate fields;
+it cannot override `master_data_id`, `user_data_id`, or `is_new`. Missing
+ownership, invalid metadata and malformed native fields abort the draw. No
+profile is enabled and no HTTP route is added by this work.
+
+New database tests cover migration of pre-existing inventory, repeat migration,
+duplicate/retry stability, different IDs for different owners, rejected foreign
+inventory, and rollback when metadata attempts to override an owned ID.

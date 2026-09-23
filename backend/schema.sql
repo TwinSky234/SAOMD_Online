@@ -57,6 +57,11 @@ CREATE TABLE IF NOT EXISTS saomd.inventory (
  PRIMARY KEY(player_id,character_id)
 );
 CREATE INDEX IF NOT EXISTS inventory_character_idx ON saomd.inventory(character_id);
+-- Stable signed-32-bit owned-character IDs for the experimental native adapter.
+-- ALTER also upgrades existing local databases initialized before this column.
+ALTER TABLE saomd.inventory ADD COLUMN IF NOT EXISTS native_id integer
+ GENERATED ALWAYS AS IDENTITY (MINVALUE 1 MAXVALUE 2147483647 NO CYCLE);
+CREATE UNIQUE INDEX IF NOT EXISTS inventory_native_id_idx ON saomd.inventory(native_id);
 CREATE TABLE IF NOT EXISTS saomd.currency_ledger (
  id uuid PRIMARY KEY, player_id uuid NOT NULL REFERENCES saomd.players(id),
  delta bigint NOT NULL, balance_after bigint NOT NULL CHECK(balance_after>=0),
