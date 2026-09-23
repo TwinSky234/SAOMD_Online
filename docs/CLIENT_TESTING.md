@@ -68,3 +68,7 @@ Three Node tests cover hash-rejection behavior, route restrictions and credentia
 ## Completion gate
 
 An integration is ready only after a test device can open scouts with assets, load the intended personal pool, draw once, retry without double charging, retain the character after restart, and keep its offline quest/save flow working. Ranking then needs quest result mapping, score submission, restart persistence and event UI verification. Until those gates pass, no claim of a fully restored APK is made.
+
+## Confirmed installed build (user ADB output, 2026-09-23)
+
+The device at `127.0.0.1:5555` reports build 555 / 3.0.2, `primaryCpuAbi=arm64-v8a`, no secondary ABI, and `ro.dalvik.vm.native.bridge=libnb.so`. Supported ABIs are `x86_64,x86,arm64-v8a,armeabi-v7a,armeabi`. This confirms the installed native library variant matches our static ARM64 analysis. It does not establish that ARM64 Frida interception works through the bridge. The address is local to the user's Windows PC, not reachable from the analysis workspace.

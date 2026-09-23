@@ -1,8 +1,8 @@
 # Asset conversion report
 
-Snapshot: 154 binary assets, 132 decoded, 155,046 top-level records. Source files were checked against their Git blob hashes after download. The manifest records SHA-256 fingerprints for source, canonical schema JSON and generated JSON. Canonical schema hashing ignores line endings and JSON formatting.
+Snapshot: 154 binary assets, 139 decoded, 155,336 top-level records. Source files were checked against their Git blob hashes after download. The manifest records SHA-256 fingerprints for source, canonical schema JSON and generated JSON. Canonical schema hashing ignores line endings and JSON formatting.
 
-The seven CCZp files need container decoding before the FlatBuffers converter applies. Both stage.bin and unit.bin also fail with the uploaded original converter, confirming unresolved schema/data compatibility rather than a batch-only issue.
+The seven CCZp files now decode using the build 555 container key, followed by the supplied FlatBuffers schemas. These add 290 records locally; the live database still contains the previously imported 155,046 records. Both stage.bin and unit.bin also fail with the uploaded original converter, confirming unresolved schema/data compatibility rather than a batch-only issue.
 
 | Asset | Result |
 |---|---|
@@ -12,13 +12,13 @@ The seven CCZp files need container decoding before the FlatBuffers converter ap
 | `enemy.bin` | missing_schema |
 | `guild_item_effect.bin` | missing_schema |
 | `instant_item.bin` | missing_schema |
-| `preload_announcement_policy.bin` | unsupported_container |
-| `preload_localization_error.bin` | unsupported_container |
-| `preload_localization_info.bin` | unsupported_container |
-| `preload_se.bin` | unsupported_container |
-| `preload_special_pattern.bin` | unsupported_container |
-| `preload_ui_file.bin` | unsupported_container |
-| `preload_ui_text.bin` | unsupported_container |
+| `preload_announcement_policy.bin` | decoded (CCZp) |
+| `preload_localization_error.bin` | decoded (CCZp) |
+| `preload_localization_info.bin` | decoded (CCZp) |
+| `preload_se.bin` | decoded (CCZp) |
+| `preload_special_pattern.bin` | decoded (CCZp) |
+| `preload_ui_file.bin` | decoded (CCZp) |
+| `preload_ui_text.bin` | decoded (CCZp) |
 | `sheet_table.bin` | missing_schema |
 | `special_assist_call_count.bin` | missing_schema |
 | `spread_sheet.bin` | missing_schema |

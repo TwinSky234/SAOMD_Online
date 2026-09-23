@@ -4,12 +4,15 @@ import hashlib
 import json
 from pathlib import Path
 from .flatbuffer import Decoder
+from .ccz import decode as decode_ccz
 
 ROOT = Path(__file__).resolve().parents[1]
 
 def convert(source, schema_path, output, mode="xxtea"):
     data = source.read_bytes()
-    decoder = Decoder(data,json.loads(schema_path.read_text()), string_mode=mode)
+    container = data[:4] in (b'CCZp', b'CCZ!')
+    payload = decode_ccz(data) if container else data
+    decoder = Decoder(payload,json.loads(schema_path.read_text()), string_mode=mode)
     value = decoder.decode()
     encoded = json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(',',':'))
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -30,8 +33,6 @@ def main():
     report=[]
     for source in sorted(args.assets.glob('*.bin')):
         schema=args.schemas/(source.stem+'.schema')
-        if source.read_bytes()[:4] == b'CCZp':
-            report.append({'source':source.name,'status':'unsupported_container','error':'CCZp container requires a separate container decoder/key; fb.py alone cannot decode it.'});continue
         if not schema.exists():
             report.append({'source':source.name,'status':'missing_schema'});continue
         try:

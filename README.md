@@ -72,7 +72,7 @@ See [deployment results](docs/DEPLOYMENT.md) and [Supabase operations](docs/SUPA
 
 ## Conversion gaps
 
-Of 154 `.bin` files: 132 decoded, 13 lack a matching schema, seven use a `CCZp` container, and two fail their supplied schema. See [docs/ASSET_REPORT.md](docs/ASSET_REPORT.md) and the machine-readable [conversion report](docs/conversion-report.json).
+Of 154 `.bin` files: 139 now decode (including the seven CCZp containers), 13 lack a matching schema, and two fail their supplied schema. The additional 290 preload records are verified locally; the live database remains at its previous 155,046-record import. See [docs/ASSET_REPORT.md](docs/ASSET_REPORT.md) and the machine-readable [conversion report](docs/conversion-report.json).
 
 Unknown schema fields are omitted from JSON and listed in each report entry. Original `.bin` files are retained. `fNNN` fields retain their original names; no meaning is invented. The supplied converter remains available for JSON→BIN, but schema gaps mean round-tripping arbitrary assets is not guaranteed lossless.
 

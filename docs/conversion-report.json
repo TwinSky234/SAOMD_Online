@@ -1294,38 +1294,102 @@
   },
   {
     "source": "preload_announcement_policy.bin",
-    "status": "unsupported_container",
-    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+    "schema": "preload_announcement_policy.schema",
+    "schema_sha256": "a3f12c8bd4c098109b786c13f05b73447cf7ce571fa72d0b2bea21d4a4aadffc",
+    "sha256": "a9d04631af6b051fcb60d79ce29d0c7feb6db97cfa391370ba322baebd869286",
+    "json_sha256": "d2f6c5339cf1206ff9d8821ab31e06b39ba1440b82bb362646b429e4c21f8be7",
+    "output": "preload_announcement_policy.json",
+    "vectors": {
+      "f000": 3
+    },
+    "omitted_fields": [],
+    "status": "decoded"
   },
   {
     "source": "preload_localization_error.bin",
-    "status": "unsupported_container",
-    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+    "schema": "preload_localization_error.schema",
+    "schema_sha256": "a274a137d1fce6eeaa79beed6d6118911f7c004d9ccac685abea0e25dab3f6ec",
+    "sha256": "04c878f5fbb38c805aa1f9dd6ce4fc85928bbbda8ba5d8437cb8d00bf5836ab6",
+    "json_sha256": "545ec67f8ba7464a10701d499453a005b45b87ba7570cc7ae693789ba871f36d",
+    "output": "preload_localization_error.json",
+    "vectors": {
+      "error": 46
+    },
+    "omitted_fields": [],
+    "status": "decoded"
   },
   {
     "source": "preload_localization_info.bin",
-    "status": "unsupported_container",
-    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+    "schema": "preload_localization_info.schema",
+    "schema_sha256": "bcda03c55f23fd12159dbae528aca8f3606b5be011c5785413463b199ef014eb",
+    "sha256": "4a3bc0d1ddbc630ac484bfffc804f441e5be8e14d49b5039c443dbd0ee5c00e7",
+    "json_sha256": "78a98f4ea7ea7d0bc992720b54419dda086326047cbd2477e4549141c0579a92",
+    "output": "preload_localization_info.json",
+    "vectors": {
+      "info": 51
+    },
+    "omitted_fields": [],
+    "status": "decoded"
   },
   {
     "source": "preload_se.bin",
-    "status": "unsupported_container",
-    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+    "schema": "preload_se.schema",
+    "schema_sha256": "7b7fa160015aeee382bdf96e69a3a4aa7b72263655968de9bc1fcff53e853026",
+    "sha256": "22321434908fd72eee143fc4f9e49dc40aaddf786adcb815edd6bb929fb9854b",
+    "json_sha256": "f6c78a1393641fc7b28e43f1fd4f4800e8bedfb205daec85cee2e7c1cc55c07b",
+    "output": "preload_se.json",
+    "vectors": {
+      "f000": 124
+    },
+    "omitted_fields": [
+      "Table_0.f003",
+      "Table_0.f005",
+      "Table_0.f007",
+      "Table_0.f008",
+      "Table_0.f009"
+    ],
+    "status": "decoded"
   },
   {
     "source": "preload_special_pattern.bin",
-    "status": "unsupported_container",
-    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+    "schema": "preload_special_pattern.schema",
+    "schema_sha256": "db352e7f1059ca3eac6ba8fd90549ca8b853552c9f34388d02484d4e3cf8b885",
+    "sha256": "fd995086c442ccd00c0f09cc3b3f3dbb7b486ed5fe5c4af3251288be767a8712",
+    "json_sha256": "8d16de5aa230d601a6b969eb940221ee958b196add4d1f0561bdd3a213b20c23",
+    "output": "preload_special_pattern.json",
+    "vectors": {
+      "f000": 17
+    },
+    "omitted_fields": [],
+    "status": "decoded"
   },
   {
     "source": "preload_ui_file.bin",
-    "status": "unsupported_container",
-    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+    "schema": "preload_ui_file.schema",
+    "schema_sha256": "363fd463b3ced686d2732cbd2e227276205f8864e87eadcc2424509dfd77ebd9",
+    "sha256": "245d3113c7b3c8b9720305aec15cead8aab2962de9b02ed1c1df58f7b855280e",
+    "json_sha256": "df1fa44ea18f85b6a6441ddc3afe25f29197e4c35851c3251a434150d5c58b0a",
+    "output": "preload_ui_file.json",
+    "vectors": {
+      "file": 31
+    },
+    "omitted_fields": [],
+    "status": "decoded"
   },
   {
     "source": "preload_ui_text.bin",
-    "status": "unsupported_container",
-    "error": "CCZp container requires a separate container decoder/key; fb.py alone cannot decode it."
+    "schema": "preload_ui_text.schema",
+    "schema_sha256": "0ae1587f42c6bc267d0bfadb4fca16e163fbe3a08ce9b48e8cc4359c19875e8a",
+    "sha256": "2c2472d5ad8b4543a2a100a358c03ff9e8107ac391857c1f5b946aa5a403359a",
+    "json_sha256": "400bf02f2eb7f0330bafaca3de30f0c869599dfccbbbc6bb72411149dfe8c743",
+    "output": "preload_ui_text.json",
+    "vectors": {
+      "text": 18
+    },
+    "omitted_fields": [
+      "Table_0.f000"
+    ],
+    "status": "decoded"
   },
   {
     "source": "priority_table.bin",
