@@ -58,4 +58,4 @@ The real draw callback at `0x1335974` reads an optional `data` map (falling back
 
 `RealDriver::drawLottery` calls transport wrapper `0xe43bf4`, which passes request-type 1 to `0xe42e64`. That transport combines the GameApi base address with the route, serializes the request map, constructs headers, and conditionally transforms the body according to a runtime flag at a settings-object offset `0x4a`. This makes a simple URL-only replacement insufficient evidence of compatibility. No traffic was sent to retired official endpoints during analysis.
 
-See [client test instructions](CLIENT_TESTING.md) for the executable-fingerprint-checked observation probe and whole-pack upload workaround. Runtime compatibility is still unverified.
+All three complete asset packs are now received and verified. See [client test instructions](CLIENT_TESTING.md) for the BlueStacks ABI metadata check and the separate native-ARM64 observation probe. The latter is not assumed to work through BlueStacks native translation. Runtime compatibility is still unverified.

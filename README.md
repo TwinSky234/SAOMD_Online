@@ -78,7 +78,7 @@ Unknown schema fields are omitted from JSON and listed in each report entry. Ori
 
 ## Original app integration
 
-The base APK and native libraries are available. The next step is tracing offline/menu checks and request/response code, then testing a compatibility adapter. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md) and the [device test / whole-pack upload instructions](docs/CLIENT_TESTING.md). The build-555 offline driver selection is now traced; the original app still needs a scoped adapter and Android validation. Custom `/v1/` endpoints do not impersonate unverified original endpoints.
+The base APK and native libraries are available. The next step is tracing offline/menu checks and request/response code, then testing a compatibility adapter. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md) and the [device test / whole-pack upload instructions](docs/CLIENT_TESTING.md). All three complete asset packs have been received and integrity-verified through Drive. The build-555 offline driver selection is now traced; the original app still needs a scoped adapter and Android validation. Custom `/v1/` endpoints do not impersonate unverified original endpoints.
 
 ## Verification and downloadable data
 

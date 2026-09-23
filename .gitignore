@@ -12,3 +12,5 @@ node_modules/
 # Private device diagnostics and large upload staging
 client-capture*.jsonl
 upload-parts/
+
+bluestacks-saomd-info*.json
