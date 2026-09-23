@@ -73,3 +73,10 @@ def test_native_result_ids_and_bounds():
             draw_result([bad], 975)
     with pytest.raises(ContractError):
         draw_result([item()], 2**31)
+
+
+def test_eleven_requires_explicit_mapping():
+    profile=BannerMapping(123,'test-banner',(DrawOption(82,11,0),))
+    assert translate_draw(request(),profile,'eleven-key-001')['count']==11
+    for count in (0,2,9,12,True):
+        with pytest.raises(ContractError):DrawOption(82,count,0)

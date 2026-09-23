@@ -18,7 +18,7 @@ class StrictBody(BaseModel):
 
 class DrawRequest(StrictBody):
     banner_id: str=Field(min_length=1,max_length=100)
-    count: Literal[1,10]=1
+    count: Literal[1,10,11]=1
     request_key: str=Field(min_length=8,max_length=100,pattern=r'^[A-Za-z0-9_-]+$')
 
 class RunRequest(StrictBody):

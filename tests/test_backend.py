@@ -328,3 +328,57 @@ def test_native_id_migration_backfills_and_is_repeatable(setup):
         assert before==after
         identity=db.execute("SELECT identity_generation FROM information_schema.columns WHERE table_schema='saomd' AND table_name='inventory' AND column_name='native_id'").fetchone()
         assert identity['identity_generation']=='ALWAYS'
+
+
+def test_eleven_draw_persistence_retry_and_insufficient_balance(setup):
+    c,p=setup
+    first=c.post('/v1/gacha/draw',json=request(count=11,key='eleven-0001'))
+    assert first.status_code==200,first.text
+    result=first.json()
+    assert len(result['results'])==11
+    assert result['cost']==275 and result['balance']==225
+    assert c.post('/v1/gacha/draw',json=request(count=11,key='eleven-0001')).json()==result
+    assert c.post('/v1/gacha/draw',json=request(count=10,key='eleven-0001')).status_code==409
+    assert c.post('/v1/gacha/draw',json=request(count=11,key='eleven-0002')).status_code==409
+    assert sum(i['copies'] for i in c.get('/v1/inventory').json())==11
+    assert c.get('/v1/me').json()['diamonds']==225
+    assert len(c.get('/v1/gacha/history').json())==1
+    with connect() as db:
+        saved=db.execute('SELECT pull_count,cost FROM saomd.draws WHERE player_id=%s',(p['player_id'],)).fetchone()
+        assert saved=={'pull_count':11,'cost':275}
+
+
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Internal Python native adapter')
+def test_eleven_native_draw_renders_all_items(setup):
+    from backend.app import draw_native555
+    from backend.client555 import BannerMapping,DrawOption
+    from backend.native_inventory import character_renderer
+    c,p=setup
+    # Explicit synthetic profile: no live banner or official duplicate policy.
+    mapping=BannerMapping(123,'test',(DrawOption(82,11,0),))
+    result=draw_native555(native_request(),uuid.UUID(p['player_id']),mapping,
+                         'native-eleven-001',character_renderer(synthetic_character_metadata))
+    assert len(result['data']['items'])==11
+    assert result['data']['remain_resource']==225
+    assert all(i['user_data_id']>0 for i in result['data']['items'])
+    assert sum(i['copies'] for i in c.get('/v1/inventory').json())==11
+
+
+@pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Disposable database migration test')
+def test_eleven_migration_preserves_previous_draws(setup):
+    c,p=setup
+    previous=c.post('/v1/gacha/draw',json=request(count=10)).json()
+    root=Path(__file__).resolve().parents[1]
+    migration=next((root/'supabase/migrations').glob('*_eleven_pull_scout.sql')).read_text()
+    with connect() as db:
+        db.execute('ALTER TABLE saomd.draws DROP CONSTRAINT draws_pull_count_check')
+        db.execute('ALTER TABLE saomd.draws ADD CONSTRAINT draws_pull_count_check CHECK(pull_count IN (1,10))')
+        db.execute(migration)
+        db.execute(migration)
+    assert c.post('/v1/gacha/draw',json=request(count=10)).json()==previous
+    credit(p['player_id'],500,'eleven-credit')
+    assert c.post('/v1/gacha/draw',json=request(count=11,key='migrated-eleven')).status_code==200
+    with connect() as db:
+        from psycopg.errors import CheckViolation
+        with pytest.raises(CheckViolation),db.transaction():
+            db.execute('UPDATE saomd.draws SET pull_count=12 WHERE player_id=%s',(p['player_id'],))

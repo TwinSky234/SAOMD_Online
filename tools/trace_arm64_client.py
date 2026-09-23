@@ -25,6 +25,11 @@ WINDOWS = {
     'feature_available': (0xdeffb4, 0xdefff4),
     'scene_available': (0xe80e30, 0xe80f3c),
     'scout_list_response': (0x1338560, 0x1338910),
+    'scout_once_button_binding': (0x113d860, 0x113d970),
+    'scout_eleven_button_binding': (0x113d980, 0x113da90),
+    'scout_eleven_button_callback': (0x114f3a0, 0x114f40c),
+    'scout_once_button_callback': (0x114f40c, 0x114f490),
+    'scout_draw_count_and_step': (0xc3bfb4, 0xc3c058),
     'lottery_info_parse': (0xc5e14c, 0xc5e250),
 }
 
@@ -84,9 +89,24 @@ def inspect(path):
         'character_scout': {'footer_tag': 23,
                             'note': 'Do not apply the equipment release ID to this separate scene branch.'},
     }
+    draw_buttons = {}
+    for label, string_va, got, callback, move_va, count in (
+        ('once', 0x1bf41d8, 0x248c4f8, 0x114f40c, 0x114f46c, 1),
+        ('eleven', 0x1bf4207, 0x248d2f0, 0x114f3a0, 0x114f3e8, 2),
+    ):
+        if reloc[got] != callback:
+            raise ValueError('Scout button callback relocation changed')
+        instruction = next(disassembler.disasm(read_va(move_va, 4), move_va))
+        if instruction.mnemonic != 'mov' or instruction.op_str != f'w2, #{count}':
+            raise ValueError('Scout button count instruction changed')
+        draw_buttons[label] = {
+            'widget': read_va(string_va, 32).split(b'\0', 1)[0].decode('ascii'),
+            'callback_got': hex(got), 'callback': hex(callback),
+            'count_type': count, 'dispatch_slot': '0x710',
+        }
     return {'apk_sha256': APK_SHA256, 'library_sha256': hashlib.sha256(data).hexdigest(),
             'scope': 'Static evidence only; no patched APK or device test.', 'drivers': drivers,
-            'features': features, 'disassembly': windows}
+            'features': features, 'scout_buttons': draw_buttons, 'disassembly': windows}
 
 
 if __name__ == '__main__':

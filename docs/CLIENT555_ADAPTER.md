@@ -2,7 +2,7 @@
 
 `backend/client555.py` implements pure request translation and response
 validation. It is not an HTTP endpoint, is not deployed to Supabase, and does
-not connect the original app. There is no validated native enum profile yet.
+not connect the original app. There is no complete validated native banner/result profile yet.
 All enum values in the tests are deliberately synthetic.
 
 ## Implemented behavior
@@ -26,8 +26,8 @@ envelopes and inventory synchronization still need verification.
 The native path at `0xc3bfb4` passes count_type to the request builder. For
 count_type **2**, it loads step from the Lottery object's `+0x9c` field;
 other count types in this path send zero. The parser at `0xc5e5e8` reads that
-field from `info.step`. This does not establish the number of pulls represented
-by 2. No automatic mapping is shipped.
+field from `info.step`. The UI binding traced below associates 2 with its eleven-draw button.
+No automatic banner mapping is shipped.
 
 The `numbers` assignment at `0x1810918` allocates a 24-byte vector container
 and copies the supplied vector. Selection semantics remain unresolved; only
@@ -104,3 +104,32 @@ already present in the original offline save. Client inventory bootstrap and
 save synchronization must be designed before exposing them to that save.
 The Python renderer is committed but not deployed as a native-compatible HTTP
 service; the hosted API remains custom-v1.
+
+
+## Single and eleven button evidence
+
+The hash-pinned ARM64 trace now reproduces these widget bindings:
+
+| Widget | Binding | Callback GOT → function | Value sent to virtual slot 0x710 |
+| --- | --- | --- | --- |
+| `button_draw_once` | `0x113d860`–`0x113d93c` | `0x248c4f8` → `0x114f40c` | `w2=1` at `0x114f46c` |
+| `button_draw_eleven` | `0x113d98c`–`0x113da60` | `0x248d2f0` → `0x114f3a0` | `w2=2` at `0x114f3e8` |
+
+Both callbacks require touch event type 2 (ended), then dispatch the selected
+banner ID from widget `+0x8a8`. The evidence identifies UI count choices; it does
+not establish every banner's price, step rewards, guarantees or replacement
+rules, nor prove the original client can consume a backend response.
+
+The personal backend accepts 1, 10 and 11 results in Python, Edge and the draw
+history constraint. Existing ten-result requests remain valid. Explicit native
+`DrawOption` profiles can request eleven results. There is still no enabled
+native HTTP endpoint or default live profile.
+
+Pricing remains the configured personal **per-result** cost multiplied by count:
+at 25 diamonds, eleven results cost **275**. This is not an official 10+1 discount
+or guarantee. Native banner price metadata must match the configured charge
+before any profile is enabled. No existing banner price or wallet is changed.
+
+Tests cover eleven-result persistence, a retry returning the saved response,
+rejection of a changed retry count, insufficient balance without extra inventory,
+all eleven native result items, and migration preserving older draw history.

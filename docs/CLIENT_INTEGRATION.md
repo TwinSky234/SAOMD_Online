@@ -1,6 +1,6 @@
 # Connecting the original SAOMD client
 
-The base APK, ARMv7 split, language splits and density split are now present on GitHub. The ARM64 split was supplied separately and inspected locally. It contains a stripped AArch64 `libcocos2dcpp.so` (38,381,824 bytes), with surviving C++ type-name and string evidence for scout and ranking implementations. Image files were not supplied with the native split; all three complete asset packs have since been delivered through Drive and integrity-verified. See asset-pack-verification.json.
+The base APK, ARMv7 split, language splits and density split are now present on GitHub. The ARM64 split was supplied separately and inspected locally. It contains a stripped AArch64 `libcocos2dcpp.so` (38,381,824 bytes), with surviving C++ type-name and string evidence for scout and ranking implementations. Image files were not supplied with this split.
 
 See [reproducible native evidence](native-arm64-evidence.json). Generate it with `python -m tools.inspect_native_apk split_config.arm64_v8a.apk --output evidence.json`. The APK SHA-256 is `3bca0af7d4ef762ca7059a4acabd41add75501cf466a3e7ce3c1d8a68ec633e8`.
 
@@ -52,7 +52,7 @@ All `/v1` routes require `Authorization: Bearer <player token>`. Health is publi
 | Characters/equipment/quests | `GET /v1/catalog/characters`, `/equipment`, `/quests` |
 | All imported collections | `GET /v1/catalog/sources`, `GET /v1/catalog/{source}/records` |
 | Personal banners and explicit weights | `GET /v1/banners`, `GET /v1/banners/{id}/rates` |
-| Draw 1 or 10 characters | `POST /v1/gacha/draw` |
+| Draw 1, 10 or 11 characters | `POST /v1/gacha/draw` |
 | Inventory | `GET /v1/inventory` |
 | Saved draws/details | `GET /v1/gacha/history`, `GET /v1/gacha/history/{id}` |
 | Currency audit | `GET /v1/wallet/ledger` |

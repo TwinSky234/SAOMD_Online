@@ -44,10 +44,14 @@ CREATE INDEX IF NOT EXISTS pool_character_idx ON saomd.banner_pool(character_id)
 CREATE TABLE IF NOT EXISTS saomd.draws (
  id uuid PRIMARY KEY, player_id uuid NOT NULL REFERENCES saomd.players(id),
  request_key text NOT NULL, banner_id text NOT NULL REFERENCES saomd.banners(id),
- pull_count integer NOT NULL CHECK(pull_count IN (1,10)), cost bigint NOT NULL CHECK(cost>=0),
+ pull_count integer NOT NULL CHECK(pull_count IN (1,10,11)), cost bigint NOT NULL CHECK(cost>=0),
  response jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
  UNIQUE(player_id,request_key)
 );
+-- Preserve all existing draw rows; extend the accepted personal-use batch size.
+ALTER TABLE saomd.draws DROP CONSTRAINT IF EXISTS draws_pull_count_check;
+ALTER TABLE saomd.draws ADD CONSTRAINT draws_pull_count_check
+ CHECK (pull_count IN (1,10,11));
 CREATE INDEX IF NOT EXISTS draws_history_idx ON saomd.draws(player_id,created_at DESC,id);
 CREATE INDEX IF NOT EXISTS draws_banner_idx ON saomd.draws(banner_id);
 CREATE TABLE IF NOT EXISTS saomd.inventory (

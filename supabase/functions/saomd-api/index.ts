@@ -46,7 +46,7 @@ Deno.serve(async req=>{
   match=path.match(/^\/v1\/banners\/([^/]+)\/rates$/);
   if(method==="GET"&&match){const id=decodeURIComponent(match[1]);const rows=await sql`select p.character_id,c.name,c.rarity,p.weight from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where p.banner_id=${id} order by p.character_id`;if(!rows.length)fail(404,"No pool for this banner");const total=rows.reduce((n,r)=>n+r.weight,0);return response({banner_id:id,total_weight:total,items:rows.map(r=>({...r,probability:r.weight/total}))});}
   if(method==="POST"&&path==="/v1/gacha/draw"){
-   const b=await body(req);fields(b,["banner_id","count","request_key"]);const bannerId=str(b.banner_id,"banner_id"),requestKey=key(b.request_key),count=integer(b.count??1,"count",1,10);if(count!==1&&count!==10)fail(422,"Count must be 1 or 10");
+   const b=await body(req);fields(b,["banner_id","count","request_key"]);const bannerId=str(b.banner_id,"banner_id"),requestKey=key(b.request_key),count=integer(b.count??1,"count",1,11);if(count!==1&&count!==10&&count!==11)fail(422,"Count must be 1, 10 or 11");
    const result=await sql.begin(async tx=>{
     const wallet=(await tx`select diamonds from saomd.players where id=${user} for update`)[0];
     const old=await tx`select banner_id,pull_count,response from saomd.draws where player_id=${user} and request_key=${requestKey}`;

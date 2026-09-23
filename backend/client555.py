@@ -27,9 +27,9 @@ class DrawOption:
     def __post_init__(self):
         integer(self.count_type, 'count_type', -0x80000000)
         integer(self.step, 'step', high=0xffffffff)
-        integer(self.pulls, 'pulls', 1, 10)
-        if self.pulls not in (1, 10):
-            raise ContractError('The personal backend supports only 1 or 10 pulls')
+        integer(self.pulls, 'pulls', 1, 11)
+        if self.pulls not in (1, 10, 11):
+            raise ContractError('The personal backend supports only 1, 10 or 11 pulls')
 
 
 @dataclass(frozen=True)
