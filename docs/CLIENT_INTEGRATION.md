@@ -1,6 +1,6 @@
 # Connecting the original SAOMD client
 
-The base APK, ARMv7 split, language splits and density split are now present on GitHub. The ARM64 split was supplied separately and inspected locally. It contains a stripped AArch64 `libcocos2dcpp.so` (38,381,824 bytes), with surviving C++ type-name and string evidence for scout and ranking implementations. Image files were not supplied with this split.
+The base APK, ARMv7 split, language splits and density split are now present on GitHub. The ARM64 split was supplied separately and inspected locally. It contains a stripped AArch64 `libcocos2dcpp.so` (38,381,824 bytes), with surviving C++ type-name and string evidence for scout and ranking implementations. Image files were not supplied with the native split; all three complete asset packs have since been delivered through Drive and integrity-verified. See asset-pack-verification.json.
 
 See [reproducible native evidence](native-arm64-evidence.json). Generate it with `python -m tools.inspect_native_apk split_config.arm64_v8a.apk --output evidence.json`. The APK SHA-256 is `3bca0af7d4ef762ca7059a4acabd41add75501cf466a3e7ce3c1d8a68ec633e8`.
 

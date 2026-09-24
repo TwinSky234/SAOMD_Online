@@ -133,3 +133,20 @@ before any profile is enabled. No existing banner price or wallet is changed.
 Tests cover eleven-result persistence, a retry returning the saved response,
 rejection of a changed retry count, insufficient balance without extra inventory,
 all eleven native result items, and migration preserving older draw history.
+
+## Eleven-result deployment verification
+
+Commit `29beec09cef5ecfa018d0f25b3a5c179fb3650b2` passed 55 Python tests and
+13 Edge API tests (12 Python-specific tests skipped in the Edge run), plus
+client probe checks and asset conversion/export. The hash-pinned scout-button
+trace was reproduced locally from the supplied ARM64 APK.
+
+On 2026-09-24, migration `20260924022602_eleven_pull_scout.sql` was applied and
+`saomd-api` version 3 deployed. The recorded database constraint accepts exactly
+1, 10 and 11. Health returned HTTP 200; an unauthenticated player request returned
+401. RLS remains enabled. Security advisors reported only the same 17
+informational default-deny tables without policies. Live state remained 10,000
+diamonds, zero draws and zero inventory rows; no live draw was performed.
+
+This deploys the custom API's eleven-result support. It does not enable the
+original APK's scout menu or deploy the Python native adapter.
