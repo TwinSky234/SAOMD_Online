@@ -13,16 +13,33 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('client-capture.jsonl'))
     parser.add_argument('--seconds', type=int, default=180)
+    parser.add_argument('--remote', help='Frida endpoint after ADB forwarding, e.g. 127.0.0.1:27042')
+    parser.add_argument('--token-file', type=Path, help='Private Gadget authentication token file')
+    parser.add_argument('--gadget', action='store_true', help='Attach to a waiting diagnostic Gadget and resume it')
     parser.add_argument('--spawn', action='store_true', help='Start a new test-app process; otherwise attach to the running game')
     args = parser.parse_args()
     if not 10 <= args.seconds <= 1800:
         parser.error('--seconds must be between 10 and 1800')
+    if args.gadget and (not args.remote or not args.token_file or args.spawn):
+        parser.error('--gadget requires --remote and --token-file, and cannot use --spawn')
+    if args.token_file and not args.remote:
+        parser.error('--token-file requires --remote')
     try:
         import frida
     except ImportError:
         parser.error('Install frida in your local analysis environment; a compatible Frida-enabled Android test device is required.')
-    device = frida.get_usb_device(timeout=10)
-    pid = device.spawn([PACKAGE]) if args.spawn else device.get_process(PACKAGE).pid
+    if args.remote:
+        options = {}
+        if args.token_file:
+            token = args.token_file.read_text().strip()
+            if not token:
+                parser.error('Empty Gadget token file')
+            options['token'] = token
+        device = frida.get_device_manager().add_remote_device(args.remote, **options)
+    else:
+        device = frida.get_usb_device(timeout=10)
+    target = 'Gadget' if args.gadget else PACKAGE
+    pid = device.spawn([PACKAGE]) if args.spawn else device.get_process(target).pid
     session = None
     done = threading.Event()
     try:
@@ -48,7 +65,7 @@ def main():
                     output.write(json.dumps({'event': 'script-error', 'description': message.get('description')}) + '\n'); output.flush()
             script.on('message', message_received)
             script.load()
-            if args.spawn:
+            if args.spawn or args.gadget:
                 device.resume(pid)
             print('Open Scout, then Ranking if available. The probe does not unlock screens, redirect traffic or submit draws. Ctrl-C ends capture.')
             done.wait(args.seconds)
@@ -60,7 +77,7 @@ def main():
                 session.detach()
             except frida.InvalidOperationError:
                 pass
-        if args.spawn:
+        if args.spawn or args.gadget:
             try:
                 device.resume(pid)
             except frida.Error:
