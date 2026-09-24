@@ -74,7 +74,7 @@ globalThis.SAOMDNativeCodec = (() => {
       thunk, withMap, withMapJson,
       int: (map, key, fallback = 0) => field(getInt, map, key, fallback),
       uint: (map, key, fallback = 0) => field(getUint, map, key, fallback),
-      bool: (map, key, fallback = false) => field(getBool, map, key, fallback),
+      bool: (map, key, fallback = false) => Boolean(field(getBool, map, key, fallback ? 1 : 0)),
       map: (map, key) => field(getMap, map, key),
       listLength(map, key) {
         const list = field(getList, map, key);
@@ -85,19 +85,31 @@ globalThis.SAOMDNativeCodec = (() => {
     };
   }
   function selfTest(base) {
-    const codec = create(base);
+    function step(label, fn) {
+      try { return fn(); }
+      catch (error) { throw Error(label + ': ' + error.message); }
+    }
+    function check(label, fn, expected) {
+      step(label, () => { if (fn() !== expected) throw Error('value mismatch'); });
+    }
+    const codec = step('create-codec', () => create(base));
     const fixture = {
       info: {id: 4000000000, type: -7, name: 'Scout \u30c6\u30b9\u30c8'},
       lottery_list: [{info: {id: 555001}}], function_lock: [],
       is_new: true, remain_resource: 1234
     };
-    codec.withMap(fixture, root => {
-      const info = codec.map(root, 'info');
-      if (codec.uint(info, 'id') !== 4000000000 || codec.int(info, 'type') !== -7 ||
-          !codec.bool(root, 'is_new') || codec.int(root, 'remain_resource') !== 1234 ||
-          codec.listLength(root, 'lottery_list') !== 1 || codec.listLength(root, 'function_lock') !== 0 ||
-          codec.int(root, 'absent', 73) !== 73) throw Error('native codec field mismatch');
-    });
+    step('decode-fixture', () => codec.withMap(fixture, root => {
+      const info = step('info-map', () => codec.map(root, 'info'));
+      check('unsigned-id', () => codec.uint(info, 'id'), 4000000000);
+      check('signed-type', () => codec.int(info, 'type'), -7);
+      check('boolean', () => codec.bool(root, 'is_new'), true);
+      check('boolean-default-true', () => codec.bool(root, 'missing_bool', true), true);
+      check('boolean-default-false', () => codec.bool(root, 'missing_bool'), false);
+      check('resource', () => codec.int(root, 'remain_resource'), 1234);
+      check('lottery-list', () => codec.listLength(root, 'lottery_list'), 1);
+      check('function-lock', () => codec.listLength(root, 'function_lock'), 0);
+      check('missing-integer', () => codec.int(root, 'absent', 73), 73);
+    }));
     let rejected = false;
     try { codec.withMapJson('{', () => { throw Error('invalid JSON reached callback'); }); }
     catch (error) { rejected = error.message === 'native JSON parser rejected input'; }

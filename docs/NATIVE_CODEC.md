@@ -58,3 +58,12 @@ Scout is still locked. No APK rebuild is needed for this host-script update.
 Local validation: JavaScript syntax, Python compilation, and five probe tests,
 including no native-codec calls on a rejected fingerprint and no hooks after codec
 failure. Device execution remains pending until the new capture is received.
+
+## First emulator result and revision 2
+
+The supplied codec-test-20260924-225118.jsonl passed text verification but
+reported `expected an integer`. It did not identify a stage, so this does not
+prove which native call failed. Revision 2 fixes a boolean fallback passed as a
+JavaScript boolean instead of numeric 0/1, and labels each fixture check. A local
+regression test exercises the numeric argument boundary. Device verification is
+still required.
