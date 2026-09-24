@@ -13,6 +13,7 @@ TEXT_SHA256 = '1028e0a87d64ab64ee1c2156e7fbcec93972e65ed653513ad661d82a67a4e9cc'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('client-capture.jsonl'))
+    parser.add_argument('--native-codec-test', action='store_true', help='Test native JSON conversion on temporary objects after fingerprint verification')
     parser.add_argument('--seconds', type=int, default=180)
     parser.add_argument('--stop-file', type=Path, help='Create this file from another terminal to end capture')
     parser.add_argument('--remote', help='Frida endpoint after ADB forwarding, e.g. 127.0.0.1:27042')
@@ -50,6 +51,8 @@ def main():
         session = device.attach(pid)
         session.on('detached', lambda *_: done.set())
         source = (Path(__file__).resolve().parents[1] / 'client/scout_probe.js').read_text()
+        if args.native_codec_test:
+            source = (Path(__file__).resolve().parents[1] / 'client/native_codec.js').read_text() + '\n' + source
         script = session.create_script(source)
         count = 0
         with args.output.open('x', encoding='utf-8') as output:
@@ -63,7 +66,7 @@ def main():
                         event = {'event': 'text-verification', 'accepted': accepted}
                     if count < 20000:
                         output.write(json.dumps(event) + '\n'); output.flush(); count += 1
-                    if event.get('event') in ('probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
+                    if event.get('event') in ('native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
                         print(event)
                 elif message.get('type') == 'error':
                     output.write(json.dumps({'event': 'script-error', 'description': message.get('description')}) + '\n'); output.flush()
