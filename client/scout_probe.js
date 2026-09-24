@@ -67,6 +67,7 @@ function install(module) {
       return;
     }
   }
+  let preview = null;
   function attach(offset, callbacks) {
     listeners.push(Interceptor.attach(base.add(offset), callbacks));
   }
@@ -92,8 +93,8 @@ function install(module) {
         }
       }); }
     });
-    attach(0xdecce0, {onEnter(args) { emit('scout-list-enter', {type: args[1].toInt32()}); }});
-    attach(0xded2d8, {onEnter(args) {
+    if (!globalThis.SAOMDScoutPreview) attach(0xdecce0, {onEnter(args) { emit('scout-list-enter', {type: args[1].toInt32()}); }});
+    if (!globalThis.SAOMDScoutPreview) attach(0xded2d8, {onEnter(args) {
       emit('scout-draw-enter', {masterLotteryId: args[1].toUInt32(), countType: args[2].toInt32(), routeType: args[3].toInt32(), step: args[4].toUInt32()});
     }});
     // Adjacent one-instruction dummy scout methods are intentionally not hooked:
@@ -129,9 +130,18 @@ function install(module) {
         });
       }});
     }
+    if (globalThis.SAOMDNativeLottery) {
+      try { send(SAOMDNativeLottery.selfTest(base, SAOMDNativeCodec.create(base))); }
+      catch (error) {
+        emit('native-banner-test', {accepted: false, reason: String(error.message)});
+        throw error;
+      }
+    }
+    if (globalThis.SAOMDScoutPreview) preview = SAOMDScoutPreview.install(base);
     installed = true;
-    emit('probe-ready', {build: 555, mode: 'observe-only'});
+    emit('probe-ready', {build: 555, mode: globalThis.SAOMDScoutPreview ? 'local-scout-preview' : 'observe-only'});
   } catch (_) {
+    if (preview) preview.dispose();
     for (const listener of listeners) listener.detach();
     listeners = []; emit('hook-installation-failed');
   }

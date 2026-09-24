@@ -13,6 +13,7 @@ TEXT_SHA256 = '1028e0a87d64ab64ee1c2156e7fbcec93972e65ed653513ad661d82a67a4e9cc'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('client-capture.jsonl'))
+    parser.add_argument('--scout-preview', action='store_true', help='Experimental local Scout list preview; no backend draws')
     parser.add_argument('--native-codec-test', action='store_true', help='Test native JSON conversion on temporary objects after fingerprint verification')
     parser.add_argument('--seconds', type=int, default=180)
     parser.add_argument('--stop-file', type=Path, help='Create this file from another terminal to end capture')
@@ -47,12 +48,19 @@ def main():
     pid = device.spawn([PACKAGE]) if args.spawn else device.get_process(target).pid
     session = None
     done = threading.Event()
+    detach_reason = []
     try:
         session = device.attach(pid)
-        session.on('detached', lambda *_: done.set())
+        def detached(reason, *_):
+            detach_reason.append(str(reason))
+            done.set()
+        session.on('detached', detached)
         source = (Path(__file__).resolve().parents[1] / 'client/scout_probe.js').read_text()
-        if args.native_codec_test:
+        if args.native_codec_test or args.scout_preview:
             source = (Path(__file__).resolve().parents[1] / 'client/native_codec.js').read_text() + '\n' + source
+        if args.scout_preview:
+            client = Path(__file__).resolve().parents[1] / 'client'
+            source = (client / 'native_lottery.js').read_text() + '\n' + (client / 'scout_preview.js').read_text() + '\n' + source
         script = session.create_script(source)
         count = 0
         with args.output.open('x', encoding='utf-8') as output:
@@ -66,7 +74,7 @@ def main():
                         event = {'event': 'text-verification', 'accepted': accepted}
                     if count < 20000:
                         output.write(json.dumps(event) + '\n'); output.flush(); count += 1
-                    if event.get('event') in ('native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
+                    if str(event.get('event', '')).startswith('scout-preview-') or event.get('event') in ('native-banner-test','native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
                         print(event)
                 elif message.get('type') == 'error':
                     output.write(json.dumps({'event': 'script-error', 'description': message.get('description')}) + '\n'); output.flush()
@@ -74,14 +82,20 @@ def main():
             script.load()
             if args.spawn or args.gadget:
                 device.resume(pid)
+            if args.scout_preview:
+                print('PREVIEW: once Town loads, tap Scout once. Draws/details are disabled; this does not test a backend draw.')
             print(f'Capture ends automatically after {args.seconds} seconds. Stay on the Town screen if Scout is locked; no Scout interaction is required.')
-            print('Observation only: this does not unlock Scout or submit draws. Ctrl-C ends capture.')
+            if not args.scout_preview:
+                print('Observation only: this does not unlock Scout or submit draws. Ctrl-C ends capture.')
             if args.stop_file:
                 print(f'To stop from another terminal, create this file: {args.stop_file.resolve()}')
             deadline = time.monotonic() + args.seconds
             while not done.wait(min(0.5, max(0, deadline - time.monotonic()))):
                 if time.monotonic() >= deadline or (args.stop_file and args.stop_file.exists()):
                     break
+            if detach_reason:
+                output.write(json.dumps({'event': 'device-detached', 'reason': detach_reason[0]}) + '\n')
+                output.flush()
     except KeyboardInterrupt:
         pass
     finally:
