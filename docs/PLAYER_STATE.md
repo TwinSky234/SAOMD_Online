@@ -48,3 +48,16 @@ Tests exercise authentication, other-player isolation, reconnect after a draw,
 read-only behavior, 201 owned characters without truncation, and snapshots taken
 while another connection holds provisional wallet/inventory writes, followed
 by either commit or rollback.
+
+## Deployment verification
+
+On 2026-09-24, commit `aded4c828a42e8e5e1413f5b7f0e0d7f1d99e343`
+passed 65 Python tests and 17 Edge API tests (18 Python-specific tests skipped),
+plus client probe and asset/export checks. The endpoint was deployed in
+`saomd-api` version 4 without a schema migration.
+
+A live authenticated GET returned HTTP 200, `Cache-Control: no-store`, 10,000
+diamonds and zero inventory rows for the existing personal account. A request
+without authentication returned 401. Verification performed no live draw or
+state write. Original APK integration and offline-save reconciliation remain
+outstanding.
