@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import threading
+import time
 from pathlib import Path
 
 PACKAGE = 'com.bandainamcoent.saomdeu'
@@ -13,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('client-capture.jsonl'))
     parser.add_argument('--seconds', type=int, default=180)
+    parser.add_argument('--stop-file', type=Path, help='Create this file from another terminal to end capture')
     parser.add_argument('--remote', help='Frida endpoint after ADB forwarding, e.g. 127.0.0.1:27042')
     parser.add_argument('--token-file', type=Path, help='Private Gadget authentication token file')
     parser.add_argument('--gadget', action='store_true', help='Attach to a waiting diagnostic Gadget and resume it')
@@ -24,6 +26,8 @@ def main():
         parser.error('--gadget requires --remote and --token-file, and cannot use --spawn')
     if args.token_file and not args.remote:
         parser.error('--token-file requires --remote')
+    if args.stop_file and args.stop_file.exists():
+        parser.error('--stop-file already exists; choose a new path')
     try:
         import frida
     except ImportError:
@@ -67,8 +71,14 @@ def main():
             script.load()
             if args.spawn or args.gadget:
                 device.resume(pid)
-            print('Open Scout, then Ranking if available. The probe does not unlock screens, redirect traffic or submit draws. Ctrl-C ends capture.')
-            done.wait(args.seconds)
+            print(f'Capture ends automatically after {args.seconds} seconds. Stay on the Town screen if Scout is locked; no Scout interaction is required.')
+            print('Observation only: this does not unlock Scout or submit draws. Ctrl-C ends capture.')
+            if args.stop_file:
+                print(f'To stop from another terminal, create this file: {args.stop_file.resolve()}')
+            deadline = time.monotonic() + args.seconds
+            while not done.wait(min(0.5, max(0, deadline - time.monotonic()))):
+                if time.monotonic() >= deadline or (args.stop_file and args.stop_file.exists()):
+                    break
     except KeyboardInterrupt:
         pass
     finally:
