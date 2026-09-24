@@ -5,6 +5,36 @@ conversion and observer startup on BlueStacks Pie 64-bit. This new mode tests th
 next layer: a native Lottery object and its delivery to the existing Scout scene.
 It is not connected to the personal backend and cannot perform draws.
 
+## Preview v3: offline return in the shop event handler
+
+Device capture `scout-touch-20260925-033122.jsonl` confirms touch was already
+on, the Scout callback received phase 2, tag 13 reached the scene dispatcher,
+and scene 23 was permitted. No banner request followed. V2's touch override
+was therefore unnecessary; v3 observes that setting without changing it.
+
+The dispatcher constructs a shop event with type 2, then emits
+`FooterMenuEvent::pushShopEventName`. Registration at `0xb1128c` binds virtual
+slot +0x5a8, which resolves to handler `0xb238dc`. That handler checks the
+tutorial predicate, then calls the offline predicate at `0xb23904`. When true,
+it immediately returns at `0xb23988`. The capture records offline=true at
+return address `0xb23908`, matching this blocked path.
+
+V3 overrides that one predicate result only while this handler is processing
+shop type 2 on the same thread. Null payloads, other shop types, other callers
+and threads are excluded. Nested event scopes are tracked and unwound. It does
+not change driver selection or global offline behavior. The tutorial check
+remains intact. The original handler then requests scene 10 / page 102.
+
+New events:
+- `scout-preview-shop-event`: received character Scout event.
+- `scout-preview-shop-offline-gate`: reports original and substituted result.
+- `scout-preview-scene-transition`: requested scene 10 / page 102.
+- `scout-preview-scene-transition-return`: native transition return value.
+- `scout-preview-touch-state`: observes the original touch setting.
+
+This removes a demonstrated blocker; actual banner rendering is still unverified.
+Draw/detail handlers remain blocked. No APK reinstall is needed.
+
 ## Preview v2: unresponsive Scout button
 
 The v1 device capture passed the native codec and temporary banner tests, and
@@ -35,8 +65,8 @@ checks its fields and destroys it. A failure prevents preview hooks from loading
 
 If these checks pass, the script installs a local banner-list handler, substitutes
 the two footer setter arguments that hide the Scout padlock and enable its button,
-and blocks the GameApi draw and detail methods. It never flips the global offline
-predicate or selects RealDriver. The other offline buttons keep their behavior.
+and blocks the GameApi draw and detail methods. It overrides one scoped shop-event offline result as described above; it does
+not globally change the offline predicate or select RealDriver. The other offline buttons keep their behavior.
 
 Once Town loads, tap Scout once. Do not test a draw in this build. The supplied
 personal banner uses ID 555001 and has no associated production banner artwork;
@@ -78,8 +108,8 @@ wrapper does at capture end. Callback/UI reentrancy remains a runtime test risk.
 - `scout-preview-detail-disabled` / `scout-preview-draw-disabled`: intentionally blocked.
 - `device-detached`: capture records the reason if the app exits during testing.
 
-Local checks: twelve Node tests for fingerprint gating, native numeric boolean
-arguments, banner cleanup/transfer, invalid-price rejection, scoped touch changes
-and read-only scene-gate observation; JavaScript syntax
+Local checks: thirteen Node tests for fingerprint gating, native numeric boolean
+arguments, banner cleanup/transfer, invalid-price rejection, touch observation, read-only scene-gate observation
+and offline override scoping (thread, caller, shop type, nested events and cleanup); JavaScript syntax
 and Python compilation. These are not Android runtime verification. No successful
 Scout screenshot or draw result has been observed yet.

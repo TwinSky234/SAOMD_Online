@@ -15,7 +15,9 @@ function setup() {
     isNull() {return this.n === 0}
     toInt32() {return this.n | 0}
     toString() {return '0x' + this.n.toString(16)}
-    readPointer() {return new Pointer(memory.get(this.n))}
+    readPointer() {return new Pointer(memory.get(this.n) || 0)}
+    readU32() {return memory.get(this.n) || 0}
+    replace(n) {this.n = n}
   }
   const ptr = n => new Pointer(n);
   const sandbox = {ptr, send: e => events.push(e),
@@ -33,13 +35,13 @@ function setup() {
   const find = hooks.get(0xfb0a40);
   const context = {returnAddress: ptr(0x11746fc)};
   find.onEnter.call(context); find.onLeave.call(context, ptr(0x3000000));
-  return {hooks, events, ptr, preview};
+  return {hooks, events, ptr, preview, memory};
 }
-test('touch override affects only the captured Scout widget at the footer setup call', () => {
+test('touch setting is observed without mutation', () => {
   const {hooks, events, ptr} = setup();
   const hook = hooks.get(0x16af368);
   for (const [widget, caller, expected] of [
-    [0x3000000, 0x1178f24, 1],
+    [0x3000000, 0x1178f24, 0],
     [0x3001000, 0x1178f24, 0],
     [0x3000000, 0x1178f28, 0]
   ]) {
@@ -47,7 +49,7 @@ test('touch override affects only the captured Scout widget at the footer setup 
     hook.onEnter.call({returnAddress: ptr(caller)}, args);
     assert.equal(args[1].toInt32(), expected);
   }
-  assert.equal(events.filter(e => e.event === 'scout-preview-touch-enabled').length, 1);
+  assert.equal(events.filter(e => e.event === 'scout-preview-touch-state').length, 1);
 });
 test('scene gate is observed without bypassing it; hooks detach on cleanup', () => {
   const {hooks, events, ptr, preview} = setup();
@@ -58,4 +60,32 @@ test('scene gate is observed without bypassing it; hooks detach on cleanup', () 
   assert.equal(events.at(-1).allowed, false);
   preview.dispose();
   assert.equal(hooks.size, 0);
+});
+
+test('offline override requires character Scout, exact caller, and matching thread', () => {
+  const {hooks, ptr, memory} = setup();
+  const event = hooks.get(0xb238dc), offline = hooks.get(0xba3f5c);
+  const eventContext = {threadId: 7};
+  memory.set(0x4000020, 0x4100000);
+  const check = (threadId, caller, expected) => {
+    const context = {threadId, returnAddress: ptr(caller)}, result = ptr(1);
+    offline.onEnter.call(context); offline.onLeave.call(context, result);
+    assert.equal(result.toInt32(), expected);
+  };
+  check(7, 0xb23908, 1); // No active shop event.
+  memory.set(0x4100024, 2);
+  event.onEnter.call(eventContext, [ptr(0), ptr(0x4000000)]);
+  check(7, 0xb23908, 0);
+  check(8, 0xb23908, 1);
+  check(7, 0xdce264, 1); // Driver selection remains offline.
+  memory.set(0x4100024, 1); // Nested equipment event must not inherit override.
+  event.onEnter.call(eventContext, [ptr(0), ptr(0x4000000)]);
+  check(7, 0xb23908, 1);
+  event.onLeave.call(eventContext);
+  check(7, 0xb23908, 0);
+  event.onLeave.call(eventContext);
+  check(7, 0xb23908, 1);
+  event.onEnter.call(eventContext, [ptr(0), ptr(0)]);
+  check(7, 0xb23908, 1);
+  event.onLeave.call(eventContext);
 });

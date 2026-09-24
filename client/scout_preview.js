@@ -19,6 +19,7 @@ globalThis.SAOMDScoutPreview = (() => {
     };
     const listeners = [], replacements = [], setters = new Set();
     let scoutButton = null;
+    const shopEvents = new Map();
     function replace(offset, callback) {
       retained.push(callback);
       Interceptor.replace(base.add(offset), callback);
@@ -27,6 +28,7 @@ globalThis.SAOMDScoutPreview = (() => {
     function dispose() {
       listeners.splice(0).forEach(listener => listener.detach());
       replacements.splice(0).forEach(address => Interceptor.revert(address));
+      shopEvents.clear();
     }
     try {
       replace(0xdecce0, new NativeCallback((api, requestType) => {
@@ -44,15 +46,63 @@ globalThis.SAOMDScoutPreview = (() => {
       replace(0xdecf04, new NativeCallback(() => {
         send({event: 'scout-preview-detail-disabled'});
       }, 'void', ['pointer', 'uint', 'int']));
-      // setEnabled and setTouchEnabled are separate Widget properties. Limit
-      // this override to Scout in the footer's initial touch-state loop.
+      // FooterMenuEvent::pushShopEventName is handled by this virtual method.
+      // Its Cocos EventCustom user data is at +0x20, with shop type at +0x24.
+      // Track nested calls per thread; only type 2 is character Scout.
+      listeners.push(Interceptor.attach(base.add(0xb238dc), {
+        onEnter(args) {
+          let characterScout = false;
+          try {
+            if (!args[1].isNull()) {
+              const data = args[1].add(0x20).readPointer();
+              characterScout = !data.isNull() && data.add(0x24).readU32() === 2;
+            }
+          } catch (error) {
+            send({event: 'scout-preview-shop-event-invalid', reason: String(error.message)});
+          }
+          const stack = shopEvents.get(this.threadId) || [];
+          stack.push(characterScout);
+          shopEvents.set(this.threadId, stack);
+          if (characterScout) send({event: 'scout-preview-shop-event', shopType: 2});
+        },
+        onLeave() {
+          const stack = shopEvents.get(this.threadId);
+          if (stack) {
+            stack.pop();
+            if (!stack.length) shopEvents.delete(this.threadId);
+          }
+        }
+      }));
+      listeners.push(Interceptor.attach(base.add(0xba3f5c), {
+        onEnter() {
+          const stack = shopEvents.get(this.threadId);
+          this.scoutGate = this.returnAddress.equals(base.add(0xb23908)) &&
+            !!stack && stack[stack.length - 1] === true;
+        },
+        onLeave(result) {
+          if (!this.scoutGate) return;
+          const previous = result.toInt32();
+          result.replace(0);
+          send({event: 'scout-preview-shop-offline-gate', previous, previewValue: 0});
+        }
+      }));
+      listeners.push(Interceptor.attach(base.add(0xb222d0), {
+        onEnter(args) {
+          this.scoutScene = args[1].toInt32() === 10 && args[2].toInt32() === 102;
+          if (this.scoutScene) send({event: 'scout-preview-scene-transition', scene: 10, page: 102});
+        },
+        onLeave(result) {
+          if (this.scoutScene)
+            send({event: 'scout-preview-scene-transition-return', value: result.toInt32()});
+        }
+      }));
+      // V2 proved this setting was already enabled. Observe it without changing it.
       listeners.push(Interceptor.attach(base.add(0x16af368), {
         onEnter(args) {
           if (!scoutButton || !args[0].equals(scoutButton) ||
               !this.returnAddress.equals(base.add(0x1178f24))) return;
           const previous = args[1].toInt32();
-          args[1] = ptr(1);
-          send({event: 'scout-preview-touch-enabled', previous});
+          send({event: 'scout-preview-touch-state', enabled: !!previous});
         }
       }));
       listeners.push(Interceptor.attach(base.add(0x1176e44), {
