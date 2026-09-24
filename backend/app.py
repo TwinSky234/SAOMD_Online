@@ -4,7 +4,7 @@ import json
 import secrets
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg.types.json import Jsonb
@@ -51,6 +51,24 @@ def health():
 def me(user:Player):
     with connect() as db:
         return db.execute('SELECT id,display_name,diamonds,created_at FROM saomd.players WHERE id=%s',(user,)).fetchone()
+
+@app.get('/v1/player-state')
+def player_state(response:Response,user:Player):
+    # One SELECT gives wallet and inventory the same PostgreSQL MVCC snapshot.
+    # No pagination: callers must never mistake a first page for full ownership.
+    with connect() as db:
+        rows=db.execute('''SELECT p.id AS player_id,p.display_name,p.diamonds,
+                               i.character_id,i.native_id,i.copies,i.level
+                        FROM saomd.players p LEFT JOIN saomd.inventory i ON i.player_id=p.id
+                        WHERE p.id=%s ORDER BY i.native_id''',(user,)).fetchall()
+    if not rows:raise HTTPException(404,'Player not found')
+    first=rows[0]
+    response.headers['Cache-Control']='no-store'
+    return {'version':1,'scope':'wallet-and-characters','complete':True,
+            'player':{'id':first['player_id'],'display_name':first['display_name'],'diamonds':first['diamonds']},
+            'inventory':[{k:row[k] for k in ('character_id','native_id','copies','level')}
+                         for row in rows if row['native_id'] is not None]}
+
 
 @app.get('/v1/catalog/characters')
 def characters(user:Player,limit:int=Query(50,ge=1,le=200),offset:int=Query(0,ge=0)):

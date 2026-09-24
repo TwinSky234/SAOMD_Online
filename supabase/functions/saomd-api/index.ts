@@ -36,6 +36,15 @@ Deno.serve(async req=>{
   const users=await sql`select id from saomd.players where token_sha256=${await digest(token)}`;
   if(!users.length)fail(401,"Invalid token");const user=users[0].id;
   if(method==="GET"&&path==="/v1/me")return response((await sql`select id,display_name,diamonds,created_at from saomd.players where id=${user}`)[0]);
+  if(method==="GET"&&path==="/v1/player-state"){
+   // One query keeps wallet and complete ownership in the same MVCC snapshot.
+   const rows=await sql`select p.id as player_id,p.display_name,p.diamonds,i.character_id,i.native_id,i.copies,i.level
+    from saomd.players p left join saomd.inventory i on i.player_id=p.id where p.id=${user} order by i.native_id`;
+   if(!rows.length)fail(404,"Player not found");const first=rows[0];
+   return response({version:1,scope:"wallet-and-characters",complete:true,
+    player:{id:first.player_id,display_name:first.display_name,diamonds:first.diamonds},
+    inventory:rows.filter(r=>r.native_id!==null).map(r=>({character_id:r.character_id,native_id:r.native_id,copies:r.copies,level:r.level}))});
+  }
   if(method==="GET"&&path==="/v1/catalog/characters"){const {limit,offset}=page(url,200);return response(await sql`select * from saomd.characters order by id limit ${limit} offset ${offset}`);}
   if(method==="GET"&&path==="/v1/catalog/equipment"){const {limit,offset}=page(url,200);return response(await sql`select * from saomd.equipment order by id limit ${limit} offset ${offset}`);}
   if(method==="GET"&&path==="/v1/catalog/quests"){const {limit,offset}=page(url,200);return response(await sql`select id,name,world_id from saomd.quests order by id limit ${limit} offset ${offset}`);}

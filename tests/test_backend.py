@@ -391,3 +391,59 @@ def test_eleven_migration_preserves_previous_draws(setup):
         from psycopg.errors import CheckViolation
         with pytest.raises(CheckViolation),db.transaction():
             db.execute('UPDATE saomd.draws SET pull_count=12 WHERE player_id=%s',(p['player_id'],))
+
+
+def test_player_state_reconnect_and_isolation(setup):
+    c,p=setup
+    assert make_client().get('/v1/player-state').status_code==401
+    empty=c.get('/v1/player-state')
+    assert empty.status_code==200 and empty.headers['cache-control']=='no-store'
+    assert empty.json()=={'version':1,'scope':'wallet-and-characters','complete':True,
+                          'player':{'id':p['player_id'],'display_name':'Tester','diamonds':500},'inventory':[]}
+    draw=c.post('/v1/gacha/draw',json=request(count=11)).json()
+    before=c.get('/v1/player-state').json()
+    with make_client(p['token']) as reopened:
+        assert reopened.get('/v1/player-state').json()==before
+    assert before['player']['diamonds']==draw['balance']==225
+    assert sum(i['copies'] for i in before['inventory'])==11
+    assert all(set(i)=={'character_id','native_id','copies','level'} for i in before['inventory'])
+    assert all(i['native_id']>0 for i in before['inventory'])
+    other=create_player('Other snapshot owner',7)
+    with make_client(other['token']) as second:
+        isolated=second.get('/v1/player-state',params={'player_id':p['player_id']}).json()
+        assert isolated['inventory']==[] and isolated['player']['id']==other['player_id']
+        assert isolated['player']['diamonds']==7
+    # Repeated snapshots neither debit nor duplicate anything.
+    assert c.get('/v1/player-state').json()==before
+    assert len(c.get('/v1/gacha/history').json())==1
+    assert len(c.get('/v1/wallet/ledger').json())==2
+
+
+def test_player_state_does_not_truncate_inventory(setup):
+    c,p=setup
+    with connect() as db:
+        db.execute("INSERT INTO saomd.characters(id,name,rarity,source_name) SELECT n,'Snapshot test',4,'test' FROM generate_series(3,203) n")
+        db.execute('INSERT INTO saomd.inventory(player_id,character_id,copies,level) SELECT %s,n,2,5 FROM generate_series(3,203) n',(p['player_id'],))
+    state=c.get('/v1/player-state').json()
+    assert state['complete'] is True and len(state['inventory'])==201
+    assert {i['character_id'] for i in state['inventory']}==set(range(3,204))
+    assert [i['native_id'] for i in state['inventory']]==sorted(i['native_id'] for i in state['inventory'])
+    assert all(i['copies']==2 and i['level']==5 for i in state['inventory'])
+    assert c.get('/v1/player-state').json()==state
+
+
+@pytest.mark.parametrize('commit',[True,False])
+def test_player_state_sees_only_committed_wallet_and_inventory(setup,commit):
+    c,p=setup
+    before=c.get('/v1/player-state').json()
+    with connect() as db:
+        # Hold provisional changes on a different connection during the GET.
+        db.execute('UPDATE saomd.players SET diamonds=475 WHERE id=%s',(p['player_id'],))
+        db.execute('INSERT INTO saomd.inventory(player_id,character_id,copies) VALUES(%s,1,1)',(p['player_id'],))
+        assert c.get('/v1/player-state').json()==before
+        if not commit:db.rollback()
+    after=c.get('/v1/player-state').json()
+    if commit:
+        assert after['player']['diamonds']==475
+        assert len(after['inventory'])==1 and after['inventory'][0]['copies']==1
+    else:assert after==before

@@ -54,6 +54,7 @@ All `/v1` routes require `Authorization: Bearer <player token>`. Health is publi
 | Personal banners and explicit weights | `GET /v1/banners`, `GET /v1/banners/{id}/rates` |
 | Draw 1, 10 or 11 characters | `POST /v1/gacha/draw` |
 | Inventory | `GET /v1/inventory` |
+| Complete wallet/character snapshot | `GET /v1/player-state` |
 | Saved draws/details | `GET /v1/gacha/history`, `GET /v1/gacha/history/{id}` |
 | Currency audit | `GET /v1/wallet/ledger` |
 | Solo events | `GET /v1/ranking/events` |
