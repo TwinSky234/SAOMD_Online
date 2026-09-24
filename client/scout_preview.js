@@ -18,6 +18,7 @@ globalThis.SAOMDScoutPreview = (() => {
       ]
     };
     const listeners = [], replacements = [], setters = new Set();
+    let scoutButton = null;
     function replace(offset, callback) {
       retained.push(callback);
       Interceptor.replace(base.add(offset), callback);
@@ -43,6 +44,37 @@ globalThis.SAOMDScoutPreview = (() => {
       replace(0xdecf04, new NativeCallback(() => {
         send({event: 'scout-preview-detail-disabled'});
       }, 'void', ['pointer', 'uint', 'int']));
+      // setEnabled and setTouchEnabled are separate Widget properties. Limit
+      // this override to Scout in the footer's initial touch-state loop.
+      listeners.push(Interceptor.attach(base.add(0x16af368), {
+        onEnter(args) {
+          if (!scoutButton || !args[0].equals(scoutButton) ||
+              !this.returnAddress.equals(base.add(0x1178f24))) return;
+          const previous = args[1].toInt32();
+          args[1] = ptr(1);
+          send({event: 'scout-preview-touch-enabled', previous});
+        }
+      }));
+      listeners.push(Interceptor.attach(base.add(0x1176e44), {
+        onEnter(args) {
+          if (scoutButton && args[1].equals(scoutButton))
+            send({event: 'scout-preview-touch', phase: args[2].toInt32()});
+        }
+      }));
+      listeners.push(Interceptor.attach(base.add(0xe7fdf4), {
+        onEnter(args) {
+          const tag = args[0].toInt32();
+          if (tag === 13 || tag === 23)
+            send({event: 'scout-preview-scene-request', tag});
+        }
+      }));
+      listeners.push(Interceptor.attach(base.add(0xe80e30), {
+        onEnter(args) { this.scout = args[0].toInt32() === 23; },
+        onLeave(result) {
+          if (this.scout)
+            send({event: 'scout-preview-scene-gate', allowed: !!(result.toInt32() & 1)});
+        }
+      }));
       listeners.push(Interceptor.attach(base.add(0xfb0a40), {
         onEnter() { this.caller = this.returnAddress.sub(base).toString(); },
         onLeave(result) {
@@ -51,6 +83,7 @@ globalThis.SAOMDScoutPreview = (() => {
             if (this.caller === '0x11746a4') {
               slot = 0x160; callReturn = base.add(0x11746d4); enabled = 0;
             } else if (this.caller === '0x11746fc') {
+              scoutButton = result.isNull() ? null : result;
               slot = 0x560; callReturn = base.add(0x117474c); enabled = 1;
             } else return;
             if (result.isNull()) return;
@@ -62,6 +95,7 @@ globalThis.SAOMDScoutPreview = (() => {
             listeners.push(Interceptor.attach(method, {
               onEnter(args) {
                 if (!this.returnAddress.equals(callReturn)) return;
+                if (enabled) scoutButton = args[0];
                 args[1] = ptr(enabled);
                 send({event: 'scout-preview-footer-update', component: enabled ? 'button' : 'padlock'});
               }
