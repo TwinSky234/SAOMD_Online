@@ -32,12 +32,23 @@ def inspect(path):
         return [{'va': hex(i.address), 'mnemonic': i.mnemonic, 'operands': i.op_str}
                 for i in md.disasm(data[offset:offset + end - start], start)]
 
+    # The constructor called by the character branch installs this relocated
+    # vtable; resolving its RTTI identifies the object without guessing by size.
+    table = reloc[0x2489528]
+    type_name_va = reloc[reloc[table + 8] + 8]
+    segment = next(s for s in elf.iter_segments() if s['p_type'] == 'PT_LOAD'
+                   and s['p_vaddr'] <= type_name_va < s['p_vaddr'] + s['p_filesz'])
+    offset = type_name_va - segment['p_vaddr'] + segment['p_offset']
+    type_name = data[offset:offset + 128].split(b'\0', 1)[0].decode('ascii')
+    if type_name != 'N8l_client13UserCharacterE':
+        raise ValueError('Unexpected scout character object type')
     return {
         'apk_sha256': APK_SHA256,
         'library_sha256': hashlib.sha256(data).hexdigest(),
         'scope': 'Static evidence only; incomplete character schema, no APK patch or device test',
         'draw_completion_callback': '0xe249ec',
         'character_hydrator': '0xc70dd4',
+        'constructed_type_rtti': type_name,
         'fields': {
             'user_id': {'read': '0xc70e44', 'default': 'current character owner at +0x68', 'type': 'unverified 64-bit helper'},
             'id': {'read': '0xc70e7c', 'default': 'owned ID at +0x10', 'type': 'signed 32-bit'},

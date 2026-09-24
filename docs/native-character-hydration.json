@@ -4,6 +4,7 @@
   "scope": "Static evidence only; incomplete character schema, no APK patch or device test",
   "draw_completion_callback": "0xe249ec",
   "character_hydrator": "0xc70dd4",
+  "constructed_type_rtti": "N8l_client13UserCharacterE",
   "fields": {
     "user_id": {
       "read": "0xc70e44",

@@ -184,3 +184,11 @@ python -m tools.trace_character_hydration split_config.arm64_v8a.apk --output do
 
 The evidence file is tied to the supplied APK hash. This renderer remains an
 internal Python component and is not enabled in the hosted custom-v1 API.
+
+
+Hydration verification: commit `32e01e793897aa26b2afe3474378daf3829aeec3`
+passed 61 Python tests and 13 Edge API tests (18 Python-specific tests skipped),
+plus the existing probe and asset/export checks. The evidence script also
+resolves the constructor's relocated RTTI as `N8l_client13UserCharacterE`.
+No live schema, hosted API, player balance or emulator installation was changed
+for this renderer update.
