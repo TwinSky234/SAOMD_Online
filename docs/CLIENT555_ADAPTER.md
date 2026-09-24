@@ -150,3 +150,37 @@ diamonds, zero draws and zero inventory rows; no live draw was performed.
 
 This deploys the custom API's eleven-result support. It does not enable the
 original APK's scout menu or deploy the Python native adapter.
+
+
+## Character hydration after a scout result
+
+The GameApi draw completion callback at `0xe249ec` retains and uses more than the
+small draw-result summary. In the character branch, it looks up the owned object
+by `user_data_id` (`0xe24f20`), creates it if absent, sets its owned ID and master,
+seeds its owner from GameApi, sets level 1, then passes the retained result map to
+`0xc70dd4` (`0xe250ac`–`0xe250e4`). The result parser retains that map at item
+`+0x28` (`0x1335e98`–`0x1335ef0`).
+
+The second parser reads `user_id`, `id`, `master_character_id` and `level`, with
+existing object values as defaults. The native renderer now supplies `id` equal
+to `user_data_id`, `master_character_id` equal to `master_data_id`, and `level`
+from the locked owned inventory row. It rejects metadata overrides of these
+fields and `user_id`, as well as the existing summary identity fields.
+`user_id` is omitted to preserve the owner seeded by the client; backend UUIDs
+must not be put into this unverified native numeric field.
+
+Tests cover authoritative aliases, preserving a stored level on another draw,
+replaying the original response after the stored level changes, and rollback
+for each prohibited identity/level override. This does not establish official
+duplicate conversion rules or complete character progression defaults.
+The hydrator also reads experience, ability-board and evolution fields; those
+still require a verified profile and save synchronization before device use.
+
+Reproduce the evidence without modifying the APK:
+
+```sh
+python -m tools.trace_character_hydration split_config.arm64_v8a.apk --output docs/native-character-hydration.json
+```
+
+The evidence file is tied to the supplied APK hash. This renderer remains an
+internal Python component and is not enabled in the hosted custom-v1 API.

@@ -266,12 +266,20 @@ def test_native_owned_ids_stable_across_duplicates_retries_and_players(setup,mon
     body={'master_lottery_id':123,'count_type':71,'step':0,'numbers':[]}
     render=character_renderer(synthetic_character_metadata)
     a=api.draw_native555(body,user,mapping,'owned-id-001',render)
+    with connect() as db:
+        db.execute('UPDATE saomd.inventory SET level=7 WHERE player_id=%s',(user,))
     b=api.draw_native555(body,user,mapping,'owned-id-002',render)
     first=a['data']['items'][0];second=b['data']['items'][0]
     assert first['user_data_id']==second['user_data_id']
     assert 0<first['user_data_id']<2**31
     assert first['is_new'] is True and second['is_new'] is False
     assert second['total']==2
+    assert first['level']==1 and second['level']==7
+    for item in (first,second):
+        assert item['id']==item['user_data_id']
+        assert item['master_character_id']==item['master_data_id']
+        assert 'user_id' not in item
+    assert api.draw_native555(body,user,mapping,'owned-id-001',render)==a
     assert api.draw_native555(body,user,mapping,'owned-id-002',render)==b
     other=create_player('Other owner',500)
     third=api.draw_native555(body,uuid.UUID(other['player_id']),mapping,'owned-id-001',render)
@@ -295,12 +303,13 @@ def test_native_renderer_cannot_use_another_players_inventory(setup):
 
 
 @pytest.mark.skipif(bool(os.environ.get('EDGE_BASE_URL')),reason='Internal Python native renderer')
-def test_native_metadata_identity_override_rolls_back(setup):
+@pytest.mark.parametrize('field',['user_data_id','master_data_id','id','master_character_id','user_id','level','is_new'])
+def test_native_metadata_identity_override_rolls_back(setup,field):
     from backend.app import draw_native555
     from backend.native_inventory import character_renderer
     from backend.client555 import ContractError
     c,p=setup
-    def bad_metadata(result):return dict(synthetic_character_metadata(result),user_data_id=12345)
+    def bad_metadata(result):return dict(synthetic_character_metadata(result),**{field:12345})
     with pytest.raises(ContractError,match='override'):
         draw_native555(native_request(),uuid.UUID(p['player_id']),native_mapping(),
                        'owned-id-bad',character_renderer(bad_metadata))
