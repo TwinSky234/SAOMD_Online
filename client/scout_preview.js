@@ -5,6 +5,8 @@ globalThis.SAOMDScoutPreview = (() => {
   function install(base) {
     const codec = SAOMDNativeCodec.create(base);
     const adapter = SAOMDNativeLottery.create(base, codec);
+    const playerState = globalThis.SAOMDNativePlayerState ? SAOMDNativePlayerState.create(base) : null;
+    let stateAttempted = false;
     const banner = {
       info: {id: 555001, type: 2, name: 'Personal Scout preview',
         description: 'Connection preview only. Draws are not enabled yet.',
@@ -32,6 +34,11 @@ globalThis.SAOMDScoutPreview = (() => {
     }
     try {
       replace(0xdecce0, new NativeCallback((api, requestType) => {
+        if (playerState && !stateAttempted) {
+          stateAttempted = true;
+          try { send(playerState.capture(api)); }
+          catch (error) { send({event: 'scout-preview-player-state-failed', reason: String(error.message)}); }
+        }
         try {
           const count = adapter.deliverList(api, requestType, [banner]);
           send({event: 'scout-preview-list-delivered', count, requestType});

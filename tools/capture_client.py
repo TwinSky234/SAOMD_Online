@@ -60,7 +60,8 @@ def main():
             source = (Path(__file__).resolve().parents[1] / 'client/native_codec.js').read_text() + '\n' + source
         if args.scout_preview:
             client = Path(__file__).resolve().parents[1] / 'client'
-            source = (client / 'native_scout_result.js').read_text() + '\n' + (client / 'native_lottery.js').read_text() + '\n' + (client / 'scout_preview.js').read_text() + '\n' + source
+            source = '\n'.join((client / name).read_text() for name in (
+                'native_player_state.js', 'native_scout_result.js', 'native_lottery.js', 'scout_preview.js')) + '\n' + source
         script = session.create_script(source)
         count = 0
         with args.output.open('x', encoding='utf-8') as output:
@@ -75,7 +76,10 @@ def main():
                     if count < 20000:
                         output.write(json.dumps(event) + '\n'); output.flush(); count += 1
                     if str(event.get('event', '')).startswith('scout-preview-') or event.get('event') in ('native-scout-result-test','native-banner-test','native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
-                        print(event)
+                        if event.get('event') == 'scout-preview-player-state':
+                            print({key: value for key, value in event.items() if key != 'characters'})
+                        else:
+                            print(event)
                 elif message.get('type') == 'error':
                     output.write(json.dumps({'event': 'script-error', 'description': message.get('description')}) + '\n'); output.flush()
             script.on('message', message_received)
