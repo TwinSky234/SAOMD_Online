@@ -19,8 +19,9 @@ original parser releases its temporary records after completion callbacks.
 It does not call `0xe249ec`, character hydration, wallet setters, or the backend.
 It compares IDs, levels and the client diamond balance immediately before and
 after event delivery. This comparison does not cover every save field or prove
-that later UI animation code has no side effects. Animation/rendering, the
-presentation enum values and result-screen handling remain device-test unknowns.
+that later UI animation code has no side effects. Device screenshots now confirm the animation and result screen open. The
+animation displays still placeholders and the result illustration is missing.
+Presentation enum values and full result handling are not yet validated.
 
 Expected events: `scout-preview-result-fixture-start` then
 `scout-preview-result-fixture-return` with
@@ -36,4 +37,37 @@ separate unfinished work. This preview deliberately tests presentation first.
 
 Local checks: 22 Node tests pass, including single-use gating, rejecting unknown
 requests, envelope fields, synchronous event lifetime and cleanup. Python capture
-code compiles. The real result event still requires BlueStacks validation.
+code compiles. The result event opens on BlueStacks, but artwork rendering is unresolved.
+
+
+## Artwork diagnostics v2
+
+The character master 36011 is six-star [Hero Rises] Kirito. The fixture's
+animation_rarity=4 is still an experimental animation value; it has not been
+changed just by equating it with master rarity. The screenshot's New!! and Lv1
+also differ from the fixture fields and are not proof of an inventory update.
+
+All three APK manifests were searched. Pack 2 lists the character_36011.png
+illustration and its _1 through _4 variants. No images/lottery/still/ entries
+were found in these manifests. That is evidence about the supplied packs, not
+proof about the emulator's writable asset cache.
+
+Native 0x1166798 formats images/lottery/still/{category}, clamps category to
+1..3, resolves it through FileUtils, then calls 0xfc8d38 to enumerate the folder.
+That helper uses native directory enumeration and returns false if opening the
+folder fails. Empty enumeration yields an empty vector. This is a likely source
+of unreplaced still layers, pending device capture.
+
+Native 0xfbacf4 constructs the character illustration path, including a selected
+variant and any master illustration override. It checks FileUtils existence and
+falls back to images/character/no_image.png if missing. The read-only v2 trace
+records that returned path and still-selection counts during the one fixture.
+It also checks the base Kirito image, variant 4 and no_image through the same
+FileUtils virtual method (+0xe8). No path replacement or asset injection is made.
+Logs are capped at 80 events, exclude arbitrary filesystem paths and pointers,
+and hooks are detached on disposal. The existing build fingerprint gate applies.
+
+Use the same -ScoutResultPreview command with the v2 bundle. After opening Scout
+and pressing single Scout once, provide the resulting JSONL. The screenshots
+alone cannot determine whether the character path failed, a variant is missing,
+or a later renderer did not attach the texture. No APK reinstall is needed.

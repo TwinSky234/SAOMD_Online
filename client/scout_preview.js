@@ -29,6 +29,7 @@ globalThis.SAOMDScoutPreview = (() => {
       replacements.push(base.add(offset));
     }
     function dispose() {
+      if (resultPreview) resultPreview.dispose();
       listeners.splice(0).forEach(listener => listener.detach());
       replacements.splice(0).forEach(address => Interceptor.revert(address));
       shopEvents.clear();
