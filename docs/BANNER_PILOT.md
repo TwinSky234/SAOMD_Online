@@ -13,3 +13,11 @@ Extract `SAOMD-Banner-Pilot-v1.zip` over the existing helper directory. Run `too
 The three pack manifests were unfolded and searched for the recorded historical image paths; none of the 608 distinct Scout-related banner paths were present. They include Scout UI components but not these historical advertisement images. Banner references alone are not evidence of installed artwork.
 
 This preview needs device verification for external-file access, native image layout and swiping. Local tests confirm three-entry delivery and blocked draws. The live Scout mode remains separate and continues to use the working personal pool.
+
+## v2 image-routing correction
+
+The v1 device capture delivered all three entries but the screenshot showed no images. Static native analysis established that TopLotteryUI calls the ID-based resolver at `fbc710` (returns at `115d994` and `115e0c0`). `info.button_image_path` belongs to the price-button data and does not feed this resolver. The synthetic IDs therefore resolved to nonexistent generated paths.
+
+The v2 update clears that button-art field and maps only the three pilot IDs at those two callers to the archived JPEGs. It first tests file accessibility through the app's FileUtils, then copies the path into the native-owned return string using the native copy assignment at `b0dcfc`. Other callers and IDs remain unchanged. The capture records file availability and routing success separately. Rendering still needs a new BlueStacks screenshot.
+
+Extract `SAOMD-Banner-Pilot-v2-update.zip` over the existing v1 helper folder. It reuses the three pictures already uploaded; no APK reinstall is needed. Run the same `-BannerArtPreview` command with a new capture filename. If a file is unavailable, rerun the existing `Install-BannerPreview.ps1` and retain its output.

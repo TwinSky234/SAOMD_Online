@@ -7,6 +7,7 @@ globalThis.SAOMDScoutPreview = (() => {
     const adapter = SAOMDNativeLottery.create(base, codec);
     const playerState = globalThis.SAOMDNativePlayerState ? SAOMDNativePlayerState.create(base) : null;
     let stateAttempted = false;
+    const bannerImages = globalThis.SAOMDHistoricalBannerImages ? SAOMDHistoricalBannerImages.install(base) : null;
     const live = globalThis.SAOMDScoutLive ? SAOMDScoutLive.create(base) : null;
     const resultPreview = live || (globalThis.SAOMDScoutResultPreview ? SAOMDScoutResultPreview.create(base) : null);
     const banner = {
@@ -30,6 +31,7 @@ globalThis.SAOMDScoutPreview = (() => {
       replacements.push(base.add(offset));
     }
     function dispose() {
+      if (bannerImages) bannerImages.dispose();
       if (resultPreview) resultPreview.dispose();
       listeners.splice(0).forEach(listener => listener.detach());
       replacements.splice(0).forEach(address => Interceptor.revert(address));

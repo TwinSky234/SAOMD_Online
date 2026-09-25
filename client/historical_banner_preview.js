@@ -1,4 +1,4 @@
-/* Archived picture preview only; no server draw routing. */
+/* Three archived pictures. The large-image resolver is separate from draw-button art. */
 globalThis.SAOMDHistoricalBanners = [
   {
     "info": {
@@ -6,12 +6,13 @@ globalThis.SAOMDHistoricalBanners = [
       "type": 2,
       "name": "Defiant June Bride [Artwork preview]",
       "description": "Archived artwork preview. Draws disabled; original rates and step rules pending verification.",
-      "button_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/banner_204.jpg",
+      "button_image_path": "",
       "opened_at": 0,
       "closed_at": 2147483647,
       "step": 0,
       "step_type": [],
-      "label_image": []
+      "label_image": [],
+      "preview_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/banner_204.jpg"
     },
     "item": [],
     "price_list": [
@@ -31,12 +32,13 @@ globalThis.SAOMDHistoricalBanners = [
       "type": 2,
       "name": "Seeker of Arcana ~Blank Card~ [Artwork preview]",
       "description": "Archived artwork preview. Draws disabled; original rates and step rules pending verification.",
-      "button_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/banner_179.jpg",
+      "button_image_path": "",
       "opened_at": 0,
       "closed_at": 2147483647,
       "step": 0,
       "step_type": [],
-      "label_image": []
+      "label_image": [],
+      "preview_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/banner_179.jpg"
     },
     "item": [],
     "price_list": [
@@ -56,12 +58,13 @@ globalThis.SAOMDHistoricalBanners = [
       "type": 2,
       "name": "Catnap on a Starry Night [Artwork preview]",
       "description": "Archived artwork preview. Draws disabled; original rates and step rules pending verification.",
-      "button_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/banner_109.jpg",
+      "button_image_path": "",
       "opened_at": 0,
       "closed_at": 2147483647,
       "step": 0,
       "step_type": [],
-      "label_image": []
+      "label_image": [],
+      "preview_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/banner_109.jpg"
     },
     "item": [],
     "price_list": [
@@ -76,3 +79,41 @@ globalThis.SAOMDHistoricalBanners = [
     ]
   }
 ];
+globalThis.SAOMDHistoricalBannerImages = (() => {
+  function install(base) {
+    const paths = new Map(SAOMDHistoricalBanners.map(e => [e.info.id, e.info.preview_image_path]));
+    const assign = new NativeFunction(base.add(0xb0dcfc), 'pointer', ['pointer','pointer']);
+    function withString(text, callback) {
+      const bytes=Memory.allocUtf8String(text), value=Memory.alloc(24);
+      value.writeByteArray(new Array(24).fill(0));
+      value.writeU64((Math.ceil((text.length+1)/16)*16)|1);
+      value.add(8).writeU64(text.length);value.add(16).writePointer(bytes);
+      return callback(value);
+    }
+    // fbc710 returns a C++ string via x8. Only intercept the two Scout UI callers.
+    const hook=Interceptor.attach(base.add(0xfbc710), {
+      onEnter(args) {
+        const caller=this.returnAddress.sub(base).toInt32(), id=args[0].toUInt32();
+        this.path=[0x115d994,0x115e0c0].includes(caller) ? paths.get(id) : null;
+        this.output=this.path ? this.context.x8 : null;this.bannerId=id;
+      },
+      onLeave() {
+        if(!this.path)return;
+        try {
+          const files=new NativeFunction(base.add(0x152d564),'pointer',[])();
+          const exists=new NativeFunction(files.readPointer().add(0xe8).readPointer(),'bool',['pointer','pointer']);
+          withString(this.path, value => {
+            const available=Boolean(exists(files,value));
+            send({event:'scout-preview-banner-file',bannerId:this.bannerId,available});
+            if(!available)throw Error('Archived picture is not accessible to the app; run Install-BannerPreview.ps1');
+            // Copy into native-owned storage; the caller later destroys the returned string.
+            assign(this.output,value);
+            send({event:'scout-preview-banner-image-routed',bannerId:this.bannerId});
+          });
+        } catch(error){send({event:'scout-preview-banner-image-failed',bannerId:this.bannerId,reason:String(error.message)});}
+      }
+    });
+    return {dispose(){hook.detach();}};
+  }
+  return Object.freeze({install});
+})();
