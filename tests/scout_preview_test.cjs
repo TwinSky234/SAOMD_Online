@@ -4,7 +4,8 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../client/scout_preview.js'), 'utf8');
-function setup(live = null) {
+function setup(live = null, historical = null) {
+  const calls = [], replacements = new Map();
   const hooks = new Map(), events = [], memory = new Map();
   class Pointer {
     constructor(n) {this.n = n}
@@ -22,12 +23,13 @@ function setup(live = null) {
   const ptr = n => new Pointer(n);
   const sandbox = {ptr, send: e => events.push(e),
     SAOMDNativeCodec: {create: () => ({})},
-    SAOMDNativeLottery: {create: () => ({deliverList: () => 1})},
+    SAOMDNativeLottery: {create: () => ({deliverList: (...args) => {calls.push(args); return args[2].length}})},
     NativeCallback: function(fn) {return fn},
-    Interceptor: {replace(){}, revert(){}, attach(p, h) {
+    Interceptor: {replace(p, fn){replacements.set(p.n, fn)}, revert(){}, attach(p, h) {
       hooks.set(p.n, h); return {detach(){hooks.delete(p.n)}};
     }}
   };
+  if (historical) sandbox.SAOMDHistoricalBanners = historical;
   if (live) sandbox.SAOMDScoutLive = {create: () => live};
   vm.createContext(sandbox); vm.runInContext(source, sandbox);
   const preview = sandbox.SAOMDScoutPreview.install(ptr(0));
@@ -36,7 +38,7 @@ function setup(live = null) {
   const find = hooks.get(0xfb0a40);
   const context = {returnAddress: ptr(0x11746fc)};
   find.onEnter.call(context); find.onLeave.call(context, ptr(0x3000000));
-  return {hooks, events, ptr, preview, memory};
+  return {hooks, events, ptr, preview, memory, calls, replacements};
 }
 test('touch setting is observed without mutation', () => {
   const {hooks, events, ptr} = setup();
@@ -106,4 +108,14 @@ test('live wallet and Scout entry share one gate without bypassing the earlier r
   assert.equal(value.toInt32(),1);
   assert.equal(events.at(-1).event,'scout-preview-entry-restriction');
   assert.equal(events.at(-1).blocked,true);
+});
+
+test('historical artwork preview delivers three entries and never routes a draw', () => {
+  const banners=[{info:{id:556204}},{info:{id:556179}},{info:{id:556109}}];
+  const s=setup(null,banners);
+  s.replacements.get(0xdecce0)(s.ptr(1),105);
+  assert.equal(s.calls[0][2],banners);
+  assert.equal(s.events.at(-1).count,3);
+  s.replacements.get(0xded2d8)(s.ptr(1),556204,1,2,0,0,s.ptr(0));
+  assert.equal(s.events.at(-1).event,'scout-preview-draw-disabled');
 });

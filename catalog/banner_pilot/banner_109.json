@@ -1,0 +1,24 @@
+{
+  "archive_id": 109,
+  "name": "Catnap on a Starry Night",
+  "source": "https://saomd.fanadata.com/banners/109",
+  "image_source": "https://saomd.fanadata.com/assets/banners/en/banner_109.jpg",
+  "image_sha256": "5ff90adc57044d570dd46795d79b5bf5d7c1258442bac2f5b46ff2c6f4323318",
+  "started_at": "2019-04-15T00:00:00Z",
+  "ended_at": "2019-04-30T00:00:00Z",
+  "characters": [
+    {
+      "master_id": 26018,
+      "name": "Sweet Romance",
+      "person": "Tiese"
+    },
+    {
+      "master_id": 46002,
+      "name": "Midnight Dream",
+      "person": "Yuuki"
+    }
+  ],
+  "membership_scope": "archive-associated characters, not verified full lottery pool",
+  "rates": null,
+  "draws_enabled": false
+}

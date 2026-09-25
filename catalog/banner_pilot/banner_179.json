@@ -1,0 +1,24 @@
+{
+  "archive_id": 179,
+  "name": "Seeker of Arcana ~Blank Card~",
+  "source": "https://saomd.fanadata.com/banners/179",
+  "image_source": "https://saomd.fanadata.com/assets/banners/en/banner_179.jpg",
+  "image_sha256": "5eaadc953877d949409ec662a750ece832e09fa744cecd8e4917009da87af861",
+  "started_at": "2020-11-13T00:00:00Z",
+  "ended_at": "2020-11-30T00:00:00Z",
+  "characters": [
+    {
+      "master_id": 36015,
+      "name": "THE WORLD",
+      "person": "Kirito"
+    },
+    {
+      "master_id": 26059,
+      "name": "JUSTICE",
+      "person": "Leafa"
+    }
+  ],
+  "membership_scope": "archive-associated characters, not verified full lottery pool",
+  "rates": null,
+  "draws_enabled": false
+}

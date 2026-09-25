@@ -44,7 +44,7 @@ globalThis.SAOMDScoutPreview = (() => {
         }
         try {
           if (live) live.refresh(api);
-          const count = adapter.deliverList(api, requestType, [banner]);
+          const count = adapter.deliverList(api, requestType, globalThis.SAOMDHistoricalBanners || [banner]);
           send({event: 'scout-preview-list-delivered', count, requestType});
         } catch (error) {
           send({event: 'scout-preview-list-failed', reason: String(error.message)});

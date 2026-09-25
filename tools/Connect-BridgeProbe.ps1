@@ -10,9 +10,12 @@ param(
     [switch]$ScoutPreview,
     [switch]$ScoutResultPreview,
     [switch]$LiveScout,
+    [switch]$BannerArtPreview,
     [string]$JournalFile = 'scout-live-journal.sqlite'
 )
 $ErrorActionPreference = 'Stop'
+if ($BannerArtPreview -and ($LiveScout -or $ScoutResultPreview)) { throw 'Artwork preview cannot be combined with draw modes.' }
+if ($BannerArtPreview) { $ScoutPreview = $true }
 if ($LiveScout -and $ScoutResultPreview) { throw 'Choose live Scout or fixed preview, not both.' }
 if ($ScoutResultPreview -or $LiveScout) { $ScoutPreview = $true }
 if (-not (Test-Path -LiteralPath $Adb)) { throw 'BlueStacks ADB executable was not found.' }
@@ -37,6 +40,7 @@ try {
     if ($ScoutPreview) { $captureOptions += '--scout-preview' }
     if ($ScoutResultPreview) { $captureOptions += '--scout-result-preview' }
     if ($LiveScout) { $captureOptions += @('--live-scout', '--journal-file', $JournalFile, '--device-profile', $Serial) }
+    if ($BannerArtPreview) { $captureOptions += '--banner-art-preview' }
     if ($NativeCodecTest) { $captureOptions += '--native-codec-test' }
     & $Python -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions
     if ($LASTEXITCODE -ne 0) { throw 'Diagnostic connection failed; see the error above.' }
