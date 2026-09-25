@@ -9,10 +9,9 @@ globalThis.SAOMDScoutLive = (() => {
     const art=SAOMDScoutArtFix.install(base);
     let ready=false, busy=false, sequence=0;
     const wallets=new Set([0xb1a974,0x117bb1c,0x117c9f0,0xcfe1bc,0xfe54bc,0x1137ee4,0x113b818]);
-    const hook=Interceptor.attach(base.add(0xba3f5c),{
-      onEnter(){this.wallet=ready && wallets.has(this.returnAddress.sub(base).toInt32());},
-      onLeave(value){if(this.wallet)value.replace(0);}
-    });
+    function walletGate(returnAddress) {
+      return ready && wallets.has(returnAddress.sub(base).toInt32());
+    }
     function request(action, details) {
       const id=++sequence; let reply;
       const receiver=recv('scout-live-reply-'+id,message=>{reply=message;});
@@ -72,7 +71,7 @@ globalThis.SAOMDScoutLive = (() => {
         event(api,[],state.capture(api).gameApiDiamonds,banner,countType,false);
       } finally {busy=false;}
     }
-    return Object.freeze({refresh,run,dispose(){ready=false;hook.detach();art.dispose();}});
+    return Object.freeze({refresh,run,walletGate,dispose(){ready=false;art.dispose();}});
   }
   return Object.freeze({create});
 })();

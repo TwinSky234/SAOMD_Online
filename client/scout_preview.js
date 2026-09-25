@@ -1,4 +1,4 @@
-/* Experimental local banner preview. Draws and detail requests stay disabled. */
+/* Scoped Scout entry and list adapter for preview and opt-in live mode. */
 'use strict';
 globalThis.SAOMDScoutPreview = (() => {
   const retained = [];
@@ -50,7 +50,7 @@ globalThis.SAOMDScoutPreview = (() => {
           send({event: 'scout-preview-list-failed', reason: String(error.message)});
         }
       }, 'void', ['pointer', 'int']));
-      // No backend draw can be triggered from this preview.
+      // Backend draws require explicit live mode; preview uses its local fixture.
       replace(0xded2d8, new NativeCallback((api, masterLotteryId, countType, route, step, other, numbers) => {
         let numbersCount = null;
         try {
@@ -100,14 +100,27 @@ globalThis.SAOMDScoutPreview = (() => {
       listeners.push(Interceptor.attach(base.add(0xba3f5c), {
         onEnter() {
           const stack = shopEvents.get(this.threadId);
+          this.walletGate = !!live && live.walletGate(this.returnAddress);
           this.scoutGate = this.returnAddress.equals(base.add(0xb23908)) &&
             !!stack && stack[stack.length - 1] === true;
         },
         onLeave(result) {
+          if (this.walletGate) result.replace(0);
           if (!this.scoutGate) return;
           const previous = result.toInt32();
           result.replace(0);
           send({event: 'scout-preview-shop-offline-gate', previous, previewValue: 0});
+        }
+      }));
+      // Read-only diagnosis of the restriction checked BEFORE the offline gate.
+      listeners.push(Interceptor.attach(base.add(0xc8c7e0), {
+        onEnter() {
+          const stack = shopEvents.get(this.threadId);
+          this.scoutEntry = this.returnAddress.equals(base.add(0xb238f8)) &&
+            !!stack && stack[stack.length - 1] === true;
+        },
+        onLeave(result) {
+          if (this.scoutEntry) send({event:'scout-preview-entry-restriction', blocked:!!(result.toInt32() & 1)});
         }
       }));
       listeners.push(Interceptor.attach(base.add(0xb222d0), {

@@ -72,7 +72,7 @@ function install(module) {
     listeners.push(Interceptor.attach(base.add(offset), callbacks));
   }
   try {
-    attach(0xba3f5c, {
+    if (!globalThis.SAOMDScoutPreview) attach(0xba3f5c, {
       onEnter() { this.caller = this.returnAddress.sub(base).toString(); },
       onLeave(value) {
         const key = this.caller + ':' + value.toInt32();

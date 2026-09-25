@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../client/scout_preview.js'), 'utf8');
-function setup() {
+function setup(live = null) {
   const hooks = new Map(), events = [], memory = new Map();
   class Pointer {
     constructor(n) {this.n = n}
@@ -28,6 +28,7 @@ function setup() {
       hooks.set(p.n, h); return {detach(){hooks.delete(p.n)}};
     }}
   };
+  if (live) sandbox.SAOMDScoutLive = {create: () => live};
   vm.createContext(sandbox); vm.runInContext(source, sandbox);
   const preview = sandbox.SAOMDScoutPreview.install(ptr(0));
   memory.set(0x3000000, 0x3100000);
@@ -88,4 +89,21 @@ test('offline override requires character Scout, exact caller, and matching thre
   event.onEnter.call(eventContext, [ptr(0), ptr(0)]);
   check(7, 0xb23908, 1);
   event.onLeave.call(eventContext);
+});
+
+test('live wallet and Scout entry share one gate without bypassing the earlier restriction', () => {
+  const {hooks, ptr, memory, events} = setup({walletGate: p => p.toInt32() === 0x117bb1c, dispose(){}});
+  const event = hooks.get(0xb238dc), offline = hooks.get(0xba3f5c);
+  memory.set(0x4000020, 0x4100000); memory.set(0x4100024, 2);
+  event.onEnter.call({threadId:7}, [ptr(0), ptr(0x4000000)]);
+  for (const [caller, expected] of [[0xb23908,0],[0x117bb1c,0],[0xdce264,1]]) {
+    const frame={threadId:7,returnAddress:ptr(caller)}, value=ptr(1);
+    offline.onEnter.call(frame); offline.onLeave.call(frame,value);
+    assert.equal(value.toInt32(),expected);
+  }
+  const restriction=hooks.get(0xc8c7e0), frame={threadId:7,returnAddress:ptr(0xb238f8)}, value=ptr(1);
+  restriction.onEnter.call(frame); restriction.onLeave.call(frame,value);
+  assert.equal(value.toInt32(),1);
+  assert.equal(events.at(-1).event,'scout-preview-entry-restriction');
+  assert.equal(events.at(-1).blocked,true);
 });

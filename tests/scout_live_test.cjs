@@ -36,9 +36,10 @@ test('foreign prepared identity fails and is not acknowledged',()=>{
  assert.deepEqual(s.emits.map(e=>e.success),[0]);assert.equal(s.memory.get(1000+0x620),10000);
 });
 test('wallet offline override applies only after initialization at verified wallet callers',()=>{
- const s=setup(),hook=s.hooks.get(0xba3f5c);let replaced=0;
- const frame={returnAddress:new s.P(0x117bb1c)},value={replace(){replaced++}};
- hook.onEnter.call(frame);hook.onLeave.call(frame,value);assert.equal(replaced,0);
- s.live.refresh(s.api);hook.onEnter.call(frame);hook.onLeave.call(frame,value);assert.equal(replaced,1);
- frame.returnAddress=new s.P(0xb23908);hook.onEnter.call(frame);hook.onLeave.call(frame,value);assert.equal(replaced,1);
+ const s=setup();
+ assert.equal(s.hooks.has(0xba3f5c),false);
+ assert.equal(s.live.walletGate(new s.P(0x117bb1c)),false);
+ s.live.refresh(s.api);
+ assert.equal(s.live.walletGate(new s.P(0x117bb1c)),true);
+ assert.equal(s.live.walletGate(new s.P(0xb23908)),false);
 });
