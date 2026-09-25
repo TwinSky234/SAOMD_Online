@@ -60,7 +60,7 @@ def main():
             source = (Path(__file__).resolve().parents[1] / 'client/native_codec.js').read_text() + '\n' + source
         if args.scout_preview:
             client = Path(__file__).resolve().parents[1] / 'client'
-            source = (client / 'native_lottery.js').read_text() + '\n' + (client / 'scout_preview.js').read_text() + '\n' + source
+            source = (client / 'native_scout_result.js').read_text() + '\n' + (client / 'native_lottery.js').read_text() + '\n' + (client / 'scout_preview.js').read_text() + '\n' + source
         script = session.create_script(source)
         count = 0
         with args.output.open('x', encoding='utf-8') as output:
@@ -74,7 +74,7 @@ def main():
                         event = {'event': 'text-verification', 'accepted': accepted}
                     if count < 20000:
                         output.write(json.dumps(event) + '\n'); output.flush(); count += 1
-                    if str(event.get('event', '')).startswith('scout-preview-') or event.get('event') in ('native-banner-test','native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
+                    if str(event.get('event', '')).startswith('scout-preview-') or event.get('event') in ('native-scout-result-test','native-banner-test','native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
                         print(event)
                 elif message.get('type') == 'error':
                     output.write(json.dumps({'event': 'script-error', 'description': message.get('description')}) + '\n'); output.flush()

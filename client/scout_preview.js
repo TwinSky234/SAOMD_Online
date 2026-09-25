@@ -40,8 +40,16 @@ globalThis.SAOMDScoutPreview = (() => {
         }
       }, 'void', ['pointer', 'int']));
       // No backend draw can be triggered from this preview.
-      replace(0xded2d8, new NativeCallback(() => {
-        send({event: 'scout-preview-draw-disabled'});
+      replace(0xded2d8, new NativeCallback((api, masterLotteryId, countType, route, step, other, numbers) => {
+        let numbersCount = null;
+        try {
+          if (!numbers.isNull()) {
+            const bytes = numbers.add(8).readPointer().sub(numbers.readPointer()).toInt32();
+            if (bytes >= 0 && bytes % 4 === 0 && bytes <= 4096) numbersCount = bytes / 4;
+          }
+        } catch (_) { /* No pointer contents are logged. */ }
+        send({event: 'scout-preview-draw-disabled', masterLotteryId, countType,
+          route, step, other, numbersCount});
       }, 'void', ['pointer', 'uint', 'int', 'int', 'uint', 'uint', 'pointer']));
       replace(0xdecf04, new NativeCallback(() => {
         send({event: 'scout-preview-detail-disabled'});

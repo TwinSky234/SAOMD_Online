@@ -137,6 +137,13 @@ function install(module) {
         throw error;
       }
     }
+    if (globalThis.SAOMDNativeScoutResult) {
+      try { send(SAOMDNativeScoutResult.selfTest(base, SAOMDNativeCodec.create(base))); }
+      catch (error) {
+        emit('native-scout-result-test', {accepted: false, reason: String(error.message)});
+        throw error;
+      }
+    }
     if (globalThis.SAOMDScoutPreview) preview = SAOMDScoutPreview.install(base);
     installed = true;
     emit('probe-ready', {build: 555, mode: globalThis.SAOMDScoutPreview ? 'local-scout-preview' : 'observe-only'});
