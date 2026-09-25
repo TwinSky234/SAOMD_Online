@@ -7,7 +7,7 @@ from contextlib import contextmanager
 
 class DrawJournal:
     def __init__(self, path):
-        self.db = sqlite3.connect(path, timeout=10, isolation_level=None)
+        self.db = sqlite3.connect(path, timeout=10, isolation_level=None, check_same_thread=False)
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.execute('''CREATE TABLE IF NOT EXISTS intents (
             id TEXT PRIMARY KEY, account TEXT NOT NULL, device TEXT NOT NULL,

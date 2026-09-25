@@ -1,5 +1,6 @@
 """Capture bounded, credential-free scout diagnostics from a USB Frida test device."""
 import argparse
+import getpass
 import hashlib
 import json
 import threading
@@ -13,6 +14,9 @@ TEXT_SHA256 = '1028e0a87d64ab64ee1c2156e7fbcec93972e65ed653513ad661d82a67a4e9cc'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('client-capture.jsonl'))
+    parser.add_argument('--live-scout', action='store_true', help='Real backend draws triggered by in-game Scout buttons')
+    parser.add_argument('--journal-file', type=Path, default=Path('scout-live-journal.sqlite'))
+    parser.add_argument('--device-profile', default='bluestacks-test-5575')
     parser.add_argument('--scout-result-preview', action='store_true', help='Local result-screen fixture; no backend draw')
     parser.add_argument('--scout-preview', action='store_true', help='Experimental local Scout list preview; no backend draws')
     parser.add_argument('--native-codec-test', action='store_true', help='Test native JSON conversion on temporary objects after fingerprint verification')
@@ -23,8 +27,15 @@ def main():
     parser.add_argument('--gadget', action='store_true', help='Attach to a waiting diagnostic Gadget and resume it')
     parser.add_argument('--spawn', action='store_true', help='Start a new test-app process; otherwise attach to the running game')
     args = parser.parse_args()
-    if args.scout_result_preview:
+    if args.live_scout and args.scout_result_preview:
+        parser.error('Live Scout and fixed result preview are mutually exclusive')
+    if args.scout_result_preview or args.live_scout:
         args.scout_preview = True
+    live = None
+    if args.live_scout:
+        from tools.live_scout_backend import LiveScoutBackend
+        backend_token = getpass.getpass('Private BACKEND player token (hidden; not Gadget token): ').strip()
+        live = LiveScoutBackend(backend_token, args.journal_file, args.device_profile)
     if not 10 <= args.seconds <= 1800:
         parser.error('--seconds must be between 10 and 1800')
     if args.gadget and (not args.remote or not args.token_file or args.spawn):
@@ -68,6 +79,9 @@ def main():
         if args.scout_result_preview:
             source = '\n'.join((client / name).read_text() for name in (
                 'scout_art_trace.js', 'scout_art_fix.js', 'scout_result_preview.js')) + '\n' + source
+        if args.live_scout:
+            source = '\n'.join((client / name).read_text() for name in (
+                'scout_art_fix.js', 'scout_live.js')) + '\n' + source
         script = session.create_script(source)
         count = 0
         with args.output.open('x', encoding='utf-8') as output:
@@ -75,13 +89,23 @@ def main():
                 nonlocal count
                 if message.get('type') == 'send':
                     event = message.get('payload', {})
+                    if event.get('event') == 'scout-live-request':
+                        if live is None:
+                            raise RuntimeError('Unexpected live request in diagnostic mode')
+                        try:
+                            result = live.handle(event)
+                            script.post({'type': 'scout-live-reply-' + str(event['id']), 'ok': True, 'result': result})
+                            event = {'event': 'scout-live-host-complete', 'action': event['action']}
+                        except Exception as error:
+                            script.post({'type': 'scout-live-reply-' + str(event['id']), 'ok': False})
+                            event = {'event': 'scout-live-host-failed', 'action': event['action'], 'errorType': type(error).__name__}
                     if event.get('event') == 'verify-text':
                         accepted = data is not None and hashlib.sha256(data).hexdigest() == TEXT_SHA256
                         script.post({'type': 'text-verdict', 'accepted': accepted})
                         event = {'event': 'text-verification', 'accepted': accepted}
                     if count < 20000:
                         output.write(json.dumps(event) + '\n'); output.flush(); count += 1
-                    if str(event.get('event', '')).startswith('scout-preview-') or event.get('event') in ('native-scout-result-test','native-banner-test','native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
+                    if str(event.get('event', '')).startswith(('scout-preview-', 'scout-live-', 'scout-art-')) or event.get('event') in ('native-scout-result-test','native-banner-test','native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
                         if event.get('event') == 'scout-preview-player-state':
                             print({key: value for key, value in event.items() if key != 'characters'})
                         else:
@@ -92,7 +116,9 @@ def main():
             script.load()
             if args.spawn or args.gadget:
                 device.resume(pid)
-            if args.scout_result_preview:
+            if args.live_scout:
+                print('LIVE SCOUT: open Scout and test ONE single draw first (25 backend diamonds). Backend owns results; offline character objects are preserved. Keep the journal file for retries.')
+            elif args.scout_result_preview:
                 print('RESULT PREVIEW: open Scout, then press the single Scout button once. Local existing-character fixture; no backend draw.')
             elif args.scout_preview:
                 print('PREVIEW: once Town loads, tap Scout once. Draws/details are disabled; this does not test a backend draw.')

@@ -5,7 +5,7 @@ globalThis.SAOMDScoutArtFix = (() => {
     'logout_disabled', 'nervegear', 'no_logout'].map(name =>
       'images/quest/chapter/still/1001/still_01_' + name + '.jpg');
   function install(base) {
-    let active = false, variantAvailable = false, stills = [];
+    let active = false, variantAvailable = false, stills = [], variants = new Set();
     const hooks = [];
     const copyAppend = new NativeFunction(base.add(0xc39804), 'void', ['pointer', 'pointer']);
     function withString(text, callback) {
@@ -18,11 +18,11 @@ globalThis.SAOMDScoutArtFix = (() => {
     try {
       hooks.push(Interceptor.attach(base.add(0xfbacf4), {
         onEnter(args) {
-          if (!active || !variantAvailable || args[0].toUInt32() !== 36011 || args[1].toInt32() !== 0) return;
+          if (!active || !variantAvailable || !variants.has(args[0].toUInt32()) || args[1].toInt32() !== 0) return;
           const caller = this.returnAddress.sub(base).toInt32();
           if (![0x1165978, 0x11659a8, 0x114d340].includes(caller)) return;
           args[1] = ptr(4);
-          send({event: 'scout-art-variant-fallback', masterId: 36011, from: 0, to: 4});
+          send({event: 'scout-art-variant-fallback', masterId: args[0].toUInt32(), from: 0, to: 4});
         }
       }));
       hooks.push(Interceptor.attach(base.add(0x1166798), {
@@ -44,12 +44,14 @@ globalThis.SAOMDScoutArtFix = (() => {
         }
       }));
     } catch (error) { hooks.forEach(hook => hook.detach()); throw error; }
-    function begin() {
+    function begin(masters = [36011]) {
       const files = new NativeFunction(base.add(0x152d564), 'pointer', [])();
       const exists = new NativeFunction(files.readPointer().add(0xe8).readPointer(),
         'bool', ['pointer', 'pointer']);
       const available = path => withString(path, value => Boolean(exists(files, value)));
-      variantAvailable = available('images/character/character_36011_4.png');
+      variants = new Set(masters.filter(id => Number.isSafeInteger(id) && id > 0 &&
+        available('images/character/character_' + id + '_4.png')));
+      variantAvailable = variants.size > 0;
       stills = storyPaths.filter(available);
       active = true;
       send({event: 'scout-art-fallback-ready', variantAvailable, availableStoryImages: stills.length});

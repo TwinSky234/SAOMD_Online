@@ -146,7 +146,7 @@ function install(module) {
     }
     if (globalThis.SAOMDScoutPreview) preview = SAOMDScoutPreview.install(base);
     installed = true;
-    emit('probe-ready', {build: 555, mode: globalThis.SAOMDScoutPreview ? 'local-scout-preview' : 'observe-only'});
+    emit('probe-ready', {build: 555, mode: globalThis.SAOMDScoutLive ? 'hosted-scout' : globalThis.SAOMDScoutPreview ? 'local-scout-preview' : 'observe-only'});
   } catch (_) {
     if (preview) preview.dispose();
     for (const listener of listeners) listener.detach();

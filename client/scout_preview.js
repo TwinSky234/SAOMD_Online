@@ -7,10 +7,11 @@ globalThis.SAOMDScoutPreview = (() => {
     const adapter = SAOMDNativeLottery.create(base, codec);
     const playerState = globalThis.SAOMDNativePlayerState ? SAOMDNativePlayerState.create(base) : null;
     let stateAttempted = false;
-    const resultPreview = globalThis.SAOMDScoutResultPreview ? SAOMDScoutResultPreview.create(base) : null;
+    const live = globalThis.SAOMDScoutLive ? SAOMDScoutLive.create(base) : null;
+    const resultPreview = live || (globalThis.SAOMDScoutResultPreview ? SAOMDScoutResultPreview.create(base) : null);
     const banner = {
-      info: {id: 555001, type: 2, name: 'Personal Scout preview',
-        description: 'Connection preview only. Draws are not enabled yet.',
+      info: {id: 555001, type: 2, name: live ? 'Personal Scout' : 'Personal Scout preview',
+        description: live ? 'Personal equal-weight Scout. Ownership saved to your backend.' : 'Connection preview only. Draws are not enabled yet.',
         button_image_path: '', opened_at: 0, closed_at: 2147483647,
         step: 0, step_type: [], label_image: []},
       item: [], price_list: [
@@ -42,6 +43,7 @@ globalThis.SAOMDScoutPreview = (() => {
           catch (error) { send({event: 'scout-preview-player-state-failed', reason: String(error.message)}); }
         }
         try {
+          if (live) live.refresh(api);
           const count = adapter.deliverList(api, requestType, [banner]);
           send({event: 'scout-preview-list-delivered', count, requestType});
         } catch (error) {
@@ -176,7 +178,7 @@ globalThis.SAOMDScoutPreview = (() => {
           } catch (error) { send({event:'scout-preview-footer-failed', reason:String(error.message)}); }
         }
       }));
-      send({event: 'scout-preview-ready', source: 'local-fixture', drawsEnabled: false});
+      send({event: 'scout-preview-ready', source: live ? 'hosted-backend' : 'local-fixture', drawsEnabled: Boolean(live)});
       return {dispose};
     } catch (error) { dispose(); throw error; }
   }
