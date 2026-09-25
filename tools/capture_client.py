@@ -67,7 +67,7 @@ def main():
                 'native_player_state.js', 'native_scout_result.js', 'native_lottery.js', 'scout_preview.js')) + '\n' + source
         if args.scout_result_preview:
             source = '\n'.join((client / name).read_text() for name in (
-                'scout_art_trace.js', 'scout_result_preview.js')) + '\n' + source
+                'scout_art_trace.js', 'scout_art_fix.js', 'scout_result_preview.js')) + '\n' + source
         script = session.create_script(source)
         count = 0
         with args.output.open('x', encoding='utf-8') as output:

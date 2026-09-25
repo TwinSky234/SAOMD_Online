@@ -7,6 +7,7 @@ globalThis.SAOMDScoutResultPreview = (() => {
     const emit = new NativeFunction(base.add(0xdd8f04), 'void',
       ['pointer', 'pointer', 'pointer', 'int', 'int', 'pointer', 'int']);
     const art = globalThis.SAOMDScoutArtTrace ? SAOMDScoutArtTrace.install(base) : null;
+    const artFix = globalThis.SAOMDScoutArtFix ? SAOMDScoutArtFix.install(base) : null;
     let used = false;
     function run(api, banner, countType, route, step, other, numbersCount) {
       if (used) throw Error('one result-screen fixture per app launch');
@@ -35,6 +36,7 @@ globalThis.SAOMDScoutResultPreview = (() => {
         const message = Memory.alloc(24); message.writeByteArray(new Array(24).fill(0));
         used = true;
         if (art) art.begin();
+        if (artFix) artFix.begin();
         // The immediate (w4=0) event has the same borrowed lifetime as the native
         // parser's stack result. Listeners must copy anything retained after return.
         send({event: 'scout-preview-result-fixture-start', masterId: local.master_character_id,
@@ -47,7 +49,7 @@ globalThis.SAOMDScoutResultPreview = (() => {
         if (!unchanged) throw Error('client identity, level or wallet changed during result event');
       } finally { owner.dispose(); }
     }
-    return Object.freeze({run, dispose() { if (art) art.dispose(); }});
+    return Object.freeze({run, dispose() { if (art) art.dispose(); if (artFix) artFix.dispose(); }});
   }
   return Object.freeze({create});
 })();

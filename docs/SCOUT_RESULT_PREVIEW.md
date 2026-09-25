@@ -71,3 +71,37 @@ Use the same -ScoutResultPreview command with the v2 bundle. After opening Scout
 and pressing single Scout once, provide the resulting JSONL. The screenshots
 alone cannot determine whether the character path failed, a variant is missing,
 or a later renderer did not attach the texture. No APK reinstall is needed.
+
+
+## Artwork fallback v3 (pending device validation)
+
+The uploaded SAOMD-Art-Check-20260925-112239.zip establishes that
+character_36011.png is a 758-byte 128x128 RGBA PNG with every channel, including
+alpha, zero. It is a transparent placeholder. character_36011_4.png is a
+576622-byte CCZp container, not a directly readable PNG. Its decoded appearance
+has not been verified locally.
+
+The v2 device capture confirms FileUtils finds both paths and the UI selects
+variant zero. The still selector requests seven category-three images and
+returns an empty vector. The immediate fixture check reports identities, levels
+and wallet unchanged (not a guarantee about every save field or delayed code).
+
+scout_art_fix.js is included only in the explicit -ScoutResultPreview mode.
+After the fixed fixture starts, it redirects master 36011 variant zero to variant
+four only for the three inspected Scout callers (returns 1165978, 11659a8,
+114d340), and only when FileUtils reports the variant exists. It does not update
+the saved illustration selection or master records.
+
+For an empty native still vector, it supplies up to the requested count (1..32)
+from seven chapter-1001 story-image paths, filtered by FileUtils existence. These
+are substitutes, not recovered original Scout images; the log explicitly says
+source=bundled-story-images and originalScoutArtwork=false. Nonempty vectors are
+preserved. Native copy-append helper c39804 allocates C++ owned strings and vector
+storage; the original caller retains normal ownership and destruction. Each
+borrowed temporary string remains live through the synchronous copy call.
+
+Five focused Node checks pass for the fallback and result fixture, including
+caller/master gating, empty-vector handling, unavailable assets, request limits
+and unchanged fixture event construction. Native rendering, CCZp decoding and
+story-image appearance still require BlueStacks confirmation. No APK rebuild or
+backend draw is involved. The existing v2 diagnostic events remain enabled.
