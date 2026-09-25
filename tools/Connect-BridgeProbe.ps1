@@ -7,9 +7,11 @@ param(
     [ValidateRange(10,1800)][int]$Seconds = 180,
     [string]$StopFile = '',
     [switch]$NativeCodecTest,
-    [switch]$ScoutPreview
+    [switch]$ScoutPreview,
+    [switch]$ScoutResultPreview
 )
 $ErrorActionPreference = 'Stop'
+if ($ScoutResultPreview) { $ScoutPreview = $true }
 if (-not (Test-Path -LiteralPath $Adb)) { throw 'BlueStacks ADB executable was not found.' }
 if (-not (Test-Path -LiteralPath $TokenFile)) { throw 'Gadget token file was not found.' }
 if (Test-Path -LiteralPath $Output) { throw 'Choose a new capture output path.' }
@@ -23,12 +25,13 @@ try {
     if ($ScoutPreview) {
         & $Adb -s $Serial shell am force-stop com.bandainamcoent.saomdeu
         if ($LASTEXITCODE -ne 0) { throw 'Could not stop the test app before preview startup.' }
-        Write-Host 'Preview mode restarts the app on the selected instance. Draws are disabled.'
+        Write-Host 'Preview mode restarts the app on the selected instance. Backend draws are disabled.'
     }
     Write-Host 'Start the diagnostic test app in the selected test instance. No APK installation is performed.'
     Read-Host 'Press Enter once the test app is waiting at launch'
     $captureOptions = @()
     if ($ScoutPreview) { $captureOptions += '--scout-preview' }
+    if ($ScoutResultPreview) { $captureOptions += '--scout-result-preview' }
     if ($NativeCodecTest) { $captureOptions += '--native-codec-test' }
     & $Python -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions
     if ($LASTEXITCODE -ne 0) { throw 'Diagnostic connection failed; see the error above.' }

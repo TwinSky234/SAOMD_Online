@@ -7,6 +7,7 @@ globalThis.SAOMDScoutPreview = (() => {
     const adapter = SAOMDNativeLottery.create(base, codec);
     const playerState = globalThis.SAOMDNativePlayerState ? SAOMDNativePlayerState.create(base) : null;
     let stateAttempted = false;
+    const resultPreview = globalThis.SAOMDScoutResultPreview ? SAOMDScoutResultPreview.create(base) : null;
     const banner = {
       info: {id: 555001, type: 2, name: 'Personal Scout preview',
         description: 'Connection preview only. Draws are not enabled yet.',
@@ -55,6 +56,11 @@ globalThis.SAOMDScoutPreview = (() => {
             if (bytes >= 0 && bytes % 4 === 0 && bytes <= 4096) numbersCount = bytes / 4;
           }
         } catch (_) { /* No pointer contents are logged. */ }
+        if (resultPreview) {
+          try { resultPreview.run(api, masterLotteryId, countType, route, step, other, numbersCount); }
+          catch (error) { send({event: 'scout-preview-result-fixture-failed', reason: String(error.message)}); }
+          return;
+        }
         send({event: 'scout-preview-draw-disabled', masterLotteryId, countType,
           route, step, other, numbersCount});
       }, 'void', ['pointer', 'uint', 'int', 'int', 'uint', 'uint', 'pointer']));

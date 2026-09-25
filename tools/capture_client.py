@@ -13,6 +13,7 @@ TEXT_SHA256 = '1028e0a87d64ab64ee1c2156e7fbcec93972e65ed653513ad661d82a67a4e9cc'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('client-capture.jsonl'))
+    parser.add_argument('--scout-result-preview', action='store_true', help='Local result-screen fixture; no backend draw')
     parser.add_argument('--scout-preview', action='store_true', help='Experimental local Scout list preview; no backend draws')
     parser.add_argument('--native-codec-test', action='store_true', help='Test native JSON conversion on temporary objects after fingerprint verification')
     parser.add_argument('--seconds', type=int, default=180)
@@ -22,6 +23,8 @@ def main():
     parser.add_argument('--gadget', action='store_true', help='Attach to a waiting diagnostic Gadget and resume it')
     parser.add_argument('--spawn', action='store_true', help='Start a new test-app process; otherwise attach to the running game')
     args = parser.parse_args()
+    if args.scout_result_preview:
+        args.scout_preview = True
     if not 10 <= args.seconds <= 1800:
         parser.error('--seconds must be between 10 and 1800')
     if args.gadget and (not args.remote or not args.token_file or args.spawn):
@@ -62,6 +65,8 @@ def main():
             client = Path(__file__).resolve().parents[1] / 'client'
             source = '\n'.join((client / name).read_text() for name in (
                 'native_player_state.js', 'native_scout_result.js', 'native_lottery.js', 'scout_preview.js')) + '\n' + source
+        if args.scout_result_preview:
+            source = (client / 'scout_result_preview.js').read_text() + '\n' + source
         script = session.create_script(source)
         count = 0
         with args.output.open('x', encoding='utf-8') as output:
@@ -86,7 +91,9 @@ def main():
             script.load()
             if args.spawn or args.gadget:
                 device.resume(pid)
-            if args.scout_preview:
+            if args.scout_result_preview:
+                print('RESULT PREVIEW: open Scout, then press the single Scout button once. Local existing-character fixture; no backend draw.')
+            elif args.scout_preview:
                 print('PREVIEW: once Town loads, tap Scout once. Draws/details are disabled; this does not test a backend draw.')
             print(f'Capture ends automatically after {args.seconds} seconds. Stay on the Town screen if Scout is locked; no Scout interaction is required.')
             if not args.scout_preview:
