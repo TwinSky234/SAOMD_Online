@@ -31,16 +31,17 @@ class Server:
         if path=='/v1/banners':
             rows=[{'id':BANNER,'active':True,'cost':25}]
             if self.step_pilot:
-                rows.append({'id':'personal-stepup-pilot-21181-v1','active':True,'cost':125,
+                rows.append({'id':'personal-stepup-pilot-21181-v2','active':True,'cost':125,
                              'step_rules':{'revision':7}})
             return rows
         if path=='/v1/historical-banners':return deepcopy(self.historical)
-        if path=='/v1/banners/personal-stepup-pilot-21181-v1/step-up':
+        if path=='/v1/banners/personal-stepup-pilot-21181-v2/step-up':
             costs=[125,250,200,250,250,250]
             step=min(self.step_sequence,6)
-            return {'banner_id':'personal-stepup-pilot-21181-v1','available':True,'completed':False,
+            return {'banner_id':'personal-stepup-pilot-21181-v2','available':True,'completed':False,
                     'revision':7,'sequence':self.step_sequence,'step':step,'cost':costs[step-1],
                     'count':11,'guaranteed_count':1 if step==5 else 0,
+                    'side_options':[{'count':1,'cost':25}],
                     'normal_rates':[{'character_id':36011,'weight':1,'probability':1.0}],
                     'guaranteed_rates':[{'character_id':36011,'weight':1,'probability':1.0}]
                        if step==5 else []}
@@ -54,10 +55,14 @@ class Server:
             results=[]
             for _ in range(body['count']):
                 owned['copies']+=1
-                results.append({'character_id':36011,'is_new':False,'rarity':self.result_rarity})
+                rarity=self.result_rarity
+                reward={2:(2003,1),3:(2003,2),4:(2003,50),5:(2003,100),6:(2501,100)}.get(rarity,(0,0))
+                results.append({'character_id':36011,'is_new':False,'rarity':rarity,'attribute':1,
+                                'replace_item_id':reward[0],'replace_item_amount':reward[1]})
             self.draws[key]={'banner_id':banner,'draw_id':'draw-'+key,'cost':cost,'balance':self.balance,
                              'results':results}
-            if banner=='personal-stepup-pilot-21181-v1': self.step_sequence+=1
+            if banner=='personal-stepup-pilot-21181-v2' and body.get('expected_sequence') is not None:
+                self.step_sequence+=1
         if self.timeout:
             self.timeout=False;raise TimeoutError('lost response after server commit')
         return deepcopy(self.draws[key])
@@ -247,20 +252,22 @@ def test_step_up_pilot_quote_is_bound_and_advances_after_draw(tmp_path):
     cap=init['historicalCapabilities'][0]
     assert cap['mode']=='step_up'
     assert cap['clientId']==600253
-    assert cap['backendBannerId']=='personal-stepup-pilot-21181-v1'
+    assert cap['backendBannerId']=='personal-stepup-pilot-21181-v2'
     assert cap['stepUp']=={
         'available':True,'completed':False,'sequence':1,'step':1,
         'cost':125,'count':11,'guaranteedCount':0,
+        'sideOptions':[{'count':1,'cost':25}],
     }
-    request={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v1',
+    request={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v2',
              'sourceTargetId':21181,'artFile':'21181_scout_top_s.png',
              'revision':7,'cost':125,'sequence':1,'step':1}
     result=b.draw(CAPTURE,11,request)
-    assert result['backendBannerId']=='personal-stepup-pilot-21181-v1'
+    assert result['backendBannerId']=='personal-stepup-pilot-21181-v2'
     assert result['cost']==125
     assert len(result['native_response']['data']['items'])==11
     assert all(x['animation_rarity']==6 for x in result['native_response']['data']['items'])
-    assert all(x['character_replace_item_id']==0 for x in result['native_response']['data']['items'])
+    assert all(x['character_replace_item_id']==2501 for x in result['native_response']['data']['items'])
+    assert all(x['replace_item_amount']==100 for x in result['native_response']['data']['items'])
     assert server.bodies[-1]['expected_sequence']==1
     assert server.bodies[-1]['rules_revision']==7
     assert server.bodies[-1]['expected_cost']==125
@@ -282,7 +289,7 @@ def test_step_up_timeout_restart_retries_original_sequence(tmp_path):
     path=tmp_path/'step-retry.sqlite'
     server=Server();server.step_pilot=True
     gallery=[{'clientId':600253,'sourceTargetId':21181,'artFile':'21181_scout_top_s.png'}]
-    first={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v1',
+    first={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v2',
            'sourceTargetId':21181,'artFile':'21181_scout_top_s.png',
            'revision':7,'cost':125,'sequence':1,'step':1}
     b=bridge(path,server);b.initialize(CAPTURE,gallery)
@@ -296,7 +303,7 @@ def test_step_up_timeout_restart_retries_original_sequence(tmp_path):
     init=b.initialize(CAPTURE,gallery)
     cap=init['historicalCapabilities'][0]
     assert cap['stepUp']['sequence']==2 and cap['stepUp']['cost']==250
-    current={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v1',
+    current={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v2',
              'sourceTargetId':21181,'artFile':'21181_scout_top_s.png',
              'revision':7,'cost':250,'sequence':2,'step':2}
     result=b.draw(CAPTURE,11,current)
@@ -305,3 +312,27 @@ def test_step_up_timeout_restart_retries_original_sequence(tmp_path):
     assert result['cost']==125 and result['native_response']['data']['remain_resource']==9875
     assert result['nextStepUp']['sequence']==2 and result['nextStepUp']['cost']==250
     assert server.balance==9875
+
+
+def test_step_up_single_side_option_does_not_advance_sequence(tmp_path):
+    server=Server();server.step_pilot=True
+    b=bridge(tmp_path/'step-side.sqlite',server)
+    gallery=[{'clientId':600253,'sourceTargetId':21181,'artFile':'21181_scout_top_s.png'}]
+    init=b.initialize(CAPTURE,gallery)
+    cap=init['historicalCapabilities'][0]
+    assert cap['stepUp']['sequence']==1
+    request={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v2',
+             'sourceTargetId':21181,'artFile':'21181_scout_top_s.png',
+             'revision':7,'cost':25,'sequence':None,'step':None}
+    result=b.draw(CAPTURE,1,request)
+    assert result['cost']==25
+    assert server.bodies[-1].get('expected_sequence') is None
+    assert server.bodies[-1]['rules_revision']==7
+    assert server.bodies[-1]['expected_cost']==25
+    assert server.step_sequence==1
+    assert result['nextStepUp']['sequence']==1
+    assert result['nextStepUp']['step']==1
+    assert result['stepAdvanced'] is False
+    item=result['native_response']['data']['items'][0]
+    assert item['character_replace_item_id']==2501
+    assert item['replace_item_amount']==100
