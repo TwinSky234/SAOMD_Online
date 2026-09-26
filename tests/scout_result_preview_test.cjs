@@ -13,13 +13,17 @@ function setup() {
     readPointer(){return memory.get(this.n)}
   }
   const alloc = n => {const p=new P(next);next+=n+16;return p};
-  const snapshot={gameApiDiamonds:0,characters:[{id:1,master_character_id:36011,level:100}]};
+  const snapshot={gameApiDiamonds:0,characters:[{id:142,master_character_id:12001,level:80}]};
   const context={ptr:n=>new P(n),send:e=>events.push(e),
     Memory:{alloc,allocUtf8String:s=>alloc(s.length+1)},
     SAOMDNativeCodec:{create:()=>({})},
     SAOMDNativePlayerState:{create:()=>({capture:()=>snapshot})},
     SAOMDNativeScoutResult:{create:()=>({parse:items=>{
-      assert.equal(items.length,1); assert.equal(items[0].level,100); assert.equal(items[0].is_new,false);
+      assert.equal(items.length,1); assert.equal(items[0].level,80); assert.equal(items[0].is_new,false);
+      assert.equal(items[0].master_data_id,12001);
+      assert.equal(items[0].character_replace_item_id,2003);
+      assert.equal(items[0].replace_item_amount,1);
+      assert.equal(items[0].animation_rarity,2);
       const vector=alloc(24); [0,8,16].forEach((o,i)=>vector.add(o).writePointer(new P(9000+i*88)));
       return {vector,dispose(){freed++}};
     }})},
