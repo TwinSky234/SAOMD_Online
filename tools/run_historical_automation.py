@@ -28,8 +28,9 @@ def main():
     print("Research report: generated/historical_research_report.csv")
     print("Population report: generated/historical_population_report.csv")
     print("Population SQL: generated/historical_verified_population.sql")
-    print("Fallback report: generated/personal_standard_fallback_report.json")
-    print("Fallback SQL: generated/personal_standard_fallback_population.sql")
+    print("Automatic Scout report: generated/automatic_scout_population_report.json")
+    print("Automatic Scout SQL: generated/automatic_scout_population.sql")
+    print("Automatic contracts: generated/automatic_scout_contracts/")
     return 0
 
 if __name__=="__main__":
