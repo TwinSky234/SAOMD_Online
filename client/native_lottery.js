@@ -33,6 +33,8 @@ globalThis.SAOMDNativeLottery = (() => {
     const hydrate = new NativeFunction(base.add(0xc5e14c), 'void', ['pointer', 'pointer']);
     const destroy = new NativeFunction(base.add(0xc3ec34), 'void', ['pointer']);
     const deliver = new NativeFunction(base.add(0xe25838), 'void', ['pointer', 'pointer', 'pointer', 'pointer']);
+    const liveBanners = new Map();
+    let stepOffset = null;
     function parse(entry) {
       validate(entry);
       // Validate/parse JSON before allocating the owning native banner.
@@ -78,6 +80,62 @@ globalThis.SAOMDNativeLottery = (() => {
       return {id: p.add(0x30).readU32(), type: p.add(0x34).readS32(),
         name: string(p.add(0x38)), description: string(p.add(0x50)), prices};
     }
+    function discoverStepOffset() {
+      if (stepOffset !== null) return stepOffset;
+      const marker = 0x13572468;
+      const probe = {
+        info: {id: 0x7fff0001, type: 2, name: 'Step layout probe',
+          description: 'Temporary native-layout probe.', button_image_path: '',
+          opened_at: 0, closed_at: 2147483647, step: marker,
+          step_type: [], label_image: [], preview_image_path: ''},
+        item: [], price_list: [{consume_type:1,consume_master_item_id:0,
+          remain_limit_count:0,count_type:2,price:250,bonus_item_id:0}]
+      };
+      const owner = parse(probe);
+      try {
+        const candidates = [];
+        for (let offset = 0; offset <= SIZE - 4; offset += 4)
+          if (owner.pointer.add(offset).readU32() === marker) candidates.push(offset);
+        if (candidates.length !== 1) throw Error('native Step-Up step offset is ambiguous');
+        stepOffset = candidates[0];
+        return stepOffset;
+      } finally { owner.dispose(); }
+    }
+    function updateBanner(id, prices, step) {
+      const p = liveBanners.get(id);
+      if (!p || p.isNull() || p.add(0x30).readU32() !== id)
+        throw Error('live native banner is unavailable');
+      if (!Array.isArray(prices) || prices.length < 1 || prices.length > 2)
+        throw Error('updated banner prices required');
+      const requested = new Map();
+      for (const row of prices) {
+        if (!row || ![1,2].includes(row.count_type) || !Number.isInteger(row.price) ||
+            row.price < 0 || row.price > 0x7fffffff || requested.has(row.count_type))
+          throw Error('invalid updated banner price');
+        requested.set(row.count_type, row.price);
+      }
+      const start = p.add(0x18).readPointer(), end = p.add(0x20).readPointer();
+      const bytes = end.sub(start).toInt32();
+      if (bytes < 0 || bytes % 0x30 || bytes > 2 * 0x30)
+        throw Error('unexpected live price vector');
+      const found = new Set();
+      for (let offset = 0; offset < bytes; offset += 0x30) {
+        const row = start.add(offset), countType = row.add(4).readS32();
+        if (requested.has(countType)) {
+          row.add(8).writeS32(requested.get(countType));
+          found.add(countType);
+        }
+      }
+      if (found.size !== requested.size) throw Error('native price option is missing');
+      if (step !== undefined && step !== null) {
+        if (!Number.isInteger(step) || step < 0 || step > 0x7fffffff)
+          throw Error('invalid updated Step-Up step');
+        const offset = discoverStepOffset();
+        p.add(offset).writeU32(step);
+        if (p.add(offset).readU32() !== step) throw Error('native Step-Up step write failed');
+      }
+      return snapshot({pointer:p});
+    }
     function deliverList(gameApi, requestType, entries) {
       // Not called by the probe. Integration must invoke on the game's calling thread,
       // after its scene subscribes to the list event, and supply a validated profile.
@@ -108,12 +166,15 @@ globalThis.SAOMDNativeLottery = (() => {
         const locks = Memory.alloc(24); locks.writeByteArray(new Array(24).fill(0));
         // e25838 copies banner pointers into GameApi and later frees them. After
         // entering it, do not free on JS exception: ownership may already have moved.
+        const pointersById = owners.map((owner,index) => [entries[index].info.id, owner.pointer]);
         owners.forEach(owner => owner.transfer());
         deliver(callback, vector, success, locks);
+        liveBanners.clear();
+        for (const [id,pointer] of pointersById) liveBanners.set(id,pointer);
         return entries.length;
       } finally { owners.forEach(owner => owner.dispose()); }
     }
-    return {parse, snapshot, deliverList};
+    return {parse, snapshot, deliverList, updateBanner};
   }
   function selfTest(base, codec) {
     const adapter = create(base, codec);
