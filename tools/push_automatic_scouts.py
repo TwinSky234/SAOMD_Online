@@ -30,8 +30,30 @@ def load_contracts(directory: Path):
     return out
 
 
+def _dotenv_value(path: Path, names):
+    if not path.exists():
+        return None
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        if key.strip() not in names:
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        return value
+    return None
+
+
 def db_url(explicit=None):
-    return explicit or os.environ.get("DATABASE_URL") or os.environ.get("SUPABASE_DB_URL")
+    return (
+        explicit
+        or os.environ.get("DATABASE_URL")
+        or os.environ.get("SUPABASE_DB_URL")
+        or _dotenv_value(ROOT/".env.local", {"DATABASE_URL","SUPABASE_DB_URL"})
+    )
 
 
 def main(argv=None):
@@ -43,7 +65,7 @@ def main(argv=None):
 
     dsn = db_url(args.database_url)
     if not dsn:
-        print("ERROR: Set DATABASE_URL or SUPABASE_DB_URL to the Supabase Postgres connection string.", file=sys.stderr)
+        print("ERROR: Set DATABASE_URL/SUPABASE_DB_URL, or save it in the git-ignored .env.local file.", file=sys.stderr)
         return 2
 
     contracts = load_contracts(args.contracts)
