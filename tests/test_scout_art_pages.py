@@ -1,0 +1,26 @@
+from pathlib import Path
+
+from tools.scout_art_pages import page_entries, page_manifest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_page_one_uses_verified_early_banner_labels_without_enabling_rates():
+    entries = page_entries(ROOT, 1)
+    assert len(entries) == 12
+    assert entries[0]['info']['name'] == 'Start Dash Scout — Launch Event'
+    assert entries[1]['info']['name'] == 'Start Dash Scout — SAO Saga Rate-Up'
+    assert entries[2]['info']['name'] == 'Start Dash Scout — HF & LS Saga Rate-Up'
+    assert entries[3]['info']['name'] == 'Start Dash Scout — ALO & GGO Saga Rate-Up'
+    assert 'under verification' in entries[1]['info']['description']
+    assert entries[1]['price_list'][0]['price'] == 0
+
+
+def test_page_one_manifest_keeps_exact_art_identity():
+    manifest = page_manifest(ROOT, 1)
+    assert manifest[:4] == [
+        {'clientId': 600000, 'sourceTargetId': 20011, 'artFile': '20011_scout_top.png'},
+        {'clientId': 600001, 'sourceTargetId': 20012, 'artFile': '20012_scout_top.png'},
+        {'clientId': 600002, 'sourceTargetId': 20013, 'artFile': '20013_scout_top.png'},
+        {'clientId': 600003, 'sourceTargetId': 20014, 'artFile': '20014_scout_top.png'},
+    ]
