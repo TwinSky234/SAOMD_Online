@@ -95,6 +95,14 @@ CREATE TABLE IF NOT EXISTS saomd.inventory (
  PRIMARY KEY(player_id,character_id)
 );
 CREATE INDEX IF NOT EXISTS inventory_character_idx ON saomd.inventory(character_id);
+CREATE TABLE IF NOT EXISTS saomd.item_inventory (
+ player_id uuid NOT NULL REFERENCES saomd.players(id) ON DELETE CASCADE,
+ item_id bigint NOT NULL CHECK(item_id>0),
+ amount bigint NOT NULL DEFAULT 0 CHECK(amount>=0),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(player_id,item_id)
+);
+CREATE INDEX IF NOT EXISTS item_inventory_item_idx ON saomd.item_inventory(item_id);
 -- Stable signed-32-bit owned-character IDs for the experimental native adapter.
 -- ALTER also upgrades existing local databases initialized before this column.
 ALTER TABLE saomd.inventory ADD COLUMN IF NOT EXISTS native_id integer
