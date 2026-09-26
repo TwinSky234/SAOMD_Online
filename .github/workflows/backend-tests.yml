@@ -49,7 +49,8 @@ jobs:
             test "$actual" = "$EXPECTED_ZIP_SHA256"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git checkout b7a2a76c2d124c902d01f32d242c9e419b35aa08 -- .github/workflows/backend-tests.yml
+            git fetch origin b7a2a76c2d124c902d01f32d242c9e419b35aa08 --depth=1
+            git checkout FETCH_HEAD -- .github/workflows/backend-tests.yml
             python - <<'PY'
           from pathlib import Path
           p = Path("docs/PROJECT_STATE.md")
