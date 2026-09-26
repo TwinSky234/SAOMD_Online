@@ -31,3 +31,16 @@ def test_independent_connections_share_pending_key(tmp_path):
     first, second = DrawJournal(path), DrawJournal(path)
     assert first.begin('a','d','b',1) == second.begin('a','d','b',1)
     first.close(); second.close()
+
+
+def test_request_context_survives_restart_and_is_not_replaced(tmp_path):
+    path=tmp_path/'journal.sqlite'
+    first={'clientId':600253,'sequence':1,'step':1,'cost':125}
+    j=DrawJournal(path)
+    key=j.begin('a','d','step-banner',11,first)
+    j.close()
+    j=DrawJournal(path)
+    assert j.begin('a','d','step-banner',11,
+                   {'clientId':600253,'sequence':2,'step':2,'cost':250})==key
+    assert j.read(key,'a','d')['request']==first
+    j.close()
