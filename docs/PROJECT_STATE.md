@@ -12,7 +12,7 @@ Current order of work:
 3. Expand historical banners only when pool/rates/prices are sufficiently verified.
 4. After Scout restoration is stable, connect solo online ranking to the original client.
 
-This file is the canonical cross-chat handoff. Update it after every meaningful milestone, device test, deployment, newly verified banner, important failure, or change of next-step priority.
+This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
 ## Source locations
 
@@ -20,12 +20,12 @@ Repository:
 - https://github.com/TwinSky234/SAOMD_Online
 - Active restoration branch: `codex/personal-backend`
 - Source/original-material branch: `main`
-- Working PR: #1 — "Add asset-backed personal database, gacha and solo-ranking API"
+- Working PR: #1 — `Add asset-backed personal database, gacha and solo-ranking API`
 
 Shared Drive source folder:
 - https://drive.google.com/drive/folders/1fBo2BB8QZ3bcRRl7cpH5b2Qhhpi3zEGK
 
-Drive currently contains:
+Drive contains:
 - `split_InstallTimeAssetPack.apk` (~1.41 GB)
 - `split_InstallTimeAssetPack2.apk` (~894 MB)
 - `split_InstallTimeAssetPack3.apk` (~525 MB)
@@ -35,14 +35,21 @@ Drive currently contains:
 
 Do not ask the user to upload these again unless a genuinely new file is required.
 
-## Branch state
+## Branch / recent milestone state
 
 The branches are intentionally diverged because additional original/source files were later uploaded to `main` while restoration continued on `codex/personal-backend`.
 
-Latest code milestone recorded by this handoff:
-- `8a9a6cb0f4346f2dd33bbcdbf332ed6ec676e2fe` — Repair Scout art page helper regression
-- GitHub Actions push run #186 completed successfully
-- The handoff-document commit itself may be newer than the code milestone above
+Recent restoration commits:
+- `8a9a6cb0f4346f2dd33bbcdbf332ed6ec676e2fe` — repair corrupted Scout art page helper
+- `bc697a35b9a93ce9439afb65bd13a0509e47276a` — prepare ALfheim Reborn 20023 device verification
+- `2bc091487dd5c347eb72e22b8790b5b5a76b1785` — correct Live Scout historical-capability guidance
+- `97a5af6451f31f11af89650c9ff08ef4c41536d1` — add Live Scout v3.2.5 ALO 20023 overlay package
+- `2c2112edb10dc339c10539a0ea58f568224321f3` — lock the full ALO 20023 pool and host capability test
+
+Known CI:
+- repair commit push run #186: SUCCESS
+- v3.2.5 package commit push run #194: SUCCESS
+- latest 20023 pool-capability commit run #196 was started after the commit; re-check its final result when resuming if this file has not yet been updated again.
 
 Treat:
 - `main` + Drive as source/original material
@@ -52,11 +59,14 @@ Do not replace the restoration branch with `main`.
 
 ## Backend / Supabase state
 
-Supabase project:
-- Project ref: `dwttylsjxqgpukszxayf`
-- Region: Singapore
-- Edge API base:
-  `https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api`
+Supabase:
+- project ref: `dwttylsjxqgpukszxayf`
+- project name: `SAOMD`
+- region: Singapore / `ap-southeast-1`
+- status observed: active / healthy
+- Edge API: `https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api`
+- `saomd-api` observed active at version 7
+- API uses the private player bearer-token hash; never expose or commit the player token.
 
 Imported master data:
 - 132 decoded sources
@@ -66,37 +76,35 @@ Imported master data:
 - 6,096 quests
 
 Implemented backend features:
-- Private player-token authentication
+- private player-token authentication
 - Diamonds / wallet
-- Atomic character draws
-- Inventory ownership and duplicate copy counts
-- Draw history
-- Retry / idempotency handling
-- Stable native inventory IDs
-- Player-state snapshots
-- Local build-555 roster merge
-- Historical banner capability contract
-- Solo ranking persistence / run history / quest clear counters
-
-The private player token must never be committed.
+- atomic character draws
+- inventory ownership and duplicate copy counts
+- draw history
+- retry / idempotency handling
+- stable native inventory IDs
+- player-state snapshots
+- build-555 local roster merge
+- historical banner capability contract
+- solo ranking persistence / run history / quest clear counters
 
 ## Original client / emulator
 
 Original client:
-- Package: `com.bandainamcoent.saomdeu`
-- Version: 3.0.2
-- Build: 555
+- package: `com.bandainamcoent.saomdeu`
+- version: 3.0.2
+- build: 555
 
 Emulator:
 - BlueStacks Pie 64-bit
-- User has working offline battles
+- offline battles are working
 
 Important native findings:
-- Startup selects `DummyDriver` in offline mode.
-- Scout footer has a separate native lock; a blanket offline-mode toggle is not sufficient.
-- Scout list/detail/draw DummyDriver handlers return immediately.
-- Single and eleven Scout button paths have been identified.
-- Native Scout result record layout, character hydration, wallet behavior, and artwork resolution have been traced.
+- startup selects `DummyDriver` in offline mode
+- Scout footer has a separate native lock; a blanket offline-mode toggle is not enough
+- original DummyDriver Scout list/detail/draw handlers return immediately
+- single and eleven Scout button paths are identified
+- native Scout result layout, character hydration, wallet behavior, and artwork resolution are traced
 
 ## Asset state
 
@@ -108,14 +116,11 @@ Verification:
 - zero verification errors
 - original 154 BIN files matched expected data
 
-Scout artwork recovery:
-- Historical Scout artwork has been indexed from supplied archives.
-- Correct in-game banner art is `scout_top`.
-- `scout_banner` is announcement/promotional art and should not be used as the main in-game Scout banner.
-- Hundreds of original Scout-top / weapon-Scout images have been catalogued.
-- Historical gallery support exists in the client helper.
-
-Do not regenerate replacement art when original recovered artwork exists.
+Scout artwork:
+- correct in-game Scout banner art is `scout_top`
+- `scout_banner` is announcement/promotional art, not the main in-game banner
+- recovered historical Scout art is indexed in the repository
+- do not generate substitute art when original recovered art exists
 
 ## Runtime roster / inventory sync
 
@@ -129,187 +134,254 @@ Verified build-555 runtime capture:
   - 22 at level 80
   - 2 at level 70
 
-The live bridge merges this as the personal-server baseline:
+Static roster file:
+- `client/client555_roster.json["masters"]` = full 952 build-555 masters
+- `client/client555_roster.json["pool"]` = 896 Personal Scout-compatible masters only
+
+Important:
+- historical capability validation must use the full runtime/local 952 set, not the 896 Personal Scout pool.
+
+Inventory merge:
 - additive only
 - does not delete server-only rows
 - does not overwrite Android save
 - preserves existing backend copy counts
-- level only increases to max(existing, local)
+- level uses max(existing, local)
+- the 952-character baseline merge was confirmed working
 
-The 952-character merge was confirmed working.
-
-## Personal live Scout
-
-The personal build-555 Scout bridge is working on-device.
+## Personal Live Scout
 
 Personal banner:
-- backend/banner identity: `personal-client555`
+- backend ID: `personal-client555`
 - compatible pool: 896 client-present characters
-- personal-server rates, not historical official rates
+- personal-server rates, not official historical rates
 - single: 25 diamonds
 - 11x: 275 diamonds
 
-Confirmed behaviors:
-- Scout menu entry works through the helper
+Device-confirmed:
+- Scout entry works through helper
 - backend initialization works
 - wallet sync works
 - single draw works
 - 11x draw works
-- prepared results are delivered to the original client
-- durable SQLite journal protects retry/idempotency flow
-- local character objects are preserved rather than rewritten
+- native results are delivered to original client
+- local offline character objects stay unchanged
+- durable SQLite journal protects retries/idempotency
 
 Journal:
 - `scout-live-journal.sqlite`
-- Do not delete it to resolve an interrupted draw.
+- never delete it merely to recover from an interrupted draw
 
-## Historical Scout system
+## Historical Scout capability system
 
-Historical gallery is capability-gated:
-- artwork may be shown without enabling a draw
-- a historical banner becomes drawable only when the backend exposes a verified capability
-- the draw request binds:
-  - client gallery ID
-  - original source target ID
-  - exact art filename
-  - backend banner ID
-  - rule revision
-  - exact configured cost
+Historical gallery entries are identity-bound by:
+- client gallery ID
+- original source target ID
+- exact `scout_top` art filename
+- backend banner ID
+- rule revision
+- configured draw option / exact total cost
 
-Historical result handling now preserves historical rarity and launch-era duplicate presentation.
+An art entry can be visible but remains view-only unless the hosted backend exposes an exact verified capability.
 
-### Start Dash family
+Client behavior:
+- base gallery entries are generated with price 0
+- verified hosted capabilities decorate only matching entries with valid 1x/11x prices
+- unverified historical entries remain blocked
+- host verifies the historical pool is a subset of the full local runtime roster
 
-Recovered variants:
-- 20011 — Start Dash Scout — Launch Event
+Historical duplicate presentation currently used for verified early 2★/3★/4★ duplicate results:
+- item ID 2003 (Hacking Crystal)
+- 2★ duplicate -> 1
+- 3★ duplicate -> 2
+- 4★ duplicate -> 50
+
+## Start Dash family
+
+Recovered:
+- 20011 — Launch Event
 - 20012 — SAO Saga Rate-Up
 - 20013 — HF & LS Saga Rate-Up
 - 20014 — ALO & GGO Saga Rate-Up
 
-#### 20011 — device-verified playable
+### 20011 — DEVICE VERIFIED
 
 Backend ID:
 - `historical-start-dash-20011-v1`
 
-Verified pool:
-- 64 total characters
-- 13 x 4-star
-- 30 x 3-star
-- 21 x 2-star
+Pool:
+- 64 total
+- 13 x 4★
+- 30 x 3★
+- 21 x 2★
 
 Rates:
-- 4-star: 4%
-- 3-star: 25%
-- 2-star: 71%
+- 4★: 4%
+- 3★: 25%
+- 2★: 71%
 
 Prices:
-- single: 25
+- 1x: 25
 - 11x: 250
 
-Device result:
-- historical 11x was confirmed working
-- balance observed after test: 7,350
-- displayed "1 Extra Try" did not charge an additional 25
-- launch-era duplicate presentation as Hacking Crystals was added and working
+Confirmed on BlueStacks:
+- historical draw flow works
+- 11x charges 250 rather than the Personal Scout 275
+- displayed `1 Extra Try` does not add another 25 charge
+- historical rarity preservation works
+- duplicate Hacking Crystal presentation was added and tested
 
-#### 20012 / 20013 / 20014 — not playable yet
+### 20012 / 20013 / 20014 — VIEW ONLY
 
-Their original art identity and featured 4-star groups are known, but exact featured/non-featured redistribution has not been independently verified.
+Artwork identities and featured groups are known, but exact featured/non-featured redistribution is not independently verified.
 
-Do not activate them by guessing the missing rate-up weights.
+Do not activate these by guessing missing rate-up weights.
 
 ## ALfheim Online Reborn family
 
-Recovered variants:
+Recovered:
 - 20021 — Kirito & Asuna Rate-Up
 - 20022 — Silica / Lisbeth / Sinon Rate-Up
 - 20023 — Water ALO Characters
 
-### 20021 / 20022
+### 20021 / 20022 — VIEW ONLY
 
-Artwork identity and featured groups are verified.
+Original art identity and featured new 4★ groups are known.
 
-Still disabled because the exact extra rate-up redistribution is not yet verified.
+Keep disabled until their additional rate-up redistribution is recovered exactly.
 
-### 20023 — repository-marked playable, not yet device-confirmed
+### 20023 — BACKEND/CLIENT READY; DEVICE TEST PENDING
 
-Backend ID:
-- `historical-alo-reborn-20023-v1`
+Identity:
+- client gallery ID: `600006`
+- source target ID: `20023`
+- art file: `20023_scout_top.png`
+- installed art path:
+  `/sdcard/Android/data/com.bandainamcoent.saomdeu/files/historical-assets/images/lottery/002/20023_scout_top.png`
+- backend banner ID: `historical-alo-reborn-20023-v1`
+- backend provenance: `historical_verified`
+- backend active: true
+- rules revision: 1
 
-Verified reconstructed pool:
-- 69 total characters
-- 5 new ALO 4-star characters
-- 13 existing 4-star characters
-- 30 3-star characters
-- 21 2-star characters
+Live Supabase row was directly verified.
 
-New ALO 4-star masters:
+Draw options:
+- 1x = 25 diamonds
+- 11x = 250 diamonds
+
+Pool:
+- 69 unique characters
+- 5 new ALO 4★
+- 13 existing 4★
+- 30 3★
+- 21 2★
+- all 69 IDs are present in the full 952 build-555 roster
+
+Full verified pool IDs are now recorded in:
+- `catalog/historical_research/alo_reborn_variants.json`
+
+New 4★:
 - 34002 — [Skill Connect] Kirito
 - 164002 — [Undine Healer] Asuna
 - 84003 — [Fairy Dragon Tamer] Silica
 - 104002 — [Fairy Blacksmith] Lisbeth
 - 144001 — [Cool-Headed Sniper] Sinon
 
-Rates:
-- total 4-star: 4%
-- total 3-star: 25%
-- total 2-star: 71%
-- within 4-star:
-  - new group: 40%
-  - existing group: 60%
+Live database weights:
+- 5 new 4★: weight 4,368 each
+- 13 existing 4★: weight 2,520 each
+- 30 3★: weight 11,375 each
+- 21 2★: weight 46,150 each
+- total denominator: 1,365,000
 
-Derived per-character weights recorded in:
-- `catalog/historical_research/alo_reborn_variants.json`
+Equivalent rates:
+- overall 4★ = 4%
+- 3★ = 25%
+- 2★ = 71%
+- within 4★: new group = 40%, existing group = 60%
 
-Prices:
-- single: 25
-- 11x: 250
+The host-side test added in `tests/test_live_scout_backend.py` constructs the full 952 roster and verifies the exact 600006/20023 capability can be exposed for this 69-character pool.
 
 Important:
-- This is committed/researched state.
-- It has NOT yet been confirmed end-to-end by the user in BlueStacks.
-- 20021 and 20022 remain disabled.
+- 20023 has NOT yet been confirmed end-to-end by the user in BlueStacks.
+- Never mark it device verified until a real capture/device test confirms it.
 
-## Recent repository repair — resolved
+## v3.2.5 ALO 20023 test overlay
 
-The accidental `tools/scout_art_pages.py` corruption was repaired in:
-- `8a9a6cb0f4346f2dd33bbcdbf332ed6ec676e2fe` — `Repair Scout art page helper regression`
+Repository package:
+- `downloads/SAOMD-Live-Scout-v3.2.5-ALO20023-Update.zip`
 
-Repair performed:
-- restored the complete `_TOP` regex:
-  `_TOP = re.compile(r'^(\\d+)_scout_top(?:_s)?\\.png
-## Latest device-verified point vs latest committed point
+Package commit:
+- `97a5af6451f31f11af89650c9ff08ef4c41536d1`
 
-Do not confuse these:
+Local exported package SHA-256:
+- `07b8342c855ec286634d4dd4103cfddc1b241179deadef437c5e0634f440edec`
 
-Latest device-verified historical banner:
+Purpose:
+- small overlay for the already-working v3.2.4/current helper setup
+- does NOT reinstall the APK
+- does NOT reinstall the large asset packs
+- does NOT contain the private backend token
+- reports `helperVersion: 3.2.5`
+
+Expected startup capability event for 20023:
+- event: `scout-historical-capability`
+- clientId: 600006
+- sourceTargetId: 20023
+- artFile: `20023_scout_top.png`
+- backendBannerId: `historical-alo-reborn-20023-v1`
+- revision: 1
+- poolCount: 69
+- options: 1/25 and 11/250
+
+## Resolved repository regression
+
+The accidental corruption of `tools/scout_art_pages.py` was fixed in:
+- `8a9a6cb0f4346f2dd33bbcdbf332ed6ec676e2fe`
+
+Repair:
+- restored `_TOP = re.compile(r'^(\d+)_scout_top(?:_s)?\.png$')`
+- removed stray parenthesis
+- removed duplicate helper function bodies
+- preserved known historical art labels
+- preserved capability-gated price decoration
+
+CI push run #186 passed completely.
+
+Do not redo this repair unless the file regresses.
+
+## Device-verification boundary
+
+Latest DEVICE-VERIFIED historical banner:
 - Start Dash 20011
 
-Latest committed historical reconstruction:
+Latest BACKEND/CLIENT-PREPARED historical banner:
 - ALfheim Online Reborn 20023
 
-Therefore, the next historical on-device validation target is 20023. CI is repaired and green; the remaining work is to verify/package/deploy the exact 20023 backend capability and client mapping before device testing.
+Keep these statuses distinct.
 
 ## Immediate next steps
 
-1. Verify the hosted historical capability/backend row for 20023.
-2. Ensure the client historical gallery maps the correct:
-   - source target ID 20023
-   - `20023_scout_top.png`
+1. Confirm latest CI for `2c2112edb10dc339c10539a0ea58f568224321f3` if not already recorded as successful.
+2. Apply the v3.2.5 overlay to the existing helper/repo setup.
+3. Keep the existing `scout-live-journal.sqlite`.
+4. Run Live Scout with historical art page 1 and a NEW JSONL capture filename.
+5. Before spending diamonds, confirm startup reports:
+   - helperVersion 3.2.5
+   - capability clientId 600006
+   - sourceTargetId 20023
+   - art `20023_scout_top.png`
    - backend ID `historical-alo-reborn-20023-v1`
-   - 25 / 250 prices
-3. Build/update the Live Scout helper package.
-4. Test 20023 in BlueStacks:
-   - banner appears with correct art
-   - single draw
-   - 11x draw
-   - exact wallet deductions
-   - rarity presentation
-   - duplicate/Hacking Crystal behavior
-   - retry/restart behavior
-5. Record the capture and update this file with the device result.
-6. Continue recovering historical banners one family at a time.
-7. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
+   - poolCount 69
+   - 1x 25 / 11x 250
+6. Confirm the correct 20023 Water ALO artwork appears.
+7. Test 20023 single draw first.
+8. If single succeeds, test 20023 11x.
+9. Verify exact wallet deductions, rarity presentation, duplicate/Hacking Crystal behavior, and that local characters remain unchanged.
+10. Save the JSONL capture; do not delete the journal.
+11. Update this file with the real device result.
+12. Then continue historical banners one family at a time.
+13. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
 
 ## Do not redo
 
@@ -323,8 +395,10 @@ Unless evidence changes, do not repeat:
 - 952-character roster capture
 - initial inventory merge design
 - Personal Scout single/11x proof
-- Start Dash 20011 historical reconstruction
+- Start Dash 20011 reconstruction/device proof
 - distinction between `scout_top` and `scout_banner`
+- the repaired `scout_art_pages.py` regression
+- 20023 hosted database identity/rates/pool verification
 
 ## Rules for future continuation
 
@@ -332,86 +406,9 @@ When starting a new SAOMD chat:
 1. Read this file first.
 2. Check the current `codex/personal-backend` head and recent CI.
 3. Check whether this file is older than the latest relevant commits.
-4. Distinguish "committed/researched" from "device verified".
-5. Do not claim a banner works on BlueStacks unless there is an actual user/device confirmation or capture.
+4. Distinguish researched/committed, backend/client-ready, and device-verified states.
+5. Do not claim a banner works on BlueStacks without an actual user/device confirmation or capture.
 6. Do not invent missing historical rates, pools, guarantees, pity, step-up rules, or duplicate rules.
 7. Prefer recovered original assets over generated substitutes.
-8. Update this file after each meaningful milestone.
-)`
-- removed the stray `)`
-- removed the duplicated older copies of `_rows`, `_selected`, `page_entries`, and `page_manifest`
-- preserved the verified Start Dash / ALfheim artwork labels
-- retained view-only price 0 behavior for gallery entries until a verified backend capability decorates them
-
-Validation:
-- GitHub Actions push run #186: SUCCESS
-- Python pytest: SUCCESS
-- client / Node historical Scout checks: SUCCESS
-- actual asset decode + verification: SUCCESS
-- master database export/import: SUCCESS
-- artifact upload: SUCCESS
-- hosted Edge API typecheck/tests against PostgreSQL: SUCCESS
-
-This blocker is closed. Do not redo this repair unless the file regresses again.
-
-## Latest device-verified point vs latest committed point
-
-Do not confuse these:
-
-Latest device-verified historical banner:
-- Start Dash 20011
-
-Latest committed historical reconstruction:
-- ALfheim Online Reborn 20023
-
-Therefore, the next historical on-device validation target is 20023 after CI is repaired and the helper/backend capability is packaged/deployed correctly.
-
-## Immediate next steps
-
-1. Repair `tools/scout_art_pages.py`.
-2. Get GitHub Actions green again.
-3. Verify the hosted historical capability/backend row for 20023.
-4. Ensure the client historical gallery maps the correct:
-   - source target ID 20023
-   - `20023_scout_top.png`
-   - backend ID `historical-alo-reborn-20023-v1`
-   - 25 / 250 prices
-5. Build/update the Live Scout helper package.
-6. Test 20023 in BlueStacks:
-   - banner appears with correct art
-   - single draw
-   - 11x draw
-   - exact wallet deductions
-   - rarity presentation
-   - duplicate/Hacking Crystal behavior
-   - retry/restart behavior
-7. Record the capture and update this file with the device result.
-8. Continue recovering historical banners one family at a time.
-9. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
-
-## Do not redo
-
-Unless evidence changes, do not repeat:
-- base APK request
-- original asset-pack request
-- Supabase project creation
-- initial 155,046-record import
-- build-555 identification
-- Scout menu-lock investigation from scratch
-- 952-character roster capture
-- initial inventory merge design
-- Personal Scout single/11x proof
-- Start Dash 20011 historical reconstruction
-- distinction between `scout_top` and `scout_banner`
-
-## Rules for future continuation
-
-When starting a new SAOMD chat:
-1. Read this file first.
-2. Check the current `codex/personal-backend` head and recent CI.
-3. Check whether this file is older than the latest relevant commits.
-4. Distinguish "committed/researched" from "device verified".
-5. Do not claim a banner works on BlueStacks unless there is an actual user/device confirmation or capture.
-6. Do not invent missing historical rates, pools, guarantees, pity, step-up rules, or duplicate rules.
-7. Prefer recovered original assets over generated substitutes.
-8. Update this file after each meaningful milestone.
+8. Keep `scout-live-journal.sqlite` for safe retries.
+9. Update this file after each meaningful milestone.
