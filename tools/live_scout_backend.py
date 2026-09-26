@@ -50,7 +50,7 @@ class LiveScoutBackend:
 
     def validate_gallery(self, gallery):
         if gallery is None: return []
-        if type(gallery) is not list or len(gallery)>16:
+        if type(gallery) is not list or len(gallery)>1024:
             raise ValueError('Invalid historical gallery metadata')
         result=[]; ids=set()
         for row in gallery:
