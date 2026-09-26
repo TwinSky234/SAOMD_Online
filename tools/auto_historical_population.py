@@ -24,8 +24,12 @@ import shutil
 import sys
 from pathlib import Path
 
-from tools.build_historical_population_queue import build_queue, load_json
-from tools.compile_historical_population import ContractError, compile_sql, normalize, roster_check
+try:
+    from tools.build_historical_population_queue import build_queue, load_json
+    from tools.compile_historical_population import ContractError, compile_sql, normalize, roster_check
+except ModuleNotFoundError:  # direct: python tools/auto_historical_population.py
+    from build_historical_population_queue import build_queue, load_json
+    from compile_historical_population import ContractError, compile_sql, normalize, roster_check
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -280,6 +284,23 @@ def run(args):
             "reason": "",
         }
         try:
+            research_item = research.get(key)
+            if (
+                key not in canonical
+                and research_item
+                and art != research_item["variant"].get("art_file")
+                and art in research_item["variant"].get("alternate_art_files", [])
+            ):
+                row.update({
+                    "status": "skipped_alias",
+                    "stage": "identity_alias",
+                    "contract_source": "research_alias",
+                    "research_file": rel(research_item["file"]),
+                    "family": research_item.get("family"),
+                    "reason": f"alternate artwork for {research_item['variant'].get('art_file')}; no separate draw contract required",
+                })
+                report.append(row)
+                continue
             if key in canonical:
                 path, raw = canonical[key]
                 contract = normalize(raw, path)
@@ -331,11 +352,13 @@ def run(args):
         sql_path.write_text("-- No verified historical Scout contracts were eligible.\n", encoding="utf-8")
 
     succeeded = sum(r["status"] == "succeeded" for r in report)
-    failed = len(report) - succeeded
+    aliases = sum(r["status"] == "skipped_alias" for r in report)
+    failed = len(report) - succeeded - aliases
     summary = {
         "total_recovered_art_identities": len(report),
         "succeeded": succeeded,
         "not_succeeded": failed,
+        "skipped_alias_art": aliases,
         "canonical_succeeded": sum(r.get("contract_source") == "canonical" and r["status"] == "succeeded" for r in report),
         "auto_research_succeeded": sum(r.get("contract_source") == "auto_research" and r["status"] == "succeeded" for r in report),
         "generated_sql_contracts": len(successful_contracts),
