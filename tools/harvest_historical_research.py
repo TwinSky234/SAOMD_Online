@@ -51,6 +51,7 @@ STEP_RE = re.compile(
     re.I,
 )
 GUARANTEE_RE = re.compile(r"(?i)(guarantee(?:d)?|確定|guaranteed\s+(?:★|☆)?[456]|one\s+(?:★|☆)?[456])")
+FREE_RE = re.compile(r"(?i)(?:free\s+(?:scout|draw|11x|10x)|(?:scout|draw|11x|10x)\s+free|無料(?:スカウト|ガチャ)|0\s*(?:MD|Memory\s*Diamonds?))")
 
 
 class TextParser(HTMLParser):
@@ -202,11 +203,21 @@ def extract_candidates(text: str):
         if len(guarantee_hits) >= 20:
             break
 
+    free_hits = []
+    for m in FREE_RE.finditer(text):
+        lo = max(0, m.start() - 80); hi = min(len(text), m.end() + 120)
+        snippet = re.sub(r"\s+", " ", text[lo:hi]).strip()
+        if snippet and snippet not in free_hits:
+            free_hits.append(snippet[:300])
+        if len(free_hits) >= 20:
+            break
+
     return {
         "rarity_rate_candidates": {k: sorted(set(v)) for k, v in rarity.items()},
         "price_candidates": prices,
         "step_cost_candidates": steps,
         "guarantee_text_candidates": guarantee_hits,
+        "free_scout_candidates": free_hits,
     }
 
 
@@ -216,6 +227,7 @@ def merge_candidates(pages):
         "price_candidates": {},
         "step_cost_candidates": {},
         "guarantee_text_candidates": [],
+        "free_scout_candidates": [],
     }
     for page in pages:
         c = page.get("candidates") or {}
@@ -223,9 +235,10 @@ def merge_candidates(pages):
             for k, values in (c.get(group) or {}).items():
                 merged[group].setdefault(k, [])
                 merged[group][k] = sorted(set(merged[group][k] + list(values)))
-        for s in c.get("guarantee_text_candidates") or []:
-            if s not in merged["guarantee_text_candidates"]:
-                merged["guarantee_text_candidates"].append(s)
+        for field in ("guarantee_text_candidates", "free_scout_candidates"):
+            for text in c.get(field) or []:
+                if text not in merged[field]:
+                    merged[field].append(text)
     return merged
 
 
