@@ -64,3 +64,17 @@ def test_page_two_manifest_keeps_halloween_art_identity():
         {'clientId': 600022, 'sourceTargetId': 20043, 'artFile': '20043_scout_top_s.png'},
     ]
     assert [row for row in manifest if 20041 <= row['sourceTargetId'] <= 20043] == expected
+
+
+def test_page_twenty_two_contains_promised_sword_step_up_pilot_identity():
+    entries = page_entries(ROOT, 22)
+    manifest = page_manifest(ROOT, 22)
+    assert entries[1]['info']['id'] == 600253
+    assert entries[1]['info']['name'] == 'Promised Sword — 6★ Step-Up Mechanics Pilot'
+    row = next(x for x in manifest if x['clientId'] == 600253)
+    assert row == {
+        'clientId': 600253,
+        'sourceTargetId': 21181,
+        'artFile': '21181_scout_top_s.png',
+    }
+    assert entries[1]['price_list'][0]['price'] == 0
