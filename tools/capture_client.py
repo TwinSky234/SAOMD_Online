@@ -132,7 +132,7 @@ def main():
             if args.spawn or args.gadget:
                 device.resume(pid)
             if args.live_scout:
-                print('LIVE SCOUT: open Scout and wait for scout-live-connected. Only Personal Scout is draw-enabled; any original-art gallery entries are view-only. Keep the journal file for retries.')
+                print('LIVE SCOUT: open Scout and wait for scout-live-connected. Personal Scout and verified historical gallery capabilities are draw-enabled; unverified gallery entries remain view-only. Keep the journal file for retries.')
             elif args.scout_result_preview:
                 print('RESULT PREVIEW: open Scout, then press the single Scout button once. Local existing-character fixture; no backend draw.')
             elif args.scout_preview:
