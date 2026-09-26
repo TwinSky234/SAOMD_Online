@@ -276,3 +276,32 @@ def test_step_up_pilot_requires_exact_art_identity(tmp_path):
     init=b.initialize(CAPTURE,[{'clientId':600253,'sourceTargetId':21181,
                                'artFile':'21181_scout_top.png'}])
     assert init['historicalCapabilities']==[]
+
+
+def test_step_up_timeout_restart_retries_original_sequence(tmp_path):
+    path=tmp_path/'step-retry.sqlite'
+    server=Server();server.step_pilot=True
+    gallery=[{'clientId':600253,'sourceTargetId':21181,'artFile':'21181_scout_top_s.png'}]
+    first={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v1',
+           'sourceTargetId':21181,'artFile':'21181_scout_top_s.png',
+           'revision':7,'cost':125,'sequence':1,'step':1}
+    b=bridge(path,server);b.initialize(CAPTURE,gallery)
+    server.timeout=True
+    with pytest.raises(TimeoutError):
+        b.draw(CAPTURE,11,first)
+    assert server.balance==9875 and server.step_sequence==2
+    b.journal.close()
+
+    b=bridge(path,server)
+    init=b.initialize(CAPTURE,gallery)
+    cap=init['historicalCapabilities'][0]
+    assert cap['stepUp']['sequence']==2 and cap['stepUp']['cost']==250
+    current={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v1',
+             'sourceTargetId':21181,'artFile':'21181_scout_top_s.png',
+             'revision':7,'cost':250,'sequence':2,'step':2}
+    result=b.draw(CAPTURE,11,current)
+    assert server.bodies[-1]['expected_sequence']==1
+    assert server.bodies[-1]['expected_cost']==125
+    assert result['cost']==125 and result['native_response']['data']['remain_resource']==9875
+    assert result['nextStepUp']['sequence']==2 and result['nextStepUp']['cost']==250
+    assert server.balance==9875
