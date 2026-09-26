@@ -42,7 +42,7 @@ ALTER TABLE saomd.banners ADD COLUMN IF NOT EXISTS provenance text NOT NULL DEFA
 ALTER TABLE saomd.banners ADD COLUMN IF NOT EXISTS historical_source_id bigint;
 ALTER TABLE saomd.banners ADD COLUMN IF NOT EXISTS historical_art_file text;
 ALTER TABLE saomd.banners ADD COLUMN IF NOT EXISTS draw_options jsonb;
-DO $ BEGIN
+DO $$ BEGIN
  IF NOT EXISTS (
    SELECT 1 FROM pg_constraint
    WHERE conname='banners_provenance_check' AND conrelid='saomd.banners'::regclass
@@ -65,7 +65,7 @@ DO $ BEGIN
     AND ((draw_options IS NOT NULL)::int + (step_rules IS NOT NULL)::int)=1)
   );
  END IF;
-END $;
+END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS historical_banner_identity_idx
  ON saomd.banners(historical_source_id,historical_art_file)
  WHERE provenance='historical_verified';
