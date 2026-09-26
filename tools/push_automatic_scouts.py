@@ -105,9 +105,17 @@ def main(argv=None):
                             "existing_id": conflict["id"],
                         })
                         continue
-                    raise RuntimeError(
-                        f"{sid}/{art}: identity already belongs to {conflict['id']} ({conflict['provenance']})"
-                    )
+                    if conflict["provenance"] == "personal_standard_fallback":
+                        # Classification can improve over time (for example normal
+                        # -> Step-Up). Replace the older automatic fallback
+                        # atomically instead of treating it as a hard conflict.
+                        old_id = conflict["id"]
+                        conn.execute("delete from saomd.banner_pool where banner_id=%s", (old_id,))
+                        conn.execute("delete from saomd.banners where id=%s", (old_id,))
+                    else:
+                        raise RuntimeError(
+                            f"{sid}/{art}: identity already belongs to {conflict['id']} ({conflict['provenance']})"
+                        )
 
                 draw = c.get("draw_options")
                 step = c.get("step_rules")
