@@ -1,4 +1,5 @@
 import {stepPlan, slotPool, quote} from "./step_up.mjs";
+import {normalPlan, normalRules} from "./historical_rules.mjs";
 import postgres from "postgres";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
@@ -30,6 +31,10 @@ function pick(pool:postgres.Row[]){
 function planStep(rules:unknown, completed:number, pool:postgres.Row[]) {
  try { return stepPlan(rules,completed,pool); }
  catch { return fail(409,"Incomplete or invalid step-up configuration; draw disabled"); }
+}
+function sameRuleRequest(a:any,b:any){
+ if(a==null||b==null)return a==null&&b==null;
+ return (a.sequence??null)===(b.sequence??null)&&a.revision===b.revision&&a.cost===b.cost;
 }
 Deno.serve(async req=>{
  try{
@@ -87,7 +92,41 @@ Deno.serve(async req=>{
   let match=path.match(/^\/v1\/catalog\/([^/]+)\/records$/);
   if(method==="GET"&&match){const {limit,offset}=page(url,50,20);return response(await sql`select collection,ordinal,record_key,payload from saomd.master_records where source_name=${decodeURIComponent(match[1])} order by collection,ordinal limit ${limit} offset ${offset}`);}
   if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) order by id`);
-  match=path.match(/^\/v1\/banners\/([^/]+)\/step-up$/);
+  if(method==="GET"&&path==="/v1/historical-banners"){
+   const banners=await sql`select id,name,historical_source_id,historical_art_file,draw_options,step_rules
+    from saomd.banners where provenance='historical_verified' and active
+    and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) order by id`;
+   const out:any[]=[];
+   for(const banner of banners){
+    const pool=await sql`select p.character_id,p.weight,c.rarity from saomd.banner_pool p
+      join saomd.characters c on c.id=p.character_id where p.banner_id=${banner.id} order by p.character_id`;
+    if(!pool.length){
+     out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+      art_file:banner.historical_art_file,mode:"invalid",client_playable:false,reason:"empty-pool",
+      pool_character_ids:[]});
+     continue;
+    }
+    if(banner.draw_options){
+     try{
+      const rules=normalRules(banner.draw_options);
+      out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+       art_file:banner.historical_art_file,mode:"normal",client_playable:true,revision:rules.revision,
+       options:rules.options,sources:rules.sources,pool_character_ids:pool.map(r=>r.character_id)});
+     }catch{
+      out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+       art_file:banner.historical_art_file,mode:"invalid",client_playable:false,reason:"invalid-normal-rules",
+       pool_character_ids:pool.map(r=>r.character_id)});
+     }
+    }else{
+     out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+      art_file:banner.historical_art_file,mode:"step_up",client_playable:false,
+      reason:"step-up-native-ui-not-integrated",revision:banner.step_rules?.revision??null,
+      pool_character_ids:pool.map(r=>r.character_id)});
+    }
+   }
+   return response(out);
+  }
+  let match=path.match(/^\/v1\/banners\/([^/]+)\/step-up$/);
   if(method==="GET"&&match){
    const bannerId=decodeURIComponent(match[1]);
    return response(await sql.begin(async tx=>{
@@ -100,38 +139,78 @@ Deno.serve(async req=>{
    }));
   }
   match=path.match(/^\/v1\/banners\/([^/]+)\/rates$/);
-  if(method==="GET"&&match){const id=decodeURIComponent(match[1]);const configured=await sql`select step_rules from saomd.banners where id=${id}`;if(configured[0]?.step_rules)fail(409,"Use the step-up quote for slot-specific rates");const rows=await sql`select p.character_id,c.name,c.rarity,p.weight from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where p.banner_id=${id} order by p.character_id`;if(!rows.length)fail(404,"No pool for this banner");const total=rows.reduce((n,r)=>n+r.weight,0);return response({banner_id:id,total_weight:total,items:rows.map(r=>({...r,probability:r.weight/total}))});}
+  if(method==="GET"&&match){
+   const id=decodeURIComponent(match[1]);
+   const configured=await sql`select step_rules from saomd.banners where id=${id}`;
+   if(configured[0]?.step_rules)fail(409,"Use the step-up quote for slot-specific rates");
+   const rows=await sql`select p.character_id,c.name,c.rarity,p.weight from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where p.banner_id=${id} order by p.character_id`;
+   if(!rows.length)fail(404,"No pool for this banner");
+   const total=rows.reduce((n,r)=>n+r.weight,0);
+   return response({banner_id:id,total_weight:total,items:rows.map(r=>({...r,probability:r.weight/total}))});
+  }
   if(method==="POST"&&path==="/v1/gacha/draw"){
-   const b=await body(req);fields(b,["banner_id","count","request_key","expected_sequence","rules_revision","expected_cost"]);const bannerId=str(b.banner_id,"banner_id"),requestKey=key(b.request_key),count=integer(b.count??1,"count",1,11);if(count!==1&&count!==10&&count!==11)fail(422,"Count must be 1, 10 or 11");
-   const stepRequest=b.expected_sequence===undefined&&b.rules_revision===undefined&&b.expected_cost===undefined?null:{sequence:integer(b.expected_sequence,"expected_sequence",1,2147483647),revision:integer(b.rules_revision,"rules_revision",1,2147483647),cost:integer(b.expected_cost,"expected_cost",0,2147483647)};
+   const b=await body(req);
+   fields(b,["banner_id","count","request_key","expected_sequence","rules_revision","expected_cost"]);
+   const bannerId=str(b.banner_id,"banner_id"),requestKey=key(b.request_key),count=integer(b.count??1,"count",1,11);
+   if(count!==1&&count!==10&&count!==11)fail(422,"Count must be 1, 10 or 11");
+   const hasRule=b.expected_sequence!==undefined||b.rules_revision!==undefined||b.expected_cost!==undefined;
+   const ruleRequest=hasRule?{
+    sequence:b.expected_sequence===undefined?null:integer(b.expected_sequence,"expected_sequence",1,2147483647),
+    revision:integer(b.rules_revision,"rules_revision",1,2147483647),
+    cost:integer(b.expected_cost,"expected_cost",0,2147483647)}:null;
    const result=await sql.begin(async tx=>{
     const wallet=(await tx`select diamonds from saomd.players where id=${user} for update`)[0];
     const old=await tx`select banner_id,pull_count,response from saomd.draws where player_id=${user} and request_key=${requestKey}`;
-    if(old.length){if(old[0].banner_id!==bannerId||old[0].pull_count!==count||(old[0].response.step_up?.request?.sequence??null)!==(stepRequest?.sequence??null)||(old[0].response.step_up?.request?.revision??null)!==(stepRequest?.revision??null)||(old[0].response.step_up?.request?.cost??null)!==(stepRequest?.cost??null))fail(409,"Request key already used with different parameters");return old[0].response;}
+    if(old.length){
+     const saved=old[0].response.step_up?.request??old[0].response.historical_normal?.request??null;
+     if(old[0].banner_id!==bannerId||old[0].pull_count!==count||!sameRuleRequest(saved,ruleRequest))
+      fail(409,"Request key already used with different parameters");
+     return old[0].response;
+    }
     const banners=await tx`select * from saomd.banners where id=${bannerId} and active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) for share`;
     if(!banners.length)fail(404,"Banner is not available");
+    const banner=banners[0];
     const pool=await tx`select p.character_id,p.weight,c.name,c.rarity from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where banner_id=${bannerId} order by character_id for share of p`;
     if(!pool.length)fail(409,"Banner pool is empty");
-    let plan=null;
-    if(banners[0].step_rules){
+    let stepPlanValue=null,historical=null,cost:number;
+    if(banner.step_rules){
      const completed=Number((await tx`select count(*) as n from saomd.draws where player_id=${user} and banner_id=${bannerId}`)[0].n);
-     plan=planStep(banners[0].step_rules,completed,pool);
-     if(!plan)fail(409,"Step-up sequence is complete");
-     if(!stepRequest||stepRequest.sequence!==plan.sequence||stepRequest.revision!==plan.revision||stepRequest.cost!==plan.cost||count!==plan.count)fail(409,"Step-up quote changed; refresh before confirming");
-    }else if(stepRequest)fail(409,"Not a step-up banner");
-    const cost=plan?plan.cost:banners[0].cost*count;if(wallet.diamonds<cost)fail(409,"Not enough personal-use diamonds");
+     stepPlanValue=planStep(banner.step_rules,completed,pool);
+     if(!stepPlanValue)fail(409,"Step-up sequence is complete");
+     if(!ruleRequest||ruleRequest.sequence===null||ruleRequest.sequence!==stepPlanValue.sequence||
+        ruleRequest.revision!==stepPlanValue.revision||ruleRequest.cost!==stepPlanValue.cost||count!==stepPlanValue.count)
+      fail(409,"Step-up quote changed; refresh before confirming");
+     cost=stepPlanValue.cost;
+    }else if(banner.draw_options){
+     if(banner.provenance!=="historical_verified")fail(409,"Historical banner provenance is not verified");
+     let option;
+     try{option=normalPlan(banner.draw_options,count);}
+     catch{fail(409,"Incomplete or invalid historical configuration; draw disabled");}
+     if(!ruleRequest||ruleRequest.sequence!==null||ruleRequest.revision!==option.revision||ruleRequest.cost!==option.cost)
+      fail(409,"Historical quote changed; refresh before confirming");
+     cost=option.cost;
+     historical={request:ruleRequest,revision:option.revision};
+    }else{
+     if(ruleRequest)fail(409,"This banner does not use a quoted rule contract");
+     cost=banner.cost*count;
+    }
+    if(wallet.diamonds<cost)fail(409,"Not enough personal-use diamonds");
     const results=[];
     for(let i=0;i<count;i++){
-     const selected=pick(plan?slotPool(plan,i):pool);
+     const selected=pick(stepPlanValue?slotPool(stepPlanValue,i):pool);
      const owned=(await tx`insert into saomd.inventory(player_id,character_id,copies) values(${user},${selected.character_id},1) on conflict(player_id,character_id) do update set copies=saomd.inventory.copies+1 returning copies`)[0];
      results.push({character_id:selected.character_id,name:selected.name,rarity:selected.rarity,copies:owned.copies,is_new:owned.copies===1});
     }
-    const balance=wallet.diamonds-cost,id=crypto.randomUUID(),result={draw_id:id,banner_id:bannerId,cost,balance,results,...(plan?{step_up:{request:stepRequest,step:plan.step,sequence:plan.sequence,revision:plan.revision}}:{})};
+    const balance=wallet.diamonds-cost,id=crypto.randomUUID();
+    const result={draw_id:id,banner_id:bannerId,cost,balance,results,
+     ...(stepPlanValue?{step_up:{request:ruleRequest,step:stepPlanValue.step,sequence:stepPlanValue.sequence,revision:stepPlanValue.revision}}:{}),
+     ...(historical?{historical_normal:historical}:{})};
     await tx`update saomd.players set diamonds=${balance} where id=${user}`;
     await tx`insert into saomd.draws(id,player_id,request_key,banner_id,pull_count,cost,response) values(${id},${user},${requestKey},${bannerId},${count},${cost},${tx.json(result)})`;
     await tx`insert into saomd.currency_ledger(id,player_id,delta,balance_after,reason,request_key) values(${crypto.randomUUID()},${user},${-cost},${balance},${"gacha:"+bannerId},${"draw:"+requestKey})`;
     return result;
-   });return response(result);
+   });
+   return response(result);
   }
   if(method==="GET"&&path==="/v1/inventory"){const {limit,offset}=page(url,200);return response(await sql`select i.character_id,c.name,c.rarity,i.copies,i.level from saomd.inventory i join saomd.characters c on c.id=i.character_id where player_id=${user} order by i.character_id limit ${limit} offset ${offset}`);}
   if(method==="GET"&&path==="/v1/gacha/history"){const {limit,offset}=page(url,100,20);return response(await sql`select id,created_at,response from saomd.draws where player_id=${user} order by created_at desc,id desc limit ${limit} offset ${offset}`);}
