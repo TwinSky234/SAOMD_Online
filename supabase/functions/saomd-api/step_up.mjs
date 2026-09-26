@@ -1,6 +1,21 @@
 // Explicit, versioned step rules. Artwork is never treated as a complete rate table.
 function requireValue(ok, message) { if (!ok) throw new Error(message); }
 function integer(n, low, high) { return Number.isSafeInteger(n) && n >= low && n <= high; }
+
+export function sideOptions(rules) {
+  requireValue(rules && typeof rules === 'object' && integer(rules.revision, 1, 2147483647), 'Invalid rules revision');
+  const raw = rules.side_options ?? [];
+  requireValue(Array.isArray(raw) && raw.length <= 3, 'Invalid side option list');
+  const seen = new Set();
+  return raw.map(option => {
+    requireValue(option && typeof option === 'object' && !Array.isArray(option), 'Invalid side option');
+    requireValue(integer(option.count, 1, 11) && [1,10,11].includes(option.count) && !seen.has(option.count), 'Invalid or duplicate side count');
+    requireValue(integer(option.cost, 0, 2147483647), 'Explicit side option cost required');
+    seen.add(option.count);
+    return {count:option.count,cost:option.cost};
+  });
+}
+
 export function stepPlan(rules, completed, basePool) {
   requireValue(rules && typeof rules === 'object' && integer(rules.revision, 1, 2147483647), 'Invalid rules revision');
   requireValue(integer(completed, 0, 2147483646), 'Invalid completed count');
@@ -8,6 +23,7 @@ export function stepPlan(rules, completed, basePool) {
   requireValue(rules.repeat_from === null || integer(rules.repeat_from, 1, rules.steps.length), 'Explicit repeat_from required');
   requireValue(['personal', 'historical_verified'].includes(rules.provenance), 'Explicit provenance required');
   requireValue(Array.isArray(rules.sources) && rules.sources.length > 0 && rules.sources.every(s => typeof s === 'string' && s.length > 0), 'Rule sources required');
+  const sides=sideOptions(rules);
   const base = new Map(basePool.map(r => [String(r.character_id), r]));
   requireValue(base.size === basePool.length && base.size > 0, 'Invalid base pool');
   const plans = rules.steps.map((s, i) => {
@@ -26,7 +42,8 @@ export function stepPlan(rules, completed, basePool) {
       requireValue(ids.size === guarantee.ids.length && [...ids].every(id => pool.some(r => String(r.character_id) === id)), 'Guarantee must be a unique subset of the step pool');
       guaranteed = pool.filter(r => ids.has(String(r.character_id)));
     }
-    return {step: i+1, cost: s.cost, count: s.count, pool, guaranteed, guaranteed_count: guarantee?.count ?? 0};
+    return {step: i+1, cost: s.cost, count: s.count, pool, guaranteed,
+      guaranteed_count: guarantee?.count ?? 0, side_options:sides};
   });
   let index = completed;
   if (index >= plans.length) {
@@ -40,9 +57,10 @@ export function slotPool(plan, index) {
   return index >= plan.count-plan.guaranteed_count ? plan.guaranteed : plan.pool;
 }
 export function quote(plan) {
-  if (plan === null) return {available:false, completed:true};
+  if (plan === null) return {available:false, completed:true, side_options:[]};
   const rates = rows => { const total=rows.reduce((n,r)=>n+r.weight,0); return rows.map(r=>({character_id:r.character_id, weight:r.weight, probability:r.weight/total})); };
   return {available:true, revision:plan.revision, sequence:plan.sequence, step:plan.step,
     cost:plan.cost, count:plan.count, guaranteed_count:plan.guaranteed_count,
+    side_options:plan.side_options??[],
     normal_rates:rates(plan.pool), guaranteed_rates:rates(plan.guaranteed)};
 }
