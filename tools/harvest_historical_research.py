@@ -43,7 +43,8 @@ STAR_RATE_RE = re.compile(
     re.I,
 )
 PRICE_PATTERNS = [
-    ("single", re.compile(r"(?:(?:single|1\s*x|1x|1\s*draw|1\s*scout)[^\d]{0,30})(\d{1,4})\s*(?:md|diamond|memory\s*diamond)?", re.I)),
+    # Keep the 1x matcher from matching the second digit inside "11x".
+    ("single", re.compile(r"(?:(?:single|(?<!\d)1\s*x|(?<!\d)1x|(?<!\d)1\s*draw|(?<!\d)1\s*scout)[^\d]{0,30})(\d{1,4})\s*(?:md|diamond|memory\s*diamond)?", re.I)),
     ("eleven", re.compile(r"(?:(?:11\s*x|11x|11\s*draw|11\s*scout)[^\d]{0,30})(\d{1,4})\s*(?:md|diamond|memory\s*diamond)?", re.I)),
 ]
 STEP_RE = re.compile(
