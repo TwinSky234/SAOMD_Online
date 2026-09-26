@@ -26,10 +26,20 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
-      - name: Build verified historical Scout bulk plan
+      - name: Build and test automatic historical Scout population
         run: |
-          python tools/build_historical_population_queue.py
-          python tools/compile_historical_population.py
+          python tools/auto_historical_population.py
+      - name: Upload historical Scout population report
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-scout-population-report
+          path: |
+            generated/historical_population_report.json
+            generated/historical_population_report.csv
+            generated/historical_population_queue.json
+            generated/historical_verified_population.sql
+            generated/historical_auto_contracts/
+          retention-days: 14
       - name: Verify reproducible Live Scout overlay
         if: github.event_name == 'push'
         run: |
