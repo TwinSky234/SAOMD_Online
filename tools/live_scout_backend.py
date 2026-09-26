@@ -195,10 +195,19 @@ class LiveScoutBackend:
             rarity=result.get('rarity')
             if type(rarity) is not int or rarity not in (2,3,4,5,6):
                 raise ValueError('Invalid draw rarity')
+            replace_item_id=0;replace_amount=0
+            # Launch-era character duplicates are presented by the native Scout UI
+            # as Holy Hacking Crystal conversions, not as a second character card.
+            # Keep this scoped to verified historical 2-4 star results until later
+            # eras' replacement-item contracts are independently recovered.
+            if historical is not None and result.get('is_new') is False and rarity in (2,3,4):
+                replace_item_id=2003
+                replace_amount={2:1,3:2,4:50}[rarity]
             items.append(dict(master_data_id=master,user_data_id=row['native_id'],
                 id=row['native_id'],master_character_id=master,level=row['level'],
-                character_replace_item_id=0,item_type=1,amount=1,total=1,
-                animation_rarity=rarity,replace_item_amount=0,is_new=result['is_new'],is_evolution=False))
+                character_replace_item_id=replace_item_id,item_type=1,amount=1,total=1,
+                animation_rarity=rarity,replace_item_amount=replace_amount,
+                is_new=result['is_new'],is_evolution=False))
         prepared=prepare(capture,snapshot,{'data':{'items':items,'remain_resource':response['balance']}},ACCOUNT)
         prepared.update(drawId=response['draw_id'],cost=response['cost'],
                         clientBannerId=client_banner,backendBannerId=backend_banner)
