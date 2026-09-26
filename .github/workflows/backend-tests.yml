@@ -32,6 +32,9 @@ jobs:
       - name: Build and test automatic historical Scout population
         run: |
           python tools/auto_historical_population.py
+      - name: Build personal standard fallback Scouts
+        run: |
+          python tools/build_standard_fallbacks.py
       - name: Upload historical Scout population report
         uses: actions/upload-artifact@v4
         with:
@@ -45,6 +48,9 @@ jobs:
             generated/historical_population_queue.json
             generated/historical_verified_population.sql
             generated/historical_auto_contracts/
+            generated/personal_standard_fallback_report.json
+            generated/personal_standard_fallback_population.sql
+            generated/personal_standard_fallbacks/
           retention-days: 14
       - name: Verify reproducible Live Scout overlay
         if: github.event_name == 'push'
