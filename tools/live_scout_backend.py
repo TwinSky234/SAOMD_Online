@@ -192,10 +192,13 @@ class LiveScoutBackend:
             master=result['character_id']
             if master not in pool: raise ValueError('Unverified draw character')
             row=owned[master]
+            rarity=result.get('rarity')
+            if type(rarity) is not int or rarity not in (2,3,4,5,6):
+                raise ValueError('Invalid draw rarity')
             items.append(dict(master_data_id=master,user_data_id=row['native_id'],
                 id=row['native_id'],master_character_id=master,level=row['level'],
                 character_replace_item_id=0,item_type=1,amount=1,total=1,
-                animation_rarity=4,replace_item_amount=0,is_new=result['is_new'],is_evolution=False))
+                animation_rarity=rarity,replace_item_amount=0,is_new=result['is_new'],is_evolution=False))
         prepared=prepare(capture,snapshot,{'data':{'items':items,'remain_resource':response['balance']}},ACCOUNT)
         prepared.update(drawId=response['draw_id'],cost=response['cost'],
                         clientBannerId=client_banner,backendBannerId=backend_banner)
