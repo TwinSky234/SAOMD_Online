@@ -12,7 +12,7 @@ class Server:
     def __init__(self):
         self.balance=10000;self.draws={};self.posts=[];self.timeout=False;self.wrong_account=False
         self.inventory={};self.next_native=1;self.merges=0;self.historical=[];self.bodies=[]
-        self.result_rarity=6
+        self.result_rarity=6;self.step_pilot=False;self.step_sequence=1
     def request(self,path,body=None):
         if path=='/v1/player-state/merge-local':
             self.merges+=1;before=len(self.inventory)
@@ -28,8 +28,22 @@ class Server:
             return {'version':1,'scope':'wallet-and-characters','complete':True,
                     'player':{'id':'other' if self.wrong_account else ACCOUNT,'diamonds':self.balance},
                     'inventory':[deepcopy(v) for v in sorted(self.inventory.values(),key=lambda r:r['native_id'])]}
-        if path=='/v1/banners':return [{'id':BANNER,'active':True,'cost':25}]
+        if path=='/v1/banners':
+            rows=[{'id':BANNER,'active':True,'cost':25}]
+            if self.step_pilot:
+                rows.append({'id':'personal-stepup-pilot-21181-v1','active':True,'cost':125,
+                             'step_rules':{'revision':7}})
+            return rows
         if path=='/v1/historical-banners':return deepcopy(self.historical)
+        if path=='/v1/banners/personal-stepup-pilot-21181-v1/step-up':
+            costs=[125,250,200,250,250,250]
+            step=min(self.step_sequence,6)
+            return {'banner_id':'personal-stepup-pilot-21181-v1','available':True,'completed':False,
+                    'revision':7,'sequence':self.step_sequence,'step':step,'cost':costs[step-1],
+                    'count':11,'guaranteed_count':1 if step==5 else 0,
+                    'normal_rates':[{'character_id':36011,'weight':1,'probability':1.0}],
+                    'guaranteed_rates':[{'character_id':36011,'weight':1,'probability':1.0}]
+                       if step==5 else []}
         if path.endswith('/rates'):return {'banner_id':BANNER,'items':[{'character_id':36011,'weight':1,'rarity':6}]}
         assert path=='/v1/gacha/draw'
         key=body['request_key'];self.posts.append(key);self.bodies.append(deepcopy(body))
@@ -43,6 +57,7 @@ class Server:
                 results.append({'character_id':36011,'is_new':False,'rarity':self.result_rarity})
             self.draws[key]={'banner_id':banner,'draw_id':'draw-'+key,'cost':cost,'balance':self.balance,
                              'results':results}
+            if banner=='personal-stepup-pilot-21181-v1': self.step_sequence+=1
         if self.timeout:
             self.timeout=False;raise TimeoutError('lost response after server commit')
         return deepcopy(self.draws[key])
@@ -163,6 +178,7 @@ def test_alo_20023_capability_matches_full_build555_roster(tmp_path):
         'art_file':'20023_scout_top.png',
         'mode':'normal',
         'client_playable':True,
+        'mode':'normal',
         'revision':1,
         'options':[{'count':1,'cost':25},{'count':11,'cost':250}],
         'pool_character_ids':pool,
@@ -218,3 +234,43 @@ def test_refreshing_wind_20033_capability_matches_full_build555_roster(tmp_path)
         'options':[{'count':1,'cost':25},{'count':11,'cost':250}],
         'poolCount':74,
     }]
+
+
+def test_step_up_pilot_quote_is_bound_and_advances_after_draw(tmp_path):
+    server=Server();server.step_pilot=True
+    b=bridge(tmp_path/'step-pilot.sqlite',server)
+    gallery=[{'clientId':600253,'sourceTargetId':21181,'artFile':'21181_scout_top_s.png'}]
+    init=b.initialize(CAPTURE,gallery)
+    assert len(init['historicalCapabilities'])==1
+    cap=init['historicalCapabilities'][0]
+    assert cap['mode']=='step_up'
+    assert cap['clientId']==600253
+    assert cap['backendBannerId']=='personal-stepup-pilot-21181-v1'
+    assert cap['stepUp']=={
+        'available':True,'completed':False,'sequence':1,'step':1,
+        'cost':125,'count':11,'guaranteedCount':0,
+    }
+    request={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v1',
+             'sourceTargetId':21181,'artFile':'21181_scout_top_s.png',
+             'revision':7,'cost':125,'sequence':1,'step':1}
+    result=b.draw(CAPTURE,11,request)
+    assert result['backendBannerId']=='personal-stepup-pilot-21181-v1'
+    assert result['cost']==125
+    assert len(result['native_response']['data']['items'])==11
+    assert all(x['animation_rarity']==6 for x in result['native_response']['data']['items'])
+    assert all(x['character_replace_item_id']==0 for x in result['native_response']['data']['items'])
+    assert server.bodies[-1]['expected_sequence']==1
+    assert server.bodies[-1]['rules_revision']==7
+    assert server.bodies[-1]['expected_cost']==125
+    assert result['nextStepUp']['sequence']==2
+    assert result['nextStepUp']['step']==2
+    assert result['nextStepUp']['cost']==250
+    assert server.balance==9875
+
+
+def test_step_up_pilot_requires_exact_art_identity(tmp_path):
+    server=Server();server.step_pilot=True
+    b=bridge(tmp_path/'step-wrong-art.sqlite',server)
+    init=b.initialize(CAPTURE,[{'clientId':600253,'sourceTargetId':21181,
+                               'artFile':'21181_scout_top.png'}])
+    assert init['historicalCapabilities']==[]
