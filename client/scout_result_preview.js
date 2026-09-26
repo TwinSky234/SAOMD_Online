@@ -14,12 +14,15 @@ globalThis.SAOMDScoutResultPreview = (() => {
       if (banner !== 555001 || countType !== 1 || route !== 2 || step !== 0 || other !== 0 || numbersCount !== 0)
         throw Error('result preview supports only the single normal Scout button');
       const before = state.capture(api);
-      const local = before.characters.find(c => c.id === 1 && c.master_character_id === 36011);
-      if (!local) throw Error('verified offline fixture character is missing');
+      const local = before.characters.find(c => c.master_character_id === 12001);
+      if (!local) throw Error('verified duplicate-preview character is missing');
+      // [Former Beta Tester] Kirito is a launch-era 2-star already present in the
+      // offline roster.  The original protocol converts a duplicate 2-star into
+      // one Holy Hacking Crystal (master item 2003).
       const item = {master_data_id: local.master_character_id, user_data_id: local.id,
         id: local.id, master_character_id: local.master_character_id, level: local.level,
-        character_replace_item_id: 0, item_type: 1, amount: 1, total: 1,
-        animation_rarity: 4, replace_item_amount: 0, is_new: false, is_evolution: false};
+        character_replace_item_id: 2003, item_type: 1, amount: 1, total: 1,
+        animation_rarity: 2, replace_item_amount: 1, is_new: false, is_evolution: false};
       const owner = records.parse([item]);
       try {
         const result = Memory.alloc(0x80); result.writeByteArray(new Array(0x80).fill(0));
@@ -36,11 +39,13 @@ globalThis.SAOMDScoutResultPreview = (() => {
         const message = Memory.alloc(24); message.writeByteArray(new Array(24).fill(0));
         used = true;
         if (art) art.begin();
-        if (artFix) artFix.begin();
+        if (artFix) artFix.begin([local.master_character_id]);
         // The immediate (w4=0) event has the same borrowed lifetime as the native
         // parser's stack result. Listeners must copy anything retained after return.
         send({event: 'scout-preview-result-fixture-start', masterId: local.master_character_id,
-          localOwnedId: local.id, source: 'existing-offline-character', backendDraw: false});
+          localOwnedId: local.id, localLevel: local.level,
+          source: 'existing-offline-character-duplicate', backendDraw: false,
+          isNew: false, replacementItemId: 2003, replacementAmount: 1});
         emit(ptr(0), nameString, result, 1, 0, message, 0);
         const after = state.capture(api);
         const unchanged = before.gameApiDiamonds === after.gameApiDiamonds &&
