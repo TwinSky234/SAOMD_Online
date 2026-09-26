@@ -31,3 +31,29 @@ Hosted Edge version 5 includes the step-up contract; existing banners retain `st
 Ten focused native-preview/rule checks pass. A disposable PostgreSQL-compatible PGlite 0.5.8 database with pglite-socket 0.2.11 exercised the actual Edge request handler: discounted price, exact guaranteed slot, repeated concurrent submissions, stale sequence/price rejection, exhausted sequences, replay after exhaustion, unchanged normal draws, and rollback after an injected database failure. PGlite serializes connections; this is not a cross-worker production load test. `tests/step_up_transaction_test.mjs` also accepts an empty disposable PostgreSQL database via SUPABASE_DB_URL and ALLOW_STEP_TEST_DB=1. It never targets the user's account.
 
 Security advisors reported only the existing informational no-policy notices for intentionally inaccessible tables; direct client grants remain revoked. No new public access was granted.
+
+
+## Historical capability bridge
+
+The live build-555 bridge now carries an explicit identity for every gallery entry:
+the private client page ID, the numeric source target derived from the original
+`*_scout_top*.png` filename, and the exact art filename. The hosted API exposes
+only active banners whose database provenance is `historical_verified`.
+
+A normal historical banner becomes client-playable only when the backend has an
+exact source-target/art identity, a non-empty validated character pool, a
+versioned `draw_options` object, source provenance, and an exact total price for
+the requested count. The host also requires the entire pool to exist in the
+captured build-555 roster. Price is never inferred as per-pull cost multiplied by
+the number of results.
+
+Unmatched gallery artwork stays visible but remains draw-disabled. Pressing one
+logs its source target and art filename, which lets a device capture prove that
+the selected native gallery page maps to the intended historical record without
+charging diamonds. Step-up records remain non-playable in the native client until
+the step UI/quote sequence is integrated; the hosted step-up transaction support
+is unchanged.
+
+Adding the capability bridge does not activate any historical banner. Activation
+requires a separate database record with `provenance='historical_verified'`,
+source-backed rules, and a complete pool.
