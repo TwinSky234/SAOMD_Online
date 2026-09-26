@@ -8,9 +8,19 @@ def page_entries(root: Path, page: int):
     if type(page) is not int or page < 1:
         raise ValueError('Art page must be a positive integer')
     path = root / 'catalog/installed_scout_art.json'
-    if not path.exists():
-        raise ValueError('Run Install-AllScoutAssets.ps1 first')
-    rows = [r for r in json.loads(path.read_text()) if r['kind'] == 'scout_top']
+    if path.exists():
+        rows = [r for r in json.loads(path.read_text()) if r['kind'] == 'scout_top']
+    else:
+        index = root / 'catalog/extracted_art_index.json'
+        if not index.exists():
+            raise ValueError('Missing Scout art catalogue')
+        rows = []
+        for row in json.loads(index.read_text()):
+            if row['kind'] != 'scout_top':
+                continue
+            relative = 'images/' + row['entry'].split('/images/', 1)[1]
+            rows.append(dict(file=row['name'], kind='scout_top',
+                image_path='/sdcard/Android/data/com.bandainamcoent.saomdeu/files/historical-assets/' + relative))
     selected = rows[(page-1)*PAGE_SIZE:page*PAGE_SIZE]
     if not selected:
         raise ValueError(f'Art page must be between 1 and {(len(rows)+PAGE_SIZE-1)//PAGE_SIZE}')
