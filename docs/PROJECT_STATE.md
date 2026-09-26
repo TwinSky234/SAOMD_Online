@@ -1,6 +1,6 @@
 # SAOMD Project State / Handoff
 
-Last updated: 2026-09-26 (Singapore time)
+Last updated: 2026-09-27 (Singapore time)
 
 ## Purpose
 
@@ -48,6 +48,8 @@ Recent restoration commits:
 - `21b20353c0166da49e7c7c5dc08677a98d89ae7c` — record device-verified ALO 20023
 - `bb3a3016afae4b5c80f70fa689eb92c9b843e7d0` — recover verified base Refreshing Wind Scout 20033
 - `4cca2674e3622f05dd1bb07cd76bd3e7c988262f` — bump Live Scout helper to v3.2.6 for 20033 device verification
+- `cf58812eeb0c06d2665356e89ddbb7794e73a237` — expose generic validated historical Step-Up capabilities and add native Step-Up pilot tests
+- `cb1ff9cf4eaf0aa09e2ec3b221e827f92efbc364` — harden Step-Up durable retry after a committed response is lost
 
 Known CI:
 - repair commit push run #186: SUCCESS
@@ -55,6 +57,8 @@ Known CI:
 - latest 20023 pool-capability commit push run #196: SUCCESS (pytest, client/Node checks, asset verification, DB export/import, and Edge API tests all passed).
 - Refreshing Wind recovery commit push run #204: SUCCESS.
 - v3.2.6 helper bump push run #206: SUCCESS.
+- bulk compiler fix / Step-Up integration push #236 and PR #237: SUCCESS.
+- Step-Up retry-hardening push #244 and PR #245: SUCCESS.
 
 Treat:
 - `main` + Drive as source/original material
@@ -70,7 +74,7 @@ Supabase:
 - region: Singapore / `ap-southeast-1`
 - status observed: active / healthy
 - Edge API: `https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api`
-- `saomd-api` observed active at version 7
+- `saomd-api` deployed active at version 8 for generic Step-Up capability exposure
 - API uses the private player bearer-token hash; never expose or commit the player token.
 
 Imported master data:
@@ -521,6 +525,62 @@ Expected startup capability for 20033:
 - poolCount 74
 - 1x/25 and 11x/250
 
+## Step-Up mechanics pilot — BACKEND/CLIENT READY, DEVICE TEST PENDING
+
+Pilot identity:
+- recovered original artwork: `21181_scout_top_s.png`
+- recovered family: Promised Sword
+- gallery page: 22
+- client gallery ID: `600253`
+- source target ID: `21181`
+- backend ID: `personal-stepup-pilot-21181-v1`
+- helper version: `3.3.0`
+- hosted Edge API: version 8
+
+This pilot is deliberately **not** marked historical:
+- backend provenance is `personal`
+- the original Promised Sword artwork is used only to exercise the native Step-Up flow
+- the six-character pool and absolute integer weights are synthetic test values
+- do not reuse the pilot pool/rates as historical evidence
+
+Test pool:
+- 15001 — 5★ [Blue Rose Integrity Knight] Eugeo
+- 15002 — 5★ [Howl at the Moon] Eugeo
+- 15003 — 5★ [Intrepid Detective] Eugeo
+- 15004 — 5★ [Strong Mind] Klein
+- 16005 — 6★ [Aincrad-Style] Kirito
+- 26006 — 6★ [Serlut-Style Inheritor] Sortiliena
+- all six are present in the build-555 runtime roster
+
+Pilot sequence:
+- Step 1: 11x / 125 diamonds; 4% total 6★ test weighting
+- Step 2: 11x / 250; same test weighting
+- Step 3: 11x / 200; 6% total 6★ test weighting
+- Step 4: 11x / 250; base test weighting
+- Step 5: 11x / 250; final slot guaranteed to one of the two 6★ pilot characters
+- Step 6: 11x / 250; 8% total 6★ test weighting; repeats Step 6 indefinitely
+
+Generic Step-Up bridge behavior now implemented:
+- client receives a versioned live Step-Up quote with sequence, displayed step, count and exact cost
+- draw request binds client/source/art/backend identity plus revision, sequence, step and cost
+- hosted API rejects stale sequence/cost/revision before charging
+- successful draw refreshes the next quote
+- validated `historical_verified` Step-Up rows can use the same bridge later
+- normal historical Scouts remain on their existing capability path
+
+Durable retry hardening:
+- `scout-live-journal.sqlite` now migrates in place by adding a persisted request-context column
+- existing journal data is preserved; do not delete the journal
+- if a Step-Up server transaction commits but the host loses the response, restart/retry reuses the original sequence/cost rather than submitting the next step
+- dedicated restart-after-commit regression coverage passed in CI
+
+Live database state before device testing:
+- pilot active: true
+- prior pilot draws: 0
+- therefore first device quote should be sequence 1 / step 1 / cost 125
+
+Device verification is still pending. Do not call this pilot device-verified until a BlueStacks JSONL capture proves the sequence, costs, result delivery, Step 5 guarantee, Step 6 repeat behavior and unchanged local roster.
+
 ## Resolved repository regression
 
 The accidental corruption of `tools/scout_art_pages.py` was fixed in:
@@ -550,14 +610,13 @@ Current known presentation limitation:
 
 ## Immediate next steps
 
-1. Treat 20033 as device-verified playable; do not redo its 1x/11x proof unless a regression appears.
-2. Keep 20031/20032/20034–20038 disabled until their exact extra rate-up distributions are verified.
-3. Continue to the next early historical family (source targets 20041/20042/20043 under lottery/004).
-4. Recover original art identity, new-character group, complete base pool, rates, prices, and any extra rate-up redistribution.
-5. Only expose a hosted capability for a variant whose complete historical contract is sufficiently verified.
-6. Keep the temporary seven-story-image Scout-animation fallback documented separately from banner-art correctness.
-7. Keep `scout-live-journal.sqlite`; never delete it merely to retry.
-8. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
+1. Device-test the Promised Sword Step-Up mechanics pilot on Page 22 through Steps 1–6 and upload the JSONL capture.
+2. Verify exact costs/progression, Step 5 guaranteed 6★, Step 6 repeated ×2-rate mechanics, result delivery, wallet ledger and unchanged local roster.
+3. Once the generic Step-Up flow is device-verified, use the bulk research/contract pipeline to populate all fully verified normal + Step-Up banners instead of restoring them one by one.
+4. Keep incomplete historical rate-up/Step-Up variants disabled; never convert the synthetic pilot pool/weights into historical data.
+5. Keep the temporary seven-story-image Scout-animation fallback documented separately from banner-art correctness.
+6. Keep `scout-live-journal.sqlite`; never delete it merely to retry.
+7. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
 
 ## Do not redo
 

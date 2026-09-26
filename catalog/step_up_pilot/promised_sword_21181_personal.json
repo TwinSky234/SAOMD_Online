@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "status": "personal_mechanics_pilot",
+  "historical_claim": false,
+  "client_id": 600253,
+  "source_target_id": 21181,
+  "art_file": "21181_scout_top_s.png",
+  "art_sha256": "c2f4f037fc1722ff0f704fdf870f0bd2d84dc2545c49838a4b94055f0f706916",
+  "backend_banner_id": "personal-stepup-pilot-21181-v1",
+  "helper_version": "3.3.0",
+  "note": "Recovered original Promised Sword artwork is used only for native Step-Up mechanics testing. Pool and weights below are synthetic and must not be cited as historical rates.",
+  "pool": [
+    {
+      "id": 15001,
+      "rarity": 5,
+      "name": "[Blue Rose Integrity Knight] Eugeo"
+    },
+    {
+      "id": 15002,
+      "rarity": 5,
+      "name": "[Howl at the Moon] Eugeo"
+    },
+    {
+      "id": 15003,
+      "rarity": 5,
+      "name": "[Intrepid Detective] Eugeo"
+    },
+    {
+      "id": 15004,
+      "rarity": 5,
+      "name": "[Strong Mind] Klein"
+    },
+    {
+      "id": 16005,
+      "rarity": 6,
+      "name": "[Aincrad-Style] Kirito"
+    },
+    {
+      "id": 26006,
+      "rarity": 6,
+      "name": "[Serlut-Style Inheritor] Sortiliena"
+    }
+  ],
+  "step_rules": {
+    "revision": 1,
+    "provenance": "personal",
+    "sources": [
+      "Recovered original 21181_scout_top_s.png for visible Step-Up mechanics cues only",
+      "Synthetic personal mechanics pilot: pool and absolute weights are intentionally non-historical"
+    ],
+    "repeat_from": 6,
+    "steps": [
+      {
+        "cost": 125,
+        "count": 11,
+        "weights": {
+          "15001": 24,
+          "15002": 24,
+          "15003": 24,
+          "15004": 24,
+          "16005": 2,
+          "26006": 2
+        },
+        "guarantee": null
+      },
+      {
+        "cost": 250,
+        "count": 11,
+        "weights": {
+          "15001": 24,
+          "15002": 24,
+          "15003": 24,
+          "15004": 24,
+          "16005": 2,
+          "26006": 2
+        },
+        "guarantee": null
+      },
+      {
+        "cost": 200,
+        "count": 11,
+        "weights": {
+          "15001": 47,
+          "15002": 47,
+          "15003": 47,
+          "15004": 47,
+          "16005": 6,
+          "26006": 6
+        },
+        "guarantee": null
+      },
+      {
+        "cost": 250,
+        "count": 11,
+        "weights": {
+          "15001": 24,
+          "15002": 24,
+          "15003": 24,
+          "15004": 24,
+          "16005": 2,
+          "26006": 2
+        },
+        "guarantee": null
+      },
+      {
+        "cost": 250,
+        "count": 11,
+        "weights": {
+          "15001": 24,
+          "15002": 24,
+          "15003": 24,
+          "15004": 24,
+          "16005": 2,
+          "26006": 2
+        },
+        "guarantee": {
+          "count": 1,
+          "ids": [
+            16005,
+            26006
+          ]
+        }
+      },
+      {
+        "cost": 250,
+        "count": 11,
+        "weights": {
+          "15001": 23,
+          "15002": 23,
+          "15003": 23,
+          "15004": 23,
+          "16005": 4,
+          "26006": 4
+        },
+        "guarantee": null
+      }
+    ]
+  }
+}
