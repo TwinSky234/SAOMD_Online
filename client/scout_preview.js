@@ -46,7 +46,9 @@ globalThis.SAOMDScoutPreview = (() => {
         }
         try {
           if (live) live.refresh(api);
-          const count = adapter.deliverList(api, requestType, globalThis.SAOMDHistoricalBanners || [banner]);
+          const historical = globalThis.SAOMDHistoricalBanners || [];
+          const entries = live && historical.length ? [...historical, banner] : (historical.length ? historical : [banner]);
+          const count = adapter.deliverList(api, requestType, entries);
           send({event: 'scout-preview-list-delivered', count, requestType});
         } catch (error) {
           send({event: 'scout-preview-list-failed', reason: String(error.message)});
@@ -61,6 +63,11 @@ globalThis.SAOMDScoutPreview = (() => {
             if (bytes >= 0 && bytes % 4 === 0 && bytes <= 4096) numbersCount = bytes / 4;
           }
         } catch (_) { /* No pointer contents are logged. */ }
+        if (live && masterLotteryId !== banner.info.id) {
+          send({event: 'scout-preview-draw-disabled', masterLotteryId, countType,
+            route, step, other, numbersCount, reason: 'historical-art-gallery'});
+          return;
+        }
         if (resultPreview) {
           try { resultPreview.run(api, masterLotteryId, countType, route, step, other, numbersCount); }
           catch (error) { send({event: 'scout-preview-result-fixture-failed', reason: String(error.message)}); }
