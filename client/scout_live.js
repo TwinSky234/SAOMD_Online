@@ -1,7 +1,7 @@
 /* Explicit live mode: hosted ownership; preserves the existing offline character objects. */
 'use strict';
 globalThis.SAOMDScoutLive = (() => {
-  function create(base) {
+  function create(base, nativeLottery=null) {
     const state=SAOMDNativePlayerState.create(base);
     const records=SAOMDNativeScoutResult.create(base,SAOMDNativeCodec.create(base));
     const emit=new NativeFunction(base.add(0xdd8f04),'void',
@@ -47,7 +47,7 @@ globalThis.SAOMDScoutLive = (() => {
           options:cap.options||null,stepUp:cap.stepUp||null,poolCount:cap.poolCount});
       }
       balance(api,result.balance);ready=true;
-      send({event:'scout-live-connected',helperVersion:'3.3.0',
+      send({event:'scout-live-connected',helperVersion:'3.3.1',
         balance:result.balance,poolCount:result.poolCount,
         syncedCharacters:result.syncedCharacters,addedCharacters:result.addedCharacters,
         serverInventoryCount:result.serverInventoryCount,
@@ -75,19 +75,27 @@ globalThis.SAOMDScoutLive = (() => {
           'Step-Up sequence complete.';
         copy.info.step=quote.available?quote.step:0;
         copy.info.step_type=[];
-        copy.price_list=quote.available?[{
+        const options=[];
+        for(const option of quote.sideOptions||[]){
+          options.push({consume_type:1,consume_master_item_id:0,remain_limit_count:0,
+            count_type:option.count===1?1:2,price:option.cost,bonus_item_id:0});
+        }
+        if(quote.available)options.push({
           consume_type:1,consume_master_item_id:0,remain_limit_count:0,
           count_type:quote.count===1?1:2,price:quote.cost,bonus_item_id:0
-        }]:[{
-          consume_type:1,consume_master_item_id:0,remain_limit_count:0,
-          count_type:2,price:0,bonus_item_id:0
-        }];
+        });
+        options.sort((a,b)=>a.count_type-b.count_type);
+        if(options.length<1||options.length>2||
+           new Set(options.map(o=>o.count_type)).size!==options.length)
+          throw Error('Unsupported Step-Up button layout');
+        copy.price_list=options;
         return copy;
       });
     }
     function canDraw(banner){
       const cap=historical.get(banner);
-      return !!cap&&(cap.mode==='normal'||(cap.mode==='step_up'&&cap.stepUp&&cap.stepUp.available===true));
+      return !!cap&&(cap.mode==='normal'||(cap.mode==='step_up'&&cap.stepUp&&
+        (cap.stepUp.available===true||(cap.stepUp.sideOptions||[]).length>0)));
     }
     function event(api,items,wallet,banner,countType,success){
       const owner=items.length?records.parse(items):null;
@@ -134,28 +142,38 @@ globalThis.SAOMDScoutLive = (() => {
         };
       }else if(cap&&cap.mode==='step_up'){
         const quote=cap.stepUp;
-        if(!quote||quote.available!==true){
-          send({event:'scout-step-up-draw-blocked',clientId:banner,reason:'sequence-complete'});
+        if(!quote||typeof quote!=='object'){
+          send({event:'scout-step-up-draw-blocked',clientId:banner,reason:'quote-missing'});
           return;
         }
-        if(quote.count!==count){
+        const side=(quote.sideOptions||[]).find(o=>o.count===count);
+        if(quote.available===true&&quote.count===count){
+          if(step!==0&&step!==quote.step){
+            send({event:'scout-step-up-draw-blocked',clientId:banner,
+              reason:'step-mismatch',nativeStep:step,quotedStep:quote.step});
+            return;
+          }
+          historicalRequest={
+            clientId:cap.clientId,backendBannerId:cap.backendBannerId,
+            sourceTargetId:cap.sourceTargetId,artFile:cap.artFile,
+            revision:cap.revision,cost:quote.cost,sequence:quote.sequence,step:quote.step
+          };
+          send({event:'scout-step-up-draw-request',clientId:banner,sideOption:false,
+            nativeStep:step,quotedStep:quote.step,sequence:quote.sequence,
+            count,cost:quote.cost});
+        }else if(side){
+          historicalRequest={
+            clientId:cap.clientId,backendBannerId:cap.backendBannerId,
+            sourceTargetId:cap.sourceTargetId,artFile:cap.artFile,
+            revision:cap.revision,cost:side.cost,sequence:null,step:null
+          };
+          send({event:'scout-step-up-draw-request',clientId:banner,sideOption:true,
+            nativeStep:step,quotedStep:quote.step||0,sequence:null,count,cost:side.cost});
+        }else{
           send({event:'scout-step-up-draw-blocked',clientId:banner,
-            reason:'count-not-enabled',count,expectedCount:quote.count});
+            reason:'count-not-enabled',count,expectedCount:quote.count||null});
           return;
         }
-        if(step!==0&&step!==quote.step){
-          send({event:'scout-step-up-draw-blocked',clientId:banner,
-            reason:'step-mismatch',nativeStep:step,quotedStep:quote.step});
-          return;
-        }
-        historicalRequest={
-          clientId:cap.clientId,backendBannerId:cap.backendBannerId,
-          sourceTargetId:cap.sourceTargetId,artFile:cap.artFile,
-          revision:cap.revision,cost:quote.cost,sequence:quote.sequence,step:quote.step
-        };
-        send({event:'scout-step-up-draw-request',clientId:banner,
-          nativeStep:step,quotedStep:quote.step,sequence:quote.sequence,
-          count,cost:quote.cost});
       }else if(step!==0){
         throw Error('Unexpected personal Scout step');
       }
@@ -175,6 +193,28 @@ globalThis.SAOMDScoutLive = (() => {
              item.level!==local.level)
             throw Error('Prepared result conflicts with current offline roster');
         }
+        if(cap&&cap.mode==='step_up'&&response.nextStepUp){
+          cap.stepUp=response.nextStepUp;
+          if(nativeLottery&&typeof nativeLottery.updateBanner==='function'){
+            const nextPrices=[];
+            for(const option of cap.stepUp.sideOptions||[])
+              nextPrices.push({count_type:option.count===1?1:2,price:option.cost});
+            if(cap.stepUp.available)nextPrices.push({
+              count_type:cap.stepUp.count===1?1:2,price:cap.stepUp.cost});
+            try{
+              nativeLottery.updateBanner(banner,nextPrices,
+                cap.stepUp.available?cap.stepUp.step:0);
+              send({event:'scout-step-up-native-banner-updated',clientId:banner,
+                step:cap.stepUp.available?cap.stepUp.step:0,prices:nextPrices});
+            }catch(error){
+              send({event:'scout-step-up-native-banner-update-failed',
+                clientId:banner,reason:String(error.message)});
+            }
+          }
+          send({event:'scout-step-up-next-quote',clientId:banner,
+            backendBannerId:cap.backendBannerId,stepUp:response.nextStepUp,
+            stepAdvanced:response.stepAdvanced===true});
+        }
         art.begin(data.items.map(item=>item.master_data_id));
         balance(api,data.remain_resource);
         event(api,data.items,data.remain_resource,banner,countType,true);
@@ -182,11 +222,6 @@ globalThis.SAOMDScoutLive = (() => {
         if(JSON.stringify(before.characters)!==JSON.stringify(after.characters))
           throw Error('Local character state changed during result event');
         request('ack',{requestKey:response.requestKey});
-        if(cap&&cap.mode==='step_up'&&response.nextStepUp){
-          cap.stepUp=response.nextStepUp;
-          send({event:'scout-step-up-next-quote',clientId:banner,
-            backendBannerId:cap.backendBannerId,stepUp:response.nextStepUp});
-        }
         send({event:'scout-live-result-delivered',drawId:response.drawId,count,
           balance:data.remain_resource,replayed:response.replayed,
           localCharactersUnchanged:true,ownership:'backend',
