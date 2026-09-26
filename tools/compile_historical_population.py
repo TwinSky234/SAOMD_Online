@@ -5,7 +5,7 @@ import argparse, json, re, sys
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-ART=re.compile(r'^\\d+_scout_top(?:_s)?\\.png$')
+ART=re.compile(r'^\d+_scout_top(?:_s)?\.png$')
 COUNTS={1,10,11}
 MAX=2_147_483_647
 
