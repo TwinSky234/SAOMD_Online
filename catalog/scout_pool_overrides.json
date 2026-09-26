@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "note": "Optional per-banner character pools for the personal restoration. Exact/manual rows override reconstructed featured pools. These entries are not historical claims unless separately verified.",
+  "entries": {}
+}
