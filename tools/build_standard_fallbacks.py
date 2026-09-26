@@ -191,8 +191,8 @@ def main(argv=None):
     p.add_argument("--research", type=Path, default=ROOT/"catalog"/"historical_research")
     p.add_argument("--evidence", type=Path, default=ROOT/"generated"/"historical_research_evidence")
     p.add_argument("--pilot", type=Path, default=ROOT/"catalog"/"step_up_pilot"/"promised_sword_21181_personal_v2.json")
-    p.add_argument("--output-dir", type=Path, default=ROOT/"generated"/"personal_standard_fallbacks")
-    p.add_argument("--sql", type=Path, default=ROOT/"generated"/"personal_standard_fallback_population.sql")
+    p.add_argument("--output-dir", type=Path, default=ROOT/"generated"/"automatic_scout_contracts")
+    p.add_argument("--sql", type=Path, default=ROOT/"generated"/"automatic_scout_population.sql")
     args = p.parse_args(argv)
 
     verified = verified_identities(args.verified)
@@ -221,14 +221,14 @@ def main(argv=None):
         path = args.output_dir / f"{sid}.json"
         path.write_text(json.dumps(contract, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
         report.append({
-            "source_target_id":sid,"art_file":art,"status":"fallback_generated",
+            "source_target_id":sid,"art_file":art,"status":"automatic_standard_generated",
             "mode":contract["mode"],"free":free,"backend_banner_id":contract["id"],
-            "action":"populate_and_test",
+            "action":"ready_to_populate_and_test",
         })
 
     args.sql.parent.mkdir(parents=True, exist_ok=True)
     args.sql.write_text(compile_sql(contracts), encoding="utf-8")
-    report_path = ROOT/"generated"/"personal_standard_fallback_report.json"
+    report_path = ROOT/"generated"/"automatic_scout_population_report.json"
     report_path.write_text(json.dumps({
         "schema_version":1,
         "policy":{
@@ -238,7 +238,7 @@ def main(argv=None):
             "historical_precedence":"historical_verified contracts always override fallback",
         },
         "summary":{
-            "fallback_generated":len(contracts),
+            "automatic_generated":len(contracts),
             "step_up":sum(c["mode"]=="step_up" for c in contracts),
             "normal":sum(c["mode"]=="normal" for c in contracts),
             "free":sum(bool(c["free"]) for c in contracts),
