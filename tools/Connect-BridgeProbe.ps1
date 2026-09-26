@@ -47,7 +47,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Could not stop the test app before preview startup.' }
         if ($LiveScout) {
             Write-Host 'Live Scout restarts the test app. Each Personal Scout confirmation can spend backend diamonds.'
-            if ($ArtPage -gt 0) { Write-Host "Original-art gallery page $ArtPage is visible too; gallery entries are view-only." }
+            if ($ArtPage -gt 0) { Write-Host "Original-art gallery page $ArtPage is visible. Only entries with a verified hosted capability are draw-enabled; all others remain view-only." }
         }
         else { Write-Host 'Preview mode restarts the app on the selected instance. Backend draws are disabled.' }
     }

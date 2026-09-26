@@ -35,7 +35,7 @@ _KNOWN_ART = {
     ),
     '20023_scout_top.png': (
         'ALfheim Online Reborn — Water ALO Characters',
-        'Recovered ALfheim Online Reborn artwork for water-element ALO characters. Exact pool/rates remain under verification.'
+        'Verified original ALfheim Online Reborn base artwork. Draw availability is controlled separately by verified backend rules.'
     ),
 }
 

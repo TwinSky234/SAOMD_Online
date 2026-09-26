@@ -43,7 +43,7 @@ globalThis.SAOMDScoutLive = (() => {
           options:cap.options,poolCount:cap.poolCount});
       }
       balance(api,result.balance);ready=true;
-      send({event:'scout-live-connected',helperVersion:'3.2.1',
+      send({event:'scout-live-connected',helperVersion:'3.2.5',
         balance:result.balance,poolCount:result.poolCount,
         syncedCharacters:result.syncedCharacters,addedCharacters:result.addedCharacters,
         serverInventoryCount:result.serverInventoryCount,
