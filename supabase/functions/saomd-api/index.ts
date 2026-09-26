@@ -118,10 +118,18 @@ Deno.serve(async req=>{
        pool_character_ids:pool.map(r=>r.character_id)});
      }
     }else{
-     out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
-      art_file:banner.historical_art_file,mode:"step_up",client_playable:false,
-      reason:"step-up-native-ui-not-integrated",revision:banner.step_rules?.revision??null,
-      pool_character_ids:pool.map(r=>r.character_id)});
+     try{
+      const first=stepPlan(banner.step_rules,0,pool);
+      if(!first)throw Error("empty step-up sequence");
+      out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+       art_file:banner.historical_art_file,mode:"step_up",client_playable:true,
+       revision:first.revision,sources:banner.step_rules?.sources??[],
+       pool_character_ids:pool.map(r=>r.character_id)});
+     }catch{
+      out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+       art_file:banner.historical_art_file,mode:"invalid",client_playable:false,
+       reason:"invalid-step-up-rules",pool_character_ids:pool.map(r=>r.character_id)});
+     }
     }
    }
    return response(out);
