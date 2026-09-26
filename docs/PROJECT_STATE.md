@@ -37,11 +37,12 @@ Do not ask the user to upload these again unless a genuinely new file is require
 
 ## Branch state
 
-As of this handoff:
-- `main` head: `da0e43c65d28ce46907650cd802451ad41bc0a10`
-- `codex/personal-backend` head: `cdf407b12356a7158c15c253cca063949fcc193c`
-- Working branch is 93 commits ahead of and 32 commits behind `main`
-- The branches diverged because additional original files were later uploaded to `main`
+The branches are intentionally diverged because additional original/source files were later uploaded to `main` while restoration continued on `codex/personal-backend`.
+
+Latest code milestone recorded by this handoff:
+- `8a9a6cb0f4346f2dd33bbcdbf332ed6ec676e2fe` — Repair Scout art page helper regression
+- GitHub Actions push run #186 completed successfully
+- The handoff-document commit itself may be newer than the code milestone above
 
 Treat:
 - `main` + Drive as source/original material
@@ -269,26 +270,89 @@ Important:
 - It has NOT yet been confirmed end-to-end by the user in BlueStacks.
 - 20021 and 20022 remain disabled.
 
-## Current repository blocker
+## Recent repository repair — resolved
 
-Latest branch head:
-- `cdf407b12356a7158c15c253cca063949fcc193c`
-- commit message: `Mark ALfheim Online Reborn 20023 playable`
+The accidental `tools/scout_art_pages.py` corruption was repaired in:
+- `8a9a6cb0f4346f2dd33bbcdbf332ed6ec676e2fe` — `Repair Scout art page helper regression`
 
-Latest CI currently fails during Python test collection because:
-- `tools/scout_art_pages.py` contains an unterminated regex string near line 7
-- a stray `)` is present
-- an older copy of helper functions was duplicated lower in the file
+Repair performed:
+- restored the complete `_TOP` regex:
+  `_TOP = re.compile(r'^(\\d+)_scout_top(?:_s)?\\.png
+## Latest device-verified point vs latest committed point
 
-This is a source-file regression, not a Supabase or runtime Scout failure.
+Do not confuse these:
 
-Immediate repair:
-1. Clean `tools/scout_art_pages.py`
-2. Keep one copy of `_rows`, `_selected`, `page_entries`, and `page_manifest`
-3. Restore:
-   `_TOP = re.compile(r'^(\\d+)_scout_top(?:_s)?\\.png$')`
-4. Preserve the verified early historical labels
-5. Run full CI again before the next device package
+Latest device-verified historical banner:
+- Start Dash 20011
+
+Latest committed historical reconstruction:
+- ALfheim Online Reborn 20023
+
+Therefore, the next historical on-device validation target is 20023. CI is repaired and green; the remaining work is to verify/package/deploy the exact 20023 backend capability and client mapping before device testing.
+
+## Immediate next steps
+
+1. Verify the hosted historical capability/backend row for 20023.
+2. Ensure the client historical gallery maps the correct:
+   - source target ID 20023
+   - `20023_scout_top.png`
+   - backend ID `historical-alo-reborn-20023-v1`
+   - 25 / 250 prices
+3. Build/update the Live Scout helper package.
+4. Test 20023 in BlueStacks:
+   - banner appears with correct art
+   - single draw
+   - 11x draw
+   - exact wallet deductions
+   - rarity presentation
+   - duplicate/Hacking Crystal behavior
+   - retry/restart behavior
+5. Record the capture and update this file with the device result.
+6. Continue recovering historical banners one family at a time.
+7. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
+
+## Do not redo
+
+Unless evidence changes, do not repeat:
+- base APK request
+- original asset-pack request
+- Supabase project creation
+- initial 155,046-record import
+- build-555 identification
+- Scout menu-lock investigation from scratch
+- 952-character roster capture
+- initial inventory merge design
+- Personal Scout single/11x proof
+- Start Dash 20011 historical reconstruction
+- distinction between `scout_top` and `scout_banner`
+
+## Rules for future continuation
+
+When starting a new SAOMD chat:
+1. Read this file first.
+2. Check the current `codex/personal-backend` head and recent CI.
+3. Check whether this file is older than the latest relevant commits.
+4. Distinguish "committed/researched" from "device verified".
+5. Do not claim a banner works on BlueStacks unless there is an actual user/device confirmation or capture.
+6. Do not invent missing historical rates, pools, guarantees, pity, step-up rules, or duplicate rules.
+7. Prefer recovered original assets over generated substitutes.
+8. Update this file after each meaningful milestone.
+)`
+- removed the stray `)`
+- removed the duplicated older copies of `_rows`, `_selected`, `page_entries`, and `page_manifest`
+- preserved the verified Start Dash / ALfheim artwork labels
+- retained view-only price 0 behavior for gallery entries until a verified backend capability decorates them
+
+Validation:
+- GitHub Actions push run #186: SUCCESS
+- Python pytest: SUCCESS
+- client / Node historical Scout checks: SUCCESS
+- actual asset decode + verification: SUCCESS
+- master database export/import: SUCCESS
+- artifact upload: SUCCESS
+- hosted Edge API typecheck/tests against PostgreSQL: SUCCESS
+
+This blocker is closed. Do not redo this repair unless the file regresses again.
 
 ## Latest device-verified point vs latest committed point
 
