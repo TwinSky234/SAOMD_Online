@@ -29,7 +29,10 @@ jobs:
       - name: Check client probe and guarded diagnostic logic
         run: |
           node --check client/scout_probe.js
-          node --test tests/client_probe_test.cjs
+          node --check client/scout_live.js
+          node --check client/scout_preview.js
+          node --test tests/client_probe_test.cjs tests/scout_live_test.cjs tests/scout_preview_test.cjs
+          node --test tests/historical_rules_test.mjs
       - name: Decode and verify the actual asset snapshot
         run: |
           python -m tools.decode_assets --allow-partial
