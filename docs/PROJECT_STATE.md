@@ -45,11 +45,16 @@ Recent restoration commits:
 - `2bc091487dd5c347eb72e22b8790b5b5a76b1785` — correct Live Scout historical-capability guidance
 - `97a5af6451f31f11af89650c9ff08ef4c41536d1` — add Live Scout v3.2.5 ALO 20023 overlay package
 - `2c2112edb10dc339c10539a0ea58f568224321f3` — lock the full ALO 20023 pool and host capability test
+- `21b20353c0166da49e7c7c5dc08677a98d89ae7c` — record device-verified ALO 20023
+- `bb3a3016afae4b5c80f70fa689eb92c9b843e7d0` — recover verified base Refreshing Wind Scout 20033
+- `4cca2674e3622f05dd1bb07cd76bd3e7c988262f` — bump Live Scout helper to v3.2.6 for 20033 device verification
 
 Known CI:
 - repair commit push run #186: SUCCESS
 - v3.2.5 package commit push run #194: SUCCESS
 - latest 20023 pool-capability commit push run #196: SUCCESS (pytest, client/Node checks, asset verification, DB export/import, and Edge API tests all passed).
+- Refreshing Wind recovery commit push run #204: SUCCESS.
+- v3.2.6 helper bump push run #206: SUCCESS.
 
 Treat:
 - `main` + Drive as source/original material
@@ -366,6 +371,117 @@ Expected startup capability event for 20023:
 - poolCount: 69
 - options: 1/25 and 11/250
 
+## Refreshing Wind Bonds family
+
+Historical Japanese family:
+- `爽風がつなぐ絆`
+- working English label: `Refreshing Wind Bonds`
+
+Recovered original artwork:
+- 20031 — Asuna & Leafa Rate-Up
+- 20032 — Yuuki / Silica / Lisbeth Rate-Up
+- 20033 — All Wind Characters
+- 20034 — Asuna 4x Rate-Up
+- 20035 — Lisbeth 4x Rate-Up
+- 20036 — Yuuki 4x Rate-Up
+- 20037 — Leafa 4x Rate-Up
+- 20038 — Silica 4x Rate-Up
+
+Research file:
+- `catalog/historical_research/refreshing_wind_variants.json`
+
+### 20031 / 20032 / 20034–20038 — VIEW ONLY
+
+Original artwork identifies the featured groups/characters, but the exact normalized redistribution for the additional rate-up is not independently recovered.
+
+Keep these variants draw-disabled.
+
+### 20033 — BACKEND/CLIENT READY; DEVICE TEST PENDING
+
+Identity:
+- client gallery ID: `600010`
+- source target ID: `20033`
+- art file: `20033_scout_top.png`
+- backend banner ID: `historical-refreshing-wind-20033-v1`
+- backend provenance: `historical_verified`
+- backend active: true
+- rules revision: 1
+
+Historical contract:
+- single: 25 diamonds
+- 11x: 250 diamonds
+- 4★ total: 4%
+- 3★ total: 25%
+- 2★ total: 71%
+- within 4★:
+  - five new Wind 4★: 40%
+  - eighteen existing 4★: 60%
+
+New Wind 4★:
+- 64002 — [Gale Dancer] Asuna
+- 164004 — [Priestess of the Winds] Leafa
+- 24005 — [Zeppu] Yuuki
+- 104003 — [Stormbringer] Lisbeth
+- 84004 — [Cait Sith Cyclone] Silica
+
+Pool:
+- 74 unique characters
+- 5 new 4★
+- 18 existing 4★
+- 30 3★
+- 21 2★
+- all 74 IDs are present in the full 952 build-555 roster
+
+Live Supabase verification:
+- pool rows: 74
+- total integer weight: 105,000
+- rarity counts: 23 x 4★ / 30 x 3★ / 21 x 2★
+- weight groups:
+  - 5 new 4★ × 336
+  - 18 existing 4★ × 140
+  - 30 3★ × 875
+  - 21 2★ × 3,550
+
+Equivalent per-character rates:
+- each new 4★: 0.32%
+- each existing 4★: 0.1333333333%
+- each 3★: 0.8333333333%
+- each 2★: 3.3809523810%
+
+Repository/device safeguards:
+- page-one manifest locks client 600010 to source 20033 / `20033_scout_top.png`
+- host test verifies the 74-character pool is a subset of the complete 952 build-555 roster
+- only the base 20033 capability is active; rate-up variants remain view-only
+
+Important:
+- 20033 is NOT device-verified yet.
+- Do not mark it device-verified until a real BlueStacks capture confirms the capability, correct artwork, 1x/11x draw delivery, exact wallet deductions, and unchanged local roster.
+
+## v3.2.6 Refreshing Wind 20033 test overlay
+
+Code commit:
+- `4cca2674e3622f05dd1bb07cd76bd3e7c988262f`
+
+Exported overlay:
+- `SAOMD-Live-Scout-v3.2.6-RefreshingWind20033-Update.zip`
+- SHA-256: `3ef9404c235c459d309319b85dc1161af52d56ca847863548d670bdc97832877`
+
+Purpose:
+- overlay the existing helper folder
+- updates page-one historical labels/identity
+- reports `helperVersion: 3.2.6`
+- does not reinstall the APK or large asset packs
+- does not contain private tokens
+
+Expected startup capability for 20033:
+- clientId 600010
+- sourceTargetId 20033
+- artFile `20033_scout_top.png`
+- backendBannerId `historical-refreshing-wind-20033-v1`
+- revision 1
+- poolCount 74
+- 1x/25 and 11x/250
+
 ## Resolved repository regression
 
 The accidental corruption of `tools/scout_art_pages.py` was fixed in:
@@ -388,19 +504,26 @@ DEVICE-VERIFIED historical banners:
 - Start Dash 20011
 - ALfheim Online Reborn 20023
 
+BACKEND/CLIENT-READY but device-pending:
+- Refreshing Wind Bonds 20033
+
 Current known presentation limitation:
 - verified historical draws can still use the temporary seven bundled story-image Scout-animation fallback when the original lottery animation still vector is unavailable
 - this is separate from the recovered `scout_top` banner artwork, which is routed correctly
 
 ## Immediate next steps
 
-1. Treat 20023 as device-verified playable; do not redo its 1x/11x proof unless a regression appears.
-2. Continue historical banner recovery with the next early family after ALfheim Online Reborn (the 20031/20032/20033 artwork group), keeping rate-up variants view-only until exact redistribution is verified.
-3. Recover that family's original art identity, pool, rates, price, and any featured-rate split from original assets plus contemporaneous sources.
-4. Only create a hosted capability when the complete historical contract is sufficiently verified.
-5. Keep the temporary seven-story-image Scout-animation fallback documented separately from banner-art correctness.
-6. Keep `scout-live-journal.sqlite`; never delete it merely to retry.
-7. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
+1. Apply the v3.2.6 Refreshing Wind overlay to the existing helper folder.
+2. Keep the existing `scout-live-journal.sqlite`.
+3. Run Live Scout with `-ArtPage 1` and a new JSONL capture.
+4. Before drawing, confirm helperVersion 3.2.6 and the 600010 / 20033 capability with poolCount 74 and prices 25/250.
+5. Confirm the original 20033 Refreshing Wind banner art appears.
+6. Test 20033 single draw first, then 11x if single succeeds.
+7. Verify exact wallet deductions, rarity/duplicate presentation, retry state, and `localCharactersUnchanged`.
+8. Save the capture and update this file with the device result.
+9. Keep 20031/20032/20034–20038 disabled until their exact extra rate-up distributions are verified.
+10. Then continue to the next historical banner family.
+11. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
 
 ## Do not redo
 
@@ -419,6 +542,8 @@ Unless evidence changes, do not repeat:
 - the repaired `scout_art_pages.py` regression
 - 20023 hosted database identity/rates/pool verification
 - 20023 BlueStacks 1x/11x proof from `scout-alo20023-20260926-230651.jsonl`
+- 20033 historical base pool/rates/price reconstruction
+- 20033 live Supabase identity and 74-row weighted pool activation
 
 ## Rules for future continuation
 
