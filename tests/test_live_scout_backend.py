@@ -8,6 +8,7 @@ class Server:
     def __init__(self):
         self.balance=10000;self.draws={};self.posts=[];self.timeout=False;self.wrong_account=False
         self.inventory={};self.next_native=1;self.merges=0;self.historical=[];self.bodies=[]
+        self.result_rarity=6
     def request(self,path,body=None):
         if path=='/v1/player-state/merge-local':
             self.merges+=1;before=len(self.inventory)
@@ -35,7 +36,7 @@ class Server:
             results=[]
             for _ in range(body['count']):
                 owned['copies']+=1
-                results.append({'character_id':36011,'is_new':False})
+                results.append({'character_id':36011,'is_new':False,'rarity':self.result_rarity})
             self.draws[key]={'banner_id':banner,'draw_id':'draw-'+key,'cost':cost,'balance':self.balance,
                              'results':results}
         if self.timeout:
@@ -102,6 +103,7 @@ def test_initialize_merges_complete_local_baseline_before_live_draws(tmp_path):
 
 def test_verified_historical_capability_requires_exact_gallery_identity(tmp_path):
     server=Server()
+    server.result_rarity=2
     server.historical=[{'id':'hist-20011-v1','name':'Verified pilot','source_target_id':20011,
         'art_file':'20011_scout_top.png','mode':'normal','client_playable':True,'revision':3,
         'options':[{'count':1,'cost':17},{'count':11,'cost':123}],
@@ -115,6 +117,7 @@ def test_verified_historical_capability_requires_exact_gallery_identity(tmp_path
              'artFile':'20011_scout_top.png','revision':3,'cost':17}
     result=b.draw(CAPTURE,1,request)
     assert result['backendBannerId']=='hist-20011-v1'
+    assert result['native_response']['data']['items'][0]['animation_rarity']==2
     assert server.bodies[-1]['rules_revision']==3 and server.bodies[-1]['expected_cost']==17
     assert server.balance==9983
     b.handle({'action':'ack','requestKey':result['requestKey']})
