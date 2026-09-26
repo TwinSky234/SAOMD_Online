@@ -13,6 +13,9 @@ class DrawJournal:
             id TEXT PRIMARY KEY, account TEXT NOT NULL, device TEXT NOT NULL,
             banner TEXT NOT NULL, count INTEGER NOT NULL, response TEXT,
             prepared TEXT, acknowledged INTEGER NOT NULL DEFAULT 0)''')
+        columns={row[1] for row in self.db.execute('PRAGMA table_info(intents)')}
+        if 'request' not in columns:
+            self.db.execute('ALTER TABLE intents ADD COLUMN request TEXT')
         self.db.execute('''CREATE UNIQUE INDEX IF NOT EXISTS one_pending_draw
             ON intents(account,device) WHERE acknowledged=0''')
 
@@ -26,29 +29,45 @@ class DrawJournal:
             self.db.execute('ROLLBACK')
             raise
 
-    def begin(self, account, device, banner, count):
+    def begin(self, account, device, banner, count, request=None):
         if any(not isinstance(v, str) or not v for v in (account, device, banner)):
             raise ValueError('Account, device and banner are required')
         if type(count) is not int or count not in (1, 11):
             raise ValueError('Only one or eleven draws are supported')
+        if request is not None and type(request) is not dict:
+            raise ValueError('Draw request context must be an object')
+        encoded = None if request is None else json.dumps(
+            request, sort_keys=True, separators=(',', ':'), allow_nan=False)
         with self.transaction():
-            old = self.db.execute('SELECT id,banner,count FROM intents WHERE account=? AND device=? AND acknowledged=0', (account, device)).fetchone()
+            old = self.db.execute(
+                'SELECT id,banner,count,request FROM intents WHERE account=? AND device=? AND acknowledged=0',
+                (account, device)).fetchone()
             if old:
-                if old[1:] != (banner, count):
+                if old[1:3] != (banner, count):
                     raise ValueError('Resolve the pending draw before starting a different request')
+                if old[3] is None and encoded is not None:
+                    # Legacy journals predate request-context persistence. Step-Up
+                    # did not exist there, so attaching the first validated context
+                    # is safe and makes future restarts deterministic.
+                    self.db.execute('UPDATE intents SET request=? WHERE id=?', (encoded, old[0]))
                 return old[0]
             key = 'scout_' + uuid.uuid4().hex
-            self.db.execute('INSERT INTO intents(id,account,device,banner,count) VALUES(?,?,?,?,?)', (key, account, device, banner, count))
+            self.db.execute(
+                'INSERT INTO intents(id,account,device,banner,count,request) VALUES(?,?,?,?,?,?)',
+                (key, account, device, banner, count, encoded))
             return key
 
     def read(self, key, account, device):
-        row = self.db.execute('SELECT banner,count,response,prepared,acknowledged FROM intents WHERE id=? AND account=? AND device=?', (key, account, device)).fetchone()
+        row = self.db.execute(
+            'SELECT banner,count,request,response,prepared,acknowledged FROM intents WHERE id=? AND account=? AND device=?',
+            (key, account, device)).fetchone()
         if row is None:
             raise ValueError('Draw is not owned by this account/device')
         return dict(request_key=key, banner_id=row[0], count=row[1],
-                    response=json.loads(row[2]) if row[2] is not None else None,
-                    prepared=json.loads(row[3]) if row[3] is not None else None,
-                    acknowledged=bool(row[4]))
+                    request=json.loads(row[2]) if row[2] is not None else None,
+                    response=json.loads(row[3]) if row[3] is not None else None,
+                    prepared=json.loads(row[4]) if row[4] is not None else None,
+                    acknowledged=bool(row[5]))
 
     def record(self, key, account, device, field, value):
         if field not in ('response', 'prepared') or type(value) is not dict:
