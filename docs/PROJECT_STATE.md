@@ -49,7 +49,7 @@ Recent restoration commits:
 Known CI:
 - repair commit push run #186: SUCCESS
 - v3.2.5 package commit push run #194: SUCCESS
-- latest 20023 pool-capability commit run #196 was started after the commit; re-check its final result when resuming if this file has not yet been updated again.
+- latest 20023 pool-capability commit push run #196: SUCCESS (pytest, client/Node checks, asset verification, DB export/import, and Edge API tests all passed).
 
 Treat:
 - `main` + Drive as source/original material
@@ -362,11 +362,10 @@ Keep these statuses distinct.
 
 ## Immediate next steps
 
-1. Confirm latest CI for `2c2112edb10dc339c10539a0ea58f568224321f3` if not already recorded as successful.
-2. Apply the v3.2.5 overlay to the existing helper/repo setup.
-3. Keep the existing `scout-live-journal.sqlite`.
-4. Run Live Scout with historical art page 1 and a NEW JSONL capture filename.
-5. Before spending diamonds, confirm startup reports:
+1. Apply the v3.2.5 overlay to the existing helper/repo setup.
+2. Keep the existing `scout-live-journal.sqlite`.
+3. Run Live Scout with historical art page 1 and a NEW JSONL capture filename.
+4. Before spending diamonds, confirm startup reports:
    - helperVersion 3.2.5
    - capability clientId 600006
    - sourceTargetId 20023
@@ -374,14 +373,14 @@ Keep these statuses distinct.
    - backend ID `historical-alo-reborn-20023-v1`
    - poolCount 69
    - 1x 25 / 11x 250
-6. Confirm the correct 20023 Water ALO artwork appears.
-7. Test 20023 single draw first.
-8. If single succeeds, test 20023 11x.
-9. Verify exact wallet deductions, rarity presentation, duplicate/Hacking Crystal behavior, and that local characters remain unchanged.
-10. Save the JSONL capture; do not delete the journal.
-11. Update this file with the real device result.
-12. Then continue historical banners one family at a time.
-13. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
+5. Confirm the correct 20023 Water ALO artwork appears.
+6. Test 20023 single draw first.
+7. If single succeeds, test 20023 11x.
+8. Verify exact wallet deductions, rarity presentation, duplicate/Hacking Crystal behavior, and that local characters remain unchanged.
+9. Save the JSONL capture; do not delete the journal.
+10. Update this file with the real device result.
+11. Then continue historical banners one family at a time.
+12. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
 
 ## Do not redo
 
