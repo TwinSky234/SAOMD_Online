@@ -49,8 +49,6 @@ jobs:
           if git diff --quiet -- "$ZIP"; then
             echo "Package is already reproducible: $actual"
           else
-            git fetch origin b7a2a76c2d124c902d01f32d242c9e419b35aa08 --depth=1
-            git checkout FETCH_HEAD -- .github/workflows/backend-tests.yml
             ZIP_SHA="$actual" python - <<'PY'
           from pathlib import Path
           import os, re
@@ -68,7 +66,7 @@ jobs:
               s = s.replace(needle, add, 1)
           p.write_text(s)
           PY
-            git add "$ZIP" .github/workflows/backend-tests.yml docs/PROJECT_STATE.md
+            git add "$ZIP" docs/PROJECT_STATE.md
             git commit -m "Fix reproducible v3.3.1 overlay package"
             git push origin HEAD:codex/personal-backend
           fi
