@@ -138,10 +138,11 @@ def main(argv=None):
                 pool = c.get("pool") or []
                 if not pool:
                     raise ValueError(f"{path}: empty pool")
-                conn.executemany("""
-                    insert into saomd.banner_pool(banner_id,character_id,weight)
-                    values (%s,%s,%s)
-                """, [(bid, int(x["character_id"]), int(x["weight"])) for x in pool])
+                with conn.cursor() as cur:
+                    cur.executemany("""
+                        insert into saomd.banner_pool(banner_id,character_id,weight)
+                        values (%s,%s,%s)
+                    """, [(bid, int(x["character_id"]), int(x["weight"])) for x in pool])
 
                 # Verify the exact number of rows persisted before committing.
                 count = conn.execute(
