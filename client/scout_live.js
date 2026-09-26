@@ -27,7 +27,9 @@ globalThis.SAOMDScoutLive = (() => {
     function refresh(api){
       const result=request('init',{capture:state.capture(api)});
       balance(api,result.balance);ready=true;
-      send({event:'scout-live-connected',balance:result.balance,poolCount:result.poolCount});
+      send({event:'scout-live-connected',balance:result.balance,poolCount:result.poolCount,
+        syncedCharacters:result.syncedCharacters,addedCharacters:result.addedCharacters,
+        serverInventoryCount:result.serverInventoryCount});
     }
     function event(api,items,wallet,banner,countType,success){
       const owner=items.length ? records.parse(items) : null;

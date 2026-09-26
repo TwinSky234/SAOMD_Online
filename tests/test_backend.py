@@ -447,3 +447,35 @@ def test_player_state_sees_only_committed_wallet_and_inventory(setup,commit):
         assert after['player']['diamonds']==475
         assert len(after['inventory'])==1 and after['inventory'][0]['copies']==1
     else:assert after==before
+
+
+def local_merge(*rows):
+    return {'version':1,'build':555,'scope':'client-character-identities-and-levels',
+            'complete':True,'count':len(rows),'characters':[
+                {'id':local_id,'master_character_id':master,'level':level}
+                for local_id,master,level in rows]}
+
+
+def test_local_inventory_merge_is_idempotent_and_preserves_draw_bookkeeping(setup):
+    c,p=setup
+    baseline=local_merge((7,1,100),(8,2,80))
+    first=c.post('/v1/player-state/merge-local',json=baseline)
+    assert first.status_code==200,first.text
+    assert first.json()['added']==2 and first.json()['inventory_count']==2
+    state=c.get('/v1/player-state').json()
+    assert {r['character_id']:r['level'] for r in state['inventory']}=={1:100,2:80}
+    draw=c.post('/v1/gacha/draw',json=request(count=1,key='after-sync-001'))
+    assert draw.status_code==200,draw.text
+    assert draw.json()['results'][0]['is_new'] is False
+    copies_before={r['character_id']:r['copies'] for r in c.get('/v1/player-state').json()['inventory']}
+    repeat=c.post('/v1/player-state/merge-local',json=baseline)
+    assert repeat.status_code==200 and repeat.json()['added']==0
+    copies_after={r['character_id']:r['copies'] for r in c.get('/v1/player-state').json()['inventory']}
+    assert copies_after==copies_before
+    lower=c.post('/v1/player-state/merge-local',json=local_merge((7,1,1),(8,2,1)))
+    assert lower.status_code==200
+    assert {r['character_id']:r['level'] for r in c.get('/v1/player-state').json()['inventory']}=={1:100,2:80}
+    bad=local_merge((7,999999,100))
+    assert c.post('/v1/player-state/merge-local',json=bad).status_code==422
+    duplicate=local_merge((7,1,100),(7,2,80))
+    assert c.post('/v1/player-state/merge-local',json=duplicate).status_code==422

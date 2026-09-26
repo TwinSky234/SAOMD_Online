@@ -9,10 +9,10 @@ const integer=(v:unknown,name:string,min:number,max:number):number=>typeof v==="
 const uuid=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v:fail(422,"Invalid ID");
 const key=(v:unknown)=>{const k=str(v,"request_key",8,100);return /^[A-Za-z0-9_-]+$/.test(k)?k:fail(422,"Invalid request_key");};
 function fields(body:Record<string,unknown>,allowed:string[]){if(Object.keys(body).some(k=>!allowed.includes(k)))fail(422,"Unknown request fields");}
-async function body(req:Request){
+async function body(req:Request,maxSize=8192){
  const reader=req.body?.getReader();if(!reader)fail(422,"Missing request body");
  let size=0;const chunks:Uint8Array[]=[];
- while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>8192){await reader.cancel();fail(413,"Request too large");}chunks.push(value);}
+ while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>maxSize){await reader.cancel();fail(413,"Request too large");}chunks.push(value);}
  const data=new Uint8Array(size);let offset=0;for(const c of chunks){data.set(c,offset);offset+=c.length;}
  try{const value=JSON.parse(new TextDecoder().decode(data));if(value===null||typeof value!=="object"||Array.isArray(value))fail(422,"Object required");return value as Record<string,unknown>;}catch(e){if(e instanceof ApiError)throw e;return fail(422,"Invalid JSON");}
 }
@@ -49,6 +49,36 @@ Deno.serve(async req=>{
    return response({version:1,scope:"wallet-and-characters",complete:true,
     player:{id:first.player_id,display_name:first.display_name,diamonds:first.diamonds},
     inventory:rows.filter(r=>r.native_id!==null).map(r=>({character_id:r.character_id,native_id:r.native_id,copies:r.copies,level:r.level}))});
+  }
+  if(method==="POST"&&path==="/v1/player-state/merge-local"){
+   const b=await body(req,131072);fields(b,["version","build","scope","complete","count","characters"]);
+   if(b.version!==1||b.build!==555||b.scope!=="client-character-identities-and-levels"||b.complete!==true)fail(422,"Invalid local inventory snapshot");
+   const count=integer(b.count,"count",1,4096),raw=b.characters;
+   if(!Array.isArray(raw)||raw.length!==count)fail(422,"Invalid runtime character count");
+   const ids=new Set<number>(),masters=new Set<number>(),characters:{character_id:number,level:number}[]=[];
+   for(const value of raw){
+    if(value===null||typeof value!=="object"||Array.isArray(value))fail(422,"Invalid runtime character");
+    const row=value as Record<string,unknown>;fields(row,["id","master_character_id","level"]);
+    const id=integer(row.id,"id",1,2147483647),master=integer(row.master_character_id,"master_character_id",1,4294967295),level=integer(row.level,"level",1,1000);
+    if(ids.has(id)||masters.has(master))fail(422,"Duplicate local owned ID or character master");
+    ids.add(id);masters.add(master);characters.push({character_id:master,level});
+   }
+   const result=await sql.begin(async tx=>{
+    await tx`select id from saomd.players where id=${user} for update`;
+    const payload=tx.json(characters);
+    const missing=await tx`select incoming.character_id from jsonb_to_recordset(${payload}::jsonb) as incoming(character_id bigint,level integer)
+      left join saomd.characters c on c.id=incoming.character_id where c.id is null limit 1`;
+    if(missing.length)fail(422,"Unknown character master in local inventory");
+    const before=Number((await tx`select count(*) as n from saomd.inventory where player_id=${user}`)[0].n);
+    await tx`insert into saomd.inventory(player_id,character_id,copies,level)
+      select ${user},incoming.character_id,1,incoming.level
+      from jsonb_to_recordset(${payload}::jsonb) as incoming(character_id bigint,level integer)
+      on conflict(player_id,character_id) do update set level=greatest(saomd.inventory.level,excluded.level)`;
+    const after=Number((await tx`select count(*) as n from saomd.inventory where player_id=${user}`)[0].n);
+    return {version:1,scope:"server-character-baseline-merge",complete:true,capture_count:count,
+      added:after-before,inventory_count:after,copies_policy:"preserve-existing-or-one",level_policy:"maximum-existing-or-local"};
+   });
+   return response(result);
   }
   if(method==="GET"&&path==="/v1/catalog/characters"){const {limit,offset}=page(url,200);return response(await sql`select * from saomd.characters order by id limit ${limit} offset ${offset}`);}
   if(method==="GET"&&path==="/v1/catalog/equipment"){const {limit,offset}=page(url,200);return response(await sql`select * from saomd.equipment order by id limit ${limit} offset ${offset}`);}

@@ -45,9 +45,28 @@ class LiveScoutBackend:
         if snapshot.get('player',{}).get('id')!=ACCOUNT: raise ValueError('Wrong backend account')
         return snapshot
 
+    def merge_local(self, capture):
+        payload={key:capture[key] for key in ('version','build','scope','complete','count','characters')}
+        result=self.request('/v1/player-state/merge-local',payload)
+        if (result.get('version')!=1 or result.get('scope')!='server-character-baseline-merge'
+            or result.get('complete') is not True or result.get('capture_count')!=capture['count']):
+            raise ValueError('Backend did not confirm the complete local character baseline')
+        return result
+
+    def validate_merged(self, capture, snapshot):
+        rows=snapshot.get('inventory')
+        if type(rows) is not list: raise ValueError('Invalid backend inventory snapshot')
+        by_master={row.get('character_id'):row for row in rows if type(row) is dict}
+        for local in capture['characters']:
+            server=by_master.get(local['master_character_id'])
+            if server is None: raise ValueError('Backend inventory is missing a local character')
+            if type(server.get('level')) is not int or server['level']<local['level']:
+                raise ValueError('Backend character level is behind the local baseline')
+
     def initialize(self, capture):
         self.validate_local(capture)
-        snapshot=self.snapshot(); plan(capture['characters'],snapshot)
+        merged=self.merge_local(capture)
+        snapshot=self.snapshot(); self.validate_merged(capture,snapshot); plan(capture['characters'],snapshot)
         banners=self.request('/v1/banners')
         if not any(b['id']==BANNER and b['active'] is True and b['cost']==25 for b in banners):
             raise ValueError('Compatible banner is unavailable')
@@ -58,7 +77,9 @@ class LiveScoutBackend:
             or any(r['weight']!=1 or r['rarity'] not in (4,5,6) for r in rows)):
             raise ValueError('Compatible banner pool changed')
         self.initialized = True
-        return {'balance':snapshot['player']['diamonds'],'poolCount':len(self.pool)}
+        return {'balance':snapshot['player']['diamonds'],'poolCount':len(self.pool),
+                'syncedCharacters':merged['capture_count'],'addedCharacters':merged['added'],
+                'serverInventoryCount':merged['inventory_count']}
 
     def draw(self, capture, count):
         if not self.initialized: raise ValueError('Initialize the live backend before drawing')

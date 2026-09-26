@@ -39,3 +39,20 @@ Host tests cover request recovery, identity validation and wallet handling. Mock
 ## v2 entry correction
 
 The first live capture reached the character-shop event repeatedly, but never reached the scene transition or backend initialization. v2 gives the preview module sole ownership of the offline-check hook, including the live wallet predicate. It also observes the earlier character-shop restriction without overriding it. First test entry only: tap the Town Scout footer once, then send the capture. Do not draw until scene entry and wallet initialization are confirmed. The hook change is locally tested, not yet verified on BlueStacks.
+
+
+## Inventory baseline sync
+
+Live Scout initialization now sends the same complete read-only build-555 character
+capture to the authenticated personal backend before enabling draw buttons. The
+server performs a merge, not a replacement: local character masters absent from
+the server are added with one ownership record, existing draw copy counts are
+preserved, and a stored level can only increase to the captured local level.
+Server-only rows are not deleted. The original Android save is never written by
+this operation.
+
+After the merge, the bridge fetches a fresh complete `/v1/player-state` snapshot
+and refuses to enable live Scout unless every captured local master is present at
+at least its captured level. Owned-ID translation still uses the existing
+master-character reconciliation map, so server `native_id` values do not need to
+equal the app's local owned IDs. Re-running initialization is idempotent.
