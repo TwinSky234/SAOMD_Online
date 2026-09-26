@@ -10,6 +10,11 @@ from tools.prepare_client555_result import prepare
 from tools.reconcile_character_ids import plan
 
 BANNER = 'personal-client555'
+STEP_UP_PILOT = {
+    'backendBannerId': 'personal-stepup-pilot-21181-v1',
+    'sourceTargetId': 21181,
+    'artFile': '21181_scout_top_s.png',
+}
 _ART = re.compile(r'^\d+_scout_top(?:_s)?\.png$')
 
 class LiveScoutBackend:
@@ -83,7 +88,37 @@ class LiveScoutBackend:
             if type(server.get('level')) is not int or server['level']<local['level']:
                 raise ValueError('Backend character level is behind the local baseline')
 
-    def historical_capabilities(self, gallery, local):
+    def _step_quote(self, backend_id, revision, local):
+        quote=self.request('/v1/banners/'+backend_id+'/step-up')
+        if type(quote) is not dict or quote.get('banner_id')!=backend_id:
+            raise ValueError('Invalid step-up quote')
+        if quote.get('available') is not True:
+            if quote.get('completed') is True:
+                return {'available':False,'completed':True}
+            raise ValueError('Step-up quote unavailable')
+        if (quote.get('revision')!=revision or type(quote.get('sequence')) is not int
+            or quote['sequence']<=0 or type(quote.get('step')) is not int or quote['step']<=0
+            or type(quote.get('cost')) is not int or quote['cost']<0
+            or quote.get('count') not in (1,11)
+            or type(quote.get('guaranteed_count')) is not int or quote['guaranteed_count']<0):
+            raise ValueError('Invalid step-up quote fields')
+        rates=quote.get('normal_rates')
+        if type(rates) is not list or not rates:
+            raise ValueError('Step-up quote has no normal pool')
+        pool=set()
+        for row in rates:
+            if (type(row) is not dict or type(row.get('character_id')) is not int
+                or row['character_id']<=0 or type(row.get('weight')) is not int
+                or row['weight']<=0):
+                raise ValueError('Invalid step-up rate row')
+            pool.add(row['character_id'])
+        if not pool<=local:
+            raise ValueError('Client lacks a step-up character')
+        return {'available':True,'completed':False,'sequence':quote['sequence'],
+                'step':quote['step'],'cost':quote['cost'],'count':quote['count'],
+                'guaranteedCount':quote['guaranteed_count'],'poolCharacterIds':pool}
+
+    def historical_capabilities(self, gallery, local, banners):
         rows=self.request('/v1/historical-banners')
         if type(rows) is not list: raise ValueError('Invalid historical capability list')
         by_identity={}
@@ -94,37 +129,63 @@ class LiveScoutBackend:
                 identity=(source,art)
                 if identity in by_identity: raise ValueError('Duplicate historical capability identity')
                 by_identity[identity]=row
+        pilot_banner=next((b for b in banners if type(b) is dict
+            and b.get('id')==STEP_UP_PILOT['backendBannerId'] and b.get('active') is True
+            and type(b.get('step_rules')) is dict),None)
         capabilities=[]
         self.historical={}
         for entry in gallery:
-            row=by_identity.get((entry['sourceTargetId'],entry['artFile']))
-            if not row or row.get('client_playable') is not True or row.get('mode')!='normal':
+            identity=(entry['sourceTargetId'],entry['artFile'])
+            row=by_identity.get(identity)
+            pilot=(identity==(STEP_UP_PILOT['sourceTargetId'],STEP_UP_PILOT['artFile'])
+                   and pilot_banner is not None)
+            if pilot:
+                row={'id':STEP_UP_PILOT['backendBannerId'],'mode':'step_up',
+                     'client_playable':True,
+                     'revision':pilot_banner['step_rules'].get('revision')}
+            if not row or row.get('client_playable') is not True:
                 continue
-            revision=row.get('revision'); options=row.get('options'); pool=row.get('pool_character_ids')
-            if type(revision) is not int or revision<=0 or type(options) is not list or type(pool) is not list:
-                raise ValueError('Invalid playable historical capability')
-            parsed_options=[]
-            for option in options:
-                if (type(option) is not dict or type(option.get('count')) is not int
-                    or option['count'] not in (1,11) or type(option.get('cost')) is not int
-                    or option['cost']<0 or option['cost']>2_147_483_647):
+            backend_id=row.get('id');revision=row.get('revision');mode=row.get('mode')
+            if type(backend_id) is not str or not backend_id or type(revision) is not int or revision<=0:
+                raise ValueError('Invalid historical backend capability identity')
+            if mode=='normal':
+                options=row.get('options');pool=row.get('pool_character_ids')
+                if type(options) is not list or type(pool) is not list:
+                    raise ValueError('Invalid playable historical capability')
+                parsed_options=[]
+                for option in options:
+                    if (type(option) is not dict or type(option.get('count')) is not int
+                        or option['count'] not in (1,11) or type(option.get('cost')) is not int
+                        or option['cost']<0 or option['cost']>2_147_483_647):
+                        continue
+                    parsed_options.append({'count':option['count'],'cost':option['cost']})
+                pool_ids=set(pool)
+                if (not parsed_options or len({o['count'] for o in parsed_options})!=len(parsed_options)
+                    or not pool_ids or any(type(x) is not int or x<=0 for x in pool_ids)
+                    or not pool_ids<=local):
                     continue
-                parsed_options.append({'count':option['count'],'cost':option['cost']})
-            pool_ids=set(pool)
-            if (not parsed_options or len({o['count'] for o in parsed_options})!=len(parsed_options)
-                or not pool_ids or any(type(x) is not int or x<=0 for x in pool_ids)
-                or not pool_ids <= local):
+                cap=dict(mode='normal',clientId=entry['clientId'],backendBannerId=backend_id,
+                         sourceTargetId=entry['sourceTargetId'],artFile=entry['artFile'],
+                         revision=revision,options=parsed_options,poolCharacterIds=pool_ids)
+                public=dict(clientId=cap['clientId'],backendBannerId=cap['backendBannerId'],
+                    sourceTargetId=cap['sourceTargetId'],artFile=cap['artFile'],
+                    mode='normal',revision=cap['revision'],options=cap['options'],
+                    poolCount=len(pool_ids))
+            elif mode=='step_up':
+                quote=self._step_quote(backend_id,revision,local)
+                cap=dict(mode='step_up',clientId=entry['clientId'],backendBannerId=backend_id,
+                         sourceTargetId=entry['sourceTargetId'],artFile=entry['artFile'],
+                         revision=revision,quote=quote,
+                         poolCharacterIds=set(quote.get('poolCharacterIds',set())))
+                public=dict(clientId=cap['clientId'],backendBannerId=cap['backendBannerId'],
+                    sourceTargetId=cap['sourceTargetId'],artFile=cap['artFile'],
+                    mode='step_up',revision=cap['revision'],stepUp={
+                        k:v for k,v in quote.items() if k!='poolCharacterIds'
+                    },poolCount=len(cap['poolCharacterIds']))
+            else:
                 continue
-            backend_id=row.get('id')
-            if type(backend_id) is not str or not backend_id:
-                raise ValueError('Invalid historical backend banner ID')
-            cap=dict(clientId=entry['clientId'],backendBannerId=backend_id,
-                     sourceTargetId=entry['sourceTargetId'],artFile=entry['artFile'],
-                     revision=revision,options=parsed_options,poolCharacterIds=pool_ids)
             self.historical[entry['clientId']]=cap
-            capabilities.append(dict(clientId=cap['clientId'],backendBannerId=cap['backendBannerId'],
-                sourceTargetId=cap['sourceTargetId'],artFile=cap['artFile'],revision=cap['revision'],
-                options=cap['options'],poolCount=len(pool_ids)))
+            capabilities.append(public)
         return capabilities
 
     def initialize(self, capture, gallery=None):
@@ -143,7 +204,7 @@ class LiveScoutBackend:
             or {r['character_id'] for r in rows}!=self.pool
             or any(r['weight']!=1 or r['rarity'] not in (4,5,6) for r in rows)):
             raise ValueError('Compatible banner pool changed')
-        capabilities=self.historical_capabilities(gallery,local)
+        capabilities=self.historical_capabilities(gallery,local,banners)
         self.initialized = True
         return {'balance':snapshot['player']['diamonds'],'poolCount':len(self.pool),
                 'syncedCharacters':merged['capture_count'],'addedCharacters':merged['added'],
@@ -153,28 +214,42 @@ class LiveScoutBackend:
     def draw(self, capture, count, historical=None):
         if not self.initialized: raise ValueError('Initialize the live backend before drawing')
         if type(count) is not int or count not in (1,11): raise ValueError('Unsupported draw count')
-        self.validate_local(capture)
+        local=self.validate_local(capture)
         backend_banner=BANNER; expected_cost=25*count; pool=self.pool; extra={}
-        client_banner=555001
+        client_banner=555001;step_mode=False
         if historical is not None:
-            if type(historical) is not dict or set(historical)!= {
-                'clientId','backendBannerId','sourceTargetId','artFile','revision','cost'}:
+            if type(historical) is not dict:
                 raise ValueError('Invalid historical draw identity')
-            cap=self.historical.get(historical['clientId'])
+            client_id=historical.get('clientId')
+            cap=self.historical.get(client_id)
             if not cap: raise ValueError('Historical banner is not enabled for this gallery')
+            common={'clientId','backendBannerId','sourceTargetId','artFile','revision','cost'}
+            expected_keys=common|({'sequence','step'} if cap['mode']=='step_up' else set())
+            if set(historical)!=expected_keys:
+                raise ValueError('Invalid historical draw identity')
             for key in ('backendBannerId','sourceTargetId','artFile','revision'):
                 if historical[key]!=cap[key]: raise ValueError('Historical banner identity changed')
-            option=next((o for o in cap['options'] if o['count']==count),None)
-            if option is None or historical['cost']!=option['cost']:
-                raise ValueError('Historical draw option changed')
-            backend_banner=cap['backendBannerId']; expected_cost=option['cost']
-            pool=cap['poolCharacterIds']; client_banner=cap['clientId']
-            extra={'rules_revision':cap['revision'],'expected_cost':expected_cost}
+            backend_banner=cap['backendBannerId'];client_banner=cap['clientId']
+            if cap['mode']=='normal':
+                option=next((o for o in cap['options'] if o['count']==count),None)
+                if option is None or historical['cost']!=option['cost']:
+                    raise ValueError('Historical draw option changed')
+                expected_cost=option['cost'];pool=cap['poolCharacterIds']
+                extra={'rules_revision':cap['revision'],'expected_cost':expected_cost}
+            else:
+                quote=cap['quote']
+                if (quote.get('available') is not True or historical['sequence']!=quote['sequence']
+                    or historical['step']!=quote['step'] or historical['cost']!=quote['cost']
+                    or count!=quote['count']):
+                    raise ValueError('Step-up quote changed')
+                expected_cost=quote['cost'];pool=cap['poolCharacterIds'];step_mode=True
+                extra={'expected_sequence':quote['sequence'],'rules_revision':cap['revision'],
+                       'expected_cost':expected_cost}
         key=self.journal.begin(ACCOUNT,self.device,backend_banner,count)
         saved=self.journal.read(key,ACCOUNT,self.device)
         if saved['prepared'] is not None:
-            current = self.snapshot()
-            if current['player']['diamonds'] != saved['prepared']['native_response']['data']['remain_resource']:
+            current=self.snapshot()
+            if current['player']['diamonds']!=saved['prepared']['native_response']['data']['remain_resource']:
                 raise ValueError('Pending result conflicts with current server wallet; reconciliation required')
             return dict(saved['prepared'],requestKey=key,replayed=True)
         response=saved['response']
@@ -196,11 +271,7 @@ class LiveScoutBackend:
             if type(rarity) is not int or rarity not in (2,3,4,5,6):
                 raise ValueError('Invalid draw rarity')
             replace_item_id=0;replace_amount=0
-            # Launch-era character duplicates are presented by the native Scout UI
-            # as Holy Hacking Crystal conversions, not as a second character card.
-            # Keep this scoped to verified historical 2-4 star results until later
-            # eras' replacement-item contracts are independently recovered.
-            if historical is not None and result.get('is_new') is False and rarity in (2,3,4):
+            if historical is not None and not step_mode and result.get('is_new') is False and rarity in (2,3,4):
                 replace_item_id=2003
                 replace_amount={2:1,3:2,4:50}[rarity]
             items.append(dict(master_data_id=master,user_data_id=row['native_id'],
@@ -211,6 +282,12 @@ class LiveScoutBackend:
         prepared=prepare(capture,snapshot,{'data':{'items':items,'remain_resource':response['balance']}},ACCOUNT)
         prepared.update(drawId=response['draw_id'],cost=response['cost'],
                         clientBannerId=client_banner,backendBannerId=backend_banner)
+        if step_mode:
+            cap=self.historical[client_banner]
+            next_quote=self._step_quote(backend_banner,cap['revision'],local)
+            cap['quote']=next_quote
+            cap['poolCharacterIds']=set(next_quote.get('poolCharacterIds',set()))
+            prepared['nextStepUp']={k:v for k,v in next_quote.items() if k!='poolCharacterIds'}
         self.journal.record(key,ACCOUNT,self.device,'prepared',prepared)
         return dict(prepared,requestKey=key,replayed=False)
 
