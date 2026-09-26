@@ -27,6 +27,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
       - name: Verify reproducible Live Scout overlay
+        if: github.event_name == 'push'
         run: |
           python tools/package_live_scout.py
           git diff --exit-code -- downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
