@@ -69,6 +69,39 @@ Immediate next steps:
 4. Resolve remaining reveal/UI asset issues from evidence; do not claim full visual restoration before device confirmation.
 5. Resume verified historical bulk population after mechanics are stable; keep incomplete variants disabled and ranking afterward.
 
+## Current continuation — v3.3.1 device verification / bulk population handoff (2026-09-27 Singapore)
+
+This section supersedes the earlier v3.3.1 device-verification TODOs above.
+
+Device capture:
+- `scout-stepup-v331-20260927-050458.jsonl`
+- User screenshots confirm the original Promised Sword Step-Up banner UI and native Step label render.
+- Step-Up progression was device-verified at 125 -> 250 -> 200 -> 250 -> 250 -> 250 diamonds.
+- Sequence 7 correctly remained on Step 6 at 250.
+- Step 5 delivered 6★ Sortiliena (26006), satisfying the configured 16005/26006 final-slot guarantee.
+- A 25-diamond side single was then drawn with `sequence: null` / `sideOption: true`; it did not advance the Step-Up sequence.
+- Every delivered draw reported `localCharactersUnchanged: true`.
+- Duplicate replacement rewards were emitted and persisted by the backend, including 6★ attribute replacement item rewards.
+
+Remaining visual defect:
+- The special 5★/6★ reveal still displays the gray `dummy i` placeholder.
+- The new diagnostics isolated the failure boundary: affected results report `scout-special-reveal-path` with `path: null` / `empty: true`, followed by a character texture request such as `images/character/character_16005_4.png` or `character_26006_4.png`.
+- This reveal-only defect does not block draw delivery, Step-Up progression, wallet charging, duplicate rewards or result-grid rendering. Keep it as a separate visual-restoration task.
+
+Bulk historical population milestone:
+- The live historical banners 20011, 20023 and 20033 were exported into canonical contracts under `catalog/historical_verified/`.
+- Canonical files: `20011.json`, `20023.json`, `20033.json`.
+- This makes the existing bulk compiler usable against real verified production contracts rather than an empty contract directory.
+- Continue by recovering/validating historical families in bulk. Only source-backed complete contracts become executable; partial rate-up/Step-Up variants remain view-only.
+- Do not restore banners by guessing missing rates, pools, guarantees, prices or repeat rules.
+
+Immediate next objective:
+1. Automate the full recovered Scout-art inventory into a research/population queue.
+2. Promote complete source-backed normal and Step-Up contracts into `catalog/historical_verified/` in batches.
+3. Compile validated batches through `tools/compile_historical_population.py` and populate the private backend.
+4. Keep incomplete identities visible but draw-disabled.
+5. Return to the `dummy i` special reveal after bulk Scout population is substantially complete, unless it begins affecting result delivery.
+
 ## Source locations
 
 Repository:
