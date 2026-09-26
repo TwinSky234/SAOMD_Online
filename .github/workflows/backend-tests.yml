@@ -26,6 +26,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Build verified historical Scout bulk plan
+        run: |
+          python tools/build_historical_population_queue.py
+          python tools/compile_historical_population.py
       - name: Verify reproducible Live Scout overlay
         if: github.event_name == 'push'
         run: |
