@@ -299,10 +299,13 @@
       "image_paths": [
         "images/lottery/003/20031_scout_banner.png"
       ],
-      "pool": null,
+      "pool": "historical_research/refreshing_wind_variants.json#20031",
       "rates": null,
-      "prices": null,
-      "status": "needs_original_pool",
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      },
+      "status": "identity_featured_group_verified_rate_weights_pending",
       "playable": false
     },
     {
@@ -330,10 +333,13 @@
       "image_paths": [
         "images/lottery/003/20032_scout_banner.png"
       ],
-      "pool": null,
+      "pool": "historical_research/refreshing_wind_variants.json#20032",
       "rates": null,
-      "prices": null,
-      "status": "needs_original_pool",
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      },
+      "status": "identity_featured_group_verified_rate_weights_pending",
       "playable": false
     },
     {
@@ -361,11 +367,14 @@
       "image_paths": [
         "images/lottery/003/20033_scout_banner.png"
       ],
-      "pool": null,
-      "rates": null,
-      "prices": null,
-      "status": "needs_original_pool",
-      "playable": false
+      "pool": "historical_research/refreshing_wind_variants.json#20033",
+      "rates": "4-star 4%, 3-star 25%, 2-star 71%; within 4-star new group 40%, existing group 60%",
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      },
+      "status": "playable_verified",
+      "playable": true
     },
     {
       "kind": "character",
@@ -392,10 +401,13 @@
       "image_paths": [
         "images/lottery/003/20034_scout_banner.png"
       ],
-      "pool": null,
-      "rates": null,
-      "prices": null,
-      "status": "needs_original_pool",
+      "pool": "historical_research/refreshing_wind_variants.json#20034",
+      "rates": "art advertises featured character hit rate x4; normalized pool weights pending",
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      },
+      "status": "identity_featured_character_verified_4x_normalization_pending",
       "playable": false
     },
     {
@@ -423,10 +435,13 @@
       "image_paths": [
         "images/lottery/003/20034_scout_banner.png"
       ],
-      "pool": null,
-      "rates": null,
-      "prices": null,
-      "status": "needs_original_pool",
+      "pool": "historical_research/refreshing_wind_variants.json#20035",
+      "rates": "art advertises featured character hit rate x4; normalized pool weights pending",
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      },
+      "status": "identity_featured_character_verified_4x_normalization_pending",
       "playable": false
     },
     {
@@ -454,10 +469,13 @@
       "image_paths": [
         "images/lottery/003/20034_scout_banner.png"
       ],
-      "pool": null,
-      "rates": null,
-      "prices": null,
-      "status": "needs_original_pool",
+      "pool": "historical_research/refreshing_wind_variants.json#20036",
+      "rates": "art advertises featured character hit rate x4; normalized pool weights pending",
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      },
+      "status": "identity_featured_character_verified_4x_normalization_pending",
       "playable": false
     },
     {
@@ -485,10 +503,13 @@
       "image_paths": [
         "images/lottery/003/20034_scout_banner.png"
       ],
-      "pool": null,
-      "rates": null,
-      "prices": null,
-      "status": "needs_original_pool",
+      "pool": "historical_research/refreshing_wind_variants.json#20037",
+      "rates": "art advertises featured character hit rate x4; normalized pool weights pending",
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      },
+      "status": "identity_featured_character_verified_4x_normalization_pending",
       "playable": false
     },
     {
@@ -516,10 +537,13 @@
       "image_paths": [
         "images/lottery/003/20034_scout_banner.png"
       ],
-      "pool": null,
-      "rates": null,
-      "prices": null,
-      "status": "needs_original_pool",
+      "pool": "historical_research/refreshing_wind_variants.json#20038",
+      "rates": "art advertises featured character hit rate x4; normalized pool weights pending",
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      },
+      "status": "identity_featured_character_verified_4x_normalization_pending",
       "playable": false
     },
     {

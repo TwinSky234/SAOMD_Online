@@ -15,15 +15,19 @@ def test_page_one_uses_verified_early_banner_labels_without_enabling_rates():
     assert entries[4]['info']['name'] == 'ALfheim Online Reborn — Kirito & Asuna Rate-Up'
     assert entries[5]['info']['name'] == 'ALfheim Online Reborn — Silica/Lisbeth/Sinon Rate-Up'
     assert entries[6]['info']['name'] == 'ALfheim Online Reborn — Water ALO Characters'
+    assert entries[7]['info']['name'] == 'Refreshing Wind Bonds — Asuna & Leafa Rate-Up'
+    assert entries[8]['info']['name'] == 'Refreshing Wind Bonds — Yuuki/Silica/Lisbeth Rate-Up'
+    assert entries[10]['info']['name'] == 'Refreshing Wind Bonds — All Wind Characters'
     assert 'under verification' in entries[1]['info']['description']
     assert 'verified backend rules' in entries[6]['info']['description']
     assert entries[1]['price_list'][0]['price'] == 0
     assert entries[6]['price_list'][0]['price'] == 0
+    assert entries[10]['price_list'][0]['price'] == 0
 
 
 def test_page_one_manifest_keeps_exact_art_identity():
     manifest = page_manifest(ROOT, 1)
-    assert manifest[:7] == [
+    assert manifest[:12] == [
         {'clientId': 600000, 'sourceTargetId': 20011, 'artFile': '20011_scout_top.png'},
         {'clientId': 600001, 'sourceTargetId': 20012, 'artFile': '20012_scout_top.png'},
         {'clientId': 600002, 'sourceTargetId': 20013, 'artFile': '20013_scout_top.png'},
@@ -31,4 +35,9 @@ def test_page_one_manifest_keeps_exact_art_identity():
         {'clientId': 600004, 'sourceTargetId': 20021, 'artFile': '20021_scout_top.png'},
         {'clientId': 600005, 'sourceTargetId': 20022, 'artFile': '20022_scout_top.png'},
         {'clientId': 600006, 'sourceTargetId': 20023, 'artFile': '20023_scout_top.png'},
+        {'clientId': 600007, 'sourceTargetId': 20031, 'artFile': '20031_scout_top.png'},
+        {'clientId': 600008, 'sourceTargetId': 20032, 'artFile': '20032_scout_top.png'},
+        {'clientId': 600009, 'sourceTargetId': 20032, 'artFile': '20032_scout_top_s.png'},
+        {'clientId': 600010, 'sourceTargetId': 20033, 'artFile': '20033_scout_top.png'},
+        {'clientId': 600011, 'sourceTargetId': 20033, 'artFile': '20033_scout_top_s.png'},
     ]

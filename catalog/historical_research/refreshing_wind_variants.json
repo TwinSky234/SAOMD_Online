@@ -1,0 +1,368 @@
+{
+  "family": "爽風がつなぐ絆 / Bonds Connected by the Refreshing Wind",
+  "source_folder": "Extracted2/0_89003/images/lottery/003/",
+  "status": "base_20033_playable_verified_rateup_variants_pending",
+  "variants": [
+    {
+      "source_target_id": 20031,
+      "art_file": "20031_scout_top.png",
+      "art_sha256": "a229189e694fd34b49b6551b5eed6873712d4f8c3b415321ac43324f47c59744",
+      "title": "Refreshing Wind Bonds — Asuna & Leafa Rate-Up",
+      "artwork_claims": [
+        "Wind-element new character rates increased",
+        "Asuna and Leafa hit rate increased"
+      ],
+      "featured_four_star_ids": [
+        64002,
+        164004
+      ],
+      "featured_four_star_names": [
+        "[Gale Dancer] Asuna",
+        "[Priestess of the Winds] Leafa"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20032,
+      "art_file": "20032_scout_top.png",
+      "alternate_art_files": [
+        "20032_scout_top_s.png"
+      ],
+      "art_sha256": "b1cb0a48d19828ee7500f2ffa8939bb6b096d52a752d1de5bd997fe2477c8a17",
+      "alternate_art_sha256": [
+        "b673e0735275d5df241041fd005e21730aa95f2c36bcae59642d0007b2dd514b"
+      ],
+      "title": "Refreshing Wind Bonds — Yuuki/Silica/Lisbeth Rate-Up",
+      "artwork_claims": [
+        "Wind-element new character rates increased",
+        "Yuuki, Silica and Lisbeth hit rate increased"
+      ],
+      "featured_four_star_ids": [
+        24005,
+        84004,
+        104003
+      ],
+      "featured_four_star_names": [
+        "[Zeppu] Yuuki",
+        "[Cait Sith Cyclone] Silica",
+        "[Stormbringer] Lisbeth"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20033,
+      "art_file": "20033_scout_top.png",
+      "alternate_art_files": [
+        "20033_scout_top_s.png"
+      ],
+      "art_sha256": "edcaae9b6b95216c89e5d2972f23df88479dfdf5e4f78732e5dd76ce3df3c91c",
+      "alternate_art_sha256": [
+        "f9fc30fdba87e3f8d21450e4dab462c9fbce646c39da499723b4af4463b911be"
+      ],
+      "title": "Refreshing Wind Bonds — All Wind Characters",
+      "artwork_claims": [
+        "Wind-element new character rates increased",
+        "All wind-element characters assembled"
+      ],
+      "playable": true,
+      "status": "playable_verified",
+      "backend_banner_id": "historical-refreshing-wind-20033-v1",
+      "pool": {
+        "total_characters": 74,
+        "new_four_star_ids": [
+          64002,
+          164004,
+          24005,
+          104003,
+          84004
+        ],
+        "existing_four_star_count": 18,
+        "three_star_count": 30,
+        "two_star_count": 21,
+        "existing_four_star_ids": [
+          14001,
+          24001,
+          24002,
+          24003,
+          24004,
+          34001,
+          64001,
+          84001,
+          84002,
+          94001,
+          104001,
+          124001,
+          164001,
+          34002,
+          164002,
+          84003,
+          104002,
+          144001
+        ],
+        "three_star_ids": [
+          13001,
+          13002,
+          13003,
+          13004,
+          13005,
+          13006,
+          13007,
+          13008,
+          13009,
+          23001,
+          23002,
+          63001,
+          63002,
+          63003,
+          63004,
+          83001,
+          83002,
+          83003,
+          93001,
+          103001,
+          103002,
+          123001,
+          143001,
+          143002,
+          143003,
+          143004,
+          163001,
+          163002,
+          163003,
+          163004
+        ],
+        "two_star_ids": [
+          12001,
+          12002,
+          12003,
+          12004,
+          12005,
+          12006,
+          22001,
+          22002,
+          62001,
+          62002,
+          62003,
+          82001,
+          82002,
+          82003,
+          82004,
+          92001,
+          92002,
+          92003,
+          102001,
+          102002,
+          122001
+        ],
+        "character_ids": [
+          64002,
+          164004,
+          24005,
+          104003,
+          84004,
+          14001,
+          24001,
+          24002,
+          24003,
+          24004,
+          34001,
+          64001,
+          84001,
+          84002,
+          94001,
+          104001,
+          124001,
+          164001,
+          34002,
+          164002,
+          84003,
+          104002,
+          144001,
+          13001,
+          13002,
+          13003,
+          13004,
+          13005,
+          13006,
+          13007,
+          13008,
+          13009,
+          23001,
+          23002,
+          63001,
+          63002,
+          63003,
+          63004,
+          83001,
+          83002,
+          83003,
+          93001,
+          103001,
+          103002,
+          123001,
+          143001,
+          143002,
+          143003,
+          143004,
+          163001,
+          163002,
+          163003,
+          163004,
+          12001,
+          12002,
+          12003,
+          12004,
+          12005,
+          12006,
+          22001,
+          22002,
+          62001,
+          62002,
+          62003,
+          82001,
+          82002,
+          82003,
+          82004,
+          92001,
+          92002,
+          92003,
+          102001,
+          102002,
+          122001
+        ]
+      },
+      "rates": {
+        "four_star_total": 0.04,
+        "three_star_total": 0.25,
+        "two_star_total": 0.71,
+        "within_four_star": {
+          "new_group": 0.4,
+          "existing_group": 0.6
+        },
+        "per_character": {
+          "new_four_star": "0.32%",
+          "existing_four_star": "0.1333333333%",
+          "three_star": "0.8333333333%",
+          "two_star": "3.3809523810%"
+        },
+        "integer_weight_denominator": 105000,
+        "integer_weights": {
+          "each_new_four_star": 336,
+          "each_existing_four_star": 140,
+          "each_three_star": 875,
+          "each_two_star": 3550
+        }
+      },
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      }
+    },
+    {
+      "source_target_id": 20034,
+      "art_file": "20034_scout_top_s.png",
+      "art_sha256": "d082ea8b136b79ae1c351dd4429eb96b7218de016a64ffe0e9236b3fc5085c42",
+      "title": "Refreshing Wind Bonds — Asuna 4x Rate-Up",
+      "artwork_claims": [
+        "Asuna hit rate x4"
+      ],
+      "featured_four_star_ids": [
+        64002
+      ],
+      "featured_four_star_names": [
+        "[Gale Dancer] Asuna"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20035,
+      "art_file": "20035_scout_top_s.png",
+      "art_sha256": "9daa29b70a796e5a078c3ec9d46a2ddf0f7f490b033f691cbd0e5a65705ef51f",
+      "title": "Refreshing Wind Bonds — Lisbeth 4x Rate-Up",
+      "artwork_claims": [
+        "Lisbeth hit rate x4"
+      ],
+      "featured_four_star_ids": [
+        104003
+      ],
+      "featured_four_star_names": [
+        "[Stormbringer] Lisbeth"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20036,
+      "art_file": "20036_scout_top_s.png",
+      "art_sha256": "81ec59bb1fb164be50b17ac53153b0c2d3a525e9f9ef64e1943131c9cf53cdc0",
+      "title": "Refreshing Wind Bonds — Yuuki 4x Rate-Up",
+      "artwork_claims": [
+        "Yuuki hit rate x4"
+      ],
+      "featured_four_star_ids": [
+        24005
+      ],
+      "featured_four_star_names": [
+        "[Zeppu] Yuuki"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20037,
+      "art_file": "20037_scout_top_s.png",
+      "art_sha256": "4f00b14b7013aca798fc07d49f9933d2cfad08cb2da06113f6dd97d3aa91eefd",
+      "title": "Refreshing Wind Bonds — Leafa 4x Rate-Up",
+      "artwork_claims": [
+        "Leafa hit rate x4"
+      ],
+      "featured_four_star_ids": [
+        164004
+      ],
+      "featured_four_star_names": [
+        "[Priestess of the Winds] Leafa"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20038,
+      "art_file": "20038_scout_top_s.png",
+      "art_sha256": "3a261d6710978a3cf5ebb6cbcd6d8900ccf40f2d32950be7919becfdd5015f73",
+      "title": "Refreshing Wind Bonds — Silica 4x Rate-Up",
+      "artwork_claims": [
+        "Silica hit rate x4"
+      ],
+      "featured_four_star_ids": [
+        84004
+      ],
+      "featured_four_star_names": [
+        "[Cait Sith Cyclone] Silica"
+      ],
+      "playable": false
+    }
+  ],
+  "safety_rule": "Activate only 20033 with the verified base new-vs-existing split. Keep 20031/20032 and 20034-20038 disabled until their additional rate-up redistribution is recovered exactly.",
+  "sources": [
+    {
+      "kind": "original_asset",
+      "detail": "Directly inspected recovered 20031-20038 scout_top artwork from the user's Extracted2 archive."
+    },
+    {
+      "kind": "contemporaneous_rates",
+      "url": "https://sao-memorydefrag.gamerch.com/%E7%88%BD%E9%A2%A8%E3%81%8C%E3%81%A4%E3%81%AA%E3%81%90%E7%B5%86%E3%82%B9%E3%82%AB%E3%82%A6%E3%83%88%E9%96%8B%E5%82%AC%EF%BC%81",
+      "detail": "2016-09-30 notice: 1x 25, 11x 250; 4-star 4%, 3-star 25%, 2-star 71%; within 4-star new group 40%, existing group 60%."
+    },
+    {
+      "kind": "contemporaneous_release",
+      "url": "https://www.4gamer.net/games/347/G034798/20160930143/",
+      "detail": "2016-09-30 announcement identifies the new wind-themed heroine Scout and weapon release."
+    },
+    {
+      "kind": "historical_roster",
+      "url": "https://forum.gamer.com.tw/G2.php?bsn=30599&sn=233",
+      "detail": "Historical banner index corroborates the five new wind 4-stars and their English names."
+    },
+    {
+      "kind": "prior_verified_pool",
+      "detail": "The immediately preceding verified ALO Reborn 20023 pool supplies the 18 existing 4-stars plus unchanged 30 3-stars and 21 2-stars; the 2016 notice says the newly added characters are 4-stars."
+    }
+  ]
+}

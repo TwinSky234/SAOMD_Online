@@ -37,6 +37,46 @@ _KNOWN_ART = {
         'ALfheim Online Reborn — Water ALO Characters',
         'Verified original ALfheim Online Reborn base artwork. Draw availability is controlled separately by verified backend rules.'
     ),
+    '20031_scout_top.png': (
+        'Refreshing Wind Bonds — Asuna & Leafa Rate-Up',
+        'Original artwork says Asuna and Leafa have increased Scout rates. Exact rate-up redistribution is still under verification.'
+    ),
+    '20032_scout_top.png': (
+        'Refreshing Wind Bonds — Yuuki/Silica/Lisbeth Rate-Up',
+        'Original artwork says Yuuki, Silica and Lisbeth have increased Scout rates. Exact rate-up redistribution is still under verification.'
+    ),
+    '20032_scout_top_s.png': (
+        'Refreshing Wind Bonds — Yuuki/Silica/Lisbeth Rate-Up (Alt Layout)',
+        'Alternate original layout for the same rate-up variant; draw remains disabled until exact redistribution is verified.'
+    ),
+    '20033_scout_top.png': (
+        'Refreshing Wind Bonds — All Wind Characters',
+        'Verified original base Wind-banner artwork. Draw availability is controlled separately by verified backend rules.'
+    ),
+    '20033_scout_top_s.png': (
+        'Refreshing Wind Bonds — All Wind Characters (Alt Layout)',
+        'Alternate original layout. The verified live capability is bound to 20033_scout_top.png.'
+    ),
+    '20034_scout_top_s.png': (
+        'Refreshing Wind Bonds — Asuna 4x Rate-Up',
+        'Original artwork advertises Asuna hit rate x4; exact normalized weights are still under verification.'
+    ),
+    '20035_scout_top_s.png': (
+        'Refreshing Wind Bonds — Lisbeth 4x Rate-Up',
+        'Original artwork advertises Lisbeth hit rate x4; exact normalized weights are still under verification.'
+    ),
+    '20036_scout_top_s.png': (
+        'Refreshing Wind Bonds — Yuuki 4x Rate-Up',
+        'Original artwork advertises Yuuki hit rate x4; exact normalized weights are still under verification.'
+    ),
+    '20037_scout_top_s.png': (
+        'Refreshing Wind Bonds — Leafa 4x Rate-Up',
+        'Original artwork advertises Leafa hit rate x4; exact normalized weights are still under verification.'
+    ),
+    '20038_scout_top_s.png': (
+        'Refreshing Wind Bonds — Silica 4x Rate-Up',
+        'Original artwork advertises Silica hit rate x4; exact normalized weights are still under verification.'
+    ),
 }
 
 
