@@ -1,7 +1,5 @@
 name: Backend and converter tests
 on: [push, pull_request]
-permissions:
-  contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -28,51 +26,10 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
-      - name: Build reproducible Live Scout overlay
-        run: python tools/package_live_scout.py
-      - name: Upload rebuilt Live Scout overlay
-        uses: actions/upload-artifact@v4
-        with:
-          name: live-scout-v331-rebuilt
-          path: downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
-          retention-days: 1
-      - name: Commit corrected v3.3.1 package
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/codex/personal-backend') || (github.event_name == 'pull_request' && github.head_ref == 'codex/personal-backend' && github.event.pull_request.head.repo.full_name == github.repository)
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin codex/personal-backend --depth=1
-          git reset --hard
-          git checkout -B package-fix FETCH_HEAD
-          python tools/package_live_scout.py
-          ZIP=downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
-          actual="$(sha256sum "$ZIP" | cut -d' ' -f1)"
-          if git diff --quiet -- "$ZIP"; then
-            echo "Package is already reproducible: $actual"
-          else
-            ZIP_SHA="$actual" python - <<'PY'
-          from pathlib import Path
-          import os, re
-          p = Path("docs/PROJECT_STATE.md")
-          s = p.read_text()
-          pattern = r"(Package: downloads/SAOMD-Live-Scout-v3\.3\.1-StepUp-Fixes\.zip; SHA-256 )[0-9a-f]{64}(\.)"
-          s, n = re.subn(pattern, rf"\g<1>{os.environ['ZIP_SHA']}\2", s, count=1)
-          if n != 1:
-              raise SystemExit("v3.3.1 package SHA line not found")
-          needle = "- Removed the completed temporary CI native/base-APK extraction job. Those APKs contained no ui/lottery assets; pack1 manifest does contain ui/lottery textures and layouts."
-          add = needle + "\n- Corrected the published v3.3.1 ZIP from the canonical GitHub branch bytes after the reproducibility gate exposed trailing-newline drift in retrieved source files."
-          if "trailing-newline drift in retrieved source files" not in s:
-              if needle not in s:
-                  raise SystemExit("PROJECT_STATE insertion point not found")
-              s = s.replace(needle, add, 1)
-          p.write_text(s)
-          PY
-            git add "$ZIP" docs/PROJECT_STATE.md
-            git commit -m "Fix reproducible v3.3.1 overlay package"
-            git push origin HEAD:codex/personal-backend
-          fi
       - name: Verify reproducible Live Scout overlay
-        run: git diff --exit-code -- downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
+        run: |
+          python tools/package_live_scout.py
+          git diff --exit-code -- downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
       - name: Check client probe and guarded diagnostic logic
         run: |
           node --check client/scout_probe.js
