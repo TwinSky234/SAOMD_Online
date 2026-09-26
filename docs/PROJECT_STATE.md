@@ -36,12 +36,13 @@ Completed in this continuation:
 - Deployed the already CI-tested API implementation as version 9; health returned ok.
 - Authenticated read checks confirmed wallet 5,450, v2 Step 1 / sequence 1 / 125, single option 25, 591 normal-rate entries, and a working item-inventory endpoint. No draws were submitted.
 - Packaged the current single + Step-Up bridge, native next-price refresh, duplicate reward delivery and durable journal recovery.
-- Package: downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip; SHA-256 1f217ad220afb8dc24b59031d633f464c472aef8f7b07f2fd19a59d4455a5704. Rebuild with python tools/package_live_scout.py; CI verifies byte-for-byte reproducibility.
+- Package: downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip; SHA-256 10571cdcf12be208abee9dada3bb11076d0973d8cacada0e82be3d8823df1638. Rebuild with python tools/package_live_scout.py; CI verifies byte-for-byte reproducibility.
 - Enabled native built-in Step label via nonzero step_type; no invented external label image. Static build-555 evidence: parser c5e60c–c5e714; native renderer 113a1d4/113a210 rejects empty step_type and 113a548–113a588 renders Step{}.
 - Added read-only reveal diagnostics at the two verified special-art and texture-swap call sites. Logs are bounded, asset-path-only, and never change textures.
 - Captured the existing 591-character personal contract in catalog/step_up_pilot/promised_sword_21181_personal_v2.json, with an exact roster/rates/guarantee/repeat regression test.
 - 20 targeted Node tests passed locally, including price transition 250 → 200.
 - Removed the completed temporary CI native/base-APK extraction job. Those APKs contained no ui/lottery assets; pack1 manifest does contain ui/lottery textures and layouts.
+- Corrected the published v3.3.1 ZIP from the canonical GitHub branch bytes after the reproducibility gate exposed trailing-newline drift in retrieved source files.
 
 Current pilot identity:
 - Page 22; client ID 600253; source 21181; original 21181_scout_top_s.png.
