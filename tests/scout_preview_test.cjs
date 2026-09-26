@@ -119,3 +119,18 @@ test('historical artwork preview delivers three entries and never routes a draw'
   s.replacements.get(0xded2d8)(s.ptr(1),556204,1,2,0,0,s.ptr(0));
   assert.equal(s.events.at(-1).event,'scout-preview-draw-disabled');
 });
+
+test('live historical entry routes only when backend capability enables it', () => {
+  const runs=[];
+  const live={walletGate:()=>false,dispose(){},refresh(){},
+    decorateHistorical:entries=>entries,canDraw:id=>id===600000,
+    run(...args){runs.push(args)}};
+  const banners=[{info:{id:600000}},{info:{id:600001}}];
+  const x=setup(live,banners);
+  x.replacements.get(0xdecce0)(x.ptr(1),105);
+  x.replacements.get(0xded2d8)(x.ptr(1),600000,1,2,0,0,x.ptr(0));
+  assert.equal(runs.length,1);
+  x.replacements.get(0xded2d8)(x.ptr(1),600001,1,2,0,0,x.ptr(0));
+  assert.equal(runs.length,1);
+  assert.equal(x.events.at(-1).reason,'historical-not-verified');
+});
