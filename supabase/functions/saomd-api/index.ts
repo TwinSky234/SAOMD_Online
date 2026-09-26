@@ -106,15 +106,15 @@ Deno.serve(async req=>{
   if(method==="GET"&&match){const {limit,offset}=page(url,50,20);return response(await sql`select collection,ordinal,record_key,payload from saomd.master_records where source_name=${decodeURIComponent(match[1])} order by collection,ordinal limit ${limit} offset ${offset}`);}
   if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) order by id`);
   if(method==="GET"&&path==="/v1/historical-banners"){
-   const banners=await sql`select id,name,historical_source_id,historical_art_file,draw_options,step_rules
-    from saomd.banners where provenance='historical_verified' and active
+   const banners=await sql`select id,name,provenance,historical_source_id,historical_art_file,draw_options,step_rules
+    from saomd.banners where provenance in ('historical_verified','personal_standard_fallback') and active
     and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) order by id`;
    const out:any[]=[];
    for(const banner of banners){
     const pool=await sql`select p.character_id,p.weight,c.rarity from saomd.banner_pool p
       join saomd.characters c on c.id=p.character_id where p.banner_id=${banner.id} order by p.character_id`;
     if(!pool.length){
-     out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+     out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
       art_file:banner.historical_art_file,mode:"invalid",client_playable:false,reason:"empty-pool",
       pool_character_ids:[]});
      continue;
@@ -122,11 +122,11 @@ Deno.serve(async req=>{
     if(banner.draw_options){
      try{
       const rules=normalRules(banner.draw_options);
-      out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+      out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
        art_file:banner.historical_art_file,mode:"normal",client_playable:true,revision:rules.revision,
        options:rules.options,sources:rules.sources,pool_character_ids:pool.map(r=>r.character_id)});
      }catch{
-      out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+      out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
        art_file:banner.historical_art_file,mode:"invalid",client_playable:false,reason:"invalid-normal-rules",
        pool_character_ids:pool.map(r=>r.character_id)});
      }
@@ -134,12 +134,12 @@ Deno.serve(async req=>{
      try{
       const first=stepPlan(banner.step_rules,0,pool);
       if(!first)throw Error("empty step-up sequence");
-      out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+      out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
        art_file:banner.historical_art_file,mode:"step_up",client_playable:true,
        revision:first.revision,sources:banner.step_rules?.sources??[],
        pool_character_ids:pool.map(r=>r.character_id)});
      }catch{
-      out.push({id:banner.id,name:banner.name,source_target_id:banner.historical_source_id,
+      out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
        art_file:banner.historical_art_file,mode:"invalid",client_playable:false,
        reason:"invalid-step-up-rules",pool_character_ids:pool.map(r=>r.character_id)});
      }
@@ -213,12 +213,12 @@ Deno.serve(async req=>{
       cost=stepPlanValue.cost;
      }
     }else if(banner.draw_options){
-     if(banner.provenance!=="historical_verified")fail(409,"Historical banner provenance is not verified");
+     if(!["historical_verified","personal_standard_fallback"].includes(banner.provenance))fail(409,"Quoted Scout provenance is unsupported");
      let option;
      try{option=normalPlan(banner.draw_options,count);}
-     catch{fail(409,"Incomplete or invalid historical configuration; draw disabled");}
+     catch{fail(409,"Incomplete or invalid quoted Scout configuration; draw disabled");}
      if(!ruleRequest||ruleRequest.sequence!==null||ruleRequest.revision!==option.revision||ruleRequest.cost!==option.cost)
-      fail(409,"Historical quote changed; refresh before confirming");
+      fail(409,"Scout quote changed; refresh before confirming");
      cost=option.cost;
      historical={request:ruleRequest,revision:option.revision};
     }else{
