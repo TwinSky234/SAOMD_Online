@@ -11,7 +11,7 @@ from tools.reconcile_character_ids import plan
 
 BANNER = 'personal-client555'
 STEP_UP_PILOT = {
-    'backendBannerId': 'personal-stepup-pilot-21181-v1',
+    'backendBannerId': 'personal-stepup-pilot-21181-v2',
     'sourceTargetId': 21181,
     'artFile': '21181_scout_top_s.png',
 }
@@ -114,9 +114,21 @@ class LiveScoutBackend:
             pool.add(row['character_id'])
         if not pool<=local:
             raise ValueError('Client lacks a step-up character')
+        raw_sides=quote.get('side_options',[])
+        if type(raw_sides) is not list or len(raw_sides)>3:
+            raise ValueError('Invalid Step-Up side options')
+        sides=[];seen=set()
+        for option in raw_sides:
+            if (type(option) is not dict or set(option)!= {'count','cost'}
+                or type(option.get('count')) is not int or option['count'] not in (1,11)
+                or option['count'] in seen or type(option.get('cost')) is not int
+                or option['cost']<0 or option['cost']>2_147_483_647):
+                raise ValueError('Invalid Step-Up side option')
+            seen.add(option['count']);sides.append({'count':option['count'],'cost':option['cost']})
         return {'available':True,'completed':False,'sequence':quote['sequence'],
                 'step':quote['step'],'cost':quote['cost'],'count':quote['count'],
-                'guaranteedCount':quote['guaranteed_count'],'poolCharacterIds':pool}
+                'guaranteedCount':quote['guaranteed_count'],'sideOptions':sides,
+                'poolCharacterIds':pool}
 
     def historical_capabilities(self, gallery, local, banners):
         rows=self.request('/v1/historical-banners')
@@ -237,14 +249,23 @@ class LiveScoutBackend:
                 expected_cost=option['cost'];pool=cap['poolCharacterIds']
                 extra={'rules_revision':cap['revision'],'expected_cost':expected_cost}
             else:
-                quote=cap['quote']
-                if (quote.get('available') is not True or historical['sequence']!=quote['sequence']
-                    or historical['step']!=quote['step'] or historical['cost']!=quote['cost']
-                    or count!=quote['count']):
+                quote=cap['quote'];step_mode=True;pool=cap['poolCharacterIds']
+                if quote.get('available') is not True:
                     raise ValueError('Step-up quote changed')
-                expected_cost=quote['cost'];pool=cap['poolCharacterIds'];step_mode=True
-                extra={'expected_sequence':quote['sequence'],'rules_revision':cap['revision'],
-                       'expected_cost':expected_cost}
+                if count==quote['count']:
+                    if (historical['sequence']!=quote['sequence'] or historical['step']!=quote['step']
+                        or historical['cost']!=quote['cost']):
+                        raise ValueError('Step-up quote changed')
+                    expected_cost=quote['cost']
+                    extra={'expected_sequence':quote['sequence'],'rules_revision':cap['revision'],
+                           'expected_cost':expected_cost}
+                else:
+                    side=next((o for o in quote.get('sideOptions',[]) if o['count']==count),None)
+                    if (side is None or historical['sequence'] is not None or historical['step'] is not None
+                        or historical['cost']!=side['cost']):
+                        raise ValueError('Step-up side option changed')
+                    expected_cost=side['cost']
+                    extra={'rules_revision':cap['revision'],'expected_cost':expected_cost}
         key=self.journal.begin(ACCOUNT,self.device,backend_banner,count,historical)
         saved=self.journal.read(key,ACCOUNT,self.device)
         if saved['prepared'] is not None:
@@ -266,14 +287,18 @@ class LiveScoutBackend:
             if step_mode:
                 if (set(pending)!={'clientId','backendBannerId','sourceTargetId','artFile',
                                    'revision','cost','sequence','step'}
-                    or type(pending.get('sequence')) is not int or pending['sequence']<=0
-                    or type(pending.get('step')) is not int or pending['step']<=0
                     or type(pending.get('cost')) is not int or pending['cost']<0):
                     raise ValueError('Invalid pending Step-Up request')
                 expected_cost=pending['cost']
-                extra={'expected_sequence':pending['sequence'],
-                       'rules_revision':pending['revision'],
-                       'expected_cost':expected_cost}
+                if pending.get('sequence') is None and pending.get('step') is None:
+                    extra={'rules_revision':pending['revision'],'expected_cost':expected_cost}
+                elif (type(pending.get('sequence')) is int and pending['sequence']>0
+                      and type(pending.get('step')) is int and pending['step']>0):
+                    extra={'expected_sequence':pending['sequence'],
+                           'rules_revision':pending['revision'],
+                           'expected_cost':expected_cost}
+                else:
+                    raise ValueError('Invalid pending Step-Up request')
             else:
                 if (set(pending)!={'clientId','backendBannerId','sourceTargetId','artFile',
                                    'revision','cost'}
@@ -299,10 +324,28 @@ class LiveScoutBackend:
             rarity=result.get('rarity')
             if type(rarity) is not int or rarity not in (2,3,4,5,6):
                 raise ValueError('Invalid draw rarity')
-            replace_item_id=0;replace_amount=0
-            if historical is not None and not step_mode and result.get('is_new') is False and rarity in (2,3,4):
-                replace_item_id=2003
-                replace_amount={2:1,3:2,4:50}[rarity]
+            replace_item_id=result.get('replace_item_id',0)
+            replace_amount=result.get('replace_item_amount',0)
+            if (type(replace_item_id) is not int or replace_item_id<0
+                or type(replace_amount) is not int or replace_amount<0):
+                raise ValueError('Invalid duplicate replacement reward')
+            if result.get('is_new') is True and (replace_item_id or replace_amount):
+                raise ValueError('New character cannot have duplicate replacement reward')
+            if result.get('is_new') is False:
+                attribute=result.get('attribute')
+                expected=(0,0)
+                if rarity==2: expected=(2003,1)
+                elif rarity==3: expected=(2003,2)
+                elif rarity==4: expected=(2003,50)
+                elif rarity==5: expected=(2003,100)
+                elif rarity==6 and type(attribute) is int and 1<=attribute<=7:
+                    expected=(2500+attribute,100)
+                if (replace_item_id,replace_amount)!=(0,0) and (replace_item_id,replace_amount)!=expected:
+                    raise ValueError('Unexpected duplicate replacement reward')
+                if (replace_item_id,replace_amount)==(0,0) and historical is not None and rarity in (2,3,4):
+                    # Backward compatibility for an already-journaled early historical
+                    # response created before the hosted API emitted replacement fields.
+                    replace_item_id,replace_amount=expected
             items.append(dict(master_data_id=master,user_data_id=row['native_id'],
                 id=row['native_id'],master_character_id=master,level=row['level'],
                 character_replace_item_id=replace_item_id,item_type=1,amount=1,total=1,
@@ -317,6 +360,7 @@ class LiveScoutBackend:
             cap['quote']=next_quote
             cap['poolCharacterIds']=set(next_quote.get('poolCharacterIds',set()))
             prepared['nextStepUp']={k:v for k,v in next_quote.items() if k!='poolCharacterIds'}
+            prepared['stepAdvanced']='step_up' in response
         self.journal.record(key,ACCOUNT,self.device,'prepared',prepared)
         return dict(prepared,requestKey=key,replayed=False)
 
