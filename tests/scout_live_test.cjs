@@ -9,10 +9,10 @@ function setup(){
  const alloc=n=>{const p=new P(next);next+=n+32;return p},api=new P(1000);
  const local={id:7,master_character_id:36011,level:100};
  const item={id:7,user_data_id:7,master_data_id:36011,master_character_id:36011,level:100};
- const fixture={native_response:{data:{items:[item],remain_resource:9975}},requestKey:'draw-key',drawId:'result',replayed:false};
+ const fixture={native_response:{data:{items:[item],remain_resource:9975}},requestKey:'draw-key',drawId:'result',replayed:false,backendBannerId:'personal-client555'};
  const context={ptr:n=>new P(n),Memory:{alloc,allocUtf8String:s=>alloc(s.length+1)},
  recv:(type,callback)=>{receiver=callback;return {wait(){}}},
- send:e=>{events.push(e);if(e.event==='scout-live-request'){requests.push(e);receiver({ok:true,result:e.action==='init'?{balance:10000,poolCount:896}:e.action==='draw'?fixture:{acknowledged:true}})}},
+ send:e=>{events.push(e);if(e.event==='scout-live-request'){requests.push(e);receiver({ok:true,result:e.action==='init'?{balance:10000,poolCount:896,syncedCharacters:1,addedCharacters:0,serverInventoryCount:1,historicalCapabilities:context._historical||[]}:e.action==='draw'?fixture:{acknowledged:true}})}},
  SAOMDNativePlayerState:{create:()=>({capture:()=>({characters:[{...local}],gameApiDiamonds:memory.get(1000+0x620)||0})})},
  SAOMDNativeCodec:{create:()=>({})},SAOMDNativeScoutResult:{create:()=>({parse:()=>{
  const vector=alloc(24);[0,8,16].forEach(o=>vector.add(o).writePointer(new P(9000+o)));
@@ -20,8 +20,9 @@ function setup(){
  SAOMDScoutArtFix:{install:()=>({begin(){},dispose(){}})},
  Interceptor:{attach:(address,callback)=>{hooks.set(address.n,callback);return {detach(){}}}},
  NativeFunction:function(address){assert.equal(address.n,0xdd8f04);return (u,n,r,success)=>emits.push({success,balance:memory.get(r.n+0x20)})}};
+ context._historical=[];
  vm.createContext(context);vm.runInContext(source,context);
- return {live:context.SAOMDScoutLive.create(new P(0)),api,fixture,events,requests,emits,hooks,P,memory,disposed:()=>disposed};
+ return {live:context.SAOMDScoutLive.create(new P(0)),api,fixture,events,requests,emits,hooks,P,memory,context,disposed:()=>disposed};
 }
 test('live draw syncs balance, emits prepared result then acknowledges without character hydration',()=>{
  const s=setup();s.live.refresh(s.api);s.live.run(s.api,555001,1,2,0,0,0);
@@ -42,4 +43,21 @@ test('wallet offline override applies only after initialization at verified wall
  s.live.refresh(s.api);
  assert.equal(s.live.walletGate(new s.P(0x117bb1c)),true);
  assert.equal(s.live.walletGate(new s.P(0xb23908)),false);
+});
+
+test('verified historical capability decorates price and sends bound identity',()=>{
+ const s=setup();
+ s.context._historical=[{clientId:600000,backendBannerId:'hist-20011-v1',sourceTargetId:20011,
+   artFile:'20011_scout_top.png',revision:2,options:[{count:1,cost:17}],poolCount:1}];
+ s.live.refresh(s.api);
+ assert.equal(s.live.canDraw(600000),true);
+ const entry={info:{id:600000,description:'view only'},price_list:[{count_type:1,price:0}]};
+ const decorated=s.live.decorateHistorical([entry])[0];
+ assert.equal(decorated.price_list[0].price,17);
+ s.fixture.backendBannerId='hist-20011-v1';
+ s.live.run(s.api,600000,1,2,0,0,0);
+ const draw=s.requests.find(r=>r.action==='draw');
+ assert.equal(draw.historical.backendBannerId,'hist-20011-v1');
+ assert.equal(draw.historical.sourceTargetId,20011);
+ assert.equal(draw.historical.cost,17);
 });
