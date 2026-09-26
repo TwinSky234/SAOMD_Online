@@ -1,0 +1,84 @@
+{
+  "family": "ALfheim Online Reborn",
+  "source_folder": "Extracted2/0_89002/images/lottery/002/",
+  "status": "identity_and_featured_groups_verified_rates_pending",
+  "variants": [
+    {
+      "source_target_id": 20021,
+      "art_file": "20021_scout_top.png",
+      "art_sha256": "d54814eed9efb2512208ff45c49695245ccd09418ded505908948a15b6081b0e",
+      "title": "ALfheim Online Reborn — Kirito & Asuna Rate-Up",
+      "artwork_claims": [
+        "Increased Scout rates for new characters!",
+        "Increased Scout rates for Kirito and Asuna!"
+      ],
+      "featured_four_star_ids": [
+        34002,
+        164002
+      ],
+      "featured_four_star_names": [
+        "[Skill Connect] Kirito",
+        "[Undine Healer] Asuna"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20022,
+      "art_file": "20022_scout_top.png",
+      "art_sha256": "92f80544e9ca93e7d8cff0fe5611ff09a557cbec73572b456e4d562d458d36c4",
+      "title": "ALfheim Online Reborn — Silica/Lisbeth/Sinon Rate-Up",
+      "artwork_claims": [
+        "Increased Scout rates for new characters!",
+        "Increased Scout rates for Silica, Lisbeth and Sinon!"
+      ],
+      "featured_four_star_ids": [
+        84003,
+        104002,
+        144001
+      ],
+      "featured_four_star_names": [
+        "[Fairy Dragon Tamer] Silica",
+        "[Fairy Blacksmith] Lisbeth",
+        "[Cool-Headed Sniper] Sinon"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20023,
+      "art_file": "20023_scout_top.png",
+      "art_sha256": "599b9c622cd6ddd2a31fefdb3038f56148db0697d78f78fbe90b2bd0e503543",
+      "title": "ALfheim Online Reborn — Water ALO Characters",
+      "artwork_claims": [
+        "Increased Scout rates for new characters!",
+        "Effective against the event boss, featuring water-elemental ALO saga characters!"
+      ],
+      "featured_four_star_ids": [
+        34002,
+        164002,
+        84003,
+        104002,
+        144001
+      ],
+      "featured_four_star_names": [
+        "[Skill Connect] Kirito",
+        "[Undine Healer] Asuna",
+        "[Fairy Dragon Tamer] Silica",
+        "[Fairy Blacksmith] Lisbeth",
+        "[Cool-Headed Sniper] Sinon"
+      ],
+      "playable": false
+    }
+  ],
+  "safety_rule": "Do not activate these banners until the complete pool and exact rate weights are recovered.",
+  "sources": [
+    {
+      "kind": "original_asset",
+      "detail": "Directly inspected recovered 20021-20023 scout_top artwork and 20021/20022 announcement banners from the user's Extracted2 archive."
+    },
+    {
+      "kind": "historical_event_index",
+      "url": "https://sword-art-online-memory-defrag.fandom.com/wiki/Events",
+      "detail": "Lists ALfheim Online Reborn Scout and its rate-up update among the historical gachas."
+    }
+  ]
+}
