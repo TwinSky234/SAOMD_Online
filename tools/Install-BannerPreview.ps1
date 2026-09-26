@@ -9,13 +9,13 @@ $destination = '/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-pre
 if ($LASTEXITCODE -ne 0) { throw 'ADB connection failed.' }
 & $Adb -s $Serial shell mkdir -p $destination
 if ($LASTEXITCODE -ne 0) { throw 'Cannot create the app external-files preview folder.' }
-foreach ($id in @(204,179,109)) {
-    $file = Join-Path $root "catalog\banner_pilot\banner_$id.jpg"
-    $metadata = Get-Content (Join-Path $root "catalog\banner_pilot\banner_$id.json") -Raw | ConvertFrom-Json
-    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $metadata.image_sha256) {
-        throw "Image checksum mismatch: $id"
+$manifest = Get-Content (Join-Path $root 'catalog\banner_pilot\scout_top_manifest.json') -Raw | ConvertFrom-Json
+foreach ($entry in $manifest) {
+    $file = Join-Path $root ("catalog\banner_pilot\" + $entry.file)
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.sha256) {
+        throw "Image checksum mismatch: $($entry.file)"
     }
-    & $Adb -s $Serial push $file "$destination/banner_$id.jpg"
-    if ($LASTEXITCODE -ne 0) { throw "Failed to upload banner $id" }
+    & $Adb -s $Serial push $file "$destination/$($entry.file)"
+    if ($LASTEXITCODE -ne 0) { throw "Failed to upload $($entry.file)" }
 }
-Write-Host 'Three archived pictures uploaded. Run Connect-BridgeProbe.ps1 with -BannerArtPreview. Draws are disabled.'
+Write-Host 'Three original scout_top PNGs uploaded. Run Connect-BridgeProbe.ps1 with -BannerArtPreview. Draws are disabled.'

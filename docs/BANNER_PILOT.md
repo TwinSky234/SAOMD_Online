@@ -1,23 +1,23 @@
-# Three archived banner pictures: visual pilot
+# Original in-game Scout artwork preview (v4)
 
-This mode shows three distinct historical English pictures in the Scout list, with no backend token or draw submission. Artwork was retrieved from SAOMD Fanadata on 2026-09-25; attribution and SHA-256 values are in `catalog/banner_pilot/*.json`. These are archived 500x235 JPEG copies, not claimed byte-identical original pack files. All six associated character master IDs occur in the verified build-555 roster.
+The earlier pilot used announcement `scout_banner` art. v4 replaces it with the user's original `scout_top` PNGs, copied byte-for-byte from the two supplied archives. No resizing or generated images are used. Three character pages are enabled:
 
-- Defiant June Bride: Eydis [Carefree Bride] 146029; Alice [Determined Bride] 186026. Picture advertises a six-star guarantee on step 5.
-- Seeker of Arcana ~Blank Card~: Kirito [THE WORLD] 36015; Leafa [JUSTICE] 26059. Picture advertises 50% off the first eleven.
-- Catnap on a Starry Night: Tiese [Sweet Romance] 26018; Yuuki [Midnight Dream] 46002. Picture advertises 50% off the first eleven.
+| Preview ID | Artwork | Exact source file | Size |
+|---|---|---|---|
+| 556001 | Start Dash Scout (HF & LS) | 20013_scout_top.png | 680 × 850 |
+| 556091 | Through the Sunlight — Comeback | 21091_scout_top_s.png | 680 × 850 |
+| 556109 | Catnap on a Starry Night — Return | 21511_scout_top_s.png | 680 × 760 |
 
-The archive's associated-character lists are not verified full draw pools. Rates, off-banner entries, discounts and guarantees remain unimplemented. Draw requests and details are disabled in this mode. The native layout retains a 25-diamond single-button placeholder; it cannot charge. Do not interpret it as recovered pricing.
+These IDs are private preview IDs, not original lottery IDs. The newer Defiant June Bride and Seeker of Arcana pilot entries are replaced pending exact artwork matching. Catnap's supplied art is explicitly a Return variant, not proof of its original release offers. The `_s` suffix does not mean announcement art: inspected images are full portrait layouts.
 
-Extract `SAOMD-Banner-Pilot-v1.zip` over the existing helper directory. Run `tools/Install-BannerPreview.ps1 -Adb <Google adb.exe> -Serial 127.0.0.1:5575` to copy just three images to the test app's external-files directory. Then run the usual `tools/Connect-BridgeProbe.ps1` with `-BannerArtPreview` instead of `-LiveScout`. Open Scout and swipe through the banners. Send screenshots and the JSONL. No reinstall or backend token is needed; the Gadget token is still required. Keep the live journal unchanged.
+`catalog/banner_pilot/scout_top_manifest.json` records archive members, hashes and visible featured names. These names are NOT verified full draw pools. Rates, off-banner entries, historical dates, prices and guarantees are not inferred from filenames. The 25-diamond native button is a nonfunctional placeholder: drawing and details are disabled in this preview. Live personal Scout remains a separate mode.
 
-The three pack manifests were unfolded and searched for the recorded historical image paths; none of the 608 distinct Scout-related banner paths were present. They include Scout UI components but not these historical advertisement images. Banner references alone are not evidence of installed artwork.
+## Install and test
 
-This preview needs device verification for external-file access, native image layout and swiping. Local tests confirm three-entry delivery and blocked draws. The live Scout mode remains separate and continues to use the working personal pool.
+Extract `downloads/SAOMD-Scout-Top-v4.zip` over the existing helper directory, replacing its files. Run `tools/Run-BannerPreview.ps1 -Adb <Google adb.exe>`. The wrapper copies the three PNGs to the selected app's external-files folder, verifies local hashes, and starts a 120-second art preview. Defaults: test instance 127.0.0.1:5575 and Gadget token C:\SAOMD-Bridge-Build\bridge\gadget-token.txt. It does not need a backend player token or APK reinstall. Follow the launch/Enter prompt, open Scout, and swipe all three pages. Return the `scout-top-v4-*.jsonl` capture and screenshots.
 
-## v2 image-routing correction
+The native resolver fix from v2/v3 is unchanged: only these three IDs at the two verified Scout UI call sites can replace the native-owned image path. Earlier device logs confirmed PNG/JPEG path routing and accessible external files; the three new PNG layouts still need device verification.
 
-The v1 device capture delivered all three entries but the screenshot showed no images. Static native analysis established that TopLotteryUI calls the ID-based resolver at `fbc710` (returns at `115d994` and `115e0c0`). `info.button_image_path` belongs to the price-button data and does not feed this resolver. The synthetic IDs therefore resolved to nonexistent generated paths.
+## Archive inventory
 
-The v2 update clears that button-art field and maps only the three pilot IDs at those two callers to the archived JPEGs. It first tests file accessibility through the app's FileUtils, then copies the path into the native-owned return string using the native copy assignment at `b0dcfc`. Other callers and IDs remain unchanged. The capture records file availability and routing success separately. Rendering still needs a new BlueStacks screenshot.
-
-Extract `SAOMD-Banner-Pilot-v2-update.zip` over the existing v1 helper folder. It reuses the three pictures already uploaded; no APK reinstall is needed. Run the same `-BannerArtPreview` command with a new capture filename. If a file is unavailable, rerun the existing `Install-BannerPreview.ps1` and retain its output.
+The two supplied ZIPs contain 1,665 PNG entries: 546 scout_top, 257 weapon_top, 563 announcement images, and 299 other graphics. These are file counts, not distinct banners or complete historical coverage. `catalog/extracted_art_index.json` records each member, dimensions, byte count and SHA-256. `tools/index_scout_art.py` reproduces that inventory and extracts only the three selected originals for this pilot. Source ZIPs and all unselected art remain in the user's supplied archives. Weapon artwork is indexed but weapon draws are not enabled by this change.

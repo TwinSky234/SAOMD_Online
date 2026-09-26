@@ -1,0 +1,56 @@
+[
+  {
+    "preview_id": 556001,
+    "name": "Start Dash Scout",
+    "file": "20013_scout_top.png",
+    "sha256": "5169d5e255072a0c88d47930c59a016100a304311dfde7b806485077e866dd44",
+    "width": 680,
+    "height": 850,
+    "archive": "01-Extracted2-001-ownards-.zip",
+    "entry": "Extracted2/0_89001/images/lottery/001/20013_scout_top.png",
+    "featured_labels": [
+      "[MHCP-002] Strea",
+      "[Multi-Wielder] Rain",
+      "[Star Scientist] Seven",
+      "[Treasure Hunter] Philia"
+    ],
+    "membership_scope": "Visible featured characters only; not a verified full draw pool",
+    "rates": null,
+    "draws_enabled": false
+  },
+  {
+    "preview_id": 556091,
+    "name": "Through the Sunlight \u2014 Comeback",
+    "file": "21091_scout_top_s.png",
+    "sha256": "0abd25fd5fab5cfcbe0be40f9045ff33298a07c94f76810f1c0a50484837ebba",
+    "width": 680,
+    "height": 850,
+    "archive": "01-Extracted2-001-ownards-.zip",
+    "entry": "Extracted2/0_89049/images/lottery/109/21091_scout_top_s.png",
+    "featured_labels": [
+      "Kirito",
+      "Alice",
+      "Eugeo"
+    ],
+    "membership_scope": "Visible featured characters only; not a verified full draw pool",
+    "rates": null,
+    "draws_enabled": false
+  },
+  {
+    "preview_id": 556109,
+    "name": "Catnap on a Starry Night \u2014 Return",
+    "file": "21511_scout_top_s.png",
+    "sha256": "faa3ce270488d02b3db37abc5f5497c3bb1c2f1e1b34c8f7c07626f3b9c7058f",
+    "width": 680,
+    "height": 760,
+    "archive": "02-Extracted3-051-ownards-.zip",
+    "entry": "Extracted3/0_89054/images/lottery/151/21511_scout_top_s.png",
+    "featured_labels": [
+      "Yuuki",
+      "Tiese"
+    ],
+    "membership_scope": "Visible featured characters only; not a verified full draw pool",
+    "rates": null,
+    "draws_enabled": false
+  }
+]

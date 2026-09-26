@@ -1,18 +1,18 @@
-/* Three archived pictures. The large-image resolver is separate from draw-button art. */
+/* Original scout_top PNGs; prices are nonfunctional preview placeholders. */
 globalThis.SAOMDHistoricalBanners = [
   {
     "info": {
-      "id": 556204,
+      "id": 556001,
       "type": 2,
-      "name": "Defiant June Bride [Artwork preview]",
-      "description": "Archived artwork preview. Draws disabled; original rates and step rules pending verification.",
+      "name": "Start Dash Scout [Artwork preview]",
+      "description": "Original extracted in-game artwork. Draws disabled; full pools, rates and rules remain unverified.",
       "button_image_path": "",
       "opened_at": 0,
       "closed_at": 2147483647,
       "step": 0,
       "step_type": [],
       "label_image": [],
-      "preview_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/banner_204.jpg"
+      "preview_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/20013_scout_top.png"
     },
     "item": [],
     "price_list": [
@@ -28,17 +28,17 @@ globalThis.SAOMDHistoricalBanners = [
   },
   {
     "info": {
-      "id": 556179,
+      "id": 556091,
       "type": 2,
-      "name": "Seeker of Arcana ~Blank Card~ [Artwork preview]",
-      "description": "Archived artwork preview. Draws disabled; original rates and step rules pending verification.",
+      "name": "Through the Sunlight \u2014 Comeback [Artwork preview]",
+      "description": "Original extracted in-game artwork. Draws disabled; full pools, rates and rules remain unverified.",
       "button_image_path": "",
       "opened_at": 0,
       "closed_at": 2147483647,
       "step": 0,
       "step_type": [],
       "label_image": [],
-      "preview_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/banner_179.jpg"
+      "preview_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/21091_scout_top_s.png"
     },
     "item": [],
     "price_list": [
@@ -56,15 +56,15 @@ globalThis.SAOMDHistoricalBanners = [
     "info": {
       "id": 556109,
       "type": 2,
-      "name": "Catnap on a Starry Night [Artwork preview]",
-      "description": "Archived artwork preview. Draws disabled; original rates and step rules pending verification.",
+      "name": "Catnap on a Starry Night \u2014 Return [Artwork preview]",
+      "description": "Original extracted in-game artwork. Draws disabled; full pools, rates and rules remain unverified.",
       "button_image_path": "",
       "opened_at": 0,
       "closed_at": 2147483647,
       "step": 0,
       "step_type": [],
       "label_image": [],
-      "preview_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/banner_109.jpg"
+      "preview_image_path": "/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/21511_scout_top_s.png"
     },
     "item": [],
     "price_list": [
