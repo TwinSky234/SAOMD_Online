@@ -47,7 +47,9 @@ globalThis.SAOMDScoutPreview = (() => {
         try {
           if (live) live.refresh(api);
           const historical = globalThis.SAOMDHistoricalBanners || [];
-          const entries = live && historical.length ? [...historical, banner] : (historical.length ? historical : [banner]);
+          const visibleHistorical = live ? live.decorateHistorical(historical) : historical;
+          const entries = live && visibleHistorical.length ? [...visibleHistorical, banner] :
+            (visibleHistorical.length ? visibleHistorical : [banner]);
           const count = adapter.deliverList(api, requestType, entries);
           send({event: 'scout-preview-list-delivered', count, requestType});
         } catch (error) {
@@ -63,9 +65,13 @@ globalThis.SAOMDScoutPreview = (() => {
             if (bytes >= 0 && bytes % 4 === 0 && bytes <= 4096) numbersCount = bytes / 4;
           }
         } catch (_) { /* No pointer contents are logged. */ }
-        if (live && masterLotteryId !== banner.info.id) {
+        if (live && masterLotteryId !== banner.info.id && !live.canDraw(masterLotteryId)) {
+          const meta = (globalThis.SAOMDHistoricalBannerMeta || [])
+            .find(row => row.clientId === masterLotteryId);
           send({event: 'scout-preview-draw-disabled', masterLotteryId, countType,
-            route, step, other, numbersCount, reason: 'historical-art-gallery'});
+            route, step, other, numbersCount, reason: 'historical-not-verified',
+            sourceTargetId: meta ? meta.sourceTargetId : null,
+            artFile: meta ? meta.artFile : null});
           return;
         }
         if (resultPreview) {
