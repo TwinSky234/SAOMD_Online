@@ -1,7 +1,7 @@
 {
   "family": "ALfheim Online Reborn",
   "source_folder": "Extracted2/0_89002/images/lottery/002/",
-  "status": "identity_and_featured_groups_verified_rates_pending",
+  "status": "base_20023_playable_verified_rateup_variants_pending",
   "variants": [
     {
       "source_target_id": 20021,
@@ -66,10 +66,51 @@
         "[Fairy Blacksmith] Lisbeth",
         "[Cool-Headed Sniper] Sinon"
       ],
-      "playable": false
+      "playable": true,
+      "status": "playable_verified",
+      "backend_banner_id": "historical-alo-reborn-20023-v1",
+      "pool": {
+        "total_characters": 69,
+        "new_four_star_ids": [
+          34002,
+          164002,
+          84003,
+          104002,
+          144001
+        ],
+        "existing_four_star_count": 13,
+        "three_star_count": 30,
+        "two_star_count": 21
+      },
+      "rates": {
+        "four_star_total": 0.04,
+        "three_star_total": 0.25,
+        "two_star_total": 0.71,
+        "within_four_star": {
+          "new_group": 0.4,
+          "existing_group": 0.6
+        },
+        "per_character": {
+          "new_four_star": "0.32%",
+          "existing_four_star": "0.1846153846%",
+          "three_star": "0.8333333333%",
+          "two_star": "3.3809523810%"
+        },
+        "integer_weight_denominator": 1365000,
+        "integer_weights": {
+          "each_new_four_star": 4368,
+          "each_existing_four_star": 2520,
+          "each_three_star": 11375,
+          "each_two_star": 46150
+        }
+      },
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      }
     }
   ],
-  "safety_rule": "Do not activate these banners until the complete pool and exact rate weights are recovered.",
+  "safety_rule": "20023 is activated only with its verified base new-vs-existing 4-star split. Keep 20021/20022 disabled until their extra rate-up redistribution is recovered exactly.",
   "sources": [
     {
       "kind": "original_asset",
@@ -79,6 +120,16 @@
       "kind": "historical_event_index",
       "url": "https://sword-art-online-memory-defrag.fandom.com/wiki/Events",
       "detail": "Lists ALfheim Online Reborn Scout and its rate-up update among the historical gachas."
+    },
+    {
+      "kind": "contemporaneous_rates",
+      "url": "https://sao-memorydefrag.gamerch.com/%E9%96%8B%E5%82%AC%E4%B8%AD%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88",
+      "detail": "2016 ALO Reborn notice: single 25, 11x 250; 4-star 4%, 3-star 25%, 2-star 71%; within 4-star, new 40% and existing 60%."
+    },
+    {
+      "kind": "complete_early_roster",
+      "url": "https://gamefaqs.gamespot.com/boards/204771-sword-art-online-memory-defrag/74905630",
+      "detail": "Early full Scout list corroborates five ALO Reborn 4-stars plus the prior thirteen 4-stars, with the same 30 three-stars and 21 two-stars."
     }
   ]
 }
