@@ -117,7 +117,10 @@ def test_verified_historical_capability_requires_exact_gallery_identity(tmp_path
              'artFile':'20011_scout_top.png','revision':3,'cost':17}
     result=b.draw(CAPTURE,1,request)
     assert result['backendBannerId']=='hist-20011-v1'
-    assert result['native_response']['data']['items'][0]['animation_rarity']==2
+    item=result['native_response']['data']['items'][0]
+    assert item['animation_rarity']==2
+    assert item['character_replace_item_id']==2003 and item['replace_item_amount']==1
+    assert item['is_new'] is False
     assert server.bodies[-1]['rules_revision']==3 and server.bodies[-1]['expected_cost']==17
     assert server.balance==9983
     b.handle({'action':'ack','requestKey':result['requestKey']})
