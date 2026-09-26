@@ -396,7 +396,7 @@ Original artwork identifies the featured groups/characters, but the exact normal
 
 Keep these variants draw-disabled.
 
-### 20033 — BACKEND/CLIENT READY; DEVICE TEST PENDING
+### 20033 — DEVICE VERIFIED PLAYABLE
 
 Identity:
 - client gallery ID: `600010`
@@ -453,9 +453,48 @@ Repository/device safeguards:
 - host test verifies the 74-character pool is a subset of the complete 952 build-555 roster
 - only the base 20033 capability is active; rate-up variants remain view-only
 
-Important:
-- 20033 is NOT device-verified yet.
-- Do not mark it device-verified until a real BlueStacks capture confirms the capability, correct artwork, 1x/11x draw delivery, exact wallet deductions, and unchanged local roster.
+BlueStacks device capture:
+- file: `scout-wind20033-20260926-233025.jsonl`
+- helperVersion: `3.2.6`
+- startup capability exposed exactly:
+  - clientId 600010
+  - sourceTargetId 20033
+  - art `20033_scout_top.png`
+  - backend `historical-refreshing-wind-20033-v1`
+  - revision 1
+  - poolCount 74
+  - options 1x/25 and 11x/250
+- original 20033 banner file was available and image routing completed for client 600010
+- initial backend balance: 6,825
+- 1x draw succeeded:
+  - draw ID `9b02dab2-4f2d-4afc-89b6-f39feafa86cd`
+  - charged 25
+  - balance 6,800
+  - rolled 3★ [Spriggan Seeker] Philia (143003), duplicate
+- 11x draw succeeded:
+  - draw ID `190d46c9-e810-48a3-805f-ef385282f64c`
+  - charged 250
+  - balance 6,550
+  - valid pool results included two 4★ duplicates:
+    - [Gale Dancer] Asuna (64002)
+    - [Treasure Hunter] Philia (84002)
+  - remaining results were valid 2★/3★ pool members
+- both draws reported `replayed: false`
+- both draws reported `localCharactersUnchanged: true`
+- startup and later re-initialization both reported 952 synced/server inventory rows
+- later re-initialization reported the persisted 6,550 balance
+- historicalPlayableCount was 3 (20011, 20023, 20033)
+- rate-up variants remained draw-disabled because no capability was exposed for them
+
+Duplicate-presentation note:
+- all 12 rolled characters were backend duplicates
+- under the already-tested early historical duplicate mapping, these rarities correspond to Hacking Crystal replacement amounts
+- this JSONL capture does not log the per-item `character_replace_item_id` / `replace_item_amount` fields, so do not claim those individual UI fields were directly observed here
+
+Animation-art limitation observed:
+- as with 20023, the banner art itself was available/routed correctly
+- Scout animation stills used the known seven bundled story-image fallback
+- `originalScoutArtwork: false` refers to those animation stills, not to the recovered 20033 banner image
 
 ## v3.2.6 Refreshing Wind 20033 test overlay
 
@@ -503,8 +542,6 @@ Do not redo this repair unless the file regresses.
 DEVICE-VERIFIED historical banners:
 - Start Dash 20011
 - ALfheim Online Reborn 20023
-
-BACKEND/CLIENT-READY but device-pending:
 - Refreshing Wind Bonds 20033
 
 Current known presentation limitation:
@@ -513,17 +550,14 @@ Current known presentation limitation:
 
 ## Immediate next steps
 
-1. Apply the v3.2.6 Refreshing Wind overlay to the existing helper folder.
-2. Keep the existing `scout-live-journal.sqlite`.
-3. Run Live Scout with `-ArtPage 1` and a new JSONL capture.
-4. Before drawing, confirm helperVersion 3.2.6 and the 600010 / 20033 capability with poolCount 74 and prices 25/250.
-5. Confirm the original 20033 Refreshing Wind banner art appears.
-6. Test 20033 single draw first, then 11x if single succeeds.
-7. Verify exact wallet deductions, rarity/duplicate presentation, retry state, and `localCharactersUnchanged`.
-8. Save the capture and update this file with the device result.
-9. Keep 20031/20032/20034–20038 disabled until their exact extra rate-up distributions are verified.
-10. Then continue to the next historical banner family.
-11. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
+1. Treat 20033 as device-verified playable; do not redo its 1x/11x proof unless a regression appears.
+2. Keep 20031/20032/20034–20038 disabled until their exact extra rate-up distributions are verified.
+3. Continue to the next early historical family (source targets 20041/20042/20043 under lottery/004).
+4. Recover original art identity, new-character group, complete base pool, rates, prices, and any extra rate-up redistribution.
+5. Only expose a hosted capability for a variant whose complete historical contract is sufficiently verified.
+6. Keep the temporary seven-story-image Scout-animation fallback documented separately from banner-art correctness.
+7. Keep `scout-live-journal.sqlite`; never delete it merely to retry.
+8. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
 
 ## Do not redo
 
@@ -544,6 +578,7 @@ Unless evidence changes, do not repeat:
 - 20023 BlueStacks 1x/11x proof from `scout-alo20023-20260926-230651.jsonl`
 - 20033 historical base pool/rates/price reconstruction
 - 20033 live Supabase identity and 74-row weighted pool activation
+- 20033 BlueStacks 1x/11x proof from `scout-wind20033-20260926-233025.jsonl`
 
 ## Rules for future continuation
 
