@@ -95,6 +95,8 @@ test('step-up capability decorates current quote and advances after draw',()=>{
  assert.equal(draw.historical.cost,125);
  decorated=s.live.decorateHistorical([entry])[0];
  assert.equal(decorated.info.step,2);
+ assert.deepEqual(Array.from(decorated.info.step_type),[1]);
+ assert.deepEqual(Array.from(decorated.info.label_image),[]);
  assert.deepEqual(JSON.parse(JSON.stringify(decorated.price_list.map(x=>[x.count_type,x.price]))),[[1,25],[2,250]]);
  assert.deepEqual(JSON.parse(JSON.stringify(s.nativeUpdates[0])),{banner:600253,
    prices:[{count_type:1,price:25},{count_type:2,price:250}],step:2,emitsBeforeUpdate:0});

@@ -24,54 +24,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Extract original build-555 native diagnostic
-        run: |
-          git fetch origin main --depth=1
-          git show origin/main:split_config.armeabi_v7a.apk > /tmp/saomd-armv7.apk
-          git show origin/main:base.apk > /tmp/saomd-base.apk
-          git show origin/main:split_config.xxhdpi.apk > /tmp/saomd-xxhdpi.apk
-          python - <<'PY'
-          import pathlib, zipfile
-          out=pathlib.Path('/tmp/saomd-native-diag');out.mkdir()
-          with zipfile.ZipFile('/tmp/saomd-armv7.apk') as z:
-              libs=[n for n in z.namelist() if n.endswith('.so')]
-              print('native libs:', libs)
-              for name in libs:
-                  data=z.read(name)
-                  target=out/pathlib.Path(name).name
-                  target.write_bytes(data)
-                  print(target, len(data))
-          (out/'base.apk').write_bytes(pathlib.Path('/tmp/saomd-base.apk').read_bytes())
-          (out/'split_config.xxhdpi.apk').write_bytes(pathlib.Path('/tmp/saomd-xxhdpi.apk').read_bytes())
-          for label,apk in [('base','/tmp/saomd-base.apk'),('xxhdpi','/tmp/saomd-xxhdpi.apk')]:
-              with zipfile.ZipFile(apk) as z:
-                  selected=[]
-                  for name in z.namelist():
-                      low=name.lower()
-                      if ('lottery' in low or 'scout' in low) and low.endswith(('.png','.plist','.csb','.json','.atlas','.txt')):
-                          selected.append(name)
-                          target=out/'apk-ui'/label/name
-                          target.parent.mkdir(parents=True,exist_ok=True)
-                          target.write_bytes(z.read(name))
-                  print(label,'lottery/scout assets:',len(selected))
-                  for name in selected:
-                      print(label,name)
-          PY
-      - name: Upload original native diagnostic
-        uses: actions/upload-artifact@v4
-        with:
-          name: saomd-original-native-diagnostic
-          path: /tmp/saomd-native-diag/
-          retention-days: 1
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Verify reproducible Live Scout overlay
+        run: |
+          python tools/package_live_scout.py
+          git diff --exit-code -- downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
       - name: Check client probe and guarded diagnostic logic
         run: |
           node --check client/scout_probe.js
           node --check client/scout_live.js
           node --check client/scout_preview.js
           node --check client/native_lottery.js
-          node --test tests/client_probe_test.cjs tests/scout_live_test.cjs tests/scout_preview_test.cjs tests/native_lottery_test.cjs
+          node --test tests/client_probe_test.cjs tests/scout_live_test.cjs tests/scout_preview_test.cjs tests/native_lottery_test.cjs tests/scout_visual_trace_test.cjs
           node --test tests/historical_rules_test.mjs tests/step_up_test.mjs
       - name: Decode and verify the actual asset snapshot
         run: |

@@ -14,6 +14,60 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## Current continuation — v3.3.1 (2026-09-27 Singapore)
+
+This section supersedes the older v3.3.0 readiness/next-step notes below.
+
+Latest user/device report, recovered from conversation context:
+- Six-character pilot repeats too frequently.
+- 5★/6★ duplicates show no replacement crystals.
+- Result retry shows 250 while the next Step 3 banner says 200.
+- Reveal animation shows a "dummy i" placeholder.
+- Wants normal single Scout alongside Step-Up 11x and original Step-Up UI.
+
+Observed live state before this continuation:
+- v1 pilot is inactive, with four saved draws costing 825 total.
+- v2 pilot was already active with 591 characters and no saved draws.
+- Database item_inventory table already exists and denies anon/authenticated table reads.
+- API was still version 8, missing the committed side-draw/item-reward implementation.
+- Branch head 86b1672 had passing push/PR CI; published v3.3.0 ZIP was stale.
+
+Completed in this continuation:
+- Deployed the already CI-tested API implementation as version 9; health returned ok.
+- Authenticated read checks confirmed wallet 5,450, v2 Step 1 / sequence 1 / 125, single option 25, 591 normal-rate entries, and a working item-inventory endpoint. No draws were submitted.
+- Packaged the current single + Step-Up bridge, native next-price refresh, duplicate reward delivery and durable journal recovery.
+- Package: downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip; SHA-256 1f217ad220afb8dc24b59031d633f464c472aef8f7b07f2fd19a59d4455a5704. Rebuild with python tools/package_live_scout.py; CI verifies byte-for-byte reproducibility.
+- Enabled native built-in Step label via nonzero step_type; no invented external label image. Static build-555 evidence: parser c5e60c–c5e714; native renderer 113a1d4/113a210 rejects empty step_type and 113a548–113a588 renders Step{}.
+- Added read-only reveal diagnostics at the two verified special-art and texture-swap call sites. Logs are bounded, asset-path-only, and never change textures.
+- Captured the existing 591-character personal contract in catalog/step_up_pilot/promised_sword_21181_personal_v2.json, with an exact roster/rates/guarantee/repeat regression test.
+- 20 targeted Node tests passed locally, including price transition 250 → 200.
+- Removed the completed temporary CI native/base-APK extraction job. Those APKs contained no ui/lottery assets; pack1 manifest does contain ui/lottery textures and layouts.
+
+Current pilot identity:
+- Page 22; client ID 600253; source 21181; original 21181_scout_top_s.png.
+- Backend personal-stepup-pilot-21181-v2; revision 1; helper 3.3.1.
+- Personal mechanics test only: 591-character pool is NOT a historical Promised Sword pool.
+- Normal single: 25; does not advance the Step-Up sequence.
+- 11x costs: 125, 250, 200, 250, 250, 250; Step 6 repeats.
+- Synthetic normal-slot rarity totals: 2★ 65%, 3★ 25%, 4★ 4%, 5★ 3%, 6★ 3%.
+- Step 3 raises total 6★ to 4.5%; Step 6 to 6%, reducing the 2★ total accordingly.
+- Step 5 final slot guarantees one of 16005/26006. All 591 IDs are in the full 952 roster.
+- Backend duplicate rewards now persist atomically: 2★/3★/4★/5★ -> item 2003 amounts 1/2/50/100; 6★ -> attribute-specific item 2501–2507, amount 100.
+- These new credits apply to new API-v9 draws; old v1 draws have not been retroactively changed. Backend items are not yet synchronized into the Android saved item inventory.
+
+Device verification still required:
+- v3.3.1 normal single + Step-Up layout, native Step label, result retry price, replacement rewards and Step 5/6 behavior.
+- "dummy i" is NOT fixed or diagnosed conclusively. Capture scout-special-reveal-path and scout-reveal-texture-request during an affected reveal.
+- Seven story-image animation stills remain a temporary fallback; recovered scout_top banner art remains original.
+- Event rate multipliers are configuration facts; a short random sample cannot statistically verify them.
+
+Immediate next steps:
+1. Overlay downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip into the existing helper folder. Preserve scout-live-journal.sqlite and its companions.
+2. Run LiveScout ArtPage 22; test one 25-diamond single (step stays 1), then Steps 1–6 and one repeat of Step 6. Entire fresh test costs 1,650 backend diamonds.
+3. Inspect capture/screenshots for result delivery, exact quoted/debited prices, final-slot guarantee, sequence 7 staying on Step 6, duplicate reward fields, unchanged local roster, and any dummy-art trace.
+4. Resolve remaining reveal/UI asset issues from evidence; do not claim full visual restoration before device confirmation.
+5. Resume verified historical bulk population after mechanics are stable; keep incomplete variants disabled and ranking afterward.
+
 ## Source locations
 
 Repository:
@@ -74,7 +128,7 @@ Supabase:
 - region: Singapore / `ap-southeast-1`
 - status observed: active / healthy
 - Edge API: `https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api`
-- `saomd-api` deployed active at version 8 for generic Step-Up capability exposure
+- `saomd-api` deployed active at version 9 on 2026-09-27 for normal single side draws and atomic duplicate-item rewards; existing private token authentication is preserved
 - API uses the private player bearer-token hash; never expose or commit the player token.
 
 Imported master data:
@@ -525,7 +579,7 @@ Expected startup capability for 20033:
 - poolCount 74
 - 1x/25 and 11x/250
 
-## Step-Up mechanics pilot — BACKEND/CLIENT READY, DEVICE TEST PENDING
+## Initial Step-Up mechanics pilot v1 — SUPERSEDED (history retained)
 
 Pilot identity:
 - recovered original artwork: `21181_scout_top_s.png`
@@ -608,7 +662,7 @@ Current known presentation limitation:
 - verified historical draws can still use the temporary seven bundled story-image Scout-animation fallback when the original lottery animation still vector is unavailable
 - this is separate from the recovered `scout_top` banner artwork, which is routed correctly
 
-## Immediate next steps
+## Previous next steps (superseded by the current continuation below)
 
 1. Device-test the Promised Sword Step-Up mechanics pilot on Page 22 through Steps 1–6 and upload the JSONL capture.
 2. Verify exact costs/progression, Step 5 guaranteed 6★, Step 6 repeated ×2-rate mechanics, result delivery, wallet ledger and unchanged local roster.

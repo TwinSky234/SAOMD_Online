@@ -7,6 +7,8 @@ globalThis.SAOMDScoutLive = (() => {
     const emit=new NativeFunction(base.add(0xdd8f04),'void',
       ['pointer','pointer','pointer','int','int','pointer','int']);
     const art=SAOMDScoutArtFix.install(base);
+    const visualTrace=globalThis.SAOMDScoutVisualTrace?
+      SAOMDScoutVisualTrace.install(base):null;
     let ready=false,busy=false,sequence=0;
     const historical=new Map();
     const wallets=new Set([0xb1a974,0x117bb1c,0x117c9f0,0xcfe1bc,0xfe54bc,0x1137ee4,0x113b818]);
@@ -74,7 +76,11 @@ globalThis.SAOMDScoutLive = (() => {
                  'Verified historical Step-Up rule set; current backend quote shown below.'):
           'Step-Up sequence complete.';
         copy.info.step=quote.available?quote.step:0;
-        copy.info.step_type=[];
+        // Build-555 BaseLotteryUI (113a1d4) suppresses its original Step label
+        // when the first step_type value is absent/zero. Keep its native
+        // localized label: no fabricated download-only step_up picture.
+        copy.info.step_type=quote.available?[1]:[];
+        copy.info.label_image=[];
         const options=[];
         for(const option of quote.sideOptions||[]){
           options.push({consume_type:1,consume_master_item_id:0,remain_limit_count:0,
@@ -216,12 +222,17 @@ globalThis.SAOMDScoutLive = (() => {
             stepAdvanced:response.stepAdvanced===true});
         }
         art.begin(data.items.map(item=>item.master_data_id));
+        if(visualTrace)visualTrace.begin(data.items.map(item=>item.master_data_id));
         balance(api,data.remain_resource);
         event(api,data.items,data.remain_resource,banner,countType,true);
         const after=state.capture(api);
         if(JSON.stringify(before.characters)!==JSON.stringify(after.characters))
           throw Error('Local character state changed during result event');
         request('ack',{requestKey:response.requestKey});
+        send({event:'scout-duplicate-rewards-delivered',drawId:response.drawId,
+          rewards:data.items.filter(item=>item.character_replace_item_id>0).map(item=>({
+            masterId:item.master_data_id,itemId:item.character_replace_item_id,
+            amount:item.replace_item_amount})),persistence:'backend'});
         send({event:'scout-live-result-delivered',drawId:response.drawId,count,
           balance:data.remain_resource,replayed:response.replayed,
           localCharactersUnchanged:true,ownership:'backend',
@@ -237,7 +248,7 @@ globalThis.SAOMDScoutLive = (() => {
     }
     return Object.freeze({
       refresh,decorateHistorical,canDraw,run,walletGate,
-      dispose(){ready=false;historical.clear();art.dispose();}
+      dispose(){ready=false;historical.clear();art.dispose();if(visualTrace)visualTrace.dispose();}
     });
   }
   return Object.freeze({create});

@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {stepPlan,slotPool,quote} from '../supabase/functions/saomd-api/step_up.mjs';
 const pool=[{character_id:1,rarity:4},{character_id:2,rarity:6},{character_id:3,rarity:6}];
 const step=(cost, guarantee=null)=>({cost,count:11,weights:{1:90,2:5,3:5},guarantee});
@@ -23,4 +24,21 @@ test('reject unknown guarantees, missing costs, inferred pools and unsafe weight
 test('normal side option is explicit and rejects duplicate counts',()=>{
  const r=rules();assert.deepEqual(stepPlan(r,0,pool).side_options,[{count:1,cost:25}]);
  r.side_options.push({count:1,cost:10});assert.throws(()=>stepPlan(r,0,pool));
+});
+
+test('published broad pilot is roster compatible with exact costs, rarity totals and terminal repeat',()=>{
+ const contract=JSON.parse(readFileSync(new URL('../catalog/step_up_pilot/promised_sword_21181_personal_v2.json',import.meta.url)));
+ const masters=new Set(JSON.parse(readFileSync(new URL('../client/client555_roster.json',import.meta.url))).masters);
+ assert.equal(contract.historical_claim,false);assert.equal(contract.pool.length,591);
+ assert.ok(contract.pool.every(r=>masters.has(r.id)));
+ const base=contract.pool.map(r=>({...r,character_id:r.id}));
+ const plans=Array.from({length:7},(_,n)=>stepPlan(contract.step_rules,n,base));
+ assert.deepEqual(plans.map(p=>p.cost),[125,250,200,250,250,250,250]);
+ assert.deepEqual(plans.map(p=>p.step),[1,2,3,4,5,6,6]);
+ for(const [i,rate] of [[0,300000],[2,450000],[5,600000]]){
+  assert.equal(plans[i].pool.reduce((n,r)=>n+r.weight,0),10000000);
+  assert.equal(plans[i].pool.filter(r=>r.rarity===6).reduce((n,r)=>n+r.weight,0),rate);
+ }
+ assert.equal(slotPool(plans[4],9).length,591);
+ assert.deepEqual(slotPool(plans[4],10).map(r=>r.character_id),[16005,26006]);
 });

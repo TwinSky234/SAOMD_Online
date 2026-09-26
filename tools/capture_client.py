@@ -89,7 +89,7 @@ def main():
                 'scout_art_trace.js', 'scout_art_fix.js', 'scout_result_preview.js')) + '\n' + source
         if args.live_scout:
             source = '\n'.join((client / name).read_text() for name in (
-                'scout_art_fix.js', 'scout_live.js')) + '\n' + source
+                'scout_art_fix.js', 'scout_visual_trace.js', 'scout_live.js')) + '\n' + source
         if args.banner_art_preview or (args.live_scout and args.art_page is not None):
             art = (client / 'historical_banner_preview.js').read_text()
             if args.art_page is not None:
