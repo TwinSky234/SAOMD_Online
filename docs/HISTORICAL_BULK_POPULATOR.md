@@ -110,3 +110,36 @@ Report statuses:
 GitHub Actions runs this pipeline on every push/PR and uploads the outputs as the `historical-scout-population-report` artifact. This means newly completed research becomes testable automatically without manually editing the bulk SQL.
 
 The evidence gate is intentional: automation may transform explicit source-backed facts, but it never invents a missing pool, rate, price, guarantee, rate-up normalization, or Step-Up repeat rule.
+
+
+## Automatic historical web research
+
+For the complete local workflow, use:
+
+```powershell
+python .\tools\run_historical_automation.py
+```
+
+That command first runs `tools/harvest_historical_research.py --online`, then runs the contract/population pipeline.
+
+The web-research stage:
+- inventories every recovered `scout_top` source target;
+- reuses curated historical source URLs already recorded under `catalog/historical_research`;
+- automatically searches for additional public historical pages by banner ID/title;
+- fetches a bounded number of pages;
+- extracts candidate 2★/3★/4★/5★/6★ percentages, single/11x prices, Step costs and guarantee text;
+- keeps bounded evidence snippets and source URLs rather than copying full pages;
+- writes one evidence JSON per banner ID.
+
+Outputs:
+- `generated/historical_research_report.json`
+- `generated/historical_research_report.csv`
+- `generated/historical_research_evidence/<source_target_id>.json`
+
+The research report is intentionally separate from executable contracts. Internet text extraction can produce false positives, so candidate facts remain evidence until they meet the exact contract requirements. The subsequent population report shows which banners were complete enough to activate and which exact fields are still missing.
+
+For a no-network deterministic check, use:
+
+```powershell
+python .\tools\run_historical_automation.py --offline
+```
