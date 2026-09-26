@@ -21,7 +21,7 @@ export function stepPlan(rules, completed, basePool) {
   requireValue(integer(completed, 0, 2147483646), 'Invalid completed count');
   requireValue(Array.isArray(rules.steps) && rules.steps.length > 0 && rules.steps.length <= 100, 'Invalid step list');
   requireValue(rules.repeat_from === null || integer(rules.repeat_from, 1, rules.steps.length), 'Explicit repeat_from required');
-  requireValue(['personal', 'historical_verified'].includes(rules.provenance), 'Explicit provenance required');
+  requireValue(['personal', 'historical_verified', 'personal_standard_fallback'].includes(rules.provenance), 'Explicit provenance required');
   requireValue(Array.isArray(rules.sources) && rules.sources.length > 0 && rules.sources.every(s => typeof s === 'string' && s.length > 0), 'Rule sources required');
   const sides=sideOptions(rules);
   const base = new Map(basePool.map(r => [String(r.character_id), r]));
