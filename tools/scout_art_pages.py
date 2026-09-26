@@ -143,6 +143,92 @@ def _selected(root: Path, page: int):
     return selected
 
 
+
+def _all_selected(root: Path):
+    """Return one canonical recovered artwork identity per playable Scout source."""
+    rows = _rows(root)
+    # Alternate artwork recorded by historical research is presentation-only for
+    # the same source target. Keep the primary file so live mode doesn't show
+    # duplicate Scout contracts.
+    aliases = set()
+    primary = {}
+    research = root / 'catalog' / 'historical_research'
+    if research.exists():
+        for path in research.glob('*.json'):
+            raw = json.loads(path.read_text())
+            for variant in raw.get('variants', []):
+                sid = variant.get('source_target_id')
+                art = variant.get('art_file')
+                if isinstance(sid, int) and isinstance(art, str):
+                    primary[sid] = art
+                    for alt in variant.get('alternate_art_files', []):
+                        if isinstance(alt, str):
+                            aliases.add((sid, alt))
+    result = []
+    seen = set()
+    for row in rows:
+        match = _TOP.fullmatch(row['file'])
+        if not match:
+            continue
+        sid = int(match.group(1))
+        if (sid, row['file']) in aliases and primary.get(sid) != row['file']:
+            continue
+        key = (sid, row['file'])
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(row)
+    return result
+
+
+def all_entries(root: Path):
+    entries = []
+    for offset, row in enumerate(_all_selected(root)):
+        label, description = _KNOWN_ART.get(
+            row['file'],
+            (row['file'], 'Recovered original Scout artwork; gameplay rules are supplied by the hosted backend.'),
+        )
+        entries.append(dict(
+            info=dict(
+                id=600000 + offset,
+                type=2,
+                name=label,
+                description=description,
+                button_image_path='',
+                opened_at=0,
+                closed_at=2147483647,
+                step=0,
+                step_type=[],
+                label_image=[],
+                preview_image_path=row['image_path'],
+            ),
+            item=[],
+            price_list=[dict(
+                consume_type=1,
+                consume_master_item_id=0,
+                remain_limit_count=0,
+                count_type=1,
+                price=0,
+                bonus_item_id=0,
+            )],
+        ))
+    return entries
+
+
+def all_manifest(root: Path):
+    result = []
+    for offset, row in enumerate(_all_selected(root)):
+        match = _TOP.fullmatch(row['file'])
+        if not match:
+            continue
+        result.append(dict(
+            clientId=600000 + offset,
+            sourceTargetId=int(match.group(1)),
+            artFile=row['file'],
+        ))
+    return result
+
+
 def page_entries(root: Path, page: int):
     entries = []
     for offset, row in enumerate(_selected(root, page)):
