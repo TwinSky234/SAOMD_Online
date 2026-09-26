@@ -15,6 +15,18 @@ param(
     [string]$JournalFile = 'scout-live-journal.sqlite'
 )
 $ErrorActionPreference = 'Stop'
+# Always resolve the Python package from this helper's own repository root.
+# Without this, "python -m tools.capture_client" can silently import an older
+# tools package from the caller's working directory.
+$CallerRoot = (Get-Location).Path
+$HelperRoot = Split-Path -Parent $PSScriptRoot
+function Resolve-CallerPath([string]$Value) {
+    if ([IO.Path]::IsPathRooted($Value)) { return [IO.Path]::GetFullPath($Value) }
+    return [IO.Path]::GetFullPath((Join-Path $CallerRoot $Value))
+}
+$Output = Resolve-CallerPath $Output
+$JournalFile = Resolve-CallerPath $JournalFile
+if ($StopFile) { $StopFile = Resolve-CallerPath $StopFile }
 if ($ArtPage -gt 0 -and -not $LiveScout) { $BannerArtPreview = $true }
 if ($BannerArtPreview -and ($LiveScout -or $ScoutResultPreview)) { throw 'Artwork preview cannot be combined with draw modes.' }
 if ($BannerArtPreview) { $ScoutPreview = $true }
@@ -48,8 +60,14 @@ try {
     if ($ArtPage -gt 0) { $captureOptions += @('--art-page', [string]$ArtPage) }
     if ($BannerArtPreview) { $captureOptions += '--banner-art-preview' }
     if ($NativeCodecTest) { $captureOptions += '--native-codec-test' }
-    & $Python -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions
-    if ($LASTEXITCODE -ne 0) { throw 'Diagnostic connection failed; see the error above.' }
+    Write-Host "Helper root: $HelperRoot"
+    Push-Location $HelperRoot
+    try {
+        & $Python -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions
+        if ($LASTEXITCODE -ne 0) { throw 'Diagnostic connection failed; see the error above.' }
+    } finally {
+        Pop-Location
+    }
 } finally {
     if ($ScoutPreview) { & $Adb -s $Serial shell am force-stop com.bandainamcoent.saomdeu }
     & $Adb -s $Serial forward --remove tcp:27042
