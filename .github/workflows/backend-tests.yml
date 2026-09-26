@@ -41,6 +41,8 @@ jobs:
                   target=out/pathlib.Path(name).name
                   target.write_bytes(data)
                   print(target, len(data))
+          (out/'base.apk').write_bytes(pathlib.Path('/tmp/saomd-base.apk').read_bytes())
+          (out/'split_config.xxhdpi.apk').write_bytes(pathlib.Path('/tmp/saomd-xxhdpi.apk').read_bytes())
           for label,apk in [('base','/tmp/saomd-base.apk'),('xxhdpi','/tmp/saomd-xxhdpi.apk')]:
               with zipfile.ZipFile(apk) as z:
                   selected=[]
