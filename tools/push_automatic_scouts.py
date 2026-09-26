@@ -88,16 +88,28 @@ def main(argv=None):
             if not allowed or "personal_standard_fallback" not in allowed["definition"]:
                 raise RuntimeError("Backend schema is not ready for personal_standard_fallback banners")
 
+            # Read all existing historical identities once. Doing one query per
+            # banner made hosted population unnecessarily slow across the Supabase
+            # session pooler.
+            existing_rows = conn.execute("""
+                select id, provenance, historical_source_id, historical_art_file
+                from saomd.banners
+                where historical_source_id is not null
+                  and historical_art_file is not null
+            """).fetchall()
+            by_identity = {
+                (int(row["historical_source_id"]), row["historical_art_file"]): row
+                for row in existing_rows
+            }
+
+            accepted = []
+            stale_ids = set()
             for path, c in contracts:
                 bid = c["id"]
                 sid = int(c["source_target_id"])
                 art = c["art_file"]
-
-                conflict = conn.execute("""
-                    select id,provenance from saomd.banners
-                    where historical_source_id=%s and historical_art_file=%s and id<>%s
-                """, (sid, art, bid)).fetchone()
-                if conflict:
+                conflict = by_identity.get((sid, art))
+                if conflict and conflict["id"] != bid:
                     if conflict["provenance"] == "historical_verified":
                         applied.append({
                             "id": bid, "source_target_id": sid, "art_file": art,
@@ -106,63 +118,102 @@ def main(argv=None):
                         })
                         continue
                     if conflict["provenance"] == "personal_standard_fallback":
-                        # Classification can improve over time (for example normal
-                        # -> Step-Up). Replace the older automatic fallback
-                        # atomically instead of treating it as a hard conflict.
-                        old_id = conflict["id"]
-                        conn.execute("delete from saomd.banner_pool where banner_id=%s", (old_id,))
-                        conn.execute("delete from saomd.banners where id=%s", (old_id,))
+                        # Classification can improve over time (for example
+                        # normal -> Step-Up). Remove the stale automatic row in
+                        # the same transaction before inserting its replacement.
+                        stale_ids.add(conflict["id"])
                     else:
                         raise RuntimeError(
-                            f"{sid}/{art}: identity already belongs to {conflict['id']} ({conflict['provenance']})"
+                            f"{sid}/{art}: identity already belongs to "
+                            f"{conflict['id']} ({conflict['provenance']})"
                         )
 
-                draw = c.get("draw_options")
-                step = c.get("step_rules")
-                conn.execute("""
-                    insert into saomd.banners(
-                        id,name,cost,active,rules_note,step_rules,provenance,
-                        historical_source_id,historical_art_file,draw_options
-                    ) values (%s,%s,%s,true,%s,%s::jsonb,%s,%s,%s,%s::jsonb)
-                    on conflict(id) do update set
-                        name=excluded.name,
-                        cost=excluded.cost,
-                        active=true,
-                        rules_note=excluded.rules_note,
-                        step_rules=excluded.step_rules,
-                        provenance=excluded.provenance,
-                        historical_source_id=excluded.historical_source_id,
-                        historical_art_file=excluded.historical_art_file,
-                        draw_options=excluded.draw_options
-                """, (
-                    bid, c["name"], int(c["cost"]),
-                    "Automatic personal standard Scout; not a historical verification.",
-                    None if step is None else json.dumps(step, separators=(",",":")),
-                    "personal_standard_fallback", sid, art,
-                    None if draw is None else json.dumps(draw, separators=(",",":")),
-                ))
-
-                conn.execute("delete from saomd.banner_pool where banner_id=%s", (bid,))
                 pool = c.get("pool") or []
                 if not pool:
                     raise ValueError(f"{path}: empty pool")
+                accepted.append((path, c, pool))
+
+            target_ids = [c["id"] for _, c, _ in accepted]
+
+            # Clear stale automatic identities and old pool rows in set-based
+            # statements rather than issuing hundreds of round trips.
+            if stale_ids:
+                stale = sorted(stale_ids)
+                conn.execute("delete from saomd.banner_pool where banner_id = any(%s)", (stale,))
+                conn.execute("delete from saomd.banners where id = any(%s)", (stale,))
+            if target_ids:
+                conn.execute("delete from saomd.banner_pool where banner_id = any(%s)", (target_ids,))
+
+            banner_rows = []
+            for _, c, _ in accepted:
+                draw = c.get("draw_options")
+                step = c.get("step_rules")
+                banner_rows.append((
+                    c["id"], c["name"], int(c["cost"]),
+                    "Automatic personal standard Scout; not a historical verification.",
+                    None if step is None else json.dumps(step, separators=(",",":")),
+                    "personal_standard_fallback", int(c["source_target_id"]), c["art_file"],
+                    None if draw is None else json.dumps(draw, separators=(",",":")),
+                ))
+
+            if banner_rows:
                 with conn.cursor() as cur:
                     cur.executemany("""
-                        insert into saomd.banner_pool(banner_id,character_id,weight)
-                        values (%s,%s,%s)
-                    """, [(bid, int(x["character_id"]), int(x["weight"])) for x in pool])
+                        insert into saomd.banners(
+                            id,name,cost,active,rules_note,step_rules,provenance,
+                            historical_source_id,historical_art_file,draw_options
+                        ) values (%s,%s,%s,true,%s,%s::jsonb,%s,%s,%s,%s::jsonb)
+                        on conflict(id) do update set
+                            name=excluded.name,
+                            cost=excluded.cost,
+                            active=true,
+                            rules_note=excluded.rules_note,
+                            step_rules=excluded.step_rules,
+                            provenance=excluded.provenance,
+                            historical_source_id=excluded.historical_source_id,
+                            historical_art_file=excluded.historical_art_file,
+                            draw_options=excluded.draw_options
+                    """, banner_rows)
 
-                # Verify the exact number of rows persisted before committing.
-                count = conn.execute(
-                    "select count(*) as n from saomd.banner_pool where banner_id=%s", (bid,)
-                ).fetchone()["n"]
-                if int(count) != len(pool):
-                    raise RuntimeError(f"{bid}: pool verification failed")
+            # Pool population is the large part (hundreds of thousands of rows).
+            # COPY keeps this to a streaming PostgreSQL operation instead of one
+            # INSERT round trip per character per banner.
+            expected_counts = {}
+            with conn.cursor() as cur:
+                with cur.copy(
+                    "COPY saomd.banner_pool (banner_id, character_id, weight) FROM STDIN"
+                ) as copy:
+                    for _, c, pool in accepted:
+                        bid = c["id"]
+                        expected_counts[bid] = len(pool)
+                        for row in pool:
+                            copy.write_row((bid, int(row["character_id"]), int(row["weight"])))
 
+            actual_counts = {}
+            if target_ids:
+                rows = conn.execute("""
+                    select banner_id, count(*) as n
+                    from saomd.banner_pool
+                    where banner_id = any(%s)
+                    group by banner_id
+                """, (target_ids,)).fetchall()
+                actual_counts = {row["banner_id"]: int(row["n"]) for row in rows}
+
+            for path, c, pool in accepted:
+                bid = c["id"]
+                if actual_counts.get(bid) != expected_counts[bid]:
+                    raise RuntimeError(
+                        f"{bid}: pool verification failed "
+                        f"({actual_counts.get(bid)} != {expected_counts[bid]})"
+                    )
                 applied.append({
-                    "id": bid, "source_target_id": sid, "art_file": art,
-                    "mode": c["mode"], "free": bool(c.get("free")),
-                    "status": "saved_to_database", "pool_rows": len(pool),
+                    "id": bid,
+                    "source_target_id": int(c["source_target_id"]),
+                    "art_file": c["art_file"],
+                    "mode": c["mode"],
+                    "free": bool(c.get("free")),
+                    "status": "saved_to_database",
+                    "pool_rows": len(pool),
                 })
 
     args.report.parent.mkdir(parents=True, exist_ok=True)
