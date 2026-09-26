@@ -7,7 +7,7 @@ CAPTURE={'version':1,'build':555,'complete':True,'scope':'client-character-ident
 class Server:
     def __init__(self):
         self.balance=10000;self.draws={};self.posts=[];self.timeout=False;self.wrong_account=False
-        self.inventory={};self.next_native=1;self.merges=0
+        self.inventory={};self.next_native=1;self.merges=0;self.historical=[];self.bodies=[]
     def request(self,path,body=None):
         if path=='/v1/player-state/merge-local':
             self.merges+=1;before=len(self.inventory)
@@ -24,17 +24,19 @@ class Server:
                     'player':{'id':'other' if self.wrong_account else ACCOUNT,'diamonds':self.balance},
                     'inventory':[deepcopy(v) for v in sorted(self.inventory.values(),key=lambda r:r['native_id'])]}
         if path=='/v1/banners':return [{'id':BANNER,'active':True,'cost':25}]
+        if path=='/v1/historical-banners':return deepcopy(self.historical)
         if path.endswith('/rates'):return {'banner_id':BANNER,'items':[{'character_id':36011,'weight':1,'rarity':6}]}
         assert path=='/v1/gacha/draw'
-        key=body['request_key'];self.posts.append(key)
+        key=body['request_key'];self.posts.append(key);self.bodies.append(deepcopy(body))
+        banner=body['banner_id'];cost=body.get('expected_cost',25*body['count'])
         if key not in self.draws:
-            self.balance-=25*body['count']
+            self.balance-=cost
             owned=self.inventory[36011]
             results=[]
             for _ in range(body['count']):
                 owned['copies']+=1
                 results.append({'character_id':36011,'is_new':False})
-            self.draws[key]={'banner_id':BANNER,'draw_id':'draw-'+key,'cost':25*body['count'],'balance':self.balance,
+            self.draws[key]={'banner_id':banner,'draw_id':'draw-'+key,'cost':cost,'balance':self.balance,
                              'results':results}
         if self.timeout:
             self.timeout=False;raise TimeoutError('lost response after server commit')
@@ -96,3 +98,35 @@ def test_initialize_merges_complete_local_baseline_before_live_draws(tmp_path):
     snapshot=server.request('/v1/player-state')
     assert snapshot['inventory'][0]['character_id']==36011
     assert snapshot['inventory'][0]['level']==100
+
+
+def test_verified_historical_capability_requires_exact_gallery_identity(tmp_path):
+    server=Server()
+    server.historical=[{'id':'hist-20011-v1','name':'Verified pilot','source_target_id':20011,
+        'art_file':'20011_scout_top.png','mode':'normal','client_playable':True,'revision':3,
+        'options':[{'count':1,'cost':17},{'count':11,'cost':123}],
+        'pool_character_ids':[36011]}]
+    b=bridge(tmp_path/'hist.sqlite',server)
+    gallery=[{'clientId':600000,'sourceTargetId':20011,'artFile':'20011_scout_top.png'}]
+    init=b.initialize(CAPTURE,gallery)
+    cap=init['historicalCapabilities'][0]
+    assert cap['clientId']==600000 and cap['poolCount']==1
+    request={'clientId':600000,'backendBannerId':'hist-20011-v1','sourceTargetId':20011,
+             'artFile':'20011_scout_top.png','revision':3,'cost':17}
+    result=b.draw(CAPTURE,1,request)
+    assert result['backendBannerId']=='hist-20011-v1'
+    assert server.bodies[-1]['rules_revision']==3 and server.bodies[-1]['expected_cost']==17
+    assert server.balance==9983
+    b.handle({'action':'ack','requestKey':result['requestKey']})
+    with pytest.raises(ValueError):
+        b.draw(CAPTURE,1,dict(request,artFile='20012_scout_top.png'))
+
+
+def test_unverified_historical_gallery_stays_disabled(tmp_path):
+    server=Server();b=bridge(tmp_path/'unverified.sqlite',server)
+    init=b.initialize(CAPTURE,[{'clientId':600000,'sourceTargetId':20011,'artFile':'20011_scout_top.png'}])
+    assert init['historicalCapabilities']==[]
+    with pytest.raises(ValueError):
+        b.draw(CAPTURE,1,{'clientId':600000,'backendBannerId':'forged','sourceTargetId':20011,
+                          'artFile':'20011_scout_top.png','revision':1,'cost':0})
+    assert not server.posts
