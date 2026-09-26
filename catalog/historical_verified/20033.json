@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "id": "historical-refreshing-wind-20033-v1",
+  "name": "Refreshing Wind Bonds (20033)",
+  "source_target_id": 20033,
+  "art_file": "20033_scout_top.png",
+  "rules_note": "Verified base Wind Scout. 74-character pool: 5 new 4-star + 18 existing 4-star + 30 3-star + 21 2-star. Overall 4/25/71; within 4-star new/existing split 40/60. Single 25, 11x 250.",
+  "active": true,
+  "mode": "normal",
+  "sources": [
+    "original recovered art: 20033_scout_top.png",
+    "Gamerch 2016-09-30 Refreshing Wind notice: 4-star 4%, 3-star 25%, 2-star 71%; new 4-star group 40%, existing 4-star group 60%; single 25, 11x 250",
+    "4Gamer 2016-09-30 release announcement for the new Wind-character Scout",
+    "Historical roster corroboration for the five new Wind 4-stars"
+  ],
+  "pool": [
+    {
+      "character_id": 12001,
+      "weight": 3550
+    },
+    {
+      "character_id": 12002,
+      "weight": 3550
+    },
+    {
+      "character_id": 12003,
+      "weight": 3550
+    },
+    {
+      "character_id": 12004,
+      "weight": 3550
+    },
+    {
+      "character_id": 12005,
+      "weight": 3550
+    },
+    {
+      "character_id": 12006,
+      "weight": 3550
+    },
+    {
+      "character_id": 13001,
+      "weight": 875
+    },
+    {
+      "character_id": 13002,
+      "weight": 875
+    },
+    {
+      "character_id": 13003,
+      "weight": 875
+    },
+    {
+      "character_id": 13004,
+      "weight": 875
+    },
+    {
+      "character_id": 13005,
+      "weight": 875
+    },
+    {
+      "character_id": 13006,
+      "weight": 875
+    },
+    {
+      "character_id": 13007,
+      "weight": 875
+    },
+    {
+      "character_id": 13008,
+      "weight": 875
+    },
+    {
+      "character_id": 13009,
+      "weight": 875
+    },
+    {
+      "character_id": 14001,
+      "weight": 140
+    },
+    {
+      "character_id": 22001,
+      "weight": 3550
+    },
+    {
+      "character_id": 22002,
+      "weight": 3550
+    },
+    {
+      "character_id": 23001,
+      "weight": 875
+    },
+    {
+      "character_id": 23002,
+      "weight": 875
+    },
+    {
+      "character_id": 24001,
+      "weight": 140
+    },
+    {
+      "character_id": 24002,
+      "weight": 140
+    },
+    {
+      "character_id": 24003,
+      "weight": 140
+    },
+    {
+      "character_id": 24004,
+      "weight": 140
+    },
+    {
+      "character_id": 24005,
+      "weight": 336
+    },
+    {
+      "character_id": 34001,
+      "weight": 140
+    },
+    {
+      "character_id": 34002,
+      "weight": 140
+    },
+    {
+      "character_id": 62001,
+      "weight": 3550
+    },
+    {
+      "character_id": 62002,
+      "weight": 3550
+    },
+    {
+      "character_id": 62003,
+      "weight": 3550
+    },
+    {
+      "character_id": 63001,
+      "weight": 875
+    },
+    {
+      "character_id": 63002,
+      "weight": 875
+    },
+    {
+      "character_id": 63003,
+      "weight": 875
+    },
+    {
+      "character_id": 63004,
+      "weight": 875
+    },
+    {
+      "character_id": 64001,
+      "weight": 140
+    },
+    {
+      "character_id": 64002,
+      "weight": 336
+    },
+    {
+      "character_id": 82001,
+      "weight": 3550
+    },
+    {
+      "character_id": 82002,
+      "weight": 3550
+    },
+    {
+      "character_id": 82003,
+      "weight": 3550
+    },
+    {
+      "character_id": 82004,
+      "weight": 3550
+    },
+    {
+      "character_id": 83001,
+      "weight": 875
+    },
+    {
+      "character_id": 83002,
+      "weight": 875
+    },
+    {
+      "character_id": 83003,
+      "weight": 875
+    },
+    {
+      "character_id": 84001,
+      "weight": 140
+    },
+    {
+      "character_id": 84002,
+      "weight": 140
+    },
+    {
+      "character_id": 84003,
+      "weight": 140
+    },
+    {
+      "character_id": 84004,
+      "weight": 336
+    },
+    {
+      "character_id": 92001,
+      "weight": 3550
+    },
+    {
+      "character_id": 92002,
+      "weight": 3550
+    },
+    {
+      "character_id": 92003,
+      "weight": 3550
+    },
+    {
+      "character_id": 93001,
+      "weight": 875
+    },
+    {
+      "character_id": 94001,
+      "weight": 140
+    },
+    {
+      "character_id": 102001,
+      "weight": 3550
+    },
+    {
+      "character_id": 102002,
+      "weight": 3550
+    },
+    {
+      "character_id": 103001,
+      "weight": 875
+    },
+    {
+      "character_id": 103002,
+      "weight": 875
+    },
+    {
+      "character_id": 104001,
+      "weight": 140
+    },
+    {
+      "character_id": 104002,
+      "weight": 140
+    },
+    {
+      "character_id": 104003,
+      "weight": 336
+    },
+    {
+      "character_id": 122001,
+      "weight": 3550
+    },
+    {
+      "character_id": 123001,
+      "weight": 875
+    },
+    {
+      "character_id": 124001,
+      "weight": 140
+    },
+    {
+      "character_id": 143001,
+      "weight": 875
+    },
+    {
+      "character_id": 143002,
+      "weight": 875
+    },
+    {
+      "character_id": 143003,
+      "weight": 875
+    },
+    {
+      "character_id": 143004,
+      "weight": 875
+    },
+    {
+      "character_id": 144001,
+      "weight": 140
+    },
+    {
+      "character_id": 163001,
+      "weight": 875
+    },
+    {
+      "character_id": 163002,
+      "weight": 875
+    },
+    {
+      "character_id": 163003,
+      "weight": 875
+    },
+    {
+      "character_id": 163004,
+      "weight": 875
+    },
+    {
+      "character_id": 164001,
+      "weight": 140
+    },
+    {
+      "character_id": 164002,
+      "weight": 140
+    },
+    {
+      "character_id": 164004,
+      "weight": 336
+    }
+  ],
+  "draw_options": {
+    "revision": 1,
+    "options": [
+      {
+        "cost": 25,
+        "count": 1
+      },
+      {
+        "cost": 250,
+        "count": 11
+      }
+    ]
+  }
+}
