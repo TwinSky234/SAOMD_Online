@@ -8,7 +8,7 @@ globalThis.SAOMDScoutPreview = (() => {
     const playerState = globalThis.SAOMDNativePlayerState ? SAOMDNativePlayerState.create(base) : null;
     let stateAttempted = false;
     const bannerImages = globalThis.SAOMDHistoricalBannerImages ? SAOMDHistoricalBannerImages.install(base) : null;
-    const live = globalThis.SAOMDScoutLive ? SAOMDScoutLive.create(base) : null;
+    const live = globalThis.SAOMDScoutLive ? SAOMDScoutLive.create(base, adapter) : null;
     const resultPreview = live || (globalThis.SAOMDScoutResultPreview ? SAOMDScoutResultPreview.create(base) : null);
     const banner = {
       info: {id: 555001, type: 2, name: live ? 'Personal Scout' : 'Personal Scout preview',
