@@ -67,7 +67,16 @@ def evidence_for(directory: Path, source_id: int):
     return load(path)
 
 
-def detect_step_up(evidence: dict, title: str, art_file: str):
+def load_mode_overrides(path: Path):
+    if not path.exists():
+        return {}
+    raw = load(path)
+    return raw.get("entries") or {}
+
+
+def detect_step_up(evidence: dict, title: str, art_file: str, override: dict | None = None):
+    if override and override.get("mode") == "step_up":
+        return True
     merged = evidence.get("merged_candidates") or {}
     if merged.get("step_cost_candidates"):
         return True
@@ -79,7 +88,9 @@ def detect_step_up(evidence: dict, title: str, art_file: str):
     return "step-up" in hay or "step up" in hay or "stepup" in hay
 
 
-def detect_free(evidence: dict):
+def detect_free(evidence: dict, override: dict | None = None):
+    if override and override.get("mode") == "free":
+        return True
     merged = evidence.get("merged_candidates") or {}
     if merged.get("free_scout_candidates"):
         return True
@@ -190,6 +201,7 @@ def main(argv=None):
     p.add_argument("--verified", type=Path, default=ROOT/"catalog"/"historical_verified")
     p.add_argument("--research", type=Path, default=ROOT/"catalog"/"historical_research")
     p.add_argument("--evidence", type=Path, default=ROOT/"generated"/"historical_research_evidence")
+    p.add_argument("--mode-overrides", type=Path, default=ROOT/"catalog"/"scout_mode_overrides.json")
     p.add_argument("--pilot", type=Path, default=ROOT/"catalog"/"step_up_pilot"/"promised_sword_21181_personal_v2.json")
     p.add_argument("--output-dir", type=Path, default=ROOT/"generated"/"automatic_scout_contracts")
     p.add_argument("--sql", type=Path, default=ROOT/"generated"/"automatic_scout_population.sql")
@@ -198,6 +210,7 @@ def main(argv=None):
     verified = verified_identities(args.verified)
     aliases, primary, titles = research_aliases(args.research)
     pilot = load(args.pilot)
+    mode_overrides = load_mode_overrides(args.mode_overrides)
     if args.output_dir.exists():
         shutil.rmtree(args.output_dir)
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -214,8 +227,9 @@ def main(argv=None):
             continue
         evidence = evidence_for(args.evidence, sid)
         title = titles.get(sid) or f"Restored Scout {sid}"
-        free = detect_free(evidence)
-        step = detect_step_up(evidence, title, art)
+        override = mode_overrides.get(str(sid)) or {}
+        free = detect_free(evidence, override)
+        step = detect_step_up(evidence, title, art, override)
         contract = build_step(sid, art, title, pilot, free) if step else build_normal(sid, art, title, pilot, free)
         contracts.append(contract)
         path = args.output_dir / f"{sid}.json"
@@ -223,6 +237,7 @@ def main(argv=None):
         report.append({
             "source_target_id":sid,"art_file":art,"status":"automatic_standard_generated",
             "mode":contract["mode"],"free":free,"backend_banner_id":contract["id"],
+            "classification_source":"override" if override else ("research_evidence" if evidence else "default_normal"),
             "action":"ready_to_populate_and_test",
         })
 
