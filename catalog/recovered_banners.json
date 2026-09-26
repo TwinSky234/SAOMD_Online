@@ -265,11 +265,14 @@
       "image_paths": [
         "images/lottery/002/20021_scout_banner.png"
       ],
-      "pool": "five water-element ALO 4-star featured characters verified from original art; complete pool pending",
-      "rates": null,
-      "prices": null,
-      "status": "identity_featured_group_verified_pool_rates_pending",
-      "playable": false
+      "pool": "historical_research/alo_reborn_variants.json#20023",
+      "rates": "4-star 4%, 3-star 25%, 2-star 71%; within 4-star new group 40%, existing group 60%",
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      },
+      "status": "playable_verified",
+      "playable": true
     },
     {
       "kind": "character",
