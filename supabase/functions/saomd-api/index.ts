@@ -197,7 +197,7 @@ Deno.serve(async req=>{
     let stepPlanValue=null,stepSide=null,historical=null,cost:number;
     if(banner.step_rules){
      const sides=sideOptions(banner.step_rules);
-     const side=ruleRequest?.sequence===null?sides.find(o=>o.count===count):null;
+     const side=ruleRequest?.sequence===null?sides.find((o:{count:number,cost:number})=>o.count===count):null;
      if(side){
       if(!ruleRequest||ruleRequest.revision!==banner.step_rules.revision||ruleRequest.cost!==side.cost)
        fail(409,"Step-up side option changed; refresh before confirming");

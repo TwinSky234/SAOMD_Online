@@ -28,6 +28,8 @@ jobs:
         run: |
           git fetch origin main --depth=1
           git show origin/main:split_config.armeabi_v7a.apk > /tmp/saomd-armv7.apk
+          git show origin/main:base.apk > /tmp/saomd-base.apk
+          git show origin/main:split_config.xxhdpi.apk > /tmp/saomd-xxhdpi.apk
           python - <<'PY'
           import pathlib, zipfile
           out=pathlib.Path('/tmp/saomd-native-diag');out.mkdir()
@@ -39,6 +41,19 @@ jobs:
                   target=out/pathlib.Path(name).name
                   target.write_bytes(data)
                   print(target, len(data))
+          for label,apk in [('base','/tmp/saomd-base.apk'),('xxhdpi','/tmp/saomd-xxhdpi.apk')]:
+              with zipfile.ZipFile(apk) as z:
+                  selected=[]
+                  for name in z.namelist():
+                      low=name.lower()
+                      if ('lottery' in low or 'scout' in low) and low.endswith(('.png','.plist','.csb','.json','.atlas','.txt')):
+                          selected.append(name)
+                          target=out/'apk-ui'/label/name
+                          target.parent.mkdir(parents=True,exist_ok=True)
+                          target.write_bytes(z.read(name))
+                  print(label,'lottery/scout assets:',len(selected))
+                  for name in selected:
+                      print(label,name)
           PY
       - name: Upload original native diagnostic
         uses: actions/upload-artifact@v4
