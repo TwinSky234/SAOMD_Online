@@ -93,8 +93,9 @@ def main():
         if args.banner_art_preview or (args.live_scout and args.art_page is not None):
             art = (client / 'historical_banner_preview.js').read_text()
             if args.art_page is not None:
-                from tools.scout_art_pages import page_entries
+                from tools.scout_art_pages import page_entries, page_manifest
                 art += '\nglobalThis.SAOMDHistoricalBanners = ' + json.dumps(page_entries(client.parent, args.art_page)) + ';\n'
+                art += 'globalThis.SAOMDHistoricalBannerMeta = ' + json.dumps(page_manifest(client.parent, args.art_page)) + ';\n'
             source = art + '\n' + source
         script = session.create_script(source)
         count = 0
