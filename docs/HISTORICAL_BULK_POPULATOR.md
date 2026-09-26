@@ -143,3 +143,33 @@ For a no-network deterministic check, use:
 ```powershell
 python .\tools\run_historical_automation.py --offline
 ```
+
+
+## Personal standard fallback policy
+
+When exact historical rules are still missing, the personal restoration now generates a clearly labelled fallback instead of leaving the banner untestable.
+
+Precedence:
+1. `historical_verified` exact contract.
+2. Automatically recovered complete exact contract.
+3. `personal_standard_fallback` testable reconstruction.
+
+Fallback rules:
+- detected Step-Up banners reuse the device-tested v3.3.1 Step-Up mechanics;
+- other banners use the tested broad build-555 normal fallback pool/rates with 1x=25 and 11x=250;
+- when the research evidence identifies a Scout as free, every configured cost for that Scout is 0;
+- fallback rows keep recovered source-target/art identity so the original client can route to them;
+- fallback rows are never labelled `historical_verified`.
+
+Generated outputs:
+- `generated/personal_standard_fallback_report.json`
+- `generated/personal_standard_fallback_population.sql`
+- `generated/personal_standard_fallbacks/*.json`
+
+The one-command local pipeline includes this stage:
+
+```powershell
+python .\tools\run_historical_automation.py
+```
+
+If exact historical rules are recovered later, the verified contract takes precedence and the fallback for that exact source/art identity is skipped.
