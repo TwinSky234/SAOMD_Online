@@ -48,7 +48,7 @@ test('wallet offline override applies only after initialization at verified wall
 test('verified historical capability decorates price and sends bound identity',()=>{
  const s=setup();
  s.context._historical=[{clientId:600000,backendBannerId:'hist-20011-v1',sourceTargetId:20011,
-   artFile:'20011_scout_top.png',revision:2,options:[{count:1,cost:17}],poolCount:1}];
+   artFile:'20011_scout_top.png',mode:'normal',revision:2,options:[{count:1,cost:17}],poolCount:1}];
  s.live.refresh(s.api);
  assert.equal(s.live.canDraw(600000),true);
  const entry={info:{id:600000,description:'view only'},price_list:[{count_type:1,price:0}]};
@@ -60,4 +60,47 @@ test('verified historical capability decorates price and sends bound identity',(
  assert.equal(draw.historical.backendBannerId,'hist-20011-v1');
  assert.equal(draw.historical.sourceTargetId,20011);
  assert.equal(draw.historical.cost,17);
+});
+
+
+test('step-up capability decorates current quote and advances after draw',()=>{
+ const s=setup();
+ s.context._historical=[{clientId:600253,backendBannerId:'personal-stepup-pilot-21181-v1',
+   sourceTargetId:21181,artFile:'21181_scout_top_s.png',mode:'step_up',revision:7,poolCount:6,
+   stepUp:{available:true,completed:false,sequence:1,step:1,cost:125,count:11,guaranteedCount:0}}];
+ s.fixture.backendBannerId='personal-stepup-pilot-21181-v1';
+ const one={...s.fixture.native_response.data.items[0]};
+ s.fixture.native_response.data.items=Array.from({length:11},()=>({...one}));
+ s.fixture.native_response.data.remain_resource=9875;
+ s.fixture.nextStepUp={available:true,completed:false,sequence:2,step:2,cost:250,count:11,guaranteedCount:0};
+ s.live.refresh(s.api);
+ assert.equal(s.live.canDraw(600253),true);
+ const entry={info:{id:600253,description:'view only',step:0,step_type:[]},
+   price_list:[{count_type:1,price:0}]};
+ let decorated=s.live.decorateHistorical([entry])[0];
+ assert.equal(decorated.info.step,1);
+ assert.equal(decorated.price_list[0].count_type,2);
+ assert.equal(decorated.price_list[0].price,125);
+ s.live.run(s.api,600253,2,2,1,0,0);
+ const draw=s.requests.find(r=>r.action==='draw');
+ assert.equal(draw.historical.backendBannerId,'personal-stepup-pilot-21181-v1');
+ assert.equal(draw.historical.sequence,1);
+ assert.equal(draw.historical.step,1);
+ assert.equal(draw.historical.cost,125);
+ decorated=s.live.decorateHistorical([entry])[0];
+ assert.equal(decorated.info.step,2);
+ assert.equal(decorated.price_list[0].price,250);
+ assert.equal(s.events.some(e=>e.event==='scout-step-up-next-quote'),true);
+});
+
+test('step-up native step mismatch is blocked before backend draw',()=>{
+ const s=setup();
+ s.context._historical=[{clientId:600253,backendBannerId:'personal-stepup-pilot-21181-v1',
+   sourceTargetId:21181,artFile:'21181_scout_top_s.png',mode:'step_up',revision:7,poolCount:6,
+   stepUp:{available:true,completed:false,sequence:3,step:3,cost:200,count:11,guaranteedCount:0}}];
+ s.live.refresh(s.api);
+ s.live.run(s.api,600253,2,2,2,0,0);
+ assert.equal(s.requests.some(r=>r.action==='draw'),false);
+ assert.equal(s.events.at(-1).event,'scout-step-up-draw-blocked');
+ assert.equal(s.events.at(-1).reason,'step-mismatch');
 });
