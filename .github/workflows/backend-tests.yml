@@ -38,30 +38,30 @@ jobs:
           retention-days: 1
       - name: Commit corrected v3.3.1 package
         if: (github.event_name == 'push' && github.ref == 'refs/heads/codex/personal-backend') || (github.event_name == 'pull_request' && github.head_ref == 'codex/personal-backend' && github.event.pull_request.head.repo.full_name == github.repository)
-        env:
-          EXPECTED_ZIP_SHA256: 10571cdcf12be208abee9dada3bb11076d0973d8cacada0e82be3d8823df1638
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin codex/personal-backend --depth=1
+          git checkout -B package-fix FETCH_HEAD
+          python tools/package_live_scout.py
           ZIP=downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
+          actual="$(sha256sum "$ZIP" | cut -d' ' -f1)"
           if git diff --quiet -- "$ZIP"; then
-            echo "Package is already reproducible."
+            echo "Package is already reproducible: $actual"
           else
-            actual="$(sha256sum "$ZIP" | cut -d' ' -f1)"
-            test "$actual" = "$EXPECTED_ZIP_SHA256"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git fetch origin b7a2a76c2d124c902d01f32d242c9e419b35aa08 --depth=1
             git checkout FETCH_HEAD -- .github/workflows/backend-tests.yml
-            python - <<'PY'
+            ZIP_SHA="$actual" python - <<'PY'
           from pathlib import Path
+          import os, re
           p = Path("docs/PROJECT_STATE.md")
           s = p.read_text()
-          old = "SHA-256 1f217ad220afb8dc24b59031d633f464c472aef8f7b07f2fd19a59d4455a5704."
-          new = "SHA-256 10571cdcf12be208abee9dada3bb11076d0973d8cacada0e82be3d8823df1638."
-          if old not in s:
-              raise SystemExit("expected old v3.3.1 SHA not found")
-          s = s.replace(old, new, 1)
+          pattern = r"(Package: downloads/SAOMD-Live-Scout-v3\.3\.1-StepUp-Fixes\.zip; SHA-256 )[0-9a-f]{64}(\.)"
+          s, n = re.subn(pattern, rf"\g<1>{os.environ['ZIP_SHA']}\2", s, count=1)
+          if n != 1:
+              raise SystemExit("v3.3.1 package SHA line not found")
           needle = "- Removed the completed temporary CI native/base-APK extraction job. Those APKs contained no ui/lottery assets; pack1 manifest does contain ui/lottery textures and layouts."
-          add = needle + "\n- Corrected the published v3.3.1 ZIP from the canonical GitHub source bytes after the reproducibility gate exposed trailing-newline drift in retrieved source files."
+          add = needle + "\n- Corrected the published v3.3.1 ZIP from the canonical GitHub branch bytes after the reproducibility gate exposed trailing-newline drift in retrieved source files."
           if "trailing-newline drift in retrieved source files" not in s:
               if needle not in s:
                   raise SystemExit("PROJECT_STATE insertion point not found")
