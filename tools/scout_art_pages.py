@@ -145,12 +145,10 @@ def _selected(root: Path, page: int):
 
 
 def _all_selected(root: Path):
-    """Return one canonical recovered artwork identity per playable Scout source."""
+    """Return one recovered artwork identity per Scout source target."""
     rows = _rows(root)
-    # Alternate artwork recorded by historical research is presentation-only for
-    # the same source target. Keep the primary file so live mode doesn't show
-    # duplicate Scout contracts.
-    aliases = set()
+
+    # Historical research may name an exact primary image for a source ID.
     primary = {}
     research = root / 'catalog' / 'historical_research'
     if research.exists():
@@ -161,22 +159,23 @@ def _all_selected(root: Path):
                 art = variant.get('art_file')
                 if isinstance(sid, int) and isinstance(art, str):
                     primary[sid] = art
-                    for alt in variant.get('alternate_art_files', []):
-                        if isinstance(alt, str):
-                            aliases.add((sid, alt))
-    result = []
-    seen = set()
+
+    grouped = {}
     for row in rows:
         match = _TOP.fullmatch(row['file'])
         if not match:
             continue
-        sid = int(match.group(1))
-        if (sid, row['file']) in aliases and primary.get(sid) != row['file']:
-            continue
-        key = (sid, row['file'])
-        if key in seen:
-            continue
-        seen.add(key)
+        grouped.setdefault(int(match.group(1)), []).append(row)
+
+    result = []
+    for sid in sorted(grouped):
+        choices = grouped[sid]
+        preferred = primary.get(sid)
+        row = next((x for x in choices if x['file'] == preferred), None)
+        if row is None:
+            # When both layouts exist, the non-_s file is the canonical banner
+            # identity unless research explicitly says otherwise.
+            row = next((x for x in choices if not x['file'].endswith('_s.png')), choices[0])
         result.append(row)
     return result
 
