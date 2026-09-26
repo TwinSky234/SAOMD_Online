@@ -140,7 +140,10 @@ globalThis.SAOMDNativeLottery = (() => {
       // Not called by the probe. Integration must invoke on the game's calling thread,
       // after its scene subscribes to the list event, and supply a validated profile.
       if (gameApi.isNull() || !Number.isInteger(requestType)) throw Error('invalid list target');
-      if (!Array.isArray(entries) || entries.length < 1 || entries.length > 16) throw Error('invalid banner count');
+      // Live restoration can expose the recovered full catalogue. Keep a
+      // defensive upper bound, but do not retain the old 16-banner preview cap.
+      if (!Array.isArray(entries) || entries.length < 1 || entries.length > 1024)
+        throw Error('invalid banner count');
       const driver = gameApi.add(0x10).readPointer();
       if (driver.isNull() || !driver.readPointer().equals(base.add(0x2203158))) throw Error('expected DummyDriver');
       const ids = new Set();
