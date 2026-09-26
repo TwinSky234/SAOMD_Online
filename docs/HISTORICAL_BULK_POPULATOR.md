@@ -1,0 +1,84 @@
+# Bulk verified historical Scout population
+
+The bulk path is:
+
+1. Research/asset tooling may discover any number of normal and Step-Up banners.
+2. Only complete source-backed contracts are copied into `catalog/historical_verified/*.json`.
+3. `tools/compile_historical_population.py` validates every verified contract together.
+4. The compiler produces one SQL transaction in `generated/historical_verified_population.sql`.
+5. Apply that SQL to the private SAOMD Supabase project in one batch.
+
+Partial research under `catalog/historical_research` is never treated as executable configuration.
+
+## Normal contract
+
+A normal contract contains the exact pool and explicit draw count/cost options.
+
+```json
+{
+  "schema_version": 1,
+  "id": "historical-example-v1",
+  "name": "Example",
+  "source_target_id": 12345,
+  "art_file": "12345_scout_top.png",
+  "rules_note": "Complete verified rule set.",
+  "mode": "normal",
+  "sources": ["source description"],
+  "pool": [{"character_id": 100, "weight": 10}],
+  "draw_options": {
+    "revision": 1,
+    "options": [{"count": 1, "cost": 25}, {"count": 11, "cost": 250}]
+  }
+}
+```
+
+## Step-Up contract
+
+A Step-Up contract contains the complete base membership set and every step's exact cost, count, absolute weights and guarantee.
+
+```json
+{
+  "schema_version": 1,
+  "id": "historical-step-example-v1",
+  "name": "Step Example",
+  "source_target_id": 23456,
+  "art_file": "23456_scout_top_s.png",
+  "rules_note": "Complete source-backed step rules.",
+  "mode": "step_up",
+  "sources": ["source description"],
+  "pool": [
+    {"character_id": 300, "weight": 1},
+    {"character_id": 400, "weight": 1}
+  ],
+  "step_rules": {
+    "revision": 1,
+    "repeat_from": null,
+    "steps": [
+      {
+        "cost": 125,
+        "count": 11,
+        "weights": {"300": 3, "400": 7},
+        "guarantee": null
+      },
+      {
+        "cost": 250,
+        "count": 11,
+        "weights": {"300": 3, "400": 7},
+        "guarantee": {"count": 1, "ids": [400]}
+      }
+    ]
+  }
+}
+```
+
+The compiler does not infer rarity rates, prices, guarantees, rate-up normalization, or repeat behavior. It also checks that every pool character exists in the captured build-555 roster, so 2★/3★/4★/5★/6★ characters are handled by their actual master IDs rather than by era assumptions.
+
+Run:
+
+```powershell
+python .\tools\compile_historical_population.py
+```
+
+This creates one deterministic SQL transaction. The SQL refuses to insert a banner when its banner ID or exact source-target/art identity already exists, preventing accidental mutation of a verified historical contract. Existing live banners are left untouched; changed rules require a new versioned banner ID.
+
+After the Step-Up pilot is device-verified, the same verified-contract directory can contain hundreds of normal and Step-Up banners. One compiler run then produces the whole population batch.
