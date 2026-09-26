@@ -29,7 +29,6 @@ concurrency:
 jobs:
   populate:
     runs-on: ubuntu-latest
-    environment: saomd-backend
     timeout-minutes: 30
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -50,7 +49,7 @@ jobs:
         shell: bash
         run: |
           if [ -z "$SUPABASE_DB_URL" ]; then
-            echo "::error::Missing SUPABASE_DB_URL GitHub Actions secret in environment saomd-backend."
+            echo "::error::Missing SUPABASE_DB_URL repository Actions secret."
             exit 2
           fi
 
