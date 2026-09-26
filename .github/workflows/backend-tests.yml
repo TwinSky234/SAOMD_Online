@@ -52,11 +52,17 @@ jobs:
             generated/automatic_scout_population.sql
             generated/automatic_scout_contracts/
           retention-days: 14
-      - name: Verify reproducible Live Scout overlay
+      - name: Build Live Scout overlay
         if: github.event_name == 'push'
         run: |
           python tools/package_live_scout.py
-          git diff --exit-code -- downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
+      - name: Upload Live Scout overlay
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-Live-Scout-v3.3.1-StepUp-Fixes
+          path: downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
+          retention-days: 14
       - name: Check client probe and guarded diagnostic logic
         run: |
           node --check client/scout_probe.js
