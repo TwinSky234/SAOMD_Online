@@ -24,7 +24,7 @@ ALTER TABLE saomd.banners ADD CONSTRAINT banners_historical_contract_check CHECK
   )
 );
 
-DROP INDEX IF EXISTS historical_banner_identity_idx;
+DROP INDEX IF EXISTS saomd.historical_banner_identity_idx;
 CREATE UNIQUE INDEX historical_banner_identity_idx
 ON saomd.banners(historical_source_id,historical_art_file)
 WHERE provenance IN ('historical_verified','personal_standard_fallback');
