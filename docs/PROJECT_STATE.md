@@ -250,7 +250,7 @@ Original art identity and featured new 4★ groups are known.
 
 Keep disabled until their additional rate-up redistribution is recovered exactly.
 
-### 20023 — BACKEND/CLIENT READY; DEVICE TEST PENDING
+### 20023 — DEVICE VERIFIED PLAYABLE
 
 Identity:
 - client gallery ID: `600006`
@@ -302,9 +302,41 @@ Equivalent rates:
 
 The host-side test added in `tests/test_live_scout_backend.py` constructs the full 952 roster and verifies the exact 600006/20023 capability can be exposed for this 69-character pool.
 
-Important:
-- 20023 has NOT yet been confirmed end-to-end by the user in BlueStacks.
-- Never mark it device verified until a real capture/device test confirms it.
+BlueStacks device capture:
+- file: `scout-alo20023-20260926-230651.jsonl`
+- helperVersion: `3.2.5`
+- startup capability exposed exactly:
+  - clientId 600006
+  - sourceTargetId 20023
+  - art `20023_scout_top.png`
+  - backend `historical-alo-reborn-20023-v1`
+  - revision 1
+  - poolCount 69
+  - options 1x/25 and 11x/250
+- banner file was available and image routing completed for client 600006
+- initial backend balance: 7,100
+- 1x draw succeeded:
+  - draw ID `7d9b4582-530c-44b9-94d5-39916b0c3878`
+  - charged 25
+  - balance 7,075
+  - rolled 2★ Klein (12002), duplicate
+- 11x draw succeeded:
+  - draw ID `7b466def-02f9-44ea-9d3b-d5309dc90098`
+  - charged 250
+  - balance 6,825
+  - all 11 results were valid 2★/3★ pool members and duplicates
+- both draws reported `replayed: false`
+- both draws reported `localCharactersUnchanged: true`
+- backend/server inventory remained 952 rows after initialization
+- a later re-initialization reported the persisted 6,825 balance
+- 20012, 20013, 20014, 20021 and 20022 remained draw-disabled as intended
+
+Animation-art limitation observed:
+- the 20023 banner art itself was found/routed correctly
+- the Scout animation still-vector used the known seven bundled story-image fallback
+- capture emitted `originalScoutArtwork: false` for those animation stills
+- this is a known temporary animation fallback, not a missing 20023 banner image
+- do not treat it as a 20023 capability failure
 
 ## v3.2.5 ALO 20023 test overlay
 
@@ -352,35 +384,23 @@ Do not redo this repair unless the file regresses.
 
 ## Device-verification boundary
 
-Latest DEVICE-VERIFIED historical banner:
+DEVICE-VERIFIED historical banners:
 - Start Dash 20011
-
-Latest BACKEND/CLIENT-PREPARED historical banner:
 - ALfheim Online Reborn 20023
 
-Keep these statuses distinct.
+Current known presentation limitation:
+- verified historical draws can still use the temporary seven bundled story-image Scout-animation fallback when the original lottery animation still vector is unavailable
+- this is separate from the recovered `scout_top` banner artwork, which is routed correctly
 
 ## Immediate next steps
 
-1. Apply the v3.2.5 overlay to the existing helper/repo setup.
-2. Keep the existing `scout-live-journal.sqlite`.
-3. Run Live Scout with historical art page 1 and a NEW JSONL capture filename.
-4. Before spending diamonds, confirm startup reports:
-   - helperVersion 3.2.5
-   - capability clientId 600006
-   - sourceTargetId 20023
-   - art `20023_scout_top.png`
-   - backend ID `historical-alo-reborn-20023-v1`
-   - poolCount 69
-   - 1x 25 / 11x 250
-5. Confirm the correct 20023 Water ALO artwork appears.
-6. Test 20023 single draw first.
-7. If single succeeds, test 20023 11x.
-8. Verify exact wallet deductions, rarity presentation, duplicate/Hacking Crystal behavior, and that local characters remain unchanged.
-9. Save the JSONL capture; do not delete the journal.
-10. Update this file with the real device result.
-11. Then continue historical banners one family at a time.
-12. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
+1. Treat 20023 as device-verified playable; do not redo its 1x/11x proof unless a regression appears.
+2. Continue historical banner recovery with the next early family after ALfheim Online Reborn (the 20031/20032/20033 artwork group), keeping rate-up variants view-only until exact redistribution is verified.
+3. Recover that family's original art identity, pool, rates, price, and any featured-rate split from original assets plus contemporaneous sources.
+4. Only create a hosted capability when the complete historical contract is sufficiently verified.
+5. Keep the temporary seven-story-image Scout-animation fallback documented separately from banner-art correctness.
+6. Keep `scout-live-journal.sqlite`; never delete it merely to retry.
+7. After Scout restoration is sufficiently complete, continue original-client solo ranking integration.
 
 ## Do not redo
 
@@ -398,6 +418,7 @@ Unless evidence changes, do not repeat:
 - distinction between `scout_top` and `scout_banner`
 - the repaired `scout_art_pages.py` regression
 - 20023 hosted database identity/rates/pool verification
+- 20023 BlueStacks 1x/11x proof from `scout-alo20023-20260926-230651.jsonl`
 
 ## Rules for future continuation
 
