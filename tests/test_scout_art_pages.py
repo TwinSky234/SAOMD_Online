@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from tools.scout_art_pages import page_entries, page_manifest
+from tools.scout_art_pages import all_entries, all_manifest, page_entries, page_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -78,3 +78,13 @@ def test_page_twenty_two_contains_promised_sword_step_up_pilot_identity():
         'artFile': '21181_scout_top_s.png',
     }
     assert entries[1]['price_list'][0]['price'] == 0
+
+
+def test_full_live_gallery_contains_one_entry_per_source_and_step_up_pilot():
+    entries = all_entries(ROOT)
+    manifest = all_manifest(ROOT)
+    assert len(entries) == len(manifest)
+    assert len({row['sourceTargetId'] for row in manifest}) == len(manifest)
+    promised = next(row for row in manifest if row['sourceTargetId'] == 21181)
+    assert promised['artFile'] == '21181_scout_top_s.png'
+    assert entries[promised['clientId'] - 600000]['info']['name'] == 'Promised Sword — 6★ Step-Up Mechanics Pilot'
