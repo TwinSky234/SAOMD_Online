@@ -48,9 +48,9 @@ jobs:
             generated/historical_population_queue.json
             generated/historical_verified_population.sql
             generated/historical_auto_contracts/
-            generated/personal_standard_fallback_report.json
-            generated/personal_standard_fallback_population.sql
-            generated/personal_standard_fallbacks/
+            generated/automatic_scout_population_report.json
+            generated/automatic_scout_population.sql
+            generated/automatic_scout_contracts/
           retention-days: 14
       - name: Verify reproducible Live Scout overlay
         if: github.event_name == 'push'
