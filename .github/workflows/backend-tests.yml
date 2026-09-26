@@ -42,6 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin codex/personal-backend --depth=1
+          git reset --hard
           git checkout -B package-fix FETCH_HEAD
           python tools/package_live_scout.py
           ZIP=downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
