@@ -34,16 +34,20 @@ globalThis.SAOMDScoutLive = (() => {
       const result=request('init',{capture:state.capture(api),historical:gallery});
       historical.clear();
       for(const cap of result.historicalCapabilities||[]){
-        if(!Number.isInteger(cap.clientId)||!Array.isArray(cap.options))
+        if(!Number.isInteger(cap.clientId)||!['normal','step_up'].includes(cap.mode))
           throw Error('Invalid historical capability');
+        if(cap.mode==='normal'&&!Array.isArray(cap.options))
+          throw Error('Invalid normal historical capability');
+        if(cap.mode==='step_up'&&(!cap.stepUp||typeof cap.stepUp!=='object'))
+          throw Error('Invalid step-up capability');
         historical.set(cap.clientId,cap);
-        send({event:'scout-historical-capability',clientId:cap.clientId,
-          sourceTargetId:cap.sourceTargetId,artFile:cap.artFile,
-          backendBannerId:cap.backendBannerId,revision:cap.revision,
-          options:cap.options,poolCount:cap.poolCount});
+        send({event:cap.mode==='step_up'?'scout-step-up-capability':'scout-historical-capability',
+          clientId:cap.clientId,sourceTargetId:cap.sourceTargetId,artFile:cap.artFile,
+          backendBannerId:cap.backendBannerId,mode:cap.mode,revision:cap.revision,
+          options:cap.options||null,stepUp:cap.stepUp||null,poolCount:cap.poolCount});
       }
       balance(api,result.balance);ready=true;
-      send({event:'scout-live-connected',helperVersion:'3.2.6',
+      send({event:'scout-live-connected',helperVersion:'3.3.0',
         balance:result.balance,poolCount:result.poolCount,
         syncedCharacters:result.syncedCharacters,addedCharacters:result.addedCharacters,
         serverInventoryCount:result.serverInventoryCount,
@@ -55,15 +59,36 @@ globalThis.SAOMDScoutLive = (() => {
         const cap=historical.get(entry.info.id);
         if(!cap)return entry;
         const copy=JSON.parse(JSON.stringify(entry));
-        copy.info.description='Verified historical rule set; backend draw enabled for the listed options.';
-        copy.price_list=cap.options.map(option=>({
+        if(cap.mode==='normal'){
+          copy.info.description='Verified historical rule set; backend draw enabled for the listed options.';
+          copy.price_list=cap.options.map(option=>({
+            consume_type:1,consume_master_item_id:0,remain_limit_count:0,
+            count_type:option.count===1?1:2,price:option.cost,bonus_item_id:0
+          }));
+          return copy;
+        }
+        const quote=cap.stepUp;
+        const pilot=String(cap.backendBannerId).startsWith('personal-stepup-pilot-');
+        copy.info.description=quote.available?
+          (pilot?'Step-Up mechanics pilot using recovered original artwork and a test-only pool/rule contract.':
+                 'Verified historical Step-Up rule set; current backend quote shown below.'):
+          'Step-Up sequence complete.';
+        copy.info.step=quote.available?quote.step:0;
+        copy.info.step_type=[];
+        copy.price_list=quote.available?[{
           consume_type:1,consume_master_item_id:0,remain_limit_count:0,
-          count_type:option.count===1?1:2,price:option.cost,bonus_item_id:0
-        }));
+          count_type:quote.count===1?1:2,price:quote.cost,bonus_item_id:0
+        }]:[{
+          consume_type:1,consume_master_item_id:0,remain_limit_count:0,
+          count_type:2,price:0,bonus_item_id:0
+        }];
         return copy;
       });
     }
-    function canDraw(banner){return historical.has(banner);}
+    function canDraw(banner){
+      const cap=historical.get(banner);
+      return !!cap&&(cap.mode==='normal'||(cap.mode==='step_up'&&cap.stepUp&&cap.stepUp.available===true));
+    }
     function event(api,items,wallet,banner,countType,success){
       const owner=items.length?records.parse(items):null;
       try{
@@ -85,7 +110,7 @@ globalThis.SAOMDScoutLive = (() => {
     }
     function run(api,banner,countType,route,step,other,numbersCount){
       if(busy)throw Error('Scout request already running');
-      if(!ready||![1,2].includes(countType)||route!==2||step!==0||other!==0||numbersCount!==0)
+      if(!ready||![1,2].includes(countType)||route!==2||other!==0||numbersCount!==0)
         throw Error('Unsupported live Scout request');
       const count=countType===1?1:11;
       const cap=banner===555001?null:historical.get(banner);
@@ -93,17 +118,47 @@ globalThis.SAOMDScoutLive = (() => {
         send({event:'scout-historical-draw-blocked',clientId:banner,reason:'not-verified'});
         return;
       }
-      const option=cap?cap.options.find(o=>o.count===count):null;
-      if(cap&&!option){
-        send({event:'scout-historical-draw-blocked',clientId:banner,
-          reason:'count-not-enabled',count});
-        return;
+      let historicalRequest=null;
+      if(cap&&cap.mode==='normal'){
+        if(step!==0)throw Error('Unexpected normal Scout step');
+        const option=cap.options.find(o=>o.count===count);
+        if(!option){
+          send({event:'scout-historical-draw-blocked',clientId:banner,
+            reason:'count-not-enabled',count});
+          return;
+        }
+        historicalRequest={
+          clientId:cap.clientId,backendBannerId:cap.backendBannerId,
+          sourceTargetId:cap.sourceTargetId,artFile:cap.artFile,
+          revision:cap.revision,cost:option.cost
+        };
+      }else if(cap&&cap.mode==='step_up'){
+        const quote=cap.stepUp;
+        if(!quote||quote.available!==true){
+          send({event:'scout-step-up-draw-blocked',clientId:banner,reason:'sequence-complete'});
+          return;
+        }
+        if(quote.count!==count){
+          send({event:'scout-step-up-draw-blocked',clientId:banner,
+            reason:'count-not-enabled',count,expectedCount:quote.count});
+          return;
+        }
+        if(step!==0&&step!==quote.step){
+          send({event:'scout-step-up-draw-blocked',clientId:banner,
+            reason:'step-mismatch',nativeStep:step,quotedStep:quote.step});
+          return;
+        }
+        historicalRequest={
+          clientId:cap.clientId,backendBannerId:cap.backendBannerId,
+          sourceTargetId:cap.sourceTargetId,artFile:cap.artFile,
+          revision:cap.revision,cost:quote.cost,sequence:quote.sequence,step:quote.step
+        };
+        send({event:'scout-step-up-draw-request',clientId:banner,
+          nativeStep:step,quotedStep:quote.step,sequence:quote.sequence,
+          count,cost:quote.cost});
+      }else if(step!==0){
+        throw Error('Unexpected personal Scout step');
       }
-      const historicalRequest=cap?{
-        clientId:cap.clientId,backendBannerId:cap.backendBannerId,
-        sourceTargetId:cap.sourceTargetId,artFile:cap.artFile,
-        revision:cap.revision,cost:option.cost
-      }:null;
       busy=true;
       try{
         const before=state.capture(api);
@@ -127,13 +182,21 @@ globalThis.SAOMDScoutLive = (() => {
         if(JSON.stringify(before.characters)!==JSON.stringify(after.characters))
           throw Error('Local character state changed during result event');
         request('ack',{requestKey:response.requestKey});
+        if(cap&&cap.mode==='step_up'&&response.nextStepUp){
+          cap.stepUp=response.nextStepUp;
+          send({event:'scout-step-up-next-quote',clientId:banner,
+            backendBannerId:cap.backendBannerId,stepUp:response.nextStepUp});
+        }
         send({event:'scout-live-result-delivered',drawId:response.drawId,count,
           balance:data.remain_resource,replayed:response.replayed,
           localCharactersUnchanged:true,ownership:'backend',
-          historical:Boolean(cap),backendBannerId:response.backendBannerId});
+          historical:Boolean(cap&&cap.mode==='normal'),
+          stepUp:Boolean(cap&&cap.mode==='step_up'),
+          backendBannerId:response.backendBannerId});
       }catch(error){
         send({event:'scout-live-draw-failed',reason:String(error.message),
-          historical:Boolean(cap)});
+          historical:Boolean(cap&&cap.mode==='normal'),
+          stepUp:Boolean(cap&&cap.mode==='step_up')});
         event(api,[],state.capture(api).gameApiDiamonds,banner,countType,false);
       }finally{busy=false;}
     }
