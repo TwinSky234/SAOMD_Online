@@ -1,6 +1,10 @@
 from copy import deepcopy
+import json
+from pathlib import Path
 import pytest
 from tools.live_scout_backend import LiveScoutBackend, BANNER, ACCOUNT
+
+ROOT = Path(__file__).resolve().parents[1]
 
 CAPTURE={'version':1,'build':555,'complete':True,'scope':'client-character-identities-and-levels',
          'count':1,'characters':[{'id':7,'master_character_id':36011,'level':100}]}
@@ -136,3 +140,42 @@ def test_unverified_historical_gallery_stays_disabled(tmp_path):
         b.draw(CAPTURE,1,{'clientId':600000,'backendBannerId':'forged','sourceTargetId':20011,
                           'artFile':'20011_scout_top.png','revision':1,'cost':0})
     assert not server.posts
+
+
+def test_alo_20023_capability_matches_full_build555_roster(tmp_path):
+    research=json.loads((ROOT/'catalog/historical_research/alo_reborn_variants.json').read_text())
+    variant=next(v for v in research['variants'] if v['source_target_id']==20023)
+    pool=variant['pool']['character_ids']
+    roster=json.loads((ROOT/'client/client555_roster.json').read_text())
+    masters=roster['masters']
+    assert len(pool)==69 and len(set(pool))==69
+    assert set(pool)<=set(masters)
+
+    capture={'version':1,'build':555,'complete':True,
+             'scope':'client-character-identities-and-levels','count':len(masters),
+             'characters':[{'id':i+1,'master_character_id':master,'level':100}
+                           for i,master in enumerate(masters)]}
+    server=Server()
+    server.historical=[{
+        'id':variant['backend_banner_id'],
+        'name':variant['title'],
+        'source_target_id':20023,
+        'art_file':'20023_scout_top.png',
+        'mode':'normal',
+        'client_playable':True,
+        'revision':1,
+        'options':[{'count':1,'cost':25},{'count':11,'cost':250}],
+        'pool_character_ids':pool,
+    }]
+    b=bridge(tmp_path/'alo20023.sqlite',server)
+    gallery=[{'clientId':600006,'sourceTargetId':20023,'artFile':'20023_scout_top.png'}]
+    init=b.initialize(capture,gallery)
+    assert init['historicalCapabilities']==[{
+        'clientId':600006,
+        'backendBannerId':'historical-alo-reborn-20023-v1',
+        'sourceTargetId':20023,
+        'artFile':'20023_scout_top.png',
+        'revision':1,
+        'options':[{'count':1,'cost':25},{'count':11,'cost':250}],
+        'poolCount':69,
+    }]
