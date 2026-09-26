@@ -173,3 +173,28 @@ python .\tools\run_historical_automation.py
 ```
 
 If exact historical rules are recovered later, the verified contract takes precedence and the fallback for that exact source/art identity is skipped.
+
+
+## Default automation mode
+
+The default one-command pipeline now uses the personal-standard rules automatically for every recovered Scout that does not already have an exact verified contract.
+
+Run:
+
+```powershell
+python .\tools\run_historical_automation.py
+```
+
+The default behavior is:
+- exact verified historical contract -> keep/use exact contract;
+- Step-Up detected from research/evidence -> generate the device-tested v3.3.1 Step-Up template automatically;
+- free Scout detected -> generate the same template with zero cost;
+- every other recovered Scout -> generate the standard normal template automatically (1x 25, 11x 250 with the tested broad personal pool/rates).
+
+The final ready-to-test output is:
+
+- `generated/automatic_scout_population.sql`
+- `generated/automatic_scout_population_report.json`
+- `generated/automatic_scout_contracts/`
+
+The user does not need to manually choose a fallback. The automation performs the classification and generation itself.
