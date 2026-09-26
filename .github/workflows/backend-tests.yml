@@ -24,6 +24,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Extract original build-555 native diagnostic
+        run: |
+          git fetch origin main --depth=1
+          git show origin/main:split_config.armeabi_v7a.apk > /tmp/saomd-armv7.apk
+          python - <<'PY'
+          import pathlib, zipfile
+          out=pathlib.Path('/tmp/saomd-native-diag');out.mkdir()
+          with zipfile.ZipFile('/tmp/saomd-armv7.apk') as z:
+              libs=[n for n in z.namelist() if n.endswith('.so')]
+              print('native libs:', libs)
+              for name in libs:
+                  data=z.read(name)
+                  target=out/pathlib.Path(name).name
+                  target.write_bytes(data)
+                  print(target, len(data))
+          PY
+      - name: Upload original native diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: saomd-original-native-diagnostic
+          path: /tmp/saomd-native-diag/
+          retention-days: 1
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
       - name: Check client probe and guarded diagnostic logic
