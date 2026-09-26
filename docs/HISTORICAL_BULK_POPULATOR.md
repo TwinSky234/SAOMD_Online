@@ -82,3 +82,31 @@ python .\tools\compile_historical_population.py
 This creates one deterministic SQL transaction. The SQL refuses to insert a banner when its banner ID or exact source-target/art identity already exists, preventing accidental mutation of a verified historical contract. Existing live banners are left untouched; changed rules require a new versioned banner ID.
 
 After the Step-Up pilot is device-verified, the same verified-contract directory can contain hundreds of normal and Step-Up banners. One compiler run then produces the whole population batch.
+
+
+## One-command automatic pipeline
+
+Run:
+
+```powershell
+python .\tools\auto_historical_population.py
+```
+
+The command scans every recovered `scout_top` identity, joins the historical research files, validates canonical contracts, and automatically promotes a research entry only when the repository contains enough exact information to build the complete contract without inference.
+
+It writes:
+
+- `generated/historical_population_report.json` — full machine-readable success/failure report.
+- `generated/historical_population_report.csv` — spreadsheet-friendly success/failure report.
+- `generated/historical_population_queue.json` — every recovered Scout-art identity and its restoration state.
+- `generated/historical_verified_population.sql` — one transaction containing all contracts that passed validation.
+- `generated/historical_auto_contracts/` — contracts that were safely constructed from complete research evidence.
+
+Report statuses:
+- `succeeded` — complete exact contract passed schema and build-555 roster validation and is included in generated SQL.
+- `failed` — not safe to populate; `reason` states the exact missing evidence or validation error.
+- `skipped_alias` — alternate artwork for the same draw contract; no second backend banner is required.
+
+GitHub Actions runs this pipeline on every push/PR and uploads the outputs as the `historical-scout-population-report` artifact. This means newly completed research becomes testable automatically without manually editing the bulk SQL.
+
+The evidence gate is intentional: automation may transform explicit source-backed facts, but it never invents a missing pool, rate, price, guarantee, rate-up normalization, or Step-Up repeat rule.
