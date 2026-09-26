@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../client/scout_live.js'),'utf8');
 function setup(){
- const memory=new Map(),hooks=new Map(),events=[],requests=[],emits=[];let next=10000,receiver,disposed=0;
+ const memory=new Map(),hooks=new Map(),events=[],requests=[],emits=[],nativeUpdates=[];let next=10000,receiver,disposed=0;
  class P{constructor(n){this.n=n}add(n){return new P(this.n+n)}sub(p){return new P(this.n-p.n)}toInt32(){return this.n}
  writeByteArray(){}writeU64(n){memory.set(this.n,n)}writeS32(n){memory.set(this.n,n)}writeU32(n){memory.set(this.n,n)}
  writePointer(p){memory.set(this.n,p)}readPointer(){return memory.get(this.n)}}
@@ -22,7 +22,11 @@ function setup(){
  NativeFunction:function(address){assert.equal(address.n,0xdd8f04);return (u,n,r,success)=>emits.push({success,balance:memory.get(r.n+0x20)})}};
  context._historical=[];
  vm.createContext(context);vm.runInContext(source,context);
- return {live:context.SAOMDScoutLive.create(new P(0)),api,fixture,events,requests,emits,hooks,P,memory,context,disposed:()=>disposed};
+ const nativeLottery={updateBanner:(banner,prices,step)=>{
+   nativeUpdates.push({banner,prices,step,emitsBeforeUpdate:emits.length});return {};
+ }};
+ return {live:context.SAOMDScoutLive.create(new P(0),nativeLottery),api,fixture,events,requests,
+   emits,hooks,P,memory,context,nativeUpdates,disposed:()=>disposed};
 }
 test('live draw syncs balance, emits prepared result then acknowledges without character hydration',()=>{
  const s=setup();s.live.refresh(s.api);s.live.run(s.api,555001,1,2,0,0,0);
@@ -65,42 +69,82 @@ test('verified historical capability decorates price and sends bound identity',(
 
 test('step-up capability decorates current quote and advances after draw',()=>{
  const s=setup();
- s.context._historical=[{clientId:600253,backendBannerId:'personal-stepup-pilot-21181-v1',
+ s.context._historical=[{clientId:600253,backendBannerId:'personal-stepup-pilot-21181-v2',
    sourceTargetId:21181,artFile:'21181_scout_top_s.png',mode:'step_up',revision:7,poolCount:6,
-   stepUp:{available:true,completed:false,sequence:1,step:1,cost:125,count:11,guaranteedCount:0}}];
- s.fixture.backendBannerId='personal-stepup-pilot-21181-v1';
+   stepUp:{available:true,completed:false,sequence:1,step:1,cost:125,count:11,guaranteedCount:0,
+     sideOptions:[{count:1,cost:25}]}}];
+ s.fixture.backendBannerId='personal-stepup-pilot-21181-v2';
  const one={...s.fixture.native_response.data.items[0]};
  s.fixture.native_response.data.items=Array.from({length:11},()=>({...one}));
  s.fixture.native_response.data.remain_resource=9875;
- s.fixture.nextStepUp={available:true,completed:false,sequence:2,step:2,cost:250,count:11,guaranteedCount:0};
+ s.fixture.nextStepUp={available:true,completed:false,sequence:2,step:2,cost:250,count:11,
+   guaranteedCount:0,sideOptions:[{count:1,cost:25}]};
  s.live.refresh(s.api);
  assert.equal(s.live.canDraw(600253),true);
  const entry={info:{id:600253,description:'view only',step:0,step_type:[]},
    price_list:[{count_type:1,price:0}]};
  let decorated=s.live.decorateHistorical([entry])[0];
  assert.equal(decorated.info.step,1);
- assert.equal(decorated.price_list[0].count_type,2);
- assert.equal(decorated.price_list[0].price,125);
+ assert.equal(decorated.price_list.length,2);
+ assert.deepEqual(decorated.price_list.map(x=>[x.count_type,x.price]),[[1,25],[2,125]]);
  s.live.run(s.api,600253,2,2,1,0,0);
  const draw=s.requests.find(r=>r.action==='draw');
- assert.equal(draw.historical.backendBannerId,'personal-stepup-pilot-21181-v1');
+ assert.equal(draw.historical.backendBannerId,'personal-stepup-pilot-21181-v2');
  assert.equal(draw.historical.sequence,1);
  assert.equal(draw.historical.step,1);
  assert.equal(draw.historical.cost,125);
  decorated=s.live.decorateHistorical([entry])[0];
  assert.equal(decorated.info.step,2);
- assert.equal(decorated.price_list[0].price,250);
+ assert.deepEqual(decorated.price_list.map(x=>[x.count_type,x.price]),[[1,25],[2,250]]);
+ assert.deepEqual(s.nativeUpdates[0],{banner:600253,
+   prices:[{count_type:1,price:25},{count_type:2,price:250}],step:2,emitsBeforeUpdate:0});
  assert.equal(s.events.some(e=>e.event==='scout-step-up-next-quote'),true);
 });
 
 test('step-up native step mismatch is blocked before backend draw',()=>{
  const s=setup();
- s.context._historical=[{clientId:600253,backendBannerId:'personal-stepup-pilot-21181-v1',
+ s.context._historical=[{clientId:600253,backendBannerId:'personal-stepup-pilot-21181-v2',
    sourceTargetId:21181,artFile:'21181_scout_top_s.png',mode:'step_up',revision:7,poolCount:6,
-   stepUp:{available:true,completed:false,sequence:3,step:3,cost:200,count:11,guaranteedCount:0}}];
+   stepUp:{available:true,completed:false,sequence:3,step:3,cost:200,count:11,guaranteedCount:0,
+     sideOptions:[{count:1,cost:25}]}}];
  s.live.refresh(s.api);
  s.live.run(s.api,600253,2,2,2,0,0);
  assert.equal(s.requests.some(r=>r.action==='draw'),false);
  assert.equal(s.events.at(-1).event,'scout-step-up-draw-blocked');
  assert.equal(s.events.at(-1).reason,'step-mismatch');
+});
+
+
+test('step-up single is a normal side draw and does not send a sequence',()=>{
+ const s=setup();
+ s.context._historical=[{clientId:600253,backendBannerId:'personal-stepup-pilot-21181-v2',
+   sourceTargetId:21181,artFile:'21181_scout_top_s.png',mode:'step_up',revision:8,poolCount:500,
+   stepUp:{available:true,completed:false,sequence:2,step:2,cost:250,count:11,guaranteedCount:0,
+     sideOptions:[{count:1,cost:25}]}}];
+ s.fixture.backendBannerId='personal-stepup-pilot-21181-v2';
+ s.fixture.nextStepUp={available:true,completed:false,sequence:2,step:2,cost:250,count:11,
+   guaranteedCount:0,sideOptions:[{count:1,cost:25}]};
+ s.live.refresh(s.api);
+ s.live.run(s.api,600253,1,2,2,0,0);
+ const draw=s.requests.find(r=>r.action==='draw');
+ assert.equal(draw.count,1);assert.equal(draw.historical.cost,25);
+ assert.equal(draw.historical.sequence,null);assert.equal(draw.historical.step,null);
+});
+
+test('result retry price advances from Step 2 250 to Step 3 200 before native result event',()=>{
+ const s=setup();
+ s.context._historical=[{clientId:600253,backendBannerId:'personal-stepup-pilot-21181-v2',
+   sourceTargetId:21181,artFile:'21181_scout_top_s.png',mode:'step_up',revision:8,poolCount:500,
+   stepUp:{available:true,completed:false,sequence:2,step:2,cost:250,count:11,guaranteedCount:0,
+     sideOptions:[{count:1,cost:25}]}}];
+ s.fixture.backendBannerId='personal-stepup-pilot-21181-v2';
+ const one={...s.fixture.native_response.data.items[0]};
+ s.fixture.native_response.data.items=Array.from({length:11},()=>({...one}));
+ s.fixture.nextStepUp={available:true,completed:false,sequence:3,step:3,cost:200,count:11,
+   guaranteedCount:0,sideOptions:[{count:1,cost:25}]};
+ s.live.refresh(s.api);
+ s.live.run(s.api,600253,2,2,2,0,0);
+ assert.deepEqual(s.nativeUpdates,[{banner:600253,
+   prices:[{count_type:1,price:25},{count_type:2,price:200}],step:3,emitsBeforeUpdate:0}]);
+ assert.equal(s.emits.length,1);
 });
