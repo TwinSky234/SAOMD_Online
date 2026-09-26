@@ -26,10 +26,16 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - name: Build reproducible Live Scout overlay
+        run: python tools/package_live_scout.py
+      - name: Upload rebuilt Live Scout overlay
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-scout-v331-rebuilt
+          path: downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
+          retention-days: 1
       - name: Verify reproducible Live Scout overlay
-        run: |
-          python tools/package_live_scout.py
-          git diff --exit-code -- downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
+        run: git diff --exit-code -- downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
       - name: Check client probe and guarded diagnostic logic
         run: |
           node --check client/scout_probe.js
