@@ -44,6 +44,7 @@ def research_aliases(directory: Path):
     aliases = set()
     primary = {}
     titles = {}
+    variants = {}
     for path in directory.glob("*.json"):
         raw = load(path)
         family = raw.get("family")
@@ -54,10 +55,11 @@ def research_aliases(directory: Path):
                 continue
             primary[sid] = art
             titles[sid] = v.get("title") or family or f"Scout {sid}"
+            variants[sid] = v
             for alt in v.get("alternate_art_files", []):
                 if isinstance(alt, str):
                     aliases.add((sid, alt))
-    return aliases, primary, titles
+    return aliases, primary, titles, variants
 
 
 def evidence_for(directory: Path, source_id: int):
@@ -74,8 +76,10 @@ def load_mode_overrides(path: Path):
     return raw.get("entries") or {}
 
 
-def detect_step_up(evidence: dict, title: str, art_file: str, override: dict | None = None):
+def detect_step_up(evidence: dict, title: str, art_file: str, override: dict | None = None, variant: dict | None = None):
     if override and override.get("mode") == "step_up":
+        return True
+    if variant and (variant.get("mode") == "step_up" or variant.get("step_rules")):
         return True
     merged = evidence.get("merged_candidates") or {}
     if merged.get("step_cost_candidates"):
@@ -88,9 +92,13 @@ def detect_step_up(evidence: dict, title: str, art_file: str, override: dict | N
     return "step-up" in hay or "step up" in hay or "stepup" in hay
 
 
-def detect_free(evidence: dict, override: dict | None = None):
+def detect_free(evidence: dict, override: dict | None = None, variant: dict | None = None):
     if override and override.get("mode") == "free":
         return True
+    if variant:
+        prices = variant.get("prices") or {}
+        if prices.get("single") == 0 or prices.get("eleven") == 0:
+            return True
     merged = evidence.get("merged_candidates") or {}
     if merged.get("free_scout_candidates"):
         return True
@@ -208,7 +216,7 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     verified = verified_identities(args.verified)
-    aliases, primary, titles = research_aliases(args.research)
+    aliases, primary, titles, research_variants = research_aliases(args.research)
     pilot = load(args.pilot)
     mode_overrides = load_mode_overrides(args.mode_overrides)
     if args.output_dir.exists():
@@ -228,8 +236,9 @@ def main(argv=None):
         evidence = evidence_for(args.evidence, sid)
         title = titles.get(sid) or f"Restored Scout {sid}"
         override = mode_overrides.get(str(sid)) or {}
-        free = detect_free(evidence, override)
-        step = detect_step_up(evidence, title, art, override)
+        variant = research_variants.get(sid) or {}
+        free = detect_free(evidence, override, variant)
+        step = detect_step_up(evidence, title, art, override, variant)
         contract = build_step(sid, art, title, pilot, free) if step else build_normal(sid, art, title, pilot, free)
         contracts.append(contract)
         path = args.output_dir / f"{sid}.json"
