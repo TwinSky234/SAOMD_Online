@@ -1,0 +1,58 @@
+name: Auto-populate Scout backend
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saomd-scout-auto-populate
+  cancel-in-progress: false
+
+jobs:
+  populate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Checkout restoration branch
+        uses: actions/checkout@v4
+        with:
+          ref: codex/personal-backend
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install automation dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Require backend database secret
+        shell: bash
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing SUPABASE_DB_URL repository Actions secret."
+            exit 2
+          fi
+
+      - name: Research, generate and push Scouts to Supabase
+        run: python tools/run_historical_automation.py
+
+      - name: Upload automation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scout-backend-population-report
+          path: |
+            generated/historical_research_report.json
+            generated/historical_research_report.csv
+            generated/historical_population_report.json
+            generated/historical_population_report.csv
+            generated/automatic_scout_population_report.json
+            generated/automatic_scout_database_push.json
+          if-no-files-found: warn
+          retention-days: 14
