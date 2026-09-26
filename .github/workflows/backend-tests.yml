@@ -37,7 +37,7 @@ jobs:
           path: downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip
           retention-days: 1
       - name: Commit corrected v3.3.1 package
-        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/personal-backend'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/codex/personal-backend') || (github.event_name == 'pull_request' && github.head_ref == 'codex/personal-backend' && github.event.pull_request.head.repo.full_name == github.repository)
         env:
           EXPECTED_ZIP_SHA256: 10571cdcf12be208abee9dada3bb11076d0973d8cacada0e82be3d8823df1638
         run: |
