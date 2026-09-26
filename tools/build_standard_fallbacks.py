@@ -76,6 +76,96 @@ def load_mode_overrides(path: Path):
     return raw.get("entries") or {}
 
 
+def load_pool_overrides(path: Path):
+    if not path.exists():
+        return {}
+    raw = load(path)
+    return raw.get("entries") or {}
+
+
+def featured_ids_from_variant(variant: dict):
+    ids = []
+    for key, value in variant.items():
+        if key.startswith("featured_") and key.endswith("_ids") and isinstance(value, list):
+            ids.extend(x for x in value if isinstance(x, int) and x > 0)
+    return sorted(set(ids))
+
+
+def reconstructed_featured_pool(pilot: dict, featured_ids: list[int]):
+    """Personal reconstruction: keep the tested base pool, but boost known featured IDs.
+
+    This is deliberately not labelled historical verification. It only improves
+    banner relevance when recovered research identifies featured characters.
+    """
+    base = [dict(x) for x in pilot["pool"]]
+    if not featured_ids:
+        return [{"character_id": int(x["id"]), "weight": int(x["weight"])} for x in base]
+
+    by_id = {int(x["id"]): x for x in base}
+    featured = [cid for cid in featured_ids if cid in by_id]
+    if not featured:
+        return [{"character_id": int(x["id"]), "weight": int(x["weight"])} for x in base]
+
+    # Preserve each rarity's total probability mass from the tested fallback.
+    by_rarity = {}
+    for row in base:
+        by_rarity.setdefault(int(row["rarity"]), []).append(row)
+
+    out = []
+    for rarity, rows in by_rarity.items():
+        total = sum(int(x["weight"]) for x in rows)
+        featured_rows = [x for x in rows if int(x["id"]) in featured]
+        others = [x for x in rows if int(x["id"]) not in featured]
+        if not featured_rows:
+            out.extend({"character_id": int(x["id"]), "weight": int(x["weight"])} for x in rows)
+            continue
+
+        # Allocate 40% of that rarity's mass to known featured characters and
+        # 60% to the rest. This mirrors the early verified new-vs-existing split
+        # used in this restoration, but remains a personal fallback rule.
+        featured_mass = max(len(featured_rows), round(total * 0.40))
+        other_mass = max(len(others), total - featured_mass) if others else 0
+        if others and featured_mass + other_mass != total:
+            other_mass = total - featured_mass
+
+        fw = max(1, featured_mass // len(featured_rows))
+        ow = max(1, other_mass // len(others)) if others else 0
+        used = 0
+        for i, row in enumerate(featured_rows):
+            weight = fw if i < len(featured_rows) - 1 else featured_mass - used
+            used += weight
+            out.append({"character_id": int(row["id"]), "weight": int(weight)})
+        if others:
+            used = 0
+            for i, row in enumerate(others):
+                weight = ow if i < len(others) - 1 else other_mass - used
+                used += weight
+                out.append({"character_id": int(row["id"]), "weight": int(weight)})
+    return out
+
+
+def choose_pool(pilot: dict, variant: dict, override: dict):
+    custom = override.get("pool") if override else None
+    if isinstance(custom, list) and custom:
+        rows = []
+        for row in custom:
+            if not isinstance(row, dict):
+                raise ValueError("Custom Scout pool rows must be objects")
+            cid = row.get("character_id")
+            weight = row.get("weight")
+            if not isinstance(cid, int) or cid <= 0 or not isinstance(weight, int) or weight <= 0:
+                raise ValueError("Custom Scout pool requires positive character_id and weight")
+            rows.append({"character_id": cid, "weight": weight})
+        return rows, "manual_override"
+
+    featured = featured_ids_from_variant(variant or {})
+    if featured:
+        return reconstructed_featured_pool(pilot, featured), "recovered_featured_reconstruction"
+
+    return ([{"character_id": int(x["id"]), "weight": int(x["weight"])} for x in pilot["pool"]],
+            "broad_fallback")
+
+
 def detect_step_up(evidence: dict, title: str, art_file: str, override: dict | None = None, variant: dict | None = None):
     if override and override.get("mode") == "step_up":
         return True
@@ -126,7 +216,7 @@ def art_entries(art_index: Path):
     return sorted(out, key=lambda x: (x["source_target_id"], x["art_file"]))
 
 
-def build_normal(source_id, art, title, pilot, free):
+def build_normal(source_id, art, title, pilot, free, pool):
     options = [{"count": 1, "cost": 0 if free else 25}, {"count": 11, "cost": 0 if free else 250}]
     return {
         "id": f"personal-standard-{source_id}-normal-v1",
@@ -143,12 +233,12 @@ def build_normal(source_id, art, title, pilot, free):
             "options": options,
         },
         "step_rules": None,
-        "pool": [{"character_id": int(x["id"]), "weight": int(x["weight"])} for x in pilot["pool"]],
+        "pool": pool,
         "free": free,
     }
 
 
-def build_step(source_id, art, title, pilot, free):
+def build_step(source_id, art, title, pilot, free, pool):
     rules = json.loads(json.dumps(pilot["step_rules"]))
     rules["provenance"] = "personal_standard_fallback"
     rules["sources"] = [
@@ -170,7 +260,7 @@ def build_step(source_id, art, title, pilot, free):
         "cost": int(rules["steps"][0]["cost"]),
         "draw_options": None,
         "step_rules": rules,
-        "pool": [{"character_id": int(x["id"]), "weight": int(x["weight"])} for x in pilot["pool"]],
+        "pool": pool,
         "free": free,
     }
 
@@ -210,6 +300,7 @@ def main(argv=None):
     p.add_argument("--research", type=Path, default=ROOT/"catalog"/"historical_research")
     p.add_argument("--evidence", type=Path, default=ROOT/"generated"/"historical_research_evidence")
     p.add_argument("--mode-overrides", type=Path, default=ROOT/"catalog"/"scout_mode_overrides.json")
+    p.add_argument("--pool-overrides", type=Path, default=ROOT/"catalog"/"scout_pool_overrides.json")
     p.add_argument("--pilot", type=Path, default=ROOT/"catalog"/"step_up_pilot"/"promised_sword_21181_personal_v2.json")
     p.add_argument("--output-dir", type=Path, default=ROOT/"generated"/"automatic_scout_contracts")
     p.add_argument("--sql", type=Path, default=ROOT/"generated"/"automatic_scout_population.sql")
@@ -219,6 +310,7 @@ def main(argv=None):
     aliases, primary, titles, research_variants = research_aliases(args.research)
     pilot = load(args.pilot)
     mode_overrides = load_mode_overrides(args.mode_overrides)
+    pool_overrides = load_pool_overrides(args.pool_overrides)
     if args.output_dir.exists():
         shutil.rmtree(args.output_dir)
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -239,7 +331,9 @@ def main(argv=None):
         variant = research_variants.get(sid) or {}
         free = detect_free(evidence, override, variant)
         step = detect_step_up(evidence, title, art, override, variant)
-        contract = build_step(sid, art, title, pilot, free) if step else build_normal(sid, art, title, pilot, free)
+        pool_override = pool_overrides.get(str(sid)) or {}
+        pool, pool_source = choose_pool(pilot, variant, pool_override)
+        contract = build_step(sid, art, title, pilot, free, pool) if step else build_normal(sid, art, title, pilot, free, pool)
         contracts.append(contract)
         path = args.output_dir / f"{sid}.json"
         path.write_text(json.dumps(contract, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
@@ -247,6 +341,7 @@ def main(argv=None):
             "source_target_id":sid,"art_file":art,"status":"automatic_standard_generated",
             "mode":contract["mode"],"free":free,"backend_banner_id":contract["id"],
             "classification_source":"override" if override else ("research_evidence" if evidence else "default_normal"),
+            "pool_source":pool_source,
             "action":"ready_to_populate_and_test",
         })
 
