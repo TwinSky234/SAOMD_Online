@@ -41,3 +41,26 @@ def test_page_one_manifest_keeps_exact_art_identity():
         {'clientId': 600010, 'sourceTargetId': 20033, 'artFile': '20033_scout_top.png'},
         {'clientId': 600011, 'sourceTargetId': 20033, 'artFile': '20033_scout_top_s.png'},
     ]
+
+
+def test_page_two_labels_halloween_family_without_enabling_draws():
+    entries = page_entries(ROOT, 2)
+    assert entries[5]['info']['name'] == 'VR World Halloween Party — Kirito/Asuna/Sinon Rate-Up'
+    assert entries[7]['info']['name'] == 'VR World Halloween Party — Silica/Lisbeth/Yuuki Rate-Up'
+    assert entries[9]['info']['name'] == 'VR World Halloween Party — All Halloween Characters'
+    assert entries[5]['price_list'][0]['price'] == 0
+    assert entries[7]['price_list'][0]['price'] == 0
+    assert entries[9]['price_list'][0]['price'] == 0
+
+
+def test_page_two_manifest_keeps_halloween_art_identity():
+    manifest = page_manifest(ROOT, 2)
+    expected = [
+        {'clientId': 600017, 'sourceTargetId': 20041, 'artFile': '20041_scout_top.png'},
+        {'clientId': 600018, 'sourceTargetId': 20041, 'artFile': '20041_scout_top_s.png'},
+        {'clientId': 600019, 'sourceTargetId': 20042, 'artFile': '20042_scout_top.png'},
+        {'clientId': 600020, 'sourceTargetId': 20042, 'artFile': '20042_scout_top_s.png'},
+        {'clientId': 600021, 'sourceTargetId': 20043, 'artFile': '20043_scout_top.png'},
+        {'clientId': 600022, 'sourceTargetId': 20043, 'artFile': '20043_scout_top_s.png'},
+    ]
+    assert [row for row in manifest if 20041 <= row['sourceTargetId'] <= 20043] == expected

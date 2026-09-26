@@ -77,6 +77,30 @@ _KNOWN_ART = {
         'Refreshing Wind Bonds — Silica 4x Rate-Up',
         'Original artwork advertises Silica hit rate x4; exact normalized weights are still under verification.'
     ),
+    '20041_scout_top.png': (
+        'VR World Halloween Party — Kirito/Asuna/Sinon Rate-Up',
+        'Original Halloween artwork identifies Kirito, Asuna and Sinon as the featured group; exact draw weights remain under verification.'
+    ),
+    '20041_scout_top_s.png': (
+        'VR World Halloween Party — Kirito/Asuna/Sinon Rate-Up (Alt Layout)',
+        'Alternate original layout for the same Halloween rate-up variant; draw remains disabled.'
+    ),
+    '20042_scout_top.png': (
+        'VR World Halloween Party — Silica/Lisbeth/Yuuki Rate-Up',
+        'Original Halloween artwork identifies Silica, Lisbeth and Yuuki as the featured group; exact draw weights remain under verification.'
+    ),
+    '20042_scout_top_s.png': (
+        'VR World Halloween Party — Silica/Lisbeth/Yuuki Rate-Up (Alt Layout)',
+        'Alternate original layout for the same Halloween rate-up variant; draw remains disabled.'
+    ),
+    '20043_scout_top.png': (
+        'VR World Halloween Party — All Halloween Characters',
+        'Original base Halloween artwork shows all six new characters. Complete pool and exact four-star split are still under verification.'
+    ),
+    '20043_scout_top_s.png': (
+        'VR World Halloween Party — All Halloween Characters (Alt Layout)',
+        'Alternate original layout for the same base Halloween artwork; draw remains disabled.'
+    ),
 }
 
 

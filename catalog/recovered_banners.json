@@ -571,10 +571,10 @@
       "image_paths": [
         "images/lottery/004/20041_scout_banner.png"
       ],
-      "pool": null,
+      "pool": "historical_research/vr_halloween_party_variants.json#20041",
       "rates": null,
       "prices": null,
-      "status": "needs_original_pool",
+      "status": "identity_featured_group_verified_draw_contract_pending",
       "playable": false
     },
     {
@@ -602,10 +602,10 @@
       "image_paths": [
         "images/lottery/004/20042_scout_banner.png"
       ],
-      "pool": null,
+      "pool": "historical_research/vr_halloween_party_variants.json#20042",
       "rates": null,
       "prices": null,
-      "status": "needs_original_pool",
+      "status": "identity_featured_group_verified_draw_contract_pending",
       "playable": false
     },
     {
@@ -633,10 +633,10 @@
       "image_paths": [
         "images/lottery/004/20043_scout_banner.png"
       ],
-      "pool": null,
+      "pool": "historical_research/vr_halloween_party_variants.json#20043",
       "rates": null,
       "prices": null,
-      "status": "needs_original_pool",
+      "status": "identity_featured_group_verified_draw_contract_pending",
       "playable": false
     },
     {
