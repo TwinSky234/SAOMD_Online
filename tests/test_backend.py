@@ -479,3 +479,34 @@ def test_local_inventory_merge_is_idempotent_and_preserves_draw_bookkeeping(setu
     assert c.post('/v1/player-state/merge-local',json=bad).status_code==422
     duplicate=local_merge((7,1,100),(7,2,80))
     assert c.post('/v1/player-state/merge-local',json=duplicate).status_code==422
+
+
+@pytest.mark.skipif(not bool(os.environ.get('EDGE_BASE_URL')),reason='Hosted historical quote contract')
+def test_hosted_historical_normal_quote_and_exact_cost(setup):
+    c,p=setup
+    rules={'revision':7,'provenance':'historical_verified','sources':['synthetic hosted test only'],
+           'options':[{'count':1,'cost':17},{'count':11,'cost':123}]}
+    with connect() as db:
+        db.execute('''INSERT INTO saomd.banners
+          (id,name,cost,rules_note,provenance,historical_source_id,historical_art_file,draw_options)
+          VALUES('hist-test','Historical test',0,'synthetic','historical_verified',20011,
+                 '20011_scout_top.png',%s)''',(Jsonb(rules),))
+        db.execute("INSERT INTO saomd.banner_pool VALUES('hist-test',1,9),('hist-test',2,1)")
+    capabilities=c.get('/v1/historical-banners')
+    assert capabilities.status_code==200,capabilities.text
+    cap=capabilities.json()[0]
+    assert cap['id']=='hist-test' and cap['client_playable'] is True
+    assert cap['source_target_id']==20011 and cap['art_file']=='20011_scout_top.png'
+    assert cap['revision']==7 and cap['options']==rules['options']
+    draw={'banner_id':'hist-test','count':11,'request_key':'hist-draw-001',
+          'rules_revision':7,'expected_cost':123}
+    first=c.post('/v1/gacha/draw',json=draw)
+    assert first.status_code==200,first.text
+    result=first.json()
+    assert result['cost']==123 and result['balance']==377 and len(result['results'])==11
+    assert result['historical_normal']['request']=={'sequence':None,'revision':7,'cost':123}
+    assert c.post('/v1/gacha/draw',json=draw).json()==result
+    stale=dict(draw,request_key='hist-stale-01',expected_cost=122)
+    assert c.post('/v1/gacha/draw',json=stale).status_code==409
+    sequence=dict(draw,request_key='hist-sequence',expected_sequence=1)
+    assert c.post('/v1/gacha/draw',json=sequence).status_code==409
