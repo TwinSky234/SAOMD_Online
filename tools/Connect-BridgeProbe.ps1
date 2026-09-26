@@ -11,9 +11,11 @@ param(
     [switch]$ScoutResultPreview,
     [switch]$LiveScout,
     [switch]$BannerArtPreview,
+    [ValidateRange(0,1000)][int]$ArtPage = 0,
     [string]$JournalFile = 'scout-live-journal.sqlite'
 )
 $ErrorActionPreference = 'Stop'
+if ($ArtPage -gt 0) { $BannerArtPreview = $true }
 if ($BannerArtPreview -and ($LiveScout -or $ScoutResultPreview)) { throw 'Artwork preview cannot be combined with draw modes.' }
 if ($BannerArtPreview) { $ScoutPreview = $true }
 if ($LiveScout -and $ScoutResultPreview) { throw 'Choose live Scout or fixed preview, not both.' }
@@ -40,6 +42,7 @@ try {
     if ($ScoutPreview) { $captureOptions += '--scout-preview' }
     if ($ScoutResultPreview) { $captureOptions += '--scout-result-preview' }
     if ($LiveScout) { $captureOptions += @('--live-scout', '--journal-file', $JournalFile, '--device-profile', $Serial) }
+    if ($ArtPage -gt 0) { $captureOptions += @('--art-page', [string]$ArtPage) }
     if ($BannerArtPreview) { $captureOptions += '--banner-art-preview' }
     if ($NativeCodecTest) { $captureOptions += '--native-codec-test' }
     & $Python -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions

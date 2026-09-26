@@ -154,6 +154,7 @@ def execute_draw(body,user,*,native_request=None,renderer=None):
             return old['response']
         banner=db.execute('SELECT * FROM saomd.banners WHERE id=%s AND active AND (starts_at IS NULL OR starts_at<=now()) AND (ends_at IS NULL OR ends_at>now()) FOR SHARE',(body.banner_id,)).fetchone()
         if not banner:raise HTTPException(404,'Banner is not available')
+        if banner.get('step_rules') is not None:raise HTTPException(409,'Step-up requires the hosted step-up API')
         pool=db.execute('SELECT p.character_id,p.weight,c.name,c.rarity FROM saomd.banner_pool p JOIN saomd.characters c ON c.id=p.character_id WHERE banner_id=%s ORDER BY character_id FOR SHARE OF p',(body.banner_id,)).fetchall()
         if not pool:raise HTTPException(409,'Banner pool is empty')
         cost=banner['cost']*body.count

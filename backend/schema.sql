@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS saomd.banners (
  active boolean NOT NULL DEFAULT true, starts_at timestamptz, ends_at timestamptz,
  rules_note text NOT NULL, CHECK(ends_at IS NULL OR starts_at IS NULL OR ends_at>starts_at)
 );
+-- Step definitions are explicit; NULL preserves the normal personal Scout.
+ALTER TABLE saomd.banners ADD COLUMN IF NOT EXISTS step_rules jsonb;
 CREATE TABLE IF NOT EXISTS saomd.banner_pool (
  banner_id text NOT NULL REFERENCES saomd.banners(id),
  character_id bigint NOT NULL REFERENCES saomd.characters(id),

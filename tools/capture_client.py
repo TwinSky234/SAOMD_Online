@@ -14,6 +14,7 @@ TEXT_SHA256 = '1028e0a87d64ab64ee1c2156e7fbcec93972e65ed653513ad661d82a67a4e9cc'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('client-capture.jsonl'))
+    parser.add_argument('--art-page', type=int, help='Browse installed original character art, 12 images per page; requires banner-art-preview')
     parser.add_argument('--banner-art-preview', action='store_true', help='Three archived banner pictures; draws disabled')
     parser.add_argument('--live-scout', action='store_true', help='Real backend draws triggered by in-game Scout buttons')
     parser.add_argument('--journal-file', type=Path, default=Path('scout-live-journal.sqlite'))
@@ -28,6 +29,8 @@ def main():
     parser.add_argument('--gadget', action='store_true', help='Attach to a waiting diagnostic Gadget and resume it')
     parser.add_argument('--spawn', action='store_true', help='Start a new test-app process; otherwise attach to the running game')
     args = parser.parse_args()
+    if args.art_page is not None and not args.banner_art_preview:
+        parser.error('--art-page requires --banner-art-preview')
     if args.banner_art_preview and (args.live_scout or args.scout_result_preview):
         parser.error('Banner artwork preview cannot be combined with draw modes')
     if args.banner_art_preview:
@@ -88,7 +91,11 @@ def main():
             source = '\n'.join((client / name).read_text() for name in (
                 'scout_art_fix.js', 'scout_live.js')) + '\n' + source
         if args.banner_art_preview:
-            source = (client / 'historical_banner_preview.js').read_text() + '\n' + source
+            art = (client / 'historical_banner_preview.js').read_text()
+            if args.art_page is not None:
+                from tools.scout_art_pages import page_entries
+                art += '\nglobalThis.SAOMDHistoricalBanners = ' + json.dumps(page_entries(client.parent, args.art_page)) + ';\n'
+            source = art + '\n' + source
         script = session.create_script(source)
         count = 0
         with args.output.open('x', encoding='utf-8') as output:

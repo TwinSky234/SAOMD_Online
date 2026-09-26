@@ -1,3 +1,4 @@
+import {stepPlan, slotPool, quote} from "./step_up.mjs";
 import postgres from "postgres";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
@@ -26,6 +27,10 @@ function pick(pool:postgres.Row[]){
  do{n=crypto.getRandomValues(new BigUint64Array(1))[0];}while(n>=cap);
  let ticket=Number(n%bound);for(const r of pool){ticket-=Number(r.weight);if(ticket<0)return r;}return fail(500,"Draw failed");
 }
+function planStep(rules:unknown, completed:number, pool:postgres.Row[]) {
+ try { return stepPlan(rules,completed,pool); }
+ catch { return fail(409,"Incomplete or invalid step-up configuration; draw disabled"); }
+}
 Deno.serve(async req=>{
  try{
   const url=new URL(req.url),path=url.pathname.split("/saomd-api").pop()||"/",method=req.method;
@@ -52,26 +57,46 @@ Deno.serve(async req=>{
   let match=path.match(/^\/v1\/catalog\/([^/]+)\/records$/);
   if(method==="GET"&&match){const {limit,offset}=page(url,50,20);return response(await sql`select collection,ordinal,record_key,payload from saomd.master_records where source_name=${decodeURIComponent(match[1])} order by collection,ordinal limit ${limit} offset ${offset}`);}
   if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) order by id`);
+  match=path.match(/^\/v1\/banners\/([^/]+)\/step-up$/);
+  if(method==="GET"&&match){
+   const bannerId=decodeURIComponent(match[1]);
+   return response(await sql.begin(async tx=>{
+    await tx`select id from saomd.players where id=${user} for update`;
+    const banners=await tx`select * from saomd.banners where id=${bannerId} and active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) for share`;
+    if(!banners.length||!banners[0].step_rules)fail(404,"Step-up banner is unavailable");
+    const pool=await tx`select p.character_id,p.weight,c.name,c.rarity from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where banner_id=${bannerId} order by character_id for share of p`;
+    const completed=Number((await tx`select count(*) as n from saomd.draws where player_id=${user} and banner_id=${bannerId}`)[0].n);
+    return {banner_id:bannerId,...quote(planStep(banners[0].step_rules,completed,pool))};
+   }));
+  }
   match=path.match(/^\/v1\/banners\/([^/]+)\/rates$/);
-  if(method==="GET"&&match){const id=decodeURIComponent(match[1]);const rows=await sql`select p.character_id,c.name,c.rarity,p.weight from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where p.banner_id=${id} order by p.character_id`;if(!rows.length)fail(404,"No pool for this banner");const total=rows.reduce((n,r)=>n+r.weight,0);return response({banner_id:id,total_weight:total,items:rows.map(r=>({...r,probability:r.weight/total}))});}
+  if(method==="GET"&&match){const id=decodeURIComponent(match[1]);const configured=await sql`select step_rules from saomd.banners where id=${id}`;if(configured[0]?.step_rules)fail(409,"Use the step-up quote for slot-specific rates");const rows=await sql`select p.character_id,c.name,c.rarity,p.weight from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where p.banner_id=${id} order by p.character_id`;if(!rows.length)fail(404,"No pool for this banner");const total=rows.reduce((n,r)=>n+r.weight,0);return response({banner_id:id,total_weight:total,items:rows.map(r=>({...r,probability:r.weight/total}))});}
   if(method==="POST"&&path==="/v1/gacha/draw"){
-   const b=await body(req);fields(b,["banner_id","count","request_key"]);const bannerId=str(b.banner_id,"banner_id"),requestKey=key(b.request_key),count=integer(b.count??1,"count",1,11);if(count!==1&&count!==10&&count!==11)fail(422,"Count must be 1, 10 or 11");
+   const b=await body(req);fields(b,["banner_id","count","request_key","expected_sequence","rules_revision","expected_cost"]);const bannerId=str(b.banner_id,"banner_id"),requestKey=key(b.request_key),count=integer(b.count??1,"count",1,11);if(count!==1&&count!==10&&count!==11)fail(422,"Count must be 1, 10 or 11");
+   const stepRequest=b.expected_sequence===undefined&&b.rules_revision===undefined&&b.expected_cost===undefined?null:{sequence:integer(b.expected_sequence,"expected_sequence",1,2147483647),revision:integer(b.rules_revision,"rules_revision",1,2147483647),cost:integer(b.expected_cost,"expected_cost",0,2147483647)};
    const result=await sql.begin(async tx=>{
     const wallet=(await tx`select diamonds from saomd.players where id=${user} for update`)[0];
     const old=await tx`select banner_id,pull_count,response from saomd.draws where player_id=${user} and request_key=${requestKey}`;
-    if(old.length){if(old[0].banner_id!==bannerId||old[0].pull_count!==count)fail(409,"Request key already used with different parameters");return old[0].response;}
+    if(old.length){if(old[0].banner_id!==bannerId||old[0].pull_count!==count||(old[0].response.step_up?.request?.sequence??null)!==(stepRequest?.sequence??null)||(old[0].response.step_up?.request?.revision??null)!==(stepRequest?.revision??null)||(old[0].response.step_up?.request?.cost??null)!==(stepRequest?.cost??null))fail(409,"Request key already used with different parameters");return old[0].response;}
     const banners=await tx`select * from saomd.banners where id=${bannerId} and active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) for share`;
     if(!banners.length)fail(404,"Banner is not available");
     const pool=await tx`select p.character_id,p.weight,c.name,c.rarity from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where banner_id=${bannerId} order by character_id for share of p`;
     if(!pool.length)fail(409,"Banner pool is empty");
-    const cost=banners[0].cost*count;if(wallet.diamonds<cost)fail(409,"Not enough personal-use diamonds");
+    let plan=null;
+    if(banners[0].step_rules){
+     const completed=Number((await tx`select count(*) as n from saomd.draws where player_id=${user} and banner_id=${bannerId}`)[0].n);
+     plan=planStep(banners[0].step_rules,completed,pool);
+     if(!plan)fail(409,"Step-up sequence is complete");
+     if(!stepRequest||stepRequest.sequence!==plan.sequence||stepRequest.revision!==plan.revision||stepRequest.cost!==plan.cost||count!==plan.count)fail(409,"Step-up quote changed; refresh before confirming");
+    }else if(stepRequest)fail(409,"Not a step-up banner");
+    const cost=plan?plan.cost:banners[0].cost*count;if(wallet.diamonds<cost)fail(409,"Not enough personal-use diamonds");
     const results=[];
     for(let i=0;i<count;i++){
-     const selected=pick(pool);
+     const selected=pick(plan?slotPool(plan,i):pool);
      const owned=(await tx`insert into saomd.inventory(player_id,character_id,copies) values(${user},${selected.character_id},1) on conflict(player_id,character_id) do update set copies=saomd.inventory.copies+1 returning copies`)[0];
      results.push({character_id:selected.character_id,name:selected.name,rarity:selected.rarity,copies:owned.copies,is_new:owned.copies===1});
     }
-    const balance=wallet.diamonds-cost,id=crypto.randomUUID(),result={draw_id:id,banner_id:bannerId,cost,balance,results};
+    const balance=wallet.diamonds-cost,id=crypto.randomUUID(),result={draw_id:id,banner_id:bannerId,cost,balance,results,...(plan?{step_up:{request:stepRequest,step:plan.step,sequence:plan.sequence,revision:plan.revision}}:{})};
     await tx`update saomd.players set diamonds=${balance} where id=${user}`;
     await tx`insert into saomd.draws(id,player_id,request_key,banner_id,pull_count,cost,response) values(${id},${user},${requestKey},${bannerId},${count},${cost},${tx.json(result)})`;
     await tx`insert into saomd.currency_ledger(id,player_id,delta,balance_after,reason,request_key) values(${crypto.randomUUID()},${user},${-cost},${balance},${"gacha:"+bannerId},${"draw:"+requestKey})`;
