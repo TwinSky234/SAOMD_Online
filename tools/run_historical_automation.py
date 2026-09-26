@@ -23,10 +23,13 @@ def main():
         harvest.append("--online")
     run(harvest)
     run([sys.executable, str(ROOT/"tools"/"auto_historical_population.py")])
+    run([sys.executable, str(ROOT/"tools"/"build_standard_fallbacks.py")])
     print("\nDone.")
     print("Research report: generated/historical_research_report.csv")
     print("Population report: generated/historical_population_report.csv")
     print("Population SQL: generated/historical_verified_population.sql")
+    print("Fallback report: generated/personal_standard_fallback_report.json")
+    print("Fallback SQL: generated/personal_standard_fallback_population.sql")
     return 0
 
 if __name__=="__main__":
