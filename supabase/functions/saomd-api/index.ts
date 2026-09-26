@@ -126,7 +126,7 @@ Deno.serve(async req=>{
    }
    return response(out);
   }
-  let match=path.match(/^\/v1\/banners\/([^/]+)\/step-up$/);
+  match=path.match(/^\/v1\/banners\/([^/]+)\/step-up$/);
   if(method==="GET"&&match){
    const bannerId=decodeURIComponent(match[1]);
    return response(await sql.begin(async tx=>{
