@@ -1,0 +1,73 @@
+name: Auto-populate Scout backend
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches:
+      - codex/personal-backend
+    paths:
+      - "catalog/extracted_art_index.json"
+      - "catalog/historical_research/**"
+      - "catalog/historical_verified/**"
+      - "catalog/step_up_pilot/**"
+      - "tools/harvest_historical_research.py"
+      - "tools/auto_historical_population.py"
+      - "tools/build_standard_fallbacks.py"
+      - "tools/push_automatic_scouts.py"
+      - "tools/run_historical_automation.py"
+      - ".github/workflows/scout-auto-populate.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saomd-scout-auto-populate
+  cancel-in-progress: false
+
+jobs:
+  populate:
+    runs-on: ubuntu-latest
+    environment: saomd-backend
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Checkout restoration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install automation dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Require backend database secret
+        shell: bash
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing SUPABASE_DB_URL GitHub Actions secret in environment saomd-backend."
+            exit 2
+          fi
+
+      - name: Research, generate and push Scouts to Supabase
+        run: python tools/run_historical_automation.py
+
+      - name: Upload automation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scout-backend-population-report
+          path: |
+            generated/historical_research_report.json
+            generated/historical_research_report.csv
+            generated/historical_population_report.json
+            generated/historical_population_report.csv
+            generated/automatic_scout_population_report.json
+            generated/automatic_scout_database_push.json
+          if-no-files-found: warn
+          retention-days: 14
