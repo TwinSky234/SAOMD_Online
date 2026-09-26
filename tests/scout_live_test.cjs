@@ -86,7 +86,7 @@ test('step-up capability decorates current quote and advances after draw',()=>{
  let decorated=s.live.decorateHistorical([entry])[0];
  assert.equal(decorated.info.step,1);
  assert.equal(decorated.price_list.length,2);
- assert.deepEqual(decorated.price_list.map(x=>[x.count_type,x.price]),[[1,25],[2,125]]);
+ assert.deepEqual(JSON.parse(JSON.stringify(decorated.price_list.map(x=>[x.count_type,x.price]))),[[1,25],[2,125]]);
  s.live.run(s.api,600253,2,2,1,0,0);
  const draw=s.requests.find(r=>r.action==='draw');
  assert.equal(draw.historical.backendBannerId,'personal-stepup-pilot-21181-v2');
@@ -95,8 +95,8 @@ test('step-up capability decorates current quote and advances after draw',()=>{
  assert.equal(draw.historical.cost,125);
  decorated=s.live.decorateHistorical([entry])[0];
  assert.equal(decorated.info.step,2);
- assert.deepEqual(decorated.price_list.map(x=>[x.count_type,x.price]),[[1,25],[2,250]]);
- assert.deepEqual(s.nativeUpdates[0],{banner:600253,
+ assert.deepEqual(JSON.parse(JSON.stringify(decorated.price_list.map(x=>[x.count_type,x.price]))),[[1,25],[2,250]]);
+ assert.deepEqual(JSON.parse(JSON.stringify(s.nativeUpdates[0])),{banner:600253,
    prices:[{count_type:1,price:25},{count_type:2,price:250}],step:2,emitsBeforeUpdate:0});
  assert.equal(s.events.some(e=>e.event==='scout-step-up-next-quote'),true);
 });
@@ -144,7 +144,7 @@ test('result retry price advances from Step 2 250 to Step 3 200 before native re
    guaranteedCount:0,sideOptions:[{count:1,cost:25}]};
  s.live.refresh(s.api);
  s.live.run(s.api,600253,2,2,2,0,0);
- assert.deepEqual(s.nativeUpdates,[{banner:600253,
+ assert.deepEqual(JSON.parse(JSON.stringify(s.nativeUpdates)),[{banner:600253,
    prices:[{count_type:1,price:25},{count_type:2,price:200}],step:3,emitsBeforeUpdate:0}]);
  assert.equal(s.emits.length,1);
 });
