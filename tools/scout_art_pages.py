@@ -101,6 +101,10 @@ _KNOWN_ART = {
         'VR World Halloween Party — All Halloween Characters (Alt Layout)',
         'Alternate original layout for the same base Halloween artwork; draw remains disabled.'
     ),
+    '21181_scout_top_s.png': (
+        'Promised Sword — 6★ Step-Up Mechanics Pilot',
+        'Original recovered Promised Sword Step-Up artwork. The v3.3 pilot uses a clearly test-only backend pool/rule contract until the complete historical pool is independently recovered.'
+    ),
 }
 
 
