@@ -16,11 +16,18 @@ await sql`insert into saomd.players(id,display_name,token_sha256,diamonds) value
 await sql`insert into saomd.asset_sources values('test','x','x','x','{}',now())`;
 await sql`insert into saomd.characters(id,name,rarity,source_name) values(1,'Four',4,'test'),(2,'Six',6,'test')`;
 const rules={revision:1,provenance:'personal',sources:['synthetic transaction test'],repeat_from:null,steps:[{cost:125,count:11,weights:{1:9,2:1},guarantee:null},{cost:200,count:11,weights:{1:9,2:1},guarantee:{count:1,ids:[2]}}]};
+const historicalRules={...rules,provenance:'historical_verified',sources:['synthetic historical step capability fixture']};
 await sql`insert into saomd.banners(id,name,cost,rules_note,step_rules) values('test-step','Step',25,'synthetic',${sql.json(rules)}),('normal','Normal',25,'test',null)`;
-await sql`insert into saomd.banner_pool values('test-step',1,9),('test-step',2,1),('normal',1,1)`;
+await sql`insert into saomd.banners(id,name,cost,rules_note,step_rules,provenance,historical_source_id,historical_art_file)
+ values('hist-step','Historical Step',25,'synthetic historical',${sql.json(historicalRules)},'historical_verified',21181,'21181_scout_top_s.png')`;
+await sql`insert into saomd.banner_pool values('test-step',1,9),('test-step',2,1),('normal',1,1),('hist-step',1,9),('hist-step',2,1)`;
 async function req(path,body){const r=await handler(new Request('http://localhost/saomd-api'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})}));return [r.status,await r.json()];}
 const draw={banner_id:'test-step',count:11,request_key:'test-key-0001',rules_revision:1,expected_sequence:1,expected_cost:125};
 assert.equal((await req('/v1/banners/test-step/step-up'))[1].cost,125);
+const historicalCaps=(await req('/v1/historical-banners'))[1];
+const histCap=historicalCaps.find(x=>x.id==='hist-step');
+assert.equal(histCap.mode,'step_up');assert.equal(histCap.client_playable,true);
+assert.equal(histCap.revision,1);assert.deepEqual(histCap.pool_character_ids,[1,2]);
 const [a,b]=await Promise.all([req('/v1/gacha/draw',draw),req('/v1/gacha/draw',draw)]);
 assert.equal(a[0],200);assert.deepEqual(a,b);assert.equal(a[1].balance,875);
 assert.equal((await req('/v1/gacha/draw',{...draw,request_key:'test-key-stale'}))[0],409);
