@@ -198,3 +198,37 @@ The final ready-to-test output is:
 - `generated/automatic_scout_contracts/`
 
 The user does not need to manually choose a fallback. The automation performs the classification and generation itself.
+
+
+## Automatic database push
+
+The default one-command local pipeline now writes generated automatic Scout contracts directly to the configured Supabase/Postgres backend after generation.
+
+One-time local setup:
+1. Copy the Supabase Postgres connection string from the project Connect panel.
+2. Save it in a git-ignored file at the repository root named `.env.local`:
+
+```text
+SUPABASE_DB_URL=postgresql://...
+```
+
+Do not commit this file or paste its secret value into source files.
+
+Then run:
+
+```powershell
+python .\tools\run_historical_automation.py
+```
+
+Default behavior:
+- harvest/research banner evidence;
+- generate exact contracts where already verified;
+- generate the standard normal/Step-Up/free personal contracts for the remainder;
+- write those automatic contracts into `saomd.banners` and `saomd.banner_pool`;
+- verify the persisted pool row count inside the same database transaction;
+- skip an automatic fallback when the same source/art identity is already `historical_verified`;
+- emit `generated/automatic_scout_database_push.json` with every saved/skipped database row.
+
+Use `--no-push` only when a dry local generation is desired.
+
+The live SAOMD API must support `personal_standard_fallback` provenance. API v10 and the corresponding banner constraint update provide this support.
