@@ -15,7 +15,7 @@ param(
     [string]$JournalFile = 'scout-live-journal.sqlite'
 )
 $ErrorActionPreference = 'Stop'
-if ($ArtPage -gt 0) { $BannerArtPreview = $true }
+if ($ArtPage -gt 0 -and -not $LiveScout) { $BannerArtPreview = $true }
 if ($BannerArtPreview -and ($LiveScout -or $ScoutResultPreview)) { throw 'Artwork preview cannot be combined with draw modes.' }
 if ($BannerArtPreview) { $ScoutPreview = $true }
 if ($LiveScout -and $ScoutResultPreview) { throw 'Choose live Scout or fixed preview, not both.' }
@@ -33,7 +33,10 @@ try {
     if ($ScoutPreview) {
         & $Adb -s $Serial shell am force-stop com.bandainamcoent.saomdeu
         if ($LASTEXITCODE -ne 0) { throw 'Could not stop the test app before preview startup.' }
-        if ($LiveScout) { Write-Host 'Live Scout restarts the test app. Each Scout confirmation can spend backend diamonds.' }
+        if ($LiveScout) {
+            Write-Host 'Live Scout restarts the test app. Each Personal Scout confirmation can spend backend diamonds.'
+            if ($ArtPage -gt 0) { Write-Host "Original-art gallery page $ArtPage is visible too; gallery entries are view-only." }
+        }
         else { Write-Host 'Preview mode restarts the app on the selected instance. Backend draws are disabled.' }
     }
     Write-Host 'Start the diagnostic test app in the selected test instance. No APK installation is performed.'
