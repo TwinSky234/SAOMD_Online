@@ -245,13 +245,42 @@ class LiveScoutBackend:
                 expected_cost=quote['cost'];pool=cap['poolCharacterIds'];step_mode=True
                 extra={'expected_sequence':quote['sequence'],'rules_revision':cap['revision'],
                        'expected_cost':expected_cost}
-        key=self.journal.begin(ACCOUNT,self.device,backend_banner,count)
+        key=self.journal.begin(ACCOUNT,self.device,backend_banner,count,historical)
         saved=self.journal.read(key,ACCOUNT,self.device)
         if saved['prepared'] is not None:
             current=self.snapshot()
             if current['player']['diamonds']!=saved['prepared']['native_response']['data']['remain_resource']:
                 raise ValueError('Pending result conflicts with current server wallet; reconciliation required')
             return dict(saved['prepared'],requestKey=key,replayed=True)
+        pending=saved.get('request')
+        if pending is not None and pending!=historical:
+            # A prior Step-Up request may already have committed server-side while
+            # the host lost its response. The server quote has then advanced.
+            # Retry the durable old request key with the exact old quote instead
+            # of accidentally charging the next step.
+            if historical is None or type(pending) is not dict:
+                raise ValueError('Pending draw request context changed')
+            for field in ('clientId','backendBannerId','sourceTargetId','artFile','revision'):
+                if pending.get(field)!=historical.get(field):
+                    raise ValueError('Pending draw identity changed')
+            if step_mode:
+                if (set(pending)!={'clientId','backendBannerId','sourceTargetId','artFile',
+                                   'revision','cost','sequence','step'}
+                    or type(pending.get('sequence')) is not int or pending['sequence']<=0
+                    or type(pending.get('step')) is not int or pending['step']<=0
+                    or type(pending.get('cost')) is not int or pending['cost']<0):
+                    raise ValueError('Invalid pending Step-Up request')
+                expected_cost=pending['cost']
+                extra={'expected_sequence':pending['sequence'],
+                       'rules_revision':pending['revision'],
+                       'expected_cost':expected_cost}
+            else:
+                if (set(pending)!={'clientId','backendBannerId','sourceTargetId','artFile',
+                                   'revision','cost'}
+                    or type(pending.get('cost')) is not int or pending['cost']<0):
+                    raise ValueError('Invalid pending historical request')
+                expected_cost=pending['cost']
+                extra={'rules_revision':pending['revision'],'expected_cost':expected_cost}
         response=saved['response']
         if response is None:
             response=self.request('/v1/gacha/draw',
