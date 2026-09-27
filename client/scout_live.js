@@ -57,11 +57,20 @@ globalThis.SAOMDScoutLive = (() => {
       return result;
     }
     function decorateHistorical(entries){
-      // Live Scout should display only backend-enabled historical banners.
-      // The recovered artwork catalogue can contain hundreds of preview-only
-      // entries, but complete=true is the activation gate for personal
-      // fallbacks (plus any historical_verified contracts).
-      return entries.filter(entry=>historical.has(entry.info.id)).map(entry=>{
+      // Build-555 is stable with the original 12-banner page size. Feeding the
+      // whole restored catalogue to its native lottery list can terminate the
+      // game process, so filter to backend-enabled banners first, then page.
+      const enabled=entries.filter(entry=>historical.has(entry.info.id));
+      const pageSize=12;
+      const requested=Number.isInteger(globalThis.SAOMDLiveScoutPage)&&globalThis.SAOMDLiveScoutPage>0?
+        globalThis.SAOMDLiveScoutPage:1;
+      const pages=Math.max(1,Math.ceil(enabled.length/pageSize));
+      const page=Math.min(requested,pages);
+      const start=(page-1)*pageSize;
+      const visible=enabled.slice(start,start+pageSize);
+      send({event:'scout-live-page',page,pages,pageSize,totalEnabled:enabled.length,
+        visibleCount:visible.length});
+      return visible.map(entry=>{
         const cap=historical.get(entry.info.id);
         const copy=JSON.parse(JSON.stringify(entry));
         if(cap.mode==='normal'){
