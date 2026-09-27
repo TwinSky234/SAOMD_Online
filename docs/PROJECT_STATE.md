@@ -14,6 +14,40 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## Current continuation — v3.4.2 Supabase-authoritative Scout schedule (2026-09-28 Singapore)
+
+This supersedes the v3.4.0/v3.4.1 **runtime scheduling** instructions. The v3.4.1 UTF-8 fix remains included.
+
+Implemented:
+- Supabase is now the runtime authority for historical/fallback Scout release windows using the existing `saomd.banners.starts_at` and `ends_at` columns.
+- `historical_verified` and `personal_standard_fallback` rows require **both** timestamps and must satisfy database time `starts_at <= now() < ends_at`. Null/incomplete windows are hidden.
+- `personal-client555` remains permanent with null dates, client ID 555001, the existing 896-character compatible pool and 25/275 prices, using the Dream Stage artwork.
+- The Windows helper no longer reads `catalog/scout_release_schedule.json` for LiveScout eligibility and no longer uses the PC clock to decide releases.
+- Live mode embeds recovered source/art identities only for matching. The private API returns only currently scheduled/backend-enabled capabilities plus their authoritative release window; the client injects only those capabilities into the native Scout list.
+- Native `opened_at` / `closed_at` gates are kept wide for already-approved capabilities so Android clock drift cannot override the database decision. Reopening Scout refreshes the database snapshot.
+- The server rechecks the database window before every **new** historical/fallback draw. Existing committed request keys retain idempotent replay behavior.
+- `/v1/banners/:id/rates`, Step-Up quotes and draw transactions now enforce the same availability rule. Personal-provenance backend helpers remain allowed without release dates.
+- The synthetic local Step-Up pilot is no longer automatically promoted by the host; live historical/Step-Up entries must come through the backend capability feed.
+- The v3.4.2 package removes the local schedule JSON/module from runtime dependencies. The old JSON remains in the repository only as planning/history.
+- Automatic Scout population preserves existing `starts_at` / `ends_at` values, so database release windows survive later pool/mode refreshes.
+
+Validation/deployment:
+- Implementation commit: `967d637bdd5188e2ce1f810866ac908c69dd9cae`.
+- Follow-up test-only fix: `88221c7ab69a8aa228232838c10dec47eec1ffbd`.
+- GitHub Actions run `36346291713` passed every gate: full Python suite, automatic historical/fallback generation, package build, client/native Node tests, asset decode, master database export, Edge Function typecheck and PostgreSQL integration.
+- CI artifact: `SAOMD-Live-Scout-v3.4.2-Database-Schedule`, artifact ID `10940960819`, digest `sha256:ed0daf4e3a8aff483ef048c02e606edaf9f7df3d6a57d0c394fde4663b8c4c66`.
+- Deployed private Supabase function `saomd-api` version **12** from the tested commit.
+- Live database check after deployment: 539 historical/fallback rotation rows, 0 currently live, all 539 missing at least one window timestamp. No dates were invented or written. Therefore the intended current UI is Dream Stage only.
+- Native on-device Dream Stage rendering/list delivery is still **not verified** after v3.4.2. Do not claim device verification until a fresh LiveScout capture succeeds.
+
+Next:
+1. Overlay `SAOMD-Live-Scout-v3.4.2-Database-Schedule` and rerun LiveScout with no `-ArtPage`; verify Dream Stage image/list delivery and save the JSONL.
+2. Put chosen release dates directly in Supabase `saomd.banners.starts_at` / `ends_at`, then reopen Scout and verify one scheduled banner appears/disappears from database time alone.
+3. After this bridge behavior is verified, move to the requested APK/backend integration so normal Android phones can use the personal backend without the PowerShell/Frida helper.
+4. Ranking remains after Scout/backend stability.
+
+Full database scheduling details: `docs/SCOUT_RELEASE_SCHEDULE.md`.
+
 ## Current continuation — v3.4.1 Windows UTF-8 startup fix (2026-09-28 Singapore)
 
 Supersedes v3.4.0 download instructions; scheduled rotation and permanent Dream Stage behavior are unchanged.
