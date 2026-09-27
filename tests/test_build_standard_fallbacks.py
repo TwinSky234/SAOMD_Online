@@ -70,3 +70,57 @@ def test_incomplete_draft_pool_is_not_enabled():
         "entries":{"20034":{"base_pool":"all","extra_pool":[],"complete":False}},
     }
     assert completed_draft_pool(draft,20034) is None
+
+
+def test_step_rebinds_weights_to_completed_pool_and_drops_missing_guarantee():
+    pilot={
+        "pool":[
+            {"id":12001,"weight":10},
+            {"id":13001,"weight":20},
+            {"id":16005,"weight":30},
+        ],
+        "step_rules":{
+            "revision":1,
+            "provenance":"personal",
+            "sources":["pilot"],
+            "repeat_from":1,
+            "side_options":[{"count":1,"cost":25}],
+            "steps":[
+                {"cost":125,"count":11,
+                 "weights":{"12001":10,"13001":20,"16005":30},
+                 "guarantee":{"ids":[16005],"count":1}},
+            ],
+        },
+    }
+    pool=[
+        {"character_id":12001,"weight":100},
+        {"character_id":13001,"weight":200},
+    ]
+    c=build_step(20291,"20291_scout_top_s.png","Step",pilot,False,pool)
+    assert c["step_rules"]["steps"][0]["weights"]=={"12001":100,"13001":200}
+    assert c["step_rules"]["steps"][0]["guarantee"] is None
+
+
+def test_step_keeps_guarantee_when_ids_are_in_completed_pool():
+    pilot={
+        "pool":[{"id":16005,"weight":30},{"id":26006,"weight":40}],
+        "step_rules":{
+            "revision":1,
+            "provenance":"personal",
+            "sources":["pilot"],
+            "repeat_from":1,
+            "side_options":[],
+            "steps":[
+                {"cost":250,"count":11,
+                 "weights":{"16005":30,"26006":40},
+                 "guarantee":{"ids":[16005,26006],"count":1}},
+            ],
+        },
+    }
+    pool=[
+        {"character_id":16005,"weight":300},
+        {"character_id":26006,"weight":400},
+    ]
+    c=build_step(20551,"20551_scout_top_s.png","Step",pilot,False,pool)
+    assert c["step_rules"]["steps"][0]["weights"]=={"16005":300,"26006":400}
+    assert c["step_rules"]["steps"][0]["guarantee"]=={"ids":[16005,26006],"count":1}
