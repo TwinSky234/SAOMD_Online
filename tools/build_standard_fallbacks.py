@@ -83,6 +83,48 @@ def load_pool_overrides(path: Path):
     return raw.get("entries") or {}
 
 
+def load_pool_draft(path: Path):
+    if not path.exists():
+        return {"base_pools": {}, "entries": {}}
+    raw = load(path)
+    return {
+        "base_pools": raw.get("base_pools") or {},
+        "entries": raw.get("entries") or {},
+    }
+
+
+def completed_draft_pool(draft: dict, source_id: int):
+    entry = (draft.get("entries") or {}).get(str(source_id))
+    if not isinstance(entry, dict) or entry.get("complete") is not True:
+        return None
+
+    base_name = entry.get("base_pool")
+    base = (draft.get("base_pools") or {}).get(base_name)
+    if not isinstance(base, list) or not base:
+        raise ValueError(f"Scout {source_id}: complete draft references missing/empty base_pool {base_name!r}")
+
+    # extra_pool is additive. If a character is already in the shared base,
+    # its extra weight is added to the base weight (e.g. rate-up characters).
+    merged = {}
+    order = []
+    for section, rows in (("base_pool", base), ("extra_pool", entry.get("extra_pool") or [])):
+        if not isinstance(rows, list):
+            raise ValueError(f"Scout {source_id}: {section} must be a list")
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValueError(f"Scout {source_id}: {section} rows must be objects")
+            cid = row.get("character_id")
+            weight = row.get("weight")
+            if not isinstance(cid, int) or cid <= 0 or not isinstance(weight, int) or weight <= 0:
+                raise ValueError(f"Scout {source_id}: {section} requires positive character_id and weight")
+            if cid not in merged:
+                merged[cid] = 0
+                order.append(cid)
+            merged[cid] += weight
+
+    return [{"character_id": cid, "weight": merged[cid]} for cid in order]
+
+
 def featured_ids_from_variant(variant: dict):
     ids = []
     for key, value in variant.items():
@@ -216,7 +258,9 @@ def art_entries(art_index: Path):
     return sorted(out, key=lambda x: (x["source_target_id"], x["art_file"]))
 
 
-def build_normal(source_id, art, title, pilot, free, pool):
+def build_normal(source_id, art, title, pilot, free, pool=None):
+    if pool is None:
+        pool = [{"character_id": int(x["id"]), "weight": int(x["weight"])} for x in pilot["pool"]]
     options = [{"count": 1, "cost": 0 if free else 25}, {"count": 11, "cost": 0 if free else 250}]
     return {
         "id": f"personal-standard-{source_id}-normal-v1",
@@ -238,7 +282,9 @@ def build_normal(source_id, art, title, pilot, free, pool):
     }
 
 
-def build_step(source_id, art, title, pilot, free, pool):
+def build_step(source_id, art, title, pilot, free, pool=None):
+    if pool is None:
+        pool = [{"character_id": int(x["id"]), "weight": int(x["weight"])} for x in pilot["pool"]]
     rules = json.loads(json.dumps(pilot["step_rules"]))
     rules["provenance"] = "personal_standard_fallback"
     rules["sources"] = [
@@ -301,6 +347,7 @@ def main(argv=None):
     p.add_argument("--evidence", type=Path, default=ROOT/"generated"/"historical_research_evidence")
     p.add_argument("--mode-overrides", type=Path, default=ROOT/"catalog"/"scout_mode_overrides.json")
     p.add_argument("--pool-overrides", type=Path, default=ROOT/"catalog"/"scout_pool_overrides.json")
+    p.add_argument("--pool-draft", type=Path, default=ROOT/"catalog"/"scout_pool_overrides_1to4_draft.json")
     p.add_argument("--pilot", type=Path, default=ROOT/"catalog"/"step_up_pilot"/"promised_sword_21181_personal_v2.json")
     p.add_argument("--output-dir", type=Path, default=ROOT/"generated"/"automatic_scout_contracts")
     p.add_argument("--sql", type=Path, default=ROOT/"generated"/"automatic_scout_population.sql")
@@ -311,6 +358,7 @@ def main(argv=None):
     pilot = load(args.pilot)
     mode_overrides = load_mode_overrides(args.mode_overrides)
     pool_overrides = load_pool_overrides(args.pool_overrides)
+    pool_draft = load_pool_draft(args.pool_draft)
     if args.output_dir.exists():
         shutil.rmtree(args.output_dir)
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -331,8 +379,18 @@ def main(argv=None):
         variant = research_variants.get(sid) or {}
         free = detect_free(evidence, override, variant)
         step = detect_step_up(evidence, title, art, override, variant)
-        pool_override = pool_overrides.get(str(sid)) or {}
-        pool, pool_source = choose_pool(pilot, variant, pool_override)
+        draft_pool = completed_draft_pool(pool_draft, sid)
+        if draft_pool is None:
+            report.append({
+                "source_target_id":sid,"art_file":art,"status":"draft_incomplete",
+                "action":"skip_not_enabled",
+            })
+            continue
+        # Completed worksheet rows are the activation gate and authoritative
+        # personal pool for this restoration. extra_pool weights are additive
+        # to matching base IDs, so manual rate-ups work exactly as entered.
+        pool = draft_pool
+        pool_source = "completed_draft"
         contract = build_step(sid, art, title, pilot, free, pool) if step else build_normal(sid, art, title, pilot, free, pool)
         contracts.append(contract)
         path = args.output_dir / f"{sid}.json"
@@ -355,6 +413,8 @@ def main(argv=None):
             "normal":"tested broad build-555 pool/rates; 1x=25 and 11x=250",
             "free":"all configured costs are zero when free-Scout evidence is detected",
             "historical_precedence":"historical_verified contracts always override fallback",
+            "activation_gate":"only Scout draft entries with complete=true are generated as personal fallback banners",
+            "completed_pool":"shared base_pool plus additive extra_pool, merged by character_id",
         },
         "summary":{
             "automatic_generated":len(contracts),
