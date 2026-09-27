@@ -57,9 +57,12 @@ globalThis.SAOMDScoutLive = (() => {
       return result;
     }
     function decorateHistorical(entries){
-      return entries.map(entry=>{
+      // Live Scout should display only backend-enabled historical banners.
+      // The recovered artwork catalogue can contain hundreds of preview-only
+      // entries, but complete=true is the activation gate for personal
+      // fallbacks (plus any historical_verified contracts).
+      return entries.filter(entry=>historical.has(entry.info.id)).map(entry=>{
         const cap=historical.get(entry.info.id);
-        if(!cap)return entry;
         const copy=JSON.parse(JSON.stringify(entry));
         if(cap.mode==='normal'){
           copy.info.description='Verified historical rule set; backend draw enabled for the listed options.';
