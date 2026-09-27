@@ -135,8 +135,19 @@ def main(argv=None):
 
             target_ids = [c["id"] for _, c, _ in accepted]
 
-            # Clear stale automatic identities and old pool rows in set-based
-            # statements rather than issuing hundreds of round trips.
+            # The completed draft is now the activation gate. Remove any old
+            # personal-standard banners that are no longer generated (for
+            # example entries left complete=false), so only completed Scouts
+            # remain visible in game. Historical-verified rows are untouched.
+            obsolete_ids = {
+                row["id"] for row in existing_rows
+                if row["provenance"] == "personal_standard_fallback"
+                and row["id"] not in target_ids
+            }
+            stale_ids.update(obsolete_ids)
+
+            # Clear stale/obsolete automatic identities and old pool rows in
+            # set-based statements rather than issuing hundreds of round trips.
             if stale_ids:
                 stale = sorted(stale_ids)
                 conn.execute("delete from saomd.banner_pool where banner_id = any(%s)", (stale,))
