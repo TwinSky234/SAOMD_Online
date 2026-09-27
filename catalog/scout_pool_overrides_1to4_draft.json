@@ -1162,98 +1162,141 @@
     },
     "20033": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 104003, "weight": 1801 },
+                      { "character_id": 24005, "weight": 1801 },
+                      { "character_id": 164004, "weight": 1801 },
+                      { "character_id": 84004, "weight": 1801 },
+                      { "character_id": 64002, "weight": 1801 }],
+      "complete": true
     },
     "20034": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64002, "weight": 5403 }],
+      "complete": true
     },
     "20035": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 104003, "weight": 5403 }],
+      "complete": true
     },
     "20036": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 24005, "weight": 5403 }],
+      "complete": true
     },
     "20037": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164004, "weight": 5403 }],
+      "complete": true
     },
     "20038": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84004, "weight": 5403 }],
+      "complete": true
     },
     "20041": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 34003, "weight": 1801 },
+                      { "character_id": 104004, "weight": 1801 },
+                      { "character_id": 144002, "weight": 1801 }],
+      "complete": true
     },
     "20042": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84006, "weight": 1801 },
+                      { "character_id": 104005, "weight": 1801 },
+                      { "character_id": 64003, "weight": 1801 }],
+      "complete": true
     },
     "20043": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 34003, "weight": 1801 },
+                      { "character_id": 104004, "weight": 1801 },
+                      { "character_id": 144002, "weight": 1801 },
+                      { "character_id": 84006, "weight": 1801 },
+                      { "character_id": 104005, "weight": 1801 },
+                      { "character_id": 64003, "weight": 1801 }],
+      "complete": true
     },
     "20051": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20052": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20053": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20054": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20055": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20056": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20057": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20061": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20062": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20063": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164010, "weight": 1801 },
+                      { "character_id": 104009, "weight": 1801 },
+                      { "character_id": 84009, "weight": 1801 },
+                      { "character_id": 24009, "weight": 1801 }],
+      "complete": true
     },
     "20071": {
       "base_pool": "all_1_to_4",
@@ -1287,33 +1330,54 @@
     },
     "20081": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84014, "weight": 1801 },
+                      { "character_id": 144005, "weight": 1801 },
+                      { "character_id": 164012, "weight": 1801 },
+                      { "character_id": 24013, "weight": 1801 },
+                      { "character_id": 64007, "weight": 1801 }],
+      "complete": true
     },
     "20082": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84014, "weight": 1801 },
+                      { "character_id": 144005, "weight": 1801 },
+                      { "character_id": 164012, "weight": 1801 },
+                      { "character_id": 24013, "weight": 1801 },
+                      { "character_id": 64007, "weight": 1801 }],
+      "complete": true
     },
     "20083": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84014, "weight": 1801 },
+                      { "character_id": 144005, "weight": 1801 },
+                      { "character_id": 164012, "weight": 1801 },
+                      { "character_id": 24013, "weight": 1801 },
+                      { "character_id": 64007, "weight": 1801 }],
+      "complete": true
     },
     "20091": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164007, "weight": 1801 },
+                      { "character_id": 24006, "weight": 1801 },
+                      { "character_id": 104006, "weight": 1801 },
+                      { "character_id": 64004, "weight": 1801 }],
+      "complete": true
     },
     "20092": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164007, "weight": 1801 },
+                      { "character_id": 24006, "weight": 1801 },
+                      { "character_id": 104006, "weight": 1801 },
+                      { "character_id": 64004, "weight": 1801 }],
+      "complete": true
     },
     "20093": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164007, "weight": 1801 },
+                      { "character_id": 24006, "weight": 1801 },
+                      { "character_id": 104006, "weight": 1801 },
+                      { "character_id": 64004, "weight": 1801 }],
+      "complete": true
     },
     "20101": {
       "base_pool": "all_1_to_4",
@@ -1347,233 +1411,356 @@
     },
     "20121": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 104019, "weight": 1801 }],
+      "complete": true
     },
     "20131": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 14015, "weight": 1801 },
+                    { "character_id": 64012, "weight": 1801 },
+                    { "character_id": 84022, "weight": 1801 },
+                    { "character_id": 104018, "weight": 1801 },
+                    { "character_id": 124009, "weight": 1801 }],
+      "complete": true
     },
     "20132": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 14015, "weight": 1801 },
+                    { "character_id": 64012, "weight": 1801 },
+                    { "character_id": 84022, "weight": 1801 },
+                    { "character_id": 104018, "weight": 1801 },
+                    { "character_id": 124009, "weight": 1801 }],
+      "complete": true
     },
     "20133": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 14015, "weight": 1801 }],
+      "complete": true
     },
     "20134": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64012, "weight": 1801 }],
+      "complete": true
     },
     "20135": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84022, "weight": 1801 }],
+      "complete": true
     },
     "20136": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 104018, "weight": 1801 }],
+      "complete": true
     },
     "20137": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 124009, "weight": 1801 }],
+      "complete": true
     },
     "20141": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 84023, "weight": 1801 },
+                    { "character_id": 144008, "weight": 1801 },
+                    { "character_id": 104020, "weight": 1801 },
+                    { "character_id": 64017, "weight": 1801 },
+                    { "character_id": 24027, "weight": 1801 }],
+      "complete": true
     },
     "20142": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 84023, "weight": 1801 },
+                    { "character_id": 144008, "weight": 1801 },
+                    { "character_id": 104020, "weight": 1801 },
+                    { "character_id": 64017, "weight": 1801 },
+                    { "character_id": 24027, "weight": 1801 }],
+      "complete": true
     },
     "20143": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 84023, "weight": 1801 },
+                    { "character_id": 144008, "weight": 1801 },
+                    { "character_id": 104020, "weight": 1801 },
+                    { "character_id": 64017, "weight": 1801 },
+                    { "character_id": 24027, "weight": 1801 }],
+      "complete": true
     },
     "20151": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64022, "weight": 1801 },
+                    { "character_id": 24033, "weight": 1801 },
+                    { "character_id": 84027, "weight": 1801 }],
+      "complete": true
     },
     "20161": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64010, "weight": 1801 },
+                    { "character_id": 104016, "weight": 1801 },
+                    { "character_id": 84017, "weight": 1801 },
+                    { "character_id": 24018, "weight": 1801 },
+                    { "character_id": 164014, "weight": 1801 }],
+      "complete": true
     },
     "20162": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64010, "weight": 1801 },
+                    { "character_id": 104016, "weight": 1801 },
+                    { "character_id": 84017, "weight": 1801 },
+                    { "character_id": 24018, "weight": 1801 },
+                    { "character_id": 164014, "weight": 1801 }],
+      "complete": true
     },
     "20163": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64010, "weight": 1801 },
+                    { "character_id": 104016, "weight": 1801 },
+                    { "character_id": 84017, "weight": 1801 },
+                    { "character_id": 24018, "weight": 1801 },
+                    { "character_id": 164014, "weight": 1801 }],
+      "complete": true
     },
     "20171": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 24019, "weight": 1801 },
+                    {"character_id": 14008, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20181": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 24028, "weight": 1801 },
+                    {"character_id": 84024, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20182": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 164016, "weight": 1801 },
+                    {"character_id": 144009, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20183": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64018, "weight": 1801 },
+                    {"character_id": 104021, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20191": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 104024, "weight": 1801 },
+                    {"character_id": 144011, "weight": 1801 },
+                    {"character_id": 24030, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20201": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 24029, "weight": 1801 },
+                    {"character_id": 124010, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20202": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84025, "weight": 1801 },
+                    {"character_id": 104022, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20203": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
+      "extra_pool": [{ "character_id": 64019, "weight": 1801 },
+                    {"character_id": 164017, "weight": 1801 }
+                  ],
       "complete": false
     },
     "20211": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
+      "extra_pool": [{ "character_id": 24031, "weight": 1801 },
+                    {"character_id": 64020, "weight": 1801 }
+                  ],
       "complete": false
     },
     "20212": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
+      "extra_pool": [{ "character_id": 144010, "weight": 1801 },
+                    {"character_id": 164018, "weight": 1801 }
+                  ],
       "complete": false
     },
     "20213": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84026, "weight": 1801 },
+                    {"character_id": 104023, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20221": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 24034, "weight": 1801 },
+                    {"character_id": 104025, "weight": 1801 },
+                    {"character_id": 84028, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20231": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 14017, "weight": 1801 },
+                    {"character_id": 24042, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20241": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 184002, "weight": 1801 },
+                    {"character_id": 24038, "weight": 1801 },
+                    {"character_id": 184001, "weight": 1801 },
+                    {"character_id": 64026, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20242": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 184001, "weight": 1801 },
+                    {"character_id": 184002, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20243": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 24038, "weight": 1801 },
+                    {"character_id": 64026, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20251": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 144012, "weight": 1801 },
+                    {"character_id": 24036, "weight": 1801 },
+                    {"character_id": 84029, "weight": 1801 },
+                    {"character_id": 104026, "weight": 1801 },
+                    {"character_id": 24035, "weight": 1801 },
+                    {"character_id": 64025, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20252": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 24036, "weight": 1801 },
+                    {"character_id": 24035, "weight": 1801 },
+                    {"character_id": 64025, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20253": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84029, "weight": 1801 },
+                    {"character_id": 104026, "weight": 1801 },
+                    {"character_id": 144012, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20261": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 64034, "weight": 1801 },
+                    {"character_id": 14018, "weight": 1801 },
+                    {"character_id": 24024, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20271": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 84030, "weight": 1801 },
+                    {"character_id": 124011, "weight": 1801 },
+                    {"character_id": 184003, "weight": 1801 },
+                    {"character_id": 104030, "weight": 1801 },
+                    {"character_id": 64027, "weight": 1801 },
+                    {"character_id": 24039, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20272": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 184003, "weight": 1801 },
+                    {"character_id": 104030, "weight": 1801 },
+                    {"character_id": 124011, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20273": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{"character_id": 64027, "weight": 1801 },
+                    {"character_id": 24039, "weight": 1801 },
+                    {"character_id": 84030, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20281": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 144013, "weight": 1801 },
+                    {"character_id": 24037, "weight": 1801 },
+                    {"character_id": 44001, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20291": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 24044, "weight": 1801 },
+                    {"character_id": 64028, "weight": 1801 },
+                    {"character_id": 84031, "weight": 1801 },
+                    {"character_id": 34008, "weight": 1801 },
+                    {"character_id": 14016, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20294": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 24044, "weight": 1801 },
+                    {"character_id": 34008, "weight": 1801 },
+                    {"character_id": 14016, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20296": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64028, "weight": 1801 },
+                    {"character_id": 84031, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20301": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 84033, "weight": 1801 },
+                    {"character_id": 184008, "weight": 1801 },
+                    {"character_id": 124012, "weight": 1801 },
+                    {"character_id": 64030, "weight": 1801 },
+                    {"character_id": 44003, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20302": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 124012, "weight": 1801 },
+                    {"character_id": 184008, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20303": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64030, "weight": 1801 },
+                    {"character_id": 44003, "weight": 1801 },
+                    {"character_id": 84033, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20311": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 44002, "weight": 1801 },
+                    {"character_id": 64029, "weight": 1801 },
+                    {"character_id": 84032, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20321": {
       "base_pool": "all_1_to_4",
@@ -1582,33 +1769,54 @@
     },
     "20331": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64031, "weight": 1801 },
+                    {"character_id": 184006, "weight": 1801 },
+                    {"character_id": 84034, "weight": 1801 },
+                    {"character_id": 104029, "weight": 1801 },
+                    {"character_id": 124013, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20332": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64031, "weight": 1801 },
+                    {"character_id": 84032, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20333": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 184006, "weight": 1801 },
+                    {"character_id": 104029, "weight": 1801 },
+                    {"character_id": 124013, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20341": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
+      "extra_pool": [{ "character_id": 64033, "weight": 1801 },
+                    {"character_id": 124014, "weight": 1801 },
+                    {"character_id": 34009, "weight": 1801 },
+                    {"character_id": 84035, "weight": 1801 },
+                    {"character_id": 24043, "weight": 1801 }
+                  ],
       "complete": false
     },
     "20342": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [
+                    {"character_id": 34009, "weight": 1801 },
+                    {"character_id": 24043, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20343": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 64033, "weight": 1801 },
+                    {"character_id": 124014, "weight": 1801 },
+                    {"character_id": 84035, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20351": {
       "base_pool": "all_1_to_4",
@@ -1617,8 +1825,12 @@
     },
     "20371": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 65001, "weight": 1801 },
+                    {"character_id": 35001, "weight": 1801 },
+                    {"character_id": 145001, "weight": 1801 },
+                    {"character_id": 25001, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20381": {
       "base_pool": "all_1_to_4",
@@ -1627,8 +1839,10 @@
     },
     "20401": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 25004, "weight": 1801 },
+                    {"character_id": 15001, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20411": {
       "base_pool": "all_1_to_4",
@@ -1637,13 +1851,19 @@
     },
     "20421": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 65002, "weight": 1801 },
+                    {"character_id": 25002, "weight": 1801 },
+                    {"character_id": 105003, "weight": 1801 },
+                    {"character_id": 85001, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20431": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 95001, "weight": 1801 },
+                    {"character_id": 15004, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20441": {
       "base_pool": "all_1_to_4",
@@ -1747,13 +1967,19 @@
     },
     "20551": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 65007, "weight": 1801 },
+                    {"character_id": 165003, "weight": 1801 },
+                    {"character_id": 25008, "weight": 1801 },
+                    {"character_id": 15008, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20561": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 185004, "weight": 1801 },
+                    {"character_id": 35004, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20571": {
       "base_pool": "all_1_to_4",
@@ -1797,8 +2023,12 @@
     },
     "20591": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 25009, "weight": 1801 },
+                    {"character_id": 85005, "weight": 1801 },
+                    {"character_id": 105004, "weight": 1801 },
+                    {"character_id": 145002, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "20601": {
       "base_pool": "all_1_to_4",
@@ -2152,7 +2382,9 @@
     },
     "21001": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
+      "extra_pool": [{ "character_id": 65031, "weight": 1801 },
+                    {"character_id": 15021, "weight": 1801 }
+                  ],
       "complete": false
     },
     "21011": {
@@ -2197,7 +2429,11 @@
     },
     "21041": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
+      "extra_pool": [{ "character_id": 36001, "weight": 1801 },
+                    {"character_id": 66001, "weight": 1801 },
+                    {"character_id": 26001, "weight": 1801 },
+                    {"character_id": 16001, "weight": 1801 }
+                  ],
       "complete": false
     },
     "21051": {
@@ -2982,27 +3218,33 @@
     },
     "22071": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 86013, "weight": 1801 },
+                    {"character_id": 146008, "weight": 1801 },
+                    {"character_id": 46010, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "22072": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 86013, "weight": 1801 }
+                  ],
+      "complete": true
     },
     "22073": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 146088, "weight": 1801 }],
+      "complete": true
     },
     "22074": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
-      "complete": false
+      "extra_pool": [{ "character_id": 46010, "weight": 1801 }],
+      "complete": true
     },
     "22081": {
       "base_pool": "all_1_to_4",
-      "extra_pool": [],
+      "extra_pool": [{ "character_id": 66021, "weight": 1801 },
+                    {"character_id": 36007, "weight": 1801 }
+                  ],
       "complete": false
     },
     "22091": {

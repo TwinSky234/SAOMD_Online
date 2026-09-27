@@ -1,5 +1,40 @@
 {
   "schema_version": 1,
   "note": "Optional per-banner character pools for the personal restoration. Exact/manual rows override reconstructed featured pools. These entries are not historical claims unless separately verified.",
-  "entries": {}
+  "entries": {
+    "12001": {
+      "pool": [
+        { "character_id": 26006, "weight": 50000 },
+        { "character_id": 16005, "weight": 50000 }
+      ]
+    },
+    "20011": {
+      "pool": [
+        { "character_id": 65001, "weight": 40000 },
+        { "character_id": 65002, "weight": 30000 },
+        { "character_id": 65003, "weight": 30000 }
+      ]
+    },
+    "20012": {
+      "pool": [
+        { "character_id": 65004, "weight": 40000 },
+        { "character_id": 65005, "weight": 30000 },
+        { "character_id": 65006, "weight": 30000 }
+      ]
+    },
+    "20013": {
+      "pool": [
+        { "character_id": 65007, "weight": 40000 },
+        { "character_id": 65008, "weight": 30000 },
+        { "character_id": 65009, "weight": 30000 }
+      ]
+    },
+    "20014": {
+      "pool": [
+        { "character_id": 65010, "weight": 40000 },
+        { "character_id": 65011, "weight": 30000 },
+        { "character_id": 65012, "weight": 30000 }
+      ]
+    }
+  }
 }
