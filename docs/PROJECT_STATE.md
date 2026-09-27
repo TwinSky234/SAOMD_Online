@@ -36,6 +36,8 @@ Implemented:
 Validation:
 - 30 focused Python tests passed: schedule boundaries/timezones, missing dates, complete schedule coverage, host capability/draw checks and existing Step-Up retry behavior.
 - 24 client Node tests passed: no paging, expired draw blocking, permanent default list behavior, image hook and native/Step-Up regressions.
+- Full GitHub CI run `36344015133` passed on implementation commit `609c07dee3706051dda1f329d4add6b27910c49b` (Python, client, master export, hosted API typecheck and PostgreSQL integration).
+- Download artifact `SAOMD-Live-Scout-v3.4.0-Dream-Stage`, ID `10939693880`, from that run. Local package sources were verified byte-for-byte against the committed tree.
 - Native on-device JPEG rendering and final list delivery still need a fresh capture. Do not claim these are device-verified.
 
 Next:
