@@ -494,19 +494,35 @@ def test_hosted_historical_normal_quote_and_exact_cost(setup):
         db.execute("INSERT INTO saomd.banner_pool VALUES('hist-test',1,9),('hist-test',2,1)")
     capabilities=c.get('/v1/historical-banners')
     assert capabilities.status_code==200,capabilities.text
+    assert capabilities.json()==[]
+    draw={'banner_id':'hist-test','count':11,'request_key':'hist-draw-001',
+          'rules_revision':7,'expected_cost':123}
+    assert c.post('/v1/gacha/draw',json=draw).status_code==404
+    with connect() as db:
+        db.execute("""update saomd.banners
+          set starts_at=now()-interval '1 hour',ends_at=now()+interval '1 hour'
+          where id='hist-test'""")
+    capabilities=c.get('/v1/historical-banners')
+    assert capabilities.status_code==200,capabilities.text
     cap=capabilities.json()[0]
     assert cap['id']=='hist-test' and cap['client_playable'] is True
     assert cap['source_target_id']==20011 and cap['art_file']=='20011_scout_top.png'
     assert cap['revision']==7 and cap['options']==rules['options']
-    draw={'banner_id':'hist-test','count':11,'request_key':'hist-draw-001',
-          'rules_revision':7,'expected_cost':123}
+    assert cap['release_window']['starts_at']<cap['release_window']['ends_at']
     first=c.post('/v1/gacha/draw',json=draw)
     assert first.status_code==200,first.text
     result=first.json()
     assert result['cost']==123 and result['balance']==377 and len(result['results'])==11
     assert result['historical_normal']['request']=={'sequence':None,'revision':7,'cost':123}
-    assert c.post('/v1/gacha/draw',json=draw).json()==result
     stale=dict(draw,request_key='hist-stale-01',expected_cost=122)
     assert c.post('/v1/gacha/draw',json=stale).status_code==409
     sequence=dict(draw,request_key='hist-sequence',expected_sequence=1)
     assert c.post('/v1/gacha/draw',json=sequence).status_code==409
+    with connect() as db:
+        db.execute("""update saomd.banners
+          set starts_at=now()-interval '2 hours',ends_at=now()-interval '1 hour'
+          where id='hist-test'""")
+    assert c.get('/v1/historical-banners').json()==[]
+    expired=dict(draw,request_key='hist-expired-01')
+    assert c.post('/v1/gacha/draw',json=expired).status_code==404
+    assert c.post('/v1/gacha/draw',json=draw).json()==result

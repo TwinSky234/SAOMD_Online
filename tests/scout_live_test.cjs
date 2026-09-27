@@ -28,15 +28,16 @@ function setup(){
  return {live:context.SAOMDScoutLive.create(new P(0),nativeLottery),api,fixture,events,requests,
    emits,hooks,P,memory,context,nativeUpdates,disposed:()=>disposed};
 }
-test('expired capability cannot render or start a new draw',()=>{
+test('backend capability presence controls eligibility instead of the device clock',()=>{
  const s=setup();
  s.context._historical=[{clientId:600000,mode:'normal',options:[{count:1,cost:25}],
    releaseWindow:{startsAt:1,endsAt:2}}];
  s.live.refresh(s.api);
- assert.equal(s.live.canDraw(600000),false);
- assert.equal(s.live.decorateHistorical([{info:{id:600000}}]).length,0);
- s.live.run(s.api,600000,1,2,0,0,0);
- assert.equal(s.requests.some(r=>r.action==='draw'),false);
+ assert.equal(s.live.canDraw(600000),true);
+ const shown=s.live.decorateHistorical([{info:{id:600000}}]);
+ assert.equal(shown.length,1);
+ assert.equal(shown[0].info.opened_at,0);
+ assert.equal(shown[0].info.closed_at,2147483647);
 });
 test('live draw syncs balance, emits prepared result then acknowledges without character hydration',()=>{
  const s=setup();s.live.refresh(s.api);s.live.run(s.api,555001,1,2,0,0,0);

@@ -12,7 +12,7 @@ class Server:
     def __init__(self):
         self.balance=10000;self.draws={};self.posts=[];self.timeout=False;self.wrong_account=False
         self.inventory={};self.next_native=1;self.merges=0;self.historical=[];self.bodies=[]
-        self.result_rarity=6;self.step_pilot=False;self.step_sequence=1
+        self.result_rarity=6;self.step_pilot=False;self.step_pilot_released=True;self.step_sequence=1
     def request(self,path,body=None):
         if path=='/v1/player-state/merge-local':
             self.merges+=1;before=len(self.inventory)
@@ -34,7 +34,16 @@ class Server:
                 rows.append({'id':'personal-stepup-pilot-21181-v2','active':True,'cost':125,
                              'step_rules':{'revision':7}})
             return rows
-        if path=='/v1/historical-banners':return deepcopy(self.historical)
+        if path=='/v1/historical-banners':
+            rows=deepcopy(self.historical)
+            if self.step_pilot and self.step_pilot_released:
+                rows.append({'id':'personal-stepup-pilot-21181-v2','name':'Step pilot',
+                    'source_target_id':21181,'art_file':'21181_scout_top_s.png',
+                    'mode':'step_up','client_playable':True,'revision':7,
+                    'pool_character_ids':[36011]})
+            for row in rows:
+                row.setdefault('release_window',{'starts_at':1577836800.0,'ends_at':2114380800.0})
+            return rows
         if path=='/v1/banners/personal-stepup-pilot-21181-v2/step-up':
             costs=[125,250,200,250,250,250]
             step=min(self.step_sequence,6)
@@ -68,12 +77,7 @@ class Server:
         return deepcopy(self.draws[key])
 
 def bridge(path,server):
-    schedule=path.parent/'test-schedule.json'
-    if not schedule.exists():
-        schedule.write_text(json.dumps({'version':1,'banners':{str(i):{
-            'starts_at':'2020-01-01T00:00:00Z','ends_at':'2037-01-01T00:00:00Z'
-        } for i in (20011,20023,20033,21181)}}))
-    b=LiveScoutBackend('x'*40,path,'test-device',server.request,schedule_path=schedule)
+    b=LiveScoutBackend('x'*40,path,'test-device',server.request)
     b.pool={36011}
     return b
 
@@ -345,10 +349,9 @@ def test_step_up_single_side_option_does_not_advance_sequence(tmp_path):
     assert item['replace_item_amount']==100
 
 
-def test_unscheduled_step_up_is_filtered_before_any_quote_request(tmp_path):
-    server=Server();server.step_pilot=True
+def test_backend_omitted_step_up_is_filtered_before_any_quote_request(tmp_path):
+    server=Server();server.step_pilot=True;server.step_pilot_released=False
     b=bridge(tmp_path/'j.sqlite',server)
-    b.schedule_path.write_text(json.dumps({'version':1,'banners':{}}))
     old=b.request
     def request(path,body=None):
         assert not path.endswith('/step-up')
@@ -359,7 +362,7 @@ def test_unscheduled_step_up_is_filtered_before_any_quote_request(tmp_path):
     assert b.draw(CAPTURE,1)['cost']==25
 
 
-def test_expired_schedule_blocks_charge_and_preserves_existing_journal(tmp_path):
+def test_prepared_journal_replays_without_local_schedule_dependency(tmp_path):
     server=Server();server.step_pilot=True
     b=bridge(tmp_path/'j.sqlite',server)
     gallery=[{'clientId':600253,'sourceTargetId':21181,'artFile':'21181_scout_top_s.png'}]
@@ -368,14 +371,7 @@ def test_expired_schedule_blocks_charge_and_preserves_existing_journal(tmp_path)
         'sourceTargetId':21181,'artFile':'21181_scout_top_s.png','revision':7,
         'cost':125,'sequence':1,'step':1}
     result=b.draw(CAPTURE,11,request)
-    b.schedule_path.write_text(json.dumps({'version':1,'banners':{}}))
-    with pytest.raises(ValueError,match='window has ended'):b.draw(CAPTURE,11,request)
+    server.step_pilot_released=False
+    replay=b.draw(CAPTURE,11,request)
+    assert replay['replayed'] is True and replay['requestKey']==result['requestKey']
     assert len(server.draws)==1
-    assert b.journal.read(result['requestKey'],ACCOUNT,'test-device')['prepared'] is not None
-    # Restoring the window permits the same durable result to be delivered.
-    b.schedule_path.unlink()
-    restored=bridge(tmp_path/'j.sqlite',server)
-    restored.initialize(CAPTURE,gallery)
-    request.update(cost=250,sequence=2,step=2)
-    replay=restored.draw(CAPTURE,11,request)
-    assert replay['replayed'] is True and len(server.draws)==1

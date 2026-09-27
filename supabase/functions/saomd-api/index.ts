@@ -104,19 +104,23 @@ Deno.serve(async req=>{
   if(method==="GET"&&path==="/v1/catalog/sources")return response(await sql`select * from saomd.asset_sources order by name`);
   let match=path.match(/^\/v1\/catalog\/([^/]+)\/records$/);
   if(method==="GET"&&match){const {limit,offset}=page(url,50,20);return response(await sql`select collection,ordinal,record_key,payload from saomd.master_records where source_name=${decodeURIComponent(match[1])} order by collection,ordinal limit ${limit} offset ${offset}`);}
-  if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) order by id`);
+  if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) order by id`);
   if(method==="GET"&&path==="/v1/historical-banners"){
-   const banners=await sql`select id,name,provenance,historical_source_id,historical_art_file,draw_options,step_rules
+   const banners=await sql`select id,name,provenance,historical_source_id,historical_art_file,draw_options,step_rules,
+    extract(epoch from starts_at)::double precision as starts_at_epoch,
+    extract(epoch from ends_at)::double precision as ends_at_epoch
     from saomd.banners where provenance in ('historical_verified','personal_standard_fallback') and active
-    and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) order by id`;
+    and starts_at is not null and ends_at is not null
+    and starts_at<=now() and ends_at>now() order by id`;
    const out:any[]=[];
    for(const banner of banners){
+    const releaseWindow={starts_at:Number(banner.starts_at_epoch),ends_at:Number(banner.ends_at_epoch)};
     const pool=await sql`select p.character_id,p.weight,c.rarity from saomd.banner_pool p
       join saomd.characters c on c.id=p.character_id where p.banner_id=${banner.id} order by p.character_id`;
     if(!pool.length){
      out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
       art_file:banner.historical_art_file,mode:"invalid",client_playable:false,reason:"empty-pool",
-      pool_character_ids:[]});
+      release_window:releaseWindow,pool_character_ids:[]});
      continue;
     }
     if(banner.draw_options){
@@ -124,10 +128,10 @@ Deno.serve(async req=>{
       const rules=normalRules(banner.draw_options);
       out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
        art_file:banner.historical_art_file,mode:"normal",client_playable:true,revision:rules.revision,
-       options:rules.options,sources:rules.sources,pool_character_ids:pool.map(r=>r.character_id)});
+       options:rules.options,sources:rules.sources,release_window:releaseWindow,pool_character_ids:pool.map(r=>r.character_id)});
      }catch{
       out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
-       art_file:banner.historical_art_file,mode:"invalid",client_playable:false,reason:"invalid-normal-rules",
+       art_file:banner.historical_art_file,mode:"invalid",client_playable:false,reason:"invalid-normal-rules",release_window:releaseWindow,
        pool_character_ids:pool.map(r=>r.character_id)});
      }
     }else{
@@ -136,12 +140,12 @@ Deno.serve(async req=>{
       if(!first)throw Error("empty step-up sequence");
       out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
        art_file:banner.historical_art_file,mode:"step_up",client_playable:true,
-       revision:first.revision,sources:banner.step_rules?.sources??[],
+       revision:first.revision,sources:banner.step_rules?.sources??[],release_window:releaseWindow,
        pool_character_ids:pool.map(r=>r.character_id)});
      }catch{
       out.push({id:banner.id,name:banner.name,provenance:banner.provenance,source_target_id:banner.historical_source_id,
        art_file:banner.historical_art_file,mode:"invalid",client_playable:false,
-       reason:"invalid-step-up-rules",pool_character_ids:pool.map(r=>r.character_id)});
+       reason:"invalid-step-up-rules",release_window:releaseWindow,pool_character_ids:pool.map(r=>r.character_id)});
      }
     }
    }
@@ -152,7 +156,7 @@ Deno.serve(async req=>{
    const bannerId=decodeURIComponent(match[1]);
    return response(await sql.begin(async tx=>{
     await tx`select id from saomd.players where id=${user} for update`;
-    const banners=await tx`select * from saomd.banners where id=${bannerId} and active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) for share`;
+    const banners=await tx`select * from saomd.banners where id=${bannerId} and active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) for share`;
     if(!banners.length||!banners[0].step_rules)fail(404,"Step-up banner is unavailable");
     const pool=await tx`select p.character_id,p.weight,c.name,c.rarity,c.attribute from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where banner_id=${bannerId} order by character_id for share of p`;
     const completed=Number((await tx`select count(*) as n from saomd.draws where player_id=${user} and banner_id=${bannerId} and response ? 'step_up'`)[0].n);
@@ -163,7 +167,8 @@ Deno.serve(async req=>{
   match=path.match(/^\/v1\/banners\/([^/]+)\/rates$/);
   if(method==="GET"&&match){
    const id=decodeURIComponent(match[1]);
-   const configured=await sql`select step_rules from saomd.banners where id=${id}`;
+   const configured=await sql`select step_rules from saomd.banners where id=${id} and active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now()))`;
+   if(!configured.length)fail(404,"Banner is not available");
    if(configured[0]?.step_rules)fail(409,"Use the step-up quote for slot-specific rates");
    const rows=await sql`select p.character_id,c.name,c.rarity,p.weight from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where p.banner_id=${id} order by p.character_id`;
    if(!rows.length)fail(404,"No pool for this banner");
@@ -189,7 +194,7 @@ Deno.serve(async req=>{
       fail(409,"Request key already used with different parameters");
      return old[0].response;
     }
-    const banners=await tx`select * from saomd.banners where id=${bannerId} and active and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()) for share`;
+    const banners=await tx`select * from saomd.banners where id=${bannerId} and active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) for share`;
     if(!banners.length)fail(404,"Banner is not available");
     const banner=banners[0];
     const pool=await tx`select p.character_id,p.weight,c.name,c.rarity,c.attribute from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where banner_id=${bannerId} order by character_id for share of p`;

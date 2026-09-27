@@ -49,7 +49,7 @@ globalThis.SAOMDScoutLive = (() => {
           options:cap.options||null,stepUp:cap.stepUp||null,poolCount:cap.poolCount});
       }
       balance(api,result.balance);ready=true;
-      send({event:'scout-live-connected',helperVersion:'3.4.1',
+      send({event:'scout-live-connected',helperVersion:'3.4.2',
         balance:result.balance,poolCount:result.poolCount,
         syncedCharacters:result.syncedCharacters,addedCharacters:result.addedCharacters,
         serverInventoryCount:result.serverInventoryCount,
@@ -63,8 +63,10 @@ globalThis.SAOMDScoutLive = (() => {
       return visible.map(entry=>{
         const cap=historical.get(entry.info.id);
         const copy=JSON.parse(JSON.stringify(entry));
-        copy.info.opened_at=Math.floor(cap.releaseWindow.startsAt);
-        copy.info.closed_at=Math.floor(cap.releaseWindow.endsAt);
+        // The server has already decided that this capability is currently live.
+        // Keep native time gates wide so device clock drift cannot override Supabase.
+        copy.info.opened_at=0;
+        copy.info.closed_at=2147483647;
         if(cap.mode==='normal'){
           copy.info.description='Scheduled Scout; backend draw enabled for the listed options.';
           copy.price_list=cap.options.map(option=>({
@@ -104,10 +106,7 @@ globalThis.SAOMDScoutLive = (() => {
     }
     function canDraw(banner){
       const cap=historical.get(banner);
-      const window=cap&&cap.releaseWindow;
-      const now=Date.now()/1000;
-      const released=window&&now>=window.startsAt&&now<window.endsAt;
-      return !!released&&(cap.mode==='normal'||(cap.mode==='step_up'&&cap.stepUp&&
+      return !!cap&&(cap.mode==='normal'||(cap.mode==='step_up'&&cap.stepUp&&
         (cap.stepUp.available===true||(cap.stepUp.sideOptions||[]).length>0)));
     }
     function event(api,items,wallet,banner,countType,success){

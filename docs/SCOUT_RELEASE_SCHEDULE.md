@@ -1,45 +1,56 @@
-# Scout release schedule — v3.4.0
+# Scout release schedule — v3.4.2
 
-Dream Stage Collaboration is the permanent Personal Scout, first in the live list.
-It uses the supplied Dream Stage image and the existing Personal Scout pool and
-prices (25 for one, 275 for eleven). The artwork does not imply a collaboration-only
-character pool. It remains present even when scheduled event banners are active.
+Supabase is the runtime authority for Scout release windows. The Windows helper no
+longer reads `catalog/scout_release_schedule.json` to decide which banners are live,
+and the Android/PC clock does not decide availability.
 
-Edit `catalog/scout_release_schedule.json`. Every recovered Scout ID has its own
-entry. Set **both** `starts_at` and `ends_at` to ISO 8601 timestamps with explicit
-timezones, for example `+08:00` for Singapore. Start is inclusive; end is exclusive.
-These are personal-server rotation dates, independent of original historical
-release dates, pool completeness, mode and prices. No dates have been invented:
-all 539 entries initially have null dates, so the initial live list is Dream Stage only.
+The existing `saomd.banners` table already has `starts_at` and `ends_at`
+(`timestamptz`) columns. For `historical_verified` and
+`personal_standard_fallback` Scouts, **both fields must be set** and the database
+clock must satisfy:
 
-An example window (illustration only, not enabled by this document):
-
-```json
-"20011": {
-  "name": "Start Dash Scout — Launch Event",
-  "starts_at": "2026-10-01T10:00:00+08:00",
-  "ends_at": "2026-10-08T10:00:00+08:00"
-}
+```text
+starts_at <= now() < ends_at
 ```
 
-Missing either date, a future start, or an expired end hides that banner. A schedule
-does not enable an incomplete/disabled backend pool. All currently scheduled and
-backend-enabled banners appear together, without live paging. `-ArtPage` is ignored
-in live mode; it remains available for the separate artwork-only preview tool.
+If either date is null, the Scout is deliberately unreleased and is not returned to
+the game. No historical dates are invented automatically. Newly generated fallback
+rows therefore stay hidden until a window is configured.
 
-The host filters dates before requesting Step-Up quotes. Reopening Scout refreshes
-availability; a new draw after expiry is blocked even if an old banner remains on
-screen. After editing the schedule, restart the helper so configured identities are
-reloaded. The helper uses the PC clock; keep the PC time correct. This is helper-side
-rotation, not a change to the direct backend API's active flags.
+The permanent Personal Scout is different. Backend ID `personal-client555` remains
+available with null dates, uses client ID 555001, keeps the 25/275 prices and 896
+character-compatible pool, and uses the supplied **SAOMD × IDOLM@STER Dream Stage
+Collaboration** image. That artwork is presentation only; it does not imply a
+collaboration-only pool.
 
-Extract the complete overlay into the existing helper folder. The PowerShell
-launcher copies `assets/dream_stage_default.jpg` onto the selected emulator before
-launch. It does not reinstall the APK or asset packs. Keep `scout-live-journal.sqlite`
-and its WAL/SHM companions. An interrupted draw's journal remains intact across a
-schedule change; if its banner expires before delivery, restore that banner's window
-and retry the same count to finish the existing request before starting another.
+Example database update for a personal rotation window (illustration only):
 
-Native Dream Stage image rendering and the revised list still require a device
-capture. The processing overload reported by the user motivates rotation; a precise
-native crash cause has not been independently established.
+```sql
+update saomd.banners
+set starts_at = '2026-10-01T10:00:00+08:00',
+    ends_at   = '2026-10-08T10:00:00+08:00'
+where historical_source_id = 20011
+  and provenance in ('historical_verified','personal_standard_fallback');
+```
+
+You can edit those two fields directly in the Supabase database/table editor or run
+an equivalent SQL update. The automatic Scout population workflow intentionally does
+not overwrite `starts_at` or `ends_at`, so configured windows survive later pool
+or mode refreshes.
+
+When Scout is opened, the helper sends recovered source/art identities for matching.
+The private API returns only database-scheduled, backend-enabled capabilities and
+includes the authoritative release window. Only those returned capabilities are
+injected into the native Scout list; Dream Stage stays first. There is no live
+paging.
+
+A banner that expires while the Scout screen is already open may still be visible
+until the list is reopened, but the server checks the database window again before a
+new transaction and rejects a fresh draw after expiry. An already committed draw can
+still be replayed by its existing idempotency/request key. Keep
+`scout-live-journal.sqlite` and its WAL/SHM companions; never delete them to recover
+an interrupted draw.
+
+The old `catalog/scout_release_schedule.json` is retained in the repository only as
+historical/planning material. It is not packaged into v3.4.2 and is not consulted by
+LiveScout at runtime.

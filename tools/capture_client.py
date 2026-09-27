@@ -93,12 +93,10 @@ def main():
         if args.banner_art_preview or args.live_scout:
             art = (client / 'historical_banner_preview.js').read_text(encoding='utf-8')
             if args.live_scout:
-                # Only configured windows enter the client; backend checks the
-                # current time before fetching any Step-Up quote. No live paging.
+                # Embed recovered identities for matching only. Supabase decides
+                # which capabilities are currently released; no local date filter.
                 from tools.scout_art_pages import all_entries, all_manifest
-                from tools.scout_release_schedule import load_schedule, scheduled_catalogue
-                entries, manifest = scheduled_catalogue(
-                    all_entries(client.parent), all_manifest(client.parent), load_schedule())
+                entries, manifest = all_entries(client.parent), all_manifest(client.parent)
                 art += '\nglobalThis.SAOMDHistoricalBanners = ' + json.dumps(entries) + ';\n'
                 art += 'globalThis.SAOMDHistoricalBannerMeta = ' + json.dumps(manifest) + ';\n'
                 art += 'globalThis.SAOMDDreamStageImage = ' + json.dumps(
@@ -143,7 +141,7 @@ def main():
             if args.spawn or args.gadget:
                 device.resume(pid)
             if args.live_scout:
-                print('LIVE SCOUT: open Scout and wait for scout-live-connected. Dream Stage is permanent; only currently scheduled and backend-enabled banners are shown. No live paging. Keep the journal file for retries.')
+                print('LIVE SCOUT: open Scout and wait for scout-live-connected. Dream Stage is permanent; Supabase release windows control historical/fallback banners. Reopen Scout to refresh schedule changes. No live paging. Keep the journal file for retries.')
             elif args.scout_result_preview:
                 print('RESULT PREVIEW: open Scout, then press the single Scout button once. Local existing-character fixture; no backend draw.')
             elif args.scout_preview:

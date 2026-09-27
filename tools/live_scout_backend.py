@@ -1,5 +1,6 @@
 """Authenticated host bridge. Tokens remain on the PC; draws require a client request."""
 import json
+import math
 import re
 import threading
 from pathlib import Path
@@ -8,18 +9,12 @@ from tools.check_scout_backend import BASE, ACCOUNT, NoRedirect
 from tools.scout_draw_journal import DrawJournal
 from tools.prepare_client555_result import prepare
 from tools.reconcile_character_ids import plan
-from tools.scout_release_schedule import DEFAULT_PATH, load_schedule, is_released
 
 BANNER = 'personal-client555'
-STEP_UP_PILOT = {
-    'backendBannerId': 'personal-stepup-pilot-21181-v2',
-    'sourceTargetId': 21181,
-    'artFile': '21181_scout_top_s.png',
-}
 _ART = re.compile(r'^\d+_scout_top(?:_s)?\.png$')
 
 class LiveScoutBackend:
-    def __init__(self, token, journal_path, device, request=None, schedule_path=DEFAULT_PATH):
+    def __init__(self, token, journal_path, device, request=None):
         if not 32 <= len(token) <= 256 or any(ord(c)<33 or ord(c)>126 for c in token):
             raise ValueError('Invalid backend token format')
         self.lock = threading.Lock()
@@ -30,7 +25,6 @@ class LiveScoutBackend:
         self.request = request or self.http
         self.pool = set(json.loads((Path(__file__).resolve().parents[1]/'client/client555_roster.json').read_text(encoding='utf-8'))['pool'])
         self.historical = {}
-        self.schedule_path = schedule_path
 
     def http(self, path, body=None):
         data = None if body is None else json.dumps(body).encode()
@@ -132,9 +126,7 @@ class LiveScoutBackend:
                 'guaranteedCount':quote['guaranteed_count'],'sideOptions':sides,
                 'poolCharacterIds':pool}
 
-    def historical_capabilities(self, gallery, local, banners):
-        windows=load_schedule(self.schedule_path)
-        gallery=[entry for entry in gallery if is_released(windows, entry['sourceTargetId'])]
+    def historical_capabilities(self, gallery, local):
         if not gallery:
             self.historical={}
             return []
@@ -148,25 +140,24 @@ class LiveScoutBackend:
                 identity=(source,art)
                 if identity in by_identity: raise ValueError('Duplicate historical capability identity')
                 by_identity[identity]=row
-        pilot_banner=next((b for b in banners if type(b) is dict
-            and b.get('id')==STEP_UP_PILOT['backendBannerId'] and b.get('active') is True
-            and type(b.get('step_rules')) is dict),None)
         capabilities=[]
         self.historical={}
         for entry in gallery:
             identity=(entry['sourceTargetId'],entry['artFile'])
             row=by_identity.get(identity)
-            pilot=(identity==(STEP_UP_PILOT['sourceTargetId'],STEP_UP_PILOT['artFile'])
-                   and pilot_banner is not None)
-            if pilot:
-                row={'id':STEP_UP_PILOT['backendBannerId'],'mode':'step_up',
-                     'client_playable':True,
-                     'revision':pilot_banner['step_rules'].get('revision')}
             if not row or row.get('client_playable') is not True:
                 continue
             backend_id=row.get('id');revision=row.get('revision');mode=row.get('mode')
             if type(backend_id) is not str or not backend_id or type(revision) is not int or revision<=0:
                 raise ValueError('Invalid historical backend capability identity')
+            window=row.get('release_window')
+            if type(window) is not dict or set(window)!= {'starts_at','ends_at'}:
+                raise ValueError('Invalid historical release window')
+            start,end=window['starts_at'],window['ends_at']
+            if (type(start) not in (int,float) or type(end) not in (int,float)
+                or not math.isfinite(start) or not math.isfinite(end)
+                or not 0<=start<end<=2147483647):
+                raise ValueError('Invalid historical release window')
             if mode=='normal':
                 options=row.get('options');pool=row.get('pool_character_ids')
                 if type(options) is not list or type(pool) is not list:
@@ -203,7 +194,6 @@ class LiveScoutBackend:
                     },poolCount=len(cap['poolCharacterIds']))
             else:
                 continue
-            start, end = windows[entry['sourceTargetId']]
             public['releaseWindow'] = {'startsAt':start, 'endsAt':end}
             self.historical[entry['clientId']]=cap
             capabilities.append(public)
@@ -225,7 +215,7 @@ class LiveScoutBackend:
             or {r['character_id'] for r in rows}!=self.pool
             or any(r['weight']!=1 or r['rarity'] not in (4,5,6) for r in rows)):
             raise ValueError('Compatible banner pool changed')
-        capabilities=self.historical_capabilities(gallery,local,banners)
+        capabilities=self.historical_capabilities(gallery,local)
         self.initialized = True
         return {'balance':snapshot['player']['diamonds'],'poolCount':len(self.pool),
                 'syncedCharacters':merged['capture_count'],'addedCharacters':merged['added'],
@@ -244,8 +234,6 @@ class LiveScoutBackend:
             client_id=historical.get('clientId')
             cap=self.historical.get(client_id)
             if not cap: raise ValueError('Historical banner is not enabled for this gallery')
-            if not is_released(load_schedule(self.schedule_path), cap['sourceTargetId']):
-                raise ValueError('Scout release window has ended; pending journal data is preserved')
             common={'clientId','backendBannerId','sourceTargetId','artFile','revision','cost'}
             expected_keys=common|({'sequence','step'} if cap['mode']=='step_up' else set())
             if set(historical)!=expected_keys:
