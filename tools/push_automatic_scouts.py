@@ -118,10 +118,12 @@ def main(argv=None):
                         })
                         continue
                     if conflict["provenance"] == "personal_standard_fallback":
-                        # Classification can improve over time (for example
-                        # normal -> Step-Up). Remove the stale automatic row in
-                        # the same transaction before inserting its replacement.
-                        stale_ids.add(conflict["id"])
+                        # Preserve the existing banner primary key when a Scout
+                        # changes classification (e.g. normal -> Step-Up).
+                        # Draw history references banners.id, so deleting or
+                        # replacing that row would violate the draws FK.
+                        c = dict(c)
+                        c["id"] = conflict["id"]
                     else:
                         raise RuntimeError(
                             f"{sid}/{art}: identity already belongs to "
@@ -135,23 +137,28 @@ def main(argv=None):
 
             target_ids = [c["id"] for _, c, _ in accepted]
 
-            # The completed draft is now the activation gate. Remove any old
-            # personal-standard banners that are no longer generated (for
-            # example entries left complete=false), so only completed Scouts
-            # remain visible in game. Historical-verified rows are untouched.
+            # The completed draft is now the activation gate. Do not delete
+            # old banners: draw history has a foreign key to banners.id.
+            # Instead deactivate personal fallback rows that are no longer
+            # generated. Historical-verified rows are untouched.
             obsolete_ids = {
                 row["id"] for row in existing_rows
                 if row["provenance"] == "personal_standard_fallback"
                 and row["id"] not in target_ids
             }
-            stale_ids.update(obsolete_ids)
+            if obsolete_ids:
+                conn.execute(
+                    "update saomd.banners set active=false where id = any(%s)",
+                    (sorted(obsolete_ids),)
+                )
 
-            # Clear stale/obsolete automatic identities and old pool rows in
-            # set-based statements rather than issuing hundreds of round trips.
+            # stale_ids is retained only for compatibility with older code
+            # paths; classification changes now preserve the existing PK.
             if stale_ids:
-                stale = sorted(stale_ids)
-                conn.execute("delete from saomd.banner_pool where banner_id = any(%s)", (stale,))
-                conn.execute("delete from saomd.banners where id = any(%s)", (stale,))
+                conn.execute(
+                    "update saomd.banners set active=false where id = any(%s)",
+                    (sorted(stale_ids),)
+                )
             if target_ids:
                 conn.execute("delete from saomd.banner_pool where banner_id = any(%s)", (target_ids,))
 
