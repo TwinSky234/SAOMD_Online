@@ -289,8 +289,27 @@ def build_step(source_id, art, title, pilot, free, pool=None):
     rules["provenance"] = "personal_standard_fallback"
     rules["sources"] = [
         "Personal restoration standard fallback.",
-        "Mechanics copied from device-tested v3.3.1 personal Step-Up pilot; not a historical rate claim.",
+        "Step sequence/cost layout copied from the device-tested v3.3.1 personal Step-Up pilot.",
+        "Per-banner pool weights come from the completed draft; this is not a historical rate claim.",
     ]
+
+    # The pilot's step_rules embed its own full character-weight map. Reusing
+    # that map with a different banner_pool makes the hosted step validator
+    # reject the banner (weights reference characters absent from that pool).
+    # Rebind every step to this banner's completed pool. Keep a pilot guarantee
+    # only when every guaranteed ID is actually present in this banner.
+    selected = {int(row["character_id"]): int(row["weight"]) for row in pool}
+    if not selected:
+        raise ValueError(f"Scout {source_id}: Step-Up pool cannot be empty")
+    rebound = {str(cid): weight for cid, weight in selected.items()}
+    for step in rules["steps"]:
+        step["weights"] = dict(rebound)
+        guarantee = step.get("guarantee")
+        if guarantee is not None:
+            ids = guarantee.get("ids") if isinstance(guarantee, dict) else None
+            if not isinstance(ids, list) or not ids or any(cid not in selected for cid in ids):
+                step["guarantee"] = None
+
     if free:
         for step in rules["steps"]:
             step["cost"] = 0
