@@ -1,4 +1,10 @@
-from tools.build_standard_fallbacks import build_normal, build_step, detect_free, detect_step_up
+from tools.build_standard_fallbacks import (
+    build_normal,
+    build_step,
+    completed_draft_pool,
+    detect_free,
+    detect_step_up,
+)
 
 PILOT={
     "pool":[
@@ -37,3 +43,30 @@ def test_detects_step_and_free_from_evidence():
     e={"merged_candidates":{"step_cost_candidates":{"1":[125]},"free_scout_candidates":["free scout"]}}
     assert detect_step_up(e,"","x.png") is True
     assert detect_free(e) is True
+
+
+def test_completed_draft_pool_merges_extra_weight_additively():
+    draft={
+        "base_pools":{"all":[
+            {"character_id":164010,"weight":1801},
+            {"character_id":12001,"weight":295455},
+        ]},
+        "entries":{"20034":{
+            "base_pool":"all",
+            "extra_pool":[{"character_id":164010,"weight":5403},{"character_id":25001,"weight":3000}],
+            "complete":True,
+        }},
+    }
+    assert completed_draft_pool(draft,20034)==[
+        {"character_id":164010,"weight":7204},
+        {"character_id":12001,"weight":295455},
+        {"character_id":25001,"weight":3000},
+    ]
+
+
+def test_incomplete_draft_pool_is_not_enabled():
+    draft={
+        "base_pools":{"all":[{"character_id":12001,"weight":1}]},
+        "entries":{"20034":{"base_pool":"all","extra_pool":[],"complete":False}},
+    }
+    assert completed_draft_pool(draft,20034) is None
