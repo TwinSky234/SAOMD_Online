@@ -28,7 +28,7 @@ class LiveScoutBackend:
         self.journal = DrawJournal(journal_path)
         self.opener = build_opener(NoRedirect())
         self.request = request or self.http
-        self.pool = set(json.loads((Path(__file__).resolve().parents[1]/'client/client555_roster.json').read_text())['pool'])
+        self.pool = set(json.loads((Path(__file__).resolve().parents[1]/'client/client555_roster.json').read_text(encoding='utf-8'))['pool'])
         self.historical = {}
         self.schedule_path = schedule_path
 

@@ -14,6 +14,25 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## Current continuation — v3.4.1 Windows UTF-8 startup fix (2026-09-28 Singapore)
+
+Supersedes v3.4.0 download instructions; scheduled rotation and permanent Dream Stage behavior are unchanged.
+
+Device report:
+- Dream Stage JPEG pushed successfully (232,227 bytes).
+- Startup failed before Scout list injection at `tools/scout_art_pages.py:_all_selected`, reading Japanese research JSON with Windows CP1252: `UnicodeDecodeError`, byte 0x81.
+- This is a host Python decoding failure, not evidence of a new native Scout crash. Native Dream Stage display remains unverified.
+
+Fix:
+- Explicit UTF-8 reads for research/catalogue JSON, client JavaScript, roster JSON and Gadget token in packaged live-helper paths.
+- PowerShell launches Python with `-X utf8` so locale defaults cannot reintroduce this startup failure.
+- Helper version 3.4.1; CI overlay `SAOMD-Live-Scout-v3.4.1-Dream-Stage-UTF8`.
+- 32 focused Python tests passed, including two regressions that simulate CP1252 defaults with Japanese UTF-8 data and verify exact artwork identity/path preservation.
+- Immediate workaround for an already extracted v3.4.0: set `$env:PYTHONUTF8 = "1"` in the same PowerShell window and rerun the existing command.
+- Preserve journal files; this fix does not alter pools, dates, prices, backend data, or installed APK/assets.
+
+Next: overlay v3.4.1, rerun LiveScout and verify Dream Stage image and native list delivery.
+
 ## Current continuation — v3.4.0 scheduled rotation and permanent Dream Stage (2026-09-28 Singapore)
 
 This section supersedes the earlier paging/crash-isolation prerequisite. The user

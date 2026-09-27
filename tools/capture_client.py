@@ -59,7 +59,7 @@ def main():
     if args.remote:
         options = {}
         if args.token_file:
-            token = args.token_file.read_text().strip()
+            token = args.token_file.read_text(encoding='utf-8').strip()
             if not token:
                 parser.error('Empty Gadget token file')
             options['token'] = token
@@ -77,21 +77,21 @@ def main():
             detach_reason.append(str(reason))
             done.set()
         session.on('detached', detached)
-        source = (Path(__file__).resolve().parents[1] / 'client/scout_probe.js').read_text()
+        source = (Path(__file__).resolve().parents[1] / 'client/scout_probe.js').read_text(encoding='utf-8')
         if args.native_codec_test or args.scout_preview:
-            source = (Path(__file__).resolve().parents[1] / 'client/native_codec.js').read_text() + '\n' + source
+            source = (Path(__file__).resolve().parents[1] / 'client/native_codec.js').read_text(encoding='utf-8') + '\n' + source
         if args.scout_preview:
             client = Path(__file__).resolve().parents[1] / 'client'
-            source = '\n'.join((client / name).read_text() for name in (
+            source = '\n'.join((client / name).read_text(encoding='utf-8') for name in (
                 'native_player_state.js', 'native_scout_result.js', 'native_lottery.js', 'scout_preview.js')) + '\n' + source
         if args.scout_result_preview:
-            source = '\n'.join((client / name).read_text() for name in (
+            source = '\n'.join((client / name).read_text(encoding='utf-8') for name in (
                 'scout_art_trace.js', 'scout_art_fix.js', 'scout_result_preview.js')) + '\n' + source
         if args.live_scout:
-            source = '\n'.join((client / name).read_text() for name in (
+            source = '\n'.join((client / name).read_text(encoding='utf-8') for name in (
                 'scout_art_fix.js', 'scout_visual_trace.js', 'scout_live.js')) + '\n' + source
         if args.banner_art_preview or args.live_scout:
-            art = (client / 'historical_banner_preview.js').read_text()
+            art = (client / 'historical_banner_preview.js').read_text(encoding='utf-8')
             if args.live_scout:
                 # Only configured windows enter the client; backend checks the
                 # current time before fetching any Step-Up quote. No live paging.

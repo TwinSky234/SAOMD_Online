@@ -23,7 +23,7 @@ FILES = [
 ]
 
 def build():
-    output = ROOT / 'downloads/SAOMD-Live-Scout-v3.4.0-Dream-Stage.zip'
+    output = ROOT / 'downloads/SAOMD-Live-Scout-v3.4.1-Dream-Stage-UTF8.zip'
     payloads = {name: (ROOT / name).read_bytes() for name in FILES}
     output.parent.mkdir(exist_ok=True)
     with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:

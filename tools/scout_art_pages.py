@@ -111,14 +111,14 @@ _KNOWN_ART = {
 def _rows(root: Path):
     path = root / 'catalog/installed_scout_art.json'
     if path.exists():
-        return [r for r in json.loads(path.read_text()) if r['kind'] == 'scout_top']
+        return [r for r in json.loads(path.read_text(encoding='utf-8')) if r['kind'] == 'scout_top']
 
     index = root / 'catalog/extracted_art_index.json'
     if not index.exists():
         raise ValueError('Missing Scout art catalogue')
 
     rows = []
-    for row in json.loads(index.read_text()):
+    for row in json.loads(index.read_text(encoding='utf-8')):
         if row['kind'] != 'scout_top':
             continue
         relative = 'images/' + row['entry'].split('/images/', 1)[1]
@@ -153,7 +153,7 @@ def _all_selected(root: Path):
     research = root / 'catalog' / 'historical_research'
     if research.exists():
         for path in research.glob('*.json'):
-            raw = json.loads(path.read_text())
+            raw = json.loads(path.read_text(encoding='utf-8'))
             for variant in raw.get('variants', []):
                 sid = variant.get('source_target_id')
                 art = variant.get('art_file')

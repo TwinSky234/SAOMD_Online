@@ -60,8 +60,8 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
-          name: SAOMD-Live-Scout-v3.4.0-Dream-Stage
-          path: downloads/SAOMD-Live-Scout-v3.4.0-Dream-Stage.zip
+          name: SAOMD-Live-Scout-v3.4.1-Dream-Stage-UTF8
+          path: downloads/SAOMD-Live-Scout-v3.4.1-Dream-Stage-UTF8.zip
           retention-days: 14
       - name: Check client probe and guarded diagnostic logic
         run: |

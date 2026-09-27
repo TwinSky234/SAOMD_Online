@@ -70,7 +70,7 @@ try {
     Write-Host "Helper root: $HelperRoot"
     Push-Location $HelperRoot
     try {
-        & $Python -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions
+        & $Python -X utf8 -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions
         if ($LASTEXITCODE -ne 0) { throw 'Diagnostic connection failed; see the error above.' }
     } finally {
         Pop-Location
