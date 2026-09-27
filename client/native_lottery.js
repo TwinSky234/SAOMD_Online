@@ -140,9 +140,10 @@ globalThis.SAOMDNativeLottery = (() => {
       // Not called by the probe. Integration must invoke on the game's calling thread,
       // after its scene subscribes to the list event, and supply a validated profile.
       if (gameApi.isNull() || !Number.isInteger(requestType)) throw Error('invalid list target');
-      // Live restoration can expose the recovered full catalogue. Keep a
-      // defensive upper bound, but do not retain the old 16-banner preview cap.
-      if (!Array.isArray(entries) || entries.length < 1 || entries.length > 1024)
+      // Build-555's native Scout list is only proven stable with small pages.
+      // Keep a hard ceiling so a future caller cannot feed the full restored
+      // catalogue into the native list and terminate the process.
+      if (!Array.isArray(entries) || entries.length < 1 || entries.length > 16)
         throw Error('invalid banner count');
       const driver = gameApi.add(0x10).readPointer();
       if (driver.isNull() || !driver.readPointer().equals(base.add(0x2203158))) throw Error('expected DummyDriver');
