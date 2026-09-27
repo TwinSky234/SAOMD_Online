@@ -150,3 +150,26 @@ test('result retry price advances from Step 2 250 to Step 3 200 before native re
    prices:[{count_type:1,price:25},{count_type:2,price:200}],step:3,emitsBeforeUpdate:0}]);
  assert.equal(s.emits.length,1);
 });
+
+
+test('live catalogue filters enabled capabilities before paging 12 at a time',()=>{
+ const s=setup();
+ s.context._historical=Array.from({length:25},(_,i)=>({
+   clientId:600000+i,backendBannerId:'hist-'+i,sourceTargetId:20000+i,
+   artFile:(20000+i)+'_scout_top.png',mode:'normal',revision:1,
+   options:[{count:1,cost:25},{count:11,cost:250}],poolCount:1
+ }));
+ s.live.refresh(s.api);
+ const entries=Array.from({length:30},(_,i)=>({
+   info:{id:600000+i,description:'x'},price_list:[{count_type:1,price:0}]
+ }));
+ s.context.SAOMDLiveScoutPage=2;
+ const page=s.live.decorateHistorical(entries);
+ assert.equal(page.length,12);
+ assert.equal(page[0].info.id,600012);
+ assert.equal(page.at(-1).info.id,600023);
+ const event=s.events.filter(e=>e.event==='scout-live-page').at(-1);
+ assert.deepEqual(JSON.parse(JSON.stringify(event)),{
+   event:'scout-live-page',page:2,pages:3,pageSize:12,totalEnabled:25,visibleCount:12
+ });
+});
