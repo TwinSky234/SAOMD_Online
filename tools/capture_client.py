@@ -164,7 +164,7 @@ def main():
         if args.spawn or args.gadget:
             try:
                 device.resume(pid)
-            except frida.Error:
+            except (frida.TransportError, frida.InvalidOperationError):
                 pass
     print(f'Capture saved to {args.output}')
 
