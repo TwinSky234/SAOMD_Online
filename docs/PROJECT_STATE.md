@@ -1,6 +1,6 @@
 # SAOMD Project State / Handoff
 
-Last updated: 2026-09-27 (Singapore time)
+Last updated: 2026-09-28 (Singapore time)
 
 ## Purpose
 
@@ -13,6 +13,176 @@ Current order of work:
 4. After Scout restoration is stable, connect solo online ranking to the original client.
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
+
+## Current continuation — v3.3.1 live catalogue / Step-Up population / crash isolation (2026-09-28 Singapore)
+
+This section supersedes all older "Immediate next steps" and live-catalogue assumptions below. Keep the older sections as historical evidence.
+
+### Current user priority
+
+1. Keep the original build-555 Scout UI and recovered `scout_top` artwork.
+2. Only activate Scouts whose draft entry is explicitly `complete: true`, plus exact `historical_verified` contracts.
+3. Make artwork-confirmed Step-Up Scouts actually use the Step-Up backend path.
+4. Correct featured/rate-up character IDs against the recovered artwork before expanding further.
+5. Stabilize the live Scout list without losing the ability to eventually show all enabled Scouts together.
+6. Add per-banner release dates next. Banners without a configured release date must not enter the released historical rotation. If no scheduled/released historical Scout is available, show only the default/Personal Scout, using the user-supplied **SAOMD × IDOLM@STER Dream Stage Collaboration** image instead of an image-less default presentation.
+7. Solo ranking remains after Scout restoration is stable.
+
+### Completed draft activation / catalogue work
+
+- `catalog/scout_artwork_master_list.csv` is the 539-Scout recovered artwork master.
+- `catalog/scout_pool_overrides_1to4_draft.json` contains all 539 identities and uses `complete: true` as the activation gate.
+- At the current checkpoint, 84 draft entries are marked complete. Because 20033 is already `historical_verified`, the automatic fallback generator produces 83 personal fallback contracts from those completed rows.
+- The shared `base_pools.all_1_to_4` contains 276 characters: 22 x 2★, 32 x 3★ and 222 x 4★. Completed entries add featured/rate-up weights through `extra_pool`.
+- `extra_pool` is additive. Example: for 164010 with base weight 1801, a 4x featured rate adds 5403 so the final weight is 7204.
+- Invalid draft character ID `146088` was corrected to build-555 ID `146008`.
+- 56 completed Scout pool entries were corrected from recovered artwork so their featured IDs match the characters shown on the banner. Important Tropical Dream corrections:
+  - 20291: 24044 Alice, 64028 Yuuki, 84031 Asuna, 34008 Kirito, 14016 Eugeo.
+  - 20294: 24044 Alice + 14016 Eugeo.
+  - 20296: 64028 Yuuki + 84031 Asuna + 34008 Kirito.
+- Other corrected families include Refreshing Wind rate-up variants, Harvest/abundance, God Flame, New Year, Deep Sea, Accelerating Reality, LOVE Cheers, Kunoichi, Enduring Love, Constellation, Wedding, Worker's Paradise, Yukata Night, Beaming Summer Gals and Jolly Roger.
+- Do not treat every completed fallback as historically exact. The shared all-1-to-4 base still means event-specific "all ★4 from this series only" banners need dedicated restricted event pools later.
+
+Relevant commits:
+- `dc88f093589a3da3484b9ba967997802f9aeecaf` — add complete Scout artwork master list.
+- `a81df4c8edb23878456a12c7dc3246b602514dfd` — add compact 1–4★ pool draft for all Scout IDs.
+- `8998b6dcff93b4b9ca5b7d18166f5075a17c7323` — use completed Scout draft pools as activation gate.
+- `e7c2a13b41e4bcbaf12c04943cc8880fc9ce07a4` — fix 146088 -> 146008.
+- `281900a6a591c32f8e27e5dc4df2f903969ad5ce` — correct Scout featured character IDs from recovered artwork.
+
+### Artwork-confirmed Step-Up classification
+
+Current explicit Step-Up mode overrides include:
+- 20281 — Raindrops Concerto.
+- 20291 / 20294 / 20296 — Tropical Dream.
+- 20311, 20371, 20401, 20421, 20431.
+- 20551 — White Christmas — Footsteps in the Snow.
+- 20561.
+- 20591 — Starry Night Fairy Santa.
+- 21001, 21041.
+- 21181 — device-tested Promised Sword pilot.
+
+Important provenance boundary:
+- Only 21181 was device-tested as the generic Step-Up mechanics pilot.
+- For other mode overrides, "Step-Up" can be artwork/manual classification without historically verified per-step rates/costs.
+- Older reason strings for some overrides incorrectly mention the 21181 device-tested pilot. Do not repeat those reason strings as evidence that the other banners were device-tested.
+
+Relevant commits:
+- `c839bb7d666807d3b6e15205cf7a2f9beb9f0f73` — mark White Christmas 20551 as Step-Up.
+- `fe48975574358bf580ea205c6a312693ca883d99` — mark additional artwork-confirmed Step-Up Scouts.
+
+### Automatic backend population / draw-history safety
+
+Hosted workflow:
+- `.github/workflows/scout-auto-populate.yml`
+- runs on completed-draft / mode-override changes, schedule, and manual dispatch.
+- uses repository secret `SUPABASE_DB_URL`; never ask the user to paste it.
+
+Draw-history safety:
+- old automatic fallback banners referenced by `draws.banner_id` must not be deleted.
+- obsolete/incomplete automatic rows are now deactivated with `active=false`.
+- classification changes preserve the existing banner primary key where possible.
+
+Relevant commits:
+- `ec06f5fe03053d72d84fb17730961e3882a149c2` — deactivate incomplete Scouts without deleting draw history.
+- latest automatic population run after Step-Up pool rebinding: GitHub Actions run `36336600868` — SUCCESS.
+
+Current live database checkpoint:
+- 86 active Scout identities across `historical_verified` + `personal_standard_fallback`.
+- Those are the 83 generated completed fallbacks plus the 3 exact historical verified banners.
+- Active automatic Step-Up rows now have zero step-weight IDs missing from their own `banner_pool`.
+
+### Step-Up pool rebinding fix
+
+Root cause found in the generic fallback generator:
+- the generic Step-Up template copied the 21181 pilot's full embedded `step_rules.steps[*].weights` map.
+- a different banner could therefore have a `banner_pool` that did not contain every ID referenced by its Step-Up weight map.
+- the hosted Step-Up validator correctly rejects such a contract.
+
+Fix:
+- every generated Step-Up now rebinds each step's `weights` to that banner's completed pool.
+- a copied pilot guarantee is retained only if every guarantee ID exists in that banner's own pool; otherwise that fallback guarantee is cleared rather than inventing a historical guarantee.
+- this keeps the generic personal fallback usable without claiming historical per-step rate/guarantee accuracy.
+
+Relevant commits:
+- `1b57911da2df606fc4b843604508536b7320986a` — rebind Step-Up rules to each completed Scout pool.
+- `85f08615931639fe712f85beecb869246651016d` — test per-banner Step-Up pool rebinding.
+
+### Live catalogue filtering and the 2026-09-28 crash
+
+Previous full-catalogue behavior:
+- commit `19cb017fbfae44c7dcba03a0580ccc39fc6d2242` raised the native adapter ceiling from 16 to 1024.
+- a previous helper could display the full ~539/540 recovered artwork catalogue at once.
+- therefore the latest crash must NOT be documented as proven to be caused merely by "75 banners is too many".
+- the older ~540 catalogue was mostly simple/view-only artwork entries; the newer enabled catalogue decorates entries with live prices and Step-Up state, so malformed/decorated live data remains a plausible crash source.
+
+Enabled-only filtering:
+- commit `89859988f91b7708da510e6010c17d3e3a065667` changed live mode so only backend-enabled historical/fallback capabilities are displayed rather than all ~539 artwork entries.
+
+Device/helper log:
+- `scout-live-20260928-010830.jsonl`.
+- startup reached `scout-live-connected` with balance 2850, 952 synced/server inventory rows and `historicalPlayableCount: 75`.
+- the process then detached with `reason: connection-terminated` before a successful native Scout-list delivery event was observed.
+- the Frida cleanup path also previously raised `AttributeError: module 'frida' has no attribute 'Error'`; that cleanup bug is fixed in `a1ba634575d6ef18b64a75f7436ec2c3529b0af4`.
+- The 75-capability count was captured before the Step-Up pool-rebinding repopulation. Do not assume the next device run will still report 75; current Supabase has 86 active identities.
+
+Temporary diagnostic/safety paging:
+- current helper filters enabled capabilities first, then exposes 12 enabled historical banners per page plus the Personal Scout.
+- `-ArtPage 1`, `-ArtPage 2`, etc. select the enabled page in live mode.
+- native adapter ceiling is temporarily restored to 16 as a diagnostic guard.
+- this paging is NOT the desired final catalogue UX. The user is fine using it temporarily, but the intended end state is all enabled Scouts together if the actual bad live entry/configuration can be isolated.
+- commits:
+  - `0026269b76b2fb2a933b76668ff4e91457a9898b` — page enabled Scout banners.
+  - `36b9129b67c232db7f16518c990636585c939716` — restore safe native Scout list ceiling.
+  - `ef034fc160cd8377b02262d10560ad8760c51f3d` — page live Scout after enabled filtering.
+  - `944b770ea072c8e7e4fe88b4835fdf6373ba85c0` — test safe paging of enabled live Scout banners.
+
+Latest helper CI:
+- GitHub Actions run: `36336634361` — SUCCESS.
+- Artifact: `SAOMD-Live-Scout-v3.3.1-StepUp-Fixes`.
+- Artifact ID: `10937258073`.
+- The helper includes the cleanup fix, enabled-banner filtering, temporary safe paging and Step-Up pool-rebinding code path.
+
+Current helper folder / emulator:
+- helper: `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`
+- ADB serial: `127.0.0.1:5575`
+- preserve `scout-live-journal.sqlite`, `scout-live-journal.sqlite-wal`, and `scout-live-journal.sqlite-shm` if present.
+
+Current diagnostic run command:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+
+powershell -ExecutionPolicy Bypass -File .\tools\Connect-BridgeProbe.ps1 `
+  -Serial "127.0.0.1:5575" `
+  -Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe" `
+  -TokenFile "C:\SAOMD-Bridge-Build\bridge\gadget-token.txt" `
+  -Output "scout-live-$(Get-Date -Format 'yyyyMMdd-HHmmss').jsonl" `
+  -Seconds 1800 `
+  -LiveScout `
+  -ArtPage 1
+```
+
+### Release-date/default-banner requirement — NOT YET IMPLEMENTED
+
+User-approved next feature:
+- add a per-banner release date/schedule.
+- a historical/fallback banner with no configured release date must not be part of the released rotation.
+- if no configured historical/fallback banner is currently released, show only the default/Personal Scout.
+- replace the image-less default Scout presentation with the user's supplied **SAOMD × IDOLM@STER Dream Stage Collaboration** artwork.
+- the uploaded image is conversation material only at this checkpoint; it has NOT yet been committed into the repository.
+- keep scheduling separate from pool and mode data. Preferred new catalogue file: `catalog/scout_release_schedule.json`.
+- exact historical release dates must be sourced/verified; do not invent dates merely to fill the schedule.
+- schedule behavior should be implemented only after the current live-list crash path is stable enough to test reliably.
+
+### Immediate next steps
+
+1. Device-test the latest helper on `-ArtPage 1` and confirm whether Scout opens without terminating the app.
+2. If page 1 works, test subsequent enabled pages to isolate any bad decorated banner/configuration.
+3. Once the bad entry/configuration is identified, remove the temporary 12-banner limitation and retest all enabled Scouts together.
+4. Keep correcting event-specific pools where the artwork says only the event series is eligible; do not leave the global 222-character 4★ base on those banners long-term.
+5. Recover exact per-banner Step-Up rules where source evidence exists. Until then, generic Step-Up fallbacks remain `personal_standard_fallback`, not historical claims.
+6. Implement `scout_release_schedule.json` and the Dream Stage default banner behavior described above.
+7. After Scout restoration is stable, continue original-client solo ranking integration.
 
 ## Current continuation — v3.3.1 (2026-09-27 Singapore)
 
@@ -128,6 +298,21 @@ Do not ask the user to upload these again unless a genuinely new file is require
 The branches are intentionally diverged because additional original/source files were later uploaded to `main` while restoration continued on `codex/personal-backend`.
 
 Recent restoration commits:
+- `944b770ea072c8e7e4fe88b4835fdf6373ba85c0` — test safe paging of enabled live Scout banners
+- `85f08615931639fe712f85beecb869246651016d` — test per-banner Step-Up pool rebinding
+- `1b57911da2df606fc4b843604508536b7320986a` — rebind Step-Up rules to each completed Scout pool
+- `ef034fc160cd8377b02262d10560ad8760c51f3d` — page live Scout after enabled-banner filtering
+- `36b9129b67c232db7f16518c990636585c939716` — restore safe native Scout list ceiling
+- `0026269b76b2fb2a933b76668ff4e91457a9898b` — page enabled Scout banners to avoid native list crash
+- `a1ba634575d6ef18b64a75f7436ec2c3529b0af4` — handle Frida transport disconnect on capture cleanup
+- `fe48975574358bf580ea205c6a312693ca883d99` — mark additional artwork-confirmed Step-Up Scouts
+- `281900a6a591c32f8e27e5dc4df2f903969ad5ce` — correct Scout featured character IDs from recovered artwork
+- `c839bb7d666807d3b6e15205cf7a2f9beb9f0f73` — mark White Christmas 20551 as Step-Up
+- `ec06f5fe03053d72d84fb17730961e3882a149c2` — deactivate incomplete Scouts without deleting draw history
+- `89859988f91b7708da510e6010c17d3e3a065667` — show only backend-enabled Scout banners in live catalogue
+- `e7c2a13b41e4bcbaf12c04943cc8880fc9ce07a4` — fix invalid Scout character ID 146088 to 146008
+- `8998b6dcff93b4b9ca5b7d18166f5075a17c7323` — use completed Scout draft pools as activation gate
+- `19cb017fbfae44c7dcba03a0580ccc39fc6d2242` — allow full recovered Scout catalogue in native adapter (important evidence that raw count alone is not a proven crash cause)
 - `8a9a6cb0f4346f2dd33bbcdbf332ed6ec676e2fe` — repair corrupted Scout art page helper
 - `bc697a35b9a93ce9439afb65bd13a0509e47276a` — prepare ALfheim Reborn 20023 device verification
 - `2bc091487dd5c347eb72e22b8790b5b5a76b1785` — correct Live Scout historical-capability guidance
@@ -140,6 +325,8 @@ Recent restoration commits:
 - `cb1ff9cf4eaf0aa09e2ec3b221e827f92efbc364` — harden Step-Up durable retry after a committed response is lost
 
 Known CI:
+- latest safe-paging/helper run `36336634361`: SUCCESS; helper artifact `SAOMD-Live-Scout-v3.3.1-StepUp-Fixes`, artifact ID `10937258073`.
+- automatic Scout backend population run `36336600868`: SUCCESS after per-banner Step-Up pool rebinding.
 - repair commit push run #186: SUCCESS
 - v3.2.5 package commit push run #194: SUCCESS
 - latest 20023 pool-capability commit push run #196: SUCCESS (pytest, client/Node checks, asset verification, DB export/import, and Edge API tests all passed).
@@ -162,7 +349,7 @@ Supabase:
 - region: Singapore / `ap-southeast-1`
 - status observed: active / healthy
 - Edge API: `https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api`
-- `saomd-api` deployed active at version 9 on 2026-09-27 for normal single side draws and atomic duplicate-item rewards; existing private token authentication is preserved
+- `saomd-api` is currently active at version 10. It serves historical-verified and `personal_standard_fallback` catalogue capabilities, normal quoted contracts, generic Step-Up quotes/draws, side draws, wallet/inventory state, and atomic duplicate-item rewards; existing private token authentication is preserved
 - API uses the private player bearer-token hash; never expose or commit the player token.
 
 Imported master data:
@@ -279,13 +466,14 @@ Historical gallery entries are identity-bound by:
 - rule revision
 - configured draw option / exact total cost
 
-An art entry can be visible but remains view-only unless the hosted backend exposes an exact verified capability.
+Current live mode is capability-filtered: only backend-enabled `historical_verified` or activated `personal_standard_fallback` identities are shown. The full 539-art master remains available as research/source inventory and was previously displayable as a view-only catalogue.
 
 Client behavior:
 - base gallery entries are generated with price 0
-- verified hosted capabilities decorate only matching entries with valid 1x/11x prices
-- unverified historical entries remain blocked
-- host verifies the historical pool is a subset of the full local runtime roster
+- hosted capabilities decorate only exact source/art identities
+- normal capabilities receive quoted 1x/11x options; Step-Up capabilities receive the current quoted step/cost plus allowed side options
+- non-enabled historical identities are omitted from current live mode rather than presented as active draws
+- host verifies capability pools against the full local runtime roster
 
 Historical duplicate presentation currently used for verified early 2★/3★/4★ duplicate results:
 - item ID 2003 (Hacking Crystal)
