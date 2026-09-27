@@ -372,6 +372,7 @@ def test_prepared_journal_replays_without_local_schedule_dependency(tmp_path):
         'cost':125,'sequence':1,'step':1}
     result=b.draw(CAPTURE,11,request)
     server.step_pilot_released=False
+    request.update(cost=250,sequence=2,step=2)
     replay=b.draw(CAPTURE,11,request)
     assert replay['replayed'] is True and replay['requestKey']==result['requestKey']
     assert len(server.draws)==1
