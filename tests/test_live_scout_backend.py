@@ -68,7 +68,12 @@ class Server:
         return deepcopy(self.draws[key])
 
 def bridge(path,server):
-    b=LiveScoutBackend('x'*40,path,'test-device',server.request)
+    schedule=path.parent/'test-schedule.json'
+    if not schedule.exists():
+        schedule.write_text(json.dumps({'version':1,'banners':{str(i):{
+            'starts_at':'2020-01-01T00:00:00Z','ends_at':'2037-01-01T00:00:00Z'
+        } for i in (20011,20023,20033,21181)}}))
+    b=LiveScoutBackend('x'*40,path,'test-device',server.request,schedule_path=schedule)
     b.pool={36011}
     return b
 
@@ -200,6 +205,7 @@ def test_alo_20023_capability_matches_full_build555_roster(tmp_path):
         'revision':1,
         'options':[{'count':1,'cost':25},{'count':11,'cost':250}],
         'poolCount':69,
+        'releaseWindow':{'startsAt':1577836800.0,'endsAt':2114380800.0},
     }]
 
 
@@ -240,6 +246,7 @@ def test_refreshing_wind_20033_capability_matches_full_build555_roster(tmp_path)
         'revision':1,
         'options':[{'count':1,'cost':25},{'count':11,'cost':250}],
         'poolCount':74,
+        'releaseWindow':{'startsAt':1577836800.0,'endsAt':2114380800.0},
     }]
 
 
@@ -336,3 +343,39 @@ def test_step_up_single_side_option_does_not_advance_sequence(tmp_path):
     item=result['native_response']['data']['items'][0]
     assert item['character_replace_item_id']==2501
     assert item['replace_item_amount']==100
+
+
+def test_unscheduled_step_up_is_filtered_before_any_quote_request(tmp_path):
+    server=Server();server.step_pilot=True
+    b=bridge(tmp_path/'j.sqlite',server)
+    b.schedule_path.write_text(json.dumps({'version':1,'banners':{}}))
+    old=b.request
+    def request(path,body=None):
+        assert not path.endswith('/step-up')
+        return old(path,body)
+    b.request=request
+    result=b.initialize(CAPTURE,[{'clientId':600253,'sourceTargetId':21181,'artFile':'21181_scout_top_s.png'}])
+    assert result['historicalCapabilities']==[]
+    assert b.draw(CAPTURE,1)['cost']==25
+
+
+def test_expired_schedule_blocks_charge_and_preserves_existing_journal(tmp_path):
+    server=Server();server.step_pilot=True
+    b=bridge(tmp_path/'j.sqlite',server)
+    gallery=[{'clientId':600253,'sourceTargetId':21181,'artFile':'21181_scout_top_s.png'}]
+    b.initialize(CAPTURE,gallery)
+    request={'clientId':600253,'backendBannerId':'personal-stepup-pilot-21181-v2',
+        'sourceTargetId':21181,'artFile':'21181_scout_top_s.png','revision':7,
+        'cost':125,'sequence':1,'step':1}
+    result=b.draw(CAPTURE,11,request)
+    b.schedule_path.write_text(json.dumps({'version':1,'banners':{}}))
+    with pytest.raises(ValueError,match='window has ended'):b.draw(CAPTURE,11,request)
+    assert len(server.draws)==1
+    assert b.journal.read(result['requestKey'],ACCOUNT,'test-device')['prepared'] is not None
+    # Restoring the window permits the same durable result to be delivered.
+    b.schedule_path.unlink()
+    restored=bridge(tmp_path/'j.sqlite',server)
+    restored.initialize(CAPTURE,gallery)
+    request.update(cost=250,sequence=2,step=2)
+    replay=restored.draw(CAPTURE,11,request)
+    assert replay['replayed'] is True and len(server.draws)==1

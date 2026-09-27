@@ -82,6 +82,7 @@ globalThis.SAOMDHistoricalBanners = [
 globalThis.SAOMDHistoricalBannerImages = (() => {
   function install(base) {
     const paths = new Map(SAOMDHistoricalBanners.map(e => [e.info.id, e.info.preview_image_path]));
+    if (globalThis.SAOMDDreamStageImage) paths.set(555001, globalThis.SAOMDDreamStageImage);
     const assign = new NativeFunction(base.add(0xb0dcfc), 'pointer', ['pointer','pointer']);
     function withString(text, callback) {
       const bytes=Memory.allocUtf8String(text), value=Memory.alloc(24);

@@ -11,8 +11,8 @@ globalThis.SAOMDScoutPreview = (() => {
     const live = globalThis.SAOMDScoutLive ? SAOMDScoutLive.create(base, adapter) : null;
     const resultPreview = live || (globalThis.SAOMDScoutResultPreview ? SAOMDScoutResultPreview.create(base) : null);
     const banner = {
-      info: {id: 555001, type: 2, name: live ? 'Personal Scout' : 'Personal Scout preview',
-        description: live ? 'Personal equal-weight Scout. Ownership saved to your backend.' : 'Connection preview only. Draws are not enabled yet.',
+      info: {id: 555001, type: 2, name: live ? 'Dream Stage Collaboration' : 'Personal Scout preview',
+        description: live ? 'SAOMD × IDOLM@STER Dream Stage Collaboration. Permanent Personal Scout.' : 'Connection preview only. Draws are not enabled yet.',
         button_image_path: '', opened_at: 0, closed_at: 2147483647,
         step: 0, step_type: [], label_image: []},
       item: [], price_list: [
@@ -48,7 +48,7 @@ globalThis.SAOMDScoutPreview = (() => {
           if (live) live.refresh(api);
           const historical = globalThis.SAOMDHistoricalBanners || [];
           const visibleHistorical = live ? live.decorateHistorical(historical) : historical;
-          const entries = live && visibleHistorical.length ? [...visibleHistorical, banner] :
+          const entries = live ? [banner, ...visibleHistorical] :
             (visibleHistorical.length ? visibleHistorical : [banner]);
           const count = adapter.deliverList(api, requestType, entries);
           send({event: 'scout-preview-list-delivered', count, requestType});

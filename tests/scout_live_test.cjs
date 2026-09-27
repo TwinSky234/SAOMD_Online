@@ -12,7 +12,7 @@ function setup(){
  const fixture={native_response:{data:{items:[item],remain_resource:9975}},requestKey:'draw-key',drawId:'result',replayed:false,backendBannerId:'personal-client555'};
  const context={ptr:n=>new P(n),Memory:{alloc,allocUtf8String:s=>alloc(s.length+1)},
  recv:(type,callback)=>{receiver=callback;return {wait(){}}},
- send:e=>{events.push(e);if(e.event==='scout-live-request'){requests.push(e);receiver({ok:true,result:e.action==='init'?{balance:10000,poolCount:896,syncedCharacters:1,addedCharacters:0,serverInventoryCount:1,historicalCapabilities:context._historical||[]}:e.action==='draw'?fixture:{acknowledged:true}})}},
+ send:e=>{events.push(e);if(e.event==='scout-live-request'){requests.push(e);receiver({ok:true,result:e.action==='init'?{balance:10000,poolCount:896,syncedCharacters:1,addedCharacters:0,serverInventoryCount:1,historicalCapabilities:(context._historical||[]).map(c=>({...c,releaseWindow:c.releaseWindow||{startsAt:0,endsAt:2147483647}}))}:e.action==='draw'?fixture:{acknowledged:true}})}},
  SAOMDNativePlayerState:{create:()=>({capture:()=>({characters:[{...local}],gameApiDiamonds:memory.get(1000+0x620)||0})})},
  SAOMDNativeCodec:{create:()=>({})},SAOMDNativeScoutResult:{create:()=>({parse:()=>{
  const vector=alloc(24);[0,8,16].forEach(o=>vector.add(o).writePointer(new P(9000+o)));
@@ -28,6 +28,16 @@ function setup(){
  return {live:context.SAOMDScoutLive.create(new P(0),nativeLottery),api,fixture,events,requests,
    emits,hooks,P,memory,context,nativeUpdates,disposed:()=>disposed};
 }
+test('expired capability cannot render or start a new draw',()=>{
+ const s=setup();
+ s.context._historical=[{clientId:600000,mode:'normal',options:[{count:1,cost:25}],
+   releaseWindow:{startsAt:1,endsAt:2}}];
+ s.live.refresh(s.api);
+ assert.equal(s.live.canDraw(600000),false);
+ assert.equal(s.live.decorateHistorical([{info:{id:600000}}]).length,0);
+ s.live.run(s.api,600000,1,2,0,0,0);
+ assert.equal(s.requests.some(r=>r.action==='draw'),false);
+});
 test('live draw syncs balance, emits prepared result then acknowledges without character hydration',()=>{
  const s=setup();s.live.refresh(s.api);s.live.run(s.api,555001,1,2,0,0,0);
  assert.deepEqual(s.requests.map(r=>r.action),['init','draw','ack']);
@@ -152,7 +162,7 @@ test('result retry price advances from Step 2 250 to Step 3 200 before native re
 });
 
 
-test('live catalogue filters enabled capabilities before paging 12 at a time',()=>{
+test('live catalogue shows every released capability without paging',()=>{
  const s=setup();
  s.context._historical=Array.from({length:25},(_,i)=>({
    clientId:600000+i,backendBannerId:'hist-'+i,sourceTargetId:20000+i,
@@ -165,11 +175,11 @@ test('live catalogue filters enabled capabilities before paging 12 at a time',()
  }));
  s.context.SAOMDLiveScoutPage=2;
  const page=s.live.decorateHistorical(entries);
- assert.equal(page.length,12);
- assert.equal(page[0].info.id,600012);
- assert.equal(page.at(-1).info.id,600023);
- const event=s.events.filter(e=>e.event==='scout-live-page').at(-1);
+ assert.equal(page.length,25);
+ assert.equal(page[0].info.id,600000);
+ assert.equal(page.at(-1).info.id,600024);
+ const event=s.events.filter(e=>e.event==='scout-live-rotation').at(-1);
  assert.deepEqual(JSON.parse(JSON.stringify(event)),{
-   event:'scout-live-page',page:2,pages:3,pageSize:12,totalEnabled:25,visibleCount:12
+   event:'scout-live-rotation',visibleCount:25,paging:false
  });
 });

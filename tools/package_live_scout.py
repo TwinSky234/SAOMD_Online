@@ -4,6 +4,12 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = [
+    'tools/scout_release_schedule.py', 'catalog/scout_release_schedule.json',
+    'assets/dream_stage_default.jpg', 'docs/SCOUT_RELEASE_SCHEDULE.md',
+    'catalog/historical_research/alo_reborn_variants.json',
+    'catalog/historical_research/refreshing_wind_variants.json',
+    'catalog/historical_research/start_dash_variants.json',
+    'catalog/historical_research/vr_halloween_party_variants.json',
     'tools/__init__.py', 'tools/Connect-BridgeProbe.ps1', 'tools/capture_client.py',
     'tools/live_scout_backend.py', 'tools/scout_draw_journal.py',
     'tools/check_scout_backend.py', 'tools/prepare_client555_result.py',
@@ -17,7 +23,7 @@ FILES = [
 ]
 
 def build():
-    output = ROOT / 'downloads/SAOMD-Live-Scout-v3.3.1-StepUp-Fixes.zip'
+    output = ROOT / 'downloads/SAOMD-Live-Scout-v3.4.0-Dream-Stage.zip'
     payloads = {name: (ROOT / name).read_bytes() for name in FILES}
     output.parent.mkdir(exist_ok=True)
     with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:

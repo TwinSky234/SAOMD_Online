@@ -14,7 +14,7 @@ TEXT_SHA256 = '1028e0a87d64ab64ee1c2156e7fbcec93972e65ed653513ad661d82a67a4e9cc'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=Path('client-capture.jsonl'))
-    parser.add_argument('--art-page', type=int, help='Browse installed original character art, 12 images per page; usable with banner-art-preview or live-scout')
+    parser.add_argument('--art-page', type=int, help='Browse installed original character art, 12 images per page in artwork preview only; ignored in live-scout')
     parser.add_argument('--banner-art-preview', action='store_true', help='Three archived banner pictures; draws disabled')
     parser.add_argument('--live-scout', action='store_true', help='Real backend draws triggered by in-game Scout buttons')
     parser.add_argument('--journal-file', type=Path, default=Path('scout-live-journal.sqlite'))
@@ -93,13 +93,16 @@ def main():
         if args.banner_art_preview or args.live_scout:
             art = (client / 'historical_banner_preview.js').read_text()
             if args.live_scout:
-                # Live mode needs the complete identity manifest so the hosted
-                # backend can decide which Scouts are enabled. The JS layer then
-                # pages only enabled entries before calling the native list.
+                # Only configured windows enter the client; backend checks the
+                # current time before fetching any Step-Up quote. No live paging.
                 from tools.scout_art_pages import all_entries, all_manifest
-                art += '\nglobalThis.SAOMDHistoricalBanners = ' + json.dumps(all_entries(client.parent)) + ';\n'
-                art += 'globalThis.SAOMDHistoricalBannerMeta = ' + json.dumps(all_manifest(client.parent)) + ';\n'
-                art += 'globalThis.SAOMDLiveScoutPage = ' + str(args.art_page or 1) + ';\n'
+                from tools.scout_release_schedule import load_schedule, scheduled_catalogue
+                entries, manifest = scheduled_catalogue(
+                    all_entries(client.parent), all_manifest(client.parent), load_schedule())
+                art += '\nglobalThis.SAOMDHistoricalBanners = ' + json.dumps(entries) + ';\n'
+                art += 'globalThis.SAOMDHistoricalBannerMeta = ' + json.dumps(manifest) + ';\n'
+                art += 'globalThis.SAOMDDreamStageImage = ' + json.dumps(
+                    '/sdcard/Android/data/com.bandainamcoent.saomdeu/files/personal-scout/dream_stage_default.jpg') + ';\n'
             elif args.art_page is not None:
                 from tools.scout_art_pages import page_entries, page_manifest
                 art += '\nglobalThis.SAOMDHistoricalBanners = ' + json.dumps(page_entries(client.parent, args.art_page)) + ';\n'
@@ -140,7 +143,7 @@ def main():
             if args.spawn or args.gadget:
                 device.resume(pid)
             if args.live_scout:
-                print('LIVE SCOUT: open Scout and wait for scout-live-connected. Personal Scout and verified historical gallery capabilities are draw-enabled; unverified gallery entries remain view-only. Keep the journal file for retries.')
+                print('LIVE SCOUT: open Scout and wait for scout-live-connected. Dream Stage is permanent; only currently scheduled and backend-enabled banners are shown. No live paging. Keep the journal file for retries.')
             elif args.scout_result_preview:
                 print('RESULT PREVIEW: open Scout, then press the single Scout button once. Local existing-character fixture; no backend draw.')
             elif args.scout_preview:

@@ -46,8 +46,15 @@ try {
         & $Adb -s $Serial shell am force-stop com.bandainamcoent.saomdeu
         if ($LASTEXITCODE -ne 0) { throw 'Could not stop the test app before preview startup.' }
         if ($LiveScout) {
+            $DreamStage = Join-Path $HelperRoot 'assets\dream_stage_default.jpg'
+            if (-not (Test-Path -LiteralPath $DreamStage)) { throw 'Dream Stage image is missing; extract the complete helper overlay.' }
+            $DreamStageDir = '/sdcard/Android/data/com.bandainamcoent.saomdeu/files/personal-scout'
+            & $Adb -s $Serial shell mkdir -p $DreamStageDir
+            if ($LASTEXITCODE -ne 0) { throw 'Could not create the Dream Stage artwork directory.' }
+            & $Adb -s $Serial push $DreamStage "$DreamStageDir/dream_stage_default.jpg"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not install the Dream Stage artwork.' }
             Write-Host 'Live Scout restarts the test app. Each Personal Scout confirmation can spend backend diamonds.'
-            if ($ArtPage -gt 0) { Write-Host "Original-art gallery page $ArtPage is visible. Only entries with a verified hosted capability are draw-enabled; all others remain view-only." }
+            Write-Host 'Dream Stage is always available. All currently scheduled Scouts are shown together; ArtPage is ignored in live mode.'
         }
         else { Write-Host 'Preview mode restarts the app on the selected instance. Backend draws are disabled.' }
     }

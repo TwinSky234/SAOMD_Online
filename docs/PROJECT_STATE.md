@@ -14,6 +14,37 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## Current continuation — v3.4.0 scheduled rotation and permanent Dream Stage (2026-09-28 Singapore)
+
+This section supersedes the earlier paging/crash-isolation prerequisite. The user
+reports overload from processing too many banners and explicitly requested no
+paging; proceed with a scheduled rotation instead of waiting for page-by-page tests.
+The exact native termination cause remains unverified.
+
+Implemented:
+- `catalog/scout_release_schedule.json` has one entry for each of 539 recovered Scout IDs.
+- Each entry requires `starts_at` and `ends_at`, ISO 8601 with explicit offset. Start is inclusive; end exclusive. These are personal rotation dates, separate from historical provenance and pool/mode contracts.
+- All dates initially null: no dates invented. Missing dates, future or expired windows are hidden; initial list is Dream Stage only.
+- Live paging removed. All currently scheduled, backend-enabled Scouts appear together; `-ArtPage` is ignored in live mode (artwork preview still supports pages).
+- Unconfigured identities are omitted from injected client data. The host filters release windows before fetching Step-Up quotes. No scheduled identities means no historical capability request.
+- Dream Stage Collaboration is always first, including when event banners are active. Client ID 555001 and backend `personal-client555` are preserved, with the existing 896-character pool and 25/275 prices. This is a presentation change, not an invented collaboration-only pool.
+- User-supplied original JPEG is committed as `assets/dream_stage_default.jpg`. The PowerShell launcher pushes it to the selected emulator's `files/personal-scout/` directory; the verified Scout image hook maps 555001 to it.
+- Helper version 3.4.0; package `downloads/SAOMD-Live-Scout-v3.4.0-Dream-Stage.zip`, built/uploaded by CI. No APK or large asset reinstall.
+- Schedule refreshed on host initialization and before historical draws; new draws after expiry blocked. Reopen Scout for list refresh, restart helper after editing configured identities. PC clock controls helper-side scheduling; backend active flags/API are unchanged.
+- Journal files are preserved. If a banner expires with a pending result, restore its window and retry the same count to finish that existing journal request; no journal deletion.
+
+Validation:
+- 30 focused Python tests passed: schedule boundaries/timezones, missing dates, complete schedule coverage, host capability/draw checks and existing Step-Up retry behavior.
+- 24 client Node tests passed: no paging, expired draw blocking, permanent default list behavior, image hook and native/Step-Up regressions.
+- Native on-device JPEG rendering and final list delivery still need a fresh capture. Do not claim these are device-verified.
+
+Next:
+1. Install the v3.4.0 overlay, preserve journal files, run LiveScout without ArtPage and verify Dream Stage-only UI and image.
+2. Configure the user's chosen start/end windows in `catalog/scout_release_schedule.json`; do not populate historical dates by guessing.
+3. Continue event-specific pool accuracy and special reveal `dummy i` restoration; ranking remains after Scout stability.
+
+Full usage: `docs/SCOUT_RELEASE_SCHEDULE.md`.
+
 ## Current continuation — v3.3.1 live catalogue / Step-Up population / crash isolation (2026-09-28 Singapore)
 
 This section supersedes all older "Immediate next steps" and live-catalogue assumptions below. Keep the older sections as historical evidence.

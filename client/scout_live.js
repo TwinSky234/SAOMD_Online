@@ -49,7 +49,7 @@ globalThis.SAOMDScoutLive = (() => {
           options:cap.options||null,stepUp:cap.stepUp||null,poolCount:cap.poolCount});
       }
       balance(api,result.balance);ready=true;
-      send({event:'scout-live-connected',helperVersion:'3.3.1',
+      send({event:'scout-live-connected',helperVersion:'3.4.0',
         balance:result.balance,poolCount:result.poolCount,
         syncedCharacters:result.syncedCharacters,addedCharacters:result.addedCharacters,
         serverInventoryCount:result.serverInventoryCount,
@@ -57,24 +57,16 @@ globalThis.SAOMDScoutLive = (() => {
       return result;
     }
     function decorateHistorical(entries){
-      // Build-555 is stable with the original 12-banner page size. Feeding the
-      // whole restored catalogue to its native lottery list can terminate the
-      // game process, so filter to backend-enabled banners first, then page.
-      const enabled=entries.filter(entry=>historical.has(entry.info.id));
-      const pageSize=12;
-      const requested=Number.isInteger(globalThis.SAOMDLiveScoutPage)&&globalThis.SAOMDLiveScoutPage>0?
-        globalThis.SAOMDLiveScoutPage:1;
-      const pages=Math.max(1,Math.ceil(enabled.length/pageSize));
-      const page=Math.min(requested,pages);
-      const start=(page-1)*pageSize;
-      const visible=enabled.slice(start,start+pageSize);
-      send({event:'scout-live-page',page,pages,pageSize,totalEnabled:enabled.length,
-        visibleCount:visible.length});
+      // All currently released, backend-enabled entries are shown together.
+      const visible=entries.filter(entry=>canDraw(entry.info.id));
+      send({event:'scout-live-rotation',visibleCount:visible.length,paging:false});
       return visible.map(entry=>{
         const cap=historical.get(entry.info.id);
         const copy=JSON.parse(JSON.stringify(entry));
+        copy.info.opened_at=Math.floor(cap.releaseWindow.startsAt);
+        copy.info.closed_at=Math.floor(cap.releaseWindow.endsAt);
         if(cap.mode==='normal'){
-          copy.info.description='Verified historical rule set; backend draw enabled for the listed options.';
+          copy.info.description='Scheduled Scout; backend draw enabled for the listed options.';
           copy.price_list=cap.options.map(option=>({
             consume_type:1,consume_master_item_id:0,remain_limit_count:0,
             count_type:option.count===1?1:2,price:option.cost,bonus_item_id:0
@@ -85,7 +77,7 @@ globalThis.SAOMDScoutLive = (() => {
         const pilot=String(cap.backendBannerId).startsWith('personal-stepup-pilot-');
         copy.info.description=quote.available?
           (pilot?'Step-Up mechanics pilot using recovered original artwork and a test-only pool/rule contract.':
-                 'Verified historical Step-Up rule set; current backend quote shown below.'):
+                 'Scheduled Step-Up Scout; current backend quote shown below.'):
           'Step-Up sequence complete.';
         copy.info.step=quote.available?quote.step:0;
         // Build-555 BaseLotteryUI (113a1d4) suppresses its original Step label
@@ -112,7 +104,10 @@ globalThis.SAOMDScoutLive = (() => {
     }
     function canDraw(banner){
       const cap=historical.get(banner);
-      return !!cap&&(cap.mode==='normal'||(cap.mode==='step_up'&&cap.stepUp&&
+      const window=cap&&cap.releaseWindow;
+      const now=Date.now()/1000;
+      const released=window&&now>=window.startsAt&&now<window.endsAt;
+      return !!released&&(cap.mode==='normal'||(cap.mode==='step_up'&&cap.stepUp&&
         (cap.stepUp.available===true||(cap.stepUp.sideOptions||[]).length>0)));
     }
     function event(api,items,wallet,banner,countType,success){
@@ -140,8 +135,8 @@ globalThis.SAOMDScoutLive = (() => {
         throw Error('Unsupported live Scout request');
       const count=countType===1?1:11;
       const cap=banner===555001?null:historical.get(banner);
-      if(banner!==555001&&!cap){
-        send({event:'scout-historical-draw-blocked',clientId:banner,reason:'not-verified'});
+      if(banner!==555001&&!canDraw(banner)){
+        send({event:'scout-historical-draw-blocked',clientId:banner,reason:'not-released-or-enabled'});
         return;
       }
       let historicalRequest=null;

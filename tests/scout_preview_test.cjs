@@ -120,6 +120,18 @@ test('historical artwork preview delivers three entries and never routes a draw'
   assert.equal(s.events.at(-1).event,'scout-preview-draw-disabled');
 });
 
+test('Dream Stage is first and permanent with zero or many scheduled banners', () => {
+  for(const count of [0,25]) {
+    const live={refresh(){},decorateHistorical:entries=>entries,dispose(){}};
+    const x=setup(live,Array.from({length:count},(_,i)=>({info:{id:600000+i}})));
+    x.replacements.get(0xdecce0)(x.ptr(1),105);
+    const entries=x.calls[0][2];
+    assert.equal(entries.length,count+1);
+    assert.equal(entries[0].info.id,555001);
+    assert.equal(entries[0].info.name,'Dream Stage Collaboration');
+    assert.deepEqual(Array.from(entries[0].price_list,p=>p.price),[25,275]);
+  }
+});
 test('live historical entry routes only when backend capability enables it', () => {
   const runs=[];
   const live={walletGate:()=>false,dispose(){},refresh(){},
