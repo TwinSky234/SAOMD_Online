@@ -2,10 +2,6 @@
   "schema_version": 1,
   "note": "Explicit mode classifications used by the automatic personal restoration. These classify presentation/mechanics only; they do not claim historical rates.",
   "entries": {
-    "21181": {
-      "mode": "step_up",
-      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21181 artwork."
-    },
     "20311": {
       "mode": "step_up",
       "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21182 artwork."
@@ -26,6 +22,10 @@
       "mode": "step_up",
       "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21186 artwork."
     },
+    "20551": {
+      "mode": "step_up",
+      "reason": "Manually identified as Step-Up from original recovered White Christmas — Footsteps in the Snow Scout artwork."
+    },
     "20561": {
       "mode": "step_up",
       "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21187 artwork."
@@ -37,6 +37,10 @@
     "21041": {
       "mode": "step_up",
       "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21189 artwork."
+    },
+    "21181": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21181 artwork."
     }
   }
 }
