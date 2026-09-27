@@ -12,6 +12,8 @@ on:
       - "catalog/historical_research/**"
       - "catalog/historical_verified/**"
       - "catalog/step_up_pilot/**"
+      - "catalog/scout_pool_overrides_1to4_draft.json"
+      - "catalog/scout_mode_overrides.json"
       - "tools/harvest_historical_research.py"
       - "tools/auto_historical_population.py"
       - "tools/build_standard_fallbacks.py"
