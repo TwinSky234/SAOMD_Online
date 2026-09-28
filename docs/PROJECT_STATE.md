@@ -14,6 +14,23 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.4 actual installed v0.4.3 lineage preflight PASS — 2026-09-29 SGT
+
+User ran `tools/Upgrade-Standalone-v044-On5595.ps1 -PreflightOnly` using signed v0.4.4 bundle `C:\SAOMD-v0.4.4-TownParty-Delta`, v0.4 base `C:\SAOMD-Standalone-v0.4-Profile-Delta-r2`, v0.4.3 predecessor `C:\SAOMD-v0.4.3-Kirito-Mapping-Delta` and pinned Windows ADB. Complete user output:
+```text
+v0.4 base + v0.4.3 ARM64 + new v0.4.4 ARM64 signatures and hashes: PASS.
+already connected to 127.0.0.1:5595
+/data/app/com.bandainamcoent.saomdeu-JpjyD3U6aHvOK-19dy1jz... pulled, 0 skipped. (4000351 bytes)
+/data/app/com.bandainamcoent.saomdeu-JpjyD3U6aHvOK-19dy1jz... pulled, 0 skipped. (48538204 bytes)
+Installed 5595 v0.4 base and v0.4.3 ARM64 byte hashes: PASS.
+PASS: v0.4.4 one-split preflight; no APK pushed, no install session, no app data changed.
+```
+Thus BOTH local signed v0.4.4 APK SHA256 `55a15c29c430395a81535c553a930c30ef0445a4535bfe6b2074fd88887bce03` and the actual installed v0.4.3 lineage on existing 5595 are verified. **At this point v0.4.4 not yet installed** and data remained unchanged during preflight.
+
+NEXT USER ACTION DELIVERED: rerun SAME PowerShell script/parameters but omit `-PreflightOnly` for one ARM64-only inherit-existing update. If Android installer errors, STOP; do not uninstall, clear storage, modify other emulators or replace base/other splits.
+
+After Android installer SUCCESS: set `$adb = "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe"`, `$serial = "127.0.0.1:5595"`, clear **only** tagged logcat with `& $adb -s $serial logcat -c` BEFORE launching game. Launch SAOMD normally. Trace window begins after first ~12–16sec when 952 complete vector and unique Kirito11001/local ID71 observed. User navigate Town ~25sec → Party ~25sec → enter member selector ~20sec (DO NOT confirm/save) → return Town ~20sec within the diagnostic 120-second reader cap. Wait until ~130sec total elapsed from launch, then `& $adb -s $serial logcat -d -v time -s 'SAOMD_AUTOSTART:V' 'SAOMD_IDENTITY:V' 'SAOMD_PROFILE:V' '*:S' | Set-Content -Encoding UTF8 "$env:USERPROFILE\Downloads\SAOMD-v0.4.4-TownParty-Trace.log"` and upload log. Confirm Town, Party, selector remained usable. Do not open Scout or run charged draws. Probe logs aggregated getter callers; absence of getter calls cannot rule out caches or direct pointer reads. Backend main remains exactly one Kirito master11001 level1/rank1, old manual account parked, v0.5 server-owned filter not yet implemented.
+
 ## v0.4.4 Windows ARM64 one-split signed build SUCCESS — 2026-09-29 02:37 SGT
 
 User extracted v0.4.4 source-only overlay and ran `python -X utf8 -m tools.build_standalone_v044_reader_trace` with existing signed v0.4/r2, v0.4.1, v0.4.2, v0.4.3 bundles and output `C:\SAOMD-v0.4.4-TownParty-Delta`. Windows signer `v1.3.0` reported **Successfully processed 1 APKs and 0 errors in 1.35 seconds.** Signed report: scope `signed-standalone-v044-arm64-readonly-town-party-getter-trace-from-v043`, build555, target ONLY `127.0.0.1:5595`, `inherit-existing`, replaces ONLY split01 and inherits eight original splits. Existing v0.4 base pinned SHA256 `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`; existing v0.4.3 ARM64 pinned SHA256 `483b4da140f3b54894819916a3d67e1d35503e6f9dbc8908fa86ffa3c428d2c1`. **NEW v0.4.4 signed ARM64 SHA256 `55a15c29c430395a81535c553a930c30ef0445a4535bfe6b2074fd88887bce03`**; same certificate SHA256 `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`, original game library SHA256 `71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952`, original Gadget SHA256 `c87c53efc10a9b6f2f4259b7b962d403cac729d6ee6f6a83f679489f92671a3a`, new Frida agent SHA256 `ba29a98b00a0487e5624d19d32669789b5633a89f5dbc9e7608a00828cd0e6bd`, base APK unmodified, embedded credential false, Scout/charged draws false, probe read-only bounded120s. Builder `device_verified:false` — **this means actual device installation has not occurred**.
