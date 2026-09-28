@@ -18,13 +18,15 @@ export function ownedProfileFromRows(rows) {
   const rank = integer(first.player_rank, 'rank', 1, 255);
   const exp = integer(first.rank_exp, 'rank EXP', 0, Number.MAX_SAFE_INTEGER);
   const diamonds = integer(first.diamonds, 'diamonds', 0, Number.MAX_SAFE_INTEGER);
+  const formationRevision = integer(first.formation_revision, 'formation revision', 1, 9007199254740990);
   if (typeof first.player_id !== 'string' || typeof first.display_name !== 'string')
     fail('Invalid player');
   const inventory = [], party = [], masters = new Set(), slots = new Set(), ownedIds = new Set();
   for (const row of rows) {
     if (row.player_id !== first.player_id || row.player_code !== first.player_code ||
         row.player_rank !== rank || row.rank_exp !== exp ||
-        row.favorite_character_id !== first.favorite_character_id)
+        row.favorite_character_id !== first.favorite_character_id ||
+        row.formation_revision !== formationRevision)
       fail('Inconsistent player snapshot');
     const id = integer(row.character_id, 'master character ID', 1, 4294967295);
     const backendId = integer(row.native_id, 'backend-owned ID', 1, 2147483647);
@@ -53,7 +55,7 @@ export function ownedProfileFromRows(rows) {
   return {version:1, build:555, scope:'registered-owned-profile', complete:true,
     player:{id:first.player_id, player_code:first.player_code,
       display_name:first.display_name,rank,rank_exp:exp,diamonds},
-    favorite_character_id:favorite, inventory, party,
+    favorite_character_id:favorite, formation_revision:formationRevision, inventory, party,
     // Backend-owned integer IDs are not DummyDriver's original local IDs.
     id_namespace:'backend-owned-ids-not-native-save-ids'};
 }
