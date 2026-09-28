@@ -1,6 +1,28 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5a Preflight initial device checks PASS; ADB progress on stderr exposed PS5.1 stop; R3 read-only pull wrapper prepared — 2026-09-29 SGT
+
+USER ran previous R2 `tools/Test-SAOMD-v05a-PreflightOnly.ps1` on Windows PowerShell 5.1:
+- **PASS** local signed v05a BASE + predecessor v04 BASE/v045 ARM64 SHA256, reports, matching signer cert.
+- **PASS** existing target `127.0.0.1:5595` online, installed package `com.bandainamcoent.saomdeu`, versionCode555, exactly nine distinct APK paths.
+- Actual installed `base.apk` ADB pull completed (reported 4,000,351 bytes) but its success/progress on **native stderr** was merged by `2>&1` and promoted by Windows PowerShell 5.1 `$ErrorActionPreference='Stop'` to **`NativeCommandError` at script line143**. It STOPPED before comparing pulled BASE hash and before pulling/checking installed ARM64; thus **full device preflight has NOT PASSED**. No APK installation, native game writes or backend changes.
+
+Prepared complete replacement source-only ZIP **`SAOMD-v0.5a-5595-PreflightOnly-ADB-Stderr-Fix-R3.zip`**, 6,391 bytes, SHA256 **`d725f2d862ca649e1f022c4803ba1775956c0ceb999d9b2a50d2b2b91ed867e5`**. Exact two file members: `tools/Test-SAOMD-v05a-PreflightOnly.ps1` and `README-v05a-PreflightOnly.txt`; ZIP CRC/member-byte roundtrip PASS and script-diff verified only former TWO ADB pull call invocations replaced. R3 launches those read-only pulls through `Start-Process -Wait -PassThru -NoNewWindow` with separate Windows temp stdout/stderr files, strict `ExitCode -eq 0` plus file-existence checks, guards unusual remote path characters; then **retains** old installed BASE and ARM64 SHA256/signer assertions and temp cleanup. All pinned digests, report validation, package/version/nine splits, target serial, -PreflightOnly-only mode and absence of APK install/push intact. No Windows PowerShell runtime available in preparation environment; actual user Windows R3 test still pending.
+
+**NEXT:** User extracts R3 over current `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test` and reruns exact preflight command (no new build required):
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-SAOMD-v05a-PreflightOnly.ps1 `
+  -V05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" `
+  -V04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+  -V045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+  -PreflightOnly
+```
+Paste entire Windows output. Do not install/push or modify game/Android data. If all checks PASS, design a **separate** and guarded *BASE-only inherit-existing* update requiring user's explicit approval. Active Edge v16, v045 native split, original manual 952 inventory unchanged.
+
+
+
 ## v0.5a Preflight PowerShell 5.1 parser correction R2 — 2026-09-29 SGT
 
 USER attempted original v0.5a `Test-SAOMD-v05a-PreflightOnly.ps1` and Windows PowerShell stopped **at parse time** (before any checks or ADB) with four `InvalidVariableReferenceWithDrive` errors on lines 36/38/41/42: quoted `"$what: ..."` was interpreted as an invalid PowerShell variable token. No install, device read/write, game data or Supabase change occurred; original v0.4.5 remains installed. Only the script's four quoted string interpolation expressions need replacement with `"${what}: ..."` to explicitly delimit the variable.
