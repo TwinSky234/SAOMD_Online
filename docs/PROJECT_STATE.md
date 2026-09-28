@@ -14,6 +14,24 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.1 ARM64-only bounded roster diagnostic packaged — pending Windows single-split build, 2026-09-28 SGT
+
+Latest on-device v0.4 log from same 5595: `installation-credential-reused`, `enrollment-confirmed-existing`, `authenticated-me-ok`, `server-state-read-only-ok inventoryCount=1`, `installation-to-backend-uuid-verified; native-save-unchanged`. New main player owns starter master11001 Kirito in backend, rank1/EXP0, first party slot Kirito; native DummyDriver still displays old generated roster. User explicitly entered Town normally earlier.
+
+Prepared **SOURCE-ONLY**, low-storage `SAOMD-v0.4.1-LateRoster-ARM64-Only-Overlay.zip` (17,339 bytes, SHA256 `086b30adbe0b0be456ad683398358053e96661a14ff87f7f46e05066b8136307`) with one-ARM64-split builder and guarded 5595 installer. Its Frida script observes up to 12 GameApi factory candidates for 120sec, logs bounded read-only statuses to diagnose v0.4's previous 30sec `no-complete-vector`; NEVER overwrites characters, calls draw routes, handles secrets, or imports DummyDriver roster. New builder copies only previously signed v0.4 ARM64 split (`C:\SAOMD-Standalone-v0.4-Profile-Delta-r2`) and changes its embedded script; v0.4 Java base and seven other app splits remain installed/inherited. Uses existing pinned signer. Local **40 Python tests passed**, JS syntax/Python compile, ZIP CRC pass; actual Windows build/one-split Android PackageInstaller **not yet verified**. Full steps `docs/STANDALONE_V041_LATE_ROSTER_HANDOFF.md` commit `df8ab9688ada9b07b0f8c33f5392c7ec459b4013`.
+
+NEXT USER ACTION: extract overlay over `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`, run BUILD ONLY:
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v041_trace `
+  --v04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --output "C:\SAOMD-v0.4.1-LateRoster-Delta"
+```
+
+Ask for full signed builder output before any installer. Then `Upgrade-Standalone-v041-On5595.ps1` with `-PreflightOnly` validates local and actually INSTALLED v0.4 base+ARM64 hashes and cert; do not install until preflight passes. If Android rejects ARM64-only inherited update, stop and preserve installed v0.4; NEVER uninstall, Clear Storage, move to another BlueStacks instance or replace nine APKs. After safe install, wait 120 seconds after launch/Town and capture `SAOMD_AUTOSTART`, `SAOMD_IDENTITY`, `SAOMD_PROFILE` tags. Use native-status evidence to implement owned-only server roster/party next, then Scout, gifting, quest EXP rank255 as per `docs/OWNED_PROFILE_RESTORATION_PLAN.md`. Old manual backend account untouched.
+
 ## Verified v0.4 retrieves exactly 1 starter from new backend (2026-09-28 22:20 SGT)
 
 User ran `am force-stop` and cleared Logcat on existing BlueStacks 5595, relaunched the in-place v0.4 normally. Actual tags: `installation-credential-reused`, `enrollment-confirmed-existing`, `authenticated-me-ok`, **`server-state-read-only-ok inventoryCount=1`**, `installation-to-backend-uuid-verified; native-save-unchanged`. This confirms the already installed v0.4 recognizes ONLY its newly seeded master11001 Kirito on the server, with no APK rebuild. Earlier user separately confirmed v0.4 enters Town normally. Native game still runs its old all-character DummyDriver; the 1-item server GET does not yet drive Town/party, and early native observer failed complete-vector capture after 30 attempts. Keep Scout/charged draws off.
