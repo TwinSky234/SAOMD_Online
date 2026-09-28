@@ -14,6 +14,30 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## Standalone v0.2 source kit — Java/Gadget markers + public API health (2026-09-28 Singapore)
+
+The user confirmed that the v0.1 nine-split game reaches Town on new BlueStacks `127.0.0.1:5585` without PC bridge. Read-only `/proc/7079/maps` was denied (`Permission denied`), as expected on an unrooted Android image; never suggest rooting to overcome this. The v0.1 script only logged via `console.log`, and thus autonomous JS execution is still unverified.
+
+A reproducible **v0.2 source/build overlay** was created for the user's existing Windows `C:\SAOMD-Bridge-Build`, WITHOUT the original 2.71-GiB APKs:
+- Conversation download: `SAOMD-Standalone-v0.2-Android-Health-Build-Kit.zip`
+- SHA-256: `10055b26b1e72fa8fc96966df4eb390eb38e45748c0b8d23ffb04c5bb2ac7a4e`; 21,463 bytes; nine source/doc/test members.
+- Main source files: `tools/build_standalone_boot.py` (stage-1 dependency), `tools/build_standalone_v02.py`, `tools/Install-Standalone-v02.ps1`, `client/standalone_boot_v02.js`, `docs/STANDALONE_V02.md`, plus stage-1 script and both test files. The sources are contained in the conversation ZIP, not yet separate repository files.
+- Patches only the existing diagnostic DEX `SaomdBridgeProbe` and adds a Java health worker. It compiles the main DEX with pinned Apktool, splices the new `classes.dex` into a *copy* of the original signed diagnostic base, retaining original manifest/resources byte-for-byte, changes ARM64 Gadget to autonomous script mode using `make_autoboot_arm64`, and re-signs the full split set. Verifies input hashes and preservation of original native game binary/Gadget binary. Does not modify already-installed v0.1, old bridge journal, source APKs or database.
+- Java marker `SAOMD_AUTOSTART`: `v0.2 java-loader-enter`, `gadget-load-ok`/`gadget-load-failed`. Autonomous Frida JS marker uses native Android `__android_log_write`, not only console: `script-init`, `native-library-observed`. Seeing Java load success alone does **not** establish JS init.
+- Background Java worker makes exactly one read-only unauthenticated `GET` to existing public `https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api/health` via `HttpsURLConnection`, no redirects, 5s timeouts, platform trust/hostname check. Logs `health-http-200` or failure, never response body/token.
+- **Authenticated client, player-token provisioning, inventory sync, scheduled Scout/native hooking and charged draws remain DISABLED.** The public health check does not imply any of those operations work.
+- Synthetic/test-only verification in container: Stage1+v0.2 **11 Python tests passed**, JS `node --check`, Python syntax compilation and ZIP member byte-for-byte verification passed. The actual 2.71-GiB signed APK set and pinned Apktool/signer are on user's PC, not in the model container; actual APK compile/sign/install/on-device markers NOT yet verified.
+- Build command after extracting v0.2 overlay into `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v02 `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --output "C:\SAOMD-Standalone-Boot-v0.2"
+```
+- The output should be `C:\SAOMD-Standalone-Boot-v0.2\signed\*.apk` plus `standalone-v02-bundle.json`. Install the full set via included `tools/Install-Standalone-v02.ps1` ONLY to a fresh Pie64 instance on its real ADB serial. Do not upgrade/overwrite `5575` or `5585` due potentially different signing certificate and valuable test saves.
+- Clear new instance logcat before app icon launch; capture via `adb -s <NEW_SERIAL> logcat -d -v time -s SAOMD_AUTOSTART:V '*:S'`. Also ask whether Town appears. Then decide whether to fix Gadget/script or progress to authenticated Android backend/journal migration.
+- Full Windows procedure and log marker interpretation are in `docs/STANDALONE_V02.md` INSIDE THE ZIP.
+
 ## Standalone Stage 1 first launch — Town reached; agent marker still unverified (2026-09-28 Singapore)
 
 User supplied screenshot from new BlueStacks Pie 64-bit standalone-test instance (ADB `127.0.0.1:5585`) showing original build-555 Kirito successfully on the Town screen after normal Android icon launch, **without** using Connect-BridgeProbe.ps1. Thus nine-split installation and **game-to-Town independent launch** are visually confirmed.
