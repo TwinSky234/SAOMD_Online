@@ -14,6 +14,12 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.1 one-ARM64 Windows signing verified — 2026-09-28 22:44 SGT
+
+User built SOURCE overlay with `python -X utf8 -m tools.build_standalone_v041_trace --v04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" --bundle "C:\SAOMD-Bridge-Build" --output "C:\SAOMD-v0.4.1-LateRoster-Delta"`. Windows signer v1.3.0 reported **1 APK successfully processed, zero errors**, ZIP alignment and v1/v2/v3 signatures verified. New signed ARM64 APK manifest SHA256 **`0de25ef973fbbbee2bc7cba4636e2729458ebe4707b148e3218887175d10d544`**; original v0.4 installed baseline manifest hashes base `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`, ARM64 `7ed7431b6e90df618ef4c1c12e5d420f7513332a0549a0a1fbd25fd40671d351`. Signing certificate matches `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`; one split 01 changed, **eight other installed splits inherited**, base unmodified; diagnostic only, native game and Gadget original payload hashes retained, Scout disabled, no bearer embedded. New agent SHA256 `31a3d0b0e8d41793c245afd8b671251044f61607e75a7e7dea603437af1741cf`. Windows build success does not establish Android install nor runtime result.
+
+**NEXT** run `Upgrade-Standalone-v041-On5595.ps1 -PreflightOnly`, using `-Bundle "C:\SAOMD-v0.4.1-LateRoster-Delta"`, `-V04Bundle "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2"`, `-Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe"`. Must compare actually installed v0.4 base + ARM64 hashes to saved baseline before a single-split inherited update on same BlueStacks 127.0.0.1:5595. Stop if mismatch. No uninstall, Clear Storage or new instance. Ask user for full preflight output and do not install until reviewed.
+
 ## v0.4.1 ARM64-only bounded roster diagnostic packaged — pending Windows single-split build, 2026-09-28 SGT
 
 Latest on-device v0.4 log from same 5595: `installation-credential-reused`, `enrollment-confirmed-existing`, `authenticated-me-ok`, `server-state-read-only-ok inventoryCount=1`, `installation-to-backend-uuid-verified; native-save-unchanged`. New main player owns starter master11001 Kirito in backend, rank1/EXP0, first party slot Kirito; native DummyDriver still displays old generated roster. User explicitly entered Town normally earlier.
