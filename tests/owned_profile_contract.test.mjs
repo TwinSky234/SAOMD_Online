@@ -43,3 +43,19 @@ test('the 952-row legacy offline-import route rejects new registered users',()=>
  assert.equal(mayMergeOfflineRoster('SAO-0A3A7E7FB70EE041F5A9'),false);
  assert.equal(mayMergeOfflineRoster(undefined),false);
 });
+
+test('player may replace starter Kirito in slot 1 and choose another owned favourite',()=>{
+ const rows=[
+  {...starter(),party_slot:null,favorite_character_id:12001},
+  {...starter(),character_id:12001,native_id:68997,level:7,
+   character_name:'Another owned member',rarity:2,sprite_image:'owned_12001',
+   party_slot:1,favorite_character_id:12001}
+ ];
+ const p=ownedProfileFromRows(rows);
+ assert.equal(p.inventory.length,2);
+ assert.deepEqual(p.party,[{slot:1,character_id:12001,backend_owned_id:68997}]);
+ assert.equal(p.favorite_character_id,12001);
+ assert.ok(p.inventory.some(i=>i.character_id===11001&&i.level===1));
+ assert.ok(p.inventory.some(i=>i.character_id===12001&&i.level===7));
+ assert.equal(p.complete,true);
+});
