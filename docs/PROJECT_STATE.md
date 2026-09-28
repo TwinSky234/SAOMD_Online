@@ -14,6 +14,22 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.3 source milestone A — identity and content-manifest implementation (2026-09-28 SGT)
+
+User confirmed standalone v0.2 (fresh BlueStacks 127.0.0.1:5595) reached Town, in addition to validated Java/Gadget/script native-library and Supabase health-HTTP-200 startup markers. User requested first Link Start automatically assign a persistent visible player code, same identity across retained-app-data updates, reset after uninstall/Clear Storage; new compatible banner assets downloaded using an in-game content manifest rather than repackaged APKs.
+
+Created on codex/personal-backend:
+- `supabase/migrations/20260928200000_standalone_bootstrap.sql` (additive player_code, registration quotas, content release/files tables, default-deny RLS).
+- `supabase/functions/saomd-bootstrap/index.ts`, `contract.mjs`, `deno.json`: disabled-by-default idempotent anonymous registration using user-install-generated random 256-bit credential / existing token_sha256 uniqueness, public player code separate from bearer; hourly/global quotas with server pepper; immutable pilot/stable content-manifest metadata by client build and SHA256/size/public HTTPS asset URLs. No draw writes.
+- `android/java/org/cocos2dx/lib/SaomdStandaloneIdentity.java`: app-private no-backup encrypted installation credential persisted *before* network call, retry and public-code handling. **SOURCE ONLY, NOT COMPILED OR WIRED TO LINK START**; exact native callback still untraced.
+- `tests/bootstrap_contract.test.mjs` and `docs/STANDALONE_V03.md`.
+- Companion conversation source archive `SAOMD-Standalone-v0.3-Identity-Content-Source.zip`, SHA256 `8ecabf018389c5385c75e84ac63f00eacd67323b163f47ee244d118798af7294` (7 source/docs/test members). Local `node --test`: 6 passed; standalone TypeScript syntax parser: 0 diagnostics; ZIP integrity checked.
+- GitHub doc commit `4be056066e7e5423d66ac8744773ba293fdd9208`.
+
+No SQL migration has been applied and no new Edge Function deployed to the live Supabase project yet. `SAOMD_ENABLE_PLAYER_REGISTRATION` defaults disabled in source; do not claim signup works in the app yet. No Storage bucket/released content pilot added; manifest only becomes useful once an operator publishes compatible, hash-verified assets. The user should NOT reinstall or overwrite 5575, 5585 or 5595 for this source-only stage.
+
+Next concrete work: verify native Link Start callback in build-555 title UI, then integrate identity method in copied APK without triggering at plain Activity boot or guessed coordinates; deploy migration/Edge function gated OFF first, then activate a disposable-player enrollment pilot with anti-abuse config. After read-only auth: trace original file manifest/download/progress route, seed one small Scout-image pilot, implement resumable checked staging/atomic activation. Wallet/draw writes still disabled until durable on-device idempotency journal and reconciliation.
+
 ## v0.2 Town confirmed; v0.3 Link Start identity + content-update decision (2026-09-28 SGT)
 
 User confirmed the fresh v0.2 app on 127.0.0.1:5595 reaches Town normally and the tagged startup log includes Android Supabase public-health HTTP 200. User's requested next architecture: when first pressing the in-game Link Start button, automatically create and display a persistent per-install player code, reused on normal starts and app updates, but normally replaced following uninstall/Clear Storage; no manual PowerShell token workflow. In parallel, investigate an in-game versioned content manifest and download/progress path to deliver compatible new Scout images/data/assets without rebuilding all nine APK splits. Larger/incompatible Java/native/package changes remain signed APK updates. Newly committed design doc: docs/STANDALONE_IDENTITY_AND_CONTENT_UPDATES.md (commit 9e194162b553ee65135fe9962197a359a2ea2f72). No new registration/manifest endpoints deployed yet; existing API currently requires bearer for all routes except public health. First verify original Link Start callback and content download protocol before claiming that native features are wired.
