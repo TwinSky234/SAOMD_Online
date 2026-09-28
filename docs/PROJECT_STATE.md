@@ -1,6 +1,24 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R4 R1 ACTUAL WINDOWS PRE-FLIGHT stopped at opaque R4 JSON guard; R2 granular diagnostic source READY — 2026-09-29 SGT
+
+USER attempted `tools/Test-SAOMD-v05b-R4-PreflightOnly.ps1 -PreflightOnly` after successful signed R4 ARM64 Windows build. Actual PowerShell stopped at preflight R1 helper `Assert` line33 with **`STOP: Unexpected or unsafe R4 build report. No device package was changed by this script.`** This corresponds to source line92–103 combined single Boolean R4 JSON report validation and occurred **BEFORE local SHA/cert or ANY ADB/device operations**. The earlier user-pasted JSON visually matches the pinned R4 metadata, but the generic R1 assertion masks the exact mismatched field. Do not assume tampering or invent cause; never edit the real report or bypass checks. Existing working signed v0.5a BASE + v045 ARM64 remains installed on original 5595; new R4 ARM64 built signed but NOT installed.
+
+Prepared **`SAOMD-v0.5b-R4-5595-Preflight-Report-Diagnostic-R2.zip`**, 14,325 bytes, SHA256 **`84a5cf5981b1c0e363047b7be5eacd3deb25efc75604737d477062aa43c0f266`**; FIVE source files (R2 `tools/Test-SAOMD-v05b-R4-PreflightOnly.ps1` SHA256 `2ebd12c6e8c7af5d648c8f3baa72fd7af1ed3e95c44d57ad2a300a29d0eccce6`, two source test .py files, exact prior R1 .ps1 source fixture and README). R2 replaces ONLY original combined R4 JSON assertion with **granular required individual field assertions**, keeping ALL original version/scope/build/serial/mode/split/inheritance SHA/cert/native/Gadget flags/changed-payload validations, explicit strong Boolean type checks, and a named field STOP message if mismatch. Entire original preceding PS1 code and all FOLLOWING signed-hash-map/actual local APK SHA and signer and read-only selected installed-device 5595 checks preserved EXACT byte-for-byte. No installer/update option; R2 mandatory `-PreflightOnly` alone, no ADB writes. Clean ZIP extraction, CRC/member-byte verification, and **14/14 source-static tests PASS** (8 original + 6 new diff/coverage/pins/no-write tests). No local Windows PowerShell binary available; actual Windows R2 execution **pending**. This is diagnostic correction NOT proof R4 report itself is valid or new APK installed.
+
+**NEXT:** extract R2 over existing Bridge-Test, overwrite old `tools/Test-SAOMD-v05b-R4-PreflightOnly.ps1`. Re-run same R1 command unchanged:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-SAOMD-v05b-R4-PreflightOnly.ps1 `
+  -V05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" `
+  -V045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+  -R4 "C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta" `
+  -PreflightOnly
+```
+If it STOPs again, request exact first `STOP: R4 report: <field>` line, do NOT change JSON to pass; inspect true origin and scope. If completes local/device R2 read-only PASS, separately review and explicitly authorize a future one-ARM64 inherited install (not supplied/approved yet). **Never install, retry old v05a BASE installer, uninstall/clear data, touch other 5575/5585, backend Edge v16, old manual account, Scout or draws.**
+
+
 ## v0.5b R4 one-ARM64 signed Windows BUILD verified; separate ACTUAL 5595 DEVICE PREFLIGHT R1 prepared — 2026-09-29 SGT
 
 USER has already posted actual Windows Node suite **9/9 PASS**, Python builder suite **6/6 PASS** and R4 `--review-only PASS`, then actual successful `--build-only` on the existing Windows project. ONE NEW signed ARM64 APK in `C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta\signed\split-01-aligned-debugSigned-aligned-debugSigned.apk` has SHA256 **`ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487`**, v1/v2/v3 verified, signer `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`, user report `C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta\standalone-v05b-r4-scene-probe.json`. User pasted COMPLETE JSON in chat. **NO APK installed yet.** Current installed 5595 v05a BASE prior pinned hash `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`; v045 inherited ARM64 expected hash `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`; must now reconfirm ACTUAL device bytes, no assumptions.
