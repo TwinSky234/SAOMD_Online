@@ -1,5 +1,12 @@
 # SAOMD Project State / Handoff
 
+## R4.1 USER WINDOWS SIGNED BUILD PASSED — 2026-09-29 07:24 SGT
+
+User supplied successful signer summary (1 APK, zero errors, 1.00 seconds) and full R4.1 build report. New ARM64 SHA256 **ab8015398187066750a881a10efcc376d6c142c7144c43dbd8d22c40ca7d8e60**, signer **1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953**, embedded source **3bd6fabd72c96e533c0ef669b1cdb4e74b266a6e971333f713e8cf3f32ba751f**. Version0.5b-r41/build555/target5595/replace01/inherit8; original native/Gadget hashes preserved. All no-write flags false; device_verified=false. Actual APK bytes are on user's PC; report is user-supplied evidence, not an independent remote device check.
+
+NO R4.1 installation yet. NEXT: read-only actual5595 preflight command in docs/V05B_R41_BUILD_AND_DEVICE_PREFLIGHT.md checks new local APK hash and pulls only currently installed BASE/ARM64 to unique Windows temporary folder, checks exact existing v05a/R4 hashes, build555 and nine distinct package APK paths. Exact installed byte hashes imply the previously verified signing certificate. No connect, push, installation or game/backend data access. New PowerShell command statically reviewed but not yet executed on user's Windows. Obtain complete output. Dedicated guarded installation and explicit new authorization remain later steps; do not reuse old R4 installer.
+
+
 ## R4.1 WINDOWS LOCAL SIGNED-BASELINE REVIEW PASSED — 2026-09-29 07:23 SGT
 
 User supplied all three PASS lines from R4.1 --review-only: agent syntax/source guards, exact signed v0.5a BASE + R4 ARM64, original game/Gadget assets and signing certificate validated. New R4.1 source SHA256 **3bd6fabd72c96e533c0ef669b1cdb4e74b266a6e971333f713e8cf3f32ba751f**. No APK signed and no device/ADB/game/backend write. Earlier 13 Node + 6 Python Windows tests also passed.
