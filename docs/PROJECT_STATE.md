@@ -1,6 +1,24 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b source-only static UI vector-reader investigation PACKAGE READY — 2026-09-29 SGT
+
+v0.5a Android runtime owned profile is ALREADY USER-PROVEN on original 5595 (05:05:44, inventoryCount1 partyCount1, native-save-unchanged; preceding v04 /me and player-state PASS). Distinguish this from original UI owned-only rendering, which is **not yet implemented or visually confirmed** after v05a. No second v05a install.
+
+Prepared **`SAOMD-v0.5b-ReadOnly-UI-Vector-Reader-Study-R1.zip`** (12,615 bytes; SHA256 **`5a566295ce5e8e26ed3c9172654d7fcb7db230b7886a5b5aa592c466381964c1`**) as SOURCE-ONLY 5-file overlay: unchanged previous `tools/trace_v045_callers_static.py` and `tools/trace_v045_kirito_lookup.py`, new `tools/trace_v05b_ui_vector_readers.py`, `tests/test_trace_v05b_ui_vector_readers.py`, README. ZIP CRC and member-byte roundtrip PASS; seven isolated synthetic ARM64 ELF/unit tests PASS; Python py_compile PASS. NOT YET run on user's real signed old ARM64; report is pending user execution. Full precise handoff: `docs/V05B_UI_NATIVE_READER_STUDY.md` (commit `02d3a76eb7b4a36aae510a34f8891cab86de005f`).
+
+The static reader verifies original signed v0.4.4 ARM64 SHA256 `55a15c29c430395a81535c553a930c30ef0445a4535bfe6b2074fd88887bce03`, original embedded build555 `libcocos2dcpp.so` SHA256 `71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952`, and GameApi +e0 vector accessor at RVA `0xDDA7F0` actual two AArch64 words `add x0,x0,#0xe0; ret`. It requires EXACTLY 21 executable direct B/BL XREFs (previous research count), shows a full bounded disassembly of each and nearby protected getter BL calls, with warnings that proximity is NOT UI scene proof, BLR/vtables/cached refs omitted. No game/device/APK/database changes, and output TXT creation refuses to overwrite existing report.
+
+**NEXT USER COMMAND** after extracting ZIP over current Bridge-Test (NO INSTALL):
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.trace_v05b_ui_vector_readers `
+  --apk "C:\SAOMD-v0.4.4-TownParty-Delta\signed\split-01-aligned-debugSigned-aligned-debugSigned.apk" `
+  --out "C:\Users\chio1\Downloads\SAOMD-v05b-UI-Vector-Readers.txt"
+```
+Send generated text report plus Town/Party/Member Selection visual yes/no on current v05a. This uses the v044 signed artifact for STATIC original native image analysis only; DOES NOT downgrade/replace installed v05a/v045. Next: correlate candidate 21 vector consumers with v045 timed phase-burst samples before proposing a safe dynamic N-character UI-owned list implementation. Do not blindly splice 951 DummyDriver-generated objects, rewrite global getter, conflate 11001 Kirito gate with roster. Preserve current 5595 and Edge v16; starter Level1 Kirito editable Party/favourite; Scout OFF.
+
+
 ## v0.5a ACTUAL ON-DEVICE READ-ONLY OWNED PROFILE VERIFIED — 2026-09-29 05:05:44 SGT
 
 USER ran focused read-only `adb -s 127.0.0.1:5595 logcat -d -v time -s SAOMD_PROFILE:I "*:S" | Select-String "v0.5a|v0.4"` after guarded BASE-only v05a installation. This is actual installed emulator output, PID8242 on **2026-09-29**:
