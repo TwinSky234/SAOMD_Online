@@ -1,5 +1,12 @@
 # SAOMD Project State / Handoff
 
+## R4.1 USER WINDOWS SOURCE CHECKS PASSED — 2026-09-29 07:21 SGT
+
+User supplied complete PowerShell results from existing Bridge-Test folder: Node syntax check returned successfully, Node observer suite **13/13 PASS, zero failures** (150.1624 ms), Python builder source/archive suite **6/6 PASS** (0.054 s). This confirms Windows source tests only; R4.1 signed-baseline review, APK build and actual Android runtime remain unverified. Installed v0.5a BASE + R4 ARM64 on 5595 unchanged.
+
+NEXT: run `python -X utf8 -m tools.build_standalone_v05b_r41_probe --v05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" --r4 "C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta" --bundle "C:\SAOMD-Bridge-Build" --review-only` from existing Bridge-Test directory and send full output. Paths are grounded in the prior successful R4 build. This validates local signed baseline, reports, certificate, original assets and new source; no APK signing, device operations or backend writes. A later signed build and fresh device preflight precede separately authorized installation.
+
+
 ## R4.1 CONTINUOUS OBSERVER SOURCE READY — 2026-09-29 SGT
 
 Continued from focused R4 repeat at commit `2f63fdf45c5c856ab6433cb861aa863d9f35c12c`. Installed baseline remains v0.5a BASE + R4 ARM64 on **127.0.0.1:5595**. No APK built/installed, no backend deployment or account changes.
