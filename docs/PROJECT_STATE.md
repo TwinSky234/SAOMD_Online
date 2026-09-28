@@ -1,6 +1,27 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R4 USER Windows GUARDED REVIEW ONLY: 9/9 PASS and fresh actual 5595 PRE-FLIGHT PASS — 2026-09-29 SGT
+
+USER extracted `SAOMD-v0.5b-R4-5595-Guarded-ARM64-Review-R1.zip` and executed `python -X utf8 -m unittest discover -s tests -p "test_v05b_r4_guarded_installer_source.py" -v`: **Ran 9 tests in 0.002s, OK**. Then executed dedicated `tools/Install-SAOMD-v05b-R4-ARM64-Guarded.ps1` with `-ReviewOnly` and correct V05a, V045 and R4 local artifact root directories. ACTUAL user output:
+```
+Running exact pinned R3 actual-5595 read-only device preflight immediately before continuing.
+PASS: all R4 JSON fields individually validated (strict exact values and flags).
+PASS: pinned local v0.5a BASE, prior v0.4.5 ARM64 and NEW R4 ARM64 APK hashes, reports and certificate.
+PASS: exact already-connected 5595 installed package, versionCode555 and nine split APK paths.
+PASS: read-only pull of installed BASE completed.
+PASS: read-only pull of installed ARM64 completed.
+PASS: actual installed BASE and ARM64 byte-equal the signed v0.5a + v0.4.5 baseline and match signer.
+PASS: v0.5b R4 PRE-FLIGHT ONLY on 127.0.0.1:5595. NO package update session exists.
+The NEW signed R4 ARM64 is verified locally, but NOT installed. App data and backend untouched. STOP HERE and send complete output.
+PASS: R4 GUARDED REVIEW ONLY. Fresh actual device baseline confirmed. ZERO APK installation commands run.
+STOP HERE. A separate explicitly authorized -Apply command is necessary to install.
+```
+Thus actual **R4 GUARDED REVIEW PASSED** after source tests and verified fresh installed baseline. Signed NEW ARM64 still only local under `C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta\signed\split-01-aligned-debugSigned-aligned-debugSigned.apk` SHA256 `ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487`, signer SHA `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`. Installed v05a BASE SHA `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b` and old ARM64 v045 SHA `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`. NO INSTALL YET, no package update session, no game/backend/Scout/data edits.
+
+**NOW REQUIRE USER EXPLICIT AUTHORIZATION** whether to change installed split01 using `-Apply`. The prior user message with successful `-ReviewOnly` output is not permission to install. After the user clearly agrees, supply only exact new guarded `-Apply` invocation pinned 5595/V05a/V045/R4, explain interactive typed phrase `INSTALL SAOMD V05B R4 ARM64 ON 5595`, fresh preflight-before-install, ONE inherited split01 partial package update, post-install BASE+new ARM64 SHA and signer/nine splits/build555 checks. No automatic retry if partial failure. Never run v05a BASE updater, full reinstall, clear storage, alter 5575/5585, move 952 manual account, DB/Scout changes. After success, collect bounded `SAOMD_R4` tag and user-action `SAOMD_SCENE` markers to attribute Town/Party/MemberSelection; do NOT claim the R3.1 pure JS projection already filters native UI.
+
+
 ## R4 PRE-FLIGHT USER PASS + GUARDED ARM64-ONLY REVIEW SOURCE ZIP READY — 2026-09-29 SGT
 
 USER passed the ACTUAL exact R3 Windows read-only v05b R4 preflight on the installed existing 127.0.0.1:5595; seven PASS messages including complete R4 JSON individual validation, local SHA/cert/report/lineage, pinned actual package555/nine split paths, read-only pull of installed BASE and ARM64, actual signed v0.5a BASE `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b` and old inherited v0.4.5 ARM64 `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2` byte/cert verified. User's newly signed R4 ARM64 remains **NOT INSTALLED**, local SHA `ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487`/same signer already PASS. NO installation is approved by a read-only preflight log.
