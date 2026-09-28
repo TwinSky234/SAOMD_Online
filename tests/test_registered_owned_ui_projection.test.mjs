@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {previewRegisteredOwnedUiProjection as project} from '../client/registered_owned_ui_projection.mjs';
 const playerId='8327544b-108a-4d22-9707-3c94e04260da';
-const playerCode='SAO-0A3A7E7FB70EE041F5A9';
+const playerCode='SAO-1234567890ABCDEF1234';
 const receipt={playerId,playerCode};
 const server=()=>({
   version:1,build:555,scope:'registered-owned-profile',complete:true,
