@@ -14,6 +14,23 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4 read-only two-APK Windows r2 build passed (2026-09-28 ~21:44 SGT)
+
+After replacing `SaomdStandaloneProfile.smali` with the nested-catchall hotfix, user ran the v0.4 builder with output `C:\SAOMD-Standalone-v0.4-Profile-Delta-r2`. Apktool and signer completed **2 APKs / 0 errors**; report `standalone-v04-delta.json` confirms version 0.4.0, build 555, target 127.0.0.1:5595, inherit-existing with base+ARM64 changed and seven unchanged splits. Prior v0.3 APK hashes in report: base `1207a30ce8259ba52ac17ca82f70cea935693c63bf2555bd355e17457b5c67fd`, ARM64 `c54d9d13658110c70f2d9ee333e461cd76d1e6c2d0f9f4ef058ea32f09e4438f`. New signed v0.4 hashes: base `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`, ARM64 `7ed7431b6e90df618ef4c1c12e5d420f7513332a0549a0a1fbd25fd40671d351`. Signing certificate remains `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`. No embedded credential, Scout/charged draws both false, device_verified=false. v0.3 stays installed until user intentionally runs updater.
+
+**Next action sent:** close game but keep BlueStacks 5595 running and run ONLY the guarded updater in no-write mode:
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v04-On5595.ps1 `
+ -Bundle "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+ -V03Bundle "C:\SAOMD-Standalone-v0.3-Delta" `
+ -Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe" `
+ -PreflightOnly
+```
+
+Require exact Windows preflight SUCCESS and installed 5595 base/ARM64 hashes matching saved v0.3 files BEFORE any update. Do NOT uninstall/Clear Storage/new emulator. Once preflight passes, repeat updater without `-PreflightOnly`; then launch and capture `SAOMD_AUTOSTART`, `SAOMD_IDENTITY`, `SAOMD_PROFILE`. No local profile/account inventory merge or charged Scout activity until reconciled.
+
 ## v0.4 Apktool getJson overlapping-catchall hotfix prepared (2026-09-28)
 
 User confirmed existing v0.3 account persistence with `enrollment-confirmed-existing`, public manifest/health HTTP 200 on 5595. Their first v0.4 two-APK build failed during Apktool 3.0.3 DEX write in `SaomdStandaloneProfile.getJson()`: nested stream catch-all overlapped outer HTTP catch-all with different handlers. This occurred **before** signing/installing; v0.3 on 5595 unchanged. Generated and tested replacement source ZIP `SAOMD-v0.4-Apktool-GetJson-Catchall-Hotfix.zip` (5,165 bytes; sha256 `cd3e10d7a36dbc82a5132cd7be23ac93fec85f3c1c54819d8e482d8198e9e19c`) containing fixed profile smali, focused regression tests and doc. One catch-all in getJson; response stream now closed via separate closeQuietly method; exact nested catch problem regression covered. Combined static/mock suite **30 passed**, real Apktool compilation awaits Windows rerun. Detailed steps documented `docs/STANDALONE_V04_PROFILE_HANDOFF.md` commit `0aa885faa5b4ffd1cbaee46ffa37081f7cccfbb9`.
