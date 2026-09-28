@@ -42,8 +42,10 @@ BEGIN
 
     -- Registration may set player_code in a second step (NULL -> non-NULL).
     -- Subsequent changes to an already registered public code never re-seed.
-    IF TG_OP = 'UPDATE' AND OLD.player_code IS NOT NULL THEN
-        RETURN NEW;
+    IF TG_OP = 'UPDATE' THEN
+        IF OLD.player_code IS NOT NULL THEN
+            RETURN NEW;
+        END IF;
     END IF;
 
     -- Prevent accidentally converting a populated manual/legacy account into
