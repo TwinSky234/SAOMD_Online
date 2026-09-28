@@ -1,5 +1,25 @@
 # SAOMD Project State / Handoff
 
+## v0.5a BASE-only Android owned-profile SOURCE overlay READY; Windows build is next (2026-09-29 SGT)
+
+Prepared source-only five-file user ZIP `SAOMD-v0.5a-ReadOnly-OwnedProfile-BASE-Source-Overlay.zip`, **13,795 bytes**, SHA256 `3feee24f849f0fdb16f41319e0fab7c05e6a0dc0fd85e24d3372c124b7ec52ea`; CRC and member-byte roundtrip PASS, local **6/6 Python source/patch tests PASS**, builder `py_compile`+CLI help PASS. **NOT** a signed APK, Windows smali compilation and real device testing have NOT occurred. Full product/build handoff `docs/STANDALONE_V05A_BASE_ONLY_HANDOFF.md`, commit `6f35cea361c8beaa9063240f1d1042f41e182dbb`.
+
+New `android/smali/SaomdStandaloneOwnedProfile.smali` only reads existing authenticated `GET /v1/owned-profile` using background worker's reused on-device Keystore Bearer and locally saved public receipt, checks exact UUID+Player Code, complete version1/build555/scope, positive safe formation revision, rank/EXP/wallet, unique backend-owned inventory master IDs/backend-owned integer ID pairing, levels/rarity/copies/metadata, distinct Slot1..3 truly owned Party+favourite, and previously GET older player-state inventory count. Logs GENERIC counts only; never persists, merges 952 local generated offline characters, logs credentials, enables Scout or invokes backend writes. Dynamic N-character owned, not permanent Kirito-specific filter.
+
+Source-only builder `tools/build_standalone_v05a_owned_profile.py` requires user-confirmed **signed v045 ARM64 predecessor SHA256 `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`**, known existing signed v04 base SHA256 `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`, fixed cert/Apktool/signer. Rebuilds & signs **ONE replacement BASE classes.dex only**, inheriting existing ARM64 v0.4.5 and seven other splits in potential future guarded update. No ADB/install. This is safer/smaller than replacing base + unchanged ARM64. The exact source overlay can be obtained via user's conversation attachment, not yet necessarily committed as runnable source to GitHub; this doc preserves details for future reconstruction.
+
+**NEXT ONE STEP user prompted:**
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v05a_owned_profile `
+ --bundle "C:\SAOMD-Bridge-Build" `
+ --v04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+ --v045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+ --output "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta"
+```
+Get COMPLETE Windows output / report, including one signed BASE SHA; stop if Apktool/smali compile error and patch source, never bypass. THEN create separate guarded `-PreflightOnly` updater, requiring actual installed v04 base+v045 ARM64 hash and same signer certificate/versionCode555/nine splits on only existing `127.0.0.1:5595`; no push/install in preflight. Only after another explicit successful preflight may user run one BASE-only inherit-existing update. Never uninstall/Clear Storage/change emulator or use 5575/5585. Old manual TwinSky234 backend parked. Active Edge v16 stays unchanged.
+
+
 ## v0.4.5 signed Windows ARM64 SHA received and pinned for read-only v0.5 Android successor — 2026-09-29 SGT
 
 USER ran Windows `Get-FileHash` on exact signed installed predecessor artifact `C:\SAOMD-v0.4.5-PhaseBurst-Delta\signed\split-01-aligned-debugSigned-aligned-debugSigned.apk`. Reported authoritative v0.4.5 signed ARM64 SHA256 **`b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`**. This resolves previously unknown actual local v045 SHA for next guarded builder. Previous signed original v0.4 BASE SHA256 `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`; original game library SHA256 `71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952`; Gadget SHA256 `c87c53efc10a9b6f2f4259b7b962d403cac729d6ee6f6a83f679489f92671a3a`; pinned signing cert `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`.
