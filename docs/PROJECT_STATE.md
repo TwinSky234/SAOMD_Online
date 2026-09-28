@@ -14,6 +14,12 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4 Apktool getJson overlapping-catchall hotfix prepared (2026-09-28)
+
+User confirmed existing v0.3 account persistence with `enrollment-confirmed-existing`, public manifest/health HTTP 200 on 5595. Their first v0.4 two-APK build failed during Apktool 3.0.3 DEX write in `SaomdStandaloneProfile.getJson()`: nested stream catch-all overlapped outer HTTP catch-all with different handlers. This occurred **before** signing/installing; v0.3 on 5595 unchanged. Generated and tested replacement source ZIP `SAOMD-v0.4-Apktool-GetJson-Catchall-Hotfix.zip` (5,165 bytes; sha256 `cd3e10d7a36dbc82a5132cd7be23ac93fec85f3c1c54819d8e482d8198e9e19c`) containing fixed profile smali, focused regression tests and doc. One catch-all in getJson; response stream now closed via separate closeQuietly method; exact nested catch problem regression covered. Combined static/mock suite **30 passed**, real Apktool compilation awaits Windows rerun. Detailed steps documented `docs/STANDALONE_V04_PROFILE_HANDOFF.md` commit `0aa885faa5b4ffd1cbaee46ffa37081f7cccfbb9`.
+
+**NEXT:** unzip hotfix over existing Bridge-Test folder, replacing only `android/smali/SaomdStandaloneProfile.smali`; no need to download/rebuild v0.3. Retry v0.4 builder with NEW `--output "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2"` because earlier partial output path was created. Require full Windows build report before any updater. After successful build, use `Upgrade-Standalone-v04-On5595.ps1 -PreflightOnly` with Bundle r2, V03Bundle old verified v0.3 and pinned ADB; only then an in-place install if checks pass. Never uninstall or clear 5595; Scout/draws remain disabled.
+
 ## v0.4 read-only account handshake overlay ready — pending Windows build (2026-09-28 SGT)
 
 User confirmed existing v0.3 `enrollment-confirmed-existing` on same BlueStacks 5595, and requested connection to original local game profile before Scout. Read-only database inspection found important separate-account state: auto-created public-code account currently has 0 backend diamonds/0 inventory/0 draws; previous manual personal backend `TwinSky234` has 200 diamonds/952 inventory rows/51 historical recorded draws. Do not silently choose an account, overwrite game-local state, merge records, assign offline DummyDriver's 952 generated objects as historical player ownership, or enable charged draws.
