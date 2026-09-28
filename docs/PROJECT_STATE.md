@@ -1,5 +1,29 @@
 # SAOMD Project State / Handoff
 
+## v0.4.5 all eight live windows complete; Town/Party/Selector visually normal — 2026-09-29 ~03:00 SGT
+
+USER explicitly confirmed **Town, Party and Member Selection ALL displayed normally** on SAME existing BlueStacks `127.0.0.1:5595` after v0.4.5 single-ARM64 in-place inherited install. User uploaded full 42-line `SAOMD-v0.4.5-PhaseBurst-Test.log` (conversation FileCite `turn457file0`). Version `v0.4.5` native script actually loaded, read-only probe attached, v0.4 Java kept encrypted installation identity, enrollment confirmed existing, health/manifest HTTP200, authenticated `/v1/me` succeeded, **`server-state-read-only-ok inventoryCount=1`**, verified installed-to-backend UUID, native save unchanged. At 02:59:02.745 complete DummyDriver **952** vector observed. At 02:59:06.452 protected native master getter scanned all 952, unique master11001 Kirito matched once with generated offline native owned ID **71** and generated offline level **70**. SERVER owns character11001 at **level1**, player rank1; these namespaces/levels must not be conflated.
+
+**Crucial v044 problem FIXED:** all **8 independent spaced 650ms getter hook bursts completed**, total **7,466** calls, reason `all-spaced-bursts-complete` at 03:00:52.463, `noNativeChanges:true`, `serverOwnedRosterApplied:false`, native vector stayed `complete-vector(952)` across 16 synchronous observation windows. Per burst:
+- Town-A @02:59:18–19: 2,435 calls, 0 Kirito, 1,808 other, 627 zero/invalid. High-frequency return RVAs `0xb7eb2c` 1,378; `0xd7b7d8` 627; `0xb80424` 235; `0xb80748` 117; `0xb649a8` 39; `0xb64b20` 39.
+- Town-B @02:59:26–27: 2,480 (0 Kirito, 1,840 other, 640 invalid), same caller distribution.
+- Party-A @02:59:41–42: 2,480 (0 Kirito, 1,840 other, 640 invalid), same caller distribution.
+- **Party-B @02:59:49–50: 71 getter calls, 1 Kirito11001, 70 other, no invalid, all one return-address RVA `0xe915b0`**. Since the expected phase is a timing guide and this sample occurs ~64s after initial game launch near the scripted Party→MemberSelection boundary, DO NOT claim `0xe915b0` necessarily belongs to Party or that 71 is a true party count/owned subset. Disassemble/trace this site before deciding visibility interception.
+- MemberSelection-A/B @03:00:06/14 and TownReturn-A/B @03:00:31/39 each 0 protected master getter calls **within their 650ms sample windows**. This DOES NOT rule out cached/direct pointer/owned-ID reads outside the hook or sampled interval. User confirmed all UI visually stable.
+- Not all 952 generated objects are authenticated ownership, no native server-owned filtering yet and no Scout/draw.
+
+**NEXT ACTION (safer than immediately another APK/Frida broad hook):** Perform STATIC callsite analysis on user's ALREADY EXISTING signed v0.4.4 ARM64 APK because the original native `libcocos2dcpp.so` has byte-identical SHA through v045. Prepared source-only THREE-file companion ZIP `SAOMD-v0.4.5-Static-Getter-Callsite-Analysis.zip`, **6,179 bytes**, SHA256 `47e33a47e41a2ffca4c56660b7908547add7ac9b7c7e455c6beea75fc26f51c5`, CRC and exact member byte checks PASS. Contains `tools/trace_v045_callers_static.py`, five synthetic `tests/test_trace_v045_callers_static.py` (**5 passed** using `python -m pytest`; pure Python compilation and CLI help PASS), `docs/V045_CALLSITE_STATIC_READONLY.md`. Static helper uses only Python stdlib by default (Capstone OPTIONAL), refuses inputs unless v044 signed APK matches SHA256 `55a15c29c430395a81535c553a930c30ef0445a4535bfe6b2074fd88887bce03` and embedded game original native SHA256 `71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952`, validates AArch64 ELF64 PT_LOAD virtual address to file offsets, prints exact BL target at **return site minus 4** and ±0x40 code context (disassembly if Capstone installed, raw branch decode otherwise) for seven caller RVAs `0xe915b0`, `0xb7eb2c`, `0xd7b7d8`, `0xb80424`, `0xb80748`, `0xb649a8`, `0xb64b20`. No ADB, network, APK install/changes, game/save/server modifications or secret output.
+
+**User's proposed next command after extracting source ZIP over existing helper folder** (NO Android changes; no new v0.4.6 install):
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.trace_v045_callers_static `
+  --apk "C:\SAOMD-v0.4.4-TownParty-Delta\signed\split-01-aligned-debugSigned-aligned-debugSigned.apk" `
+  --out "$env:USERPROFILE\Downloads\SAOMD-v0.4.5-Caller-Static-Analysis.txt"
+```
+Ask user to upload output TXT and STOP on any hash failure. Then inspect `0xe915b0` code context to find native consumer pattern; may need more static/function-boundary analysis before any new active observer or v0.5 actual Town filter. Keep v045 installed and other emulators untouched; never uninstall/Clear Storage, merge 952 unowned, enable Scout, or prematurely apply offline level70.
+
+
 ## v0.4.5 verified device preflight — 2026-09-29
 
 User confirms local hashes/signatures for v0.4 base, v0.4.4 ARM64 and newly built v0.4.5 ARM64 all PASS. The guarded preflight connected to the existing 127.0.0.1:5595, pulled and compared the actually installed base (4,000,351 bytes) and v0.4.4 ARM64 (48,538,204 bytes): PASS. No files pushed or installed and no app data changed at this point.
