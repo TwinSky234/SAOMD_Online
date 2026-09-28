@@ -1,6 +1,31 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5a R2 Windows patch guard failed; R3 source-only spacing-safe patch supplied — 2026-09-29 SGT
+
+USER's R2 Windows command stopped during `patch_decoded`, **before APK compile/sign/install**, with:
+`non-sensitive checks={"already_injected":0,"jumbo_success_log":0,"me_url":1,"plain_success_log":0,"player_state_url":1,"private_get_json":1,"read_only_entry":1}`.
+The R2 guard expected two adjacent literal Smali source lines, but actual Apktool/baksmali disassembly can add blank lines/directives and change `const-string` to `const-string/jumbo`. Exact underlying formatting on USER's Windows artifact is not yet directly inspected. This is source-guard pattern mismatch; pin checks before patch were passed. Existing 5595 BlueStacks v0.4.5 remains unmodified.
+
+Prepared **v0.5a R3 source-only hotfix ZIP** `SAOMD-v05a-Decoded-Smali-Guard-Hotfix-R3-20260929.zip`, 9,045 bytes, SHA256 **`49e00d6dc265fb45930185dcedd3e1b53d5d04a1d4c14e34b9c209b0a15a4bdf`**; ZIP CRC and member-byte verification PASS. Three member files: replacement `tools/build_standalone_v05a_owned_profile.py`, replacement `tests/test_standalone_v05a_owned_profile.py`, `README-v05a-r3.txt`. This is layered ON TOP OF original five-file v0.5a overlay (it does not include full OwnedProfile Smali).
+
+R3 identifies **exactly one** complete success tail within `readOnlySync`: exact historical success string, `const-string` or `const-string/jumbo` to captured vN, same-register `SaomdStandaloneProfile.log` invocation, then direct `goto`, tolerating only whitespace/optional `.line` between instructions. Still requires unique originally private `getJson`, old `/me` and `/player-state`, receipt JSONObject in v5, public UUID v6, inventory count produced in v11, `.locals 13`, prior inventory summary and no duplicate injection. New call is placed **before** existing success goto; it does not edit labels or bypass error branches. Failure reports **non-sensitive structural counts only**. Original signed v04 BASE/v045 ARM64 SHA pins, signing cert/Apktool, no-install and read-only owned-profile guards unchanged. NO Scout/paid draw/native save/backend write.
+
+Local source-only `tests/test_standalone_v05a_owned_profile.py` **14/14 PASS** using lightweight import stubs for unavailable APK build dependencies, and patch smoke tests against both original v0.4 catchall-hotfixed source and simulated realistic baksmali blank-line formatting PASS; `py_compile` PASS. **Real Windows decoded source and smali compilation/signing remain UNVERIFIED.** If R3 still fails, obtain its full non-sensitive diagnostics, then inspect actual decoded `readOnlySync` success-log instruction window rather than guessing another bypass.
+
+**NEXT USER STEP:** Extract R3 onto `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test` over original source overlay, then build to NEW output (old directories must remain):
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v05a_owned_profile `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --v04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+  --v045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+  --output "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3"
+```
+Collect ENTIRE Windows output and `standalone-v05a-owned-profile.json` if created. Absolutely NO APK installation/ADB or BlueStacks changes until a *separate* guarded `-PreflightOnly` compares actual installed base+ARM64 split hashes, signing cert/versionCode555/nine splits on existing `127.0.0.1:5595`; require explicit install approval after passing preflight. Edge v16 and old manual 952 inventory stay untouched.
+
+
+
 ## v0.5a Windows first-build source-guard diagnostic and r2 hotfix — 2026-09-29 SGT
 
 USER ran the original v0.5a source overlay builder on Windows, and it stopped **before smali compilation/signing/install** in `patch_decoded` at line80: `ValueError: Unexpected original v0.4 profile smali; refusing to patch`. This means the narrow source-text validation did not match Apktool-disassembled signed v0.4, NOT that the signed baseline SHA or signer check failed; latter were passed earlier in the build. Working BlueStacks 5595 is untouched. Suspected cause: Apktool can re-emit the signed large DEX's original `const-string` success log as equivalent `const-string/jumbo`, whereas the source-only fixture used pre-hotfix v0.4 text and original patcher checked exact plain opcode.
