@@ -1,5 +1,16 @@
 # SAOMD Project State / Handoff
 
+## R4.1 FIRST ACTUAL CONTINUOUS TRACE COMPLETE — 2026-09-29 07:37 SGT
+
+User uploaded SAOMD-R41-Scenes-20260929-073244.log, SHA256 267b7c54e0492510116e4976a7204cb29c36302cfdadb3734a6e73f008bbc224. Parsed all150 sequential aggregate bins from PID11564, trace-started07:32:58.663 to trace-finished07:35:28.667, elapsed150006ms, overall-time-cap. Exactly18 observed/classified callbacks, zero suppression/capping, 12 nonzero bins. Site totals: 0xE91590=3, 0x11B4C40=7, 0x11AA35C=4, 0x11AC684=4. No unknown/external return categories. Continuous trace functioning; installed R4.1 should NOT be rebuilt/reinstalled.
+
+Manual markers TownReady07:33:16.503, PartyReady07:33:30.073, BeforeMemberSelection07:33:43.113, MemberSelectionReady07:34:00.853, TownReturnReady07:34:12.989. Bin51 ended07:33:49.783 and contains 0x11AA35C once and 0x11AC684 once, inside explicit before-tap/after-render Member Selection interval. This corroborates earlier original R4 timing association. It does NOT prove exclusive scene ownership, vector contents, or safe projection hook. Later matching cycles after final marker lack action labels; ask whether user repeated navigation before attributing them.
+
+Also actual AndroidRuntime FATAL EXCEPTION growthbeat-thread at07:32:59.085, GrowthbeatException Failed create HttpURLConnection, SAME PID11564. Unlike bare crash-buffer header, this is a real exception record; however same PID continues observer bins through normal finish. Do not infer process termination or claim harmlessness. Ask whether game stayed open/responded normally; investigate existing Java exception handling if necessary, without broad network/security changes. Full evidence in docs/V05B_R41_FIRST_CONTINUOUS_LOG_RESULT.md.
+
+NEXT: clarify later unmarked navigation and observed responsiveness, then focused source analysis of the two correlated native functions and their UI vector use before any further observer/projection design. Preserve native952 local objects, backend registered starter and Scout OFF. No roster patch or new installation authorized by this log.
+
+
 ## R4.1 ACTUALLY INSTALLED AND POSTCHECK PASSED — 2026-09-29 07:30 SGT
 
 User supplied complete one-split updater output: fresh actual5595 BASE + R4 ARM64 preflight passed, ONE inherited update returned Success, then installed BASE and ARM64 were pulled from the new package directory and postchecks passed. BASE remains exact v0.5a SHA **9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b**; installed ARM64 is NOW **R4.1 SHA ab8015398187066750a881a10efcc376d6c142c7144c43dbd8d22c40ca7d8e60**. Build555 and the same nine split names retained. Current signer is same pinned **1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953**, implied by exact signed byte hashes. User was told do not rerun updater. This supersedes all prior installed-R4 baseline notes.
