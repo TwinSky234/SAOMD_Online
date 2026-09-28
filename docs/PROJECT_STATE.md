@@ -14,6 +14,26 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## Storage constraint: all standalone upgrades on 5595, two-split v0.3 delta
+
+User cannot create another empty BlueStacks instance due to storage. **Do not suggest another instance or use the fresh-instance-only v0.3 installer.** Update the verified existing v0.2 on `127.0.0.1:5595` in place, preserving app data, via Android PackageInstaller `MODE_INHERIT_EXISTING` (Android Pie `pm install-create -r -t -p com.bandainamcoent.saomdeu`) after strict baseline/signature preflight. Preserve original 5575 bridge and 5585 v0.1 as before.
+
+Created and validated source patch `SAOMD-v0.3-On5595-Space-Saving-Delta-Patch.zip`, **12,251 bytes**, SHA-256 `bcd8ccff8535acfda385aa66d95017b3789147a8c87c4b21a10a96953d16d7ed`, with `tools/build_standalone_v03_delta.py`, `tools/Upgrade-Standalone-v03-On5595.ps1`, `tests/test_standalone_v03_delta.py`, and `docs/STANDALONE_V03_ON_5595.md`. Separate GitHub handoff `docs/STANDALONE_V03_INPLACE_5595.md` commit `51824db5c7ff66f2df6a27b2aed35634a2942257`.
+
+The delta builder imports prior v0.3 source overlay/updated v0.2 builder and hashes original diagnostic source but only **builds and signs the base and ARM64 split**, avoiding new 2.7 GiB set. It checks v0.3 certificate against v0.2 pinned debug fingerprint `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`; output contains exactly two signed APKs, a report, and deletes staging duplicates. The installer then checks installed 5595 base and ARM64 SHA256 against local v0.2-r2 by pulling only those two installed APKs, confirms nine split package paths/build 555, checks all involved certificates/hashes, and uses partial inherit-mode update to replace only two APKs. It never uninstalls or clears private data. If Android lacks storage or rejects the update, stop without attempting a full nine-split reinstall. The old 5595 v0.2 app is untouched until the user runs this separate updater.
+
+Offline mock/source tests in combined v0.1/v0.2/v0.3 tree: **24 passed**; ZIP round-trip and Python compilation checked. The actual delta Windows build and Android in-place install remain **unverified**. **NEXT USER STEP: extract earlier v0.3 source overlay if needed, then delta ZIP into `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`, run ONLY builder:**
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v03_delta `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --v02 "C:\SAOMD-Standalone-Boot-v0.2-r2" `
+  --output "C:\SAOMD-Standalone-v0.3-Delta"
+```
+
+Ask for complete builder output before sending/running updater. Do not tell user to run the earlier `python -m tools.build_standalone_v03` full-set build or `Install-Standalone-v03.ps1` which forbids occupied 5595.
+
 ## v0.3 installable build overlay prepared — pending actual Windows APK assembly
 
 A new **17,143-byte** ZIP `SAOMD-Standalone-v0.3-Autoboot-APK-Build-Overlay.zip` was packaged and ZIP-integrity verified in the originating conversation; SHA-256 `f173174c42d3349e66e6fecf74bca087aa9bac36d48c183f6821706351090013`. GitHub handoff instructions are in `docs/STANDALONE_V03_APK_BUILD.md` (commit `dc90168c4dd402cc240d523e49c1dd1306593452`). This new source-only overlay adds `tools/build_standalone_v03.py`, `tools/Install-Standalone-v03.ps1`, `client/standalone_boot_v03.js`, `android/smali/SaomdStandaloneIdentity.smali`, `android/smali/SaomdStandaloneIdentity$CodeToast.smali`, `tests/test_standalone_v03.py` and a local README. It relies on the user's **already corrected** v0.2 build helpers in `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test` and reuses original input `C:\SAOMD-Bridge-Build`; no new source APK download or modification of the v0.2 working copy is required.
