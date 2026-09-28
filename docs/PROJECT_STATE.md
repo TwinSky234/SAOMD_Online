@@ -1,6 +1,24 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R4 R2 preflight "version mismatch": ROOT CAUSE IDENTIFIED; R3 fix source-tested — 2026-09-29 SGT
+
+USER ran the R2 granular preflight against the ACTUAL signed R4 report. It stopped immediately with `STOP: R4 report: version mismatch. No device package was changed by this script.`. The signed R4 builder's actually posted report has **`"version": "0.5b-r4"`**, matching the expected value. **Confirmed R2 SCRIPT BUG, not a bad report:** at top it declares mandatory **`[string]$R4`** as the signed R4 output directory, then executes **`$r4=... | ConvertFrom-Json`** for the parsed report. Windows PowerShell variable identifiers are CASE INSENSITIVE: `$R4` and `$r4` denote the SAME statically `[string]` typed variable. Assignment stringifies the report PSCustomObject, losing the `.version` property. R1 generic "unsafe report" and R2 specific "version mismatch" are both explained. The assertion was correctly stopping rather than touching device. Never edit user's valid JSON or rebuild the already-signed APK to work around this.
+
+**NEW R3 surgical source correction:** download `SAOMD-v0.5b-R4-5595-Preflight-CaseCollision-Fix-R3.zip`, **15,133 bytes**, SHA256 **`414cf7fa0c672584034fd00bf020a8d6fa1db75aa27461d1ffb90953eeaff32c`**, FIVE files. New runtime file `tools/Test-SAOMD-v05b-R4-PreflightOnly.ps1`, SHA256 **`ae3fb40f3711a342a09cdcf23d029c6912e38796b34a1d1b9cb6c0ffb8155b22`**. EXACT R2 script preserved except (a) one assignment `$r4Report=Get-Content ... | ConvertFrom-Json` instead of illegal `$r4=...`; (b) all JSON property reads and both hash-map checks now use distinct `$r4Report.*`; (c) one additional mandatory assertion `Assert ($r4Report -is [pscustomobject])` before unchanged exact version/scope/build/report-flag checks. `$R4` remains user's typed [string] path throughout, enabling later local new-signed-APK reading. Signed v05a BASE/v045 ARM64/new R4 ARM64 hash pins, full cert checks and read-only nine-split 5595 ADB device logic/postflight preserved. Absolutely NO installation or backend writes. Archive includes original R2 fixture for byte-normalized diff and two revised Python static source test modules + README. ZIP CRC/member-byte verified after clean extraction, Python **14/14 tests PASS**, including exact normalized R2-to-R3 change and no write paths. **No Windows PowerShell runtime available locally**; user actual PS5.1 preflight R3 remains pending.
+
+**NEXT USER COMMAND** extract R3 ZIP OVER existing `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test` (overwrite only `tools\Test-SAOMD-v05b-R4-PreflightOnly.ps1` as executable tool, fixture/test files are harmless), then run:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-SAOMD-v05b-R4-PreflightOnly.ps1 `
+  -V05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" `
+  -V045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+  -R4 "C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta" `
+  -PreflightOnly
+```
+Expected R4 JSON individual field validation PASS then local pinned cert/SHA checks, then exact selected ACTUAL 5595 device baseline only read-only. User to send FULL output or exact first STOP; **do not install R4 yet**, do not rebuild R4, do not use old v05a installer, do not change JSON, old manual 952 inventory, 5575/5585, Supabase v16, Keystore or Scout. Existing signed R4 new ARM64 SHA **`ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487`** unchanged, target 5595.
+
+
 ## v0.5b R4 R1 ACTUAL WINDOWS PRE-FLIGHT stopped at opaque R4 JSON guard; R2 granular diagnostic source READY — 2026-09-29 SGT
 
 USER attempted `tools/Test-SAOMD-v05b-R4-PreflightOnly.ps1 -PreflightOnly` after successful signed R4 ARM64 Windows build. Actual PowerShell stopped at preflight R1 helper `Assert` line33 with **`STOP: Unexpected or unsafe R4 build report. No device package was changed by this script.`** This corresponds to source line92–103 combined single Boolean R4 JSON report validation and occurred **BEFORE local SHA/cert or ANY ADB/device operations**. The earlier user-pasted JSON visually matches the pinned R4 metadata, but the generic R1 assertion masks the exact mismatched field. Do not assume tampering or invent cause; never edit the real report or bypass checks. Existing working signed v0.5a BASE + v045 ARM64 remains installed on original 5595; new R4 ARM64 built signed but NOT installed.
