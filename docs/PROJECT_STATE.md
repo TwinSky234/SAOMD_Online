@@ -14,6 +14,17 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## Standalone Stage 1 signed split install — Android Package Manager success (2026-09-28 Singapore, user device report)
+
+On the new BlueStacks Pie 64-bit test instance, ADB serial `127.0.0.1:5585`, the user built `C:\\SAOMD-Standalone-Boot-v0.1\\signed\\` and reported nine APK splits totaling about 2.71 GiB. `adb install-multiple` streaming failed when writing `split-06`; non-streaming failed at `split-08`. Individual `adb push` probes succeeded for `split-08` (524,868,845 bytes) and `split-06` (1,413,603,805 bytes), both exit code 0. Android had reported 101 GiB free.
+
+Workaround succeeded: stage each APK separately under `/data/local/tmp/saomd-stage/`, verify sizes, create one `pm install-create -t -S <total bytes>` session, `pm install-write -S <bytes> <session> <name> <path>` all nine entries and `pm install-commit <session>`. User terminal showed `Success` for every split and final `Committing installation... Success`. This verifies **full nine-split package installation only**; no first-launch/embedded-agent execution, script event, native rendering, backend connection or charged draw has yet been proven. The existing working instance `127.0.0.1:5575` is separate.
+
+Immediate test:
+1. `adb -s 127.0.0.1:5585 shell pm path com.bandainamcoent.saomdeu` to confirm installed package paths.
+2. Clear logcat on **new test instance only**, launch normally without Connect-BridgeProbe.ps1, attempt to reach Town, capture complete filtered logcat / `SAOMD_AUTOSTART` marker, AndroidRuntime, native crashes and screenshot.
+3. If autonomous boot is confirmed, proceed with secure on-device backend-auth/network and durable journal migration. v0.1 remains read-only and draws remain disabled.
+
 ## Standalone APK migration — Stage 1 build kit prepared (2026-09-28 Singapore)
 
 User requested a standalone Android APK with no PowerShell/Frida helper at runtime. The current repository tree does **not** contain the complete binary APK split set; the user's PC has the signed diagnostic set at `C:\\SAOMD-Bridge-Build`. Thus an actual signed game APK was **not produced in the model container**.
