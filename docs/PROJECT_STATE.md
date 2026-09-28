@@ -14,6 +14,21 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.3 installable build overlay prepared — pending actual Windows APK assembly
+
+A new **17,143-byte** ZIP `SAOMD-Standalone-v0.3-Autoboot-APK-Build-Overlay.zip` was packaged and ZIP-integrity verified in the originating conversation; SHA-256 `f173174c42d3349e66e6fecf74bca087aa9bac36d48c183f6821706351090013`. GitHub handoff instructions are in `docs/STANDALONE_V03_APK_BUILD.md` (commit `dc90168c4dd402cc240d523e49c1dd1306593452`). This new source-only overlay adds `tools/build_standalone_v03.py`, `tools/Install-Standalone-v03.ps1`, `client/standalone_boot_v03.js`, `android/smali/SaomdStandaloneIdentity.smali`, `android/smali/SaomdStandaloneIdentity$CodeToast.smali`, `tests/test_standalone_v03.py` and a local README. It relies on the user's **already corrected** v0.2 build helpers in `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test` and reuses original input `C:\SAOMD-Bridge-Build`; no new source APK download or modification of the v0.2 working copy is required.
+
+The app-start injection (not the Link Start tap) starts 3 independent functions: read-only health GET, read-only pilot content-manifest GET, and a separate background installation-identity worker. The worker generates an app-private no-backup, AndroidKeyStore AES-GCM-encrypted random 256-bit secret and atomically saves it before an HTTPS POST to the gated registration endpoint; later launches reuse and verify the same account; first successful public code displays briefly via UI-thread Toast. Original native game local profile and game/Gadget native binaries are never rewritten. Backend registration remains gated OFF, so initial `v0.3 enrollment-http-503` is expected. This build does not enable paid draws or the in-game content download cache.
+
+**Local tests:** `python -m pytest -q tests/test_standalone_boot.py tests/test_standalone_v02.py tests/test_standalone_v03.py` = **20 passed**; CLI help, Python compilation, JS syntax and ZIP CRC tests passed. The full 2.7-GiB multi-split APK assembly and **new Android smali syntax/VM verification** need the user's actual Windows run; do not imply an APK is built yet. Use:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v03 `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --output "C:\SAOMD-Standalone-Boot-v0.3"
+```
+Ask user to extract v0.3 overlay into Bridge-Test, run and paste full PowerShell output. Keep BlueStacks 5575/5585/5595 intact. After signed build passes, provision a **new** separate empty Pie64 ADB device; v0.3 installer forbids the 3 known occupied ports and rejects existing SAOMD packages. Then capture both `SAOMD_AUTOSTART` and `SAOMD_IDENTITY` tags; separately verify Town, encrypted local ID creation and reuse across process restart, and manifest HTTP 200, before controlled signup is enabled on Supabase. No real draw test.
+
 ## v0.3 first-launch enrollment clarified (2026-09-28 Singapore)
 
 User clarified that their intended SAOMD flow establishes an anonymous LOCAL game profile as the app first launches, BEFORE the title-screen "Link Start" tap; Link Start transitions/loads existing state rather than creating an identity. Updated the standalone design accordingly: start a separate backend installation-credential registration asynchronously during a verified Android application startup hook with a valid Context; do not wire first registration to Link Start. Preserve the game's own native-local save/ID and later associate it after tracing verified data.
