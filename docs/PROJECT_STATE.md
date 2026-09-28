@@ -14,6 +14,16 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4 authenticated profile device test — partial pass (2026-09-28 ~21:51 SGT)
+
+User uploaded `SAOMD-v0.4-Profile-Test.log` from same 5595 process (PID 26203). Actual in-place v0.4 launch proven: v0.4 loader/Gadget script/native module observed, native profile probe installed, previous encrypted installation credential reused, existing registration confirmed, read-only health and manifest both HTTP 200. **New read-only authenticated identity/profile handshake succeeded**: `SAOMD_PROFILE v0.4 authenticated-me-ok`, `server-state-read-only-ok inventoryCount=0`, `installation-to-backend-uuid-verified; native-save-unchanged`. This shows the app securely reads the new player-code account and preserves the game's own state; it does NOT yet merge the old/manual backend account or map a verified native saved user ID.
+
+Native factory observer also reported `native-offline-gameapi-observed`, but after 30 one-second bounded checks it concluded `native-runtime-not-ready reason=no-complete-vector observations=30`. This may reflect roster loading timing or layout: no complete local character vector was captured. Do NOT claim a verified 952 local save from this log, invent native user ID, or treat the buffer marker `beginning of crash` as a crash report. Ask user if they reached Town; separate Town confirmation is pending.
+
+Important unresolved two backend accounts from latest read-only inventory query: new auto-registered account with public code `SAO-0A3A7E7FB70EE041F5A9` has 0 diamonds/0 inventory/0 draws; prior manual personal `TwinSky234` has 200 diamonds/952 inventory rows/51 recorded earlier test draws. Original build 555 DummyDriver can generate a 952 roster independently; never automatically claim it was a historical saved inventory. BEFORE Scout: user must select whether old 952 test data and prior draw history should be imported into new automatically registered account, or start new backend account fresh; preservation/reconciliation must be explicit and dry-run first. No data transfer, wallet writes, native state overwrite, paid draw or public content release done. A read-only later-scene-native snapshot is a future probe if needed, not proof already obtained.
+
+Next action: user confirms Town. Discuss source-of-truth policy for new Player Code versus older manual Scout-test account, and design idempotent read-only diff/dry-run mapping. Do not ask them to create another BlueStacks instance, uninstall app, Clear Storage, paste private secret, or download multi-GB packs.
+
 ## v0.4 guarded preflight passed on 5595 (2026-09-28 SGT)
 
 User ran the corrected v0.4 `Upgrade-Standalone-v04-On5595.ps1` with `-PreflightOnly`, using `C:\SAOMD-Standalone-v0.4-Profile-Delta-r2` and `C:\SAOMD-Standalone-v0.3-Delta`. Console confirmed `Local hashes and old/new signing certificate: PASS.`, online 127.0.0.1:5595, pulled installed base (4,000,351 bytes) and ARM64 (48,534,108 bytes), `5595 installed v0.3 base and ARM64 byte hashes: PASS.` and `PASS: Windows reports, signatures, and installed 5595 v0.3 APK hashes match.` It explicitly made no update session, pushed no APKs, and changed no data.
