@@ -20,6 +20,12 @@ An ordinary compatible same-package/same-certificate APK update with retained ap
 
 The original game download UI/cache route remains untraced. This milestone defines server manifest metadata, not a claimed functioning in-game download bar. Next prove one small pilot Scout image download (size + SHA-256 + temporary file + atomic revision switch), then map original asset resolution. Backend release scheduling continues controlling banner visibility and draw eligibility. Native/game binary changes still require a separately signed APK set, ideally using a stable release certificate. **No charged Scout drawing is enabled by this milestone.**
 
+## v0.3 APK build overlay (next Windows action)
+
+A new source-only v0.3 APK building overlay has been delivered separately from the earlier backend-source ZIP. See [STANDALONE_V03_APK_BUILD.md](STANDALONE_V03_APK_BUILD.md) for SHA-256, its seven new files, exact Windows build command, expected logs, and reserved BlueStacks instances. The v0.3 APK builder uses handwritten smali for `SaomdStandaloneIdentity` and its CodeToast helper, because the existing verified Windows toolchain already includes Apktool but does not require adding an Android Java/D8 SDK dependency. The previously committed `android/java/org/cocos2dx/lib/SaomdStandaloneIdentity.java` is a design/reference source, NOT an additional class compiled into this new APK by the overlay. Both implement first-launch background identity semantics.
+
+The overlay passed 20 local Python package/helper tests, JavaScript syntax and archive integrity checks. The actual Windows smali assembly and new-instance Android runtime behavior remain unverified until the user builds it from their original locally verified split set. Keep the existing 5575, 5585 and 5595 installations untouched. Signup remains disabled by server gate; an enrollment HTTP 503 in the first new-instance test is expected, while local credential persistence and public manifest GET can still be checked.
+
 ## Local tests and source archive
 
 Run `node --test tests/bootstrap_contract.test.mjs`. A complete source-only archive is also attached in the originating conversation as `SAOMD-Standalone-v0.3-Identity-Content-Source.zip` (SHA-256: `f3ea4bfc30f2be8f1c68c619c5271c886ade81f33c7653aba03f57ff6aef7592`). It contains the Android Java source, SQL migration, Edge files, tests and notes, but **not** a signed v0.3 APK. Do not reinstall either 5575, 5585 or 5595 for this source milestone.
