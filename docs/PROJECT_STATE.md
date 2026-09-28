@@ -14,6 +14,20 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## Standalone Stage 1 first launch — Town reached; agent marker still unverified (2026-09-28 Singapore)
+
+User supplied screenshot from new BlueStacks Pie 64-bit standalone-test instance (ADB `127.0.0.1:5585`) showing original build-555 Kirito successfully on the Town screen after normal Android icon launch, **without** using Connect-BridgeProbe.ps1. Thus nine-split installation and **game-to-Town independent launch** are visually confirmed.
+
+Uploaded startup log `SAOMD-Standalone-v0.1-startup.log` is UTF-16LE (PowerShell redirection on Windows), not UTF-8. Decode UTF-16LE before grep/search. Log shows `ActivityManager START` for `com.bandainamcoent.saomdeu/org.cocos2dx.cpp.AppActivity` at 18:53:42.451, app PID 7079, and UI activity displayed. It contains **no `SAOMD_AUTOSTART` marker** nor `frida`/`libsaomd_gadget` strings. The Stage 1 agent uses JS `console.log('SAOMD_AUTOSTART ...')`; absence from Android logcat may be a console-routing limitation, so it does NOT prove that autonomous agent script executed or failed. Screenshot alone proves the original game launches, not the agent's init callback.
+
+Also in captured startup log: `FATAL EXCEPTION: growthbeat-thread` at 18:53:43.314 (`com.growthbeat.GrowthbeatException: Failed create HttpURLConnection`, older analytics SDK). The screenshot proves Town is visible despite that captured background error; do not mistake this for a confirmed Frida crash, but retain as a compatibility issue to monitor.
+
+Next targeted diagnosis (no reinstall needed):
+- On the **5585** instance, with the game running, obtain package PID using `adb -s 127.0.0.1:5585 shell pidof com.bandainamcoent.saomdeu`.
+- Attempt read-only `grep -E 'libsaomd_gadget|libcocos2dcpp' /proc/<PID>/maps` via ADB shell; if permission denied, note limitation, **do not root** or uninstall anything.
+- Depending on results, improve future boot probe's explicit Android log marker via Java `android.util.Log` rather than relying on Gadget `console.log`, before claiming autonomous JS execution.
+- Continue on-device authenticated backend and SQLite/replay architecture only after the loader proof, preserving disabled charged draws and v3.4.2 host bridge.
+
 ## Standalone Stage 1 signed split install — Android Package Manager success (2026-09-28 Singapore, user device report)
 
 On the new BlueStacks Pie 64-bit test instance, ADB serial `127.0.0.1:5585`, the user built `C:\\SAOMD-Standalone-Boot-v0.1\\signed\\` and reported nine APK splits totaling about 2.71 GiB. `adb install-multiple` streaming failed when writing `split-06`; non-streaming failed at `split-08`. Individual `adb push` probes succeeded for `split-08` (524,868,845 bytes) and `split-06` (1,413,603,805 bytes), both exit code 0. Android had reported 101 GiB free.
