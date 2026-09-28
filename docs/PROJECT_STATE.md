@@ -14,6 +14,24 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.4 Windows ARM64 one-split signed build SUCCESS — 2026-09-29 02:37 SGT
+
+User extracted v0.4.4 source-only overlay and ran `python -X utf8 -m tools.build_standalone_v044_reader_trace` with existing signed v0.4/r2, v0.4.1, v0.4.2, v0.4.3 bundles and output `C:\SAOMD-v0.4.4-TownParty-Delta`. Windows signer `v1.3.0` reported **Successfully processed 1 APKs and 0 errors in 1.35 seconds.** Signed report: scope `signed-standalone-v044-arm64-readonly-town-party-getter-trace-from-v043`, build555, target ONLY `127.0.0.1:5595`, `inherit-existing`, replaces ONLY split01 and inherits eight original splits. Existing v0.4 base pinned SHA256 `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`; existing v0.4.3 ARM64 pinned SHA256 `483b4da140f3b54894819916a3d67e1d35503e6f9dbc8908fa86ffa3c428d2c1`. **NEW v0.4.4 signed ARM64 SHA256 `55a15c29c430395a81535c553a930c30ef0445a4535bfe6b2074fd88887bce03`**; same certificate SHA256 `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`, original game library SHA256 `71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952`, original Gadget SHA256 `c87c53efc10a9b6f2f4259b7b962d403cac729d6ee6f6a83f679489f92671a3a`, new Frida agent SHA256 `ba29a98b00a0487e5624d19d32669789b5633a89f5dbc9e7608a00828cd0e6bd`, base APK unmodified, embedded credential false, Scout/charged draws false, probe read-only bounded120s. Builder `device_verified:false` — **this means actual device installation has not occurred**.
+
+**NEXT USER STEP DELIVERED: guarded preflight ONLY** against existing BlueStacks 5595 (keep SAOMD closed):
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v044-On5595.ps1 `
+ -Bundle "C:\SAOMD-v0.4.4-TownParty-Delta" `
+ -V04Bundle "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+ -V043Bundle "C:\SAOMD-v0.4.3-Kirito-Mapping-Delta" `
+ -Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe" `
+ -PreflightOnly
+```
+
+Wait for user's FULL preflight result, including **actually installed** base and v0.4.3 ARM64 byte hash PASS before instructing removal of `-PreflightOnly`. STOP on mismatches, keep other emulators 5575/5585 untouched; no uninstall, Clear Storage, new emulator, global roster import or native writes. Following a successful separate inherited ARM64 install, read-only 120-sec bounded getter caller trace requires Town → Party → member selector (NO saving) → Town; capture tagged log `SAOMD-v0.4.4-TownParty-Trace.log`; inspect `native-kirito-master-confirmed` and `town-party-reader` aggregate events for which RVA callers appear. This does NOT establish all cached references or owned-only v0.5 support. User's new main account owns only Kirito master11001 level1/rank1, manual TwinSky234 account parked.
+
 ## v0.4.4 Town/Party bounded reader trace SOURCE OVERLAY READY — 2026-09-29 SGT
 
 Verified user response: **YES, Town remains normal with installed v0.4.3**; complete live `turn434file0` 15-line log confirms 952 DummyDriver character objects and UNIQUE master11001 Kirito at generated local owned ID **71**, generated level **70**. New registered main backend *actually owns only master11001 level1*, player rank1/EXP0/party slot1 Kirito. ID namespaces remain distinct. Existing native app still shows offline 952; backend-owned roster is NOT applied; no Scout.
