@@ -14,6 +14,10 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.3 startup diagnostic passed on 5595
+
+The new application starts its modified Java loader, embedded script, native-library observer and background identity worker automatically. Device log confirms local installation credential creation and successful read-only health and pilot-manifest requests. Registration replied HTTP 503, consistent with the deliberately disabled enrollment gate. No public player code is expected yet. Next verify credential reuse after force-stop and ordinary relaunch, without clearing app data. Town navigation also awaits explicit confirmation.
+
 ## v0.3 two-split IN-PLACE Android upgrade SUCCESS on 5595 (2026-09-28 SGT)
 
 User reran the corrected guarded `Upgrade-Standalone-v03-On5595.ps1` without `-PreflightOnly`. Console verified local hashes/cert and actual installed v0.2 base+ARM64 hashes PASS. Pushed **ONLY** new signed v0.3 base `4,000,351 bytes` and ARM64 `48,534,108 bytes` (changed total 52,534,459 bytes). Android PackageInstaller inheritance session `679219969` created and both streams succeeded (`base`, `split_config.arm64_v8a`). **Update commit: Success**; updater reported `SUCCESS: SAOMD v0.3 updated IN PLACE on 5595. Nine installed splits retained.` This means Android accepted two replacements while inheriting seven others. No uninstall, Clear Storage, new instance or charged draw. Do not rebuild/reinstall or suggest additional instance.
