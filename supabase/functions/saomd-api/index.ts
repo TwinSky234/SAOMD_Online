@@ -1,6 +1,7 @@
 import {stepPlan, slotPool, quote, sideOptions} from "./step_up.mjs";
 import {normalPlan, normalRules} from "./historical_rules.mjs";
 import postgres from "postgres";
+import {ownedProfileFromRows, mayMergeOfflineRoster} from "./owned_profile_contract.mjs";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -56,7 +57,7 @@ Deno.serve(async req=>{
   const authorization=req.headers.get("Authorization")??"";
   if(!authorization.startsWith("Bearer "))fail(401,"Bearer token required");
   const token=authorization.slice(7);if(token.length<32||token.length>256)fail(401,"Invalid token");
-  const users=await sql`select id from saomd.players where token_sha256=${await digest(token)}`;
+  const users=await sql`select id,player_code from saomd.players where token_sha256=${await digest(token)}`;
   if(!users.length)fail(401,"Invalid token");const user=users[0].id;
   if(method==="GET"&&path==="/v1/me")return response((await sql`select id,display_name,diamonds,created_at from saomd.players where id=${user}`)[0]);
   if(method==="GET"&&path==="/v1/player-state"){
@@ -68,7 +69,29 @@ Deno.serve(async req=>{
     player:{id:first.player_id,display_name:first.display_name,diamonds:first.diamonds},
     inventory:rows.filter(r=>r.native_id!==null).map(r=>({character_id:r.character_id,native_id:r.native_id,copies:r.copies,level:r.level}))});
   }
+  if(method==="GET"&&path==="/v1/owned-profile"){
+   // A single SELECT observes the complete owned roster, current rank, and
+   // party together; native offline DummyDriver members are never included.
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const rows=await sql`select p.id as player_id,p.player_code,p.display_name,p.diamonds,
+       progress.player_rank,progress.rank_exp,profile.favorite_character_id,
+       i.character_id,i.native_id,i.level,i.copies,
+       c.name as character_name,c.rarity,c.sprite_image,party.slot as party_slot
+     from saomd.players p
+     join saomd.player_progress progress on progress.player_id=p.id
+     join saomd.player_profile profile on profile.player_id=p.id
+     left join saomd.inventory i on i.player_id=p.id
+     left join saomd.characters c on c.id=i.character_id
+     left join saomd.player_party_slots party
+       on party.player_id=p.id and party.character_id=i.character_id
+     where p.id=${user} order by i.native_id`;
+   let owned;
+   try { owned=ownedProfileFromRows(rows); }
+   catch { return fail(409,"Registered owned profile is incomplete"); }
+   return response(owned);
+  }
   if(method==="POST"&&path==="/v1/player-state/merge-local"){
+   if(!mayMergeOfflineRoster(users[0].player_code))fail(409,"Legacy offline-roster merge is disabled for registered accounts");
    const b=await body(req,131072);fields(b,["version","build","scope","complete","count","characters"]);
    if(b.version!==1||b.build!==555||b.scope!=="client-character-identities-and-levels"||b.complete!==true)fail(422,"Invalid local inventory snapshot");
    const count=integer(b.count,"count",1,4096),raw=b.characters;
