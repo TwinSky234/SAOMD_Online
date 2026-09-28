@@ -30,6 +30,11 @@ CREATE TABLE IF NOT EXISTS saomd.players (
  id uuid PRIMARY KEY, display_name text NOT NULL, token_sha256 text NOT NULL UNIQUE,
  diamonds bigint NOT NULL DEFAULT 0 CHECK(diamonds >= 0), created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Offline disposable-test schema must include the additive auto-registration field.
+-- In production the matching change is recorded in migration 20260928115651.
+ALTER TABLE saomd.players ADD COLUMN IF NOT EXISTS player_code text;
+CREATE UNIQUE INDEX IF NOT EXISTS saomd_players_public_code_uq
+ ON saomd.players(player_code) WHERE player_code IS NOT NULL;
 CREATE TABLE IF NOT EXISTS saomd.banners (
  id text PRIMARY KEY, name text NOT NULL, cost integer NOT NULL CHECK(cost >= 0),
  active boolean NOT NULL DEFAULT true, starts_at timestamptz, ends_at timestamptz,
