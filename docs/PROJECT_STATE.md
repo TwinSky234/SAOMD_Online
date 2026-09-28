@@ -14,6 +14,16 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.2 first actual Windows full build successful (2026-09-28 ~19:20 Singapore)
+
+User pasted complete PowerShell output of corrected v0.2 builder with binary-manifest hotfix. `Apktool 3.0.3` successfully decoded and rebuilt copied `split-00-aligned-debugSigned.apk`; Android binary manifest and resources were copied raw. Signed all nine APK splits with signer's v1/v2/v3 signature verification and zipalign verification, output under `C:\SAOMD-Standalone-Boot-v0.2-r2\signed\`. Signer summary: `Successfully processed 9 APKs and 0 errors in 72.89 seconds`. The JSON build report stated `scope=signed-standalone-v02-split-set`, `version=0.2.0`, `build=555`, `apk_count=9`, `autonomous_gadget_script=true`, `java_log_markers=true`, public health probe URL `https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api/health`, and `credential_provisioning=false`, `authenticated_backend_enabled=false`, `scout_enabled=false`, `charged_draws_enabled=false`, `on_device_verified=false`, `fresh_profile_required=true`. Full source user paste citation in this conversation `turn193file0`, lines ~160-398. **This is the first complete actual Windows v0.2 APK-build success, not an Android installation or runtime verification.**
+
+Next:
+1. Create genuinely new empty BlueStacks Pie64 instance (not clone of SAOMD installed instances), enable ADB and identify actual new serial via `adb devices -l`; must NOT be `127.0.0.1:5575` or `127.0.0.1:5585`.
+2. Use supplied `tools/Install-Standalone-v02.ps1` from v0.2 kit with `-Bundle "C:\SAOMD-Standalone-Boot-v0.2-r2"`, `-Serial <actual new serial>`, and pinned ADB at `C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe`. It verifies hashes, checks for existing package, pushes individually and installs all nine in one `pm` session. No need to rebuild.
+3. `adb -s <new> logcat -c` before opening the app, launch normally (NO `Connect-BridgeProbe.ps1`), capture `adb -s <new> logcat -d -v time -s SAOMD_AUTOSTART:V '*:S'` to UTF-8 text. Record whether Town opens and Java/Gadget/script/native/health markers separately. Java marker alone not proof of JS execution or authenticated backend.
+4. After verified on-device loader/health, continue migration of v3.4.2 backend authorization and durable retry journal. Do not promise Scouts on v0.2.
+
 ## v0.2 Windows Apktool --no-res binary-manifest hotfix (2026-09-28 Singapore)
 
 User retried the v0.2 build after the successful CLI hotfix. Apktool 3.0.3 decoded the diagnostic base with `--no-res` and copied the ORIGINAL `AndroidManifest.xml` as binary Android XML (AXML); build failed inside `patch_base_smali` at `(decoded / 'AndroidManifest.xml').read_text(encoding='utf-8')` with `UnicodeDecodeError: invalid continuation byte 0xe8 at position 12`. This is a **builder bug**, not a BlueStacks problem; the build stopped before compiling/signing/installing.
