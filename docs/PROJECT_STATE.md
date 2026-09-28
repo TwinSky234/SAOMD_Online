@@ -14,6 +14,36 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## Standalone APK migration — Stage 1 build kit prepared (2026-09-28 Singapore)
+
+User requested a standalone Android APK with no PowerShell/Frida helper at runtime. The current repository tree does **not** contain the complete binary APK split set; the user's PC has the signed diagnostic set at `C:\\SAOMD-Bridge-Build`. Thus an actual signed game APK was **not produced in the model container**.
+
+Created a separate conversation artifact:
+- `SAOMD-Standalone-APK-Stage1-Build-Kit.zip`
+- SHA-256: `ed96eb57ed7ec34a7fc82af6808101e32e147e3908628fd45a55edc062e042cf`.
+- Contains `tools/build_standalone_boot.py`, `client/standalone_boot_agent.js`, `docs/STANDALONE_APK.md`, `tests/test_standalone_boot.py`, empty `tools/__init__.py`.
+- This first stage converts the already-signed diagnostic split set to autonomous **read-only Gadget script interaction**, preserving the original native library and manifest, removing the diagnostic listen-mode token/config in the new ARM64 copy and re-signing a complete split set. It never alters source inputs, original install, journal or saved data.
+- The boot script logs `SAOMD_AUTOSTART` and observes the ARM64 native library. It deliberately does **not** hook Scout, contact Supabase, provision the player token, persist a draw journal, or allow any charged draw.
+- Local synthetic packaging test suite: five Python tests passed, JavaScript syntax check passed, ZIP roundtrip/integrity passed. The complete actual user APK set is absent here; Android extraction/script startup and signing/install remain **untested**.
+- Frida Gadget officially supports autonomous `interaction.type='script'` with script path relative to the Gadget binary (frida.re/docs/gadget); on-device resolution of our Android `libsaomd_boot.js.so` file must still be verified.
+- Build instructions after extracting the kit over v3.4.2 helper:
+```powershell
+cd "C:\\Users\\chio1\\Downloads\\SAOMD-BlueStacks-Bridge-Test"
+python -m tools.build_standalone_boot `
+  --bundle "C:\\SAOMD-Bridge-Build" `
+  --output "C:\\SAOMD-Standalone-Boot-v0.1"
+```
+- Output is a complete separately signed **split APK set** in `C:\\SAOMD-Standalone-Boot-v0.1\\signed`; install together in an **empty** test profile, because app signature might change and should not replace existing test/live saves. Not a single universal APK and not an operational standalone Scout yet.
+
+Critical next work for the requested full standalone version:
+1. Get Stage 1 signed-build report and new-profile device log showing autonomous Gadget boot.
+2. Move Python `LiveScoutBackend` init/draw/ack validation and HTTPS access into an Android-side service, with secure **user-entered** player token (never embed token in distributable APK).
+3. Implement durable phone-local draw intent/request_key/response/prepared/ack journal with the same server idempotency and existing retry semantics. No charged draws until device verified.
+4. Port/resolve Dream Stage + original banner image paths without host asset pushes; integrate and validate original native list/results, schedule and expiry, inventory merge, Step-Up/draw/duplicate behavior. Then package/sign full split install for ARM64 phones.
+5. Solo ranking remains after Scout/backend stability.
+
+This stage-1 kit is a **conversation download**, not yet committed as source files to this GitHub branch. Keep the old v3.4.2 code and journal intact.
+
 ## On-device schedule verification — 20057 first live window (2026-09-28 Singapore)
 
 Capture supplied: `scout-live-db-schedule-20260928-041844.jsonl` (56 valid JSONL events), using the v3.4.2 bridge.
