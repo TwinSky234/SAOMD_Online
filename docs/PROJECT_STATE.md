@@ -14,6 +14,32 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.4 live reader trace hits first-window 20,000 cap; v0.4.5 SOURCE overlay READY — 2026-09-29 ~02:41 SGT
+
+User uploaded complete `SAOMD-v0.4.4-TownParty-Trace.log` (file ref `turn451file0`, 28 lines) after v0.4.4 Android one-ARM64 update on existing BlueStacks **5595**. Native script `v0.4.4` executed; v0.4 Java authenticated same installation, manifest/health HTTP200, `inventoryCount=1`. Native generated DummyDriver vector again complete at **952** on sample17, unique Kirito master11001 at local generated ID**71**, local generated level**70** (new backend level1; preserve distinct namespaces). v0.4.4 read-only native getter trace started at 02:41:15.330 but hit **20,000 globally capped getter returns by FIRST ten-second window at 02:41:25.338**, 14,850 positive non11001 results / 5,150 zeros or undecodable / 0 returned Kirito11001, 25 callsite groups but 14,818 reads were collapsed under `additional-callsites` (MAX_SITES=24). End `reason:bounded-read-cap`, getter hook detached, `noNativeChanges:true`, `serverOwnedRosterApplied:false`. This does NOT cover Party or MemberSelection reliably and zero observed Kirito returns does not mean cached/direct references absent. Do NOT delete/free/filter the 951 native character objects or assume any Party behavior from this incomplete capture. User has not separately confirmed ALL v0.4.4 Town/Party/selector UI screens in text; ask if needed.
+
+Prepared NEW v0.4.5 SOURCE-only six-file overlay (NOT an APK): `SAOMD-v0.4.5-Spaced-Town-Party-ARM64-Overlay.zip`, size **23,594 bytes**, SHA256 **`3dd1e2f3584b1c3acb62b8b28a8dda0e89b8fef634f328abeb11acce3a5cb01d`**. Includes standalone Frida `client/standalone_boot_v045.js`, one-split source builder `tools/build_standalone_v045_spaced_reader.py`, strict PS5.1 on-5595 updater `tools/Upgrade-Standalone-v045-On5595.ps1`, Python/Node native/mock tests, and `docs/STANDALONE_V045_PHASE_BURSTS.md`. AFTER live synchronous GameApi factory / three valid 952 vectors / unique Kirito master-ID gate, protected getter `+0xb2c9d0` is attached ONLY during eight independent **650ms** burst observations spaced **+12,+20,+35,+43,+60,+68,+85,+93 sec from Kirito/native roster confirmation** (Town×2, Party×2, Member Selector×2, Town Return×2). Each burst has its own max2,500 getter returns (saturation DOES NOT stop future bursts), keeps up to128 named module-relative callsite RVA buckets + overflow and top12, fully detaches reader hook outside bursts. Finish ~106sec post native-ready. Still does not prove all pointer caches, or mutate game/backend/party/save/wallet/Scout; agent version 0.4.5 but Java profile remains v0.4.
+
+v0.4.5 builder hard-pins actually prior **signed** v0.4.4 ARM64 SHA256 `55a15c29c430395a81535c553a930c30ef0445a4535bfe6b2074fd88887bce03`, original v0.4 signed base SHA256 `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`, original native/Gadget/signer/cert and intermediate v041/v042/v043 lineage; produces ONLY one new signed split in fresh new output directory, no Android installation. Updater verifies signed reports/local hashes/cert AND installed base/v044 hashes on ONLY 5595 in `-PreflightOnly` before any separate inherit-existing one-split install; avoids known PowerShell digest/FileInfo case-insensitive name collision.
+
+**Verified local tests:** combined **66 Python passed**, **22 Node passed**, v0.4.5 JS syntax and Python compile PASSED; ZIP six members CRC + exact byte roundtrip PASSED. Initial 2 v045 Node test assertion failures were test index assumptions when intervening legitimate zero-call phases completed; phase-lookup assertions fixed, subsequent full 22 tests PASS. **Real Windows build, v0.4.5 APK signing, v0.4.5 device preflight/installation and Town/Party UI testing have NOT occurred.** Full source handoff GitHub `docs/STANDALONE_V045_PHASE_BURST_HANDOFF.md` commit `c7a6b593d947637be7d38277b7b329aac48cfbf8`.
+
+**NEXT USER STEP: source ZIP extract over existing `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`, then BUILD ONLY**:
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v045_spaced_reader `
+  --v04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+  --v041 "C:\SAOMD-v0.4.1-LateRoster-Delta" `
+  --v042 "C:\SAOMD-v0.4.2-Return-Delta" `
+  --v043 "C:\SAOMD-v0.4.3-Kirito-Mapping-Delta" `
+  --v044 "C:\SAOMD-v0.4.4-TownParty-Delta" `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --output "C:\SAOMD-v0.4.5-PhaseBurst-Delta"
+```
+
+Ask for COMPLETE Windows signer/report output **BEFORE any installation**. If passed, separately request `Upgrade-Standalone-v045-On5595.ps1` with `-Bundle C:\SAOMD-v0.4.5-PhaseBurst-Delta`, `-V04Bundle C:\SAOMD-Standalone-v0.4-Profile-Delta-r2`, `-V044Bundle C:\SAOMD-v0.4.4-TownParty-Delta`, pinned ADB and **-PreflightOnly**. Require PASS of actually installed base+v044 hashes. Only then separately instruct update without preflight, safe single ARM64 split inherit-existing on 5595. After success, reset LOGCAT ONLY and navigate app-launch Town until ~40s, Party to ~65s, one member selector without saving to ~90s, back Town until ~125s, capture `SAOMD-v0.4.5-PhaseBurst-Test.log` and ask if UI works. Stay away from Scout/paid draws, deleting native 951 objects or merging main registered inventory. Old manual TwinSky234 account parked. v0.5 owned-only integration **NOT YET IMPLEMENTED**.
+
 ## v0.4.4 actual installed v0.4.3 lineage preflight PASS — 2026-09-29 SGT
 
 User ran `tools/Upgrade-Standalone-v044-On5595.ps1 -PreflightOnly` using signed v0.4.4 bundle `C:\SAOMD-v0.4.4-TownParty-Delta`, v0.4 base `C:\SAOMD-Standalone-v0.4-Profile-Delta-r2`, v0.4.3 predecessor `C:\SAOMD-v0.4.3-Kirito-Mapping-Delta` and pinned Windows ADB. Complete user output:
