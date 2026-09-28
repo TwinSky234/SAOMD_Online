@@ -14,6 +14,31 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.4 Town/Party bounded reader trace SOURCE OVERLAY READY — 2026-09-29 SGT
+
+Verified user response: **YES, Town remains normal with installed v0.4.3**; complete live `turn434file0` 15-line log confirms 952 DummyDriver character objects and UNIQUE master11001 Kirito at generated local owned ID **71**, generated level **70**. New registered main backend *actually owns only master11001 level1*, player rank1/EXP0/party slot1 Kirito. ID namespaces remain distinct. Existing native app still shows offline 952; backend-owned roster is NOT applied; no Scout.
+
+Produced SOURCE-ONLY six-file overlay `SAOMD-v0.4.4-Town-Party-ReadOnly-ARM64-Overlay.zip` **21,552 bytes, SHA256 `120ea0c36035ebee45d0a851d874037f7943de24b8295c1c730090d111c7660e`**. Contains `client/standalone_boot_v044.js`, `tools/build_standalone_v044_reader_trace.py`, `tools/Upgrade-Standalone-v044-On5595.ps1`, Python/Node safety/native/mock signing tests and detailed Windows instructions `docs/STANDALONE_V044_TOWN_PARTY_READER.md`. Read-only Frida observer uses synchronous factory `+0xdce210` to verify 3 stable complete vectors and one Kirito before installing a bounded protected getter **onEnter/onLeave** hook `libcocos2dcpp.so+0xb2c9d0`. Records only module-relative return site RVAs, aggregated Kirito/other/invalid master-return counts and 10-sec window totals over Town/Party navigation; 120-sec startup / 120-sec reader trace cap, max1024 local scan, 20,000 getter calls, up to24 named caller sites (+overflow), at most16 synchronous later factory vector observations. Does not keep GameApi pointer after callback or assume absent getter sites prove absent cached refs. No native memory writes, no save, backend, wallet, party, authentication changes, Scout or charged draws. Old v0.4 Java and other eight installed splits unchanged.
+
+New builder requires original prior v0.4 signed base SHA `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`, actual signed v0.4.3 ARM64 SHA `483b4da140f3b54894819916a3d67e1d35503e6f9dbc8908fa86ffa3c428d2c1` + intermediate v041/v042 lineage, original game/Gadget byte equality and matching signing cert. Builds/signs only ONE ARM64 split to a new folder. New PS5.1 guard avoids prior case-insensitive digest variable collision, checks *installed v0.4 BASE + v0.4.3 ARM64* bytes on SAME EXISTING 5595; `-PreflightOnly` never pushes/installs; separate approval for one-split inherit-existing update.
+
+**Local tests:** 59 Python helper/source/signature/mock tests PASSED with existing v0.2 manifest source hotfix layered into disposable test fixture; 13 Node native simulations PASSED (including 8 new v044 specific), Node syntax and Python compilation PASSED, ZIP six member CRC+exact byte comparisons PASSED. Earlier test attempt using superseded v0.2 manifest source had one unrelated legacy binary-manifest decode failure; applying the already-existing v0.2 manifest hotfix resolved it. No real Windows signing or device v044 preflight/installation has happened. Detailed GitHub `docs/STANDALONE_V044_TOWN_PARTY_TRACE_PLAN.md` extended in commit `86c09654dff52a9c71eb58bce0fcb86d2b1a3b1e`.
+
+**NEXT USER ACTION:** download exact v044 overlay from this conversation, extract OVER `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`, **BUILD ONLY**:
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v044_reader_trace `
+  --v04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+  --v041 "C:\SAOMD-v0.4.1-LateRoster-Delta" `
+  --v042 "C:\SAOMD-v0.4.2-Return-Delta" `
+  --v043 "C:\SAOMD-v0.4.3-Kirito-Mapping-Delta" `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --output "C:\SAOMD-v0.4.4-TownParty-Delta"
+```
+
+Ask for COMPLETE output from actual Windows signer; signed new ARM64 hash will be generated **by user's build** (do not invent). Then separately offer `tools/Upgrade-Standalone-v044-On5595.ps1 -PreflightOnly` with Bundle v044, V04Bundle v04, V043Bundle v043 and pinned ADB. Require local signed/cert/hash AND actually installed base+v043 SHA PASSED before separately instructing install without preflight. Once installed, gather tagged log by observing Town → Party → open member selection (DO NOT save changes) → return Town, within 120sec reader window. Remain on original 5595; no new instance/uninstall/Clear Storage, no changes to 5575/5585. Use reader trace as one input to determine safe future v0.5 owned-only Town/party integration; this stage alone does not prove cached refs or deliver gameplay changes.
+
 ## v0.4.3 Town confirmed normal; v0.4.4 Town/party read-only trace design — 2026-09-29 SGT
 
 USER explicitly replied **YES: Town still displays normally with installed v0.4.3** after native read-only scan. Combined with `turn434file0` device log's exact Kirito master11001 → generated offline local ID71, DummyDriver level70, count952/unique masters952 and server inventoryCount1, v0.4.3 native mapping+Town stability gate is COMPLETE. Original native save was not changed; original local DummyDriver 952 are not authenticated ownership. Do not carry offline level70 into backend owned Kirito character level1. BlueStacks existing port remains **5595**; no data clears/new instances.
