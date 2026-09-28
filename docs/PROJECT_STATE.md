@@ -1,6 +1,24 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R4 ACTUAL USER WINDOWS 5595 PRE-FLIGHT PASSED — 2026-09-29 06:08 SGT
+
+USER successfully ran corrected R3 `tools/Test-SAOMD-v05b-R4-PreflightOnly.ps1 -PreflightOnly` on Windows and supplied COMPLETE PowerShell log (no errors):
+```
+PASS: all R4 JSON fields individually validated (strict exact values and flags).
+PASS: pinned local v0.5a BASE, prior v0.4.5 ARM64 and NEW R4 ARM64 APK hashes, reports and certificate.
+PASS: exact already-connected 5595 installed package, versionCode555 and nine split APK paths.
+PASS: read-only pull of installed BASE completed.
+PASS: read-only pull of installed ARM64 completed.
+PASS: actual installed BASE and ARM64 byte-equal the signed v0.5a + v0.4.5 baseline and match signer.
+PASS: v0.5b R4 PRE-FLIGHT ONLY on 127.0.0.1:5595. NO package update session exists.
+The NEW signed R4 ARM64 is verified locally, but NOT installed. App data and backend untouched. STOP HERE and send complete output
+```
+Thus R4 signed new ARM64 SHA256 **`ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487`** (same signer SHA256 **`1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`**) is locally verified, and exact *currently installed* nine-split `127.0.0.1:5595` application is original build555 with byte-verified v0.5a BASE **`9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`** and v0.4.5 ARM64 **`b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`**. No device write has occurred. Earlier R1/R2 preflight failures were identified as R1 broad validation and typed PowerShell `[string]$R4` vs case-insensitive `$r4` parsed-report variable collision; fixed R3 `$r4Report` proves the actual report is valid. Do not rerun R1/R2 or rebuild signed R4.
+
+**NEXT GATE** only after source-verified dedicated R4 installer and user EXPLICIT acceptance: ONE `adb -s 127.0.0.1:5595 install-multiple -r -p com.bandainamcoent.saomdeu <NEW signed split-01>` inherited ARM64 update, keep installed v05a BASE and other eight splits, app data/receipt/Keystore, package build555. Installer must perform fresh actual-device read-only baseline and exact SHA/cert preflight immediately before ACTION and require user typed confirmation `INSTALL SAOMD V05B R4 ARM64 ON 5595`. On success pull/verify installed new ARM64 SHA `ac06...`, unchanged installed BASE SHA `9bdc...`, package555, 9 split paths/signing cert. Never uninstall, `install -r` full base, clear storage, reset keys or touch 5575/5585, database/Scout/manual 952. First runtime user test only after guarded install, logcat `SAOMD_R4` and external manually event-labelled `SAOMD_SCENE` for Town/Party/MemberSelection/TownReturn; native observer is read-only and bounded. USER'S PASTED PRE-FLIGHT RESULT IS NOT INSTALL APPROVAL. If no dedicated tested installer yet, STOP with summary and request approval separately.
+
+
 ## v0.5b R4 R2 preflight "version mismatch": ROOT CAUSE IDENTIFIED; R3 fix source-tested — 2026-09-29 SGT
 
 USER ran the R2 granular preflight against the ACTUAL signed R4 report. It stopped immediately with `STOP: R4 report: version mismatch. No device package was changed by this script.`. The signed R4 builder's actually posted report has **`"version": "0.5b-r4"`**, matching the expected value. **Confirmed R2 SCRIPT BUG, not a bad report:** at top it declares mandatory **`[string]$R4`** as the signed R4 output directory, then executes **`$r4=... | ConvertFrom-Json`** for the parsed report. Windows PowerShell variable identifiers are CASE INSENSITIVE: `$R4` and `$r4` denote the SAME statically `[string]` typed variable. Assignment stringifies the report PSCustomObject, losing the `.version` property. R1 generic "unsafe report" and R2 specific "version mismatch" are both explained. The assertion was correctly stopping rather than touching device. Never edit user's valid JSON or rebuild the already-signed APK to work around this.
