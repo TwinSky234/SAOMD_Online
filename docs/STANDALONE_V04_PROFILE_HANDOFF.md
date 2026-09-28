@@ -35,3 +35,22 @@ powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v04-On5595.p
 On passing preflight, repeat without `-PreflightOnly` to request the Android `-r -t -p` two-split inherit-existing update on **127.0.0.1:5595 only**; no uninstall/Clear Storage or extra emulator. After game launch capture `SAOMD_AUTOSTART`, `SAOMD_IDENTITY`, `SAOMD_PROFILE`. Expected server side for NEW account: authenticated-me-ok; server-state-read-only-ok inventoryCount=0; UUID match; original Town remains intact. Native observer's count could report around 952 default roster or a read-not-ready marker, but is NOT a true local-save import. The user still needs to choose whether/how to reconcile the old manual account's inventory/draws with the new player code before enabling Scout.
 
 **Future**: verify native original local profile fields and true saved records; choose migration policy for two accounts; implement explicit dry-run reconciliation with separate server account records and ID mapping; only after completed/replayed state verification, add read-only Scout banner gallery, original artwork delivery, and durable charged draw journal. No production wallet update or Scout charge in v0.4.
+
+
+## Apktool smali catch-all hotfix after first Windows build attempt
+
+User confirmed v0.3 third launch on 5595: `installation-credential-reused`, `enrollment-confirmed-existing`, `health-http-200`, and `manifest-http-200`. Initial v0.4 command did not finish: Apktool 3.0.3 failed while writing `SaomdStandaloneProfile.getJson()` DEX code_item with `TryListBuilder$InvalidTryException: Multiple overlapping catch all handlers with different handlers`. In the initial overlay, an inner `:stream_start .. :stream_end` catch-all overlapped the outer `:http_start .. :http_end` catch-all with different handlers. Apktool quit before signing or installing; currently installed v0.3 on 5595 remains unchanged.
+
+**Hotfix deliverable:** `SAOMD-v0.4-Apktool-GetJson-Catchall-Hotfix.zip`, verified **5,165 bytes**, SHA256 `cd3e10d7a36dbc82a5132cd7be23ac93fec85f3c1c54819d8e482d8198e9e19c`. Contains `android/smali/SaomdStandaloneProfile.smali` (replacement), `tests/test_v04_getjson_catchall_hotfix.py` (new), and `docs/V04_APKTOOL_HOTFIX.md`. Profile helper now uses precisely **one** `getJson()` catch-all region, initializes the stream reference to null before network start, and closes the response via `closeQuietly(InputStream)` after success or in the exception handler, before disconnecting HTTPS. No auth URL/permission/save or gameplay logic changed. New regression tests explicitly forbid overlapping/nested catch-all regions. Offline suite with correction: **30 passed**; Python compile, Node check and ZIP round-trip verified. Actual Windows APK rebuild remains unverified.
+
+**Next user action:** extract this ZIP over the existing Bridge-Test helper and replace the one smali source; the new output folder must differ from the previous partially created v0.4 output:
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v04_delta `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --v03 "C:\SAOMD-Standalone-v0.3-Delta" `
+  --output "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2"
+```
+
+Wait for full successful two-APK signing report, then run guarded v0.3->v0.4 upgrade `-PreflightOnly` with **new** `-Bundle "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2"`, `-V03Bundle "C:\SAOMD-Standalone-v0.3-Delta"`, and pinned ADB on 5595. Inspect before installing. Never use a new emulator, uninstall, or clear storage. Do not claim actual smali compilation succeeded until new Windows log confirms it.
