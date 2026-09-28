@@ -1,6 +1,29 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R4 one-ARM64 signed Windows BUILD verified; separate ACTUAL 5595 DEVICE PREFLIGHT R1 prepared — 2026-09-29 SGT
+
+USER has already posted actual Windows Node suite **9/9 PASS**, Python builder suite **6/6 PASS** and R4 `--review-only PASS`, then actual successful `--build-only` on the existing Windows project. ONE NEW signed ARM64 APK in `C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta\signed\split-01-aligned-debugSigned-aligned-debugSigned.apk` has SHA256 **`ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487`**, v1/v2/v3 verified, signer `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`, user report `C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta\standalone-v05b-r4-scene-probe.json`. User pasted COMPLETE JSON in chat. **NO APK installed yet.** Current installed 5595 v05a BASE prior pinned hash `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`; v045 inherited ARM64 expected hash `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`; must now reconfirm ACTUAL device bytes, no assumptions.
+
+Prepared standalone read-only preflight package **`SAOMD-v0.5b-R4-5595-Device-PreflightOnly-R1.zip`** (7,961 bytes, SHA256 **`7a8d01f76cdea58eb4a17be77712b3e2d0968477559891e0b4f143d5bd4310f4`**; THREE files):
+- `tools/Test-SAOMD-v05b-R4-PreflightOnly.ps1` (SHA256 **`88f566b23b4fd498d1d749468ca6e846b90186d18aed9014fdf23b919412f3e8`**)
+- `tests/test_v05b_r4_device_preflight_source.py`
+- `README-v05b-R4-PREFLIGHT-ONLY.txt`.
+
+Source test suite: **8/8 PASS when ZIP extracted into a completely EMPTY independent folder**, ZIP CRC and exact member bytes PASS. Windows PowerShell 5.1 runtime NOT locally available; **actual user device test PENDING**. The PS1 only accepts mandatory `-PreflightOnly`; has NO install/update option. Local: checks EXACT one signed v05a BASE, one v045 ARM64, one NEW R4 ARM64, exact three JSON report scopes/maps/lineage/8 inherited split count/zero writes, all three pinned hashes and signer via keytool. Device: requires already-connected `127.0.0.1:5595` only, ADB get-state/get-serialno, `pm path` nine unique splits, `dumpsys package` build555, read-only `adb pull` of ACTUALLY INSTALLED BASE and ARM64 into disposable WINDOWS temp, hash/cert byte-compare to **v05a BASE + v045 ARM64** predecessor. Reuses actual prior Windows-proven PS5.1 ADB-progress-stderr fix: `Start-Process -Wait -PassThru -NoNewWindow -RedirectStandardOutput/RedirectStandardError` and strict ExitCode/file check. Cleans temp. Does not access logs/tokens/app saves, install or push, silently connect/create other emulator, enable Scout, touch Supabase. If installed ARM64 already equals new R4 or unexpected digest, STOP, do not retry any installer.
+
+**NEXT USER STEP**: extract ZIP over `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test` and run exact read-only check:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-SAOMD-v05b-R4-PreflightOnly.ps1 `
+  -V05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" `
+  -V045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+  -R4 "C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta" `
+  -PreflightOnly
+```
+Expected final `PASS: v0.5b R4 PRE-FLIGHT ONLY on 127.0.0.1:5595. NO package update session exists.` User sends COMPLETE output. No new install script/permission yet. After FULL device PASS, design separate guarded one-ARM64 inherited package update only with user explicit authorization and fresh preflight, preserving v05a BASE, 8 other splits, game saves/Keystore. User eventually uses `SAOMD_SCENE` manual action markers to attribute 21 accessor calls from R4, not time-guessed scenes. Keep no backend changes/Scout off, old manual 952 account parked.
+
+
 ## v0.5b R4 USER WINDOWS Node 9/9 + actual ONE signed ARM64 build SUCCESS — 2026-09-29 05:50:56 SGT
 
 User posted full PowerShell output from `node --test tests/test_v05b_r4_scene_probe.test.cjs`: **9 tests, 9 PASS, 0 FAIL** (~83.3862ms), completing the prior six Python tests and `--review-only` PASS. User then executed SOURCE-ONLY `python -X utf8 -m tools.build_standalone_v05b_scene_probe --v05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" --v045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" --bundle "C:\SAOMD-Bridge-Build" --output "C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta" --build-only`. Actual Windows pinned preflight PASS; uber-apk-signer v1.3.0 processed ONE ARM64 APK with 0 errors, zipalign and signature [v1,v2,v3] PASS, cert SHA256 **`1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`**; signed R4 ARM64 APK SHA256 **`ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487`**. Original signed installed target baseline as verified by builder: v05a BASE SHA **`9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`**, v045 ARM64 SHA **`b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`** (the builder verified local source files only, not actual currently installed device). New source agent embedded SHA **`ca64d0c16bc8ae427d4d88a1a5ebc9a50ea9045060e0b6f52f3f7f2ab9849e5e`**, unchanged original native `.so` SHA **`71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952`**, Gadget SHA `c87c53efc10a9b6f2f4259b7b962d403cac729d6ee6f6a83f679489f92671a3a`. Build report JSON `version:"0.5b-r4"`, build555, target 5595, inherit-existing mode, replace split01 only/eight inherited, `device_verified:false`, `native_save_modified:false`, `global_roster_modified:false`, `backend_write_endpoints_called:false`, `scout_enabled:false`, `charged_draws_enabled:false`, and final line **`PASS: ONE signed R4 ARM64 source-observer build. NO APK INSTALLED; request separate device preflight.`** Installed game remains working v05a BASE + old v045 ARM64 until a separately authorized guarded inherited one-ARM64 update.
