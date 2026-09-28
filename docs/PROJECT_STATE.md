@@ -14,6 +14,24 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.2 synchronous-onLeave one-ARM64 Windows build verified — 2026-09-28 23:06 SGT
+
+User built using source overlay `tools.build_standalone_v042_return_probe`, previous signed v0.4 baseline `C:\SAOMD-Standalone-v0.4-Profile-Delta-r2`, previous signed and installed v0.4.1 `C:\SAOMD-v0.4.1-LateRoster-Delta`, diagnostic bundle `C:\SAOMD-Bridge-Build`, output **`C:\SAOMD-v0.4.2-Return-Delta`**. Windows uapksigner v1.3.0 reported **one signed APK, zero errors**; v1/v2/v3 zipalign/signature verified. The actual newly signed ARM64 APK `signed\split-01-aligned-debugSigned-aligned-debugSigned.apk` SHA256 is **`4be39ed2336e4d6781169eaa04d3f895bb382ba4b0218d9710af090217831cd0`**. Known installed v0.4 base hash `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`; known previous v0.4.1 ARM64 hash `0de25ef973fbbbee2bc7cba4636e2729458ebe4707b148e3218887175d10d544`; signing certificate SHA256 stays `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`. Game library/Gadget unchanged, new agent SHA256 `8348eef18b159668de3d007609b03575a31bb0f343821048e1e3c96f220730b0`. Java profile remains v0.4 and hosted owned-account inventory should still contain exactly starter Kirito, master11001. This is an observe-only synchronous-onLeave reference sampling patch; the native offline roster has not been overwritten.
+
+**CURRENT STATUS:** Windows build ONLY successful; Android v0.4.2 install/device verification is still pending. User instructed to run `-PreflightOnly` with:
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v042-On5595.ps1 `
+ -Bundle "C:\SAOMD-v0.4.2-Return-Delta" `
+ -V04Bundle "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+ -V041Bundle "C:\SAOMD-v0.4.1-LateRoster-Delta" `
+ -Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe" `
+ -PreflightOnly
+```
+
+Inspect entire output. If exact local signing/hashes and **actually installed 5595 v0.4 base + v0.4.1 ARM64** hashes pass, separately instruct the user to rerun without `-PreflightOnly` for one ARM64 inherit-existing update. No uninstall, no Clear Storage, no fresh emulator, and no Scout. Once update commit Success, clear logcat, launch normally, enter Town, wait up to 120 seconds, collect `SAOMD_AUTOSTART`, `SAOMD_IDENTITY`, `SAOMD_PROFILE`, and identify `native-return`/synchronous roster status. Failures are diagnostic; do not claim native owned-only roster exists until verified.
+
 ## v0.4.1 Android late-roster capture: transient API reference diagnosis — 2026-09-28 22:48–22:50 SGT
 
 User confirmed **Town visually loads normally** on existing `127.0.0.1:5595` following in-place single-ARM64 v0.4.1 diagnostic update. Uploaded full 32-line `SAOMD-v0.4.1-LateRoster-Test.log` (conversation file reference `turn393file0`). It proves actual startup: Java loader v0.4, autonomous Frida script version **0.4.1**, Gadget loaded, health and manifest HTTP200, persisted installation credential reused, `enrollment-confirmed-existing`, `authenticated-me-ok`, **`server-state-read-only-ok inventoryCount=1`**, and backend UUID match. Native late-roster observer attached with configured 120 seconds / 12 max candidates. Hook at `libcocos2dcpp.so +0xdce210` counted **22,600 factory returns in 120 seconds**, but deduplicated all to **one** GameApi pointer. Its first delayed attempt at tick2 reported `native-roster-state-change state=api-unavailable`, and it stayed `api-unavailable` across 15/30/45/.../120 second samples. Final `native-roster-incomplete` included `noNativeChanges:true`. This does **NOT** prove local roster empty/deleted, because Town works and the v0.4.1 script captured a pointer transiently in onLeave, then only re-dereferenced it one second later; also, `readable(api,0x628)` was an overbroad contiguous-memory precondition before inspecting vector+0xe0.
