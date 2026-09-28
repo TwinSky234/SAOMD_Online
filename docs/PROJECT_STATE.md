@@ -1,6 +1,22 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R3 Windows Node missing dependency ZIP packaging HOTFIX — 2026-09-29 SGT
+
+USER extracted initial source-only `SAOMD-v0.5b-ReadOnly-Owned-UI-Projection-R3.zip` and ran `node --test tests/test_registered_owned_ui_projection.test.mjs` under **Node v24.15.0**. It stopped before test execution at **ERR_MODULE_NOT_FOUND** because `client/registered_owned_ui_projection.mjs` imports sibling `client/registered_owned_roster_policy.mjs` which was already on the GitHub branch but NOT INCLUDED in original FOUR-member downloadable R3 ZIP. This was a release-packaging oversight; no tests actually ran on Windows, no installed APK/data/backend changes. Do not change source import path or bypass validation.
+
+Prepared complete replacement five-member ZIP **`SAOMD-v0.5b-ReadOnly-Owned-UI-Projection-SelfContained-R3.1.zip`**, **10,878 bytes**, SHA256 **`c0f02b10116900d5fa7c768df8ccee37ac0706f5c60ad051c26350e0fb2bd7c4`**. It includes exact current GitHub branch `client/registered_owned_roster_policy.mjs` verified BYTE-EXACT by Git blob SHA **`90a0fb5a08845aa63ed02d843b392e7125113ad6`**, unchanged R3 `client/registered_owned_ui_projection.mjs` and unchanged synthetic regression `tests/test_registered_owned_ui_projection.test.mjs`, plus doc and updated README. ZIP CRC/member-byte roundtrip PASS. **Most importantly, extracted the ZIP into a BRAND NEW EMPTY test directory (only five files) and ran `node --check` on both client modules and `node --test tests/test_registered_owned_ui_projection.test.mjs` under Node v22.16.0: 13/13 PASS, 0 fail.** User's v24.15.0 runtime still needs one actual Windows rerun; no local v24 claim.
+
+**NEXT USER INSTRUCTION:** extract entire R3.1 ZIP over `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test` (overwrite original R3 source when prompted). Run:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+Test-Path .\client\registered_owned_roster_policy.mjs
+node --test tests/test_registered_owned_ui_projection.test.mjs
+```
+Expect `True`, then `# tests 13, # pass 13, # fail 0`. User sends full output. This source-only preview test does not require BlueStacks/ADB; keep proven v0.5a BASE + v0.4.5 native ARM64, original 5595, all nine splits, Keystore, Supabase Edge v16 unchanged. Do NOT re-run v0.5a installer, uninstall/clear data or enable Scout. Need later identify screen-specific safe native UI surface before live owned-only character display can be implemented.
+
+
+
 ## v0.5b USER R2 STATIC REPORT ANALYZED; OWNED UI PURE PROJECTION R3 COMMITTED + TESTED — 2026-09-29 SGT
 
 USER supplied actual user-generated `SAOMD-v05b-Focused-UI-Builders-R2.txt` (1,937 lines, SHA256 **`8bdcde4812fed91df906a74e86a7701c3ae26c476c3ae3ed72206fed96c91ce3`**) after successful R2 Windows static-only operation. Confirms pinned original ELF hash and +e0 accessor exact instructions, 21 direct executable reader sites, 13 expanded candidates, helper bodies. **NEW finding:** `0xCB060C` provably makes a SHALLOW separate copy of the original pointer vector: allocate `count*8`, memcpy 8-byte member pointers, no cloning/filtering/source-vector mutation. **NEW finding:** `0x13B75E0` fetches game-data table rows and implements a comparison predicate; account ownership NOT established. `0x13B709C` builds separate 32-bit `x19+0x808..0x818` values after predicate. `0x13B8930` and `0x13BA120` iterate character data and construct UI-like objects via `0x13B8BD0`, but NONE yet attributed to a specific Town/Party/Member Selection scene. Protected getter target names alone cannot classify field: char+0x18 master, char+0x290 unverified. Hardcoded Kirito gate `0xE91590` not general owned roster. User has already explicitly confirmed post-v05a **Town, Party, Member Selection DISPLAY NORMALLY**; real 05:05 PID8242 `SAOMD_PROFILE owned-profile-verified inventoryCount=1 partyCount=1 native-save-unchanged`. This completes v05a smoke, NOT v05b UI filtering.
