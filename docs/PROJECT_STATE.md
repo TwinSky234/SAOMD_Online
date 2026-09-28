@@ -1,5 +1,24 @@
 # SAOMD Project State / Handoff
 
+
+## v0.5a Windows first-build source-guard diagnostic and r2 hotfix — 2026-09-29 SGT
+
+USER ran the original v0.5a source overlay builder on Windows, and it stopped **before smali compilation/signing/install** in `patch_decoded` at line80: `ValueError: Unexpected original v0.4 profile smali; refusing to patch`. This means the narrow source-text validation did not match Apktool-disassembled signed v0.4, NOT that the signed baseline SHA or signer check failed; latter were passed earlier in the build. Working BlueStacks 5595 is untouched. Suspected cause: Apktool can re-emit the signed large DEX's original `const-string` success log as equivalent `const-string/jumbo`, whereas the source-only fixture used pre-hotfix v0.4 text and original patcher checked exact plain opcode.
+
+Delivered **source-only 3-member hotfix ZIP** `SAOMD-v0.5a-Source-Guard-Hotfix-r2.zip`, **7,404 bytes**, SHA256 `a4a4c681a17969327e9f00bb73cf7df122e8faf9fd0f8674d5fbd005d298897a`. Its files are replacement `tools/build_standalone_v05a_owned_profile.py`, updated `tests/test_standalone_v05a_owned_profile.py`, and `README-v05a-r2.txt`; overlay/extract into existing Bridge-Test, overwriting only these two matching code/test paths. Patch accepts exactly one of semantically equivalent plain/jumbo success-log instructions but still requires unique private getJson, /me and /player-state URLs, readOnlySync, success-tail direct goto, no preexisting injection, pinned signed v04 base/v045 ARM64 digest+cert, original verifier, and no install. On future mismatch, it prints only non-sensitive check counts (no bearer/UUID/profile). Local isolated source regression tests **8/8 PASS**, actual v04 catchall-hotfixed-source patch smoke test PASS in both plain and simulated jumbo forms; ZIP CRC/member-bytes PASS. Windows real decoded smali compilation/signing/device test **NOT YET VERIFIED**. Do not overclaim the root cause until the user's r2 output confirms it.
+
+Next user command after extracting r2 (first failed builder created old output directory, so use NEW `-r2` output):
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v05a_owned_profile `
+ --bundle "C:\SAOMD-Bridge-Build" `
+ --v04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+ --v045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+ --output "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r2"
+```
+Get COMPLETE Windows output/report or just `non-sensitive checks` if it stops again. Do not bypass source-guard, no APK install/ADB until distinct guarded `-PreflightOnly` has passed and another explicit installation approval. Active Edge v16 and original Android v0.4.5 unchanged.
+
+
 ## v0.5a BASE-only Android owned-profile SOURCE overlay READY; Windows build is next (2026-09-29 SGT)
 
 Prepared source-only five-file user ZIP `SAOMD-v0.5a-ReadOnly-OwnedProfile-BASE-Source-Overlay.zip`, **13,795 bytes**, SHA256 `3feee24f849f0fdb16f41319e0fab7c05e6a0dc0fd85e24d3372c124b7ec52ea`; CRC and member-byte roundtrip PASS, local **6/6 Python source/patch tests PASS**, builder `py_compile`+CLI help PASS. **NOT** a signed APK, Windows smali compilation and real device testing have NOT occurred. Full product/build handoff `docs/STANDALONE_V05A_BASE_ONLY_HANDOFF.md`, commit `6f35cea361c8beaa9063240f1d1042f41e182dbb`.
