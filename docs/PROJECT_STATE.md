@@ -1,6 +1,25 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R4 GUARDRAILED ARM64 INSTALL USER-SUPPLIED COMPLETE SUCCESS — 2026-09-29 SGT
+
+USER explicitly authorized changing **only ARM64 split-01** on original BlueStacks **127.0.0.1:5595**. User ran `tools/Install-SAOMD-v05b-R4-ARM64-Guarded.ps1 -Apply` and entered exact interactive phrase `INSTALL SAOMD V05B R4 ARM64 ON 5595`. Actual Windows output:
+```
+PASS: all R4 JSON fields individually validated (strict exact values and flags).
+PASS: pinned local v0.5a BASE, prior v0.4.5 ARM64 and NEW R4 ARM64 APK hashes, reports and certificate.
+PASS: exact already-connected 5595 installed package, versionCode555 and nine split APK paths.
+PASS: read-only pull of installed BASE completed.
+PASS: read-only pull of installed ARM64 completed.
+PASS: actual installed BASE and ARM64 byte-equal the signed v0.5a + v0.4.5 baseline and match signer.
+PASS: v0.5b R4 PRE-FLIGHT ONLY on 127.0.0.1:5595. NO package update session exists.
+PASS: ADB confirmed one inherited ARM64-only package update succeeded.
+PASS: post-install BASE remains exact v0.5a SHA + cert; ARM64 is exact new R4 SHA + cert.
+PASS: package build555, exactly nine same-named splits retained on pinned 5595.
+STOP: do not rerun updater. Open existing game and collect scene-labelled R4 logs separately.
+```
+R4 native accessor observer is now **ACTUALLY INSTALLED** on target 5595, with unchanged v0.5a BASE SHA256 `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`, NEW installed R4 ARM64 SHA256 `ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487`, same signer SHA256 `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`, same nine split names, build555. This is not evidence scene observer actually ran or altered UI; real gameplay and tagged Logcat are NEXT. NO further install. Existing app package state preserved by partial install but user should verify Town/Party/Member Selection launch/display and observer logs to confirm runtime. R4 source `client/standalone_boot_v05b_scene_calls.js` emits `SAOMD_R4` event JSON via `__android_log_write` on script init, trace start, 750ms sample windows separated by 2200ms gaps and auto-detach at 50 windows or 150s. Pin manual factual scene markers `tools/Mark-SAOMD-v05b-Scene.ps1 -Scene Town|Party|MemberSelection|TownReturn` via `adb -s 127.0.0.1:5595 shell log -t SAOMD_SCENE "v0.5b-r4 scene=<SCENE>"` immediately AFTER actual visible transition. Capture full Android Logcat `-v threadtime -T 1 -s SAOMD_R4:I SAOMD_SCENE:I '*:S'` BEFORE OPENING game to one timestamped TXT/log (PowerShell Tee-Object); use separate second PS for manually triggered marks, without guessing timing; complete circuit inside bounded 150 sec and leave 10s per scene when feasible. If no `trace-started`, inspect `script-init` or `trace-unavailable`, don't reinstall and send log. Keep source R3.1 dynamic-owned pure preview distinct from installed R4 diagnostic; owned-only native UI, Scout, backend inventory sync & ranking are NOT installed.
+
+
 ## v0.5b R4 USER Windows GUARDED REVIEW ONLY: 9/9 PASS and fresh actual 5595 PRE-FLIGHT PASS — 2026-09-29 SGT
 
 USER extracted `SAOMD-v0.5b-R4-5595-Guarded-ARM64-Review-R1.zip` and executed `python -X utf8 -m unittest discover -s tests -p "test_v05b_r4_guarded_installer_source.py" -v`: **Ran 9 tests in 0.002s, OK**. Then executed dedicated `tools/Install-SAOMD-v05b-R4-ARM64-Guarded.ps1` with `-ReviewOnly` and correct V05a, V045 and R4 local artifact root directories. ACTUAL user output:
