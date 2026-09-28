@@ -1,5 +1,14 @@
 # SAOMD Project State / Handoff
 
+## R4.1 ACTUAL 5595 READ-ONLY PREFLIGHT PASSED — 2026-09-29 07:26 SGT
+
+User supplied complete successful preflight output: installed BASE pulled (4,000,351 bytes), installed ARM64 pulled (48,538,204 bytes), actual 5595 build555/nine distinct APK paths verified, installed v0.5a BASE SHA 9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b and R4 ARM64 SHA ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487 matched. Local new R4.1 ARM64 SHA ab8015398187066750a881a10efcc376d6c142c7144c43dbd8d22c40ca7d8e60 matched. Final explicit READ-ONLY completion; nothing installed.
+
+Windows source tests, local signed-baseline review, signed R4.1 build and actual device preflight have now passed. R4.1 remains NOT INSTALLED. NEXT: obtain explicit new user authorization to replace only ARM64 split01 on 127.0.0.1:5595, inheriting existing BASE plus seven other splits and preserving app data. This successful read-only output is not installation authorization. Prior R4 permission does not authorize R4.1. Explain this separate approval gate comes from the project handoff.
+
+After user agrees, prepare/provide guarded R4.1 installation with fresh preflight immediately before ONE inherited update, exact candidate hash, same package, post-install BASE/new ARM64 hashes/build555/nine splits checks, and no automatic retry on uncertainty. Do not reuse old R4 installer unchanged. No uninstall, data clear, backend or Scout changes. Runtime scene capture follows only after installation success.
+
+
 ## R4.1 USER WINDOWS SIGNED BUILD PASSED — 2026-09-29 07:24 SGT
 
 User supplied successful signer summary (1 APK, zero errors, 1.00 seconds) and full R4.1 build report. New ARM64 SHA256 **ab8015398187066750a881a10efcc376d6c142c7144c43dbd8d22c40ca7d8e60**, signer **1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953**, embedded source **3bd6fabd72c96e533c0ef669b1cdb4e74b266a6e971333f713e8cf3f32ba751f**. Version0.5b-r41/build555/target5595/replace01/inherit8; original native/Gadget hashes preserved. All no-write flags false; device_verified=false. Actual APK bytes are on user's PC; report is user-supplied evidence, not an independent remote device check.
