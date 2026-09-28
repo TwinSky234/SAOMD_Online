@@ -1,6 +1,26 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R4 USER Windows 6/6 Python + local review-only PASS; Node result outstanding — 2026-09-29 SGT
+
+USER extracted `SAOMD-v0.5b-R4-Event-Labelled-Scene-Observer-SOURCE-R1.zip` into actual existing Bridge-Test and supplied Windows PowerShell output. `python -X utf8 -m unittest discover -s tests -p "test_standalone_v05b_r4_builder.py" -v`: all SIX named tests PASS, in 0.058s. `python -X utf8 -m tools.build_standalone_v05b_scene_probe --v05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" --v045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" --bundle "C:\SAOMD-Bridge-Build" --review-only`: **PASS** agent syntax/source guard, exact signed v05a BASE + old v045 ARM64, original game/Gadget assets and signing certificate; agent SHA256 `ca64d0c16bc8ae427d4d88a1a5ebc9a50ea9045060e0b6f52f3f7f2ab9849e5e`; explicit `PASS: REVIEW ONLY. No APK signed, no device/ADB/game/backend write.` **User did not include the separate nine-test Node output**, so do NOT mark that suite user-Windows-PASS. Local isolated Node 9/9 passed during source package preparation, but user runtime needs confirmation.
+
+**NEXT SAFE STEP:** enforce Node suite PASS before SOURCE BUILD ONLY; avoid one more unnecessary review-only repeat. User PowerShell:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+node --test tests/test_v05b_r4_scene_probe.test.cjs
+if ($LASTEXITCODE -ne 0) { throw "R4 Node tests failed. Build cancelled." }
+python -X utf8 -m tools.build_standalone_v05b_scene_probe `
+  --v05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" `
+  --v045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --output "C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta" `
+  --build-only
+```
+Output directory MUST NOT already exist (builder refuses overwrites). The build performs pinned source+asset preflight again, stages and SIGNS **one ARM64 split only**, verifies cert/full non-script payload byte preservation and emits `standalone-v05b-r4-scene-probe.json` with new signed ARM64 SHA; **NO ADB or installation**. User to supply full Node and Windows Java signer/build output + JSON before next separate *actual-device, installed-v05a-baseline read-only -PreflightOnly* script. No `-Apply` installer for R4 exists or approved. Never use old v05a installer again, uninstall/clear storage or change 5595 other splits/Keystore. Keep Scout OFF, Edge v16 and old legacy manual account parked.
+
+
+
 ## v0.5b R4 BOUNDED SCENE-READER OBSERVER SOURCE R1 READY; clean extracted tests PASS — 2026-09-29 SGT
 
 After USER Windows Node v24.15.0 self-contained R3.1 preview **13/13 PASS**, prepared follow-up source overlay **`SAOMD-v0.5b-R4-Event-Labelled-Scene-Observer-SOURCE-R1.zip`**, **17,326 bytes**, SHA256 **`5a5e4fc50687336861c833b0ffa6e93c387333f435d86dd04b61dd1bd45eca02`**; seven files: `client/standalone_boot_v05b_scene_calls.js`, `tools/build_standalone_v05b_scene_probe.py`, `tools/Mark-SAOMD-v05b-Scene.ps1`, `tests/test_v05b_r4_scene_probe.test.cjs`, `tests/test_standalone_v05b_r4_builder.py`, `docs/V05B_R4_EVENT_LABELLED_NATIVE_SOURCE.md`, `README-v05b-R4.txt`. ZIP CRC/byte equality verified and entire 7-member ZIP clean-extracted into a separate directory: Node syntax and **9/9 mocked Frida tests PASS**, Python compile and **6/6 Python source/synthetic ZIP tests PASS**, builder `--help` PASS. No actual Windows predecessor review/build or emulator install yet.
