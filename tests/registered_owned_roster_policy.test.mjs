@@ -77,3 +77,21 @@ test('unowned favourite rejected and no fallback from DummyDriver is used',()=>{
   const s=server();s.favorite_character_id=36011;
   assert.throws(()=>previewRegisteredOwnedRoster(s,local(),opts()),/Favourite is not owned/);
 });
+
+test('starter Kirito is not locked into party or favourite after another owned character arrives',()=>{
+  const s=server();
+  // Backend now legitimately owns both starter Kirito and another earned member.
+  s.inventory.push({character_id:12001,backend_owned_id:68997,
+    name:'Another owned member',rarity:2,sprite_image:'owned_12001',level:7,copies:1});
+  s.party=[{slot:1,character_id:12001,backend_owned_id:68997}];
+  s.favorite_character_id=12001;
+  const p=previewRegisteredOwnedRoster(s,local(),opts());
+  assert.equal(p.backendOwnedCount,2);
+  assert.deepEqual(p.party,[{slot:1,character_id:12001,backend_owned_id:68997,local_owned_id:72}]);
+  assert.equal(p.favorite_character_id,12001);
+  assert.ok(p.mapped.some(m=>m.character_id===11001&&m.local_owned_id===71));
+  assert.ok(p.mapped.some(m=>m.character_id===12001&&m.local_owned_id===72&&m.desired_level===7));
+  assert.equal(p.ignoredUnownedLocalCount,1);
+  assert.equal(p.allOwnedMapped,true);
+  assert.equal(p.nativeMutationAllowed,false);
+});
