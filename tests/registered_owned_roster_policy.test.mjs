@@ -8,6 +8,7 @@ const server=()=>({
   version:1,build:555,scope:'registered-owned-profile',complete:true,
   player:{id:playerId,player_code:playerCode,display_name:'Adventurer',rank:1,
     rank_exp:0,diamonds:0},
+  formation_revision:1,
   favorite_character_id:11001,
   inventory:[{character_id:11001,backend_owned_id:68996,
     name:'Kirito',rarity:1,sprite_image:'1_kirito_11001',level:1,copies:1}],
@@ -32,6 +33,7 @@ test('one server-owned Kirito maps by master ID, never imports other offline ent
   assert.deepEqual(p.party,[{slot:1,character_id:11001,backend_owned_id:68996,local_owned_id:71}]);
   assert.equal(p.favorite_character_id,11001);
   assert.equal(p.player_rank,1);
+  assert.equal(p.formation_revision,1);
   assert.equal(p.allOwnedMapped,true);
   assert.equal(p.nativeMutationAllowed,false);
   assert.equal(p.backendMergeAllowed,false);
@@ -94,4 +96,9 @@ test('starter Kirito is not locked into party or favourite after another owned c
   assert.equal(p.ignoredUnownedLocalCount,1);
   assert.equal(p.allOwnedMapped,true);
   assert.equal(p.nativeMutationAllowed,false);
+});
+
+test('missing or unsafe formation version fails native preview closed',()=>{
+ assert.throws(()=>previewRegisteredOwnedRoster({...server(),formation_revision:undefined},local(),opts()),/formation revision/);
+ assert.throws(()=>previewRegisteredOwnedRoster({...server(),formation_revision:9007199254740991},local(),opts()),/formation revision/);
 });
