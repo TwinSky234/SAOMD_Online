@@ -14,6 +14,28 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## On-device schedule verification — 20057 first live window (2026-09-28 Singapore)
+
+Capture supplied: `scout-live-db-schedule-20260928-041844.jsonl` (56 valid JSONL events), using the v3.4.2 bridge.
+
+Confirmed in **two** separate Scout entries:
+- `scout-live-connected` reported `helperVersion: 3.4.2`, `historicalPlayableCount: 1`, 952 synced/server character rows, and wallet balance 200.
+- Backend-supplied live capability: source `20057`, backend ID `personal-standard-20057-normal-v1`, client ID `600025`, normal mode, 276-character personal fallback pool and recovered art `20057_scout_top_s.png`. This is **not** a claim of historical rate accuracy.
+- `scout-live-rotation.visibleCount: 1`; native Scout list was delivered twice with `count: 2` (Dream Stage `555001` plus scheduled `600025`).
+- `scout-preview-banner-file.available: true` and `scout-preview-banner-image-routed` logged for **both** 555001 and 600025, twice.
+- No recorded `script-error`, artwork route failure, device detachment or draw transaction in this capture. `native-scout-result-test` at startup is a codec/adapter self-test, **not** a charged draw.
+- Native data/image routing is **device-log confirmed**, but without an attached screenshot do not claim a human-verified on-screen image. New charged draw, journal replay and post-expiry disappearance also remain to be tested.
+
+Read-only Supabase verification at `2026-09-28 08:42:37 UTC`:
+- Row `historical_source_id=20057`, provenance `personal_standard_fallback`: `starts_at=2026-09-27 20:17:44+00` and `ends_at=2026-09-29 02:00:00+00`. In Singapore time: **28 Sep 04:17:44 to 29 Sep 10:00**, start-inclusive and end-exclusive.
+- SQL evaluated the row as `currently_released=true`; across 539 historical/fallback rows, exactly **one** was in its release window, while **538** still had a missing timestamp.
+- This agrees with the observed one historical capability plus permanent Dream Stage, and establishes the first positive database-driven on-device schedule/list/art-routing check. No date values were modified by the assistant.
+
+Immediate continuation:
+1. The user's scheduled 20057 is due to expire on **29 Sep 2026 at 10:00 Singapore time**. Reopen Scout after that time and confirm `historicalPlayableCount: 0`, `visibleCount: 0`, Dream Stage image routed and native list count 1. This is still an unverified future test.
+2. Test one single draw on an active banner and preserve the journal; verify wallet, draw history, result and replay semantics. Avoid silently conflating startup self-test with a real transaction.
+3. Begin standalone Android APK architecture work: identify which host Python responsibilities (authenticated API requests, capability/image routing, persistent journal, player/inventory sync, callback translation) need to move on-device. The current code tree contains build scripts but not the user's original complete local split-APK set. Keep the original install/save untouched, never bake personal backend tokens into a distributable APK, and do not declare arbitrary Android-phone support until a signed test build has passed actual device tests.
+
 ## Current continuation — v3.4.2 Supabase-authoritative Scout schedule (2026-09-28 Singapore)
 
 This supersedes the v3.4.0/v3.4.1 **runtime scheduling** instructions. The v3.4.1 UTF-8 fix remains included.
