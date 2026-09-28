@@ -1,6 +1,27 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R4 BOUNDED SCENE-READER OBSERVER SOURCE R1 READY; clean extracted tests PASS — 2026-09-29 SGT
+
+After USER Windows Node v24.15.0 self-contained R3.1 preview **13/13 PASS**, prepared follow-up source overlay **`SAOMD-v0.5b-R4-Event-Labelled-Scene-Observer-SOURCE-R1.zip`**, **17,326 bytes**, SHA256 **`5a5e4fc50687336861c833b0ffa6e93c387333f435d86dd04b61dd1bd45eca02`**; seven files: `client/standalone_boot_v05b_scene_calls.js`, `tools/build_standalone_v05b_scene_probe.py`, `tools/Mark-SAOMD-v05b-Scene.ps1`, `tests/test_v05b_r4_scene_probe.test.cjs`, `tests/test_standalone_v05b_r4_builder.py`, `docs/V05B_R4_EVENT_LABELLED_NATIVE_SOURCE.md`, `README-v05b-R4.txt`. ZIP CRC/byte equality verified and entire 7-member ZIP clean-extracted into a separate directory: Node syntax and **9/9 mocked Frida tests PASS**, Python compile and **6/6 Python source/synthetic ZIP tests PASS**, builder `--help` PASS. No actual Windows predecessor review/build or emulator install yet.
+
+The new Frida script is BOUNDED/read-only and checks exact module size 40330480, two accessor opcodes `0x91038000`/`0xD65F03C0` and all 21 direct BL targets to original GameApi character-vector accessor RVA `0xDDA7F0` BEFORE hooking ONLY that accessor. It counts caller return RVAs in 750ms windows/2200ms gap, max 50 independent windows and 2400 calls/window, auto-detaches by ~150s. Logs only aggregate counts/tag `SAOMD_R4`; screen attribution is manual via future PowerShell helper Android Logcat tag `SAOMD_SCENE` (must not assume fixed schedule). No tokens, character data, addresses or native pointer logs; no memory edits or global vector/Save/backend changes. Build-only helper verifies exact **installed-proven** new signed v05a BASE SHA256 `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`, old v045 ARM64 SHA256 `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`, cert `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`, full original native game SHA `71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952` and Gadget via existing helper, and stages/signs just one ARM64 split without touching device if later explicitly `--build-only` requested. Sources in ZIP are not yet committed individually; full package handoff also appended `docs/V05B_R4_EVENT_LABELLED_NATIVE_UI_GATE.md` (commit `a6adcf5062c97ed673ae8d68371b489b8c9799fa`).
+
+**NEXT USER STEP: OVERLAY ZIP onto EXISTING Bridge-Test (not an empty standalone project), then SOURCE TESTS AND READ-ONLY LOCAL ASSET REVIEW ONLY**:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+node --test tests/test_v05b_r4_scene_probe.test.cjs
+python -X utf8 -m unittest discover -s tests -p "test_standalone_v05b_r4_builder.py" -v
+python -X utf8 -m tools.build_standalone_v05b_scene_probe `
+  --v05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" `
+  --v045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --review-only
+```
+Expected Node9/Python6/local SHA/cert/asset checks PASS. Submit full output; STOP before `--build-only`, do not install any APK. `--review-only` uses two exact local signed APKs and existing helper modules used by user's prior v045 successful build; no ADB, no BlueStacks connection, no signing/output folder. Later separately BUILD only, inspect signer report/new SHA, then new actual installed v05a baseline -PreflightOnly before any explicitly approved one-ARM64 partial install. Original v05a user-verified Town/Party/Selector and owned-profile inventoryCount1 partyCount1 remain protected on 5595; Edge v16, Keystore, 9 splits, old legacy manual account and Scout OFF unchanged.
+
+
+
 ## v0.5b R3.1 SELF-CONTAINED PREVIEW: USER WINDOWS NODE v24.15.0 PASS — 2026-09-29 SGT
 
 USER extracted corrected five-file `SAOMD-v0.5b-ReadOnly-Owned-UI-Projection-SelfContained-R3.1.zip` over local Bridge-Test folder and supplied Windows PowerShell output. `Test-Path .\client\registered_owned_roster_policy.mjs` → **True**. Actual `node --test tests/test_registered_owned_ui_projection.test.mjs` on their earlier-reported Node **v24.15.0** yielded **13 tests, 13 PASS, 0 FAIL, 0 skipped, 87.1738 ms**. Passed all named cases: starter-only preview uses backend Kirito level1 not DummyDriver70; legitimately earned second character replaces Party leader and favourite without deleting Kirito ownership; favourite nullable; missing owned native master BLOCKS whole projection; wrong player receipt fails; incomplete snapshots fail; duplicate native/master and malformed server rows rejected; immutable preview/no native/backend writes or secret logging; 3-slot dynamic party; synthetic EXACT 952 DummyDriver local members → exactly 1 proposed server-owned Kirito, 951 excluded from preview WITHOUT deleting/modifying global native entries. This is the FIRST real user Windows Node PASS after R3 original ZIP packaging error; no APK/game/database changes. The current working installation is v0.5a signed BASE + inherited v0.4.5 ARM64, nine splits, target 127.0.0.1:5595, authenticated GET /v1/owned-profile verified on Android, Town/Party/Member Selection visually normal.
