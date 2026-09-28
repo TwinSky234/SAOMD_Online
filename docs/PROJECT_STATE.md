@@ -1,5 +1,14 @@
 # SAOMD Project State / Handoff
 
+## R4.1 WINDOWS LOCAL SIGNED-BASELINE REVIEW PASSED — 2026-09-29 07:23 SGT
+
+User supplied all three PASS lines from R4.1 --review-only: agent syntax/source guards, exact signed v0.5a BASE + R4 ARM64, original game/Gadget assets and signing certificate validated. New R4.1 source SHA256 **3bd6fabd72c96e533c0ef669b1cdb4e74b266a6e971333f713e8cf3f32ba751f**. No APK signed and no device/ADB/game/backend write. Earlier 13 Node + 6 Python Windows tests also passed.
+
+NEXT: build ONE signed R4.1 ARM64 locally with tools.build_standalone_v05b_r41_probe, using --v05a C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3, --r4 C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta, --bundle C:\SAOMD-Bridge-Build, --output C:\SAOMD-v0.5b-R41-Continuous-Observer-ARM64-Delta, --build-only. Output directory must be new; do not overwrite an existing build. Request complete build output/report to review actual APK SHA and certificate. Build command has no installer. No R4.1 APK build success or runtime success established yet.
+
+Installed baseline remains v0.5a BASE + R4 ARM64 on 5595. Fresh read-only actual-device preflight and separate explicit installation approval remain later steps. Do not reuse old R4 installer against new R4.1 APK, reinstall the base, or change backend/Scout/roster.
+
+
 ## R4.1 USER WINDOWS SOURCE CHECKS PASSED — 2026-09-29 07:21 SGT
 
 User supplied complete PowerShell results from existing Bridge-Test folder: Node syntax check returned successfully, Node observer suite **13/13 PASS, zero failures** (150.1624 ms), Python builder source/archive suite **6/6 PASS** (0.054 s). This confirms Windows source tests only; R4.1 signed-baseline review, APK build and actual Android runtime remain unverified. Installed v0.5a BASE + R4 ARM64 on 5595 unchanged.
