@@ -1,6 +1,25 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5a UI SMOKE USER PASS + v0.5b R1 21-SITE USER FILE ANALYZED; focused static R2 READY — 2026-09-29 SGT
+
+USER explicitly confirms Town, Party and Member Selection all **display normally** after installed v0.5a. Alongside on-device `SAOMD_PROFILE v0.5a owned-profile-verified inventoryCount=1 partyCount=1 native-save-unchanged`, signed BASE post-install hash/cert and retained v045 ARM64/nine splits, v0.5a authenticated profile AND visual UI regression are now **PASS**. Do not confuse this with yet-unimplemented native owned-only list filtering: DummyDriver generated 952 local objects still exist, registered backend owns only 1 starter Kirito level1.
+
+USER uploaded exact 858-line `SAOMD-v05b-UI-Vector-Readers.txt` (SHA256 `4cdeeb7fad115da23f1d5c41fae8392fdb04291ce0eef68a007e1895d8280eba`). This validates original build555 ELF hash, exact `GameApi +0xe0` vector accessor RVA `0xDDA7F0`, **21 direct executable BL sites**; does not establish scene ownership or show indirect/cached reads. IMPORTANT technical correction: R1 “master-getter” and “level-getter” labels are shared protected-value call-target names; actual field depends on pointer offset, e.g. `char+0x40` at `0xB58554` is NOT automatically master ID; `char+0x290` is NOT necessarily level. `0xE91590` and `0xE90DF0` relate to hardcoded Kirito search, not dynamic Party. v045 Party-B 71 getter returns at `0xE915B0` reflect the one 11001 match after 70 others, not 71 owned. Old MemberSelection sampled getter zero is inconclusive about UI vector/caching.
+
+Source-only follow-up `SAOMD-v0.5b-Focused-UI-Builder-Static-R2.zip` **19,913 bytes**, SHA256 `3c3e8328a357ee16a149745fbb53e9684cbebd2dfbe09559af77d2220fca854a`. It layers original unchanged helper source plus NEW `tools/trace_v05b_focused_ui_builders.py`; expands 13 selected candidates (including group `0x11218C0,0x11A7F04,0x11AA35C,0x11B4C40,0x11B8D88,0x11B9D94,0x13B709C,0x13B8930`) and helper bodies `0xCB060C`/`0x13B75E0` without hooking the live device. Local ZIP CRC/member-byte verification PASS; `py_compile` PASS; 15/15 isolated synthetic ELF/unit tests PASS. NOT YET executed on user's real pinned Windows static signed native file. Full evidence analysis and instructions `docs/V05B_VECTOR_READER_CORRELATION_RESULT.md` at commit `c9b306967cb31cef4b794f0a2c4d54de431cd1d1`.
+
+**NEXT USER COMMAND** after extracting R2 source ZIP into existing `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.trace_v05b_focused_ui_builders `
+  --apk "C:\SAOMD-v0.4.4-TownParty-Delta\signed\split-01-aligned-debugSigned-aligned-debugSigned.apk" `
+  --out "C:\Users\chio1\Downloads\SAOMD-v05b-Focused-UI-Builders-R2.txt"
+```
+Upload TXT. Uses old v044 APK only as same pinned original game ELF STATIC evidence: DO NOT INSTALL/DOWNGRADE. Stop if pinned hash/instruction fails. Current v05a installed 5595, original v045 inherited ARM64, Keystore/account and backend Edge v16 unchanged. No Scout/native changes/DB writes.
+
+
+
 ## v0.5b source-only static UI vector-reader investigation PACKAGE READY — 2026-09-29 SGT
 
 v0.5a Android runtime owned profile is ALREADY USER-PROVEN on original 5595 (05:05:44, inventoryCount1 partyCount1, native-save-unchanged; preceding v04 /me and player-state PASS). Distinguish this from original UI owned-only rendering, which is **not yet implemented or visually confirmed** after v05a. No second v05a install.
