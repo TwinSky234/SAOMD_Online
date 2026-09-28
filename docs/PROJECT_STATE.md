@@ -1,6 +1,13 @@
 # SAOMD Project State / Handoff
 
 
+## R4: actual first scene log — 2026-09-29 SGT
+
+User uploaded SAOMD-R4-Scene-20260929-065455.log. Actual installed observer process 9800 emitted script-init 06:55:23.679 and trace-started 06:55:23.684; validated original arm64 accessor RVA 0xDDA7F0 and all 21 direct caller instructions. Four user scene completion markers: Town 06:55:47.218; Party 06:55:57.119; MemberSelection 06:56:06.691; TownReturn 06:56:16.096. Captured windows 1–28: 27 zero, index14 06:56:03.120–03.872 registered exactly TWO calls, 0x11AA35C once and 0x11AC684 once (uncapped, unsuppressed). These two R2-candidate native routines fired during the Party-to-MemberSelection interval. Screen ownership and authoritative roster filtering still UNPROVEN; sampling covers 750ms of each ~2950ms cycle. No trace-finished in truncated user capture; Logcat buffer "beginning of crash" is not evidence of fatal stacktrace. No rerun of installer needed.
+
+Complete analysis in docs/V05B_R4_FIRST_REAL_SCENE_LOG_RESULT.md (commit 266a33f23a180bee8fbc8461f72bdc6b78ad6333). Next: user can recover Logcat-buffered continuation using adb -s 127.0.0.1:5595 logcat -d -v threadtime -s SAOMD_R4:I SAOMD_SCENE:I '*:S', writing output to new TXT; if available, examine windows 29–50 and trace-finished. Subsequent repeated Party/MemberSelection test should mark BEFORE tap as well as AFTER visible. Do not reinstall or modify backend/global native character vector. Existing R4 is only diagnostic; pure JS owned projection R3.1 is not connected to live game.
+
+
 ## v0.5b R4 GUARDRAILED ARM64 INSTALL USER-SUPPLIED COMPLETE SUCCESS — 2026-09-29 SGT
 
 USER explicitly authorized changing **only ARM64 split-01** on original BlueStacks **127.0.0.1:5595**. User ran `tools/Install-SAOMD-v05b-R4-ARM64-Guarded.ps1 -Apply` and entered exact interactive phrase `INSTALL SAOMD V05B R4 ARM64 ON 5595`. Actual Windows output:
