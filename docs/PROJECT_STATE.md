@@ -1,6 +1,14 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5a Guarded updater -ReviewOnly USER DEVICE PASS — 2026-09-29 SGT
+
+USER ran `tools/Install-SAOMD-v05a-Base-Guarded.ps1` using `-ReviewOnly` after extracting `SAOMD-v0.5a-5595-Guarded-BASE-Update-Review-R1.zip`. Exact Windows output shows it RE-RAN pinned R3 full read-only preflight successfully: local signed v05a BASE, signed v04 BASE and v045 ARM64 SHA+reports+cert; installed target `127.0.0.1:5595` package/build555/nine distinct paths; pull of installed BASE/ARM64; actual installed predecessors byte-match signer. Final message `PASS: REVIEW ONLY, ready for optional v0.5a BASE-only update. Nothing installed or pushed.` No APK update session or app/backend data mutation yet. This adds real Windows validation of -ReviewOnly updater mode; **-Apply path still not executed or device-verified**. 
+
+Optional next user-driven install, ONLY if user explicitly chooses to change installed game BASE: invoke exact same command with `-Apply` instead of `-ReviewOnly`. New script freshly reruns strict pinned preflight, then requires interactive exact typed phrase `INSTALL SAOMD V05A BASE ON 5595` before ONE `adb -s 127.0.0.1:5595 install-multiple -r -p com.bandainamcoent.saomdeu <new signed BASE>` to inherit existing eight splits; checks successful ADB result, nine installed splits, build555, NEW installed BASE SHA `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`, retained ARM64 SHA `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`, signer pin. Do not issue -Apply silently; user must make this explicit choice and type confirmation. After attempted installation error, STOP and inspect output; do not rerun blindly or uninstall/clear storage. After fully PASS successful installation, launch existing game, read only generic SAOMD_OWNED_PROFILE logs, manually verify Town/Party/Member Selection. Backend Edge v16, historical banners/charged draws and manual legacy account unchanged.
+
+
+
 ## v0.5a entire 5595 R3 installed-baseline PREFLIGHT PASSED; guarded one-BASE update review package READY (2026-09-29 SGT)
 
 USER returned complete Windows output from R3 `tools/Test-SAOMD-v05a-PreflightOnly.ps1`:
