@@ -14,6 +14,10 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.3 public content manifest confirmed from Windows
+
+User ran Invoke-RestMethod against saomd-bootstrap/manifest?build=555&channel=pilot and received schema 1, revision 0, required false, min_client_build 555, max_client_build null, total_download_bytes 0 and files []. Public read-only pilot manifest is therefore live and returns the expected empty initial revision. No game download UI test or player registration has yet been performed.
+
 ## v0.3 hosted preparation — 2026-09-28
 
 Supabase applied the additive schema migration as version 20260928115651, and deployed separate saomd-bootstrap Edge Function v1 (ACTIVE). A read-only database check showed the original one player was retained, with zero new registrations and zero published files. The new-registration feature stays off until client integration is tested. The content-manifest HTTP request still needs user-device confirmation. The source ZIP was regenerated and integrity-checked: SHA-256 f3ea4bfc30f2be8f1c68c619c5271c886ade81f33c7653aba03f57ff6aef7592. Six local contract tests passed, and the branch workflow includes these tests. The Android identity helper is source-only, not part of an installed APK. Next is identifying the original Link Start callback. Keep the existing test instances untouched.
