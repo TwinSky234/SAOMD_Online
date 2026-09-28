@@ -14,6 +14,17 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.2 successful installation on fresh BlueStacks 5595 (user report, 2026-09-28 Singapore)
+
+The user ran `tools/Install-Standalone-v02.ps1` against the fresh Pie64 instance `127.0.0.1:5595` and reported the terminal output `Install commit: Success` and `Standalone v0.2 installed successfully in fresh test instance 127.0.0.1:5595.` This is full split-set install success, **not yet autonomous execution or health success**. The working v3.4.2 bridge on 5575 and prior v0.1 installation on 5585 should remain untouched.
+
+Immediate next user test:
+1. On serial `127.0.0.1:5595`, `adb get-state`, then `adb logcat -c` **before launching**.
+2. Open the new SAOMD app normally using BlueStacks icon. Attempt Town, wait ~15–20 sec. Do not run `Connect-BridgeProbe.ps1` or manually attach Frida.
+3. Capture tagged log as UTF-8 via `adb -s 127.0.0.1:5595 logcat -d -v time -s 'SAOMD_AUTOSTART:V' '*:S' | Set-Content -Encoding UTF8 "$env:USERPROFILE\Downloads\SAOMD-Standalone-v0.2-startup.log"`, upload.
+4. Distinguish markers `java-loader-enter`, `gadget-load-ok`/`gadget-load-failed`, `script-init`, `native-library-observed`, `health-http-200` or probe failure. A `pm install-commit` success alone proves none of them.
+5. If no tagged marker, capture full unfiltered logcat for diagnostics and confirm whether Town loaded. Avoid credential exposure. If Java shows loaded but JS marker missing, investigate Gadget config/name/path before proceeding.
+
 ## v0.2 first actual Windows full build successful (2026-09-28 ~19:20 Singapore)
 
 User pasted complete PowerShell output of corrected v0.2 builder with binary-manifest hotfix. `Apktool 3.0.3` successfully decoded and rebuilt copied `split-00-aligned-debugSigned.apk`; Android binary manifest and resources were copied raw. Signed all nine APK splits with signer's v1/v2/v3 signature verification and zipalign verification, output under `C:\SAOMD-Standalone-Boot-v0.2-r2\signed\`. Signer summary: `Successfully processed 9 APKs and 0 errors in 72.89 seconds`. The JSON build report stated `scope=signed-standalone-v02-split-set`, `version=0.2.0`, `build=555`, `apk_count=9`, `autonomous_gadget_script=true`, `java_log_markers=true`, public health probe URL `https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api/health`, and `credential_provisioning=false`, `authenticated_backend_enabled=false`, `scout_enabled=false`, `charged_draws_enabled=false`, `on_device_verified=false`, `fresh_profile_required=true`. Full source user paste citation in this conversation `turn193file0`, lines ~160-398. **This is the first complete actual Windows v0.2 APK-build success, not an Android installation or runtime verification.**
