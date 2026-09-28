@@ -1,6 +1,20 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5a ACTUAL ON-DEVICE READ-ONLY OWNED PROFILE VERIFIED — 2026-09-29 05:05:44 SGT
+
+USER ran focused read-only `adb -s 127.0.0.1:5595 logcat -d -v time -s SAOMD_PROFILE:I "*:S" | Select-String "v0.5a|v0.4"` after guarded BASE-only v05a installation. This is actual installed emulator output, PID8242 on **2026-09-29**:
+```
+09-29 05:05:42.547 I/SAOMD_PROFILE( 8242): v0.4 authenticated-me-ok
+09-29 05:05:44.128 I/SAOMD_PROFILE( 8242): v0.4 server-state-read-only-ok inventoryCount=1
+09-29 05:05:44.129 I/SAOMD_PROFILE( 8242): v0.4 installation-to-backend-uuid-verified; native-save-unchanged
+09-29 05:05:44.414 I/SAOMD_PROFILE( 8242): v0.5a owned-profile-verified inventoryCount=1 partyCount=1 native-save-unchanged
+```
+Older PID6585 v0.4 entries at 02:58 from pre-update logcat buffer must not be mistaken for current run. Current PID8242 demonstrates real v05a new read-only authenticated `GET /v1/owned-profile` validated account ID/code/contract, backend-owned one-character inventory, one selected Party member, and count matches prior read-only v04 state. No native SAVE modification and no backend mutation/Scout/draw from v05a. **Device verification of this owned-profile contract is now PASS.** Installation SHA verification previously PASS for v05a BASE, inherited v045 ARM64, same cert, nine splits, build555.
+
+Remaining open check: user has NOT YET explicitly supplied visual yes/no for Town, Party and Member Selection after v05a install. Ask for those observations before marking whole game UI regression PASS. Current native DummyDriver's 952 generated local character objects are still NOT server-owned. No roster-hydration or native roster splice implemented. Next design stage after visual confirmation: plan a read-only safe, dynamic N-backend-owned native/UI character visibility from validated snapshot without touching 21 GameApi +0xe0 direct readers blindly, preserving last-valid authenticated snapshot, Party/favourite choices and exact master vs backend-owned vs local ID distinction. Keep current 5595, Edge v16, protected Keystore receipt, one-time Kirito Level1 starter not permanently forced into Party, original v045 ARM64, old manual 952 inventory parked. No installer reruns/uninstall/clear storage. Scout/charged draws still OFF.
+
+
 ## v0.5a GUARDED BASE-ONLY -Apply USER DEVICE INSTALL PASS; read-only runtime capture NEXT — 2026-09-29 SGT
 
 USER explicitly ran `tools/Install-SAOMD-v05a-Base-Guarded.ps1 -Apply` on existing `127.0.0.1:5595`, after already successful `-ReviewOnly`. Script re-ran full R3 preflight and printed PASS local pinned v05a signed BASE and old signed v04/v045 SHA/reports/cert, installed v045 nine paths and original installed BASE+ARM64 predecessor hashes. Prompted interactive phrase; USER typed exact `INSTALL SAOMD V05A BASE ON 5595`. ADB then reported `PASS: ADB reported one inherited BASE-only package update succeeded.` Post-install read-only checks printed **`PASS: installed BASE hash and signing certificate verified.`** and **`PASS: installed ARM64 hash and signing certificate verified.`**, finishing `PASS: v0.5a BASE installed on 5595, original ARM64 inherited, nine splits retained, versionCode555.` This is signed package installation verification, NOT yet evidence of v0.5a Android GET owned-profile success or Town/Party/Selector runtime. Do not run updater a second time, uninstall/clear/retarget other emulator. Pins: new installed BASE SHA256 `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`, old ARM64 SHA256 `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`, cert SHA256 `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`.
