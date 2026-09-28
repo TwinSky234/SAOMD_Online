@@ -14,6 +14,14 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.3 5595 installer PS5.1 preflight-count hotfix (2026-09-28)
+
+User invoked `tools/Upgrade-Standalone-v03-On5595.ps1` but it stopped at line 35 with `Expected ONLY split-00 and split-01.`. This occurred during **local JSON metadata checks BEFORE ADB connection**, so the working installed v0.2 on `5595` was NOT modified and both signed v0.3 delta APKs are still usable; no rebuild needed. The problem is an unsafe `$report.files.PSObject.Properties.Count` count of a PowerShell 5.1 ConvertFrom-Json PSCustomObject. A new corrected updater materializes named properties as a pipeline/array; also validates both report maps, checks all six expected old/new/baseline hashes explicitly, and adds `-PreflightOnly`.
+
+Deliverable: `SAOMD-v0.3-On5595-PowerShell51-Preflight-Hotfix.zip`, 5,734 bytes, SHA-256 `2ec76444f4b55058163ee2f75739f9734b1ca36f93cf9602262d9782e5c6145e`, containing only `tools/Upgrade-Standalone-v03-On5595.ps1` and `tests/test_v03_5595_psfix.py`; offline structural regression tests **5 passed** (not a native Windows runtime test). Unzip over existing Bridge-Test folder; no delta rebuild. GitHub instructions recorded in `docs/STANDALONE_V03_INPLACE_5595.md` commit `4ee14ab4701905439bf6de286fef7c683394eba5`.
+
+**NEXT:** ask user to run original updater command **plus** `-PreflightOnly` for safe local+on-device baseline matching. It pulls/compares only installed v0.2 base/ARM64 and exits before any APK push/package update. If passes, omit switch to perform the previously planned partial two-split inherit-existing in-place upgrade. Stop on mismatch; NEVER uninstall/clear data/create new emulator.
+
 ## v0.3 low-storage TWO-APK Windows build PASSED (2026-09-28 ~20:46 SGT)
 
 User ran `python -X utf8 -m tools.build_standalone_v03_delta --bundle "C:\SAOMD-Bridge-Build" --v02 "C:\SAOMD-Standalone-Boot-v0.2-r2" --output "C:\SAOMD-Standalone-v0.3-Delta"` successfully. Apktool 3.0.3 decoded and rebuilt original base smali, preserving raw manifest/resources. Signer processed exactly two APKs with **0 errors** in 1.39 s; both zipalign and v1/v2/v3 signature verification passed, with original v0.2-matching signing cert fingerprint `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`.
