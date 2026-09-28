@@ -1,6 +1,16 @@
 # SAOMD Project State / Handoff
 
 
+## R4 PRE-FLIGHT USER PASS + GUARDED ARM64-ONLY REVIEW SOURCE ZIP READY — 2026-09-29 SGT
+
+USER passed the ACTUAL exact R3 Windows read-only v05b R4 preflight on the installed existing 127.0.0.1:5595; seven PASS messages including complete R4 JSON individual validation, local SHA/cert/report/lineage, pinned actual package555/nine split paths, read-only pull of installed BASE and ARM64, actual signed v0.5a BASE `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b` and old inherited v0.4.5 ARM64 `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2` byte/cert verified. User's newly signed R4 ARM64 remains **NOT INSTALLED**, local SHA `ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487`/same signer already PASS. NO installation is approved by a read-only preflight log.
+
+Prepared new source ZIP `SAOMD-v0.5b-R4-5595-Guarded-ARM64-Review-R1.zip` (7,743 bytes, SHA256 `958fc87bbfd9bf306b992f47c3a829ce6b0fb32fa8d20cb8de9f302b00240167`), containing `tools/Install-SAOMD-v05b-R4-ARM64-Guarded.ps1` SHA `2f5aa8b9182fb73f89885a9a6f9ba466791605276aa7fa61db9d0277fa70f94a`, 9 static source-safety tests and README. ZIP CRC and exact member-byte roundtrip and clean extraction `9/9 Python static tests PASS`. Explicitly **no Windows PS5.1 or emulator test of NEW guard script yet**. `-ReviewOnly` never invokes APK install; it pins exact already proven R3 `Test-SAOMD-v05b-R4-PreflightOnly.ps1` SHA `ae3fb40f3711a342a09cdcf23d029c6912e38796b34a1d1b9cb6c0ffb8155b22` and reruns that exact real-device check. Later `-Apply` (not yet authorized) requires typed interactive `INSTALL SAOMD V05B R4 ARM64 ON 5595`, fresh preflight and ONE inherited ARM64-only `adb -s 127.0.0.1:5595 install-multiple -r -p com.bandainamcoent.saomdeu <NEW_SIGNED_SPLIT01>`, never BASE, with post-install installed SHA/cert/pinned serial/nine splits/versionCode555 read-only pulls and no automatic retries/rollbacks/uninstall/save/backend operations. Full implementation and only source-review command in `docs/V05B_R4_GUARDED_ARM64_UPDATE_REVIEW_R1.md` commit `e7a6c4189753289052ec6e6acf28e8cdb00e8605`.
+
+**NEXT USER SAFE CMD (NOT INSTALL):** unzip ONLY new guarded script/test/README over existing Bridge-Test, do not overwrite R3 preflight; `python -X utf8 -m unittest discover -s tests -p "test_v05b_r4_guarded_installer_source.py" -v`; if 9 pass, invoke `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Install-SAOMD-v05b-R4-ARM64-Guarded.ps1 -V05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" -V045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" -R4 "C:\SAOMD-v0.5b-R4-Scene-Observer-ARM64-Delta" -ReviewOnly`. Expect prior R3 device PASS messages and final `PASS: R4 GUARDED REVIEW ONLY. Fresh actual device baseline confirmed. ZERO APK installation commands run.` Send complete output and STOP. Request explicit approval later before any -Apply. No rerun of old v05a BASE installer. After future separately approved install, only R4 scene-labelled read-only observer logs are next; NOT actual native owned-only UI projection yet.
+
+
+
 ## v0.5b R4 ACTUAL USER WINDOWS 5595 PRE-FLIGHT PASSED — 2026-09-29 06:08 SGT
 
 USER successfully ran corrected R3 `tools/Test-SAOMD-v05b-R4-PreflightOnly.ps1 -PreflightOnly` on Windows and supplied COMPLETE PowerShell log (no errors):
