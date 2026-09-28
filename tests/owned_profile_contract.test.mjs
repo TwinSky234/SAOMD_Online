@@ -4,7 +4,7 @@ import {mayMergeOfflineRoster, ownedProfileFromRows} from '../supabase/functions
 
 const starter=()=>({player_id:'5f81231a-1111-4444-8888-822248423537',
   player_code:'SAO-0A3A7E7FB70EE041F5A9',display_name:'Adventurer',
-  diamonds:0,player_rank:1,rank_exp:0,favorite_character_id:11001,
+  diamonds:0,player_rank:1,rank_exp:0,favorite_character_id:11001,formation_revision:1,
   character_id:11001,native_id:68996,level:1,copies:1,
   character_name:'Kirito',rarity:1,sprite_image:'1_kirito_11001',party_slot:1});
 
@@ -14,6 +14,7 @@ test('starter is rank 1, one owned Kirito and matching party leader',()=>{
  assert.equal(output.inventory.length,1);assert.equal(output.inventory[0].character_id,11001);
  assert.deepEqual(output.party,[{slot:1,character_id:11001,backend_owned_id:68996}]);
  assert.equal(output.complete,true);assert.equal(output.player.diamonds,0);
+ assert.equal(output.formation_revision,1);
  assert.equal(output.id_namespace,'backend-owned-ids-not-native-save-ids');
  assert.ok(!JSON.stringify(output).includes('token'));
 });
@@ -58,4 +59,10 @@ test('player may replace starter Kirito in slot 1 and choose another owned favou
  assert.ok(p.inventory.some(i=>i.character_id===11001&&i.level===1));
  assert.ok(p.inventory.some(i=>i.character_id===12001&&i.level===7));
  assert.equal(p.complete,true);
+});
+
+test('formed snapshot must have a consistent safe revision across joined rows',()=>{
+ assert.throws(()=>ownedProfileFromRows([{...starter(),formation_revision:0}]),/formation revision/);
+ assert.throws(()=>ownedProfileFromRows([starter(),{...starter(),character_id:12001,native_id:68997,
+  character_name:'Another',sprite_image:'owned_12001',party_slot:2,formation_revision:2}]),/Inconsistent/);
 });
