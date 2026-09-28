@@ -14,6 +14,25 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.5 Windows builder reports ONE read-only ARM64 APK; preflight pending — 2026-09-29 SGT
+
+User extracted v0.4.5 source overlay and ran previously provided `python -X utf8 -m tools.build_standalone_v045_spaced_reader` with lineage through v0.4.4, producing `C:\SAOMD-v0.4.5-PhaseBurst-Delta`. Only the **tail** of Windows output was pasted: report fields confirm `java_profile_version_remains:0.4.0`, `native_probe:read-only spaced 650ms Town/Party getter-caller samples, eight independent caps`, `credential_embedded:false`, `scout_enabled:false`, `charged_draws_enabled:false`, `device_verified:false`, `no_uninstall_no_clear_data:true`; builder printed **`Built ONE read-only v0.4.5 ARM64 APK. Request guarded -PreflightOnly BEFORE installation.`** The actual signed v045 SHA256 and signing program's one-APK zero-error line were not present in pasted excerpt and should not be invented or marked as independently verified.
+
+**NEXT ACTION ALREADY DELIVERED — PRELIGHT ONLY**, existing `127.0.0.1:5595`, SAOMD closed:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v045-On5595.ps1 `
+ -Bundle "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+ -V04Bundle "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+ -V044Bundle "C:\SAOMD-v0.4.4-TownParty-Delta" `
+ -Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe" `
+ -PreflightOnly
+```
+
+The updater validates local signed v0.4/v0.4.4/v0.4.5 hashes and certificate, then pulls ACTUALLY INSTALLED v0.4 base (SHA256 `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`) and v0.4.4 ARM64 (SHA256 `55a15c29c430395a81535c553a930c30ef0445a4535bfe6b2074fd88887bce03`) to verify before ANY installation. Ask user for full PASS/error output and separately instruct without `-PreflightOnly` only if it passes. If any mismatch, STOP and do not bypass/uninstall/clear data/new instance or touch 5575/5585. User still has not expressly answered whether all prior v044 Town/Party/MemberSelection screens remained normal; request that confirmation when collecting next results.
+
+Once a subsequent inherited single ARM64 install succeeds, clear LOGCAT ONLY before SAOMD launch and perform v045 phase-spaced Town to ~40sec, Party to ~65sec, one member selector (NO save) to ~90sec, Town to ~125sec, capture `SAOMD-v0.4.5-PhaseBurst-Test.log` with tags `SAOMD_AUTOSTART:V`, `SAOMD_IDENTITY:V`, `SAOMD_PROFILE:V`. v0.5 server-owned visibility remains NOT implemented; new backend owns only Kirito11001 character-level1/rank1, native generated 952/71/70 remains separate. Never merge/charge Scout or delete native 951.
+
 ## v0.4.4 live reader trace hits first-window 20,000 cap; v0.4.5 SOURCE overlay READY — 2026-09-29 ~02:41 SGT
 
 User uploaded complete `SAOMD-v0.4.4-TownParty-Trace.log` (file ref `turn451file0`, 28 lines) after v0.4.4 Android one-ARM64 update on existing BlueStacks **5595**. Native script `v0.4.4` executed; v0.4 Java authenticated same installation, manifest/health HTTP200, `inventoryCount=1`. Native generated DummyDriver vector again complete at **952** on sample17, unique Kirito master11001 at local generated ID**71**, local generated level**70** (new backend level1; preserve distinct namespaces). v0.4.4 read-only native getter trace started at 02:41:15.330 but hit **20,000 globally capped getter returns by FIRST ten-second window at 02:41:25.338**, 14,850 positive non11001 results / 5,150 zeros or undecodable / 0 returned Kirito11001, 25 callsite groups but 14,818 reads were collapsed under `additional-callsites` (MAX_SITES=24). End `reason:bounded-read-cap`, getter hook detached, `noNativeChanges:true`, `serverOwnedRosterApplied:false`. This does NOT cover Party or MemberSelection reliably and zero observed Kirito returns does not mean cached/direct references absent. Do NOT delete/free/filter the 951 native character objects or assume any Party behavior from this incomplete capture. User has not separately confirmed ALL v0.4.4 Town/Party/selector UI screens in text; ask if needed.
