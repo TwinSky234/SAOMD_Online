@@ -1,5 +1,14 @@
 # SAOMD Project State / Handoff
 
+## USER AUTHORIZED ONE R4.1 ARM64 UPDATE ON 5595 — 2026-09-29 07:27 SGT
+
+User replied **yes** to the explicit question approving replacement of ONLY ARM64 split on emulator5595 while preserving the other eight APKs and app data. This authorization applies to the exact signed R4.1 candidate SHA ab8015398187066750a881a10efcc376d6c142c7144c43dbd8d22c40ca7d8e60.
+
+Prepared self-contained PowerShell block at docs/V05B_R41_AUTHORIZED_UPDATE.md. It rechecks local candidate, copies it into a unique local temporary directory and rechecks that copy, verifies fresh actual5595/build555/nine unique split names and exact current installed v05a BASE + R4 ARM64 bytes, then executes ONE inherited ARM64 update. Postcheck re-queries paths, compares nine split names, verifies unchanged BASE and exact new R4.1 ARM64 hashes. Exact byte equality covers pinned signing identity. No automatic retry/rollback/uninstall/data clear; temporary local APK copies removed afterward. No separate extra confirmation required: user already explicitly approved. PowerShell block reviewed against prior successful commands; not executed in this environment.
+
+NEXT: user runs provided block once and sends complete output. Installation success is NOT yet established. If failure/uncertainty, STOP and inspect outcome before further action. Only after verified postcheck should actual scene capture start. Backend/Scout/native roster projection unchanged.
+
+
 ## R4.1 ACTUAL 5595 READ-ONLY PREFLIGHT PASSED — 2026-09-29 07:26 SGT
 
 User supplied complete successful preflight output: installed BASE pulled (4,000,351 bytes), installed ARM64 pulled (48,538,204 bytes), actual 5595 build555/nine distinct APK paths verified, installed v0.5a BASE SHA 9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b and R4 ARM64 SHA ac06c532f70a1e8964dc1e0a86d41983b69ccebd4498a9dc53896d56abfe8487 matched. Local new R4.1 ARM64 SHA ab8015398187066750a881a10efcc376d6c142c7144c43dbd8d22c40ca7d8e60 matched. Final explicit READ-ONLY completion; nothing installed.
