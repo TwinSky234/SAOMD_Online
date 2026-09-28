@@ -1,5 +1,14 @@
 # SAOMD Project State / Handoff
 
+## USER CONFIRMS R4.1 RESPONSIVE REPEATED NAVIGATION; STATIC PATH NARROWED — 2026-09-29 07:39 SGT
+
+User explicitly confirms repeated Party -> Member Selection navigation after Town return and game remained open/responsive throughout. Later unmarked cycles are consistent with this repeated navigation, but no exact per-cycle timing can be assigned retrospectively. Growthbeat startup exception remains recorded; no observed app closure/unresponsiveness in this run. R4.1 installed/runtime checkpoint PASSED for this scenario, not universal stability proof. No repeat installation or identical timing test needed.
+
+Reviewed actual existing SAOMD-v05b-Focused-UI-Builders-R2.txt (lines542–938 and1751 onward) against runtime sites. Important distinction: 0x11AA35C feeds a vector-length-to-text path; 0x11AC684 is inside routine0x11AC65C, copies GameApi vector via0xCB060C into a stack-local vector, calls helpers0xFA14BC/0xFA6208, then passes vector to virtual slot+0x760. Copy helper allocates separate entry storage and copies 8-byte entries shallowly, NOT character objects. Temp storage is freed after virtual call. This is a candidate UI list handoff, not proof of owned projection or receiver lifetime. Full instruction-backed analysis in docs/V05B_R41_CORRELATED_LIST_PATH.md.
+
+NEXT engineering target: determine local list transformations and actual virtual receiver at the 0x11AC6DC handoff before designing any projection. Prefer focused static analysis of0xFA14BC/0xFA6208 and relevant class/vtable; if runtime required, bounded read-only count/header observations scoped to this routine only, with guards and no native getter calls or object writes. Do not globally hook/replace generic0xCB060C or modify GameApi vector, shared character objects, or temporary vector ownership. UI count display is a separate path needing consistency later. Existing pure R3.1 owned projection remains unattached. Current phase completed confirmation+static investigation, not a new observer build or install.
+
+
 ## R4.1 FIRST ACTUAL CONTINUOUS TRACE COMPLETE — 2026-09-29 07:37 SGT
 
 User uploaded SAOMD-R41-Scenes-20260929-073244.log, SHA256 267b7c54e0492510116e4976a7204cb29c36302cfdadb3734a6e73f008bbc224. Parsed all150 sequential aggregate bins from PID11564, trace-started07:32:58.663 to trace-finished07:35:28.667, elapsed150006ms, overall-time-cap. Exactly18 observed/classified callbacks, zero suppression/capping, 12 nonzero bins. Site totals: 0xE91590=3, 0x11B4C40=7, 0x11AA35C=4, 0x11AC684=4. No unknown/external return categories. Continuous trace functioning; installed R4.1 should NOT be rebuilt/reinstalled.
