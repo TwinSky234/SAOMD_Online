@@ -14,6 +14,14 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.3 first-launch enrollment clarified (2026-09-28 Singapore)
+
+User clarified that their intended SAOMD flow establishes an anonymous LOCAL game profile as the app first launches, BEFORE the title-screen "Link Start" tap; Link Start transitions/loads existing state rather than creating an identity. Updated the standalone design accordingly: start a separate backend installation-credential registration asynchronously during a verified Android application startup hook with a valid Context; do not wire first registration to Link Start. Preserve the game's own native-local save/ID and later associate it after tracing verified data.
+
+Updated `android/java/org/cocos2dx/lib/SaomdStandaloneIdentity.java` at commit `f668c76b2eddb3798fa744f90fce5541ec4726bd` to expose guarded `onAppStart(context)` plus `retryPending(context)`; preserve 32-byte encrypted no-backup credential written before HTTP POST, verify existing public code on future app launches, fail closed on identity mismatch or public record without secret. New static regression checks in `tests/test_standalone_identity_source.py` (commit `a85c505da4cfedae0207f17192d3b0887b1d1b68`). Corrected `docs/STANDALONE_V03.md` and `docs/STANDALONE_IDENTITY_AND_CONTENT_UPDATES.md` to remove old Link Start trigger.
+
+This is source-only: the onAppStart integration in an APK, controlled registration server settings, first anonymous account and native-save association are NOT yet verified. Keep fresh v0.2 baseline BlueStacks 5595 unchanged, and don't ask the user for a Link Start screenshot solely to enable signup. Existing revision-zero public manifest still works.
+
 ## v0.3 public content manifest confirmed from Windows
 
 User ran Invoke-RestMethod against saomd-bootstrap/manifest?build=555&channel=pilot and received schema 1, revision 0, required false, min_client_build 555, max_client_build null, total_download_bytes 0 and files []. Public read-only pilot manifest is therefore live and returns the expected empty initial revision. No game download UI test or player registration has yet been performed.
