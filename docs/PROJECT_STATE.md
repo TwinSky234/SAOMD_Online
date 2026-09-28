@@ -14,6 +14,25 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.2 Windows Apktool --no-res binary-manifest hotfix (2026-09-28 Singapore)
+
+User retried the v0.2 build after the successful CLI hotfix. Apktool 3.0.3 decoded the diagnostic base with `--no-res` and copied the ORIGINAL `AndroidManifest.xml` as binary Android XML (AXML); build failed inside `patch_base_smali` at `(decoded / 'AndroidManifest.xml').read_text(encoding='utf-8')` with `UnicodeDecodeError: invalid continuation byte 0xe8 at position 12`. This is a **builder bug**, not a BlueStacks problem; the build stopped before compiling/signing/installing.
+
+Fix in `tools/build_standalone_v02.py`: read binary manifest using `.read_bytes()`, check the full `android.permission.INTERNET` string in both AXML-compatible UTF-8 and UTF-16LE representations, and only attempt textual detection for a plain XML manifest. No manifest rewrite or reserialization. `replace_base_dex` still splices **only** compiled `classes.dex` and byte-compares the output original binary manifest against the signed diagnostic input. Added two regression tests: binary UTF-8/UTF-16LE permission recognition/missing permission and a binary `0xe8` manifest accepted without text decode. Updated synthetic fixtures to realistic `<manifest>...</manifest>` roots.
+
+**Local tests:** merged Stage1+v0.2 source `python -m pytest -q tests/test_standalone_v02.py tests/test_standalone_boot.py` -> **14 passed**; `py_compile` and `node --check client/standalone_boot_v02.js` passed. Verified tiny ZIP round-trip byte-for-byte and compiled the extracted replacement Python. Actual Windows Apktool assembly/signing has **not** yet passed.
+
+**Conversation hotfix:** `SAOMD-Standalone-v0.2-Binary-Manifest-Hotfix.zip`, SHA-256 `0cc35ab45077c71f4f8d84fcf70c5612160b35a29a4fbce5232ddc9cce7858c6`, 8,832 bytes. Contains only `tools/build_standalone_v02.py` and `tests/test_standalone_v02.py`. Extract over the current `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`, replace both files. Do **not** revert to the original v0.2 ZIP or overwrite the older CLI hotfix with stale code. Both the CLI mapping and binary manifest fix are in this latest source.
+
+The failing build already created `C:\SAOMD-Standalone-Boot-v0.2` before decoding, so retry to a **new** destination (keep old files rather than deleting):
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v02 `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --output "C:\SAOMD-Standalone-Boot-v0.2-r2"
+```
+Expected artifacts after success: `C:\SAOMD-Standalone-Boot-v0.2-r2\standalone-v02-bundle.json` and 9 APKs under `signed`. No APK reinstall yet; fresh emulator instance required for eventual v0.2 test. Original working `5575` and installed v0.1 `5585` unaffected.
+
 ## v0.2 CLI hotfix — argument name mismatch (2026-09-28 Singapore)
 
 The user ran the advertised `python -X utf8 -m tools.build_standalone_v02 --bundle ... --output ...` command and received an immediate launcher traceback at `main()`: `TypeError: build() got an unexpected keyword argument 'agent'`. Root cause: argparse defines `--agent` (attribute `args.agent`), while the build function expects parameter `agent_path`; `build(**vars(args))` was not signature-compatible. This error happens before the build function enters; do not delete source or installed v0.1 APKs.
