@@ -14,6 +14,12 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.3 preflight-only result PASS on BlueStacks 5595 (2026-09-28)
+
+User ran the fixed `Upgrade-Standalone-v03-On5595.ps1` with `-PreflightOnly`. Console output confirmed: `Local hashes and old/new signing certificate: PASS.`, `5595 installed v0.2 base and ARM64 byte hashes: PASS.`, and `PASS: Windows reports, signatures, and installed 5595 v0.2 APK hashes match.` Script explicitly reported that no update session was created, no APK pushed, and no app data changed. The two current installed APKs were pulled and compared to locally saved v0.2 originals, so the intended partial-update baseline matches.
+
+**NEXT ACTION ALREADY SENT TO USER:** rerun the same guarded updater with identical Bundle/V02Bundle/Adb arguments but **without** `-PreflightOnly`. It should perform `pm install-create -r -t -p com.bandainamcoent.saomdeu` and replace only the base and ARM64 splits, preserving seven others and app data. Ask user for full installation output. If PackageInstaller fails, stop and diagnose; never suggest uninstall or Clear Storage. Following success: clear logcat, launch v0.3 normally, verify Town and `SAOMD_AUTOSTART`/`SAOMD_IDENTITY` markers; registration remains disabled server-side (HTTP 503 expected), manifest GET 200 expected, and ensure credential reuse after an app-process restart. No charged draws or native Scout yet.
+
 ## v0.3 5595 installer PS5.1 preflight-count hotfix (2026-09-28)
 
 User invoked `tools/Upgrade-Standalone-v03-On5595.ps1` but it stopped at line 35 with `Expected ONLY split-00 and split-01.`. This occurred during **local JSON metadata checks BEFORE ADB connection**, so the working installed v0.2 on `5595` was NOT modified and both signed v0.3 delta APKs are still usable; no rebuild needed. The problem is an unsafe `$report.files.PSObject.Properties.Count` count of a PowerShell 5.1 ConvertFrom-Json PSCustomObject. A new corrected updater materializes named properties as a pipeline/array; also validates both report maps, checks all six expected old/new/baseline hashes explicitly, and adds `-PreflightOnly`.
