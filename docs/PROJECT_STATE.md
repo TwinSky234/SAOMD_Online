@@ -14,6 +14,28 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4 read-only account handshake overlay ready — pending Windows build (2026-09-28 SGT)
+
+User confirmed existing v0.3 `enrollment-confirmed-existing` on same BlueStacks 5595, and requested connection to original local game profile before Scout. Read-only database inspection found important separate-account state: auto-created public-code account currently has 0 backend diamonds/0 inventory/0 draws; previous manual personal backend `TwinSky234` has 200 diamonds/952 inventory rows/51 historical recorded draws. Do not silently choose an account, overwrite game-local state, merge records, assign offline DummyDriver's 952 generated objects as historical player ownership, or enable charged draws.
+
+Prepared SOURCE overlay `SAOMD-v0.4-ReadOnly-Profile-On5595-Overlay.zip`, **19,219 bytes**, SHA-256 `d86bc1f0a55e323ba56ea41a2d2ef15f65e9220edbbd0db0f4d6c5f46bc5c386` (6 files: new build helper and guarded 5595 updater, authenticated profile smali, native read-only observer agent, tests, instructions). Exact details and Windows commands are in `docs/STANDALONE_V04_PROFILE_HANDOFF.md` commit `e423399d185e8bd357ea872d7c26aa05b4f661ac`.
+
+Implementation: after the existing v0.3 Android identity worker verifies enrollment, call `SaomdStandaloneProfile.readOnlySync(context,secret)` on SAME background worker. It verifies `GET /v1/me` and `GET /v1/player-state` using the on-device private bearer, checks against the public stored account receipt, and logs only safe read-only status/inventory count. No server change is needed: existing `saomd-api` endpoints already authenticate using token SHA256. Autonomous v0.4 native JS observes build-555 GameApi factory `0xdce210`, confirms DummyDriver vtable `0x2203158` and reads bounded generated-runtime roster count/client diamonds. Important: this is a runtime **offline default** observation, not verified native local-save identity; no memory writes, API draw, server merge or wallet replacement.
+
+For storage, v0.4 two-APK builder reuses original hash-verified diagnostic input but signs only base+ARM64 (about 50 MB), and verifies exact installed-v0.3 signed hashes, unchanged debug certificate; seven huge installed splits inherited via guarded PowerShell 5.1 `-PreflightOnly` then Android `pm install-create -r -t -p` on 5595. Keep BlueStacks 5575/5585/5595 existing app data. Offline suite: **27 passed** (mock APK sign/build), JS syntax/Python compile/Smali label check and ZIP integrity passed. Actual v0.4 Apktool smali compilation and on-device runtime are NOT yet verified.
+
+NEXT USER COMMAND after unzipping new v0.4 overlay into existing `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`:
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v04_delta `
+ --bundle "C:\SAOMD-Bridge-Build" `
+ --v03 "C:\SAOMD-Standalone-v0.3-Delta" `
+ --output "C:\SAOMD-Standalone-v0.4-Profile-Delta"
+```
+
+Do not tell the user to install until the actual Windows build report passes and the guarded updater's `-PreflightOnly` compares the current 5595 base+ARM64 APK hashes to the exact v0.3 local signed baseline. Then capture all three tags `SAOMD_AUTOSTART`, `SAOMD_IDENTITY`, `SAOMD_PROFILE`, and verify Town. The next Scout phase requires reconciling account ownership and persistent native save identifiers first; user must choose how earlier personal-backend inventory/draw history relates to new auto-generated account.
+
 ## v0.3 automatic registration verified — 28 September 2026
 
 On existing BlueStacks 5595, after user configured the private gated enrollment settings, the uploaded `SAOMD-v0.3-Registration-Test.log` confirms `installation-credential-reused`, `enrollment-request`, `manifest-http-200`, `health-http-200`, and `first-launch-enrollment-saved`. The browser-visible public player code was independently checked through a read-only Supabase query: `SAO-0A3A7E7FB70EE041F5A9`, created 2026-09-28 13:10:31.6221+00 with 0 starting diamonds. A separate read-only count verified **2 total players, exactly 1 new auto-registered player and 1 preexisting manual account**. No private bearer or registration-rate pepper was read or exposed. This confirms automatic first-launch signup now works on the same existing installation without a rebuild or Link Start tap.
