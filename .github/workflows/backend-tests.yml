@@ -71,6 +71,7 @@ jobs:
           node --check client/native_lottery.js
           node --test tests/client_probe_test.cjs tests/scout_live_test.cjs tests/scout_preview_test.cjs tests/native_lottery_test.cjs tests/scout_visual_trace_test.cjs tests/historical_banner_images_test.cjs
           node --test tests/historical_rules_test.mjs tests/step_up_test.mjs
+          node --test tests/bootstrap_contract.test.mjs
       - name: Decode and verify the actual asset snapshot
         run: |
           python -m tools.decode_assets --allow-partial
