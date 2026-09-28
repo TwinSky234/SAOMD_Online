@@ -14,6 +14,31 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.2 CLI hotfix — argument name mismatch (2026-09-28 Singapore)
+
+The user ran the advertised `python -X utf8 -m tools.build_standalone_v02 --bundle ... --output ...` command and received an immediate launcher traceback at `main()`: `TypeError: build() got an unexpected keyword argument 'agent'`. Root cause: argparse defines `--agent` (attribute `args.agent`), while the build function expects parameter `agent_path`; `build(**vars(args))` was not signature-compatible. This error happens before the build function enters; do not delete source or installed v0.1 APKs.
+
+Fix the v0.2 source entry point to explicitly call:
+```python
+report = build(bundle=args.bundle, output=args.output, agent_path=args.agent,
+               apktool=args.apktool, signer=args.signer)
+```
+A CLI regression test now exercises `--bundle`, `--output`, `--agent`, `--apktool` and `--signer`. Local suite: **12 tests passed** (stage-1 and v0.2 combined), JS syntax checks passed, Python compilation passed and both ZIP roundtrips verified.
+
+Conversation artifacts to give the user:
+- Recommended tiny overlay `SAOMD-Standalone-v0.2-CLI-Fix.zip` (contains corrected `tools/build_standalone_v02.py` and regression test), SHA-256 `561f70d0e905dce6492e7dd8b5750865ca3527103abfc3c0f53c1e3f3f4ca85e`.
+- Alternatively complete corrected source set `SAOMD-Standalone-v0.2-Android-Health-Build-Kit-Fixed.zip`, SHA-256 `8ed781cb5320218a361b5e228b16fbdaf966cce179690c29de67e060e84c6239`.
+- The first kit `SAOMD-Standalone-v0.2-Android-Health-Build-Kit.zip` has the erroneous CLI entry point; do not direct a repeat extraction of that old copy.
+
+User action: extract the tiny ZIP over `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`, accepting overwrite of `tools/build_standalone_v02.py`. Rerun the exact build:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v02 `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --output "C:\SAOMD-Standalone-Boot-v0.2"
+```
+This CLI failure did not itself create the v0.2 output directory. If one exists from a separate earlier attempt, choose a *new* output directory rather than deleting an existing signed build. It did **not** install an APK. Actual user-Windows compilation, signature verification, installation and startup markers remain pending.
+
 ## Standalone v0.2 source kit — Java/Gadget markers + public API health (2026-09-28 Singapore)
 
 The user confirmed that the v0.1 nine-split game reaches Town on new BlueStacks `127.0.0.1:5585` without PC bridge. Read-only `/proc/7079/maps` was denied (`Permission denied`), as expected on an unrooted Android image; never suggest rooting to overcome this. The v0.1 script only logged via `console.log`, and thus autonomous JS execution is still unverified.
