@@ -2,6 +2,7 @@ import {stepPlan, slotPool, quote, sideOptions} from "./step_up.mjs";
 import {normalPlan, normalRules} from "./historical_rules.mjs";
 import postgres from "postgres";
 import {ownedProfileFromRows, mayMergeOfflineRoster} from "./owned_profile_contract.mjs";
+import {validatePartyChange, validateFavoriteChange, requireOwnedMasters} from "./formation_contract.mjs";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -75,11 +76,13 @@ Deno.serve(async req=>{
    if(!users[0].player_code)fail(409,"Registered account required");
    const rows=await sql`select p.id as player_id,p.player_code,p.display_name,p.diamonds,
        progress.player_rank,progress.rank_exp,profile.favorite_character_id,
+       formation.revision as formation_revision,
        i.character_id,i.native_id,i.level,i.copies,
        c.name as character_name,c.rarity,c.sprite_image,party.slot as party_slot
      from saomd.players p
      join saomd.player_progress progress on progress.player_id=p.id
      join saomd.player_profile profile on profile.player_id=p.id
+     join saomd.player_formation_revisions formation on formation.player_id=p.id
      left join saomd.inventory i on i.player_id=p.id
      left join saomd.characters c on c.id=i.character_id
      left join saomd.player_party_slots party
@@ -89,6 +92,68 @@ Deno.serve(async req=>{
    try { owned=ownedProfileFromRows(rows); }
    catch { return fail(409,"Registered owned profile is incomplete"); }
    return response(owned);
+  }
+  if(method==="PUT"&&path==="/v1/party"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   let change;
+   try { change=validatePartyChange(await body(req)); }
+   catch(e) { return fail(422,e instanceof Error?e.message:"Invalid party"); }
+   const result=await sql.begin(async tx=>{
+    // Serialize formation edits with player-level row lock. Every master ID is
+    // checked against this authenticated player's inventory, not DummyDriver.
+    const registered=await tx`select id,player_code from saomd.players where id=${user} for update`;
+    if(registered.length!==1||!registered[0].player_code)fail(409,"Registered account required");
+    const revisions=await tx`select revision from saomd.player_formation_revisions where player_id=${user} for update`;
+    if(revisions.length!==1)fail(409,"Formation not initialized");
+    const current=Number(revisions[0].revision);
+    if(current!==change.expectedRevision)fail(409,"Formation changed; reload owned-profile");
+    const inventory=await tx`select character_id,native_id from saomd.inventory where player_id=${user}`;
+    let owned;
+    try { owned=requireOwnedMasters(change.masters,inventory); }
+    catch { return fail(422,"Party characters must be owned by this player"); }
+    // Replace all slots atomically. The registration trigger never executes
+    // on a party edit and must never restore Kirito after he is swapped out.
+    await tx`delete from saomd.player_party_slots where player_id=${user}`;
+    for(const member of change.party)
+     await tx`insert into saomd.player_party_slots(player_id,slot,character_id)
+       values(${user},${member.slot},${member.character_id})`;
+    const next=current+1;
+    await tx`update saomd.player_formation_revisions
+      set revision=${next},updated_at=now() where player_id=${user}`;
+    return {version:1,build:555,scope:"registered-formation-write",complete:true,
+      formation_revision:next,
+      party:change.party.map(m=>({...m,backend_owned_id:owned.get(m.character_id)}))};
+   });
+   return response(result);
+  }
+  if(method==="PUT"&&path==="/v1/favorite"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   let change;
+   try { change=validateFavoriteChange(await body(req)); }
+   catch(e) { return fail(422,e instanceof Error?e.message:"Invalid favourite"); }
+   const result=await sql.begin(async tx=>{
+    const registered=await tx`select id,player_code from saomd.players where id=${user} for update`;
+    if(registered.length!==1||!registered[0].player_code)fail(409,"Registered account required");
+    const revisions=await tx`select revision from saomd.player_formation_revisions where player_id=${user} for update`;
+    if(revisions.length!==1)fail(409,"Formation not initialized");
+    const current=Number(revisions[0].revision);
+    if(current!==change.expectedRevision)fail(409,"Formation changed; reload owned-profile");
+    if(change.character_id!==null){
+     const inventory=await tx`select character_id,native_id from saomd.inventory where player_id=${user}`;
+     try { requireOwnedMasters([change.character_id],inventory); }
+     catch { return fail(422,"Favourite must be owned by this player"); }
+    }
+    const updated=await tx`update saomd.player_profile
+      set favorite_character_id=${change.character_id},updated_at=now()
+      where player_id=${user} returning player_id`;
+    if(updated.length!==1)fail(409,"Registered profile not initialized");
+    const next=current+1;
+    await tx`update saomd.player_formation_revisions
+      set revision=${next},updated_at=now() where player_id=${user}`;
+    return {version:1,build:555,scope:"registered-formation-write",complete:true,
+      formation_revision:next,favorite_character_id:change.character_id};
+   });
+   return response(result);
   }
   if(method==="POST"&&path==="/v1/player-state/merge-local"){
    if(!mayMergeOfflineRoster(users[0].player_code))fail(409,"Legacy offline-roster merge is disabled for registered accounts");
