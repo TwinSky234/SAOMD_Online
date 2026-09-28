@@ -1,5 +1,14 @@
 # SAOMD Project State / Handoff
 
+## R4.1 ACTUALLY INSTALLED AND POSTCHECK PASSED — 2026-09-29 07:30 SGT
+
+User supplied complete one-split updater output: fresh actual5595 BASE + R4 ARM64 preflight passed, ONE inherited update returned Success, then installed BASE and ARM64 were pulled from the new package directory and postchecks passed. BASE remains exact v0.5a SHA **9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b**; installed ARM64 is NOW **R4.1 SHA ab8015398187066750a881a10efcc376d6c142c7144c43dbd8d22c40ca7d8e60**. Build555 and the same nine split names retained. Current signer is same pinned **1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953**, implied by exact signed byte hashes. User was told do not rerun updater. This supersedes all prior installed-R4 baseline notes.
+
+NEXT: capture actual new R4.1 runtime before any additional edits. Restart only the game process on 5595 (am force-stop package; no data clear), start Logcat BEFORE manually opening game, filter SAOMD_R41:I + SAOMD_SCENE:I + AndroidRuntime:E. Save timestamped SAOMD-R41-Scenes log. In separate PowerShell window issue factual manual v0.5b-r41 event markers: TownReady, PartyReady, BeforeMemberSelection immediately before actual tap, MemberSelectionReady immediately after rendered, TownReturnReady. Repeat Party -> MemberSelection if comfortably within 150-second continuous trace. Do not label scenes based on timers. Observe script-init / trace-started, aggregate-bin counts and trace-finished. Wait for final trace-finished (up to150sec from native module observation; may stop early at120000 calls). If trace-unavailable, no start, cap early, lag or crash, return log; no reinstall.
+
+R4.1 observation itself and actual scene correlation are still UNVERIFIED until log arrives. It is a read-only diagnostic; native owned-only UI projection remains unimplemented, backend starter/Scout OFF/global952 local roster unchanged. Update success does not prove gameplay or diagnostic runtime success.
+
+
 ## USER AUTHORIZED ONE R4.1 ARM64 UPDATE ON 5595 — 2026-09-29 07:27 SGT
 
 User replied **yes** to the explicit question approving replacement of ONLY ARM64 split on emulator5595 while preserving the other eight APKs and app data. This authorization applies to the exact signed R4.1 candidate SHA ab8015398187066750a881a10efcc376d6c142c7144c43dbd8d22c40ca7d8e60.
