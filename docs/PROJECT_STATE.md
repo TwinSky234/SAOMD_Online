@@ -14,6 +14,10 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.2 Town confirmed; v0.3 Link Start identity + content-update decision (2026-09-28 SGT)
+
+User confirmed the fresh v0.2 app on 127.0.0.1:5595 reaches Town normally and the tagged startup log includes Android Supabase public-health HTTP 200. User's requested next architecture: when first pressing the in-game Link Start button, automatically create and display a persistent per-install player code, reused on normal starts and app updates, but normally replaced following uninstall/Clear Storage; no manual PowerShell token workflow. In parallel, investigate an in-game versioned content manifest and download/progress path to deliver compatible new Scout images/data/assets without rebuilding all nine APK splits. Larger/incompatible Java/native/package changes remain signed APK updates. Newly committed design doc: docs/STANDALONE_IDENTITY_AND_CONTENT_UPDATES.md (commit 9e194162b553ee65135fe9962197a359a2ea2f72). No new registration/manifest endpoints deployed yet; existing API currently requires bearer for all routes except public health. First verify original Link Start callback and content download protocol before claiming that native features are wired.
+
 ## v0.2 successful installation on fresh BlueStacks 5595 (user report, 2026-09-28 Singapore)
 
 The user ran `tools/Install-Standalone-v02.ps1` against the fresh Pie64 instance `127.0.0.1:5595` and reported the terminal output `Install commit: Success` and `Standalone v0.2 installed successfully in fresh test instance 127.0.0.1:5595.` This is full split-set install success, **not yet autonomous execution or health success**. The working v3.4.2 bridge on 5575 and prior v0.1 installation on 5585 should remain untouched.
