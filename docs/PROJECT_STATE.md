@@ -1,5 +1,14 @@
 # SAOMD Project State / Handoff
 
+## v0.4.5 signed Windows ARM64 SHA received and pinned for read-only v0.5 Android successor — 2026-09-29 SGT
+
+USER ran Windows `Get-FileHash` on exact signed installed predecessor artifact `C:\SAOMD-v0.4.5-PhaseBurst-Delta\signed\split-01-aligned-debugSigned-aligned-debugSigned.apk`. Reported authoritative v0.4.5 signed ARM64 SHA256 **`b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`**. This resolves previously unknown actual local v045 SHA for next guarded builder. Previous signed original v0.4 BASE SHA256 `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`; original game library SHA256 `71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952`; Gadget SHA256 `c87c53efc10a9b6f2f4259b7b962d403cac729d6ee6f6a83f679489f92671a3a`; pinned signing cert `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`.
+
+Installed Android remains original 5595 with working v0.4 Java base + v0.4.5 read-only ARM64 (Town, Party, Member Selection previously user-confirmed normal). Backend has LIVE additive once-only starter migration and Edge v16 dynamic owned Party/Favourite, main owns one Kirito level1 and selected slot1; old manual account parked.
+
+NEXT build should be **read-only Android Java owned-profile verification** and MUST use existing Keystore secret and no-backup public receipt with BOTH `player_id` and `player_code`, then authenticated `GET /v1/owned-profile` and validate version1/build555/scope registered-owned-profile/complete/formation_revision positive/rank1..255, owned inventory IDs+master IDs+character level/Party slot1/unique slots+members/favourite owned, never carry 952 DummyDriver members or generated level70 into authenticated inventory. Only summary log, no save/Frida native writes, no Party PUT and no Scout/charged draws. Original v0.4 `SaomdStandaloneProfile.smali` lives in the signed BASE APK, so an ARM64-only script patch cannot implement this: successor can replace only the base DEX and **inherit the pinned existing v0.4.5 ARM64 plus other seven splits**, but must create signed NEW base APK, verify BOTH signed base and installed base+ARM64 in a separate PreflightOnly before attempting same-installation inherit-existing update. Do not alter current emulator/data yet.
+
+
 ## BACKEND MILESTONE: one-time starter SQL deployed; dynamic Party/Favourite saomd-api v16 ACTIVE — 2026-09-29 SGT
 
 USER instruction: `ok continue` following completed `turn476file0` static Kirito lookup study. Stopped conflating native hardcoded Kirito11001 prerequisite check with a fixed party. **User product requirement:** every newly registered account receives one-time initial free 1★ Kirito master11001 *character level1*, initially slot1 and favourite, but subsequently players can earn characters, replace/remove Kirito in PARTY, choose any owned favourite, and selections persist. Kirito remains owned, not locked as Party leader.
