@@ -1,6 +1,31 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5a entire 5595 R3 installed-baseline PREFLIGHT PASSED; guarded one-BASE update review package READY (2026-09-29 SGT)
+
+USER returned complete Windows output from R3 `tools/Test-SAOMD-v05a-PreflightOnly.ps1`:
+- PASS signed new v05a BASE and previous v04 BASE/v045 ARM64 SHA256, reports and certificate.
+- PASS original 5595 online, correct installed `com.bandainamcoent.saomdeu`, versionCode555 and **nine** distinct installed APK paths.
+- PASS read-only ADB installed BASE pull and ARM64 pull.
+- PASS both actual installed APKs byte-equal pinned signed predecessors and signer match.
+- FINAL: `PASS: v0.5a PRE-FLIGHT ONLY on 127.0.0.1:5595. NO package update session exists.` / `No APK installed or pushed; app data untouched.`
+Thus v0.5a Windows signed BASE **build succeeded** and actual old installation predecessor **device preflight succeeded**. Native runtime **v0.5a itself NOT yet installed/tested**. Existing working v045 remains unchanged. New signed BASE SHA256 `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`; installed old BASE `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`; installed existing ARM64 `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`; certificate `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`.
+
+Prepared **`SAOMD-v0.5a-5595-Guarded-BASE-Update-Review-R1.zip`** (9,517 bytes, SHA256 `b26c423c1c30f8ef2c7863e7525a05b86507a98e7855e904c5e16e83d97d95dd`). Contains unchanged actual user-proven R3 `tools/Test-SAOMD-v05a-PreflightOnly.ps1` (source SHA256 `1226f57125f9c6e07d693dd6adc2819f97a7ccdbbf2f0de61d00bbd7b557d28b`), new `tools/Install-SAOMD-v05a-Base-Guarded.ps1`, README. ZIP CRC/member bytes pass. The new updater is **SOURCE-REVIEWED, NOT YET WINDOWS RUNTIME TESTED**. It has TWO mutually exclusive modes: `-ReviewOnly` executes pinned R3 full read-only preflight, reports READY then exits with no install; separate `-Apply` re-runs same pinned preflight and requires interactive typed phrase before one documented `adb -s 127.0.0.1:5595 install-multiple -r -p com.bandainamcoent.saomdeu <exact-signed-v05a-BASE.apk>`. ADB package partial install inherits existing eight splits; no uninstall/clear/save/credential/backend writes. After successful ADB result, read-only postcheck confirms package/version555/nine splits and pulled installed BASE equals NEW v05a SHA, inherited ARM64 equals old v045 SHA, both cert pin. No automatic retries/rollbacks on ambiguous outcome. Android inherits rest by package manager partial install semantics; old v045 native payload remains. Official ADB `install-multiple -p` documents partial application install (Android adb docs). Never use `adb install` ordinary single-APK replacement on split package.
+
+**NEXT USER SAFE STEP** (not an install): extract ZIP over existing `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`, then:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Install-SAOMD-v05a-Base-Guarded.ps1 `
+  -V05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" `
+  -V04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+  -V045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+  -ReviewOnly
+```
+Collect user output. Do not send/execute `-Apply` command or claim v05a device verification until explicit user installation approval. If ReviewOnly throws, examine output and don't bypass safety guard. Need capture v05a run-time `SAOMD_OWNED_PROFILE` generic count-only logs, and user Town/Party/Selector observation after any later successful install. Never touch 5575/5585 or old manual backend 952 inventory. Active Edge v16 unchanged.
+
+
+
 ## v0.5a Preflight initial device checks PASS; ADB progress on stderr exposed PS5.1 stop; R3 read-only pull wrapper prepared — 2026-09-29 SGT
 
 USER ran previous R2 `tools/Test-SAOMD-v05a-PreflightOnly.ps1` on Windows PowerShell 5.1:
