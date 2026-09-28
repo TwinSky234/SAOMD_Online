@@ -14,6 +14,34 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.1 Android late-roster capture: transient API reference diagnosis — 2026-09-28 22:48–22:50 SGT
+
+User confirmed **Town visually loads normally** on existing `127.0.0.1:5595` following in-place single-ARM64 v0.4.1 diagnostic update. Uploaded full 32-line `SAOMD-v0.4.1-LateRoster-Test.log` (conversation file reference `turn393file0`). It proves actual startup: Java loader v0.4, autonomous Frida script version **0.4.1**, Gadget loaded, health and manifest HTTP200, persisted installation credential reused, `enrollment-confirmed-existing`, `authenticated-me-ok`, **`server-state-read-only-ok inventoryCount=1`**, and backend UUID match. Native late-roster observer attached with configured 120 seconds / 12 max candidates. Hook at `libcocos2dcpp.so +0xdce210` counted **22,600 factory returns in 120 seconds**, but deduplicated all to **one** GameApi pointer. Its first delayed attempt at tick2 reported `native-roster-state-change state=api-unavailable`, and it stayed `api-unavailable` across 15/30/45/.../120 second samples. Final `native-roster-incomplete` included `noNativeChanges:true`. This does **NOT** prove local roster empty/deleted, because Town works and the v0.4.1 script captured a pointer transiently in onLeave, then only re-dereferenced it one second later; also, `readable(api,0x628)` was an overbroad contiguous-memory precondition before inspecting vector+0xe0.
+
+**Fix being tested, not yet installed:** SOURCE-only `SAOMD-v0.4.2-Synchronous-Return-ARM64-Only-Overlay.zip` at conversation sandbox. SHA256 `65a695401ff0586608a28194f8f0963e8967b3f5f2cf3c7578e9e53264e4acf4`, ZIP size **17,425 bytes**, six members, CRC/byte roundtrip PASS. New `client/standalone_boot_v042.js` checks up to 320 factory return values **immediately within the native onLeave callback**, never retains any pointer for a timer; independently guards driver/header/vector/wallet fields; requires three matching complete-vector samples before reporting a generated DummyDriver list; caps to 120 seconds. Native read-only ONLY, logs categorical states/aggregate counts, no backend calls, credentials, writes or Scout. New `tools/build_standalone_v042_return_probe.py` signs **only one replacement ARM64 split**, pinned old v0.4 base SHA256 `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b` and ACTUALLY INSTALLED v0.4.1 ARM64 signed SHA256 `0de25ef973fbbbee2bc7cba4636e2729458ebe4707b148e3218887175d10d544`, cert SHA256 `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`, and original Game/Gadget payload checks. Guarded `tools/Upgrade-Standalone-v042-On5595.ps1` checks both installed v0.4 base+v0.4.1 ARM64 hashes in `-PreflightOnly` before one-split Android PackageInstaller inheriting 8 remaining splits. Real Windows signing AND emulator update **NOT yet tested**. Tests: **40 Python tests passed** covering previous build stages and 7 new v0.4.2 contract/source/mock signing tests; **2 Node behavior tests passed** (mock native pointers invalid as soon as onLeave returns, synchronous vector read succeeds), JS syntax, Python compile and ZIP CRC pass.
+
+USER NEXT: extract source ZIP into existing `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`, then BUILD ONLY:
+
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+python -X utf8 -m tools.build_standalone_v042_return_probe `
+  --v04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+  --v041 "C:\SAOMD-v0.4.1-LateRoster-Delta" `
+  --bundle "C:\SAOMD-Bridge-Build" `
+  --output "C:\SAOMD-v0.4.2-Return-Delta"
+```
+
+Stop after signed builder report; request full Windows output. THEN separate guarded no-write preflight:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v042-On5595.ps1 `
+ -Bundle "C:\SAOMD-v0.4.2-Return-Delta" `
+ -V04Bundle "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+ -V041Bundle "C:\SAOMD-v0.4.1-LateRoster-Delta" `
+ -Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe" `
+ -PreflightOnly
+```
+If preflight passes, separately instruct guarded install. Do NOT create another emulator, uninstall, clear storage, import DummyDriver roster or enable charged draws. Native owned-only Kirito Town and party are STILL NOT implemented; production new main account owns exactly master11001 and old manual account with 952 rows/51 historical test draws remains parked.
+
 ## v0.4.1 one-ARM64 inherited update preflight PASS on 5595 (2026-09-28 SGT)
 
 User ran `tools/Upgrade-Standalone-v041-On5595.ps1 -PreflightOnly` from existing `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test` with `-Bundle "C:\SAOMD-v0.4.1-LateRoster-Delta"`, `-V04Bundle "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2"`, and pinned ADB path. Console output: `v0.4 base + ARM64, v0.4.1 ARM64 hashes and certificates: PASS.`, connected 127.0.0.1:5595; pulled actual installed base (4,000,351 bytes) and ARM64 (48,534,108 bytes); `Installed 5595 v0.4 base + ARM64 byte hashes: PASS.`; `PASS: one-split trace update preflight; no APK pushed, no install session, no app data changed.` This validates actual installed baseline. No install has happened yet.
