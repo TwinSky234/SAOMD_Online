@@ -20,6 +20,7 @@ export function previewRegisteredOwnedRoster(server, local, {playerId,playerCode
     bad('Registered account receipt mismatch');
   const rank=validInt(server.player.rank,'player rank',1,255);
   const rankExp=validInt(server.player.rank_exp,'player EXP',0,Number.MAX_SAFE_INTEGER);
+  const formationRevision=validInt(server.formation_revision,'formation revision',1,9007199254740990);
   validInt(server.player.diamonds,'wallet',0,Number.MAX_SAFE_INTEGER);
   if(!Array.isArray(server.inventory)||server.inventory.length===0||server.inventory.length>4096 ||
      !Array.isArray(server.party)||server.party.length===0||server.party.length>3)
@@ -77,7 +78,7 @@ export function previewRegisteredOwnedRoster(server, local, {playerId,playerCode
   party.sort((a,b)=>a.slot-b.slot);
   return {
     scope:'registered-owned-roster-preview',version:1,build:555,
-    identityMatched:true,player_rank:rank,rank_exp:rankExp,
+    identityMatched:true,player_rank:rank,rank_exp:rankExp,formation_revision:formationRevision,
     backendOwnedCount:server.inventory.length,localDummyDriverCount:local.characters.length,
     ignoredUnownedLocalCount:local.characters.length-mapped.length,
     mapped,missing,party,favorite_character_id:favorite,
