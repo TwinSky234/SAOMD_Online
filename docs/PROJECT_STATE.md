@@ -14,6 +14,22 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.4.3 one-ARM64 Windows signed build SUCCESS — 2026-09-29 02:05 SGT
+
+User extracted the source-only v0.4.3 Kirito live-ID overlay over existing `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test` and successfully ran `python -X utf8 -m tools.build_standalone_v043_kirito_probe` with `--v04 C:\SAOMD-Standalone-v0.4-Profile-Delta-r2`, `--v041 C:\SAOMD-v0.4.1-LateRoster-Delta`, `--v042 C:\SAOMD-v0.4.2-Return-Delta`, `--bundle C:\SAOMD-Bridge-Build`, `--output C:\SAOMD-v0.4.3-Kirito-Mapping-Delta`. Windows uapksigner v1.3.0 reported **1 APK processed, 0 errors**, zipalign and Android v1/v2/v3 signature verified. Built only split 01 ARM64, signed checksum `483b4da140f3b54894819916a3d67e1d35503e6f9dbc8908fa86ffa3c428d2c1`; unsigned staged checksum `4e38a863fa71fce6c01773d4c93eb1f9eb77bcbfaee2d8b343f995eaeb79cfde`. Same known signing cert SHA256 `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`. Pins prior installed base `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b` and v0.4.2 ARM64 `4be39ed2336e4d6781169eaa04d3f895bb382ba4b0218d9710af090217831cd0`. Original library `71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952`, Gadget `c87c53efc10a9b6f2f4259b7b962d403cac729d6ee6f6a83f679489f92671a3a`, new read-only agent `073666dd628b62979a4d13b3c639c7a526675e8a7bb77334bfc7074a92e1345a`; base unmodified; eight other splits inherited. No private credential, Scout, charged draws or native/backend writes enabled. **Device v0.4.3 not yet installed/verified.**
+
+NEXT USER STEP DELIVERED: same `5595`, keep SAOMD closed, run:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v043-On5595.ps1 `
+ -Bundle "C:\SAOMD-v0.4.3-Kirito-Mapping-Delta" `
+ -V04Bundle "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+ -V042Bundle "C:\SAOMD-v0.4.2-Return-Delta" `
+ -Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe" `
+ -PreflightOnly
+```
+Require complete local signed and **ACTUALLY INSTALLED** v0.4 base+v0.4.2 ARM64 byte hash PASS before separately instructing update without preflight. Stop on any mismatch; DO NOT uninstall/Clear Storage/create new instance/change 5575 or 5585. After successful future installation, v0.4.3's read-only synchronous native getter should reveal actual live local ID+dummy generated level for master11001 (static source predicts offline ID71/level70, **not device-verified**) and confirm Town. Main backend owns master11001 level1 and rank1; old TwinSky234 manual 952 entries parked.
+
 ## v0.4.3 live Kirito master-ID source overlay ready (NOT installed) — 2026-09-28 late SGT
 
 Following v0.4.2 successful same-5595 Town and 952 DummyDriver live vector capture (sample17, 3 consecutive valid complete vectors, 2896 factory returns), prepared small **one-ARM64 signed delta SOURCE overlay** `SAOMD-v0.4.3-Kirito-Live-ID-ARM64-Only-Overlay.zip` (19,203 bytes; SHA256 `203edbe658949c572764aebeee1b20d93e886f5dbd21233cc12a6a2bfc4a1cb3`). This stage checks the *actual live-device* static prediction: source file `docs/offline-roster-candidate.json` has master11001 Kirito at generated offline ID71 and offline level70 (NOT proven live yet). Main backend continues to own ONLY Kirito master11001 at SERVER character level1, rank1/EXP0/default party slot1/favourite; backend-owned inventory native_id is unrelated ID namespace.
