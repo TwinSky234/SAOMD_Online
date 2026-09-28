@@ -1,6 +1,25 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5a R3 signed Windows BASE SUCCESS; separate read-only preflight supplied — 2026-09-29 04:36 SGT
+
+USER pasted COMPLETE successful Windows build after R3 patch: Apktool **3.0.3** decoded signed pinned v04 BASE, smali compiled cleanly to `classes.dex`, replaced ONE BASE split, Uber APK Signer v1.3.0 zipalign/sign and v1/v2/v3 verification PASS **0 errors**. Output folder `C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3`; signed new BASE `signed\split-00-aligned-debugSigned-aligned-debugSigned.apk` SHA256 **`9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`**. Signer cert SHA256 remains **`1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`**. Auth GET only `/v1/me`, `/v1/player-state`, `/v1/owned-profile`; no credential embedded, native save modification or backend WRITE, Scout/draw disabled. New report `standalone-v05a-owned-profile.json` prints `scope=signed-standalone-v05a-base-readonly-owned-profile-inherits-v045`, build555, serial `127.0.0.1:5595`, split00 replaced/eight inherited, `device_verified:false`. Its previous pinned signed v04 BASE SHA `c61b4267f49bb1a0adad3db3b11a8c91ed2a4e3b0baa088158c89d290dbee38b`, existing v045 ARM64 SHA `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`. This is proof of actual Windows BUILD/SIGNING, NOT installed/device verification. Old working 5595 Android v0.4.5 unchanged.
+
+To avoid an unguarded install, prepared separate **`SAOMD-v0.5a-5595-ReadOnly-PreflightOnly-20260929.zip`** (5,314 bytes, SHA256 **`e80296c351f07568373603d413dd1e2d0f0f16d719e7b44730a4ee2e708846eb`**): exact `tools/Test-SAOMD-v05a-PreflightOnly.ps1` and README. ZIP CRC+member-byte roundtrip PASS; source static invariants checked including no ADB install/push/session/pm clear/uninstall commands. PowerShell actual Windows runtime NOT yet checked. Script REQUIRES switch `-PreflightOnly` and has **no update mode**. It checks pinned local new/old SHA/cert and reports (v04 is two-split; v045 ARM64-only; v05a BASE-only), then read-only ADB checks exactly target `127.0.0.1:5595`, `pm path` nine DISTINCT package APKs, versionCode555, pulls ONLY actually installed `base.apk` and `split_config.arm64_v8a.apk` to Windows temp, verifies SHA+signer vs local pinned predecessors, deletes Windows temporary copies. No game/private data, credentials, receipt or user tokens accessed; does NOT `adb connect` automatically (existing connected serial required), no installs or writes to device.
+
+**NEXT USER COMMAND** after extracting ZIP to existing Bridge-Test:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-SAOMD-v05a-PreflightOnly.ps1 `
+  -V05a "C:\SAOMD-v0.5a-OwnedProfile-Base-Delta-r3" `
+  -V04 "C:\SAOMD-Standalone-v0.4-Profile-Delta-r2" `
+  -V045 "C:\SAOMD-v0.4.5-PhaseBurst-Delta" `
+  -PreflightOnly
+```
+If existing 5595 ADB disconnected, separately `& "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe" connect 127.0.0.1:5595` then re-run. Paste ENTIRE preflight output, no secrets. Stop on ANY mismatch; do NOT install or update until a NEW separately reviewed guarded base-only inherit-existing updater is prepared, preflight passes and user explicitly approves installation. Edge v16 and legacy manual 952 untouched.
+
+
+
 ## v0.5a R2 Windows patch guard failed; R3 source-only spacing-safe patch supplied — 2026-09-29 SGT
 
 USER's R2 Windows command stopped during `patch_decoded`, **before APK compile/sign/install**, with:
