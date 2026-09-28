@@ -1,0 +1,25 @@
+# SAOMD v0.3 — enrollment/content backend source milestone (2026-09-28)
+
+## Verified prerequisite
+
+Fresh BlueStacks Pie64 instance 127.0.0.1:5595 runs standalone v0.2 to Town without a PC bridge. The uploaded Android log proves Java loader startup, autonomous ARM64 Gadget script initialization, observation of libcocos2dcpp.so, and successful direct public Supabase health HTTP 200. This is NOT yet authenticated.
+
+## Newly implemented source (not deployed yet)
+
+- Additive migration `supabase/migrations/20260928200000_standalone_bootstrap.sql`: optional unique public player code on existing `saomd.players`, registration quotas, versioned pilot/stable content release metadata and file hashes, default-deny RLS. Does not change old accounts, balances, banners, or draws.
+- `supabase/functions/saomd-bootstrap/index.ts` and `contract.mjs`: `POST /register` accepts only a canonical, client-generated 256-bit bearer credential and protocol/build values; its server hashes the credential and makes new-account creation atomic/idempotent on the existing unique token hash. It returns public `SAO-<20 uppercase hex>` code and internal player ID, **not** the credential. Repeat POST with the same credential reuses the account. Gated OFF by default unless `SAOMD_ENABLE_PLAYER_REGISTRATION=true`, and requires at least 32-character `SAOMD_REGISTRATION_RATE_PEPPER`, global/per-peer hourly quotas and a server-configured account cap. The CF-Connecting-IP header must be trusted/sanitized by the deployment gateway; quota is supplemental to platform WAF. New accounts start at 0 diamonds by default; change through server settings only.
+- Same function provides public read-only `GET /manifest?build=555&channel=pilot|stable`, returning revision 0 and no files until an operator explicitly publishes a compatible content revision. Published files list safe logical paths, immutable object keys, expected size, SHA-256, media type and HTTPS URL for public `saomd-content` Storage bucket (bucket is **not yet provisioned**). Pilot and stable revisions are separate; no auto-publishing is done here.
+- Android module `android/java/org/cocos2dx/lib/SaomdStandaloneIdentity.java`: Keystore AES-GCM-encrypted, app-private *no-backup* 32-byte credential written atomically **before** the first network attempt. Retry/restart reuse the same credential; received public player code is saved separately. It is intended to run on first actual Link Start action, with a temporary Toast displaying the public code. Java source has not yet been injected/compiled into build 555.
+- Contract tests in `tests/bootstrap_contract.test.mjs` cover canonical token validation, strict input, safe paths, public-only response, version/channel selection and checksummed HTTPS content listing. Six Node tests passed offline; standalone TypeScript syntax parser reports zero diagnostics. This does **not** constitute live migration, authenticated Android registration or in-game content downloading.
+
+## Integration constraints
+
+The original game uses Cocos/native UI. The exact Link Start callback has **not** been identified. Do not trigger registration at Activity startup or on a guessed touch rectangle. Trace the action on an isolated test installation first, then add a guarded call to `SaomdStandaloneIdentity.onLinkStart(context)`; compile with real Android SDK and test original native gameplay. The v0.2 signed 5595 install should be retained as regression baseline. The original app manifest says `allowBackup=false`; no-backup storage also protects against silent auto-restoration after uninstall.
+
+An ordinary compatible same-package/same-certificate APK update with retained app data should keep identity. Uninstall/Clear Storage normally removes it; do not silently regenerate an unreadable identity after transient storage/Keystore errors. Keep bearer credentials secret, use the public player code only for identification, and plan explicit recovery/transfer if desirable later. Do not bake a personal player token or shared secret into a redistributable APK.
+
+The original game download UI/cache route remains untraced. This milestone defines server manifest metadata, not a claimed functioning in-game download bar. Next prove one small pilot Scout image download (size + SHA-256 + temporary file + atomic revision switch), then map original asset resolution. Backend release scheduling continues controlling banner visibility and draw eligibility. Native/game binary changes still require a separately signed APK set, ideally using a stable release certificate. **No charged Scout drawing is enabled by this milestone.**
+
+## Local tests and source archive
+
+Run `node --test tests/bootstrap_contract.test.mjs`. A complete source-only archive is also attached in the originating conversation as `SAOMD-Standalone-v0.3-Identity-Content-Source.zip` (SHA-256: `8ecabf018389c5385c75e84ac63f00eacd67323b163f47ee244d118798af7294`). It contains the Android Java source, SQL migration, Edge files, tests and notes, but **not** a signed v0.3 APK. Do not reinstall either 5575, 5585 or 5595 for this source milestone.
