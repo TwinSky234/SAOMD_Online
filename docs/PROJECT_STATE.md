@@ -1,6 +1,6 @@
 # SAOMD Project State / Handoff
 
-Last updated: 2026-09-28 (Singapore time)
+Last updated: 2026-09-29 (Singapore time)
 
 ## Purpose
 
@@ -13,6 +13,16 @@ Current order of work:
 4. After Scout restoration is stable, connect solo online ranking to the original client.
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
+
+## v0.4.3 LIVE device result: protected Kirito master read succeeds — 2026-09-29 02:13 SGT
+
+**USER UPLOADED COMPLETE CAPTURE:** `SAOMD-v0.4.3-Kirito-Live-ID.log`, chat file citation `turn434file0`, 15 log lines. This proves the **v0.4.3 ARM64-only Android replacement actually got installed and its native script executed** on existing `127.0.0.1:5595` without requesting another emulator. At 09-29 02:13:29–30, java-loader v0.4 had manifest/health HTTP200, existing enrollment confirmed, authenticated me OK, **`server-state-read-only-ok inventoryCount=1`**, installation-to-backend UUID verified, native save unchanged. Startup output may include `--------- beginning of crash` which is Logcat buffer header, not by itself a stack trace or evidence of app crash.
+
+v0.4.3 read-only synchronous factory-return observer: at **02:13:31.561 sample1**, `vector-uninitialized`; at **02:13:43.466 sample17**, `complete-vector generatedCount=952`; at **02:13:47.422**, the log recorded `native-kirito-master-confirmed` with `source:DummyDriver-generated-offline-roster`, **`expectedMasterId:11001`, `localOwnedId:71`, `dummyGeneratedLevel:70`, `scanned:952`, `uniqueMasters:952`, `matchCount:1`, `targetRegisteredOwnedCount:1`, `serverStarterExpectedLevel:1`, `localIdIsNotBackendOwnedId:true`**. The next line `native-master-probe-finished reason:unique-kirito-master-captured-synchronously` indicates **2888 native factory returns, 19 samples (16 uninitialized, 3 complete), `noNativeChanges:true`, `serverOwnedRosterApplied:false`**. This validates the earlier static offline-roster candidate's predicted local ID71 and generated level70 on a REAL running device, without making level70 server-owned. The generated 952 are **NOT** a recovered original save or automatically the registered account's property. Main server-only inventory contains Kirito master11001 at level1 with rank1/EXP0, default party slot1 and favourite. Global backend-owned ID namespace is distinct from local owned ID71; never pass global server ID into native owned-ID lookups.
+
+**Precise phase transition:** v0.4.1 stale GameApi pointer diagnosed → v0.4.2 immediate synchronous-onLeave vector located at factory `libcocos2dcpp.so +0xdce210` → v0.4.3 live native protected getters `readMaster(char+0x18)` at `+0xb2c9d0`, `readLevel(char+0x70)` at `+0xb2d224` actually read correct matching Kirito. Native GameApi character vector `+0xe0/+0xe8`, local ID at character `+0x10`. The read-only `client/registered_owned_roster_policy.mjs` has 8 tests already CI-passed on run 36443307390, and maps server-owned subset by master, rejecting unowned/ambiguous party and favourite.
+
+**NEXT TECHNICAL MILESTONE, before v0.5 native owned-only filter:** trace Town leader/party/editor/equipment selection references and character list ownership *read-only*, including whether other native objects or cache/maps hold pointers to these generated characters. If Town/party caches pointer identity, DO NOT splice or delete 951 native objects just because GameApi char vector is now located; patch ownership-aware visibility at validated reader boundaries with complete authenticated `GET /v1/owned-profile` and last-known-good profile and separate local-ID mapping. Need verify on-device observed native Kirito master11001/localID71 and complete owned profile before any native write. v0.4 Android Java only GETs `/v1/me` and `/v1/player-state`, not `/v1/owned-profile`; that must be upgraded and bounded validation/tested. Future v0.4.4 may collect Town/party reference trace, READ-ONLY on exact existing emulator using signed ARM64-only replacement and preflight gates. No Scout/charged draws, no native save change, no forced roster merge, no data reset or new BlueStacks. **Ask user to confirm Town works on installed v0.4.3** if not yet stated.
 
 ## v0.4.3 installed v0.4.2 lineage preflight PASS — 2026-09-29 SGT
 
