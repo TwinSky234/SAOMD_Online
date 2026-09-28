@@ -1,6 +1,18 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5a GUARDED BASE-ONLY -Apply USER DEVICE INSTALL PASS; read-only runtime capture NEXT — 2026-09-29 SGT
+
+USER explicitly ran `tools/Install-SAOMD-v05a-Base-Guarded.ps1 -Apply` on existing `127.0.0.1:5595`, after already successful `-ReviewOnly`. Script re-ran full R3 preflight and printed PASS local pinned v05a signed BASE and old signed v04/v045 SHA/reports/cert, installed v045 nine paths and original installed BASE+ARM64 predecessor hashes. Prompted interactive phrase; USER typed exact `INSTALL SAOMD V05A BASE ON 5595`. ADB then reported `PASS: ADB reported one inherited BASE-only package update succeeded.` Post-install read-only checks printed **`PASS: installed BASE hash and signing certificate verified.`** and **`PASS: installed ARM64 hash and signing certificate verified.`**, finishing `PASS: v0.5a BASE installed on 5595, original ARM64 inherited, nine splits retained, versionCode555.` This is signed package installation verification, NOT yet evidence of v0.5a Android GET owned-profile success or Town/Party/Selector runtime. Do not run updater a second time, uninstall/clear/retarget other emulator. Pins: new installed BASE SHA256 `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b`, old ARM64 SHA256 `b6ff062c7727453b482a2767ab3c49e0ebb8188667ad522c9c569be2495908d2`, cert SHA256 `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`.
+
+**NEXT (read-only runtime verification):** User opens existing game on the same BlueStacks 5595 and observes Town/Party/Member Selection without Scout/draw. New `android/smali/SaomdStandaloneOwnedProfile.smali` writes INFO via tag `SAOMD_PROFILE`, with expected success `v0.5a owned-profile-verified inventoryCount=...`; other statuses `v0.5a owned-profile-failed-closed; previous read disagrees`, `v0.5a owned-profile-unavailable; native-save-unchanged`, `v0.5a owned-profile-invalid; native-save-unchanged`. Source verified directly from original five-file v0.5a overlay; no token/UUID logged in these messages. Run from PowerShell after opening game:
+```powershell
+$adb = "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe"
+& $adb -s "127.0.0.1:5595" logcat -d -v time -s "SAOMD_PROFILE:I" "*:S" | Select-String "v0.5a|v0.4"
+```
+Send returned lines and whether Town, Party and Member Selection visually open and respond. If no v0.5a lines, collect focused complete `SAOMD_PROFILE` log since start (do not reinstall/clear data). Keep Edge saomd-api v16 and old manual 952 inventory unchanged. This v05a is read-only authenticated contract probe only, does NOT yet swap displayed native DummyDriver inventory or enable Scout or Party writes.
+
+
 ## v0.5a Guarded updater -ReviewOnly USER DEVICE PASS — 2026-09-29 SGT
 
 USER ran `tools/Install-SAOMD-v05a-Base-Guarded.ps1` using `-ReviewOnly` after extracting `SAOMD-v0.5a-5595-Guarded-BASE-Update-Review-R1.zip`. Exact Windows output shows it RE-RAN pinned R3 full read-only preflight successfully: local signed v05a BASE, signed v04 BASE and v045 ARM64 SHA+reports+cert; installed target `127.0.0.1:5595` package/build555/nine distinct paths; pull of installed BASE/ARM64; actual installed predecessors byte-match signer. Final message `PASS: REVIEW ONLY, ready for optional v0.5a BASE-only update. Nothing installed or pushed.` No APK update session or app/backend data mutation yet. This adds real Windows validation of -ReviewOnly updater mode; **-Apply path still not executed or device-verified**. 
