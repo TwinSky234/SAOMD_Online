@@ -114,3 +114,22 @@ test('Party can contain three distinct owned members and favourite can be anothe
  assert.equal(p.entries.length,3);assert.deepEqual(p.party.map(r=>r.master_character_id),[12001,13001,11001]);
  assert.equal(p.entries[2].display_level,9);assert.equal(p.entries[2].is_favorite,true);
 });
+
+test('the original-size 952 DummyDriver roster yields one proposed owned entry, without deleting anything',()=>{
+ const s=server();
+ const l=local();
+ l.characters=[{id:71,master_character_id:11001,level:70}];
+ for(let i=1;i<=951;i++){
+   const id=i>=71?i+1:i;
+   l.characters.push({id,master_character_id:300000+i,level:100});
+ }
+ l.count=l.characters.length;
+ const before=JSON.stringify(l);
+ const p=project(s,l,receipt);
+ assert.equal(l.count,952);assert.equal(p.dummyGeneratedCount,952);
+ assert.equal(p.serverOwnedCount,1);assert.equal(p.excludedUnownedDummyCount,951);
+ assert.deepEqual(p.entries.map(e=>e.master_character_id),[11001]);
+ assert.equal(p.entries[0].display_level,1);
+ assert.equal(JSON.stringify(l),before);
+ assert.equal(p.globalGameApiVectorMutationAllowed,false);
+});
