@@ -1,5 +1,18 @@
 # SAOMD Project State / Handoff
 
+## R4.1 CONTINUOUS OBSERVER SOURCE READY — 2026-09-29 SGT
+
+Continued from focused R4 repeat at commit `2f63fdf45c5c856ab6433cb861aa863d9f35c12c`. Installed baseline remains v0.5a BASE + R4 ARM64 on **127.0.0.1:5595**. No APK built/installed, no backend deployment or account changes.
+
+- Added `client/standalone_boot_v05b_r41_continuous.js`: same original accessor/two opcodes/21 BL target guards, ONE continuous hook, 1000 ms aggregate bins, 2400 classifications per bin, 120000 total callback cap including suppressed calls, 150-second elapsed deadline, final partial-bin flush and cleanup.
+- Added `tools/build_standalone_v05b_r41_probe.py`: review/build-only; requires exact CURRENT signed R4 ARM64 (ac06c532...) and v0.5a BASE. Copies all other payload bytes unchanged. Uses existing Bridge-Test helpers. No device installer.
+- Local verification: Node syntax + **13 observer tests / 6 Python archive tests PASS**, repeated from clean archive extraction. Android/Frida runtime, Windows signed-baseline review and signing remain UNVERIFIED.
+- Source archive: **SAOMD-v0.5b-R41-Continuous-Observer-SOURCE-R1.zip**, SHA256 `b64410443013323a8b54f96239bc56a157616145ec4d674d35ec33db1b201dbf`; saved downloadable artifact. New source file names preserve R4.
+- **NEXT: user extracts overlay into existing Bridge-Test folder and runs only source checks in README-v05b-R41.txt, returning complete output.** Then confirm real local v0.5a/R4/bundle directories for --review-only. Signed-build review, fresh actual-5595 read-only preflight and explicit installation permission remain separate later gates.
+- Continuous coverage removes deliberate sampling gaps; callback overhead and runtime timer delays remain limitations. Count-cap termination is truncated evidence. Zero calls during confirmed in-range scene transitions still cannot exclude cached UI access. See `docs/V05B_R41_CONTINUOUS_OBSERVER.md`.
+- Source below supersedes old “prepare R4.1” next action only. All current installed/backend lineage and original log evidence below remain applicable.
+
+
 
 ## FOCUSED R4 REPEAT: two marked Member Selection transitions, zero sampled hits — 2026-09-29 SGT
 
