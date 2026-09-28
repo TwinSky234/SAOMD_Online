@@ -1,6 +1,14 @@
 # SAOMD Project State / Handoff
 
 
+## v0.5b R3.1 SELF-CONTAINED PREVIEW: USER WINDOWS NODE v24.15.0 PASS — 2026-09-29 SGT
+
+USER extracted corrected five-file `SAOMD-v0.5b-ReadOnly-Owned-UI-Projection-SelfContained-R3.1.zip` over local Bridge-Test folder and supplied Windows PowerShell output. `Test-Path .\client\registered_owned_roster_policy.mjs` → **True**. Actual `node --test tests/test_registered_owned_ui_projection.test.mjs` on their earlier-reported Node **v24.15.0** yielded **13 tests, 13 PASS, 0 FAIL, 0 skipped, 87.1738 ms**. Passed all named cases: starter-only preview uses backend Kirito level1 not DummyDriver70; legitimately earned second character replaces Party leader and favourite without deleting Kirito ownership; favourite nullable; missing owned native master BLOCKS whole projection; wrong player receipt fails; incomplete snapshots fail; duplicate native/master and malformed server rows rejected; immutable preview/no native/backend writes or secret logging; 3-slot dynamic party; synthetic EXACT 952 DummyDriver local members → exactly 1 proposed server-owned Kirito, 951 excluded from preview WITHOUT deleting/modifying global native entries. This is the FIRST real user Windows Node PASS after R3 original ZIP packaging error; no APK/game/database changes. The current working installation is v0.5a signed BASE + inherited v0.4.5 ARM64, nine splits, target 127.0.0.1:5595, authenticated GET /v1/owned-profile verified on Android, Town/Party/Member Selection visually normal.
+
+**NEXT**: investigate scene-specific original build555 UI-local list-builder ownership with bounded, manually labelled Town/Party/MemberSelection read-only observation; do NOT patch or splice GameApi +e0 global vector, assume hardcoded 11001 gate general, import old legacy roster, or claim the pure R3.1 JS preview already filters installed UI. The 13 tests only verify data projection in Node, not native runtime. Avoid making another redundant R3.1 ZIP; move into purposeful native scene attribution. Backend Edge saomd-api v16 and Scout/draw policy untouched.
+
+
+
 ## v0.5b R3 Windows Node missing dependency ZIP packaging HOTFIX — 2026-09-29 SGT
 
 USER extracted initial source-only `SAOMD-v0.5b-ReadOnly-Owned-UI-Projection-R3.zip` and ran `node --test tests/test_registered_owned_ui_projection.test.mjs` under **Node v24.15.0**. It stopped before test execution at **ERR_MODULE_NOT_FOUND** because `client/registered_owned_ui_projection.mjs` imports sibling `client/registered_owned_roster_policy.mjs` which was already on the GitHub branch but NOT INCLUDED in original FOUR-member downloadable R3 ZIP. This was a release-packaging oversight; no tests actually ran on Windows, no installed APK/data/backend changes. Do not change source import path or bypass validation.
