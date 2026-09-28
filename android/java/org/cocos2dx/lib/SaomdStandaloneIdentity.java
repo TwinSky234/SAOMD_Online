@@ -27,9 +27,11 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.net.ssl.HttpsURLConnection;
 
 /**
- * Per-installation Link Start identity. Not called until the game's actual
- * native Link Start action has been mapped on a separate test instance.
- * Generates and saves a random credential BEFORE its first HTTPS POST.
+ * Anonymous per-installation identity. Invoked from a verified Android
+ * process-start lifecycle callback, BEFORE the Link Start title-screen tap.
+ * Never rewrites the original game's local native profile or save.
+ * Stores a new random credential BEFORE the first HTTPS POST, then retries
+ * in the background with that same credential until registration succeeds.
  */
 public final class SaomdStandaloneIdentity {
     private static final String TAG = "SAOMD_IDENTITY";
@@ -38,6 +40,7 @@ public final class SaomdStandaloneIdentity {
     private static final String PUBLIC_FILE = "saomd-public-player-v1.json";
     private static final String ENROLL_URL = "https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-bootstrap/register";
     private static final AtomicBoolean IN_PROGRESS = new AtomicBoolean(false);
+    private static final AtomicBoolean APP_BOOT_CALLED = new AtomicBoolean(false);
 
     private SaomdStandaloneIdentity() {}
 
@@ -94,6 +97,9 @@ public final class SaomdStandaloneIdentity {
         AtomicFile atomic = new AtomicFile(file);
         if (file.exists() || new File(file.getPath() + ".bak").exists())
             return decrypted(atomic.readFully());
+        File publicFile = new File(app.getNoBackupFilesDir(), PUBLIC_FILE);
+        if (publicFile.exists() || new File(publicFile.getPath() + ".bak").exists())
+            throw new IllegalStateException("Public identity exists without its secret; refusing replacement");
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
         String secret = Base64.encodeToString(bytes, Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP);
@@ -104,7 +110,7 @@ public final class SaomdStandaloneIdentity {
 
     private static JSONObject publicInfo(Context app) throws Exception {
         File file = new File(app.getNoBackupFilesDir(), PUBLIC_FILE);
-        if (!file.exists()) return null;
+        if (!file.exists() && !new File(file.getPath() + ".bak").exists()) return null;
         JSONObject info = new JSONObject(new String(new AtomicFile(file).readFully(), StandardCharsets.UTF_8));
         if (!info.getString("player_code").matches("SAO-[0-9A-F]{20}"))
             throw new IllegalStateException("Invalid saved public identity");
@@ -130,21 +136,26 @@ public final class SaomdStandaloneIdentity {
         });
     }
 
-    /** Call ONLY after the original Link Start callback has been traced. */
-    public static void onLinkStart(Context context) {
-        final Context app = context.getApplicationContext();
+    /** Call once when a valid app Context exists during ordinary game boot. */
+    public static void onAppStart(Context context) {
+        if (context == null || !APP_BOOT_CALLED.compareAndSet(false, true)) return;
+        registerInBackground(context.getApplicationContext());
+    }
+
+    /** Optional subsequent connectivity/lifecycle retry; no new account is generated. */
+    public static void retryPending(Context context) {
+        if (context != null) registerInBackground(context.getApplicationContext());
+    }
+
+    private static void registerInBackground(final Context app) {
         if (!IN_PROGRESS.compareAndSet(false, true)) return;
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
                     String secret = credential(app);
                     JSONObject previous = publicInfo(app);
-                    if (previous != null) {
-                        Log.i(TAG, "v0.3 identity-reused");
-                        showCode(app, previous.getString("player_code"));
-                        return;
-                    }
-                    Log.i(TAG, "v0.3 enrollment-request");
+                    Log.i(TAG, previous == null ? "v0.3 first-launch-enrollment" :
+                            "v0.3 installation-identity-reused");
                     HttpsURLConnection conn = (HttpsURLConnection)new URL(ENROLL_URL).openConnection();
                     try {
                         conn.setConnectTimeout(5000); conn.setReadTimeout(5000);
@@ -167,11 +178,20 @@ public final class SaomdStandaloneIdentity {
                         String playerId = result.getString("player_id");
                         if (!code.matches("SAO-[0-9A-F]{20}") || !playerId.matches("[0-9a-fA-F-]{36}"))
                             throw new IllegalStateException("Unexpected enrollment response");
-                        JSONObject pub = new JSONObject().put("player_code",code).put("player_id",playerId);
-                        atomicWrite(new File(app.getNoBackupFilesDir(),PUBLIC_FILE),
-                                pub.toString().getBytes(StandardCharsets.UTF_8));
-                        Log.i(TAG,"v0.3 enrollment-saved");
-                        showCode(app,code);
+                        if (previous != null) {
+                            if (!code.equals(previous.getString("player_code")) ||
+                                    !playerId.equals(previous.getString("player_id"))) {
+                                Log.e(TAG,"v0.3 identity-server-mismatch; native save retained");
+                                return;
+                            }
+                            Log.i(TAG,"v0.3 enrollment-confirmed-existing");
+                        } else {
+                            JSONObject pub = new JSONObject().put("player_code",code).put("player_id",playerId);
+                            atomicWrite(new File(app.getNoBackupFilesDir(),PUBLIC_FILE),
+                                    pub.toString().getBytes(StandardCharsets.UTF_8));
+                            Log.i(TAG,"v0.3 first-launch-enrollment-saved");
+                            showCode(app,code);
+                        }
                     } finally { conn.disconnect(); }
                 } catch (Exception ignored) {
                     Log.w(TAG,"v0.3 enrollment-error (credential retained)");
