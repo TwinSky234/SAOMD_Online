@@ -1,5 +1,12 @@
 # SAOMD Project State / Handoff
 
+## v0.4.5 verified device preflight — 2026-09-29
+
+User confirms local hashes/signatures for v0.4 base, v0.4.4 ARM64 and newly built v0.4.5 ARM64 all PASS. The guarded preflight connected to the existing 127.0.0.1:5595, pulled and compared the actually installed base (4,000,351 bytes) and v0.4.4 ARM64 (48,538,204 bytes): PASS. No files pushed or installed and no app data changed at this point.
+
+Next: same updater without PreflightOnly for single ARM64 inherited update. Only after installer success, clear logcat, launch SAOMD, collect the spaced read-only Town, Party, Member Selection and Town return trace for v0.4.5; don't save party changes. Stop on any install error. Preserve the existing account, emulator and APK splits; Scout is disabled. This is diagnostic, not native ownership integration.
+
+
 Last updated: 2026-09-29 (Singapore time)
 
 ## Purpose
