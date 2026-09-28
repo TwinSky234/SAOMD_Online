@@ -41,3 +41,21 @@ powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v03-On5595.p
 The v0.2 on 5595 is a regression baseline until the user explicitly proceeds to this inplace update. This procedure is intended to preserve v0.2 private app data on signature-compatible replacement; do not imply full zero risk or modify the user's primary 5575. In case Android refuses partial APK inheritance or storage is insufficient, stop and ask for the exact error; never suggest uninstall/clear storage.
 
 Subsequent diagnostics: clear logcat, launch normally on same 5595, verify Town, `SAOMD_AUTOSTART` and `SAOMD_IDENTITY` logs. Server new-registration feature is still OFF by default: enrollment HTTP 503 may be expected while local encrypted installation ID creation/reuse and public manifest HTTP 200 can be checked. No charged Scout draws or download bar yet.
+
+## Windows PowerShell 5.1 preflight hotfix (user report, 28 Sep 2026)
+
+User's successful **two-split v0.3** delta (base + ARM64) was not installed on 5595: the original updater stopped at line 35, BEFORE it even contacted ADB, throwing `Expected ONLY split-00 and split-01.`. Root cause: `$report.files.PSObject.Properties.Count` is not a reliable way to count the object properties parsed from JSON in Windows PowerShell 5.1.
+
+Conversation patch file: `SAOMD-v0.3-On5595-PowerShell51-Preflight-Hotfix.zip`, SHA256 `2ec76444f4b55058163ee2f75739f9734b1ca36f93cf9602262d9782e5c6145e`, 5,734 bytes. Extract directly into the existing Bridge-Test folder, replacing ONLY `tools/Upgrade-Standalone-v03-On5595.ps1`; its second file is `tests/test_v03_5595_psfix.py`. Original build reports and signed APKs remain intact and require no rebuild. The fix obtains map keys with `@($report.files.PSObject.Properties | ForEach-Object { $_.Name })`, checks both delta and previous-file map counts and names, and does named hash lookups on all six original/new/baseline values. The patch adds optional `-PreflightOnly`, which performs local signature/hash checks and pulls only the two currently installed v0.2 APKs to verify 5595's actual baseline; it **returns before pushing APKs or opening an Android update session**. A static, offline structural regression suite passed 5/5. The complete old package and signing key are untouched by this failed first attempt.
+
+First run **preflight only**:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v03-On5595.ps1 `
+  -Bundle "C:\SAOMD-Standalone-v0.3-Delta" `
+  -V02Bundle "C:\SAOMD-Standalone-Boot-v0.2-r2" `
+  -Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe" `
+  -PreflightOnly
+```
+Expected final: `PASS: Windows reports, signatures, and installed 5595 v0.2 APK hashes match.` and `Preflight only: no update session created, no APKs pushed, and no app data changed.`. Ask user for full preflight output and do NOT encourage uninstall, Clear Storage or a new emulator. Once preflight passes, call the same script *without* `-PreflightOnly` for the 2-APK `pm install-create -r -t -p com.bandainamcoent.saomdeu` inheritance update. All nine original asset splits are preserved by Android; v0.2 is currently still installed.
+
