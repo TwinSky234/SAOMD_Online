@@ -14,6 +14,26 @@ Current order of work:
 
 This is the canonical cross-chat handoff. Read it first in a new SAOMD chat and update it after every meaningful milestone, device test, deployment, verified banner, important failure, or priority change.
 
+## v0.3 low-storage TWO-APK Windows build PASSED (2026-09-28 ~20:46 SGT)
+
+User ran `python -X utf8 -m tools.build_standalone_v03_delta --bundle "C:\SAOMD-Bridge-Build" --v02 "C:\SAOMD-Standalone-Boot-v0.2-r2" --output "C:\SAOMD-Standalone-v0.3-Delta"` successfully. Apktool 3.0.3 decoded and rebuilt original base smali, preserving raw manifest/resources. Signer processed exactly two APKs with **0 errors** in 1.39 s; both zipalign and v1/v2/v3 signature verification passed, with original v0.2-matching signing cert fingerprint `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`.
+
+Final v0.3 delta signed files:
+- split-00-aligned-debugSigned-aligned-debugSigned.apk SHA256 `1207a30ce8259ba52ac17ca82f70cea935693c63bf2555bd355e17457b5c67fd`
+- split-01-aligned-debugSigned-aligned-debugSigned.apk SHA256 `c54d9d13658110c70f2d9ee333e461cd76d1e6c2d0f9f4ef058ea32f09e4438f`
+
+Builder's report `C:\SAOMD-Standalone-v0.3-Delta\standalone-v03-delta.json` states scope `signed-standalone-v03-partial-update-from-v02`, version 0.3.0/build 555, target serial `127.0.0.1:5595`, install mode `inherit-existing`, replaced split numbers 00 and 01, seven inherited splits, no uninstall/clear data and no Scout/draws. Previous v0.2 file fingerprints recorded in report: base `103e9d47076fc435c02a9796640ecf4766dc31a7f8ebe6b15f29f9b276c679e6`, ARM64 `2d929309fe5900e4063f662b9c99a632319e31ebb4c349d842dd952073df1423`. **Windows build passed; Android 5595 upgrade not yet executed or verified.**
+
+Next user instruction: use guarded `tools/Upgrade-Standalone-v03-On5595.ps1` from the delta ZIP, *not* fresh-instance installer, and run:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+powershell -ExecutionPolicy Bypass -File .\tools\Upgrade-Standalone-v03-On5595.ps1 `
+ -Bundle "C:\SAOMD-Standalone-v0.3-Delta" `
+ -V02Bundle "C:\SAOMD-Standalone-Boot-v0.2-r2" `
+ -Adb "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe"
+```
+Preflight: local v0.2 and delta SHA256, exact certificate, serial ONLINE, installed nine splits, build555, pulls installed base and arm64 APK to compare hashes against original v0.2-r2. If mismatch, script stops BEFORE install. Otherwise pushes ONLY changed ~50MB, uses `pm install-create -r -t -p com.bandainamcoent.saomdeu -S <sum>` to inherit other seven installed splits and app data, writes base and split_config.arm64_v8a, commits. If install rejects, do NOT uninstall, clear data, or create fresh emulator; ask full error. The original baseline is retained on host `C:\SAOMD-Standalone-Boot-v0.2-r2`. Advise comfortable extra free space for Android session staging, perhaps several hundred MB. No v0.3 Android runtime success claimed yet.
+
 ## Storage constraint: all standalone upgrades on 5595, two-split v0.3 delta
 
 User cannot create another empty BlueStacks instance due to storage. **Do not suggest another instance or use the fresh-instance-only v0.3 installer.** Update the verified existing v0.2 on `127.0.0.1:5595` in place, preserving app data, via Android PackageInstaller `MODE_INHERIT_EXISTING` (Android Pie `pm install-create -r -t -p com.bandainamcoent.saomdeu`) after strict baseline/signature preflight. Preserve original 5575 bridge and 5585 v0.1 as before.
