@@ -92,7 +92,7 @@ export function assembleM8ScoutRawSource(javaIife){
   throw Error('Pinned owner injection missing from raw startup');
  const updated=old+'\n'+addon;
  new vm.Script(updated);
- let source=base.source.replace(matches[0][0],'eval('+JSON.stringify(updated)+');');
+ let source=base.source.replace(matches[0][0],()=> 'eval('+JSON.stringify(updated)+');');
  const anchor=`   addon.armBridge();
    optionalState='evaluated';`;
  if(!source.includes(anchor))throw Error('R5 owned bootstrap hook order changed');
@@ -115,7 +115,8 @@ export function assembleM8ScoutRawSource(javaIife){
     if(globalThis.SAOMDM8ScoutInstaller)
      globalThis.SAOMDM8ScoutInstaller.dispose();
    }finally{try{if(addon)addon.dispose();}finally{original.dispose();}}`);
- new vm.Script(source);
+ try{new vm.Script(source,{filename:'m8-gadget-raw.js'});}
+ catch(e){throw Error('M8 final source syntax: '+e.name+': '+e.message);}
  const k1=read('client/r5_kirito_only_dummy_bootstrap_pilot.js');
  if(sha(k1)!==K1_SHA||!source.startsWith(k1)||
     source.includes('merge-local')||source.includes('scout-live-reply-')||
