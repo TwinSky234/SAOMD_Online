@@ -76,3 +76,12 @@ test('stale re-read does not confirm a mutation',async()=>{
  const h=harness(snap(),snap());
  await assert.rejects(h.ctl.submitExplicitPartyChoice([{slot:1,character_id:12001}]),/refresh is stale/);
 });
+
+test('a server success without publishing freshly verified snapshot cannot enable another edit',async()=>{
+ const old=snap(),next=snap(2,12001,11001);
+ const ctl=createR5FormationController({getSessionEpoch:()=>1,
+   getVerifiedSnapshot:()=>old,authorizedPut:async()=>({ok:true}),
+   refreshAndVerify:async()=>next});
+ await assert.rejects(ctl.submitExplicitPartyChoice([{slot:1,character_id:12001}]),/refresh is stale/);
+ assert.equal(ctl.status().recoveryRequired,true);
+});
