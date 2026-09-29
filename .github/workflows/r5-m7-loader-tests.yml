@@ -24,11 +24,11 @@ jobs:
           mkdir -p generated/r5-owned
           node tools/build_r5_owned_raw_agent.mjs tools/r5_m7/java-iife.js generated/r5-owned/agent.js
           test "$(head -c 4 generated/r5-owned/agent.js)" != "📦"
-      - name: Exercise actual Linux Gadget script loader
+      - name: Exercise actual Linux Gadget 17.18.0 (exact version embedded in uploaded M6) script loader
         run: |
-          curl --fail --location --max-time 60 https://github.com/frida/frida/releases/download/17.2.17/frida-gadget-17.2.17-linux-x86_64.so.xz --output generated/r5-m7/gadget.so.xz
+          curl --fail --location --max-time 60 https://github.com/frida/frida/releases/download/17.18.0/frida-gadget-17.18.0-linux-x86_64.so.xz --output generated/r5-m7/gadget.so.xz
           xz -d generated/r5-m7/gadget.so.xz
-          echo 'f411aaeec8f7d97c6a81b23fea8a8835536f7cbfe302074580b5b4d75d79dd92  generated/r5-m7/gadget.so' | sha256sum --check
+          echo '21594a4807fb00a598417c79c54f82eda32a0ebf74742702f4a0114dc0ebb295  generated/r5-m7/gadget.so' | sha256sum --check
           python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-m7/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-m7/loader-smoke.json
           python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-owned/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-owned/raw-smoke.json
       - uses: actions/upload-artifact@v4
