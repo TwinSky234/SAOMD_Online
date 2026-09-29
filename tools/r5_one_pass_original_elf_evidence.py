@@ -28,8 +28,16 @@ TARGETS = {
     "original_member_sort": 0x00FA6208,
     "original_other_local_filter": 0x00FA697C,
     "original_common_receiver": 0x011ABC4C,
+    # Entrypoints are grounded by original prologue/receiver evidence.
+    # Scanning their CALLERS may help establish UI screen ownership later.
+    "original_observed_member_selection_entry": 0x011AC65C,
+    "original_unproven_direct_wrapper_entry": 0x011B9EAC,
     "candidate_per_character_predicate": 0x013B75E0,
     "candidate_per_character_row_builder": 0x013B8BD0,
+    # These are original candidate LOOP locations, not claimed functions.
+    "candidate_global_char_iteration_a": 0x013B709C,
+    "candidate_global_char_iteration_b": 0x013B8930,
+    "candidate_global_char_iteration_c": 0x013BA120,
 }
 # These pairs are already established by the user's ORIGINAL bounded text,
 # manifest or directly tested original machine-word source. Verify all of
@@ -211,6 +219,14 @@ def analyse(image: bytes, *, targets: dict = TARGETS, checks: dict = EXPECTED_CA
             for site, target in sorted(checks.items())
         ],
         "targets": per_target,
+        # The original protected getter/body is NOT contained in the earlier
+        # bounded receiver evidence ZIP. Save its REAL code bytes in the same
+        # static pass, together with every direct caller, instead of asking
+        # for separate native Level1 traces later.
+        "bounded_original_target_code_windows": {
+            name: bounded_original_window(image, segments, target)
+            for name, target in targets.items()
+        },
         "scene_names_inferred_from_call_proximity": False,
         "unknown_screen_ownership_requires_separate_evidence": True,
         "playable_native_level_hydration_proven": False,
