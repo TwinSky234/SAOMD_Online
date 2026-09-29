@@ -96,6 +96,14 @@ jobs:
         run: |
           python -m tools.decode_assets --allow-partial
           python -m tools.check_report
+      - name: Extract original one-star Kirito catalogue stat structures (read only, no Level1 formula claim)
+        run: |
+          python tools/r5_original_character_reference.py \
+            --asset split_InstallTimeAssetPack/assets/character.bin \
+            --schema fb/character.schema \
+            --decoded decoded/character.json \
+            --manifest decoded/manifest.json \
+            --output-json decoded/r5_original_kirito_catalogue.json
       - name: Build master database export (no player data)
         env:
           DATABASE_URL: postgresql://postgres:test-only@localhost:5432/saomd_test
