@@ -14,6 +14,7 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 export function buildK21Entrypoint(){
  const original=buildK2Source();
  const source="/* R5 K2.1: Frida17 Java bundled explicitly. */\n"+
+              "/// <reference types=\"frida-gum\" />\n"+
               "import Java from 'frida-java-bridge';\n"+
               original.source;
  if(!source.includes("import Java from 'frida-java-bridge'")||
