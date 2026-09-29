@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import fs from 'node:fs';
 import {assembleR5NativeSource} from '../tools/build_r5_integrated_source.mjs';
 
 const UUID='5f81231a-1111-4444-8888-822248423537';
@@ -59,7 +60,7 @@ test('R5 assembled deterministic source is syntactically valid and release-block
  const a=assembleR5NativeSource(),b=assembleR5NativeSource();
  assert.equal(a.sha256,b.sha256);
  assert.equal(a.bundle,b.bundle);
- assert.equal(a.components.length,8);
+ assert.equal(a.components.length,10);
  new vm.Script(a.bundle);
  assert.equal(a.signed,false);assert.equal(a.installed,false);
  assert.equal(a.nativeAllScreensVerified,false);
@@ -82,6 +83,8 @@ test('source bundle has ONE validator, correctly ordered before the original Jav
  assert.ok(bundle.indexOf('SAOMDR5FormationActionPlan=')<
    bundle.indexOf('SAOMDR5NativeFormationIntent='));
  assert.ok(bundle.indexOf('SAOMDR5NativeFormationIntent=')<
+   bundle.indexOf('SAOMDR5CombinedSource='));
+ assert.ok(bundle.indexOf('SAOMDR5OriginalKiritoStats=')<
    bundle.indexOf('SAOMDR5CombinedSource='));
 });
 test('combined receiver reads true master through native readMaster(+0x18), not local+0x10',()=>{
@@ -299,4 +302,34 @@ test('disposed original-v0.5a Java wrappers still call real game methods, but ne
  h.bridge.dispose(); // idempotent; no duplicate profile generation invalidation
  assert.equal(h.bridge.epoch,priorEpoch+1);
  assert.throws(()=>h.bridge.install(()=>{},()=>{}),/disposed/);
+});
+
+test('assembled R5 native source contains exactly pinned original 955-character Kirito stat evidence but no playable hydration',()=>{
+ const {bundle,components}=assembleR5NativeSource();
+ assert.equal(components.length,10);
+ assert.ok(components.some(x=>x.path==='client/r5_original_kirito_stat_reference.mjs'));
+ assert.ok(components.some(x=>x.path==='docs/R5_R14_ORIGINAL_KIRITO11001_CATALOGUE_REFERENCE.json'));
+ const ctx={rpc:{exports:{}},Memory:{allocUtf8String:x=>x}};
+ vm.runInNewContext(bundle,ctx);
+ const reference=ctx.SAOMDR5OriginalKiritoStats.source();
+ assert.equal(reference.masterId,11001);
+ assert.equal(reference.rarity,1);
+ assert.equal(reference.statStructs.hp.base_value,1090);
+ assert.equal(reference.statStructs.attack.base_value,263);
+ assert.equal(reference.statStructs.defense.base_value,211);
+ assert.equal(reference.playableLevel1FormulaVerified,false);
+ assert.equal(reference.nativeGameplayWritesAuthorized,false);
+ assert.equal(ctx.SAOMDR5CombinedSource.releaseGates().originalKiritoStatSourceConnected,true);
+ assert.equal(ctx.SAOMDR5CombinedSource.releaseGates().actualPlayableNativeLevel1StatFormulaVerified,false);
+ assert.equal(ctx.SAOMDR5CombinedSource.releaseGates().readyForUserApkInstall,false);
+});
+test('deterministic R5 source builder refuses silently modified original Kirito stat proof',()=>{
+ assert.throws(()=>assembleR5NativeSource(relative=>{
+  const input=fs.readFileSync(new URL('../'+relative,import.meta.url),'utf8');
+  if(relative!=='docs/R5_R14_ORIGINAL_KIRITO11001_CATALOGUE_REFERENCE.json')
+   return input;
+  const proof=JSON.parse(input);
+  proof.original_stat_structs.hp.base_value=9999;
+  return JSON.stringify(proof);
+ }),/pinned original Kirito11001 CI source proof changed/);
 });
