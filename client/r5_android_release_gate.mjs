@@ -56,8 +56,15 @@ export function assessR5AndroidAcceptance(state={},runtime={}){
   add('actual original native Party/Favourite confirmation callbacks unbound');
  if(state.oneAuthorizedPutThenFreshVerifiedProfile!==true)
   add('one authorized formation write then fresh same-account verification not proven');
- if(state.noOriginalGlobalVectorMutation!==true||state.noNativeSaveMutation!==true)
-  add('original GameApi roster/native-save preservation not verified');
+ // An actual newly Scout-earned UserCharacter MUST be inserted into the
+ // original GameApi+0xE0 vector through the original pinned C++ factory/push.
+ // The old blanket no-vector-mutation requirement would reject the feature
+ // we need to restore. Unsafe direct vector surgery and native save writes
+ // remain prohibited; a verified original constructor append is permissible.
+ if((state.noOriginalGlobalVectorMutation!==true&&
+     state.originalGlobalVectorOnlyMutatedViaPinnedNativeFactory!==true)||
+    state.noNativeSaveMutation!==true)
+  add('safe native vector lifecycle (unchanged or pinned original factory only) and native-save preservation unverified');
  if(state.scoutEnabled!==false||state.chargedDrawsEnabled!==false)
   add('Scout and charged draws must stay OFF during initial R5 acceptance');
  if(runtime.package!==R5_PINNED_ORIGINAL.package||runtime.build!==555)
