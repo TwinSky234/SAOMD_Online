@@ -39,3 +39,24 @@ test('missing Java IIFE or malicious executable change rejected',()=>{
  assert.throws(()=>assembleOwnedRawSource(''),/locked Frida 17/);
  assert.throws(()=>assembleOwnedRawSource('var SAOMDM7Java={default:{}};'),/locked Frida 17/);
 });
+
+test('ARM64 combined raw agent reaches OPTIONAL verifier/native arming (not merely x86 compatibility guard)',()=>{
+ // Unlike tools/smoke_r5_m7_gadget.py's independent Java-IIFE probe,
+ // this executes actual K1 -> owned optional bridge in ONE script on arm64
+ // MOCK. Missing exact Android factory pins/Java class mock must fail closed,
+ // but should emit the individual hook/unavailable events, NOT silently skip
+ // the entire optional script. No backend/auth/native mutation in this test.
+ const mockJava='var SAOMDM7Java={default:{'+
+  'perform(callback){callback();},use(){throw Error("mock Android Java class absent");}'+
+  '}};/*'+('mock-bridge-arm64-'.repeat(90))+'*/';
+ const m=frida(assembleOwnedRawSource(mockJava).source);
+ assert.equal(m.api.status().loader.optionalState,'evaluated');
+ assert.ok(m.logs.some(x=>x.event==='original-native-factory-pins-unavailable'),
+  'original native factory was evaluated but safely rejected under missing mock pins');
+ assert.ok(m.logs.some(x=>x.event==='original-java-bridge-unavailable'),
+  'original v0.5a verifier attempted Java hooks rather than being skipped');
+ assert.ok(m.api.status().owned,'optional native addon has state');
+ assert.equal(m.api.status().owned.nativeFactoryPinned,false);
+ assert.equal(m.api.status().k1.filterHookAttached,true);
+ m.api.dispose();
+});
