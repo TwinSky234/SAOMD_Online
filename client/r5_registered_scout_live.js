@@ -68,11 +68,14 @@ globalThis.SAOMDScoutLive=(()=>{
       result.singleCost!==first.prices[0].cost||
       result.elevenCost!==first.prices[1].cost)
     throw Error('Invalid dynamic default Scout description/prices');
-   preview=result;balance(api,result.balance);ready=true;
+   preview=result;balance(api,result.balance);
+   // Draw authorization needs existing original signed-BASE account verifier;
+   // default banner can still be presented read-only while it is unavailable.
+   ready=result.originalV05aDrawReady!==false;
    send({event:'scout-r5-registered-ready',bannerId:BANNER,
     serverOwnedCount:result.registeredOwnedCount,
     originalMasterPoolCount:result.availableMasterCount,
-    balance:result.balance,defaultFirst:true,
+    balance:result.balance,originalV05aDrawReady:ready,defaultFirst:true,
     catalogDigest:result.catalogDigest,
     quotedSingleCost:result.singleCost,quotedElevenCost:result.elevenCost,
     offlineRosterMerged:false,chargedDrawsSubmitted:0});
@@ -169,7 +172,7 @@ globalThis.SAOMDScoutLive=(()=>{
    // authenticated server catalogue each time the Scout screen opens.
    // Later name/price/pool changes only require server edits, not another APK.
    bannerEntries(){
-    if(!ready||!preview)throw Error('Default Scout has no verified live quote');
+    if(!preview)throw Error('Default Scout has no verified live quote');
     return preview.bannerEntries.map(entry=>({
      info:{id:entry.clientId,type:2,name:entry.name,
       description:entry.description,button_image_path:'',
