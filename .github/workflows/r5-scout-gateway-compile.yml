@@ -5,6 +5,8 @@ on:
     paths:
       - 'android/java/org/cocos2dx/lib/SaomdStandaloneIdentity.java'
       - 'android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java'
+      - 'tools/r5_m8_gateway_dex_contract.py'
+      - 'tools/build_r5_m8_base_copy.py'
       - '.github/workflows/r5-scout-gateway-compile.yml'
   workflow_dispatch:
 jobs:
@@ -74,6 +76,16 @@ jobs:
           test -s /tmp/saomd-scout-extra-dex/classes.dex
           mv /tmp/saomd-scout-extra-dex/classes.dex /tmp/saomd-scout-extra-dex/classes2.dex
           sha256sum /tmp/saomd-scout-extra-dex/classes2.dex
+          python - <<'PY'
+          from pathlib import Path
+          from tools.r5_m8_gateway_dex_contract import inspect_gateway_dex
+          inspected=inspect_gateway_dex(
+            Path('/tmp/saomd-scout-extra-dex/classes2.dex').read_bytes())
+          assert inspected['classDefinitions']==[
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;']
+          print('PASS: isolated classes2.dex verified:',inspected['size'],
+                'bytes SHA256',inspected['sha256'])
+          PY
           echo "PASS: app-owned M8 class isolated in NEW classes2.dex. Original signed v0.5a classes.dex NEVER loaded, modified or uploaded."
       - uses: actions/upload-artifact@v4
         with:
