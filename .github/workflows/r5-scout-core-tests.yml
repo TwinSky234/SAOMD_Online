@@ -9,7 +9,10 @@ on:
       - 'tests/test_r5_registered_scout_backend.py'
       - 'client/r5_owned_native_append_source.js'
       - 'client/r5_registered_scout_delivery.mjs'
+      - 'client/r5_registered_scout_live.js'
+      - 'client/scout_preview.js'
       - 'tests/test_r5_registered_scout_delivery.test.mjs'
+      - 'tests/test_r5_registered_scout_live.test.cjs'
       - 'tests/test_r5_owned_native_factory_runtime_mock.test.mjs'
       - 'tests/test_r5_owned_native_factory_provenance.test.mjs'
       - '.github/workflows/r5-scout-core-tests.yml'
@@ -34,4 +37,6 @@ jobs:
       - name: Preserve native Kirito baseline while adding authenticated acquired characters
         run: |
           node --check client/r5_owned_native_append_source.js
-          node --test tests/test_r5_owned_native_factory_runtime_mock.test.mjs tests/test_r5_owned_native_factory_provenance.test.mjs tests/test_r5_registered_scout_delivery.test.mjs
+          node --check client/r5_registered_scout_live.js
+          node --check client/scout_preview.js
+          node --test tests/test_r5_owned_native_factory_runtime_mock.test.mjs tests/test_r5_owned_native_factory_provenance.test.mjs tests/test_r5_registered_scout_delivery.test.mjs tests/test_r5_registered_scout_live.test.cjs
