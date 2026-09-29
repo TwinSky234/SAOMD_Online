@@ -512,3 +512,25 @@ test('connected Character Detail refuses to return a previous account card when 
  assert.equal(detail,null,'old server Level1/detail must not escape into newer account epoch');
  assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().authenticatedNativeSceneModelReady,false);
 });
+
+test('combined R5 dispose detaches original native hooks and keeps v0.5a originals pass-through without stale Party/Inventory',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const core=h.ctx.SAOMDR5CombinedSource;
+ assert.ok(core.readAuthenticatedScenes());
+ assert.equal(core.releaseGates().scopedNativeSourceAttached,true);
+ assert.equal(h.d.handles.filter(x=>!x.detached).length,4);
+ h.ctx.rpc.exports.dispose();
+ assert.equal(h.d.handles.filter(x=>!x.detached).length,0);
+ const gates=core.releaseGates();
+ assert.equal(gates.scopedNativeSourceAttached,false);
+ assert.equal(gates.realOriginalVerifierHooked,false);
+ assert.equal(gates.originalOwnedPointerIndexReady,false);
+ assert.equal(gates.readyForUserApkInstall,false);
+ assert.equal(h.ctx.SAOMDR5OriginalVerifierBridge.current(),null);
+ assert.equal(core.readAuthenticatedScenes(),null);
+ assert.equal(core.resolveReadOnlyFormation(),null);
+ h.runProfile(); // legitimate original Java method can still execute
+ assert.equal(h.ctx.SAOMDR5OriginalVerifierBridge.current(),null);
+ assert.equal(core.readAuthenticatedScenes(),null);
+ assert.throws(()=>h.ctx.rpc.exports.init('again'),/already initialized/);
+});
