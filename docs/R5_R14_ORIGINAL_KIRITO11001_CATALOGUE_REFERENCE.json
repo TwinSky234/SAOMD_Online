@@ -1,0 +1,85 @@
+{
+  "kind": "r5-original-master11001-catalogue-reference",
+  "build": 555,
+  "original_character_bin_sha256": "9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf",
+  "original_character_schema_sha256": "531edf77d97da38d8c713bf571f92614f02ce5fb3e80446d7b8b998c023072d7",
+  "decoded_character_json_sha256": "9af4b990cddc3d672e3345bd496aeb5b49d5e9fa8d7ec7f7d55bd0d069ea41b6",
+  "original_character_rows_total": 955,
+  "original_master_id": 11001,
+  "original_catalogue_rarity": 1,
+  "descriptions_from_original_asset": {
+    "name": "Kirito",
+    "character_name": "Kirito",
+    "sprite_image": "1_kirito_11001",
+    "typography": "serif"
+  },
+  "original_ability_board_id": 1,
+  "original_sword_skill_catalogue_ids": [
+    111011,
+    121011,
+    0
+  ],
+  "original_passive_skill_catalogue_ids": [
+    301,
+    0,
+    0
+  ],
+  "original_stat_structs": {
+    "hp": {
+      "base_value": 1090,
+      "max_value": 2708,
+      "limit_break_max_value": 3369
+    },
+    "mp": {
+      "base_value": 54,
+      "max_value": 54,
+      "limit_break_max_value": 54
+    },
+    "attack": {
+      "base_value": 263,
+      "max_value": 655,
+      "limit_break_max_value": 815
+    },
+    "defense": {
+      "base_value": 211,
+      "max_value": 525,
+      "limit_break_max_value": 653
+    },
+    "critical_chance": {
+      "base_value": 245,
+      "max_value": 608,
+      "limit_break_max_value": 757
+    },
+    "mental": {
+      "base_value": 0,
+      "max_value": 0,
+      "limit_break_max_value": 0
+    },
+    "accuracy": {
+      "base_value": 10000,
+      "max_value": 10000,
+      "limit_break_max_value": 10000
+    },
+    "evasion": {
+      "base_value": 0,
+      "max_value": 0,
+      "limit_break_max_value": 0
+    }
+  },
+  "source_stat_struct_keys": [
+    "base_value",
+    "max_value",
+    "limit_break_max_value"
+  ],
+  "source_stat_base_value_is_automatically_playable_level1": false,
+  "level1_battle_stat_formula_verified": false,
+  "read_level_native_getter_body_verified": false,
+  "native_character_plus_0x70_level70_written": false,
+  "backend_owner_verified_by_catalogue_data": false,
+  "original_game_asset_modified": false,
+  "native_save_modified": false,
+  "backend_contacted_or_written": false,
+  "apk_built_or_installed": false,
+  "provenance_github_ci_run": "https://github.com/TwinSky234/SAOMD_Online/actions/runs/36549948646",
+  "provenance_verified_decoded_asset_only": true
+}
