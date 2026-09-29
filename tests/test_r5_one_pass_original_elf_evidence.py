@@ -94,6 +94,40 @@ class OnePassOriginalEvidenceTests(unittest.TestCase):
         self.assertEqual(r5.TARGETS["candidate_global_char_iteration_b"], 0x013B8930)
         self.assertEqual(r5.EXPECTED_CALLS[0x11B9DB4], 0x11ABC4C)
 
+    def test_one_pass_mechanically_groups_known_level_and_local_copy_calls_but_never_claims_scene(self):
+        hits = {
+            "original_native_level_getter": [(0x11AED30, 0), (0x11AF8D4, 0)],
+            "original_level_ui_setter": [(0x11AED40, 0), (0x11AF8E4, 0)],
+            "original_global_roster_getter": [(0x11B9D94, 0)],
+            "original_shallow_local_vector_copy": [(0x11B9DA0, 0)],
+            "original_other_local_filter": [(0x11B9DA8, 0)],
+            "original_common_receiver": [(0x11B9DB4, 0)],
+        }
+        pairs = r5.correlate_original_callsite_proximity(hits)
+        self.assertEqual(len(
+            pairs["candidate_level_getter_to_ui_setter_proximity_not_proof"]), 2)
+        self.assertEqual([
+            p["byte_distance"] for p in
+            pairs["candidate_level_getter_to_ui_setter_proximity_not_proof"]], [16, 16])
+        seqs = pairs["candidate_roster_copy_filter_receiver_proximity_not_proof"]
+        self.assertEqual(len(seqs), 1)
+        self.assertEqual(seqs[0]["direct_receiver_bl_rva"], "0x011b9db4")
+        self.assertFalse(seqs[0]["actual_screen_ownership_proven"])
+        self.assertFalse(seqs[0]["original_x1_vector_lifetime_proven"])
+
+    def test_out_of_order_or_distant_arm64_calls_are_not_false_scene_matches(self):
+        hits = {
+            "original_native_level_getter": [(0x1000, 0)],
+            "original_level_ui_setter": [(0x1200, 0)],
+            "original_global_roster_getter": [(0x3000, 0)],
+            "original_shallow_local_vector_copy": [(0x2FFC, 0)],
+            "original_other_local_filter": [(0x3008, 0)],
+            "original_common_receiver": [(0x3010, 0)],
+        }
+        pairs = r5.correlate_original_callsite_proximity(hits)
+        self.assertEqual(pairs["candidate_level_getter_to_ui_setter_proximity_not_proof"], [])
+        self.assertEqual(pairs["candidate_roster_copy_filter_receiver_proximity_not_proof"], [])
+
     def test_refuse_wrong_original_opcode_even_if_some_target_xrefs_match(self):
         image = fixture({0x1000: 0xD65F03C0})
         with self.assertRaisesRegex(r5.EvidenceStop, "pinned original BL mismatch"):
