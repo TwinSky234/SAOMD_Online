@@ -10,6 +10,6 @@ ALTER TABLE saomd.banners
 COMMENT ON COLUMN saomd.banners.registered_live_draw_enabled IS
  'M8 default banner native charged-draw release gate. FALSE on migration; enable only after in-game preview and original verifier/native result checks. Legacy draw protocol remains separate.';
 
-UPDATE saomd.banners
- SET registered_live_draw_enabled = false
- WHERE id='personal-client555' AND registered_live_draw_enabled IS DISTINCT FROM false;
+-- Do not UPDATE existing values here. The new NOT NULL DEFAULT FALSE
+-- initializes old rows, while a repeat/in-place schema sync must preserve
+-- any later explicitly authorized true rollout.
