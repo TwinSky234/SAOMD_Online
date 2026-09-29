@@ -12,7 +12,7 @@
 globalThis.SAOMDR5CombinedSource=(()=>{
  const R=globalThis.SAOMDR5OriginalNativeReader;
  const B=globalThis.SAOMDR5OriginalVerifierBridge;
- const VERSION='r5-combined-source-r11-two-proven-receiver-callers-uninstalled';
+ const VERSION='r5-combined-source-r15-original-kirito-stat-source-uninstalled';
  const SIZE=40330480,MAX=4096;
  const RVAS=Object.freeze({receiver:0x11abc4c,returnSite:0x11ac6e0,
    originalDirectCaller:0x11b9db4,directReturnSite:0x11b9db8,
@@ -212,6 +212,32 @@ globalThis.SAOMDR5CombinedSource=(()=>{
       view.formationRevision!==frame.snapshot.formationRevision||
       !originalGlobalStillMatches(b))return null;
    return view;
+  }catch(_){return null;}
+ }
+ /**
+  * Bind exact original 955-entry character.bin/rarity1 master11001 source
+  * stats to the CURRENT verified in-process owned/native row. This internal
+  * read-only reference cannot modify native Level70 or calculate gameplay
+  * Level1 from unproven interpolation. Do not expose a player credential.
+  */
+ function readAuthenticatedStarterStatReference(){
+  try{
+   const provider=globalThis.SAOMDR5OriginalKiritoStats;
+   const frame=B.current(),b=indexBundle;
+   if(!provider||!frame||!b||
+      b.epoch!==frame.epoch||b.snapshot!==frame.snapshot)return null;
+   const view=readAuthenticatedScenes();
+   if(!view||view.verifiedEpoch!==frame.epoch||
+      view.formationRevision!==frame.snapshot.formationRevision)return null;
+   const research=provider.prepareOwnedKiritoStatResearch(frame,view);
+   const after=B.current();
+   if(!research||research.masterId!==11001||
+      research.completeNativeLevelHydrationImplemented!==false||
+      research.sourceStatBaseValueIsActualPlayableLevel1!==false||
+      !after||after.epoch!==frame.epoch||
+      after.snapshot!==frame.snapshot||
+      !originalGlobalStillMatches(b)||!currentIndex())return null;
+   return research;
   }catch(_){return null;}
  }
  function readAuthenticatedCharacterDetail(choice){
@@ -482,6 +508,8 @@ globalThis.SAOMDR5CombinedSource=(()=>{
     originalOwnedPointerIndexReady:currentIndex()!==null,
     readOnlyFormationPointerMappingReady:resolveReadOnlyFormation()!==null,
     authenticatedNativeSceneModelReady:readAuthenticatedScenes()!==null,
+    originalKiritoStatSourceConnected:!!globalThis.SAOMDR5OriginalKiritoStats,
+    actualPlayableNativeLevel1StatFormulaVerified:false,
     nativePartyFavouriteConfirmationPlannerConnected:
      !!globalThis.SAOMDR5NativeFormationIntent,
     actualCharacterDetailNativeViewHookInstalled:false,
@@ -497,7 +525,7 @@ globalThis.SAOMDR5CombinedSource=(()=>{
  return Object.freeze({init,dispose,releaseGates,
   // Callable ONLY within the same injected process; not exposed through rpc.
   readAuthenticatedScenes,readAuthenticatedCharacterDetail,
-  resolveReadOnlyFormation,
+  readAuthenticatedStarterStatReference,resolveReadOnlyFormation,
   previewNativePartyConfirmation,previewNativeFavouriteConfirmation});
 })();
 rpc.exports={
