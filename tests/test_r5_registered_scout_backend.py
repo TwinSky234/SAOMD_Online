@@ -268,6 +268,7 @@ class RegisteredScoutHostTests(unittest.TestCase):
             self.host.handle(dict(action="ack-native",requestKey="faked"))
         self.assertEqual(self.server.post_count,0)
         result=self.host.handle(dict(action="draw",count=1,bannerId=BANNER,
+                                     catalogDigest=preview["catalogDigest"],
                                      source="original-native-character-scout-confirmed"))
         self.assertEqual(result["afterOwnedCount"],2)
         self.assertEqual(self.server.post_count,1)
