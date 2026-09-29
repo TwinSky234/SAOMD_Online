@@ -9,6 +9,8 @@ on:
       - 'tests/test_r5_registered_scout_backend.py'
       - 'client/r5_owned_native_append_source.js'
       - 'client/r5_registered_scout_delivery.mjs'
+      - 'client/r5_scout_in_game_gateway_contract.mjs'
+      - 'tests/test_r5_scout_in_game_gateway_contract.test.mjs'
       - 'client/r5_registered_scout_live.js'
       - 'supabase/functions/saomd-api/scout_live_catalog_contract.mjs'
       - 'supabase/functions/saomd-api/scout_live_catalog_contract.test.mjs'
@@ -45,4 +47,4 @@ jobs:
           node --check client/r5_registered_scout_live.js
           node --check client/scout_preview.js
           node --test supabase/functions/saomd-api/scout_live_catalog_contract.test.mjs
-          node --test tests/test_r5_owned_native_factory_runtime_mock.test.mjs tests/test_r5_owned_native_factory_provenance.test.mjs tests/test_r5_registered_scout_delivery.test.mjs tests/test_r5_registered_scout_live.test.cjs tests/test_r5_scout_first_release_gate.test.mjs
+          node --test tests/test_r5_owned_native_factory_runtime_mock.test.mjs tests/test_r5_owned_native_factory_provenance.test.mjs tests/test_r5_registered_scout_delivery.test.mjs tests/test_r5_registered_scout_live.test.cjs tests/test_r5_scout_in_game_gateway_contract.test.mjs tests/test_r5_scout_first_release_gate.test.mjs
