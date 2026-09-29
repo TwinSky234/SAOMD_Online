@@ -12,14 +12,17 @@
 globalThis.SAOMDR5CombinedSource=(()=>{
  const R=globalThis.SAOMDR5OriginalNativeReader;
  const B=globalThis.SAOMDR5OriginalVerifierBridge;
- const VERSION='r5-combined-source-r6-accessor-index-uninstalled';
+ const VERSION='r5-combined-source-r11-two-proven-receiver-callers-uninstalled';
  const SIZE=40330480,MAX=4096;
  const RVAS=Object.freeze({receiver:0x11abc4c,returnSite:0x11ac6e0,
+   originalDirectCaller:0x11b9db4,directReturnSite:0x11b9db8,
+   unprovenOtherDirectCaller:0x11b9ebc,
    globalAccessor:0xdda7f0,master:0xb2c9d0});
  let started=false,base=null,observer=null,levelHooks=null,globalAccessorHook=null,receiverHook=null;
  let emptyStorage=null,indexBundle=null,lastGlobalHeader=null,indexBusy=false;
  let originalMasterGetter=null,identityCheckBusy=false;
- let accessorHits=0,receiverHits=0,levelLogs=0;
+ let accessorHits=0,receiverHits=0,directReceiverHits=0,levelLogs=0;
+ let originalDirectCallerPinned=false;
  const TAG=Memory.allocUtf8String('SAOMD_R5');
  let androidLog=null;
  function log(event,fields={}){
@@ -60,6 +63,38 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   // Deliberately DO NOT modify the original count at 0x11AA3EC: its consumer
   // has not been proven to be exclusively a text/display setter.
   R.guardLevelSites(mod.base);
+ }
+ /**
+  * Original R5 receiver manifest lists EXACTLY two original direct BL xrefs:
+  * 0x11B9DB4 and 0x11B9EBC. Only the first is proven in the uploaded
+  * 1,937-line focused original ELF disassembly to supply x1=SP, a fresh
+  * local COPY of GameApi+0xE0 filtered with original 0xFA697C, and to free
+  * its copy after synchronous receiver return. The second wrapper has no
+  * established x1 lifetime/ownership and MUST NOT be interpreted as an
+  * eligible 8-byte pointer-vector without more original source evidence.
+  *
+  * Pin EVERY machine word of the first direct caller's data lineage at
+  * runtime, not just the return address; if R4.4 changed ANY original
+  * instruction, never enable this second route. This does NOT assert which
+  * game menu owns the caller.
+  */
+ function pinOriginalDirectCopiedVectorCaller(mod){
+  const pinned=[
+   [0x11b9d94,0x97f08297], // BL original GameApi+0xE0 getter 0xDDA7F0
+   [0x11b9d98,0xaa0003e1], // MOV X1,X0 (original vector HEADER)
+   [0x11b9d9c,0x910003e0], // MOV X0,SP (local vector header)
+   [0x11b9da0,0x97ebda1b], // BL original 8-byte pointer-copy 0xCB060C
+   [0x11b9da4,0x910003e0], // MOV X0,SP
+   [0x11b9da8,0x97f7b2f5], // BL original local filter 0xFA697C
+   [0x11b9dac,0x910003e1], // MOV X1,SP (independent local vector)
+   [0x11b9db0,0xaa1303e0], // MOV X0,X19 (receiver instance)
+   [0x11b9db4,0x97ffc7a6]  // BL SAME receiver 0x11ABC4C
+  ];
+  try{
+   for(const [rva,expectedWord] of pinned)
+    if(mod.base.add(rva).readU32()!==expectedWord)return false;
+   return true;
+  }catch(_){return false;}
  }
  function emptyVector(){
   const sentinel=Memory.alloc(8),header=Memory.alloc(24);
@@ -329,6 +364,9 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    originalMasterGetter=new NativeFunction(
     mod.base.add(RVAS.master),'uint',['pointer']);
    emptyStorage=emptyVector();
+   // Independent optional original direct-caller signature: no native hook
+   // is attached here; only the already-scoped common receiver is reused.
+   originalDirectCallerPinned=pinOriginalDirectCopiedVectorCaller(mod);
    const levels=R.attachLevelReturnOverlays(mod.base,currentIndex,
     (kind,data)=>{if(levelLogs++<6)log(kind,data);});
    handles.push(...levels.handles);
@@ -355,10 +393,16 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    handles.push(getter);
    const receiver=Interceptor.attach(mod.base.add(RVAS.receiver),{
     onEnter(args){
-     if(!this.returnAddress.equals(mod.base.add(RVAS.returnSite)))return;
+     const originalVirtual=this.returnAddress.equals(
+       mod.base.add(RVAS.returnSite));
+     const originalDirect=originalDirectCallerPinned&&
+       this.returnAddress.equals(mod.base.add(RVAS.directReturnSite));
+     if(!originalVirtual&&!originalDirect)return;
      receiverHits++;
-     // Fail CLOSED for this scoped receiver. The original caller retains
-     // ownership of its own local vector regardless of what x1 passes.
+     if(originalDirect)directReceiverHits++;
+     // Fail CLOSED for either PROVEN local-copy caller. They separately
+     // retain ownership of their original stack-local vector and free it
+     // only AFTER 0x11ABC4C returns; game objects are only borrowed.
      const supplied=args[1];
      args[1]=emptyStorage.header;
      try{
@@ -380,9 +424,13 @@ globalThis.SAOMDR5CombinedSource=(()=>{
          !originalGlobalStillMatches(bundle))
        throw Error('owner epoch or original native source changed during selection');
       if(selected.length)args[1]=allocateSelectedVector(this,selected);
-      if(receiverHits<=12)log('member-selection-owned-eligible-only',{
-       eligibleCount:selected.length,ownedCount:bundle.owner.count});
-     }catch(_){if(receiverHits<=12)log('member-selection-empty-fail-closed');}
+      if(receiverHits<=12)log('original-receiver-owned-local-copy-only',{
+       eligibleCount:selected.length,ownedCount:bundle.owner.count,
+       siteRva:originalDirect?'0x11b9db4':'0x11ac6dc'});
+     }catch(_){
+      if(receiverHits<=12)log('original-receiver-empty-fail-closed',{
+       siteRva:originalDirect?'0x11b9db4':'0x11ac6dc'});
+     }
     },
     onLeave(){this.r5Storage=null;}
    });
@@ -393,6 +441,7 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   }catch(_){
    for(const handle of handles.reverse())try{handle.detach();}catch(__){}
    indexBundle=null;lastGlobalHeader=null;originalMasterGetter=null;
+   originalDirectCallerPinned=false;
    levelHooks=globalAccessorHook=receiverHook=null;
    log('source-pilot-atomic-hook-install-rejected');
   }
@@ -419,12 +468,16 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   ])try{if(handle)handle.detach();}catch(_){}
   levelHooks=globalAccessorHook=receiverHook=observer=null;
   base=null;emptyStorage=null;indexBusy=false;identityCheckBusy=false;
+  originalDirectCallerPinned=false;
   B.dispose();
   log('source-pilot-disposed');
  }
  function releaseGates(){
   return Object.freeze({realOriginalVerifierHooked:B.armed,
     scopedNativeSourceAttached:base!==null,
+    originalSecondDirectReceiverCallerPinned:base!==null&&originalDirectCallerPinned,
+    originalSecondDirectReceiverHits:directReceiverHits,
+    unprovenOtherDirectCallerIntercepted:false,
     originalGlobalAccessorObserved:accessorHits>0,
     originalOwnedPointerIndexReady:currentIndex()!==null,
     readOnlyFormationPointerMappingReady:resolveReadOnlyFormation()!==null,
