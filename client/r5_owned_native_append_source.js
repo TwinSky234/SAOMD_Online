@@ -22,7 +22,8 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  const RV=Object.freeze({
   getter:0xdda7f0,memberGetterCall:0x11ac684,lookupInstance:0xba2194,
   masterLookup:0xb31cf4,readMaster:0xb2c9d0,readLevel:0xb2d224,
-  constructor:0xb94afc,allocateNothrow:0x96eb50,nothrowGOT:0x2487900,
+  constructor:0xb94afc,scoutVtableRelocation:0x2489528,
+  allocateNothrow:0x96eb50,nothrowGOT:0x2487900,
   protectedSet:0xc6f510,hydrate:0xc70dd4,push:0xc83084
  });
  const PIN=Object.freeze([
@@ -150,8 +151,15 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   // Reproduce the actual original Scout-native constructor chain, never clone
   // a C++ object with protected stats/containers or forge master catalogue rows.
   ctor(character);
-  if(!character.readPointer().equals(starter.readPointer()))
-   throw Error('original Scout UserCharacter vtable does not match starter');
+  // Original Scout UserCharacter constructor at 0xB94AFC installs the
+  // vtable from R_AARCH64_RELATIVE relocation 0x2489528 (+0x10). The K1
+  // DummyDriver starter invokes the SAME constructor but immediately REPLACES
+  // its vtable at original 0x12BE130..0x12BE134. Comparing the two vtable
+  // pointers incorrectly rejects every legitimate Scout-earned character.
+  const originalScoutVtable=modBase.add(RV.scoutVtableRelocation)
+    .readPointer().add(0x10);
+  if(!character.readPointer().equals(originalScoutVtable))
+   throw Error('original Scout UserCharacter constructor vtable mismatch');
   character.add(0x10).writeS32(entry.localId);
   const originalMasterSetter=new NativeFunction(
    character.readPointer().add(0x10).readPointer(),'void',['pointer','uint']);
