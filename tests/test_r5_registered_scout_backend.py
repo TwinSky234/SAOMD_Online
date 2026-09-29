@@ -1,5 +1,6 @@
 import copy
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +37,16 @@ class FakeServer:
         self.post_count=0
         self.fail_after_charge_once=False
         self.invalid_pool=False
+        self.price=25
+        self.display_name="Default Character Scout"
+        self.current_pool=list(ROSTER["pool"])
+
+    def catalog_digest(self):
+        # The real Edge computes SHA-256 over the canonical catalogue.
+        # In this fake, only the monotonic CHANGE property is necessary.
+        payload=(self.display_name+"|"+str(self.price)+"|"+
+                 ",".join(str(x) for x in self.current_pool))
+        return hashlib.sha256(payload.encode()).hexdigest()
 
     def __call__(self,path,payload=None):
         self.requests.append((path,copy.deepcopy(payload)))
@@ -44,23 +55,36 @@ class FakeServer:
                 self.fail_after_charge_once=False
                 raise TimeoutError("temporary post-draw read failure")
             return copy.deepcopy(self.state)
-        if path=="/v1/banners":
-            return [dict(id=BANNER,active=True,cost=25)]
-        if path==f"/v1/banners/{BANNER}/rates":
-            rows=[dict(character_id=n,weight=1,rarity=4) for n in ROSTER["pool"]]
+        if path=="/v1/scout/catalog":
+            ids=list(self.current_pool)
             if self.invalid_pool:
-                rows[0]["character_id"]=123456789
-            return dict(banner_id=BANNER,items=rows)
+                ids[0]=123456789
+            pool=[dict(characterId=n,weight=1,rarity=4) for n in ids]
+            price=self.price
+            return dict(version=1,build=555,
+                scope="registered-live-scout-catalog",
+                refresh="on-every-scout-open",cachePolicy="no-store",
+                defaultBannerId=BANNER,defaultClientId=555001,
+                catalogDigest=self.catalog_digest(),
+                banners=[dict(clientId=555001,backendBannerId=BANNER,displayOrder=0,
+                   isDefault=True,mode="normal",name=self.display_name,
+                   description="Permanent personal character Scout",
+                   art={"kind":"bundled-default","key":"dream_stage_default.jpg"},
+                   prices=[dict(count=1,cost=price),dict(count=11,cost=11*price)],
+                   poolCount=len(pool),totalWeight=len(pool))],
+                pool=pool)
         if path=="/v1/gacha/draw":
             assert payload is not None
             k=payload["request_key"]
             if k in self.charges:
                 return copy.deepcopy(self.charges[k])
+            if payload.get("expected_catalog_digest")!=self.catalog_digest():
+                raise ScoutAcquisitionError("Scout catalogue changed; reopen before draw")
             self.post_count+=1
             count=payload["count"]
             assert count in (1,11)
             assert payload["banner_id"]==BANNER
-            cost=count*25
+            cost=count*self.price
             self.state["player"]["diamonds"]-=cost
             chosen=next((x for x in self.state["inventory"]
                          if x["character_id"]==ACQUIRED),None)
@@ -80,7 +104,8 @@ class FakeServer:
                     replace_item_amount=50 if chosen["copies"]>1 else 0))
             outcome=dict(draw_id="test-"+str(self.post_count),
                          banner_id=BANNER,cost=cost,
-                         balance=self.state["player"]["diamonds"],results=results)
+                         balance=self.state["player"]["diamonds"],results=results,
+                         expected_catalog_digest=payload["expected_catalog_digest"])
             self.charges[k]=copy.deepcopy(outcome)
             return outcome
         raise AssertionError("unexpected server request: "+path)
@@ -100,6 +125,11 @@ class RegisteredScoutHostTests(unittest.TestCase):
         preview=self.host.preview()
         self.assertEqual(preview["registeredOwnedCount"],1)
         self.assertEqual(preview["availableMasterCount"],len(ROSTER["pool"]))
+        self.assertEqual(preview["bannerEntries"][0]["clientId"],555001)
+        self.assertEqual(preview["bannerEntries"][0]["name"],"Default Character Scout")
+        self.assertRegex(preview["catalogDigest"],r"^[0-9a-f]{64}$")
+        self.assertEqual(preview["singleCost"],25)
+        self.assertEqual(preview["elevenCost"],275)
         self.assertFalse(preview["offlineRosterMerged"])
         self.assertFalse(preview["drawSubmitted"])
         self.assertEqual(self.server.post_count,0)
@@ -188,6 +218,42 @@ class RegisteredScoutHostTests(unittest.TestCase):
         self.server.invalid_pool=True
         with self.assertRaisesRegex(ScoutAcquisitionError,"Scout pool"):
             self.host.preview()
+        self.assertEqual(self.server.post_count,0)
+
+    def test_server_banner_updates_on_next_in_game_preview_without_updating_apk(self):
+        a=self.host.preview()
+        self.assertEqual(a["bannerEntries"][0]["name"],"Default Character Scout")
+        self.server.display_name="Updated Server Scout"
+        self.server.price=20
+        # Live pool edits are allowed only for ORIGINAL catalogue master IDs.
+        self.server.current_pool=self.server.current_pool[:30]
+        b=self.host.preview()
+        self.assertNotEqual(a["catalogDigest"],b["catalogDigest"])
+        self.assertEqual(b["bannerEntries"][0]["name"],"Updated Server Scout")
+        self.assertEqual((b["singleCost"],b["elevenCost"]),(20,220))
+        self.assertEqual(b["availableMasterCount"],30)
+        self.assertEqual(self.server.post_count,0)
+        result=self.host.prepare_draw(1,confirm=True)
+        self.assertEqual(result["cost"],20)
+        self.assertEqual(self.server.state["player"]["diamonds"],980)
+        draw_calls=[body for path,body in self.server.requests
+                    if path=="/v1/gacha/draw"]
+        self.assertEqual(draw_calls[0]["expected_catalog_digest"],b["catalogDigest"])
+
+    def test_server_catalog_update_after_confirmation_fails_before_charge(self):
+        a=self.host.preview()
+        self.server.display_name="Changed after menu opened"
+        with self.assertRaisesRegex(ScoutAcquisitionError,"catalogue changed"):
+            self.host.prepare_draw(1,confirm=True)
+        self.assertEqual(self.server.post_count,0)
+        self.assertEqual(self.server.state["player"]["diamonds"],1000)
+        self.assertEqual(self.host.journal.db.execute(
+            "select count(*) from intents where acknowledged=0").fetchone()[0],1)
+        # Unknown outcomes must NOT clear durable key and silently retry-charge.
+        b=self.host.preview()
+        self.assertNotEqual(a["catalogDigest"],b["catalogDigest"])
+        with self.assertRaisesRegex(ScoutAcquisitionError,"catalogue changed"):
+            self.host.prepare_draw(1,confirm=True)
         self.assertEqual(self.server.post_count,0)
 
     def test_button_protocol_rejects_legacy_capture_and_unverified_ack(self):
