@@ -39,4 +39,4 @@ test('real K1 first Interceptor.patch on getter 0xDDA7F0 must not block later K2
  assert.equal(m.callSetter(),1);
  assert.equal(m.api.status().k2.verifiedWrites,1);
 });
-test('tampering with original protection instructions rejects K2 without disabling unchanged K1',()=>{const m=mock({[0x00c6f524]:0x12345678});m.B.frame=frame();m.api.init('early');assert.equal(m.api.status().k2.nativeHookReady,false);assert.equal(m.hooks.size,0);assert.equal(m.api.status().k1.k1StillAttached,true);assert.equal(m.logs.some(x=>x.event==='k2-native-hook-unavailable'),true);});
+test('tampering with original protection instructions rejects K2 without disabling unchanged K1',()=>{const m=mock({[0x00c6f524]:0x12345678});m.B.frame=frame();m.api.init('early');assert.equal(m.api.status().k2.nativeHookReady,false);assert.equal(m.hooks.size,0);assert.equal(m.api.status().k1.k1StillAttached,true);assert.equal(m.logs.some(x=>x.event==='k2-native-hook-unavailable-pinned-original-opcode'),true);});
