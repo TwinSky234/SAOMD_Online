@@ -36,6 +36,7 @@ export function defaultScoutCatalogFromRows(banner,pool){
  const canonical={
   schema:1,build:555,bannerId:DEFAULT_ID,clientId:DEFAULT_CLIENT_ID,
   name:banner.name,costPerPull:banner.cost,elevenCost:banner.cost*11,
+  drawsEnabled:banner.registered_live_draw_enabled===true,
   totalWeight,pool:rows
  };
  return {
@@ -43,6 +44,7 @@ export function defaultScoutCatalogFromRows(banner,pool){
   display:{
    clientId:DEFAULT_CLIENT_ID,backendBannerId:DEFAULT_ID,
    displayOrder:0,isDefault:true,mode:'normal',
+   drawsEnabled:canonical.drawsEnabled,
    name:banner.name,description:'Permanent personal character Scout',
    art:{kind:'bundled-default',key:'dream_stage_default.jpg'},
    prices:[{count:1,cost:banner.cost},{count:11,cost:banner.cost*11}],
@@ -58,7 +60,7 @@ export function composeLiveScoutCatalog(bundle,digest){
   version:1,build:555,scope:'registered-live-scout-catalog',
   refresh:'on-every-scout-open',cachePolicy:'no-store',
   defaultBannerId:DEFAULT_ID,defaultClientId:DEFAULT_CLIENT_ID,
-  catalogDigest:digest,
+  catalogDigest:digest,drawsEnabled:bundle.canonical.drawsEnabled,
   // Future fully quoted normal banners can be added under a new independently
   // reviewed server display catalogue; no historical unverified pool is shown.
   banners:[bundle.display],
