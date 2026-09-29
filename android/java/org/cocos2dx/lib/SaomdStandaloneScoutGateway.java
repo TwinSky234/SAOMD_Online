@@ -9,6 +9,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.net.URL;
 import javax.net.ssl.HttpsURLConnection;
 import java.nio.charset.StandardCharsets;
@@ -55,11 +57,80 @@ public final class SaomdStandaloneScoutGateway {
         return out.toByteArray();
     }
 
+    /**
+     * This exact v0.5a signed BASE already has a PRIVATE STATIC
+     * SaomdStandaloneIdentity.credential(Context):String.
+     * DO NOT recompile/replace the existing identity class: the historical
+     * repo's similarly named Java source is NOT bytecode/ABI equivalent to
+     * the real installed DEX. Invoke the original pinned method INSIDE Java;
+     * never return it to Frida/GumJS or include it in log/receipt/catalgoue.
+     */
+    private static String existingCredential(Context context) throws Exception {
+        Context app = app(context);
+        // A previously saved public receipt must exist BEFORE touching the
+        // original private credential method (it can otherwise make a NEW
+        // first-install secret). Never generate/rotate identity for Scout.
+        existingPublicReceipt(app);
+        Class<?> original = Class.forName(
+            "org.cocos2dx.lib.SaomdStandaloneIdentity");
+        Method method = original.getDeclaredMethod("credential", Context.class);
+        if (!Modifier.isPrivate(method.getModifiers()) ||
+                !Modifier.isStatic(method.getModifiers()) ||
+                method.getReturnType() != String.class)
+            throw new IllegalStateException("Pinned installed credential ABI changed");
+        method.setAccessible(true);
+        Object value = method.invoke(null, app);
+        if (!(value instanceof String) ||
+                !((String) value).matches("[A-Za-z0-9_-]{43}"))
+            throw new IllegalStateException("Existing registered Scout credential invalid");
+        return (String) value;
+    }
+
+    private static JSONObject existingPublicReceipt(Context context) throws Exception {
+        Context app = app(context);
+        File receiptFile = new File(app.getNoBackupFilesDir(),
+            "saomd-public-player-v1.json");
+        if (!receiptFile.exists() &&
+                !new File(receiptFile.getPath() + ".bak").exists())
+            throw new IllegalStateException("Existing registration not complete");
+        byte[] bytes = new AtomicFile(receiptFile).readFully();
+        if (bytes.length < 30 || bytes.length > 2048)
+            throw new IllegalStateException("Existing public registration invalid");
+        JSONObject info = new JSONObject(new String(bytes, StandardCharsets.UTF_8));
+        if (!info.getString("player_code").matches("SAO-[0-9A-F]{20}") ||
+                !info.getString("player_id").matches(
+                    "[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}"))
+            throw new IllegalStateException("Existing public registration format invalid");
+        return info;
+    }
+
+    /**
+     * ORIGINAL v0.5a verified refresh, not an independent/forged Boolean:
+     * installed SaomdStandaloneProfile.readOnlySync(Context,String) performs
+     * /me, /player-state and OwnedProfile.readOnly against the same secret.
+     * The existing Frida same-thread v0.5a hook MUST independently publish
+     * a newer verified owned generation or the Scout native client refuses
+     * to deliver/ACK the charged result. The original method itself returns
+     * void and may catch network failures; a return alone is NEVER proof.
+     */
+    private static void refreshOriginalV05aVerifier(Context context) throws Exception {
+        Context app = app(context);
+        Class<?> original = Class.forName(
+            "org.cocos2dx.lib.SaomdStandaloneProfile");
+        Method method = original.getDeclaredMethod(
+            "readOnlySync", Context.class, String.class);
+        if (!Modifier.isPublic(method.getModifiers()) ||
+                !Modifier.isStatic(method.getModifiers()) ||
+                method.getReturnType() != Void.TYPE)
+            throw new IllegalStateException("Pinned original v0.5a verifier ABI changed");
+        method.invoke(null, app, existingCredential(app));
+    }
+
     private static JSONObject scoutApi(Context context, String operation,
                                            JSONObject drawRequest) throws Exception {
         if (context == null) throw new IllegalArgumentException("Missing app Context");
         Context app = context.getApplicationContext();
-        JSONObject registration = SaomdStandaloneIdentity.scoutGatewayPublicReceipt(app);
+        JSONObject registration = existingPublicReceipt(app);
         if (registration == null) throw new IllegalStateException("Registration not complete");
         final String endpoint;
         final boolean post;
@@ -102,7 +173,7 @@ public final class SaomdStandaloneScoutGateway {
             conn.setRequestMethod(post ? "POST" : "GET");
             conn.setRequestProperty("Accept", "application/json");
             conn.setRequestProperty("Cache-Control", "no-store");
-            conn.setRequestProperty("Authorization", "Bearer " + SaomdStandaloneIdentity.scoutGatewayCredential(app));
+            conn.setRequestProperty("Authorization", "Bearer " + existingCredential(app));
             if (post) {
                 byte[] bytes = payload.toString().getBytes(StandardCharsets.UTF_8);
                 conn.setDoOutput(true);
@@ -272,13 +343,22 @@ public final class SaomdStandaloneScoutGateway {
             sameAccount(state.getJSONObject("before"), after);
             state.put("after", after);
             persist(context, state);
+            // Only now, once the post-draw registered profile is durably
+            // journaled, run the EXACT original v0.5a /me→/player-state→
+            // OwnedProfile verification chain on the same attached Java
+            // caller. The native addon will check a NEW original successful
+            // same-thread generation and matching N-owned identities before
+            // any C++ append; a failed/absent refresh leaves the charged
+            // intent safely pending under the SAME request key.
+            refreshOriginalV05aVerifier(context);
             return new JSONObject()
                 .put("scope", "r5-in-game-scout-prepared-pending-native-readback")
                 .put("requestKey", state.getString("key"))
                 .put("catalogDigest", state.getString("catalogDigest"))
                 .put("before", state.getJSONObject("before"))
                 .put("draw", state.getJSONObject("draw"))
-                .put("after", after).put("replayedIntent", reused)
+                .put("after", after).put("originalVerifierRefreshAttempted", true)
+                .put("replayedIntent", reused)
                 .put("nativeDeliveryAttempted",
                     state.optBoolean("nativeDeliveryAttempted", false))
                 .toString();
