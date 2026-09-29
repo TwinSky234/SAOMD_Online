@@ -143,6 +143,12 @@ class RegisteredScoutBackend:
                 receipt=self.request("/v1/gacha/draw",{
                     "banner_id":self.banner_id,"count":count,"request_key":key})
                 self.journal.record(key,self.player_id,self.device,"response",receipt)
+            check(type(receipt) is dict and
+                  type(receipt.get("results")) is list and
+                  all(type(row) is dict and
+                      row.get("character_id") in self.personal_pool
+                      for row in receipt["results"]),
+                  "Unverified server result outside the original personal Scout pool")
             after=self.request("/v1/owned-profile")
             result=prepare_registered_acquisition(
                 before,after,receipt,banner_id=self.banner_id,
