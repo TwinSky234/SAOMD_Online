@@ -1,0 +1,144 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const fs=require('node:fs');
+
+const pure=fs.readFileSync('client/r5_registered_scout_delivery.mjs','utf8')
+ .replaceAll('export function ','function ');
+const source=fs.readFileSync('client/r5_registered_scout_live.js','utf8');
+
+function fixture(replayed=false){
+ return {
+  version:1,build:555,scope:'registered-scout-acquisition-reconciled',
+  requestKey:'scout_ABC12345678',drawId:'draw001',
+  beforeOwnedCount:1,afterOwnedCount:2,offlineDummyDriverMergeUsed:false,
+  nativeRosterActuallyHydrated:false,nativeDrawDeliveryAcknowledged:false,
+  originalKiritoNativeLevelPolicy:'retain-existing-k1-level70-baseline',
+  newMasterIds:[12001],replayed,
+  nativeOwnedPlan:[
+   {masterId:11001,localId:1,backendOwnedId:5,backendLevel:1,copies:1},
+   {masterId:12001,localId:9,backendOwnedId:9,backendLevel:70,copies:1}
+  ],
+  nativeResponse:{data:{items:[{
+   master_data_id:12001,user_data_id:9,id:9,master_character_id:12001,
+   level:70,character_replace_item_id:0,item_type:1,amount:1,total:1,
+   animation_rarity:4,replace_item_amount:0,is_new:true,is_evolution:false
+  }],remain_resource:975}}
+ };
+}
+function env({replayed=false,bad=false}={}){
+ const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[];let next=10000,released=0;
+ class P{
+  constructor(n){this.n=n;}
+  add(n){return new P(this.n+n);}
+  sub(other){return new P(this.n-other.n);}
+  toInt32(){return this.n;}
+  writeS32(v){memory.set(this.n,v);}
+  writeU32(v){memory.set(this.n,v);}
+  writeU64(v){memory.set(this.n,v);}
+  writeByteArray(){}
+  writePointer(v){memory.set(this.n,v);}
+  readPointer(){return memory.get(this.n)||new P(0);}
+ }
+ const transport={request(action,detail){
+  transportCalls.push({action,detail});
+  if(action==='init')return {scope:'registered-scout-readonly-preview',
+   bannerId:'personal-client555',offlineRosterMerged:false,drawSubmitted:false,
+   singleCost:25,elevenCost:275,registeredOwnedCount:replayed?2:1,
+   availableMasterCount:896,balance:replayed?975:1000};
+  if(action==='draw'){
+   assert.equal(detail.source,'original-native-character-scout-confirmed');
+   assert.equal(detail.count,1);
+   const reply=fixture(replayed);
+   if(bad)reply.nativeOwnedPlan[1].localId=71;
+   return reply;
+  }
+  throw Error('Unexpected transport action');
+ }};
+ const context={
+  ptr:x=>new P(x),
+  Memory:{alloc(n){let n0=next;next+=n+32;return new P(n0);},
+   allocUtf8String:s=>new P(next+=s.length+8)},
+  NativeFunction:function(address){
+   assert.equal(address.n,0xdd8f04);
+   return (_unused,_name,response,success)=>nativeEvents.push({
+    success,balance:memory.get(response.n+0x20),
+    bannerId:memory.get(response.n+0x28)
+   });
+  },
+  SAOMDNativeCodec:{create:()=>({})},
+  SAOMDNativeScoutResult:{create:()=>({parse(items){
+   assert.equal(items[0].user_data_id,9);
+   const p=new P(next+=24);
+   memory.set(p.n,new P(500));
+   memory.set(p.n+8,new P(588));
+   memory.set(p.n+16,new P(600));
+   return {vector:p,dispose(){released++;}};
+  }})},
+  SAOMDScoutArtFix:{install:()=>({begin(m){arts.push([...m]);},dispose(){}})},
+  send(e){sent.push(e);},console
+ };
+ context.globalThis=context;
+ vm.createContext(context);
+ vm.runInContext(pure+'\n'+source,context);
+ const live=context.SAOMDScoutLive.create(new P(0),null,transport),api=new P(1000);
+ return {live,api,memory,sent,transportCalls,nativeEvents,arts,
+  get released(){return released;}};
+}
+test('registered Scout footer initializes from backend-only profile, never from offline 952',()=>{
+ const m=env();
+ assert.equal(m.live.canDraw(555001),false);
+ const result=m.live.refresh(m.api);
+ assert.equal(result.registeredOwnedCount,1);
+ assert.equal(m.live.canDraw(555001),true);
+ assert.equal(m.memory.get(1000+0x620),1000);
+ assert.equal(m.transportCalls.length,1);
+ assert.equal(m.transportCalls[0].action,'init');
+ assert.equal(m.transportCalls[0].detail.capture,undefined);
+ assert.deepEqual(JSON.parse(JSON.stringify(m.live.decorateHistorical([{}]))),[]);
+ assert.equal(m.sent[0].offlineRosterMerged,false);
+});
+test('in-game confirmed single Scout delivers FULL new native result and retains pending receipt',()=>{
+ const m=env();m.live.refresh(m.api);
+ const result=m.live.run(m.api,555001,1,2,0,0,0);
+ assert.equal(result.expectedNativeCount,2);
+ assert.deepEqual(JSON.parse(JSON.stringify(result.newMasterIds)),[12001]);
+ assert.deepEqual(m.transportCalls.map(x=>x.action),['init','draw']);
+ assert.equal(m.nativeEvents.length,1);
+ assert.equal(m.nativeEvents[0].success,1);
+ assert.equal(m.nativeEvents[0].balance,975);
+ assert.equal(m.nativeEvents[0].bannerId,555001);
+ assert.equal(m.released,1);
+ assert.equal(m.memory.get(1000+0x620),975);
+ assert.equal(m.live.status().ready,false);
+ assert.equal(m.live.status().nativePersistenceVerified,false);
+ assert.equal(m.sent.at(-1).offlineRosterImported,false);
+ assert.ok(m.sent.at(-1).event.includes('pending-owned-readback'));
+ assert.ok(!m.transportCalls.some(x=>x.action==='ack'));
+});
+test('a pending replay NEVER emits original Scout event twice',()=>{
+ const m=env({replayed:true});m.live.refresh(m.api);
+ const result=m.live.run(m.api,555001,1,2,0,0,0);
+ assert.equal(result.expectedNativeCount,2);
+ assert.equal(m.nativeEvents.length,0);
+ assert.equal(m.live.status().ready,false);
+ assert.equal(m.sent.at(-1).nativeAnimationReplayed,false);
+ assert.equal(m.sent.at(-1).additionalDrawSubmitted,false);
+});
+test('without registered preview or wrong native route no draw request is sent',()=>{
+ const m=env();
+ assert.throws(()=>m.live.run(m.api,555001,1,2,0,0,0));
+ assert.equal(m.transportCalls.length,0);
+ m.live.refresh(m.api);
+ assert.throws(()=>m.live.run(m.api,555001,1,4,0,0,0));
+ assert.equal(m.transportCalls.length,1);
+});
+test('forged native ID rejects prior to result event and never acknowledges',()=>{
+ const m=env({bad:true});m.live.refresh(m.api);
+ assert.throws(()=>m.live.run(m.api,555001,1,2,0,0,0),
+  /journal\/profile reconciliation/);
+ assert.equal(m.nativeEvents.length,0);
+ assert.equal(m.sent.at(-1).sameRequestKeyMustBeRecovered,true);
+ assert.equal(m.sent.at(-1).drawMayBeDurablyCommitted,true);
+ assert.ok(!m.transportCalls.some(x=>x.action==='ack'));
+});
