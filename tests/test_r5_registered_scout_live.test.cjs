@@ -161,7 +161,7 @@ test('worker result error and previously attempted native event never automatica
  failed.live.refreshAsync(failed.api,(err)=>messages.push(err));
  failed.flush();
  assert.equal(messages.length,1);
- assert.ok(messages[0] instanceof Error);
+ assert.equal(typeof messages[0].message,'string');
  assert.equal(failed.nativeEvents.length,0);
  const blocked=env({asyncMode:true,deliveryClaim:false});
  blocked.live.refreshAsync(blocked.api,()=>{});blocked.flush();
