@@ -52,6 +52,7 @@ jobs:
             android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java
           test ! -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneIdentity.class
           test -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway.class
+          test -f '/tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask.class'
           echo "PASS: NEW gateway-only compile, pinned signed original v0.5a Identity/Profile explicitly excluded. NO APK, installation or backend draws."
       - name: Assemble ONLY new gateway into independent ART classes2.dex (never rebuild original classes.dex)
         run: |
@@ -72,7 +73,7 @@ jobs:
           "$D8" --release --min-api 28 \
             --lib "$SDK_ROOT/platforms/android-35/android.jar" \
             --output /tmp/saomd-scout-extra-dex \
-            /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway.class
+            /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway*.class
           test -s /tmp/saomd-scout-extra-dex/classes.dex
           mv /tmp/saomd-scout-extra-dex/classes.dex /tmp/saomd-scout-extra-dex/classes2.dex
           sha256sum /tmp/saomd-scout-extra-dex/classes2.dex
