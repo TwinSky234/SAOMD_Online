@@ -57,12 +57,14 @@ export function validateInGameScoutPreview(raw, originalMasterIds){
  if(!c||c.scope!=='registered-live-scout-catalog'||
     c.version!==1||c.build!==555||c.defaultBannerId!==DEFAULT||
     c.defaultClientId!==CLIENT||c.refresh!=='on-every-scout-open'||
+    typeof c.drawsEnabled!=='boolean'||
     !digest(c.catalogDigest)||!Array.isArray(c.banners)||
     c.banners.length!==1||!Array.isArray(c.pool)||c.pool.length<1||
     c.pool.length>4096)bad('live server default Scout metadata');
  const b=c.banners[0],prices=b?.prices;
  if(!b||b.clientId!==CLIENT||b.backendBannerId!==DEFAULT||
     b.displayOrder!==0||b.isDefault!==true||b.mode!=='normal'||
+    b.drawsEnabled!==c.drawsEnabled||
     typeof b.name!=='string'||!b.name||b.name.length>96||
     typeof b.description!=='string'||b.description.length>255||
     b.art?.kind!=='bundled-default'||
@@ -86,7 +88,7 @@ export function validateInGameScoutPreview(raw, originalMasterIds){
  return Object.freeze({
   scope:'registered-scout-readonly-preview',bannerId:DEFAULT,
   singleCost:prices[0].cost,elevenCost:prices[1].cost,
-  catalogDigest:c.catalogDigest,
+  catalogDigest:c.catalogDigest,drawsEnabled:c.drawsEnabled,
   bannerEntries:[{...b,prices:prices.map(p=>({...p}))}],
   registeredOwnedCount:owned.size,
   availableMasterCount:pool.size,balance:raw.ownedProfile.player.diamonds,
@@ -123,7 +125,8 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
  // in-game screen. A pending old key may be recovered without reenacting it
  // after the Supabase admin changed the current banner.
  if(!recoveredIntent&&!replayed&&
-    (verifiedPreview.catalogDigest!==raw.catalogDigest||
+    (verifiedPreview.drawsEnabled!==true||
+    verifiedPreview.catalogDigest!==raw.catalogDigest||
     d.cost!==(count===1?verifiedPreview.singleCost:verifiedPreview.elevenCost)))
   bad('Scout confirmed stale menu price/revision');
  const allowed=new Set(originalMasterIds);
