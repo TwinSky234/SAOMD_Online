@@ -81,12 +81,14 @@ jobs:
           from tools.r5_m8_gateway_dex_contract import inspect_gateway_dex
           inspected=inspect_gateway_dex(
             Path('/tmp/saomd-scout-extra-dex/classes2.dex').read_bytes())
-          assert inspected['classDefinitions']==[
-            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;']
+          assert set(inspected['classDefinitions'])=={
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;'
+          }
           print('PASS: isolated classes2.dex verified:',inspected['size'],
                 'bytes SHA256',inspected['sha256'])
           PY
-          echo "PASS: app-owned M8 class isolated in NEW classes2.dex. Original signed v0.5a classes.dex NEVER loaded, modified or uploaded."
+          echo "PASS: private M8 Scout gateway+nonblocking worker isolated in NEW classes2.dex. Original signed v0.5a classes.dex NEVER loaded, modified or uploaded."
       - uses: actions/upload-artifact@v4
         with:
           name: R5-M8-SCOUT-GATEWAY-EXTRA-DEX-NO-ORIGINAL-GAME
