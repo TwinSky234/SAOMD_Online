@@ -40,10 +40,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/saomd-scout-android-source
+          # Critical: compile ONLY the NEW class. The installed v0.5a
+          # SaomdStandaloneIdentity and Profile classes have different
+          # historical binaries/ABIs from any repo-side source and MUST NOT
+          # be rebuilt, replaced, or packaged again.
           javac -source 8 -target 8 \
             -cp "$ANDROID_HOME/platforms/android-35/android.jar" \
             -d /tmp/saomd-scout-android-source \
-            android/java/org/cocos2dx/lib/SaomdStandaloneIdentity.java \
             android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java
+          test ! -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneIdentity.class
           test -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway.class
-          echo "PASS: identity + private default Scout gateway compile. NO APK, no installation, no backend/network draws."
+          echo "PASS: NEW gateway-only compile, pinned signed original v0.5a Identity/Profile explicitly excluded. NO APK, installation or backend draws."
