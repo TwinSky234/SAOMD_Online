@@ -100,6 +100,9 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
     !combined.includes('RVAS.globalAccessor')||
     !combined.includes('scanAndIndexFromObservedAccessor(')||
     !combined.includes('unverifiedNativeCountMutationDisabled:true')||
+    !combined.includes('readAuthenticatedScenes,readAuthenticatedCharacterDetail')||
+    !combined.includes('previewNativePartyConfirmation,previewNativeFavouriteConfirmation')||
+    !combined.includes('nativePartyFavouriteConfirmationPlannerConnected:')||
     !combined.includes('actualNativeUiCoverageVerified:false')||
     combined.includes('this.context.x8=')||combined.includes('this.context.x22=')||
     combined.includes('RVAS.count'))
