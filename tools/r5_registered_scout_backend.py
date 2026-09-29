@@ -215,6 +215,8 @@ class RegisteredScoutBackend:
             result=prepare_registered_acquisition(
                 before,after,receipt,banner_id=self.banner_id,
                 count=count,request_key=key)
+            result["cost"]=receipt["cost"]
+            result["catalogDigest"]=stored["catalog_digest"]
             self.journal.record(key,self.player_id,self.device,"prepared",result)
             return dict(result,replayed=saved["response"] is not None)
 
@@ -250,10 +252,12 @@ class RegisteredScoutBackend:
             check(set(event)<=set(("action","event","id")),"Invalid Scout preview packet")
             return self.preview()
         if action=="draw":
-            check(set(event)<=set(("action","event","id","bannerId","count","source")) and
+            check(set(event)<=set(("action","event","id","bannerId","count","source","catalogDigest")) and
                   event.get("source")=="original-native-character-scout-confirmed" and
-                  event.get("bannerId")==self.banner_id,
-                  "Draw requires scoped original character-Scout confirmation")
+                  event.get("bannerId")==self.banner_id and
+                  type(event.get("catalogDigest")) is str and
+                  event["catalogDigest"]==self.catalog_digest,
+                  "Draw requires scoped original character-Scout confirmation and fresh quote")
             return self.prepare_draw(event.get("count"),confirm=True)
         raise ScoutAcquisitionError("Only preview/draw permitted; native acknowledgement is separate")
 
