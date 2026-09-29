@@ -51,7 +51,7 @@ function make(){
  let catalog=makeCatalog(),pending=false,draw=makeDraw(),claim=true;
  let verifierEpoch=1,verifierReady=true,refreshSuccessful=true,
   verifierSnapshot=originalSnapshot(profile(false));
- const called=[];
+ const called=[],asyncQueue=[],asyncResults=new Map();
  const gateway={
   preview:(_ctx)=>{called.push('preview');
    return JSON.stringify({scope:'r5-in-game-scout-preview',
@@ -73,9 +73,37 @@ function make(){
    return true;
   }
  };
+ gateway.submitAsync=(_ctx,requestId,operation,count,digest,receiver)=>{
+  called.push('submitAsync-'+operation);
+  asyncQueue.push(()=>{
+   const value=operation==='preview'?gateway.preview(_ctx):
+     gateway.confirmedDraw(_ctx,count,digest);
+   asyncResults.set(requestId,value);
+   receiver.run();
+  });
+  return true;
+ };
+ gateway.takeAsyncResult=id=>{
+  called.push('takeAsyncResult');
+  if(!asyncResults.has(id))throw Error('No completed queued Android worker');
+  const result=asyncResults.get(id);
+  asyncResults.delete(id);
+  return result;
+ };
  const Java={performNow(fn){called.push('performNow');fn();},
+  registerClass(spec){
+   called.push('registerClass');
+   assert.equal(spec.name,'org.cocos2dx.lib.SaomdR5ScoutAsyncReceiver');
+   assert.equal(spec.methods.run instanceof Function,true);
+   return {$new(){
+    const receiver={scoutRequestId:{value:0}};
+    receiver.run=()=>spec.methods.run.call(receiver);
+    return receiver;
+   }};
+  },
   use(name){
    if(name==='org.cocos2dx.lib.SaomdStandaloneScoutGateway')return gateway;
+   if(name==='java.lang.Runnable')return {interface:'java.lang.Runnable'};
    if(name==='org.cocos2dx.lib.Cocos2dxHelper')
     return {getActivity:()=>({kind:'actual-activity'})};
    throw Error('Unapproved Java class');
@@ -91,6 +119,8 @@ function make(){
  vm.createContext(context);
  vm.runInContext(pure+'\n'+source,context);
  return {transport:context.SAOMDR5ScoutTransport,called,
+  flushAsync(){const task=asyncQueue.shift();assert.ok(task,'missing original GL-dispatched completion');task();},
+  pendingAsync(){return asyncQueue.length;},
   setCatalog(v){catalog=v;},setPending(v){pending=v;},
   setDraw(v){draw=v;},setClaim(v){claim=v;},
   setVerifierReady(v){verifierReady=v;},
@@ -98,6 +128,54 @@ function make(){
   setVerifierProfile(p){verifierEpoch++;verifierSnapshot=originalSnapshot(p);}
  };
 }
+test('actual Java gateway async read-only preview does not run HTTPS in native Scout callback',()=>{
+ const m=make(),done=[];
+ const id=m.transport.requestAsync('init',{},(err,value)=>done.push({err,value}));
+ assert.equal(id,1);
+ assert.equal(m.pendingAsync(),1);
+ assert.equal(m.called.some(x=>x==='preview'),false,
+  'The Cocos GL/native menu callback MUST return before backend HTTPS begins');
+ assert.throws(()=>m.transport.requestAsync('init',{},()=>{}),
+  /Exactly one pending/);
+ m.flushAsync();
+ assert.equal(done.length,1);
+ assert.equal(done[0].err,null);
+ assert.equal(done[0].value.registeredOwnedCount,1);
+ assert.equal(done[0].value.originalV05aDrawReady,true);
+ assert.equal(m.transport.status().pendingAsyncOperations,0);
+ assert.ok(m.called.indexOf('preview')<m.called.indexOf('takeAsyncResult'));
+});
+test('confirmed native draw queues original Java HTTPS worker then returns verified result on original GL',()=>{
+ const m=make(),seen=[];
+ m.transport.requestAsync('init',{},()=>{});m.flushAsync();
+ m.transport.requestAsync('draw',{bannerId:'personal-client555',count:1,
+  catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'},
+  (err,result)=>seen.push({err,result}));
+ assert.equal(m.called.some(x=>x==='confirmedDraw'),false);
+ assert.equal(m.pendingAsync(),1);
+ m.flushAsync();
+ assert.equal(seen.length,1);
+ assert.equal(seen[0].err,null);
+ assert.equal(seen[0].result.scope,'registered-scout-acquisition-reconciled');
+ assert.deepEqual(JSON.parse(JSON.stringify(seen[0].result.newMasterIds)),[12001]);
+ assert.equal(seen[0].result.nativeOwnedPlan[1].localId,9);
+ assert.equal(m.transport.status().pendingAsyncOperations,0);
+ assert.equal(m.called.filter(x=>x==='confirmedDraw').length,1);
+});
+test('async default preview while rollout is off is visible but cannot enqueue a paid task',()=>{
+ const m=make(),disabled=makeCatalog();
+ disabled.drawsEnabled=false;disabled.banners[0].drawsEnabled=false;
+ m.setCatalog(disabled);
+ let quote;
+ m.transport.requestAsync('init',{},(_e,value)=>{quote=value;});m.flushAsync();
+ assert.equal(quote.drawsEnabled,false);
+ assert.equal(quote.bannerEntries[0].clientId,555001);
+ assert.throws(()=>m.transport.requestAsync('draw',{
+  bannerId:'personal-client555',count:1,catalogDigest:'a'.repeat(64),
+  source:'original-native-character-scout-confirmed'},()=>{}),
+ /No current enabled default Scout confirmation/);
+ assert.equal(m.called.some(x=>x==='confirmedDraw'),false);
+});
 test('the initial in-game Scout menu performs restricted Java GET, not any PC bridge or draw',()=>{
  const m=make(),preview=m.transport.request('init');
  assert.equal(preview.registeredOwnedCount,1);
