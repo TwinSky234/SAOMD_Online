@@ -47,9 +47,16 @@ const signatures=[
  [0x11aed3c,0xaa1303e0],[0x11aed40,0x97f9c7d1],
  [0x11af8d0,0x9101c320],[0x11af8d4,0x97e5f654],
  [0x11af8d8,0x2a0003e1],[0x11af8dc,0x2a1f03e2],
- [0x11af8e0,0xaa1303e0],[0x11af8e4,0x97f9c4e8]
+ [0x11af8e0,0xaa1303e0],[0x11af8e4,0x97f9c4e8],
+ // Distinct original direct local-vector caller at 0x11B9DB4,
+ // found in original R5 one-time manifest + focused 1,937-line evidence.
+ [0x11b9d94,0x97f08297],[0x11b9d98,0xaa0003e1],
+ [0x11b9d9c,0x910003e0],[0x11b9da0,0x97ebda1b],
+ [0x11b9da4,0x910003e0],[0x11b9da8,0x97f7b2f5],
+ [0x11b9dac,0x910003e1],[0x11b9db0,0xaa1303e0],
+ [0x11b9db4,0x97ffc7a6]
 ];
-function makeHarness({hasBackend=true,extra=false,leader=11001,favourite=11001}={}){
+function makeHarness({hasBackend=true,extra=false,leader=11001,favourite=11001,corruptDirectSource=false}={}){
  const d={mem:new Map(),chars:new Map(),words:new Map(),handles:[],next:0x70000000,logs:[]};
  const ptr=x=>new Ptr(x,d),base=ptr(0x10000000);
  const kirito=ptr(0x500000),asuna=ptr(0x510000);
@@ -60,6 +67,7 @@ function makeHarness({hasBackend=true,extra=false,leader=11001,favourite=11001}=
  d.mem.set(begin.addr,kirito);d.mem.set(begin.addr+8,asuna);
  d.mem.set(header.addr,begin);d.mem.set(header.addr+8,end);d.mem.set(header.addr+16,end);
  for(const [rva,word] of signatures)d.words.set(base.addr+rva,word);
+ if(corruptDirectSource)d.words.set(base.addr+0x11b9da8,0);
  const fullSource=(...pointers)=>{
   const arr=ptr(0x620000),header=ptr(0x630000);
   pointers.forEach((p,i)=>d.mem.set(arr.addr+i*8,p));
@@ -533,4 +541,57 @@ test('combined R5 dispose detaches original native hooks and keeps v0.5a origina
  assert.equal(h.ctx.SAOMDR5OriginalVerifierBridge.current(),null);
  assert.equal(core.readAuthenticatedScenes(),null);
  assert.throws(()=>h.ctx.rpc.exports.init('again'),/already initialized/);
+});
+
+test('second ORIGINAL 0x11B9DB4 direct-copy/filter path uses the SAME owned-only receiver, not the global native roster',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const gates=h.ctx.SAOMDR5CombinedSource.releaseGates();
+ assert.equal(gates.originalSecondDirectReceiverCallerPinned,true);
+ const input=h.fullSource(h.kirito,h.asuna);
+ const state={returnAddress:h.base.add(0x11b9db8)},args=[h.ptr(0),input];
+ h.hook(0x11abc4c).callbacks.onEnter.call(state,args);
+ assert.notEqual(args[1].addr,input.addr,'only receiver x1 local view is substituted');
+ const begin=args[1].readPointer(),end=args[1].add(8).readPointer();
+ assert.equal(end.sub(begin).toUInt32(),8);
+ assert.equal(begin.readPointer().addr,h.kirito.addr);
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalSecondDirectReceiverHits,1);
+ assert.equal(h.header.readPointer().addr,h.begin.addr,'original global vector untouched');
+ h.hook(0x11abc4c).callbacks.onLeave.call(state);
+ assert.equal(state.r5Storage,null,'temporary receiver vector lifetime ends on leave');
+});
+test('second direct original receiver is empty fail-closed if real v0.5a authentication did not succeed',()=>{
+ const h=makeHarness({hasBackend:false});h.runProfile();h.emitAccessor();
+ const source=h.fullSource(h.kirito,h.asuna);
+ const args=[h.ptr(0),source];
+ h.hook(0x11abc4c).callbacks.onEnter.call({
+  returnAddress:h.base.add(0x11b9db8)
+ },args);
+ assert.notEqual(args[1].addr,source.addr);
+ assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
+});
+test('second receiver route stays inactive if ONE exact original direct-copy caller opcode mismatches',()=>{
+ const h=makeHarness({corruptDirectSource:true});
+ h.runProfile();h.emitAccessor();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalSecondDirectReceiverCallerPinned,false);
+ const source=h.fullSource(h.kirito,h.asuna),args=[h.ptr(0),source];
+ h.hook(0x11abc4c).callbacks.onEnter.call({
+  returnAddress:h.base.add(0x11b9db8)
+ },args);
+ assert.equal(args[1].addr,source.addr,'unverified original caller must never be intercepted');
+ // The previously proven virtual Member Selection route remains available.
+ const virtual=[h.ptr(0),source];
+ h.hook(0x11abc4c).callbacks.onEnter.call({
+  returnAddress:h.base.add(0x11ac6e0)
+ },virtual);
+ assert.notEqual(virtual[1].addr,source.addr);
+ assert.equal(virtual[1].readPointer().readPointer().addr,h.kirito.addr);
+});
+test('other direct BL from original manifest 0x11B9EBC intentionally NOT scoped: x1 vector provenance unproven',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const source=h.fullSource(h.kirito,h.asuna),args=[h.ptr(0),source];
+ h.hook(0x11abc4c).callbacks.onEnter.call({
+  returnAddress:h.base.add(0x11b9ec0)
+ },args);
+ assert.equal(args[1].addr,source.addr);
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().unprovenOtherDirectCallerIntercepted,false);
 });
