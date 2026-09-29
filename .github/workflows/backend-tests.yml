@@ -108,10 +108,12 @@ jobs:
             --output-json decoded/r5_original_kirito_catalogue.json
       - name: Plan one-Kirito DummyDriver bootstrap from exact original tables (source only)
         run: |
-          python tools/r5_slim_dummy_roster.py \
+          python -m tools.r5_slim_dummy_roster \
             --decoded decoded \
             --asset-dir split_InstallTimeAssetPack/assets \
-            --output-json decoded/r5_slim_dummy_bootstrap_source.json
+            --schema fb/infinity_used_ids.schema \
+            --output-json decoded/r5_slim_dummy_bootstrap_source.json \
+            --output-bin decoded/r5_slim_infinity_used_ids_candidate.bin
       - name: Build master database export (no player data)
         env:
           DATABASE_URL: postgresql://postgres:test-only@localhost:5432/saomd_test
