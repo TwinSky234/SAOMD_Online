@@ -174,5 +174,26 @@ class RegisteredScoutBackend:
             return {"acknowledged":True,"drawId":p["drawId"],
                     "nativeOwnedCount":p["afterOwnedCount"]}
 
+    def handle(self, event):
+        """Protocol boundary for a FUTURE pinned character-Scout native button.
+
+        Reject the old legacy packet containing a 952-character 'capture'.
+        A result-screen animation is NOT evidence for 'ack-native'; that action
+        is purposely not accepted over this untrusted generic script channel.
+        """
+        check(type(event) is dict and "capture" not in event and
+              "characters" not in event, "Legacy offline roster packets forbidden")
+        action=event.get("action")
+        if action=="init":
+            check(set(event)<=set(("action","event","id")),"Invalid Scout preview packet")
+            return self.preview()
+        if action=="draw":
+            check(set(event)<=set(("action","event","id","bannerId","count","source")) and
+                  event.get("source")=="original-native-character-scout-confirmed" and
+                  event.get("bannerId")==self.banner_id,
+                  "Draw requires scoped original character-Scout confirmation")
+            return self.prepare_draw(event.get("count"),confirm=True)
+        raise ScoutAcquisitionError("Only preview/draw permitted; native acknowledgement is separate")
+
     def close(self):
         self.journal.close()
