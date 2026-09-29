@@ -278,3 +278,25 @@ test('native formation confirmation planner is really embedded in final Frida so
   slots:[{slot:1,pointerKey:'unowned',localOwnedId:72}]
  },()=>verified),/does not match this account/);
 });
+
+test('disposed original-v0.5a Java wrappers still call real game methods, but never republish R5 ownership',()=>{
+ const h=makeBridgeHarness();
+ h.run();
+ assert.equal(h.bridge.current().snapshot.count,1);
+ const priorEpoch=h.bridge.epoch;
+ h.bridge.dispose();
+ assert.equal(h.bridge.disposed,true);
+ assert.equal(h.bridge.armed,false);
+ assert.equal(h.bridge.current(),null);
+ assert.equal(h.bridge.epoch,priorEpoch+1);
+ const verifiedCount=h.trace.filter(x=>x==='validated-original-owned-snapshot').length;
+ h.run(); // original game may refresh without R5 being active
+ assert.equal(h.bridge.current(),null);
+ assert.equal(h.trace.filter(x=>x==='validated-original-owned-snapshot').length,verifiedCount);
+ assert.ok(h.originalCalls.includes('readOnly'));
+ assert.ok(h.originalCalls.includes('getJson'));
+ assert.ok(h.originalCalls.includes('log'));
+ h.bridge.dispose(); // idempotent; no duplicate profile generation invalidation
+ assert.equal(h.bridge.epoch,priorEpoch+1);
+ assert.throws(()=>h.bridge.install(()=>{},()=>{}),/disposed/);
+});
