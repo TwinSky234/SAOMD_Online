@@ -18,6 +18,29 @@
 globalThis.SAOMDR5ScoutTransport=(()=>{
  const BANNER='personal-client555';
  let current=null,accountId=null,publicCode=null,seen=0;
+ let currentOriginalEpoch=null,authenticatedPreviewOwner=null;
+ function verifiedOriginalFor(profile){
+  const bridge=globalThis.SAOMDR5OriginalVerifierBridge;
+  if(!bridge||bridge.armed!==true||typeof bridge.current!=='function')return null;
+  const live=bridge.current(),snap=live&&live.snapshot;
+  if(!live||!Number.isSafeInteger(live.epoch)||!snap||
+     snap.originalV05aVerifierPassed!==true||snap.build!==555||
+     snap.count!==profile?.inventory?.length||
+     !Array.isArray(snap.entries)||snap.entries.length!==snap.count)
+   return null;
+  const expected=new Map();
+  for(const row of profile.inventory){
+   if(!row||expected.has(row.character_id))return null;
+   expected.set(row.character_id,row);
+  }
+  for(const row of snap.entries){
+   const owner=expected.get(row.masterId);
+   if(!owner||owner.backend_owned_id!==row.backendOwnedId||
+      owner.level!==row.authoritativeLevel||
+      owner.copies!==row.copies)return null;
+  }
+  return live;
+ }
  const masters=globalThis.SAOMDR5OriginalMasterIds;
  if(!Array.isArray(masters)||masters.length<800||
     new Set(masters).size!==masters.length||
@@ -57,12 +80,22 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    // Re-fetch BOTH server catalogue and original registered profile on every
    // in-game Scout open; pending charged requests prevent a new menu draw.
    current=null;accountId=null;publicCode=null;
+   currentOriginalEpoch=null;authenticatedPreviewOwner=null;
    const raw=jsonCall('preview');
    const verified=validateInGameScoutPreview(raw,masters);
    accountId=raw.ownedProfile.player.id;
    publicCode=raw.ownedProfile.player.player_code;
+   // A read-only menu CAN display the default banner even while the original
+   // v0.5a Java verifier is still loading. It must NOT charge until a SAME
+   // existing signed-BASE verifier snapshot matches the registered profile.
+   const original=verifiedOriginalFor(raw.ownedProfile);
+   if(original){
+    currentOriginalEpoch=original.epoch;
+    authenticatedPreviewOwner=raw.ownedProfile;
+   }
    current=verified;seen++;
-   return verified;
+   return Object.freeze({...verified,
+    originalV05aDrawReady:original!==null});
   }
   if(action==='draw'){
    if(!current||typeof accountId!=='string'||
@@ -73,10 +106,24 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     throw Error('Original current character-Scout confirmation missing');
    // Gateway has already persisted the exact same-key intent BEFORE calling
    // Supabase draw. Its JSON response includes only profile+draw, no secret.
+   const initial=authenticatedPreviewOwner&&
+     verifiedOriginalFor(authenticatedPreviewOwner);
+   if(!initial||currentOriginalEpoch===null||
+      initial.epoch!==currentOriginalEpoch)
+    throw Error('Original v0.5a owned verifier not ready; no Scout charge');
    const raw=jsonCall('confirmedDraw',[data.count,current.catalogDigest]);
    if(raw.before?.player?.id!==accountId||
       raw.before?.player?.player_code!==publicCode)
     throw Error('Original registered Scout session changed');
+   // The Java gateway calls the ORIGINAL INSTALLED readOnlySync after a draw,
+   // whose original OwnedProfile success must publish a strictly NEW same-
+   // thread generation. Java's claim it "attempted" refresh is NOT proof.
+   const updated=verifiedOriginalFor(raw.after);
+   if(raw.originalVerifierRefreshAttempted!==true||
+      !updated||updated.epoch<=initial.epoch)
+    throw Error('Charged Scout pending: fresh original verifier absent; do not deliver native event');
+   currentOriginalEpoch=updated.epoch;
+   authenticatedPreviewOwner=raw.after;
    return reconcileInGameScoutDraw(raw,data.count,current,masters);
   }
   throw Error('Unsupported private in-game Scout transport action');
@@ -101,6 +148,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   status(){return {registered:true,defaultBannerFirst:true,
    inGameCatalogRefresh:true,previewGeneration:seen,
    activeCatalogDigest:current?current.catalogDigest:null,
+   originalVerifierReady:currentOriginalEpoch!==null,
    bearerInGumJS:false,pcListenGatewayNeeded:false};}
  });
 })();
