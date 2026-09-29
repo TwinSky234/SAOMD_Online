@@ -409,11 +409,16 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   catch(_){log('original-native-module-observer-unavailable');}
  }
  function dispose(){
+  // Detach the native hooks once. Never leave base pointing at stale unloaded
+  // code or report a previously detached native receiver as still active.
+  // Java wrappers are process-lifetime, but the bridge's disposed guard
+  // permanently disables snapshot publication and passes through original.
   indexBundle=null;lastGlobalHeader=null;originalMasterGetter=null;
   for(const handle of [
    ...(levelHooks?levelHooks.handles:[]),globalAccessorHook,receiverHook,observer
   ])try{if(handle)handle.detach();}catch(_){}
   levelHooks=globalAccessorHook=receiverHook=observer=null;
+  base=null;emptyStorage=null;indexBusy=false;identityCheckBusy=false;
   B.dispose();
   log('source-pilot-disposed');
  }
