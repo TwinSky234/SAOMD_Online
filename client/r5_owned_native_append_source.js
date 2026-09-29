@@ -26,7 +26,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   protectedSet:0xc6f510,hydrate:0xc70dd4,push:0xc83084
  });
  const PIN=Object.freeze([
-  [0x11ac684,0x97f08c5b], // corrected separately by direct BL target validation
+  [0x11ac684,0x97f0b85b], // ORIGINAL direct BL 0x11ac684 -> 0xdda7f0
   [0xe24f50,0x52810600], [0xe24f58,0x97ed26fe],
   [0xe24f68,0x97f5bee5], [0xe25020,0xa94ea6c8],
   [0xe25044,0x97f97810], [0xe250ac,0xb9400668],
