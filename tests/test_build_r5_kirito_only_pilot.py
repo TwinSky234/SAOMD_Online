@@ -32,7 +32,7 @@ def test_disallow_arbitrary_game_patch_and_account_write_scope(mutation):
 def test_only_prior_agent_changes_in_staged_zip_and_signature_recreated_later(tmp_path, monkeypatch):
     old = tmp_path / "old.apk"
     new = tmp_path / "staged.apk"
-    script = "assets/standalone/r44.js"
+    script = "assets/standalone/r44.payload"  # Original Gadget script member need not end in .js
     members = {
         script: b"prior pinned R4.4 agent simulated",
         "lib/arm64-v8a/libcocos2dcpp.so": b"original-game",
@@ -44,9 +44,16 @@ def test_only_prior_agent_changes_in_staged_zip_and_signature_recreated_later(tm
         for name, value in members.items():
             z.writestr(name, value)
         z.writestr("META-INF/CERT.RSA", b"prior signer metadata")
-    # The real builder checks the actual R44 exact script SHA against the
-    # authenticated signed prior APK. This fixture tests only ZIP preservation.
-    monkeypatch.setattr(k1, "find_old_script", lambda _z: script)
+    # Match the original builder's SCRIPT_PATH and agent content, independent
+    # of the APK ZIP member extension. The real review ALSO pins whole APK SHA
+    # and same signing certificate before invoking find_old_script.
+    monkeypatch.setattr(k1, "R44_EMBEDDED_AGENT_SHA", k1.sha(members[script]))
+    with zipfile.ZipFile(old) as z:
+        assert k1.find_old_script(z, script) == script
+        with pytest.raises(ValueError, match="SCRIPT_PATH"):
+            k1.find_old_script(z, "assets/standalone/not-present.js")
+        with pytest.raises(ValueError, match="does not match"):
+            k1.find_old_script(z, "AndroidManifest.xml")
     k1.stage_one_script(old, new, script, pilot_bytes())
     with zipfile.ZipFile(new) as z:
         assert z.testzip() is None
