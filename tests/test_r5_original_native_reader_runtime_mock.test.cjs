@@ -23,6 +23,12 @@ function create(){
  const begin=new Ptr(0x500000,data),end=begin.add(16),base=new Ptr(0x10000000,data);
  data.vector.set(begin.addr,kirito);data.vector.set(begin.addr+8,asuna);
  const env={globalThis:{},ptr:x=>new Ptr(x,data),
+  Instruction:{parse:p=>({
+   [0x11aa360]:{mnemonic:'ldp',opStr:'x21, x22, [x0]'},
+   [0x11aa3e8]:{mnemonic:'sub',opStr:'x8, x22, x21'},
+   [0x11aa3ec]:{mnemonic:'asr',opStr:'x8, x8, #3'},
+   [0x11aa3f0]:{mnemonic:'stur',opStr:'x8, [x29, #-0x80]'}
+  })[p.addr-base.addr]||{mnemonic:'unknown',opStr:''}},
   NativeFunction:function(){return arg=>data.characters.get(arg.addr-0x18)?.masterId??0;},
   Interceptor:{attach:(addr,callbacks)=>{
    const h={addr:addr.addr,callbacks,detached:false,detach(){this.detached=true;}};
@@ -86,4 +92,24 @@ test('one changed original Level setter word stops both candidate hook installat
 test('missing earned native model blocks owner registry; do not silently discard card',()=>{
  const v=create(),scan=v.api.scanPinnedOriginalVector(v.base,v.begin,v.end);
  assert.throws(()=>v.api.makeAuthenticatedOwnerIndex(snapshot([11001,68996,1],[99999,68997,7]),scan),/hydrate/);
+});
+
+test('R5 count hook changes ONLY scratch x8 at ASR, preserving original x21/x22 source vector pointers',()=>{
+ const v=create(),scan=v.api.scanPinnedOriginalVector(v.base,v.begin,v.end);
+ const index=v.api.makeAuthenticatedOwnerIndex(snapshot([11001,68996,1]),scan);
+ const result=v.api.attachScopedCountOverlay(v.base,()=>index);
+ assert.equal(result.handle.addr,v.base.addr+0x11aa3ec);
+ const state={context:{x21:v.begin,x22:v.end,x8:v.env.ptr(16)}};
+ result.handle.callbacks.onEnter.call(state);
+ assert.equal(state.context.x8.addr,8); // original ASR #3 yields count ONE
+ assert.equal(state.context.x21.addr,v.begin.addr);assert.equal(state.context.x22.addr,v.end.addr);
+ assert.equal(result.allInventoryCountScreensCovered,false);
+});
+test('count overlay leaves native count unchanged on stale/mismatched authenticated global inventory',()=>{
+ const v=create(),scan=v.api.scanPinnedOriginalVector(v.base,v.begin,v.end);
+ const index=v.api.makeAuthenticatedOwnerIndex(snapshot([11001,68996,1]),scan);
+ const result=v.api.attachScopedCountOverlay(v.base,()=>({...index,globalOriginalCount:952}));
+ const state={context:{x21:v.begin,x22:v.end,x8:v.env.ptr(16)}};
+ result.handle.callbacks.onEnter.call(state);
+ assert.equal(state.context.x8.addr,16);
 });
