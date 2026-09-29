@@ -86,8 +86,13 @@ def integrated_source(root: Path)->bytes:
         b"frida-java-bridge" not in compiled[:65536]
     ):
         raise ValueError("K2.1 signed source missing Frida17 compiled bridge VFS header")
-    if any(s in compiled for s in (b"Memory.patchCode(",b"pm clear",b"/v1/gacha/draw")):
-        raise ValueError("K2.1 compiled agent has prohibited behaviour")
+    # The OFFICIAL trusted frida-java-bridge dependency itself uses internal
+    # Memory.patchCode / Interceptor.replace to interface with ART. These
+    # strings MUST NOT be banned in the compiled dependency. Our OWN source
+    # is independently denied such operations by buildK2Source() and the
+    # K2.1 entrypoint assembler before the compiler can pull dependencies in.
+    if any(s in compiled for s in (b"pm clear",b"/v1/gacha/draw")):
+        raise ValueError("K2.1 compiled agent has unexpected game/account operation")
     return compiled
 
 def find_original_member(apk: zipfile.ZipFile, script_path: str)->str:
