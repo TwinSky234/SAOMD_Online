@@ -1,5 +1,22 @@
 # SAOMD Project State / Handoff
 
+## R5 SOURCE BEGUN: OWNER-ONLY SCENE CONTRACT + ONE OFFLINE RECEIVER EXTRACTION — 2026-09-29 SGT
+
+R4.x complete. Actual user R4.4 final log: 150017ms, total 5 calls, source BLR at `0x11AC6DC` virtual slot+0x760, exact ALL 5 callee original-module RVA `0x011ABC4C`, suppressed0, other virtual slot+0x740 called0. User verified installed R4.4 ARM64 SHA256 `538f2a792e7119919928d305c7a928401bcf5eceb53b2212dadbbd5dc4f3a3a1` on 5595, 9 splits; do NOT reinstall/recapture. Background-thread Growthbeat exception at 08:26:54 same PID but observer finished08:29:24, no global harmlessness claim.
+
+**Actual R5 CODE now committed:** `client/r5_owned_scene_contract.mjs` at `b9ee77302d3e229d360bf4b0fee77cd41bc43878`, `tests/test_r5_owned_scene_contract.test.mjs` at `37d68a8177b7818697953c4e172712a54023f0f0`. 8/8 Node tests pass for authenticated dynamic N projection: new account ONLY original 1-star Kirito master11001 SERVER level1; old native DummyDriver Kirito's level70 NOT imported, other951 unowned hidden in offline view candidate; earned character may replace starter as Party1/Favourite; wrong receipt/missing native model fail closed. Pure JS offline plan, **NOT YET LIVE NATIVE UI**.
+
+**ONE OFFLINE NATIVE RECEIVER INSPECTION** needed because original game ELF bytes exist on USER WINDOWS original v044 signed APK, not in current conversation/GitHub. Prepared `SAOMD-R5-One-Time-Receiver-and-Owned-Scene-SOURCE-R1.zip` (20,794 bytes, SHA256 `149dcc7eff8ba269115e623d97a52b8edfa6aeffa2a8ec8073399fed7a7fc8f7`), exact source + isolated offline model; original pinned APK+ELF hashes/opcode guards, retains full 0x6000 original receiver neighbourhood binary (with full disasm and first-hop BL windows) in ONE evidence ZIP so later offline analysis can continue locally without re-running; user Android/installed R4.4/backend/Scout untouched. Local ZIP integrity PASS; 10/10 Python and 8/8 Node tests PASS. Full handoff committed `docs/R5_NATIVE_RECEIVER_AND_OWNED_SCENE_GATE.md` at `8b87e41cd2724fb988007f5433ddabe009e224e7`. The original APK itself was not available to preparer: do not claim actual original RVA lifetime already analyzed.
+
+NEXT USER ONE COMMAND after extracting SOURCE ZIP over `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`:
+```powershell
+python -X utf8 -m tools.inspect_v05b_r5_receiver_once `
+  --apk "C:\SAOMD-v0.4.4-TownParty-Delta\signed\split-01-aligned-debugSigned-aligned-debugSigned.apk" `
+  --out "C:\Users\chio1\Downloads\SAOMD-R5-Receiver-One-Time-Evidence.zip"
+```
+Then user uploads evidence ZIP. No BlueStacks app test NOW; this is offline source. Inspect retained original `0x11ABC4C` code, confirm callee consumes/copies caller's temporary pointer vector while global original 952 and object ownership remain untouched, then implement actual R5 scoped dynamic backend-owned UI projection and server-level display/count. If safe, prepare R5 signed candidate and get separate fresh installation permission and then one user in-game starter/Party/relaunch acceptance test. NO R4.5. Scout OFF until Android R5 actually works.
+
+
 ## R4.4 VERIFIED LIVE RECEIVER CAPTURE COMPLETE; NEXT PHASE R5 — 2026-09-29 SGT
 
 User reported R4.4 one-split installation Success and verified the installed R4.4 ARM64 SHA256 **538f2a792e7119919928d305c7a928401bcf5eceb53b2212dadbbd5dc4f3a3a1**, nine splits still present. Provided actual **SAOMD-R44-Buffered-Full.log**. This is FINAL R4.x result: at 08:29:24.028 PID13068 emitted `SAOMD_R44 trace-finished` reason `overall-time-cap`, elapsed150017ms, **5 total calls**. Site `0x11A9254`/slot `+0x740`: zero. Exact relevant Member Selection handoff `0x11AC6DC`/slot `+0x760`: **five calls, five classified, zero suppressed, ALL target module-relative RVA `0x011ABC4C`**. R4.4 earlier `script-init/trace-started` logged at08:26:54 PID13068 in immediately preceding user console text. The user log has same PID Growthbeat background-thread `Failed create HttpURLConnection` at08:26:54.648, yet native observer emitted `trace-finished` at08:29:24; so not evidence it prevented this capture. No scene markers in buffered final excerpt, so use R4.1 marked path plus R4.4 correlated handoff, not a proven screen-exclusive callee. No R4.4 reinstall or further generic R4.x investigations.
