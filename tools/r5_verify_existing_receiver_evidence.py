@@ -134,6 +134,15 @@ def verify_bounded_original_evidence(data):
         sha256(receiver) != manifest["receiver_retained_sha256"] or
         sha256(caller) != manifest["caller_retained_sha256"]):
         raise EvidenceStop("retained original executable bytes and manifest hashes disagree")
+    # The original 0x11AC65C caller is ALSO contained inside the 0x6000
+    # receiver-neighbourhood capture. Cross-check the TWO independent saved
+    # byte copies instead of accidentally reading an unrelated/zero-filled
+    # site from the larger array when verifying the caller BL chain.
+    offset = CALLER_START_RVA - RECEIVER_START_RVA
+    if offset < 0 or offset + len(caller) > len(receiver) or (
+        receiver[offset:offset + len(caller)] != caller
+    ):
+        raise EvidenceStop("two overlapping original receiver/caller byte copies disagree")
     checked = []
     for start, blob, originals in (
         (RECEIVER_START_RVA, receiver, EXPECTED_RECEIVER_WORDS),
@@ -168,9 +177,11 @@ def verify_bounded_original_evidence(data):
             "playable_native_level1_proven": False,
         })
     for rva, target in EXPECTED_BL_TARGETS.items():
-        start, blob = ((RECEIVER_START_RVA, receiver)
-                       if RECEIVER_START_RVA <= rva < RECEIVER_START_RVA + len(receiver)
-                       else (CALLER_START_RVA, caller))
+        # The caller window is a subset of the larger receiver window. Check
+        # its OWN independently hashed capture after cross-validating overlap.
+        start, blob = ((CALLER_START_RVA, caller)
+                       if CALLER_START_RVA <= rva < CALLER_START_RVA + len(caller)
+                       else (RECEIVER_START_RVA, receiver))
         if bl_target(word(blob, start, rva), rva) != target:
             raise EvidenceStop(f"original bounded BL target mismatch at 0x{rva:08x}")
     if word(caller, CALLER_START_RVA, 0x11AC6DC) != 0xD63F0100:
