@@ -199,4 +199,103 @@ public final class SaomdStandaloneIdentity {
             }
         }, "SAOMD-Identity").start();
     }
+    /**
+     * Restricted HTTPS gateway for the FUTURE one-time in-game Scout engine.
+     * The secret remains in the existing Android Keystore-backed installation
+     * identity. The Frida/native layer receives ONLY backend JSON, never the
+     * bearer token. No new credential is created for Scout or for each update.
+     *
+     * Source-only until a separately signed/reviewed BASE is installed. The
+     * currently working v0.5a BASE must not be modified by ordinary banner
+     * changes; those are handled by GET /v1/scout/catalog at menu opening.
+     */
+    static synchronized JSONObject scoutApi(Context context, String operation,
+                                           JSONObject drawRequest) throws Exception {
+        if (context == null) throw new IllegalArgumentException("Missing app Context");
+        Context app = context.getApplicationContext();
+        JSONObject registration = publicInfo(app);
+        if (registration == null) throw new IllegalStateException("Registration not complete");
+        final String endpoint;
+        final boolean post;
+        if ("catalog".equals(operation)) {
+            endpoint = "/v1/scout/catalog"; post = false;
+        } else if ("owned".equals(operation)) {
+            endpoint = "/v1/owned-profile"; post = false;
+        } else if ("draw".equals(operation)) {
+            endpoint = "/v1/gacha/draw"; post = true;
+        } else {
+            throw new IllegalArgumentException("Unsupported private Scout route");
+        }
+        if (!post && drawRequest != null)
+            throw new IllegalArgumentException("GET cannot change Scout state");
+        JSONObject payload = null;
+        if (post) {
+            // Only one explicit/default character banner is enabled during M8.
+            // The action must originate from the separately scoped original
+            // in-game confirmation hook and an atomic on-device draw journal.
+            if (drawRequest == null || drawRequest.length() != 4 ||
+                    !"personal-client555".equals(drawRequest.getString("banner_id")))
+                throw new IllegalArgumentException("Invalid default Scout draw payload");
+            int count = drawRequest.getInt("count");
+            String key = drawRequest.getString("request_key");
+            String digest = drawRequest.getString("expected_catalog_digest");
+            if ((count != 1 && count != 11) ||
+                    !key.matches("[A-Za-z0-9_-]{8,100}") ||
+                    !digest.matches("[0-9a-f]{64}"))
+                throw new IllegalArgumentException("Invalid quoted Scout draw");
+            payload = new JSONObject()
+                    .put("banner_id", "personal-client555").put("count", count)
+                    .put("request_key", key).put("expected_catalog_digest", digest);
+        }
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(
+            "https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api" +
+            endpoint).openConnection();
+        try {
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(5000); conn.setReadTimeout(15000);
+            conn.setRequestMethod(post ? "POST" : "GET");
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("Cache-Control", "no-store");
+            conn.setRequestProperty("Authorization", "Bearer " + credential(app));
+            if (post) {
+                byte[] bytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setFixedLengthStreamingMode(bytes.length);
+                try (java.io.OutputStream out = conn.getOutputStream()) {
+                    out.write(bytes);
+                }
+            }
+            int status = conn.getResponseCode();
+            if (status != 200)
+                throw new IllegalStateException("Restricted Scout API HTTP " + status);
+            JSONObject result = new JSONObject(new String(
+                    readLimited(conn.getInputStream(), 1024 * 1024),
+                    StandardCharsets.UTF_8));
+            if ("owned".equals(operation)) {
+                if (!"registered-owned-profile".equals(result.getString("scope")) ||
+                        result.getInt("build") != 555 ||
+                        !result.getBoolean("complete") ||
+                        !registration.getString("player_code").equals(
+                            result.getJSONObject("player").getString("player_code")) ||
+                        !registration.getString("player_id").equals(
+                            result.getJSONObject("player").getString("id")))
+                    throw new IllegalStateException("Scout owned profile/registration mismatch");
+            } else if ("catalog".equals(operation)) {
+                if (!"registered-live-scout-catalog".equals(result.getString("scope")) ||
+                        result.getInt("build") != 555 ||
+                        !"personal-client555".equals(result.getString("defaultBannerId")) ||
+                        !result.getString("catalogDigest").matches("[0-9a-f]{64}"))
+                    throw new IllegalStateException("Default Scout live catalogue unavailable");
+            } else if (!"personal-client555".equals(result.getString("banner_id")) ||
+                    !payload.getString("expected_catalog_digest").equals(
+                        result.getString("expected_catalog_digest"))) {
+                throw new IllegalStateException("Scout draw confirmation/revision mismatch");
+            }
+            return result;
+        } finally {
+            conn.disconnect();
+        }
+    }
+
 }
