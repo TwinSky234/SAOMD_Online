@@ -370,3 +370,66 @@ test('an in-place local-ID change with SAME native pointer/MASTER also invalidat
  },args);
  assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
 });
+
+test('ACTUAL combined Frida source returns one backend-owned original Kirito across Inventory, Party, Favourite and Detail model',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const core=h.ctx.SAOMDR5CombinedSource,view=core.readAuthenticatedScenes();
+ assert.ok(view);assert.equal(view.ownedInventoryCount,1);
+ assert.equal(view.originalDummyDriverSourceCount,2);
+ assert.equal(view.ownedInventory[0].masterCharacterId,11001);
+ assert.equal(view.ownedInventory[0].localNativeOwnedId,71);
+ assert.equal(view.ownedInventory[0].serverLevel,1);
+ assert.equal(view.party[0].masterCharacterId,11001);
+ assert.equal(view.favourite.masterCharacterId,11001);
+ const details=core.readAuthenticatedCharacterDetail({
+  originalPointerKey:h.kirito.toString(),localNativeOwnedId:71
+ });
+ assert.ok(details);assert.equal(details.name,'Kirito');
+ assert.equal(details.serverLevel,1);
+ assert.equal(core.readAuthenticatedCharacterDetail({
+  originalPointerKey:h.asuna.toString(),localNativeOwnedId:72
+ }),null);
+ const gates=core.releaseGates();
+ assert.equal(gates.authenticatedNativeSceneModelReady,true);
+ assert.equal(gates.completeNativeInventoryScreens,false);
+ assert.equal(gates.actualPartyAndFavouriteActionCallbacks,false);
+});
+test('actually connected scene model follows authenticated user-selected Asuna without losing Kirito ownership',()=>{
+ const h=makeHarness({extra:true,leader:12001,favourite:12001});
+ h.runProfile();h.emitAccessor();
+ const core=h.ctx.SAOMDR5CombinedSource,view=core.readAuthenticatedScenes();
+ assert.ok(view);assert.equal(view.ownedInventoryCount,2);
+ assert.deepEqual(Array.from(view.ownedInventory,x=>x.masterCharacterId),[11001,12001]);
+ assert.equal(view.party[0].masterCharacterId,12001);
+ assert.equal(view.party[0].serverLevel,7);
+ assert.equal(view.favourite.masterCharacterId,12001);
+ assert.equal(core.readAuthenticatedCharacterDetail({
+  originalPointerKey:h.kirito.toString(),localNativeOwnedId:71
+ }).serverLevel,1);
+});
+test('native scene model stays unavailable before authentication, after a refresh without new scan, and after pointer identity mutation',()=>{
+ const h=makeHarness(),core=h.ctx.SAOMDR5CombinedSource;
+ assert.equal(core.readAuthenticatedScenes(),null);
+ h.runProfile();assert.equal(core.readAuthenticatedScenes(),null);
+ h.emitAccessor();assert.ok(core.readAuthenticatedScenes());
+ h.runProfile();assert.equal(core.readAuthenticatedScenes(),null);
+ h.emitAccessor();assert.ok(core.readAuthenticatedScenes());
+ h.d.chars.set(h.kirito.addr,{local:999,master:11001});
+ assert.equal(core.readAuthenticatedScenes(),null);
+ assert.equal(core.readAuthenticatedCharacterDetail({
+  originalPointerKey:h.kirito.toString(),localNativeOwnedId:71
+ }),null);
+});
+test('original global roster source and generated native objects remain unchanged after repeated model reads',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const oldBegin=h.header.readPointer(),oldEnd=h.header.add(8).readPointer();
+ for(let n=0;n<5;n++){
+  assert.ok(h.ctx.SAOMDR5CombinedSource.readAuthenticatedScenes());
+  assert.ok(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation());
+ }
+ assert.equal(h.header.readPointer().addr,oldBegin.addr);
+ assert.equal(h.header.add(8).readPointer().addr,oldEnd.addr);
+ assert.equal(h.begin.readPointer().addr,h.kirito.addr);
+ assert.equal(h.d.chars.get(h.kirito.addr).local,71);
+ assert.equal(h.hook(0x11aa3ec),undefined);
+});
