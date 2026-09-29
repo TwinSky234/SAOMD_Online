@@ -46,6 +46,7 @@ class FakeServer:
         # The real Edge computes SHA-256 over the canonical catalogue.
         # In this fake, only the monotonic CHANGE property is necessary.
         payload=(self.display_name+"|"+str(self.price)+"|"+
+                 str(self.draws_enabled)+"|"+
                  ",".join(str(x) for x in self.current_pool))
         return hashlib.sha256(payload.encode()).hexdigest()
 
