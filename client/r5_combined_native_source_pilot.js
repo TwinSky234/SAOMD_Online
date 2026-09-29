@@ -142,7 +142,61 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    return next;
   }finally{indexBusy=false;}
  }
-  function selectOriginalEligible(header,bundle,mod){
+  /**
+  * Build in-process Party/Favourite native references from the CURRENT
+  * authenticated server snapshot. Native UI button hooks are NOT installed.
+  * Kirito's default slot1 is never hardcoded; subsequent user-selected
+  * legitimately owned leaders/favourites are resolved by master ID.
+  */
+ function resolveReadOnlyFormation(){
+  try{
+   const now=B.current(),bundle=indexBundle,owner=currentIndex();
+   if(!now||!bundle||!owner||!base||now.epoch!==bundle.epoch||
+      now.snapshot!==bundle.snapshot)return null;
+   const snapshot=now.snapshot;
+   if(!Array.isArray(snapshot.party)||snapshot.party.length<1||
+      snapshot.party.length>3||!Array.isArray(snapshot.entries)||
+      snapshot.entries.length!==owner.count)return null;
+   const byMaster=new Map();
+   for(const entry of owner.byLocalId.values()){
+    if(byMaster.has(entry.masterId))return null;
+    byMaster.set(entry.masterId,entry);
+   }
+   if(byMaster.size!==owner.count)return null;
+   const getter=new NativeFunction(base.add(RVAS.master),'uint',['pointer']);
+   const validate=entry=>{
+    if(!entry||!entry.pointer||entry.pointer.isNull()||
+       entry.pointer.add(0x10).readS32()!==entry.localOwnedId||
+       Number(getter(entry.pointer.add(0x18)))!==entry.masterId)
+     throw Error('formation native pointer/model identity changed');
+    return Object.freeze({masterId:entry.masterId,
+      localOwnedId:entry.localOwnedId,originalPointer:entry.pointer,
+      serverCharacterLevel:entry.authoritativeLevel});
+   };
+   const slots=new Set(),masters=new Set(),party=[];
+   for(const row of snapshot.party){
+    if(!row||!Number.isSafeInteger(row.slot)||row.slot<1||row.slot>3||
+       slots.has(row.slot)||masters.has(row.masterId))return null;
+    const owned=byMaster.get(row.masterId);
+    if(!owned)return null; // a Party member must be owned by THIS account.
+    slots.add(row.slot);masters.add(row.masterId);
+    party.push(Object.freeze({slot:row.slot,...validate(owned)}));
+   }
+   if(!slots.has(1))return null;
+   const favId=snapshot.favoriteMasterId;
+   const favorite=favId===null?null:validate(byMaster.get(favId));
+   const after=B.current();
+   if(!after||after.epoch!==now.epoch||after.snapshot!==now.snapshot||
+      !originalGlobalStillMatches(bundle))return null;
+   return Object.freeze({scope:'r5-authenticated-original-formation-refs',
+    formationRevision:snapshot.formationRevision,
+    ownedInventoryCount:owner.count,
+    party:Object.freeze(party.sort((a,b)=>a.slot-b.slot)),
+    favorite,localNativeSaveWritten:false,backendWritten:false,
+    nativeTownOrPartyHookInstalled:false});
+  }catch(_){return null;}
+ }
+ function selectOriginalEligible(header,bundle,mod){
   if(!header||header.isNull())throw Error('member local vector header absent');
   const begin=header.readPointer(),end=header.add(8).readPointer(),
     capacity=header.add(16).readPointer();
@@ -279,7 +333,9 @@ globalThis.SAOMDR5CombinedSource=(()=>{
     authenticatedScoutHydration:false,
     signedOrInstalled:false,readyForUserApkInstall:false});
  }
- return Object.freeze({init,dispose,releaseGates});
+ return Object.freeze({init,dispose,releaseGates,
+  // Callable ONLY within the same injected process; not exposed through rpc.
+  resolveReadOnlyFormation});
 })();
 rpc.exports={
  init(stage){globalThis.SAOMDR5CombinedSource.init(stage);},
