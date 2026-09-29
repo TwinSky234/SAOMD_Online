@@ -190,6 +190,36 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    return detail;
   }catch(_){return null;}
  }
+ /**
+  * Connect EXPLICIT original-native UI selection identities to the SAME
+  * v0.5a authenticated snapshot and full original native catalogue scan.
+  * Source-only request preview; NO native click hook, Java PUT or credential
+  * handling is smuggled into this method.
+  */
+ function previewNativeFormationIntent(kind,event){
+  try{
+   const provider=globalThis.SAOMDR5NativeFormationIntent;
+   const frame=B.current(),bundle=indexBundle,owner=currentIndex();
+   if(!provider||!frame||!bundle||!owner||
+      bundle.epoch!==frame.epoch||bundle.snapshot!==frame.snapshot||
+      !readAuthenticatedScenes())return null;
+   const getter=()=>B.current();
+   const plan=kind==='party'?
+     provider.planR5NativePartyConfirmation(frame,bundle.capture,event,getter):
+     kind==='favourite'?
+     provider.planR5NativeFavouriteConfirmation(frame,bundle.capture,event,getter):null;
+   if(!plan||!originalGlobalStillMatches(bundle)||
+      !getter()||getter().epoch!==frame.epoch||
+      getter().snapshot!==frame.snapshot)return null;
+   return plan;
+  }catch(_){return null;}
+ }
+ function previewNativePartyConfirmation(event){
+  return previewNativeFormationIntent('party',event);
+ }
+ function previewNativeFavouriteConfirmation(event){
+  return previewNativeFormationIntent('favourite',event);
+ }
   /**
   * Build in-process Party/Favourite native references from the CURRENT
   * authenticated server snapshot. Native UI button hooks are NOT installed.
@@ -382,6 +412,8 @@ globalThis.SAOMDR5CombinedSource=(()=>{
     originalOwnedPointerIndexReady:currentIndex()!==null,
     readOnlyFormationPointerMappingReady:resolveReadOnlyFormation()!==null,
     authenticatedNativeSceneModelReady:readAuthenticatedScenes()!==null,
+    nativePartyFavouriteConfirmationPlannerConnected:
+     !!globalThis.SAOMDR5NativeFormationIntent,
     actualCharacterDetailNativeViewHookInstalled:false,
     nativeTownOrPartyDisplayHookInstalled:false,
     unverifiedNativeCountMutationDisabled:true,
@@ -395,7 +427,8 @@ globalThis.SAOMDR5CombinedSource=(()=>{
  return Object.freeze({init,dispose,releaseGates,
   // Callable ONLY within the same injected process; not exposed through rpc.
   readAuthenticatedScenes,readAuthenticatedCharacterDetail,
-  resolveReadOnlyFormation});
+  resolveReadOnlyFormation,
+  previewNativePartyConfirmation,previewNativeFavouriteConfirmation});
 })();
 rpc.exports={
  init(stage){globalThis.SAOMDR5CombinedSource.init(stage);},
