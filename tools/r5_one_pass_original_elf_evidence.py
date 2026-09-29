@@ -164,6 +164,53 @@ def collect_direct_bl(image: bytes, segments: list[tuple[int, int, int]], target
     return hits
 
 
+def correlate_original_callsite_proximity(hits: dict) -> dict:
+    """Mechanically spot adjacent BL sequences; NEVER infer a game screen.
+
+    This avoids requesting separate repeated original getter/filter/Level
+    traces. Nearness of BL addresses alone is NOT a safe hook or scene label.
+    """
+    def sites(name):
+        return sorted(site for site, _word in hits.get(name, []))
+
+    level_pairs = []
+    for getter in sites("original_native_level_getter"):
+        for setter in sites("original_level_ui_setter"):
+            if 4 <= setter - getter <= 0x60:
+                level_pairs.append({
+                    "level_getter_bl_rva": hex_rva(getter),
+                    "level_ui_setter_bl_rva": hex_rva(setter),
+                    "byte_distance": setter - getter,
+                    "proof_of_playable_level1": False,
+                })
+
+    local_sequences = []
+    filters = sorted(
+        set(sites("original_other_local_filter") + sites("original_member_filter"))
+    )
+    for getter in sites("original_global_roster_getter"):
+        for copy in sites("original_shallow_local_vector_copy"):
+            if not 4 <= copy - getter <= 0x40:
+                continue
+            for filt in filters:
+                if not 4 <= filt - copy <= 0x50:
+                    continue
+                for receiver in sites("original_common_receiver"):
+                    if 4 <= receiver - filt <= 0x80:
+                        local_sequences.append({
+                            "roster_getter_bl_rva": hex_rva(getter),
+                            "local_copy_bl_rva": hex_rva(copy),
+                            "filter_bl_rva": hex_rva(filt),
+                            "direct_receiver_bl_rva": hex_rva(receiver),
+                            "actual_screen_ownership_proven": False,
+                            "original_x1_vector_lifetime_proven": False,
+                        })
+    return {
+        "candidate_level_getter_to_ui_setter_proximity_not_proof": level_pairs,
+        "candidate_roster_copy_filter_receiver_proximity_not_proof": local_sequences,
+    }
+
+
 def analyse(image: bytes, *, targets: dict = TARGETS, checks: dict = EXPECTED_CALLS,
             expected_receiver_sites: tuple | None = EXISTING_RECEIVER_DIRECT_CALLERS,
             max_windows_per_target: int = 192):
@@ -219,6 +266,7 @@ def analyse(image: bytes, *, targets: dict = TARGETS, checks: dict = EXPECTED_CA
             for site, target in sorted(checks.items())
         ],
         "targets": per_target,
+        "one_pass_bounded_callsite_correlations": correlate_original_callsite_proximity(hits),
         # The original protected getter/body is NOT contained in the earlier
         # bounded receiver evidence ZIP. Save its REAL code bytes in the same
         # static pass, together with every direct caller, instead of asking
