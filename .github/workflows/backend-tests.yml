@@ -106,6 +106,12 @@ jobs:
             --manifest decoded/manifest.json \
             --expected-reference docs/R5_R14_ORIGINAL_KIRITO11001_CATALOGUE_REFERENCE.json \
             --output-json decoded/r5_original_kirito_catalogue.json
+      - name: Plan one-Kirito DummyDriver bootstrap from exact original tables (source only)
+        run: |
+          python tools/r5_slim_dummy_roster.py \
+            --decoded decoded \
+            --asset-dir split_InstallTimeAssetPack/assets \
+            --output-json decoded/r5_slim_dummy_bootstrap_source.json
       - name: Build master database export (no player data)
         env:
           DATABASE_URL: postgresql://postgres:test-only@localhost:5432/saomd_test
