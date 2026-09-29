@@ -131,6 +131,53 @@ globalThis.SAOMDR5OriginalNativeReader=(()=>{
   return Object.freeze({candidateNativeLevelSites:LEVEL_SITES.length,handles:attached,
    levelRenderingGloballyVerified:false});
  }
+ /**
+  * BOUNDED R5 COUNT-ONLY candidate, SOURCE-ONLY. Original instructions:
+  * 0x11AA35C BL GameApi+0xE0; 0x11AA360 LDP x21,x22,[x0];
+  * 0x11AA3E8 SUB x8,x22,x21; 0x11AA3EC ASR x8,x8,#3;
+  * 0x11AA3F0 STUR x8,[x29,#-128]. At 0x11AA3EC, replace ONLY scratch x8
+  * with N*8 so original ASR gives N; leave BOTH x21 and x22 unchanged.
+  * This supersedes the earlier R2 SOURCE that changed x22 at 0x11AA3E8.
+  * Other inventory count screen sites are NOT yet proven covered.
+  */
+ function attachScopedCountOverlay(base,getCurrentIndex,log){
+  if(typeof getCurrentIndex!=='function')stop('authoritative count provider needed');
+  const canonical=x=>String(x).toLowerCase()
+    .replace(/#(-?(?:0x[0-9a-f]+|[0-9]+))/gi,(_,v)=>'#'+parseInt(v,0))
+    .replace(/\s+/g,'');
+  const check=(rva,mnemonic,operands)=>{
+    const i=Instruction.parse(base.add(rva));
+    if(i.mnemonic!==mnemonic||canonical(i.opStr)!==operands)
+      stop('original count instruction mismatch at '+rva.toString(16));
+  };
+  check(0x11aa360,'ldp','x21,x22,[x0]');
+  check(0x11aa3e8,'sub','x8,x22,x21');
+  check(0x11aa3ec,'asr','x8,x8,#3');
+  check(0x11aa3f0,'stur','x8,[x29,#-128]');
+  const handle=Interceptor.attach(base.add(0x11aa3ec),{
+    onEnter(){
+      try{
+        const index=getCurrentIndex();
+        if(!index||!Number.isSafeInteger(index.count)||index.count<1||
+           index.count>4096||!Number.isSafeInteger(index.globalOriginalCount)||
+           index.globalOriginalCount<index.count)return;
+        const begin=this.context.x21,end=this.context.x22;
+        if(!begin||!end||begin.isNull()||end.compare(begin)<0)return;
+        const sourceBytes=end.sub(begin).toUInt32();
+        if(sourceBytes%8!==0||sourceBytes/8!==index.globalOriginalCount)return;
+        // Original SUB has already run; only x8 is replaced before ASR.
+        // The original source pointers x21 and x22 are never altered.
+        this.context.x8=ptr(index.count*8);
+        if(typeof log==='function')log('scoped-owned-count-register-only',{
+          siteRva:'0x11aa3ec',serverCount:index.count});
+      }catch(_){if(typeof log==='function')log('scoped-owned-count-unavailable');}
+    }
+  });
+  return Object.freeze({handle,countOnlyRva:'0x11aa3ec',
+    allInventoryCountScreensCovered:false});
+ }
+
  return Object.freeze({MASTER_RVA,LEVEL_SITES,scanPinnedOriginalVector,
-  makeAuthenticatedOwnerIndex,guardLevelSites,attachLevelReturnOverlays});
+  makeAuthenticatedOwnerIndex,guardLevelSites,attachLevelReturnOverlays,
+  attachScopedCountOverlay});
 })();
