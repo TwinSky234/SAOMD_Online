@@ -7,6 +7,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.URL;
+import javax.net.ssl.HttpsURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.HashMap;
@@ -18,7 +22,7 @@ import java.util.Set;
  * SOURCE-ONLY one-time Android gateway for future M8 Scout support.
  *
  * Native character Scout hooks can call these narrow methods. Each network
- * request stays INSIDE SaomdStandaloneIdentity.scoutApi(), so the existing
+ * request stays INSIDE scoutApi(), so the existing
  * AndroidKeyStore-backed installation bearer never enters Frida/GumJS, native
  * logs, server-supplied banner JSON, or the draw journal.
  *
@@ -37,6 +41,107 @@ public final class SaomdStandaloneScoutGateway {
     private static String previewPlayerId;
 
     private SaomdStandaloneScoutGateway() {}
+
+    private static byte[] readLimited(InputStream source, int maxBytes) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[4096];
+        int n;
+        while ((n = source.read(buffer)) != -1) {
+            if (out.size() + n > maxBytes)
+                throw new IllegalStateException("Scout response exceeds safe size");
+            out.write(buffer, 0, n);
+        }
+        return out.toByteArray();
+    }
+
+    private static JSONObject scoutApi(Context context, String operation,
+                                           JSONObject drawRequest) throws Exception {
+        if (context == null) throw new IllegalArgumentException("Missing app Context");
+        Context app = context.getApplicationContext();
+        JSONObject registration = SaomdStandaloneIdentity.scoutGatewayPublicReceipt(app);
+        if (registration == null) throw new IllegalStateException("Registration not complete");
+        final String endpoint;
+        final boolean post;
+        if ("catalog".equals(operation)) {
+            endpoint = "/v1/scout/catalog"; post = false;
+        } else if ("owned".equals(operation)) {
+            endpoint = "/v1/owned-profile"; post = false;
+        } else if ("draw".equals(operation)) {
+            endpoint = "/v1/gacha/draw"; post = true;
+        } else {
+            throw new IllegalArgumentException("Unsupported private Scout route");
+        }
+        if (!post && drawRequest != null)
+            throw new IllegalArgumentException("GET cannot change Scout state");
+        JSONObject payload = null;
+        if (post) {
+            // Only one explicit/default character banner is enabled during M8.
+            // The action must originate from the separately scoped original
+            // in-game confirmation hook and an atomic on-device draw journal.
+            if (drawRequest == null || drawRequest.length() != 4 ||
+                    !"personal-client555".equals(drawRequest.getString("banner_id")))
+                throw new IllegalArgumentException("Invalid default Scout draw payload");
+            int count = drawRequest.getInt("count");
+            String key = drawRequest.getString("request_key");
+            String digest = drawRequest.getString("expected_catalog_digest");
+            if ((count != 1 && count != 11) ||
+                    !key.matches("[A-Za-z0-9_-]{8,100}") ||
+                    !digest.matches("[0-9a-f]{64}"))
+                throw new IllegalArgumentException("Invalid quoted Scout draw");
+            payload = new JSONObject()
+                    .put("banner_id", "personal-client555").put("count", count)
+                    .put("request_key", key).put("expected_catalog_digest", digest);
+        }
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(
+            "https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api" +
+            endpoint).openConnection();
+        try {
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(5000); conn.setReadTimeout(15000);
+            conn.setRequestMethod(post ? "POST" : "GET");
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("Cache-Control", "no-store");
+            conn.setRequestProperty("Authorization", "Bearer " + SaomdStandaloneIdentity.scoutGatewayCredential(app));
+            if (post) {
+                byte[] bytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setFixedLengthStreamingMode(bytes.length);
+                try (java.io.OutputStream out = conn.getOutputStream()) {
+                    out.write(bytes);
+                }
+            }
+            int status = conn.getResponseCode();
+            if (status != 200)
+                throw new IllegalStateException("Restricted Scout API HTTP " + status);
+            JSONObject result = new JSONObject(new String(
+                    readLimited(conn.getInputStream(), 1024 * 1024),
+                    StandardCharsets.UTF_8));
+            if ("owned".equals(operation)) {
+                if (!"registered-owned-profile".equals(result.getString("scope")) ||
+                        result.getInt("build") != 555 ||
+                        !result.getBoolean("complete") ||
+                        !registration.getString("player_code").equals(
+                            result.getJSONObject("player").getString("player_code")) ||
+                        !registration.getString("player_id").equals(
+                            result.getJSONObject("player").getString("id")))
+                    throw new IllegalStateException("Scout owned profile/registration mismatch");
+            } else if ("catalog".equals(operation)) {
+                if (!"registered-live-scout-catalog".equals(result.getString("scope")) ||
+                        result.getInt("build") != 555 ||
+                        !"personal-client555".equals(result.getString("defaultBannerId")) ||
+                        !result.getString("catalogDigest").matches("[0-9a-f]{64}"))
+                    throw new IllegalStateException("Default Scout live catalogue unavailable");
+            } else if (!"personal-client555".equals(result.getString("banner_id")) ||
+                    !payload.getString("expected_catalog_digest").equals(
+                        result.getString("expected_catalog_digest"))) {
+                throw new IllegalStateException("Scout draw confirmation/revision mismatch");
+            }
+            return result;
+        } finally {
+            conn.disconnect();
+        }
+    }
 
     private static Context app(Context context) {
         if (context == null) throw new IllegalArgumentException("App Context required");
@@ -90,8 +195,8 @@ public final class SaomdStandaloneScoutGateway {
     /** READ ONLY. Invoke when the user opens in-game Scout, never draw here. */
     public static String preview(Context context) throws Exception {
         synchronized (LOCK) {
-            JSONObject owner = SaomdStandaloneIdentity.scoutApi(context, "owned", null);
-            JSONObject catalog = SaomdStandaloneIdentity.scoutApi(context, "catalog", null);
+            JSONObject owner = scoutApi(context, "owned", null);
+            JSONObject catalog = scoutApi(context, "catalog", null);
             JSONObject pending = readPending(context);
             if (pending != null) sameAccount(owner, pending.getJSONObject("before"));
             previewDigest = catalog.getString("catalogDigest");
@@ -115,7 +220,7 @@ public final class SaomdStandaloneScoutGateway {
         if (displayedDigest == null || !displayedDigest.matches("[0-9a-f]{64}"))
             throw new IllegalArgumentException("Invalid displayed Scout revision");
         synchronized (LOCK) {
-            JSONObject now = SaomdStandaloneIdentity.scoutApi(context, "owned", null);
+            JSONObject now = scoutApi(context, "owned", null);
             String account = now.getJSONObject("player").getString("id");
             JSONObject state = readPending(context);
             boolean reused = state != null;
@@ -123,7 +228,7 @@ public final class SaomdStandaloneScoutGateway {
                 if (!account.equals(previewPlayerId) ||
                         !displayedDigest.equals(previewDigest))
                     throw new IllegalStateException("Open Scout to obtain a fresh in-game quote");
-                JSONObject latest = SaomdStandaloneIdentity.scoutApi(context, "catalog", null);
+                JSONObject latest = scoutApi(context, "catalog", null);
                 if (!displayedDigest.equals(latest.getString("catalogDigest")))
                     throw new IllegalStateException("Scout banner changed; reopen the menu");
                 byte[] random = new byte[18];
@@ -154,14 +259,14 @@ public final class SaomdStandaloneScoutGateway {
                     .put("expected_catalog_digest", state.getString("catalogDigest"));
                 // Lost response => SAME durable key on explicit recovery, never
                 // another random key. Server request-key idempotency owns charge.
-                JSONObject response = SaomdStandaloneIdentity.scoutApi(
+                JSONObject response = scoutApi(
                     context, "draw", request);
                 state.put("draw", response);
                 persist(context, state);
             }
             // If a native event may already have run, never automatically
             // replay an original C++ animation or native vector append.
-            JSONObject after = SaomdStandaloneIdentity.scoutApi(
+            JSONObject after = scoutApi(
                 context, "owned", null);
             sameAccount(state.getJSONObject("before"), after);
             state.put("after", after);
@@ -230,7 +335,7 @@ public final class SaomdStandaloneScoutGateway {
             JSONObject receipt = new JSONObject(receiptJson);
             JSONObject after = state.getJSONObject("after");
             JSONObject before = state.getJSONObject("before");
-            JSONObject latest = SaomdStandaloneIdentity.scoutApi(context, "owned", null);
+            JSONObject latest = scoutApi(context, "owned", null);
             sameAccount(before, latest);
             Map<Long, JSONObject> oldOwned = ownedByMaster(before);
             Map<Long, JSONObject> expected = ownedByMaster(after);
