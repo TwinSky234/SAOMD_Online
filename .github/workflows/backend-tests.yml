@@ -88,6 +88,8 @@ jobs:
           node --test tests/test_r5_native_scene_view.test.mjs tests/test_r5_native_formation_commit_adapter.test.mjs
           node --test tests/test_r5_original_kirito_stat_reference.test.mjs
           node --test tests/test_r5_android_release_gate.test.mjs
+          node --check client/r5_kirito_only_dummy_bootstrap_pilot.js
+          node --test tests/test_r5_kirito_only_dummy_bootstrap_pilot.test.cjs
           node --check client/r5_native_level_query_candidate_source.js
           node --test tests/test_r5_native_level_query_candidate.test.mjs
           mkdir -p /tmp/saomd-r5-source-only
