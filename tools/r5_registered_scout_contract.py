@@ -6,6 +6,7 @@ single idempotent Supabase /v1/gacha/draw response. The old DummyDriver 952
 character capture/merge and legacy hardcoded account are NEVER inputs.
 """
 from collections import Counter
+import re
 
 class ScoutAcquisitionError(ValueError):
     pass
@@ -28,10 +29,10 @@ def owned(profile):
           "Complete registered original profile required; refuse offline roster")
     player = profile.get("player")
     check(type(player) is dict and type(player.get("id")) is str and
-          len(player["id"]) == 36 and
+          re.fullmatch(r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}",
+                       player["id"]) is not None and
           type(player.get("player_code")) is str and
-          player["player_code"].startswith("SAO-") and
-          len(player["player_code"]) == 24 and
+          re.fullmatch(r"SAO-[0-9A-F]{20}",player["player_code"]) is not None and
           integer(player.get("diamonds"), 0, MAX_ID),
           "Incomplete registered player identity/wallet")
     check(integer(profile.get("formation_revision"), 1, 9_007_199_254_740_990),
