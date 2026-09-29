@@ -12,8 +12,12 @@
  *
  * This candidate does NOT hook Party/Favourite confirm actions or enable
  * Scout, does NOT remove objects, and is NOT an Android-accepted installer.
- * Calls are restricted to previously observed, synchronous, original game
- * Member Selection getter 0x11ac684 AFTER original v0.5a verification.
+ * Calls are restricted to three original, independently BL-pinned getter
+ * callers after original v0.5a verification AND exact completed K1 bootstrap:
+ * earliest original Kirito-level query 0xe91590, original roster reader
+ * 0x11b4c40, and observed Member Selection 0x11ac684. The first two
+ * were already logged on real Android K1 ahead of Member Selection.
+ * This does not imply a proven all-screen Android UI integration.
  */
 'use strict';
 globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
