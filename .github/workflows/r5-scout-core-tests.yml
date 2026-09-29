@@ -11,6 +11,9 @@ on:
       - 'client/r5_registered_scout_delivery.mjs'
       - 'client/r5_scout_in_game_gateway_contract.mjs'
       - 'client/r5_scout_android_transport_source.js'
+      - 'android/java/org/cocos2dx/lib/SaomdStandaloneIdentity.java'
+      - 'android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java'
+      - 'tests/test_r5_scout_android_gateway_source.py'
       - 'tests/test_r5_scout_android_transport.test.cjs'
       - 'tests/test_r5_scout_in_game_gateway_contract.test.mjs tests/test_r5_scout_android_transport.test.cjs'
       - 'client/r5_registered_scout_live.js'
@@ -43,6 +46,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_r5_registered_scout_*.py' -v
           python -m py_compile tools/r5_registered_scout_contract.py tools/r5_registered_scout_backend.py
+          python -m unittest discover -s tests -p 'test_r5_scout_android_gateway_source.py' -v
       - name: Preserve native Kirito baseline while adding authenticated acquired characters
         run: |
           node --check client/r5_owned_native_append_source.js
