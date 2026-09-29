@@ -79,17 +79,31 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   state.r5Storage={array,header};
   return header;
  }
+ function originalGlobalStillMatches(b){
+  if(!b||!b.capture||!Array.isArray(b.capture.rows)||!b.begin||!b.end||
+     !b.globalHeader)return false;
+  try{
+   if(!b.globalHeader.readPointer().equals(b.begin)||
+      !b.globalHeader.add(8).readPointer().equals(b.end)||
+      b.capture.rows.length>MAX||
+      b.end.sub(b.begin).toUInt32()!==b.capture.rows.length*8)return false;
+   // A native game may replace/sort pointers IN PLACE with the same original
+   // vector header and begin/end. Header equality alone is not an identity
+   // guarantee. Compare the entire original pointer span before every use.
+   for(let i=0;i<b.capture.rows.length;i++){
+    if(!b.begin.add(i*8).readPointer().equals(b.capture.rows[i].pointer))
+     return false;
+   }
+   return true;
+  }catch(_){return false;}
+ }
  function currentIndex(){
   const now=B.current(),b=indexBundle;
   if(!now||!b||b.epoch!==now.epoch||b.snapshot!==now.snapshot)return null;
-  try{
-   // A refreshed snapshot or a reallocated global list invalidates this index.
-   if(!b.globalHeader.readPointer().equals(b.begin)||
-      !b.globalHeader.add(8).readPointer().equals(b.end)){
-    indexBundle=null;return null;
-   }
-   return b.owner;
-  }catch(_){indexBundle=null;return null;}
+  if(!originalGlobalStillMatches(b)){
+   indexBundle=null;lastGlobalHeader=null;return null;
+  }
+  return b.owner;
  }
  function scanAndIndexFromObservedAccessor(header,mod){
   if(indexBusy)return null; // prevent a nested readMaster/getter recursion
@@ -103,8 +117,8 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    throw Error('original global vector header incomplete/unstable');
   const old=indexBundle;
   if(old&&old.epoch===now.epoch&&old.snapshot===now.snapshot&&
-     old.globalHeader.equals(header)&&old.begin.equals(begin)&&old.end.equals(end))
-   return old;
+     old.globalHeader.equals(header)&&old.begin.equals(begin)&&old.end.equals(end)&&
+     originalGlobalStillMatches(old))return old;
   indexBusy=true;indexBundle=null;
   try{
    const capture=R.scanPinnedOriginalVector(mod.base,begin,end);
@@ -209,6 +223,12 @@ globalThis.SAOMDR5CombinedSource=(()=>{
          current.snapshot!==bundle.snapshot||!currentIndex())
        throw Error('authenticated same-account snapshot/index not available');
       const selected=selectOriginalEligible(supplied,bundle,mod);
+      // The original profile can be reverified by another thread while the
+      // list is scanned; never publish the old player's pointers afterward.
+      const after=B.current();
+      if(!after||after.epoch!==current.epoch||after.snapshot!==current.snapshot||
+         !originalGlobalStillMatches(bundle))
+       throw Error('owner epoch or original native source changed during selection');
       if(selected.length)args[1]=allocateSelectedVector(this,selected);
       if(receiverHits<=12)log('member-selection-owned-eligible-only',{
        eligibleCount:selected.length,ownedCount:bundle.owner.count});
