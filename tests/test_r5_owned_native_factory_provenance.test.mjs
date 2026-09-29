@@ -13,13 +13,13 @@ test('original Scout UserCharacter vtable checked via constructor relocation, ne
  assert.doesNotMatch(original,/character\.readPointer\(\)\.equals\(starter\.readPointer\(\)\)/);
  assert.match(original,/original Scout UserCharacter constructor vtable mismatch/);
 });
-test('K1 generated Level70 corrected only once; stale progressed Kirito fails closed',()=>{
- assert.match(original,/const firstOriginalK1Bootstrap=/);
- assert.match(original,/native\.level===70&&\(originalK1NewVector\|\|/);
- assert.match(original,/lastComplete\.run>previous\.k1Run/);
+test('Scout milestone preserves real K1 level without blocking authenticated N-owner append',()=>{
+ assert.match(original,/SCOUT FIRST milestone/);
+ assert.match(original,/if\(e\.masterId===STARTER&&native\.localId===1\)/);
+ assert.match(original,/starterNativeLevelPolicy:'preserve-original-k1-current-level'/);
+ assert.match(original,/x\.masterId!==STARTER&&desired\.get\(x\.masterId\)\.level!==x\.level/);
  assert.match(original,/const verifiedByNativeVectorHeader=new Map\(\)/);
- assert.match(original,/if\(native\.level>e\.level&&!firstOriginalK1Bootstrap\)/);
- assert.match(original,/original protected writer \+ stat recalc/);
+ assert.doesNotMatch(original,/firstOriginalK1Bootstrap/);
  assert.doesNotMatch(original,/add\(0x70\)\.write(?:S32|U32|Pointer)/);
 });
 test('N-owner injection is original C++ construction, not unverified raw vector rewrite',()=>{
