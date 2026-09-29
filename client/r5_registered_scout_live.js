@@ -1,0 +1,131 @@
+/* Scout-first SAOMD build555 original UI bridge for REGISTERED accounts only.
+ *
+ * Never capture/merge the old DummyDriver 952. Transport is injected ONLY by
+ * an authenticated local host or a reviewed original Android account bridge;
+ * no default network/credential path exists in this source. The native game's
+ * character Scout confirm callback is the only intended paid action.
+ *
+ * The original Scout result event may update native objects; that is NOT
+ * assumed to prove persistence. Draw intent remains pending until the original
+ * registered backend snapshot AND native N-owned roster independently agree.
+ */
+'use strict';
+globalThis.SAOMDR5RegisteredScoutMode=true;
+globalThis.SAOMDScoutLive=(()=>{
+ const BANNER='personal-client555',CLIENT_BANNER=555001;
+ const valid=(x,min=0,max=2147483647)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+ function create(base,_nativeLottery,transport=globalThis.SAOMDR5ScoutTransport){
+  if(!transport||typeof transport.request!=='function')
+   throw Error('Registered Scout backend transport is not authenticated/available');
+  if(typeof prepareR5ScoutNativeDelivery!=='function')
+   throw Error('Registered Scout native delivery contract missing');
+  const codec=SAOMDNativeCodec.create(base);
+  const nativeResult=SAOMDNativeScoutResult.create(base,codec);
+  const nativeEvent=new NativeFunction(base.add(0xdd8f04),'void',
+   ['pointer','pointer','pointer','int','int','pointer','int']);
+  const art=globalThis.SAOMDScoutArtFix?SAOMDScoutArtFix.install(base):null;
+  let ready=false,busy=false,preview=null,lastPrepared=null;
+  const wallets=new Set([0xb1a974,0x117bb1c,0x117c9f0,0xcfe1bc,
+   0xfe54bc,0x1137ee4,0x113b818]);
+  function call(action,data={}){
+   const value=transport.request(action,data);
+   if(value&&typeof value.then==='function')
+    throw Error('Synchronous original Scout callback cannot await background request');
+   if(!value||typeof value!=='object')throw Error('Missing verified host Scout reply');
+   return value;
+  }
+  function balance(api,value){
+   if(!valid(value))throw Error('Invalid backend-owned diamond balance');
+   api.add(0x620).writeS32(value);
+  }
+  function refresh(api){
+   if(busy)throw Error('Scout draw still pending; do not refresh during delivery');
+   ready=false;
+   const result=call('init');
+   if(result.scope!=='registered-scout-readonly-preview'||
+      result.bannerId!==BANNER||result.offlineRosterMerged!==false||
+      result.drawSubmitted!==false||result.singleCost!==25||
+      result.elevenCost!==275||
+      !valid(result.registeredOwnedCount,1,4096)||
+      !valid(result.availableMasterCount,1,4096)||
+      !valid(result.balance))
+    throw Error('Registered Scout readonly preview failed');
+   preview=result;balance(api,result.balance);ready=true;
+   send({event:'scout-r5-registered-ready',bannerId:BANNER,
+    serverOwnedCount:result.registeredOwnedCount,
+    originalMasterPoolCount:result.availableMasterCount,
+    balance:result.balance,offlineRosterMerged:false,chargedDrawsSubmitted:0});
+   return result;
+  }
+  function nativeResultEvent(api,items,wallet,countType){
+   const owner=nativeResult.parse(items);
+   try{
+    const result=Memory.alloc(0x80);result.writeByteArray(new Array(0x80).fill(0));
+    for(const n of [0,8,16])
+     result.add(n).writePointer(owner.vector.add(n).readPointer());
+    result.add(0x20).writeS32(wallet);
+    result.add(0x28).writeU32(CLIENT_BANNER);
+    result.add(0x2c).writeS32(countType);
+    const name='GameApiEvent::drawLotteryEventName',
+      bytes=Memory.allocUtf8String(name),longString=Memory.alloc(24);
+    longString.writeByteArray(new Array(24).fill(0));
+    longString.writeU64((Math.ceil((name.length+1)/16)*16)|1);
+    longString.add(8).writeU64(name.length);
+    longString.add(16).writePointer(bytes);
+    const message=Memory.alloc(24);message.writeByteArray(new Array(24).fill(0));
+    // Original event receives a FULL native result record including newly
+    // owned master ID + backend native ID, not a pre-existing local 952 row.
+    nativeEvent(ptr(0),longString,result,1,0,message,0);
+   }finally{owner.dispose();}
+  }
+  function run(api,banner,countType,route,step,other,numbersCount){
+   if(busy)throw Error('Another confirmed Scout is awaiting native result');
+   if(!ready||banner!==CLIENT_BANNER||![1,2].includes(countType)||
+      route!==2||step!==0||other!==0||numbersCount!==0)
+    throw Error('Unsupported/locked original registered character Scout action');
+   const count=countType===1?1:11;
+   busy=true;
+   let plan=null;
+   try{
+    const result=call('draw',{bannerId:BANNER,count,
+      source:'original-native-character-scout-confirmed'});
+    plan=prepareR5ScoutNativeDelivery(result);
+    if(plan.items.length!==count||
+       plan.beforeOwnedCount!==preview.registeredOwnedCount)
+      throw Error('Registered Scout preview and draw owner count disagree');
+    lastPrepared=plan;
+    if(art)art.begin(plan.items.map(i=>i.master_data_id));
+    balance(api,plan.balance);
+    nativeResultEvent(api,plan.items,plan.balance,countType);
+    // The original in-game animation is not persistence acknowledgement:
+    // the server journal remains pending until ALL new original native
+    // UserCharacter objects are read back against a fresh verified profile.
+    send({event:'scout-r5-native-result-delivered-pending-owned-readback',
+     drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
+     newMasterIds:plan.newMasterIds,requestKey:plan.requestKey,
+     originalKiritoLevelChangeAttempted:false,offlineRosterImported:false});
+    preview=null;ready=false; // re-read authoritative roster before next draw
+    return plan;
+   }catch(_){
+    send({event:'scout-r5-draw-or-native-delivery-incomplete',
+     drawMayBeDurablyCommitted:!!lastPrepared,
+     sameRequestKeyMustBeRecovered:true,automaticRetry:false});
+    // Do NOT revert wallet or submit another draw on a native/UI failure.
+    throw Error('Registered Scout needs journal/profile reconciliation');
+   }finally{busy=false;}
+  }
+  return Object.freeze({
+   refresh,run,
+   canDraw(id){return ready&&id===CLIENT_BANNER;},
+   decorateHistorical(){return [];},
+   walletGate(returnAddress){
+    return ready&&wallets.has(returnAddress.sub(base).toInt32());
+   },
+   status(){return {ready,busy,registeredMode:true,
+    pendingRequestKey:lastPrepared?lastPrepared.requestKey:null,
+    nativePersistenceVerified:false};},
+   dispose(){ready=false;preview=null;if(art)art.dispose();}
+  });
+ }
+ return Object.freeze({create});
+})();
