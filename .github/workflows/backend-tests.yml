@@ -95,6 +95,17 @@ jobs:
           mkdir -p /tmp/saomd-r5-source-only
           node tools/build_r5_integrated_source.mjs --out /tmp/saomd-r5-source-only/r5_combined.js
           node --check /tmp/saomd-r5-source-only/r5_combined.js
+      - name: Package single K1 Kirito-only source overlay (NO APK)
+        if: github.event_name == 'push'
+        run: |
+          python -m tools.package_r5_kirito_only_pilot
+      - name: Upload K1 single source overlay
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-R5-K1-KiritoOnly-Test-SOURCE
+          path: downloads/SAOMD-R5-K1-KiritoOnly-Test-SOURCE.zip
+          retention-days: 14
       - name: Decode and verify the actual asset snapshot
         run: |
           python -m tools.decode_assets --allow-partial
