@@ -55,7 +55,12 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
    originalVerify.implementation=function(me,code,secret,prior){
     const key=tid();
     invalidate();
+    // Each invocation retains its own generation. Another verification
+    // (including an overlapping DIFFERENT Java thread) invalidates older
+    // generations immediately. Older success/failure MUST NOT publish or
+    // clear a newer complete authenticated snapshot.
     const frame={raw:null,success:null,sameThreadVerified:false,
+      generation:epoch,
       previousInventoryCount:Number(prior),ambiguous:frames.has(key),
       verifiedPlayerId:null,verifiedPlayerCode:null};
     try{
@@ -70,6 +75,10 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
      return outcome;
     }finally{
      try{
+      // Do not even VALIDATE an older response against current session state.
+      // A more recent verification already reset the generation and may
+      // have successfully published a newer Party/Favourite revision.
+      if(frame.generation!==epoch)throw Error('obsolete verifier generation');
       if(!returned||frame.ambiguous||frame.raw===null||!frame.sameThreadVerified)
        throw Error('original v0.5a verifier was not successful/complete');
       const checked=validateR5Snapshot({
@@ -79,12 +88,21 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
        verifiedPlayerId:frame.verifiedPlayerId,
        verifiedPlayerCode:frame.verifiedPlayerCode
       },frame.raw);
+      if(frame.generation!==epoch)throw Error('obsolete verifier generation'); // never publish
       snapshot=checked;
       if(typeof log==='function')log('validated-original-owned-snapshot',{
        ownedCount:checked.count,formationRevision:checked.formationRevision
       });
-     }catch(_){snapshot=null;if(typeof log==='function')log('owned-snapshot-blocked');}
-     frames.delete(key);
+     }catch(_){
+      if(frame.generation===epoch){
+       snapshot=null;
+       if(typeof log==='function')log('owned-snapshot-blocked');
+      }
+     }finally{
+      // A nested same-thread call may replace the frame, so delete only
+      // the actual frame belonging to this invocation.
+      if(frames.get(key)===frame)frames.delete(key);
+     }
     }
    };
    armed=true;
