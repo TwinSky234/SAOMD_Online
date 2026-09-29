@@ -133,18 +133,20 @@ function model(){
  vm.runInContext(SOURCE,context);
  const addon=env.SAOMDR5OwnedNativeHydrator;
  addon.armNative();addon.armBridge();
- function visitMemberSelection(){
+ function visitOriginalGetter(siteRva=0x11ac684){
+  assert.ok([0xe91590,0x11b4c40,0x11ac684].includes(siteRva));
   const h=hooks.get(BASE+0xdda7f0);
   assert.ok(h,'original getter observer attached');
-  const state={returnAddress:ptr(BASE+0x11ac688)};
+  const state={returnAddress:ptr(BASE+siteRva+4)};
   h.onEnter.call(state);
   h.onLeave.call(state,ptr(HEADER));
  }
+ const visitMemberSelection=()=>visitOriginalGetter(0x11ac684);
  const roster=()=>Array.from({length:(ptrs.get(HEADER+8)-DATA)/8},(_,i)=>{
   const address=ptrs.get(DATA+i*8);
   return {address,...characters.get(address)};
  });
- return {bridge,addon,roster,visitMemberSelection,events,characters,ptrs,
+ return {bridge,addon,roster,visitMemberSelection,visitOriginalGetter,events,characters,ptrs,
   setNativeLevel(id,level){
    for(const row of characters.values())if(row.localId===id)row.level=level;
   },
@@ -197,4 +199,27 @@ test('native mock: changing account starter ownership refuses another account in
  m.bridge.publish(other);m.visitMemberSelection();
  assert.equal(m.roster().length,2);
  assert.ok(m.events.some(e=>e.event==='owned-plan-unavailable'));
+});
+
+test('native mock: earliest actual original Kirito getter can synchronize Level1 before Town/Member Selection',()=>{
+ const m=model();
+ m.bridge.publish(profile());
+ m.visitOriginalGetter(0xe91590);
+ assert.equal(m.addon.status().lastSyncCaller,'0xe91590');
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
+  [[1,11001,1],[9,12001,7]]);
+ const prior=m.writes;
+ m.visitOriginalGetter(0x11b4c40);
+ m.visitMemberSelection();
+ assert.equal(m.writes,prior,'same verifier epoch must not duplicate original UserCharacter construction');
+});
+test('native mock: if backend profile is not yet verified, early original getters do NOT mutate K1',()=>{
+ const m=model();
+ m.visitOriginalGetter(0xe91590);
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),[[1,11001,70]]);
+ assert.equal(m.writes,0);
+ m.bridge.publish(profile());
+ m.visitOriginalGetter(0x11b4c40);
+ assert.equal(m.roster()[0].level,1);
+ assert.equal(m.addon.status().lastSyncCaller,'0x11b4c40');
 });
