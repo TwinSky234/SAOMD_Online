@@ -1,0 +1,62 @@
+{
+  "kind": "r5-real-already-uploaded-original-bounded-byte-attestation",
+  "source_one_time_zip_sha256": "50b0b30c72dcbe5ec14023845071d62379edabff5b856e0100628c2f271345f4",
+  "original_elf_sha256_manifest_claim_only": "71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952",
+  "full_original_elf_rehashed": false,
+  "receiver_start_rva": "0x11abc4c",
+  "receiver_retained_bytes": 24576,
+  "receiver_sha256": "a51bf6d7cfc01aba4c799e9e791ccaf21588cfa56392630adc94b4266d3f9f2e",
+  "caller_start_rva": "0x11ac65c",
+  "caller_retained_bytes": 208,
+  "caller_sha256": "c759fe547c878c2c890ab6f066291c56e2463f846884ecb93ad5a3a1f2077b72",
+  "caller_overlap_receiver_bytes_verified": true,
+  "exact_level_display_opcodes_verified": 12,
+  "total_direct_level_getter_calls_within_retained_24KiB": 2,
+  "total_direct_level_ui_setter_calls_within_retained_24KiB": 2,
+  "level_display_pairs": [
+    {
+      "native_level_getter_callsite": "0x11aed30",
+      "native_level_getter_target": "0xb2d224",
+      "original_ui_value_setter_callsite": "0x11aed40",
+      "original_ui_value_setter_target": "0x1020c84",
+      "all_six_opcode_words": [
+        "0x9101c2c0",
+        "0x97e5f93d",
+        "0x2a0003e1",
+        "0x2a1f03e2",
+        "0xaa1303e0",
+        "0x97f9c7d1"
+      ],
+      "verified_from_original_retained_bytes": true
+    },
+    {
+      "native_level_getter_callsite": "0x11af8d4",
+      "native_level_getter_target": "0xb2d224",
+      "original_ui_value_setter_callsite": "0x11af8e4",
+      "original_ui_value_setter_target": "0x1020c84",
+      "all_six_opcode_words": [
+        "0x9101c320",
+        "0x97e5f654",
+        "0x2a0003e1",
+        "0x2a1f03e2",
+        "0xaa1303e0",
+        "0x97f9c4e8"
+      ],
+      "verified_from_original_retained_bytes": true
+    }
+  ],
+  "other_direct_calls_in_same_window": {
+    "original_master_id_getter_0xb2c9d0": [
+      "0x11af694"
+    ],
+    "original_global_roster_getter_0xdda7f0": [
+      "0x11ac684"
+    ]
+  },
+  "second_direct_caller_0x11b9db4_outside_retained_bytes": true,
+  "all_six_android_screens_proven": false,
+  "native_playable_level1_proven": false,
+  "original_native_save_changed": false,
+  "apk_installed": false,
+  "backend_contacted": false
+}
