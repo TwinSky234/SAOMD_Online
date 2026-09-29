@@ -85,7 +85,10 @@ function makeHarness({hasBackend=true,extra=false}={}){
   NativeFunction:function(address){
    if(address.addr===0x90000000)throw Error('mock Android log is not available');
    if(address.addr===base.addr+0xb2c9d0)
-    return argument=>d.chars.get(argument.addr-0x18)?.master??0;
+    return argument=>{
+     if(typeof d.onMasterRead==='function')d.onMasterRead(argument);
+     return d.chars.get(argument.addr-0x18)?.master??0;
+    };
    return ()=>0;
   },
   Process:{arch:'arm64',pointerSize:8,
@@ -130,7 +133,8 @@ function makeHarness({hasBackend=true,extra=false}={}){
   const state={};getter.callbacks.onEnter.call(state,[gameApi]);
   getter.callbacks.onLeave.call(state,header);
  };
- return {ctx,d,base,kirito,asuna,begin,end,header,gameApi,fullSource,runProfile,emitAccessor,hook,ptr};
+ return {ctx,d,base,kirito,asuna,begin,end,header,gameApi,fullSource,runProfile,emitAccessor,hook,ptr,
+  setMasterReadObserver:fn=>{d.onMasterRead=fn;}};
 }
 test('combined original verifier remains source-only; guarded native hooks attach together',()=>{
  const h=makeHarness();
@@ -266,4 +270,38 @@ test('malformed original full source cannot authorize owned-only Member Selectio
   returnAddress:h.base.add(0x11ac6e0)
  },args);
  assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
+});
+
+test('in-place mutation of ORIGINAL native pointer entries invalidates index even when header/begin/end unchanged',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,true);
+ const originalBegin=h.header.readPointer(),originalEnd=h.header.add(8).readPointer();
+ h.d.mem.set(h.begin.addr,h.asuna); // same array allocation and count, changed actual pointer
+ assert.equal(h.header.readPointer().addr,originalBegin.addr);
+ assert.equal(h.header.add(8).readPointer().addr,originalEnd.addr);
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
+ const args=[h.ptr(0),h.fullSource(h.kirito,h.asuna)];
+ h.hook(0x11abc4c).callbacks.onEnter.call({returnAddress:h.base.add(0x11ac6e0)},args);
+ assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
+ assert.equal(h.hook(0x11aa3ec),undefined,'the unsafe count hook remains disabled');
+});
+test('in-place native vector mutation stops server-Level1 overlay for a stale local object',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ h.d.mem.set(h.begin.addr,h.asuna);
+ const call={context:{x22:h.kirito,x0:h.ptr(70)}};
+ h.hook(0x11aed34).callbacks.onEnter.call(call);
+ assert.equal(call.context.x0.addr,70,'original native display register remains unchanged');
+});
+test('profile re-verification mid Member Selection scan rejects previous account pointer projection',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ h.setMasterReadObserver(()=>{
+  h.setMasterReadObserver(null); // ensure exactly one artificial reentrancy
+  h.runProfile(); // original v0.5a verifier invalidates owner epoch during scan
+ });
+ const args=[h.ptr(0),h.fullSource(h.kirito,h.asuna)];
+ const state={returnAddress:h.base.add(0x11ac6e0)};
+ h.hook(0x11abc4c).callbacks.onEnter.call(state,args);
+ assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
+ assert.equal(h.hook(0x11aa3ec),undefined);
 });
