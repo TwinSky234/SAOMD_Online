@@ -97,7 +97,7 @@ test('duplicate selected Party member, slot and missing slot1 fail closed',()=>{
   [choice(1,71,'native-k'),choice(1,72,'native-a')],
   [choice(2,71,'native-k')]])
   assert.throws(()=>party(f,cap(),event('explicit-native-party-confirm','slots',slots),
-   ()=>f),/Duplicate|first member/);
+   ()=>f),/duplicate|first member/i);
 });
 test('incomplete original native scan or missing earned native model requires hydration',()=>{
  const f=frame(k(),a()),bad=capture(row(71,11001,'native-k'));
