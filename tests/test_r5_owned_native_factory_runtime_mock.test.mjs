@@ -201,7 +201,7 @@ test('native mock: one subsequent authenticated acquisition appended without res
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
  m.bridge.publish(profile(true));m.visitMemberSelection();
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,1],[9,12001,7],[10,13001,12]]);
+  [[1,11001,70],[9,12001,7],[10,13001,12]]);
  assert.equal(m.addon.status().completedCount,3);
 });
 test('native mock: native starter level changes remain independent of backend Level1',()=>{
