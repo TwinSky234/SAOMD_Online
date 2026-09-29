@@ -94,22 +94,16 @@ test('missing earned native model blocks owner registry; do not silently discard
  assert.throws(()=>v.api.makeAuthenticatedOwnerIndex(snapshot([11001,68996,1],[99999,68997,7]),scan),/hydrate/);
 });
 
-test('R5 count hook changes ONLY scratch x8 at ASR, preserving original x21/x22 source vector pointers',()=>{
+test('unproven original count consumer is explicitly disabled: no native register hook installed',()=>{
  const v=create(),scan=v.api.scanPinnedOriginalVector(v.base,v.begin,v.end);
  const index=v.api.makeAuthenticatedOwnerIndex(snapshot([11001,68996,1]),scan);
- const result=v.api.attachScopedCountOverlay(v.base,()=>index);
- assert.equal(result.handle.addr,v.base.addr+0x11aa3ec);
- const state={context:{x21:v.begin,x22:v.end,x8:v.env.ptr(16)}};
- result.handle.callbacks.onEnter.call(state);
- assert.equal(state.context.x8.addr,8); // original ASR #3 yields count ONE
- assert.equal(state.context.x21.addr,v.begin.addr);assert.equal(state.context.x22.addr,v.end.addr);
- assert.equal(result.allInventoryCountScreensCovered,false);
+ assert.throws(()=>v.api.attachScopedCountOverlay(v.base,()=>index),/count override DISABLED/);
+ assert.equal(v.data.attached.length,0);
 });
-test('count overlay leaves native count unchanged on stale/mismatched authenticated global inventory',()=>{
+test('even a full authenticated index cannot authorize the former count arithmetic override',()=>{
  const v=create(),scan=v.api.scanPinnedOriginalVector(v.base,v.begin,v.end);
  const index=v.api.makeAuthenticatedOwnerIndex(snapshot([11001,68996,1]),scan);
- const result=v.api.attachScopedCountOverlay(v.base,()=>({...index,globalOriginalCount:952}));
- const state={context:{x21:v.begin,x22:v.end,x8:v.env.ptr(16)}};
- result.handle.callbacks.onEnter.call(state);
- assert.equal(state.context.x8.addr,16);
+ assert.equal(index.count,1);assert.equal(index.globalOriginalCount,2);
+ assert.throws(()=>v.api.attachScopedCountOverlay(v.base,()=>index),/unverified/);
+ assert.equal(v.data.attached.length,0);
 });
