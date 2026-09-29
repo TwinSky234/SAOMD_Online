@@ -21,12 +21,15 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  const STARTER=11001,MAX=4096,EXPECTED_MODULE_SIZE=40330480;
  const RV=Object.freeze({
   getter:0xdda7f0,memberGetterCall:0x11ac684,lookupInstance:0xba2194,
+  initialKiritoGetterCall:0xe91590,firstRosterRendererGetterCall:0x11b4c40,
   masterLookup:0xb31cf4,readMaster:0xb2c9d0,readLevel:0xb2d224,
   constructor:0xb94afc,scoutVtableRelocation:0x2489528,
   allocateNothrow:0x96eb50,nothrowGOT:0x2487900,
   protectedSet:0xc6f510,hydrate:0xc70dd4,push:0xc83084
  });
+ const SYNC_CALLERS=Object.freeze([0xe91590,0x11b4c40,0x11ac684]);
  const PIN=Object.freeze([
+  [0xe91590,0x97fd2498],[0x11b4c40,0x97f096ec],
   [0x11ac684,0x97f0b85b], // ORIGINAL direct BL 0x11ac684 -> 0xdda7f0
   [0xe24f50,0x52810600], [0xe24f58,0x97ed26fe],
   [0xe24f68,0x97f5bee5], [0xe25020,0xa94ea6c8],
@@ -43,7 +46,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  let published=null,completedEpoch=0,blockedEpoch=0,hasNativeFactory=false;
  let allocator=null,ctor=null,masterInstance=null,masterLookup=null;
  let readMaster=null,readLevel=null,setLevel=null,hydrate=null,push=null,codec=null,logger=null;
- let nativeCreated=0,levelsVerified=0,completedCount=0,run=0;
+ let nativeCreated=0,levelsVerified=0,completedCount=0,run=0,lastSyncCaller=null;
  let starterBackendSessionId=null,partialNativeMutationRisk=false;
  const lastVerifiedNativeLevels=new Map();
  const safeInt=x=>Number.isSafeInteger(x)&&x>=1&&x<=0x7fffffff;
@@ -76,6 +79,8 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   }
   const calls=[
    [RV.memberGetterCall,RV.getter],
+   [RV.initialKiritoGetterCall,RV.getter],
+   [RV.firstRosterRendererGetterCall,RV.getter],
    [0xe24f58,RV.allocateNothrow],[0xe24f68,RV.constructor],
    [0xe25044,RV.push],[0xe250d8,RV.protectedSet],
    [0xe250e4,RV.hydrate]
@@ -185,7 +190,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   push(header,holder);
   nativeCreated++;
  }
- function sync(header){
+ function sync(header,siteRva){
   const p=published;
   if(disposed||busy||!active||partialNativeMutationRisk||!p||p.epoch===blockedEpoch||
      p.epoch===completedEpoch||!stillCurrent(p)||!lastComplete||
@@ -258,6 +263,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     throw Error('complete owned native roster readback failed');
    if(!stillCurrent(p))throw Error('account changed during readback');
    completedEpoch=p.epoch;completedCount=last.entries.length;run++;
+   lastSyncCaller='0x'+siteRva.toString(16);
    for(const e of p.plan.entries)lastVerifiedNativeLevels.set(e.masterId,e.level);
    // Emit an individual original protected readback for EVERY validated owned
    // row. A count-only success log could conceal Kirito remaining at Level70,
@@ -276,7 +282,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     originalKiritoMasterId:STARTER,
     kiritoProtectedNativeLevel:last.byMaster.get(STARTER).level,
     noOfflineUnownedCharacters:last.entries.length===p.snapshot.count,
-    nativeCreated,levelsVerified,run
+    nativeCreated,levelsVerified,run,sourceGetterRva:lastSyncCaller
    });
   }catch(_){
    if(p)blockedEpoch=p.epoch;
@@ -301,12 +307,24 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   push=new NativeFunction(modBase.add(RV.push),'void',['pointer','pointer']);
   if(!globalThis.SAOMDNativeCodec)throw Error('native original map codec not bundled');
   codec=globalThis.SAOMDNativeCodec.create(modBase);
+  // Actual original K1 Android evidence observed 0xe91590 and 0x11b4c40
+  // BEFORE Member Selection 0x11ac684. Each original caller performs its
+  // OWN pointer-vector read AFTER the accessor returns. Synchronizing the
+  // authenticated native objects before that read avoids forcing the player
+  // to open Member Selection just to make starter Kirito genuinely Level1.
+  // Early callbacks are still strictly blocked unless both the original
+  // v0.5a verifier and the completed K1 954/1/953 boot shape are present.
   hook=Interceptor.attach(modBase.add(RV.getter),{
    onEnter(){
-    this.ownedSite=!disposed&&!busy&&this.returnAddress.equals(
-     modBase.add(RV.memberGetterCall+4));
+    let rva=null;
+    try{
+     const candidate=this.returnAddress.sub(modBase).toUInt32()-4;
+     if(SYNC_CALLERS.includes(candidate))rva=candidate;
+    }catch(_){}
+    this.ownedSite=!disposed&&!busy&&rva!==null;
+    this.ownedSourceRva=rva;
    },
-   onLeave(header){if(this.ownedSite)sync(header);}
+   onLeave(header){if(this.ownedSite)sync(header,this.ownedSourceRva);}
   });
   active=true;hasNativeFactory=true;
   log('original-scout-native-factory-candidate-armed');
@@ -335,7 +353,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  }
  function status(){return Object.freeze({source:'original-scout-constructor-chain',
   nativeFactoryPinned:hasNativeFactory,verifiedPlanReady:!!published,
-  completedEpoch,completedCount,nativeCreated,levelsVerified,
+  completedEpoch,completedCount,nativeCreated,levelsVerified,lastSyncCaller,
   nativePartialMutationRisk:partialNativeMutationRisk,
   actualAndroidVerified:false,completeZipReady:false,
   nativePartyFavouriteActionsIntegrated:false});}
