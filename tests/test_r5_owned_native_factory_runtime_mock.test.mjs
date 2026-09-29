@@ -185,16 +185,16 @@ function profile(includeNew=false){
   entries,party:[{slot:1,masterId:12001},{slot:2,masterId:11001}],
   favoriteMasterId:12001};
 }
-test('native mock: Kirito70->1, real original Scout vtable for Asuna, no offline 952',()=>{
+test('native mock: preserve playable native Kirito70, construct real original Scout Asuna, no offline 952',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
  assert.equal(m.addon.status().nativeFactoryPinned,true);
  assert.equal(m.addon.status().completedCount,2);
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,1],[9,12001,7]]);
+  [[1,11001,70],[9,12001,7]]);
  assert.notEqual(m.roster()[0].vtable,m.roster()[1].vtable,
   'original DummyDriver starter and original Scout class differ');
  assert.ok(m.events.some(e=>e.event==='complete-native-owned-roster-readback-pass'&&
-  e.kiritoProtectedNativeLevel===1&&e.nativeOwnedCount===2));
+  e.kiritoProtectedNativeLevel===70&&e.authenticatedStarterBackendLevel===1&&e.nativeOwnedCount===2));
  assert.equal(m.events.filter(e=>e.event==='native-owned-character-readback-pass').length,2);
 });
 test('native mock: one subsequent authenticated acquisition appended without resurrecting offline roster',()=>{
@@ -204,14 +204,14 @@ test('native mock: one subsequent authenticated acquisition appended without res
   [[1,11001,1],[9,12001,7],[10,13001,12]]);
  assert.equal(m.addon.status().completedCount,3);
 });
-test('native mock: later stale backend never rolls progressed Kirito Level2 back to1',()=>{
+test('native mock: native starter level changes remain independent of backend Level1',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
  m.setNativeLevel(1,2);
  const oldWrites=m.writes;
  m.bridge.publish({...profile(),formationRevision:4});m.visitMemberSelection();
  assert.equal(m.roster()[0].level,2);
  assert.equal(m.writes,oldWrites);
- assert.ok(m.events.some(e=>e.event==='native-owned-roster-sync-blocked'));
+ assert.ok(m.events.some(e=>e.event==='complete-native-owned-roster-readback-pass'));
 });
 test('native mock: changing account starter ownership refuses another account in one process',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
@@ -221,48 +221,48 @@ test('native mock: changing account starter ownership refuses another account in
  assert.ok(m.events.some(e=>e.event==='owned-plan-unavailable'));
 });
 
-test('native mock: earliest actual original Kirito getter can synchronize Level1 before Town/Member Selection',()=>{
+test('native mock: earliest actual original getter can append acquired owners without changing Kirito LV70',()=>{
  const m=model();
  m.bridge.publish(profile());
  m.visitOriginalGetter(0xe91590);
  assert.equal(m.addon.status().lastSyncCaller,'0xe91590');
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,1],[9,12001,7]]);
+  [[1,11001,70],[9,12001,7]]);
  const prior=m.writes;
  m.visitOriginalGetter(0x11b4c40);
  m.visitMemberSelection();
  assert.equal(m.writes,prior,'same verifier epoch must not duplicate original UserCharacter construction');
 });
-test('native mock: if backend profile is not yet verified, early original getters do NOT mutate K1',()=>{
+test('native mock: delayed backend verifier leaves Kirito LV70 and appends owned only after receipt',()=>{
  const m=model();
  m.visitOriginalGetter(0xe91590);
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),[[1,11001,70]]);
  assert.equal(m.writes,0);
  m.bridge.publish(profile());
  m.visitOriginalGetter(0x11b4c40);
- assert.equal(m.roster()[0].level,1);
+ assert.equal(m.roster()[0].level,70);
  assert.equal(m.addon.status().lastSyncCaller,'0x11b4c40');
 });
 
-test('native mock: second real K1 bootstrap in same process produces a separate owned-only native vector',()=>{
+test('native mock: second K1 bootstrap gets independent verified ownership and preserves each native starter70',()=>{
  const m=model(),s=profile();
  m.bridge.publish(s);m.visitOriginalGetter(0xe91590);
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,1],[9,12001,7]]);
+  [[1,11001,70],[9,12001,7]]);
  const writesBefore=m.writes;
  const secondHeader=m.simulateSecondOriginalDummyDriverPass();
  assert.deepEqual(m.roster(secondHeader).map(r=>[r.localId,r.masterId,r.level]),
   [[1,11001,70]]);
  m.visitOriginalGetter(0xe91590,secondHeader);
  assert.deepEqual(m.roster(secondHeader).map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,1],[9,12001,7]]);
+  [[1,11001,70],[9,12001,7]]);
  assert.equal(m.addon.status().verifiedNativeVectorCount,2);
  const writesAfter=m.writes;
  assert.ok(writesAfter>writesBefore);
  m.visitOriginalGetter(0x11ac684,secondHeader);
  assert.equal(m.writes,writesAfter,'same verified K1 generation must not inject twice');
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,1],[9,12001,7]],'first GameApi remains intact');
+  [[1,11001,70],[9,12001,7]],'first GameApi remains intact');
 });
 test('native mock: already progressed Kirito in older GameApi is never mistaken for a new K1 bootstrap',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
@@ -272,4 +272,16 @@ test('native mock: already progressed Kirito in older GameApi is never mistaken 
  m.visitOriginalGetter(0x11ac684);
  assert.equal(m.roster()[0].level,3);
  assert.equal(m.writes,prior);
+});
+
+test('native mock: never roll a progressed acquired Asuna back to a stale server level',()=>{
+ const m=model();m.bridge.publish(profile());m.visitMemberSelection();
+ m.setNativeLevel(9,8);
+ const oldWrites=m.writes;
+ const stale={...profile(),formationRevision:6};
+ m.bridge.publish(stale);m.visitMemberSelection();
+ assert.equal(m.roster().find(x=>x.masterId===12001).level,8);
+ assert.equal(m.roster().find(x=>x.masterId===11001).level,70);
+ assert.equal(m.writes,oldWrites);
+ assert.ok(m.events.some(e=>e.event==='native-owned-roster-sync-blocked'));
 });
