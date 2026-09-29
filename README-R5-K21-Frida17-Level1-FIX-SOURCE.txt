@@ -29,8 +29,10 @@ STEP A: place the downloaded ZIP into Windows Downloads and run in PowerShell:
     if (!(Test-Path -LiteralPath $zip)) { throw "K2.1 ZIP not found" }
     Expand-Archive -LiteralPath $zip -DestinationPath $project -Force
     Set-Location -LiteralPath $project
-    node --check .\client\r5_k21_compiled_agent.js
-    if ($LASTEXITCODE -ne 0) { throw "Standalone compiled Java bridge syntax check failed" }
+    # Frida's compiled standalone script uses the 📦 VFS format;
+    # this is deliberately NOT valid as a plain node --check file.
+    $bundle = [IO.File]::ReadAllBytes(".\\client\\r5_k21_compiled_agent.js")
+    if ($bundle.Length -lt 100000) { throw "Compiled Frida17 agent incomplete" }
     node --test .\tests\test_r5_k2_verified_starter_gate.test.mjs .\tests\test_r5_k2_native_level_mock.test.cjs
     if ($LASTEXITCODE -ne 0) { throw "K2.1 source tests failed" }
 
