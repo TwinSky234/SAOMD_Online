@@ -3,6 +3,7 @@ import {normalPlan, normalRules} from "./historical_rules.mjs";
 import postgres from "postgres";
 import {ownedProfileFromRows, mayMergeOfflineRoster} from "./owned_profile_contract.mjs";
 import {validatePartyChange, validateFavoriteChange, requireOwnedMasters} from "./formation_contract.mjs";
+import {DEFAULT_ID,defaultScoutCatalogFromRows,composeLiveScoutCatalog} from "./scout_live_catalog_contract.mjs";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -192,6 +193,22 @@ Deno.serve(async req=>{
   if(method==="GET"&&path==="/v1/catalog/sources")return response(await sql`select * from saomd.asset_sources order by name`);
   let match=path.match(/^\/v1\/catalog\/([^/]+)\/records$/);
   if(method==="GET"&&match){const {limit,offset}=page(url,50,20);return response(await sql`select collection,ordinal,record_key,payload from saomd.master_records where source_name=${decodeURIComponent(match[1])} order by collection,ordinal limit ${limit} offset ${offset}`);}
+  if(method==="GET"&&path==="/v1/scout/catalog"){
+   // Default-only first milestone. Server-controlled name/price/pool update
+   // on every in-game Scout open; NO new APK and NO charged draw here.
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const banners=await sql`select id,name,cost,active,provenance,draw_options,step_rules
+     from saomd.banners where id=${DEFAULT_ID} and active and provenance='personal'`;
+   if(banners.length!==1)fail(409,"Default Scout banner is unavailable");
+   const pool=await sql`select p.character_id,p.weight,c.rarity
+     from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
+     where p.banner_id=${DEFAULT_ID} order by p.character_id`;
+   let bundle;
+   try{bundle=defaultScoutCatalogFromRows(banners[0],pool);}
+   catch{return fail(409,"Default Scout catalogue is incomplete");}
+   const catalogDigest=await digest(JSON.stringify(bundle.canonical));
+   return response(composeLiveScoutCatalog(bundle,catalogDigest));
+  }
   if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) order by id`);
   if(method==="GET"&&path==="/v1/historical-banners"){
    const banners=await sql`select id,name,provenance,historical_source_id,historical_art_file,draw_options,step_rules,
@@ -265,8 +282,11 @@ Deno.serve(async req=>{
   }
   if(method==="POST"&&path==="/v1/gacha/draw"){
    const b=await body(req);
-   fields(b,["banner_id","count","request_key","expected_sequence","rules_revision","expected_cost"]);
+   fields(b,["banner_id","count","request_key","expected_sequence","rules_revision","expected_cost","expected_catalog_digest"]);
    const bannerId=str(b.banner_id,"banner_id"),requestKey=key(b.request_key),count=integer(b.count??1,"count",1,11);
+   const catalogDigest=b.expected_catalog_digest===undefined?null:
+     (/^[0-9a-f]{64}$/.test(String(b.expected_catalog_digest))?
+       String(b.expected_catalog_digest):fail(422,"Invalid Scout catalogue revision"));
    if(count!==1&&count!==10&&count!==11)fail(422,"Count must be 1, 10 or 11");
    const hasRule=b.expected_sequence!==undefined||b.rules_revision!==undefined||b.expected_cost!==undefined;
    const ruleRequest=hasRule?{
@@ -278,7 +298,10 @@ Deno.serve(async req=>{
     const old=await tx`select banner_id,pull_count,response from saomd.draws where player_id=${user} and request_key=${requestKey}`;
     if(old.length){
      const saved=old[0].response.step_up?.request??old[0].response.step_up_side?.request??old[0].response.historical_normal?.request??null;
-     if(old[0].banner_id!==bannerId||old[0].pull_count!==count||!sameRuleRequest(saved,ruleRequest))
+     // Preserve the exact quoted catalogue across idempotent replays.
+     const oldDigest=old[0].response.expected_catalog_digest??null;
+     if(old[0].banner_id!==bannerId||old[0].pull_count!==count||
+        !sameRuleRequest(saved,ruleRequest)||oldDigest!==catalogDigest)
       fail(409,"Request key already used with different parameters");
      return old[0].response;
     }
@@ -287,6 +310,16 @@ Deno.serve(async req=>{
     const banner=banners[0];
     const pool=await tx`select p.character_id,p.weight,c.name,c.rarity,c.attribute from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where banner_id=${bannerId} order by character_id for share of p`;
     if(!pool.length)fail(409,"Banner pool is empty");
+    // Reject stale displayed prices/pool before any wallet/inventory write.
+    // Banner and pool are already locked in this player transaction.
+    if(catalogDigest!==null){
+     if(bannerId!==DEFAULT_ID)fail(409,"Catalogue revision not supported for this banner");
+     let bundle;
+     try{bundle=defaultScoutCatalogFromRows(banner,pool);}
+     catch{return fail(409,"Scout catalogue no longer valid");}
+     const current=await digest(JSON.stringify(bundle.canonical));
+     if(current!==catalogDigest)fail(409,"Scout catalogue changed; reopen Scout before confirming");
+    }
     let stepPlanValue=null,stepSide=null,historical=null,cost:number;
     if(banner.step_rules){
      const sides=sideOptions(banner.step_rules);
@@ -333,6 +366,7 @@ Deno.serve(async req=>{
     }
     const balance=wallet.diamonds-cost,id=crypto.randomUUID();
     const result={draw_id:id,banner_id:bannerId,cost,balance,results,
+     ...(catalogDigest!==null?{expected_catalog_digest:catalogDigest}:{}),
      ...(stepPlanValue?{step_up:{request:ruleRequest,step:stepPlanValue.step,sequence:stepPlanValue.sequence,revision:stepPlanValue.revision}}:{}),
      ...(stepSide?{step_up_side:stepSide}:{}),
      ...(historical?{historical_normal:historical}:{})};
