@@ -98,7 +98,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     originalV05aDrawReady:original!==null});
   }
   if(action==='draw'){
-   if(!current||typeof accountId!=='string'||
+   if(!current||current.drawsEnabled!==true||
+      typeof accountId!=='string'||
       !data||data.bannerId!==BANNER||
       data.catalogDigest!==current.catalogDigest||
       data.source!=='original-native-character-scout-confirmed'||
