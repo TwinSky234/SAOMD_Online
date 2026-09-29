@@ -1,0 +1,27 @@
+name: R5 retrieve pinned historical signing tool (no APK, no secrets)
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - '.github/workflows/r5-pinned-signer.yml'
+jobs:
+  retrieve-reviewed-signer:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Fetch exact historical Uber APK Signer 1.3.0 from its publisher
+        run: |
+          set -euo pipefail
+          mkdir -p verified-signing-tool
+          curl --fail --location --retry 3 --max-time 90 \
+            https://github.com/patrickfav/uber-apk-signer/releases/download/v1.3.0/uber-apk-signer-1.3.0.jar \
+            --output verified-signing-tool/signer.jar
+          echo 'e1299fd6fcf4da527dd53735b56127e8ea922a321128123b9c32d619bba1d835  verified-signing-tool/signer.jar' | sha256sum --check
+          java -jar verified-signing-tool/signer.jar --help >/dev/null
+      - name: Preserve publisher-hash-pinned tool for read-only local signing review
+        uses: actions/upload-artifact@v4
+        with:
+          name: R5-PINNED-SIGNER-V130-NO-APK
+          path: verified-signing-tool/signer.jar
+          retention-days: 1
