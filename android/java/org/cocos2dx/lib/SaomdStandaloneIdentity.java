@@ -199,26 +199,4 @@ public final class SaomdStandaloneIdentity {
             }
         }, "SAOMD-Identity").start();
     }
-    /**
-     * Narrow Java-only handoff for the FUTURE one-time Scout gateway.
-     * No transport executes on the registration/Android main lifecycle here.
-     * The bearer stays inside app Java and is NEVER returned via Frida/native
-     * JSON, a public player receipt, or the in-game catalogue.
-     */
-    static synchronized String scoutGatewayCredential(Context context) throws Exception {
-        if (context == null) throw new IllegalArgumentException("Missing app Context");
-        Context app = context.getApplicationContext();
-        if (publicInfo(app) == null)
-            throw new IllegalStateException("Registered installation required for Scout");
-        return credential(app);
-    }
-
-    static synchronized JSONObject scoutGatewayPublicReceipt(Context context) throws Exception {
-        if (context == null) throw new IllegalArgumentException("Missing app Context");
-        JSONObject receipt = publicInfo(context.getApplicationContext());
-        if (receipt == null)
-            throw new IllegalStateException("Registered installation required for Scout");
-        return receipt;
-    }
-
 }
