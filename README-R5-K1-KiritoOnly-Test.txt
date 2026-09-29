@@ -1,6 +1,6 @@
 # SAOMD R5 K1 — one-Kirito original DummyDriver TEST SOURCE
 
-This overlay is **not an APK, not installed and not the complete R5 restoration**. Extract the 4 source files over your **existing** `SAOMD-BlueStacks-Bridge-Test` helper folder (which already contains the pinned original v0.5a/R4.4 build helpers).
+This overlay is **not an APK, not installed and not the complete R5 restoration**. Extract the six source/document files over your **existing** `SAOMD-BlueStacks-Bridge-Test` helper folder (which already contains the pinned original v0.5a/R4.4 build helpers).
 
 ## What K1 does
 
