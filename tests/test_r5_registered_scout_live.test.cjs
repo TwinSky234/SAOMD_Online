@@ -46,6 +46,7 @@ function env({replayed=false,bad=false,deliveryClaim=null}={}){
   transportCalls.push({action,detail});
   if(action==='init')return {scope:'registered-scout-readonly-preview',
    bannerId:'personal-client555',offlineRosterMerged:false,drawSubmitted:false,
+   drawsEnabled:true,
    singleCost:currentCatalogPrice,elevenCost:currentCatalogPrice*11,
    catalogDigest:currentCatalogDigest,
    bannerEntries:[{clientId:555001,backendBannerId:'personal-client555',
