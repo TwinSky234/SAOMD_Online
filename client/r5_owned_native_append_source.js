@@ -53,6 +53,12 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  let nativeCreated=0,levelsVerified=0,completedCount=0,run=0,lastSyncCaller=null;
  let starterBackendSessionId=null,partialNativeMutationRisk=false;
  const lastVerifiedNativeLevels=new Map();
+ // The genuine DummyDriver can construct another GameApi roster in the SAME
+ // app process (observed K1 second 954-row pass). A global completedEpoch would
+ // incorrectly suppress Level1 and acquired characters in that new vector.
+ // Key only by the actual original vector HEADER, never catalogue master ID.
+ const verifiedByNativeVectorHeader=new Map();
+ const MAX_VERIFIED_HEADERS=32;
  const safeInt=x=>Number.isSafeInteger(x)&&x>=1&&x<=0x7fffffff;
  function log(event,extra={}){
   const payload='r5-owned-native '+JSON.stringify({event,build:555,
@@ -197,9 +203,16 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  function sync(header,siteRva){
   const p=published;
   if(disposed||busy||!active||partialNativeMutationRisk||!p||p.epoch===blockedEpoch||
-     p.epoch===completedEpoch||!stillCurrent(p)||!lastComplete||
+     !stillCurrent(p)||!lastComplete||
      lastComplete.exactOriginalSourceShape!==true||
      lastComplete.starter!==1)return;
+  const headerKey=header.toString();
+  const previous=verifiedByNativeVectorHeader.get(headerKey);
+  // Repeat getter for the SAME verified original C++ vector: no redundant
+  // native writes. A changed K1 construction generation must first pass a
+  // fresh full vector/pointer scan below.
+  if(previous&&previous.epoch===p.epoch&&
+     previous.k1Run===lastComplete.run)return;
   busy=true;
   let nativeMutationAttempted=false;
   try{
@@ -241,10 +254,16 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
      // K1's first starter is an unsaved DummyDriver Level70. Thereafter,
      // never lower an already synchronized/progressed in-memory native level
      // against a stale snapshot: a fresh verifier revision is required.
+     const originalK1RebuiltDifferentPointer=previous&&
+       Number.isSafeInteger(previous.k1Run)&&
+       lastComplete.run>previous.k1Run&&
+       previous.starterPointerKey!==starter.character.toString();
+     const originalK1NewVector=!previous;
      const firstOriginalK1Bootstrap=e.masterId===STARTER&&
-       native.level===70&&!lastVerifiedNativeLevels.has(STARTER)&&
-       completedCount===0&&state.entries.length===1&&
-       state.entries[0].masterId===STARTER&&state.entries[0].localId===1;
+       native.level===70&&(originalK1NewVector||
+       originalK1RebuiltDifferentPointer)&&
+       state.entries.length===1&&state.entries[0].masterId===STARTER&&
+       state.entries[0].localId===1;
      // Original K1 always boots its first, not-yet-synchronized starter at
      // DummyDriver Level70. That ONE explicit first-boot mismatch may be
      // replaced by original protected setter; a later real level-up must NOT
@@ -268,6 +287,18 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    if(!stillCurrent(p))throw Error('account changed during readback');
    completedEpoch=p.epoch;completedCount=last.entries.length;run++;
    lastSyncCaller='0x'+siteRva.toString(16);
+   // Track independently original GameApi vectors: the second DummyDriver
+   // pass can allocate a new vector before any new network verifier epoch.
+   // A header cannot be treated as verified until ALL owned native readbacks
+   // have passed synchronously.
+   if(!verifiedByNativeVectorHeader.has(headerKey)&&
+      verifiedByNativeVectorHeader.size>=MAX_VERIFIED_HEADERS)
+    throw Error('too many GameApi native vectors; refuse unbounded identity cache');
+   verifiedByNativeVectorHeader.set(headerKey,Object.freeze({
+    epoch:p.epoch,k1Run:lastComplete.run,
+    starterPointerKey:last.byMaster.get(STARTER).character.toString(),
+    count:last.entries.length
+   }));
    for(const e of p.plan.entries)lastVerifiedNativeLevels.set(e.masterId,e.level);
    // Emit an individual original protected readback for EVERY validated owned
    // row. A count-only success log could conceal Kirito remaining at Level70,
@@ -358,6 +389,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  function status(){return Object.freeze({source:'original-scout-constructor-chain',
   nativeFactoryPinned:hasNativeFactory,verifiedPlanReady:!!published,
   completedEpoch,completedCount,nativeCreated,levelsVerified,lastSyncCaller,
+  verifiedNativeVectorCount:verifiedByNativeVectorHeader.size,
   nativePartialMutationRisk:partialNativeMutationRisk,
   actualAndroidVerified:false,completeZipReady:false,
   nativePartyFavouriteActionsIntegrated:false});}
