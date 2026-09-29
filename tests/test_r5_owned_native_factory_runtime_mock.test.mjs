@@ -1,0 +1,200 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {planOwnedNativeRoster} from '../client/r5_owned_native_roster_plan.mjs';
+
+// This is an OFF-DEVICE model of the exact pinned original C++ entrypoints.
+// It exercises actual addon hook control flow, constructor, protected readback,
+// authenticated epoch, and original vector append. It is NOT ARM64 execution.
+const SOURCE=fs.readFileSync('client/r5_owned_native_append_source.js','utf8');
+const BASE=0x50000000,SIZE=40330480,STARTER=11001;
+const bl=(site,target)=>(0x94000000|(((target-site)/4)&0x03ffffff))>>>0;
+function model(){
+ const mem=new Map(),ints=new Map(),bytes=new Map(),characters=new Map();
+ const hooks=new Map(),events=[],knownMasters=new Set([11001,12001,13001]);
+ const wordMap=new Map();
+ const pinned=SOURCE.slice(SOURCE.indexOf('const PIN='),SOURCE.indexOf('const TAG='));
+ for(const match of pinned.matchAll(/\[(0x[\da-f]+),(0x[\da-f]+)\]/g))
+  wordMap.set(Number(match[1]),Number(match[2])>>>0);
+ for(const [at,target] of [
+  [0x11ac684,0xdda7f0],[0xe24f58,0x96eb50],[0xe24f68,0xb94afc],
+  [0xe25044,0xc83084],[0xe250d8,0xc6f510],[0xe250e4,0xc70dd4]
+ ])wordMap.set(at,bl(at,target));
+ const HEADER=BASE+0x3200000,DATA=BASE+0x3300000,ONE=BASE+0x3100000;
+ const SCOUT_VTABLE=BASE+0x21dce98,DUMMY_VTABLE=BASE+0x21dc850;
+ const SETTER=BASE+0x1777000,MAP=BASE+0x4100000;
+ let nextChar=BASE+0x3110000,nextAlloc=BASE+0x4600000,nativeWrites=0;
+ const ptrs=new Map([[HEADER,DATA],[HEADER+8,DATA+8],
+  [DATA,ONE],[ONE,DUMMY_VTABLE],
+  [BASE+0x2489528,BASE+0x21dce88],
+  [BASE+0x2487900,BASE+0x1d5c034],
+  [SCOUT_VTABLE+0x10,SETTER]]);
+ characters.set(ONE,{localId:1,masterId:STARTER,level:70,
+  owner:[1,2,3,4,0,0,0,0],vtable:DUMMY_VTABLE});
+ bytes.set(ONE+0x68,[1,2,3,4,0,0,0,0]);
+ class P{
+  constructor(n){this.n=n;}
+  add(n){return new P(this.n+n);}
+  sub(x){return new P(this.n-x.n);}
+  equals(x){return x instanceof P&&this.n===x.n;}
+  compare(x){return Math.sign(this.n-x.n);}
+  isNull(){return this.n===0;}
+  toUInt32(){return this.n>>>0;}
+  readU32(){return wordMap.get(this.n-BASE)??ints.get(this.n)??0;}
+  readS32(){return characters.get(this.n-0x10)?.localId??ints.get(this.n)??0;}
+  writeS32(n){const c=characters.get(this.n-0x10);if(c)c.localId=n;else ints.set(this.n,n);}
+  readPointer(){return new P(ptrs.get(this.n)??0);}
+  writePointer(p){ptrs.set(this.n,p.n);}
+  readByteArray(len){return Uint8Array.from(bytes.get(this.n)??Array(len).fill(0)).buffer;}
+  writeByteArray(buffer){bytes.set(this.n,Array.from(new Uint8Array(buffer)));}
+ }
+ const ptr=n=>new P(n instanceof P?n.n:n);
+ const bridge={armed:false,disposed:false,frame:null,onInvalidated:null,onEvent:null,seq:0,
+  install(invalidate,log){this.armed=true;this.onInvalidated=invalidate;this.onEvent=log;},
+  current(){return this.frame;},
+  publish(snapshot){
+   if(this.onInvalidated)this.onInvalidated();
+   this.frame={epoch:++this.seq,snapshot};
+   if(this.onEvent)this.onEvent('validated-original-owned-snapshot',{});
+  },
+  dispose(){this.disposed=true;this.armed=false;this.frame=null;}
+ };
+ const env={
+  planOwnedNativeRoster,validateR5Snapshot(){},SAOMDR5OriginalVerifierBridge:bridge,
+  Process:{arch:'arm64',pointerSize:8,attachModuleObserver({onAdded}){
+   onAdded({name:'libcocos2dcpp.so',size:SIZE,base:ptr(BASE)});
+   return {detach(){}};
+  }},
+  Module:{getGlobalExportByName:()=>ptr(BASE+0x4500000)},
+  Memory:{
+   allocUtf8String:s=>s,
+   alloc(n){const address=nextAlloc;nextAlloc+=n+16;return ptr(address);}
+  },
+  NativeFunction:function(address){
+   const va=address.n-BASE;
+   switch(va){
+    case 0x4500000:return (_priority,_tag,message)=>{
+     const body=message.slice(message.indexOf('{'));
+     events.push(JSON.parse(body));return 0;};
+    case 0x96eb50:return (_size,_nothrow)=>{
+     const p=nextChar;nextChar+=0x2000;
+     characters.set(p,{localId:0,masterId:0,level:1,
+      vtable:0,owner:[0,0,0,0,0,0,0,0]});
+     return ptr(p);
+    };
+    case 0xb94afc:return p=>{
+     characters.get(p.n).vtable=SCOUT_VTABLE;
+     ptrs.set(p.n,SCOUT_VTABLE);
+    };
+    case 0xba2194:return ()=>ptr(BASE+0x100000);
+    case 0xb31cf4:return (_db,master)=>ptr(
+     knownMasters.has(master)?BASE+0x200000+master:0);
+    case 0xb2c9d0:return field=>characters.get(field.n-0x18)?.masterId??0;
+    case 0xb2d224:return field=>characters.get(field.n-0x70)?.level??0;
+    case 0xc6f510:return (character,level)=>{
+     characters.get(character.n).level=level;nativeWrites++;
+    };
+    case 0xc70dd4:return (character,mapPtr)=>{
+     const body=mem.get(mapPtr.n);
+     if(!body)throw Error('hydrator received no original map');
+     const row=characters.get(character.n);
+     row.localId=body.id;row.masterId=body.master_character_id;
+     row.level=body.level;nativeWrites++;
+    };
+    case 0xc83084:return (header,holder)=>{
+     assert.equal(header.n,HEADER);
+     const count=(ptrs.get(HEADER+8)-DATA)/8;
+     const candidate=ptrs.get(holder.n);
+     assert.ok(characters.has(candidate),'append original constructed character');
+     ptrs.set(DATA+count*8,candidate);
+     ptrs.set(HEADER+8,DATA+(count+1)*8);
+     nativeWrites++;
+    };
+    default:
+     if(address.n===SETTER)return (character,master)=>{
+      characters.get(character.n).masterId=master;
+     };
+     throw Error('unexpected native RVA 0x'+va.toString(16));
+   }
+  },
+  Interceptor:{attach(address,callbacks){
+   hooks.set(address.n,callbacks);
+   return {detach(){hooks.delete(address.n);}};
+  }},
+  SAOMDNativeCodec:{create(){return {withMap(body,fn){
+   mem.set(MAP,body);return fn(ptr(MAP));
+  }};}},
+  ptr,console:{log(msg){events.push({text:msg});}}
+ };
+ env.globalThis=env;
+ const context=vm.createContext(env);
+ vm.runInContext('let base=ptr('+BASE+'); let lastComplete={exactOriginalSourceShape:true,starter:1};',context);
+ vm.runInContext(SOURCE,context);
+ const addon=env.SAOMDR5OwnedNativeHydrator;
+ addon.armNative();addon.armBridge();
+ function visitMemberSelection(){
+  const h=hooks.get(BASE+0xdda7f0);
+  assert.ok(h,'original getter observer attached');
+  const state={returnAddress:ptr(BASE+0x11ac688)};
+  h.onEnter.call(state);
+  h.onLeave.call(state,ptr(HEADER));
+ }
+ const roster=()=>Array.from({length:(ptrs.get(HEADER+8)-DATA)/8},(_,i)=>{
+  const address=ptrs.get(DATA+i*8);
+  return {address,...characters.get(address)};
+ });
+ return {bridge,addon,roster,visitMemberSelection,events,characters,ptrs,
+  setNativeLevel(id,level){
+   for(const row of characters.values())if(row.localId===id)row.level=level;
+  },
+  get writes(){return nativeWrites;}
+ };
+}
+function profile(includeNew=false){
+ const entries=[
+  {masterId:11001,backendOwnedId:4,authoritativeLevel:1,rarity:1,copies:1},
+  {masterId:12001,backendOwnedId:9,authoritativeLevel:7,rarity:4,copies:1}
+ ];
+ if(includeNew)entries.push(
+  {masterId:13001,backendOwnedId:10,authoritativeLevel:12,rarity:5,copies:1});
+ return {scope:'r5-validated-in-process-owned-snapshot',build:555,
+  originalV05aVerifierPassed:true,count:entries.length,formationRevision:includeNew?3:2,
+  entries,party:[{slot:1,masterId:12001},{slot:2,masterId:11001}],
+  favoriteMasterId:12001};
+}
+test('native mock: Kirito70->1, real original Scout vtable for Asuna, no offline 952',()=>{
+ const m=model();m.bridge.publish(profile());m.visitMemberSelection();
+ assert.equal(m.addon.status().nativeFactoryPinned,true);
+ assert.equal(m.addon.status().completedCount,2);
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
+  [[1,11001,1],[9,12001,7]]);
+ assert.notEqual(m.roster()[0].vtable,m.roster()[1].vtable,
+  'original DummyDriver starter and original Scout class differ');
+ assert.ok(m.events.some(e=>e.event==='complete-native-owned-roster-readback-pass'&&
+  e.kiritoProtectedNativeLevel===1&&e.nativeOwnedCount===2));
+ assert.equal(m.events.filter(e=>e.event==='native-owned-character-readback-pass').length,2);
+});
+test('native mock: one subsequent authenticated acquisition appended without resurrecting offline roster',()=>{
+ const m=model();m.bridge.publish(profile());m.visitMemberSelection();
+ m.bridge.publish(profile(true));m.visitMemberSelection();
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
+  [[1,11001,1],[9,12001,7],[10,13001,12]]);
+ assert.equal(m.addon.status().completedCount,3);
+});
+test('native mock: later stale backend never rolls progressed Kirito Level2 back to1',()=>{
+ const m=model();m.bridge.publish(profile());m.visitMemberSelection();
+ m.setNativeLevel(1,2);
+ const oldWrites=m.writes;
+ m.bridge.publish({...profile(),formationRevision:4});m.visitMemberSelection();
+ assert.equal(m.roster()[0].level,2);
+ assert.equal(m.writes,oldWrites);
+ assert.ok(m.events.some(e=>e.event==='native-owned-roster-sync-blocked'));
+});
+test('native mock: changing account starter ownership refuses another account in one process',()=>{
+ const m=model();m.bridge.publish(profile());m.visitMemberSelection();
+ const other=profile();other.entries[0].backendOwnedId=99;
+ m.bridge.publish(other);m.visitMemberSelection();
+ assert.equal(m.roster().length,2);
+ assert.ok(m.events.some(e=>e.event==='owned-plan-unavailable'));
+});
