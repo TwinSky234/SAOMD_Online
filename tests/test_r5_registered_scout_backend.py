@@ -190,5 +190,21 @@ class RegisteredScoutHostTests(unittest.TestCase):
             self.host.preview()
         self.assertEqual(self.server.post_count,0)
 
+    def test_button_protocol_rejects_legacy_capture_and_unverified_ack(self):
+        with self.assertRaisesRegex(ScoutAcquisitionError,"offline roster"):
+            self.host.handle(dict(action="init",capture=dict(count=952)))
+        self.assertEqual(self.server.post_count,0)
+        preview=self.host.handle(dict(action="init"))
+        self.assertEqual(preview["registeredOwnedCount"],1)
+        with self.assertRaisesRegex(ScoutAcquisitionError,"scoped original"):
+            self.host.handle(dict(action="draw",count=1,bannerId=BANNER))
+        with self.assertRaisesRegex(ScoutAcquisitionError,"acknowledgement is separate"):
+            self.host.handle(dict(action="ack-native",requestKey="faked"))
+        self.assertEqual(self.server.post_count,0)
+        result=self.host.handle(dict(action="draw",count=1,bannerId=BANNER,
+                                     source="original-native-character-scout-confirmed"))
+        self.assertEqual(result["afterOwnedCount"],2)
+        self.assertEqual(self.server.post_count,1)
+
 if __name__=="__main__":
     unittest.main()
