@@ -494,3 +494,21 @@ test('Frida-native Party preview expires on fresh profile verification and on na
  h.d.chars.set(h.asuna.addr,{local:72,master:99999});
  assert.equal(core.previewNativePartyConfirmation(current),null);
 });
+
+test('connected Character Detail refuses to return a previous account card when v0.5a verification refreshes mid-lookup',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const original=h.ctx.SAOMDR5NativeSceneProjection;
+ h.ctx.SAOMDR5NativeSceneProjection={
+  ...original,
+  resolveR5OwnedCharacterDetail:(...args)=>{
+   const result=original.resolveR5OwnedCharacterDetail(...args);
+   h.runProfile(); // original v0.5a verifier increments generation DURING lookup
+   return result;
+  }
+ };
+ const detail=h.ctx.SAOMDR5CombinedSource.readAuthenticatedCharacterDetail({
+  originalPointerKey:h.kirito.toString(),localNativeOwnedId:71
+ });
+ assert.equal(detail,null,'old server Level1/detail must not escape into newer account epoch');
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().authenticatedNativeSceneModelReady,false);
+});
