@@ -48,6 +48,80 @@ def test_auth_and_input_validation(setup):
     assert c.post('/v1/gacha/draw',json=dict(request(),cost=0)).status_code==422
     assert c.get('/v1/catalog/characters?limit=10000').status_code==422
 
+@pytest.mark.skipif(not bool(os.environ.get('EDGE_BASE_URL')),
+    reason='Default-first Scout catalogue is served by the hosted Edge API')
+def test_registered_default_scout_updates_inside_game_and_stale_menu_never_charges(setup):
+    client,player=setup
+    # Disposable PostgreSQL only. The simple backend/schema.sql lacks the
+    # separate hosted registration trigger; set its code explicitly for the
+    # Edge auth gate and create a manual original starter as test fixture.
+    with connect() as db:
+        db.execute("""INSERT INTO saomd.characters(id,name,rarity,source_name)
+                    VALUES(11001,'Starter Kirito',1,'test'),
+                          (12001,'Example pull',4,'test')""")
+        db.execute("""UPDATE saomd.players SET player_code=%s WHERE id=%s""",
+                   ('SAO-'+'A'*20,player['player_id']))
+        db.execute("""INSERT INTO saomd.inventory(player_id,character_id,copies,level)
+                    VALUES(%s,11001,1,1)""",(player['player_id'],))
+        db.execute("""INSERT INTO saomd.banners(id,name,cost,rules_note,provenance)
+                    VALUES('personal-client555','Default Character Scout',25,'Default test','personal')""")
+        db.execute("""INSERT INTO saomd.banner_pool(banner_id,character_id,weight)
+                    VALUES('personal-client555',12001,1)""")
+    first=client.get('/v1/scout/catalog')
+    assert first.status_code==200,first.text
+    catalog=first.json()
+    assert catalog['scope']=='registered-live-scout-catalog'
+    assert catalog['refresh']=='on-every-scout-open'
+    assert catalog['defaultBannerId']=='personal-client555'
+    assert catalog['banners'][0]['clientId']==555001
+    assert catalog['banners'][0]['displayOrder']==0
+    assert catalog['banners'][0]['prices']==[{'count':1,'cost':25},{'count':11,'cost':275}]
+    digest=catalog['catalogDigest']
+    assert len(digest)==64
+    assert client.get('/v1/me').json()['diamonds']==500
+    assert client.get('/v1/gacha/history').json()==[]
+    # Admin changes banner data in Supabase: NEXT in-game Scout open observes
+    # it automatically without an APK or native-data/save change.
+    with connect() as db:
+        db.execute("""UPDATE saomd.banners SET name='Updated Default Scout',cost=20
+                    WHERE id='personal-client555'""")
+        db.execute("""UPDATE saomd.banner_pool SET weight=5
+                    WHERE banner_id='personal-client555' AND character_id=12001""")
+    refreshed=client.get('/v1/scout/catalog')
+    assert refreshed.status_code==200,refreshed.text
+    latest=refreshed.json()
+    assert latest['catalogDigest']!=digest
+    assert latest['banners'][0]['name']=='Updated Default Scout'
+    assert latest['banners'][0]['prices']==[{'count':1,'cost':20},{'count':11,'cost':220}]
+    assert latest['pool']==[{'characterId':12001,'weight':5,'rarity':4}]
+    # A confirmed but stale Scout is rejected INSIDE the draw transaction,
+    # before any debit, draw history or new owner.
+    body={'banner_id':'personal-client555','count':1,
+          'request_key':'scout-stale-quote-001',
+          'expected_catalog_digest':digest}
+    failed=client.post('/v1/gacha/draw',json=body)
+    assert failed.status_code==409,failed.text
+    assert client.get('/v1/me').json()['diamonds']==500
+    assert client.get('/v1/gacha/history').json()==[]
+    assert len(client.get('/v1/inventory').json())==1
+    # Explicitly confirmed current quote commits ONCE, returns exact receipt.
+    current=dict(body,request_key='scout-new-quote-001',
+                 expected_catalog_digest=latest['catalogDigest'])
+    accepted=client.post('/v1/gacha/draw',json=current)
+    assert accepted.status_code==200,accepted.text
+    result=accepted.json()
+    assert result['cost']==20 and result['balance']==480
+    assert result['expected_catalog_digest']==latest['catalogDigest']
+    assert result['results'][0]['character_id']==12001
+    assert len(client.get('/v1/inventory').json())==2
+    assert client.post('/v1/gacha/draw',json=current).json()==result
+    # A different revision under the SAME key can never silently debit again.
+    assert client.post('/v1/gacha/draw',json=dict(current,
+                 expected_catalog_digest=digest)).status_code==409
+    assert len(client.get('/v1/gacha/history').json())==1
+    assert client.get('/v1/me').json()['diamonds']==480
+
+
 def test_draw_persistence_and_idempotency(setup):
     c,p=setup
     first=c.post('/v1/gacha/draw',json=request());assert first.status_code==200,first.text
