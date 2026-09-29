@@ -18,13 +18,24 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Fetch pinned Android SDK platform for compile-only validation
+      - name: Use runner Android SDK directly; do not request removed SDK 'tools' package
         run: |
-          yes | sdkmanager --install "platforms;android-35" >/dev/null || {
-            test "${PIPESTATUS[1]}" = 0
-          }
-          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if ! test -f "$SDK_ROOT/platforms/android-35/android.jar"; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/16.0/bin/sdkmanager"
+            if ! test -x "$SDKMANAGER"; then
+              SDKMANAGER="$(command -v sdkmanager)"
+            fi
+            test -x "$SDKMANAGER"
+            set +o pipefail
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" >/dev/null
+            result=${PIPESTATUS[1]}
+            set -o pipefail
+            test "$result" = 0
+          fi
+          test -f "$SDK_ROOT/platforms/android-35/android.jar"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
       - name: Compile one-time Android private Scout gateway against actual Android API
         run: |
           set -euo pipefail
