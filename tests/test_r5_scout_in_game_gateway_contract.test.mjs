@@ -112,6 +112,15 @@ test('pending result is recovery-only and forbids an automatic second native eve
  const x=reconcileInGameScoutDraw(gateway({attempted:true,replayedIntent:true}),1,quote,ORIGINAL);
  assert.equal(x.replayed,true);
 });
+test('recovered same-key committed draw can emit ONCE when Java journal says event never attempted',()=>{
+ const quote=validateInGameScoutPreview(preview({digest:'b'.repeat(64)}),ORIGINAL);
+ const x=gateway({replayedIntent:true,attempted:false});
+ const result=reconcileInGameScoutDraw(x,1,quote,ORIGINAL);
+ assert.equal(result.recoveredIntent,true);
+ assert.equal(result.replayed,false,'fresh atomic claim is permitted');
+ const guarded=prepareR5ScoutNativeDelivery(result);
+ assert.equal(guarded.nativeHydrationProven,false);
+});
 test('gateway rejects offline/extra/forged master in catalogue before exposing native buttons',()=>{
  assert.throws(()=>validateInGameScoutPreview(preview({pool:[952]}),ORIGINAL),/rejected/);
  assert.throws(()=>validateInGameScoutPreview(preview({pending:true}),ORIGINAL),/rejected/);
