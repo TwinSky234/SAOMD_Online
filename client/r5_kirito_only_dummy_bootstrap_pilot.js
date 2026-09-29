@@ -112,7 +112,7 @@ function attachPilot(mod){
     },
     onLeave(retval){
       const id=this.sourceMaster;
-      if(id===null||disposed)return;
+      if(!Number.isSafeInteger(id)||disposed)return;
       current.attempts++;
       if(id===STARTER && current.starter===0){
         if(!retval.isNull())current.starter++;
@@ -225,7 +225,7 @@ rpc.exports={
   },
   status(){
     return {version:VERSION,filterHookAttached:!!masterHook&&!disposed,
-      completedRun:lastComplete,sourceMasterCount:STARTER,
+      completedRun:lastComplete,starterMasterId:STARTER,
       awaitingActualPartyAndScreenVisualProof:true,
       kiritoLevelChangeApplied:false,backendWritten:false,deviceVerified:false};
   },
