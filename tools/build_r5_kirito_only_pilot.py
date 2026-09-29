@@ -64,15 +64,27 @@ def verify_agent(script: bytes) -> str:
     return sha(script)
 
 
-def find_old_script(apk: zipfile.ZipFile) -> str:
+def find_old_script(apk: zipfile.ZipFile, script_path: str) -> str:
+    """Use the *original signed builder's* exact Gadget script member, not .js.
+
+    The embedded Frida script does not have to have a .js ZIP member suffix.
+    The entire prior APK was already SHA-pinned by verify_previous; we ALSO
+    compare the actual member content against the exact reviewed R4.4 agent.
+    """
     names = apk.namelist()
     if len(set(names)) != len(names) or apk.testzip() is not None:
         raise ValueError("old signed R4.4 ARM64 has duplicate or damaged ZIP members")
-    candidates = [n for n in names if n.endswith(".js") and
-                  sha(apk.read(n)) == R44_EMBEDDED_AGENT_SHA]
-    if len(candidates) != 1:
-        raise ValueError("expected EXACTLY ONE pinned previous embedded R4.4 Gadget script")
-    return candidates[0]
+    if not isinstance(script_path, str) or not script_path or (
+        script_path not in names or script_path.upper().startswith("META-INF/")
+    ):
+        raise ValueError("the original signed builder's SCRIPT_PATH is absent or invalid")
+    actual = sha(apk.read(script_path))
+    if actual != R44_EMBEDDED_AGENT_SHA:
+        raise ValueError(
+            "R4.4 agent at original SCRIPT_PATH does not match the reviewed source: "
+            f"actual SHA256 {actual}; expected SHA256 {R44_EMBEDDED_AGENT_SHA}"
+        )
+    return script_path
 
 
 def verify_previous(v05a: Path, r44: Path, bundle: Path, pilot: Path):
@@ -81,7 +93,7 @@ def verify_previous(v05a: Path, r44: Path, bundle: Path, pilot: Path):
     if sha(v05a) != BASE_SHA or sha(r44) != R44_ARM_SHA:
         raise ValueError("exact previously working signed v0.5a BASE/R4.4 ARM64 hash mismatch")
     try:
-        from tools.build_standalone_boot import SIGNER_SHA256
+        from tools.build_standalone_boot import SIGNER_SHA256, SCRIPT_PATH
         from tools.build_standalone_v03_delta import signer_fingerprint
     except (ImportError, ModuleNotFoundError) as exc:
         raise ValueError("extract this source into your EXISTING Bridge-Test project (old pinned helpers required)") from exc
@@ -94,13 +106,14 @@ def verify_previous(v05a: Path, r44: Path, bundle: Path, pilot: Path):
     agent_hash = verify_agent(source)
     subprocess.run(["node", "--check", str(pilot)], check=True, capture_output=True)
     with zipfile.ZipFile(r44) as archive:
-        script_member = find_old_script(archive)
+        script_member = find_old_script(archive, SCRIPT_PATH)
         native_members = [n for n in archive.namelist()
                           if n == "lib/arm64-v8a/libcocos2dcpp.so"]
         if len(native_members) != 1 or sha(archive.read(native_members[0])) != ORIGINAL_GAME_SHA:
             raise ValueError("old signed R4.4 original game ELF missing/mismatched")
     return {
         "previous_script_member": script_member,
+        "reviewed_script_path": SCRIPT_PATH,
         "agent_sha256": agent_hash,
         "new_agent": source,
         "signer": signer,
@@ -116,7 +129,7 @@ def stage_one_script(previous: Path, dest: Path, script_name: str, agent: bytes)
     with zipfile.ZipFile(previous) as original, zipfile.ZipFile(
         dest, "x", compression=zipfile.ZIP_DEFLATED
     ) as staged:
-        if find_old_script(original) != script_name:
+        if find_old_script(original, script_name) != script_name:
             raise ValueError("previous original embedded agent path changed")
         for item in original.infolist():
             if item.filename.upper().startswith("META-INF/"):
