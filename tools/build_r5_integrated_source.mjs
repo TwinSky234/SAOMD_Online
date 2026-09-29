@@ -98,6 +98,11 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
  if(!combined.includes('args[1]=emptyStorage.header')||
     !combined.includes('globalThis.SAOMDR5OriginalNativeReader')||
     !combined.includes('RVAS.globalAccessor')||
+    !combined.includes('originalDirectCaller:0x11b9db4')||
+    !combined.includes('directReturnSite:0x11b9db8')||
+    !combined.includes('unprovenOtherDirectCaller:0x11b9ebc')||
+    !combined.includes('originalDirectCallerPinned&&')||
+    !combined.includes('pinOriginalDirectCopiedVectorCaller(mod)')||
     !combined.includes('scanAndIndexFromObservedAccessor(')||
     !combined.includes('unverifiedNativeCountMutationDisabled:true')||
     !combined.includes('readAuthenticatedScenes,readAuthenticatedCharacterDetail')||
