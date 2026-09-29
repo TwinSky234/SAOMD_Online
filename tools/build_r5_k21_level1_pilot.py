@@ -78,7 +78,12 @@ def integrated_source(root: Path)->bytes:
         compiled[:100].startswith(b"import Java from") or b"frida-java-bridge';" in compiled
     ):
         raise ValueError("K2.1 missing compiled Frida17 Java bridge")
-    subprocess.run(["node","--check","-"],input=compiled,check=True,capture_output=True)
+    # Valid standalone Frida-compile output starts with its VFS header
+    # "📦". It is not a normal JS file, so NEVER pass to node --check.
+    if not compiled.startswith("📦\n".encode("utf8")) or (
+        b"frida-java-bridge" not in compiled[:65536]
+    ):
+        raise ValueError("K2.1 signed source missing Frida17 compiled bridge VFS header")
     if any(s in compiled for s in (b"Memory.patchCode(",b"pm clear",b"/v1/gacha/draw")):
         raise ValueError("K2.1 compiled agent has prohibited behaviour")
     return compiled
