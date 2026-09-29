@@ -28,9 +28,9 @@ const originalSnapshot=p=>({
 const makeCatalog=(name='Default Character Scout',cost=25,digest='a'.repeat(64))=>({
  version:1,build:555,scope:'registered-live-scout-catalog',
  defaultBannerId:'personal-client555',defaultClientId:555001,
- refresh:'on-every-scout-open',catalogDigest:digest,
+ refresh:'on-every-scout-open',catalogDigest:digest,drawsEnabled:true,
  banners:[{clientId:555001,backendBannerId:'personal-client555',
-  displayOrder:0,isDefault:true,mode:'normal',name,
+  displayOrder:0,isDefault:true,mode:'normal',name,drawsEnabled:true,
   description:'Permanent personal character Scout',
   art:{kind:'bundled-default',key:'dream_stage_default.jpg'},
   prices:[{count:1,cost},{count:11,cost:cost*11}],poolCount:1,totalWeight:1}],
@@ -114,6 +114,16 @@ test('second in-game Scout opening gets renamed/priced banner solely via backend
  assert.equal(updated.bannerEntries[0].name,'Remotely Updated Scout');
  assert.equal(updated.singleCost,20);assert.equal(updated.elevenCost,220);
  assert.equal(m.transport.status().previewGeneration,2);
+ assert.equal(m.called.filter(x=>x==='confirmedDraw').length,0);
+});
+test('remote default banner rollout is read-only before enablement; no backend charge invoked',()=>{
+ const m=make();const disabled=makeCatalog();disabled.drawsEnabled=false;
+ disabled.banners[0].drawsEnabled=false;m.setCatalog(disabled);
+ const quote=m.transport.request('init');
+ assert.equal(quote.bannerEntries[0].clientId,555001);
+ assert.equal(quote.drawsEnabled,false);
+ assert.throws(()=>m.transport.request('draw',{bannerId:'personal-client555',count:1,
+  catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'}));
  assert.equal(m.called.filter(x=>x==='confirmedDraw').length,0);
 });
 test('confirmed default single composes genuine dynamic native owner ID9 without offline roster',()=>{
