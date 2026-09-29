@@ -208,6 +208,11 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
      lastComplete.starter!==1)return;
   const headerKey=header.toString();
   const previous=verifiedByNativeVectorHeader.get(headerKey);
+  // Reject new headers BEFORE allocating any UserCharacter or writing a
+  // protected Level. Never discover an over-cap cache in the commit phase.
+  if(!previous&&verifiedByNativeVectorHeader.size>=MAX_VERIFIED_HEADERS){
+   log('native-vector-header-cap-exceeded');return;
+  }
   // Repeat getter for the SAME verified original C++ vector: no redundant
   // native writes. A changed K1 construction generation must first pass a
   // fresh full vector/pointer scan below.
@@ -291,9 +296,6 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    // pass can allocate a new vector before any new network verifier epoch.
    // A header cannot be treated as verified until ALL owned native readbacks
    // have passed synchronously.
-   if(!verifiedByNativeVectorHeader.has(headerKey)&&
-      verifiedByNativeVectorHeader.size>=MAX_VERIFIED_HEADERS)
-    throw Error('too many GameApi native vectors; refuse unbounded identity cache');
    verifiedByNativeVectorHeader.set(headerKey,Object.freeze({
     epoch:p.epoch,k1Run:lastComplete.run,
     starterPointerKey:last.byMaster.get(STARTER).character.toString(),
