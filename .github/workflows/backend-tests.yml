@@ -86,6 +86,7 @@ jobs:
           node --test tests/test_r5_combined_native_runtime_mock.test.mjs
           node --test tests/test_r5_native_formation_intent.test.mjs
           node --test tests/test_r5_native_scene_view.test.mjs tests/test_r5_native_formation_commit_adapter.test.mjs
+          node --test tests/test_r5_android_release_gate.test.mjs
           node --check client/r5_native_level_query_candidate_source.js
           node --test tests/test_r5_native_level_query_candidate.test.mjs
           mkdir -p /tmp/saomd-r5-source-only
