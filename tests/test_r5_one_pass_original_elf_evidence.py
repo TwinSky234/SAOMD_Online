@@ -128,6 +128,49 @@ class OnePassOriginalEvidenceTests(unittest.TestCase):
         self.assertEqual(pairs["candidate_level_getter_to_ui_setter_proximity_not_proof"], [])
         self.assertEqual(pairs["candidate_roster_copy_filter_receiver_proximity_not_proof"], [])
 
+    def test_dense_original_callsites_have_bounded_deterministic_output(self):
+        dense = {
+            "original_native_level_getter": [(0x1000 + 4 * i, 0) for i in range(80)],
+            "original_level_ui_setter": [(0x1004 + 4 * i, 0) for i in range(80)],
+            "original_global_roster_getter": [(0x3000, 0)],
+            "original_shallow_local_vector_copy":
+                [(0x3004 + 4 * i, 0) for i in range(8)],
+            "original_other_local_filter":
+                [(0x3030 + 4 * i, 0) for i in range(9)],
+            "original_common_receiver":
+                [(0x3070 + 4 * i, 0) for i in range(8)],
+        }
+        result = r5.correlate_original_callsite_proximity(dense, max_correlations=17)
+        self.assertEqual(result["max_correlations_per_group"], 17)
+        self.assertTrue(result["candidate_level_proximity_truncated"])
+        self.assertTrue(result["candidate_roster_proximity_truncated"])
+        self.assertEqual(len(
+            result["candidate_level_getter_to_ui_setter_proximity_not_proof"]), 17)
+        self.assertEqual(len(
+            result["candidate_roster_copy_filter_receiver_proximity_not_proof"]), 17)
+        self.assertEqual(result, r5.correlate_original_callsite_proximity(
+            dense, max_correlations=17))
+        self.assertFalse(result[
+            "candidate_roster_copy_filter_receiver_proximity_not_proof"][0][
+                "same_original_function_proven"])
+        with self.assertRaisesRegex(r5.EvidenceStop, "maximum output"):
+            r5.correlate_original_callsite_proximity(dense, max_correlations=0)
+
+    def test_oversized_original_elf_or_apk_entry_fails_before_reading_or_hash(self):
+        image = fixture()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            elf = root / "oversized.so"
+            apk = root / "oversized_arm64.apk"
+            elf.write_bytes(image)
+            with zipfile.ZipFile(apk, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                zf.writestr("lib/arm64-v8a/libcocos2dcpp.so", image)
+            with patch.object(r5, "MAX_ORIGINAL_ELF_BYTES", len(image) - 1):
+                with self.assertRaisesRegex(r5.EvidenceStop, "bounded input size"):
+                    r5.load_original(elf=elf, split_apk=None)
+                with self.assertRaisesRegex(r5.EvidenceStop, "ZIP entry exceeds"):
+                    r5.load_original(elf=None, split_apk=apk)
+
     def test_refuse_wrong_original_opcode_even_if_some_target_xrefs_match(self):
         image = fixture({0x1000: 0xD65F03C0})
         with self.assertRaisesRegex(r5.EvidenceStop, "pinned original BL mismatch"):
