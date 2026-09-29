@@ -13,6 +13,8 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(here,'..');
 const names=[
  'client/r5_authenticated_snapshot_contract.mjs',
+ 'client/r5_native_identity_contract.mjs',
+ 'client/r5_native_scene_view.mjs',
  'client/r5_original_native_reader_source.js',
  'client/r5_original_v05a_bridge_source.js',
  'client/r5_combined_native_source_pilot.js',
@@ -35,9 +37,32 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
   if(/child_process|adb\.exe|install-multiple|delete from saomd|POST \/v1\/gacha/i.test(item.content))
    fail('source builder includes device/write capability');
  }
- const native=inputs[1].content;
- const bridge=inputs[2].content;
- const combined=inputs[3].content;
+ const identity=inputs[1].content;
+ const scene=inputs[2].content;
+ const native=inputs[3].content;
+ const bridge=inputs[4].content;
+ const combined=inputs[5].content;
+ // Native catalogue identity and scene display projections are pure ESM.
+ // Embed them into SMALL ISOLATED lexical closures, not the same scope as
+ // the original validator or Frida hooks (all modules declare own helpers).
+ const identityImportless=identity
+  .replace('export const R5_NATIVE_IDENTITY_DERIVATION=',
+    'const R5_NATIVE_IDENTITY_DERIVATION=')
+  .replace('export function bindR5NativeIdentities(',
+    'function bindR5NativeIdentities(');
+ const sceneImportless=scene
+  .replace("import {bindR5NativeIdentities} from './r5_native_identity_contract.mjs';",'')
+  .replace('export function buildR5NativeSceneView(',
+    'function buildR5NativeSceneView(')
+  .replace('export function resolveR5OwnedCharacterDetail(',
+    'function resolveR5OwnedCharacterDetail(');
+ if(identityImportless===identity||
+    identityImportless.includes('export ')||/^\\s*import\\s/m.test(identityImportless)||
+    sceneImportless===scene||sceneImportless.includes('export ')||
+    /^\\s*import\\s/m.test(sceneImportless)||
+    !sceneImportless.includes('function buildR5NativeSceneView(')||
+    !sceneImportless.includes('function resolveR5OwnedCharacterDetail('))
+  fail('pure original-native identity/scene projection cannot be embedded safely');
  if(!native.includes('readMaster(original.add(0x18))')||
     !native.includes('original.add(0x10).readS32()')||
     !native.includes('count override DISABLED')||
@@ -61,6 +86,15 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
   "'use strict';",
   '(function(){',
   plain,
+  'globalThis.SAOMDR5NativeIdentityContract=(function(){',
+  identityImportless,
+  'return Object.freeze({bindR5NativeIdentities,R5_NATIVE_IDENTITY_DERIVATION});',
+  '})();',
+  'globalThis.SAOMDR5NativeSceneProjection=(function(){',
+  'const {bindR5NativeIdentities}=globalThis.SAOMDR5NativeIdentityContract;',
+  sceneImportless,
+  'return Object.freeze({buildR5NativeSceneView,resolveR5OwnedCharacterDetail});',
+  '})();',
   native,
   bridge,
   combined,
