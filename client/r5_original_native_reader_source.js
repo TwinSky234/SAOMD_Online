@@ -47,7 +47,7 @@ globalThis.SAOMDR5OriginalNativeReader=(()=>{
       locals.has(localOwnedId)||masters.has(masterCharacterId))
       stop('invalid/ambiguous original local/master identities');
    pointers.add(key);locals.add(localOwnedId);masters.add(masterCharacterId);
-   rows.push(Object.freeze({pointer:original,pointerKey:key,localOwnedId,
+   rows.push(Object.freeze({pointer:original,pointerHandle:original,pointerKey:key,localOwnedId,
      masterCharacterId}));
   }
   if(!begin.add(bytes).equals(end))stop('native vector changed');
