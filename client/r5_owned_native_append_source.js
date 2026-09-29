@@ -270,7 +270,6 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    const last=scan(header);
    if(last.entries.length!==p.plan.expectedNativeCount||
       last.entries.some(x=>!desired.has(x.masterId)||
-       desired.get(x.masterId).localId!==x.localId||
        desired.get(x.masterId).localId!==x.localId))
     throw Error('complete owned native roster readback failed');
    if(!stillCurrent(p))throw Error('account changed during readback');
