@@ -41,9 +41,15 @@ globalThis.SAOMDR5K2StarterLevel=(()=>{
    [0x00c6f52c,0x97fffec6], // BL original Level dependent stat recomputation
    [0x00c6f53c,0x17ffff21], // B original finalisation
    [0x00b383d8,0xa9ba6ffc],
-   [0x00b2d224,0xa9be4ff4],
-   [0x00dda7f0,0x91038000],
-   [0x00dda7f4,0xd65f03c0]
+   [0x00b2d224,0xa9be4ff4]
+   // IMPORTANT R5 K2.1: Do NOT pin 0xDDA7F0 or 0xDDA7F4 again here.
+   // The VERIFIED original K1 bootstrap has ALREADY pinned both original
+   // instructions before Interceptor.attach(0xDDA7F0). At this point Frida
+   // has legitimately replaced the live entry opcode with an interceptor
+   // trampoline. A second raw-word comparison of that location fails,
+   // preventing ALL K2 native hooks (actual Android 21:26:31.340).
+   // Instead keep K1 attached+guarded and independently guard original
+   // untouched direct caller BL 0x11AC684 -> 0xDDA7F0 below.
  ]);
  let active=false,closed=false,modBase=null,moduleWatcher=null,writerHook=null,selectorHook=null;
  let originalLevelRead=null,originalMasterRead=null,originalLevelSet=null,logger=null;
@@ -250,7 +256,15 @@ globalThis.SAOMDR5K2StarterLevel=(()=>{
        else if(event==='original-v05a-readonly-verifier-bridge-armed')
          log('original-v05a-verifier-bridge-armed');
      });
-   }catch(_){log('original-v05a-bridge-unavailable');}
+   }catch(e){
+     const msg=String(e&&e.message||'');
+     const reason=msg.includes('Java bridge unavailable')?'java-bridge-not-bundled':
+       msg.includes('validator absent')?'source-validator-not-found':
+       msg.includes('disposed')?'bridge-already-disposed':
+       msg.includes('already armed')?'duplicate-bridge-install':
+       'other-bridge-init-unavailable';
+     log('original-v05a-bridge-unavailable-'+reason);
+   }
  }
  function armNative(){
    if(closed)return;
@@ -259,8 +273,17 @@ globalThis.SAOMDR5K2StarterLevel=(()=>{
        onAdded(mod){
          if(closed||modBase!==null||mod.name!=='libcocos2dcpp.so')return;
          try{installNative(mod);}
-         catch(_){
-           log('k2-native-hook-unavailable');
+         catch(e){
+           // Fixed, allowlisted non-sensitive diagnosis only; never log
+           // pointers, Java profile JSON, account IDs, credentials or URLs.
+           const msg=String(e&&e.message||'');
+           const reason=msg.includes('opcode mismatch')?'pinned-original-opcode':
+             msg.includes('callsite target mismatch')?'original-call-target':
+             msg.includes('Member Selection caller mismatch')?'member-selector-target':
+             msg.includes('missing original verified K1')?'k1-not-yet-attached':
+             msg.includes('unexpected original build555')?'original-build-shape':
+             'other-native-hook-unavailable';
+           log('k2-native-hook-unavailable-'+reason);
            if(writerHook){try{writerHook.detach();}catch(_){} writerHook=null;}
            if(selectorHook){try{selectorHook.detach();}catch(_){} selectorHook=null;}
            active=false;modBase=null;
