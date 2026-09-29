@@ -202,6 +202,7 @@ public final class SaomdStandaloneScoutGateway {
                 if (!"registered-live-scout-catalog".equals(result.getString("scope")) ||
                         result.getInt("build") != 555 ||
                         !"personal-client555".equals(result.getString("defaultBannerId")) ||
+                        !result.has("drawsEnabled") ||
                         !result.getString("catalogDigest").matches("[0-9a-f]{64}"))
                     throw new IllegalStateException("Default Scout live catalogue unavailable");
             } else if (!"personal-client555".equals(result.getString("banner_id")) ||
@@ -303,6 +304,9 @@ public final class SaomdStandaloneScoutGateway {
                 JSONObject latest = scoutApi(context, "catalog", null);
                 if (!displayedDigest.equals(latest.getString("catalogDigest")))
                     throw new IllegalStateException("Scout banner changed; reopen the menu");
+                if (!latest.getBoolean("drawsEnabled"))
+                    throw new IllegalStateException(
+                        "Default Scout currently preview-only; no new charged intent");
                 byte[] random = new byte[18];
                 new SecureRandom().nextBytes(random);
                 String key = "scout_" + Base64.encodeToString(random,
