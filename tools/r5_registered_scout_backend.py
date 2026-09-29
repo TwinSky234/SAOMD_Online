@@ -11,6 +11,7 @@ not a hardcoded historical UUID.
 """
 import copy
 import json
+import re
 import threading
 from pathlib import Path
 from urllib.request import Request, build_opener
@@ -42,6 +43,9 @@ class RegisteredScoutBackend:
         self.request=request or self.http
         self.before=None
         self.player_id=None
+        self.catalog_digest=None
+        self.catalog_prices=None
+        self.active_pool=None
         roster=json.loads((Path(__file__).resolve().parents[1]/
                           "client/client555_roster.json").read_text(encoding="utf-8"))
         check(roster.get("build")==555 and
@@ -66,34 +70,73 @@ class RegisteredScoutBackend:
         with self.lock:
             current=self.request("/v1/owned-profile")
             current_rows=owned(current)
-            banners=self.request("/v1/banners")
-            check(type(banners) is list,"Invalid available banner collection")
-            banner=next((x for x in banners if type(x) is dict and
-                         x.get("id")==self.banner_id and x.get("active") is True),None)
-            check(banner is not None and banner.get("cost")==25,
-                  "Personal Scout quoted cost changed; refuse to charge")
-            rates=self.request("/v1/banners/"+self.banner_id+"/rates")
-            check(type(rates) is dict and rates.get("banner_id")==self.banner_id and
-                  type(rates.get("items")) is list and len(rates["items"])>0,
-                  "Personal Scout rates unavailable")
+            # One authenticated in-game GET on EVERY Scout open. The server
+            # reads the active default's current name/price/pool directly from
+            # Supabase; routine content updates need no new Android APK.
+            catalog=self.request("/v1/scout/catalog")
+            check(type(catalog) is dict and catalog.get("version")==1 and
+                  catalog.get("build")==555 and
+                  catalog.get("scope")=="registered-live-scout-catalog" and
+                  catalog.get("refresh")=="on-every-scout-open" and
+                  catalog.get("defaultBannerId")==self.banner_id and
+                  catalog.get("defaultClientId")==555001 and
+                  type(catalog.get("catalogDigest")) is str and
+                  re.fullmatch(r"[0-9a-f]{64}",catalog["catalogDigest"]) is not None,
+                  "Invalid authenticated default Scout catalogue")
+            banners=catalog.get("banners")
+            check(type(banners) is list and len(banners)==1,
+                  "Only the reviewed default banner is enabled in first milestone")
+            display=banners[0]
+            check(type(display) is dict and
+                  display.get("backendBannerId")==self.banner_id and
+                  display.get("clientId")==555001 and
+                  display.get("isDefault") is True and
+                  display.get("displayOrder")==0 and
+                  display.get("mode")=="normal" and
+                  type(display.get("name")) is str and
+                  0<len(display["name"])<=96 and
+                  type(display.get("description")) is str and
+                  len(display["description"])<=255 and
+                  display.get("art")=={"kind":"bundled-default","key":"dream_stage_default.jpg"},
+                  "Default Scout ordering/art identity unavailable")
+            prices=display.get("prices")
+            check(type(prices) is list and len(prices)==2 and
+                  [v.get("count") for v in prices if type(v) is dict]==[1,11] and
+                  all(integer(v.get("cost"),1,2_147_483_647) for v in prices) and
+                  prices[1]["cost"]==11*prices[0]["cost"],
+                  "Invalid server-quoted default Scout prices")
+            pool=catalog.get("pool")
+            check(type(pool) is list and 1<=len(pool)<=4096 and
+                  display.get("poolCount")==len(pool),
+                  "Missing server-configured original pool")
             masters=set()
-            for entry in rates["items"]:
+            total_weight=0
+            for entry in pool:
                 check(type(entry) is dict and
-                      integer(entry.get("character_id"),1,0xffffffff) and
+                      integer(entry.get("characterId"),1,0xffffffff) and
                       integer(entry.get("weight"),1,2_147_483_647) and
-                      entry["character_id"] not in masters,
-                      "Invalid/duplicated pool member")
-                masters.add(entry["character_id"])
-            # The recoverable ORIGINAL game catalogue must contain the entire
-            # draw pool. Requiring an unowned master in the player's inventory
-            # would recreate the historical "merge 952 offline" bug.
-            check(masters==self.personal_pool and masters<=self.original_masters,
-                  "Scout pool differs from pinned original game catalogue")
+                      integer(entry.get("rarity"),1,6) and
+                      entry["characterId"] not in masters,
+                      "Invalid/duplicated live original master")
+                masters.add(entry["characterId"])
+                total_weight+=entry["weight"]
+            check(masters<=self.original_masters and
+                  integer(total_weight,1,2_147_483_647) and
+                  display.get("totalWeight")==total_weight,
+                  "Scout contains unsupported game-native master/weights")
+            self.catalog_digest=catalog["catalogDigest"]
+            self.catalog_prices={v["count"]:v["cost"] for v in prices}
+            self.active_pool=frozenset(masters)
             self.before=copy.deepcopy(current)
             self.player_id=current["player"]["id"]
             return {"scope":"registered-scout-readonly-preview",
-                    "bannerId":self.banner_id,"singleCost":banner["cost"],
-                    "elevenCost":11*banner["cost"],
+                    "bannerId":self.banner_id,
+                    "singleCost":self.catalog_prices[1],
+                    "elevenCost":self.catalog_prices[11],
+                    "catalogDigest":self.catalog_digest,
+                    # Expose only validated presentation metadata to the native
+                    # client; the owner inventory never carries offline 952.
+                    "bannerEntries":[copy.deepcopy(display)],
                     "registeredOwnedCount":len(current_rows),
                     "balance":current["player"]["diamonds"],
                     "availableMasterCount":len(masters),
@@ -110,14 +153,27 @@ class RegisteredScoutBackend:
                   "Read-only registered Scout preview required first")
             old_before=self.before
             owned(old_before)
+            check(type(self.catalog_prices) is dict and
+                  type(self.catalog_digest) is str and
+                  type(self.active_pool) is frozenset,
+                  "Authenticated live Scout catalogue must precede a draw")
             intent={"version":1,"scope":"r5-registered-scout-intent",
-                    "before":old_before,"banner_cost":25,"count":count}
+                    "before":old_before,"banner_cost":self.catalog_prices[1],
+                    "catalog_digest":self.catalog_digest,
+                    "pool_masters":sorted(self.active_pool),"count":count}
             key=self.journal.begin(self.player_id,self.device,self.banner_id,count,intent)
             saved=self.journal.read(key,self.player_id,self.device)
             stored=saved["request"]
             check(type(stored) is dict and stored.get("scope")=="r5-registered-scout-intent"
                   and stored.get("count")==count and
-                  stored.get("banner_cost")==25,
+                  integer(stored.get("banner_cost"),1,195225786) and
+                  type(stored.get("catalog_digest")) is str and
+                  re.fullmatch(r"[0-9a-f]{64}",stored["catalog_digest"]) is not None and
+                  type(stored.get("pool_masters")) is list and
+                  1<=len(stored["pool_masters"])<=4096 and
+                  all(integer(x,1,0xffffffff) for x in stored["pool_masters"]) and
+                  len(stored["pool_masters"])==len(set(stored["pool_masters"])) and
+                  set(stored["pool_masters"])<=self.original_masters,
                   "Pending journal is incompatible with registered Scout")
             before=stored["before"]
             owned(before)
@@ -141,14 +197,20 @@ class RegisteredScoutBackend:
                 # Backend transaction owns wallet, rows, draws and result in one
                 # SQL commit; request_key idempotency makes timeout retry safe.
                 receipt=self.request("/v1/gacha/draw",{
-                    "banner_id":self.banner_id,"count":count,"request_key":key})
+                    "banner_id":self.banner_id,"count":count,"request_key":key,
+                    # If an administrator updates default pool/price while the
+                    # Scout screen is open, the Edge transaction fails BEFORE
+                    # wallet/inventory mutation. Recovery uses this exact quote.
+                    "expected_catalog_digest":stored["catalog_digest"]})
                 self.journal.record(key,self.player_id,self.device,"response",receipt)
             check(type(receipt) is dict and
+                  receipt.get("expected_catalog_digest")==stored["catalog_digest"] and
                   type(receipt.get("results")) is list and
+                  receipt.get("cost")==stored["banner_cost"]*count and
                   all(type(row) is dict and
-                      row.get("character_id") in self.personal_pool
+                      row.get("character_id") in stored["pool_masters"]
                       for row in receipt["results"]),
-                  "Unverified server result outside the original personal Scout pool")
+                  "Server response disagrees with the confirmed durable Scout quote")
             after=self.request("/v1/owned-profile")
             result=prepare_registered_acquisition(
                 before,after,receipt,banner_id=self.banner_id,
