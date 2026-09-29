@@ -1,0 +1,106 @@
+/* SOURCE-ONLY Frida17/ARM64 bridge to the FUTURE in-game Java Scout gateway.
+ *
+ * This transport runs INSIDE SAOMD itself. It uses the already encrypted app
+ * installation identity via Java, not a separate PC python/ADB/Frida listen
+ * bridge and NEVER receives the bearer token.
+ *
+ * The first substantial signed BASE/ARM64 update will include the Java
+ * gateway + reviewed original native Scout hooks. After that, the default
+ * banner title/prices/weights are data fetched on EACH Scout screen open.
+ * No downloaded JavaScript, DEX, ELF, APK or hook offsets are executed.
+ *
+ * Required preceding (baked once into the reviewed startup agent):
+ * - Java=SAOMDM7Java.default (Frida17 Java bridge)
+ * - validateInGameScoutPreview, reconcileInGameScoutDraw pure validators
+ * - SAOMDR5OriginalMasterIds pinned original complete game master catalogue
+ */
+'use strict';
+globalThis.SAOMDR5ScoutTransport=(()=>{
+ const BANNER='personal-client555';
+ let current=null,accountId=null,publicCode=null,seen=0;
+ const masters=globalThis.SAOMDR5OriginalMasterIds;
+ if(!Array.isArray(masters)||masters.length<800||
+    new Set(masters).size!==masters.length||
+    typeof validateInGameScoutPreview!=='function'||
+    typeof reconcileInGameScoutDraw!=='function')
+  throw Error('Reviewed original master catalogue/gateway validators absent');
+ if(typeof Java==='undefined'||typeof Java.performNow!=='function')
+  throw Error('Private in-game Android Java gateway cannot attach');
+ // All operations take place on the same original Cocos/native callback
+ // thread, temporarily attached to JNI by performNow. Java's narrow
+ // SaomdStandaloneScoutGateway methods alone handle HTTPS/credential/journal.
+ function javaCall(method,args=[]){
+  let output,failed=false;
+  try{
+   Java.performNow(()=>{
+    const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+    const Helper=Java.use('org.cocos2dx.lib.Cocos2dxHelper');
+    const context=Helper.getActivity();
+    if(context===null||context===undefined||
+       (typeof context.isNull==='function'&&context.isNull()))
+     throw Error('Activity not ready');
+    output=Gateway[method](context,...args);
+   });
+  }catch(_){failed=true;}
+  if(failed)throw Error('Restricted app-local Scout gateway unavailable');
+  return output;
+ }
+ function jsonCall(method,args=[]){
+  const result=String(javaCall(method,args));
+  if(result.length<2||result.length>4*1024*1024)
+   throw Error('Restricted Scout JSON response bounds rejected');
+  try{return JSON.parse(result);}
+  catch(_){throw Error('Restricted Scout JSON envelope invalid');}
+ }
+ function request(action,data={}){
+  if(action==='init'){
+   // Re-fetch BOTH server catalogue and original registered profile on every
+   // in-game Scout open; pending charged requests prevent a new menu draw.
+   current=null;accountId=null;publicCode=null;
+   const raw=jsonCall('preview');
+   const verified=validateInGameScoutPreview(raw,masters);
+   accountId=raw.ownedProfile.player.id;
+   publicCode=raw.ownedProfile.player.player_code;
+   current=verified;seen++;
+   return verified;
+  }
+  if(action==='draw'){
+   if(!current||typeof accountId!=='string'||
+      !data||data.bannerId!==BANNER||
+      data.catalogDigest!==current.catalogDigest||
+      data.source!=='original-native-character-scout-confirmed'||
+      ![1,11].includes(data.count))
+    throw Error('Original current character-Scout confirmation missing');
+   // Gateway has already persisted the exact same-key intent BEFORE calling
+   // Supabase draw. Its JSON response includes only profile+draw, no secret.
+   const raw=jsonCall('confirmedDraw',[data.count,current.catalogDigest]);
+   if(raw.before?.player?.id!==accountId||
+      raw.before?.player?.player_code!==publicCode)
+    throw Error('Original registered Scout session changed');
+   return reconcileInGameScoutDraw(raw,data.count,current,masters);
+  }
+  throw Error('Unsupported private in-game Scout transport action');
+ }
+ function claimNativeDelivery(requestKey){
+  if(typeof requestKey!=='string'||!/^scout_[A-Za-z0-9_-]{24,64}$/.test(requestKey))
+   throw Error('Original native Scout request key invalid');
+  // AtomicFile native-event marker is persisted BEFORE original C++ event.
+  return String(javaCall('claimNativeDelivery',[requestKey]))==='true';
+ }
+ function acknowledgeAfterOriginalNativeReadback(key,receipt){
+  if(!receipt||receipt.scope!=='original-authenticated-native-owned-readback'||
+     receipt.originalV05aVerifierPassed!==true||
+     receipt.sameRegisteredAccount!==true||
+     receipt.requestKey!==key)
+   throw Error('Unverified original native roster cannot ACK a paid Scout');
+  return String(javaCall('acknowledgeVerifiedNativeReadback',
+   [key,JSON.stringify(receipt)]))==='true';
+ }
+ return Object.freeze({
+  request,claimNativeDelivery,acknowledgeAfterOriginalNativeReadback,
+  status(){return {registered:true,defaultBannerFirst:true,
+   inGameCatalogRefresh:true,previewGeneration:seen,
+   activeCatalogDigest:current?current.catalogDigest:null,
+   bearerInGumJS:false,pcListenGatewayNeeded:false};}
+ });
+})();
