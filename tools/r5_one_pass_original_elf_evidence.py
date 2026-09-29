@@ -10,7 +10,9 @@ Direct BL xrefs alone do NOT establish original scene/menu identity.
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_left, bisect_right
 import hashlib
+from itertools import islice
 import json
 import struct
 import sys
@@ -61,6 +63,8 @@ EXISTING_RECEIVER_DIRECT_CALLERS = (0x011B9DB4, 0x011B9EBC)
 MACHINE_AARCH64 = 183
 PT_LOAD = 1
 PF_X = 1
+MAX_ORIGINAL_ELF_BYTES = 128 * 1024 * 1024  # exceeds expected build555 original, bounded ZIP input
+MAX_REPORT_CORRELATIONS = 512
 
 
 class EvidenceStop(ValueError):
@@ -164,50 +168,65 @@ def collect_direct_bl(image: bytes, segments: list[tuple[int, int, int]], target
     return hits
 
 
-def correlate_original_callsite_proximity(hits: dict) -> dict:
-    """Mechanically spot adjacent BL sequences; NEVER infer a game screen.
+def correlate_original_callsite_proximity(
+    hits: dict, max_correlations: int = MAX_REPORT_CORRELATIONS
+) -> dict:
+    """Bounded index-joined BL proximity, NEVER native scene attribution.
 
-    This avoids requesting separate repeated original getter/filter/Level
-    traces. Nearness of BL addresses alone is NOT a safe hook or scene label.
+    Candidate groups are NOT a disassembled control-flow graph: calls may be
+    separated by branch/return/function boundaries. Every result is labeled
+    proximity only, explicitly not proof of a safe native UI hook.
     """
-    def sites(name):
-        return sorted(site for site, _word in hits.get(name, []))
+    if not isinstance(max_correlations, int) or not 1 <= max_correlations <= 8192:
+        raise EvidenceStop("invalid maximum output correlations")
 
-    level_pairs = []
-    for getter in sites("original_native_level_getter"):
-        for setter in sites("original_level_ui_setter"):
-            if 4 <= setter - getter <= 0x60:
-                level_pairs.append({
+    def sites(name):
+        return sorted(set(site for site, _word in hits.get(name, [])))
+
+    def next_sites(ordered, after, last):
+        return ordered[bisect_left(ordered, after):bisect_right(ordered, last)]
+
+    def candidate_levels():
+        setters = sites("original_level_ui_setter")
+        for getter in sites("original_native_level_getter"):
+            for setter in next_sites(setters, getter + 4, getter + 0x60):
+                yield {
                     "level_getter_bl_rva": hex_rva(getter),
                     "level_ui_setter_bl_rva": hex_rva(setter),
                     "byte_distance": setter - getter,
                     "proof_of_playable_level1": False,
-                })
+                    "same_original_function_proven": False,
+                }
 
-    local_sequences = []
-    filters = sorted(
-        set(sites("original_other_local_filter") + sites("original_member_filter"))
-    )
-    for getter in sites("original_global_roster_getter"):
-        for copy in sites("original_shallow_local_vector_copy"):
-            if not 4 <= copy - getter <= 0x40:
-                continue
-            for filt in filters:
-                if not 4 <= filt - copy <= 0x50:
-                    continue
-                for receiver in sites("original_common_receiver"):
-                    if 4 <= receiver - filt <= 0x80:
-                        local_sequences.append({
+    def candidate_local_copy():
+        copies = sites("original_shallow_local_vector_copy")
+        filters = sorted(set(sites("original_other_local_filter") +
+                             sites("original_member_filter")))
+        receivers = sites("original_common_receiver")
+        for getter in sites("original_global_roster_getter"):
+            for copy in next_sites(copies, getter + 4, getter + 0x40):
+                for filt in next_sites(filters, copy + 4, copy + 0x50):
+                    for receiver in next_sites(receivers, filt + 4, filt + 0x80):
+                        yield {
                             "roster_getter_bl_rva": hex_rva(getter),
                             "local_copy_bl_rva": hex_rva(copy),
                             "filter_bl_rva": hex_rva(filt),
                             "direct_receiver_bl_rva": hex_rva(receiver),
                             "actual_screen_ownership_proven": False,
                             "original_x1_vector_lifetime_proven": False,
-                        })
+                            "same_original_function_proven": False,
+                        }
+
+    level_pairs = list(islice(candidate_levels(), max_correlations + 1))
+    local_sequences = list(islice(candidate_local_copy(), max_correlations + 1))
     return {
-        "candidate_level_getter_to_ui_setter_proximity_not_proof": level_pairs,
-        "candidate_roster_copy_filter_receiver_proximity_not_proof": local_sequences,
+        "candidate_level_getter_to_ui_setter_proximity_not_proof":
+            level_pairs[:max_correlations],
+        "candidate_roster_copy_filter_receiver_proximity_not_proof":
+            local_sequences[:max_correlations],
+        "candidate_level_proximity_truncated": len(level_pairs) > max_correlations,
+        "candidate_roster_proximity_truncated": len(local_sequences) > max_correlations,
+        "max_correlations_per_group": max_correlations,
     }
 
 
@@ -286,19 +305,28 @@ def load_original(*, elf: Path | None, split_apk: Path | None) -> bytes:
     if (elf is None) == (split_apk is None):
         raise EvidenceStop("supply exactly ONE original ELF or original ARM64 split APK")
     if elf is not None:
+        if elf.stat().st_size > MAX_ORIGINAL_ELF_BYTES:
+            raise EvidenceStop("original ELF exceeds bounded input size")
         data = elf.read_bytes()
     else:
         with zipfile.ZipFile(split_apk, "r") as package:
             entries = [
-                name for name in package.namelist()
-                if name in (
+                info for info in package.infolist()
+                if info.filename in (
                     "lib/arm64-v8a/libcocos2dcpp.so",
                     "lib/arm64_v8a/libcocos2dcpp.so",
                 )
             ]
             if len(entries) != 1:
                 raise EvidenceStop("original ARM64 split does not contain unique library")
-            data = package.read(entries[0])
+            info = entries[0]
+            if info.file_size > MAX_ORIGINAL_ELF_BYTES:
+                raise EvidenceStop("original ARM64 ELF ZIP entry exceeds bounded size")
+            # The expected single library is finite; no unbounded ZIP extraction.
+            with package.open(info, "r") as source:
+                data = source.read(MAX_ORIGINAL_ELF_BYTES + 1)
+            if len(data) != info.file_size or len(data) > MAX_ORIGINAL_ELF_BYTES:
+                raise EvidenceStop("original ARM64 ELF ZIP entry size mismatch")
     verify_original(data)
     return data
 
