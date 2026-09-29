@@ -50,10 +50,18 @@ globalThis.SAOMDScoutPreview = (() => {
         }
         try {
           if (live) live.refresh(api);
-          const historical = globalThis.SAOMDHistoricalBanners || [];
-          const visibleHistorical = live ? live.decorateHistorical(historical) : historical;
-          const entries = live ? [banner, ...visibleHistorical] :
-            (visibleHistorical.length ? visibleHistorical : [banner]);
+          let entries;
+          if(live&&globalThis.SAOMDR5RegisteredScoutMode){
+            // In-game content update: re-create the original C++ list from
+            // the newly verified Supabase default catalogue on EVERY open.
+            // Do not show hardcoded old 952 or unverified historical artwork.
+            entries=live.bannerEntries();
+          }else{
+            const historical = globalThis.SAOMDHistoricalBanners || [];
+            const visibleHistorical = live ? live.decorateHistorical(historical) : historical;
+            entries = live ? [banner, ...visibleHistorical] :
+              (visibleHistorical.length ? visibleHistorical : [banner]);
+          }
           const count = adapter.deliverList(api, requestType, entries);
           send({event: 'scout-preview-list-delivered', count, requestType});
         } catch (error) {
