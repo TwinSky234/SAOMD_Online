@@ -10,8 +10,11 @@
  * calls the protected setter 0xc6f510, and the map hydrator 0xc70dd4;
  * its existing GameApi+0xe0 vector uses original push helper 0xc83084.
  *
- * This candidate does NOT hook Party/Favourite confirm actions or enable
- * Scout, does NOT remove objects, and is NOT an Android-accepted installer.
+ * SCOUT-FIRST candidate intentionally preserves original K1 native Kirito's
+ * current gameplay Level (typically LV70); authenticated backend Level1 is NOT
+ * forced into the original starter. Acquired characters remain strict-owned.
+ * This source does NOT yet hook Party/Favourite confirmations or enable the
+ * actual Scout UI; it does not remove objects and is not Android-accepted.
  * Calls are restricted to three original, independently BL-pinned getter
  * callers after original v0.5a verification AND exact completed K1 bootstrap:
  * earliest original Kirito-level query 0xe91590, original roster reader
@@ -255,31 +258,27 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     const native=final.byMaster.get(e.masterId);
     if(!native||native.localId!==e.localId)
      throw Error('native identity absent after original factory');
+    // SCOUT FIRST milestone: the single original K1 DummyDriver starter is
+    // allowed to remain at its working native LV70. Its backend starter level
+    // is independent; do not call the unverified LV1 setter or disguise the UI
+    // label. This is a narrowly scoped exception for ORIGINAL local1/Kirito,
+    // not permission for unowned or acquired characters to bypass validation.
+    if(e.masterId===STARTER&&native.localId===1){
+     if(!Number.isSafeInteger(native.level)||native.level<1||native.level>1000)
+      throw Error('invalid original K1 native starter level');
+     continue;
+    }
     if(native.level!==e.level){
-     // K1's first starter is an unsaved DummyDriver Level70. Thereafter,
-     // never lower an already synchronized/progressed in-memory native level
-     // against a stale snapshot: a fresh verifier revision is required.
-     const originalK1RebuiltDifferentPointer=previous&&
-       Number.isSafeInteger(previous.k1Run)&&
-       lastComplete.run>previous.k1Run&&
-       previous.starterPointerKey!==starter.character.toString();
-     const originalK1NewVector=!previous;
-     const firstOriginalK1Bootstrap=e.masterId===STARTER&&
-       native.level===70&&(originalK1NewVector||
-       originalK1RebuiltDifferentPointer)&&
-       state.entries.length===1&&state.entries[0].masterId===STARTER&&
-       state.entries[0].localId===1;
-     // Original K1 always boots its first, not-yet-synchronized starter at
-     // DummyDriver Level70. That ONE explicit first-boot mismatch may be
-     // replaced by original protected setter; a later real level-up must NOT
-     // be rolled back on a stale verified backend read (including Kirito).
-     if(native.level>e.level&&!firstOriginalK1Bootstrap)
+     // The original native Scout-created owned heroes must still be faithful
+     // to the authenticated post-draw level. Never downgrade real progress
+     // on a stale backend snapshot; do not touch offline/unknown characters.
+     if(native.level>e.level)
       throw Error('native progression ahead of verified backend');
      if(!stillCurrent(p))throw Error('account changed before native level writer');
      nativeMutationAttempted=true;
-     setLevel(native.character,e.level); // original protected writer + stat recalc
+     setLevel(native.character,e.level);
      const after=Number(readLevel(native.character.add(0x70)));
-     if(after!==e.level)throw Error('protected native level readback failed');
+     if(after!==e.level)throw Error('protected acquired native level readback failed');
      levelsVerified++;
     }
    }
@@ -287,7 +286,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    if(last.entries.length!==p.plan.expectedNativeCount||
       last.entries.some(x=>!desired.has(x.masterId)||
        desired.get(x.masterId).localId!==x.localId||
-       desired.get(x.masterId).level!==x.level))
+       (x.masterId!==STARTER&&desired.get(x.masterId).level!==x.level)))
     throw Error('complete owned native roster readback failed');
    if(!stillCurrent(p))throw Error('account changed during readback');
    completedEpoch=p.epoch;completedCount=last.entries.length;run++;
@@ -314,6 +313,8 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     });
    }
    log('complete-native-owned-roster-readback-pass',{
+    starterNativeLevelPolicy:'preserve-original-k1-current-level',
+    authenticatedStarterBackendLevel:desired.get(STARTER).level,
     authenticatedOwnedCount:p.snapshot.count,
     nativeOwnedCount:last.entries.length,
     originalKiritoMasterId:STARTER,
