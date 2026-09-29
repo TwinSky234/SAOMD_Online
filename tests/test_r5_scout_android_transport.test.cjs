@@ -1,0 +1,133 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const pure=fs.readFileSync('client/r5_scout_in_game_gateway_contract.mjs','utf8')
+ .replaceAll('export function ','function ');
+const source=fs.readFileSync('client/r5_scout_android_transport_source.js','utf8');
+const masters=[11001,12001,...Array.from({length:900},(_,i)=>20000+i)];
+const id='00000000-0000-4000-8000-000000000001';
+const code='SAO-'+'A'.repeat(20);
+const r=(master,native,copies=1,rarity=4)=>({
+ character_id:master,backend_owned_id:native,level:1,copies,rarity,
+ name:'Original '+master,sprite_image:'bundled'
+});
+const profile=(owned=false,diamonds=100)=>({
+ version:1,build:555,scope:'registered-owned-profile',complete:true,
+ formation_revision:1,
+ player:{id,player_code:code,diamonds,rank:1,rank_exp:0,display_name:'Test'},
+ inventory:[r(11001,5,1,1),...(owned?[r(12001,9)]:[])],
+ party:[{slot:1,character_id:11001,backend_owned_id:5}],
+ favorite_character_id:11001
+});
+const makeCatalog=(name='Default Character Scout',cost=25,digest='a'.repeat(64))=>({
+ version:1,build:555,scope:'registered-live-scout-catalog',
+ defaultBannerId:'personal-client555',defaultClientId:555001,
+ refresh:'on-every-scout-open',catalogDigest:digest,
+ banners:[{clientId:555001,backendBannerId:'personal-client555',
+  displayOrder:0,isDefault:true,mode:'normal',name,
+  description:'Permanent personal character Scout',
+  art:{kind:'bundled-default',key:'dream_stage_default.jpg'},
+  prices:[{count:1,cost},{count:11,cost:cost*11}],poolCount:1,totalWeight:1}],
+ pool:[{characterId:12001,weight:1,rarity:4}]
+});
+const makeDraw=({replayedIntent=false,attempted=false}={})=>({
+ scope:'r5-in-game-scout-prepared-pending-native-readback',
+ catalogDigest:'a'.repeat(64),requestKey:'scout_'+'A'.repeat(24),
+ before:profile(false,100),after:profile(true,75),
+ replayedIntent,nativeDeliveryAttempted:attempted,
+ draw:{draw_id:'draw001',banner_id:'personal-client555',
+  expected_catalog_digest:'a'.repeat(64),
+  cost:25,balance:75,results:[{character_id:12001,
+   copies:1,is_new:true,rarity:4,replace_item_id:0,replace_item_amount:0}]}
+});
+function make(){
+ let catalog=makeCatalog(),pending=false,draw=makeDraw(),claim=true;
+ const called=[];
+ const gateway={
+  preview:(_ctx)=>{called.push('preview');
+   return JSON.stringify({scope:'r5-in-game-scout-preview',
+    ownedProfile:profile(false),catalog,
+    pendingDrawRequiresReconciliation:pending});},
+  confirmedDraw:(_ctx,count,digest)=>{called.push('confirmedDraw');
+   assert.equal(count,1);assert.equal(digest,'a'.repeat(64));
+   return JSON.stringify(draw);},
+  claimNativeDelivery:(_ctx,key)=>{called.push('claimNativeDelivery');
+   assert.equal(key,'scout_'+'A'.repeat(24));return claim;},
+  acknowledgeVerifiedNativeReadback:(_ctx,key,json)=>{
+   called.push('acknowledgeVerifiedNativeReadback');
+   assert.equal(key,'scout_'+'A'.repeat(24));
+   assert.equal(JSON.parse(json).originalV05aVerifierPassed,true);
+   return true;
+  }
+ };
+ const Java={performNow(fn){called.push('performNow');fn();},
+  use(name){
+   if(name==='org.cocos2dx.lib.SaomdStandaloneScoutGateway')return gateway;
+   if(name==='org.cocos2dx.lib.Cocos2dxHelper')
+    return {getActivity:()=>({kind:'actual-activity'})};
+   throw Error('Unapproved Java class');
+  }};
+ const context={Java,globalThis:null,SAOMDR5OriginalMasterIds:masters};
+ context.globalThis=context;
+ vm.createContext(context);
+ vm.runInContext(pure+'\n'+source,context);
+ return {transport:context.SAOMDR5ScoutTransport,called,
+  setCatalog(v){catalog=v;},setPending(v){pending=v;},
+  setDraw(v){draw=v;},setClaim(v){claim=v;}};
+}
+test('the initial in-game Scout menu performs restricted Java GET, not any PC bridge or draw',()=>{
+ const m=make(),preview=m.transport.request('init');
+ assert.equal(preview.registeredOwnedCount,1);
+ assert.equal(preview.bannerEntries[0].clientId,555001);
+ assert.equal(preview.bannerEntries[0].isDefault,true);
+ assert.deepEqual(m.called,['performNow','preview']);
+ assert.equal(m.transport.status().bearerInGumJS,false);
+ assert.equal(m.transport.status().pcListenGatewayNeeded,false);
+});
+test('second in-game Scout opening gets renamed/priced banner solely via backend JSON',()=>{
+ const m=make();m.transport.request('init');
+ m.setCatalog(makeCatalog('Remotely Updated Scout',20,'b'.repeat(64)));
+ const updated=m.transport.request('init');
+ assert.equal(updated.bannerEntries[0].name,'Remotely Updated Scout');
+ assert.equal(updated.singleCost,20);assert.equal(updated.elevenCost,220);
+ assert.equal(m.transport.status().previewGeneration,2);
+ assert.equal(m.called.filter(x=>x==='confirmedDraw').length,0);
+});
+test('confirmed default single composes genuine dynamic native owner ID9 without offline roster',()=>{
+ const m=make();m.transport.request('init');
+ const reply=m.transport.request('draw',{bannerId:'personal-client555',count:1,
+  catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'});
+ assert.equal(reply.scope,'registered-scout-acquisition-reconciled');
+ assert.equal(reply.nativeOwnedPlan.length,2);
+ assert.deepEqual(JSON.parse(JSON.stringify(reply.newMasterIds)),[12001]);
+ assert.equal(reply.nativeResponse.data.items[0].user_data_id,9);
+ assert.equal(m.called.filter(x=>x==='confirmedDraw').length,1);
+ assert.equal(m.transport.claimNativeDelivery(reply.requestKey),true);
+ assert.equal(m.called.at(-1),'claimNativeDelivery');
+});
+test('no draw if default confirmation/digest absent or menu pending',()=>{
+ const m=make();
+ assert.throws(()=>m.transport.request('draw',{}));
+ m.setPending(true);
+ assert.throws(()=>m.transport.request('init'));
+ assert.equal(m.called.some(x=>x==='confirmedDraw'),false);
+});
+test('same-key recovery may attempt native event only if Java journal says no prior attempt',()=>{
+ const m=make();m.transport.request('init');
+ m.setDraw(makeDraw({replayedIntent:true,attempted:false}));
+ const x=m.transport.request('draw',{bannerId:'personal-client555',count:1,
+  catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'});
+ assert.equal(x.recoveredIntent,true);assert.equal(x.replayed,false);
+ m.setClaim(false);
+ assert.equal(m.transport.claimNativeDelivery(x.requestKey),false);
+});
+test('Java native readback acknowledgement requires original same-account receipt, not animation',()=>{
+ const m=make();m.transport.request('init');
+ assert.throws(()=>m.transport.acknowledgeAfterOriginalNativeReadback(
+  'scout_'+'A'.repeat(24),{originalV05aVerifierPassed:false}),/Unverified/);
+ assert.equal(m.called.some(x=>x==='acknowledgeVerifiedNativeReadback'),false);
+ const receipt={scope:'original-authenticated-native-owned-readback',
+  originalV05aVerifierPassed:true,sameRegisteredAccount:true,
+  requestKey:'scout_'+'A'.repeat(24)};
+ assert.equal(m.transport.acknowledgeAfterOriginalNativeReadback(
+  receipt.requestKey,receipt),true);
+});
