@@ -12,12 +12,13 @@
 globalThis.SAOMDR5CombinedSource=(()=>{
  const R=globalThis.SAOMDR5OriginalNativeReader;
  const B=globalThis.SAOMDR5OriginalVerifierBridge;
- const VERSION='r5-combined-source-r5-uninstalled';
+ const VERSION='r5-combined-source-r6-accessor-index-uninstalled';
  const SIZE=40330480,MAX=4096;
  const RVAS=Object.freeze({receiver:0x11abc4c,returnSite:0x11ac6e0,
-   count:0x11aa3ec,master:0xb2c9d0});
- let started=false,base=null,observer=null,levelHooks=null,countHook=null,receiverHook=null;
- let emptyStorage=null,indexBundle=null,countHits=0,receiverHits=0,levelLogs=0;
+   globalAccessor:0xdda7f0,master:0xb2c9d0});
+ let started=false,base=null,observer=null,levelHooks=null,globalAccessorHook=null,receiverHook=null;
+ let emptyStorage=null,indexBundle=null,lastGlobalHeader=null,indexBusy=false;
+ let accessorHits=0,receiverHits=0,levelLogs=0;
  const TAG=Memory.allocUtf8String('SAOMD_R5');
  let androidLog=null;
  function log(event,fields={}){
@@ -54,20 +55,10 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   for(const [rva,word] of words)
    if(mod.base.add(rva).readU32()!==word)
     throw Error('original receiver/caller code signature mismatch');
-  // The R5 native reader separately checks BOTH original detail Level sites.
+  // Native size, original accessor and scoped receiver/caller code are pinned.
+  // Deliberately DO NOT modify the original count at 0x11AA3EC: its consumer
+  // has not been proven to be exclusively a text/display setter.
   R.guardLevelSites(mod.base);
-  const normalize=x=>String(x).toLowerCase()
-   .replace(/#(-?(?:0x[0-9a-f]+|\d+))/gi,(_,v)=>'#'+parseInt(v,0))
-   .replace(/\s+/g,'');
-  for(const [rva,mn,operand] of [
-   [0x11aa360,'ldp','x21,x22,[x0]'],
-   [0x11aa3e8,'sub','x8,x22,x21'],
-   [0x11aa3ec,'asr','x8,x8,#3'],
-   [0x11aa3f0,'stur','x8,[x29,#-128]']]){
-   const parsed=Instruction.parse(mod.base.add(rva));
-   if(parsed.mnemonic!==mn||normalize(parsed.opStr)!==operand)
-    throw Error('original count/ASR code signature mismatch');
-  }
  }
  function emptyVector(){
   const sentinel=Memory.alloc(8),header=Memory.alloc(24);
@@ -89,32 +80,55 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   return header;
  }
  function currentIndex(){
-  const now=B.current();
-  if(!now||!indexBundle||indexBundle.epoch!==now.epoch||
-     indexBundle.snapshot!==now.snapshot)return null;
-  return indexBundle.owner;
+  const now=B.current(),b=indexBundle;
+  if(!now||!b||b.epoch!==now.epoch||b.snapshot!==now.snapshot)return null;
+  try{
+   // A refreshed snapshot or a reallocated global list invalidates this index.
+   if(!b.globalHeader.readPointer().equals(b.begin)||
+      !b.globalHeader.add(8).readPointer().equals(b.end)){
+    indexBundle=null;return null;
+   }
+   return b.owner;
+  }catch(_){indexBundle=null;return null;}
  }
- function scanAndIndex(ctx,mod){
-  indexBundle=null;
+ function scanAndIndexFromObservedAccessor(header,mod){
+  if(indexBusy)return null; // prevent a nested readMaster/getter recursion
   const now=B.current();
   if(!now||now.snapshot.originalV05aVerifierPassed!==true)return null;
-  const begin=ctx.x21,end=ctx.x22;
-  // This count site originally uses the full global pointer vector from
-  // BL GameApi+0xE0. Do NOT treat native-generated objects as ownership.
-  const capture=R.scanPinnedOriginalVector(mod.base,begin,end);
-  const owner=R.makeAuthenticatedOwnerIndex(now.snapshot,capture);
-  if(owner.globalOriginalCount!==capture.count||owner.count!==now.snapshot.count)
-   throw Error('global source and complete backend-owned set disagree');
-  const byPointer=new Map();
-  for(const row of capture.rows){
-   if(byPointer.has(row.pointerKey))throw Error('ambiguous native object pointer');
-   byPointer.set(row.pointerKey,row);
-  }
-  const next={epoch:now.epoch,snapshot:now.snapshot,capture,owner,byPointer};
-  indexBundle=next;
-  return next;
+  if(!header||header.isNull())throw Error('no original global vector header');
+  const begin=header.readPointer(),end=header.add(8).readPointer(),
+        capacity=header.add(16).readPointer();
+  if(begin.isNull()||end.compare(begin)<=0||capacity.compare(end)<0||
+     end.sub(begin).compare(ptr(MAX*8))>0||end.sub(begin).toUInt32()%8)
+   throw Error('original global vector header incomplete/unstable');
+  const old=indexBundle;
+  if(old&&old.epoch===now.epoch&&old.snapshot===now.snapshot&&
+     old.globalHeader.equals(header)&&old.begin.equals(begin)&&old.end.equals(end))
+   return old;
+  indexBusy=true;indexBundle=null;
+  try{
+   const capture=R.scanPinnedOriginalVector(mod.base,begin,end);
+   if(!header.readPointer().equals(begin)||
+      !header.add(8).readPointer().equals(end))
+    throw Error('original global vector relocated mid-scan');
+   const latest=B.current();
+   if(!latest||latest.epoch!==now.epoch||latest.snapshot!==now.snapshot)
+    throw Error('account snapshot changed mid-native scan');
+   const owner=R.makeAuthenticatedOwnerIndex(latest.snapshot,capture);
+   if(owner.globalOriginalCount!==capture.count||owner.count!==latest.snapshot.count)
+    throw Error('original native index incomplete');
+   const byPointer=new Map();
+   for(const row of capture.rows){
+    if(byPointer.has(row.pointerKey))throw Error('duplicate original pointer');
+    byPointer.set(row.pointerKey,row);
+   }
+   const next={epoch:latest.epoch,snapshot:latest.snapshot,capture,owner,
+     globalHeader:header,begin,end,byPointer};
+   indexBundle=next;
+   return next;
+  }finally{indexBusy=false;}
  }
- function selectOriginalEligible(header,bundle,mod){
+  function selectOriginalEligible(header,bundle,mod){
   if(!header||header.isNull())throw Error('member local vector header absent');
   const begin=header.readPointer(),end=header.add(8).readPointer(),
     capacity=header.add(16).readPointer();
@@ -154,24 +168,27 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    const levels=R.attachLevelReturnOverlays(mod.base,currentIndex,
     (kind,data)=>{if(levelLogs++<6)log(kind,data);});
    handles.push(...levels.handles);
-   const count=Interceptor.attach(mod.base.add(RVAS.count),{
-    onEnter(){
-     countHits++;
+   // The exact original getter returns x0 = GameApi +0xE0. Observe its
+   // RETURN, not a possibly unrelated later count calculation. This call
+   // is read-only; never mutate its retval or any global pointer.
+   const getter=Interceptor.attach(mod.base.add(RVAS.globalAccessor),{
+    onEnter(args){this.r5ExpectedHeader=args[0].add(0xe0);},
+    onLeave(retval){
+     accessorHits++;
      try{
-      const bundle=scanAndIndex(this.context,mod);
-      if(!bundle)return; // No data rewrite when original profile absent.
-      const begin=this.context.x21,end=this.context.x22;
-      if(end.sub(begin).toUInt32()!==bundle.capture.count*8)
-       throw Error('native global source count changed');
-      // Original SUB X8,X22,X21 has JUST completed. Only scratch X8
-      // changes before original ASR #3. NEVER rewrite X21/X22/end/global.
-      this.context.x8=ptr(bundle.owner.count*8);
-      if(countHits<=12)log('authenticated-original-global-count',{
-       ownedCount:bundle.owner.count,globalCount:bundle.capture.count});
-     }catch(_){indexBundle=null;if(countHits<=12)log('full-count-projection-blocked');}
+      if(!retval.equals(this.r5ExpectedHeader))
+       throw Error('unexpected original GameApi vector header');
+      lastGlobalHeader=retval;
+      const b=scanAndIndexFromObservedAccessor(retval,mod);
+      if(b&&accessorHits<=8)log('authenticated-global-pointer-index-ready',{
+       ownedCount:b.owner.count,globalCount:b.capture.count});
+     }catch(_){
+      indexBundle=null;lastGlobalHeader=null;
+      if(accessorHits<=8)log('original-global-accessor-index-unavailable');
+     }
     }
    });
-   handles.push(count);
+   handles.push(getter);
    const receiver=Interceptor.attach(mod.base.add(RVAS.receiver),{
     onEnter(args){
      if(!this.returnAddress.equals(mod.base.add(RVAS.returnSite)))return;
@@ -181,9 +198,15 @@ globalThis.SAOMDR5CombinedSource=(()=>{
      const supplied=args[1];
      args[1]=emptyStorage.header;
      try{
-      const current=B.current(),bundle=indexBundle;
+      const current=B.current();
+      // Member Selection must not depend on the unrelated 0x11AA3EC count
+      // instruction running first. The original accessor is observed directly.
+      let bundle=indexBundle;
+      if(current&&(!bundle||bundle.epoch!==current.epoch||
+          bundle.snapshot!==current.snapshot)&&lastGlobalHeader)
+       bundle=scanAndIndexFromObservedAccessor(lastGlobalHeader,mod);
       if(!current||!bundle||current.epoch!==bundle.epoch||
-         current.snapshot!==bundle.snapshot)
+         current.snapshot!==bundle.snapshot||!currentIndex())
        throw Error('authenticated same-account snapshot/index not available');
       const selected=selectOriginalEligible(supplied,bundle,mod);
       if(selected.length)args[1]=allocateSelectedVector(this,selected);
@@ -194,12 +217,12 @@ globalThis.SAOMDR5CombinedSource=(()=>{
     onLeave(){this.r5Storage=null;}
    });
    handles.push(receiver);
-   [levelHooks,countHook,receiverHook]=[levels,count,receiver];
+   [levelHooks,globalAccessorHook,receiverHook]=[levels,getter,receiver];
    base=mod.base;
    log('source-pilot-guards-and-native-hooks-armed');
   }catch(_){
    for(const handle of handles.reverse())try{handle.detach();}catch(__){}
-   indexBundle=null;levelHooks=countHook=receiverHook=null;
+   indexBundle=null;lastGlobalHeader=null;levelHooks=globalAccessorHook=receiverHook=null;
    log('source-pilot-atomic-hook-install-rejected');
   }
  }
@@ -210,22 +233,26 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   if(Process.arch!=='arm64'||Process.pointerSize!==8){
    log('unsupported-original-native-architecture');return;
   }
-  try{B.install(()=>{indexBundle=null;},log);}catch(_){log('verified-base-bridge-unavailable');return;}
+  try{B.install(()=>{indexBundle=null;lastGlobalHeader=null;},log);}catch(_){log('verified-base-bridge-unavailable');return;}
   try{observer=Process.attachModuleObserver({onAdded:attachToModule});}
   catch(_){log('original-native-module-observer-unavailable');}
  }
  function dispose(){
-  indexBundle=null;
+  indexBundle=null;lastGlobalHeader=null;
   for(const handle of [
-   ...(levelHooks?levelHooks.handles:[]),countHook,receiverHook,observer
+   ...(levelHooks?levelHooks.handles:[]),globalAccessorHook,receiverHook,observer
   ])try{if(handle)handle.detach();}catch(_){}
-  levelHooks=countHook=receiverHook=observer=null;
+  levelHooks=globalAccessorHook=receiverHook=observer=null;
   B.dispose();
   log('source-pilot-disposed');
  }
  function releaseGates(){
   return Object.freeze({realOriginalVerifierHooked:B.armed,
     scopedNativeSourceAttached:base!==null,
+    originalGlobalAccessorObserved:accessorHits>0,
+    originalOwnedPointerIndexReady:currentIndex()!==null,
+    unverifiedNativeCountMutationDisabled:true,
+    authenticatedInventoryCountRenderingComplete:false,
     completeNativeInventoryScreens:false,
     actualPartyAndFavouriteActionCallbacks:false,
     nativeLevelAcrossAllScenesVerified:false,
