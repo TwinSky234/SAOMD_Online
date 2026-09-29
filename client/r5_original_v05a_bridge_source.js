@@ -8,13 +8,14 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
  const URL='https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api/v1/owned-profile';
  const SUCCESS=/^v0\.5a owned-profile-verified inventoryCount=\d+ partyCount=\d+ native-save-unchanged$/;
  const frames=new Map();
- let snapshot=null,epoch=0,armed=false,invalidateListener=null;
+ let snapshot=null,epoch=0,armed=false,disposed=false,invalidateListener=null;
  const tid=()=>Java.use('java.lang.Thread').currentThread().getId().toString();
  const invalidate=()=>{
    snapshot=null;epoch++;
    if(typeof invalidateListener==='function')invalidateListener();
  };
  function install(onInvalidate,log){
+  if(disposed)throw Error('R5 verifier disposed: cannot rearm original Java wrappers');
   if(armed)throw Error('R5 original verifier already armed');
   if(typeof validateR5Snapshot!=='function')
    throw Error('R5 original v0.5a snapshot validator absent from source bundle');
@@ -28,6 +29,7 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
    const originalVerify=Owned.readOnly.overload('org.json.JSONObject','java.lang.String','java.lang.String','int');
    const originalLog=Owned.log.overload('java.lang.String');
    originalGET.implementation=function(url,secret,limit){
+    if(disposed)return originalGET.call(this,url,secret,limit);
     const result=originalGET.call(this,url,secret,limit);
     // The ORIGINAL v0.5a HTTPS code handles the credential; R5 never sends,
     // stores, logs, returns or retries it. Capture ONLY returned profile JSON.
@@ -43,6 +45,7 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
     return result;
    };
    originalLog.implementation=function(message){
+    if(disposed)return originalLog.call(this,message);
     try{
      const frame=frames.get(tid()),msg=String(message);
      if(frame&&msg.startsWith('v0.5a owned-profile-verified')){
@@ -53,6 +56,7 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
     return originalLog.call(this,message);
    };
    originalVerify.implementation=function(me,code,secret,prior){
+    if(disposed)return originalVerify.call(this,me,code,secret,prior);
     const key=tid();
     invalidate();
     // Each invocation retains its own generation. Another verification
@@ -78,7 +82,7 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
       // Do not even VALIDATE an older response against current session state.
       // A more recent verification already reset the generation and may
       // have successfully published a newer Party/Favourite revision.
-      if(frame.generation!==epoch)throw Error('obsolete verifier generation');
+      if(disposed||frame.generation!==epoch)throw Error('obsolete verifier generation');
       if(!returned||frame.ambiguous||frame.raw===null||!frame.sameThreadVerified)
        throw Error('original v0.5a verifier was not successful/complete');
       const checked=validateR5Snapshot({
@@ -88,13 +92,13 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
        verifiedPlayerId:frame.verifiedPlayerId,
        verifiedPlayerCode:frame.verifiedPlayerCode
       },frame.raw);
-      if(frame.generation!==epoch)throw Error('obsolete verifier generation'); // never publish
+      if(disposed||frame.generation!==epoch)throw Error('obsolete verifier generation'); // never publish
       snapshot=checked;
       if(typeof log==='function')log('validated-original-owned-snapshot',{
        ownedCount:checked.count,formationRevision:checked.formationRevision
       });
      }catch(_){
-      if(frame.generation===epoch){
+      if(!disposed&&frame.generation===epoch){
        snapshot=null;
        if(typeof log==='function')log('owned-snapshot-blocked');
       }
@@ -111,14 +115,17 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
  }
  function current(){
   // Does not expose the Java credential, code, UUID, raw response or frame.
-  return snapshot?Object.freeze({epoch,snapshot}):null;
+  return disposed?null:(snapshot?Object.freeze({epoch,snapshot}):null);
  }
  function dispose(){
-  // Caller must separately detach native observers/hook registrations;
-  // original Java hooks belong to the process and are not safe to remove
-  // from inside original verifier call. Never fake a fresh profile.
+  // Method wrappers intentionally remain attached while original Java calls
+  // finish. After disposal all hooks strictly delegate to the original
+  // implementation and cannot republish a discarded R5 snapshot.
+  if(disposed)return;
+  disposed=true;
   invalidate();frames.clear();invalidateListener=null;
  }
  return Object.freeze({install,current,invalidate,dispose,
-  get armed(){return armed;},get epoch(){return epoch;}});
+  get armed(){return armed&&!disposed;},get disposed(){return disposed;},
+  get epoch(){return epoch;}});
 })();
