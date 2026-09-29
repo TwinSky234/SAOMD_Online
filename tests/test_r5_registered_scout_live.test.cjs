@@ -28,6 +28,8 @@ function fixture(replayed=false){
 }
 function env({replayed=false,bad=false}={}){
  const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[];let next=10000,released=0;
+ let currentCatalogPrice=25,currentCatalogName='Default Character Scout',
+  currentCatalogDigest='a'.repeat(64),currentPoolCount=896;
  class P{
   constructor(n){this.n=n;}
   add(n){return new P(this.n+n);}
@@ -44,15 +46,16 @@ function env({replayed=false,bad=false}={}){
   transportCalls.push({action,detail});
   if(action==='init')return {scope:'registered-scout-readonly-preview',
    bannerId:'personal-client555',offlineRosterMerged:false,drawSubmitted:false,
-   singleCost:25,elevenCost:275,
-   catalogDigest:'a'.repeat(64),
+   singleCost:currentCatalogPrice,elevenCost:currentCatalogPrice*11,
+   catalogDigest:currentCatalogDigest,
    bannerEntries:[{clientId:555001,backendBannerId:'personal-client555',
-    displayOrder:0,isDefault:true,mode:'normal',name:'Default Character Scout',
+    displayOrder:0,isDefault:true,mode:'normal',name:currentCatalogName,
     description:'Permanent personal Scout',
     art:{kind:'bundled-default',key:'dream_stage_default.jpg'},
-    prices:[{count:1,cost:25},{count:11,cost:275}],poolCount:896,totalWeight:896}],
+    prices:[{count:1,cost:currentCatalogPrice},{count:11,cost:currentCatalogPrice*11}],
+    poolCount:currentPoolCount,totalWeight:currentPoolCount}],
    registeredOwnedCount:replayed?2:1,
-   availableMasterCount:896,balance:replayed?975:1000};
+   availableMasterCount:currentPoolCount,balance:replayed?975:1000};
   if(action==='draw'){
    assert.equal(detail.source,'original-native-character-scout-confirmed');
    assert.equal(detail.catalogDigest,'a'.repeat(64));
@@ -91,6 +94,12 @@ function env({replayed=false,bad=false}={}){
  vm.runInContext(pure+'\n'+source,context);
  const live=context.SAOMDScoutLive.create(new P(0),null,transport),api=new P(1000);
  return {live,api,memory,sent,transportCalls,nativeEvents,arts,
+  setCatalog({price,name,digest,poolCount}={}){
+   if(price!==undefined)currentCatalogPrice=price;
+   if(name!==undefined)currentCatalogName=name;
+   if(digest!==undefined)currentCatalogDigest=digest;
+   if(poolCount!==undefined)currentPoolCount=poolCount;
+  },
   get released(){return released;}};
 }
 test('registered Scout footer initializes from backend-only profile, never from offline 952',()=>{
@@ -117,6 +126,23 @@ test('each in-game Scout opening builds original banner name/price from authenti
   [x.count_type,x.price]))),[[1,25],[2,275]]);
  assert.equal(m.sent[0].defaultFirst,true);
  assert.equal(m.sent[0].catalogDigest,'a'.repeat(64));
+});
+
+test('reopening Scout reflects changed server banner title/price/pool with zero APK writes or draw',()=>{
+ const m=env();
+ m.live.refresh(m.api);
+ const original=m.live.bannerEntries()[0];
+ m.setCatalog({price:20,name:'Supabase Updated Default Scout',
+  digest:'b'.repeat(64),poolCount:30});
+ m.live.refresh(m.api);
+ const next=m.live.bannerEntries()[0];
+ assert.equal(original.info.name,'Default Character Scout');
+ assert.equal(next.info.name,'Supabase Updated Default Scout');
+ assert.deepEqual(JSON.parse(JSON.stringify(next.price_list.map(v=>v.price))),[20,220]);
+ assert.equal(m.sent.at(-1).catalogDigest,'b'.repeat(64));
+ assert.equal(m.sent.at(-1).originalMasterPoolCount,30);
+ assert.deepEqual(m.transportCalls.map(e=>e.action),['init','init']);
+ assert.equal(m.nativeEvents.length,0);
 });
 
 test('in-game confirmed single Scout delivers FULL new native result and retains pending receipt',()=>{
