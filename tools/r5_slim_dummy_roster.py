@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import struct
 from pathlib import Path
 
 ORIGINAL_CHARACTER_BIN_SHA256 = "9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf"
@@ -207,14 +208,59 @@ def verify_decoded_source(decoded, manifest, asset, name, expected_bin_sha, expe
         raise RosterStop("original binary or decoded JSON mismatch: " + name)
 
 
+def encode_slim_infinity_ids(entries):
+    """Write EXACT fb/infinity_used_ids.schema shape without changing character.bin.
+
+    FlatBuffers table layout is field-specific: root {items:[Entry]},
+    Entry {id:uint32,type:uint8,object_id:uint32}. Vtables precede each table.
+    This encodes a NEW source-only candidate, never overwrites the original.
+    """
+    if not isinstance(entries, list) or not 1 <= len(entries) <= 100000:
+        raise RosterStop("invalid or oversized slim FlatBuffer entry vector")
+    n = len(entries)
+    out = bytearray(24 + 32 * n)
+    struct.pack_into("<I", out, 0, 12)          # root table UOffset
+    struct.pack_into("<HHH", out, 4, 6, 8, 4)   # root vtable
+    struct.pack_into("<II", out, 12, 8, 4)      # root table: vtable SOOffset, items UOffset
+    struct.pack_into("<I", out, 20, n)          # vector length
+    first_vtable = 24 + 4 * n
+    for i, item in enumerate(entries):
+        if not isinstance(item, dict) or set(item) != {"id", "type", "object_id"}:
+            raise RosterStop("unexpected infinity_used_ids schema fields")
+        row_id = item["id"]
+        entry_type = item["type"]
+        object_id = item["object_id"]
+        if type(row_id) is not int or not 0 <= row_id <= 0xFFFFFFFF or (
+            type(entry_type) is not int or not 0 <= entry_type <= 0xFF or
+            type(object_id) is not int or not 0 <= object_id <= 0xFFFFFFFF
+        ):
+            raise RosterStop("invalid original infinity_used_ids integer field")
+        vtable = first_vtable + 28 * i
+        table = vtable + 12       # 10-byte vtable + 2-byte 4-byte alignment
+        vector_slot = 24 + 4 * i
+        struct.pack_into("<I", out, vector_slot, table - vector_slot)
+        struct.pack_into("<HHHHH", out, vtable, 10, 16, 4, 8, 12)
+        struct.pack_into("<i", out, table, 12)
+        struct.pack_into("<I", out, table + 4, row_id)
+        struct.pack_into("<B", out, table + 8, entry_type)
+        struct.pack_into("<I", out, table + 12, object_id)
+    return bytes(out)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--decoded", type=Path, default=Path("decoded"))
     parser.add_argument("--asset-dir", type=Path, default=Path("split_InstallTimeAssetPack/assets"))
     parser.add_argument("--output-json", required=True, type=Path)
+    parser.add_argument("--output-bin", type=Path,
+                        help="Optional NEW schema-roundtripped slim FlatBuffer candidate; no install")
+    parser.add_argument("--schema", type=Path, default=Path("fb/infinity_used_ids.schema"))
     args = parser.parse_args(argv)
     if args.output_json.exists() or args.output_json.suffix != ".json":
         raise RosterStop("output must be a NEW JSON path; no overwrites")
+    if args.output_bin is not None and (args.output_bin.exists() or args.output_bin.suffix != ".bin"
+                                        or args.output_bin == args.output_json):
+        raise RosterStop("output BIN must be a NEW different .bin path; no overwrites")
     manifest = json.loads((args.decoded / "manifest.json").read_text(encoding="utf8"))
     c = json.loads((args.decoded / "character.json").read_text(encoding="utf8"))
     i = json.loads((args.decoded / "infinity_used_ids.json").read_text(encoding="utf8"))
@@ -231,10 +277,26 @@ def main(argv=None):
         raise RosterStop("original 954 DummyDriver source entries drifted")
     plan["original_character_bin_sha256"] = ORIGINAL_CHARACTER_BIN_SHA256
     plan["original_infinity_used_ids_bin_sha256"] = ORIGINAL_USED_IDS_BIN_SHA256
+    if args.output_bin is not None:
+        from tools.flatbuffer import Decoder
+        candidate = plan["modified_decoded_infinity_used_ids_candidate"]
+        blob = encode_slim_infinity_ids(candidate["items"])
+        schema = json.loads(args.schema.read_text(encoding="utf8"))
+        if Decoder(blob, schema).decode() != candidate:
+            raise RosterStop("NEW slim FlatBuffer fails complete original-schema JSON roundtrip")
+        plan["new_slim_candidate_bin_sha256"] = hashlib.sha256(blob).hexdigest()
+        plan["new_slim_candidate_bin_size_bytes"] = len(blob)
+        plan["new_slim_flatbuffer_original_schema_roundtrip_passed"] = True
+        plan["original_infinity_used_ids_bin_overwritten"] = False
+        args.output_bin.parent.mkdir(parents=True, exist_ok=True)
+        with args.output_bin.open("xb") as output:
+            output.write(blob)
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
     print("PASS: one original Kirito character seed; 953 unrelated DummyDriver character seeds excluded; other table entries preserved")
-    print("Original 955-character catalogue UNMODIFIED; no BIN/APK/native/device/backend patch")
+    print("Original 955-character catalogue UNMODIFIED; no original asset/APK/native/device/backend patch")
+    if args.output_bin is not None:
+        print("PASS: NEW slim infinity_used_ids.bin candidate original-schema roundtrip; NOT installed")
 
 
 if __name__ == "__main__":
