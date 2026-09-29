@@ -15,6 +15,8 @@ const names=[
  'client/r5_authenticated_snapshot_contract.mjs',
  'client/r5_native_identity_contract.mjs',
  'client/r5_native_scene_view.mjs',
+ 'client/r5_formation_action_plan.mjs',
+ 'client/r5_native_formation_intent.mjs',
  'client/r5_original_native_reader_source.js',
  'client/r5_original_v05a_bridge_source.js',
  'client/r5_combined_native_source_pilot.js',
@@ -39,9 +41,11 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
  }
  const identity=inputs[1].content;
  const scene=inputs[2].content;
- const native=inputs[3].content;
- const bridge=inputs[4].content;
- const combined=inputs[5].content;
+ const formation=inputs[3].content;
+ const nativeFormation=inputs[4].content;
+ const native=inputs[5].content;
+ const bridge=inputs[6].content;
+ const combined=inputs[7].content;
  // Native catalogue identity and scene display projections are pure ESM.
  // Embed them into SMALL ISOLATED lexical closures, not the same scope as
  // the original validator or Frida hooks (all modules declare own helpers).
@@ -56,6 +60,25 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
     'function buildR5NativeSceneView(')
   .replace('export function resolveR5OwnedCharacterDetail(',
     'function resolveR5OwnedCharacterDetail(');
+ const formationPlain=formation
+  .replace('export function planR5PartyChange(','function planR5PartyChange(')
+  .replace('export function planR5FavoriteChange(','function planR5FavoriteChange(');
+ const nativeFormationPlain=nativeFormation
+  .replace("import {bindR5NativeIdentities} from './r5_native_identity_contract.mjs';",'')
+  .replace("import {planR5PartyChange,planR5FavoriteChange} from './r5_formation_action_plan.mjs';",'')
+  .replace('export function planR5NativePartyConfirmation(',
+    'function planR5NativePartyConfirmation(')
+  .replace('export function planR5NativeFavouriteConfirmation(',
+    'function planR5NativeFavouriteConfirmation(');
+ if(formationPlain===formation||formationPlain.includes('export ')||
+    !formationPlain.includes('function planR5PartyChange(')||
+    !formationPlain.includes('function planR5FavoriteChange(')||
+    /^\s*import\s/m.test(formationPlain)||
+    nativeFormationPlain===nativeFormation||nativeFormationPlain.includes('export ')||
+    /^\s*import\s/m.test(nativeFormationPlain)||
+    !nativeFormationPlain.includes('function planR5NativePartyConfirmation(')||
+    !nativeFormationPlain.includes('function planR5NativeFavouriteConfirmation('))
+  fail('Native UI formation intent and revisioned request contract not safely embeddable');
  if(identityImportless===identity||
     identityImportless.includes('export ')||/^\\s*import\\s/m.test(identityImportless)||
     sceneImportless===scene||sceneImportless.includes('export ')||
@@ -94,6 +117,16 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
   'const {bindR5NativeIdentities}=globalThis.SAOMDR5NativeIdentityContract;',
   sceneImportless,
   'return Object.freeze({buildR5NativeSceneView,resolveR5OwnedCharacterDetail});',
+  '})();',
+  'globalThis.SAOMDR5FormationActionPlan=(function(){',
+  formationPlain,
+  'return Object.freeze({planR5PartyChange,planR5FavoriteChange});',
+  '})();',
+  'globalThis.SAOMDR5NativeFormationIntent=(function(){',
+  'const {bindR5NativeIdentities}=globalThis.SAOMDR5NativeIdentityContract;',
+  'const {planR5PartyChange,planR5FavoriteChange}=globalThis.SAOMDR5FormationActionPlan;',
+  nativeFormationPlain,
+  'return Object.freeze({planR5NativePartyConfirmation,planR5NativeFavouriteConfirmation});',
   '})();',
   native,
   bridge,
