@@ -58,7 +58,6 @@ class JavaGatewaySourceGuards(unittest.TestCase):
                         SCOUT.index("nativeResultEvent(api,plan.items,plan.balance,countType);"))
         self.assertIn("new Set(masters).size!==masters.length",TRANSPORT)
         self.assertIn("Java.performNow",TRANSPORT)
-        self.assertIn("Gateway.preview",GATEWAY) if False else None
         self.assertIn("javaCall('claimNativeDelivery'",TRANSPORT)
         self.assertIn("acknowledgeAfterOriginalNativeReadback",TRANSPORT)
         self.assertNotIn("SAOMDPrivateBackendToken",TRANSPORT)
