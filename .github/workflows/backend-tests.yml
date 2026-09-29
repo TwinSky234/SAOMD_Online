@@ -76,6 +76,8 @@ jobs:
           node --test tests/registered_owned_roster_policy.test.mjs
           # R5 source-only contracts. No Android install, account writes or Scout calls.
           node --test tests/test_registered_owned_ui_projection.test.mjs tests/test_r5_owned_scene_contract.test.mjs tests/test_r5_scoped_pointer_projection.test.mjs tests/test_r5_verified_dual_view.test.mjs tests/test_r5_formation_action_plan.test.mjs tests/test_r5_formation_controller.test.mjs tests/test_r5_inventory_presentation.test.mjs tests/test_r5_scene_access_guard.test.mjs
+          node --check client/r5_original_native_reader_source.js
+          node --test tests/test_r5_native_identity_contract.test.mjs tests/test_r5_provenanced_dual_view.test.mjs tests/test_r5_original_native_reader_source.test.cjs tests/test_r5_original_native_reader_runtime_mock.test.cjs
       - name: Decode and verify the actual asset snapshot
         run: |
           python -m tools.decode_assets --allow-partial
