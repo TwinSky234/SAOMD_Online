@@ -8,10 +8,11 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import tempfile
 from pathlib import Path
 from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 from tools.build_r5_k21_level1_pilot import (
-    WORKING_K1_AGENT_SHA,WORKING_K1_ARM_SHA,sha,
+    WORKING_K1_AGENT_SHA,WORKING_K1_ARM_SHA,sha,integrated_source,
 )
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -104,6 +105,15 @@ def package():
             raise ValueError("compiled K2.1 agent manifest changed in ZIP")
         for name,digest in manifest["file_manifest"].items():
             if sha(check.read(name))!=digest:raise ValueError("ZIP original source byte drift "+name)
+        # End-to-end validate exactly what Windows receives, not the GitHub
+        # working tree. Catch a malformed Windows review/build-only helper
+        # BEFORE publishing the source ZIP. No signed APK/device involved.
+        with tempfile.TemporaryDirectory(prefix="saomd-k21-extracted-review-") as td:
+            check.extractall(td)
+            rebuilt=integrated_source(Path(td))
+            if rebuilt!=compiled:
+                raise ValueError("K2.1 extracted SOURCE ZIP failed Windows compiled-agent review")
+    print("PASS: K2.1 freshly extracted source ZIP builds and validates exact compiled standalone agent")
     print("PASS: original working K1 script SHA "+WORKING_K1_AGENT_SHA)
     print("PASS: original precompile Frida17 module SHA "+manifest["original_uncompiled_source_sha256"])
     print("PASS: standalone compiled Frida17 bridge SHA "+manifest["compiled_agent_sha256"])
