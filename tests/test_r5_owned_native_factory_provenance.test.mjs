@@ -15,7 +15,9 @@ test('original Scout UserCharacter vtable checked via constructor relocation, ne
 });
 test('K1 generated Level70 corrected only once; stale progressed Kirito fails closed',()=>{
  assert.match(original,/const firstOriginalK1Bootstrap=/);
- assert.match(original,/native\.level===70&&!lastVerifiedNativeLevels\.has\(STARTER\)/);
+ assert.match(original,/native\.level===70&&\(originalK1NewVector\|\|/);
+ assert.match(original,/lastComplete\.run>previous\.k1Run/);
+ assert.match(original,/const verifiedByNativeVectorHeader=new Map\(\)/);
  assert.match(original,/if\(native\.level>e\.level&&!firstOriginalK1Bootstrap\)/);
  assert.match(original,/original protected writer \+ stat recalc/);
  assert.doesNotMatch(original,/add\(0x70\)\.write(?:S32|U32|Pointer)/);
