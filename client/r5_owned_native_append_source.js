@@ -232,7 +232,15 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
      // K1's first starter is an unsaved DummyDriver Level70. Thereafter,
      // never lower an already synchronized/progressed in-memory native level
      // against a stale snapshot: a fresh verifier revision is required.
-     if(e.masterId!==STARTER&&native.level>e.level)
+     const firstOriginalK1Bootstrap=e.masterId===STARTER&&
+       native.level===70&&!lastVerifiedNativeLevels.has(STARTER)&&
+       completedCount===0&&state.entries.length===1&&
+       state.entries[0].masterId===STARTER&&state.entries[0].localId===1;
+     // Original K1 always boots its first, not-yet-synchronized starter at
+     // DummyDriver Level70. That ONE explicit first-boot mismatch may be
+     // replaced by original protected setter; a later real level-up must NOT
+     // be rolled back on a stale verified backend read (including Kirito).
+     if(native.level>e.level&&!firstOriginalK1Bootstrap)
       throw Error('native progression ahead of verified backend');
      if(!stillCurrent(p))throw Error('account changed before native level writer');
      nativeMutationAttempted=true;
