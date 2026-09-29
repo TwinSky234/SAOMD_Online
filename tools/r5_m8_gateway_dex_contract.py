@@ -65,7 +65,7 @@ def inspect_gateway_dex(data):
         if tidx>=len(typs):raise GatewayDexError("Invalid defined ART class type index")
         defs.append(typs[tidx])
     if len(defs)!=2 or set(defs)!={EXPECTED_CLASS,EXPECTED_WORKER}:
-        raise GatewayDexError("classes2.dex may define ONLY the NEW Scout gateway and its scoped nonblocking worker; never original identity/profile")
+        raise GatewayDexError("classes2.dex class whitelist mismatch; observed="+repr(sorted(defs)))
     method_names=set()
     for idx in range(methods):
         owner,_,name_idx=struct.unpack_from("<HHI",data,mo+idx*8)
