@@ -26,7 +26,7 @@ function fixture(replayed=false){
   }],remain_resource:975}}
  };
 }
-function env({replayed=false,bad=false}={}){
+function env({replayed=false,bad=false,deliveryClaim=null}={}){
  const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[];let next=10000,released=0;
  let currentCatalogPrice=25,currentCatalogName='Default Character Scout',
   currentCatalogDigest='a'.repeat(64),currentPoolCount=896;
@@ -66,6 +66,13 @@ function env({replayed=false,bad=false}={}){
   }
   throw Error('Unexpected transport action');
  }};
+ if(deliveryClaim!==null){
+  transport.claimNativeDelivery=key=>{
+   assert.equal(key,'scout_ABC12345678');
+   transportCalls.push({action:'claimNativeDelivery',key});
+   return deliveryClaim;
+  };
+ }
  const context={
   ptr:x=>new P(x),
   Memory:{alloc(n){let n0=next;next+=n+32;return new P(n0);},
@@ -163,6 +170,25 @@ test('in-game confirmed single Scout delivers FULL new native result and retains
  assert.ok(m.sent.at(-1).event.includes('pending-owned-readback'));
  assert.ok(!m.transportCalls.some(x=>x.action==='ack'));
 });
+test('one-time Java native delivery claim is persisted before the original C++ event',()=>{
+ const m=env({deliveryClaim:true});
+ m.live.refresh(m.api);
+ m.live.run(m.api,555001,1,2,0,0,0);
+ assert.deepEqual(m.transportCalls.map(x=>x.action),
+  ['init','draw','claimNativeDelivery']);
+ assert.equal(m.nativeEvents.length,1);
+});
+test('already claimed in-game native event suppresses duplicate append and keeps reconciliation pending',()=>{
+ const m=env({deliveryClaim:false});
+ m.live.refresh(m.api);
+ const pending=m.live.run(m.api,555001,1,2,0,0,0);
+ assert.equal(pending.expectedNativeCount,2);
+ assert.equal(m.nativeEvents.length,0);
+ assert.equal(m.sent.at(-1).secondNativeEventSuppressed,true);
+ assert.equal(m.live.status().ready,false);
+ assert.ok(!m.transportCalls.some(x=>x.action==='ack'));
+});
+
 test('a pending replay NEVER emits original Scout event twice',()=>{
  const m=env({replayed:true});m.live.refresh(m.api);
  const result=m.live.run(m.api,555001,1,2,0,0,0);
