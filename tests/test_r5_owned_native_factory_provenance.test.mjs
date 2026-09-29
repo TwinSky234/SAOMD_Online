@@ -13,11 +13,12 @@ test('original Scout UserCharacter vtable checked via constructor relocation, ne
  assert.doesNotMatch(original,/character\.readPointer\(\)\.equals\(starter\.readPointer\(\)\)/);
  assert.match(original,/original Scout UserCharacter constructor vtable mismatch/);
 });
-test('Scout milestone preserves real K1 level without blocking authenticated N-owner append',()=>{
- assert.match(original,/SCOUT FIRST milestone/);
- assert.match(original,/if\(e\.masterId===STARTER&&native\.localId===1\)/);
+test('Scout milestone preserves native gameplay levels while strictly matching authenticated owned identities',()=>{
+ assert.match(original,/SCOUT-FIRST candidate preserves ORIGINAL current native gameplay levels/);
+ assert.match(original,/if\(!native\|\|native\.localId!==e\.localId\)/);
  assert.match(original,/starterNativeLevelPolicy:'preserve-original-k1-current-level'/);
- assert.match(original,/x\.masterId!==STARTER&&desired\.get\(x\.masterId\)\.level!==x\.level/);
+ assert.match(original,/allExistingNativeLevelsPreserved:true/);
+ assert.match(original,/desired\.get\(x\.masterId\)\.localId!==x\.localId/);
  assert.match(original,/const verifiedByNativeVectorHeader=new Map\(\)/);
  assert.doesNotMatch(original,/firstOriginalK1Bootstrap/);
  assert.doesNotMatch(original,/add\(0x70\)\.write(?:S32|U32|Pointer)/);
