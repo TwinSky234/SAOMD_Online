@@ -56,7 +56,9 @@ function makeHarness({hasBackend=true,extra=false}={}){
  d.chars.set(kirito.addr,{local:71,master:11001});
  d.chars.set(asuna.addr,{local:72,master:12001});
  const begin=ptr(0x600000),end=begin.add(16);
+ const header=ptr(0x610000),gameApi=header.sub(0xe0);
  d.mem.set(begin.addr,kirito);d.mem.set(begin.addr+8,asuna);
+ d.mem.set(header.addr,begin);d.mem.set(header.addr+8,end);d.mem.set(header.addr+16,end);
  for(const [rva,word] of signatures)d.words.set(base.addr+rva,word);
  const fullSource=(...pointers)=>{
   const arr=ptr(0x620000),header=ptr(0x630000);
@@ -121,27 +123,34 @@ function makeHarness({hasBackend=true,extra=false}={}){
  },CODE,'unlogged-token',extra?2:1);
  ctx.rpc.exports.init('test');
  const hook=rva=>d.handles.find(h=>h.address===base.addr+rva);
- return {ctx,d,base,kirito,asuna,begin,end,fullSource,runProfile,hook,ptr};
+ const emitAccessor=()=>{
+  const getter=hook(0xdda7f0);
+  assert.ok(getter,'pinned original GameApi+0xe0 accessor attached');
+  const state={};getter.callbacks.onEnter.call(state,[gameApi]);
+  getter.callbacks.onLeave.call(state,header);
+ };
+ return {ctx,d,base,kirito,asuna,begin,end,header,gameApi,fullSource,runProfile,emitAccessor,hook,ptr};
 }
 test('combined original verifier remains source-only; guarded native hooks attach together',()=>{
  const h=makeHarness();
- assert.equal(h.d.handles.length,4); // 2 Level sites + count + receiver
+ assert.equal(h.d.handles.length,4); // 2 Level sites + original getter observer + scoped receiver
  assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().readyForUserApkInstall,false);
  assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().signedOrInstalled,false);
 });
-test('verified server-owned count ONE derived from ORIGINAL Kirito local71/master11001',()=>{
- const h=makeHarness();h.runProfile();
- const state={context:{x21:h.begin,x22:h.end,x8:h.ptr(16)}};
- h.hook(0x11aa3ec).callbacks.onEnter.call(state);
- assert.equal(state.context.x8.addr,8);
- assert.equal(state.context.x21.addr,h.begin.addr);
- assert.equal(state.context.x22.addr,h.end.addr);
+test('verified Kirito local71/master11001 owner index comes from ORIGINAL read-only roster getter, no count mutation',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const gates=h.ctx.SAOMDR5CombinedSource.releaseGates();
+ assert.equal(gates.originalGlobalAccessorObserved,true);
+ assert.equal(gates.originalOwnedPointerIndexReady,true);
+ assert.equal(gates.unverifiedNativeCountMutationDisabled,true);
+ assert.equal(gates.authenticatedInventoryCountRenderingComplete,false);
+ assert.equal(h.hook(0x11aa3ec),undefined,'unverified count arithmetic is NOT intercepted');
+ assert.equal(h.end.sub(h.begin).toUInt32(),16,'global source span never rewritten');
 });
+
 test('specific Member Selection receiver displays only owned Kirito in original eligible order',()=>{
  const h=makeHarness();h.runProfile();
- h.hook(0x11aa3ec).callbacks.onEnter.call({
-  context:{x21:h.begin,x22:h.end,x8:h.ptr(16)}
- });
+ h.emitAccessor();
  const src=h.fullSource(h.kirito,h.asuna),state={returnAddress:h.base.add(0x11ac6e0)};
  const args=[h.ptr(0),src];
  h.hook(0x11abc4c).callbacks.onEnter.call(state,args);
@@ -155,16 +164,14 @@ test('specific Member Selection receiver displays only owned Kirito in original 
 });
 test('already-assigned starter remains inventory ONE even if Member Selection eligible ZERO',()=>{
  const h=makeHarness();h.runProfile();
- h.hook(0x11aa3ec).callbacks.onEnter.call({
-  context:{x21:h.begin,x22:h.end,x8:h.ptr(16)}
- });
+ h.emitAccessor();
  const src=h.fullSource(h.asuna);
  const state={returnAddress:h.base.add(0x11ac6e0)},args=[h.ptr(0),src];
  h.hook(0x11abc4c).callbacks.onEnter.call(state,args);
  assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
 });
 test('missing original successful verification makes scoped selector EMPTY, never 952 fallback',()=>{
- const h=makeHarness({hasBackend:false});h.runProfile();
+ const h=makeHarness({hasBackend:false});h.runProfile();h.emitAccessor();
  const args=[h.ptr(0),h.fullSource(h.kirito,h.asuna)];
  h.hook(0x11abc4c).callbacks.onEnter.call({
   returnAddress:h.base.add(0x11ac6e0)
@@ -174,9 +181,7 @@ test('missing original successful verification makes scoped selector EMPTY, neve
 });
 test('Level display override changes only authenticated pointer/register, not native object storage',()=>{
  const h=makeHarness();h.runProfile();
- h.hook(0x11aa3ec).callbacks.onEnter.call({
-  context:{x21:h.begin,x22:h.end,x8:h.ptr(16)}
- });
+ h.emitAccessor();
  const context={context:{x22:h.kirito,x0:h.ptr(70)}};
  h.hook(0x11aed34).callbacks.onEnter.call(context);
  assert.equal(context.context.x0.addr,1);
@@ -195,10 +200,33 @@ test('receiver from a different original call site remains untouched',()=>{
 });
 test('second legitimately earned character maps to master12001/backend level7',()=>{
  const h=makeHarness({extra:true});h.runProfile();
- const state={context:{x21:h.begin,x22:h.end,x8:h.ptr(16)}};
- h.hook(0x11aa3ec).callbacks.onEnter.call(state);
- assert.equal(state.context.x8.addr,16);
+ h.emitAccessor();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,true);
  const level={context:{x25:h.asuna,x0:h.ptr(80)}};
  h.hook(0x11af8d8).callbacks.onEnter.call(level);
  assert.equal(level.context.x0.addr,7);
+});
+
+test('a getter observed before the authenticated profile cannot silently authorize a later receiver',()=>{
+ const h=makeHarness();
+ h.emitAccessor(); // no account verification yet
+ h.runProfile(); // bridge invalidates previous observed header
+ const state={returnAddress:h.base.add(0x11ac6e0)};
+ const args=[h.ptr(0),h.fullSource(h.kirito,h.asuna)];
+ h.hook(0x11abc4c).callbacks.onEnter.call(state,args);
+ assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
+ h.emitAccessor(); // a FRESH original getter after profile verification
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,true);
+});
+test('member receiver owner index is established from original accessor without count-site execution',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ assert.equal(h.hook(0x11aa3ec),undefined);
+ const args=[h.ptr(0),h.fullSource(h.kirito,h.asuna)];
+ h.hook(0x11abc4c).callbacks.onEnter.call({
+  returnAddress:h.base.add(0x11ac6e0)
+ },args);
+ const begin=args[1].readPointer(),end=args[1].add(8).readPointer();
+ assert.equal(end.sub(begin).toUInt32(),8);
+ assert.equal(begin.readPointer().addr,h.kirito.addr);
 });
