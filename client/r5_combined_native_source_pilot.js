@@ -181,12 +181,21 @@ globalThis.SAOMDR5CombinedSource=(()=>{
  }
  function readAuthenticatedCharacterDetail(choice){
   try{
+   const originalFrame=B.current(),bundle=indexBundle;
    const view=readAuthenticatedScenes();
-   if(!view)return null;
+   if(!originalFrame||!bundle||!view||
+      view.verifiedEpoch!==originalFrame.epoch||
+      bundle.epoch!==originalFrame.epoch||
+      bundle.snapshot!==originalFrame.snapshot)return null;
    const projection=globalThis.SAOMDR5NativeSceneProjection;
    const detail=projection.resolveR5OwnedCharacterDetail(view,choice);
-   // The native owner index may have been invalidated while resolving.
-   if(!currentIndex()||!readAuthenticatedScenes())return null;
+   // Verify one post-lookup account generation and the same original
+   // native roster. A detail model built for account A must never be
+   // returned after account B is freshly verified during this call.
+   const after=B.current();
+   if(!after||after.epoch!==originalFrame.epoch||
+      after.snapshot!==originalFrame.snapshot||
+      !originalGlobalStillMatches(bundle)||!currentIndex())return null;
    return detail;
   }catch(_){return null;}
  }
