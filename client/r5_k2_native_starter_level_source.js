@@ -255,6 +255,8 @@ globalThis.SAOMDR5K2StarterLevel=(()=>{
          log('original-v05a-owned-profile-unavailable');
        else if(event==='original-v05a-readonly-verifier-bridge-armed')
          log('original-v05a-verifier-bridge-armed');
+       else if(event==='original-v05a-bridge-java-class-hooks-unavailable')
+         log('original-v05a-bridge-java-class-hooks-unavailable');
      });
    }catch(e){
      const msg=String(e&&e.message||'');
@@ -326,9 +328,11 @@ globalThis.SAOMDR5K2StarterLevel=(()=>{
  const k1Status=rpc.exports.status;
  const k1Dispose=rpc.exports.dispose;
  rpc.exports.init=function(stage){
-   globalThis.SAOMDR5K2StarterLevel.armBridge();
    k1Init(stage);
-   globalThis.SAOMDR5K2StarterLevel.armNative();
+   // K1 must register its observer before either optional component.
+   // Top-level import/evaluation failures still require the isolated M7 loader.
+   try{globalThis.SAOMDR5K2StarterLevel.armNative();}catch(_){}
+   try{globalThis.SAOMDR5K2StarterLevel.armBridge();}catch(_){}
  };
  rpc.exports.status=function(){
    return {k1:k1Status(),k2:globalThis.SAOMDR5K2StarterLevel.status()};

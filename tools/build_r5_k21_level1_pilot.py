@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import zipfile
 from pathlib import Path
+from tools.frida_bundle_guard import validate_frida_entrypoint
 
 BASE_SHA="9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b"
 WORKING_K1_ARM_SHA="af6a24925b07c5b9f96c2b15cf68b87bddb06333576176c3015ca329762f5413"
@@ -93,6 +94,7 @@ def integrated_source(root: Path)->bytes:
     # K2.1 entrypoint assembler before the compiler can pull dependencies in.
     if any(s in compiled for s in (b"pm clear",b"/v1/gacha/draw")):
         raise ValueError("K2.1 compiled agent has unexpected game/account operation")
+    validate_frida_entrypoint(compiled)
     return compiled
 
 def find_original_member(apk: zipfile.ZipFile, script_path: str)->str:

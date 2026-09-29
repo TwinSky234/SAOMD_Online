@@ -1,5 +1,20 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M7 SOURCE LOADER BUG REPRODUCED AND FIXED; ANDROID STILL M6 (2026-09-30 SGT)
+
+User reiterated the real goal: original Kirito11001 Level1 for new accounts and ONLY backend-owned characters, never the offline dummy roster. Read `docs/R5_M7_LOADER_ROOT_CAUSE_AND_NEXT_GATE.md` before any next action.
+
+**Concrete off-device root cause:** legacy pipeline compiled `entry.mjs`; Frida QJS VFS selects the first asset ending in `.js`, so it executed a dependency instead of the SAOMD entry. Reproduced in actual Linux Gadget17.2.17 script mode: prior K2.1 source compiled as `.mjs` gives no K1 init; identical source compiled as `.js` reaches K1 init. Minimal `.mjs` package without dependencies gives Malformed package. Frida source confirms `.js` selection. Exact installed M6 bytes/config/runtime still need inspection before attributing this conclusively to that APK.
+
+Source correction uses `.js` entry and checks actual VFS executable at packaging/build review. Preferred new M7 raw loader retains SHA-identical original K1 parent, initializes K1 before evaluating isolated optional Java/native dependency, and retains K1 on optional failure. 23 Node + 6 Python tests locally PASS; real Linux Gadget raw-init and Java-IIFE evaluation PASS. Dedicated `r5-m7-loader-tests.yml` added; check CI independently. No new signed APK or installation. No backend/device/save/Scout actions.
+
+**Not complete:** genuine Android Level1 NOT verified. Dynamic N-owned native roster NOT implemented by this singleton pilot; count>1/progressed accounts remain rejected by the Level1 gate. Do not claim the user's entire ownership goal is fixed or permanently freeze roster to Kirito.
+
+Need existing Windows evidence uploads `saomd_m6_one_install_evidence/before-arm64.apk` (known working K1 af6a...) and `after-arm64.apk` (installed M6 29de...). They were not found among available uploaded APKs. Compare boot JS, Gadget/config and original ELF read-only. Do not ask for repeated broad logs/reinstall before inspecting these. Last confirmed installed device remains M6 on 127.0.0.1:5595; earlier installation authorization was consumed.
+
+---
+
+
 ## CURRENT — M6 INSTALLED, FIRST RUNTIME FAILED; M7.1 BOOTSTRAP INVESTIGATION (2026-09-30 SGT)
 
 **This section supersedes earlier claims that K1 is currently installed.** User explicitly authorized ONE controlled M6 inherited ARM64 APK update on BlueStacks `127.0.0.1:5595`, after fresh device and exact-hash preflight. Actual `adb install-multiple -r -p com.bandainamcoent.saomdeu <M6 signed ARM64>` returned `Success`. Independent post-install device pulls proved original signed v0.5a BASE SHA256 `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b` unchanged and **currently installed M6 ARM64** SHA256 `29de567dca024090f6abf9c424f60ba5a6b541a7ec5cc8f6ea67bbdcb17a6db3`. All nine APK splits and build555 retained. No uninstall, clear, save reset, or automatic retry. One authorized installation attempt is CONSUMED; do not run it again.

@@ -14,6 +14,7 @@ from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 from tools.build_r5_k21_level1_pilot import (
     WORKING_K1_AGENT_SHA,WORKING_K1_ARM_SHA,sha,integrated_source,
 )
+from tools.frida_bundle_guard import validate_frida_entrypoint
 
 ROOT=Path(__file__).resolve().parents[1]
 STAGE=ROOT/"downloads"/"k21-stage"
@@ -27,6 +28,7 @@ FILES=(
  "tools/build_r5_k2_integrated_source.mjs",
  "tools/build_r5_k21_source.mjs",
  "tools/build_r5_k21_level1_pilot.py",
+ "tools/frida_bundle_guard.py",
  "tools/build_r5_k2_level1_pilot.py",
  "tests/test_r5_k2_verified_starter_gate.test.mjs",
  "tests/test_r5_k2_native_level_mock.test.cjs",
@@ -40,7 +42,7 @@ DEST_MANIFEST="client/r5_k21_compile_manifest.json"
 def package():
     if OUT.exists():
         raise ValueError("Refusing to overwrite an existing K2.1 source ZIP")
-    original=(STAGE/"entry.mjs").read_bytes()
+    original=(STAGE/"entry.js").read_bytes()
     compiled=(STAGE/"compiled.js").read_bytes()
     candidate=subprocess.run(
         ["node","--input-type=module","-e",
@@ -61,10 +63,12 @@ def package():
         b"frida-java-bridge" not in compiled[:65536]
     ):
         raise ValueError("K2.1 is not a Frida-compiled Java-bridge module bundle")
+    executable_entry=validate_frida_entrypoint(compiled)
     manifest=dict(
+      gumjs_executable_entry=executable_entry,
       scope="r5-k21-explicit-compiled-frida17-java-bridge",
       source_repo_branch="codex/personal-backend",target_android_build=555,
-      previous_current_user_installed_k2_sha256="e6a6544e42d040b5c675efcef4b3bb96aff57387cb4dff65395f790e24f5403e",
+      historical_k2_predecessor_sha256="e6a6544e42d040b5c675efcef4b3bb96aff57387cb4dff65395f790e24f5403e",
       original_working_k1_signed_arm_sha256=WORKING_K1_ARM_SHA,
       working_original_k1_script_sha256=WORKING_K1_AGENT_SHA,
       original_uncompiled_source_sha256=sha(original),

@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle-java": "esbuild java-entry.mjs --bundle --format=iife --global-name=SAOMDM7Java --platform=neutral --target=es2020 --outfile=java-iife.js"
+  },
+  "devDependencies": {
+    "buffer": "6.0.3",
+    "esbuild": "0.25.10",
+    "frida-java-bridge": "7.0.13"
+  }
+}

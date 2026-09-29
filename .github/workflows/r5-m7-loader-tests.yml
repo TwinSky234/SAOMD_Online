@@ -1,0 +1,36 @@
+name: R5 M7 isolated loader tests (no Android changes)
+on: [push, pull_request]
+jobs:
+  loader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test bootstrap failures, original level gate and VFS entry selection
+        run: |
+          node --test tests/test_r5_m7_raw_loader.test.mjs tests/test_r5_kirito_only_dummy_bootstrap_pilot.test.cjs tests/test_r5_k2_native_level_mock.test.cjs tests/test_r5_k2_verified_starter_gate.test.mjs
+          python -m unittest discover -s tests -p test_frida_bundle_guard.py -v
+      - name: Build isolated raw source with locked Java dependency
+        run: |
+          npm ci --prefix tools/r5_m7 --ignore-scripts --no-audit --no-fund
+          npm run --prefix tools/r5_m7 bundle-java
+          mkdir -p generated/r5-m7
+          node tools/build_r5_m7_raw_agent.mjs tools/r5_m7/java-iife.js generated/r5-m7/agent.js
+      - name: Exercise actual Linux Gadget script loader
+        run: |
+          curl --fail --location --max-time 60 https://github.com/frida/frida/releases/download/17.2.17/frida-gadget-17.2.17-linux-x86_64.so.xz --output generated/r5-m7/gadget.so.xz
+          xz -d generated/r5-m7/gadget.so.xz
+          echo 'f411aaeec8f7d97c6a81b23fea8a8835536f7cbfe302074580b5b4d75d79dd92  generated/r5-m7/gadget.so' | sha256sum --check
+          python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-m7/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-m7/loader-smoke.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-M7-RAW-SOURCE-NOT-APK
+          path: |
+            generated/r5-m7/agent.js
+            generated/r5-m7/loader-smoke.json
+          retention-days: 14

@@ -34,10 +34,10 @@ export function buildK21Entrypoint(){
 const thisFile=fileURLToPath(import.meta.url);
 if(process.argv[1]&&path.resolve(process.argv[1])===thisFile){
  if(process.argv.length!==4||process.argv[2]!=='--output')
-  throw Error('Usage: node tools/build_r5_k21_source.mjs --output <NEW /stage/entrypoint.mjs>');
+  throw Error('Usage: node tools/build_r5_k21_source.mjs --output <NEW /stage/entry.js>');
  const target=path.resolve(process.argv[3]);
- if(!target.endsWith('.mjs')||!fs.existsSync(path.dirname(target))||fs.existsSync(target))
-  throw Error('Only a NEW stage .mjs output in an existing directory is allowed');
+ if(!target.endsWith('.js')||!fs.existsSync(path.dirname(target))||fs.existsSync(target))
+  throw Error('Only a NEW stage .js entry is allowed; GumJS skips .mjs entry assets');
  const r=buildK21Entrypoint();
  fs.writeFileSync(target,r.source,{encoding:'utf8',flag:'wx'});
  console.log(JSON.stringify({...r,source:undefined,output:target},null,2));
