@@ -1,0 +1,287 @@
+/* R5 N-owned original native factory candidate (SOURCE ONLY, not released).
+ * An authenticated, complete v0.5a snapshot is the ONLY roster authority.
+ * K1 remains byte-identical as the first-boot one-Kirito fallback.
+ * Native method RVAs and fields below are taken from ORIGINAL build555 ELF
+ * SHA256 71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952.
+ *
+ * The original successful Scout result constructor at 0xe24f20..0xe250e8
+ * allocates 0x830 bytes, constructs UserCharacter via 0xb94afc, uses
+ * vtable+0x10 to install master, copies id to +0x10, owner to +0x68,
+ * calls the protected setter 0xc6f510, and the map hydrator 0xc70dd4;
+ * its existing GameApi+0xe0 vector uses original push helper 0xc83084.
+ *
+ * This candidate does NOT hook Party/Favourite confirm actions or enable
+ * Scout, does NOT remove objects, and is NOT an Android-accepted installer.
+ * Calls are restricted to previously observed, synchronous, original game
+ * Member Selection getter 0x11ac684 AFTER original v0.5a verification.
+ */
+'use strict';
+globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
+ const B=globalThis.SAOMDR5OriginalVerifierBridge;
+ const STARTER=11001,MAX=4096,EXPECTED_MODULE_SIZE=40330480;
+ const RV=Object.freeze({
+  getter:0xdda7f0,memberGetterCall:0x11ac684,lookupInstance:0xba2194,
+  masterLookup:0xb31cf4,readMaster:0xb2c9d0,readLevel:0xb2d224,
+  constructor:0xb94afc,allocateNothrow:0x96eb50,nothrowGOT:0x2487900,
+  protectedSet:0xc6f510,hydrate:0xc70dd4,push:0xc83084
+ });
+ const PIN=Object.freeze([
+  [0x11ac684,0x97f08c5b], // corrected separately by direct BL target validation
+  [0xe24f50,0x52810600], [0xe24f58,0x97ed26fe],
+  [0xe24f68,0x97f5bee5], [0xe25020,0xa94ea6c8],
+  [0xe25044,0x97f97810], [0xe250ac,0xb9400668],
+  [0xe250b4,0xb9001388], [0xe250bc,0xb9400261],
+  [0xe250c4,0xd63f0100], [0xe250cc,0xf9003788],
+  [0xe250d8,0x97f9290e], [0xe250e4,0x97f92f3c],
+  [0xb94afc,0xa9ba6ffc], [0xc6f510,0xa9be4ff4],
+  [0xc70dd4,0xa9ba6ffc], [0xc83084,0xa9bc5ff8],
+  [0xb2d224,0xa9be4ff4]
+ ]);
+ const TAG=Memory.allocUtf8String('SAOMD_R5_OWNED');
+ let modBase=null,watcher=null,hook=null,active=false,disposed=false,busy=false;
+ let published=null,completedEpoch=0,blockedEpoch=0,hasNativeFactory=false;
+ let allocator=null,ctor=null,masterInstance=null,masterLookup=null;
+ let readMaster=null,readLevel=null,setLevel=null,hydrate=null,push=null,codec=null,logger=null;
+ let nativeCreated=0,levelsVerified=0,completedCount=0,run=0;
+ const safeInt=x=>Number.isSafeInteger(x)&&x>=1&&x<=0x7fffffff;
+ function log(event,extra={}){
+  const payload='r5-owned-native '+JSON.stringify({event,build:555,
+   sourceOnly:true,androidAccepted:false,backendWritten:false,
+   nativeSaveWritten:false,...extra});
+  try{
+   if(!logger)logger=new NativeFunction(
+    Module.getGlobalExportByName('__android_log_write'),'int',
+    ['int','pointer','pointer']);
+   logger(4,TAG,Memory.allocUtf8String(payload));
+  }catch(_){console.log('SAOMD_R5_OWNED '+payload);}
+ }
+ function blTarget(word,at){
+  if((word>>>26)!==0x25)return null;
+  let offset=word&0x3ffffff;
+  if(offset&0x2000000)offset-=0x4000000;
+  return at+offset*4;
+ }
+ function checkOriginal(mod){
+  if(Process.arch!=='arm64'||Process.pointerSize!==8||
+     mod.size!==EXPECTED_MODULE_SIZE||!base||!mod.base.equals(base))
+    throw Error('original K1-pinned ARM64 game not ready');
+  // K1 has ALREADY hooked the getter; never compare its patched entry bytes.
+  for(const [rva,word] of PIN){
+   if(rva===RV.memberGetterCall)continue; // independently verify BL target below
+   if((mod.base.add(rva).readU32()>>>0)!==(word>>>0))
+    throw Error('original Scout creation opcode drift 0x'+rva.toString(16));
+  }
+  const calls=[
+   [RV.memberGetterCall,RV.getter],
+   [0xe24f58,RV.allocateNothrow],[0xe24f68,RV.constructor],
+   [0xe25044,RV.push],[0xe250d8,RV.protectedSet],
+   [0xe250e4,RV.hydrate]
+  ];
+  for(const [site,target] of calls){
+   if(blTarget(mod.base.add(site).readU32()>>>0,site)!==target)
+    throw Error('original native factory BL mismatch 0x'+site.toString(16));
+  }
+  if(mod.base.add(RV.nothrowGOT).readPointer().isNull())
+   throw Error('original std::nothrow relocation unavailable');
+ }
+ function stillCurrent(p){
+  const n=B&&B.current();
+  return !!p&&!!n&&B.armed&&!B.disposed&&
+    p.epoch===n.epoch&&p.snapshot===n.snapshot;
+ }
+ function prepare(){
+  published=null;completedEpoch=0;
+  const n=B&&B.current();
+  if(!n||!B.armed)return;
+  const plan=planOwnedNativeRoster(n.snapshot);
+  if(plan.entries.length>MAX||plan.expectedNativeCount!==n.snapshot.count)
+   throw Error('owned construction plan count mismatch');
+  published=Object.freeze({epoch:n.epoch,snapshot:n.snapshot,plan});
+  log('verified-owned-plan-ready',{expectedNativeCount:plan.expectedNativeCount});
+ }
+ function scan(header){
+  if(header.isNull())throw Error('null original GameApi vector header');
+  const begin=header.readPointer(),end=header.add(8).readPointer();
+  if(begin.isNull()||end.compare(begin)<0||
+     end.compare(begin.add(MAX*8))>0||
+     end.sub(begin).toUInt32()%8)throw Error('unsafe original native vector bounds');
+  const entries=[],byMaster=new Map(),byLocal=new Set();
+  for(let i=begin;i.compare(end)<0;i=i.add(8)){
+   const character=i.readPointer();
+   if(character.isNull())throw Error('null native UserCharacter');
+   const localId=character.add(0x10).readS32();
+   const masterId=Number(readMaster(character.add(0x18)));
+   const level=Number(readLevel(character.add(0x70)));
+   if(!safeInt(localId)||!safeInt(masterId)||
+      !Number.isSafeInteger(level)||level<1||level>1000||
+      byMaster.has(masterId)||byLocal.has(localId))
+    throw Error('invalid or duplicate existing original UserCharacter');
+   const row={character,localId,masterId,level};
+   entries.push(row);byMaster.set(masterId,row);byLocal.add(localId);
+  }
+  if(!header.readPointer().equals(begin)||!header.add(8).readPointer().equals(end))
+   throw Error('native vector changed during scan');
+  return {entries,byMaster,byLocal};
+ }
+ function hydrateMissing(header,starter,entry,p){
+  if(!stillCurrent(p))throw Error('owned generation changed before constructor');
+  // Exact master must exist in the unmodified original 955-record catalogue.
+  const db=masterInstance(),definition=masterLookup(db,entry.masterId);
+  if(definition.isNull())throw Error('owned master not available in original catalogue');
+  const stdNothrow=modBase.add(RV.nothrowGOT).readPointer();
+  const character=allocator(0x830,stdNothrow);
+  if(character.isNull())throw Error('original UserCharacter allocation failed');
+  // Reproduce the actual original Scout-native constructor chain, never clone
+  // a C++ object with protected stats/containers or forge master catalogue rows.
+  ctor(character);
+  if(!character.readPointer().equals(starter.readPointer()))
+   throw Error('original Scout UserCharacter vtable does not match starter');
+  character.add(0x10).writeS32(entry.localId);
+  const originalMasterSetter=new NativeFunction(
+   character.readPointer().add(0x10).readPointer(),'void',['pointer','uint']);
+  originalMasterSetter(character,entry.masterId);
+  const owner=starter.add(0x68).readPointer();
+  if(owner.isNull())throw Error('starter native owner absent');
+  character.add(0x68).writePointer(owner);
+  setLevel(character,entry.level);
+  codec.withMap({id:entry.localId,master_character_id:entry.masterId,
+    level:entry.level},map=>hydrate(character,map));
+  const master=Number(readMaster(character.add(0x18)));
+  const level=Number(readLevel(character.add(0x70)));
+  if(master!==entry.masterId||level!==entry.level||
+     character.add(0x10).readS32()!==entry.localId||
+     !character.add(0x68).readPointer().equals(owner))
+   throw Error('original native construction readback mismatch');
+  if(!stillCurrent(p))throw Error('owner generation changed before registration');
+  const holder=Memory.alloc(8);holder.writePointer(character);
+  // Exact original Scout std::vector<UserCharacter*> push helper. This call
+  // copies the pointer into GameApi+0xe0 using the game's own allocator.
+  push(header,holder);
+  nativeCreated++;
+ }
+ function sync(header){
+  const p=published;
+  if(disposed||busy||!active||!p||p.epoch===blockedEpoch||
+     p.epoch===completedEpoch||!stillCurrent(p)||!lastComplete||
+     lastComplete.exactOriginalSourceShape!==true||
+     lastComplete.starter!==1)return;
+  busy=true;
+  try{
+   const state=scan(header),desired=new Map(p.plan.entries.map(e=>[e.masterId,e]));
+   const starter=state.byMaster.get(STARTER);
+   if(!starter||starter.localId!==1||state.entries.length>p.plan.expectedNativeCount)
+    throw Error('not a valid original K1-owned roster');
+   // A native character not represented by the CURRENT validated account
+   // cannot be reclassified as owned. Never import offline 952 as baseline.
+   for(const row of state.entries){
+    const e=desired.get(row.masterId);
+    if(!e||e.localId!==row.localId)
+     throw Error('existing native character not in authenticated profile');
+   }
+   // Prevalidate EVERY original master before changing the native roster.
+   const db=masterInstance();
+   for(const e of p.plan.entries)
+    if(masterLookup(db,e.masterId).isNull())
+     throw Error('missing authoritative original master definition');
+   const missing=p.plan.entries.filter(e=>!state.byMaster.has(e.masterId));
+   // All native operations happen synchronously at the original, actually
+   // observed Member Selection game call, not the Java/network worker.
+   for(const e of missing)hydrateMissing(header,starter.character,e,p);
+   if(!stillCurrent(p))throw Error('account generation changed during sync');
+   const final=scan(header);
+   if(final.entries.length!==p.plan.expectedNativeCount)
+    throw Error('native count did not match authenticated ownership');
+   for(const e of p.plan.entries){
+    const native=final.byMaster.get(e.masterId);
+    if(!native||native.localId!==e.localId)
+     throw Error('native identity absent after original factory');
+    if(native.level!==e.level){
+     // K1's first starter is an unsaved DummyDriver Level70. Thereafter,
+     // never lower an already synchronized/progressed in-memory native level
+     // against a stale snapshot: a fresh verifier revision is required.
+     if(e.masterId!==STARTER&&native.level>e.level)
+      throw Error('native progression ahead of verified backend');
+     if(!stillCurrent(p))throw Error('account changed before native level writer');
+     setLevel(native.character,e.level); // original protected writer + stat recalc
+     const after=Number(readLevel(native.character.add(0x70)));
+     if(after!==e.level)throw Error('protected native level readback failed');
+     levelsVerified++;
+    }
+   }
+   const last=scan(header);
+   if(last.entries.length!==p.plan.expectedNativeCount||
+      last.entries.some(x=>!desired.has(x.masterId)||
+       desired.get(x.masterId).localId!==x.localId||
+       desired.get(x.masterId).level!==x.level))
+    throw Error('complete owned native roster readback failed');
+   if(!stillCurrent(p))throw Error('account changed during readback');
+   completedEpoch=p.epoch;completedCount=last.entries.length;run++;
+   log('complete-native-owned-roster-readback-pass',{
+    nativeOwnedCount:last.entries.length,nativeCreated,levelsVerified,run
+   });
+  }catch(_){
+   if(p)blockedEpoch=p.epoch;
+   log('native-owned-roster-sync-blocked');
+  }finally{busy=false;}
+ }
+ function attach(mod){
+  checkOriginal(mod);
+  modBase=mod.base;
+  allocator=new NativeFunction(modBase.add(RV.allocateNothrow),
+    'pointer',['ulong','pointer']);
+  ctor=new NativeFunction(modBase.add(RV.constructor),'void',['pointer']);
+  masterInstance=new NativeFunction(modBase.add(RV.lookupInstance),'pointer',[]);
+  masterLookup=new NativeFunction(modBase.add(RV.masterLookup),'pointer',['pointer','uint']);
+  readMaster=new NativeFunction(modBase.add(RV.readMaster),'uint',['pointer']);
+  readLevel=new NativeFunction(modBase.add(RV.readLevel),'int',['pointer']);
+  setLevel=new NativeFunction(modBase.add(RV.protectedSet),'void',['pointer','int']);
+  hydrate=new NativeFunction(modBase.add(RV.hydrate),'void',['pointer','pointer']);
+  push=new NativeFunction(modBase.add(RV.push),'void',['pointer','pointer']);
+  if(!globalThis.SAOMDNativeCodec)throw Error('native original map codec not bundled');
+  codec=globalThis.SAOMDNativeCodec.create(modBase);
+  hook=Interceptor.attach(modBase.add(RV.getter),{
+   onEnter(){
+    this.ownedSite=!disposed&&!busy&&this.returnAddress.equals(
+     modBase.add(RV.memberGetterCall+4));
+   },
+   onLeave(header){if(this.ownedSite)sync(header);}
+  });
+  active=true;hasNativeFactory=true;
+  log('original-scout-native-factory-candidate-armed');
+ }
+ function armNative(){
+  if(disposed||watcher)return;
+  if(typeof planOwnedNativeRoster!=='function')throw Error('owned plan not bundled');
+  watcher=Process.attachModuleObserver({onAdded(mod){
+   if(disposed||modBase||mod.name!=='libcocos2dcpp.so')return;
+   try{attach(mod);}catch(_){active=false;hasNativeFactory=false;
+    log('original-native-factory-pins-unavailable');}
+  }});
+ }
+ function armBridge(){
+  if(!B||typeof B.install!=='function'||typeof validateR5Snapshot!=='function')
+   throw Error('missing original owned verifier bridge');
+  B.install(()=>{published=null;completedEpoch=0;},event=>{
+   if(event==='validated-original-owned-snapshot'){
+    try{prepare();}catch(_){published=null;log('owned-plan-unavailable');}
+   }else if(event==='owned-snapshot-blocked'){
+    published=null;log('original-owned-verifier-unavailable');
+   }else if(event==='original-v05a-bridge-java-class-hooks-unavailable'){
+    published=null;log('original-java-bridge-unavailable');
+   }
+  });
+ }
+ function status(){return Object.freeze({source:'original-scout-constructor-chain',
+  nativeFactoryPinned:hasNativeFactory,verifiedPlanReady:!!published,
+  completedEpoch,completedCount,nativeCreated,levelsVerified,
+  actualAndroidVerified:false,completeZipReady:false,
+  nativePartyFavouriteActionsIntegrated:false});}
+ function dispose(){
+  if(disposed)return;disposed=true;published=null;
+  if(hook)try{hook.detach();}catch(_){}
+  if(watcher)try{watcher.detach();}catch(_){}
+  if(B)try{B.dispose();}catch(_){}
+  hook=watcher=null;active=false;
+ }
+ return Object.freeze({armNative,armBridge,status,dispose});
+})();
