@@ -26,8 +26,9 @@ function fixture(replayed=false){
   }],remain_resource:975}}
  };
 }
-function env({replayed=false,bad=false,deliveryClaim=null}={}){
- const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[];let next=10000,released=0;
+function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncFail=false}={}){
+ const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[],queue=[];
+ let next=10000,released=0;
  let currentCatalogPrice=25,currentCatalogName='Default Character Scout',
   currentCatalogDigest='a'.repeat(64),currentPoolCount=896;
  class P{
@@ -67,6 +68,18 @@ function env({replayed=false,bad=false,deliveryClaim=null}={}){
   }
   throw Error('Unexpected transport action');
  }};
+ if(asyncMode){
+  transport.requestAsync=(action,data,done)=>{
+   transportCalls.push({action:'async-'+action,detail:data});
+   queue.push(()=>{
+    if(asyncFail){done(Error('mock worker failure'),null);return;}
+    const value=transport.request(action,data);
+    transportCalls.pop(); // Do not count synthetic fixture read as another network operation.
+    done(null,value);
+   });
+   return queue.length;
+  };
+ }
  if(deliveryClaim!==null){
   transport.claimNativeDelivery=key=>{
    assert.equal(key,'scout_ABC12345678');
@@ -102,6 +115,7 @@ function env({replayed=false,bad=false,deliveryClaim=null}={}){
  vm.runInContext(pure+'\n'+source,context);
  const live=context.SAOMDScoutLive.create(new P(0),null,transport),api=new P(1000);
  return {live,api,memory,sent,transportCalls,nativeEvents,arts,
+  flush(){const task=queue.shift();assert.ok(task,'expected queued original GL completion');task();},
   setCatalog({price,name,digest,poolCount}={}){
    if(price!==undefined)currentCatalogPrice=price;
    if(name!==undefined)currentCatalogName=name;
@@ -110,6 +124,53 @@ function env({replayed=false,bad=false,deliveryClaim=null}={}){
   },
   get released(){return released;}};
 }
+
+test('real in-game default Scout loads via background Java worker and original GL callback only',()=>{
+ const m=env({asyncMode:true,deliveryClaim:true});
+ const errors=[];
+ const token=m.live.refreshAsync(m.api,(err)=>errors.push(err||null));
+ assert.equal(token,1);
+ assert.equal(m.live.canDraw(555001),false);
+ assert.equal(m.transportCalls[0].action,'async-init');
+ assert.equal(m.nativeEvents.length,0);
+ m.flush();
+ assert.equal(errors.length,1);assert.equal(errors[0],null);
+ assert.equal(m.live.canDraw(555001),true);
+ assert.equal(m.live.bannerEntries()[0].info.id,555001);
+ assert.equal(m.transportCalls.length,1);
+});
+
+test('native single draw submits on worker, claims app-private journal on GL, delivers ONE original event',()=>{
+ const m=env({asyncMode:true,deliveryClaim:true});
+ m.live.refreshAsync(m.api,()=>{});m.flush();
+ const outcomes=[];
+ m.live.runAsync(m.api,555001,1,2,0,0,0,(err,p)=>outcomes.push({err,p}));
+ assert.equal(m.nativeEvents.length,0,'must not touch C++ native result before background HTTPS');
+ assert.deepEqual(m.transportCalls.map(x=>x.action),['async-init','async-draw']);
+ m.flush();
+ assert.equal(m.nativeEvents.length,1);
+ assert.equal(m.transportCalls.at(-1).action,'claimNativeDelivery');
+ assert.equal(outcomes.length,1);assert.equal(outcomes[0].err,null);
+ assert.equal(outcomes[0].p.expectedNativeCount,2);
+ assert.equal(m.live.canDraw(555001),false);
+ assert.equal(m.sent.at(-1).event,'scout-r5-async-native-result-pending-original-owned-readback');
+});
+test('worker result error and previously attempted native event never automatically trigger another draw/append',()=>{
+ const failed=env({asyncMode:true,asyncFail:true,deliveryClaim:true});
+ const messages=[];
+ failed.live.refreshAsync(failed.api,(err)=>messages.push(err));
+ failed.flush();
+ assert.equal(messages.length,1);
+ assert.ok(messages[0] instanceof Error);
+ assert.equal(failed.nativeEvents.length,0);
+ const blocked=env({asyncMode:true,deliveryClaim:false});
+ blocked.live.refreshAsync(blocked.api,()=>{});blocked.flush();
+ blocked.live.runAsync(blocked.api,555001,1,2,0,0,0,()=>{});
+ blocked.flush();
+ assert.equal(blocked.nativeEvents.length,0);
+ assert.ok(blocked.sent.some(x=>x.event==='scout-r5-async-native-claim-unavailable-reconcile-only'));
+ assert.equal(blocked.transportCalls.filter(x=>x.action==='async-draw').length,1);
+});
 test('registered Scout footer initializes from backend-only profile, never from offline 952',()=>{
  const m=env();
  assert.equal(m.live.canDraw(555001),false);
