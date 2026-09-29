@@ -44,17 +44,38 @@ globalThis.SAOMDScoutLive=(()=>{
    const result=call('init');
    if(result.scope!=='registered-scout-readonly-preview'||
       result.bannerId!==BANNER||result.offlineRosterMerged!==false||
-      result.drawSubmitted!==false||result.singleCost!==25||
-      result.elevenCost!==275||
+      result.drawSubmitted!==false||
+      typeof result.catalogDigest!=='string'||
+      !/^[0-9a-f]{64}$/.test(result.catalogDigest)||
+      !Array.isArray(result.bannerEntries)||result.bannerEntries.length!==1||
       !valid(result.registeredOwnedCount,1,4096)||
       !valid(result.availableMasterCount,1,4096)||
       !valid(result.balance))
     throw Error('Registered Scout readonly preview failed');
+   const first=result.bannerEntries[0];
+   if(!first||first.backendBannerId!==BANNER||
+      first.clientId!==CLIENT_BANNER||first.displayOrder!==0||
+      first.isDefault!==true||first.mode!=='normal'||
+      typeof first.name!=='string'||!first.name||
+      first.name.length>96||typeof first.description!=='string'||
+      first.description.length>255||
+      !first.art||first.art.kind!=='bundled-default'||
+      first.art.key!=='dream_stage_default.jpg'||
+      !Array.isArray(first.prices)||first.prices.length!==2||
+      first.prices[0].count!==1||first.prices[1].count!==11||
+      !valid(first.prices[0].cost,1,195225786)||
+      first.prices[1].cost!==first.prices[0].cost*11||
+      result.singleCost!==first.prices[0].cost||
+      result.elevenCost!==first.prices[1].cost)
+    throw Error('Invalid dynamic default Scout description/prices');
    preview=result;balance(api,result.balance);ready=true;
    send({event:'scout-r5-registered-ready',bannerId:BANNER,
     serverOwnedCount:result.registeredOwnedCount,
     originalMasterPoolCount:result.availableMasterCount,
-    balance:result.balance,offlineRosterMerged:false,chargedDrawsSubmitted:0});
+    balance:result.balance,defaultFirst:true,
+    catalogDigest:result.catalogDigest,
+    quotedSingleCost:result.singleCost,quotedElevenCost:result.elevenCost,
+    offlineRosterMerged:false,chargedDrawsSubmitted:0});
    return result;
   }
   function nativeResultEvent(api,items,wallet,countType){
@@ -89,6 +110,7 @@ globalThis.SAOMDScoutLive=(()=>{
    try{
     drawRequested=true;
     const result=call('draw',{bannerId:BANNER,count,
+      catalogDigest:preview.catalogDigest,
       source:'original-native-character-scout-confirmed'});
     plan=prepareR5ScoutNativeDelivery(result);
     if(plan.items.length!==count||
@@ -131,6 +153,21 @@ globalThis.SAOMDScoutLive=(()=>{
   }
   return Object.freeze({
    refresh,run,
+   // Scoped original native banner maps are reconstructed FROM the latest
+   // authenticated server catalogue each time the Scout screen opens.
+   // Later name/price/pool changes only require server edits, not another APK.
+   bannerEntries(){
+    if(!ready||!preview)throw Error('Default Scout has no verified live quote');
+    return preview.bannerEntries.map(entry=>({
+     info:{id:entry.clientId,type:2,name:entry.name,
+      description:entry.description,button_image_path:'',
+      opened_at:0,closed_at:2147483647,step:0,step_type:[],label_image:[]},
+     item:[],price_list:entry.prices.map(option=>({
+      consume_type:1,consume_master_item_id:0,remain_limit_count:0,
+      count_type:option.count===1?1:2,price:option.cost,bonus_item_id:0
+     }))
+    }));
+   },
    canDraw(id){return ready&&id===CLIENT_BANNER;},
    decorateHistorical(){return [];},
    walletGate(returnAddress){
