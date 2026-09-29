@@ -53,7 +53,13 @@ def package():
         raise ValueError("Frida17 Java bridge import absent in build source")
     if not 100000<=len(compiled)<=2000000 or compiled[:100].startswith(b"import Java from"):
         raise ValueError("compiled standalone Java agent missing or invalid")
-    subprocess.run(["node","--check","-"],input=compiled,check=True,capture_output=True)
+    # frida-compile v16+ emits Frida GumJS VFS "📦" format, NOT an ordinary
+    # single Node.js script. node --check is INVALID on a legitimate compiled
+    # Frida bundle; Frida's script loader understands the VFS header/segments.
+    if not compiled.startswith("📦\n".encode("utf8")) or (
+        b"frida-java-bridge" not in compiled[:65536]
+    ):
+        raise ValueError("K2.1 is not a Frida-compiled Java-bridge module bundle")
     manifest=dict(
       scope="r5-k21-explicit-compiled-frida17-java-bridge",
       source_repo_branch="codex/personal-backend",target_android_build=555,
