@@ -61,7 +61,8 @@ export function createR5FormationController(ports){
      fail('session changed after backend response');
    const fresh=await refreshAndVerify(epoch); // FULL same-account receipt verification.
    assertSnapshot(fresh);
-   if(getSessionEpoch()!==epoch||fresh.formationRevision!==previous.formationRevision+1)
+   if(getSessionEpoch()!==epoch||getVerifiedSnapshot()!==fresh||
+      fresh.formationRevision!==previous.formationRevision+1)
      fail('refresh is stale or belongs to a different installation epoch');
    if(type==='party'){
     const expected=plan.body.slots.map(row=>({slot:row.slot,masterId:row.character_id}));
