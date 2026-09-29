@@ -46,6 +46,7 @@ class RegisteredScoutBackend:
         self.catalog_digest=None
         self.catalog_prices=None
         self.active_pool=None
+        self.draws_enabled=False
         roster=json.loads((Path(__file__).resolve().parents[1]/
                           "client/client555_roster.json").read_text(encoding="utf-8"))
         check(roster.get("build")==555 and
@@ -80,6 +81,7 @@ class RegisteredScoutBackend:
                   catalog.get("refresh")=="on-every-scout-open" and
                   catalog.get("defaultBannerId")==self.banner_id and
                   catalog.get("defaultClientId")==555001 and
+                  type(catalog.get("drawsEnabled")) is bool and
                   type(catalog.get("catalogDigest")) is str and
                   re.fullmatch(r"[0-9a-f]{64}",catalog["catalogDigest"]) is not None,
                   "Invalid authenticated default Scout catalogue")
@@ -92,6 +94,7 @@ class RegisteredScoutBackend:
                   display.get("clientId")==555001 and
                   display.get("isDefault") is True and
                   display.get("displayOrder")==0 and
+                  display.get("drawsEnabled") is catalog["drawsEnabled"] and
                   display.get("mode")=="normal" and
                   type(display.get("name")) is str and
                   0<len(display["name"])<=96 and
@@ -127,6 +130,7 @@ class RegisteredScoutBackend:
             self.catalog_digest=catalog["catalogDigest"]
             self.catalog_prices={v["count"]:v["cost"] for v in prices}
             self.active_pool=frozenset(masters)
+            self.draws_enabled=catalog["drawsEnabled"]
             self.before=copy.deepcopy(current)
             self.player_id=current["player"]["id"]
             return {"scope":"registered-scout-readonly-preview",
@@ -134,6 +138,7 @@ class RegisteredScoutBackend:
                     "singleCost":self.catalog_prices[1],
                     "elevenCost":self.catalog_prices[11],
                     "catalogDigest":self.catalog_digest,
+                    "drawsEnabled":self.draws_enabled,
                     # Expose only validated presentation metadata to the native
                     # client; the owner inventory never carries offline 952.
                     "bannerEntries":[copy.deepcopy(display)],
@@ -151,6 +156,12 @@ class RegisteredScoutBackend:
         with self.lock:
             check(self.before is not None and self.player_id is not None,
                   "Read-only registered Scout preview required first")
+            # If the server paused NEW charged draws while an existing
+            # transaction was uncertain, recover only its original key;
+            # a never-confirmed menu must never create any draw intent.
+            if not self.draws_enabled and self.journal.pending(self.player_id,self.device) is None:
+                raise ScoutAcquisitionError(
+                    "Default in-game Scout remains read-only; server rollout disabled")
             old_before=self.before
             owned(old_before)
             check(type(self.catalog_prices) is dict and
