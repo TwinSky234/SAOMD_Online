@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {validateOriginalKiritoStatEvidence} from '../client/r5_original_kirito_stat_reference.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(here,'..');
@@ -19,6 +20,8 @@ const names=[
  'client/r5_native_formation_intent.mjs',
  'client/r5_original_native_reader_source.js',
  'client/r5_original_v05a_bridge_source.js',
+ 'client/r5_original_kirito_stat_reference.mjs',
+ 'docs/R5_R14_ORIGINAL_KIRITO11001_CATALOGUE_REFERENCE.json',
  'client/r5_combined_native_source_pilot.js',
 ];
 const fail=why=>{throw Error('R5 source-only builder STOP: '+why);};
@@ -45,7 +48,32 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
  const nativeFormation=inputs[4].content;
  const native=inputs[5].content;
  const bridge=inputs[6].content;
- const combined=inputs[7].content;
+ const statResearch=inputs[7].content;
+ const statProofInput=inputs[8].content;
+ const combined=inputs[9].content;
+ let originalKiritoProof;
+ try{
+  originalKiritoProof=JSON.parse(statProofInput);
+  const checked=validateOriginalKiritoStatEvidence(originalKiritoProof);
+  if(checked.masterId!==11001||checked.rarity!==1||
+     checked.playableLevel1FormulaVerified!==false||
+     checked.nativeGameplayWritesAuthorized!==false)
+   fail('original static stat source cannot certify gameplay or different master');
+ }catch(_){fail('pinned original Kirito11001 CI source proof changed or incomplete');}
+ const statPlain=statResearch
+  .replace('export const R5_ORIGINAL_KIRITO_REFERENCE=',
+   'const R5_ORIGINAL_KIRITO_REFERENCE=')
+  .replace('export function validateOriginalKiritoStatEvidence(',
+   'function validateOriginalKiritoStatEvidence(')
+  .replace('export function prepareOwnedKiritoStatResearch(',
+   'function prepareOwnedKiritoStatResearch(');
+ if(statPlain===statResearch||/^\s*import\s/m.test(statPlain)||
+    /\bexport\s/.test(statPlain)||
+    !statPlain.includes('function validateOriginalKiritoStatEvidence(')||
+    !statPlain.includes('function prepareOwnedKiritoStatResearch(')||
+    !statPlain.includes('sourceStatBaseValueIsActualPlayableLevel1:false')||
+    !statPlain.includes('completeNativeLevelHydrationImplemented:false'))
+  fail('original 955-character Kirito stat source cannot be safely embedded');
  // Native catalogue identity and scene display projections are pure ESM.
  // Embed them into SMALL ISOLATED lexical closures, not the same scope as
  // the original validator or Frida hooks (all modules declare own helpers).
@@ -106,6 +134,8 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
     !combined.includes('scanAndIndexFromObservedAccessor(')||
     !combined.includes('unverifiedNativeCountMutationDisabled:true')||
     !combined.includes('readAuthenticatedScenes,readAuthenticatedCharacterDetail')||
+    !combined.includes('readAuthenticatedStarterStatReference')||
+    !combined.includes('globalThis.SAOMDR5OriginalKiritoStats')||
     !combined.includes('previewNativePartyConfirmation,previewNativeFavouriteConfirmation')||
     !combined.includes('nativePartyFavouriteConfirmationPlannerConnected:')||
     !combined.includes('actualNativeUiCoverageVerified:false')||
@@ -135,6 +165,15 @@ export function assembleR5NativeSource(read=(relative)=>fs.readFileSync(path.joi
   'const {planR5PartyChange,planR5FavoriteChange}=globalThis.SAOMDR5FormationActionPlan;',
   nativeFormationPlain,
   'return Object.freeze({planR5NativePartyConfirmation,planR5NativeFavouriteConfirmation});',
+  '})();',
+  'globalThis.SAOMDR5OriginalKiritoStats=(function(){',
+  statPlain,
+  'const PINNED_ORIGINAL_KIRITO_PROOF=Object.freeze('+JSON.stringify(originalKiritoProof)+');',
+  'return Object.freeze({',
+  '  source:()=>validateOriginalKiritoStatEvidence(PINNED_ORIGINAL_KIRITO_PROOF),',
+  '  prepareOwnedKiritoStatResearch:(frame,view)=>'+
+   'prepareOwnedKiritoStatResearch(frame,view,PINNED_ORIGINAL_KIRITO_PROOF)',
+  '});',
   '})();',
   native,
   bridge,
