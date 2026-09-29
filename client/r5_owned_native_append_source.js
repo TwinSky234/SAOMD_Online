@@ -140,9 +140,10 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   const originalMasterSetter=new NativeFunction(
    character.readPointer().add(0x10).readPointer(),'void',['pointer','uint']);
   originalMasterSetter(character,entry.masterId);
-  const owner=starter.add(0x68).readPointer();
-  if(owner.isNull())throw Error('starter native owner absent');
-  character.add(0x68).writePointer(owner);
+  // Owner at +0x68 is original 64-bit identity data, not a C pointer.
+  // Preserve it exactly; zero may be meaningful in the original DummyDriver.
+  const ownerBytes=new Uint8Array(starter.add(0x68).readByteArray(8));
+  character.add(0x68).writeByteArray(ownerBytes);
   setLevel(character,entry.level);
   codec.withMap({id:entry.localId,master_character_id:entry.masterId,
     level:entry.level},map=>hydrate(character,map));
@@ -150,7 +151,8 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   const level=Number(readLevel(character.add(0x70)));
   if(master!==entry.masterId||level!==entry.level||
      character.add(0x10).readS32()!==entry.localId||
-     !character.add(0x68).readPointer().equals(owner))
+     !new Uint8Array(character.add(0x68).readByteArray(8))
+      .every((v,i)=>v===ownerBytes[i]))
    throw Error('original native construction readback mismatch');
   if(!stillCurrent(p))throw Error('owner generation changed before registration');
   const holder=Memory.alloc(8);holder.writePointer(character);
