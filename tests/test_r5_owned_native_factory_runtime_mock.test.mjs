@@ -274,7 +274,7 @@ test('native mock: already progressed Kirito in older GameApi is never mistaken 
  assert.equal(m.writes,prior);
 });
 
-test('native mock: never roll a progressed acquired Asuna back to a stale server level',()=>{
+test('native mock: preserve acquired original native gameplay Level even if backend level lags',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
  m.setNativeLevel(9,8);
  const oldWrites=m.writes;
@@ -283,5 +283,6 @@ test('native mock: never roll a progressed acquired Asuna back to a stale server
  assert.equal(m.roster().find(x=>x.masterId===12001).level,8);
  assert.equal(m.roster().find(x=>x.masterId===11001).level,70);
  assert.equal(m.writes,oldWrites);
- assert.ok(m.events.some(e=>e.event==='native-owned-roster-sync-blocked'));
+ assert.ok(m.events.some(e=>e.event==='complete-native-owned-roster-readback-pass'&&
+  e.allExistingNativeLevelsPreserved===true));
 });
