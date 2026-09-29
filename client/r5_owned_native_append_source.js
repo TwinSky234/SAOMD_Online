@@ -10,9 +10,11 @@
  * calls the protected setter 0xc6f510, and the map hydrator 0xc70dd4;
  * its existing GameApi+0xe0 vector uses original push helper 0xc83084.
  *
- * SCOUT-FIRST candidate intentionally preserves original K1 native Kirito's
- * current gameplay Level (typically LV70); authenticated backend Level1 is NOT
- * forced into the original starter. Acquired characters remain strict-owned.
+ * SCOUT-FIRST candidate preserves ORIGINAL current native gameplay levels,
+ * especially starter Kirito LV70. Ownership and native identity remain STRICT,
+ * while Level syncing of already-created characters is deferred by user choice.
+ * Newly created characters still use the pinned original Scout construction
+ * chain and independently validate their own original native readback.
  * This source does NOT yet hook Party/Favourite confirmations or enable the
  * actual Scout UI; it does not remove objects and is not Android-accepted.
  * Calls are restricted to three original, independently BL-pinned getter
@@ -258,35 +260,18 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     const native=final.byMaster.get(e.masterId);
     if(!native||native.localId!==e.localId)
      throw Error('native identity absent after original factory');
-    // SCOUT FIRST milestone: the single original K1 DummyDriver starter is
-    // allowed to remain at its working native LV70. Its backend starter level
-    // is independent; do not call the unverified LV1 setter or disguise the UI
-    // label. This is a narrowly scoped exception for ORIGINAL local1/Kirito,
-    // not permission for unowned or acquired characters to bypass validation.
-    if(e.masterId===STARTER&&native.localId===1){
-     if(!Number.isSafeInteger(native.level)||native.level<1||native.level>1000)
-      throw Error('invalid original K1 native starter level');
-     continue;
-    }
-    if(native.level!==e.level){
-     // The original native Scout-created owned heroes must still be faithful
-     // to the authenticated post-draw level. Never downgrade real progress
-     // on a stale backend snapshot; do not touch offline/unknown characters.
-     if(native.level>e.level)
-      throw Error('native progression ahead of verified backend');
-     if(!stillCurrent(p))throw Error('account changed before native level writer');
-     nativeMutationAttempted=true;
-     setLevel(native.character,e.level);
-     const after=Number(readLevel(native.character.add(0x70)));
-     if(after!==e.level)throw Error('protected acquired native level readback failed');
-     levelsVerified++;
-    }
+    // SCOUT FIRST: accept genuine native gameplay levels as produced by the
+    // original game's own constructor, result event or quest progression.
+    // Kirito LV70 is an explicit baseline; already-acquired heroes may also
+    // temporarily differ from Supabase Level until progression syncing ships.
+    // The independent native getter/scan already bounds every Level 1..1000.
+    // Do NOT write/mask levels of any already-created original UserCharacter.
    }
    const last=scan(header);
    if(last.entries.length!==p.plan.expectedNativeCount||
       last.entries.some(x=>!desired.has(x.masterId)||
        desired.get(x.masterId).localId!==x.localId||
-       (x.masterId!==STARTER&&desired.get(x.masterId).level!==x.level)))
+       desired.get(x.masterId).localId!==x.localId))
     throw Error('complete owned native roster readback failed');
    if(!stillCurrent(p))throw Error('account changed during readback');
    completedEpoch=p.epoch;completedCount=last.entries.length;run++;
@@ -309,11 +294,14 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     const row=last.byMaster.get(e.masterId);
     log('native-owned-character-readback-pass',{
      masterId:e.masterId,localId:row.localId,protectedNativeLevel:row.level,
-     backendOwnedId:e.backendOwnedId,formationRevision:p.plan.formationRevision,run
+     backendOwnedId:e.backendOwnedId,backendReferenceLevel:e.level,
+     levelPolicy:'native-current-during-scout-first',
+     formationRevision:p.plan.formationRevision,run
     });
    }
    log('complete-native-owned-roster-readback-pass',{
     starterNativeLevelPolicy:'preserve-original-k1-current-level',
+    allExistingNativeLevelsPreserved:true,
     authenticatedStarterBackendLevel:desired.get(STARTER).level,
     authenticatedOwnedCount:p.snapshot.count,
     nativeOwnedCount:last.entries.length,
