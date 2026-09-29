@@ -75,15 +75,29 @@ def test_registered_default_scout_updates_inside_game_and_stale_menu_never_charg
     assert catalog['defaultBannerId']=='personal-client555'
     assert catalog['banners'][0]['clientId']==555001
     assert catalog['banners'][0]['displayOrder']==0
+    assert catalog['drawsEnabled'] is False
+    assert catalog['banners'][0]['drawsEnabled'] is False
     assert catalog['banners'][0]['prices']==[{'count':1,'cost':25},{'count':11,'cost':275}]
     digest=catalog['catalogDigest']
     assert len(digest)==64
     assert client.get('/v1/me').json()['diamonds']==500
     assert client.get('/v1/gacha/history').json()==[]
+    # Before the first Android read-only preview is signed off, even an
+    # explicit native-looking POST with a VALID catalogue quote cannot debit.
+    preview_only=client.post('/v1/gacha/draw',json={
+      'banner_id':'personal-client555','count':1,
+      'request_key':'scout-preview-only-001',
+      'expected_catalog_digest':digest
+    })
+    assert preview_only.status_code==409,preview_only.text
+    assert client.get('/v1/me').json()['diamonds']==500
+    assert client.get('/v1/gacha/history').json()==[]
     # Admin changes banner data in Supabase: NEXT in-game Scout open observes
     # it automatically without an APK or native-data/save change.
     with connect() as db:
-        db.execute("""UPDATE saomd.banners SET name='Updated Default Scout',cost=20
+        db.execute("""UPDATE saomd.banners
+                    SET name='Updated Default Scout',cost=20,
+                        registered_live_draw_enabled=true
                     WHERE id='personal-client555'""")
         db.execute("""UPDATE saomd.banner_pool SET weight=5
                     WHERE banner_id='personal-client555' AND character_id=12001""")
@@ -91,6 +105,8 @@ def test_registered_default_scout_updates_inside_game_and_stale_menu_never_charg
     assert refreshed.status_code==200,refreshed.text
     latest=refreshed.json()
     assert latest['catalogDigest']!=digest
+    assert latest['drawsEnabled'] is True
+    assert latest['banners'][0]['drawsEnabled'] is True
     assert latest['banners'][0]['name']=='Updated Default Scout'
     assert latest['banners'][0]['prices']==[{'count':1,'cost':20},{'count':11,'cost':220}]
     assert latest['pool']==[{'characterId':12001,'weight':5,'rarity':4}]
