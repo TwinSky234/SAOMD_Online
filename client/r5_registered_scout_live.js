@@ -131,6 +131,18 @@ globalThis.SAOMDScoutLive=(()=>{
       nativeAnimationReplayed:false});
      return plan;
     }
+    // The future no-PC in-game Java gateway atomically marks the durable
+    // original Scout event as ATTEMPTED BEFORE native C++ callback. If a prior
+    // process may already have delivered it, never repeat the append blindly.
+    if(typeof transport.claimNativeDelivery==='function'){
+     if(transport.claimNativeDelivery(plan.requestKey)!==true){
+      ready=false;preview=null;
+      send({event:'scout-r5-native-event-already-claimed-reconcile-only',
+       requestKey:plan.requestKey,expectedNativeCount:plan.expectedNativeCount,
+       newMasterIds:plan.newMasterIds,secondNativeEventSuppressed:true});
+      return plan;
+     }
+    }
     if(art)art.begin(plan.items.map(i=>i.master_data_id));
     balance(api,plan.balance);
     nativeResultEvent(api,plan.items,plan.balance,countType);
