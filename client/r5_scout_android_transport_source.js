@@ -129,6 +129,115 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   }
   throw Error('Unsupported private in-game Scout transport action');
  }
+
+ // The native Scout handler is the original Cocos GL thread. Absolutely NO
+ // HTTPS may run on it. Java Gateway.submitAsync uses a dedicated app-owned
+ // worker then schedules this receiver back with the ORIGINAL pinned
+ // Cocos2dxHelper.runOnGLThread(Runnable) ABI. Result receipt only is bridged;
+ // the Android installation bearer remains Java/KeyStore-private.
+ const pendingCallbacks=new Map();
+ let receiverClass=null,nextAsyncId=1;
+ function asyncReceiverClass(){
+  if(receiverClass)return receiverClass;
+  const Runnable=Java.use('java.lang.Runnable');
+  receiverClass=Java.registerClass({
+   name:'org.cocos2dx.lib.SaomdR5ScoutAsyncReceiver',
+   implements:[Runnable],
+   fields:{scoutRequestId:'int'},
+   methods:{
+    run(){
+     const id=Number(this.scoutRequestId.value);
+     const request=pendingCallbacks.get(id);
+     if(!request)return;
+     pendingCallbacks.delete(id);
+     try{
+      const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+      const json=String(Gateway.takeAsyncResult(id));
+      if(json.length<2||json.length>4*1024*1024)
+       throw Error('Invalid bounded async Scout gateway reply');
+      const raw=JSON.parse(json);
+      if(raw.scope==='r5-scout-async-unavailable')
+       throw Error('Restricted Scout worker unavailable; pending journal not retried');
+      let verified;
+      if(request.action==='init'){
+       verified=validateInGameScoutPreview(raw,masters);
+       current=null;accountId=null;publicCode=null;
+       currentOriginalEpoch=null;authenticatedPreviewOwner=null;
+       accountId=raw.ownedProfile.player.id;
+       publicCode=raw.ownedProfile.player.player_code;
+       const original=verifiedOriginalFor(raw.ownedProfile);
+       if(original){
+        currentOriginalEpoch=original.epoch;
+        authenticatedPreviewOwner=raw.ownedProfile;
+       }
+       current=verified;seen++;
+       verified=Object.freeze({...verified,originalV05aDrawReady:!!original});
+      }else{
+       if(raw.before?.player?.id!==request.accountId||
+          raw.before?.player?.player_code!==request.publicCode)
+        throw Error('Original registered account changed while Scout HTTPS pending');
+       const fresh=verifiedOriginalFor(raw.after);
+       if(raw.originalVerifierRefreshAttempted!==true||
+          !fresh||fresh.epoch<=request.originalEpoch)
+        throw Error('Charged Scout pending without fresh original verifier; no native delivery');
+       currentOriginalEpoch=fresh.epoch;
+       authenticatedPreviewOwner=raw.after;
+       verified=reconcileInGameScoutDraw(raw,request.count,request.preview,masters);
+      }
+      request.done(null,verified);
+     }catch(_){
+      try{request.done(Error('Restricted Scout operation incomplete; no automatic re-charge/native event'),null);}
+      catch(_){}
+     }
+    }
+   }
+  });
+  return receiverClass;
+ }
+ function requestAsync(action,data,done){
+  if(typeof done!=='function'||!['init','draw'].includes(action)||
+     pendingCallbacks.size!==0)
+   throw Error('Exactly one pending in-game Scout worker operation allowed');
+  let initial=null;
+  if(action==='draw'){
+   if(!current||current.drawsEnabled!==true||
+      !data||data.bannerId!==BANNER||
+      data.catalogDigest!==current.catalogDigest||
+      data.source!=='original-native-character-scout-confirmed'||
+      ![1,11].includes(data.count))
+    throw Error('No current enabled default Scout confirmation');
+   initial=authenticatedPreviewOwner&&
+      verifiedOriginalFor(authenticatedPreviewOwner);
+   if(!initial||currentOriginalEpoch===null||
+      initial.epoch!==currentOriginalEpoch)
+    throw Error('Original same-account v0.5a verifier must precede charging');
+  }
+  if(nextAsyncId>=2147483647)throw Error('Scout callback sequence exhausted');
+  const id=nextAsyncId++;
+  Java.performNow(()=>{
+   const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+   const Helper=Java.use('org.cocos2dx.lib.Cocos2dxHelper');
+   const context=Helper.getActivity();
+   if(context===null||context===undefined)
+    throw Error('Original Android Cocos activity unavailable');
+   const Callback=asyncReceiverClass(),receiver=Callback.$new();
+   receiver.scoutRequestId.value=id;
+   const state={
+    action,done,preview:current,
+    originalEpoch:initial?initial.epoch:null,
+    accountId,publicCode,count:action==='draw'?data.count:0,
+    callback:receiver
+   };
+   pendingCallbacks.set(id,state);
+   const allowed=Boolean(Gateway.submitAsync(context,id,action,
+    state.count,action==='draw'?current.catalogDigest:'',receiver));
+   if(!allowed){
+    pendingCallbacks.delete(id);
+    throw Error('Original Android Scout HTTPS worker busy; no automatic retry');
+   }
+  });
+  return id;
+ }
  function claimNativeDelivery(requestKey){
   if(typeof requestKey!=='string'||!/^scout_[A-Za-z0-9_-]{24,64}$/.test(requestKey))
    throw Error('Original native Scout request key invalid');
@@ -145,11 +254,12 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    [key,JSON.stringify(receipt)]))==='true';
  }
  return Object.freeze({
-  request,claimNativeDelivery,acknowledgeAfterOriginalNativeReadback,
+  request,requestAsync,claimNativeDelivery,acknowledgeAfterOriginalNativeReadback,
   status(){return {registered:true,defaultBannerFirst:true,
    inGameCatalogRefresh:true,previewGeneration:seen,
    activeCatalogDigest:current?current.catalogDigest:null,
    originalVerifierReady:currentOriginalEpoch!==null,
+   asynchronousInGameGateway:true,pendingAsyncOperations:pendingCallbacks.size,
    bearerInGumJS:false,pcListenGatewayNeeded:false};}
  });
 })();
