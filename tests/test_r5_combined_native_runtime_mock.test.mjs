@@ -56,7 +56,7 @@ function makeHarness({hasBackend=true,extra=false}={}){
  d.chars.set(kirito.addr,{local:71,master:11001});
  d.chars.set(asuna.addr,{local:72,master:12001});
  const begin=ptr(0x600000),end=begin.add(16);
- const header=ptr(0x610000),gameApi=header.sub(0xe0);
+ const header=ptr(0x610000),gameApi=ptr(header.addr-0xe0);
  d.mem.set(begin.addr,kirito);d.mem.set(begin.addr+8,asuna);
  d.mem.set(header.addr,begin);d.mem.set(header.addr+8,end);d.mem.set(header.addr+16,end);
  for(const [rva,word] of signatures)d.words.set(base.addr+rva,word);
