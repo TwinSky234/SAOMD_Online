@@ -29,8 +29,9 @@ function preview({digest=D,name='Default Character Scout',price=25,pool=[12001,1
   catalog:{version:1,build:555,scope:'registered-live-scout-catalog',
    refresh:'on-every-scout-open',cachePolicy:'no-store',
    defaultBannerId:'personal-client555',defaultClientId:555001,catalogDigest:digest,
+   drawsEnabled:true,
    banners:[{clientId:555001,backendBannerId:'personal-client555',displayOrder:0,
-    isDefault:true,mode:'normal',name,
+    isDefault:true,mode:'normal',name,drawsEnabled:true,
     description:'Permanent personal character Scout',
     art:{kind:'bundled-default',key:'dream_stage_default.jpg'},
     prices:[{count:1,cost:price},{count:11,cost:11*price}],
@@ -120,6 +121,15 @@ test('recovered same-key committed draw can emit ONCE when Java journal says eve
  assert.equal(result.replayed,false,'fresh atomic claim is permitted');
  const guarded=prepareR5ScoutNativeDelivery(result);
  assert.equal(guarded.nativeHydrationProven,false);
+});
+test('remote rollout false still displays default menu but prohibits an unconfirmed/new draw plan',()=>{
+ const raw=preview();
+ raw.catalog.drawsEnabled=false;
+ raw.catalog.banners[0].drawsEnabled=false;
+ const quoted=validateInGameScoutPreview(raw,ORIGINAL);
+ assert.equal(quoted.drawsEnabled,false);
+ assert.equal(quoted.bannerEntries[0].clientId,555001);
+ assert.throws(()=>reconcileInGameScoutDraw(gateway(),1,quoted,ORIGINAL),/rejected/);
 });
 test('gateway rejects offline/extra/forged master in catalogue before exposing native buttons',()=>{
  assert.throws(()=>validateInGameScoutPreview(preview({pool:[952]}),ORIGINAL),/rejected/);
