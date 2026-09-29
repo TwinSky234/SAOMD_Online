@@ -124,3 +124,78 @@ test('runtime exposes no installed/live native UI readiness and no network metho
  assert.equal(release.nativeLevelAcrossAllScenesVerified,false);
  assert.equal(release.signedOrInstalled,false);
 });
+
+/* Simulated different Java threads, with old verification completing AFTER a
+ * newer same-installation snapshot. Original API requests remain mocked.
+ * No network, backend write or credential disclosure occurs in this test. */
+function interleavedVerifier({oldThrows=false,newSuccess=true}={}){
+ const trace=[],originalCalls=[],a=owned(),b={...owned(),formation_revision:2};
+ let active='A', nested=false;
+ const method=(fn)=>({implementation:null,call(self,...args){
+  originalCalls.push(fn.name+'-'+active);
+  return fn.apply(self,args);
+ }});
+ const GET=method(function getJson(){
+  const row=active==='A'?a:b;
+  return {toString:()=>JSON.stringify(row)};
+ });
+ const LOG=method(function log(){});
+ const VERIFY=method(function readOnly(me,code,secret,prior){
+  GET.implementation.call(this,OWNED_URL,secret,131072);
+  if(active==='A'&&!nested){
+   nested=true;
+   active='B';
+   VERIFY.implementation.call(this,me,code,secret,prior);
+   active='A';
+  }
+  if((active==='B'&&newSuccess)||active==='A'&&!oldThrows)
+   LOG.implementation.call(this,
+    'v0.5a owned-profile-verified inventoryCount=1 partyCount=1 native-save-unchanged');
+  if(active==='A'&&oldThrows)throw Error('original old verification failed after newer success');
+ });
+ const ctx={rpc:{exports:{}},Memory:{allocUtf8String:x=>x},
+  console:{log:x=>trace.push(String(x))},
+  Java:{perform:fn=>fn(),use(name){
+   if(name==='java.lang.Thread')return {
+    currentThread:()=>({getId:()=>({toString:()=>active})})};
+   if(name==='org.cocos2dx.lib.SaomdStandaloneProfile')
+    return {getJson:{overload:()=>GET}};
+   if(name==='org.cocos2dx.lib.SaomdStandaloneOwnedProfile')
+    return {readOnly:{overload:()=>VERIFY},log:{overload:()=>LOG}};
+   throw Error('unrecognized mock original Java class');
+  }}
+ };
+ vm.runInNewContext(assembleR5NativeSource().bundle,ctx);
+ const bridge=ctx.SAOMDR5OriginalVerifierBridge;
+ bridge.install(()=>trace.push('invalidated'),event=>trace.push(event));
+ const run=()=>VERIFY.implementation.call({},{
+  getString:key=>key==='id'?UUID:''
+ },CODE,'private-old-new-token',1);
+ return {bridge,run,trace,originalCalls};
+}
+test('older successful verification cannot overwrite newer authenticated Party revision',()=>{
+ const h=interleavedVerifier();
+ h.run();
+ const current=h.bridge.current();
+ assert.ok(current);
+ assert.equal(current.epoch,2);
+ assert.equal(current.snapshot.formationRevision,2);
+ assert.equal(h.trace.filter(x=>x==='validated-original-owned-snapshot').length,1);
+ assert.equal(JSON.stringify(current).includes('private-old-new-token'),false);
+});
+test('older FAILED verification cannot erase newer complete authenticated owned-profile',()=>{
+ const h=interleavedVerifier({oldThrows:true});
+ assert.throws(()=>h.run(),/original old verification failed/);
+ const current=h.bridge.current();
+ assert.ok(current);
+ assert.equal(current.epoch,2);
+ assert.equal(current.snapshot.formationRevision,2);
+ assert.equal(h.trace.filter(x=>x==='validated-original-owned-snapshot').length,1);
+ assert.equal(h.trace.includes('owned-snapshot-blocked'),false);
+});
+test('newer failure blocks old successful profile instead of resurrecting obsolete inventory',()=>{
+ const h=interleavedVerifier({newSuccess:false});
+ h.run();
+ assert.equal(h.bridge.epoch,2);
+ assert.equal(h.bridge.current(),null,'an older success is no license to resurrect stale ownership');
+});
