@@ -30,6 +30,11 @@ def original_shaped_zip(*, level_mutation=False, wrong_manifest_elf=False,
     for level in r5.LEVEL_WINDOWS:
         for rva, expected in level:
             struct.pack_into("<I", receiver, rva - r5.RECEIVER_START_RVA, expected)
+    # The caller bytes are independently retained inside the original
+    # receiver's larger overlapping 0x6000 window. Synthetic fixture must
+    # preserve that exact original relation.
+    overlap = r5.CALLER_START_RVA - r5.RECEIVER_START_RVA
+    receiver[overlap:overlap + len(caller)] = caller
     if level_mutation:
         struct.pack_into("<I", receiver, 0x11AED34 - r5.RECEIVER_START_RVA, 0xD503201F)
     manifest = {
