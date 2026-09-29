@@ -125,6 +125,22 @@ jobs:
           name: SAOMD-R5-K2-OriginalNative-Level1-SOURCE
           path: downloads/SAOMD-R5-K2-OriginalNative-Level1-SOURCE.zip
           retention-days: 14
+      - name: Compile K2.1 standalone Frida17 Java bridge (SOURCE ONLY)
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p downloads/k21-stage
+          npm install --prefix downloads --no-save --no-audit --no-fund --ignore-scripts frida-compile@16.4.1 frida-java-bridge@7.0.13
+          node tools/build_r5_k21_source.mjs --output downloads/k21-stage/entry.mjs
+          downloads/node_modules/.bin/frida-compile downloads/k21-stage/entry.mjs -o downloads/k21-stage/compiled.js -S -c
+          node --check downloads/k21-stage/compiled.js
+          python -m tools.package_r5_k21_level1_source
+      - name: Upload K2.1 compiled standalone Frida17 Java source FIX
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-R5-K21-Frida17-ProtectedLevel1-FIX-SOURCE
+          path: downloads/SAOMD-R5-K21-Frida17-ProtectedLevel1-FIX-SOURCE.zip
+          retention-days: 14
       - name: Decode and verify the actual asset snapshot
         run: |
           python -m tools.decode_assets --allow-partial
