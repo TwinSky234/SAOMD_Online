@@ -47,6 +47,13 @@ test('a registered LV1 backend starter may remain the original native LV70 or pr
  const p=prepareR5ScoutNativeDelivery(after());
  assert.equal(verifyR5ScoutNativeReadback(p,readback(p,71)).allNativeIdentitiesVerified,true);
 });
+test('original acquired default/max native Level may temporarily differ from backend, but identity must match',()=>{
+ const p=prepareR5ScoutNativeDelivery(after());
+ const r=readback(p);
+ r.nativeRows[1].protectedNativeLevel=100;
+ assert.equal(verifyR5ScoutNativeReadback(p,r).temporaryNativeGameplayLevelsAccepted,true);
+});
+
 test('duplicate pulled character increases copies but does not append a second owned entry',()=>{
  const p=prepareR5ScoutNativeDelivery(after({duplicate:true}));
  assert.equal(p.beforeOwnedCount,2);
@@ -68,7 +75,7 @@ test('fail closed on absent acquired native model, wrong identity and account wi
  for(const mutation of [
   r=>{r.nativeRows.pop();r.nativeOwnedCount=1;},
   r=>{r.nativeRows[1].localId=71;},
-  r=>{r.nativeRows[1].protectedNativeLevel=69;},
+  r=>{r.nativeRows[1].protectedNativeLevel=0;},
   r=>{r.originalV05aVerifierPassed=false;},
   r=>{r.sameRegisteredAccount=false;},
   r=>{r.nativeRows.push({masterId:77777,localId:77777,protectedNativeLevel:1});r.nativeOwnedCount=3;}
