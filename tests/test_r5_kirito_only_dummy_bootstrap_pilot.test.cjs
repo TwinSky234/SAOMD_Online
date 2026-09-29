@@ -52,7 +52,7 @@ function frida(overrides={}){
    }},
    Module:{getGlobalExportByName:()=>ptr(BASE+0x4500000)},
    Memory:{allocUtf8String:s=>s},
-   NativeFunction:()=>(_level,_tag,msg)=>{logs.push(JSON.parse(msg.slice(msg.indexOf('{'))));return 0;},
+   NativeFunction:function(){return (_level,_tag,msg)=>{logs.push(JSON.parse(msg.slice(msg.indexOf('{'))));return 0;};},
    Interceptor:{attach(address,callbacks){hooks.set(address.n,callbacks);
       return {detach(){hooks.delete(address.n);}};}},
    ptr, rpc:{exports:{}},console
@@ -79,7 +79,7 @@ function frida(overrides={}){
    objects.set(array,{pointer:character});
    objects.set(character+0x10,{s32:localId});
    const hook=hooks.get(BASE+0x00dda7f0);
-   assert.ok(h);
+   assert.ok(hook);
    const state={returnAddress:ptr(BASE+site+4)};
    hook.onEnter.call(state);
    hook.onLeave.call(state,ptr(header));
