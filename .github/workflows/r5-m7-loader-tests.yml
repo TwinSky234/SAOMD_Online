@@ -30,6 +30,7 @@ jobs:
           xz -d generated/r5-m7/gadget.so.xz
           echo 'f411aaeec8f7d97c6a81b23fea8a8835536f7cbfe302074580b5b4d75d79dd92  generated/r5-m7/gadget.so' | sha256sum --check
           python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-m7/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-m7/loader-smoke.json
+          python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-owned/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-owned/raw-smoke.json
       - uses: actions/upload-artifact@v4
         with:
           name: SAOMD-R5-M7-AND-N-OWNED-RAW-SOURCE-NOT-APK
@@ -37,4 +38,5 @@ jobs:
             generated/r5-m7/agent.js
             generated/r5-m7/loader-smoke.json
             generated/r5-owned/agent.js
+            generated/r5-owned/raw-smoke.json
           retention-days: 14
