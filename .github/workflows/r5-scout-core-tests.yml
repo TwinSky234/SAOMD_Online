@@ -11,8 +11,10 @@ on:
       - 'client/r5_registered_scout_delivery.mjs'
       - 'client/r5_registered_scout_live.js'
       - 'client/scout_preview.js'
+      - 'client/r5_scout_first_release_gate.mjs'
       - 'tests/test_r5_registered_scout_delivery.test.mjs'
       - 'tests/test_r5_registered_scout_live.test.cjs'
+      - 'tests/test_r5_scout_first_release_gate.test.mjs'
       - 'tests/test_r5_owned_native_factory_runtime_mock.test.mjs'
       - 'tests/test_r5_owned_native_factory_provenance.test.mjs'
       - '.github/workflows/r5-scout-core-tests.yml'
@@ -39,4 +41,4 @@ jobs:
           node --check client/r5_owned_native_append_source.js
           node --check client/r5_registered_scout_live.js
           node --check client/scout_preview.js
-          node --test tests/test_r5_owned_native_factory_runtime_mock.test.mjs tests/test_r5_owned_native_factory_provenance.test.mjs tests/test_r5_registered_scout_delivery.test.mjs tests/test_r5_registered_scout_live.test.cjs
+          node --test tests/test_r5_owned_native_factory_runtime_mock.test.mjs tests/test_r5_owned_native_factory_provenance.test.mjs tests/test_r5_registered_scout_delivery.test.mjs tests/test_r5_registered_scout_live.test.cjs tests/test_r5_scout_first_release_gate.test.mjs
