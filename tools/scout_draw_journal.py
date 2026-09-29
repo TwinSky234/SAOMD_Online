@@ -57,6 +57,18 @@ class DrawJournal:
                 (key, account, device, banner, count, encoded))
             return key
 
+    def pending(self, account, device):
+        """Read an existing charged/uncertain intent WITHOUT making a new key.
+
+        Used when an administrator remotely disables native charged draws
+        after a draw was already confirmed. The old same-key reconciliation
+        MUST remain possible, but no fresh debit may start during the pause.
+        """
+        row=self.db.execute(
+            'SELECT id FROM intents WHERE account=? AND device=? AND acknowledged=0',
+            (account, device)).fetchone()
+        return self.read(row[0], account, device) if row else None
+
     def read(self, key, account, device):
         row = self.db.execute(
             'SELECT banner,count,request,response,prepared,acknowledged FROM intents WHERE id=? AND account=? AND device=?',
