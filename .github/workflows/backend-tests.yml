@@ -83,6 +83,7 @@ jobs:
           node --check client/r5_combined_native_source_pilot.js
           node --check tools/build_r5_integrated_source.mjs
           node --test tests/test_r5_integrated_source_builder.test.mjs
+          node --test tests/test_r5_combined_native_runtime_mock.test.mjs
           mkdir -p /tmp/saomd-r5-source-only
           node tools/build_r5_integrated_source.mjs --out /tmp/saomd-r5-source-only/r5_combined.js
           node --check /tmp/saomd-r5-source-only/r5_combined.js
