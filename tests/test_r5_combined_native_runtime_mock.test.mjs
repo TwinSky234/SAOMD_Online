@@ -83,6 +83,7 @@ function makeHarness({hasBackend=true,extra=false}={}){
    allocUtf8String:()=>ptr(0x75000000)},
   Module:{getGlobalExportByName:()=>ptr(0x90000000)},
   NativeFunction:function(address){
+   if(address.addr===0x90000000)throw Error('mock Android log is not available');
    if(address.addr===base.addr+0xb2c9d0)
     return argument=>d.chars.get(argument.addr-0x18)?.master??0;
    return ()=>0;
@@ -141,7 +142,7 @@ test('verified Kirito local71/master11001 owner index comes from ORIGINAL read-o
  const h=makeHarness();h.runProfile();h.emitAccessor();
  const gates=h.ctx.SAOMDR5CombinedSource.releaseGates();
  assert.equal(gates.originalGlobalAccessorObserved,true);
- assert.equal(gates.originalOwnedPointerIndexReady,true);
+ assert.equal(gates.originalOwnedPointerIndexReady,true,JSON.stringify(h.d.logs));
  assert.equal(gates.unverifiedNativeCountMutationDisabled,true);
  assert.equal(gates.authenticatedInventoryCountRenderingComplete,false);
  assert.equal(h.hook(0x11aa3ec),undefined,'unverified count arithmetic is NOT intercepted');
