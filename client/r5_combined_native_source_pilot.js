@@ -18,6 +18,7 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    globalAccessor:0xdda7f0,master:0xb2c9d0});
  let started=false,base=null,observer=null,levelHooks=null,globalAccessorHook=null,receiverHook=null;
  let emptyStorage=null,indexBundle=null,lastGlobalHeader=null,indexBusy=false;
+ let originalMasterGetter=null,identityCheckBusy=false;
  let accessorHits=0,receiverHits=0,levelLogs=0;
  const TAG=Memory.allocUtf8String('SAOMD_R5');
  let androidLog=null;
@@ -94,6 +95,22 @@ globalThis.SAOMDR5CombinedSource=(()=>{
     if(!b.begin.add(i*8).readPointer().equals(b.capture.rows[i].pointer))
      return false;
    }
+   // A character object's +0x10 local ID or protected +0x18 master value
+   // may change IN PLACE while the original pointer and vector stay equal.
+   // Revalidate all owned identities before exposing a Level overlay,
+   // receiver selection or Party/Favourite native reference.
+   if(!originalMasterGetter||!b.owner||!b.owner.byLocalId||
+      identityCheckBusy||b.owner.byLocalId.size!==b.owner.count)return false;
+   identityCheckBusy=true;
+   try{
+    for(const [localId,owned] of b.owner.byLocalId){
+     if(!owned||!owned.pointer||owned.pointer.isNull()||
+        owned.localOwnedId!==localId||
+        owned.pointer.add(0x10).readS32()!==localId||
+        Number(originalMasterGetter(owned.pointer.add(0x18)))!==owned.masterId)
+      return false;
+    }
+   }finally{identityCheckBusy=false;}
    return true;
   }catch(_){return false;}
  }
@@ -232,6 +249,9 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   try{guardImage(mod);}catch(_){log('pinned-native-release-guard-failed');return;}
   let handles=[];
   try{
+   // Native source check is read-only; never infer master from local +0x10.
+   originalMasterGetter=new NativeFunction(
+    mod.base.add(RVAS.master),'uint',['pointer']);
    emptyStorage=emptyVector();
    const levels=R.attachLevelReturnOverlays(mod.base,currentIndex,
     (kind,data)=>{if(levelLogs++<6)log(kind,data);});
@@ -296,7 +316,8 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    log('source-pilot-guards-and-native-hooks-armed');
   }catch(_){
    for(const handle of handles.reverse())try{handle.detach();}catch(__){}
-   indexBundle=null;lastGlobalHeader=null;levelHooks=globalAccessorHook=receiverHook=null;
+   indexBundle=null;lastGlobalHeader=null;originalMasterGetter=null;
+   levelHooks=globalAccessorHook=receiverHook=null;
    log('source-pilot-atomic-hook-install-rejected');
   }
  }
@@ -312,7 +333,7 @@ globalThis.SAOMDR5CombinedSource=(()=>{
   catch(_){log('original-native-module-observer-unavailable');}
  }
  function dispose(){
-  indexBundle=null;lastGlobalHeader=null;
+  indexBundle=null;lastGlobalHeader=null;originalMasterGetter=null;
   for(const handle of [
    ...(levelHooks?levelHooks.handles:[]),globalAccessorHook,receiverHook,observer
   ])try{if(handle)handle.detach();}catch(_){}
