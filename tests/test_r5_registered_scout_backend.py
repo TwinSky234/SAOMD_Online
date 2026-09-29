@@ -216,7 +216,7 @@ class RegisteredScoutHostTests(unittest.TestCase):
 
     def test_reject_wrong_pool_before_charge(self):
         self.server.invalid_pool=True
-        with self.assertRaisesRegex(ScoutAcquisitionError,"Scout pool"):
+        with self.assertRaisesRegex(ScoutAcquisitionError,"unsupported game-native master"):
             self.host.preview()
         self.assertEqual(self.server.post_count,0)
 
