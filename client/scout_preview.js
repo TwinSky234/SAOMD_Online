@@ -48,13 +48,12 @@ globalThis.SAOMDScoutPreview = (() => {
           try { send(playerState.capture(api)); }
           catch (error) { send({event: 'scout-preview-player-state-failed', reason: String(error.message)}); }
         }
-        try {
-          if (live) live.refresh(api);
+        const deliverLiveList=()=>{
+          // This must be invoked ONLY from the original Cocos GL thread.
+          // The Java background worker uses the audited v0.5a
+          // Cocos2dxHelper.runOnGLThread(Runnable) method for completion.
           let entries;
           if(live&&globalThis.SAOMDR5RegisteredScoutMode){
-            // In-game content update: re-create the original C++ list from
-            // the newly verified Supabase default catalogue on EVERY open.
-            // Do not show hardcoded old 952 or unverified historical artwork.
             entries=live.bannerEntries();
           }else{
             const historical = globalThis.SAOMDHistoricalBanners || [];
@@ -63,9 +62,30 @@ globalThis.SAOMDScoutPreview = (() => {
               (visibleHistorical.length ? visibleHistorical : [banner]);
           }
           const count = adapter.deliverList(api, requestType, entries);
-          send({event: 'scout-preview-list-delivered', count, requestType});
-        } catch (error) {
-          send({event: 'scout-preview-list-failed', reason: String(error.message)});
+          send({event: 'scout-preview-list-delivered', count, requestType,
+            fromOriginalGLAfterAsync:!!(live&&typeof live.refreshAsync==='function')});
+        };
+        try {
+          if(live&&typeof live.refreshAsync==='function'&&
+             globalThis.SAOMDR5RegisteredScoutMode){
+            // Standalone in-game M8: NEVER block the original native scene
+            // waiting for HTTPS. The callback schedules back onto original
+            // Cocos GL via the app-private Java gateway.
+            live.refreshAsync(api,(err)=>{
+              if(err){
+                send({event:'scout-r5-default-list-background-unavailable',
+                  chargedDrawsSubmitted:0,noAutomaticRetry:true});
+                return;
+              }
+              try{deliverLiveList();}
+              catch(_){send({event:'scout-r5-default-list-native-callback-blocked'});}
+            });
+            return;
+          }
+          if(live)live.refresh(api);
+          deliverLiveList();
+        }catch(_){
+          send({event:'scout-preview-list-failed',reason:'default Scout native preview unavailable'});
         }
       }, 'void', ['pointer', 'int']));
       // Backend draws require explicit live mode; preview uses its local fixture.
@@ -84,6 +104,15 @@ globalThis.SAOMDScoutPreview = (() => {
             route, step, other, numbersCount, reason: 'historical-not-verified',
             sourceTargetId: meta ? meta.sourceTargetId : null,
             artFile: meta ? meta.artFile : null});
+          return;
+        }
+        if(live&&typeof live.runAsync==='function'&&
+           globalThis.SAOMDR5RegisteredScoutMode){
+          try{
+            live.runAsync(api,masterLotteryId,countType,route,step,other,numbersCount,
+              (err)=>{if(err)send({event:'scout-r5-default-async-native-result-pending',
+                exactSameJournalRecoveryRequired:true,noAutomaticRetry:true});});
+          }catch(_){send({event:'scout-r5-default-async-draw-safely-blocked'});}
           return;
         }
         if (resultPreview) {
