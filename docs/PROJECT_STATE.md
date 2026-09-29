@@ -1,6 +1,28 @@
 # SAOMD Project State / Handoff
 
 
+## R5 K1 USER WINDOWS INSTALLED-APK VERIFY SUCCESS; NEXT FIRST-BOOT SCREEN ACCEPTANCE (2026-09-29 SGT)
+
+User gave explicit **`INSTALL SAOMD R5 K1 ARM64 ON 5595`** authorization for EXACT signed K1 ARM64 SHA **af6a24925b07c5b9f96c2b15cf68b87bddb06333576176c3015ca329762f5413**. User ran dedicated single-update PowerShell containing fresh real-device read-only preflight then **exactly one** `adb -s 127.0.0.1:5595 install-multiple -r -p com.bandainamcoent.saomdeu <one K1 signed ARM64>`. User's full output:
+- PASS exact new K1 candidate verified, correct 5595 connected, nine installed splits, build555;
+- read-only pulled installed old BASE **9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b** and old R4.4 ARM64 **538f2a792e7119919928d305c7a928401bcf5eceb53b2212dadbbd5dc4f3a3a1** hashes both PASS;
+- package manager reported **`Success`** on ONE install attempt;
+- post-install read-only pulls/sha PASS original unchanged BASE and actual installed NEW signed K1 ARM64 **af6a24925b07c5b9f96c2b15cf68b87bddb06333576176c3015ca329762f5413**; nine installed split names retained and package version555 unchanged.
+- User sees final green banner `PASS: R5 K1 INSTALLED SUCCESSFULLY`, `PASS: v0.5a BASE unchanged`, `PASS: K1 ARM64 verified on device`, `PASS: Nine installed splits retained`, `PASS: SAOMD build 555 retained`.
+Thus **K1 has been actually installed on 5595**, not merely signed; DO NOT tell user to install again. No install retries/rollback, game data clear, old APK reinstallation or backend writes needed.
+
+Critical remaining truth: **NO FIRST-BOOT/KIRITO-ONLY RUNTIME LOGS OR VISUAL SCREEN PROOF YET**. Assistant already gave user next PowerShell log recorder:
+```powershell
+cd "C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test"
+$adb = "C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe"
+$serial = "127.0.0.1:5595"
+$log = Join-Path (Get-Location) ("SAOMD-R5K1-FirstBoot-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".log")
+& $adb -s $serial logcat -v time -s "SAOMD_R5K1:V" "AndroidRuntime:E" "libc:F" "DEBUG:E" "*:S" | Tee-Object -FilePath $log
+```
+First start log capture BEFORE full SAOMD app-process fresh launch on 5595; if already opened since install, close via Android Recent Apps, reopen normally, do NOT clear storage. Open Town→Party→Member Selection→Character Detail, ideally provide screenshots at Party & Member Selection and log file after Ctrl+C. Agent should emit `pilot-init`, `filter-attached`, `dummy-construction-loop-complete` expecting `attempts:954,starter:1,skipped:953,forcedNull:951,alreadyMissing:2,exactOriginalSourceShape:true`, and original GameApi+e0 getter `shared-original-character-vector-read` expecting count1/localID1. If `pilot-unavailable`, no callbacks, zero count or game crash, treat as decisive failed experiment; investigate specific issue, DO NOT claim native/visual success. Even count1 is not Party/Town proof until screenshots.
+
+K1 intended only original 1star Kirito master11001 via original native DummyDriver missing-master skip; native temporary original level70, backend-authoritative level1 and earned-character dynamic append are later tasks. Scout and charged draws OFF. Preserve account/backend and current installation. Avoid unnecessary further R4 tracing/reinstall when first test evidence pending.
+
 ## R5 K1 USER WINDOWS SIGNED CANDIDATE PASS (2026-09-29 SGT; reported by user)
 
 User downloaded/extracted source HOTFIX R2 to existing `C:\Users\chio1\Downloads\SAOMD-BlueStacks-Bridge-Test`; checked exact hotfix download ZIP hash; Windows Node original K1 mock tests **5 PASS/0 FAIL**, Python builder tests **9 PASS**. Actual `--review-only` validated exact pinned previously signed v0.5a BASE + actual signed R4.4 ARM64 + original native game + Gadget container + same signing certificate. Critical R2 fix validated: original R4.4 Frida script stored under `lib/arm64-v8a/libsaomd_boot.js.so` (not a `.js`-suffix APK entry); original signed builder's `SCRIPT_PATH` now used and previous known embedded agent SHA remains guarded.
