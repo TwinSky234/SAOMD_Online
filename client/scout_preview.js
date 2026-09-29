@@ -5,7 +5,11 @@ globalThis.SAOMDScoutPreview = (() => {
   function install(base) {
     const codec = SAOMDNativeCodec.create(base);
     const adapter = SAOMDNativeLottery.create(base, codec);
-    const playerState = globalThis.SAOMDNativePlayerState ? SAOMDNativePlayerState.create(base) : null;
+    // R5 registered Scout must NEVER capture the old DummyDriver/offline 952
+    // as a baseline. It consumes only the complete authenticated backend
+    // owned-profile through its reviewed registered Scout transport.
+    const playerState = globalThis.SAOMDR5RegisteredScoutMode ? null :
+      (globalThis.SAOMDNativePlayerState ? SAOMDNativePlayerState.create(base) : null);
     let stateAttempted = false;
     const bannerImages = globalThis.SAOMDHistoricalBannerImages ? SAOMDHistoricalBannerImages.install(base) : null;
     const live = globalThis.SAOMDScoutLive ? SAOMDScoutLive.create(base, adapter) : null;
