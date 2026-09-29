@@ -103,6 +103,7 @@ jobs:
             --schema fb/character.schema \
             --decoded decoded/character.json \
             --manifest decoded/manifest.json \
+            --expected-reference docs/R5_R14_ORIGINAL_KIRITO11001_CATALOGUE_REFERENCE.json \
             --output-json decoded/r5_original_kirito_catalogue.json
       - name: Build master database export (no player data)
         env:
