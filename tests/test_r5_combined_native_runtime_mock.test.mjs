@@ -347,8 +347,26 @@ test('missing original account verification, refreshed epoch and in-place native
  assert.equal(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation(),null);
  h.runProfile();assert.equal(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation(),null);
 });
-test('a reused native local-ID with a different original master cannot borrow Kirito Party/Favourite identity',()=>{
+test('a reused native local-ID with a different original master cannot borrow Kirito Party/Favourite OR Level1',()=>{
  const h=makeHarness();h.runProfile();h.emitAccessor();
  h.d.chars.set(h.kirito.addr,{local:71,master:12001});
  assert.equal(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation(),null);
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
+ const lv={context:{x22:h.kirito,x0:h.ptr(70)}};
+ h.hook(0x11aed34).callbacks.onEnter.call(lv);
+ assert.equal(lv.context.x0.addr,70,'master mutated in place: refuse server Level1 overlay');
+});
+
+test('an in-place local-ID change with SAME native pointer/MASTER also invalidates the index',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const oldPointer=h.begin.readPointer();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,true);
+ h.d.chars.set(h.kirito.addr,{local:999,master:11001});
+ assert.equal(h.begin.readPointer().addr,oldPointer.addr,'global pointer itself did not move');
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
+ const args=[h.ptr(0),h.fullSource(h.kirito,h.asuna)];
+ h.hook(0x11abc4c).callbacks.onEnter.call({
+  returnAddress:h.base.add(0x11ac6e0)
+ },args);
+ assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
 });
