@@ -78,6 +78,14 @@ jobs:
           node --test tests/test_registered_owned_ui_projection.test.mjs tests/test_r5_owned_scene_contract.test.mjs tests/test_r5_scoped_pointer_projection.test.mjs tests/test_r5_verified_dual_view.test.mjs tests/test_r5_formation_action_plan.test.mjs tests/test_r5_formation_controller.test.mjs tests/test_r5_inventory_presentation.test.mjs tests/test_r5_scene_access_guard.test.mjs
           node --check client/r5_original_native_reader_source.js
           node --test tests/test_r5_native_identity_contract.test.mjs tests/test_r5_provenanced_dual_view.test.mjs tests/test_r5_original_native_reader_source.test.cjs tests/test_r5_original_native_reader_runtime_mock.test.cjs
+          # Combined Frida integration remains SOURCE ONLY until native/UI release gates pass.
+          node --check client/r5_original_v05a_bridge_source.js
+          node --check client/r5_combined_native_source_pilot.js
+          node --check tools/build_r5_integrated_source.mjs
+          node --test tests/test_r5_integrated_source_builder.test.mjs
+          mkdir -p /tmp/saomd-r5-source-only
+          node tools/build_r5_integrated_source.mjs --out /tmp/saomd-r5-source-only/r5_combined.js
+          node --check /tmp/saomd-r5-source-only/r5_combined.js
       - name: Decode and verify the actual asset snapshot
         run: |
           python -m tools.decode_assets --allow-partial
