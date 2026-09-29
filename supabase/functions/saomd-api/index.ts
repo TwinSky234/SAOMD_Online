@@ -197,7 +197,8 @@ Deno.serve(async req=>{
    // Default-only first milestone. Server-controlled name/price/pool update
    // on every in-game Scout open; NO new APK and NO charged draw here.
    if(!users[0].player_code)fail(409,"Registered account required");
-   const banners=await sql`select id,name,cost,active,provenance,draw_options,step_rules
+   const banners=await sql`select id,name,cost,active,provenance,draw_options,step_rules,
+      registered_live_draw_enabled
      from saomd.banners where id=${DEFAULT_ID} and active and provenance='personal'`;
    if(banners.length!==1)fail(409,"Default Scout banner is unavailable");
    const pool=await sql`select p.character_id,p.weight,c.rarity
@@ -319,6 +320,12 @@ Deno.serve(async req=>{
      catch{return fail(409,"Scout catalogue no longer valid");}
      const current=await digest(JSON.stringify(bundle.canonical));
      if(current!==catalogDigest)fail(409,"Scout catalogue changed; reopen Scout before confirming");
+     // The default banner can appear as an in-game READ-ONLY preview before
+     // the initial Scout-capable client is accepted. An administrator can
+     // enable this flag after Android preview QA; it is included in SHA-256,
+     // so an already-open preview must reopen after the release switch.
+     if(banner.registered_live_draw_enabled!==true)
+      fail(409,"Registered in-game Scout draws are not yet enabled");
     }
     let stepPlanValue=null,stepSide=null,historical=null,cost:number;
     if(banner.step_rules){
