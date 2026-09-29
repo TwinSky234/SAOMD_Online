@@ -129,9 +129,9 @@ jobs:
         if: github.event_name == 'push'
         run: |
           mkdir -p downloads/k21-stage
-          npm install --prefix downloads --no-save --no-audit --no-fund --ignore-scripts frida-compile@16.4.1 frida-java-bridge@7.0.13 @types/frida-gum@18.7.2
+          npm install --prefix . --no-save --no-audit --no-fund --ignore-scripts frida-compile@16.4.1 frida-java-bridge@7.0.13 @types/frida-gum@18.7.2
           node tools/build_r5_k21_source.mjs --output downloads/k21-stage/entry.mjs
-          downloads/node_modules/.bin/frida-compile downloads/k21-stage/entry.mjs -o downloads/k21-stage/compiled.js -S -c
+          node_modules/.bin/frida-compile downloads/k21-stage/entry.mjs -o downloads/k21-stage/compiled.js -S -c
           node --check downloads/k21-stage/compiled.js
           python -m tools.package_r5_k21_level1_source
       - name: Upload K2.1 compiled standalone Frida17 Java source FIX
