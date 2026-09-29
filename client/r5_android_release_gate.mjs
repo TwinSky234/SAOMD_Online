@@ -12,6 +12,7 @@ export const R5_PINNED_ORIGINAL=Object.freeze({
  build:555,package:'com.bandainamcoent.saomdeu',
  baseSha256:'9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b',
  originalElfSha256:'71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952',
+ originalCharacterCatalogueSha256:'9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf',
  installedR44Arm64Sha256:'538f2a792e7119919928d305c7a928401bcf5eceb53b2212dadbbd5dc4f3a3a1',
  signingCertificateSha256:'1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953'
 });
@@ -43,6 +44,10 @@ export function assessR5AndroidAcceptance(state={},runtime={}){
   add('complete backend-owned native object hydration unverified');
  if(state.authoritativePlayableNativeCharacterLevel!==true)
   add('native gameplay/stat Level1 hydration unverified (label overlay insufficient)');
+ if(state.originalCharacterStatCatalogueProvenanceVerified!==true)
+  add('original 955-record character.bin / Kirito11001 HP ATK DEF stat reference not verified');
+ if(state.actualNativeLevel1StatFormulaVerified!==true)
+  add('actual original gameplay Level1 stat calculation and native readers unverified; original asset base_value alone is not sufficient');
  if(state.authoritativeAllSurfaceCountRenderer!==true)
   add('all character-facing surface count renderers unverified');
  if(state.nativeDummyRosterFallbackDisabledAcrossAllSurfaces!==true)
@@ -62,6 +67,11 @@ export function assessR5AndroidAcceptance(state={},runtime={}){
     runtime.previousR44Arm64Sha256!==R5_PINNED_ORIGINAL.installedR44Arm64Sha256||
     runtime.signingCertificateSha256!==R5_PINNED_ORIGINAL.signingCertificateSha256)
   add('original base, ELF, prior installed ARM64 or certificate provenance mismatch');
+ if(runtime.originalCharacterCatalogueSha256!==
+    R5_PINNED_ORIGINAL.originalCharacterCatalogueSha256)
+  add('original master11001 game-character stat source hash mismatch');
+ if(runtime.originalPlayableKiritoHpAttackDefenseObserved!==true)
+  add('actual native Kirito Level1 HP ATK DEF values not yet verified from original game');
  if(!hex(runtime.candidateArm64Sha256)||!hex(runtime.candidateBaseSha256))
   add('exact signed candidate BASE and ARM64 SHA256 report missing');
  if(runtime.actualDeviceSerial!=='127.0.0.1:5595'||runtime.installedSplitCount!==9||
