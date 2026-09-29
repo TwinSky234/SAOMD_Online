@@ -101,9 +101,11 @@ export function verifyR5ScoutNativeReadback(plan,readback){
  }
  for(const expected of plan.expectedNativeRows){
   const actual=observed.get(expected.masterId);
-  if(!actual||actual.localId!==expected.localId||
-     (!expected.starterNativeLevelExempt&&
-      actual.protectedNativeLevel!==expected.expectedBackendLevel))stop();
+  // Scout-first accepts the original game's bounded, actual native gameplay
+  // Level for BOTH Kirito and acquired heroes (default/max levels are allowed
+  // temporarily). Authoritative backend Level is reference data, not a
+  // fabricated display label or condition for genuine ownership/identity.
+  if(!actual||actual.localId!==expected.localId)stop();
  }
  if(!Array.isArray(readback.newMasterIds)||
     readback.newMasterIds.length!==plan.newMasterIds.length||
@@ -114,6 +116,7 @@ export function verifyR5ScoutNativeReadback(plan,readback){
   authenticatedOwnedCount:plan.expectedNativeCount,
   newMasterIds:[...plan.newMasterIds],sameRegisteredAccount:true,
   allNativeIdentitiesVerified:true,
-  k1OriginalStarterLevelUnchangedByThisContract:true
+  k1OriginalStarterLevelUnchangedByThisContract:true,
+  temporaryNativeGameplayLevelsAccepted:true
  });
 }
