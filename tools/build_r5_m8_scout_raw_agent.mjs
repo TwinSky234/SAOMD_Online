@@ -1,0 +1,139 @@
+/* R5 M8 build-only deterministic raw Gadget SCRIPT for ONE initial upgrade.
+ *
+ * Pinned proven K1 prefix remains BYTE-IDENTICAL. The additive owned-native
+ * factory, ORIGINAL v0.5a verifier hook and restricted Java Scout gateway
+ * coexist inside one raw Frida .js (NEVER a compiled Frida VFS .mjs entry).
+ * New Scout native callbacks install ONLY after the verified classes2.dex
+ * gateway is present in app classloader. Without it, K1/owned addon stay.
+ *
+ * Default Scout metadata, prices, weights and activation are obtained LIVE
+ * from Supabase; no future APK rebuild for those data updates. This module
+ * signs/installs NO APK and contains NO player credential or live charges.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import crypto from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {assembleOwnedRawSource,K1_SHA} from './build_r5_owned_raw_agent.mjs';
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const read=p=>fs.readFileSync(path.join(ROOT,p),'utf8');
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+
+export function assembleM8ScoutRawSource(javaIife){
+ const base=assembleOwnedRawSource(javaIife);
+ const registry=JSON.parse(read('client/client555_roster.json'));
+ if(registry.build!==555||!Array.isArray(registry.masters)||
+    registry.masters.length<900||new Set(registry.masters).size!==registry.masters.length||
+    registry.masters[0]!==11001)
+  throw Error('Pinned original complete build555 native master registry unavailable');
+ const contract=read('client/r5_scout_in_game_gateway_contract.mjs')
+  .replaceAll('export function ','function ');
+ const delivery=read('client/r5_registered_scout_delivery.mjs')
+  .replaceAll('export function ','function ');
+ if(!contract.includes('function validateInGameScoutPreview(')||
+    !contract.includes('function reconcileInGameScoutDraw(')||
+    !delivery.includes('function prepareR5ScoutNativeDelivery('))
+  throw Error('Required registered Scout gateway/native contract exports drifted');
+ const addon=[
+  contract,delivery,
+  'globalThis.SAOMDR5OriginalMasterIds=Object.freeze('+JSON.stringify(registry.masters)+');',
+  read('client/native_lottery.js'),
+  read('client/native_scout_result.js'),
+  read('client/scout_art_fix.js'),
+  read('client/r5_scout_android_transport_source.js'),
+  read('client/r5_registered_scout_live.js'),
+  read('client/scout_preview.js'),
+  `globalThis.SAOMDM8ScoutInstaller=(()=>{
+   let armed=false,scheduled=false,disposed=false,preview=null;
+   const event=(value)=>{
+    try{console.log('SAOMD_M8_SCOUT '+JSON.stringify({event:value}));}catch(_){}
+   };
+   function arm(){
+    if(scheduled||disposed)return;
+    scheduled=true;
+    // Java callback is separate from K1/native addon. Missing gateway must
+    // NOT allow legacy offline ownership or corrupt the working K1 Town.
+    Java.perform(()=>{
+     if(disposed)return;
+     try{
+      Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+      preview=globalThis.SAOMDScoutPreview.install(base);
+      armed=true;
+      event('original-scout-default-list-installed-server-charged-switch');
+     }catch(_){
+      armed=false;
+      try{if(preview)preview.dispose();}catch(_){}
+      preview=null;
+      event('scout-gateway-absent-or-native-hooks-unavailable-k1-retained');
+     }
+    });
+   }
+   function dispose(){
+    disposed=true;armed=false;
+    if(preview)try{preview.dispose();}catch(_){}
+    preview=null;
+   }
+   return Object.freeze({arm,dispose,
+    status(){return {source:'one-time-extra-dex-with-live-catalogue',
+      armed,scheduled,disposed,chargedScoutServerControlled:true,
+      offline952Imported:false,gameplayAndroidVerified:false};}});
+  })();`
+ ].join('\n');
+ new vm.Script(addon);
+ // The existing owned RAW builder contains exactly one guarded direct eval of
+ // verified Java+native additions. Extend that ONE sandboxed additive part,
+ // never modify the original K1 byte prefix or add VFS entry file ambiguity.
+ const pattern=/eval\(("(?:[^"\\]|\\.)*")\);/g;
+ const matches=[...base.source.matchAll(pattern)];
+ if(matches.length!==1)throw Error('R5 original optional evaluated script shape drift');
+ const old=JSON.parse(matches[0][1]);
+ if(!old.includes('SAOMDR5OwnedNativeHydrator'))
+  throw Error('Pinned owner injection missing from raw startup');
+ const updated=old+'\n'+addon;
+ new vm.Script(updated);
+ let source=base.source.replace(matches[0][0],'eval('+JSON.stringify(updated)+');');
+ const anchor=`   addon.armBridge();
+   optionalState='evaluated';`;
+ if(!source.includes(anchor))throw Error('R5 owned bootstrap hook order changed');
+ source=source.replace(anchor,`   addon.armBridge();
+   // The optional original Scout footer/list binds ONLY after the new app-
+   // private classes2.dex class is available. Missing compatibility never
+   // removes the actual Android-proven Kirito-only constructor filter.
+   try{
+    if(globalThis.SAOMDM8ScoutInstaller)globalThis.SAOMDM8ScoutInstaller.arm();
+   }catch(_){report('scout-bootstrap-disabled-k1-retained');}
+   optionalState='evaluated';`);
+ const status=`  k1:original.status(),owned:addon?addon.status():null,`;
+ if(!source.includes(status))throw Error('R5 original loader status signature drift');
+ source=source.replace(status,`  k1:original.status(),owned:addon?addon.status():null,
+  scout:globalThis.SAOMDM8ScoutInstaller?
+   globalThis.SAOMDM8ScoutInstaller.status():null,`);
+ const dispose=`   try{if(addon)addon.dispose();}finally{original.dispose();}`;
+ if(!source.includes(dispose))throw Error('R5 original guarded disposal signature drift');
+ source=source.replace(dispose,`   try{
+    if(globalThis.SAOMDM8ScoutInstaller)
+     globalThis.SAOMDM8ScoutInstaller.dispose();
+   }finally{try{if(addon)addon.dispose();}finally{original.dispose();}}`);
+ new vm.Script(source);
+ const k1=read('client/r5_kirito_only_dummy_bootstrap_pilot.js');
+ if(sha(k1)!==K1_SHA||!source.startsWith(k1)||
+    source.includes('merge-local')||source.includes('scout-live-reply-')||
+    source.includes('frida-compiled-vfs-entry.mjs')||
+    !source.includes('SAOMDM8ScoutInstaller'))
+  throw Error('K1 binary prefix or standalone registered Scout isolation violated');
+ return Object.freeze({source,sha256:sha(source),
+  originalK1PrefixSHA256:K1_SHA,defaultClientBannerId:555001,
+  originalMasterCount:registry.masters.length,
+  scriptType:'raw-standalone-frida-17-js',
+  newGatewayDexRequired:true,serverBannerUpdatesDoNotRequireNewApk:true,
+  doesNotInstallOrSign:true,androidGameplayVerified:false});
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const [java,out,...rest]=process.argv.slice(2);
+ if(!java||!out||rest.length||!out.endsWith('.js'))
+  throw Error('Usage: node tools/build_r5_m8_scout_raw_agent.mjs <reviewed-java-iife.js> <NEW-raw-agent.js>');
+ const result=assembleM8ScoutRawSource(fs.readFileSync(java,'utf8'));
+ fs.writeFileSync(out,result.source,{flag:'wx'});
+ console.log(JSON.stringify({...result,source:undefined},null,2));
+}
