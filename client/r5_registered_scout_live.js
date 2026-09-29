@@ -45,6 +45,7 @@ globalThis.SAOMDScoutLive=(()=>{
    if(result.scope!=='registered-scout-readonly-preview'||
       result.bannerId!==BANNER||result.offlineRosterMerged!==false||
       result.drawSubmitted!==false||
+      (result.drawsEnabled!==undefined&&typeof result.drawsEnabled!=='boolean')||
       typeof result.catalogDigest!=='string'||
       !/^[0-9a-f]{64}$/.test(result.catalogDigest)||
       !Array.isArray(result.bannerEntries)||result.bannerEntries.length!==1||
@@ -71,11 +72,14 @@ globalThis.SAOMDScoutLive=(()=>{
    preview=result;balance(api,result.balance);
    // Draw authorization needs existing original signed-BASE account verifier;
    // default banner can still be presented read-only while it is unavailable.
-   ready=result.originalV05aDrawReady!==false;
+   ready=result.originalV05aDrawReady!==false&&
+     result.drawsEnabled!==false;
    send({event:'scout-r5-registered-ready',bannerId:BANNER,
     serverOwnedCount:result.registeredOwnedCount,
     originalMasterPoolCount:result.availableMasterCount,
-    balance:result.balance,originalV05aDrawReady:ready,defaultFirst:true,
+    balance:result.balance,originalV05aDrawReady:result.originalV05aDrawReady!==false,
+    remoteChargedDrawsEnabled:result.drawsEnabled!==false,
+    readyForRealDraw:ready,defaultFirst:true,
     catalogDigest:result.catalogDigest,
     quotedSingleCost:result.singleCost,quotedElevenCost:result.elevenCost,
     offlineRosterMerged:false,chargedDrawsSubmitted:0});
