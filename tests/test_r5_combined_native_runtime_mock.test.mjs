@@ -595,3 +595,18 @@ test('other direct BL from original manifest 0x11B9EBC intentionally NOT scoped:
  assert.equal(args[1].addr,source.addr);
  assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().unprovenOtherDirectCallerIntercepted,false);
 });
+
+test('exact original direct BL encodings independently resolve to accessor/copy/filter/SAME receiver addresses',()=>{
+ const bl=(site,target)=>{
+  const byteDelta=target-site;
+  assert.equal(byteDelta%4,0);
+  const words=byteDelta/4;
+  assert.ok(words>=-(1<<25)&&words<(1<<25));
+  return (0x94000000|(words&0x03ffffff))>>>0;
+ };
+ assert.equal(bl(0x11b9d94,0xdda7f0),0x97f08297);
+ assert.equal(bl(0x11b9da0,0xcb060c),0x97ebda1b);
+ assert.equal(bl(0x11b9da8,0xfa697c),0x97f7b2f5);
+ assert.equal(bl(0x11b9db4,0x11abc4c),0x97ffc7a6);
+ assert.equal(0x11b9db4+4,0x11b9db8);
+});
