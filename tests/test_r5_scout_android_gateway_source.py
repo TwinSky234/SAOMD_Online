@@ -70,6 +70,24 @@ class JavaGatewaySourceGuards(unittest.TestCase):
         self.assertNotIn("SAOMDPrivateBackendToken",TRANSPORT)
         self.assertNotIn("Connect-BridgeProbe.ps1",TRANSPORT)
 
+    def test_network_runs_off_original_gameplay_thread_and_returns_only_on_pinned_gl_dispatcher(self):
+        # The original Cocos2dxHelper.runOnGLThread(Runnable) is PUBLIC STATIC
+        # in the exact v0.5a installed classes.dex, independently verified.
+        self.assertIn('private static final class ScoutNetworkTask implements Runnable',GATEWAY)
+        self.assertIn('new Thread(new ScoutNetworkTask(',GATEWAY)
+        self.assertIn('"SAOMD-Scout-HTTPS"',GATEWAY)
+        self.assertIn('getMethod("runOnGLThread",Runnable.class)',GATEWAY)
+        self.assertIn('dispatch.invoke(null,onOriginalGLThread);',GATEWAY)
+        self.assertIn('public static boolean submitAsync(Context context',GATEWAY)
+        self.assertIn('public static String takeAsyncResult(int id)',GATEWAY)
+        self.assertIn('!IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty()',GATEWAY)
+        self.assertIn('noAutomaticRetry',GATEWAY)
+        self.assertIn('Gateway.submitAsync(context,id,action,',TRANSPORT)
+        self.assertIn('Gateway.takeAsyncResult(id)',TRANSPORT)
+        self.assertIn('asyncReceiverClass()',TRANSPORT)
+        self.assertIn("transport.requestAsync('init'",SCOUT)
+        self.assertIn("transport.requestAsync('draw'",SCOUT)
+
     def test_native_ack_requires_all_authenticated_ids_and_new_masters(self):
         self.assertIn("acknowledgeVerifiedNativeReadback",GATEWAY)
         self.assertIn("originalV05aVerifierPassed",GATEWAY)
