@@ -8,6 +8,8 @@ const state=()=>({
  originalV05aVerifierIntegrated:true,
  completeOwnedNativeInventoryHydration:true,
  authoritativePlayableNativeCharacterLevel:true,
+ originalCharacterStatCatalogueProvenanceVerified:true,
+ actualNativeLevel1StatFormulaVerified:true,
  authoritativeAllSurfaceCountRenderer:true,
  nativeDummyRosterFallbackDisabledAcrossAllSurfaces:true,
  nativePartyFavouriteClickCallbacksIntegrated:true,
@@ -21,6 +23,8 @@ const runtime=()=>({
  baseSha256:pinned.baseSha256,originalElfSha256:pinned.originalElfSha256,
  previousR44Arm64Sha256:pinned.installedR44Arm64Sha256,
  signingCertificateSha256:pinned.signingCertificateSha256,
+ originalCharacterCatalogueSha256:pinned.originalCharacterCatalogueSha256,
+ originalPlayableKiritoHpAttackDefenseObserved:true,
  candidateArm64Sha256:'a'.repeat(64),candidateBaseSha256:'b'.repeat(64),
  actualDeviceSerial:'127.0.0.1:5595',installedSplitCount:9,
  readOnlyDevicePreflightPassed:true,
@@ -94,4 +98,19 @@ test('incorrect actual device, split count, or Scout charged draw activity fails
  assert.equal(a.androidAcceptanceVerified,false);
  assert.ok(a.issues.some(x=>x.includes('5595 nine-split')));
  assert.ok(a.issues.some(x=>x.includes('Scout and charged')));
+});
+
+test('real original Kirito11001 stat source hash and gameplay HP/ATK/DEF proof are separate from a label-only Level1',()=>{
+ const src=state(),runtimeReceipt=runtime();
+ src.originalCharacterStatCatalogueProvenanceVerified=false;
+ src.actualNativeLevel1StatFormulaVerified=false;
+ runtimeReceipt.originalCharacterCatalogueSha256='0'.repeat(64);
+ runtimeReceipt.originalPlayableKiritoHpAttackDefenseObserved=false;
+ const verdict=assess(src,runtimeReceipt);
+ assert.equal(verdict.androidAcceptanceVerified,false);
+ assert.ok(verdict.issues.some(x=>x.includes('955-record character.bin')));
+ assert.ok(verdict.issues.some(x=>x.includes('base_value alone is not sufficient')));
+ assert.ok(verdict.issues.some(x=>x.includes('stat source hash mismatch')));
+ assert.ok(verdict.issues.some(x=>x.includes('HP ATK DEF')));
+ assert.equal(verdict.readyForInstallation,false);
 });
