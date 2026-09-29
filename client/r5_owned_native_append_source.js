@@ -43,6 +43,8 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  let allocator=null,ctor=null,masterInstance=null,masterLookup=null;
  let readMaster=null,readLevel=null,setLevel=null,hydrate=null,push=null,codec=null,logger=null;
  let nativeCreated=0,levelsVerified=0,completedCount=0,run=0;
+ let starterBackendSessionId=null,partialNativeMutationRisk=false;
+ const lastVerifiedNativeLevels=new Map();
  const safeInt=x=>Number.isSafeInteger(x)&&x>=1&&x<=0x7fffffff;
  function log(event,extra={}){
   const payload='r5-owned-native '+JSON.stringify({event,build:555,
@@ -93,9 +95,23 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   published=null;completedEpoch=0;
   const n=B&&B.current();
   if(!n||!B.armed)return;
+  if(partialNativeMutationRisk)
+   throw Error('native partial-update risk requires fresh game process');
   const plan=planOwnedNativeRoster(n.snapshot);
   if(plan.entries.length>MAX||plan.expectedNativeCount!==n.snapshot.count)
    throw Error('owned construction plan count mismatch');
+  const currentStarter=plan.entries.find(e=>e.masterId===STARTER);
+  if(!currentStarter)throw Error('starter ownership missing');
+  if(starterBackendSessionId!==null &&
+     starterBackendSessionId!==currentStarter.backendOwnedId)
+   throw Error('account changed; fresh game process required');
+  for(const e of plan.entries){
+   const prior=lastVerifiedNativeLevels.get(e.masterId);
+   if(prior!==undefined&&e.level<prior)
+    throw Error('stale server level must not roll back verified native progression');
+  }
+  if(starterBackendSessionId===null)
+   starterBackendSessionId=currentStarter.backendOwnedId;
   published=Object.freeze({epoch:n.epoch,snapshot:n.snapshot,plan});
   log('verified-owned-plan-ready',{expectedNativeCount:plan.expectedNativeCount});
  }
@@ -163,11 +179,12 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  }
  function sync(header){
   const p=published;
-  if(disposed||busy||!active||!p||p.epoch===blockedEpoch||
+  if(disposed||busy||!active||partialNativeMutationRisk||!p||p.epoch===blockedEpoch||
      p.epoch===completedEpoch||!stillCurrent(p)||!lastComplete||
      lastComplete.exactOriginalSourceShape!==true||
      lastComplete.starter!==1)return;
   busy=true;
+  let nativeMutationAttempted=false;
   try{
    const state=scan(header),desired=new Map(p.plan.entries.map(e=>[e.masterId,e]));
    const starter=state.byMaster.get(STARTER);
@@ -188,7 +205,13 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    const missing=p.plan.entries.filter(e=>!state.byMaster.has(e.masterId));
    // All native operations happen synchronously at the original, actually
    // observed Member Selection game call, not the Java/network worker.
-   for(const e of missing)hydrateMissing(header,starter.character,e,p);
+   for(const e of missing){
+    // A failed constructor/append cannot be assumed rollback-safe in C++.
+    // If any native mutation is attempted, a later failure permanently
+    // blocks further writes in this process instead of trying again.
+    nativeMutationAttempted=true;
+    hydrateMissing(header,starter.character,e,p);
+   }
    if(!stillCurrent(p))throw Error('account generation changed during sync');
    const final=scan(header);
    if(final.entries.length!==p.plan.expectedNativeCount)
@@ -204,6 +227,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
      if(e.masterId!==STARTER&&native.level>e.level)
       throw Error('native progression ahead of verified backend');
      if(!stillCurrent(p))throw Error('account changed before native level writer');
+     nativeMutationAttempted=true;
      setLevel(native.character,e.level); // original protected writer + stat recalc
      const after=Number(readLevel(native.character.add(0x70)));
      if(after!==e.level)throw Error('protected native level readback failed');
@@ -218,12 +242,16 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     throw Error('complete owned native roster readback failed');
    if(!stillCurrent(p))throw Error('account changed during readback');
    completedEpoch=p.epoch;completedCount=last.entries.length;run++;
+   for(const e of p.plan.entries)lastVerifiedNativeLevels.set(e.masterId,e.level);
    log('complete-native-owned-roster-readback-pass',{
     nativeOwnedCount:last.entries.length,nativeCreated,levelsVerified,run
    });
   }catch(_){
    if(p)blockedEpoch=p.epoch;
-   log('native-owned-roster-sync-blocked');
+   if(nativeMutationAttempted){
+    partialNativeMutationRisk=true;active=false;
+    log('native-partial-mutation-risk-requires-restart');
+   }else log('native-owned-roster-sync-blocked');
   }finally{busy=false;}
  }
  function attach(mod){
@@ -276,6 +304,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  function status(){return Object.freeze({source:'original-scout-constructor-chain',
   nativeFactoryPinned:hasNativeFactory,verifiedPlanReady:!!published,
   completedEpoch,completedCount,nativeCreated,levelsVerified,
+  nativePartialMutationRisk:partialNativeMutationRisk,
   actualAndroidVerified:false,completeZipReady:false,
   nativePartyFavouriteActionsIntegrated:false});}
  function dispose(){
