@@ -1,5 +1,17 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — N-OWNED NATIVE FACTORY SOURCE ADDED; FINAL SINGLE ZIP STILL BLOCKED (2026-09-30 SGT)
+
+User explicitly wants ONE complete final ZIP: install and test only, no intermediate K1/K2/M7 APKs. Existing 127.0.0.1:5595 nine-split M6 remains untouched. Final required Kirito11001 native localID1 Level1 for new account; only authenticated owned N thereafter, preserve Party/Favourite/progression, Scout-earned N, never import 952 DummyDriver. Do not claim source CI is an Android Level1/roster PASS or present source archive as final ZIP.
+
+Recovered the original user Library inputs `before-arm64.apk`, `after-arm64.apk`, and signed v0.5a BASE; original ELF from K1 before-apk has exact SHA256 71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952. Static real original Scout-result call chain established missing native UserCharacter allocation 0x96EB50 / ctor 0xB94AFC, GameApi+0xE0 original vector push 0xC83084, original vtable master setter, protected level writer/recalc 0xC6F510, map hydrator 0xC70DD4. Independent original ELF opcode check PASS 18/18 exact words and 6/6 BL targets. See `docs/R5_N_OWNED_FACTORY_SOURCE_GATE.md`.
+
+On branch `codex/personal-backend`: `client/r5_owned_native_roster_plan.mjs` now maps Kirito->localID1, other authenticated server-owned backend IDs to stable native IDs, preserving Party/Favourite. `client/r5_owned_native_append_source.js` is original native N-owned constructor candidate with same-epoch authenticated v0.5a bridge, original protected Level, readbacks and fail-closed account/session/partial-update checks; **UNINSTALLED, ANDROID UNVERIFIED**. `tools/build_r5_owned_raw_agent.mjs` emits raw `.js` startup, K1 bytes SHA pinned and evaluated BEFORE optional source; source builder filename `.mjs` is NOT an embedded Gadget entry. New planner/raw-loader tests in `tests/test_r5_owned_native_roster_plan.mjs`, `tests/test_r5_owned_raw_loader.test.mjs`; updated `.github/workflows/r5-m7-loader-tests.yml` compiles real locked Java IIFE, exercises BOTH raw K1+N-owned and M7 scripts with Linux Gadget. Source loader CI run36615285802 PASS at befb80cd. No signed Android candidate produced; no APK or account modified.
+
+Still **MISSING before claiming final single ZIP**: Android original verified profile bridge, real Level1/stat readback on 5595, real second-owned model creation and persistence/Scout earn, all six native UI screens, live original Party/Favourite click->authorized backend PUT->fresh profile, account switch/partial-failure safety, signed matching ARM64+BASE and guarded one-install procedure. Final ZIP `ready:false`. Earlier M6 exact failure and M7 loader correction below remain applicable.
+
+---
+
 ## CURRENT — EXACT M6 APK FAILURE CONFIRMED; COMPLETE OWNED-ROSTER INSTALLER NOT READY (2026-09-30 SGT)
 
 User supplied before-arm64.apk and after-arm64.apk and explicitly requires a complete installable result: one original starter Kirito at native Level1 initially, then exactly the authenticated account-owned roster. Do not offer the M7 singleton source correction as fulfilling that complete requirement.
