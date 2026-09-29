@@ -59,7 +59,7 @@ test('R5 assembled deterministic source is syntactically valid and release-block
  const a=assembleR5NativeSource(),b=assembleR5NativeSource();
  assert.equal(a.sha256,b.sha256);
  assert.equal(a.bundle,b.bundle);
- assert.equal(a.components.length,6);
+ assert.equal(a.components.length,8);
  new vm.Script(a.bundle);
  assert.equal(a.signed,false);assert.equal(a.installed,false);
  assert.equal(a.nativeAllScreensVerified,false);
@@ -76,6 +76,12 @@ test('source bundle has ONE validator, correctly ordered before the original Jav
  assert.ok(bundle.indexOf('SAOMDR5NativeIdentityContract=')<
    bundle.indexOf('SAOMDR5NativeSceneProjection='));
  assert.ok(bundle.indexOf('SAOMDR5NativeSceneProjection=')<
+   bundle.indexOf('SAOMDR5CombinedSource='));
+ assert.ok(bundle.indexOf('SAOMDR5NativeIdentityContract=')<
+   bundle.indexOf('SAOMDR5NativeFormationIntent='));
+ assert.ok(bundle.indexOf('SAOMDR5FormationActionPlan=')<
+   bundle.indexOf('SAOMDR5NativeFormationIntent='));
+ assert.ok(bundle.indexOf('SAOMDR5NativeFormationIntent=')<
    bundle.indexOf('SAOMDR5CombinedSource='));
 });
 test('combined receiver reads true master through native readMaster(+0x18), not local+0x10',()=>{
@@ -238,4 +244,37 @@ test('assembled Frida source includes a working dynamic Inventory/Party/Favourit
   {originalPointerKey:'a',localNativeOwnedId:72}),/not actually backend-owned/);
  assert.equal(model.nativeInventoryScreenHooked,false);
  assert.equal(model.nativeTownScreenHooked,false);
+});
+
+test('native formation confirmation planner is really embedded in final Frida source and produces server master, never native local ID',()=>{
+ const ctx={rpc:{exports:{}},Memory:{allocUtf8String:x=>x}};
+ vm.runInNewContext(assembleR5NativeSource().bundle,ctx);
+ const f=ctx.SAOMDR5NativeFormationIntent;
+ assert.equal(typeof f.planR5NativePartyConfirmation,'function');
+ assert.equal(typeof f.planR5NativeFavouriteConfirmation,'function');
+ const s={scope:'r5-validated-in-process-owned-snapshot',build:555,
+  originalV05aVerifierPassed:true,count:1,formationRevision:1,
+  entries:[{masterId:11001,backendOwnedId:68996,authoritativeLevel:1}],
+  party:[{slot:1,masterId:11001}],favoriteMasterId:11001,
+  nativeSaveModified:false,backendWritten:false,scoutEnabled:false};
+ const verified={epoch:7,snapshot:s};
+ const capture={scope:'r5-original-native-complete-identity-scan',
+  build:555,complete:true,
+  derivation:'local=object+0x10;master=readMaster(object+0x18)',
+  count:2,rows:[
+   {masterCharacterId:11001,localOwnedId:71,pointerKey:'k',pointerHandle:{}},
+   {masterCharacterId:12001,localOwnedId:72,pointerKey:'unowned',pointerHandle:{}}
+  ]};
+ const req=f.planR5NativePartyConfirmation(verified,capture,{
+  kind:'explicit-native-party-confirm',epoch:7,revision:1,
+  slots:[{slot:1,pointerKey:'k',localOwnedId:71}]
+ },()=>verified);
+ assert.equal(req.method,'PUT');assert.equal(req.path,'/v1/party');
+ assert.equal(req.body.slots[0].character_id,11001);
+ assert.equal(req.authorizedPutDispatched,false);
+ assert.equal(req.actualAndroidButtonHookInstalled,false);
+ assert.throws(()=>f.planR5NativePartyConfirmation(verified,capture,{
+  kind:'explicit-native-party-confirm',epoch:7,revision:1,
+  slots:[{slot:1,pointerKey:'unowned',localOwnedId:72}]
+ },()=>verified),/does not match this account/);
 });
