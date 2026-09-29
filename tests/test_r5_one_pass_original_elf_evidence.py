@@ -80,6 +80,19 @@ class OnePassOriginalEvidenceTests(unittest.TestCase):
         self.assertFalse(result["backend_contacted"])
         self.assertFalse(result["scene_names_inferred_from_call_proximity"])
         self.assertFalse(result["playable_native_level_hydration_proven"])
+        self.assertEqual(
+            result["bounded_original_target_code_windows"]["forward"]["start_rva"],
+            "0x00001000",
+        )
+        self.assertIn("bytes_hex", result["bounded_original_target_code_windows"]["backwards"])
+
+    def test_one_pass_explicitly_collects_real_level_getter_and_candidate_screen_callers(self):
+        self.assertEqual(r5.TARGETS["original_native_level_getter"], 0x00B2D224)
+        self.assertEqual(r5.TARGETS["original_level_ui_setter"], 0x01020C84)
+        self.assertEqual(r5.TARGETS["original_observed_member_selection_entry"], 0x011AC65C)
+        self.assertEqual(r5.TARGETS["original_unproven_direct_wrapper_entry"], 0x011B9EAC)
+        self.assertEqual(r5.TARGETS["candidate_global_char_iteration_b"], 0x013B8930)
+        self.assertEqual(r5.EXPECTED_CALLS[0x11B9DB4], 0x11ABC4C)
 
     def test_refuse_wrong_original_opcode_even_if_some_target_xrefs_match(self):
         image = fixture({0x1000: 0xD65F03C0})
