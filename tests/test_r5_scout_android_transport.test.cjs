@@ -18,6 +18,13 @@ const profile=(owned=false,diamonds=100)=>({
  party:[{slot:1,character_id:11001,backend_owned_id:5}],
  favorite_character_id:11001
 });
+const originalSnapshot=p=>({
+ build:555,count:p.inventory.length,originalV05aVerifierPassed:true,
+ entries:p.inventory.map(x=>({
+  masterId:x.character_id,backendOwnedId:x.backend_owned_id,
+  authoritativeLevel:x.level,copies:x.copies
+ }))
+});
 const makeCatalog=(name='Default Character Scout',cost=25,digest='a'.repeat(64))=>({
  version:1,build:555,scope:'registered-live-scout-catalog',
  defaultBannerId:'personal-client555',defaultClientId:555001,
@@ -34,6 +41,7 @@ const makeDraw=({replayedIntent=false,attempted=false}={})=>({
  catalogDigest:'a'.repeat(64),requestKey:'scout_'+'A'.repeat(24),
  before:profile(false,100),after:profile(true,75),
  replayedIntent,nativeDeliveryAttempted:attempted,
+ originalVerifierRefreshAttempted:true,
  draw:{draw_id:'draw001',banner_id:'personal-client555',
   expected_catalog_digest:'a'.repeat(64),
   cost:25,balance:75,results:[{character_id:12001,
@@ -41,6 +49,8 @@ const makeDraw=({replayedIntent=false,attempted=false}={})=>({
 });
 function make(){
  let catalog=makeCatalog(),pending=false,draw=makeDraw(),claim=true;
+ let verifierEpoch=1,verifierReady=true,refreshSuccessful=true,
+  verifierSnapshot=originalSnapshot(profile(false));
  const called=[];
  const gateway={
   preview:(_ctx)=>{called.push('preview');
@@ -49,6 +59,10 @@ function make(){
     pendingDrawRequiresReconciliation:pending});},
   confirmedDraw:(_ctx,count,digest)=>{called.push('confirmedDraw');
    assert.equal(count,1);assert.equal(digest,'a'.repeat(64));
+   if(refreshSuccessful){
+    verifierEpoch++;
+    verifierSnapshot=originalSnapshot(draw.after);
+   }
    return JSON.stringify(draw);},
   claimNativeDelivery:(_ctx,key)=>{called.push('claimNativeDelivery');
    assert.equal(key,'scout_'+'A'.repeat(24));return claim;},
@@ -66,13 +80,23 @@ function make(){
     return {getActivity:()=>({kind:'actual-activity'})};
    throw Error('Unapproved Java class');
   }};
- const context={Java,globalThis:null,SAOMDR5OriginalMasterIds:masters};
+ const original={
+  get armed(){return verifierReady;},
+  current(){return verifierReady&&verifierSnapshot?
+   {epoch:verifierEpoch,snapshot:verifierSnapshot}:null;}
+ };
+ const context={Java,globalThis:null,SAOMDR5OriginalMasterIds:masters,
+  SAOMDR5OriginalVerifierBridge:original};
  context.globalThis=context;
  vm.createContext(context);
  vm.runInContext(pure+'\n'+source,context);
  return {transport:context.SAOMDR5ScoutTransport,called,
   setCatalog(v){catalog=v;},setPending(v){pending=v;},
-  setDraw(v){draw=v;},setClaim(v){claim=v;}};
+  setDraw(v){draw=v;},setClaim(v){claim=v;},
+  setVerifierReady(v){verifierReady=v;},
+  setRefreshSuccessful(v){refreshSuccessful=v;},
+  setVerifierProfile(p){verifierEpoch++;verifierSnapshot=originalSnapshot(p);}
+ };
 }
 test('the initial in-game Scout menu performs restricted Java GET, not any PC bridge or draw',()=>{
  const m=make(),preview=m.transport.request('init');
@@ -119,6 +143,33 @@ test('same-key recovery may attempt native event only if Java journal says no pr
  assert.equal(x.recoveredIntent,true);assert.equal(x.replayed,false);
  m.setClaim(false);
  assert.equal(m.transport.claimNativeDelivery(x.requestKey),false);
+});
+test('default banner displays read-only but cannot submit any paid draw before original v0.5a verification',()=>{
+ const m=make();m.setVerifierReady(false);
+ const catalog=m.transport.request('init');
+ assert.equal(catalog.bannerEntries[0].clientId,555001);
+ assert.equal(catalog.originalV05aDrawReady,false);
+ assert.equal(m.transport.status().originalVerifierReady,false);
+ assert.throws(()=>m.transport.request('draw',{bannerId:'personal-client555',count:1,
+  catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'}),
+  /Original v0.5a owned verifier not ready/);
+ assert.equal(m.called.filter(x=>x==='confirmedDraw').length,0);
+});
+test('if original post-draw v0.5a success is absent, charged journal remains pending and native result is blocked',()=>{
+ const m=make();m.transport.request('init');
+ m.setRefreshSuccessful(false);
+ assert.throws(()=>m.transport.request('draw',{bannerId:'personal-client555',count:1,
+  catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'}),
+  /Charged Scout pending: fresh original verifier absent/);
+ assert.equal(m.called.filter(x=>x==='confirmedDraw').length,1);
+ assert.equal(m.called.includes('claimNativeDelivery'),false);
+});
+test('even matching original content must have a strictly NEW authenticated original v0.5a epoch after draw',()=>{
+ const m=make();m.transport.request('init');m.setVerifierProfile(profile(false));
+ assert.throws(()=>m.transport.request('draw',{bannerId:'personal-client555',count:1,
+  catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'}),
+  /Original v0.5a owned verifier not ready/);
+ assert.equal(m.called.filter(x=>x==='confirmedDraw').length,0);
 });
 test('Java native readback acknowledgement requires original same-account receipt, not animation',()=>{
  const m=make();m.transport.request('init');
