@@ -11,7 +11,7 @@ export function planOwnedNativeRoster(verified) {
       !Array.isArray(verified.entries) || !Array.isArray(verified.party) ||
       verified.entries.length < 1 || verified.entries.length > 4096 ||
       verified.count !== verified.entries.length) fail();
-  const ids = new Set(), backendIds = new Set();
+  const ids = new Set(), backendIds = new Set(), localIds = new Set();
   const entries = verified.entries.map((e, i) => {
     if (!e || !Number.isSafeInteger(e.masterId) || e.masterId < 1 ||
         !Number.isSafeInteger(e.backendOwnedId) || e.backendOwnedId < 1 ||
@@ -19,11 +19,17 @@ export function planOwnedNativeRoster(verified) {
         e.authoritativeLevel < 1 || e.authoritativeLevel > 1000 ||
         !Number.isSafeInteger(e.rarity) || e.rarity < 1 || e.rarity > 6 ||
         ids.has(e.masterId) || backendIds.has(e.backendOwnedId)) fail();
-    ids.add(e.masterId); backendIds.add(e.backendOwnedId);
-    return Object.freeze({localId:i+1, masterId:e.masterId,
+    // The original Scout native handler copies user_data_id into character+0x10.
+    // Keep its backend-owned identity stable across inventory order/restarts.
+    // K1 already constructed the one original starter with local ID 1.
+    const localId = e.masterId === 11001 ? 1 : e.backendOwnedId;
+    if (localIds.has(localId) || localId > 0x7fffffff) fail();
+    ids.add(e.masterId); backendIds.add(e.backendOwnedId);localIds.add(localId);
+    return Object.freeze({localId, masterId:e.masterId,
       backendOwnedId:e.backendOwnedId, level:e.authoritativeLevel,
       rarity:e.rarity});
   });
+  if (!ids.has(11001) || entries.find(e=>e.masterId===11001).rarity!==1) fail();
   const byMaster = new Map(entries.map(e => [e.masterId, e]));
   const slots = new Set(), selected = new Set();
   const party = verified.party.map(p => {
