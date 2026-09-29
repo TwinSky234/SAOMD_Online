@@ -243,8 +243,24 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    if(!stillCurrent(p))throw Error('account changed during readback');
    completedEpoch=p.epoch;completedCount=last.entries.length;run++;
    for(const e of p.plan.entries)lastVerifiedNativeLevels.set(e.masterId,e.level);
+   // Emit an individual original protected readback for EVERY validated owned
+   // row. A count-only success log could conceal Kirito remaining at Level70,
+   // a lost Scout-acquired character, or an incorrect native local identity.
+   // No player ID, bearer token, account code, original pointer or save data.
+   for(const e of p.plan.entries){
+    const row=last.byMaster.get(e.masterId);
+    log('native-owned-character-readback-pass',{
+     masterId:e.masterId,localId:row.localId,protectedNativeLevel:row.level,
+     backendOwnedId:e.backendOwnedId,formationRevision:p.plan.formationRevision,run
+    });
+   }
    log('complete-native-owned-roster-readback-pass',{
-    nativeOwnedCount:last.entries.length,nativeCreated,levelsVerified,run
+    authenticatedOwnedCount:p.snapshot.count,
+    nativeOwnedCount:last.entries.length,
+    originalKiritoMasterId:STARTER,
+    kiritoProtectedNativeLevel:last.byMaster.get(STARTER).level,
+    noOfflineUnownedCharacters:last.entries.length===p.snapshot.count,
+    nativeCreated,levelsVerified,run
    });
   }catch(_){
    if(p)blockedEpoch=p.epoch;
