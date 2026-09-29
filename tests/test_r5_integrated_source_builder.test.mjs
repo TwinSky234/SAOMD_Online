@@ -59,7 +59,7 @@ test('R5 assembled deterministic source is syntactically valid and release-block
  const a=assembleR5NativeSource(),b=assembleR5NativeSource();
  assert.equal(a.sha256,b.sha256);
  assert.equal(a.bundle,b.bundle);
- assert.equal(a.components.length,4);
+ assert.equal(a.components.length,6);
  new vm.Script(a.bundle);
  assert.equal(a.signed,false);assert.equal(a.installed,false);
  assert.equal(a.nativeAllScreensVerified,false);
@@ -72,6 +72,10 @@ test('source bundle has ONE validator, correctly ordered before the original Jav
  assert.ok(bundle.indexOf('function validateR5Snapshot')<
    bundle.indexOf('SAOMDR5OriginalVerifierBridge='));
  assert.ok(bundle.indexOf('SAOMDR5OriginalNativeReader=')<
+   bundle.indexOf('SAOMDR5CombinedSource='));
+ assert.ok(bundle.indexOf('SAOMDR5NativeIdentityContract=')<
+   bundle.indexOf('SAOMDR5NativeSceneProjection='));
+ assert.ok(bundle.indexOf('SAOMDR5NativeSceneProjection=')<
    bundle.indexOf('SAOMDR5CombinedSource='));
 });
 test('combined receiver reads true master through native readMaster(+0x18), not local+0x10',()=>{
@@ -198,4 +202,40 @@ test('newer failure blocks old successful profile instead of resurrecting obsole
  h.run();
  assert.equal(h.bridge.epoch,2);
  assert.equal(h.bridge.current(),null,'an older success is no license to resurrect stale ownership');
+});
+
+test('assembled Frida source includes a working dynamic Inventory/Party/Favourite/Detail projection, not only disconnected modules',()=>{
+ const bundled=assembleR5NativeSource();
+ const ctx={rpc:{exports:{}},Memory:{allocUtf8String:x=>x}};
+ vm.runInNewContext(bundled.bundle,ctx);
+ const projection=ctx.SAOMDR5NativeSceneProjection;
+ assert.equal(typeof projection.buildR5NativeSceneView,'function');
+ assert.equal(typeof projection.resolveR5OwnedCharacterDetail,'function');
+ const s={scope:'r5-validated-in-process-owned-snapshot',build:555,
+  originalV05aVerifierPassed:true,count:1,formationRevision:1,
+  entries:[{masterId:11001,backendOwnedId:68996,authoritativeLevel:1,
+   rarity:1,copies:1,name:'Kirito',sprite_image:'original_kirito'}],
+  party:[{slot:1,masterId:11001}],favoriteMasterId:11001,
+  nativeSaveModified:false,backendWritten:false,scoutEnabled:false};
+ const f={epoch:10,snapshot:s};
+ const c={scope:'r5-original-native-complete-identity-scan',build:555,
+  derivation:'local=object+0x10;master=readMaster(object+0x18)',
+  complete:true,count:2,rows:[
+   {masterCharacterId:11001,localOwnedId:71,pointerKey:'k',
+    pointerHandle:{key:'k'}},
+   {masterCharacterId:12001,localOwnedId:72,pointerKey:'a',
+    pointerHandle:{key:'a'}}
+  ]};
+ const model=projection.buildR5NativeSceneView(f,c,()=>f);
+ assert.equal(model.ownedInventoryCount,1);
+ assert.equal(model.ownedInventory[0].serverLevel,1);
+ assert.equal(model.party[0].localNativeOwnedId,71);
+ assert.equal(model.favourite.masterCharacterId,11001);
+ const details=projection.resolveR5OwnedCharacterDetail(model,
+  {originalPointerKey:'k',localNativeOwnedId:71});
+ assert.equal(details.serverLevel,1);
+ assert.throws(()=>projection.resolveR5OwnedCharacterDetail(model,
+  {originalPointerKey:'a',localNativeOwnedId:72}),/not actually backend-owned/);
+ assert.equal(model.nativeInventoryScreenHooked,false);
+ assert.equal(model.nativeTownScreenHooked,false);
 });
