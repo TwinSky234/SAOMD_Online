@@ -44,10 +44,18 @@ function env({replayed=false,bad=false}={}){
   transportCalls.push({action,detail});
   if(action==='init')return {scope:'registered-scout-readonly-preview',
    bannerId:'personal-client555',offlineRosterMerged:false,drawSubmitted:false,
-   singleCost:25,elevenCost:275,registeredOwnedCount:replayed?2:1,
+   singleCost:25,elevenCost:275,
+   catalogDigest:'a'.repeat(64),
+   bannerEntries:[{clientId:555001,backendBannerId:'personal-client555',
+    displayOrder:0,isDefault:true,mode:'normal',name:'Default Character Scout',
+    description:'Permanent personal Scout',
+    art:{kind:'bundled-default',key:'dream_stage_default.jpg'},
+    prices:[{count:1,cost:25},{count:11,cost:275}],poolCount:896,totalWeight:896}],
+   registeredOwnedCount:replayed?2:1,
    availableMasterCount:896,balance:replayed?975:1000};
   if(action==='draw'){
    assert.equal(detail.source,'original-native-character-scout-confirmed');
+   assert.equal(detail.catalogDigest,'a'.repeat(64));
    assert.equal(detail.count,1);
    const reply=fixture(replayed);
    if(bad)reply.nativeOwnedPlan[1].localId=71;
@@ -98,6 +106,19 @@ test('registered Scout footer initializes from backend-only profile, never from 
  assert.deepEqual(JSON.parse(JSON.stringify(m.live.decorateHistorical([{}]))),[]);
  assert.equal(m.sent[0].offlineRosterMerged,false);
 });
+test('each in-game Scout opening builds original banner name/price from authenticated catalog',()=>{
+ const m=env();
+ m.live.refresh(m.api);
+ const display=m.live.bannerEntries();
+ assert.equal(display.length,1);
+ assert.equal(display[0].info.id,555001);
+ assert.equal(display[0].info.name,'Default Character Scout');
+ assert.deepEqual(JSON.parse(JSON.stringify(display[0].price_list.map(x=>
+  [x.count_type,x.price]))),[[1,25],[2,275]]);
+ assert.equal(m.sent[0].defaultFirst,true);
+ assert.equal(m.sent[0].catalogDigest,'a'.repeat(64));
+});
+
 test('in-game confirmed single Scout delivers FULL new native result and retains pending receipt',()=>{
  const m=env();m.live.refresh(m.api);
  const result=m.live.run(m.api,555001,1,2,0,0,0);
