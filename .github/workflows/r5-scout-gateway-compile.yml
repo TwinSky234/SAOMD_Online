@@ -51,3 +51,32 @@ jobs:
           test ! -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneIdentity.class
           test -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway.class
           echo "PASS: NEW gateway-only compile, pinned signed original v0.5a Identity/Profile explicitly excluded. NO APK, installation or backend draws."
+      - name: Assemble ONLY new gateway into independent ART classes2.dex (never rebuild original classes.dex)
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          D8="$(find "$SDK_ROOT/build-tools" -mindepth 2 -maxdepth 2 -type f -name d8 2>/dev/null | sort -V | tail -1)"
+          if ! test -x "$D8"; then
+            MANAGER="$SDK_ROOT/cmdline-tools/16.0/bin/sdkmanager"
+            if ! test -x "$MANAGER"; then MANAGER="$(command -v sdkmanager)"; fi
+            set +o pipefail
+            yes | "$MANAGER" --sdk_root="$SDK_ROOT" "build-tools;35.0.0" >/dev/null
+            result=${PIPESTATUS[1]}
+            set -o pipefail
+            test "$result" = 0
+            D8="$SDK_ROOT/build-tools/35.0.0/d8"
+          fi
+          mkdir -p /tmp/saomd-scout-extra-dex
+          "$D8" --release --min-api 28 \
+            --lib "$SDK_ROOT/platforms/android-35/android.jar" \
+            --output /tmp/saomd-scout-extra-dex \
+            /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway.class
+          test -s /tmp/saomd-scout-extra-dex/classes.dex
+          mv /tmp/saomd-scout-extra-dex/classes.dex /tmp/saomd-scout-extra-dex/classes2.dex
+          sha256sum /tmp/saomd-scout-extra-dex/classes2.dex
+          echo "PASS: app-owned M8 class isolated in NEW classes2.dex. Original signed v0.5a classes.dex NEVER loaded, modified or uploaded."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R5-M8-SCOUT-GATEWAY-EXTRA-DEX-NO-ORIGINAL-GAME
+          path: /tmp/saomd-scout-extra-dex/classes2.dex
+          retention-days: 7
