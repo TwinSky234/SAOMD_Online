@@ -1,0 +1,35 @@
+name: R5 Scout-first registered ownership core (no charged draws)
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - 'tools/r5_registered_scout_contract.py'
+      - 'tools/r5_registered_scout_backend.py'
+      - 'tests/test_r5_registered_scout_contract.py'
+      - 'tests/test_r5_registered_scout_backend.py'
+      - 'client/r5_owned_native_append_source.js'
+      - 'tests/test_r5_owned_native_factory_runtime_mock.test.mjs'
+      - 'tests/test_r5_owned_native_factory_provenance.test.mjs'
+      - '.github/workflows/r5-scout-core-tests.yml'
+  workflow_dispatch:
+jobs:
+  mock-core:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Registered backend Scout and journal proofs (no network requests)
+        run: |
+          python -m unittest discover -s tests -p 'test_r5_registered_scout_*.py' -v
+          python -m py_compile tools/r5_registered_scout_contract.py tools/r5_registered_scout_backend.py
+      - name: Preserve native Kirito baseline while adding authenticated acquired characters
+        run: |
+          node --check client/r5_owned_native_append_source.js
+          node --test tests/test_r5_owned_native_factory_runtime_mock.test.mjs tests/test_r5_owned_native_factory_provenance.test.mjs
