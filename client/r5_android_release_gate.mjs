@@ -1,5 +1,5 @@
 /**
- * R5 PRE-RELEASE CHECKER ONLY: never signs/installs an APK or executes Frida.
+ * R5 POST-INSTALL ACCEPTANCE CHECKER ONLY: never signs/installs an APK or executes Frida.
  * A successful Node unit test is NOT an original Android runtime receipt.
  * The 6 character-facing surfaces below must EACH have an ACTUALLY OBSERVED
  * native Android UI binding; source-only view models cannot satisfy this.
@@ -20,18 +20,19 @@ const hex=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
 const blocked=(issues,provenance)=>Object.freeze({
  scope:'r5-native-android-release-assessment',
  build:R5_PINNED_ORIGINAL.build,
- readyForSigning:issues.length===0,
- readyForInstallation:false, // Installation ALWAYS needs later fresh device preflight and consent.
+ androidAcceptanceVerified:issues.length===0,
+ readyForInstallation:false, // This report NEVER authorizes any new installation.
  canOverrideUserInstallAuthorization:false,
  issues:Object.freeze(issues),provenance,
  scoutEnabled:false,chargedDrawsEnabled:false
 });
 /**
- * runtime: original instrumented release candidate's verified FULL six-route
- * source, signed file/cert and actual screen-specific Android observations.
+ * POST-INSTALL ONLY: the user's separately consented candidate's FULL six-route
+ * signed provenance and actual screen-specific Android observations.
  * Do not fill unavailable evidence with an assumption or fabricated row.
+ * This cannot be used before signing/installing to grant install permission.
  */
-export function assessR5AndroidSigningReadiness(state={},runtime={}){
+export function assessR5AndroidAcceptance(state={},runtime={}){
  const issues=[],add=(msg)=>{issues.push(msg);};
  if(!ok(state)||!ok(runtime)){
   add('complete native release state and actual Android runtime receipts required');
@@ -62,7 +63,7 @@ export function assessR5AndroidSigningReadiness(state={},runtime={}){
     runtime.signingCertificateSha256!==R5_PINNED_ORIGINAL.signingCertificateSha256)
   add('original base, ELF, prior installed ARM64 or certificate provenance mismatch');
  if(!hex(runtime.candidateArm64Sha256)||!hex(runtime.candidateBaseSha256))
-  add('new exact signed candidate BASE and ARM64 SHA256 report missing');
+  add('exact signed candidate BASE and ARM64 SHA256 report missing');
  if(runtime.actualDeviceSerial!=='127.0.0.1:5595'||runtime.installedSplitCount!==9||
     runtime.readOnlyDevicePreflightPassed!==true)
   add('fresh read-only exact emulator5595 nine-split/device hash preflight missing');
