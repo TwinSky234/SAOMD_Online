@@ -114,11 +114,16 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
     !Array.isArray(d.results)||d.results.length!==count||
     a.diamonds-d.cost!==d.balance||z.diamonds!==d.balance)
   bad('account/party/receipt/wallet changed during Scout');
- const replayed=raw.replayedIntent===true||raw.nativeDeliveryAttempted===true;
+ // Reusing the SAME journal key is harmless if the original C++ event was
+ // NEVER claimed. The Java journal persists nativeDeliveryAttempted BEFORE
+ // calling GameApi, so only an already-claimed event must suppress replay.
+ const recoveredIntent=raw.replayedIntent===true;
+ const replayed=raw.nativeDeliveryAttempted===true;
  // A new confirmation must still bind exactly the quote displayed by this
  // in-game screen. A pending old key may be recovered without reenacting it
  // after the Supabase admin changed the current banner.
- if(!replayed&&(verifiedPreview.catalogDigest!==raw.catalogDigest||
+ if(!recoveredIntent&&!replayed&&
+    (verifiedPreview.catalogDigest!==raw.catalogDigest||
     d.cost!==(count===1?verifiedPreview.singleCost:verifiedPreview.elevenCost)))
   bad('Scout confirmed stale menu price/revision');
  const allowed=new Set(originalMasterIds);
@@ -169,6 +174,6 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
   nativeOwnedPlan:ownedPlan,
   originalKiritoNativeLevelPolicy:'retain-existing-k1-level70-baseline',
   offlineDummyDriverMergeUsed:false,nativeRosterActuallyHydrated:false,
-  nativeDrawDeliveryAcknowledged:false,replayed
+  nativeDrawDeliveryAcknowledged:false,replayed,recoveredIntent
  });
 }
