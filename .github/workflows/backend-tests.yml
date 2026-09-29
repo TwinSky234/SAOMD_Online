@@ -90,6 +90,14 @@ jobs:
           node --test tests/test_r5_android_release_gate.test.mjs
           node --check client/r5_kirito_only_dummy_bootstrap_pilot.js
           node --test tests/test_r5_kirito_only_dummy_bootstrap_pilot.test.cjs
+
+          # K2 genuine original native protected starter Level, SOURCE ONLY:
+          # exact working K1 must be embedded byte-for-byte unchanged.
+          node --check client/r5_k2_native_starter_level_source.js
+          node --test tests/test_r5_k2_verified_starter_gate.test.mjs tests/test_r5_k2_native_level_mock.test.cjs
+          mkdir -p generated/r5k2
+          node tools/build_r5_k2_integrated_source.mjs --output generated/r5k2/r5_k2_native_verified_starter_candidate.js
+          node --check generated/r5k2/r5_k2_native_verified_starter_candidate.js
           node --check client/r5_native_level_query_candidate_source.js
           node --test tests/test_r5_native_level_query_candidate.test.mjs
           mkdir -p /tmp/saomd-r5-source-only
