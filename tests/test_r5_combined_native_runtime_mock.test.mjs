@@ -433,3 +433,64 @@ test('original global roster source and generated native objects remain unchange
  assert.equal(h.d.chars.get(h.kirito.addr).local,71);
  assert.equal(h.hook(0x11aa3ec),undefined);
 });
+
+test('combined Frida-native Party/Favourite preview is connected to ORIGINAL authenticated v0.5a snapshot/master mapping',()=>{
+ const h=makeHarness({extra:true,leader:11001,favourite:11001});
+ h.runProfile();h.emitAccessor();
+ const core=h.ctx.SAOMDR5CombinedSource;
+ const state=h.ctx.SAOMDR5OriginalVerifierBridge.current();
+ const party=core.previewNativePartyConfirmation({
+  kind:'explicit-native-party-confirm',epoch:state.epoch,
+  revision:state.snapshot.formationRevision,
+  slots:[{slot:1,pointerKey:h.asuna.toString(),localOwnedId:72}]
+ });
+ assert.ok(party);assert.equal(party.path,'/v1/party');
+ assert.equal(party.body.slots[0].character_id,12001);
+ assert.equal(party.expected_revision,1);
+ assert.equal(party.authorizedPutDispatched,false);
+ assert.equal(party.backendWritten,false);
+ const favourite=core.previewNativeFavouriteConfirmation({
+  kind:'explicit-native-favourite-confirm',epoch:state.epoch,
+  revision:state.snapshot.formationRevision,
+  choice:{pointerKey:h.asuna.toString(),localOwnedId:72}
+ });
+ assert.ok(favourite);assert.equal(favourite.path,'/v1/favorite');
+ assert.equal(favourite.body.character_id,12001);
+ assert.equal(core.releaseGates().nativePartyFavouriteConfirmationPlannerConnected,true);
+ assert.equal(core.releaseGates().actualPartyAndFavouriteActionCallbacks,false);
+});
+test('Frida-native confirmation rejects unowned DummyDriver candidate and locally forged catalogue ID',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const core=h.ctx.SAOMDR5CombinedSource;
+ const frame=h.ctx.SAOMDR5OriginalVerifierBridge.current();
+ assert.equal(core.previewNativePartyConfirmation({
+  kind:'explicit-native-party-confirm',epoch:frame.epoch,
+  revision:frame.snapshot.formationRevision,
+  slots:[{slot:1,pointerKey:h.asuna.toString(),localOwnedId:72}]
+ }),null);
+ assert.equal(core.previewNativeFavouriteConfirmation({
+  kind:'explicit-native-favourite-confirm',epoch:frame.epoch,
+  revision:frame.snapshot.formationRevision,
+  choice:{pointerKey:h.kirito.toString(),localOwnedId:11001}
+ }),null);
+});
+test('Frida-native Party preview expires on fresh profile verification and on native model mutation',()=>{
+ const h=makeHarness({extra:true});h.runProfile();h.emitAccessor();
+ const core=h.ctx.SAOMDR5CombinedSource;
+ const frame=h.ctx.SAOMDR5OriginalVerifierBridge.current();
+ const choice={
+  kind:'explicit-native-party-confirm',epoch:frame.epoch,
+  revision:frame.snapshot.formationRevision,
+  slots:[{slot:1,pointerKey:h.asuna.toString(),localOwnedId:72}]
+ };
+ assert.ok(core.previewNativePartyConfirmation(choice));
+ h.runProfile();
+ assert.equal(core.previewNativePartyConfirmation(choice),null);
+ h.emitAccessor(); // still cannot use an event from the previous verifier epoch
+ assert.equal(core.previewNativePartyConfirmation(choice),null);
+ const fresh=h.ctx.SAOMDR5OriginalVerifierBridge.current();
+ const current={...choice,epoch:fresh.epoch};
+ assert.ok(core.previewNativePartyConfirmation(current));
+ h.d.chars.set(h.asuna.addr,{local:72,master:99999});
+ assert.equal(core.previewNativePartyConfirmation(current),null);
+});
