@@ -77,7 +77,7 @@ globalThis.SAOMDScoutPreview = (() => {
             if (bytes >= 0 && bytes % 4 === 0 && bytes <= 4096) numbersCount = bytes / 4;
           }
         } catch (_) { /* No pointer contents are logged. */ }
-        if (live && masterLotteryId !== banner.info.id && !live.canDraw(masterLotteryId)) {
+        if (live && !live.canDraw(masterLotteryId)) {
           const meta = (globalThis.SAOMDHistoricalBannerMeta || [])
             .find(row => row.clientId === masterLotteryId);
           send({event: 'scout-preview-draw-disabled', masterLotteryId, countType,
