@@ -76,7 +76,7 @@ function log(event,detail={}){
   }catch(_){console.log('SAOMD_R5K1 '+message);}
 }
 function targetOfBl(word,at){
-  if((word&0xfc000000)!==0x94000000)return null;
+  if(((word&0xfc000000)>>>0)!==0x94000000)return null;
   let imm=word&0x03ffffff;
   if(imm&0x02000000)imm-=0x04000000;
   return at+imm*4;
