@@ -38,6 +38,7 @@ class FakeServer:
         self.fail_after_charge_once=False
         self.invalid_pool=False
         self.price=25
+        self.draws_enabled=True  # deliberately enabled mock only, live migration defaults FALSE
         self.display_name="Default Character Scout"
         self.current_pool=list(ROSTER["pool"])
 
@@ -65,9 +66,10 @@ class FakeServer:
                 scope="registered-live-scout-catalog",
                 refresh="on-every-scout-open",cachePolicy="no-store",
                 defaultBannerId=BANNER,defaultClientId=555001,
-                catalogDigest=self.catalog_digest(),
+                catalogDigest=self.catalog_digest(),drawsEnabled=self.draws_enabled,
                 banners=[dict(clientId=555001,backendBannerId=BANNER,displayOrder=0,
                    isDefault=True,mode="normal",name=self.display_name,
+                   drawsEnabled=self.draws_enabled,
                    description="Permanent personal character Scout",
                    art={"kind":"bundled-default","key":"dream_stage_default.jpg"},
                    prices=[dict(count=1,cost=price),dict(count=11,cost=11*price)],
@@ -80,6 +82,8 @@ class FakeServer:
                 return copy.deepcopy(self.charges[k])
             if payload.get("expected_catalog_digest")!=self.catalog_digest():
                 raise ScoutAcquisitionError("Scout catalogue changed; reopen before draw")
+            if not self.draws_enabled:
+                raise ScoutAcquisitionError("Registered in-game draws not enabled")
             self.post_count+=1
             count=payload["count"]
             assert count in (1,11)
@@ -129,6 +133,7 @@ class RegisteredScoutHostTests(unittest.TestCase):
         self.assertEqual(preview["bannerEntries"][0]["name"],"Default Character Scout")
         self.assertRegex(preview["catalogDigest"],r"^[0-9a-f]{64}$")
         self.assertEqual(preview["singleCost"],25)
+        self.assertTrue(preview["drawsEnabled"])
         self.assertEqual(preview["elevenCost"],275)
         self.assertFalse(preview["offlineRosterMerged"])
         self.assertFalse(preview["drawSubmitted"])
@@ -219,6 +224,36 @@ class RegisteredScoutHostTests(unittest.TestCase):
         with self.assertRaisesRegex(ScoutAcquisitionError,"unsupported game-native master"):
             self.host.preview()
         self.assertEqual(self.server.post_count,0)
+
+    def test_default_banner_visible_before_admin_enables_real_in_game_draws(self):
+        self.server.draws_enabled=False
+        before=self.host.preview()
+        self.assertEqual(before["bannerEntries"][0]["clientId"],555001)
+        self.assertFalse(before["drawsEnabled"])
+        with self.assertRaisesRegex(ScoutAcquisitionError,"rollout disabled"):
+            self.host.prepare_draw(1,confirm=True)
+        self.assertEqual(self.server.post_count,0)
+        self.assertIsNone(self.host.journal.pending(PLAYER,"127.0.0.1:5595"))
+        self.server.draws_enabled=True
+        # THIS takes effect merely by opening Scout again, NOT a new APK.
+        after=self.host.preview()
+        self.assertTrue(after["drawsEnabled"])
+        self.assertEqual(self.server.post_count,0)
+        result=self.host.prepare_draw(1,confirm=True)
+        self.assertEqual(result["afterOwnedCount"],2)
+        self.assertEqual(self.server.post_count,1)
+
+    def test_pending_same_key_survives_server_draws_disabled_after_committed_response(self):
+        self.host.preview()
+        delivered=self.host.prepare_draw(1,confirm=True)
+        self.assertEqual(self.server.post_count,1)
+        self.server.draws_enabled=False
+        readonly=self.host.preview()
+        self.assertFalse(readonly["drawsEnabled"])
+        recovered=self.host.prepare_draw(1,confirm=True)
+        self.assertTrue(recovered["replayed"])
+        self.assertEqual(recovered["requestKey"],delivered["requestKey"])
+        self.assertEqual(self.server.post_count,1)
 
     def test_server_banner_updates_on_next_in_game_preview_without_updating_apk(self):
         a=self.host.preview()
