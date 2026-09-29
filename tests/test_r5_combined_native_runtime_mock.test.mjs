@@ -6,7 +6,7 @@ import {assembleR5NativeSource} from '../tools/build_r5_integrated_source.mjs';
 const UUID='5f81231a-1111-4444-8888-822248423537';
 const CODE='SAO-0A3A7E7FB70EE041F5A9';
 const PROFILE_URL='https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api/v1/owned-profile';
-const profile=(extra=false)=>({
+const profile=(extra=false,leader=11001,favourite=11001)=>({
  version:1,build:555,scope:'registered-owned-profile',complete:true,
  player:{id:UUID,player_code:CODE,display_name:'Adventurer',rank:1,rank_exp:0,diamonds:0},
  formation_revision:1,
@@ -14,8 +14,8 @@ const profile=(extra=false)=>({
    level:1,copies:1,sprite_image:'1_kirito_11001'},
   ...(extra?[{character_id:12001,backend_owned_id:68997,name:'Asuna',rarity:4,
     level:7,copies:1,sprite_image:'asu_12001'}]:[])],
- party:[{slot:1,character_id:11001,backend_owned_id:68996}],
- favorite_character_id:11001
+ party:[{slot:1,character_id:leader,backend_owned_id:leader===11001?68996:68997}],
+ favorite_character_id:favourite
 });
 class Ptr{
  constructor(addr,d){this.addr=addr;this.d=d;}
@@ -49,7 +49,7 @@ const signatures=[
  [0x11af8d8,0x2a0003e1],[0x11af8dc,0x2a1f03e2],
  [0x11af8e0,0xaa1303e0],[0x11af8e4,0x97f9c4e8]
 ];
-function makeHarness({hasBackend=true,extra=false}={}){
+function makeHarness({hasBackend=true,extra=false,leader=11001,favourite=11001}={}){
  const d={mem:new Map(),chars:new Map(),words:new Map(),handles:[],next:0x70000000,logs:[]};
  const ptr=x=>new Ptr(x,d),base=ptr(0x10000000);
  const kirito=ptr(0x500000),asuna=ptr(0x510000);
@@ -67,7 +67,7 @@ function makeHarness({hasBackend=true,extra=false}={}){
   d.mem.set(header.addr+16,arr.add(pointers.length*8));
   return header;
  };
- const GET={implementation:null,call(){return {toString:()=>JSON.stringify(profile(extra))};}};
+ const GET={implementation:null,call(){return {toString:()=>JSON.stringify(profile(extra,leader,favourite))};}};
  const LOG={implementation:null,call(){}};
  const VERIFY={implementation:null,call(_self,me,code,secret,prior){
   if(hasBackend){
@@ -304,4 +304,51 @@ test('profile re-verification mid Member Selection scan rejects previous account
  assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
  assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
  assert.equal(h.hook(0x11aa3ec),undefined);
+});
+
+test('R5 maps starter Party1 and Favourite to ORIGINAL Kirito native local71 without creating a native save',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const formation=h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation();
+ assert.ok(formation);assert.equal(formation.formationRevision,1);
+ assert.equal(formation.ownedInventoryCount,1);
+ assert.equal(formation.party.length,1);
+ assert.equal(formation.party[0].slot,1);
+ assert.equal(formation.party[0].masterId,11001);
+ assert.equal(formation.party[0].localOwnedId,71);
+ assert.equal(formation.party[0].originalPointer.addr,h.kirito.addr);
+ assert.equal(formation.party[0].serverCharacterLevel,1);
+ assert.equal(formation.favorite.originalPointer.addr,h.kirito.addr);
+ assert.equal(formation.localNativeSaveWritten,false);
+ assert.equal(formation.nativeTownOrPartyHookInstalled,false);
+});
+test('R5 resolves later USER-chosen Asuna Party1/Favourite dynamically; Kirito stays owned and is not forced into Party',()=>{
+ const h=makeHarness({extra:true,leader:12001,favourite:12001});
+ h.runProfile();h.emitAccessor();
+ const f=h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation();
+ assert.ok(f);assert.equal(f.ownedInventoryCount,2);
+ assert.equal(f.party[0].masterId,12001);
+ assert.equal(f.party[0].localOwnedId,72);
+ assert.equal(f.party[0].originalPointer.addr,h.asuna.addr);
+ assert.equal(f.party[0].serverCharacterLevel,7);
+ assert.equal(f.favorite.originalPointer.addr,h.asuna.addr);
+ assert.equal(f.party.some(x=>x.masterId===11001),false);
+});
+test('the Favourite can be explicitly cleared and does not get silently reset to Kirito',()=>{
+ const h=makeHarness({favourite:null});h.runProfile();h.emitAccessor();
+ const f=h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation();
+ assert.ok(f);assert.equal(f.favorite,null);
+ assert.equal(f.party[0].masterId,11001);
+});
+test('missing original account verification, refreshed epoch and in-place native roster change disable Party pointer references',()=>{
+ const h=makeHarness();assert.equal(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation(),null);
+ h.runProfile();assert.equal(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation(),null);
+ h.emitAccessor();assert.ok(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation());
+ h.d.mem.set(h.begin.addr,h.asuna); // same original vector address but altered contents
+ assert.equal(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation(),null);
+ h.runProfile();assert.equal(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation(),null);
+});
+test('a reused native local-ID with a different original master cannot borrow Kirito Party/Favourite identity',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ h.d.chars.set(h.kirito.addr,{local:71,master:12001});
+ assert.equal(h.ctx.SAOMDR5CombinedSource.resolveReadOnlyFormation(),null);
 });
