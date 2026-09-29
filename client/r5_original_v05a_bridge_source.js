@@ -23,6 +23,7 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
   if(typeof Java==='undefined'||typeof Java.perform!=='function')
    throw Error('Java bridge unavailable');
   Java.perform(()=>{
+   try {
    const Profile=Java.use('org.cocos2dx.lib.SaomdStandaloneProfile');
    const Owned=Java.use('org.cocos2dx.lib.SaomdStandaloneOwnedProfile');
    const originalGET=Profile.getJson.overload('java.lang.String','java.lang.String','int');
@@ -111,6 +112,13 @@ globalThis.SAOMDR5OriginalVerifierBridge=(()=>{
    };
    armed=true;
    if(typeof log==='function')log('original-v05a-readonly-verifier-bridge-armed');
+   } catch (_) {
+     // Java.perform() may run AFTER install() returns. Its original class
+     // loader/hook errors cannot be caught by the outer K2 armBridge() call.
+     // Never emit raw Java errors: they can contain player/session data.
+     armed=false;snapshot=null;epoch++;
+     if(typeof log==='function')log('original-v05a-bridge-java-class-hooks-unavailable');
+   }
   });
  }
  function current(){
