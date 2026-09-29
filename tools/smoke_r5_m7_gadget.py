@@ -55,6 +55,14 @@ def main():
         'agent_sha256':hashlib.sha256(source.encode()).hexdigest(),
         'java_iife_sha256':hashlib.sha256(java.encode()).hexdigest(),
         'actual_gadget_init_called':True,'actual_java_bundle_evaluated':True,
+        # The raw agent's x86_64 K1 architecture guard returns BEFORE
+        # evaluating its optional Android native/Java bundle. The separate
+        # bridge_probe tests ONLY dependency evaluation in GumJS, not active
+        # original v0.5a Android hooks. Never report this as Level1 proof.
+        'java_bundle_evaluated_only_in_separate_probe':True,
+        'combined_raw_owned_optional_branch_exercised_by_linux_smoke':False,
+        'native_original_v05a_hook_exercised':False,
+        'original_arm64_game_module_loaded_in_smoke':False,
         'android_tested':False,'native_level1_verified':False,
         'full_owned_roster_implemented':False,'ready_for_user_apk_install':False
     }
