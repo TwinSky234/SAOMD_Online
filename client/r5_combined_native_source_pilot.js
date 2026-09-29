@@ -159,6 +159,37 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    return next;
   }finally{indexBusy=false;}
  }
+ /**
+  * The integrated model now connects ORIGINAL authenticated Java profile,
+  * complete actual native object identities, and the full server-owned
+  * Inventory/Party/Favourite/Character Detail representations. This model
+  * does not itself enable an unverified original Android scene renderer.
+  */
+ function readAuthenticatedScenes(){
+  try{
+   const projection=globalThis.SAOMDR5NativeSceneProjection;
+   const frame=B.current(),b=indexBundle,owner=currentIndex();
+   if(!projection||!frame||!b||!owner||
+      b.epoch!==frame.epoch||b.snapshot!==frame.snapshot||
+      owner.count!==frame.snapshot.count)return null;
+   const view=projection.buildR5NativeSceneView(frame,b.capture,B.current);
+   if(!view||view.ownedInventoryCount!==owner.count||
+      view.formationRevision!==frame.snapshot.formationRevision||
+      !originalGlobalStillMatches(b))return null;
+   return view;
+  }catch(_){return null;}
+ }
+ function readAuthenticatedCharacterDetail(choice){
+  try{
+   const view=readAuthenticatedScenes();
+   if(!view)return null;
+   const projection=globalThis.SAOMDR5NativeSceneProjection;
+   const detail=projection.resolveR5OwnedCharacterDetail(view,choice);
+   // The native owner index may have been invalidated while resolving.
+   if(!currentIndex()||!readAuthenticatedScenes())return null;
+   return detail;
+  }catch(_){return null;}
+ }
   /**
   * Build in-process Party/Favourite native references from the CURRENT
   * authenticated server snapshot. Native UI button hooks are NOT installed.
@@ -171,6 +202,9 @@ globalThis.SAOMDR5CombinedSource=(()=>{
    if(!now||!bundle||!owner||!base||now.epoch!==bundle.epoch||
       now.snapshot!==bundle.snapshot)return null;
    const snapshot=now.snapshot;
+   const scene=readAuthenticatedScenes();
+   if(!scene||scene.formationRevision!==snapshot.formationRevision||
+      scene.ownedInventoryCount!==owner.count)return null;
    if(!Array.isArray(snapshot.party)||snapshot.party.length<1||
       snapshot.party.length>3||!Array.isArray(snapshot.entries)||
       snapshot.entries.length!==owner.count)return null;
@@ -347,6 +381,8 @@ globalThis.SAOMDR5CombinedSource=(()=>{
     originalGlobalAccessorObserved:accessorHits>0,
     originalOwnedPointerIndexReady:currentIndex()!==null,
     readOnlyFormationPointerMappingReady:resolveReadOnlyFormation()!==null,
+    authenticatedNativeSceneModelReady:readAuthenticatedScenes()!==null,
+    actualCharacterDetailNativeViewHookInstalled:false,
     nativeTownOrPartyDisplayHookInstalled:false,
     unverifiedNativeCountMutationDisabled:true,
     authenticatedInventoryCountRenderingComplete:false,
@@ -358,6 +394,7 @@ globalThis.SAOMDR5CombinedSource=(()=>{
  }
  return Object.freeze({init,dispose,releaseGates,
   // Callable ONLY within the same injected process; not exposed through rpc.
+  readAuthenticatedScenes,readAuthenticatedCharacterDetail,
   resolveReadOnlyFormation});
 })();
 rpc.exports={
