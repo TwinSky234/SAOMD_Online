@@ -231,3 +231,39 @@ test('member receiver owner index is established from original accessor without 
  assert.equal(end.sub(begin).toUInt32(),8);
  assert.equal(begin.readPointer().addr,h.kirito.addr);
 });
+
+test('native global vector relocation invalidates current R5 owner index before card selection',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,true);
+ h.d.mem.set(h.header.addr,h.ptr(0x660000)); // source header changed after verification
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
+ const args=[h.ptr(0),h.fullSource(h.kirito)];
+ h.hook(0x11abc4c).callbacks.onEnter.call({
+  returnAddress:h.base.add(0x11ac6e0)
+ },args);
+ assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
+});
+test('subsequent original account verification invalidates old R5 native pointers until a fresh original getter',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,true);
+ h.runProfile(); // same-account refresh still changes the verification epoch
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
+ const args=[h.ptr(0),h.fullSource(h.kirito,h.asuna)];
+ h.hook(0x11abc4c).callbacks.onEnter.call({
+  returnAddress:h.base.add(0x11ac6e0)
+ },args);
+ assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
+ h.emitAccessor();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,true);
+});
+test('malformed original full source cannot authorize owned-only Member Selection',()=>{
+ const h=makeHarness();h.runProfile();
+ h.d.mem.set(h.begin.addr,h.ptr(0)); // null source object invalidates provenance
+ h.emitAccessor();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
+ const args=[h.ptr(0),h.fullSource(h.kirito)];
+ h.hook(0x11abc4c).callbacks.onEnter.call({
+  returnAddress:h.base.add(0x11ac6e0)
+ },args);
+ assert.equal(args[1].readPointer().addr,args[1].add(8).readPointer().addr);
+});
