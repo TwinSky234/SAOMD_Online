@@ -70,8 +70,8 @@ class RegisteredScoutBackend:
             check(type(banners) is list,"Invalid available banner collection")
             banner=next((x for x in banners if type(x) is dict and
                          x.get("id")==self.banner_id and x.get("active") is True),None)
-            check(banner is not None and integer(banner.get("cost"),0,2_147_483_647),
-                  "Personal Scout banner is unavailable")
+            check(banner is not None and banner.get("cost")==25,
+                  "Personal Scout quoted cost changed; refuse to charge")
             rates=self.request("/v1/banners/"+self.banner_id+"/rates")
             check(type(rates) is dict and rates.get("banner_id")==self.banner_id and
                   type(rates.get("items")) is list and len(rates["items"])>0,
