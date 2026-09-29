@@ -68,8 +68,11 @@ export function assessR5AndroidAcceptance(state={},runtime={}){
     runtime.readOnlyDevicePreflightPassed!==true)
   add('fresh read-only exact emulator5595 nine-split/device hash preflight missing');
  const seen=new Set();
- if(!Array.isArray(runtime.surfaces))add('real per-screen native surface observations unavailable');
- else{
+ if(!Array.isArray(runtime.surfaces)){
+  add('real per-screen native surface observations unavailable');
+  for(const name of R5_REQUIRED_GAME_SURFACES)
+   add('missing actual Android UI surface: '+name);
+ }else{
   for(const item of runtime.surfaces){
    if(!ok(item)||!R5_REQUIRED_GAME_SURFACES.includes(item.scene)||
       seen.has(item.scene)){add('unknown, duplicate or malformed original game surface evidence');continue;}
