@@ -610,3 +610,66 @@ test('exact original direct BL encodings independently resolve to accessor/copy/
  assert.equal(bl(0x11b9db4,0x11abc4c),0x97ffc7a6);
  assert.equal(0x11b9db4+4,0x11b9db8);
 });
+
+test('combined R5 real original Kirito catalogue stat reference uses the current SAME-epoch genuine owned Level1 object',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ const core=h.ctx.SAOMDR5CombinedSource;
+ const source=core.readAuthenticatedStarterStatReference();
+ assert.ok(source,'current verified Kirito must have original static stat provenance');
+ assert.equal(source.scope,'r5-owned-original-kirito-static-stat-research');
+ assert.equal(source.masterId,11001);
+ assert.equal(source.serverLevel,1);
+ assert.equal(source.backendOwnedId,68996);
+ assert.equal(source.originalNativeLocalId,71);
+ assert.equal(source.statReference.statStructs.hp.base_value,1090);
+ assert.equal(source.statReference.statStructs.attack.base_value,263);
+ assert.equal(source.statReference.statStructs.defense.base_value,211);
+ assert.equal(source.sourceStatBaseValueIsActualPlayableLevel1,false);
+ assert.equal(source.completeNativeLevelHydrationImplemented,false);
+ assert.equal(source.fullNativeStatGetterFormulaProven,false);
+ assert.equal(source.originalGlobalVectorChanged,false);
+ assert.equal(source.originalNativeSaveChanged,false);
+ assert.equal(core.releaseGates().originalKiritoStatSourceConnected,true);
+ assert.equal(core.releaseGates().actualPlayableNativeLevel1StatFormulaVerified,false);
+ assert.equal(core.releaseGates().readyForUserApkInstall,false);
+});
+test('combined R5 original Kirito reference is independent of later authentically chosen Asuna Party1 or Favourite',()=>{
+ const h=makeHarness({extra:true,leader:12001,favourite:12001});
+ h.runProfile();h.emitAccessor();
+ const core=h.ctx.SAOMDR5CombinedSource;
+ const scene=core.readAuthenticatedScenes();
+ assert.equal(scene.ownedInventoryCount,2);
+ assert.equal(scene.party[0].masterCharacterId,12001);
+ assert.equal(scene.favourite.masterCharacterId,12001);
+ const stat=core.readAuthenticatedStarterStatReference();
+ assert.ok(stat);
+ assert.equal(stat.masterId,11001);
+ assert.equal(stat.originalNativeLocalId,71);
+ assert.equal(core.readAuthenticatedScenes().party[0].masterCharacterId,12001);
+ assert.equal(h.ctx.SAOMDR5OriginalVerifierBridge.current().snapshot.formationRevision,1);
+});
+test('no original v0.5a verification, missing native index or changed original global vector blocks stat research',()=>{
+ const h=makeHarness();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.readAuthenticatedStarterStatReference(),null);
+ h.runProfile();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.readAuthenticatedStarterStatReference(),null);
+ h.emitAccessor();
+ assert.ok(h.ctx.SAOMDR5CombinedSource.readAuthenticatedStarterStatReference());
+ h.d.mem.set(h.header.addr,h.ptr(0x660000));
+ assert.equal(h.ctx.SAOMDR5CombinedSource.readAuthenticatedStarterStatReference(),null);
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().readyForUserApkInstall,false);
+});
+test('original verifier refresh during native stat view lookup never returns earlier account reference',()=>{
+ const h=makeHarness();h.runProfile();h.emitAccessor();
+ h.setMasterReadObserver(()=>{
+  h.setMasterReadObserver(null);
+  h.runProfile(); // v0.5a increments generation mid native pointer revalidation
+ });
+ const result=h.ctx.SAOMDR5CombinedSource.readAuthenticatedStarterStatReference();
+ assert.equal(result,null);
+ assert.equal(h.ctx.SAOMDR5CombinedSource.releaseGates().originalOwnedPointerIndexReady,false);
+ h.emitAccessor();
+ assert.ok(h.ctx.SAOMDR5CombinedSource.readAuthenticatedStarterStatReference());
+ h.ctx.rpc.exports.dispose();
+ assert.equal(h.ctx.SAOMDR5CombinedSource.readAuthenticatedStarterStatReference(),null);
+});
