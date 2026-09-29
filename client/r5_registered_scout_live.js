@@ -24,7 +24,7 @@ globalThis.SAOMDScoutLive=(()=>{
   const nativeEvent=new NativeFunction(base.add(0xdd8f04),'void',
    ['pointer','pointer','pointer','int','int','pointer','int']);
   const art=globalThis.SAOMDScoutArtFix?SAOMDScoutArtFix.install(base):null;
-  let ready=false,busy=false,preview=null,lastPrepared=null;
+  let ready=false,busy=false,preview=null,lastPrepared=null,disposed=false;
   const wallets=new Set([0xb1a974,0x117bb1c,0x117c9f0,0xcfe1bc,
    0xfe54bc,0x1137ee4,0x113b818]);
   function call(action,data={}){
@@ -38,10 +38,7 @@ globalThis.SAOMDScoutLive=(()=>{
    if(!valid(value))throw Error('Invalid backend-owned diamond balance');
    api.add(0x620).writeS32(value);
   }
-  function refresh(api){
-   if(busy)throw Error('Scout draw still pending; do not refresh during delivery');
-   ready=false;
-   const result=call('init');
+  function acceptPreview(api,result){
    if(result.scope!=='registered-scout-readonly-preview'||
       result.bannerId!==BANNER||result.offlineRosterMerged!==false||
       result.drawSubmitted!==false||
@@ -84,6 +81,34 @@ globalThis.SAOMDScoutLive=(()=>{
     quotedSingleCost:result.singleCost,quotedElevenCost:result.elevenCost,
     offlineRosterMerged:false,chargedDrawsSubmitted:0});
    return result;
+  }
+  function refresh(api){
+   if(busy)throw Error('Scout draw still pending; do not refresh during delivery');
+   ready=false;preview=null;
+   return acceptPreview(api,call('init'));
+  }
+  function refreshAsync(api,done){
+   if(typeof transport.requestAsync!=='function')
+    throw Error('Reviewed app-private Scout background transport not available');
+   if(busy||disposed)throw Error('Scout request in progress or disposed');
+   ready=false;preview=null;
+   try{
+    return transport.requestAsync('init',{},(err,result)=>{
+     if(disposed)return;
+     try{
+      if(err)throw Error('Readonly Scout worker unavailable');
+      const verified=acceptPreview(api,result);
+      if(typeof done==='function')done(null,verified);
+     }catch(_){
+      ready=false;preview=null;
+      send({event:'scout-r5-async-preview-incomplete',chargedDrawsSubmitted:0});
+      if(typeof done==='function')done(Error('In-game default Scout preview incomplete'));
+     }
+    });
+   }catch(_){
+    ready=false;preview=null;
+    throw Error('Default Scout background request could not be scheduled');
+   }
   }
   function nativeResultEvent(api,items,wallet,countType){
    const owner=nativeResult.parse(items);
@@ -170,8 +195,75 @@ globalThis.SAOMDScoutLive=(()=>{
     throw Error('Registered Scout needs journal/profile reconciliation');
    }finally{busy=false;}
   }
+  function runAsync(api,banner,countType,route,step,other,numbersCount,done){
+   if(typeof transport.requestAsync!=='function'||
+      typeof transport.claimNativeDelivery!=='function')
+    throw Error('Reviewed in-game atomic background Scout gateway required');
+   if(busy||disposed||!ready||!preview||banner!==CLIENT_BANNER||
+      ![1,2].includes(countType)||route!==2||step!==0||
+      other!==0||numbersCount!==0)
+    throw Error('Default Scout is not safely ready for a charged native draw');
+   const count=countType===1?1:11,quoted=preview;
+   busy=true;
+   try{
+    return transport.requestAsync('draw',{
+     bannerId:BANNER,count,catalogDigest:quoted.catalogDigest,
+     source:'original-native-character-scout-confirmed'
+    },(err,result)=>{
+     if(disposed){
+      busy=false;
+      // If draw committed before scene disposal, exact journal survives.
+      return;
+     }
+     try{
+      if(err)throw Error('Draw worker incomplete; preserve private journal');
+      const plan=prepareR5ScoutNativeDelivery(result);
+      if(plan.items.length!==count||
+         (result.recoveredIntent!==true &&
+          plan.beforeOwnedCount!==quoted.registeredOwnedCount))
+       throw Error('Authenticated owned-count drift');
+      lastPrepared=plan;
+      ready=false;preview=null;
+      if(result.replayed===true){
+       balance(api,plan.balance);
+       send({event:'scout-r5-async-previous-native-event-reconciliation-only',
+        requestKey:plan.requestKey,expectedNativeCount:plan.expectedNativeCount,
+        secondNativeEventSuppressed:true});
+       if(typeof done==='function')done(null,plan);
+       return;
+      }
+      // This same app-private Java AtomicFile claim is persisted BEFORE the
+      // native GameApi C++ result event, and returns on original Cocos GL.
+      if(transport.claimNativeDelivery(plan.requestKey)!==true){
+       send({event:'scout-r5-async-native-claim-unavailable-reconcile-only',
+        requestKey:plan.requestKey,secondNativeEventSuppressed:true});
+       if(typeof done==='function')done(null,plan);
+       return;
+      }
+      if(art)art.begin(plan.items.map(i=>i.master_data_id));
+      balance(api,plan.balance);
+      nativeResultEvent(api,plan.items,plan.balance,countType);
+      send({event:'scout-r5-async-native-result-pending-original-owned-readback',
+       requestKey:plan.requestKey,newMasterIds:plan.newMasterIds,
+       expectedNativeCount:plan.expectedNativeCount,
+       originalKiritoLevelChangeAttempted:false,
+       offline952Imported:false,chargedDrawAutomaticRetry:false});
+      if(typeof done==='function')done(null,plan);
+     }catch(_){
+      ready=false;preview=null;
+      send({event:'scout-r5-async-draw-or-native-incomplete',
+       exactSameJournalRecoveryRequired:true,
+       noAutomaticRetry:true,noOfflineImport:true});
+      if(typeof done==='function')done(Error('Scout receipt or original native delivery incomplete'));
+     }finally{busy=false;}
+    });
+   }catch(_){
+    busy=false;ready=false;preview=null;
+    throw Error('Default Scout original GL-safe background draw could not be scheduled');
+   }
+  }
   return Object.freeze({
-   refresh,run,
+   refresh,refreshAsync,run,runAsync,
    // Scoped original native banner maps are reconstructed FROM the latest
    // authenticated server catalogue each time the Scout screen opens.
    // Later name/price/pool changes only require server edits, not another APK.
@@ -195,7 +287,7 @@ globalThis.SAOMDScoutLive=(()=>{
    status(){return {ready,busy,registeredMode:true,
     pendingRequestKey:lastPrepared?lastPrepared.requestKey:null,
     nativePersistenceVerified:false};},
-   dispose(){ready=false;preview=null;if(art)art.dispose();}
+   dispose(){disposed=true;ready=false;preview=null;if(art)art.dispose();}
   });
  }
  return Object.freeze({create});
