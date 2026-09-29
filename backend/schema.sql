@@ -42,6 +42,11 @@ CREATE TABLE IF NOT EXISTS saomd.banners (
 );
 -- Step definitions are explicit; NULL preserves the normal personal Scout.
 ALTER TABLE saomd.banners ADD COLUMN IF NOT EXISTS step_rules jsonb;
+-- Default character Scout appears in read-only in-game catalogue even before
+-- first actual Android preview verification. Paid registered native draws
+-- require a separately enabled server-side feature switch (NO APK rebuild).
+ALTER TABLE saomd.banners ADD COLUMN IF NOT EXISTS
+ registered_live_draw_enabled boolean NOT NULL DEFAULT false;
 -- Historical banners are opt-in and require source-backed exact rules.
 ALTER TABLE saomd.banners ADD COLUMN IF NOT EXISTS provenance text NOT NULL DEFAULT 'personal';
 ALTER TABLE saomd.banners ADD COLUMN IF NOT EXISTS historical_source_id bigint;
