@@ -132,6 +132,8 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
      result.rarity!==owner.rarity||
      !integer(result.replace_item_id??0,0)||
      !integer(result.replace_item_amount??0,0)||
+     ((result.replace_item_id??0)===0)!==
+      ((result.replace_item_amount??0)===0)||
      (result.is_new===true&&(result.replace_item_id||result.replace_item_amount)))
    bad('unowned/newness/duplicate result differs from full backend');
   copies.set(master,prev+1);
