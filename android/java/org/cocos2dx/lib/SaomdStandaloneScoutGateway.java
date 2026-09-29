@@ -42,8 +42,101 @@ public final class SaomdStandaloneScoutGateway {
     private static final int MAX_JOURNAL_BYTES = 4 * 1024 * 1024;
     private static String previewDigest;
     private static String previewPlayerId;
+    // A strictly one-in-flight app-local HTTPS worker avoids blocking the
+    // original Cocos/GL Scout menu and draw callback. Results are transferred
+    // back only via the EXACT original Cocos2dxHelper.runOnGLThread(Runnable)
+    // ABI, independently audited in installed signed v0.5a classes.dex.
+    private static final Map<Integer,String> ASYNC_RESULTS = new HashMap<>();
+    private static final Set<Integer> IN_FLIGHT = new HashSet<>();
 
     private SaomdStandaloneScoutGateway() {}
+
+    /** A code-only single-class nested worker; NO Frida token or HTTP URL. */
+    private static final class ScoutNetworkTask implements Runnable {
+        private final Context app;
+        private final int id;
+        private final String operation;
+        private final int count;
+        private final String digest;
+        private final Runnable onOriginalGLThread;
+
+        ScoutNetworkTask(Context app, int id, String operation,
+                         int count, String digest, Runnable callback) {
+            this.app=app;this.id=id;this.operation=operation;this.count=count;
+            this.digest=digest;this.onOriginalGLThread=callback;
+        }
+        @Override public void run() {
+            String value;
+            try {
+                value="preview".equals(operation)
+                    ? preview(app):confirmedDraw(app,count,digest);
+                if(value == null || value.length() < 2 ||
+                        value.length() > MAX_JOURNAL_BYTES)
+                    throw new IllegalStateException("Scout network response exceeds bound");
+            } catch (Exception ignored) {
+                // A charged result may have committed before HTTPS returned!
+                // No automatic retry/new draw/native event here. Persisted
+                // AtomicFile journal and exact original key remain unchanged.
+                value="{\"scope\":\"r5-scout-async-unavailable\",\"noAutomaticRetry\":true}";
+            }
+            synchronized (LOCK) {
+                IN_FLIGHT.remove(id);
+                ASYNC_RESULTS.put(id,value);
+            }
+            try {
+                Class<?> original = Class.forName(
+                    "org.cocos2dx.lib.Cocos2dxHelper");
+                Method dispatch=original.getMethod("runOnGLThread",Runnable.class);
+                if(!Modifier.isPublic(dispatch.getModifiers()) ||
+                        !Modifier.isStatic(dispatch.getModifiers()) ||
+                        dispatch.getReturnType()!=Void.TYPE)
+                    throw new IllegalStateException("Original GL dispatcher ABI changed");
+                // After the original GL callback executes, Frida calls
+                // takeAsyncResult(id) exactly once. We NEVER call the
+                // original C++ Scout GameApi native callback on HTTP worker.
+                dispatch.invoke(null,onOriginalGLThread);
+            }catch(Exception ignored){
+                // Unsafe callback thread is NEVER substituted. This worker's
+                // result remains unconsumed; after process restart the
+                // durable draw journal protects wallet and ownership.
+            }
+        }
+    }
+
+    /** Nonblocking entry on the original Cocos native UI/GL thread. */
+    public static boolean submitAsync(Context context, int id, String operation,
+                                      int count, String digest,
+                                      Runnable onOriginalGLThread) throws Exception {
+        if(id < 1 || id > 0x7fffffff || onOriginalGLThread == null ||
+                (!"preview".equals(operation) && !"draw".equals(operation)) ||
+                ("draw".equals(operation) && ((count != 1 && count != 11) ||
+                   digest == null || !digest.matches("[0-9a-f]{64}"))))
+            throw new IllegalArgumentException("Invalid scoped in-game Scout async operation");
+        Context app=app(context);
+        synchronized(LOCK){
+            if(!IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty() ||
+                    !IN_FLIGHT.add(id))
+                return false;
+        }
+        try {
+            new Thread(new ScoutNetworkTask(app,id,operation,count,digest,
+                onOriginalGLThread),"SAOMD-Scout-HTTPS").start();
+            return true;
+        }catch(Exception failure){
+            synchronized(LOCK){IN_FLIGHT.remove(id);}
+            return false;
+        }
+    }
+
+    /** Original GL thread consumes its own specific worker response ONCE. */
+    public static String takeAsyncResult(int id) {
+        synchronized(LOCK){
+            String value=ASYNC_RESULTS.remove(id);
+            if(value == null)throw new IllegalStateException(
+                "No completed matching original Scout GL operation");
+            return value;
+        }
+    }
 
     private static byte[] readLimited(InputStream source, int maxBytes) throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
