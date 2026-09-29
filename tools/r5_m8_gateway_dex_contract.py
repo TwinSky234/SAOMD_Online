@@ -10,11 +10,12 @@ import struct
 import zlib
 
 EXPECTED_CLASS="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;"
+EXPECTED_WORKER="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;"
 REQUIRED_METHODS=frozenset({
     "preview", "confirmedDraw", "claimNativeDelivery",
     "acknowledgeVerifiedNativeReadback", "pendingStatus",
     "refreshOriginalV05aVerifier", "existingCredential",
-    "existingPublicReceipt"
+    "existingPublicReceipt","submitAsync","takeAsyncResult"
 })
 
 class GatewayDexError(ValueError):
@@ -63,8 +64,8 @@ def inspect_gateway_dex(data):
         tidx=u32(co+idx*32)
         if tidx>=len(typs):raise GatewayDexError("Invalid defined ART class type index")
         defs.append(typs[tidx])
-    if defs!=[EXPECTED_CLASS]:
-        raise GatewayDexError("classes2.dex must define ONLY the NEW Scout gateway; never replace original identity/profile")
+    if len(defs)!=2 or set(defs)!={EXPECTED_CLASS,EXPECTED_WORKER}:
+        raise GatewayDexError("classes2.dex may define ONLY the NEW Scout gateway and its scoped nonblocking worker; never original identity/profile")
     method_names=set()
     for idx in range(methods):
         owner,_,name_idx=struct.unpack_from("<HHI",data,mo+idx*8)
