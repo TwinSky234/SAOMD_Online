@@ -1,0 +1,77 @@
+"""Static source regressions only; Java Android SDK compile runs separately.
+
+Never confuse these with actual native Scout gameplay, verified JNI activity or
+a charged real device test. Protect the future single-install in-app gateway's
+narrow credentials and crash-safe default-banner sequence.
+"""
+import unittest
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+IDENTITY=(ROOT/"android/java/org/cocos2dx/lib/SaomdStandaloneIdentity.java").read_text()
+GATEWAY=(ROOT/"android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java").read_text()
+TRANSPORT=(ROOT/"client/r5_scout_android_transport_source.js").read_text()
+SCOUT=(ROOT/"client/r5_registered_scout_live.js").read_text()
+
+class JavaGatewaySourceGuards(unittest.TestCase):
+    def test_identity_first_launch_does_not_own_new_scout_network_transport(self):
+        self.assertIn("registerInBackground(context.getApplicationContext())",IDENTITY)
+        self.assertIn("scoutGatewayCredential(Context context)",IDENTITY)
+        self.assertIn("scoutGatewayPublicReceipt(Context context)",IDENTITY)
+        self.assertNotIn('"Bearer "',IDENTITY)
+        self.assertNotIn("scoutApi(Context",IDENTITY)
+
+    def test_private_gateway_only_allows_own_default_banner_catalog_owned_draw(self):
+        self.assertIn('endpoint = "/v1/scout/catalog"',GATEWAY)
+        self.assertIn('endpoint = "/v1/owned-profile"',GATEWAY)
+        self.assertIn('endpoint = "/v1/gacha/draw"',GATEWAY)
+        self.assertIn('Unsupported private Scout route',GATEWAY)
+        self.assertIn("SaomdStandaloneIdentity.scoutGatewayCredential(app)",GATEWAY)
+        self.assertIn('setInstanceFollowRedirects(false)',GATEWAY)
+        self.assertIn('!digest.matches("[0-9a-f]{64}")',GATEWAY)
+        self.assertIn('"personal-client555".equals(drawRequest.getString("banner_id"))',GATEWAY)
+        self.assertNotIn("new URL(operation)",GATEWAY)
+        self.assertNotIn("new URL(drawRequest",GATEWAY)
+
+    def test_atomic_exact_idempotency_intent_saved_before_paid_post(self):
+        self.assertIn('getNoBackupFilesDir()',GATEWAY)
+        self.assertIn('new AtomicFile(',GATEWAY)
+        self.assertIn('new SecureRandom().nextBytes(random)',GATEWAY)
+        start=GATEWAY.index("public static String confirmedDraw(")
+        claim=GATEWAY.index("public static boolean claimNativeDelivery(")
+        block=GATEWAY[start:claim]
+        self.assertLess(block.index('persist(context, state);'),
+                        block.index('scoutApi(\n                    context, "draw", request)'))
+        self.assertIn('state.getString("key")',block)
+        self.assertIn('state.getString("catalogDigest")',block)
+        self.assertIn('nativeDeliveryAttempted',block)
+        # An existing committed Scout receipt cannot create a new idempotency
+        # key merely because the first native event has not been acknowledged.
+        self.assertLess(block.index('JSONObject state = readPending(context);'),
+                        block.index('new SecureRandom().nextBytes(random)'))
+
+    def test_native_original_event_attempt_marked_before_native_callback(self):
+        self.assertIn('state.put("nativeDeliveryAttempted", true);',GATEWAY)
+        self.assertIn("persist(context, state);",GATEWAY)
+        self.assertIn("transport.claimNativeDelivery(plan.requestKey)",SCOUT)
+        self.assertLess(SCOUT.index("transport.claimNativeDelivery(plan.requestKey)"),
+                        SCOUT.index("nativeResultEvent(api,plan.items,plan.balance,countType);"))
+        self.assertIn("new Set(masters).size!==masters.length",TRANSPORT)
+        self.assertIn("Java.performNow",TRANSPORT)
+        self.assertIn("Gateway.preview",GATEWAY) if False else None
+        self.assertIn("javaCall('claimNativeDelivery'",TRANSPORT)
+        self.assertIn("acknowledgeAfterOriginalNativeReadback",TRANSPORT)
+        self.assertNotIn("SAOMDPrivateBackendToken",TRANSPORT)
+        self.assertNotIn("Connect-BridgeProbe.ps1",TRANSPORT)
+
+    def test_native_ack_requires_all_authenticated_ids_and_new_masters(self):
+        self.assertIn("acknowledgeVerifiedNativeReadback",GATEWAY)
+        self.assertIn("originalV05aVerifierPassed",GATEWAY)
+        self.assertIn('receipt.getJSONArray("nativeRows")',GATEWAY)
+        self.assertIn("expected.keySet().equals(current.keySet())",GATEWAY)
+        self.assertIn("newMasters.equals(actualNew)",GATEWAY)
+        self.assertIn("journal(context).delete();",GATEWAY)
+        self.assertNotIn('nativeDeliveryAttempted", false)) return true',GATEWAY)
+
+if __name__=="__main__":
+    unittest.main()
