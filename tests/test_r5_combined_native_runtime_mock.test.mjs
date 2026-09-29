@@ -599,7 +599,7 @@ test('other direct BL from original manifest 0x11B9EBC intentionally NOT scoped:
 test('exact original direct BL encodings independently resolve to accessor/copy/filter/SAME receiver addresses',()=>{
  const bl=(site,target)=>{
   const byteDelta=target-site;
-  assert.equal(byteDelta%4,0);
+  assert.ok(byteDelta%4===0,'signed ARM64 BL displacement must be 4-byte aligned');
   const words=byteDelta/4;
   assert.ok(words>=-(1<<25)&&words<(1<<25));
   return (0x94000000|(words&0x03ffffff))>>>0;
