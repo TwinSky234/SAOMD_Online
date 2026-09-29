@@ -1,10 +1,14 @@
 import copy
+import json
+from pathlib import Path
 
 import pytest
 
+from tools.flatbuffer import Decoder
+
 from tools.r5_slim_dummy_roster import (
     RosterStop, STARTER_KIRITO, catalogue_by_id,
-    slim_dummy_seed, plan_backend_owned_native_roster,
+    slim_dummy_seed, plan_backend_owned_native_roster, encode_slim_infinity_ids,
 )
 
 
@@ -134,3 +138,27 @@ def test_reject_missing_original_kirito_seed_without_fabricating_it():
             if not (x["type"] == 1 and x["object_id"] == 11001)]
     with pytest.raises(RosterStop):
         slim_dummy_seed(rows, original_masters())
+
+def test_actual_schema_flatbuffer_encoder_roundtrips_preserved_noncharacter_rows():
+    source = original_entries()
+    candidate = slim_dummy_seed(source, original_masters())[
+        "modified_decoded_infinity_used_ids_candidate"
+    ]
+    schema = json.loads(Path("fb/infinity_used_ids.schema").read_text(encoding="utf8"))
+    blob = encode_slim_infinity_ids(candidate["items"])
+    assert len(blob) == 24 + 32 * len(candidate["items"])
+    assert Decoder(blob, schema).decode() == candidate
+    assert source == original_entries()
+    assert [e["object_id"] for e in Decoder(blob, schema).decode()["items"]
+            if e["type"] == 1] == [11001]
+
+
+@pytest.mark.parametrize("item", [
+    {"id": 1, "type": 1, "object_id": 11001, "unknown": 9},
+    {"id": -1, "type": 1, "object_id": 11001},
+    {"id": 1, "type": 256, "object_id": 11001},
+    {"id": 1, "type": True, "object_id": 11001},
+])
+def test_encoder_rejects_incompatible_original_schema_rows(item):
+    with pytest.raises(RosterStop):
+        encode_slim_infinity_ids([item])
