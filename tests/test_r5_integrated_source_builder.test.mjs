@@ -1,0 +1,126 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {assembleR5NativeSource} from '../tools/build_r5_integrated_source.mjs';
+
+const UUID='5f81231a-1111-4444-8888-822248423537';
+const CODE='SAO-0A3A7E7FB70EE041F5A9';
+const OWNED_URL='https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api/v1/owned-profile';
+const owned=()=>({
+ version:1,build:555,scope:'registered-owned-profile',complete:true,
+ player:{id:UUID,player_code:CODE,display_name:'Adventurer',rank:1,rank_exp:0,diamonds:0},
+ formation_revision:1,
+ inventory:[{character_id:11001,backend_owned_id:68996,name:'Kirito',rarity:1,
+  level:1,copies:1,sprite_image:'1_kirito_11001'}],
+ party:[{slot:1,character_id:11001,backend_owned_id:68996}],
+ favorite_character_id:11001
+});
+
+function makeBridgeHarness(options={}){
+ const artifact=assembleR5NativeSource(),trace=[],originalCalls=[];
+ let profile=options.profile||owned();
+ const handler=(fn)=>({implementation:null,
+  call:function(self,...args){originalCalls.push(fn.name);return fn.apply(self,args);}});
+ const get=handler(function getJson(){return {toString:()=>JSON.stringify(profile)};});
+ const log=handler(function log(){});
+ const check=handler(function readOnly(me,code,secret,prior){
+  const response=get.implementation.call(this,options.wrongURL?'bad-url':OWNED_URL,secret,131072);
+  assert.ok(response);
+  if(!options.skipSuccess){
+   log.implementation.call(this,'v0.5a owned-profile-verified inventoryCount=1 partyCount=1 native-save-unchanged');
+  }
+ });
+ const ctx={
+   rpc:{exports:{}},
+   Memory:{allocUtf8String:x=>x},
+   console:{log:(s)=>trace.push(String(s))},
+   Java:{perform:fn=>fn(),use(name){
+    if(name==='java.lang.Thread')return {currentThread:()=>({getId:()=>({toString:()=> '111'})})};
+    if(name==='org.cocos2dx.lib.SaomdStandaloneProfile')
+     return {getJson:{overload:()=>get}};
+    if(name==='org.cocos2dx.lib.SaomdStandaloneOwnedProfile')
+     return {readOnly:{overload:()=>check},log:{overload:()=>log}};
+    throw Error('unrecognized Java class '+name);
+   }}
+ };
+ vm.runInNewContext(artifact.bundle,ctx,{filename:'R5-source-only.js'});
+ const bridge=ctx.SAOMDR5OriginalVerifierBridge;
+ bridge.install(()=>trace.push('invalidated'),(event)=>trace.push(event));
+ return {
+  bridge,trace,originalCalls,
+  run:(secret='private-token')=>check.implementation.call({},{
+   getString:key=>key==='id'?UUID:''
+  },CODE,secret,1),
+  setProfile:v=>{profile=v;}
+ };
+}
+
+test('R5 assembled deterministic source is syntactically valid and release-blocked',()=>{
+ const a=assembleR5NativeSource(),b=assembleR5NativeSource();
+ assert.equal(a.sha256,b.sha256);
+ assert.equal(a.bundle,b.bundle);
+ assert.equal(a.components.length,4);
+ new vm.Script(a.bundle);
+ assert.equal(a.signed,false);assert.equal(a.installed,false);
+ assert.equal(a.nativeAllScreensVerified,false);
+ assert.match(a.bundle,/actualNativeUiCoverageVerified:false/);
+ assert.match(a.bundle,/server level|authoritativeLevel/i);
+});
+test('source bundle has ONE validator, correctly ordered before the original Java bridge',()=>{
+ const {bundle}=assembleR5NativeSource();
+ assert.equal((bundle.match(/function validateR5Snapshot\(/g)||[]).length,1);
+ assert.ok(bundle.indexOf('function validateR5Snapshot')<
+   bundle.indexOf('SAOMDR5OriginalVerifierBridge='));
+ assert.ok(bundle.indexOf('SAOMDR5OriginalNativeReader=')<
+   bundle.indexOf('SAOMDR5CombinedSource='));
+});
+test('combined receiver reads true master through native readMaster(+0x18), not local+0x10',()=>{
+ const {bundle}=assembleR5NativeSource();
+ assert.match(bundle,/readMaster\(original\.add\(0x18\)\)/);
+ assert.match(bundle,/localOwnedId=original\.add\(0x10\)\.readS32\(\)/);
+ assert.match(bundle,/Number\(originalMaster\(object\.add\(0x18\)\)\)/);
+ assert.doesNotMatch(bundle,/master\s*:\s*p\.add\(0x10\)/);
+});
+test('Frida original Java wrapper calls original verifier and validates Kirito once on SAME thread',()=>{
+ const h=makeBridgeHarness();
+ assert.equal(h.bridge.current(),null);
+ h.run();
+ const current=h.bridge.current();
+ assert.ok(current);assert.equal(current.snapshot.count,1);
+ assert.equal(current.snapshot.entries[0].masterId,11001);
+ assert.equal(current.snapshot.entries[0].authoritativeLevel,1);
+ assert.equal(current.snapshot.party[0].masterId,11001);
+ assert.ok(h.originalCalls.includes('getJson'));
+ assert.ok(h.originalCalls.includes('readOnly'));
+ assert.ok(h.originalCalls.includes('log'));
+ assert.equal(JSON.stringify(current).includes('private-token'),false);
+});
+test('missing original success log cannot be treated as authenticated UI-ready state',()=>{
+ const h=makeBridgeHarness({skipSuccess:true});
+ h.run();
+ assert.equal(h.bridge.current(),null);
+ assert.ok(h.trace.includes('owned-snapshot-blocked'));
+});
+test('wrong ORIGINAL native URL cannot be substituted with an unverified unrelated JSON response',()=>{
+ const h=makeBridgeHarness({wrongURL:true});
+ h.run();assert.equal(h.bridge.current(),null);
+});
+test('failed verifier refresh invalidates previously accepted owned list, never uses stale Kirito fallback',()=>{
+ const h=makeBridgeHarness();
+ h.run();assert.equal(h.bridge.current().snapshot.count,1);
+ h.setProfile({...owned(),inventory:[]});
+ h.run();assert.equal(h.bridge.current(),null);
+});
+test('runtime exposes no installed/live native UI readiness and no network method outside ORIGINAL verifier',()=>{
+ const h=makeBridgeHarness();
+ const artifact=assembleR5NativeSource();
+ assert.equal(h.bridge.armed,true);
+ assert.equal(h.bridge.current(),null);
+ const ctx={rpc:{exports:{}},Memory:{allocUtf8String:x=>x}};
+ vm.runInNewContext(artifact.bundle,ctx);
+ const release=ctx.SAOMDR5CombinedSource.releaseGates();
+ assert.equal(release.readyForUserApkInstall,false);
+ assert.equal(release.actualPartyAndFavouriteActionCallbacks,false);
+ assert.equal(release.nativeLevelAcrossAllScenesVerified,false);
+ assert.equal(release.signedOrInstalled,false);
+});
