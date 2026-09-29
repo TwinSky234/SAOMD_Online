@@ -1,5 +1,18 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — EXACT M6 APK FAILURE CONFIRMED; COMPLETE OWNED-ROSTER INSTALLER NOT READY (2026-09-30 SGT)
+
+User supplied before-arm64.apk and after-arm64.apk and explicitly requires a complete installable result: one original starter Kirito at native Level1 initially, then exactly the authenticated account-owned roster. Do not offer the M7 singleton source correction as fulfilling that complete requirement.
+
+Read-only APK comparison PASS: before SHA af6a24925b07c5b9f96c2b15cf68b87bddb06333576176c3015ca329762f5413; after SHA 29de567dca024090f6abf9c424f60ba5a6b541a7ec5cc8f6ea67bbdcb17a6db3. AndroidManifest, original libcocos2dcpp, Gadget and Gadget config are byte-identical; the only changed non-signature member is libsaomd_boot.js.so. Both signer cert fingerprints match 1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953. Embedded Gadget version is 17.18.0.
+
+**Actual M6 script selects /node_modules/@frida/base64-js/index.js as the executable; /entry.mjs is skipped.** Exact uploaded M6 script bytes reproduced absent K1 init on Linux Gadget17.18.0. Official Frida17.18.0 QJS loader source confirms first-.js selection. Corrected M7 raw source AND bundled Java evaluation pass real Linux Gadget17.18.0 smoke. This establishes the source/bootstrap packaging failure, not native Android gameplay acceptance. See docs/R5_M7_UPLOADED_APK_COMPARISON.json.
+
+Both GitHub CI runs for source commit147c4c1 passed: isolated loader36611694165 and complete backend/converter36611694287. These do NOT verify Android Level1 or full N-owned native hydration. The singleton gate still rejects >1 owners/progressed accounts; native multi-character registration/identity/Party/progression reconciliation remains unfinished. No complete installer exists yet, and no APK was signed, installed or rolled back in this turn. Current confirmed installed build remains M6 on5595. Uploaded original files are preserved unchanged. Do not ask the user to upload them again.
+
+---
+
+
 ## CURRENT — M7 SOURCE LOADER BUG REPRODUCED AND FIXED; ANDROID STILL M6 (2026-09-30 SGT)
 
 User reiterated the real goal: original Kirito11001 Level1 for new accounts and ONLY backend-owned characters, never the offline dummy roster. Read `docs/R5_M7_LOADER_ROOT_CAUSE_AND_NEXT_GATE.md` before any next action.
