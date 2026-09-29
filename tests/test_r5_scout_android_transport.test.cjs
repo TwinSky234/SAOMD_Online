@@ -94,7 +94,7 @@ function make(){
   registerClass(spec){
    called.push('registerClass');
    assert.equal(spec.name,'org.cocos2dx.lib.SaomdR5ScoutAsyncReceiver');
-   assert.equal(spec.methods.run instanceof Function,true);
+   assert.equal(typeof spec.methods.run,'function');
    return {$new(){
     const receiver={scoutRequestId:{value:0}};
     receiver.run=()=>spec.methods.run.call(receiver);
