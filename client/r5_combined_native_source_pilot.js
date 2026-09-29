@@ -208,9 +208,12 @@ globalThis.SAOMDR5CombinedSource=(()=>{
      provider.planR5NativePartyConfirmation(frame,bundle.capture,event,getter):
      kind==='favourite'?
      provider.planR5NativeFavouriteConfirmation(frame,bundle.capture,event,getter):null;
-   if(!plan||!originalGlobalStillMatches(bundle)||
-      !getter()||getter().epoch!==frame.epoch||
-      getter().snapshot!==frame.snapshot)return null;
+   // Take ONE post-translation original verifier snapshot; do not compare
+   // three different reads during an overlapping account refresh.
+   const after=B.current();
+   if(!plan||!after||after.epoch!==frame.epoch||
+      after.snapshot!==frame.snapshot||
+      !originalGlobalStillMatches(bundle))return null;
    return plan;
   }catch(_){return null;}
  }
