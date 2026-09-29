@@ -114,3 +114,16 @@ test('real original Kirito11001 stat source hash and gameplay HP/ATK/DEF proof a
  assert.ok(verdict.issues.some(x=>x.includes('HP ATK DEF')));
  assert.equal(verdict.readyForInstallation,false);
 });
+
+test('pinned original Scout factory may append an authenticated UserCharacter; arbitrary vector surgery remains blocked',()=>{
+ const s=state(),r=runtime();
+ s.noOriginalGlobalVectorMutation=false;
+ s.originalGlobalVectorOnlyMutatedViaPinnedNativeFactory=true;
+ let result=assess(s,r);
+ assert.equal(result.androidAcceptanceVerified,true);
+ assert.equal(result.readyForInstallation,false);
+ s.originalGlobalVectorOnlyMutatedViaPinnedNativeFactory=false;
+ result=assess(s,r);
+ assert.equal(result.androidAcceptanceVerified,false);
+ assert.ok(result.issues.some(x=>x.includes('safe native vector lifecycle')));
+});
