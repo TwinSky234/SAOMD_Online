@@ -109,9 +109,9 @@ export function assembleM8ScoutRawSource(javaIife){
  source=source.replace(status,`  k1:original.status(),owned:addon?addon.status():null,
   scout:globalThis.SAOMDM8ScoutInstaller?
    globalThis.SAOMDM8ScoutInstaller.status():null,`);
- const dispose=`   try{if(addon)addon.dispose();}finally{original.dispose();}`;
+ const dispose=`  try{if(addon)addon.dispose();}finally{original.dispose();}`;
  if(!source.includes(dispose))throw Error('R5 original guarded disposal signature drift');
- source=source.replace(dispose,`   try{
+ source=source.replace(dispose,`  try{
     if(globalThis.SAOMDM8ScoutInstaller)
      globalThis.SAOMDM8ScoutInstaller.dispose();
    }finally{try{if(addon)addon.dispose();}finally{original.dispose();}}`);
