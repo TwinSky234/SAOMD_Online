@@ -325,6 +325,8 @@ globalThis.SAOMDR5CombinedSource=(()=>{
     scopedNativeSourceAttached:base!==null,
     originalGlobalAccessorObserved:accessorHits>0,
     originalOwnedPointerIndexReady:currentIndex()!==null,
+    readOnlyFormationPointerMappingReady:resolveReadOnlyFormation()!==null,
+    nativeTownOrPartyDisplayHookInstalled:false,
     unverifiedNativeCountMutationDisabled:true,
     authenticatedInventoryCountRenderingComplete:false,
     completeNativeInventoryScreens:false,
