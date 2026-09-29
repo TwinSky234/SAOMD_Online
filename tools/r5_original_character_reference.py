@@ -140,6 +140,8 @@ def main(argv=None):
     p.add_argument("--decoded", type=Path, default=Path("decoded/character.json"))
     p.add_argument("--manifest", type=Path, default=Path("decoded/manifest.json"))
     p.add_argument("--output-json", required=True, type=Path)
+    p.add_argument("--expected-reference", type=Path,
+                   help="Optional previous GREEN-CI original source attestation for change detection")
     args = p.parse_args(argv)
     if args.output_json.suffix != ".json" or args.output_json.exists():
         raise OriginalCatalogueStop("output must be a NEW .json file: no overwrite")
@@ -152,6 +154,21 @@ def main(argv=None):
     manifest = json.loads(args.manifest.read_text(encoding="utf8"))
     result = inspect_kirito(decoded=decoded, manifest=manifest,
                             original_sha256=binary_hash, schema=schema)
+    if args.expected_reference is not None:
+        if not args.expected_reference.is_file() or (
+            args.expected_reference.stat().st_size > MAX_JSON_BYTES
+        ):
+            raise OriginalCatalogueStop("missing/oversized prior original attestation")
+        previous = json.loads(args.expected_reference.read_text(encoding="utf8"))
+        if not isinstance(previous, dict):
+            raise OriginalCatalogueStop("prior original attestation is not an object")
+        # Prior CI link is a documentary field, never part of the asset bytes.
+        previous.pop("provenance_github_ci_run", None)
+        previous.pop("provenance_verified_decoded_asset_only", None)
+        if previous != result:
+            raise OriginalCatalogueStop(
+                "original character.bin/schema/stat reference drifted from pinned GREEN CI"
+            )
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     with args.output_json.open("x", encoding="utf8") as target:
         json.dump(result, target, indent=2, ensure_ascii=False, allow_nan=False)
