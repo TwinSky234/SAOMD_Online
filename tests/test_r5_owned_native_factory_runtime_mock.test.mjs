@@ -22,6 +22,8 @@ function model(){
   [0xe25044,0xc83084],[0xe250d8,0xc6f510],[0xe250e4,0xc70dd4]
  ])wordMap.set(at,bl(at,target));
  const HEADER=BASE+0x3200000,DATA=BASE+0x3300000,ONE=BASE+0x3100000;
+ const HEADER2=BASE+0x3240000,DATA2=BASE+0x3340000,ONE2=BASE+0x3140000;
+ const allowedHeaders=new Set([HEADER,HEADER2]);
  const SCOUT_VTABLE=BASE+0x21dce98,DUMMY_VTABLE=BASE+0x21dc850;
  const SETTER=BASE+0x1777000,MAP=BASE+0x4100000;
  let nextChar=BASE+0x3110000,nextAlloc=BASE+0x4600000,nativeWrites=0;
@@ -35,6 +37,7 @@ function model(){
  bytes.set(ONE+0x68,[1,2,3,4,0,0,0,0]);
  class P{
   constructor(n){this.n=n;}
+  toString(){return '0x'+this.n.toString(16);}
   add(n){return new P(this.n+n);}
   sub(x){return new P(this.n-x.n);}
   equals(x){return x instanceof P&&this.n===x.n;}
@@ -103,12 +106,13 @@ function model(){
      row.level=body.level;nativeWrites++;
     };
     case 0xc83084:return (header,holder)=>{
-     assert.equal(header.n,HEADER);
-     const count=(ptrs.get(HEADER+8)-DATA)/8;
+     assert.ok(allowedHeaders.has(header.n),'original GameApi header scope');
+     const baseData=ptrs.get(header.n);
+     const count=(ptrs.get(header.n+8)-baseData)/8;
      const candidate=ptrs.get(holder.n);
      assert.ok(characters.has(candidate),'append original constructed character');
-     ptrs.set(DATA+count*8,candidate);
-     ptrs.set(HEADER+8,DATA+(count+1)*8);
+     ptrs.set(baseData+count*8,candidate);
+     ptrs.set(header.n+8,baseData+(count+1)*8);
      nativeWrites++;
     };
     default:
@@ -129,24 +133,40 @@ function model(){
  };
  env.globalThis=env;
  const context=vm.createContext(env);
- vm.runInContext('let base=ptr('+BASE+'); let lastComplete={exactOriginalSourceShape:true,starter:1};',context);
+ vm.runInContext('let base=ptr('+BASE+'); let lastComplete={run:1,exactOriginalSourceShape:true,starter:1};',context);
  vm.runInContext(SOURCE,context);
  const addon=env.SAOMDR5OwnedNativeHydrator;
  addon.armNative();addon.armBridge();
- function visitOriginalGetter(siteRva=0x11ac684){
+ function visitOriginalGetter(siteRva=0x11ac684,whichHeader=HEADER){
   assert.ok([0xe91590,0x11b4c40,0x11ac684].includes(siteRva));
+  assert.ok(allowedHeaders.has(whichHeader));
   const h=hooks.get(BASE+0xdda7f0);
   assert.ok(h,'original getter observer attached');
   const state={returnAddress:ptr(BASE+siteRva+4)};
   h.onEnter.call(state);
-  h.onLeave.call(state,ptr(HEADER));
+  h.onLeave.call(state,ptr(whichHeader));
  }
  const visitMemberSelection=()=>visitOriginalGetter(0x11ac684);
- const roster=()=>Array.from({length:(ptrs.get(HEADER+8)-DATA)/8},(_,i)=>{
-  const address=ptrs.get(DATA+i*8);
-  return {address,...characters.get(address)};
- });
- return {bridge,addon,roster,visitMemberSelection,visitOriginalGetter,events,characters,ptrs,
+ const roster=(whichHeader=HEADER)=>{
+  const baseData=ptrs.get(whichHeader);
+  return Array.from({length:(ptrs.get(whichHeader+8)-baseData)/8},(_,i)=>{
+   const address=ptrs.get(baseData+i*8);
+   return {address,...characters.get(address)};
+  });
+ };
+ function simulateSecondOriginalDummyDriverPass(){
+  // A separate original GameApi, still in the SAME process/verified epoch,
+  // generates Kirito local1/Level70 from its own second 954-row K1 pass.
+  ptrs.set(HEADER2,DATA2);ptrs.set(HEADER2+8,DATA2+8);
+  ptrs.set(DATA2,ONE2);ptrs.set(ONE2,DUMMY_VTABLE);
+  characters.set(ONE2,{localId:1,masterId:STARTER,level:70,
+   owner:[1,2,3,4,0,0,0,0],vtable:DUMMY_VTABLE});
+  bytes.set(ONE2+0x68,[1,2,3,4,0,0,0,0]);
+  vm.runInContext('lastComplete={...lastComplete,run:lastComplete.run+1};',context);
+  return HEADER2;
+ }
+ return {bridge,addon,roster,visitMemberSelection,visitOriginalGetter,
+  simulateSecondOriginalDummyDriverPass,events,characters,ptrs,
   setNativeLevel(id,level){
    for(const row of characters.values())if(row.localId===id)row.level=level;
   },
@@ -222,4 +242,34 @@ test('native mock: if backend profile is not yet verified, early original getter
  m.visitOriginalGetter(0x11b4c40);
  assert.equal(m.roster()[0].level,1);
  assert.equal(m.addon.status().lastSyncCaller,'0x11b4c40');
+});
+
+test('native mock: second real K1 bootstrap in same process produces a separate owned-only native vector',()=>{
+ const m=model(),s=profile();
+ m.bridge.publish(s);m.visitOriginalGetter(0xe91590);
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
+  [[1,11001,1],[9,12001,7]]);
+ const writesBefore=m.writes;
+ const secondHeader=m.simulateSecondOriginalDummyDriverPass();
+ assert.deepEqual(m.roster(secondHeader).map(r=>[r.localId,r.masterId,r.level]),
+  [[1,11001,70]]);
+ m.visitOriginalGetter(0xe91590,secondHeader);
+ assert.deepEqual(m.roster(secondHeader).map(r=>[r.localId,r.masterId,r.level]),
+  [[1,11001,1],[9,12001,7]]);
+ assert.equal(m.addon.status().verifiedNativeVectorCount,2);
+ const writesAfter=m.writes;
+ assert.ok(writesAfter>writesBefore);
+ m.visitOriginalGetter(0x11ac684,secondHeader);
+ assert.equal(m.writes,writesAfter,'same verified K1 generation must not inject twice');
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
+  [[1,11001,1],[9,12001,7]],'first GameApi remains intact');
+});
+test('native mock: already progressed Kirito in older GameApi is never mistaken for a new K1 bootstrap',()=>{
+ const m=model();m.bridge.publish(profile());m.visitMemberSelection();
+ m.setNativeLevel(1,3);
+ const prior=m.writes;
+ m.bridge.publish({...profile(),formationRevision:5});
+ m.visitOriginalGetter(0x11ac684);
+ assert.equal(m.roster()[0].level,3);
+ assert.equal(m.writes,prior);
 });
