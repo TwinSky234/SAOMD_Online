@@ -85,15 +85,30 @@ globalThis.SAOMDScoutLive=(()=>{
     throw Error('Unsupported/locked original registered character Scout action');
    const count=countType===1?1:11;
    busy=true;
-   let plan=null;
+   let plan=null,drawRequested=false;
    try{
+    drawRequested=true;
     const result=call('draw',{bannerId:BANNER,count,
       source:'original-native-character-scout-confirmed'});
     plan=prepareR5ScoutNativeDelivery(result);
     if(plan.items.length!==count||
-       plan.beforeOwnedCount!==preview.registeredOwnedCount)
+       (result.replayed!==true&&
+        plan.beforeOwnedCount!==preview.registeredOwnedCount))
       throw Error('Registered Scout preview and draw owner count disagree');
     lastPrepared=plan;
+    if(result.replayed===true){
+     // A previously charged request may ALREADY have animated or appended
+     // original native characters before host interruption. Never replay a
+     // native event blindly: recover the same durable request via authenticated
+     // original GameApi readback first, then explicitly reconcile as needed.
+     balance(api,plan.balance);
+     ready=false;preview=null;
+     send({event:'scout-r5-replayed-request-awaits-native-reconciliation',
+      requestKey:plan.requestKey,expectedNativeCount:plan.expectedNativeCount,
+      newMasterIds:plan.newMasterIds,additionalDrawSubmitted:false,
+      nativeAnimationReplayed:false});
+     return plan;
+    }
     if(art)art.begin(plan.items.map(i=>i.master_data_id));
     balance(api,plan.balance);
     nativeResultEvent(api,plan.items,plan.balance,countType);
@@ -108,7 +123,7 @@ globalThis.SAOMDScoutLive=(()=>{
     return plan;
    }catch(_){
     send({event:'scout-r5-draw-or-native-delivery-incomplete',
-     drawMayBeDurablyCommitted:!!lastPrepared,
+     drawMayBeDurablyCommitted:drawRequested,
      sameRequestKeyMustBeRecovered:true,automaticRetry:false});
     // Do NOT revert wallet or submit another draw on a native/UI failure.
     throw Error('Registered Scout needs journal/profile reconciliation');
