@@ -36,7 +36,8 @@ import java.util.Set;
 public final class SaomdStandaloneScoutGateway {
     private static final String FILE = "saomd-registered-scout-pending-v1.json";
     private static final Object LOCK = new Object();
-    private static final int MAX_JOURNAL_BYTES = 1024 * 1024;
+    // Pre/post registered snapshots may each approach the bounded 1 MiB GET cap.
+    private static final int MAX_JOURNAL_BYTES = 4 * 1024 * 1024;
     private static String previewDigest;
     private static String previewPlayerId;
 
@@ -274,6 +275,7 @@ public final class SaomdStandaloneScoutGateway {
             return new JSONObject()
                 .put("scope", "r5-in-game-scout-prepared-pending-native-readback")
                 .put("requestKey", state.getString("key"))
+                .put("catalogDigest", state.getString("catalogDigest"))
                 .put("before", state.getJSONObject("before"))
                 .put("draw", state.getJSONObject("draw"))
                 .put("after", after).put("replayedIntent", reused)
