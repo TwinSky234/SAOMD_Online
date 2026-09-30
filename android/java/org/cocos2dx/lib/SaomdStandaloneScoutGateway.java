@@ -142,6 +142,17 @@ public final class SaomdStandaloneScoutGateway {
         }
     }
 
+    /** Dedicated read-only original v0.5a verifier probe; no draw/journal write. */
+    private static final class OriginalVerifierProbeTask implements Runnable {
+        private final Context app;
+        OriginalVerifierProbeTask(Context app) { this.app=app; }
+        @Override public void run() {
+            try { refreshOriginalV05aVerifier(app); }
+            catch (Exception ignored) {}
+            finally { ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.set(false); }
+        }
+    }
+
     private static Context processApp() throws Exception {
         Class<?> activityThread=Class.forName("android.app.ActivityThread");
         Method current=activityThread.getMethod("currentApplication");
@@ -570,13 +581,8 @@ public final class SaomdStandaloneScoutGateway {
         if(!ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.compareAndSet(false,true))
             return false;
         try {
-            new Thread(new Runnable() {
-                @Override public void run() {
-                    try { refreshOriginalV05aVerifier(app); }
-                    catch (Exception ignored) {}
-                    finally { ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.set(false); }
-                }
-            },"SAOMD-Original-v05a-Probe").start();
+            new Thread(new OriginalVerifierProbeTask(app),
+                "SAOMD-Original-v05a-Probe").start();
             return true;
         } catch (Exception failure) {
             ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.set(false);
