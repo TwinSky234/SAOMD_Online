@@ -1,5 +1,21 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — R4.5 MANUAL RECOVERY WRAPPER FIXED AGAIN; PRIOR ARGUMENTLIST FAILURE WAS PRE-MUTATION (2026-10-01 SGT)
+
+The first manual-session recovery archive still accidentally contained the old PowerShell helper signature `RunAdb([string[]]$Args,...)` and `Start-Process -ArgumentList $Args`. On Windows PowerShell, `$args` is an automatic variable (case-insensitive), so the read-only preflight failed with an invalid/null `ArgumentList` before any recovery attempt marker or PackageManager session was created.
+
+A corrected ArgFix2 wrapper has now been rebuilt and post-package inspected. It:
+- uses `$AdbArgs`, never `$Args`;
+- uses named parameters at every RunAdb call site;
+- invokes adb via the PowerShell call operator with splatting instead of `Start-Process -ArgumentList`;
+- temporarily lowers `ErrorActionPreference` only around native adb execution so normal adb stderr cannot become a terminating `NativeCommandError`;
+- still captures stdout/stderr separately and preserves `$LASTEXITCODE`;
+- keeps the same exact signed R4.5 ARM64 APK SHA256 `86bf0699bbb5d8e2f130c2dc89ecc99f996554fbcbf8f97a97e8c0a80c87b267`;
+- keeps the same Dream Stage JPEG SHA256 `190c0bd538c4072d7954637730f81b65ed4d830e09fee7e277d1d72d6f3f3f71`.
+
+The installed game state remains the verified R4.4 ARM64 until the corrected manual PackageManager session recovery is explicitly completed. Do not rerun either the original R4.5 installer or the first broken recovery wrapper.
+
+
 ## CURRENT — R4.5 MANUAL-SESSION RECOVERY WRAPPER FIXED BEFORE SESSION CREATION (2026-10-01 SGT)
 
 The first manual-session recovery wrapper stopped during its read-only preflight with:
