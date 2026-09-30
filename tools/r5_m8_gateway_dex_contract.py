@@ -22,7 +22,7 @@ REQUIRED_METHODS=frozenset({
     "claimNativeDeliveryFromNative",
     "acknowledgeVerifiedNativeReadbackFromNative",
     "refreshOriginalVerifierAsyncFromNative",
-    "originalVerifierProofEpochFromNative"
+    "authenticatedOwnedProofEpochFromNative"
 })
 
 class GatewayDexError(ValueError):
