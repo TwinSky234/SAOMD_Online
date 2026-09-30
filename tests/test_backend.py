@@ -67,6 +67,8 @@ def test_registered_default_scout_updates_inside_game_and_stale_menu_never_charg
                     VALUES('personal-client555','Default Character Scout',25,'Default test','personal')""")
         db.execute("""INSERT INTO saomd.banner_pool(banner_id,character_id,weight)
                     VALUES('personal-client555',12001,1)""")
+        db.execute("""INSERT INTO saomd.registered_scout_rollout(player_id,enabled,max_count)
+                    VALUES(%s,false,1)""",(player['player_id'],))
     first=client.get('/v1/scout/catalog')
     assert first.status_code==200,first.text
     catalog=first.json()
@@ -99,6 +101,9 @@ def test_registered_default_scout_updates_inside_game_and_stale_menu_never_charg
                     SET name='Updated Default Scout',cost=20,
                         registered_live_draw_enabled=true
                     WHERE id='personal-client555'""")
+        db.execute("""UPDATE saomd.registered_scout_rollout
+                    SET enabled=true,max_count=1,updated_at=now()
+                    WHERE player_id=%s""",(player['player_id'],))
         db.execute("""UPDATE saomd.banner_pool SET weight=5
                     WHERE banner_id='personal-client555' AND character_id=12001""")
     refreshed=client.get('/v1/scout/catalog')
@@ -106,6 +111,7 @@ def test_registered_default_scout_updates_inside_game_and_stale_menu_never_charg
     latest=refreshed.json()
     assert latest['catalogDigest']!=digest
     assert latest['drawsEnabled'] is True
+    assert latest['pilotMaxCount']==1
     assert latest['banners'][0]['drawsEnabled'] is True
     assert latest['banners'][0]['name']=='Updated Default Scout'
     assert latest['banners'][0]['prices']==[{'count':1,'cost':20},{'count':11,'cost':220}]
@@ -120,6 +126,14 @@ def test_registered_default_scout_updates_inside_game_and_stale_menu_never_charg
     assert client.get('/v1/me').json()['diamonds']==500
     assert client.get('/v1/gacha/history').json()==[]
     assert len(client.get('/v1/inventory').json())==1
+    # First live rollout is single-only even though the original 11x button
+    # remains visible for later M8-R6 validation. Server rejects it pre-write.
+    eleven=dict(body,count=11,request_key='scout-pilot-eleven-blocked',
+                expected_catalog_digest=latest['catalogDigest'])
+    blocked=client.post('/v1/gacha/draw',json=eleven)
+    assert blocked.status_code==409,blocked.text
+    assert client.get('/v1/me').json()['diamonds']==500
+    assert client.get('/v1/gacha/history').json()==[]
     # Explicitly confirmed current quote commits ONCE, returns exact receipt.
     current=dict(body,request_key='scout-new-quote-001',
                  expected_catalog_digest=latest['catalogDigest'])
