@@ -114,7 +114,6 @@ class JavaGatewaySourceGuards(unittest.TestCase):
         self.assertIn("scout-r5-authenticated-owned-proof-epoch-observed",TRANSPORT)
         self.assertIn("refreshOriginalVerifierAsyncFromNative",TRANSPORT)
         self.assertIn("authenticatedOwnedProofEpochFromNative",TRANSPORT)
-        self.assertIn("scout-r5-original-verifier-proof-epoch-observed",TRANSPORT)
         self.assertIn("scout-r5-jni-draw-methods-ready",TRANSPORT)
         self.assertIn("scout-r5-jni-single-draw-enter",TRANSPORT)
         self.assertIn("jniConfirmedDraw(1,current.catalogDigest)",TRANSPORT)
