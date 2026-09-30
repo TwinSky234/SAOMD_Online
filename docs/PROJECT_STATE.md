@@ -1,5 +1,26 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — R4.5 FIRST APK ATTEMPT FAILED BEFORE REPLACEMENT; EXACT R4.4 STILL INSTALLED (2026-10-01 SGT)
+
+The first M8-R4.5 artwork-fix Apply successfully restored and round-trip verified the Dream Stage JPEG at:
+`/sdcard/Android/data/com.bandainamcoent.saomdeu/files/personal-scout/dream_stage_default.jpg`
+SHA256 `190c0bd538c4072d7954637730f81b65ed4d830e09fee7e277d1d72d6f3f3f71`.
+
+The subsequent inherited ARM64 APK update did NOT replace R4.4. ADB stderr was:
+`adb: failed to write "...\\saomd-r45-nonstream\\r45.apk"`
+and stdout was empty. A separate read-only pull/hash of the actually installed ARM64 split confirmed exact R4.4 remains:
+`22e2c86c90c9453f7d2baca3038ce550ada6e9b721ec89e1d1ab74517c73c9bc`.
+
+Therefore:
+- do NOT rerun the original R4.5 Apply;
+- do NOT delete its attempt marker;
+- the game package remains on the verified R4.4 BASE + ARM64 state;
+- the Dream Stage external artwork file is already correctly installed;
+- use a distinct recovery installer that bypasses `adb install-multiple` host-side write handling, stages the exact same signed R4.5 ARM64 APK to `/data/local/tmp`, verifies the staged bytes, then uses one explicit PackageManager inherit session (`pm install-create` -> `pm install-write` -> `pm install-commit`) and post-verifies the exact installed hash and nine split names.
+
+No paid draw, diamond mutation, BASE replacement, uninstall, or Clear Storage is involved.
+
+
 ## CURRENT — M8-R4.4 BACKEND/JNI SUCCESS; R4.5 RESTORES PREVIOUSLY WORKING DREAM STAGE ART ROUTE (2026-10-01 SGT)
 
 R4.4 device evidence proves the authenticated live catalogue path is complete: first open cache miss starts the Java read-only refresh; second open reports `scout-r44-cache-hit`, `scout-r44-cached-preview-verified`, `scout-gateway-ready-on-menu-open` and `scout-r4-live-default-list-delivered`. The Scout board nevertheless remains visually blank.
