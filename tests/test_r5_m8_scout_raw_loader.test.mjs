@@ -115,6 +115,11 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("m8diag('scout-r42-java-perform-queued')"));
  assert.ok(source.includes("m8diag('scout-r42-java-perform-callback-enter')"));
  assert.ok(source.includes("m8diag('scout-r42-java-preview-worker-accepted')"));
+ assert.ok(source.includes("m8diag('scout-r43-jni-getcreatedvms-found')"));
+ assert.ok(source.includes("m8diag('scout-r43-jni-vm-found')"));
+ assert.ok(source.includes("m8diag('scout-r43-jni-env-ready')"));
+ assert.ok(source.includes("m8diag('scout-r43-jni-gateway-class-found')"));
+ assert.ok(source.includes("Module.getGlobalExportByName('JNI_GetCreatedJavaVMs')"));
  assert.ok(source.includes("m8diag('scout-r4-java-preview-gl-callback-enter')"));
  assert.ok(source.includes("m8diag('scout-r4-java-preview-verified')"));
  assert.ok(source.includes("Script.nextTick(attachJava)"));
