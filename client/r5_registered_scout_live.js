@@ -178,7 +178,7 @@ globalThis.SAOMDScoutLive=(()=>{
     }
     balance(api,plan.balance);
     if(typeof transport.beginNativeRecovery==='function'&&
-       transport.status?.().authenticatedOwnedProofEpoch>0){
+       typeof transport.status==='function'&&transport.status().authenticatedOwnedProofEpoch>0){
      transport.beginNativeRecovery(plan);
      send({event:'scout-r5-native-animation-suppressed-recovery-hydration',
       drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
