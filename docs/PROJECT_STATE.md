@@ -1,5 +1,37 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.5 RECOVERED SUCCESSFULLY; DREAM STAGE ARTWORK DEVICE VALIDATION NEXT (2026-10-01 SGT)
+
+The separate manual PackageManager recovery succeeded after the original R4.5 adb install-multiple write failure.
+
+Verified final package state:
+- unchanged R4.4/R4.5 BASE: `0817e0675d3729cb69e77997f5a245718302910537cca898785a24de6a517110`
+- exact installed M8-R4.5 ARM64: `86bf0699bbb5d8e2f130c2dc89ecc99f996554fbcbf8f97a97e8c0a80c87b267`
+- unchanged signing certificate
+- exact nine split names preserved
+- no uninstall, no Clear Storage, no BASE replacement
+- recovery used ONE explicit PackageManager inherit session; do NOT rerun it
+
+The Dream Stage artwork had already been restored and round-trip hash verified at:
+`/sdcard/Android/data/com.bandainamcoent.saomdeu/files/personal-scout/dream_stage_default.jpg`
+SHA256 `190c0bd538c4072d7954637730f81b65ed4d830e09fee7e277d1d72d6f3f3f71`.
+
+Next device validation:
+1. run `Collect-SAOMD-M8-R4.5-Art.ps1` while SAOMD is closed;
+2. launch fresh -> Town -> Scout -> wait 10-15 seconds;
+3. return to Town -> open Scout one more time;
+4. verify live R4.4 markers plus artwork routing:
+   - `scout-r44-cache-hit`
+   - `scout-r44-cached-preview-verified`
+   - `scout-r4-live-default-list-delivered`
+   - `scout-preview-banner-file`
+   - `scout-preview-banner-image-routed`
+
+If `scout-preview-banner-file` reports available but no `scout-preview-banner-image-routed`, investigate native resolver/caller matching. If routing succeeds but the board remains blank, investigate texture/UI load after native path substitution rather than backend/JNI transport.
+
+Paid draws remain disabled and diamond balance must remain unchanged during R4.5 artwork validation.
+
+
 ## CURRENT — R4.5 MANUAL RECOVERY WRAPPER FIXED AGAIN; PRIOR ARGUMENTLIST FAILURE WAS PRE-MUTATION (2026-10-01 SGT)
 
 The first manual-session recovery archive still accidentally contained the old PowerShell helper signature `RunAdb([string[]]$Args,...)` and `Start-Process -ArgumentList $Args`. On Windows PowerShell, `$args` is an automatic variable (case-insensitive), so the read-only preflight failed with an invalid/null `ArgumentList` before any recovery attempt marker or PackageManager session was created.
