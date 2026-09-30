@@ -1,5 +1,20 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R5 P3 SAFETY CORRECTED BEFORE DEVICE INSTALL (2026-10-01 SGT)
+
+Source review caught one important issue before P3 touched the emulator: the first P3 draft incremented its proof epoch after original `SaomdStandaloneProfile.readOnlySync(...)` returned. The audited signed v0.5a DEX establishes that `readOnlySync` RETURNS VOID and the original verifier can absorb failures internally, so a normal return alone is NOT verifier-success proof. No P3 build using that unsafe assumption has been installed.
+
+Corrected P3 keeps the read-only original verifier probe but advances a native-visible process epoch only after the probe is followed by a fresh COMPLETE same-account authenticated `/v1/owned-profile` validation using the existing private installation credential and public registration receipt. The new epoch is `AUTHENTICATED_OWNED_PROOF_EPOCH`, exposed through direct JNI as `authenticatedOwnedProofEpochFromNative():int`. This proof does not expose the bearer, write wallet/journal/native save, or claim that a void method return proves the original verifier succeeded.
+
+P1/P2 device evidence separately already proves the exact original v0.5a verifier itself really runs successfully after the direct-JNI probe. P3 therefore stops spending device iterations on fragile liblog interception.
+
+Corrected P3 expected READ-ONLY markers:
+- first Scout open: `scout-r5-authenticated-owned-proof-epoch-zero`, then `scout-r5-original-verifier-probe-started`;
+- after the background probe + authenticated owned-profile validation completes, the exact original `SAOMD_PROFILE v0.5a owned-profile-verified ...` line should still appear;
+- second Scout open: `scout-r5-authenticated-owned-proof-epoch-observed`.
+
+Charged Scout remains server-disabled. Do NOT credit 10,000 diamonds and do NOT press 1x/11x during P3. Only after this corrected epoch is device-proven should the direct-JNI 1x charge gate be rewritten to use the authenticated proof instead of the unavailable Frida Java bridge.
+
 ## CURRENT — M8-R5 P2 CONFIRMS VERIFIER RUN; P3 REPLACES FRAGILE LOG HOOK WITH DIRECT PROOF EPOCH (2026-10-01 SGT)
 
 P2 device evidence again proves the exact original v0.5a verifier runs successfully after the direct-JNI probe starts. On first Scout open the runtime reports `scout-r5-original-verifier-log-observer-armed`, `scout-r5-original-verifier-probe-started`, then the original `SAOMD_PROFILE` success `v0.5a owned-profile-verified inventoryCount=1 partyCount=1 native-save-unchanged`. The second Scout open repeats the probe and retains the proven live-catalogue/art path.
