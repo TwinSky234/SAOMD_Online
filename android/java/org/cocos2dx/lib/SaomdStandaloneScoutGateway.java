@@ -77,6 +77,21 @@ public final class SaomdStandaloneScoutGateway {
             this.onOriginalGLThread=callback;
         }
         @Override public void run() {
+            if ("cache-preview".equals(operation)) {
+                try {
+                    String cached=preview(app);
+                    if(cached == null || cached.length() < 2 ||
+                            cached.length() > MAX_JOURNAL_BYTES)
+                        throw new IllegalStateException("Scout preview cache bounds");
+                    PREVIEW_CACHE=cached;
+                    PREVIEW_CACHE_AT_MS=System.currentTimeMillis();
+                } catch(Exception ignored) {
+                    // Preserve last known-good preview; never mutate wallet.
+                } finally {
+                    PREVIEW_CACHE_IN_PROGRESS.set(false);
+                }
+                return;
+            }
             String value;
             try {
                 if ("preview".equals(operation)) {
@@ -150,23 +165,8 @@ public final class SaomdStandaloneScoutGateway {
             return false;
         }
         try {
-            new Thread(new Runnable() {
-                @Override public void run() {
-                    try {
-                        String value=preview(app);
-                        if(value == null || value.length() < 2 ||
-                                value.length() > MAX_JOURNAL_BYTES)
-                            throw new IllegalStateException("Scout preview cache bounds");
-                        PREVIEW_CACHE=value;
-                        PREVIEW_CACHE_AT_MS=System.currentTimeMillis();
-                    } catch(Exception ignored) {
-                        // Preserve the last known-good cache. Never replace it
-                        // with an error envelope and never trigger a draw.
-                    } finally {
-                        PREVIEW_CACHE_IN_PROGRESS.set(false);
-                    }
-                }
-            },"SAOMD-Scout-Preview-Cache").start();
+            new Thread(new ScoutNetworkTask(app,0,"cache-preview",0,null,
+                null,null,null),"SAOMD-Scout-Preview-Cache").start();
             return true;
         } catch(Exception failure) {
             PREVIEW_CACHE_IN_PROGRESS.set(false);
