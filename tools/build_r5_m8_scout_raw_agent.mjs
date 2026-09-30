@@ -87,9 +87,11 @@ export function assembleM8ScoutRawSource(javaIife){
       event('scout-java-callback-entered');
       try{
        Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+       armed=true;
        event('scout-gateway-class-found');
-       if(globalThis.SAOMDM8ScoutGatewayReady)
-        globalThis.SAOMDM8ScoutGatewayReady();
+       // R4 does not call GatewayReady merely because the Java class exists.
+       // Readiness means an authenticated live catalogue/profile has actually
+       // returned and replaced the safe local Scout shell on original GL.
       }catch(_){
        armed=false;
        gatewayReady=false;
