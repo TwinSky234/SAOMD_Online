@@ -1,5 +1,20 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — P4 BUTTON READINESS BUG FOUND; P4.1 ARM64-ONLY FIX READY (2026-10-01 SGT)
+
+P4 precharge device proof passed, but after the server pilot was enabled the user reported pressing 1x did nothing. Backend readback after the failed-looking press confirms the target Party-1 account still has 100 diamonds and no draw record, so no charge occurred and there is no paid intent to recover.
+
+Root cause is client-side readiness gating in `client/r5_scout_android_transport_source.js`: BlueStacks direct-JNI preview successfully observed the P3/P4 authenticated proof epoch, but `acceptPreview()` still set `originalV05aDrawReady` only from the unavailable Frida verifier bridge. Consequently `r5_registered_scout_live.js` kept `ready=false`; `live.canDraw(555001)` rejected the native draw callback before `runAsync()`, so the button appeared inert.
+
+Fix:
+- `75bbf37dfde567b02e422a2acdb1bdc1c1c720ea`: direct-JNI cached preview now receives the authenticated proof epoch and considers a positive epoch draw-ready for this BlueStacks path. Java's fresh <=120s exact owned-profile proof remains authoritative before any paid intent.
+- `9d423f024d276a72b4f0dfd7fa8005dd6e978299`: regression guard.
+- Scout core run `36787982547`: SUCCESS.
+- Raw-agent build run `36787982538`: SUCCESS, artifact `11129969022`.
+- P4.1 raw M8 agent SHA256 `1bb8801c3614ce3ef3e708fa4e6192cb06739b4fb0f5468db2087e86d8f88fe0`.
+
+Conversation handoff `SAOMD-M8-R5-P4.1-Button-Readiness-Fix.zip` is ARM64-only. It does not replace the working P4 BASE/DEX. First run Prepare + ReviewOnly, then one inherited ARM64 Apply, then the P4.1 readiness collector with NO draw. Readiness must show `scout-r5-direct-jni-preview-draw-ready` with zero `scout-r5-jni-single-draw-enter` before attempting the real 1x again.
+
 ## P4 HANDOFF PACKAGE READY — SERVER GATES STILL CLOSED (2026-10-01 SGT)
 
 Generated conversation package `SAOMD-M8-R5-P4-First-Real-1x.zip` SHA256 `e9f1a1bef458c07758e52657388b63eff86fd03dd37c02d422f5a21f51e4afc3`.
