@@ -124,7 +124,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   const findClass=jniFn(jni,6,'pointer',['pointer','pointer']);
   const clazz=findClass(env,Memory.allocUtf8String(
    'org/cocos2dx/lib/SaomdStandaloneScoutGateway'));
-  if(clazz.isNull()||clearJniException(env,jni))
+  const classException=clearJniException(env,jni);
+  if(clazz.isNull()||classException)
    throw Error('JNI Scout gateway class unavailable');
   try{return fn(env,jni,clazz);}
   finally{try{jniFn(jni,23,'void',['pointer','pointer'])(env,clazz);}catch(_){}}
@@ -134,7 +135,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    ['pointer','pointer','pointer','pointer']);
   const id=getId(env,clazz,Memory.allocUtf8String(name),
    Memory.allocUtf8String(sig));
-  if(id.isNull()||clearJniException(env,jni))
+  const methodException=clearJniException(env,jni);
+  if(id.isNull()||methodException)
    throw Error('JNI Scout gateway method unavailable');
   return id;
  }
@@ -144,8 +146,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     'refreshPreviewCacheAsync','()Z');
    const call=jniFn(jni,117,'uchar',['pointer','pointer','pointer']);
    const ok=call(env,clazz,id)!==0;
-   if(clearJniException(env,jni))
-    throw Error('JNI preview refresh threw');
+   const callException=clearJniException(env,jni);
+   if(callException)throw Error('JNI preview refresh threw');
    return ok;
   });
  }
@@ -156,15 +158,16 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    const call=jniFn(jni,114,'pointer',
     ['pointer','pointer','pointer']);
    const value=call(env,clazz,id);
-   if(clearJniException(env,jni))
-    throw Error('JNI cached preview getter threw');
+   const callException=clearJniException(env,jni);
+   if(callException)throw Error('JNI cached preview getter threw');
    if(value.isNull())return null;
    const getUtf=jniFn(jni,169,'pointer',
     ['pointer','pointer','pointer']);
    const releaseUtf=jniFn(jni,170,'void',
     ['pointer','pointer','pointer']);
    const chars=getUtf(env,value,ptr(0));
-   if(chars.isNull()||clearJniException(env,jni)){
+   const utfException=clearJniException(env,jni);
+   if(chars.isNull()||utfException){
     try{jniFn(jni,23,'void',['pointer','pointer'])(env,value);}catch(_){}
     throw Error('JNI cached preview UTF unavailable');
    }
