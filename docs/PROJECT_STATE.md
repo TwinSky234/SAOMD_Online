@@ -2,6 +2,8 @@
 
 ## CURRENT — M8-R3 SCOUT LIST RESTORATION (2026-09-30 SGT)
 
+**R3 live Android result:** verified on BlueStacks 5595. The original Scout scene no longer remains black: the Character Scout UI renders with Char.(1), Scout cost 25, 11x Scout cost 275, wallet 1000, Details/Characters & Info controls, and the original Scout layout. Runtime markers prove the R3 recovery path: `scout-list-hook-enter` -> `scout-sync-default-list-failed` -> `scout-readonly-fallback-list-delivered`. This means the black-page/list-delivery bug is fixed by the safe non-charging fallback, but the authenticated/live default catalogue path is NOT yet proven; next work is to make the live gateway/catalogue deliver so the fallback is unnecessary before enabling any paid draw.
+
 Actual Android evidence now advances the project beyond the older M8 preview state recorded below.
 
 - M8-R2 installed successfully on BlueStacks 5595 as an inherited ARM64-only update while preserving the M8 BASE and all nine split names.
