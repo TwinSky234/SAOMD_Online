@@ -1,5 +1,45 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — HOST /proc AND run-as BOTH BLOCKED; M8-R4.3 READ-ONLY JNI PROBE BUILT (2026-10-01 SGT)
+
+BlueStacks host-side inspection cannot determine ART/JNI visibility:
+- plain ADB shell `cat /proc/<saomd-pid>/maps` => `Permission denied`
+- `run-as com.bandainamcoent.saomdeu ...` => `run-as: setegid(AID_PACKAGE_INFO) failed: Operation not permitted`
+
+These are host-shell privilege limits and do NOT prove ART/JNI is absent from the app process. No rooting is required or recommended for this check.
+
+M8-R4.3 is a READ-ONLY in-process JNI viability probe built from the exact installed R4.2 predecessor. It runs only after R4.2 again observes `Java.available === false`. It:
+- enumerates in-process modules for `libart.so` and `libandroid_runtime.so`;
+- resolves `JNI_GetCreatedJavaVMs` if exported;
+- reads the existing JavaVM pointer and calls `GetEnv(JNI_VERSION_1_6)`;
+- if the current native thread already has a JNIEnv, performs only a bounded `FindClass("org/cocos2dx/lib/SaomdStandaloneScoutGateway")` check;
+- clears any class lookup exception and emits fixed diagnostic event names only.
+
+R4.3 does NOT attach a thread, invoke the gateway, perform HTTP, expose credentials, change BASE, draw, charge diamonds, write backend state, uninstall, or clear app data.
+
+Source / tests:
+- runtime: `f4add2191076543be6f660d7f3191c5f35194b06`
+- raw-loader coverage: `b6efed3bea9f61661e779dbce01c524b4a53a94a`
+- gateway source guard: `33ced8c4d0fe12429ccd235d681858945a9a15fb`
+- M8 raw-loader CI run `36750863272`: PASS
+- Scout-first core CI run `36750863349`: PASS
+- backend/converter CI run `36750864007`: PASS
+
+Pinned package:
+- unchanged BASE required: `4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987`
+- exact installed R4.2 ARM64 required: `827f937f8423f7c43d73365bd892c339c0b613bd6909de6d0806c3e68354ed76`
+- R4.3 raw agent SHA256: `0f377aa82c718a7ba88bd0e20850b412324ea275c84b1b531a7726a8fea4cfa4`
+- signed R4.3 ARM64 SHA256: `0fbfb438fd22492976c26a0aaaca512b558c8f772337172d580ae2f0d32541e0`
+- same signing certificate: `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`
+- signatures v1/v2/v3 and zipalign verified
+- outside signature metadata ONLY `lib/arm64-v8a/libsaomd_boot.js.so` differs from R4.2
+
+Decision after R4.3:
+- `jni-getcreatedvms-found -> jni-vm-found -> jni-env-ready -> jni-gateway-class-found`: direct JNI path is viable enough for a separately reviewed integration design.
+- `jni-vm-found -> jni-current-thread-not-attached`: consider an explicit reviewed attach/detach design; R4.3 itself does not attach.
+- `jni-getcreatedvms-unavailable`: stop direct-JNI exploration and move Scout to BASE-side Java cache/provider architecture.
+
+
 ## CURRENT — M8-R4.2 PROVES FRIDA JAVA BRIDGE UNAVAILABLE ON REAL BLUESTACKS ARM64 PROCESS (2026-10-01 SGT)
 
 The exact R4.2 filtered device trace shows three independent Scout opens with the same sequence:
