@@ -554,6 +554,25 @@ public final class SaomdStandaloneScoutGateway {
     }
 
     /**
+     * Direct-JNI entry used only on BlueStacks builds where Frida's Java
+     * bridge is unavailable but the original Scout/Cocos thread has a proven
+     * attached JNIEnv. This is the controlled R5 single-draw pilot path.
+     * Credential and HTTPS still remain entirely inside this Java gateway.
+     */
+    public static String confirmedDrawFromNative(int count,
+                String displayedDigest) throws Exception {
+        return confirmedDraw(processApp(), count, displayedDigest);
+    }
+
+    /**
+     * Direct-JNI atomic native-event claim. No network and no credential
+     * leaves Java; this only persists the one-time delivery bit.
+     */
+    public static boolean claimNativeDeliveryFromNative(String key) throws Exception {
+        return claimNativeDelivery(processApp(), key);
+    }
+
+    /**
      * Call and persist BEFORE attempting original GameApi native result event.
      * False means a prior app execution might already have appended the model:
      * reconcile original vector/registered ownership, NEVER blindly resend.
@@ -661,6 +680,15 @@ public final class SaomdStandaloneScoutGateway {
             journal(context).delete();
             return true;
         }
+    }
+
+    /**
+     * Direct-JNI final ACK for the controlled R5 pilot. It performs the same
+     * authoritative post-draw profile comparison before journal deletion.
+     */
+    public static boolean acknowledgeVerifiedNativeReadbackFromNative(
+                String key, String receiptJson) throws Exception {
+        return acknowledgeVerifiedNativeReadback(processApp(), key, receiptJson);
     }
 
     /**
