@@ -74,6 +74,14 @@ export function assembleM8ScoutRawSource(javaIife){
      preview=globalThis.SAOMDScoutPreview.install(base);
      nativeArmed=true;
      event('scout-native-hooks-installed-before-java-wait');
+     // R4.4 primes a read-only Java-side preview cache while the app's main
+     // thread is already JVM-attached. The Scout GL callback later performs
+     // only a fast direct-JNI cached read; no HTTPS runs on that callback.
+     try{
+      if(globalThis.SAOMDR5ScoutTransport&&
+         typeof globalThis.SAOMDR5ScoutTransport.primeReadOnlyCache==='function')
+       globalThis.SAOMDR5ScoutTransport.primeReadOnlyCache();
+     }catch(_){event('scout-r44-cache-prime-call-failed');}
     }catch(_){
      event('scout-native-hooks-unavailable-k1-retained');
      return;
