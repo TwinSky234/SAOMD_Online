@@ -72,3 +72,17 @@ test('repeat build deterministic, source has only one optional direct eval and o
  assert.equal((a.source.match(/original\.init\(stage\);/g)||[]).length,1);
  assert.equal((a.source.match(/SAOMDM8ScoutInstaller\.arm\(\)/g)||[]).length,1);
 });
+test('Scout Java startup failure reaches Android logcat without console logging',()=>{
+ const mockJava='var SAOMDM7Java={default:{'+
+  'perform(callback){callback();},performNow(callback){callback();},use(){throw Error("mock missing gateway");}'+
+  '}};/*'+('mock-bridge-arm64-'.repeat(90))+'*/';
+ const m=frida(assembleM8ScoutRawSource(mockJava).source);
+ for(const event of ['owned-native-arm-returned','owned-java-bridge-arm-enter',
+  'scout-java-arm-scheduled','scout-java-callback-entered',
+  'scout-gateway-absent-or-native-hooks-unavailable-k1-retained']){
+  assert.ok(m.logs.some(entry=>entry.event===event),event+' reaches native logger');
+ }
+ assert.equal(m.api.status().k1.filterHookAttached,true);
+ assert.equal(m.api.status().scout.armed,false);
+ m.api.dispose();
+});

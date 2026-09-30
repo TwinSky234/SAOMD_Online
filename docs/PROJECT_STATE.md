@@ -2863,3 +2863,12 @@ When starting a new SAOMD chat:
 7. Prefer recovered original assets over generated substitutes.
 8. Keep `scout-live-journal.sqlite` for safe retries.
 9. Update this file after each meaningful milestone.
+
+
+## 2026-09-30 M8 installed; Scout still locked on Android
+
+User installer output verifies signed M8 BASE 4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987 and ARM64 50dbbdbe04e181727bcdcb255bc2650b75458116ae5b560d421e015ffa2cc618 on pinned 5595 with nine split names preserved. Installation is complete; DO NOT rerun the delivered -Apply.
+
+Actual Town screenshot shows Scout footer still locked. Early boot capture SAOMD-M8-Early-Boot-20260930-184123.log shows K1 filter, authenticated-me-ok, server inventoryCount 1, owned-profile-verified, and exact K1 loop. No Scout installer/owned loader startup events appear. Their previous console-only logging is not reliable Android logcat evidence. A growthbeat-thread FATAL EXCEPTION header lacks its stack; causality is unproven. Native factory candidate arming is not proof that the Scout menu hooks installed.
+
+Source now logs fixed startup stage events through __android_log_write with console fallback and forwards verifier bridge events. Combined mock tests verify a missing gateway produces Android diagnostic events while retaining K1. These are diagnostic source changes, not an Android lock fix. The installed APK and delivered ZIP are unchanged. Root cause, native Scout menu unlock, authenticated catalogue and gameplay remain UNVERIFIED. Paid draw gate remains false. No account/wallet/ownership writes occurred.

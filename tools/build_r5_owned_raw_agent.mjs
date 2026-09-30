@@ -42,7 +42,14 @@ export function assembleOwnedRawSource(javaIife){
  const source=k1+'\n'+`{
  const original=Object.assign({},rpc.exports);
  let started=false,closed=false,addon=null,optionalState='not-started';
- function report(event){console.log('SAOMD_R5_OWNED_LOADER '+JSON.stringify({event}));}
+ function report(event){
+  const payload=JSON.stringify({event});
+  try{
+   const logger=new NativeFunction(Module.getGlobalExportByName('__android_log_write'),
+    'int',['int','pointer','pointer']);
+   logger(4,Memory.allocUtf8String('SAOMD_R5_OWNED_LOADER'),Memory.allocUtf8String(payload));
+  }catch(_){console.log('SAOMD_R5_OWNED_LOADER '+payload);}
+ }
  rpc.exports.init=function(stage){
   if(started||closed)return;
   started=true;
@@ -56,6 +63,8 @@ export function assembleOwnedRawSource(javaIife){
    if(!addon||typeof addon.armNative!=='function'||
       typeof addon.armBridge!=='function')throw Error('owned addon missing');
    addon.armNative();
+   report('owned-native-arm-returned');
+   report('owned-java-bridge-arm-enter');
    addon.armBridge();
    optionalState='evaluated';
    report('owned-optional-evaluation-completed');

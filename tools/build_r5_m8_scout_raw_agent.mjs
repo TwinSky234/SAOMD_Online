@@ -47,17 +47,25 @@ export function assembleM8ScoutRawSource(javaIife){
   `globalThis.SAOMDM8ScoutInstaller=(()=>{
    let armed=false,scheduled=false,disposed=false,preview=null;
    const event=(value)=>{
-    try{console.log('SAOMD_M8_SCOUT '+JSON.stringify({event:value}));}catch(_){}
+    const payload=JSON.stringify({event:value});
+    try{
+     const logger=new NativeFunction(Module.getGlobalExportByName('__android_log_write'),
+      'int',['int','pointer','pointer']);
+     logger(4,Memory.allocUtf8String('SAOMD_M8_SCOUT'),Memory.allocUtf8String(payload));
+    }catch(_){try{console.log('SAOMD_M8_SCOUT '+payload);}catch(_){}}
    };
    function arm(){
     if(scheduled||disposed)return;
     scheduled=true;
+    event('scout-java-arm-scheduled');
     // Java callback is separate from K1/native addon. Missing gateway must
     // NOT allow legacy offline ownership or corrupt the working K1 Town.
     Java.perform(()=>{
      if(disposed)return;
+     event('scout-java-callback-entered');
      try{
       Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+      event('scout-gateway-class-found');
       preview=globalThis.SAOMDScoutPreview.install(base);
       armed=true;
       event('original-scout-default-list-installed-server-charged-switch');

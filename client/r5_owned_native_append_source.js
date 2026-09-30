@@ -416,6 +416,8 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   if(!B||typeof B.install!=='function'||typeof validateR5Snapshot!=='function')
    throw Error('missing original owned verifier bridge');
   B.install(()=>{published=null;completedEpoch=0;},event=>{
+   // Original bridge emits fixed event names only, never Java errors/tokens.
+   log(event);
    if(event==='validated-original-owned-snapshot'){
     try{prepare();}catch(_){published=null;log('owned-plan-unavailable');}
    }else if(event==='owned-snapshot-blocked'){
