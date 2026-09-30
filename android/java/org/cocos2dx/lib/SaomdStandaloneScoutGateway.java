@@ -56,6 +56,16 @@ public final class SaomdStandaloneScoutGateway {
     private static final AtomicBoolean PREVIEW_CACHE_IN_PROGRESS = new AtomicBoolean(false);
     private static final AtomicBoolean ORIGINAL_VERIFIER_PROBE_IN_PROGRESS = new AtomicBoolean(false);
     private static final AtomicInteger AUTHENTICATED_OWNED_PROOF_EPOCH = new AtomicInteger(0);
+    private static final long AUTHENTICATED_OWNED_PROOF_MAX_AGE_MS = 120000L;
+    private static final class AuthenticatedOwnedProof {
+        final int epoch;
+        final long atMs;
+        final String profileJson;
+        AuthenticatedOwnedProof(int epoch, long atMs, String profileJson) {
+            this.epoch=epoch;this.atMs=atMs;this.profileJson=profileJson;
+        }
+    }
+    private static volatile AuthenticatedOwnedProof AUTHENTICATED_OWNED_PROOF;
     private static volatile String PREVIEW_CACHE;
     private static volatile long PREVIEW_CACHE_AT_MS;
 
@@ -159,11 +169,7 @@ public final class SaomdStandaloneScoutGateway {
             try {
                 refreshOriginalV05aVerifier(app);
                 JSONObject verifiedOwned=scoutApi(app, "owned", null);
-                if (!"registered-owned-profile".equals(verifiedOwned.getString("scope")) ||
-                        !verifiedOwned.getBoolean("complete"))
-                    throw new IllegalStateException(
-                        "Authenticated owned-profile proof unavailable");
-                AUTHENTICATED_OWNED_PROOF_EPOCH.incrementAndGet();
+                publishAuthenticatedOwnedProof(verifiedOwned);
             } catch (Exception ignored) {
                 // Failed verifier attempts do not advance proof state.
             } finally {
@@ -480,6 +486,53 @@ public final class SaomdStandaloneScoutGateway {
             throw new IllegalStateException("Scout transaction crossed registered accounts");
     }
 
+    private static void sameOwnedSnapshot(JSONObject expected,
+                                               JSONObject actual) throws Exception {
+        if (!"registered-owned-profile".equals(expected.getString("scope")) ||
+                !"registered-owned-profile".equals(actual.getString("scope")) ||
+                !expected.getBoolean("complete") || !actual.getBoolean("complete"))
+            throw new IllegalStateException("Authenticated complete owned profile required");
+        sameAccount(expected, actual);
+        Map<Long,JSONObject> left=ownedByMaster(expected);
+        Map<Long,JSONObject> right=ownedByMaster(actual);
+        if (!left.keySet().equals(right.keySet()))
+            throw new IllegalStateException("Authenticated owned master set changed");
+        for (Long master : left.keySet()) {
+            JSONObject a=left.get(master), b=right.get(master);
+            if (a.getLong("backend_owned_id") != b.getLong("backend_owned_id") ||
+                    a.getInt("copies") != b.getInt("copies") ||
+                    a.getInt("level") != b.getInt("level"))
+                throw new IllegalStateException("Authenticated owned row changed");
+        }
+    }
+
+    private static int publishAuthenticatedOwnedProof(JSONObject profile) throws Exception {
+        if (!"registered-owned-profile".equals(profile.getString("scope")) ||
+                !profile.getBoolean("complete"))
+            throw new IllegalStateException("Authenticated owned-profile proof unavailable");
+        // Parse through the normal owned-row validator before publishing.
+        ownedByMaster(profile);
+        int epoch=AUTHENTICATED_OWNED_PROOF_EPOCH.incrementAndGet();
+        AUTHENTICATED_OWNED_PROOF=new AuthenticatedOwnedProof(
+            epoch,System.currentTimeMillis(),profile.toString());
+        return epoch;
+    }
+
+    private static int requireFreshAuthenticatedOwnedProof(JSONObject current)
+                                                throws Exception {
+        AuthenticatedOwnedProof proof=AUTHENTICATED_OWNED_PROOF;
+        if (proof == null || proof.epoch < 1)
+            throw new IllegalStateException(
+                "Open Scout and wait for authenticated ownership proof before charging");
+        long age=System.currentTimeMillis()-proof.atMs;
+        if (age < 0 || age > AUTHENTICATED_OWNED_PROOF_MAX_AGE_MS)
+            throw new IllegalStateException(
+                "Authenticated ownership proof expired; reopen Scout");
+        JSONObject proven=new JSONObject(proof.profileJson);
+        sameOwnedSnapshot(proven,current);
+        return proof.epoch;
+    }
+
     /** READ ONLY. Invoke when the user opens in-game Scout, never draw here. */
     public static String preview(Context context) throws Exception {
         synchronized (LOCK) {
@@ -513,6 +566,10 @@ public final class SaomdStandaloneScoutGateway {
             JSONObject state = readPending(context);
             boolean reused = state != null;
             if (state == null) {
+                // P4 fail-closed gate: a NEW paid intent is allowed only when
+                // P3's direct native-visible authenticated proof is recent and
+                // exactly matches the fresh server-owned snapshot above.
+                requireFreshAuthenticatedOwnedProof(now);
                 if (!account.equals(previewPlayerId) ||
                         !displayedDigest.equals(previewDigest))
                     throw new IllegalStateException("Open Scout to obtain a fresh in-game quote");
@@ -570,6 +627,13 @@ public final class SaomdStandaloneScoutGateway {
             // any C++ append; a failed/absent refresh leaves the charged
             // intent safely pending under the SAME request key.
             refreshOriginalV05aVerifier(context);
+            // readOnlySync() returns void and is not itself treated as proof.
+            // Require a fresh complete authenticated profile after that call,
+            // require it to match the durably journaled post-draw snapshot,
+            // then publish a strictly newer process-local proof epoch.
+            JSONObject authenticatedAfter=scoutApi(context, "owned", null);
+            sameOwnedSnapshot(after, authenticatedAfter);
+            int postDrawProofEpoch=publishAuthenticatedOwnedProof(authenticatedAfter);
             return new JSONObject()
                 .put("scope", "r5-in-game-scout-prepared-pending-native-readback")
                 .put("requestKey", state.getString("key"))
@@ -577,6 +641,7 @@ public final class SaomdStandaloneScoutGateway {
                 .put("before", state.getJSONObject("before"))
                 .put("draw", state.getJSONObject("draw"))
                 .put("after", after).put("originalVerifierRefreshAttempted", true)
+                .put("authenticatedOwnedProofEpoch", postDrawProofEpoch)
                 .put("replayedIntent", reused)
                 .put("nativeDeliveryAttempted",
                     state.optBoolean("nativeDeliveryAttempted", false))
@@ -616,7 +681,8 @@ public final class SaomdStandaloneScoutGateway {
      * readOnlySync() return proves original verifier success.
      */
     public static int authenticatedOwnedProofEpochFromNative() {
-        return AUTHENTICATED_OWNED_PROOF_EPOCH.get();
+        AuthenticatedOwnedProof proof=AUTHENTICATED_OWNED_PROOF;
+        return proof == null ? 0 : proof.epoch;
     }
 
     public static String confirmedDrawFromNative(int count,
