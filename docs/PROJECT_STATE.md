@@ -1,5 +1,20 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.2 PROVES FRIDA JAVA BRIDGE UNAVAILABLE ON REAL BLUESTACKS ARM64 PROCESS (2026-10-01 SGT)
+
+The exact R4.2 filtered device trace shows three independent Scout opens with the same sequence:
+- `scout-r42-preview-request-enter`
+- `scout-r42-nexttick-scheduled`
+- `scout-r42-nexttick-enter`
+- `scout-r42-java-unavailable`
+
+Observed at 01:10:07, 01:10:42 and 01:10:52 SGT. This is not an early-start timing race: the deferred post-callback turn works repeatedly, but the bundled Frida Java bridge reports `Java.available === false` every time. Therefore another `Java.perform` / `performNow` scheduling variant is not justified.
+
+R4.2 still safely retains the original Scout placeholder and records `scout-r4-live-preview-scheduled` followed by `scout-r4-live-preview-failed-placeholder-retained`; no live GL callback, catalogue verification, charged draw or diamond mutation occurs.
+
+Next architecture must remove the ARM64 GumJS -> Frida-Java-bridge dependency for Scout. Preferred direction: keep credential/network work entirely on the Android Java side and expose only bounded non-secret preview data to the native Scout callback (for example via a BASE-side app-lifecycle cache/provider or another verified Java/native handoff). Do not expose the installation bearer to GumJS/native logs. Before choosing a direct JNI route, inspect whether the real game process exposes ART/JNI modules to the ARM64 side; if not, use the BASE-side cache/provider route instead. Do not reinstall R4.2.
+
+
 ## CURRENT — M8-R4.2 DEVICE TRACE: POST-CALLBACK DEFERRAL WORKS; EXACT ASYNC JAVA FAILURE STAGE PENDING (2026-10-01 SGT)
 
 R4.2 Android trace is materially further than R4/R4.1:
