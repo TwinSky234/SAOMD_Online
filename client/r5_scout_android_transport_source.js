@@ -213,7 +213,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   if(typeof done!=='function'||!['init','draw'].includes(action)||
      pendingCallbacks.size!==0)
    throw Error('Exactly one pending in-game Scout worker operation allowed');
-  if(action==='init')m8diag('scout-r4-java-preview-schedule-enter');
+  if(action==='init')m8diag('scout-r41-java-preview-queue-enter');
   let initial=null;
   if(action==='draw'){
    if(!current||current.drawsEnabled!==true||
@@ -230,42 +230,60 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   }
   if(nextAsyncId>=2147483647)throw Error('Scout callback sequence exhausted');
   const id=nextAsyncId++;
+  const state={
+   action,done,preview:current,
+   originalEpoch:initial?initial.epoch:null,
+   accountId,publicCode,count:action==='draw'?data.count:0,
+   callback:null
+  };
+  // Reserve before Java.perform so a deferred class-loader callback cannot
+  // race a second Scout request. Unlike performNow, Java.perform may safely
+  // wait for the Android VM/class loader without blocking the original
+  // Cocos/GL callback that opened Scout.
+  pendingCallbacks.set(id,state);
   try{
-   Java.performNow(()=>{
-    const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
-    const Helper=Java.use('org.cocos2dx.lib.Cocos2dxHelper');
-    const context=Helper.getActivity();
-    if(context===null||context===undefined)
-     throw Error('Original Android Cocos activity unavailable');
-    const Callback=asyncReceiverClass(),receiver=Callback.$new();
-    receiver.scoutRequestId.value=id;
-    const state={
-     action,done,preview:current,
-     originalEpoch:initial?initial.epoch:null,
-     accountId,publicCode,count:action==='draw'?data.count:0,
-     callback:receiver
-    };
-    pendingCallbacks.set(id,state);
-    let allowed=false;
+   Java.perform(()=>{
+    if(!pendingCallbacks.has(id))return;
+    if(action==='init')m8diag('scout-r41-java-perform-callback-enter');
     try{
-     allowed=Boolean(Gateway.submitAsync(context,id,action==='init'?'preview':'draw',
-      state.count,action==='draw'?current.catalogDigest:'',receiver));
+     const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+     if(action==='init')m8diag('scout-r41-gateway-class-found');
+     const Helper=Java.use('org.cocos2dx.lib.Cocos2dxHelper');
+     const context=Helper.getActivity();
+     if(context===null||context===undefined||
+        (typeof context.isNull==='function'&&context.isNull()))
+      throw Error('Original Android Cocos activity unavailable');
+     if(action==='init')m8diag('scout-r41-activity-ready');
+     const Callback=asyncReceiverClass(),receiver=Callback.$new();
+     receiver.scoutRequestId.value=id;
+     state.callback=receiver;
+     if(action==='init')m8diag('scout-r41-receiver-ready');
+     let allowed=false;
+     try{
+      allowed=Boolean(Gateway.submitAsync(context,id,
+       action==='init'?'preview':'draw',state.count,
+       action==='draw'?current.catalogDigest:'',receiver));
+     }catch(_){
+      if(action==='init')m8diag('scout-r41-submit-async-threw');
+      throw Error('Original Android Scout HTTPS worker scheduling failed');
+     }
+     if(!allowed){
+      if(action==='init')m8diag('scout-r41-submit-async-refused');
+      throw Error('Original Android Scout HTTPS worker busy; no automatic retry');
+     }
+     if(action==='init')m8diag('scout-r41-java-preview-worker-accepted');
     }catch(_){
      pendingCallbacks.delete(id);
-     throw Error('Original Android Scout HTTPS worker scheduling failed');
+     if(action==='init')m8diag('scout-r41-java-preview-setup-failed');
+     try{done(Error('Restricted Scout worker setup incomplete; no draw/native event'),null);}
+     catch(_){}
     }
-    if(!allowed){
-     pendingCallbacks.delete(id);
-     throw Error('Original Android Scout HTTPS worker busy; no automatic retry');
-    }
-    if(action==='init')m8diag('scout-r4-java-preview-scheduled');
    });
+   if(action==='init')m8diag('scout-r41-java-perform-queued');
   }catch(_){
-   // A failed schedule must never strand the JS transport in permanent busy
-   // state. No HTTP request is retried here and no new draw key is created.
    pendingCallbacks.delete(id);
-   if(action==='init')m8diag('scout-r4-java-preview-schedule-failed');
-   throw Error('Original Android Scout HTTPS worker could not be scheduled safely');
+   if(action==='init')m8diag('scout-r41-java-perform-queue-failed');
+   throw Error('Original Android Scout Java callback could not be queued safely');
   }
   return id;
  }
