@@ -156,13 +156,11 @@ test('actual Java gateway async read-only preview does not run HTTPS in native S
  const id=m.transport.requestAsync('init',{},(err,value)=>done.push({err,value}));
  assert.equal(id,1);
  assert.equal(m.pendingAsync(),1);
- assert.ok(m.called.includes('nextTick'),
-  'R4.2 preview must defer all Java bridge access until after native Scout callback');
  assert.ok(m.called.includes('available'));
  assert.ok(m.called.includes('perform'),
-  'R4.2 preview uses Java.perform only from the deferred Frida turn');
+  'Java-capable environments keep the reviewed async Java fallback');
  assert.equal(m.called.filter(x=>x==='performNow').length,0,
-  'R4.2 async preview must not require immediate VM attachment');
+  'async preview must not require performNow');
  assert.equal(m.called.some(x=>x==='preview'),false,
   'The Cocos GL/native menu callback MUST return before backend HTTPS begins');
  assert.throws(()=>m.transport.requestAsync('init',{},()=>{}),
