@@ -61,8 +61,10 @@ class JavaGatewaySourceGuards(unittest.TestCase):
         self.assertIn('state.put("nativeDeliveryAttempted", true);',GATEWAY)
         self.assertIn("persist(context, state);",GATEWAY)
         self.assertIn("transport.claimNativeDelivery(plan.requestKey)",SCOUT)
+        self.assertIn("transport.beginNativeRecovery(plan)",SCOUT)
         self.assertLess(SCOUT.index("transport.claimNativeDelivery(plan.requestKey)"),
-                        SCOUT.index("nativeResultEvent(api,plan.items,plan.balance,countType);"))
+                        SCOUT.index("transport.beginNativeRecovery(plan)"))
+        self.assertNotIn("nativeResultEvent(api,plan.items,plan.balance,countType);",SCOUT)
         self.assertIn("new Set(masters).size!==masters.length",TRANSPORT)
         self.assertIn("Java.performNow",TRANSPORT)
         self.assertIn("javaCall('claimNativeDelivery'",TRANSPORT)
