@@ -23,6 +23,8 @@ REQUIRED_METHODS=frozenset({
     "claimNativeDeliveryFromNative",
     "acknowledgeVerifiedNativeReadbackFromNative",
     "cachedOwnedProfileFromNative",
+    "awaitCachedPreviewFromNative",
+    "restoreCachedOwnedProofEpochFromNative",
     "pendingRecoveryFromNative",
     "acknowledgeRecoveredNativeReadbackFromNative",
     "refreshOriginalVerifierAsyncFromNative",
