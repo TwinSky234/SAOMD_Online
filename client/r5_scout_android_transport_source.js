@@ -365,7 +365,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   try{return JSON.parse(result);}
   catch(_){throw Error('Restricted Scout JSON envelope invalid');}
  }
- function acceptPreview(raw){
+ function acceptPreview(raw,directAuthenticatedProofEpoch=0){
   current=null;accountId=null;publicCode=null;
   currentOriginalEpoch=null;authenticatedPreviewOwner=null;
   const verified=validateInGameScoutPreview(raw,masters);
@@ -376,9 +376,13 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    currentOriginalEpoch=original.epoch;
    authenticatedPreviewOwner=raw.ownedProfile;
   }
+  const directProofReady=Number.isInteger(directAuthenticatedProofEpoch)&&
+    directAuthenticatedProofEpoch>0;
+  if(directProofReady)
+   lastAuthenticatedOwnedProofEpoch=directAuthenticatedProofEpoch;
   current=verified;seen++;
   return Object.freeze({...verified,
-   originalV05aDrawReady:original!==null});
+   originalV05aDrawReady:original!==null||directProofReady});
  }
  function request(action,data={}){
   if(pendingCallbacks.size!==0)
@@ -511,14 +515,15 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   // the Java cache worker and the installation bearer never enters GumJS.
   if(action==='init'&&!javaAvailable){
    m8diag('scout-r44-jni-cache-path-enter');
+   let directAuthenticatedProofEpoch=0;
    try{
     try{
      jniR5DrawMethodsReady();
      m8diag('scout-r5-jni-draw-methods-ready');
      try{
-      const proofEpoch=jniAuthenticatedOwnedProofEpoch();
-      lastAuthenticatedOwnedProofEpoch=proofEpoch;
-      m8diag(proofEpoch>0?'scout-r5-authenticated-owned-proof-epoch-observed':
+      directAuthenticatedProofEpoch=jniAuthenticatedOwnedProofEpoch();
+      lastAuthenticatedOwnedProofEpoch=directAuthenticatedProofEpoch;
+      m8diag(directAuthenticatedProofEpoch>0?'scout-r5-authenticated-owned-proof-epoch-observed':
        'scout-r5-authenticated-owned-proof-epoch-zero');
      }catch(_){m8diag('scout-r5-authenticated-owned-proof-epoch-unavailable');}
      try{
@@ -543,7 +548,11 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      done(Error('Read-only Scout preview cache not ready; reopen after refresh'),null);
      return id;
     }
-    const verified=acceptPreview(JSON.parse(cached));
+    const verified=acceptPreview(
+      JSON.parse(cached),directAuthenticatedProofEpoch);
+    m8diag(directAuthenticatedProofEpoch>0?
+      'scout-r5-direct-jni-preview-draw-ready':
+      'scout-r5-direct-jni-preview-readonly');
     m8diag('scout-r44-cached-preview-verified');
     done(null,verified);
     return id;
