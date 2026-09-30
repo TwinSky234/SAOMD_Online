@@ -86,7 +86,8 @@ jobs:
           assert set(inspected['classDefinitions'])=={
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;',
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;',
-            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$OriginalVerifierProbeTask;'
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$OriginalVerifierProbeTask;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$AuthenticatedOwnedProof;'
           }
           print('PASS: isolated classes2.dex verified:',inspected['size'],
                 'bytes SHA256',inspected['sha256'])
