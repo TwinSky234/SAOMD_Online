@@ -108,7 +108,9 @@ function make(){
   asyncResults.delete(id);
   return result;
  };
- const Java={performNow(fn){called.push('performNow');fn();},
+ const Java={
+  perform(fn){called.push('perform');fn();},
+  performNow(fn){called.push('performNow');fn();},
   registerClass(spec){
    called.push('registerClass');
    assert.equal(spec.name,'org.cocos2dx.lib.SaomdR5ScoutAsyncReceiver');
@@ -152,6 +154,10 @@ test('actual Java gateway async read-only preview does not run HTTPS in native S
  const id=m.transport.requestAsync('init',{},(err,value)=>done.push({err,value}));
  assert.equal(id,1);
  assert.equal(m.pendingAsync(),1);
+ assert.ok(m.called.includes('perform'),
+  'R4.1 async preview must use deferred Java.perform, not performNow');
+ assert.equal(m.called.filter(x=>x==='performNow').length,0,
+  'R4.1 async preview must not require immediate VM attachment');
  assert.equal(m.called.some(x=>x==='preview'),false,
   'The Cocos GL/native menu callback MUST return before backend HTTPS begins');
  assert.throws(()=>m.transport.requestAsync('init',{},()=>{}),
@@ -175,8 +181,10 @@ test('background operation blocks synchronous gateway races until original GL co
 test('failed Java async scheduling clears JS pending state without retrying or wedging Scout',()=>{
  for(const mode of ['false','throw']){
   const m=make();m.setSubmitMode(mode);
-  assert.throws(()=>m.transport.requestAsync('init',{},()=>{}),
-   /could not be scheduled safely/);
+  const seen=[];
+  assert.doesNotThrow(()=>m.transport.requestAsync('init',{},(err)=>seen.push(err)));
+  assert.equal(seen.length,1);
+  assert.ok(seen[0] instanceof Error);
   assert.equal(m.transport.status().pendingAsyncOperations,0);
   assert.equal(m.pendingAsync(),0);
   assert.equal(m.called.filter(x=>x==='preview').length,0);
