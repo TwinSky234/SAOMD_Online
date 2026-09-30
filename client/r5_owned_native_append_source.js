@@ -52,7 +52,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  ]);
  const TAG=Memory.allocUtf8String('SAOMD_R5_OWNED');
  let modBase=null,watcher=null,hook=null,active=false,disposed=false,busy=false;
- let published=null,completedEpoch=0,blockedEpoch=0,hasNativeFactory=false,recoveryEpoch=0;
+ let published=null,completedEpoch=0,blockedEpoch=0,hasNativeFactory=false,recoveryEpoch=0,cachedRestoreEpoch=0;
  let allocator=null,ctor=null,masterInstance=null,masterLookup=null;
  let readMaster=null,readLevel=null,setLevel=null,hydrate=null,push=null,codec=null,logger=null;
  let nativeCreated=0,levelsVerified=0,completedCount=0,run=0,lastSyncCaller=null;
@@ -110,6 +110,9 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  function stillCurrent(p){
   if(p&&p.source==='scout-recovery')
    return !disposed&&active&&published===p&&p.recoveryEpoch===recoveryEpoch;
+  if(p&&p.source==='cached-owned-restore')
+   return !disposed&&active&&published===p&&
+    p.cachedRestoreEpoch===cachedRestoreEpoch;
   const n=B&&B.current();
   return !!p&&!!n&&B.armed&&!B.disposed&&
     p.epoch===n.epoch&&p.snapshot===n.snapshot;
@@ -174,6 +177,44 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   completedEpoch=0;blockedEpoch=0;
   log('scout-recovery-plan-ready',{expectedNativeCount:entries.length,
    newMasterCount:plan.newMasterIds.length,recoveryEpoch:generation});
+  return true;
+ }
+  function publishCachedOwnedProfile(profile){
+  if(disposed||!active||partialNativeMutationRisk||!profile||
+     profile.version!==1||profile.build!==555||
+     profile.scope!=='registered-owned-profile'||profile.complete!==true||
+     !profile.player||typeof profile.player.id!=='string'||
+     typeof profile.player.player_code!=='string'||
+     !Array.isArray(profile.inventory)||profile.inventory.length<1||
+     profile.inventory.length>MAX)
+   throw Error('invalid cached authenticated owned profile');
+  const masters=new Set(),locals=new Set(),backend=new Set(),entries=[];
+  for(const row of profile.inventory){
+   if(!row||!Number.isSafeInteger(row.character_id)||row.character_id<1||
+      !Number.isSafeInteger(row.backend_owned_id)||row.backend_owned_id<1||
+      !Number.isSafeInteger(row.level)||row.level<1||row.level>1000||
+      !Number.isSafeInteger(row.copies)||row.copies<1||
+      !Number.isSafeInteger(row.rarity)||row.rarity<1||row.rarity>6||
+      masters.has(row.character_id)||backend.has(row.backend_owned_id))
+    throw Error('invalid cached authenticated owned row');
+   const localId=row.character_id===STARTER?1:row.backend_owned_id;
+   if(localId<1||localId>0x7fffffff||locals.has(localId))
+    throw Error('cached authenticated local identity collision');
+   masters.add(row.character_id);backend.add(row.backend_owned_id);locals.add(localId);
+   entries.push(Object.freeze({localId,masterId:row.character_id,
+    backendOwnedId:row.backend_owned_id,level:row.level}));
+  }
+  if(!masters.has(STARTER)||entries.find(e=>e.masterId===STARTER).localId!==1)
+   throw Error('cached authenticated starter missing');
+  const generation=++cachedRestoreEpoch;
+  const epoch=0x50000000+generation;
+  published=Object.freeze({source:'cached-owned-restore',
+   cachedRestoreEpoch:generation,epoch,snapshot:Object.freeze({count:entries.length}),
+   plan:Object.freeze({formationRevision:0,entries:Object.freeze(entries),
+    expectedNativeCount:entries.length})});
+  completedEpoch=0;blockedEpoch=0;
+  log('cached-owned-restore-plan-ready',{expectedNativeCount:entries.length,
+   cachedRestoreEpoch:generation});
   return true;
  }
   function scan(header){
@@ -246,6 +287,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   nativeCreated++;
  }
  function offerScoutReadback(p,state){
+  if(p&&p.source==='cached-owned-restore')return false;
   const consumer=p&&p.source==='scout-recovery'?
     globalThis.SAOMDR5ScoutRecoveryNativeReadbackConsumer:
     globalThis.SAOMDR5ScoutNativeReadbackConsumer;
@@ -270,6 +312,11 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   }catch(_){log('scout-native-readback-consumer-blocked');return false;}
  }
  function sync(header,siteRva){
+  if(!published&&typeof globalThis.SAOMDR5ScoutCachedOwnedRecoveryProvider==='function'){
+   try{globalThis.SAOMDR5ScoutCachedOwnedRecoveryProvider();}catch(_){
+    log('cached-owned-restore-provider-blocked');
+   }
+  }
   const p=published;
   if(disposed||busy||!active||partialNativeMutationRisk||!p||p.epoch===blockedEpoch||
      !stillCurrent(p)||!lastComplete||
@@ -379,6 +426,10 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
      formationRevision:p.plan.formationRevision,run
     });
    }
+   if(p.source==='cached-owned-restore')
+    log('cached-owned-restore-native-readback-pass',{
+     authenticatedOwnedCount:p.snapshot.count,nativeOwnedCount:last.entries.length,
+     cachedRestoreEpoch:p.cachedRestoreEpoch});
    log('complete-native-owned-roster-readback-pass',{
     starterNativeLevelPolicy:'preserve-original-k1-current-level',
     allExistingNativeLevelsPreserved:true,
@@ -475,7 +526,8 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  function status(){return Object.freeze({source:'original-scout-constructor-chain',
   nativeFactoryPinned:hasNativeFactory,verifiedPlanReady:!!published,
   recoveryPlanReady:!!published&&published.source==='scout-recovery',
-  recoveryEpoch,completedEpoch,completedCount,nativeCreated,levelsVerified,lastSyncCaller,
+  cachedOwnedRestoreReady:!!published&&published.source==='cached-owned-restore',
+  recoveryEpoch,cachedRestoreEpoch,completedEpoch,completedCount,nativeCreated,levelsVerified,lastSyncCaller,
   verifiedNativeVectorCount:verifiedByNativeVectorHeader.size,
   nativePartialMutationRisk:partialNativeMutationRisk,
   actualAndroidVerified:false,completeZipReady:false,
@@ -487,5 +539,6 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   if(B)try{B.dispose();}catch(_){}
   hook=watcher=null;active=false;
  }
- return Object.freeze({armNative,armBridge,publishScoutRecovery,status,dispose});
+ return Object.freeze({armNative,armBridge,publishScoutRecovery,
+  publishCachedOwnedProfile,status,dispose});
 })();
