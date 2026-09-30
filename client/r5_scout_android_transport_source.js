@@ -85,6 +85,101 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    m8diag('scout-r43-native-jni-probe-failed');
   }
  }
+ function currentJni(){
+  const getCreated=Module.getGlobalExportByName('JNI_GetCreatedJavaVMs');
+  const outVm=Memory.alloc(Process.pointerSize),outCount=Memory.alloc(4);
+  outVm.writePointer(ptr(0));outCount.writeU32(0);
+  const getCreatedFn=new NativeFunction(getCreated,'int',
+   ['pointer','int','pointer']);
+  const rc=getCreatedFn(outVm,1,outCount);
+  const vm=outVm.readPointer();
+  if(rc!==0||outCount.readU32()<1||vm.isNull())
+   throw Error('JavaVM unavailable');
+  const invoke=vm.readPointer();
+  const getEnvPtr=invoke.add(Process.pointerSize*6).readPointer();
+  if(getEnvPtr.isNull())throw Error('JNI GetEnv unavailable');
+  const outEnv=Memory.alloc(Process.pointerSize);outEnv.writePointer(ptr(0));
+  const getEnv=new NativeFunction(getEnvPtr,'int',
+   ['pointer','pointer','int']);
+  if(getEnv(vm,outEnv,0x00010006)!==0)
+   throw Error('Current Scout thread not attached to JavaVM');
+  const env=outEnv.readPointer();
+  if(env.isNull())throw Error('JNIEnv unavailable');
+  return {vm,env,jni:env.readPointer()};
+ }
+ function jniFn(jni,index,ret,args){
+  const p=jni.add(Process.pointerSize*index).readPointer();
+  if(p.isNull())throw Error('JNI function table entry missing');
+  return new NativeFunction(p,ret,args);
+ }
+ function clearJniException(env,jni){
+  const occurred=jniFn(jni,15,'pointer',['pointer']);
+  const pending=occurred(env);
+  if(pending.isNull())return false;
+  jniFn(jni,17,'void',['pointer'])(env);
+  return true;
+ }
+ function withGatewayClass(fn){
+  const {env,jni}=currentJni();
+  const findClass=jniFn(jni,6,'pointer',['pointer','pointer']);
+  const clazz=findClass(env,Memory.allocUtf8String(
+   'org/cocos2dx/lib/SaomdStandaloneScoutGateway'));
+  if(clazz.isNull()||clearJniException(env,jni))
+   throw Error('JNI Scout gateway class unavailable');
+  try{return fn(env,jni,clazz);}
+  finally{try{jniFn(jni,23,'void',['pointer','pointer'])(env,clazz);}catch(_){}}
+ }
+ function jniStaticMethod(env,jni,clazz,name,sig){
+  const getId=jniFn(jni,113,'pointer',
+   ['pointer','pointer','pointer','pointer']);
+  const id=getId(env,clazz,Memory.allocUtf8String(name),
+   Memory.allocUtf8String(sig));
+  if(id.isNull()||clearJniException(env,jni))
+   throw Error('JNI Scout gateway method unavailable');
+  return id;
+ }
+ function jniRefreshPreviewCache(){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'refreshPreviewCacheAsync','()Z');
+   const call=jniFn(jni,117,'uchar',['pointer','pointer','pointer']);
+   const ok=call(env,clazz,id)!==0;
+   if(clearJniException(env,jni))
+    throw Error('JNI preview refresh threw');
+   return ok;
+  });
+ }
+ function jniCachedPreview(){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'cachedPreview','()Ljava/lang/String;');
+   const call=jniFn(jni,114,'pointer',
+    ['pointer','pointer','pointer']);
+   const value=call(env,clazz,id);
+   if(clearJniException(env,jni))
+    throw Error('JNI cached preview getter threw');
+   if(value.isNull())return null;
+   const getUtf=jniFn(jni,169,'pointer',
+    ['pointer','pointer','pointer']);
+   const releaseUtf=jniFn(jni,170,'void',
+    ['pointer','pointer','pointer']);
+   const chars=getUtf(env,value,ptr(0));
+   if(chars.isNull()||clearJniException(env,jni)){
+    try{jniFn(jni,23,'void',['pointer','pointer'])(env,value);}catch(_){}
+    throw Error('JNI cached preview UTF unavailable');
+   }
+   let result;
+   try{result=chars.readUtf8String();}
+   finally{
+    releaseUtf(env,value,chars);
+    try{jniFn(jni,23,'void',['pointer','pointer'])(env,value);}catch(_){}
+   }
+   if(typeof result!=='string'||result.length<2||
+      result.length>4*1024*1024)
+    throw Error('JNI cached preview bounds rejected');
+   return result;
+  });
+ }
  function verifiedOriginalFor(profile){
   const bridge=globalThis.SAOMDR5OriginalVerifierBridge;
   if(!bridge||bridge.armed!==true||typeof bridge.current!=='function')return null;
@@ -141,29 +236,29 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   try{return JSON.parse(result);}
   catch(_){throw Error('Restricted Scout JSON envelope invalid');}
  }
+ function acceptPreview(raw){
+  current=null;accountId=null;publicCode=null;
+  currentOriginalEpoch=null;authenticatedPreviewOwner=null;
+  const verified=validateInGameScoutPreview(raw,masters);
+  accountId=raw.ownedProfile.player.id;
+  publicCode=raw.ownedProfile.player.player_code;
+  const original=verifiedOriginalFor(raw.ownedProfile);
+  if(original){
+   currentOriginalEpoch=original.epoch;
+   authenticatedPreviewOwner=raw.ownedProfile;
+  }
+  current=verified;seen++;
+  return Object.freeze({...verified,
+   originalV05aDrawReady:original!==null});
+ }
  function request(action,data={}){
   if(pendingCallbacks.size!==0)
    throw Error('Background Scout operation in progress; synchronous gateway blocked');
   if(action==='init'){
-   // Re-fetch BOTH server catalogue and original registered profile on every
-   // in-game Scout open; pending charged requests prevent a new menu draw.
-   current=null;accountId=null;publicCode=null;
-   currentOriginalEpoch=null;authenticatedPreviewOwner=null;
-   const raw=jsonCall('preview');
-   const verified=validateInGameScoutPreview(raw,masters);
-   accountId=raw.ownedProfile.player.id;
-   publicCode=raw.ownedProfile.player.player_code;
-   // A read-only menu CAN display the default banner even while the original
-   // v0.5a Java verifier is still loading. It must NOT charge until a SAME
-   // existing signed-BASE verifier snapshot matches the registered profile.
-   const original=verifiedOriginalFor(raw.ownedProfile);
-   if(original){
-    currentOriginalEpoch=original.epoch;
-    authenticatedPreviewOwner=raw.ownedProfile;
-   }
-   current=verified;seen++;
-   return Object.freeze({...verified,
-    originalV05aDrawReady:original!==null});
+   // Legacy direct Java path retained only for environments where the Frida
+   // Java bridge is actually available. BlueStacks ARM64 uses the R4.4 JNI
+   // cache path below instead.
+   return acceptPreview(jsonCall('preview'));
   }
   if(action==='draw'){
    if(!current||current.drawsEnabled!==true||
@@ -274,7 +369,44 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   if(typeof done!=='function'||!['init','draw'].includes(action)||
      pendingCallbacks.size!==0)
    throw Error('Exactly one pending in-game Scout worker operation allowed');
-  if(action==='init')m8diag('scout-r42-preview-request-enter');
+  if(nextAsyncId>=2147483647)throw Error('Scout callback sequence exhausted');
+  const id=nextAsyncId++;
+
+  // R4.3 real-device proof: this exact original Scout/Cocos thread has a
+  // valid JNIEnv and can FindClass the app's gateway even though the bundled
+  // Frida Java bridge reports Java.available=false. R4.4 therefore performs
+  // ONLY a fast cached-preview JNI read on this GL thread; HTTPS remains on
+  // the Java cache worker and the installation bearer never enters GumJS.
+  if(action==='init'){
+   m8diag('scout-r44-jni-cache-path-enter');
+   let cached=null,refreshStarted=false;
+   try{
+    cached=jniCachedPreview();
+    m8diag(cached===null?'scout-r44-cache-miss':'scout-r44-cache-hit');
+    try{
+     refreshStarted=jniRefreshPreviewCache();
+     m8diag(refreshStarted?
+      'scout-r44-cache-refresh-started':
+      'scout-r44-cache-refresh-already-running');
+    }catch(_){
+     m8diag('scout-r44-cache-refresh-unavailable');
+    }
+    if(cached===null){
+     done(Error('Read-only Scout preview cache not ready; reopen after refresh'),null);
+     return id;
+    }
+    const raw=JSON.parse(cached);
+    const verified=acceptPreview(raw);
+    m8diag('scout-r44-cached-preview-verified');
+    done(null,verified);
+    return id;
+   }catch(_){
+    m8diag('scout-r44-jni-cache-read-failed');
+    try{done(Error('Restricted cached Scout preview unavailable'),null);}catch(_){}
+    return id;
+   }
+  }
+
   let initial=null;
   if(action==='draw'){
    if(!current||current.drawsEnabled!==true||
@@ -289,88 +421,34 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
       initial.epoch!==currentOriginalEpoch)
     throw Error('Original same-account v0.5a verifier must precede charging');
   }
-  if(nextAsyncId>=2147483647)throw Error('Scout callback sequence exhausted');
-  const id=nextAsyncId++;
   const state={
    action,done,preview:current,
    originalEpoch:initial?initial.epoch:null,
-   accountId,publicCode,count:action==='draw'?data.count:0,
-   callback:null
+   accountId,publicCode,count:data.count,callback:null
   };
   pendingCallbacks.set(id,state);
-
-  const failSetup=(event)=>{
-   pendingCallbacks.delete(id);
-   if(action==='init')m8diag(event);
-   try{done(Error('Restricted Scout worker setup incomplete; no draw/native event'),null);}
-   catch(_){}
-  };
-  const attachJava=()=>{
-   if(!pendingCallbacks.has(id))return;
-   if(action==='init')m8diag('scout-r42-nexttick-enter');
-   let available=false;
-   try{available=Java.available===true;}
-   catch(_){
-    failSetup('scout-r42-java-availability-check-failed');
-    return;
-   }
-   if(!available){
-    if(action==='init')probeNativeJni();
-    failSetup('scout-r42-java-unavailable');
-    return;
-   }
-   if(action==='init')m8diag('scout-r42-java-available');
-   try{
-    Java.perform(()=>{
-     if(!pendingCallbacks.has(id))return;
-     if(action==='init')m8diag('scout-r42-java-perform-callback-enter');
-     try{
-      const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
-      if(action==='init')m8diag('scout-r42-gateway-class-found');
-      const Helper=Java.use('org.cocos2dx.lib.Cocos2dxHelper');
-      const context=Helper.getActivity();
-      if(context===null||context===undefined||
-         (typeof context.isNull==='function'&&context.isNull()))
-       throw Error('Original Android Cocos activity unavailable');
-      if(action==='init')m8diag('scout-r42-activity-ready');
-      const Callback=asyncReceiverClass(),receiver=Callback.$new();
-      receiver.scoutRequestId.value=id;
-      state.callback=receiver;
-      if(action==='init')m8diag('scout-r42-receiver-ready');
-      let allowed=false;
-      try{
-       allowed=Boolean(Gateway.submitAsync(context,id,
-        action==='init'?'preview':'draw',state.count,
-        action==='draw'?current.catalogDigest:'',receiver));
-      }catch(_){
-       if(action==='init')m8diag('scout-r42-submit-async-threw');
-       throw Error('Original Android Scout HTTPS worker scheduling failed');
-      }
-      if(!allowed){
-       if(action==='init')m8diag('scout-r42-submit-async-refused');
-       throw Error('Original Android Scout HTTPS worker busy; no automatic retry');
-      }
-      if(action==='init')m8diag('scout-r42-java-preview-worker-accepted');
-     }catch(_){
-      failSetup('scout-r42-java-preview-setup-failed');
-     }
-    });
-    if(action==='init')m8diag('scout-r42-java-perform-queued');
-   }catch(_){
-    failSetup('scout-r42-java-perform-queue-failed');
-   }
-  };
-
-  // R4/R4.1 device evidence showed that touching frida-java-bridge directly
-  // from the intercepted native Scout callback throws before Java.perform can
-  // queue. Defer ALL Java bridge access until after the Cocos callback returns.
   try{
-   Script.nextTick(attachJava);
-   if(action==='init')m8diag('scout-r42-nexttick-scheduled');
+   Java.perform(()=>{
+    if(!pendingCallbacks.has(id))return;
+    try{
+     const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+     const Helper=Java.use('org.cocos2dx.lib.Cocos2dxHelper');
+     const context=Helper.getActivity();
+     if(context===null||context===undefined)
+      throw Error('Original Android Cocos activity unavailable');
+     const Callback=asyncReceiverClass(),receiver=Callback.$new();
+     receiver.scoutRequestId.value=id;state.callback=receiver;
+     const allowed=Boolean(Gateway.submitAsync(context,id,'draw',
+      state.count,current.catalogDigest,receiver));
+     if(!allowed)throw Error('Original Android Scout HTTPS worker busy');
+    }catch(_){
+     pendingCallbacks.delete(id);
+     try{done(Error('Restricted Scout draw worker setup incomplete'),null);}catch(_){}
+    }
+   });
   }catch(_){
    pendingCallbacks.delete(id);
-   if(action==='init')m8diag('scout-r42-nexttick-schedule-failed');
-   throw Error('Original Android Scout deferred Java setup could not be scheduled');
+   throw Error('Original Android Scout draw Java callback unavailable');
   }
   return id;
  }
@@ -422,6 +500,17 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
  }
  return Object.freeze({
   request,requestAsync,claimNativeDelivery,
+  primeReadOnlyCache(){
+   try{
+    const started=jniRefreshPreviewCache();
+    m8diag(started?'scout-r44-cache-prime-started':
+     'scout-r44-cache-prime-already-running');
+    return started;
+   }catch(_){
+    m8diag('scout-r44-cache-prime-unavailable');
+    return false;
+   }
+  },
   acknowledgeAfterOriginalNativeReadbackAsync,
   status(){return {registered:true,defaultBannerFirst:true,
    inGameCatalogRefresh:true,previewGeneration:seen,
