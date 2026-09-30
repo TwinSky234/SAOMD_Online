@@ -1,5 +1,20 @@
 # SAOMD Project State / Handoff
 
+## DEVICE PASS — M8-R5 P3 AUTHENTICATED PROOF (2026-10-01 SGT)
+
+Real-device P3 log `SAOMD-M8-R5-P3-20261001-061734.log` passes the read-only acceptance gate.
+
+Observed:
+- direct JNI draw methods ready on both Scout opens;
+- first Scout open reports `scout-r5-authenticated-owned-proof-epoch-zero`;
+- original verifier probe starts and exact v0.5a owned-profile verification succeeds;
+- second Scout open reports `scout-r5-authenticated-owned-proof-epoch-observed`;
+- Dream Stage artwork routes on both opens;
+- second open hits the cache and installs the live server default list;
+- `scout-r5-jni-single-draw-enter` occurs zero times, so P3 performed no charged draw.
+
+P3 is therefore complete. Next milestone is P4: one controlled 1x draw behind the existing global + per-player rollout, using the direct native-visible authenticated proof instead of the unavailable Frida Java bridge. 11x remains disabled until the later validation stage.
+
 ## CURRENT — M8-R5 P3 FIX1 POWERSHELL HANDOFF (2026-10-01 SGT)
 
 The first P3 installer/collector package had a Windows PowerShell automatic-variable collision: local `$pid` resolves case-insensitively to reserved read-only `$PID`, so installation stopped before any device change. The collector had the same latent collision. No P3 installation occurred from that failed run.
