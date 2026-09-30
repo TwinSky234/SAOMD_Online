@@ -261,6 +261,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    jniStaticMethod(env,jni,clazz,'acknowledgeVerifiedNativeReadbackFromNative',
     '(Ljava/lang/String;Ljava/lang/String;)Z');
    jniStaticMethod(env,jni,clazz,'refreshOriginalVerifierAsyncFromNative','()Z');
+   jniStaticMethod(env,jni,clazz,'originalVerifierProofEpochFromNative','()I');
    return true;
   });
  }
@@ -329,6 +330,20 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    if(clearJniException(env,jni))
     throw Error('JNI original verifier async probe threw');
    return ok;
+  });
+ }
+ function jniOriginalVerifierProofEpoch(){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'originalVerifierProofEpochFromNative','()I');
+   const call=jniFn(jni,131,'int',
+    ['pointer','pointer','pointer','pointer']);
+   const value=call(env,clazz,id,ptr(0));
+   if(clearJniException(env,jni))
+    throw Error('JNI original verifier proof epoch threw');
+   if(!Number.isInteger(value)||value<0)
+    throw Error('JNI original verifier proof epoch invalid');
+   return value;
   });
  }
  function verifiedOriginalFor(profile){
@@ -539,6 +554,11 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      m8diag('scout-r5-jni-draw-methods-ready');
      try{installOriginalVerifierLogProof();}
      catch(_){m8diag('scout-r5-original-verifier-log-observer-unavailable');}
+     try{
+      const proofEpoch=jniOriginalVerifierProofEpoch();
+      m8diag(proofEpoch>0?'scout-r5-original-verifier-proof-epoch-observed':
+       'scout-r5-original-verifier-proof-epoch-zero');
+     }catch(_){m8diag('scout-r5-original-verifier-proof-epoch-unavailable');}
      try{
       const verifierStarted=jniRefreshOriginalVerifierAsync();
       m8diag(verifierStarted?'scout-r5-original-verifier-probe-started':
