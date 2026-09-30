@@ -174,7 +174,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
        }
        current=verified;seen++;
        verified=Object.freeze({...verified,originalV05aDrawReady:!!original});
-      }else{
+      }else if(request.action==='draw'){
        if(raw.before?.player?.id!==request.accountId||
           raw.before?.player?.player_code!==request.publicCode)
         throw Error('Original registered account changed while Scout HTTPS pending');
@@ -185,6 +185,11 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
        currentOriginalEpoch=fresh.epoch;
        authenticatedPreviewOwner=raw.after;
        verified=reconcileInGameScoutDraw(raw,request.count,request.preview,masters);
+      }else{
+       if(raw.scope!=='r5-scout-native-ack-result'||
+          raw.acknowledged!==true||raw.requestKey!==request.requestKey)
+        throw Error('Original native Scout ACK not confirmed');
+       verified=true;
       }
       request.done(null,verified);
      }catch(_){
@@ -253,6 +258,46 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   }
   return id;
  }
+ function acknowledgeAfterOriginalNativeReadbackAsync(key,receipt,done){
+  if(typeof done!=='function'||pendingCallbacks.size!==0||
+     !receipt||receipt.scope!=='original-authenticated-native-owned-readback'||
+     receipt.originalV05aVerifierPassed!==true||
+     receipt.sameRegisteredAccount!==true||
+     receipt.requestKey!==key||
+     typeof receipt.drawId!=='string'||!receipt.drawId)
+   throw Error('Verified original native Scout ACK receipt missing');
+  if(nextAsyncId>=2147483647)throw Error('Scout callback sequence exhausted');
+  const id=nextAsyncId++;
+  try{
+   Java.performNow(()=>{
+    const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+    const Helper=Java.use('org.cocos2dx.lib.Cocos2dxHelper');
+    const context=Helper.getActivity();
+    if(context===null||context===undefined)
+     throw Error('Original Android Cocos activity unavailable');
+    const Callback=asyncReceiverClass(),receiver=Callback.$new();
+    receiver.scoutRequestId.value=id;
+    const state={action:'ack',done,requestKey:key,callback:receiver};
+    pendingCallbacks.set(id,state);
+    let allowed=false;
+    try{
+     allowed=Boolean(Gateway.submitAckAsync(
+      context,id,key,JSON.stringify(receipt),receiver));
+    }catch(_){
+     pendingCallbacks.delete(id);
+     throw Error('Original Android Scout ACK worker scheduling failed');
+    }
+    if(!allowed){
+     pendingCallbacks.delete(id);
+     throw Error('Original Android Scout ACK worker busy; journal retained');
+    }
+   });
+  }catch(_){
+   pendingCallbacks.delete(id);
+   throw Error('Original Android Scout ACK worker could not be scheduled safely');
+  }
+  return id;
+ }
  function claimNativeDelivery(requestKey){
   if(typeof requestKey!=='string'||!/^scout_[A-Za-z0-9_-]{24,64}$/.test(requestKey))
    throw Error('Original native Scout request key invalid');
@@ -269,7 +314,9 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    [key,JSON.stringify(receipt)]))==='true';
  }
  return Object.freeze({
-  request,requestAsync,claimNativeDelivery,acknowledgeAfterOriginalNativeReadback,
+  request,requestAsync,claimNativeDelivery,
+  acknowledgeAfterOriginalNativeReadback,
+  acknowledgeAfterOriginalNativeReadbackAsync,
   status(){return {registered:true,defaultBannerFirst:true,
    inGameCatalogRefresh:true,previewGeneration:seen,
    activeCatalogDigest:current?current.catalogDigest:null,
