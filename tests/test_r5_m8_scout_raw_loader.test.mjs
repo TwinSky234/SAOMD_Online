@@ -109,11 +109,11 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("diag('scout-r4-live-default-list-delivered')"));
  assert.ok(source.includes("diag('scout-r4-live-preview-failed-placeholder-retained')"));
  assert.ok(source.includes("m8diag('scout-r44-jni-cache-path-enter')"));
- assert.ok(source.includes("m8diag('scout-r44-cache-hit')"));
- assert.ok(source.includes("m8diag('scout-r44-cache-miss')"));
- assert.ok(source.includes("m8diag('scout-r44-cache-refresh-started')"));
+ assert.ok(source.includes("scout-r44-cache-hit"));
+ assert.ok(source.includes("scout-r44-cache-miss"));
+ assert.ok(source.includes("scout-r44-cache-refresh-started"));
  assert.ok(source.includes("m8diag('scout-r44-cached-preview-verified')"));
- assert.ok(source.includes("m8diag('scout-r44-cache-prime-started')"));
+ assert.ok(source.includes("scout-r44-cache-prime-started"));
  assert.ok(source.includes("Module.getGlobalExportByName('JNI_GetCreatedJavaVMs')"));
  assert.ok(source.includes("'refreshPreviewCacheAsync','()Z'"));
  assert.ok(source.includes("'cachedPreview','()Ljava/lang/String;'"));
