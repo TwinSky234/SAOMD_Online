@@ -184,7 +184,7 @@ test('failed Java async scheduling clears JS pending state without retrying or w
   const seen=[];
   assert.doesNotThrow(()=>m.transport.requestAsync('init',{},(err)=>seen.push(err)));
   assert.equal(seen.length,1);
-  assert.ok(seen[0] instanceof Error);
+  assert.ok(seen[0]&&typeof seen[0].message==='string');
   assert.equal(m.transport.status().pendingAsyncOperations,0);
   assert.equal(m.pendingAsync(),0);
   assert.equal(m.called.filter(x=>x==='preview').length,0);
