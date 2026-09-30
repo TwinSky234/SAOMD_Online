@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * SOURCE-ONLY one-time Android gateway for future M8 Scout support.
@@ -54,6 +55,7 @@ public final class SaomdStandaloneScoutGateway {
     // remains inside Java; native/GumJS receives only validated preview JSON.
     private static final AtomicBoolean PREVIEW_CACHE_IN_PROGRESS = new AtomicBoolean(false);
     private static final AtomicBoolean ORIGINAL_VERIFIER_PROBE_IN_PROGRESS = new AtomicBoolean(false);
+    private static final AtomicInteger ORIGINAL_VERIFIER_PROOF_EPOCH = new AtomicInteger(0);
     private static volatile String PREVIEW_CACHE;
     private static volatile long PREVIEW_CACHE_AT_MS;
 
@@ -147,9 +149,14 @@ public final class SaomdStandaloneScoutGateway {
         private final Context app;
         OriginalVerifierProbeTask(Context app) { this.app=app; }
         @Override public void run() {
-            try { refreshOriginalV05aVerifier(app); }
-            catch (Exception ignored) {}
-            finally { ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.set(false); }
+            try {
+                refreshOriginalV05aVerifier(app);
+                ORIGINAL_VERIFIER_PROOF_EPOCH.incrementAndGet();
+            } catch (Exception ignored) {
+                // Failed verifier attempts do not advance proof state.
+            } finally {
+                ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.set(false);
+            }
         }
     }
 
@@ -588,6 +595,11 @@ public final class SaomdStandaloneScoutGateway {
             ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.set(false);
             throw failure;
         }
+    }
+
+    /** Returns a process-local epoch advanced only by a successful exact v0.5a verifier. */
+    public static int originalVerifierProofEpochFromNative() {
+        return ORIGINAL_VERIFIER_PROOF_EPOCH.get();
     }
 
     public static String confirmedDrawFromNative(int count,
