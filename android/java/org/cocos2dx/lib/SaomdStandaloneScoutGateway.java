@@ -48,9 +48,6 @@ public final class SaomdStandaloneScoutGateway {
     // ABI, independently audited in installed signed v0.5a classes.dex.
     private static final Map<Integer,String> ASYNC_RESULTS = new HashMap<>();
     private static final Set<Integer> IN_FLIGHT = new HashSet<>();
-    // Native ownership readback ACK performs one final authenticated GET.
-    // It must never block the original Cocos/GL getter callback.
-    private static boolean ACK_IN_FLIGHT = false;
 
     private SaomdStandaloneScoutGateway() {}
 
@@ -61,25 +58,41 @@ public final class SaomdStandaloneScoutGateway {
         private final String operation;
         private final int count;
         private final String digest;
+        private final String ackKey;
+        private final String ackReceipt;
         private final Runnable onOriginalGLThread;
 
         ScoutNetworkTask(Context app, int id, String operation,
-                         int count, String digest, Runnable callback) {
+                         int count, String digest, String key,
+                         String receipt, Runnable callback) {
             this.app=app;this.id=id;this.operation=operation;this.count=count;
-            this.digest=digest;this.onOriginalGLThread=callback;
+            this.digest=digest;this.ackKey=key;this.ackReceipt=receipt;
+            this.onOriginalGLThread=callback;
         }
         @Override public void run() {
             String value;
             try {
-                value="preview".equals(operation)
-                    ? preview(app):confirmedDraw(app,count,digest);
+                if ("preview".equals(operation)) {
+                    value=preview(app);
+                } else if ("draw".equals(operation)) {
+                    value=confirmedDraw(app,count,digest);
+                } else if ("ack".equals(operation)) {
+                    boolean accepted=acknowledgeVerifiedNativeReadback(
+                        app,ackKey,ackReceipt);
+                    value=new JSONObject()
+                        .put("scope","r5-scout-native-ack-result")
+                        .put("acknowledged",accepted)
+                        .put("requestKey",ackKey).toString();
+                } else {
+                    throw new IllegalStateException("Unexpected Scout worker operation");
+                }
                 if(value == null || value.length() < 2 ||
                         value.length() > MAX_JOURNAL_BYTES)
                     throw new IllegalStateException("Scout network response exceeds bound");
             } catch (Exception ignored) {
                 // A charged result may have committed before HTTPS returned!
-                // No automatic retry/new draw/native event here. Persisted
-                // AtomicFile journal and exact original key remain unchanged.
+                // No automatic retry/new draw/native event/ACK deletion here.
+                // AtomicFile journal and exact original key remain authoritative.
                 value="{\"scope\":\"r5-scout-async-unavailable\",\"noAutomaticRetry\":true}";
             }
             synchronized (LOCK) {
@@ -117,13 +130,13 @@ public final class SaomdStandaloneScoutGateway {
             throw new IllegalArgumentException("Invalid scoped in-game Scout async operation");
         Context app=app(context);
         synchronized(LOCK){
-            if(ACK_IN_FLIGHT || !IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty() ||
+            if(!IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty() ||
                     !IN_FLIGHT.add(id))
                 return false;
         }
         try {
             new Thread(new ScoutNetworkTask(app,id,operation,count,digest,
-                onOriginalGLThread),"SAOMD-Scout-HTTPS").start();
+                null,null,onOriginalGLThread),"SAOMD-Scout-HTTPS").start();
             return true;
         }catch(Exception failure){
             synchronized(LOCK){IN_FLIGHT.remove(id);}
@@ -576,46 +589,35 @@ public final class SaomdStandaloneScoutGateway {
     }
 
     /**
-     * Schedule the FINAL verified native ownership ACK off the original Cocos
-     * callback thread. This method itself performs no HTTPS and returns
-     * immediately. Any failure leaves the AtomicFile journal intact.
+     * Schedule the FINAL verified native ownership ACK on the SAME reviewed
+     * app-local worker class used by preview/draw. The caller returns
+     * immediately; completion is delivered only on original Cocos GL.
      */
-    public static boolean scheduleVerifiedNativeReadbackAck(Context context,
-                String key, String receiptJson) throws Exception {
-        if (key == null || !key.matches("scout_[A-Za-z0-9_-]{24,64}") ||
+    public static boolean submitAckAsync(Context context, int id,
+                String key, String receiptJson,
+                Runnable onOriginalGLThread) throws Exception {
+        if (id < 1 || id > 0x7fffffff || onOriginalGLThread == null ||
+                key == null || !key.matches("scout_[A-Za-z0-9_-]{24,64}") ||
                 receiptJson == null || receiptJson.length() < 20 ||
                 receiptJson.length() > MAX_JOURNAL_BYTES)
             throw new IllegalArgumentException("Invalid Scout native ACK request");
-        // Parse the bounded envelope before spawning a worker; the full exact
-        // ownership/account/draw verification still occurs inside
-        // acknowledgeVerifiedNativeReadback().
         JSONObject receipt = new JSONObject(receiptJson);
         if (!"original-authenticated-native-owned-readback".equals(
                     receipt.optString("scope")) ||
                 !key.equals(receipt.optString("requestKey")))
             throw new IllegalArgumentException("Invalid Scout native ACK envelope");
-        final Context app = app(context);
-        synchronized (LOCK) {
-            if (ACK_IN_FLIGHT || !IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty())
+        Context app=app(context);
+        synchronized(LOCK){
+            if(!IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty() ||
+                    !IN_FLIGHT.add(id))
                 return false;
-            ACK_IN_FLIGHT = true;
         }
         try {
-            new Thread(new Runnable() {
-                @Override public void run() {
-                    try {
-                        acknowledgeVerifiedNativeReadback(app, key, receiptJson);
-                    } catch (Exception ignored) {
-                        // Never delete/retry the durable journal on an uncertain
-                        // native/backend reconciliation outcome.
-                    } finally {
-                        synchronized (LOCK) { ACK_IN_FLIGHT = false; }
-                    }
-                }
-            }, "SAOMD-Scout-ACK").start();
+            new Thread(new ScoutNetworkTask(app,id,"ack",0,null,key,
+                receiptJson,onOriginalGLThread),"SAOMD-Scout-HTTPS").start();
             return true;
-        } catch (Exception failure) {
-            synchronized (LOCK) { ACK_IN_FLIGHT = false; }
+        }catch(Exception failure){
+            synchronized(LOCK){IN_FLIGHT.remove(id);}
             return false;
         }
     }
