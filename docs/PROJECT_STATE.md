@@ -1,5 +1,42 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.1 DEVICE RESULT; R4.2 POST-CALLBACK JAVA DEFERRAL BUILT (2026-10-01 SGT)
+
+M8-R4.1 Android evidence narrows the live-catalogue failure further. The proven local Scout shell still renders, but every live-preview attempt stops before `Java.perform` can even queue:
+
+- `scout-r4-readonly-placeholder-delivered: 3`
+- `scout-r41-java-preview-queue-enter: 3`
+- `scout-r41-java-perform-queued: 0`
+- `scout-r41-java-perform-callback-enter: 0`
+- `scout-r41-gateway-class-found: 0`
+- `scout-r41-java-perform-queue-failed: 3`
+
+Therefore the current blocker is not Supabase, the Java gateway class, Activity lookup, or the Java HTTPS worker itself: R4.1 fails before any of those stages. The device is rejecting immediate frida-java-bridge access while still inside the intercepted original native Scout callback.
+
+M8-R4.2 source now defers ALL Java bridge access with `Script.nextTick` so the native Cocos Scout callback returns first. Only on the next Frida event-loop turn does it check `Java.available`, call `Java.perform`, resolve the app gateway/Activity, create the receiver and ask Java to schedule the background HTTPS worker. Paid draws remain disabled; this is still read-only catalogue validation.
+
+Source/test commits:
+- `197f741b9859b0193cf68538407fa65a1c0bdb55` — R4.2 post-native-callback Java deferral.
+- `f5d215e790803baad26f791983fcfdfb8deb46c0` — transport mock coverage.
+- `383b38a9ceb96b114ab81d66da81f14785a4c23b` — source guard coverage.
+- `34ba68970e43fad7a57d0c063cd66c57cbce9cd0` — raw-loader R4.2 coverage.
+
+CI:
+- Scout-first core run `36748063168`: PASS.
+- M8 raw-loader run `36748081363`: PASS.
+
+Built private R4.2 ARM64 candidate:
+- required unchanged BASE: `4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987`
+- required installed R4.1 ARM64 predecessor: `c527a6bda4ca05649001274b369d0c2711d7cf0aa4dc9744f5960bd0cf719612`
+- R4.2 raw agent SHA256: `0e82acb88b5e33d09d941782215867ae38ee2750e7606ea88c6bb50464fbddda`
+- signed R4.2 ARM64 SHA256: `827f937f8423f7c43d73365bd892c339c0b613bd6909de6d0806c3e68354ed76`
+- signing certificate unchanged: `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`
+- zipalign + APK signatures v1/v2/v3 verified
+- outside signature metadata, ONLY `lib/arm64-v8a/libsaomd_boot.js.so` differs from R4.1
+
+R4.2 success path should progress through `scout-r42-nexttick-scheduled`, `scout-r42-nexttick-enter`, `scout-r42-java-available`, `scout-r42-java-perform-queued`, `scout-r42-java-perform-callback-enter`, gateway/activity/receiver readiness, worker acceptance, then the existing R4 GL callback + verified live list markers.
+
+
 ## CURRENT — M8-R4.1 JAVA-DEFERRED LIVE CATALOGUE FIX BUILT (2026-10-01 SGT)
 
 Actual R4 Android evidence: the original Scout UI remains healthy and the safe read-only placeholder renders, but the live Java worker is not accepted. Collector counts: `scout-r4-readonly-placeholder-delivered=2`, `scout-r4-java-preview-schedule-enter=2`, `scout-r4-java-preview-scheduled=0`, `scout-r4-java-preview-gl-callback-enter=0`, `scout-r4-java-preview-verified=0`, `scout-r4-live-default-list-delivered=0`, `scout-r4-java-preview-schedule-failed=2`. Therefore no live catalogue response reached original GL and no paid action occurred; the visible screen is still the proven local shell.
