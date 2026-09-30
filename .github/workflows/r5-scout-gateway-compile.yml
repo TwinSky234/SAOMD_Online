@@ -85,7 +85,8 @@ jobs:
             Path('/tmp/saomd-scout-extra-dex/classes2.dex').read_bytes())
           assert set(inspected['classDefinitions'])=={
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;',
-            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;'
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$1;'
           }
           print('PASS: isolated classes2.dex verified:',inspected['size'],
                 'bytes SHA256',inspected['sha256'])
