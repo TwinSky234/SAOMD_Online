@@ -188,6 +188,26 @@ function profile(includeNew=false){
   entries,party:[{slot:1,masterId:12001},{slot:2,masterId:11001}],
   favoriteMasterId:12001};
 }
+test('P4.2 cached authenticated profile restores owned roster on a later fresh process',()=>{
+ const m=model();
+ const cached={
+  version:1,build:555,scope:'registered-owned-profile',complete:true,
+  player:{id:'00000000-0000-4000-8000-000000000001',
+   player_code:'SAO-AAAAAAAAAAAAAAAAAAAA'},
+  inventory:[
+   {character_id:11001,backend_owned_id:4,level:1,copies:1,rarity:1},
+   {character_id:12001,backend_owned_id:9,level:7,copies:1,rarity:4}
+  ]
+ };
+ assert.equal(m.addon.publishCachedOwnedProfile(cached),true);
+ assert.equal(m.addon.status().cachedOwnedRestoreReady,true);
+ m.visitOriginalGetter(0xe91590);
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
+  [[1,11001,70],[9,12001,7]]);
+ assert.ok(m.events.some(e=>e.event==='cached-owned-restore-plan-ready'));
+ assert.ok(m.events.some(e=>e.event==='cached-owned-restore-native-readback-pass'));
+});
+
 test('P4.2 pending Scout recovery hydrates owned roster without Frida snapshot publication',()=>{
  const m=model();
  const plan={
