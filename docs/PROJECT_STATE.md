@@ -1,5 +1,27 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.1 JAVA-DEFERRED LIVE CATALOGUE FIX BUILT (2026-10-01 SGT)
+
+Actual R4 Android evidence: the original Scout UI remains healthy and the safe read-only placeholder renders, but the live Java worker is not accepted. Collector counts: `scout-r4-readonly-placeholder-delivered=2`, `scout-r4-java-preview-schedule-enter=2`, `scout-r4-java-preview-scheduled=0`, `scout-r4-java-preview-gl-callback-enter=0`, `scout-r4-java-preview-verified=0`, `scout-r4-live-default-list-delivered=0`, `scout-r4-java-preview-schedule-failed=2`. Therefore no live catalogue response reached original GL and no paid action occurred; the visible screen is still the proven local shell.
+
+R4.1 keeps the working R4 native Scout/list path and changes ONLY asynchronous Java setup: `requestAsync` now reserves the request then enters Android through deferred `Java.perform(...)` instead of requiring immediate `Java.performNow(...)` attachment from the original Cocos/native Scout callback. It adds stage diagnostics for Java callback entry, gateway lookup, Activity readiness, receiver creation, submitAsync refusal/throw, worker acceptance, and setup failure. The Java gateway still owns HTTPS on its dedicated worker and successful completion still returns through the pinned original `Cocos2dxHelper.runOnGLThread(Runnable)` path.
+
+Source/test commits:
+- `5690fea33a563730c878ae74a5c48a98744eb983` — deferred Java.perform transport + R4.1 stage diagnostics.
+- `d231102638a58d9a46f8a926ea6b8fd416454531`, `851cb141ccc23a984dee12ad195b1f12c325f4be`, `ea78f3216f612f84da355531d9066213b139c2d3`, `582e5fe24b857aacf6b2b4d1bad52affe7668968` — source guard/mock/raw-loader coverage corrections.
+- Scout-first core CI run `36745965475`: PASS.
+- M8 raw-loader CI run `36745965670`: PASS.
+- Exact generated R4.1 raw agent SHA256: `3a1517c006de5e3e8dd5051c9aa1af431fa85d67f98acab972e114a1a9072c47`.
+
+Private R4.1 Android candidate is built from the exact R4 ARM64 by changing only `lib/arm64-v8a/libsaomd_boot.js.so` outside signing metadata. Other non-signature payload members are byte-identical to R4. Signed with the same pinned debug certificate; zipalign and v1/v2/v3 verification PASS.
+- unchanged BASE required: `4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987`
+- exact installed R4 ARM64 required: `7f9ee2f53cb5759eb0e9833e678613b6d3bfab7e681bf235778f5c5630ddafc4`
+- R4.1 ARM64 candidate: `c527a6bda4ca05649001274b369d0c2711d7cf0aa4dc9744f5960bd0cf719612`
+- package ZIP SHA256: `14675b70981bb0f5081b53db8c35607305c94ed05adde7a7c3d904a1e596da6e`
+
+R4.1 remains READ-ONLY for live catalogue validation. Paid draws remain disabled and diamond balance is unchanged. Install with the already-proven non-streaming inherited ARM64-only path; never uninstall or clear data. Next Android success target: `scout-r41-java-preview-worker-accepted` -> `scout-r4-java-preview-gl-callback-enter` -> `scout-r4-java-preview-verified` -> `scout-r4-live-default-list-delivered`.
+
+
 ## CURRENT — M8-R4 INSTALLED; LIVE CATALOGUE ANDROID VALIDATION NEXT (2026-10-01 SGT)
 
 M8-R4 is now installed successfully on pinned BlueStacks 5595 using the guarded non-streaming inherited ARM64-only recovery path after the earlier ADB streaming write failure.
