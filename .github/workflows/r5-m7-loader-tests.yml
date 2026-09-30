@@ -3,6 +3,9 @@ on: [push, pull_request]
 jobs:
   loader:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +38,11 @@ jobs:
           python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-m7/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-m7/loader-smoke.json
           python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-owned/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-owned/raw-smoke.json
           python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-m8/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-m8/raw-smoke.json
+          {
+            echo "github_sha=$GITHUB_SHA"
+            echo "github_run_id=$GITHUB_RUN_ID"
+            sha256sum tools/r5_m7/java-iife.js generated/r5-m8/agent.js generated/r5-m8/raw-smoke.json
+          } > generated/r5-m8/build-provenance.txt
       - uses: actions/upload-artifact@v4
         with:
           name: SAOMD-R5-M7-AND-N-OWNED-RAW-SOURCE-NOT-APK
@@ -45,4 +53,16 @@ jobs:
             generated/r5-owned/raw-smoke.json
             generated/r5-m8/agent.js
             generated/r5-m8/raw-smoke.json
+            generated/r5-m8/build-provenance.txt
+            tools/r5_m7/java-iife.js
           retention-days: 14
+      - name: Publish successful M8 raw-agent run locator on push
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state=success \
+            -f context='saomd/m8-raw-agent-artifact' \
+            -f description='M8 raw agent + Java IIFE + smoke evidence ready' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
