@@ -309,6 +309,27 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     noOfflineUnownedCharacters:last.entries.length===p.snapshot.count,
     nativeCreated,levelsVerified,run,sourceGetterRva:lastSyncCaller
    });
+   // Hand only bounded original native identity/Level rows to the currently
+   // active Scout controller. No account UUID/code, token, pointer or save
+   // bytes leave this native verifier. The controller binds requestKey/drawId
+   // and the Java gateway independently rechecks before deleting its journal.
+   const consumer=globalThis.SAOMDR5ScoutNativeReadbackConsumer;
+   if(typeof consumer==='function'){
+    const nativeRows=p.plan.entries.map(e=>{
+     const row=last.byMaster.get(e.masterId);
+     return Object.freeze({masterId:e.masterId,localId:row.localId,
+      protectedNativeLevel:row.level});
+    });
+    try{
+     consumer(Object.freeze({
+      scope:'r5-original-native-owned-vector-readback',
+      originalV05aVerifierPassed:true,
+      authenticatedOwnedCount:p.snapshot.count,
+      nativeOwnedCount:last.entries.length,
+      nativeRows:Object.freeze(nativeRows)
+     }));
+    }catch(_){log('scout-native-readback-consumer-blocked');}
+   }
   }catch(_){
    if(p)blockedEpoch=p.epoch;
    if(nativeMutationAttempted){
