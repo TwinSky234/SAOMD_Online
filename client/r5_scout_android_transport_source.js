@@ -385,8 +385,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    const value=call(env,clazz,id,ptr(0));
    if(clearJniException(env,jni)||value.isNull())
     throw Error('JNI pending Scout recovery unavailable');
-   try{return jniReadString(env,jni,value,'JNI pending Scout recovery');}
-   finally{try{jniFn(jni,23,'void',['pointer','pointer'])(env,value);}catch(_){}}
+   return jniReadString(env,jni,value,'JNI pending Scout recovery');
   });
  }
  function jniAcknowledgeRecoveredNativeReadback(key,receiptJson){
