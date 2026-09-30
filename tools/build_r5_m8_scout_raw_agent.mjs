@@ -56,6 +56,13 @@ export function assembleM8ScoutRawSource(javaIife){
      logger(4,Memory.allocUtf8String('SAOMD_M8_SCOUT'),Memory.allocUtf8String(payload));
     }catch(_){try{console.log('SAOMD_M8_SCOUT '+payload);}catch(_){}}
    };
+   globalThis.SAOMDM8ScoutEvent=event;
+   globalThis.SAOMDM8ScoutGatewayReady=()=>{
+    if(disposed||!nativeArmed||gatewayReady)return;
+    gatewayReady=true;armed=true;
+    event('scout-gateway-ready-on-menu-open');
+    event('original-scout-default-list-installed-server-charged-switch');
+   };
    function arm(){
     if(scheduled||disposed)return;
     scheduled=true;
@@ -74,20 +81,24 @@ export function assembleM8ScoutRawSource(javaIife){
     event('scout-java-arm-scheduled');
     // Java callback is separate from K1/native addon. Missing gateway must
     // NOT allow legacy offline ownership or corrupt the working K1 Town.
-    Java.perform(()=>{
-     if(disposed)return;
-     event('scout-java-callback-entered');
-     try{
-      Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
-      event('scout-gateway-class-found');
-      gatewayReady=true;armed=nativeArmed;
-      event('original-scout-default-list-installed-server-charged-switch');
-     }catch(_){
-      armed=false;
-      gatewayReady=false;
-      event('scout-gateway-absent-or-native-hooks-unavailable-k1-retained');
-     }
-    });
+    try{
+     Java.perform(()=>{
+      if(disposed)return;
+      event('scout-java-callback-entered');
+      try{
+       Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+       event('scout-gateway-class-found');
+       if(globalThis.SAOMDM8ScoutGatewayReady)
+        globalThis.SAOMDM8ScoutGatewayReady();
+      }catch(_){
+       armed=false;
+       gatewayReady=false;
+       event('scout-gateway-absent-or-native-hooks-unavailable-k1-retained');
+      }
+     });
+    }catch(_){
+     event('scout-java-startup-probe-deferred-to-menu-open');
+    }
    }
    function dispose(){
     disposed=true;armed=false;nativeArmed=false;gatewayReady=false;
