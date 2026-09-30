@@ -53,6 +53,7 @@ public final class SaomdStandaloneScoutGateway {
     // Frida's Java bridge is unavailable on BlueStacks ARM64. The bearer
     // remains inside Java; native/GumJS receives only validated preview JSON.
     private static final AtomicBoolean PREVIEW_CACHE_IN_PROGRESS = new AtomicBoolean(false);
+    private static final AtomicBoolean ORIGINAL_VERIFIER_PROBE_IN_PROGRESS = new AtomicBoolean(false);
     private static volatile String PREVIEW_CACHE;
     private static volatile long PREVIEW_CACHE_AT_MS;
 
@@ -559,6 +560,30 @@ public final class SaomdStandaloneScoutGateway {
      * attached JNIEnv. This is the controlled R5 single-draw pilot path.
      * Credential and HTTPS still remain entirely inside this Java gateway.
      */
+    /**
+     * READ ONLY P1 proof. Start the exact installed v0.5a verifier on a
+     * background thread. The native layer independently observes its exact
+     * SAOMD_PROFILE success log. No draw, wallet write, or journal mutation.
+     */
+    public static boolean refreshOriginalVerifierAsyncFromNative() throws Exception {
+        final Context app=processApp();
+        if(!ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.compareAndSet(false,true))
+            return false;
+        try {
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    try { refreshOriginalV05aVerifier(app); }
+                    catch (Exception ignored) {}
+                    finally { ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.set(false); }
+                }
+            },"SAOMD-Original-v05a-Probe").start();
+            return true;
+        } catch (Exception failure) {
+            ORIGINAL_VERIFIER_PROBE_IN_PROGRESS.set(false);
+            throw failure;
+        }
+    }
+
     public static String confirmedDrawFromNative(int count,
                 String displayedDigest) throws Exception {
         return confirmedDraw(processApp(), count, displayedDigest);
