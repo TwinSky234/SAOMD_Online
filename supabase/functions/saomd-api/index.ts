@@ -208,7 +208,17 @@ Deno.serve(async req=>{
    try{bundle=defaultScoutCatalogFromRows(banners[0],pool);}
    catch{return fail(409,"Default Scout catalogue is incomplete");}
    const catalogDigest=await digest(JSON.stringify(bundle.canonical));
-   return response(composeLiveScoutCatalog(bundle,catalogDigest));
+   // The banner flag is the global capability switch. A separate per-player
+   // row is required for the first charged pilot so every other registered
+   // account remains preview-only even after the engine capability ships.
+   const rollout=await sql`select enabled,max_count from saomd.registered_scout_rollout
+     where player_id=${user}`;
+   const baseCatalog=composeLiveScoutCatalog(bundle,catalogDigest);
+   const pilotEnabled=baseCatalog.drawsEnabled===true&&
+     rollout.length===1&&rollout[0].enabled===true;
+   const pilotMaxCount=pilotEnabled?Number(rollout[0].max_count):0;
+   return response({...baseCatalog,drawsEnabled:pilotEnabled,pilotMaxCount,
+     banners:baseCatalog.banners.map(entry=>({...entry,drawsEnabled:pilotEnabled}))});
   }
   if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) order by id`);
   if(method==="GET"&&path==="/v1/historical-banners"){
@@ -326,6 +336,13 @@ Deno.serve(async req=>{
      // so an already-open preview must reopen after the release switch.
      if(banner.registered_live_draw_enabled!==true)
       fail(409,"Registered in-game Scout draws are not yet enabled");
+     const rollout=await tx`select enabled,max_count
+       from saomd.registered_scout_rollout where player_id=${user} for share`;
+     if(rollout.length!==1||rollout[0].enabled!==true)
+      fail(409,"Registered in-game Scout pilot is not enabled for this player");
+     const maxCount=Number(rollout[0].max_count);
+     if(!Number.isSafeInteger(maxCount)||![1,11].includes(maxCount)||count>maxCount)
+      fail(409,"Registered in-game Scout pilot does not allow this pull count");
     }
     let stepPlanValue=null,stepSide=null,historical=null,cost:number;
     if(banner.step_rules){
