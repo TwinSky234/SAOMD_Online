@@ -1,5 +1,18 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R5 P3 FIX1 POWERSHELL HANDOFF (2026-10-01 SGT)
+
+The first P3 installer/collector package had a Windows PowerShell automatic-variable collision: local `$pid` resolves case-insensitively to reserved read-only `$PID`, so installation stopped before any device change. The collector had the same latent collision. No P3 installation occurred from that failed run.
+
+Fix1 renames installer/collector process-state variable to `$gamePid` and installer argument string to `$installArgs`. P3 DEX/agent payloads are unchanged:
+- classes2.dex `6738033c828c21f8199672863de207dbdf5677438397fc349277f7531c7277dc`
+- raw agent `b71861a8c92c02ef1b72dd04c3d152724f19cb11fe6a756d33e41a208ac0d5d5`
+
+Fix1 package SHA256:
+- `SAOMD-M8-R5-P3-Authenticated-Proof-Fix1.zip` = `d76d27121c1279dfb937f67ad5e8bca1487872bbaa38b75d7040445f6b266ecd`.
+
+If the user already successfully ran Prepare from the first package, they may replace only the installer/collector scripts in that same folder and reuse the existing `prepared` candidates; no need to rebuild them. P3 remains read-only and charged Scout remains disabled.
+
 ## CURRENT — CORRECTED M8-R5 P3 HANDOFF READY FOR 5595 (2026-10-01 SGT)
 
 Corrected P3 source/tests are green. Latest raw-loader/Gadget regression run 36782963617 is SUCCESS. Corrected gateway DEX compile run 36782745802 is SUCCESS; corrected raw-agent/Gadget artifact run 36782759611 is SUCCESS.
