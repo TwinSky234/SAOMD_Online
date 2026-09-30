@@ -19,6 +19,11 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
  const BANNER='personal-client555';
  let current=null,accountId=null,publicCode=null,seen=0;
  let currentOriginalEpoch=null,authenticatedPreviewOwner=null;
+ function m8diag(event){
+  try{
+   if(globalThis.SAOMDM8ScoutEvent)globalThis.SAOMDM8ScoutEvent(event);
+  }catch(_){}
+ }
  function verifiedOriginalFor(profile){
   const bridge=globalThis.SAOMDR5OriginalVerifierBridge;
   if(!bridge||bridge.armed!==true||typeof bridge.current!=='function')return null;
@@ -152,6 +157,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      const request=pendingCallbacks.get(id);
      if(!request)return;
      pendingCallbacks.delete(id);
+     if(request.action==='init')m8diag('scout-r4-java-preview-gl-callback-enter');
      try{
       const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
       const json=String(Gateway.takeAsyncResult(id));
@@ -174,6 +180,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
        }
        current=verified;seen++;
        verified=Object.freeze({...verified,originalV05aDrawReady:!!original});
+       m8diag('scout-r4-java-preview-verified');
       }else if(request.action==='draw'){
        if(raw.before?.player?.id!==request.accountId||
           raw.before?.player?.player_code!==request.publicCode)
@@ -193,6 +200,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
       }
       request.done(null,verified);
      }catch(_){
+      if(request.action==='init')m8diag('scout-r4-java-preview-incomplete');
       try{request.done(Error('Restricted Scout operation incomplete; no automatic re-charge/native event'),null);}
       catch(_){}
      }
@@ -205,6 +213,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   if(typeof done!=='function'||!['init','draw'].includes(action)||
      pendingCallbacks.size!==0)
    throw Error('Exactly one pending in-game Scout worker operation allowed');
+  if(action==='init')m8diag('scout-r4-java-preview-schedule-enter');
   let initial=null;
   if(action==='draw'){
    if(!current||current.drawsEnabled!==true||
@@ -249,11 +258,13 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      pendingCallbacks.delete(id);
      throw Error('Original Android Scout HTTPS worker busy; no automatic retry');
     }
+    if(action==='init')m8diag('scout-r4-java-preview-scheduled');
    });
   }catch(_){
    // A failed schedule must never strand the JS transport in permanent busy
    // state. No HTTP request is retried here and no new draw key is created.
    pendingCallbacks.delete(id);
+   if(action==='init')m8diag('scout-r4-java-preview-schedule-failed');
    throw Error('Original Android Scout HTTPS worker could not be scheduled safely');
   }
   return id;
