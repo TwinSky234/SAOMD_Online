@@ -1,5 +1,17 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — CORRECTED M8-R5 P3 HANDOFF READY FOR 5595 (2026-10-01 SGT)
+
+Corrected P3 source/tests are green. Latest raw-loader/Gadget regression run 36782963617 is SUCCESS. Corrected gateway DEX compile run 36782745802 is SUCCESS; corrected raw-agent/Gadget artifact run 36782759611 is SUCCESS.
+
+Reviewed P3 payload hashes:
+- classes2.dex `6738033c828c21f8199672863de207dbdf5677438397fc349277f7531c7277dc`;
+- raw M8 agent `b71861a8c92c02ef1b72dd04c3d152724f19cb11fe6a756d33e41a208ac0d5d5`.
+
+Conversation handoff `SAOMD-M8-R5-P3-Authenticated-Proof.zip` SHA256 `6c5c11cf7d34f9d4fa265e9fb954d37759c857eba413845db505e3b4a6bb751b` contains a fail-closed local prepare/re-sign step, separate ReviewOnly/Apply installer, and read-only collector. It requires the exact installed P2 BASE `337c2ec3bc35f25ff60d8e0c54faaf7847d6c0e7aa2ee9c725fc5bd1e160b1d5` + P2 ARM64 `e71336cf0cdac8ea0415b8e6cbd24032d408fa19f175b8326de00de6c64d3cfb` and pinned signing certificate before any install is possible.
+
+P3 remains READ ONLY. Do not credit diamonds or press 1x/11x. Device acceptance requires first-open zero proof epoch, original verifier probe + exact v0.5a success, second-open authenticated-owned proof epoch observed, and zero single-draw-enter events.
+
 ## CURRENT — M8-R5 P3 SAFETY CORRECTED BEFORE DEVICE INSTALL (2026-10-01 SGT)
 
 Source review caught one important issue before P3 touched the emulator: the first P3 draft incremented its proof epoch after original `SaomdStandaloneProfile.readOnlySync(...)` returned. The audited signed v0.5a DEX establishes that `readOnlySync` RETURNS VOID and the original verifier can absorb failures internally, so a normal return alone is NOT verifier-success proof. No P3 build using that unsafe assumption has been installed.
