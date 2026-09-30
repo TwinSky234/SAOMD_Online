@@ -330,14 +330,10 @@ test('even matching original content must have a strictly NEW authenticated orig
   /Original v0.5a owned verifier not ready/);
  assert.equal(m.called.filter(x=>x==='confirmedDraw').length,0);
 });
-test('Java native readback acknowledgement requires original same-account receipt, not animation',()=>{
- const m=make();m.transport.request('init');
- assert.throws(()=>m.transport.acknowledgeAfterOriginalNativeReadback(
-  'scout_'+'A'.repeat(24),{originalV05aVerifierPassed:false}),/Unverified/);
+test('native readback ACK rejects unverified receipt before any Java worker is scheduled',()=>{
+ const m=make(),key='scout_'+'A'.repeat(24);
+ assert.throws(()=>m.transport.acknowledgeAfterOriginalNativeReadbackAsync(
+  key,{originalV05aVerifierPassed:false},()=>{}),/receipt missing/);
+ assert.equal(m.called.some(x=>x==='submitAckAsync'),false);
  assert.equal(m.called.some(x=>x==='acknowledgeVerifiedNativeReadback'),false);
- const receipt={scope:'original-authenticated-native-owned-readback',
-  originalV05aVerifierPassed:true,sameRegisteredAccount:true,
-  requestKey:'scout_'+'A'.repeat(24)};
- assert.equal(m.transport.acknowledgeAfterOriginalNativeReadback(
-  receipt.requestKey,receipt),true);
 });
