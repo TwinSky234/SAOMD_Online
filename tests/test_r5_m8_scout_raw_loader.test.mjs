@@ -100,12 +100,18 @@ test('R2 early Java.perform throw keeps native Scout hooks and defers readiness 
  assert.equal(sandbox.SAOMDM8ScoutInstaller.status().gatewayReady,true);
  assert.ok(events.includes('scout-gateway-ready-on-menu-open'));
 });
-test('R3 source restores synchronous default Scout list with read-only fallback',()=>{
+test('R4 keeps proven read-only shell visible while live catalogue loads asynchronously',()=>{
  const source=assembleM8ScoutRawSource(java).source;
  assert.ok(source.includes("diag('scout-list-hook-enter')"));
- assert.ok(source.includes("diag('scout-sync-default-list-delivered')"));
- assert.ok(source.includes('adapter.deliverList(api,requestType,[banner])'));
- assert.ok(source.includes("diag('scout-readonly-fallback-list-delivered')"));
+ assert.ok(source.includes("diag('scout-r4-readonly-placeholder-delivered')"));
+ assert.ok(source.includes("live.refreshAsync(api,(err)=>"));
+ assert.ok(source.includes("diag('scout-r4-live-preview-scheduled')"));
+ assert.ok(source.includes("diag('scout-r4-live-default-list-delivered')"));
+ assert.ok(source.includes("diag('scout-r4-live-preview-failed-placeholder-retained')"));
+ assert.ok(source.includes("m8diag('scout-r4-java-preview-schedule-enter')"));
+ assert.ok(source.includes("m8diag('scout-r4-java-preview-gl-callback-enter')"));
+ assert.ok(source.includes("m8diag('scout-r4-java-preview-verified')"));
+ assert.ok(!source.includes("diag('scout-sync-default-list-delivered')"));
 });
 
 test('Scout Java startup failure reaches Android logcat without console logging',()=>{
@@ -145,6 +151,9 @@ test('native Scout hooks attach before deferred Java callback and install only o
  assert.equal(h.queued.length,1);
  assert.ok(h.events.includes('scout-native-hooks-installed-before-java-wait'));
  h.queued[0]();assert.equal(h.api.status().armed,true);
+ assert.equal(h.api.status().gatewayReady,false);
+ assert.ok(h.events.includes('scout-gateway-class-found'));
+ assert.ok(!h.events.includes('scout-gateway-ready-on-menu-open'));
  h.api.dispose();assert.equal(h.counts().disposals,1);
 });
 test('absent Java gateway keeps menu hooks; native failure never schedules Java',()=>{
