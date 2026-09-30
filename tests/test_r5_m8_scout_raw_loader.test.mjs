@@ -72,6 +72,15 @@ test('repeat build deterministic, source has only one optional direct eval and o
  assert.equal((a.source.match(/original\.init\(stage\);/g)||[]).length,1);
  assert.equal((a.source.match(/SAOMDM8ScoutInstaller\.arm\(\)/g)||[]).length,1);
 });
+test('Scout entry arms before optional owned Java bridge so verifier failure cannot keep footer locked',()=>{
+ const source=assembleM8ScoutRawSource(java).source;
+ const scout=source.indexOf('if(globalThis.SAOMDM8ScoutInstaller)globalThis.SAOMDM8ScoutInstaller.arm();');
+ const bridgeEvent=source.indexOf("report('owned-java-bridge-arm-enter');");
+ const bridgeCall=source.indexOf('addon.armBridge();');
+ assert.ok(scout>=0,'Scout bootstrap call exists');
+ assert.ok(bridgeEvent>scout,'Scout entry arms before bridge-enter diagnostic');
+ assert.ok(bridgeCall>bridgeEvent,'owned Java bridge runs only after Scout entry arm');
+});
 test('Scout Java startup failure reaches Android logcat without console logging',()=>{
  const mockJava='var SAOMDM7Java={default:{'+
   'perform(callback){callback();},performNow(callback){callback();},use(){throw Error("mock missing gateway");}'+
