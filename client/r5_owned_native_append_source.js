@@ -205,6 +205,28 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   push(header,holder);
   nativeCreated++;
  }
+ function offerScoutReadback(p,state){
+  const consumer=globalThis.SAOMDR5ScoutNativeReadbackConsumer;
+  if(typeof consumer!=='function')return false;
+  if(!stillCurrent(p)||state.entries.length!==p.plan.expectedNativeCount)
+   throw Error('Scout readback ownership generation/count drift');
+  const nativeRows=p.plan.entries.map(e=>{
+   const row=state.byMaster.get(e.masterId);
+   if(!row||row.localId!==e.localId)
+    throw Error('Scout readback native identity drift');
+   return Object.freeze({masterId:e.masterId,localId:row.localId,
+    protectedNativeLevel:row.level});
+  });
+  try{
+   return consumer(Object.freeze({
+    scope:'r5-original-native-owned-vector-readback',
+    originalV05aVerifierPassed:true,
+    authenticatedOwnedCount:p.snapshot.count,
+    nativeOwnedCount:state.entries.length,
+    nativeRows:Object.freeze(nativeRows)
+   }))===true;
+  }catch(_){log('scout-native-readback-consumer-blocked');return false;}
+ }
  function sync(header,siteRva){
   const p=published;
   if(disposed||busy||!active||partialNativeMutationRisk||!p||p.epoch===blockedEpoch||
@@ -222,7 +244,24 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   // native writes. A changed K1 construction generation must first pass a
   // fresh full vector/pointer scan below.
   if(previous&&previous.epoch===p.epoch&&
-     previous.k1Run===lastComplete.run)return;
+     previous.k1Run===lastComplete.run){
+   // Original profile/native verification may finish BEFORE the async Scout
+   // receipt reaches its controller. A rejected/absent consumer is not an
+   // ACK. Re-scan current native rows on a later original getter, without
+   // allocating, appending, writing Levels or replaying the charged event.
+   if(!previous.scoutReadbackConsumed){
+    busy=true;
+    try{
+     const current=scan(header);
+     if(offerScoutReadback(p,current))
+      verifiedByNativeVectorHeader.set(headerKey,Object.freeze({
+       ...previous,scoutReadbackConsumed:true
+      }));
+    }catch(_){log('cached-scout-native-readback-blocked');}
+    finally{busy=false;}
+   }
+   return;
+  }
   busy=true;
   let nativeMutationAttempted=false;
   try{
@@ -313,22 +352,11 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    // active Scout controller. No account UUID/code, token, pointer or save
    // bytes leave this native verifier. The controller binds requestKey/drawId
    // and the Java gateway independently rechecks before deleting its journal.
-   const consumer=globalThis.SAOMDR5ScoutNativeReadbackConsumer;
-   if(typeof consumer==='function'){
-    const nativeRows=p.plan.entries.map(e=>{
-     const row=last.byMaster.get(e.masterId);
-     return Object.freeze({masterId:e.masterId,localId:row.localId,
-      protectedNativeLevel:row.level});
-    });
-    try{
-     consumer(Object.freeze({
-      scope:'r5-original-native-owned-vector-readback',
-      originalV05aVerifierPassed:true,
-      authenticatedOwnedCount:p.snapshot.count,
-      nativeOwnedCount:last.entries.length,
-      nativeRows:Object.freeze(nativeRows)
-     }));
-    }catch(_){log('scout-native-readback-consumer-blocked');}
+   if(offerScoutReadback(p,last)){
+    const verified=verifiedByNativeVectorHeader.get(headerKey);
+    verifiedByNativeVectorHeader.set(headerKey,Object.freeze({
+     ...verified,scoutReadbackConsumed:true
+    }));
    }
   }catch(_){
    if(p)blockedEpoch=p.epoch;

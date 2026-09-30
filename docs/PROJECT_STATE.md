@@ -1,5 +1,17 @@
 # SAOMD Project State / Handoff
 
+## CURRENT CONTINUATION — LATE SCOUT RECEIPT / NATIVE READBACK ORDERING (2026-09-30 SGT)
+
+Fixed source timing blocker in `client/r5_owned_native_append_source.js`: a fresh original registered profile may hydrate/verify the original native roster BEFORE the background Scout result reaches `lastPrepared` in the controller. Its consumer then returns false; the old verified vector cache immediately returned on later getters, so no later trusted readback could schedule the Java journal ACK.
+
+The verified cache now records whether its readback consumer actually accepted the receipt. Until accepted, a later pinned original getter re-scans current native count/master/local IDs and protected Levels and offers a new read-only receipt. It performs NO constructor, append, level write, paid draw, result-event replay or journal deletion. A count/identity/account-generation mismatch blocks the offer. Once the consumer returns true, repeat getters suppress further offers for that exact epoch/vector/K1 generation; subsequent profile generations still undergo normal full validation.
+
+New actual native-source mock regressions prove delayed controller readiness gets current native Levels, unchanged native-write/creation counters, and only one accepted delivery; mutated local identity is refused. **74 Node tests PASS locally** across native factory/provenance, Scout contracts/controller/transport/release gates and both raw loaders (11 factory runtime tests). Previous commit `8731694` Scout CI run `36692016060` and loader run `36692015911` passed on GitHub. New change still requires CI and actual Android proof.
+
+Working installed R5 K1-only Kirito LV70 remains untouched. No signed APK, installation, live backend write, charged draw or Android-native acceptance occurred in this continuation. Continue one-time M8 gateway/Scout candidate assembly and default read-only menu validation, then separately authorized native new-owner and restart proof.
+
+---
+
 ## CURRENT CONTINUATION — M8 ASYNC SCOUT MENU CONTRACT FIX (2026-09-30 SGT)
 
 Read current handoff and then branch head `72a67665347c7fb938be066d9e6be96728144bfa`. Newer source already includes `tools/build_r5_m8_scout_raw_agent.mjs`, BASE/ARM64 copy builders and DEX contract tools; do not restart their implementation from the older handoff's missing-assembly description. These remain source/test tools, not evidence of a signed playable Scout APK.

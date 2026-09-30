@@ -168,6 +168,7 @@ function model(){
  }
  return {bridge,addon,roster,visitMemberSelection,visitOriginalGetter,
   simulateSecondOriginalDummyDriverPass,events,readbacks,characters,ptrs,
+  setReadbackConsumer(fn){env.SAOMDR5ScoutNativeReadbackConsumer=fn;},
   setNativeLevel(id,level){
    for(const row of characters.values())if(row.localId===id)row.level=level;
   },
@@ -186,6 +187,30 @@ function profile(includeNew=false){
   entries,party:[{slot:1,masterId:12001},{slot:2,masterId:11001}],
   favoriteMasterId:12001};
 }
+test('late Scout receipt gets freshly scanned cached roster without repeating native writes',()=>{
+ const m=model();let ready=false;const offers=[];
+ m.setReadbackConsumer(value=>{offers.push(value);return ready;});
+ m.bridge.publish(profile());m.visitMemberSelection();
+ assert.equal(offers.length,1);
+ const writes=m.writes,created=m.addon.status().nativeCreated;
+ ready=true;m.setNativeLevel(9,8);m.visitMemberSelection();
+ assert.equal(offers.length,2);
+ assert.equal(offers[1].nativeRows.find(x=>x.localId===9).protectedNativeLevel,8);
+ assert.equal(m.writes,writes);
+ assert.equal(m.addon.status().nativeCreated,created);
+ m.visitMemberSelection();assert.equal(offers.length,2);
+});
+test('late Scout readback refuses cached roster with changed original native identity',()=>{
+ const m=model();let calls=0;
+ m.setReadbackConsumer(()=>{calls++;return false;});
+ m.bridge.publish(profile());m.visitMemberSelection();
+ const writes=m.writes;
+ m.characters.get(m.roster()[1].address).localId=99;
+ m.visitMemberSelection();
+ assert.equal(calls,1);
+ assert.equal(m.writes,writes);
+ assert.ok(m.events.some(x=>x.event==='cached-scout-native-readback-blocked'));
+});
 test('native mock: preserve playable native Kirito70, construct real original Scout Asuna, no offline 952',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
  assert.equal(m.addon.status().nativeFactoryPinned,true);
