@@ -1,5 +1,19 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8 SIGNED DEFAULT SCOUT PREVIEW PAIR + LIVE EDGE17 PREPARED (2026-09-30 SGT)
+
+User authorized completing build/signing/live deployment/test packaging. Recovered exact original signed BASE `9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b` and currently proven R5 ARM64 `e7145e9efb828477f6e88f9e08d3ce2ba7b54c9725a5baff922b9d1ea25a68ab` from private conversation artifacts. No proprietary APK/game binary is committed to GitHub.
+
+**Actual private signed test pair now built:** BASE `4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987`; ARM64 `50dbbdbe04e181727bcdcb255bc2650b75458116ae5b560d421e015ffa2cc618`. Pinned Uber APK Signer1.3.0 publisher hash verified; both aligned and v1/v2/v3 signatures verified against existing cert `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`. Post-sign per-member audit: BASE adds ONLY classes2.dex, original classes.dex/manifest/other payload byte-identical; ARM64 replaces ONLY libsaomd_boot.js.so, native game/Gadget/config/manifest unchanged. Gateway DEX `93e861a9e9491762a2ff4e796cde3f8b973aac6c0f0abad8247dce3c8f3d9131` from green run36677512503; gateway source blob identical to current. M8 raw-agent `7e171484cd5b340c9184747e86a67be757805febff0ed71673cea81591f7a312` from green latest b540b8e run36694312980 includes both recent async-preview/readback fixes.
+
+**Live backend deployment completed:** applied existing registered_default_scout_rollout migration; existing personal banner draw gate initializes FALSE. Deployed saomd-api version17 to original SAOMD project dwttylsjxqgpukszxayf; retrieved deployment files exactly match pinned b540b8e source. HTTPS /health200; unauthenticated /v1/scout/catalog401. Actual DB default catalogue passed pure canonical validator with all 896 original-supported masters, weights896, normal prices25/275, drawsEnabled:false; digest `a3a21362d87cf32b19ec03434ec5b8a9ef4e40194b93b970526ce759ace099ad`. This is not an authenticated Android catalogue response or paid-draw proof. No wallet/inventory/account/draw writes, no banner pool/price changes. Existing legacy protocol remains separate.
+
+**Test package:** private signed pair, `tools/m8/Install-SAOMD-M8-Test.ps1`, `tools/m8/Collect-SAOMD-M8-Early-Boot.ps1`, README/provenance/SHA256SUMS. Installer ReviewOnly pulls exact current BASE/ARM64+certs/version555/nine splits/serial5595/API28+; Apply requires exact typed `INSTALL SAOMD M8 SCOUT PREVIEW ON 5595`, closed game, repeats hashes then ONE inherited BASE+ARM64 session (other seven splits inherited). Durable local attempt marker BEFORE adb prevents uncertain retries. Postinstall verifies both candidate hashes/certs and unchanged nine split names. No uninstall/clear/save writes/automatic retry or rollback. New Windows PowerShell5.1 parser workflow verifies script syntax without execution.
+
+**Not installed / Android-unverified:** first test is Town/Kirito-only + default Scout menu with zero pulls. User must capture early boot before manually launching, then screenshot Scout and provide filtered report. Do not enable registered paid gate until actual menu+original verifier evidence is checked; after that separately authorize one single draw/new native owner/restart proof, then duplicate/eleven. Routine server banner updates thereafter do not require APK reinstall. No assistant ADB installation or actual native gameplay acceptance occurred.
+
+---
+
 ## CURRENT CONTINUATION — LATE SCOUT RECEIPT / NATIVE READBACK ORDERING (2026-09-30 SGT)
 
 Fixed source timing blocker in `client/r5_owned_native_append_source.js`: a fresh original registered profile may hydrate/verify the original native roster BEFORE the background Scout result reaches `lastPrepared` in the controller. Its consumer then returns false; the old verified vector cache immediately returned on later getters, so no later trusted readback could schedule the Java journal ACK.
