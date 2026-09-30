@@ -1,5 +1,53 @@
 # SAOMD Project State / Handoff
 
+## P4.2 ALICE CRASH RECOVERY READY — CHARGED SCOUT GATE OFF (2026-10-01 SGT)
+
+P4.1 real 1x draw committed exactly once, then the original native result-delivery path crashed on the Cocos GL thread after native delivery was claimed.
+
+Authoritative backend state after that draw:
+- draw count 52;
+- balance 75 diamonds;
+- owned inventory count 2;
+- newly owned character: [Integrity Knight] Alice, master/character ID 524019, rarity 5;
+- request key remains protected by the existing AtomicFile pending journal.
+
+P4.1 device evidence:
+- direct-JNI precharge proof ready;
+- single-draw entered;
+- authenticated profile advanced inventoryCount 1 -> 2;
+- post-draw authenticated proof observed;
+- draw response verified;
+- native delivery claimed;
+- then SIGSEGV on GLThread before verified native owned readback/ACK.
+
+P4.2 recovery changes:
+- no second draw and no new request key during recovery;
+- no replay of the crashing Scout result animation;
+- pendingRecoveryFromNative() reconstructs the already-committed draw from the durable journal only after exact fresh authenticated post-draw ownership verification;
+- the native owned hydrator remains armed when the optional Frida Java verifier bridge is unavailable on BlueStacks;
+- the existing pending draw is converted into a strict native recovery plan and hydrated through the pinned original UserCharacter constructor/vector path;
+- recovery ACK deletes the journal only after exact native Kirito+Alice readback and fresh authenticated same-account proof;
+- authenticated owned profile is persisted to app noBackup storage WITHOUT bearer/secret and can restore owned native characters on later fresh processes;
+- future direct-JNI pilot draws use crash-safe native hydration instead of the unproven result-animation callback.
+
+Safety:
+- global personal-client555 registered_live_draw_enabled is intentionally FALSE during P4.2 recovery;
+- do not press 1x/11x during recovery;
+- no uninstall, Clear Data, automatic retry or blind native event replay.
+
+Final green build:
+- gateway run 36791135143 SUCCESS, head ac6c921d54067fb07b61899ae9ccee94193b7598, artifact 11131298084;
+- raw-agent run 36791135169 SUCCESS, same head, artifact 11131043287;
+- P4.2 classes2.dex SHA256 0b712c92cfeac8ec4ae34c401746ffec2c9a0652f00b5920bac0608975ef0dd3;
+- P4.2 ARM64 agent SHA256 9139e8ffb5a224a458c2541f1543631e4b9e25eb5d6c6853885f5fb297000ea5;
+- generated recovery package SHA256 023162cbe207840fdf494be884e05e948566773ff29853b35897af3bf1505725.
+
+Recovery validation sequence:
+1. Prepare + ReviewOnly against exact installed P4.1 payloads.
+2. One inherited BASE+ARM64 P4.2 install.
+3. Recovery collector: first Scout open primes proof/cache, second Scout open detects pending recovery; DO NOT draw; open Member Selection once to drive native hydration/readback/ACK.
+4. After recovery pass, fresh-process restart-persistence collector opens Member Selection WITHOUT Scout and must restore Kirito+Alice from authenticated owned cache.
+
 ## CURRENT — P4 BUTTON READINESS BUG FOUND; P4.1 ARM64-ONLY FIX READY (2026-10-01 SGT)
 
 P4 precharge device proof passed, but after the server pilot was enabled the user reported pressing 1x did nothing. Backend readback after the failed-looking press confirms the target Party-1 account still has 100 diamonds and no draw record, so no charge occurred and there is no paid intent to recover.
