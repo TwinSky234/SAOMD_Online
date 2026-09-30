@@ -1,5 +1,30 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R5 P2 CONFIRMS VERIFIER RUN; P3 REPLACES FRAGILE LOG HOOK WITH DIRECT PROOF EPOCH (2026-10-01 SGT)
+
+P2 device evidence again proves the exact original v0.5a verifier runs successfully after the direct-JNI probe starts. On first Scout open the runtime reports `scout-r5-original-verifier-log-observer-armed`, `scout-r5-original-verifier-probe-started`, then the original `SAOMD_PROFILE` success `v0.5a owned-profile-verified inventoryCount=1 partyCount=1 native-save-unchanged`. The second Scout open repeats the probe and retains the proven live-catalogue/art path.
+
+The custom liblog proof marker still did not fire in P2 even though the original verifier success line is present. Therefore do not spend further device iterations on liblog interception. P3 replaces that diagnostic with a deterministic Java-side process-local proof epoch:
+- `ORIGINAL_VERIFIER_PROOF_EPOCH` increments only after `refreshOriginalV05aVerifier(app)` returns successfully;
+- `originalVerifierProofEpochFromNative():int` exposes that counter without network, credential, wallet, or journal mutation;
+- the original Scout/Cocos callback reads the epoch through the already-proven direct JNI path;
+- first Scout open should report `scout-r5-original-verifier-proof-epoch-zero`, start the async verifier, and remain read-only;
+- second Scout open should report `scout-r5-original-verifier-proof-epoch-observed` before starting the next read-only verifier probe.
+
+P3 remains a read-only proof build. Global `personal-client555.registered_live_draw_enabled` and every per-player rollout must remain disabled; do not credit the test account to 10,000 and do not press draw buttons during P3.
+
+P3 source commits:
+- `5a503f4869de01fed331c4fbdedb6e6aaa3c741f` successful verifier increments a Java proof epoch;
+- `45edf70ff1f08ac9c91e57b9da3bc2c82485eb0b` direct JNI reads the epoch;
+- `4d6535fa64079788a3b11738ec993d1dc4952a0b`, `7d7ae326746034a297a47c38e945ff100110fb93`, `86d945723466ac06f4c5b6e02b88e1fdf7851af3` update DEX/source/raw-loader guards.
+
+Green build evidence for P3:
+- gateway DEX compile run 36778577601: SUCCESS;
+- raw-agent/Gadget smoke run 36778601565: SUCCESS;
+- Scout core/source tests at the P3 transport/source commits: SUCCESS.
+
+Only after real-device P3 shows `scout-r5-original-verifier-proof-epoch-observed` should the charged 1x path be rewritten to require this direct proof epoch and then separately tested behind the existing per-player server gate.
+
 ## CURRENT — M8-R5 P1 DEVICE PROOF SUCCESS; P2 LIBLOG RESOLVER PROBE READY (2026-10-01 SGT)
 
 P1 real-device evidence:
