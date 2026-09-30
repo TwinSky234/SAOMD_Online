@@ -86,6 +86,19 @@ function make(){
   });
   return true;
  };
+ gateway.submitAckAsync=(_ctx,requestId,key,json,receiver)=>{
+  called.push('submitAckAsync');
+  if(submitMode==='throw')throw Error('simulated Java ACK scheduling failure');
+  if(submitMode==='false')return false;
+  asyncQueue.push(()=>{
+   const ok=gateway.acknowledgeVerifiedNativeReadback(_ctx,key,json);
+   asyncResults.set(requestId,JSON.stringify({
+    scope:'r5-scout-native-ack-result',acknowledged:ok,requestKey:key
+   }));
+   receiver.run();
+  });
+  return true;
+ };
  gateway.takeAsyncResult=id=>{
   called.push('takeAsyncResult');
   if(!asyncResults.has(id))throw Error('No completed queued Android worker');
@@ -187,6 +200,38 @@ test('confirmed native draw queues original Java HTTPS worker then returns verif
  assert.equal(seen[0].result.nativeOwnedPlan[1].localId,9);
  assert.equal(m.transport.status().pendingAsyncOperations,0);
  assert.equal(m.called.filter(x=>x==='confirmedDraw').length,1);
+});
+test('verified native readback ACK runs on Java worker and returns on original GL without blocking caller',()=>{
+ const m=make(),seen=[],key='scout_'+'A'.repeat(24);
+ const receipt={scope:'original-authenticated-native-owned-readback',
+  originalV05aVerifierPassed:true,sameRegisteredAccount:true,
+  requestKey:key,drawId:'draw001',authenticatedOwnedCount:2,nativeOwnedCount:2,
+  nativeRows:[{masterId:11001,localId:1,protectedNativeLevel:70},
+   {masterId:12001,localId:9,protectedNativeLevel:70}],
+  newMasterIds:[12001]};
+ const token=m.transport.acknowledgeAfterOriginalNativeReadbackAsync(
+  key,receipt,(err,value)=>seen.push({err,value}));
+ assert.equal(token,1);
+ assert.equal(m.called.includes('acknowledgeVerifiedNativeReadback'),false,
+  'native getter callback must return before final authenticated ACK GET');
+ assert.equal(m.transport.status().pendingAsyncOperations,1);
+ m.flushAsync();
+ assert.equal(seen.length,1);assert.equal(seen[0].err,null);
+ assert.equal(seen[0].value,true);
+ assert.equal(m.called.filter(x=>x==='acknowledgeVerifiedNativeReadback').length,1);
+ assert.equal(m.transport.status().pendingAsyncOperations,0);
+});
+test('failed native ACK worker scheduling clears pending transport state and never retries automatically',()=>{
+ const m=make(),key='scout_'+'A'.repeat(24);
+ const receipt={scope:'original-authenticated-native-owned-readback',
+  originalV05aVerifierPassed:true,sameRegisteredAccount:true,
+  requestKey:key,drawId:'draw001'};
+ m.setSubmitMode('false');
+ assert.throws(()=>m.transport.acknowledgeAfterOriginalNativeReadbackAsync(
+  key,receipt,()=>{}),/could not be scheduled safely/);
+ assert.equal(m.transport.status().pendingAsyncOperations,0);
+ assert.equal(m.pendingAsync(),0);
+ assert.equal(m.called.includes('acknowledgeVerifiedNativeReadback'),false);
 });
 test('async default preview while rollout is off is visible but cannot enqueue a paid task',()=>{
  const m=make(),disabled=makeCatalog();
