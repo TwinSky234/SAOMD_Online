@@ -1,5 +1,37 @@
 # SAOMD Project State / Handoff
 
+## P4.3 BUILT — one-open Scout + hydration-only future draw delivery (2026-10-01 SGT)
+
+P4.3 package:
+- `SAOMD-M8-R5-P4.3-One-Open-Safe-Scout.zip`
+- ZIP SHA256 `397673f8291d0880d9ee9a8979a42025ba7ece9d57058fbc7ed0421576c4168b`
+- source requires exact installed P4.2 internal payloads:
+  - classes2.dex `0b712c92cfeac8ec4ae34c401746ffec2c9a0652f00b5920bac0608975ef0dd3`
+  - ARM64 agent `9139e8ffb5a224a458c2541f1543631e4b9e25eb5d6c6853885f5fb297000ea5`
+- P4.3 classes2.dex `d47f380717ddb329bc351e392475e71bedc89c0603f91ea5ad7c9994cab63602`
+- P4.3 ARM64 agent `826803b35bd0b09182a87b2604d1043da3c06e2335286d9a60ccc7a13734d844`
+
+P4.3 behavior:
+- Town primes the read-only Scout cache plus cached/fresh ownership proof before first Scout entry.
+- First Scout open can consume the Town-primed cache; if the worker is still finishing it may wait at most 1500 ms for that already-running cache. The wait itself never starts HTTPS.
+- cached ownership only arms the client; `confirmedDraw()` still fetches fresh /owned-profile and fresh catalogue and requires exact equality before any new charged intent/POST.
+- future registered Scout draws no longer have a native result-animation fallback. They fail closed unless the verified P4.2 native hydrator is available, then persist claim -> hydrate native owned vector -> verified readback -> ACK.
+- P4.2 restart-safe authenticated owned cache remains in place.
+- charged Scout global gate remains OFF pending P4.3 one-open no-draw device proof.
+
+CI at source head `fe47365c612641e255dbc0d04fcb70f67383d202`:
+- Scout core run `36792810660`: SUCCESS
+- raw-loader run `36792810521`: SUCCESS
+- backend/converter run `36792810623`: SUCCESS
+- gateway compile/artifact run `36792694675`: SUCCESS
+
+Next device sequence:
+1. Prepare P4.3.
+2. ReviewOnly.
+3. One guarded P4.3 BASE+ARM64 install.
+4. Run one-open collector: fresh launch -> Town ~10 sec -> open Scout ONCE -> wait ~15 sec; DO NOT draw.
+5. Only after that log passes may the single-account max-1x server pilot be re-enabled for one controlled draw.
+
 ## DEVICE PASS — P4.2 restart persistence (2026-10-01 SGT)
 
 Restart log `SAOMD-M8-R5-P4.2-RESTART-20261001-073843.log` passes the fresh-process persistence gate:
