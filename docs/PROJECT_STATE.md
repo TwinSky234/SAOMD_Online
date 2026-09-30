@@ -1,5 +1,35 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.4 BACKEND/JNI SUCCESS; R4.5 RESTORES PREVIOUSLY WORKING DREAM STAGE ART ROUTE (2026-10-01 SGT)
+
+R4.4 device evidence proves the authenticated live catalogue path is complete: first open cache miss starts the Java read-only refresh; second open reports `scout-r44-cache-hit`, `scout-r44-cached-preview-verified`, `scout-gateway-ready-on-menu-open` and `scout-r4-live-default-list-delivered`. The Scout board nevertheless remains visually blank.
+
+Root cause: the standalone M8 raw build had migrated the live catalogue but omitted the separate native banner artwork resolver that the earlier Live Scout v3.x path used successfully. The previously working route did both:
+- copy `assets/dream_stage_default.jpg` to `/sdcard/Android/data/com.bandainamcoent.saomdeu/files/personal-scout/dream_stage_default.jpg`;
+- set `SAOMDDreamStageImage` and install `SAOMDHistoricalBannerImages`, whose verified hook at `0xfbc710` replaces the image path only for default banner ID 555001 at original Scout callers `0x115d994` / `0x115e0c0`.
+
+M8-R4.5 restores that exact proven path while leaving the R4.4 BASE/JNI/backend transport unchanged. The image itself is copied as content and SHA-verified; only the ARM64 startup agent changes in the APK.
+
+R4.5 source/tests:
+- `7570bd8591afc59eec8dc08c4bbb1dae33ec1c51` — include the proven Dream Stage artwork resolver in the M8 raw agent.
+- `ba2dcc59c292c84ecc113741cdaa90cfd016d4f2` — raw-loader coverage.
+- `4871f534200dd89a8f07ea971eb8064fc1e0d8f5` — include exact artwork in CI artifact.
+- `d3beb7195db0545aa1ae38bfecd3601a4652067c` — mirror artwork routing events to standalone M8 diagnostics.
+- M8 raw-loader CI run `36758214971`: PASS.
+
+Pinned R4.5 package:
+- required R4.4 BASE: `0817e0675d3729cb69e77997f5a245718302910537cca898785a24de6a517110`
+- required R4.4 ARM64: `22e2c86c90c9453f7d2baca3038ce550ada6e9b721ec89e1d1ab74517c73c9bc`
+- R4.5 ARM64: `86bf0699bbb5d8e2f130c2dc89ecc99f996554fbcbf8f97a97e8c0a80c87b267`
+- raw agent: `69b2d68aa33219c59bd566814d160fea938b07015fae01cf696eaf2a9768efd6`
+- Dream Stage JPEG: `190c0bd538c4072d7954637730f81b65ed4d830e09fee7e277d1d72d6f3f3f71`
+- certificate unchanged: `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`
+- outside signature metadata, only `lib/arm64-v8a/libsaomd_boot.js.so` differs from R4.4.
+- paid draws and diamond mutation remain disabled.
+
+R4.5 success target after the R4.4 cache hit/live list delivery is `scout-preview-banner-file` followed by `scout-preview-banner-image-routed`, plus visual Dream Stage art on banner ID 555001. If `scout-preview-banner-image-failed` appears, inspect image availability/path before changing any native offsets.
+
+
 ## CURRENT — M8-R4.4 LIVE SCOUT CATALOGUE PATH VERIFIED ON DEVICE (2026-10-01 SGT)
 
 M8-R4.4 succeeded on the real BlueStacks ARM64 device. The first Scout open behaved exactly as designed for an empty Java-side cache:
