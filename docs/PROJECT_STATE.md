@@ -1,5 +1,20 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4 INSTALLED; LIVE CATALOGUE ANDROID VALIDATION NEXT (2026-10-01 SGT)
+
+M8-R4 is now installed successfully on pinned BlueStacks 5595 using the guarded non-streaming inherited ARM64-only recovery path after the earlier ADB streaming write failure.
+
+Verified transition:
+- unchanged M8 BASE: `4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987`
+- preinstall exact M8-R3 ARM64: `0841a8a86e8cd2aae1d9b1a11f7b4b0621ccf5394a2297c9d2cf424299f3cb07`
+- postinstall exact M8-R4 ARM64: `7f9ee2f53cb5759eb0e9833e678613b6d3bfab7e681bf235778f5c5630ddafc4`
+- exact nine split names preserved
+- unchanged signing certificate verified
+- no uninstall, no Clear Storage, no BASE replacement
+
+Do NOT rerun either R4 installer. Next evidence: run `Collect-SAOMD-M8-Early-Boot.ps1`, launch SAOMD fresh, reach Town, open Scout once, leave the Scout page open at least 15 seconds, then inspect the trace. R4 success target is the authenticated async path: `scout-r4-readonly-placeholder-delivered`, `scout-r4-java-preview-schedule-enter`, `scout-r4-java-preview-scheduled`, `scout-r4-java-preview-gl-callback-enter`, `scout-r4-java-preview-verified`, `scout-r4-live-default-list-delivered`, followed by live gateway-ready markers. Paid draws remain disabled for this milestone and the player's diamond balance is unchanged.
+
+
 ## CURRENT — M8-R4 AUTHENTICATED LIVE CATALOGUE CANDIDATE BUILT (2026-09-30 SGT)
 
 **First R4 install attempt result (2026-10-01 SGT):** ADB streaming install failed before package replacement. Installer stderr contained only `adb: failed to write "...\\m8-r4-arm64.apk"`; stdout was empty. A read-only pull of the installed ARM64 split immediately afterward proved exact R3 remains installed at `0841a8a86e8cd2aae1d9b1a11f7b4b0621ccf5394a2297c9d2cf424299f3cb07`. Local R4 candidate independently re-hashed to the expected `7f9ee2f53cb5759eb0e9833e678613b6d3bfab7e681bf235778f5c5630ddafc4`. Therefore no partial R4 package state is present.
