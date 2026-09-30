@@ -49,6 +49,7 @@ const makeDraw=({replayedIntent=false,attempted=false}={})=>({
 });
 function make(){
  let catalog=makeCatalog(),pending=false,draw=makeDraw(),claim=true;
+ let submitMode='ok';
  let verifierEpoch=1,verifierReady=true,refreshSuccessful=true,
   verifierSnapshot=originalSnapshot(profile(false));
  const called=[],asyncQueue=[],asyncResults=new Map();
@@ -75,6 +76,8 @@ function make(){
  };
  gateway.submitAsync=(_ctx,requestId,operation,count,digest,receiver)=>{
   called.push('submitAsync-'+operation);
+  if(submitMode==='throw')throw Error('simulated Java scheduling failure');
+  if(submitMode==='false')return false;
   asyncQueue.push(()=>{
    const value=operation==='preview'?gateway.preview(_ctx):
      gateway.confirmedDraw(_ctx,count,digest);
@@ -123,6 +126,7 @@ function make(){
   pendingAsync(){return asyncQueue.length;},
   setCatalog(v){catalog=v;},setPending(v){pending=v;},
   setDraw(v){draw=v;},setClaim(v){claim=v;},
+  setSubmitMode(v){submitMode=v;},
   setVerifierReady(v){verifierReady=v;},
   setRefreshSuccessful(v){refreshSuccessful=v;},
   setVerifierProfile(p){verifierEpoch++;verifierSnapshot=originalSnapshot(p);}
@@ -144,6 +148,28 @@ test('actual Java gateway async read-only preview does not run HTTPS in native S
  assert.equal(done[0].value.originalV05aDrawReady,true);
  assert.equal(m.transport.status().pendingAsyncOperations,0);
  assert.ok(m.called.indexOf('preview')<m.called.indexOf('takeAsyncResult'));
+});
+test('background operation blocks synchronous gateway races until original GL completion',()=>{
+ const m=make();
+ m.transport.requestAsync('init',{},()=>{});
+ assert.throws(()=>m.transport.request('init'),/Background Scout operation in progress/);
+ assert.equal(m.called.filter(x=>x==='preview').length,0);
+ m.flushAsync();
+ assert.doesNotThrow(()=>m.transport.request('init'));
+});
+test('failed Java async scheduling clears JS pending state without retrying or wedging Scout',()=>{
+ for(const mode of ['false','throw']){
+  const m=make();m.setSubmitMode(mode);
+  assert.throws(()=>m.transport.requestAsync('init',{},()=>{}),
+   /could not be scheduled safely/);
+  assert.equal(m.transport.status().pendingAsyncOperations,0);
+  assert.equal(m.pendingAsync(),0);
+  assert.equal(m.called.filter(x=>x==='preview').length,0);
+  m.setSubmitMode('ok');
+  assert.doesNotThrow(()=>m.transport.requestAsync('init',{},()=>{}));
+  m.flushAsync();
+  assert.equal(m.transport.status().pendingAsyncOperations,0);
+ }
 });
 test('confirmed native draw queues original Java HTTPS worker then returns verified result on original GL',()=>{
  const m=make(),seen=[];
