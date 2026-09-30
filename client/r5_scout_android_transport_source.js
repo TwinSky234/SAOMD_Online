@@ -304,18 +304,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   // AtomicFile native-event marker is persisted BEFORE original C++ event.
   return String(javaCall('claimNativeDelivery',[requestKey]))==='true';
  }
- function acknowledgeAfterOriginalNativeReadback(key,receipt){
-  if(!receipt||receipt.scope!=='original-authenticated-native-owned-readback'||
-     receipt.originalV05aVerifierPassed!==true||
-     receipt.sameRegisteredAccount!==true||
-     receipt.requestKey!==key)
-   throw Error('Unverified original native roster cannot ACK a paid Scout');
-  return String(javaCall('acknowledgeVerifiedNativeReadback',
-   [key,JSON.stringify(receipt)]))==='true';
- }
  return Object.freeze({
   request,requestAsync,claimNativeDelivery,
-  acknowledgeAfterOriginalNativeReadback,
   acknowledgeAfterOriginalNativeReadbackAsync,
   status(){return {registered:true,defaultBannerFirst:true,
    inGameCatalogRefresh:true,previewGeneration:seen,
