@@ -1,5 +1,25 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.5 DREAM STAGE BANNER ARTWORK VERIFIED ON DEVICE (2026-10-01 SGT)
+
+M8-R4.5 is now fully device-verified for the default Scout presentation. The original SAOMD Scout screen renders the Dream Stage Collaboration artwork correctly for client banner ID 555001 while retaining the live backend-delivered banner metadata and original 25/275 Scout buttons.
+
+Verified device state:
+- BASE unchanged from R4.4/R4.5: `0817e0675d3729cb69e77997f5a245718302910537cca898785a24de6a517110`
+- installed R4.5 ARM64: `86bf0699bbb5d8e2f130c2dc89ecc99f996554fbcbf8f97a97e8c0a80c87b267`
+- Dream Stage JPEG SHA256: `190c0bd538c4072d7954637730f81b65ed4d830e09fee7e277d1d72d6f3f3f71`
+- exact nine split names preserved
+- original Scout UI visually confirmed with the Dream Stage artwork shown
+- no uninstall, Clear Storage, paid draw, or diamond mutation was required
+
+This closes the M8-R4.5 visual-art regression. The working architecture is now:
+authenticated backend catalogue -> Java-side cached readonly preview -> direct JNI -> original Scout list -> native artwork resolver -> local Dream Stage JPEG.
+
+Current artwork delivery is still local-file based. The database supplies the banner identity/art key; the actual JPEG is already present under the app external-files folder. Future M9 content/update work should move normal banner image delivery to the restored in-game content updater so new banner metadata/art revisions can be server-driven without APK replacement.
+
+Next milestone remains M8-R5 controlled real 1x Scout draw, only after setting the current test account (not global defaults) to 10,000 diamonds and preserving the existing journal/native-readback safety design.
+
+
 ## CURRENT — M8-R4.5 RECOVERED SUCCESSFULLY; DREAM STAGE ARTWORK DEVICE VALIDATION NEXT (2026-10-01 SGT)
 
 The separate manual PackageManager recovery succeeded after the original R4.5 adb install-multiple write failure.
