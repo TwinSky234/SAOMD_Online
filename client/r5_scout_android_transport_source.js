@@ -561,24 +561,29 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
       data.source!=='original-native-character-scout-confirmed'||
       data.count!==1)
     throw Error('R5 direct-JNI pilot permits only the current confirmed single Scout');
-   const initial=authenticatedPreviewOwner&&
-     verifiedOriginalFor(authenticatedPreviewOwner);
-   if(!initial||currentOriginalEpoch===null||
-      initial.epoch!==currentOriginalEpoch)
-    throw Error('Original same-account v0.5a verifier must precede charging');
+   let initialProofEpoch;
+   try{initialProofEpoch=jniAuthenticatedOwnedProofEpoch();}
+   catch(_){throw Error('Authenticated owned proof unavailable; no Scout charge');}
+   if(!Number.isInteger(initialProofEpoch)||initialProofEpoch<=0)
+    throw Error('Authenticated owned proof must precede charging');
+   lastAuthenticatedOwnedProofEpoch=initialProofEpoch;
+   m8diag('scout-r5-jni-precharge-authenticated-proof-ready');
    m8diag('scout-r5-jni-single-draw-enter');
    try{
     const raw=JSON.parse(jniConfirmedDraw(1,current.catalogDigest));
     if(raw.before?.player?.id!==accountId||
        raw.before?.player?.player_code!==publicCode)
      throw Error('Original registered account changed during direct-JNI Scout');
-    const fresh=verifiedOriginalFor(raw.after);
+    const postProofEpoch=jniAuthenticatedOwnedProofEpoch();
     if(raw.originalVerifierRefreshAttempted!==true||
-       !fresh||fresh.epoch<=initial.epoch)
-     throw Error('Charged Scout pending without fresh original verifier');
-    currentOriginalEpoch=fresh.epoch;
+       !Number.isInteger(raw.authenticatedOwnedProofEpoch)||
+       raw.authenticatedOwnedProofEpoch<=initialProofEpoch||
+       postProofEpoch!==raw.authenticatedOwnedProofEpoch)
+     throw Error('Charged Scout pending without fresh authenticated post-draw proof');
+    lastAuthenticatedOwnedProofEpoch=postProofEpoch;
     authenticatedPreviewOwner=raw.after;
     const verified=reconcileInGameScoutDraw(raw,1,current,masters);
+    m8diag('scout-r5-jni-postdraw-authenticated-proof-observed');
     m8diag('scout-r5-jni-single-draw-response-verified');
     done(null,verified);
    }catch(_){
