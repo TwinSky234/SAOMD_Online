@@ -183,6 +183,102 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    return result;
   });
  }
+ function jniNewString(env,jni,text){
+  if(typeof text!=='string')throw Error('JNI string argument invalid');
+  const value=jniFn(jni,167,'pointer',['pointer','pointer'])(
+   env,Memory.allocUtf8String(text));
+  const failed=clearJniException(env,jni);
+  if(value.isNull()||failed)throw Error('JNI string allocation failed');
+  return value;
+ }
+ function jniReadString(env,jni,value,label){
+  if(value.isNull())throw Error(label+' returned null');
+  const getUtf=jniFn(jni,169,'pointer',
+   ['pointer','pointer','pointer']);
+  const releaseUtf=jniFn(jni,170,'void',
+   ['pointer','pointer','pointer']);
+  const chars=getUtf(env,value,ptr(0));
+  const failed=clearJniException(env,jni);
+  if(chars.isNull()||failed){
+   try{jniFn(jni,23,'void',['pointer','pointer'])(env,value);}catch(_){}
+   throw Error(label+' UTF unavailable');
+  }
+  let result;
+  try{result=chars.readUtf8String();}
+  finally{
+   releaseUtf(env,value,chars);
+   try{jniFn(jni,23,'void',['pointer','pointer'])(env,value);}catch(_){}
+  }
+  if(typeof result!=='string'||result.length<2||result.length>4*1024*1024)
+   throw Error(label+' bounds rejected');
+  return result;
+ }
+ function jniR5DrawMethodsReady(){
+  return withGatewayClass((env,jni,clazz)=>{
+   jniStaticMethod(env,jni,clazz,'confirmedDrawFromNative',
+    '(ILjava/lang/String;)Ljava/lang/String;');
+   jniStaticMethod(env,jni,clazz,'claimNativeDeliveryFromNative',
+    '(Ljava/lang/String;)Z');
+   jniStaticMethod(env,jni,clazz,'acknowledgeVerifiedNativeReadbackFromNative',
+    '(Ljava/lang/String;Ljava/lang/String;)Z');
+   return true;
+  });
+ }
+ function jniConfirmedDraw(count,digest){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,'confirmedDrawFromNative',
+    '(ILjava/lang/String;)Ljava/lang/String;');
+   const jd=jniNewString(env,jni,digest),args=Memory.alloc(Process.pointerSize*2);
+   args.writeU64(0);args.writeS32(count);args.add(Process.pointerSize).writePointer(jd);
+   try{
+    const call=jniFn(jni,116,'pointer',
+     ['pointer','pointer','pointer','pointer']);
+    const value=call(env,clazz,id,args);
+    const failed=clearJniException(env,jni);
+    if(failed)throw Error('JNI confirmed draw threw');
+    return jniReadString(env,jni,value,'JNI confirmed draw');
+   }finally{
+    try{jniFn(jni,23,'void',['pointer','pointer'])(env,jd);}catch(_){}
+   }
+  });
+ }
+ function jniClaimNativeDelivery(key){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,'claimNativeDeliveryFromNative',
+    '(Ljava/lang/String;)Z');
+   const jk=jniNewString(env,jni,key),args=Memory.alloc(Process.pointerSize);
+   args.writePointer(jk);
+   try{
+    const call=jniFn(jni,119,'uchar',
+     ['pointer','pointer','pointer','pointer']);
+    const ok=call(env,clazz,id,args)!==0;
+    if(clearJniException(env,jni))throw Error('JNI native delivery claim threw');
+    return ok;
+   }finally{
+    try{jniFn(jni,23,'void',['pointer','pointer'])(env,jk);}catch(_){}
+   }
+  });
+ }
+ function jniAcknowledgeNativeReadback(key,receiptJson){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'acknowledgeVerifiedNativeReadbackFromNative',
+    '(Ljava/lang/String;Ljava/lang/String;)Z');
+   const jk=jniNewString(env,jni,key),jr=jniNewString(env,jni,receiptJson);
+   const args=Memory.alloc(Process.pointerSize*2);
+   args.writePointer(jk);args.add(Process.pointerSize).writePointer(jr);
+   try{
+    const call=jniFn(jni,119,'uchar',
+     ['pointer','pointer','pointer','pointer']);
+    const ok=call(env,clazz,id,args)!==0;
+    if(clearJniException(env,jni))throw Error('JNI native readback ACK threw');
+    return ok;
+   }finally{
+    try{jniFn(jni,23,'void',['pointer','pointer'])(env,jk);}catch(_){}
+    try{jniFn(jni,23,'void',['pointer','pointer'])(env,jr);}catch(_){}
+   }
+  });
+ }
  function verifiedOriginalFor(profile){
   const bridge=globalThis.SAOMDR5OriginalVerifierBridge;
   if(!bridge||bridge.armed!==true||typeof bridge.current!=='function')return null;
@@ -386,6 +482,12 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   if(action==='init'&&!javaAvailable){
    m8diag('scout-r44-jni-cache-path-enter');
    try{
+    try{
+     jniR5DrawMethodsReady();
+     m8diag('scout-r5-jni-draw-methods-ready');
+    }catch(_){
+     m8diag('scout-r5-jni-draw-methods-unavailable');
+    }
     const cached=jniCachedPreview();
     m8diag(cached===null?'scout-r44-cache-miss':'scout-r44-cache-hit');
     try{
@@ -409,6 +511,40 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     try{done(Error('Restricted cached Scout preview unavailable'),null);}catch(_){}
     return id;
    }
+  }
+
+  if(action==='draw'&&!javaAvailable){
+   if(!current||current.drawsEnabled!==true||
+      !data||data.bannerId!==BANNER||
+      data.catalogDigest!==current.catalogDigest||
+      data.source!=='original-native-character-scout-confirmed'||
+      data.count!==1)
+    throw Error('R5 direct-JNI pilot permits only the current confirmed single Scout');
+   const initial=authenticatedPreviewOwner&&
+     verifiedOriginalFor(authenticatedPreviewOwner);
+   if(!initial||currentOriginalEpoch===null||
+      initial.epoch!==currentOriginalEpoch)
+    throw Error('Original same-account v0.5a verifier must precede charging');
+   m8diag('scout-r5-jni-single-draw-enter');
+   try{
+    const raw=JSON.parse(jniConfirmedDraw(1,current.catalogDigest));
+    if(raw.before?.player?.id!==accountId||
+       raw.before?.player?.player_code!==publicCode)
+     throw Error('Original registered account changed during direct-JNI Scout');
+    const fresh=verifiedOriginalFor(raw.after);
+    if(raw.originalVerifierRefreshAttempted!==true||
+       !fresh||fresh.epoch<=initial.epoch)
+     throw Error('Charged Scout pending without fresh original verifier');
+    currentOriginalEpoch=fresh.epoch;
+    authenticatedPreviewOwner=raw.after;
+    const verified=reconcileInGameScoutDraw(raw,1,current,masters);
+    m8diag('scout-r5-jni-single-draw-response-verified');
+    done(null,verified);
+   }catch(_){
+    m8diag('scout-r5-jni-single-draw-incomplete');
+    try{done(Error('R5 single Scout pending/rejected; do not press Scout again'),null);}catch(_){}
+   }
+   return id;
   }
 
   let initial=null;
@@ -467,6 +603,21 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    throw Error('Verified original native Scout ACK receipt missing');
   if(nextAsyncId>=2147483647)throw Error('Scout callback sequence exhausted');
   const id=nextAsyncId++;
+  let javaAvailable=false;
+  try{javaAvailable=Java.available===true;}catch(_){javaAvailable=false;}
+  if(!javaAvailable){
+   m8diag('scout-r5-jni-native-readback-ack-enter');
+   try{
+    const accepted=jniAcknowledgeNativeReadback(key,JSON.stringify(receipt));
+    m8diag(accepted?'scout-r5-jni-native-readback-acknowledged':
+     'scout-r5-jni-native-readback-ack-rejected');
+    done(null,accepted);
+   }catch(_){
+    m8diag('scout-r5-jni-native-readback-ack-incomplete');
+    try{done(Error('R5 native readback ACK incomplete; journal retained'),null);}catch(_){}
+   }
+   return id;
+  }
   try{
    Java.performNow(()=>{
     const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
@@ -501,6 +652,15 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   if(typeof requestKey!=='string'||!/^scout_[A-Za-z0-9_-]{24,64}$/.test(requestKey))
    throw Error('Original native Scout request key invalid');
   // AtomicFile native-event marker is persisted BEFORE original C++ event.
+  let javaAvailable=false;
+  try{javaAvailable=Java.available===true;}catch(_){javaAvailable=false;}
+  if(!javaAvailable){
+   m8diag('scout-r5-jni-native-delivery-claim-enter');
+   const accepted=jniClaimNativeDelivery(requestKey);
+   m8diag(accepted?'scout-r5-jni-native-delivery-claimed':
+    'scout-r5-jni-native-delivery-already-claimed');
+   return accepted;
+  }
   return String(javaCall('claimNativeDelivery',[requestKey]))==='true';
  }
  return Object.freeze({
