@@ -39,6 +39,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class SaomdStandaloneScoutGateway {
     private static final String FILE = "saomd-registered-scout-pending-v1.json";
+    private static final String OWNED_CACHE_FILE = "saomd-authenticated-owned-cache-v1.json";
     private static final Object LOCK = new Object();
     // Pre/post registered snapshots may each approach the bounded 1 MiB GET cap.
     private static final int MAX_JOURNAL_BYTES = 4 * 1024 * 1024;
@@ -169,6 +170,7 @@ public final class SaomdStandaloneScoutGateway {
             try {
                 refreshOriginalV05aVerifier(app);
                 JSONObject verifiedOwned=scoutApi(app, "owned", null);
+                persistOwnedCache(app, verifiedOwned);
                 publishAuthenticatedOwnedProof(verifiedOwned);
             } catch (Exception ignored) {
                 // Failed verifier attempts do not advance proof state.
@@ -479,6 +481,62 @@ public final class SaomdStandaloneScoutGateway {
         }
     }
 
+    private static AtomicFile ownedCache(Context context) {
+        return new AtomicFile(new File(app(context).getNoBackupFilesDir(), OWNED_CACHE_FILE));
+    }
+
+    private static void persistOwnedCache(Context context, JSONObject profile) throws Exception {
+        if (!"registered-owned-profile".equals(profile.getString("scope")) ||
+                profile.getInt("build") != 555 || !profile.getBoolean("complete"))
+            throw new IllegalStateException("Authenticated owned cache profile invalid");
+        ownedByMaster(profile);
+        JSONObject registration=existingPublicReceipt(context);
+        JSONObject player=profile.getJSONObject("player");
+        if (!registration.getString("player_id").equals(player.getString("id")) ||
+                !registration.getString("player_code").equals(
+                    player.getString("player_code")))
+            throw new IllegalStateException("Authenticated owned cache account mismatch");
+        byte[] bytes=profile.toString().getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 30 || bytes.length > MAX_JOURNAL_BYTES)
+            throw new IllegalStateException("Authenticated owned cache exceeds safe size");
+        AtomicFile target=ownedCache(context);
+        FileOutputStream out=target.startWrite();
+        try {
+            out.write(bytes); target.finishWrite(out);
+        } catch(Exception e) {
+            target.failWrite(out);
+            throw e;
+        }
+    }
+
+    private static JSONObject readOwnedCache(Context context) throws Exception {
+        AtomicFile source=ownedCache(context);
+        File file=source.getBaseFile();
+        if (!file.exists() && !new File(file.getPath()+".bak").exists()) return null;
+        byte[] bytes=source.readFully();
+        if (bytes.length < 30 || bytes.length > MAX_JOURNAL_BYTES)
+            throw new IllegalStateException("Authenticated owned cache corrupted");
+        JSONObject profile=new JSONObject(new String(bytes,StandardCharsets.UTF_8));
+        if (!"registered-owned-profile".equals(profile.getString("scope")) ||
+                profile.getInt("build") != 555 || !profile.getBoolean("complete"))
+            throw new IllegalStateException("Authenticated owned cache format invalid");
+        ownedByMaster(profile);
+        JSONObject registration=existingPublicReceipt(context);
+        JSONObject player=profile.getJSONObject("player");
+        if (!registration.getString("player_id").equals(player.getString("id")) ||
+                !registration.getString("player_code").equals(
+                    player.getString("player_code")))
+            throw new IllegalStateException("Authenticated owned cache account changed");
+        return profile;
+    }
+
+    public static String cachedOwnedProfileFromNative() throws Exception {
+        JSONObject profile=readOwnedCache(processApp());
+        if (profile == null) return "{\"cached\":false}";
+        return new JSONObject().put("cached",true)
+            .put("ownedProfile",profile).toString();
+    }
+
     private static void sameAccount(JSONObject left, JSONObject right) throws Exception {
         JSONObject a = left.getJSONObject("player"), b = right.getJSONObject("player");
         if (!a.getString("id").equals(b.getString("id")) ||
@@ -633,6 +691,7 @@ public final class SaomdStandaloneScoutGateway {
             // then publish a strictly newer process-local proof epoch.
             JSONObject authenticatedAfter=scoutApi(context, "owned", null);
             sameOwnedSnapshot(after, authenticatedAfter);
+            persistOwnedCache(context, authenticatedAfter);
             int postDrawProofEpoch=publishAuthenticatedOwnedProof(authenticatedAfter);
             return new JSONObject()
                 .put("scope", "r5-in-game-scout-prepared-pending-native-readback")
@@ -714,6 +773,7 @@ public final class SaomdStandaloneScoutGateway {
             refreshOriginalV05aVerifier(app);
             JSONObject authenticated=scoutApi(app, "owned", null);
             sameOwnedSnapshot(after, authenticated);
+            persistOwnedCache(app, authenticated);
             int proofEpoch=publishAuthenticatedOwnedProof(authenticated);
             return new JSONObject()
                 .put("scope", "r5-in-game-scout-prepared-pending-native-readback")
