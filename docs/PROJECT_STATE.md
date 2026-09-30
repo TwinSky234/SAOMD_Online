@@ -1,5 +1,18 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.2 INSTALLED; LIVE CATALOGUE DEVICE VALIDATION NEXT (2026-10-01 SGT)
+
+M8-R4.2 has been installed successfully on pinned BlueStacks 5595 using one guarded non-streaming inherited ARM64-only update. The installer verified the unchanged M8 BASE, exact R4.2 ARM64 candidate hash, unchanged signing certificate, and preservation of all nine split APK names. Do NOT rerun Apply.
+
+Installed transition:
+- unchanged M8 BASE: `4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987`
+- required predecessor M8-R4.1 ARM64: `c527a6bda4ca05649001274b369d0c2711d7cf0aa4dc9744f5960bd0cf719612`
+- installed M8-R4.2 ARM64: `827f937f8423f7c43d73365bd892c339c0b613bd6909de6d0806c3e68354ed76`
+- certificate SHA256: `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`
+
+Next evidence: run the R4.2 early-boot collector while SAOMD is closed, launch fresh, reach Town, open Scout once and leave it visible for at least 15 seconds. The first success boundary is `scout-r42-nexttick-scheduled` -> `scout-r42-nexttick-enter` -> `scout-r42-java-available` -> `scout-r42-java-perform-queued` -> `scout-r42-java-perform-callback-enter`; full milestone success additionally reaches gateway/activity/receiver readiness, `scout-r42-java-preview-worker-accepted`, then the existing R4 original-GL callback, verified live preview and `scout-r4-live-default-list-delivered`. Paid draws remain disabled and diamond balance must remain unchanged.
+
+
 ## CURRENT — M8-R4.1 DEVICE RESULT; R4.2 POST-CALLBACK JAVA DEFERRAL BUILT (2026-10-01 SGT)
 
 M8-R4.1 Android evidence narrows the live-catalogue failure further. The proven local Scout shell still renders, but every live-preview attempt stops before `Java.perform` can even queue:
