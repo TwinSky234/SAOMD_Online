@@ -72,14 +72,16 @@ test('repeat build deterministic, source has only one optional direct eval and o
  assert.equal((a.source.match(/original\.init\(stage\);/g)||[]).length,1);
  assert.equal((a.source.match(/SAOMDM8ScoutInstaller\.arm\(\)/g)||[]).length,1);
 });
-test('Scout entry arms before optional owned Java bridge so verifier failure cannot keep footer locked',()=>{
+test('Scout entry arms before optional owned Java bridge and retains native recovery if bridge is unavailable',()=>{
  const source=assembleM8ScoutRawSource(java).source;
  const scout=source.indexOf('if(globalThis.SAOMDM8ScoutInstaller)globalThis.SAOMDM8ScoutInstaller.arm();');
  const bridgeEvent=source.indexOf("report('owned-java-bridge-arm-enter');");
  const bridgeCall=source.indexOf('addon.armBridge();');
+ const retained=source.indexOf("report('owned-java-bridge-unavailable-native-recovery-retained');");
  assert.ok(scout>=0,'Scout bootstrap call exists');
  assert.ok(bridgeEvent>scout,'Scout entry arms before bridge-enter diagnostic');
  assert.ok(bridgeCall>bridgeEvent,'owned Java bridge runs only after Scout entry arm');
+ assert.ok(retained>bridgeCall,'failed optional Java bridge retains native recovery hydrator');
 });
 test('R2 early Java.perform throw keeps native Scout hooks and defers readiness to menu open',()=>{
  const raw=assembleM8ScoutRawSource(java).source;
@@ -121,6 +123,11 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("scout-r5-jni-single-draw-enter"));
  assert.ok(source.includes("scout-r5-jni-native-delivery-claimed"));
  assert.ok(source.includes("scout-r5-jni-native-readback-acknowledged"));
+ assert.ok(source.includes("scout-r5-pending-recovery-detected"));
+ assert.ok(source.includes("scout-r5-native-recovery-plan-published"));
+ assert.ok(source.includes("scout-r5-jni-recovery-acknowledged"));
+ assert.ok(source.includes("native-animation-suppressed-recovery-hydration"));
+ assert.ok(source.includes("owned-java-bridge-unavailable-native-recovery-retained"));
  assert.ok(source.includes("globalThis.SAOMDDreamStageImage='/sdcard/Android/data/com.bandainamcoent.saomdeu/files/personal-scout/dream_stage_default.jpg'"));
  assert.ok(source.includes("globalThis.SAOMDHistoricalBannerImages"));
  assert.ok(source.includes("scout-preview-banner-image-routed"));
