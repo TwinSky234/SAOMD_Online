@@ -109,6 +109,7 @@ function make(){
   return result;
  };
  const Java={
+  get available(){called.push('available');return true;},
   perform(fn){called.push('perform');fn();},
   performNow(fn){called.push('performNow');fn();},
   registerClass(spec){
@@ -133,7 +134,8 @@ function make(){
   current(){return verifierReady&&verifierSnapshot?
    {epoch:verifierEpoch,snapshot:verifierSnapshot}:null;}
  };
- const context={Java,globalThis:null,SAOMDR5OriginalMasterIds:masters,
+ const Script={nextTick(fn){called.push('nextTick');fn();}};
+ const context={Java,Script,globalThis:null,SAOMDR5OriginalMasterIds:masters,
   SAOMDR5OriginalVerifierBridge:original};
  context.globalThis=context;
  vm.createContext(context);
@@ -154,10 +156,13 @@ test('actual Java gateway async read-only preview does not run HTTPS in native S
  const id=m.transport.requestAsync('init',{},(err,value)=>done.push({err,value}));
  assert.equal(id,1);
  assert.equal(m.pendingAsync(),1);
+ assert.ok(m.called.includes('nextTick'),
+  'R4.2 preview must defer all Java bridge access until after native Scout callback');
+ assert.ok(m.called.includes('available'));
  assert.ok(m.called.includes('perform'),
-  'R4.1 async preview must use deferred Java.perform, not performNow');
+  'R4.2 preview uses Java.perform only from the deferred Frida turn');
  assert.equal(m.called.filter(x=>x==='performNow').length,0,
-  'R4.1 async preview must not require immediate VM attachment');
+  'R4.2 async preview must not require immediate VM attachment');
  assert.equal(m.called.some(x=>x==='preview'),false,
   'The Cocos GL/native menu callback MUST return before backend HTTPS begins');
  assert.throws(()=>m.transport.requestAsync('init',{},()=>{}),
