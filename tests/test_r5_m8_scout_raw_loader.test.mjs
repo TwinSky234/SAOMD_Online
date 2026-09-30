@@ -78,11 +78,46 @@ test('Scout Java startup failure reaches Android logcat without console logging'
   '}};/*'+('mock-bridge-arm64-'.repeat(90))+'*/';
  const m=frida(assembleM8ScoutRawSource(mockJava).source);
  for(const event of ['owned-native-arm-returned','owned-java-bridge-arm-enter',
-  'scout-java-arm-scheduled','scout-java-callback-entered',
-  'scout-gateway-absent-or-native-hooks-unavailable-k1-retained']){
+  'scout-native-hooks-unavailable-k1-retained']){
   assert.ok(m.logs.some(entry=>entry.event===event),event+' reaches native logger');
  }
  assert.equal(m.api.status().k1.filterHookAttached,true);
  assert.equal(m.api.status().scout.armed,false);
  m.api.dispose();
+});
+
+function installerHarness({missingGateway=false,nativeFailure=false}={}){
+ const raw=assembleM8ScoutRawSource(java).source;
+ const optional=JSON.parse([...raw.matchAll(/eval\(("(?:[^"\\]|\\.)*")\);/g)][0][1]);
+ const installer=optional.slice(optional.indexOf('globalThis.SAOMDM8ScoutInstaller=(()=>{'));
+ const queued=[],events=[];let installs=0,disposals=0;
+ const sandbox={base:{},Java:{perform(fn){queued.push(fn);},use(){
+  if(missingGateway)throw Error('missing gateway');return {};
+ }},SAOMDScoutPreview:{install(){installs++;if(nativeFailure)throw Error('native failure');
+  return {dispose(){disposals++;}};
+ }},Module:{getGlobalExportByName(){return 1;}},Memory:{allocUtf8String(s){return s;}},
+ NativeFunction:function(){return (_level,_tag,payload)=>events.push(JSON.parse(payload).event);}};
+ vm.runInNewContext(installer,sandbox);
+ return {api:sandbox.SAOMDM8ScoutInstaller,queued,events,
+  counts(){return {installs,disposals};}};
+}
+test('native Scout hooks attach before deferred Java callback and install only once',()=>{
+ const h=installerHarness();h.api.arm();h.api.arm();
+ assert.equal(h.counts().installs,1);
+ assert.equal(h.api.status().nativeArmed,true);
+ assert.equal(h.api.status().gatewayReady,false);
+ assert.equal(h.queued.length,1);
+ assert.ok(h.events.includes('scout-native-hooks-installed-before-java-wait'));
+ h.queued[0]();assert.equal(h.api.status().armed,true);
+ h.api.dispose();assert.equal(h.counts().disposals,1);
+});
+test('absent Java gateway keeps menu hooks; native failure never schedules Java',()=>{
+ const h=installerHarness({missingGateway:true});h.api.arm();h.queued[0]();
+ assert.equal(h.api.status().nativeArmed,true);
+ assert.equal(h.api.status().armed,false);
+ assert.equal(h.counts().disposals,0);
+ h.api.dispose();assert.equal(h.counts().disposals,1);
+ const failed=installerHarness({nativeFailure:true});failed.api.arm();
+ assert.equal(failed.api.status().nativeArmed,false);
+ assert.equal(failed.queued.length,0);
 });

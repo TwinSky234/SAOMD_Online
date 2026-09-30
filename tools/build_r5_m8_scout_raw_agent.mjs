@@ -45,7 +45,7 @@ export function assembleM8ScoutRawSource(javaIife){
   read('client/r5_registered_scout_live.js'),
   read('client/scout_preview.js'),
   `globalThis.SAOMDM8ScoutInstaller=(()=>{
-   let armed=false,scheduled=false,disposed=false,preview=null;
+   let armed=false,nativeArmed=false,gatewayReady=false,scheduled=false,disposed=false,preview=null;
    const event=(value)=>{
     const payload=JSON.stringify({event:value});
     try{
@@ -57,6 +57,18 @@ export function assembleM8ScoutRawSource(javaIife){
    function arm(){
     if(scheduled||disposed)return;
     scheduled=true;
+    // Town's footer setters run during scene construction. Attach the proven
+    // native hooks now, as the working host bridge did, without waiting for
+    // Java.perform's application class-loader callback. Network/draw calls
+    // retain the transport's independent authentication/readback checks.
+    try{
+     preview=globalThis.SAOMDScoutPreview.install(base);
+     nativeArmed=true;
+     event('scout-native-hooks-installed-before-java-wait');
+    }catch(_){
+     event('scout-native-hooks-unavailable-k1-retained');
+     return;
+    }
     event('scout-java-arm-scheduled');
     // Java callback is separate from K1/native addon. Missing gateway must
     // NOT allow legacy offline ownership or corrupt the working K1 Town.
@@ -66,25 +78,23 @@ export function assembleM8ScoutRawSource(javaIife){
      try{
       Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
       event('scout-gateway-class-found');
-      preview=globalThis.SAOMDScoutPreview.install(base);
-      armed=true;
+      gatewayReady=true;armed=nativeArmed;
       event('original-scout-default-list-installed-server-charged-switch');
      }catch(_){
       armed=false;
-      try{if(preview)preview.dispose();}catch(_){}
-      preview=null;
+      gatewayReady=false;
       event('scout-gateway-absent-or-native-hooks-unavailable-k1-retained');
      }
     });
    }
    function dispose(){
-    disposed=true;armed=false;
+    disposed=true;armed=false;nativeArmed=false;gatewayReady=false;
     if(preview)try{preview.dispose();}catch(_){}
     preview=null;
    }
    return Object.freeze({arm,dispose,
     status(){return {source:'one-time-extra-dex-with-live-catalogue',
-      armed,scheduled,disposed,chargedScoutServerControlled:true,
+      armed,nativeArmed,gatewayReady,scheduled,disposed,chargedScoutServerControlled:true,
       offline952Imported:false,gameplayAndroidVerified:false};}});
   })();`
  ].join('\n');
