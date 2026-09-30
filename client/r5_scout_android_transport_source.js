@@ -26,6 +26,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
  }
  let lastAuthenticatedOwnedProofEpoch=0;
  let pendingNativeRecovery=null;
+ let cachedOwnedRestoreAttempted=false;
  function beginNativeRecovery(plan,proofEpoch=lastAuthenticatedOwnedProofEpoch){
   if(!plan||plan.scope!=='r5-original-native-scout-delivery-plan'||
      !Number.isInteger(proofEpoch)||proofEpoch<=0)
@@ -41,7 +42,25 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   m8diag('scout-r5-native-recovery-plan-published');
   return true;
  }
- globalThis.SAOMDR5ScoutRecoveryNativeReadbackConsumer=readback=>{
+ globalThis.SAOMDR5ScoutCachedOwnedRecoveryProvider=()=>{
+  if(cachedOwnedRestoreAttempted)return false;
+  cachedOwnedRestoreAttempted=true;
+  try{
+   const raw=JSON.parse(jniCachedOwnedProfile());
+   if(!raw||raw.cached!==true||!raw.ownedProfile)return false;
+   const hydrator=globalThis.SAOMDR5OwnedNativeHydrator;
+   if(!hydrator||typeof hydrator.publishCachedOwnedProfile!=='function')
+    throw Error('Cached owned native hydrator unavailable');
+   if(hydrator.publishCachedOwnedProfile(raw.ownedProfile)!==true)
+    throw Error('Cached owned profile rejected');
+   m8diag('scout-r5-cached-owned-restore-plan-published');
+   return true;
+  }catch(_){
+   m8diag('scout-r5-cached-owned-restore-unavailable');
+   return false;
+  }
+ };
+  globalThis.SAOMDR5ScoutRecoveryNativeReadbackConsumer=readback=>{
   const state=pendingNativeRecovery;
   if(!state||!readback||
      readback.scope!=='r5-original-native-owned-vector-readback'||
@@ -279,6 +298,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     '(Ljava/lang/String;)Z');
    jniStaticMethod(env,jni,clazz,'acknowledgeVerifiedNativeReadbackFromNative',
     '(Ljava/lang/String;Ljava/lang/String;)Z');
+   jniStaticMethod(env,jni,clazz,'cachedOwnedProfileFromNative',
+    '()Ljava/lang/String;');
    jniStaticMethod(env,jni,clazz,'pendingRecoveryFromNative',
     '()Ljava/lang/String;');
    jniStaticMethod(env,jni,clazz,'acknowledgeRecoveredNativeReadbackFromNative',
@@ -343,7 +364,19 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    }
   });
  }
- function jniPendingRecovery(){
+ function jniCachedOwnedProfile(){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'cachedOwnedProfileFromNative','()Ljava/lang/String;');
+   const call=jniFn(jni,116,'pointer',
+    ['pointer','pointer','pointer','pointer']);
+   const value=call(env,clazz,id,ptr(0));
+   if(clearJniException(env,jni)||value.isNull())
+    throw Error('JNI cached owned profile unavailable');
+   return jniReadString(env,jni,value,'JNI cached owned profile');
+  });
+ }
+  function jniPendingRecovery(){
   return withGatewayClass((env,jni,clazz)=>{
    const id=jniStaticMethod(env,jni,clazz,
     'pendingRecoveryFromNative','()Ljava/lang/String;');
@@ -856,6 +889,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    bearerInGumJS:false,pcListenGatewayNeeded:false,
    authenticatedOwnedProofEpoch:lastAuthenticatedOwnedProofEpoch,
    pendingNativeRecovery:pendingNativeRecovery?
-    pendingNativeRecovery.plan.requestKey:null};}
+    pendingNativeRecovery.plan.requestKey:null,
+   cachedOwnedRestoreAttempted};}
  });
 })();
