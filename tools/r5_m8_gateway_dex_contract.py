@@ -21,7 +21,8 @@ REQUIRED_METHODS=frozenset({
     "cachedPreviewAgeMs", "confirmedDrawFromNative",
     "claimNativeDeliveryFromNative",
     "acknowledgeVerifiedNativeReadbackFromNative",
-    "refreshOriginalVerifierAsyncFromNative"
+    "refreshOriginalVerifierAsyncFromNative",
+    "originalVerifierProofEpochFromNative"
 })
 
 class GatewayDexError(ValueError):
