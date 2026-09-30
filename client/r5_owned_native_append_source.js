@@ -52,7 +52,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  ]);
  const TAG=Memory.allocUtf8String('SAOMD_R5_OWNED');
  let modBase=null,watcher=null,hook=null,active=false,disposed=false,busy=false;
- let published=null,completedEpoch=0,blockedEpoch=0,hasNativeFactory=false;
+ let published=null,completedEpoch=0,blockedEpoch=0,hasNativeFactory=false,recoveryEpoch=0;
  let allocator=null,ctor=null,masterInstance=null,masterLookup=null;
  let readMaster=null,readLevel=null,setLevel=null,hydrate=null,push=null,codec=null,logger=null;
  let nativeCreated=0,levelsVerified=0,completedCount=0,run=0,lastSyncCaller=null;
@@ -108,6 +108,8 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    throw Error('original std::nothrow relocation unavailable');
  }
  function stillCurrent(p){
+  if(p&&p.source==='scout-recovery')
+   return !disposed&&active&&published===p&&p.recoveryEpoch===recoveryEpoch;
   const n=B&&B.current();
   return !!p&&!!n&&B.armed&&!B.disposed&&
     p.epoch===n.epoch&&p.snapshot===n.snapshot;
@@ -136,7 +138,45 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   published=Object.freeze({epoch:n.epoch,snapshot:n.snapshot,plan});
   log('verified-owned-plan-ready',{expectedNativeCount:plan.expectedNativeCount});
  }
- function scan(header){
+ function publishScoutRecovery(plan){
+  if(disposed||!active||partialNativeMutationRisk||!plan||
+     plan.scope!=='r5-original-native-scout-delivery-plan'||
+     !Number.isSafeInteger(plan.expectedNativeCount)||
+     plan.expectedNativeCount<2||plan.expectedNativeCount>MAX||
+     !Array.isArray(plan.expectedNativeRows)||
+     plan.expectedNativeRows.length!==plan.expectedNativeCount||
+     !Array.isArray(plan.newMasterIds)||plan.newMasterIds.length<1)
+   throw Error('invalid direct Scout recovery plan');
+  const masters=new Set(),locals=new Set(),entries=[];
+  for(const row of plan.expectedNativeRows){
+   if(!row||!Number.isSafeInteger(row.masterId)||row.masterId<1||
+      !Number.isSafeInteger(row.localId)||row.localId<1||
+      !Number.isSafeInteger(row.expectedBackendLevel)||
+      row.expectedBackendLevel<1||row.expectedBackendLevel>1000||
+      masters.has(row.masterId)||locals.has(row.localId)||
+      row.localId!==(row.masterId===STARTER?1:row.localId))
+    throw Error('invalid direct Scout recovery row');
+   masters.add(row.masterId);locals.add(row.localId);
+   entries.push(Object.freeze({localId:row.localId,masterId:row.masterId,
+    backendOwnedId:row.localId,level:row.expectedBackendLevel}));
+  }
+  if(!masters.has(STARTER)||entries.find(e=>e.masterId===STARTER).localId!==1)
+   throw Error('direct Scout recovery starter missing');
+  for(const master of plan.newMasterIds)
+   if(!masters.has(master)||master===STARTER)
+    throw Error('direct Scout recovery new master invalid');
+  const generation=++recoveryEpoch;
+  const epoch=0x40000000+generation;
+  published=Object.freeze({source:'scout-recovery',recoveryEpoch:generation,
+   epoch,snapshot:Object.freeze({count:entries.length}),
+   plan:Object.freeze({formationRevision:0,entries:Object.freeze(entries),
+    expectedNativeCount:entries.length})});
+  completedEpoch=0;blockedEpoch=0;
+  log('scout-recovery-plan-ready',{expectedNativeCount:entries.length,
+   newMasterCount:plan.newMasterIds.length,recoveryEpoch:generation});
+  return true;
+ }
+  function scan(header){
   if(header.isNull())throw Error('null original GameApi vector header');
   const begin=header.readPointer(),end=header.add(8).readPointer();
   if(begin.isNull()||end.compare(begin)<0||
@@ -206,7 +246,9 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   nativeCreated++;
  }
  function offerScoutReadback(p,state){
-  const consumer=globalThis.SAOMDR5ScoutNativeReadbackConsumer;
+  const consumer=p&&p.source==='scout-recovery'?
+    globalThis.SAOMDR5ScoutRecoveryNativeReadbackConsumer:
+    globalThis.SAOMDR5ScoutNativeReadbackConsumer;
   if(typeof consumer!=='function')return false;
   if(!stillCurrent(p)||state.entries.length!==p.plan.expectedNativeCount)
    throw Error('Scout readback ownership generation/count drift');
@@ -357,6 +399,9 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     verifiedByNativeVectorHeader.set(headerKey,Object.freeze({
      ...verified,scoutReadbackConsumed:true
     }));
+    if(p.source==='scout-recovery')
+     log('scout-recovery-native-readback-offered',{
+      nativeOwnedCount:last.entries.length,recoveryEpoch:p.recoveryEpoch});
    }
   }catch(_){
    if(p)blockedEpoch=p.epoch;
@@ -429,7 +474,8 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  }
  function status(){return Object.freeze({source:'original-scout-constructor-chain',
   nativeFactoryPinned:hasNativeFactory,verifiedPlanReady:!!published,
-  completedEpoch,completedCount,nativeCreated,levelsVerified,lastSyncCaller,
+  recoveryPlanReady:!!published&&published.source==='scout-recovery',
+  recoveryEpoch,completedEpoch,completedCount,nativeCreated,levelsVerified,lastSyncCaller,
   verifiedNativeVectorCount:verifiedByNativeVectorHeader.size,
   nativePartialMutationRisk:partialNativeMutationRisk,
   actualAndroidVerified:false,completeZipReady:false,
@@ -441,5 +487,5 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   if(B)try{B.dispose();}catch(_){}
   hook=watcher=null;active=false;
  }
- return Object.freeze({armNative,armBridge,status,dispose});
+ return Object.freeze({armNative,armBridge,publishScoutRecovery,status,dispose});
 })();
