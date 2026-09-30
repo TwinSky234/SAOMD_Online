@@ -11,7 +11,7 @@ import zlib
 
 EXPECTED_CLASS="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;"
 EXPECTED_WORKER="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;"
-EXPECTED_PROBE="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$1;"
+EXPECTED_PROBE="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$OriginalVerifierProbeTask;"
 REQUIRED_METHODS=frozenset({
     "preview", "confirmedDraw", "claimNativeDelivery",
     "acknowledgeVerifiedNativeReadback", "pendingStatus",
