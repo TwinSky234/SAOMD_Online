@@ -27,8 +27,26 @@ globalThis.SAOMDScoutPreview = (() => {
       ]
     };
     const listeners = [], replacements = [], setters = new Set();
-    let scoutButton = null;
+    let scoutButton = null, townReadinessPrimed = false;
     const shopEvents = new Map();
+    function primeTownReadiness(reason) {
+      if(!live||!globalThis.SAOMDR5RegisteredScoutMode||
+         !globalThis.SAOMDR5ScoutTransport||
+         typeof globalThis.SAOMDR5ScoutTransport.primeReadiness!=='function')
+        return false;
+      try{
+        const ready=globalThis.SAOMDR5ScoutTransport.primeReadiness();
+        townReadinessPrimed=true;
+        diag(ready?'scout-r53-town-readiness-prime-ready':
+          'scout-r53-town-readiness-prime-started');
+        send({event:'scout-r53-town-readiness-prime',reason,
+          cachedProofReady:ready});
+        return true;
+      }catch(_){
+        diag('scout-r53-town-readiness-prime-failed');
+        return false;
+      }
+    }
     function diag(event) {
       try {
         if (globalThis.SAOMDM8ScoutEvent) globalThis.SAOMDM8ScoutEvent(event);
@@ -183,7 +201,10 @@ globalThis.SAOMDScoutPreview = (() => {
           const stack = shopEvents.get(this.threadId) || [];
           stack.push(characterScout);
           shopEvents.set(this.threadId, stack);
-          if (characterScout) send({event: 'scout-preview-shop-event', shopType: 2});
+          if (characterScout) {
+            if(!townReadinessPrimed)primeTownReadiness('character-scout-tap');
+            send({event: 'scout-preview-shop-event', shopType: 2});
+          }
         },
         onLeave() {
           const stack = shopEvents.get(this.threadId);
@@ -268,6 +289,8 @@ globalThis.SAOMDScoutPreview = (() => {
             } else if (this.caller === '0x11746fc') {
               scoutButton = result.isNull() ? null : result;
               slot = 0x560; callReturn = base.add(0x117474c); enabled = 1;
+              if(!scoutButton.isNull()&&!townReadinessPrimed)
+                primeTownReadiness('town-scout-button-created');
             } else return;
             if (result.isNull()) return;
             const method = result.readPointer().add(slot).readPointer();
