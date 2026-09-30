@@ -98,6 +98,15 @@ ALTER TABLE saomd.draws ADD CONSTRAINT draws_pull_count_check
  CHECK (pull_count IN (1,10,11));
 CREATE INDEX IF NOT EXISTS draws_history_idx ON saomd.draws(player_id,created_at DESC,id);
 CREATE INDEX IF NOT EXISTS draws_banner_idx ON saomd.draws(banner_id);
+CREATE TABLE IF NOT EXISTS saomd.registered_scout_rollout (
+    player_id uuid PRIMARY KEY REFERENCES saomd.players(id) ON DELETE CASCADE,
+    enabled boolean NOT NULL DEFAULT false,
+    max_count smallint NOT NULL DEFAULT 1 CHECK (max_count IN (1, 11)),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE saomd.registered_scout_rollout ENABLE ROW LEVEL SECURITY;
+
 CREATE TABLE IF NOT EXISTS saomd.inventory (
  player_id uuid NOT NULL REFERENCES saomd.players(id),
  character_id bigint NOT NULL REFERENCES saomd.characters(id),
