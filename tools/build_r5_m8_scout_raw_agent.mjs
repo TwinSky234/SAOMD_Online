@@ -3,8 +3,10 @@
  * Pinned proven K1 prefix remains BYTE-IDENTICAL. The additive owned-native
  * factory, ORIGINAL v0.5a verifier hook and restricted Java Scout gateway
  * coexist inside one raw Frida .js (NEVER a compiled Frida VFS .mjs entry).
- * New Scout native callbacks install ONLY after the verified classes2.dex
- * gateway is present in app classloader. Without it, K1/owned addon stay.
+ * Native Scout entry/footer callbacks arm immediately after the pinned native
+ * owner hook, BEFORE the optional owned Java verifier bridge. Gateway/network
+ * readiness remains separate; no HTTPS/draw runs until the verified class is
+ * available. A Java verifier failure must not leave the Town Scout padlocked.
  *
  * Default Scout metadata, prices, weights and activation are obtained LIVE
  * from Supabase; no future APK rebuild for those data updates. This module
@@ -111,16 +113,21 @@ export function assembleM8ScoutRawSource(javaIife){
  const updated=old+'\n'+addon;
  new vm.Script(updated);
  let source=base.source.replace(matches[0][0],()=> 'eval('+JSON.stringify(updated)+');');
- const anchor=`   addon.armBridge();
+ const anchor=`   report('owned-native-arm-returned');
+   report('owned-java-bridge-arm-enter');
+   addon.armBridge();
    optionalState='evaluated';`;
  if(!source.includes(anchor))throw Error('R5 owned bootstrap hook order changed');
- source=source.replace(anchor,`   addon.armBridge();
-   // The optional original Scout footer/list binds ONLY after the new app-
-   // private classes2.dex class is available. Missing compatibility never
-   // removes the actual Android-proven Kirito-only constructor filter.
+ source=source.replace(anchor,`   report('owned-native-arm-returned');
+   // The Town footer is constructed before the optional original-v0.5a Java
+   // verifier is guaranteed to be hookable. Arm the proven native Scout entry
+   // hooks FIRST. The Scout installer's own Java callback still gates gateway
+   // authentication/network/draw readiness separately.
    try{
     if(globalThis.SAOMDM8ScoutInstaller)globalThis.SAOMDM8ScoutInstaller.arm();
    }catch(_){report('scout-bootstrap-disabled-k1-retained');}
+   report('owned-java-bridge-arm-enter');
+   addon.armBridge();
    optionalState='evaluated';`);
  const status=`  k1:original.status(),owned:addon?addon.status():null,`;
  if(!source.includes(status))throw Error('R5 original loader status signature drift');
