@@ -81,6 +81,33 @@ test('Scout entry arms before optional owned Java bridge so verifier failure can
  assert.ok(bridgeEvent>scout,'Scout entry arms before bridge-enter diagnostic');
  assert.ok(bridgeCall>bridgeEvent,'owned Java bridge runs only after Scout entry arm');
 });
+test('R2 early Java.perform throw keeps native Scout hooks and defers readiness to menu open',()=>{
+ const raw=assembleM8ScoutRawSource(java).source;
+ const optional=JSON.parse([...raw.matchAll(/eval\(("(?:[^"\\]|\\.)*")\);/g)][0][1]);
+ const installer=optional.slice(optional.indexOf('globalThis.SAOMDM8ScoutInstaller=(()=>{'));
+ const events=[];let installs=0;
+ const sandbox={base:{},Java:{perform(){throw Error('too early');},use(){return {};}},
+  SAOMDScoutPreview:{install(){installs++;return {dispose(){}};}},
+  Module:{getGlobalExportByName(){return 1;}},Memory:{allocUtf8String(s){return s;}},
+  NativeFunction:function(){return (_level,_tag,payload)=>events.push(JSON.parse(payload).event);}};
+ vm.runInNewContext(installer,sandbox);
+ sandbox.SAOMDM8ScoutInstaller.arm();
+ assert.equal(installs,1);
+ assert.equal(sandbox.SAOMDM8ScoutInstaller.status().nativeArmed,true);
+ assert.equal(sandbox.SAOMDM8ScoutInstaller.status().gatewayReady,false);
+ assert.ok(events.includes('scout-java-startup-probe-deferred-to-menu-open'));
+ sandbox.SAOMDM8ScoutGatewayReady();
+ assert.equal(sandbox.SAOMDM8ScoutInstaller.status().gatewayReady,true);
+ assert.ok(events.includes('scout-gateway-ready-on-menu-open'));
+});
+test('R3 source restores synchronous default Scout list with read-only fallback',()=>{
+ const source=assembleM8ScoutRawSource(java).source;
+ assert.ok(source.includes("diag('scout-list-hook-enter')"));
+ assert.ok(source.includes("diag('scout-sync-default-list-delivered')"));
+ assert.ok(source.includes('adapter.deliverList(api,requestType,[banner])'));
+ assert.ok(source.includes("diag('scout-readonly-fallback-list-delivered')"));
+});
+
 test('Scout Java startup failure reaches Android logcat without console logging',()=>{
  const mockJava='var SAOMDM7Java={default:{'+
   'perform(callback){callback();},performNow(callback){callback();},use(){throw Error("mock missing gateway");}'+
