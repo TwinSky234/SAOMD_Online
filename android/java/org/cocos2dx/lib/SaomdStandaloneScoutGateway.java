@@ -55,6 +55,7 @@ public final class SaomdStandaloneScoutGateway {
     // Frida's Java bridge is unavailable on BlueStacks ARM64. The bearer
     // remains inside Java; native/GumJS receives only validated preview JSON.
     private static final AtomicBoolean PREVIEW_CACHE_IN_PROGRESS = new AtomicBoolean(false);
+    private static final Object PREVIEW_CACHE_MONITOR = new Object();
     private static final AtomicBoolean ORIGINAL_VERIFIER_PROBE_IN_PROGRESS = new AtomicBoolean(false);
     private static final AtomicInteger AUTHENTICATED_OWNED_PROOF_EPOCH = new AtomicInteger(0);
     private static final long AUTHENTICATED_OWNED_PROOF_MAX_AGE_MS = 120000L;
@@ -103,6 +104,9 @@ public final class SaomdStandaloneScoutGateway {
                     // Preserve last known-good preview; never mutate wallet.
                 } finally {
                     PREVIEW_CACHE_IN_PROGRESS.set(false);
+                    synchronized (PREVIEW_CACHE_MONITOR) {
+                        PREVIEW_CACHE_MONITOR.notifyAll();
+                    }
                 }
                 return;
             }
@@ -231,6 +235,43 @@ public final class SaomdStandaloneScoutGateway {
         if(at <= 0) return -1L;
         long age=System.currentTimeMillis()-at;
         return age < 0 ? -1L : age;
+    }
+
+    /**
+     * P4.3 first-open fallback. HTTPS still runs only on the app-owned preview
+     * worker; the original Scout GL callback may wait only for an already
+     * running cache refresh, bounded to <=1500 ms. No network request is
+     * initiated by this method.
+     */
+    public static String awaitCachedPreviewFromNative(int timeoutMs) throws Exception {
+        if (timeoutMs < 0 || timeoutMs > 1500)
+            throw new IllegalArgumentException("Scout cache wait outside bounded limit");
+        String value=cachedPreview();
+        if (value != null || timeoutMs == 0) return value;
+        long deadline=System.currentTimeMillis()+timeoutMs;
+        synchronized (PREVIEW_CACHE_MONITOR) {
+            while (PREVIEW_CACHE_IN_PROGRESS.get()) {
+                long remaining=deadline-System.currentTimeMillis();
+                if (remaining <= 0) break;
+                PREVIEW_CACHE_MONITOR.wait(remaining);
+                value=cachedPreview();
+                if (value != null) return value;
+            }
+        }
+        return cachedPreview();
+    }
+
+    /**
+     * Restore the last same-account authenticated owned snapshot as a
+     * process-local precharge baseline. This does NOT authorize a charge by
+     * itself: confirmedDraw() immediately fetches fresh /owned-profile and
+     * requireFreshAuthenticatedOwnedProof() demands exact snapshot equality
+     * before any new intent or POST can be created.
+     */
+    public static int restoreCachedOwnedProofEpochFromNative() throws Exception {
+        JSONObject cached=readOwnedCache(processApp());
+        if (cached == null) return 0;
+        return publishAuthenticatedOwnedProof(cached);
     }
 
     /** Nonblocking entry on the original Cocos native UI/GL thread. */
