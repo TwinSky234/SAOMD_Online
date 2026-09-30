@@ -12,6 +12,8 @@ Observed at 01:10:07, 01:10:42 and 01:10:52 SGT. This is not an early-start timi
 
 R4.2 still safely retains the original Scout placeholder and records `scout-r4-live-preview-scheduled` followed by `scout-r4-live-preview-failed-placeholder-retained`; no live GL callback, catalogue verification, charged draw or diamond mutation occurs.
 
+Host-side shell inspection of `/proc/<pid>/maps` on BlueStacks 5595 returned `Permission denied`, so that result cannot be used to infer whether ART/JNI libraries are absent; it is a shell/SELinux visibility limitation. Do not root the emulator merely for this check. A same-app-UID `run-as` read may be attempted if the package is debuggable; otherwise use the in-process read-only JNI probe path.
+
 Next architecture must remove the ARM64 GumJS -> Frida-Java-bridge dependency for Scout. Preferred direction: keep credential/network work entirely on the Android Java side and expose only bounded non-secret preview data to the native Scout callback (for example via a BASE-side app-lifecycle cache/provider or another verified Java/native handoff). Do not expose the installation bearer to GumJS/native logs. Before choosing a direct JNI route, inspect whether the real game process exposes ART/JNI modules to the ARM64 side; if not, use the BASE-side cache/provider route instead. Do not reinstall R4.2.
 
 
