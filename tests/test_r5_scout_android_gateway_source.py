@@ -66,7 +66,8 @@ class JavaGatewaySourceGuards(unittest.TestCase):
         self.assertIn("new Set(masters).size!==masters.length",TRANSPORT)
         self.assertIn("Java.performNow",TRANSPORT)
         self.assertIn("javaCall('claimNativeDelivery'",TRANSPORT)
-        self.assertIn("acknowledgeAfterOriginalNativeReadback",TRANSPORT)
+        self.assertIn("acknowledgeAfterOriginalNativeReadbackAsync",TRANSPORT)
+        self.assertNotIn("javaCall('acknowledgeVerifiedNativeReadback'",TRANSPORT)
         self.assertNotIn("SAOMDPrivateBackendToken",TRANSPORT)
         self.assertNotIn("Connect-BridgeProbe.ps1",TRANSPORT)
 
