@@ -108,9 +108,13 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("diag('scout-r4-live-preview-scheduled')"));
  assert.ok(source.includes("diag('scout-r4-live-default-list-delivered')"));
  assert.ok(source.includes("diag('scout-r4-live-preview-failed-placeholder-retained')"));
- assert.ok(source.includes("m8diag('scout-r4-java-preview-schedule-enter')"));
+ assert.ok(source.includes("m8diag('scout-r41-java-preview-queue-enter')"));
+ assert.ok(source.includes("m8diag('scout-r41-java-perform-queued')"));
+ assert.ok(source.includes("m8diag('scout-r41-java-perform-callback-enter')"));
+ assert.ok(source.includes("m8diag('scout-r41-java-preview-worker-accepted')"));
  assert.ok(source.includes("m8diag('scout-r4-java-preview-gl-callback-enter')"));
  assert.ok(source.includes("m8diag('scout-r4-java-preview-verified')"));
+ assert.ok(source.includes("Java.perform(()=>"));
  assert.ok(!source.includes("diag('scout-sync-default-list-delivered')"));
 });
 
