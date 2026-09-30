@@ -372,19 +372,21 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   if(nextAsyncId>=2147483647)throw Error('Scout callback sequence exhausted');
   const id=nextAsyncId++;
 
+  let javaAvailable=false;
+  try{javaAvailable=Java.available===true;}catch(_){javaAvailable=false;}
+
   // R4.3 real-device proof: this exact original Scout/Cocos thread has a
   // valid JNIEnv and can FindClass the app's gateway even though the bundled
   // Frida Java bridge reports Java.available=false. R4.4 therefore performs
   // ONLY a fast cached-preview JNI read on this GL thread; HTTPS remains on
   // the Java cache worker and the installation bearer never enters GumJS.
-  if(action==='init'){
+  if(action==='init'&&!javaAvailable){
    m8diag('scout-r44-jni-cache-path-enter');
-   let cached=null,refreshStarted=false;
    try{
-    cached=jniCachedPreview();
+    const cached=jniCachedPreview();
     m8diag(cached===null?'scout-r44-cache-miss':'scout-r44-cache-hit');
     try{
-     refreshStarted=jniRefreshPreviewCache();
+     const refreshStarted=jniRefreshPreviewCache();
      m8diag(refreshStarted?
       'scout-r44-cache-refresh-started':
       'scout-r44-cache-refresh-already-running');
@@ -395,8 +397,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      done(Error('Read-only Scout preview cache not ready; reopen after refresh'),null);
      return id;
     }
-    const raw=JSON.parse(cached);
-    const verified=acceptPreview(raw);
+    const verified=acceptPreview(JSON.parse(cached));
     m8diag('scout-r44-cached-preview-verified');
     done(null,verified);
     return id;
@@ -424,7 +425,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   const state={
    action,done,preview:current,
    originalEpoch:initial?initial.epoch:null,
-   accountId,publicCode,count:data.count,callback:null
+   accountId,publicCode,count:action==='draw'?data.count:0,callback:null
   };
   pendingCallbacks.set(id,state);
   try{
@@ -438,17 +439,18 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
       throw Error('Original Android Cocos activity unavailable');
      const Callback=asyncReceiverClass(),receiver=Callback.$new();
      receiver.scoutRequestId.value=id;state.callback=receiver;
-     const allowed=Boolean(Gateway.submitAsync(context,id,'draw',
-      state.count,current.catalogDigest,receiver));
+     const allowed=Boolean(Gateway.submitAsync(context,id,
+      action==='init'?'preview':'draw',state.count,
+      action==='draw'?current.catalogDigest:'',receiver));
      if(!allowed)throw Error('Original Android Scout HTTPS worker busy');
     }catch(_){
      pendingCallbacks.delete(id);
-     try{done(Error('Restricted Scout draw worker setup incomplete'),null);}catch(_){}
+     try{done(Error('Restricted Scout worker setup incomplete'),null);}catch(_){}
     }
    });
   }catch(_){
    pendingCallbacks.delete(id);
-   throw Error('Original Android Scout draw Java callback unavailable');
+   throw Error('Original Android Scout Java callback unavailable');
   }
   return id;
  }
