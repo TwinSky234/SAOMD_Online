@@ -1,5 +1,30 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R5 P0 DEVICE PASS; P1 READ-ONLY ORIGINAL-VERIFIER LOG PROOF BUILT (2026-10-01 SGT)
+
+P0 is now device-verified on BlueStacks build555. The uploaded runtime evidence proves:
+- original Scout native hooks armed and Dream Stage artwork routing remained intact;
+- direct JNI resolved the R5 draw/claim/ACK gateway methods on BOTH Scout opens (`scout-r5-jni-draw-methods-ready`);
+- first Scout open safely missed the preview cache and started the Java read-only refresh;
+- second Scout open hit the cache, validated the authenticated preview, marked the gateway ready and delivered the live default list;
+- no `scout-r5-jni-single-draw-enter` occurred during P0, so the capability probe performed no draw;
+- the original installed v0.5a profile verifier still emitted its exact success log;
+- the optional Frida Java verifier bridge remained unavailable (`unavailable-k1-retained`), so the current direct-JNI charged path MUST NOT be enabled yet because its pre/post proof still expects that bridge.
+
+The next step is P1, still READ ONLY. P1 adds a native liblog observer for the exact original v0.5a owned-profile success message and a direct-JNI Java method that runs that original verifier on a dedicated background probe thread. P1 proves that the original verifier can be triggered and independently observed without Frida Java.available. Charged-draw rollout remains disabled and the test account remains uncredited.
+
+P1 source adds deterministic markers:
+- `scout-r5-original-verifier-log-observer-armed`
+- `scout-r5-original-verifier-probe-started`
+- `scout-r5-original-verifier-log-proof`
+
+P1 green build evidence currently available:
+- Scout core/source tests: SUCCESS at commit `11b538d4ccc3037040756df9245a1bfa589c5dae`;
+- raw-agent/Gadget smoke: run 36766379342 SUCCESS;
+- gateway DEX compile/contract: run 36766379395 SUCCESS.
+
+P1 is NOT a draw test. Do not credit diamonds or enable the global/per-player Scout rollout until the device log shows a new `scout-r5-original-verifier-log-proof` after `scout-r5-original-verifier-probe-started`.
+
 ## CURRENT — M8-R5 P0 READ-ONLY DIRECT-JNI DRAW CAPABILITY CANDIDATE READY (2026-10-01 SGT)
 
 R4.5 remains the last device-verified gameplay state. Dream Stage catalogue + artwork are working. The next install is deliberately a READ-ONLY R5 capability probe before any charged draw is enabled.
