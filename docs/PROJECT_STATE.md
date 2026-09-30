@@ -1,5 +1,27 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.4 LIVE SCOUT CATALOGUE PATH VERIFIED ON DEVICE (2026-10-01 SGT)
+
+M8-R4.4 succeeded on the real BlueStacks ARM64 device. The first Scout open behaved exactly as designed for an empty Java-side cache:
+- `scout-r44-cache-prime-unavailable` at early boot (the startup prime could not run before Scout/JNI context was ready)
+- first Scout open: `scout-r44-jni-cache-path-enter` -> `scout-r44-cache-miss` -> `scout-r44-cache-refresh-started`
+- safe local placeholder retained while the Java background worker fetched the authenticated read-only preview
+
+On the second Scout open, the live cached preview path completed:
+- `scout-r44-jni-cache-path-enter`
+- `scout-r44-cache-hit`
+- `scout-r44-cache-refresh-started`
+- `scout-r44-cached-preview-verified`
+- `scout-gateway-ready-on-menu-open`
+- `scout-r4-live-default-list-delivered`
+
+This is the first Android device proof that the in-game Scout screen can receive the authenticated backend catalogue/profile through the standalone architecture without the PC bridge and without Frida's Java bridge. The installation bearer remained Java-side; the native Scout callback consumed only bounded cached preview JSON through direct JNI. No paid draw, backend write, or diamond mutation occurred.
+
+M8-R4 read-only live-catalogue integration is now complete. If the visible Scout board/banner art still appears blank after `scout-r4-live-default-list-delivered`, treat that as a separate native/UI artwork/list-item rendering issue rather than a backend/JNI transport failure.
+
+Next milestone: M8-R5 controlled real 1x Scout draw. Before enabling draw testing, set only the current test account's backend diamond balance to 10,000 (do not change the global/default starting balance), then verify 25-diamond single draw, dynamic owned-character insertion/persistence, duplicate behavior, and native readback/ACK safety. Paid draws remain disabled until the R5 build explicitly enables the controlled test path.
+
+
 ## CURRENT — M8-R4.3 DIRECT JNI PROOF PASSED; M8-R4.4 JNI-CACHED LIVE SCOUT CANDIDATE BUILT (2026-10-01 SGT)
 
 Actual Android R4.3 evidence from `SAOMD-M8-Early-Boot-20261001-013330.log` proves the direct JNI route is viable on pinned BlueStacks 5595 even though Frida Java.available remains false. On the original Scout/Cocos thread the trace reached:
