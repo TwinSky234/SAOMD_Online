@@ -228,7 +228,35 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    return ok;
   });
  }
- function jniCachedPreview(){
+ function jniAwaitCachedPreview(timeoutMs){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'awaitCachedPreviewFromNative','(I)Ljava/lang/String;');
+   const args=Memory.alloc(8);args.writeS32(timeoutMs);
+   const call=jniFn(jni,116,'pointer',
+    ['pointer','pointer','pointer','pointer']);
+   const value=call(env,clazz,id,args);
+   if(clearJniException(env,jni))
+    throw Error('JNI bounded Scout cache wait threw');
+   if(value.isNull())return null;
+   return jniReadString(env,jni,value,'JNI bounded Scout cache wait');
+  });
+ }
+ function jniRestoreCachedOwnedProofEpoch(){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'restoreCachedOwnedProofEpochFromNative','()I');
+   const call=jniFn(jni,131,'int',
+    ['pointer','pointer','pointer','pointer']);
+   const value=call(env,clazz,id,ptr(0));
+   if(clearJniException(env,jni))
+    throw Error('JNI cached owned proof restore threw');
+   if(!Number.isInteger(value)||value<0)
+    throw Error('JNI cached owned proof epoch invalid');
+   return value;
+  });
+ }
+  function jniCachedPreview(){
   return withGatewayClass((env,jni,clazz)=>{
    const id=jniStaticMethod(env,jni,clazz,
     'cachedPreview','()Ljava/lang/String;');
@@ -624,7 +652,31 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   });
   return receiverClass;
  }
- function requestAsync(action,data,done){
+ function primeReadiness(){
+  let proofEpoch=0;
+  try{
+   proofEpoch=jniAuthenticatedOwnedProofEpoch();
+   if(proofEpoch<=0){
+    proofEpoch=jniRestoreCachedOwnedProofEpoch();
+    if(proofEpoch>0){
+     lastAuthenticatedOwnedProofEpoch=proofEpoch;
+     m8diag('scout-r53-cached-owned-proof-restored');
+    }
+   }else lastAuthenticatedOwnedProofEpoch=proofEpoch;
+  }catch(_){m8diag('scout-r53-cached-owned-proof-restore-unavailable');}
+  try{
+   const verifierStarted=jniRefreshOriginalVerifierAsync();
+   m8diag(verifierStarted?'scout-r53-town-verifier-prime-started':
+    'scout-r53-town-verifier-prime-already-running');
+  }catch(_){m8diag('scout-r53-town-verifier-prime-unavailable');}
+  try{
+   const refreshStarted=jniRefreshPreviewCache();
+   m8diag(refreshStarted?'scout-r53-town-cache-prime-started':
+    'scout-r53-town-cache-prime-already-running');
+  }catch(_){m8diag('scout-r53-town-cache-prime-unavailable');}
+  return proofEpoch>0;
+ }
+  function requestAsync(action,data,done){
   if(typeof done!=='function'||!['init','draw'].includes(action)||
      pendingCallbacks.size!==0)
    throw Error('Exactly one pending in-game Scout worker operation allowed');
@@ -648,6 +700,13 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      m8diag('scout-r5-jni-draw-methods-ready');
      try{
       directAuthenticatedProofEpoch=jniAuthenticatedOwnedProofEpoch();
+      if(directAuthenticatedProofEpoch<=0){
+       try{
+        directAuthenticatedProofEpoch=jniRestoreCachedOwnedProofEpoch();
+        if(directAuthenticatedProofEpoch>0)
+         m8diag('scout-r53-cached-owned-proof-restored-on-first-open');
+       }catch(_){m8diag('scout-r53-cached-owned-proof-restore-unavailable');}
+      }
       lastAuthenticatedOwnedProofEpoch=directAuthenticatedProofEpoch;
       m8diag(directAuthenticatedProofEpoch>0?'scout-r5-authenticated-owned-proof-epoch-observed':
        'scout-r5-authenticated-owned-proof-epoch-zero');
@@ -670,11 +729,20 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     }catch(_){
      m8diag('scout-r44-cache-refresh-unavailable');
     }
-    if(cached===null){
-     done(Error('Read-only Scout preview cache not ready; reopen after refresh'),null);
+    let firstOpenCached=cached;
+    if(firstOpenCached===null){
+     try{
+      firstOpenCached=jniAwaitCachedPreview(1500);
+      m8diag(firstOpenCached===null?
+       'scout-r53-first-open-bounded-wait-miss':
+       'scout-r53-first-open-bounded-wait-hit');
+     }catch(_){m8diag('scout-r53-first-open-bounded-wait-unavailable');}
+    }
+    if(firstOpenCached===null){
+     done(Error('Read-only Scout preview cache still not ready'),null);
      return id;
     }
-    const rawCached=JSON.parse(cached);
+    const rawCached=JSON.parse(firstOpenCached);
     if(rawCached&&rawCached.pendingDrawRequiresReconciliation===true){
      m8diag('scout-r5-pending-recovery-detected');
      const recoveryPreview=validateInGameScoutPreview(
@@ -867,7 +935,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   return String(javaCall('claimNativeDelivery',[requestKey]))==='true';
  }
  return Object.freeze({
-  request,requestAsync,claimNativeDelivery,beginNativeRecovery,
+  request,requestAsync,claimNativeDelivery,beginNativeRecovery,primeReadiness,
   primeReadOnlyCache(){
    try{
     const started=jniRefreshPreviewCache();
