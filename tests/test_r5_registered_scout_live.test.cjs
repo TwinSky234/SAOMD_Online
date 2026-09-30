@@ -26,7 +26,7 @@ function fixture(replayed=false){
   }],remain_resource:975}}
  };
 }
-function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncFail=false}={}){
+function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncFail=false,ackFail=false}={}){
  const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[],queue=[];
  let next=10000,released=0;
  let currentCatalogPrice=25,currentCatalogName='Default Character Scout',
@@ -79,6 +79,18 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
    });
    return queue.length;
   };
+
+  transport.acknowledgeAfterOriginalNativeReadbackAsync=(key,receipt,done)=>{
+   transportCalls.push({action:'async-ack',key,receipt});
+   queue.push(()=>{
+    if(ackFail){done(Error('mock ACK worker failure'),null);return;}
+    assert.equal(receipt.scope,'original-authenticated-native-owned-readback');
+    assert.equal(receipt.requestKey,key);
+    assert.equal(receipt.nativeOwnedCount,2);
+    done(null,true);
+   });
+   return queue.length;
+  };
  }
  if(deliveryClaim!==null){
   transport.claimNativeDelivery=key=>{
@@ -116,6 +128,16 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
  const live=context.SAOMDScoutLive.create(new P(0),null,transport),api=new P(1000);
  return {live,api,memory,sent,transportCalls,nativeEvents,arts,
   flush(){const task=queue.shift();assert.ok(task,'expected queued original GL completion');task();},
+  nativeReadback(rows=[
+   {masterId:11001,localId:1,protectedNativeLevel:70},
+   {masterId:12001,localId:9,protectedNativeLevel:70}
+  ]){
+   return context.SAOMDR5ScoutNativeReadbackConsumer({
+    scope:'r5-original-native-owned-vector-readback',
+    originalV05aVerifierPassed:true,authenticatedOwnedCount:2,
+    nativeOwnedCount:rows.length,nativeRows:rows
+   });
+  },
   setCatalog({price,name,digest,poolCount}={}){
    if(price!==undefined)currentCatalogPrice=price;
    if(name!==undefined)currentCatalogName=name;
@@ -154,6 +176,36 @@ test('native single draw submits on worker, claims app-private journal on GL, de
  assert.equal(outcomes[0].p.expectedNativeCount,2);
  assert.equal(m.live.canDraw(555001),false);
  assert.equal(m.sent.at(-1).event,'scout-r5-async-native-result-pending-original-owned-readback');
+});
+test('verified native owned vector schedules ONE background Java ACK then clears pending Scout journal state',()=>{
+ const m=env({asyncMode:true,deliveryClaim:true});
+ m.live.refreshAsync(m.api,()=>{});m.flush();
+ m.live.runAsync(m.api,555001,1,2,0,0,0,()=>{});m.flush();
+ assert.equal(m.live.status().pendingRequestKey,'scout_ABC12345678');
+ assert.equal(m.live.status().nativePersistenceVerified,false);
+ assert.equal(m.nativeReadback(),true);
+ assert.equal(m.live.status().ackInFlight,true);
+ assert.equal(m.live.status().ackAttempted,true);
+ assert.equal(m.transportCalls.at(-1).action,'async-ack');
+ assert.equal(m.live.status().nativePersistenceVerified,false);
+ m.flush();
+ assert.equal(m.live.status().ackInFlight,false);
+ assert.equal(m.live.status().nativePersistenceVerified,true);
+ assert.equal(m.live.status().pendingRequestKey,null);
+ assert.equal(m.sent.at(-1).event,'scout-r5-native-owned-readback-acknowledged');
+});
+test('failed background ACK keeps same durable request pending and native readback never auto-retries',()=>{
+ const m=env({asyncMode:true,deliveryClaim:true,ackFail:true});
+ m.live.refreshAsync(m.api,()=>{});m.flush();
+ m.live.runAsync(m.api,555001,1,2,0,0,0,()=>{});m.flush();
+ assert.equal(m.nativeReadback(),true);m.flush();
+ assert.equal(m.live.status().nativePersistenceVerified,false);
+ assert.equal(m.live.status().pendingRequestKey,'scout_ABC12345678');
+ assert.equal(m.live.status().ackAttempted,true);
+ assert.equal(m.sent.at(-1).event,'scout-r5-native-owned-readback-ack-pending');
+ const before=m.transportCalls.filter(x=>x.action==='async-ack').length;
+ assert.equal(m.nativeReadback(),false);
+ assert.equal(m.transportCalls.filter(x=>x.action==='async-ack').length,before);
 });
 test('worker result error and previously attempted native event never automatically trigger another draw/append',()=>{
  const failed=env({asyncMode:true,asyncFail:true,deliveryClaim:true});
