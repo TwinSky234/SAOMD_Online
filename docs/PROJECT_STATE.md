@@ -1,5 +1,37 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R5 P1 DEVICE PROOF SUCCESS; P2 LIBLOG RESOLVER PROBE READY (2026-10-01 SGT)
+
+P1 real-device evidence:
+- direct JNI Scout methods resolved: `scout-r5-jni-draw-methods-ready`;
+- verifier log observer armed;
+- read-only original verifier probe started;
+- the exact original v0.5a success line appeared ~0.7 seconds later: `v0.5a owned-profile-verified inventoryCount=1 partyCount=1 native-save-unchanged`;
+- Dream Stage artwork still routed;
+- no `scout-r5-jni-single-draw-enter` occurred, so P1 did not charge or draw.
+
+The custom `scout-r5-original-verifier-log-proof` marker did NOT emit even though the exact original verifier success line followed the probe. Therefore the original verifier itself is proven working, while the first native log-observer resolver did not intercept the actual liblog path.
+
+P2 is a minimal READ-ONLY ARM64-only diagnostic. It changes the verifier log-hook resolver to resolve the same existing Android log functions directly from `liblog.so` first, with global export lookup as fallback. Java/BASE remains P1 and no draw logic, wallet logic, server gate, or database balance changes are included.
+
+P2 required installed state:
+- BASE `337c2ec3bc35f25ff60d8e0c54faaf7847d6c0e7aa2ee9c725fc5bd1e160b1d5`
+- P1 ARM64 `b6225a71ef5c69d6070040518663de919a3bfab4ab6ea6f75212e1af4d3c4f4a`
+
+P2 candidate:
+- BASE unchanged
+- ARM64 `e71336cf0cdac8ea0415b8e6cbd24032d408fa19f175b8326de00de6c64d3cfb`
+- raw agent `92038755fefe1e91c3867ae12e939303342ed0d96aa8e837791387c0e71bb9fa`
+- signing certificate unchanged
+- payload diff from P1 ARM64 excluding signatures: exactly `lib/arm64-v8a/libsaomd_boot.js.so`
+
+P2 source head `ba1677ab5f21810f35643e069b438cb71b1ea387` CI:
+- Scout core run 36776613324 SUCCESS
+- raw-agent/Gadget run 36776613330 SUCCESS
+- backend/converter run 36776613327 SUCCESS
+
+Charged Scout remains server-disabled. Do NOT credit 10,000 diamonds or enable either global/per-player rollout until P2 device evidence is reviewed.
+
 ## CURRENT — M8-R5 P0 DEVICE PASS; P1 READ-ONLY ORIGINAL-VERIFIER LOG PROOF BUILT (2026-10-01 SGT)
 
 P0 is now device-verified on BlueStacks build555. The uploaded runtime evidence proves:
