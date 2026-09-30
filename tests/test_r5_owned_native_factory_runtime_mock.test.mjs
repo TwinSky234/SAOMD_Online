@@ -66,6 +66,7 @@ function model(){
  const env={
   planOwnedNativeRoster,validateR5Snapshot(){},SAOMDR5OriginalVerifierBridge:bridge,
   SAOMDR5ScoutNativeReadbackConsumer(value){readbacks.push(value);return true;},
+  SAOMDR5ScoutRecoveryNativeReadbackConsumer(value){readbacks.push(value);return true;},
   Process:{arch:'arm64',pointerSize:8,attachModuleObserver({onAdded}){
    onAdded({name:'libcocos2dcpp.so',size:SIZE,base:ptr(BASE)});
    return {detach(){}};
@@ -187,6 +188,27 @@ function profile(includeNew=false){
   entries,party:[{slot:1,masterId:12001},{slot:2,masterId:11001}],
   favoriteMasterId:12001};
 }
+test('P4.2 pending Scout recovery hydrates owned roster without Frida snapshot publication',()=>{
+ const m=model();
+ const plan={
+  scope:'r5-original-native-scout-delivery-plan',
+  requestKey:'scout_RECOVERY1234567890123456',drawId:'draw-recovery',
+  beforeOwnedCount:1,expectedNativeCount:2,newMasterIds:[12001],
+  expectedNativeRows:[
+   {masterId:11001,localId:1,expectedBackendLevel:1,starterNativeLevelExempt:true},
+   {masterId:12001,localId:9,expectedBackendLevel:7,starterNativeLevelExempt:false}
+  ],items:[],balance:75,nativeHydrationProven:false,chargeAcknowledged:false
+ };
+ assert.equal(m.addon.publishScoutRecovery(plan),true);
+ assert.equal(m.addon.status().recoveryPlanReady,true);
+ m.visitOriginalGetter(0x11b4c40);
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
+  [[1,11001,70],[9,12001,7]]);
+ assert.ok(m.events.some(e=>e.event==='scout-recovery-plan-ready'));
+ assert.ok(m.events.some(e=>e.event==='scout-recovery-native-readback-offered'));
+ assert.equal(m.readbacks.at(-1).nativeOwnedCount,2);
+});
+
 test('late Scout receipt gets freshly scanned cached roster without repeating native writes',()=>{
  const m=model();let ready=false;const offers=[];
  m.setReadbackConsumer(value=>{offers.push(value);return ready;});
