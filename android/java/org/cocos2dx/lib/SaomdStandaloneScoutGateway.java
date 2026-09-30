@@ -48,6 +48,9 @@ public final class SaomdStandaloneScoutGateway {
     // ABI, independently audited in installed signed v0.5a classes.dex.
     private static final Map<Integer,String> ASYNC_RESULTS = new HashMap<>();
     private static final Set<Integer> IN_FLIGHT = new HashSet<>();
+    // Native ownership readback ACK performs one final authenticated GET.
+    // It must never block the original Cocos/GL getter callback.
+    private static boolean ACK_IN_FLIGHT = false;
 
     private SaomdStandaloneScoutGateway() {}
 
@@ -114,7 +117,7 @@ public final class SaomdStandaloneScoutGateway {
             throw new IllegalArgumentException("Invalid scoped in-game Scout async operation");
         Context app=app(context);
         synchronized(LOCK){
-            if(!IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty() ||
+            if(ACK_IN_FLIGHT || !IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty() ||
                     !IN_FLIGHT.add(id))
                 return false;
         }
@@ -569,6 +572,51 @@ public final class SaomdStandaloneScoutGateway {
             // clear the pending intent. AtomicFile keeps all earlier failures.
             journal(context).delete();
             return true;
+        }
+    }
+
+    /**
+     * Schedule the FINAL verified native ownership ACK off the original Cocos
+     * callback thread. This method itself performs no HTTPS and returns
+     * immediately. Any failure leaves the AtomicFile journal intact.
+     */
+    public static boolean scheduleVerifiedNativeReadbackAck(Context context,
+                String key, String receiptJson) throws Exception {
+        if (key == null || !key.matches("scout_[A-Za-z0-9_-]{24,64}") ||
+                receiptJson == null || receiptJson.length() < 20 ||
+                receiptJson.length() > MAX_JOURNAL_BYTES)
+            throw new IllegalArgumentException("Invalid Scout native ACK request");
+        // Parse the bounded envelope before spawning a worker; the full exact
+        // ownership/account/draw verification still occurs inside
+        // acknowledgeVerifiedNativeReadback().
+        JSONObject receipt = new JSONObject(receiptJson);
+        if (!"original-authenticated-native-owned-readback".equals(
+                    receipt.optString("scope")) ||
+                !key.equals(receipt.optString("requestKey")))
+            throw new IllegalArgumentException("Invalid Scout native ACK envelope");
+        final Context app = app(context);
+        synchronized (LOCK) {
+            if (ACK_IN_FLIGHT || !IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty())
+                return false;
+            ACK_IN_FLIGHT = true;
+        }
+        try {
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        acknowledgeVerifiedNativeReadback(app, key, receiptJson);
+                    } catch (Exception ignored) {
+                        // Never delete/retry the durable journal on an uncertain
+                        // native/backend reconciliation outcome.
+                    } finally {
+                        synchronized (LOCK) { ACK_IN_FLIGHT = false; }
+                    }
+                }
+            }, "SAOMD-Scout-ACK").start();
+            return true;
+        } catch (Exception failure) {
+            synchronized (LOCK) { ACK_IN_FLIGHT = false; }
+            return false;
         }
     }
 
