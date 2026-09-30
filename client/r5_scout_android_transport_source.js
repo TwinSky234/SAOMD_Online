@@ -24,6 +24,39 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    if(globalThis.SAOMDM8ScoutEvent)globalThis.SAOMDM8ScoutEvent(event);
   }catch(_){}
  }
+ let originalVerifierLogEpoch=0,originalVerifierLogHooks=[],lastVerifierProof=null;
+ function observeOriginalVerifierSuccess(tag,message){
+  if(tag!=='SAOMD_PROFILE'||typeof message!=='string'||
+     !/^v0\.5a owned-profile-verified inventoryCount=\d+ partyCount=\d+ native-save-unchanged$/.test(message))
+   return;
+  let tid=0;try{tid=Process.getCurrentThreadId();}catch(_){}
+  const now=Date.now(),key=tid+'|'+message;
+  if(lastVerifierProof&&lastVerifierProof.key===key&&now-lastVerifierProof.at<25)return;
+  lastVerifierProof={key,at:now};
+  originalVerifierLogEpoch++;
+  m8diag('scout-r5-original-verifier-log-proof');
+ }
+ function installOriginalVerifierLogProof(){
+  if(originalVerifierLogHooks.length)return true;
+  const attach=(name,tagIndex,textIndex)=>{
+   let address=null;try{address=Module.getGlobalExportByName(name);}catch(_){}
+   if(!address)return;
+   originalVerifierLogHooks.push(Interceptor.attach(address,{onEnter(args){
+    try{
+     const tag=args[tagIndex].isNull()?null:args[tagIndex].readUtf8String();
+     const message=args[textIndex].isNull()?null:args[textIndex].readUtf8String();
+     observeOriginalVerifierSuccess(tag,message);
+    }catch(_){}
+   }}));
+  };
+  attach('__android_log_write',1,2);
+  attach('__android_log_buf_write',2,3);
+  if(!originalVerifierLogHooks.length)
+   throw Error('Android original verifier log observer unavailable');
+  m8diag('scout-r5-original-verifier-log-observer-armed');
+  return true;
+ }
+
  function probeNativeJni(){
   let modules=[];
   try{modules=Process.enumerateModules();}catch(_){
@@ -221,6 +254,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     '(Ljava/lang/String;)Z');
    jniStaticMethod(env,jni,clazz,'acknowledgeVerifiedNativeReadbackFromNative',
     '(Ljava/lang/String;Ljava/lang/String;)Z');
+   jniStaticMethod(env,jni,clazz,'refreshOriginalVerifierAsyncFromNative','()Z');
    return true;
   });
  }
@@ -277,6 +311,18 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     try{jniFn(jni,23,'void',['pointer','pointer'])(env,jk);}catch(_){}
     try{jniFn(jni,23,'void',['pointer','pointer'])(env,jr);}catch(_){}
    }
+  });
+ }
+ function jniRefreshOriginalVerifierAsync(){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'refreshOriginalVerifierAsyncFromNative','()Z');
+   const call=jniFn(jni,119,'uchar',
+    ['pointer','pointer','pointer','pointer']);
+   const ok=call(env,clazz,id,ptr(0))!==0;
+   if(clearJniException(env,jni))
+    throw Error('JNI original verifier async probe threw');
+   return ok;
   });
  }
  function verifiedOriginalFor(profile){
@@ -485,6 +531,13 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     try{
      jniR5DrawMethodsReady();
      m8diag('scout-r5-jni-draw-methods-ready');
+     try{installOriginalVerifierLogProof();}
+     catch(_){m8diag('scout-r5-original-verifier-log-observer-unavailable');}
+     try{
+      const verifierStarted=jniRefreshOriginalVerifierAsync();
+      m8diag(verifierStarted?'scout-r5-original-verifier-probe-started':
+       'scout-r5-original-verifier-probe-already-running');
+     }catch(_){m8diag('scout-r5-original-verifier-probe-unavailable');}
     }catch(_){
      m8diag('scout-r5-jni-draw-methods-unavailable');
     }
@@ -682,6 +735,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    activeCatalogDigest:current?current.catalogDigest:null,
    originalVerifierReady:currentOriginalEpoch!==null,
    asynchronousInGameGateway:true,pendingAsyncOperations:pendingCallbacks.size,
-   bearerInGumJS:false,pcListenGatewayNeeded:false};}
+   bearerInGumJS:false,pcListenGatewayNeeded:false,
+   originalVerifierLogEpoch};}
  });
 })();
