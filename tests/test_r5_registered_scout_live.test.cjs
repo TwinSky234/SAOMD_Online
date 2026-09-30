@@ -27,7 +27,7 @@ function fixture(replayed=false){
  };
 }
 function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncFail=false,ackFail=false}={}){
- const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[],queue=[];
+ const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[],queue=[],recoveryPlans=[];
  let next=10000,released=0;
  let currentCatalogPrice=25,currentCatalogName='Default Character Scout',
   currentCatalogDigest='a'.repeat(64),currentPoolCount=896;
@@ -68,6 +68,12 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
   }
   throw Error('Unexpected transport action');
  }};
+ transport.status=()=>({authenticatedOwnedProofEpoch:2});
+ transport.beginNativeRecovery=plan=>{
+  recoveryPlans.push(plan);
+  transportCalls.push({action:'beginNativeRecovery',key:plan.requestKey});
+  return true;
+ };
  if(asyncMode){
   transport.requestAsync=(action,data,done)=>{
    transportCalls.push({action:'async-'+action,detail:data});
@@ -126,7 +132,7 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
  vm.createContext(context);
  vm.runInContext(pure+'\n'+source,context);
  const live=context.SAOMDScoutLive.create(new P(0),null,transport),api=new P(1000);
- return {live,api,memory,sent,transportCalls,nativeEvents,arts,
+ return {live,api,memory,sent,transportCalls,nativeEvents,arts,recoveryPlans,
   flush(){const task=queue.shift();assert.ok(task,'expected queued original GL completion');task();},
   nativeReadback(rows=[
    {masterId:11001,localId:1,protectedNativeLevel:70},
@@ -162,7 +168,7 @@ test('real in-game default Scout loads via background Java worker and original G
  assert.equal(m.transportCalls.length,1);
 });
 
-test('native single draw submits on worker, claims app-private journal on GL, delivers ONE original event',()=>{
+test('native single draw submits on worker, claims journal, then uses crash-safe hydration without result animation',()=>{
  const m=env({asyncMode:true,deliveryClaim:true});
  m.live.refreshAsync(m.api,()=>{});m.flush();
  const outcomes=[];
@@ -170,12 +176,14 @@ test('native single draw submits on worker, claims app-private journal on GL, de
  assert.equal(m.nativeEvents.length,0,'must not touch C++ native result before background HTTPS');
  assert.deepEqual(m.transportCalls.map(x=>x.action),['async-init','async-draw']);
  m.flush();
- assert.equal(m.nativeEvents.length,1);
- assert.equal(m.transportCalls.at(-1).action,'claimNativeDelivery');
+ assert.equal(m.nativeEvents.length,0,'P4.3 must never call the crashing native result animation');
+ assert.equal(m.recoveryPlans.length,1);
+ assert.equal(m.transportCalls.at(-1).action,'beginNativeRecovery');
  assert.equal(outcomes.length,1);assert.equal(outcomes[0].err,null);
  assert.equal(outcomes[0].p.expectedNativeCount,2);
  assert.equal(m.live.canDraw(555001),false);
- assert.equal(m.sent.at(-1).event,'scout-r5-async-native-result-pending-original-owned-readback');
+ assert.equal(m.sent.at(-1).event,'scout-r53-async-crash-safe-native-hydration-started');
+ assert.equal(m.sent.at(-1).nativeResultAnimationInvoked,false);
 });
 test('verified native owned vector schedules ONE background Java ACK then clears pending Scout journal state',()=>{
  const m=env({asyncMode:true,deliveryClaim:true});
@@ -266,31 +274,29 @@ test('reopening Scout reflects changed server banner title/price/pool with zero 
  assert.equal(m.nativeEvents.length,0);
 });
 
-test('in-game confirmed single Scout delivers FULL new native result and retains pending receipt',()=>{
+test('in-game confirmed single Scout routes directly to crash-safe native hydration',()=>{
  const m=env();m.live.refresh(m.api);
  const result=m.live.run(m.api,555001,1,2,0,0,0);
  assert.equal(result.expectedNativeCount,2);
  assert.deepEqual(JSON.parse(JSON.stringify(result.newMasterIds)),[12001]);
- assert.deepEqual(m.transportCalls.map(x=>x.action),['init','draw']);
- assert.equal(m.nativeEvents.length,1);
- assert.equal(m.nativeEvents[0].success,1);
- assert.equal(m.nativeEvents[0].balance,975);
- assert.equal(m.nativeEvents[0].bannerId,555001);
- assert.equal(m.released,1);
+ assert.deepEqual(m.transportCalls.map(x=>x.action),['init','draw','beginNativeRecovery']);
+ assert.equal(m.nativeEvents.length,0);
+ assert.equal(m.recoveryPlans.length,1);
  assert.equal(m.memory.get(1000+0x620),975);
  assert.equal(m.live.status().ready,false);
  assert.equal(m.live.status().nativePersistenceVerified,false);
- assert.equal(m.sent.at(-1).offlineRosterImported,false);
- assert.ok(m.sent.at(-1).event.includes('pending-owned-readback'));
+ assert.equal(m.sent.at(-1).event,'scout-r53-crash-safe-native-hydration-started');
+ assert.equal(m.sent.at(-1).nativeResultAnimationInvoked,false);
  assert.ok(!m.transportCalls.some(x=>x.action==='ack'));
 });
-test('one-time Java native delivery claim is persisted before the original C++ event',()=>{
+test('one-time Java native delivery claim is persisted before crash-safe hydration',()=>{
  const m=env({deliveryClaim:true});
  m.live.refresh(m.api);
  m.live.run(m.api,555001,1,2,0,0,0);
  assert.deepEqual(m.transportCalls.map(x=>x.action),
-  ['init','draw','claimNativeDelivery']);
- assert.equal(m.nativeEvents.length,1);
+  ['init','draw','claimNativeDelivery','beginNativeRecovery']);
+ assert.equal(m.nativeEvents.length,0);
+ assert.equal(m.recoveryPlans.length,1);
 });
 test('already claimed in-game native event suppresses duplicate append and keeps reconciliation pending',()=>{
  const m=env({deliveryClaim:false});
