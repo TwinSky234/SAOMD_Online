@@ -279,6 +279,10 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     '(Ljava/lang/String;)Z');
    jniStaticMethod(env,jni,clazz,'acknowledgeVerifiedNativeReadbackFromNative',
     '(Ljava/lang/String;Ljava/lang/String;)Z');
+   jniStaticMethod(env,jni,clazz,'pendingRecoveryFromNative',
+    '()Ljava/lang/String;');
+   jniStaticMethod(env,jni,clazz,'acknowledgeRecoveredNativeReadbackFromNative',
+    '(Ljava/lang/String;Ljava/lang/String;)Z');
    jniStaticMethod(env,jni,clazz,'refreshOriginalVerifierAsyncFromNative','()Z');
    jniStaticMethod(env,jni,clazz,'authenticatedOwnedProofEpochFromNative','()I');
    return true;
@@ -348,7 +352,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    const value=call(env,clazz,id,ptr(0));
    if(clearJniException(env,jni)||value.isNull())
     throw Error('JNI pending Scout recovery unavailable');
-   try{return readJniString(env,jni,value);}
+   try{return jniReadString(env,jni,value,'JNI pending Scout recovery');}
    finally{try{jniFn(jni,23,'void',['pointer','pointer'])(env,value);}catch(_){}}
   });
  }
@@ -357,7 +361,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    const id=jniStaticMethod(env,jni,clazz,
     'acknowledgeRecoveredNativeReadbackFromNative',
     '(Ljava/lang/String;Ljava/lang/String;)Z');
-   const jk=newJniString(env,jni,key),jr=newJniString(env,jni,receiptJson);
+   const jk=jniNewString(env,jni,key),jr=jniNewString(env,jni,receiptJson);
    const args=Memory.alloc(Process.pointerSize*2);
    args.writePointer(jk);args.add(Process.pointerSize).writePointer(jr);
    try{
@@ -644,7 +648,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      const recoveryPreview=validateInGameScoutPreview(
       {...rawCached,pendingDrawRequiresReconciliation:false},masters);
      const rawRecovery=JSON.parse(jniPendingRecovery());
-     const count=rawRecovery?.draw?.results?.length;
+     const count=rawRecovery&&rawRecovery.draw&&Array.isArray(rawRecovery.draw.results)?rawRecovery.draw.results.length:0;
      if(![1,11].includes(count)||
         rawRecovery.replayedIntent!==true||
         rawRecovery.nativeDeliveryAttempted!==true||
