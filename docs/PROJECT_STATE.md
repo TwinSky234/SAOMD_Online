@@ -2,6 +2,10 @@
 
 ## CURRENT — M8-R4 AUTHENTICATED LIVE CATALOGUE CANDIDATE BUILT (2026-09-30 SGT)
 
+**First R4 install attempt result (2026-10-01 SGT):** ADB streaming install failed before package replacement. Installer stderr contained only `adb: failed to write "...\\m8-r4-arm64.apk"`; stdout was empty. A read-only pull of the installed ARM64 split immediately afterward proved exact R3 remains installed at `0841a8a86e8cd2aae1d9b1a11f7b4b0621ccf5394a2297c9d2cf424299f3cb07`. Local R4 candidate independently re-hashed to the expected `7f9ee2f53cb5759eb0e9833e678613b6d3bfab7e681bf235778f5c5630ddafc4`. Therefore no partial R4 package state is present.
+
+Recovery decision: keep the same R4 game binary/code and change only ADB transport. A dedicated one-attempt recovery installer uses `adb install-multiple --no-streaming -r -p` from a short temporary local path, while preserving the same exact pre/post BASE, ARM64, signer and nine-split guards. The original failed-attempt marker remains untouched; recovery has its own one-time marker and exact typed approval. This is an installer-transport recovery, not M8-R5 and not a new gameplay revision.
+
 R3 Android proof is complete: the original Character Scout scene/list ABI renders successfully using the safe local read-only fallback instead of the prior black page. The R3 runtime sequence was `scout-list-hook-enter` -> `scout-sync-default-list-failed` -> `scout-readonly-fallback-list-delivered`; therefore the remaining blocker is authenticated live catalogue delivery, not Scout entry/list ABI.
 
 M8-R4 changes now pushed:
