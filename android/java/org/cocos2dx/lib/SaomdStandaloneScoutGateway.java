@@ -691,6 +691,117 @@ public final class SaomdStandaloneScoutGateway {
     }
 
     /**
+     * P4.2 crash-safe recovery for an ALREADY COMMITTED and ALREADY CLAIMED
+     * Scout delivery. This never creates a draw request and never replays the
+     * original result animation. It refreshes the exact original verifier,
+     * requires the journaled post-draw profile to match a fresh authenticated
+     * server profile, and publishes a new process-local proof epoch for the
+     * native recovery hydrator.
+     */
+    public static String pendingRecoveryFromNative() throws Exception {
+        Context app=processApp();
+        synchronized (LOCK) {
+            JSONObject state=readPending(app);
+            if (state == null)
+                return "{\"pending\":false}";
+            if (!state.has("draw") || !state.has("after") ||
+                    !state.optBoolean("nativeDeliveryAttempted", false))
+                throw new IllegalStateException(
+                    "Pending Scout is not an already-claimed recovery");
+            JSONObject after=state.getJSONObject("after");
+            JSONObject latest=scoutApi(app, "owned", null);
+            sameOwnedSnapshot(after, latest);
+            refreshOriginalV05aVerifier(app);
+            JSONObject authenticated=scoutApi(app, "owned", null);
+            sameOwnedSnapshot(after, authenticated);
+            int proofEpoch=publishAuthenticatedOwnedProof(authenticated);
+            return new JSONObject()
+                .put("scope", "r5-in-game-scout-prepared-pending-native-readback")
+                .put("requestKey", state.getString("key"))
+                .put("catalogDigest", state.getString("catalogDigest"))
+                .put("before", state.getJSONObject("before"))
+                .put("draw", state.getJSONObject("draw"))
+                .put("after", after)
+                .put("originalVerifierRefreshAttempted", true)
+                .put("authenticatedOwnedProofEpoch", proofEpoch)
+                .put("replayedIntent", true)
+                .put("nativeDeliveryAttempted", true)
+                .toString();
+        }
+    }
+
+    /**
+     * Final ACK used only by P4.2 direct-JNI recovery. Unlike the older
+     * Frida-verifier receipt, this receipt names the authenticated proof epoch
+     * explicitly. Java independently checks that epoch, the exact journaled
+     * post-draw profile, a fresh server profile, and every native identity
+     * before deleting the AtomicFile journal.
+     */
+    public static boolean acknowledgeRecoveredNativeReadbackFromNative(
+                String key, String receiptJson) throws Exception {
+        Context app=processApp();
+        synchronized (LOCK) {
+            JSONObject state=readPending(app);
+            if (state == null || !state.getString("key").equals(key) ||
+                    !state.has("draw") || !state.has("after") ||
+                    !state.optBoolean("nativeDeliveryAttempted", false))
+                return false;
+            JSONObject receipt=new JSONObject(receiptJson);
+            if (!"direct-jni-authenticated-native-owned-recovery".equals(
+                    receipt.optString("scope")) ||
+                    !key.equals(receipt.optString("requestKey")) ||
+                    !state.getJSONObject("draw").getString("draw_id").equals(
+                        receipt.optString("drawId")))
+                return false;
+            AuthenticatedOwnedProof proof=AUTHENTICATED_OWNED_PROOF;
+            int claimedEpoch=receipt.optInt("authenticatedOwnedProofEpoch", -1);
+            if (proof == null || proof.epoch < 1 || claimedEpoch != proof.epoch)
+                return false;
+            long age=System.currentTimeMillis()-proof.atMs;
+            if (age < 0 || age > AUTHENTICATED_OWNED_PROOF_MAX_AGE_MS)
+                return false;
+            JSONObject after=state.getJSONObject("after");
+            JSONObject proven=new JSONObject(proof.profileJson);
+            sameOwnedSnapshot(after, proven);
+            JSONObject latest=scoutApi(app, "owned", null);
+            sameOwnedSnapshot(after, latest);
+
+            JSONObject before=state.getJSONObject("before");
+            Map<Long, JSONObject> oldOwned=ownedByMaster(before);
+            Map<Long, JSONObject> expected=ownedByMaster(after);
+            if (receipt.optInt("authenticatedOwnedCount", -1) != expected.size() ||
+                    receipt.optInt("nativeOwnedCount", -1) != expected.size())
+                return false;
+            JSONArray nativeRows=receipt.getJSONArray("nativeRows");
+            Set<Long> nativeMasters=new HashSet<>(), nativeIds=new HashSet<>();
+            if (nativeRows.length() != expected.size()) return false;
+            for (int i=0;i<nativeRows.length();i++) {
+                JSONObject row=nativeRows.getJSONObject(i);
+                long master=row.getLong("masterId");
+                long local=row.getLong("localId");
+                int actualLevel=row.getInt("protectedNativeLevel");
+                JSONObject source=expected.get(master);
+                long expectedId=master == 11001 ? 1 :
+                    source == null ? -1 : source.getLong("backend_owned_id");
+                if (source == null || local != expectedId ||
+                        actualLevel < 1 || actualLevel > 1000 ||
+                        !nativeMasters.add(master) || !nativeIds.add(local))
+                    return false;
+            }
+            Set<Long> newMasters=new HashSet<>(expected.keySet());
+            newMasters.removeAll(oldOwned.keySet());
+            JSONArray claimedNew=receipt.getJSONArray("newMasterIds");
+            if (claimedNew.length() != newMasters.size()) return false;
+            Set<Long> actualNew=new HashSet<>();
+            for (int i=0;i<claimedNew.length();i++)
+                if (!actualNew.add(claimedNew.getLong(i))) return false;
+            if (!newMasters.equals(actualNew)) return false;
+            journal(app).delete();
+            return true;
+        }
+    }
+
+    /**
      * Direct-JNI atomic native-event claim. No network and no credential
      * leaves Java; this only persists the one-time delivery bit.
      */
