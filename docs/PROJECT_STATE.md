@@ -1,5 +1,23 @@
 # SAOMD Project State / Handoff
 
+## P4 HANDOFF PACKAGE READY — SERVER GATES STILL CLOSED (2026-10-01 SGT)
+
+Generated conversation package `SAOMD-M8-R5-P4-First-Real-1x.zip` SHA256 `e9f1a1bef458c07758e52657388b63eff86fd03dd37c02d422f5a21f51e4afc3`.
+
+Exact payloads:
+- P4 gateway `classes2.dex` SHA256 `cc3a09358d22a3920c1fd2f566b2e3edf390dee269cc941f305466fa8bcccd47` (workflow run 36785416988, head 03241d5de6d609d7807a59ab0fb30a75a44da8ba);
+- P4 M8 raw agent SHA256 `e133ea23145fd43f512d6b25ecc7c383bdbecacc0836d830342534f54319bd43` (workflow run 36785353710, head ed77ee18d0404b69df43a546c6639661e68e80e4).
+
+Package workflow:
+1. Prepare pulls the CURRENT installed P3 BASE+ARM64, verifies pinned signing certificate and exact P3 target payloads (`classes2.dex` + `libsaomd_boot.js.so`), records the actual installed whole-APK hashes, patches only those two members, locally re-signs, and verifies payload-only diffs.
+2. ReviewOnly verifies exact current source + candidates; no install.
+3. Apply performs ONE inherited BASE+ARM64 update only after exact typed authorization. No uninstall/Clear Data/retry.
+4. Precharge collector opens Scout twice with NO draw and must show the P3 proof chain still works.
+5. Only after reviewing PRECHARGE evidence should the Supabase global flag and one registered player rollout be enabled for max_count=1 and the test wallet prepared.
+6. Draw collector permits exactly ONE 1x test; 11x stays disabled.
+
+Live backend safety check immediately before packaging: `personal-client555.registered_live_draw_enabled=false`, zero enabled per-player rollout rows. Do not enable either gate before the P4 precharge device log is reviewed.
+
 ## CURRENT — P3 DEVICE PASS; P4 DIRECT-JNI 1X GATE SOURCE GREEN (2026-10-01 SGT)
 
 P3 real-device log `SAOMD-M8-R5-P3-20261001-061734.log` passes:
