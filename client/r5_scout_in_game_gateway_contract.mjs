@@ -58,6 +58,8 @@ export function validateInGameScoutPreview(raw, originalMasterIds){
     c.version!==1||c.build!==555||c.defaultBannerId!==DEFAULT||
     c.defaultClientId!==CLIENT||c.refresh!=='on-every-scout-open'||
     typeof c.drawsEnabled!=='boolean'||
+    !integer(c.pilotMaxCount,0,11)||
+    (c.drawsEnabled===true?c.pilotMaxCount!==1:c.pilotMaxCount!==0)||
     !digest(c.catalogDigest)||!Array.isArray(c.banners)||
     c.banners.length!==1||!Array.isArray(c.pool)||c.pool.length<1||
     c.pool.length>4096)rejectInGameGateway('live server default Scout metadata');
@@ -89,6 +91,7 @@ export function validateInGameScoutPreview(raw, originalMasterIds){
   scope:'registered-scout-readonly-preview',bannerId:DEFAULT,
   singleCost:prices[0].cost,elevenCost:prices[1].cost,
   catalogDigest:c.catalogDigest,drawsEnabled:c.drawsEnabled,
+  pilotMaxCount:c.pilotMaxCount,
   bannerEntries:[{...b,prices:prices.map(p=>({...p}))}],
   registeredOwnedCount:owned.size,
   availableMasterCount:pool.size,balance:raw.ownedProfile.player.diamonds,
