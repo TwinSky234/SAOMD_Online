@@ -48,7 +48,7 @@ try{
  [void](Read-Host 'When Town and Character Detail have appeared, press ENTER to stop only the capture')
 } finally {
  if($null -ne $child){
-  try{$child.Refresh();if(-not $child.HasExited){Stop-Process -Id $child.Id -Force -ErrorAction SilentlyContinue}}catch(_){}
+  try{$child.Refresh();if(-not $child.HasExited){Stop-Process -Id $child.Id -Force -ErrorAction SilentlyContinue}}catch {}
  }
  Start-Sleep -Milliseconds 500
 }
