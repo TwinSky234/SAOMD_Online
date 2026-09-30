@@ -176,16 +176,22 @@ globalThis.SAOMDScoutLive=(()=>{
       return plan;
      }
     }
-    if(art)art.begin(plan.items.map(i=>i.master_data_id));
     balance(api,plan.balance);
-    nativeResultEvent(api,plan.items,plan.balance,countType);
-    // The original in-game animation is not persistence acknowledgement:
-    // the server journal remains pending until ALL new original native
-    // UserCharacter objects are read back against a fresh verified profile.
-    send({event:'scout-r5-native-result-delivered-pending-owned-readback',
-     drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
-     newMasterIds:plan.newMasterIds,requestKey:plan.requestKey,
-     originalKiritoLevelChangeAttempted:false,offlineRosterImported:false});
+    if(typeof transport.beginNativeRecovery==='function'&&
+       transport.status?.().authenticatedOwnedProofEpoch>0){
+     transport.beginNativeRecovery(plan);
+     send({event:'scout-r5-native-animation-suppressed-recovery-hydration',
+      drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
+      newMasterIds:plan.newMasterIds,requestKey:plan.requestKey,
+      crashSafeRecovery:true,noSecondCharge:true});
+    }else{
+     if(art)art.begin(plan.items.map(i=>i.master_data_id));
+     nativeResultEvent(api,plan.items,plan.balance,countType);
+     send({event:'scout-r5-native-result-delivered-pending-owned-readback',
+      drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
+      newMasterIds:plan.newMasterIds,requestKey:plan.requestKey,
+      originalKiritoLevelChangeAttempted:false,offlineRosterImported:false});
+    }
     preview=null;ready=false; // re-read authoritative roster before next draw
     return plan;
    }catch(_){
@@ -241,14 +247,24 @@ globalThis.SAOMDScoutLive=(()=>{
        if(typeof done==='function')done(null,plan);
        return;
       }
-      if(art)art.begin(plan.items.map(i=>i.master_data_id));
       balance(api,plan.balance);
-      nativeResultEvent(api,plan.items,plan.balance,countType);
-      send({event:'scout-r5-async-native-result-pending-original-owned-readback',
-       requestKey:plan.requestKey,newMasterIds:plan.newMasterIds,
-       expectedNativeCount:plan.expectedNativeCount,
-       originalKiritoLevelChangeAttempted:false,
-       offline952Imported:false,chargedDrawAutomaticRetry:false});
+      if(typeof transport.beginNativeRecovery==='function'&&
+         transport.status?.().authenticatedOwnedProofEpoch>0){
+       transport.beginNativeRecovery(plan);
+       send({event:'scout-r5-async-native-animation-suppressed-recovery-hydration',
+        requestKey:plan.requestKey,newMasterIds:plan.newMasterIds,
+        expectedNativeCount:plan.expectedNativeCount,
+        crashSafeRecovery:true,noSecondCharge:true,
+        chargedDrawAutomaticRetry:false});
+      }else{
+       if(art)art.begin(plan.items.map(i=>i.master_data_id));
+       nativeResultEvent(api,plan.items,plan.balance,countType);
+       send({event:'scout-r5-async-native-result-pending-original-owned-readback',
+        requestKey:plan.requestKey,newMasterIds:plan.newMasterIds,
+        expectedNativeCount:plan.expectedNativeCount,
+        originalKiritoLevelChangeAttempted:false,
+        offline952Imported:false,chargedDrawAutomaticRetry:false});
+      }
       if(typeof done==='function')done(null,plan);
      }catch(_){
       ready=false;preview=null;
