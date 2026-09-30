@@ -1,5 +1,31 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4 AUTHENTICATED LIVE CATALOGUE CANDIDATE BUILT (2026-09-30 SGT)
+
+R3 Android proof is complete: the original Character Scout scene/list ABI renders successfully using the safe local read-only fallback instead of the prior black page. The R3 runtime sequence was `scout-list-hook-enter` -> `scout-sync-default-list-failed` -> `scout-readonly-fallback-list-delivered`; therefore the remaining blocker is authenticated live catalogue delivery, not Scout entry/list ABI.
+
+M8-R4 changes now pushed:
+- `16586f30e10f33b4bfc55f1103c81c3747beb21e` — `client/scout_preview.js`: immediately renders the proven non-charging R3 shell, then schedules `live.refreshAsync()`; HTTPS no longer runs synchronously on the original Cocos/GL list callback. A verified async result replaces the shell with the live server banner; failure leaves the safe shell visible.
+- `75fed9416aee5397bb918a5343773628c902a3b4` — `client/r5_scout_android_transport_source.js`: adds R4 Android diagnostics for worker scheduling, original-GL callback entry, preview verification and failure without logging secrets.
+- `389f672aeedce4d0b52746d4cda7be03f7d25cfd` — `tools/build_r5_m8_scout_raw_agent.mjs`: Java class existence alone no longer marks the live catalogue ready; `SAOMDM8ScoutGatewayReady` is reached only after authenticated live catalogue/list success.
+- `2b086cd7e35b56d1b76f59feb68b71015d8f78b3` — raw-loader regression coverage for the R4 async shell->live path.
+
+CI:
+- R5 Scout-first core runs `36741585629` and `36741640252`: PASS.
+- R5 M7 isolated loader/raw-agent run `36741706290`: PASS.
+- The exact generated R4 raw agent from run `36741706290` has SHA256 `34f6bf5660a417f2d9bf94141108446ea3e42bf8d4bfdca8c9c2356bc41fa66a`.
+
+Private Android test package built from the exact installed R3 ARM64 split by replacing ONLY `lib/arm64-v8a/libsaomd_boot.js.so` outside signature metadata. All other non-signature APK member payload hashes are byte-identical to R3. Signed with the pinned Uber APK Signer 1.3.0 embedded debug key; zipalign + v1/v2/v3 verification PASS with certificate SHA256 `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`.
+
+Pinned Android transition:
+- unchanged M8 BASE required: `4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987`
+- installed R3 ARM64 required: `0841a8a86e8cd2aae1d9b1a11f7b4b0621ccf5394a2297c9d2cf424299f3cb07`
+- R4 ARM64 candidate: `7f9ee2f53cb5759eb0e9833e678613b6d3bfab7e681bf235778f5c5630ddafc4`
+- package ZIP SHA256: `f0b8f14f5c5f83806a671c1442ba496d0333d4489b321ad75d61ab6689a036aa`
+
+R4 remains READ-ONLY for catalogue validation. It does not change the player's diamond balance and does not authorize a paid Scout draw. The next required evidence is one guarded R3->R4 ARM64-only install, fresh launch, open Scout for at least 15 seconds, and a filtered trace showing whether the Java worker reaches `scout-r4-java-preview-verified` and `scout-r4-live-default-list-delivered`. Do not rerun Apply after any uncertain install result.
+
+
 ## CURRENT — M8-R3 SCOUT LIST RESTORATION (2026-09-30 SGT)
 
 **R3 live Android result:** verified on BlueStacks 5595. The original Scout scene no longer remains black: the Character Scout UI renders with Char.(1), Scout cost 25, 11x Scout cost 275, wallet 1000, Details/Characters & Info controls, and the original Scout layout. Runtime markers prove the R3 recovery path: `scout-list-hook-enter` -> `scout-sync-default-list-failed` -> `scout-readonly-fallback-list-delivered`. This means the black-page/list-delivery bug is fixed by the safe non-charging fallback, but the authenticated/live default catalogue path is NOT yet proven; next work is to make the live gateway/catalogue deliver so the fallback is unnecessary before enabling any paid draw.
