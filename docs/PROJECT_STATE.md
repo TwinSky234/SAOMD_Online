@@ -1,5 +1,54 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.3 DIRECT JNI PROOF PASSED; M8-R4.4 JNI-CACHED LIVE SCOUT CANDIDATE BUILT (2026-10-01 SGT)
+
+Actual Android R4.3 evidence from `SAOMD-M8-Early-Boot-20261001-013330.log` proves the direct JNI route is viable on pinned BlueStacks 5595 even though Frida Java.available remains false. On the original Scout/Cocos thread the trace reached:
+- `scout-r43-jni-getcreatedvms-found`
+- `scout-r43-jni-vm-found`
+- `scout-r43-jni-env-ready`
+- `scout-r43-jni-gateway-class-found`
+then retained the safe R4 placeholder because R4.3 was intentionally probe-only.
+
+This removes the uncertainty from R4/R4.1/R4.2: the Java VM and the private `SaomdStandaloneScoutGateway` are reachable from native ARM64 through direct JNI. The missing piece was specifically Frida's Java bridge, not ART/JNI or the app gateway class.
+
+M8-R4.4 architecture now avoids the broken Frida Java bridge for read-only catalogue loading:
+- BASE classes2 gateway adds `refreshPreviewCacheAsync()`, `cachedPreview()`, and `cachedPreviewAgeMs()`;
+- the existing Java Scout worker owns all HTTPS and AndroidKeyStore credential access;
+- ARM64 directly uses the proven current-thread JNIEnv only for bounded no-argument cache methods;
+- the original Scout GL callback reads already-cached preview JSON synchronously, validates it with the existing strict catalogue/profile contract, and never performs HTTPS itself;
+- every Scout open starts a background read-only cache refresh;
+- startup attempts an early cache prime; if the first Scout open still misses, the safe placeholder remains and a second open after the refresh can consume the cache;
+- paid draws and diamond mutation remain disabled.
+
+Source commits:
+- `0893c26646a6a772f9fb3c8435caf54872fb7532` initial Java cache methods.
+- `e05bcd16ac2081aaea28cd3293dbffc7f378ec72` classes2 DEX contract.
+- `cf34ca53be625605d3f2543d28f3768264b4ca69` direct JNI cached preview transport.
+- `0bd4e4d0982d70ba24f59f1e3a903d2d5befa9c3` early cache prime.
+- `d1c3c1a346c695faec2e11ea0ac5482f93a7d555` reuse existing ScoutNetworkTask for cache worker.
+- `4adc4529d0f3c30ae1cc9139b89a4ac6ac037c5e` Java-capable fallback.
+- `f3a040f769db6c2aa3e182276c7afee6742ac817` deterministic JNI exception clearing.
+- tests: `2461436f4539dd9034f64c39000585ecb1e876c0`, `d371439b3a3517d2235db136f73c88d43fcc939b`, `684b024293ec63a3ff5e4e3d1522dc91b423c03f`, `3bd7ba479524b73011bf1272254716a1c9676487`.
+
+CI:
+- gateway classes2 compile run `36753377965`: PASS, classes2 SHA256 `029a286358d4355d32489b745fa135f538a9715910c36b769368e309c268c9c2`.
+- latest raw-loader run `36753893344`: PASS.
+- latest Scout-first core run `36753893357`: PASS.
+
+R4.4 signed candidates:
+- required installed predecessor BASE: `4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987`
+- required installed R4.3 ARM64: `0fbfb438fd22492976c26a0aaaca512b558c8f772337172d580ae2f0d32541e0`
+- new signed R4.4 BASE: `0817e0675d3729cb69e77997f5a245718302910537cca898785a24de6a517110`
+- new signed R4.4 ARM64: `22e2c86c90c9453f7d2baca3038ce550ada6e9b721ec89e1d1ab74517c73c9bc`
+- raw R4.4 agent SHA256: `568bf74781a5b104b6d75aeb21572c7a2cb6c5b1a10750b63c2ab803995e9bfd`
+- signing certificate unchanged: `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`
+- v1/v2/v3 signatures and zipalign verified.
+- BASE non-signature comparison: original v0.5a payload remains byte-identical and only `classes2.dex` is added/replaced with the reviewed cache-capable gateway.
+- ARM64 non-signature comparison vs R4.3: only `lib/arm64-v8a/libsaomd_boot.js.so` differs.
+
+R4.4 must be installed only as one explicitly approved inherited BASE+ARM64 non-streaming session. No uninstall, Clear Storage, automatic retry or rollback. If installation is uncertain after the attempt marker is written, inspect exact state and do not retry.
+
+
 ## CURRENT — HOST /proc AND run-as BOTH BLOCKED; M8-R4.3 READ-ONLY JNI PROBE BUILT (2026-10-01 SGT)
 
 BlueStacks host-side inspection cannot determine ART/JNI visibility:
