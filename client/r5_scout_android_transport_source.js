@@ -24,44 +24,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    if(globalThis.SAOMDM8ScoutEvent)globalThis.SAOMDM8ScoutEvent(event);
   }catch(_){}
  }
- let originalVerifierLogEpoch=0,originalVerifierLogHooks=[],lastVerifierProof=null;
- function observeOriginalVerifierSuccess(tag,message){
-  if(tag!=='SAOMD_PROFILE'||typeof message!=='string'||
-     !/^v0\.5a owned-profile-verified inventoryCount=\d+ partyCount=\d+ native-save-unchanged$/.test(message))
-   return;
-  let tid=0;try{tid=Process.getCurrentThreadId();}catch(_){}
-  const now=Date.now(),key=tid+'|'+message;
-  if(lastVerifierProof&&lastVerifierProof.key===key&&now-lastVerifierProof.at<25)return;
-  lastVerifierProof={key,at:now};
-  originalVerifierLogEpoch++;
-  m8diag('scout-r5-original-verifier-log-proof');
- }
- function installOriginalVerifierLogProof(){
-  if(originalVerifierLogHooks.length)return true;
-  const attach=(name,tagIndex,textIndex)=>{
-   let address=null;
-   try{
-    const liblog=Process.getModuleByName('liblog.so');
-    address=liblog.getExportByName(name);
-   }catch(_){
-    try{address=Module.getGlobalExportByName(name);}catch(_){}
-   }
-   if(!address)return;
-   originalVerifierLogHooks.push(Interceptor.attach(address,{onEnter(args){
-    try{
-     const tag=args[tagIndex].isNull()?null:args[tagIndex].readUtf8String();
-     const message=args[textIndex].isNull()?null:args[textIndex].readUtf8String();
-     observeOriginalVerifierSuccess(tag,message);
-    }catch(_){}
-   }}));
-  };
-  attach('__android_log_write',1,2);
-  attach('__android_log_buf_write',2,3);
-  if(!originalVerifierLogHooks.length)
-   throw Error('Android original verifier log observer unavailable');
-  m8diag('scout-r5-original-verifier-log-observer-armed');
-  return true;
- }
+ let lastAuthenticatedOwnedProofEpoch=0;
 
  function probeNativeJni(){
   let modules=[];
@@ -261,7 +224,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    jniStaticMethod(env,jni,clazz,'acknowledgeVerifiedNativeReadbackFromNative',
     '(Ljava/lang/String;Ljava/lang/String;)Z');
    jniStaticMethod(env,jni,clazz,'refreshOriginalVerifierAsyncFromNative','()Z');
-   jniStaticMethod(env,jni,clazz,'originalVerifierProofEpochFromNative','()I');
+   jniStaticMethod(env,jni,clazz,'authenticatedOwnedProofEpochFromNative','()I');
    return true;
   });
  }
@@ -332,17 +295,17 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    return ok;
   });
  }
- function jniOriginalVerifierProofEpoch(){
+ function jniAuthenticatedOwnedProofEpoch(){
   return withGatewayClass((env,jni,clazz)=>{
    const id=jniStaticMethod(env,jni,clazz,
-    'originalVerifierProofEpochFromNative','()I');
+    'authenticatedOwnedProofEpochFromNative','()I');
    const call=jniFn(jni,131,'int',
     ['pointer','pointer','pointer','pointer']);
    const value=call(env,clazz,id,ptr(0));
    if(clearJniException(env,jni))
-    throw Error('JNI original verifier proof epoch threw');
+    throw Error('JNI authenticated owned proof epoch threw');
    if(!Number.isInteger(value)||value<0)
-    throw Error('JNI original verifier proof epoch invalid');
+    throw Error('JNI authenticated owned proof epoch invalid');
    return value;
   });
  }
@@ -552,13 +515,12 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     try{
      jniR5DrawMethodsReady();
      m8diag('scout-r5-jni-draw-methods-ready');
-     try{installOriginalVerifierLogProof();}
-     catch(_){m8diag('scout-r5-original-verifier-log-observer-unavailable');}
      try{
-      const proofEpoch=jniOriginalVerifierProofEpoch();
-      m8diag(proofEpoch>0?'scout-r5-original-verifier-proof-epoch-observed':
-       'scout-r5-original-verifier-proof-epoch-zero');
-     }catch(_){m8diag('scout-r5-original-verifier-proof-epoch-unavailable');}
+      const proofEpoch=jniAuthenticatedOwnedProofEpoch();
+      lastAuthenticatedOwnedProofEpoch=proofEpoch;
+      m8diag(proofEpoch>0?'scout-r5-authenticated-owned-proof-epoch-observed':
+       'scout-r5-authenticated-owned-proof-epoch-zero');
+     }catch(_){m8diag('scout-r5-authenticated-owned-proof-epoch-unavailable');}
      try{
       const verifierStarted=jniRefreshOriginalVerifierAsync();
       m8diag(verifierStarted?'scout-r5-original-verifier-probe-started':
@@ -762,6 +724,6 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    originalVerifierReady:currentOriginalEpoch!==null,
    asynchronousInGameGateway:true,pendingAsyncOperations:pendingCallbacks.size,
    bearerInGumJS:false,pcListenGatewayNeeded:false,
-   originalVerifierLogEpoch};}
+   authenticatedOwnedProofEpoch:lastAuthenticatedOwnedProofEpoch};}
  });
 })();
