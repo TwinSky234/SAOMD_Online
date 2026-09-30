@@ -118,7 +118,6 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("scout-r5-original-verifier-probe-started"));
  assert.ok(source.includes("scout-r5-authenticated-owned-proof-epoch-observed"));
  assert.ok(source.includes("authenticatedOwnedProofEpochFromNative"));
- assert.ok(source.includes("scout-r5-authenticated-owned-proof-epoch-observed"));
  assert.ok(source.includes("scout-r5-jni-single-draw-enter"));
  assert.ok(source.includes("scout-r5-jni-native-delivery-claimed"));
  assert.ok(source.includes("scout-r5-jni-native-readback-acknowledged"));
