@@ -29,7 +29,7 @@ function preview({digest=D,name='Default Character Scout',price=25,pool=[12001,1
   catalog:{version:1,build:555,scope:'registered-live-scout-catalog',
    refresh:'on-every-scout-open',cachePolicy:'no-store',
    defaultBannerId:'personal-client555',defaultClientId:555001,catalogDigest:digest,
-   drawsEnabled:true,
+   drawsEnabled:true,pilotMaxCount:1,
    banners:[{clientId:555001,backendBannerId:'personal-client555',displayOrder:0,
     isDefault:true,mode:'normal',name,drawsEnabled:true,
     description:'Permanent personal character Scout',
@@ -65,6 +65,7 @@ test('genuine in-app Java preview displays default first with server-driven meta
  assert.equal(out.bannerEntries[0].displayOrder,0);
  assert.equal(out.singleCost,25);
  assert.equal(out.elevenCost,275);
+ assert.equal(out.pilotMaxCount,1);
  assert.equal(out.registeredOwnedCount,1);
  assert.equal(out.availableMasterCount,2);
  assert.equal(out.drawSubmitted,false);
@@ -125,6 +126,7 @@ test('recovered same-key committed draw can emit ONCE when Java journal says eve
 test('remote rollout false still displays default menu but prohibits an unconfirmed/new draw plan',()=>{
  const raw=preview();
  raw.catalog.drawsEnabled=false;
+ raw.catalog.pilotMaxCount=0;
  raw.catalog.banners[0].drawsEnabled=false;
  const quoted=validateInGameScoutPreview(raw,ORIGINAL);
  assert.equal(quoted.drawsEnabled,false);
