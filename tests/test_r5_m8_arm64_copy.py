@@ -14,7 +14,8 @@ acknowledgeAfterOriginalNativeReadbackAsync();
 Gateway.submitAckAsync();
 SAOMDR5ScoutNativeReadbackConsumer;
 SAOMDM8ScoutInstaller;
-serverBannerUpdatesDoNotRequireNewApk;
+one-time-extra-dex-with-live-catalogue;
+original-scout-default-list-installed-server-charged-switch;
 """
 
 class M8Arm64CopyTests(unittest.TestCase):
