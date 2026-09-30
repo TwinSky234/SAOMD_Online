@@ -39,7 +39,13 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
  function installOriginalVerifierLogProof(){
   if(originalVerifierLogHooks.length)return true;
   const attach=(name,tagIndex,textIndex)=>{
-   let address=null;try{address=Module.getGlobalExportByName(name);}catch(_){}
+   let address=null;
+   try{
+    const liblog=Process.getModuleByName('liblog.so');
+    address=liblog.getExportByName(name);
+   }catch(_){
+    try{address=Module.getGlobalExportByName(name);}catch(_){}
+   }
    if(!address)return;
    originalVerifierLogHooks.push(Interceptor.attach(address,{onEnter(args){
     try{
