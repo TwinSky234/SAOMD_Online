@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * SOURCE-ONLY one-time Android gateway for future M8 Scout support.
@@ -48,6 +49,12 @@ public final class SaomdStandaloneScoutGateway {
     // ABI, independently audited in installed signed v0.5a classes.dex.
     private static final Map<Integer,String> ASYNC_RESULTS = new HashMap<>();
     private static final Set<Integer> IN_FLIGHT = new HashSet<>();
+    // Read-only preview cache used by the native Scout list callback when
+    // Frida's Java bridge is unavailable on BlueStacks ARM64. The bearer
+    // remains inside Java; native/GumJS receives only validated preview JSON.
+    private static final AtomicBoolean PREVIEW_CACHE_IN_PROGRESS = new AtomicBoolean(false);
+    private static volatile String PREVIEW_CACHE;
+    private static volatile long PREVIEW_CACHE_AT_MS;
 
     private SaomdStandaloneScoutGateway() {}
 
@@ -117,6 +124,74 @@ public final class SaomdStandaloneScoutGateway {
                 // durable draw journal protects wallet and ownership.
             }
         }
+    }
+
+    private static Context processApp() throws Exception {
+        Class<?> activityThread=Class.forName("android.app.ActivityThread");
+        Method current=activityThread.getMethod("currentApplication");
+        Object value=current.invoke(null);
+        if(!(value instanceof Context))
+            throw new IllegalStateException("Android application Context unavailable");
+        return ((Context)value).getApplicationContext();
+    }
+
+    /**
+     * Starts a READ-ONLY authenticated preview refresh without any callback
+     * object crossing JNI. This exists specifically for the ARM64 native
+     * Scout path where Frida Java.available is false. No draw/write occurs.
+     */
+    public static boolean refreshPreviewCacheAsync() {
+        if(!PREVIEW_CACHE_IN_PROGRESS.compareAndSet(false,true)) return false;
+        final Context app;
+        try {
+            app=processApp();
+        } catch(Exception unavailable) {
+            PREVIEW_CACHE_IN_PROGRESS.set(false);
+            return false;
+        }
+        try {
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        String value=preview(app);
+                        if(value == null || value.length() < 2 ||
+                                value.length() > MAX_JOURNAL_BYTES)
+                            throw new IllegalStateException("Scout preview cache bounds");
+                        PREVIEW_CACHE=value;
+                        PREVIEW_CACHE_AT_MS=System.currentTimeMillis();
+                    } catch(Exception ignored) {
+                        // Preserve the last known-good cache. Never replace it
+                        // with an error envelope and never trigger a draw.
+                    } finally {
+                        PREVIEW_CACHE_IN_PROGRESS.set(false);
+                    }
+                }
+            },"SAOMD-Scout-Preview-Cache").start();
+            return true;
+        } catch(Exception failure) {
+            PREVIEW_CACHE_IN_PROGRESS.set(false);
+            return false;
+        }
+    }
+
+    /**
+     * Fast, network-free getter for the original native Scout GL callback.
+     * A stale value is withheld rather than silently presenting old pricing.
+     */
+    public static String cachedPreview() {
+        String value=PREVIEW_CACHE;
+        long at=PREVIEW_CACHE_AT_MS;
+        if(value == null || at <= 0) return null;
+        long age=System.currentTimeMillis()-at;
+        if(age < 0 || age > 120000L) return null;
+        return value;
+    }
+
+    public static long cachedPreviewAgeMs() {
+        long at=PREVIEW_CACHE_AT_MS;
+        if(at <= 0) return -1L;
+        long age=System.currentTimeMillis()-at;
+        return age < 0 ? -1L : age;
     }
 
     /** Nonblocking entry on the original Cocos native UI/GL thread. */
