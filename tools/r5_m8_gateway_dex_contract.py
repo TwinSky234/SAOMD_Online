@@ -17,7 +17,9 @@ REQUIRED_METHODS=frozenset({
     "refreshOriginalV05aVerifier", "existingCredential",
     "existingPublicReceipt","submitAsync","takeAsyncResult",
     "submitAckAsync", "refreshPreviewCacheAsync", "cachedPreview",
-    "cachedPreviewAgeMs"
+    "cachedPreviewAgeMs", "confirmedDrawFromNative",
+    "claimNativeDeliveryFromNative",
+    "acknowledgeVerifiedNativeReadbackFromNative"
 })
 
 class GatewayDexError(ValueError):
