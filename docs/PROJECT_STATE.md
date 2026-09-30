@@ -1,5 +1,53 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R5 P0 READ-ONLY DIRECT-JNI DRAW CAPABILITY CANDIDATE READY (2026-10-01 SGT)
+
+R4.5 remains the last device-verified gameplay state. Dream Stage catalogue + artwork are working. The next install is deliberately a READ-ONLY R5 capability probe before any charged draw is enabled.
+
+Backend preparation is complete and still fails closed:
+- migration `20261001024500_registered_scout_pilot_rollout.sql` is applied live;
+- `saomd-api` version 18 is deployed;
+- default banner `personal-client555` still has `registered_live_draw_enabled=false`;
+- there are currently zero enabled per-player rollout rows;
+- current registered test account has NOT been credited to 10,000 yet;
+- the Edge API now requires BOTH the global banner capability and a per-player `registered_scout_rollout` row, and first-pilot `max_count=1` blocks 11x before any debit.
+
+R5 client source adds narrow direct-JNI entrypoints because the actual BlueStacks build proved Frida's Java bridge unavailable:
+- Java `confirmedDrawFromNative(int,String)`
+- Java `claimNativeDeliveryFromNative(String)`
+- Java `acknowledgeVerifiedNativeReadbackFromNative(String,String)`
+- native transport direct-JNI lookup/call path and fixed diagnostics
+- first direct-JNI charged path is hard-limited to count=1
+
+Green CI used for the P0 candidate:
+- Scout core: run 36763809309 SUCCESS
+- raw-agent/Gadget smoke: run 36763809472 SUCCESS
+- gateway DEX compile/contract: run 36763658098 SUCCESS
+- backend/Edge integration: run 36763809365 SUCCESS
+
+M8-R5 P0 private candidate hashes:
+- predecessor R4.5 BASE: `0817e0675d3729cb69e77997f5a245718302910537cca898785a24de6a517110`
+- predecessor R4.5 ARM64: `86bf0699bbb5d8e2f130c2dc89ecc99f996554fbcbf8f97a97e8c0a80c87b267`
+- R5 P0 BASE: `85ba63a8ff591ea31cd6bd4b0cd97f3640fb85e3bfef71aa7348939cdafc72e9`
+- R5 P0 ARM64: `2ee2368d0be4743f315867a6c6f99c4b51690076f7483bfd8d84fa6b5c110d82`
+- gateway classes2.dex: `4e96de81f07003aade945c965e026f846b6996e5b793d9d09b74ac84767cedb5`
+- raw agent: `9ba344fbb9c7e8552fcde27284a2b0ec9a666f449f97cfbf049f7e34297b063b`
+- signing certificate unchanged: `1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`
+
+Payload diff was independently checked:
+- BASE differs from R4.5 only at `classes2.dex`
+- ARM64 differs from R4.5 only at `lib/arm64-v8a/libsaomd_boot.js.so`
+
+P0 device procedure:
+1. exact R4.5 preflight + Dream Stage hash check;
+2. one inherited PackageManager BASE+ARM64 session;
+3. open Scout menu twice WITHOUT pressing 1x/11x;
+4. require `scout-r5-jni-draw-methods-ready`;
+5. also confirm R4.4 live catalogue and R4.5 artwork remain intact.
+
+Only after that real-device proof should the current registered test account be credited to 10,000 and the global + per-player single-draw gates be enabled.
+
+
 ## CURRENT — M8-R4.5 DREAM STAGE BANNER ARTWORK VERIFIED ON DEVICE (2026-10-01 SGT)
 
 M8-R4.5 is now fully device-verified for the default Scout presentation. The original SAOMD Scout screen renders the Dream Stage Collaboration artwork correctly for client banner ID 555001 while retaining the live backend-delivered banner metadata and original 25/275 Scout buttons.
