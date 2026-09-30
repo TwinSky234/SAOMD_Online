@@ -115,6 +115,9 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("scout-r44-cache-miss"));
  assert.ok(source.includes("scout-r44-cache-refresh-started"));
  assert.ok(source.includes("m8diag('scout-r44-cached-preview-verified')"));
+ assert.ok(source.includes("jniAwaitCachedPreview(1500)"));
+ assert.ok(source.includes("restoreCachedOwnedProofEpochFromNative"));
+ assert.ok(source.includes("primeReadiness"));
  assert.ok(source.includes("scout-r5-jni-draw-methods-ready"));
  assert.ok(source.includes("scout-r5-authenticated-owned-proof-epoch-zero"));
  assert.ok(source.includes("scout-r5-original-verifier-probe-started"));
@@ -128,7 +131,12 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("scout-r5-cached-owned-restore-plan-published"));
  assert.ok(source.includes("cached-owned-restore-plan-ready"));
  assert.ok(source.includes("scout-r5-jni-recovery-acknowledged"));
- assert.ok(source.includes("native-animation-suppressed-recovery-hydration"));
+ assert.ok(source.includes("scout-r53-town-readiness-prime"));
+ assert.ok(source.includes("scout-r53-first-open-bounded-wait-hit"));
+ assert.ok(source.includes("scout-r53-crash-safe-native-hydration-started"));
+ assert.ok(source.includes("scout-r53-async-crash-safe-native-hydration-started"));
+ assert.ok(!source.includes("scout-r5-native-animation-suppressed-recovery-hydration"));
+ assert.ok(!source.includes("scout-r5-async-native-animation-suppressed-recovery-hydration"));
  assert.ok(source.includes("owned-java-bridge-unavailable-native-recovery-retained"));
  assert.ok(source.includes("globalThis.SAOMDDreamStageImage='/sdcard/Android/data/com.bandainamcoent.saomdeu/files/personal-scout/dream_stage_default.jpg'"));
  assert.ok(source.includes("globalThis.SAOMDHistoricalBannerImages"));
