@@ -79,7 +79,10 @@ class JavaGatewaySourceGuards(unittest.TestCase):
         self.assertIn('getMethod("runOnGLThread",Runnable.class)',GATEWAY)
         self.assertIn('dispatch.invoke(null,onOriginalGLThread);',GATEWAY)
         self.assertIn('public static boolean submitAsync(Context context',GATEWAY)
+        self.assertIn('public static boolean submitAckAsync(Context context',GATEWAY)
         self.assertIn('public static String takeAsyncResult(int id)',GATEWAY)
+        self.assertEqual(GATEWAY.count('private static final class ScoutNetworkTask'),1)
+        self.assertNotIn('new Thread(new Runnable()',GATEWAY)
         self.assertIn('!IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty()',GATEWAY)
         self.assertIn('noAutomaticRetry',GATEWAY)
         self.assertIn('Gateway.submitAsync(context,id,action,',TRANSPORT)
@@ -95,6 +98,11 @@ class JavaGatewaySourceGuards(unittest.TestCase):
         self.assertIn("expected.keySet().equals(current.keySet())",GATEWAY)
         self.assertIn("newMasters.equals(actualNew)",GATEWAY)
         self.assertIn("journal(context).delete();",GATEWAY)
+        self.assertIn('"ack".equals(operation)',GATEWAY)
+        self.assertIn('acknowledgeVerifiedNativeReadback(\n                        app,ackKey,ackReceipt)',GATEWAY)
+        self.assertIn('Gateway.submitAckAsync(',TRANSPORT)
+        self.assertIn('acknowledgeAfterOriginalNativeReadbackAsync',TRANSPORT)
+        self.assertIn('SAOMDR5ScoutNativeReadbackConsumer',SCOUT)
         self.assertNotIn('nativeDeliveryAttempted", false)) return true',GATEWAY)
 
 if __name__=="__main__":
