@@ -113,6 +113,11 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("scout-r44-cache-miss"));
  assert.ok(source.includes("scout-r44-cache-refresh-started"));
  assert.ok(source.includes("m8diag('scout-r44-cached-preview-verified')"));
+ assert.ok(source.includes("globalThis.SAOMDDreamStageImage='/sdcard/Android/data/com.bandainamcoent.saomdeu/files/personal-scout/dream_stage_default.jpg'"));
+ assert.ok(source.includes("globalThis.SAOMDHistoricalBannerImages"));
+ assert.ok(source.includes("scout-preview-banner-image-routed"));
+ assert.ok(source.indexOf("globalThis.SAOMDDreamStageImage=")<
+  source.indexOf("globalThis.SAOMDHistoricalBannerImages"));
  assert.ok(source.includes("scout-r44-cache-prime-started"));
  assert.ok(source.includes("Module.getGlobalExportByName('JNI_GetCreatedJavaVMs')"));
  assert.ok(source.includes("'refreshPreviewCacheAsync','()Z'"));
