@@ -25,7 +25,7 @@ globalThis.SAOMDScoutLive=(()=>{
    ['pointer','pointer','pointer','int','int','pointer','int']);
   const art=globalThis.SAOMDScoutArtFix?SAOMDScoutArtFix.install(base):null;
   let ready=false,busy=false,preview=null,lastPrepared=null,disposed=false;
-  let nativePersistenceVerified=false,ackInFlight=false;
+  let nativePersistenceVerified=false,ackInFlight=false,ackAttempted=false;
   const wallets=new Set([0xb1a974,0x117bb1c,0x117c9f0,0xcfe1bc,
    0xfe54bc,0x1137ee4,0x113b818]);
   function call(action,data={}){
@@ -150,7 +150,7 @@ globalThis.SAOMDScoutLive=(()=>{
        (result.replayed!==true&&
         plan.beforeOwnedCount!==preview.registeredOwnedCount))
       throw Error('Registered Scout preview and draw owner count disagree');
-    lastPrepared=plan;
+    lastPrepared=plan;ackAttempted=false;nativePersistenceVerified=false;
     if(result.replayed===true){
      // A previously charged request may ALREADY have animated or appended
      // original native characters before host interruption. Never replay a
@@ -223,7 +223,7 @@ globalThis.SAOMDScoutLive=(()=>{
          (result.recoveredIntent!==true &&
           plan.beforeOwnedCount!==quoted.registeredOwnedCount))
        throw Error('Authenticated owned-count drift');
-      lastPrepared=plan;
+      lastPrepared=plan;ackAttempted=false;nativePersistenceVerified=false;
       ready=false;preview=null;
       if(result.replayed===true){
        balance(api,plan.balance);
@@ -268,7 +268,7 @@ globalThis.SAOMDScoutLive=(()=>{
   // agree. Bind that readback to this draw's requestKey/drawId here, validate
   // it again, then schedule the Java AtomicFile ACK on the background worker.
   const nativeReadbackConsumer=readback=>{
-   if(disposed||ackInFlight||!lastPrepared||!readback||
+   if(disposed||ackInFlight||ackAttempted||!lastPrepared||!readback||
       readback.scope!=='r5-original-native-owned-vector-readback'||
       readback.originalV05aVerifierPassed!==true||
       readback.authenticatedOwnedCount!==lastPrepared.expectedNativeCount||
@@ -290,7 +290,7 @@ globalThis.SAOMDScoutLive=(()=>{
     if(typeof transport.acknowledgeAfterOriginalNativeReadbackAsync!=='function')
      throw Error('Background native Scout ACK transport unavailable');
     const expectedKey=lastPrepared.requestKey;
-    ackInFlight=true;
+    ackInFlight=true;ackAttempted=true;
     transport.acknowledgeAfterOriginalNativeReadbackAsync(
      expectedKey,receipt,(err,acknowledged)=>{
       ackInFlight=false;
@@ -312,7 +312,7 @@ globalThis.SAOMDScoutLive=(()=>{
      requestKey:expectedKey,backgroundWorker:true});
     return true;
    }catch(_){
-    ackInFlight=false;
+    ackInFlight=false;ackAttempted=true;
     send({event:'scout-r5-native-owned-readback-ack-blocked',
      journalRetained:true,noAutomaticRetry:true});
     return false;
@@ -347,7 +347,7 @@ globalThis.SAOMDScoutLive=(()=>{
    },
    status(){return {ready,busy,registeredMode:true,
     pendingRequestKey:lastPrepared?lastPrepared.requestKey:null,
-    nativePersistenceVerified,ackInFlight};},
+    nativePersistenceVerified,ackInFlight,ackAttempted};},
    dispose(){
     disposed=true;ready=false;preview=null;
     if(globalThis.SAOMDR5ScoutNativeReadbackConsumer===nativeReadbackConsumer)
