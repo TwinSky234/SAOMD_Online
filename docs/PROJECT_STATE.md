@@ -1,5 +1,17 @@
 # SAOMD Project State / Handoff
 
+## DEVICE PASS — P4.2 restart persistence (2026-10-01 SGT)
+
+Restart log `SAOMD-M8-R5-P4.2-RESTART-20261001-073843.log` passes the fresh-process persistence gate:
+- startup authenticated profile reports inventoryCount=2 / partyCount=1;
+- cached authenticated owned restore publishes expectedNativeCount=2 without opening Scout;
+- native readback verifies Kirito master 11001 local 1 Level70 and Alice master 524019 local 68997 Level1;
+- cached-owned restore readback passes with authenticatedOwnedCount=2 / nativeOwnedCount=2;
+- complete native owned roster readback passes with no offline unowned characters;
+- no SIGSEGV/Fatal signal appears in the capture.
+
+P4.2 therefore recovers the committed Alice draw and restores Kirito+Alice across fresh process restarts. Charged Scout remains intentionally disabled until the next controlled Scout phase is explicitly opened.
+
 ## P4.2 ALICE CRASH RECOVERY READY — CHARGED SCOUT GATE OFF (2026-10-01 SGT)
 
 P4.1 real 1x draw committed exactly once, then the original native result-delivery path crashed on the Cocos GL thread after native delivery was claimed.
