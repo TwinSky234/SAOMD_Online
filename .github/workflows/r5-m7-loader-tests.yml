@@ -55,6 +55,7 @@ jobs:
             generated/r5-m8/raw-smoke.json
             generated/r5-m8/build-provenance.txt
             tools/r5_m7/java-iife.js
+            assets/dream_stage_default.jpg
           retention-days: 14
       - name: Publish successful M8 raw-agent run locator on push
         if: github.event_name == 'push'
