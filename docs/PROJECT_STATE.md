@@ -1,5 +1,20 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R4.2 DEVICE TRACE: POST-CALLBACK DEFERRAL WORKS; EXACT ASYNC JAVA FAILURE STAGE PENDING (2026-10-01 SGT)
+
+R4.2 Android trace is materially further than R4/R4.1:
+- `scout-r4-readonly-placeholder-delivered: 3`
+- `scout-r4-live-preview-scheduled: 3`
+- `scout-r4-live-preview-failed-placeholder-retained: 3`
+- prior R4 immediate scheduling markers are all 0
+- prior R4.1 direct-Java scheduling markers are all 0
+- existing R4 GL callback / verified live list markers are still 0
+
+This proves the R4.2 `Script.nextTick` handoff returned successfully to the Scout controller: `refreshAsync` no longer throws synchronously and the controller records the live preview as scheduled. The failure now happens later on the deferred asynchronous path and calls the safe error callback, which retains the placeholder.
+
+The R4.2 collector package accidentally retained the old static R4.1 counter list, so its printed summary does not show the new `scout-r42-*` stage counters even though the filtered log keeps all `SAOMD_M8_SCOUT` lines. Before designing another APK revision, inspect the exact `scout-r42-*` lines from `SAOMD-M8-Early-Boot-20261001-010933.log` to identify whether the deferred failure is Java availability, Java.perform queue/callback, gateway/activity/receiver setup, or submitAsync acceptance. Do not reinstall R4.2.
+
+
 ## CURRENT — M8-R4.2 INSTALLED; LIVE CATALOGUE DEVICE VALIDATION NEXT (2026-10-01 SGT)
 
 M8-R4.2 has been installed successfully on pinned BlueStacks 5595 using one guarded non-streaming inherited ARM64-only update. The installer verified the unchanged M8 BASE, exact R4.2 ARM64 candidate hash, unchanged signing certificate, and preservation of all nine split APK names. Do NOT rerun Apply.
