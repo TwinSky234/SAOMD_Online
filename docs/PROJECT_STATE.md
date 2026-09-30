@@ -1,5 +1,16 @@
 # SAOMD Project State / Handoff
 
+## P4.3 HOLD — dynamic Alice Party switch crash discovered (2026-10-01 SGT)
+
+User has NOT applied P4.3; only ReviewOnly passed. Device remains on successful P4.2.
+Do NOT install previously generated P4.3 package `SAOMD-M8-R5-P4.3-One-Open-Safe-Scout.zip`.
+
+New device finding: after P4.2 restart-persistence successfully restores Kirito11001 + Alice524019 into the shared native owned vector, selecting Alice as an active Party member crashes the game. This is a separate native formation/playability integration gap, not a Scout ownership failure. Existing source already labels `nativePartyFavouriteActionsIntegrated:false`; docs/R5_R8_NATIVE_FORMATION_CONFIRMATION_AND_IDENTITY_GUARDS.md explicitly states the actual Android Party/Favourite confirmation hook was not connected.
+
+Relevant prior trace evidence does NOT provide a safe general Party commit hook: Party-B 0xe915b0 is the hard-coded Kirito11001 prerequisite lookup, not a general dynamic Party writer. Therefore do not extend hydration or mutate formation by guessing at that address.
+
+Charged Scout remains OFF. Next step is read-only crash capture / native backtrace for the Alice Party selection, then identify the actual Party dereference/lookup that fails before preparing a replacement P4.3 candidate.
+
 ## P4.3 BUILT — one-open Scout + hydration-only future draw delivery (2026-10-01 SGT)
 
 P4.3 package:
