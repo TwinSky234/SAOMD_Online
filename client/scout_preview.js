@@ -73,26 +73,49 @@ globalThis.SAOMDScoutPreview = (() => {
         try {
           diag('scout-list-hook-enter');
           if(live&&globalThis.SAOMDR5RegisteredScoutMode){
-            // R2 proved the footer/scene route is correct, but the async-only
-            // list path can leave the original Scout scene black. Reuse the
-            // earlier proven list-population shape on the original native
-            // Scout callback. This request is read-only; paid draws remain
-            // separately guarded and asynchronous.
-            live.refresh(api);
-            deliverLiveList();
-            if(globalThis.SAOMDM8ScoutGatewayReady)
-              globalThis.SAOMDM8ScoutGatewayReady();
-            diag('scout-sync-default-list-delivered');
+            // R3 proved the original scene/list ABI by rendering this local
+            // read-only shell. R4 keeps that immediate safe shell visible, but
+            // NEVER performs HTTPS synchronously on the original Cocos/GL
+            // callback. The app-private Java worker fetches the authenticated
+            // catalogue/profile and returns on the pinned original GL
+            // dispatcher. Only then replace the shell with the live list.
+            const placeholderCount=adapter.deliverList(api,requestType,[banner]);
+            diag('scout-r4-readonly-placeholder-delivered');
+            send({event:'scout-r4-readonly-placeholder-delivered',
+              count:placeholderCount,requestType,drawsEnabled:false});
+            try{
+              live.refreshAsync(api,(err)=>{
+                if(err){
+                  diag('scout-r4-live-preview-failed-placeholder-retained');
+                  send({event:'scout-r4-live-preview-failed-placeholder-retained',
+                    drawsEnabled:false});
+                  return;
+                }
+                try{
+                  deliverLiveList();
+                  if(globalThis.SAOMDM8ScoutGatewayReady)
+                    globalThis.SAOMDM8ScoutGatewayReady();
+                  diag('scout-r4-live-default-list-delivered');
+                }catch(_){
+                  diag('scout-r4-live-list-delivery-failed-placeholder-retained');
+                  send({event:'scout-r4-live-list-delivery-failed-placeholder-retained',
+                    drawsEnabled:false});
+                }
+              });
+              diag('scout-r4-live-preview-scheduled');
+            }catch(_){
+              diag('scout-r4-live-preview-schedule-failed-placeholder-retained');
+              send({event:'scout-r4-live-preview-schedule-failed-placeholder-retained',
+                drawsEnabled:false});
+            }
             return;
           }
           if(live)live.refresh(api);
           deliverLiveList();
         }catch(_){
-          diag('scout-sync-default-list-failed');
-          // Do not leave a successfully opened Scout scene black. If the
-          // verified live quote is unavailable, show only the built-in default
-          // banner shell. live.refresh() clears readiness before requesting,
-          // therefore this fallback cannot authorize or charge a draw.
+          // Non-registered preview mode keeps the older fail-safe. Registered
+          // R4 normally renders its placeholder before scheduling HTTPS above.
+          diag('scout-readonly-list-failed');
           try{
             const count=adapter.deliverList(api,requestType,[banner]);
             diag('scout-readonly-fallback-list-delivered');
