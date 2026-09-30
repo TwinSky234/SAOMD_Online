@@ -28,7 +28,7 @@ const originalSnapshot=p=>({
 const makeCatalog=(name='Default Character Scout',cost=25,digest='a'.repeat(64))=>({
  version:1,build:555,scope:'registered-live-scout-catalog',
  defaultBannerId:'personal-client555',defaultClientId:555001,
- refresh:'on-every-scout-open',catalogDigest:digest,drawsEnabled:true,
+ refresh:'on-every-scout-open',catalogDigest:digest,drawsEnabled:true,pilotMaxCount:1,
  banners:[{clientId:555001,backendBannerId:'personal-client555',
   displayOrder:0,isDefault:true,mode:'normal',name,drawsEnabled:true,
   description:'Permanent personal character Scout',
@@ -248,7 +248,7 @@ test('failed native ACK worker scheduling clears pending transport state and nev
 });
 test('async default preview while rollout is off is visible but cannot enqueue a paid task',()=>{
  const m=make(),disabled=makeCatalog();
- disabled.drawsEnabled=false;disabled.banners[0].drawsEnabled=false;
+ disabled.drawsEnabled=false;disabled.pilotMaxCount=0;disabled.banners[0].drawsEnabled=false;
  m.setCatalog(disabled);
  let quote;
  m.transport.requestAsync('init',{},(_e,value)=>{quote=value;});m.flushAsync();
@@ -279,7 +279,7 @@ test('second in-game Scout opening gets renamed/priced banner solely via backend
  assert.equal(m.called.filter(x=>x==='confirmedDraw').length,0);
 });
 test('remote default banner rollout is read-only before enablement; no backend charge invoked',()=>{
- const m=make();const disabled=makeCatalog();disabled.drawsEnabled=false;
+ const m=make();const disabled=makeCatalog();disabled.drawsEnabled=false;disabled.pilotMaxCount=0;
  disabled.banners[0].drawsEnabled=false;m.setCatalog(disabled);
  const quote=m.transport.request('init');
  assert.equal(quote.bannerEntries[0].clientId,555001);
