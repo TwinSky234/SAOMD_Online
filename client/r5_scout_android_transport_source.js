@@ -76,6 +76,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   catch(_){throw Error('Restricted Scout JSON envelope invalid');}
  }
  function request(action,data={}){
+  if(pendingCallbacks.size!==0)
+   throw Error('Background Scout operation in progress; synchronous gateway blocked');
   if(action==='init'){
    // Re-fetch BOTH server catalogue and original registered profile on every
    // in-game Scout open; pending charged requests prevent a new menu draw.
@@ -214,28 +216,41 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   }
   if(nextAsyncId>=2147483647)throw Error('Scout callback sequence exhausted');
   const id=nextAsyncId++;
-  Java.performNow(()=>{
-   const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
-   const Helper=Java.use('org.cocos2dx.lib.Cocos2dxHelper');
-   const context=Helper.getActivity();
-   if(context===null||context===undefined)
-    throw Error('Original Android Cocos activity unavailable');
-   const Callback=asyncReceiverClass(),receiver=Callback.$new();
-   receiver.scoutRequestId.value=id;
-   const state={
-    action,done,preview:current,
-    originalEpoch:initial?initial.epoch:null,
-    accountId,publicCode,count:action==='draw'?data.count:0,
-    callback:receiver
-   };
-   pendingCallbacks.set(id,state);
-   const allowed=Boolean(Gateway.submitAsync(context,id,action,
-    state.count,action==='draw'?current.catalogDigest:'',receiver));
-   if(!allowed){
-    pendingCallbacks.delete(id);
-    throw Error('Original Android Scout HTTPS worker busy; no automatic retry');
-   }
-  });
+  try{
+   Java.performNow(()=>{
+    const Gateway=Java.use('org.cocos2dx.lib.SaomdStandaloneScoutGateway');
+    const Helper=Java.use('org.cocos2dx.lib.Cocos2dxHelper');
+    const context=Helper.getActivity();
+    if(context===null||context===undefined)
+     throw Error('Original Android Cocos activity unavailable');
+    const Callback=asyncReceiverClass(),receiver=Callback.$new();
+    receiver.scoutRequestId.value=id;
+    const state={
+     action,done,preview:current,
+     originalEpoch:initial?initial.epoch:null,
+     accountId,publicCode,count:action==='draw'?data.count:0,
+     callback:receiver
+    };
+    pendingCallbacks.set(id,state);
+    let allowed=false;
+    try{
+     allowed=Boolean(Gateway.submitAsync(context,id,action,
+      state.count,action==='draw'?current.catalogDigest:'',receiver));
+    }catch(_){
+     pendingCallbacks.delete(id);
+     throw Error('Original Android Scout HTTPS worker scheduling failed');
+    }
+    if(!allowed){
+     pendingCallbacks.delete(id);
+     throw Error('Original Android Scout HTTPS worker busy; no automatic retry');
+    }
+   });
+  }catch(_){
+   // A failed schedule must never strand the JS transport in permanent busy
+   // state. No HTTP request is retried here and no new draw key is created.
+   pendingCallbacks.delete(id);
+   throw Error('Original Android Scout HTTPS worker could not be scheduled safely');
+  }
   return id;
  }
  function claimNativeDelivery(requestKey){
