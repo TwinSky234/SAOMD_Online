@@ -1,5 +1,22 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — M8-R3 SCOUT LIST RESTORATION (2026-09-30 SGT)
+
+Actual Android evidence now advances the project beyond the older M8 preview state recorded below.
+
+- M8-R2 installed successfully on BlueStacks 5595 as an inherited ARM64-only update while preserving the M8 BASE and all nine split names.
+- Verified R2 runtime: native Scout hooks install before the owned Java bridge, the original Town Scout button is unlocked/clickable, and pressing Scout enters the original Scout scene.
+- Current R2 symptom: the Scout scene opens but the banner/list area is black/empty.
+- The trace shows `scout-native-hooks-installed-before-java-wait` followed by `scout-java-arm-scheduled`, then the optional Scout/bootstrap/owned Java path falls back. Backend profile verification still succeeds with inventoryCount=1 / partyCount=1 and the Kirito-only 954-row filter remains correct.
+- M8-R3 source restores the proven synchronous read-only default-list population path, makes the early Java readiness probe non-fatal, and adds a non-charging default-list fallback.
+- R3 source commits on `codex/personal-backend`: `dd2f78d5e5cb1cdd0d4fb2404d3ee2be979361e3`, `36d107184adb52c7da09d0da19268561122ad65c`, `4aa20a6c256b8c1d4f9ca5865ee4f236b5180f8b`.
+- GitHub Actions R5/M7 isolated loader tests for `4aa20a6c...` completed successfully.
+- Private R3 test package is conversation-delivered only; proprietary/signed APK binary is not committed to GitHub.
+- Corrected feature roadmap is maintained in `docs/RESTORATION_ROADMAP.md`. M9 is the original SAOMD in-game update/download UI milestone. M10 reuses/migrates the already-recovered historical Scout catalogue rather than recovering it again.
+
+Next Android evidence needed: one guarded M8-R3 install/test, then a fresh early-boot log and Scout screenshot proving either `scout-sync-default-list-delivered` or the non-charging fallback path.
+
+
 ## CURRENT — M8 SIGNED DEFAULT SCOUT PREVIEW PAIR + LIVE EDGE17 PREPARED (2026-09-30 SGT)
 
 **Delivery completed:** private `SAOMD-M8-Scout-Preview-Test.zip` saved (24,781,609 bytes; SHA256 `6a51d34316120145cc125ea86f38eef99d4073332f041bbd52730a628f8ae3a6`). Exact Library identity `libfile_c3790ad6a5a08191a9cbc2cf0ccd7c9b`, current version1. Installer/collector source latest `e887250efbb6d43b1436cabd59fcdc81735ffe10`; corrected inherited invalid PowerShell catch(_) to catch{}. Actual Windows PowerShell5.1 parser CI `36702511289` PASS; raw loader CI `36702511400` PASS. User now has a real signed default-menu preview candidate; no assistant installation or paid draw. Next needed evidence: actual user one-time install result, filtered M8 early-boot log and default Scout screenshot. Do not claim authenticated/native gameplay pass until those arrive.
