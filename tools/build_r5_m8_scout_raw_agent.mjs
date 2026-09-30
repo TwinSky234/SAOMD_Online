@@ -141,17 +141,9 @@ export function assembleM8ScoutRawSource(javaIife){
  let source=base.source.replace(matches[0][0],()=> 'eval('+JSON.stringify(updated)+');');
  const anchor=`   report('owned-native-arm-returned');
    report('owned-java-bridge-arm-enter');
-   try{
-    addon.armBridge();
-    optionalState='evaluated';
-    report('owned-optional-evaluation-completed');
-   }catch(_){
-    // BlueStacks ARM64 can have a valid direct-JNI Java gateway while Frida's
-    // Java bridge is unavailable. Keep the already-pinned native hydrator
-    // armed so a verified P4.2 pending recovery can restore owned characters.
-    optionalState='native-recovery-retained';
-    report('owned-java-bridge-unavailable-native-recovery-retained');
-   }`;
+   addon.armBridge();
+   optionalState='evaluated';
+   report('owned-optional-evaluation-completed');`;
  if(!source.includes(anchor))throw Error('R5 owned bootstrap hook order changed');
  source=source.replace(anchor,`   report('owned-native-arm-returned');
    // The Town footer is constructed before the optional original-v0.5a Java
@@ -162,8 +154,17 @@ export function assembleM8ScoutRawSource(javaIife){
     if(globalThis.SAOMDM8ScoutInstaller)globalThis.SAOMDM8ScoutInstaller.arm();
    }catch(_){report('scout-bootstrap-disabled-k1-retained');}
    report('owned-java-bridge-arm-enter');
-   addon.armBridge();
-   optionalState='evaluated';`);
+   try{
+    addon.armBridge();
+    optionalState='evaluated';
+    report('owned-optional-evaluation-completed');
+   }catch(_){
+    // BlueStacks ARM64 can have a valid direct-JNI Java gateway while Frida's
+    // Java bridge is unavailable. Keep the pinned native hydrator armed for
+    // verified pending Scout recovery instead of disposing it.
+    optionalState='native-recovery-retained';
+    report('owned-java-bridge-unavailable-native-recovery-retained');
+   }`);
  const status=`  k1:original.status(),owned:addon?addon.status():null,`;
  if(!source.includes(status))throw Error('R5 original loader status signature drift');
  source=source.replace(status,`  k1:original.status(),owned:addon?addon.status():null,
