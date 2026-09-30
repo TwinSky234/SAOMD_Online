@@ -80,6 +80,13 @@ globalThis.SAOMDHistoricalBanners = [
   }
 ];
 globalThis.SAOMDHistoricalBannerImages = (() => {
+  function diag(payload) {
+    try { send(payload); } catch (_) {}
+    try {
+      if (globalThis.SAOMDM8ScoutEvent && payload && typeof payload.event === 'string')
+        globalThis.SAOMDM8ScoutEvent(payload.event);
+    } catch (_) {}
+  }
   function install(base) {
     const paths = new Map(SAOMDHistoricalBanners.map(e => [e.info.id, e.info.preview_image_path]));
     if (globalThis.SAOMDDreamStageImage) paths.set(555001, globalThis.SAOMDDreamStageImage);
@@ -105,13 +112,13 @@ globalThis.SAOMDHistoricalBannerImages = (() => {
           const exists=new NativeFunction(files.readPointer().add(0xe8).readPointer(),'bool',['pointer','pointer']);
           withString(this.path, value => {
             const available=Boolean(exists(files,value));
-            send({event:'scout-preview-banner-file',bannerId:this.bannerId,available});
+            diag({event:'scout-preview-banner-file',bannerId:this.bannerId,available});
             if(!available)throw Error('Archived picture is not accessible to the app; run Install-BannerPreview.ps1');
             // Copy into native-owned storage; the caller later destroys the returned string.
             assign(this.output,value);
-            send({event:'scout-preview-banner-image-routed',bannerId:this.bannerId});
+            diag({event:'scout-preview-banner-image-routed',bannerId:this.bannerId});
           });
-        } catch(error){send({event:'scout-preview-banner-image-failed',bannerId:this.bannerId,reason:String(error.message)});}
+        } catch(error){diag({event:'scout-preview-banner-image-failed',bannerId:this.bannerId,reason:String(error.message)});}
       }
     });
     return {dispose(){hook.detach();}};
