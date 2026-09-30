@@ -1,5 +1,19 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — R4.5 MANUAL-SESSION RECOVERY WRAPPER FIXED BEFORE SESSION CREATION (2026-10-01 SGT)
+
+The first manual-session recovery wrapper stopped during its read-only preflight with:
+`Cannot validate argument on parameter 'ArgumentList' ... collection contains a null value`.
+
+Root cause was the helper parameter name `$Args`, which collides case-insensitively with PowerShell's automatic `$args` variable. As a result, `Start-Process -ArgumentList` received an invalid/null list during ADB pull. This happened before the recovery attempt marker and before any `pm install-create` session, so no package-manager recovery attempt was consumed.
+
+A corrected recovery wrapper now uses `$AdbArgs` and explicitly rejects empty/null ADB argument lists before `Start-Process`. The R4.5 APK and Dream Stage JPEG remain byte-identical:
+- R4.5 ARM64 SHA256: `86bf0699bbb5d8e2f130c2dc89ecc99f996554fbcbf8f97a97e8c0a80c87b267`
+- Dream Stage SHA256: `190c0bd538c4072d7954637730f81b65ed4d830e09fee7e277d1d72d6f3f3f71`
+
+Use the corrected manual-session recovery package and run `-ReviewOnly` again before any Apply. Exact R4.4 must still be verified before the one manual PackageManager session is authorized.
+
+
 ## CURRENT — R4.5 FIRST APK ATTEMPT FAILED BEFORE REPLACEMENT; EXACT R4.4 STILL INSTALLED (2026-10-01 SGT)
 
 The first M8-R4.5 artwork-fix Apply successfully restored and round-trip verified the Dream Stage JPEG at:
