@@ -25,6 +25,7 @@ globalThis.SAOMDScoutLive=(()=>{
    ['pointer','pointer','pointer','int','int','pointer','int']);
   const art=globalThis.SAOMDScoutArtFix?SAOMDScoutArtFix.install(base):null;
   let ready=false,busy=false,preview=null,lastPrepared=null,disposed=false;
+  let nativePersistenceVerified=false,ackInFlight=false;
   const wallets=new Set([0xb1a974,0x117bb1c,0x117c9f0,0xcfe1bc,
    0xfe54bc,0x1137ee4,0x113b818]);
   function call(action,data={}){
@@ -262,6 +263,66 @@ globalThis.SAOMDScoutLive=(()=>{
     throw Error('Default Scout original GL-safe background draw could not be scheduled');
    }
   }
+  // The owned-native hydrator emits only bounded master/local/Level rows after
+  // the CURRENT authenticated original v0.5a snapshot and exact native vector
+  // agree. Bind that readback to this draw's requestKey/drawId here, validate
+  // it again, then schedule the Java AtomicFile ACK on the background worker.
+  const nativeReadbackConsumer=readback=>{
+   if(disposed||ackInFlight||!lastPrepared||!readback||
+      readback.scope!=='r5-original-native-owned-vector-readback'||
+      readback.originalV05aVerifierPassed!==true||
+      readback.authenticatedOwnedCount!==lastPrepared.expectedNativeCount||
+      readback.nativeOwnedCount!==lastPrepared.expectedNativeCount||
+      !Array.isArray(readback.nativeRows))
+    return false;
+   let receipt;
+   try{
+    receipt=Object.freeze({
+     scope:'original-authenticated-native-owned-readback',
+     originalV05aVerifierPassed:true,sameRegisteredAccount:true,
+     requestKey:lastPrepared.requestKey,drawId:lastPrepared.drawId,
+     authenticatedOwnedCount:lastPrepared.expectedNativeCount,
+     nativeOwnedCount:readback.nativeOwnedCount,
+     nativeRows:readback.nativeRows.map(row=>Object.freeze({...row})),
+     newMasterIds:[...lastPrepared.newMasterIds]
+    });
+    verifyR5ScoutNativeReadback(lastPrepared,receipt);
+    if(typeof transport.acknowledgeAfterOriginalNativeReadbackAsync!=='function')
+     throw Error('Background native Scout ACK transport unavailable');
+    const expectedKey=lastPrepared.requestKey;
+    ackInFlight=true;
+    transport.acknowledgeAfterOriginalNativeReadbackAsync(
+     expectedKey,receipt,(err,acknowledged)=>{
+      ackInFlight=false;
+      if(disposed)return;
+      if(!err&&acknowledged===true&&lastPrepared&&
+         lastPrepared.requestKey===expectedKey){
+       nativePersistenceVerified=true;
+       lastPrepared=null;
+       send({event:'scout-r5-native-owned-readback-acknowledged',
+        requestKey:expectedKey,journalCleared:true,
+        noAutomaticRedraw:true,offlineRosterImported:false});
+      }else{
+       send({event:'scout-r5-native-owned-readback-ack-pending',
+        requestKey:expectedKey,journalRetained:true,
+        noAutomaticRetry:true});
+      }
+     });
+    send({event:'scout-r5-native-owned-readback-ack-scheduled',
+     requestKey:expectedKey,backgroundWorker:true});
+    return true;
+   }catch(_){
+    ackInFlight=false;
+    send({event:'scout-r5-native-owned-readback-ack-blocked',
+     journalRetained:true,noAutomaticRetry:true});
+    return false;
+   }
+  };
+  if(globalThis.SAOMDR5ScoutNativeReadbackConsumer&&
+     globalThis.SAOMDR5ScoutNativeReadbackConsumer!==nativeReadbackConsumer)
+   throw Error('Another registered Scout native readback consumer is active');
+  globalThis.SAOMDR5ScoutNativeReadbackConsumer=nativeReadbackConsumer;
+
   return Object.freeze({
    refresh,refreshAsync,run,runAsync,
    // Scoped original native banner maps are reconstructed FROM the latest
@@ -286,8 +347,13 @@ globalThis.SAOMDScoutLive=(()=>{
    },
    status(){return {ready,busy,registeredMode:true,
     pendingRequestKey:lastPrepared?lastPrepared.requestKey:null,
-    nativePersistenceVerified:false};},
-   dispose(){disposed=true;ready=false;preview=null;if(art)art.dispose();}
+    nativePersistenceVerified,ackInFlight};},
+   dispose(){
+    disposed=true;ready=false;preview=null;
+    if(globalThis.SAOMDR5ScoutNativeReadbackConsumer===nativeReadbackConsumer)
+     globalThis.SAOMDR5ScoutNativeReadbackConsumer=null;
+    if(art)art.dispose();
+   }
   });
  }
  return Object.freeze({create});
