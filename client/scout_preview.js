@@ -29,6 +29,11 @@ globalThis.SAOMDScoutPreview = (() => {
     const listeners = [], replacements = [], setters = new Set();
     let scoutButton = null;
     const shopEvents = new Map();
+    function diag(event) {
+      try {
+        if (globalThis.SAOMDM8ScoutEvent) globalThis.SAOMDM8ScoutEvent(event);
+      } catch (_) {}
+    }
     function replace(offset, callback) {
       retained.push(callback);
       Interceptor.replace(base.add(offset), callback);
@@ -66,26 +71,38 @@ globalThis.SAOMDScoutPreview = (() => {
             fromOriginalGLAfterAsync:!!(live&&typeof live.refreshAsync==='function')});
         };
         try {
-          if(live&&typeof live.refreshAsync==='function'&&
-             globalThis.SAOMDR5RegisteredScoutMode){
-            // Standalone in-game M8: NEVER block the original native scene
-            // waiting for HTTPS. The callback schedules back onto original
-            // Cocos GL via the app-private Java gateway.
-            live.refreshAsync(api,(err)=>{
-              if(err){
-                send({event:'scout-r5-default-list-background-unavailable',
-                  chargedDrawsSubmitted:0,noAutomaticRetry:true});
-                return;
-              }
-              try{deliverLiveList();}
-              catch(_){send({event:'scout-r5-default-list-native-callback-blocked'});}
-            });
+          diag('scout-list-hook-enter');
+          if(live&&globalThis.SAOMDR5RegisteredScoutMode){
+            // R2 proved the footer/scene route is correct, but the async-only
+            // list path can leave the original Scout scene black. Reuse the
+            // earlier proven list-population shape on the original native
+            // Scout callback. This request is read-only; paid draws remain
+            // separately guarded and asynchronous.
+            live.refresh(api);
+            deliverLiveList();
+            if(globalThis.SAOMDM8ScoutGatewayReady)
+              globalThis.SAOMDM8ScoutGatewayReady();
+            diag('scout-sync-default-list-delivered');
             return;
           }
           if(live)live.refresh(api);
           deliverLiveList();
         }catch(_){
-          send({event:'scout-preview-list-failed',reason:'default Scout native preview unavailable'});
+          diag('scout-sync-default-list-failed');
+          // Do not leave a successfully opened Scout scene black. If the
+          // verified live quote is unavailable, show only the built-in default
+          // banner shell. live.refresh() clears readiness before requesting,
+          // therefore this fallback cannot authorize or charge a draw.
+          try{
+            const count=adapter.deliverList(api,requestType,[banner]);
+            diag('scout-readonly-fallback-list-delivered');
+            send({event:'scout-preview-readonly-fallback-list-delivered',
+              count,requestType,drawsEnabled:false});
+          }catch(_){
+            diag('scout-readonly-fallback-list-failed');
+            send({event:'scout-preview-list-failed',
+              reason:'default Scout native preview unavailable'});
+          }
         }
       }, 'void', ['pointer', 'int']));
       // Backend draws require explicit live mode; preview uses its local fixture.
