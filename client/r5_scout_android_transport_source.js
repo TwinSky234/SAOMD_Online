@@ -24,6 +24,67 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    if(globalThis.SAOMDM8ScoutEvent)globalThis.SAOMDM8ScoutEvent(event);
   }catch(_){}
  }
+ function probeNativeJni(){
+  let modules=[];
+  try{modules=Process.enumerateModules();}catch(_){
+   m8diag('scout-r43-module-enumeration-failed');return;
+  }
+  const names=new Set(modules.map(m=>String(m.name)));
+  if(names.has('libart.so'))m8diag('scout-r43-libart-present');
+  else m8diag('scout-r43-libart-absent');
+  if(names.has('libandroid_runtime.so'))m8diag('scout-r43-libandroid-runtime-present');
+  else m8diag('scout-r43-libandroid-runtime-absent');
+  let getCreated=null;
+  try{getCreated=Module.getGlobalExportByName('JNI_GetCreatedJavaVMs');}
+  catch(_){m8diag('scout-r43-jni-getcreatedvms-unavailable');return;}
+  if(!getCreated||getCreated.isNull()){
+   m8diag('scout-r43-jni-getcreatedvms-unavailable');return;
+  }
+  m8diag('scout-r43-jni-getcreatedvms-found');
+  try{
+   const outVm=Memory.alloc(Process.pointerSize),outCount=Memory.alloc(4);
+   outVm.writePointer(ptr(0));outCount.writeU32(0);
+   const fn=new NativeFunction(getCreated,'int',['pointer','int','pointer']);
+   const rc=fn(outVm,1,outCount);
+   const count=outCount.readU32(),vm=outVm.readPointer();
+   if(rc!==0||count<1||vm.isNull()){
+    m8diag('scout-r43-jni-vm-query-failed');return;
+   }
+   m8diag('scout-r43-jni-vm-found');
+   const table=vm.readPointer();
+   const getEnvPtr=table.add(Process.pointerSize*6).readPointer();
+   if(getEnvPtr.isNull()){
+    m8diag('scout-r43-jni-getenv-entry-missing');return;
+   }
+   const outEnv=Memory.alloc(Process.pointerSize);outEnv.writePointer(ptr(0));
+   const getEnv=new NativeFunction(getEnvPtr,'int',['pointer','pointer','int']);
+   const envRc=getEnv(vm,outEnv,0x00010006),env=outEnv.readPointer();
+   if(envRc!==0||env.isNull()){
+    m8diag('scout-r43-jni-current-thread-not-attached');return;
+   }
+   m8diag('scout-r43-jni-env-ready');
+   const jni=env.readPointer();
+   const findClassPtr=jni.add(Process.pointerSize*6).readPointer();
+   const exceptionOccurredPtr=jni.add(Process.pointerSize*15).readPointer();
+   const exceptionClearPtr=jni.add(Process.pointerSize*17).readPointer();
+   if(findClassPtr.isNull()||exceptionOccurredPtr.isNull()||exceptionClearPtr.isNull()){
+    m8diag('scout-r43-jni-class-api-missing');return;
+   }
+   const findClass=new NativeFunction(findClassPtr,'pointer',['pointer','pointer']);
+   const exceptionOccurred=new NativeFunction(exceptionOccurredPtr,'pointer',['pointer']);
+   const exceptionClear=new NativeFunction(exceptionClearPtr,'void',['pointer']);
+   const gateway=findClass(env,Memory.allocUtf8String(
+    'org/cocos2dx/lib/SaomdStandaloneScoutGateway'));
+   if(!gateway.isNull()){
+    m8diag('scout-r43-jni-gateway-class-found');return;
+   }
+   const pending=exceptionOccurred(env);
+   if(!pending.isNull())exceptionClear(env);
+   m8diag('scout-r43-jni-gateway-class-not-found');
+  }catch(_){
+   m8diag('scout-r43-native-jni-probe-failed');
+  }
+ }
  function verifiedOriginalFor(profile){
   const bridge=globalThis.SAOMDR5OriginalVerifierBridge;
   if(!bridge||bridge.armed!==true||typeof bridge.current!=='function')return null;
@@ -254,6 +315,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     return;
    }
    if(!available){
+    if(action==='init')probeNativeJni();
     failSetup('scout-r42-java-unavailable');
     return;
    }
