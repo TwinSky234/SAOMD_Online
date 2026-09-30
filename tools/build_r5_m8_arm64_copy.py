@@ -50,7 +50,8 @@ def validate_agent(agent,k1_source):
         "acknowledgeAfterOriginalNativeReadbackAsync",
         "Gateway.submitAckAsync(",
         "SAOMDR5ScoutNativeReadbackConsumer",
-        "serverBannerUpdatesDoNotRequireNewApk",
+        "one-time-extra-dex-with-live-catalogue",
+        "original-scout-default-list-installed-server-charged-switch",
     )
     missing=[marker for marker in required if marker not in text]
     if missing:
