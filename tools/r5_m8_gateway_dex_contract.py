@@ -11,6 +11,7 @@ import zlib
 
 EXPECTED_CLASS="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;"
 EXPECTED_WORKER="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;"
+EXPECTED_PROBE="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$1;"
 REQUIRED_METHODS=frozenset({
     "preview", "confirmedDraw", "claimNativeDelivery",
     "acknowledgeVerifiedNativeReadback", "pendingStatus",
@@ -69,7 +70,7 @@ def inspect_gateway_dex(data):
         tidx=u32(co+idx*32)
         if tidx>=len(typs):raise GatewayDexError("Invalid defined ART class type index")
         defs.append(typs[tidx])
-    if len(defs)!=2 or set(defs)!={EXPECTED_CLASS,EXPECTED_WORKER}:
+    if len(defs)!=3 or set(defs)!={EXPECTED_CLASS,EXPECTED_WORKER,EXPECTED_PROBE}:
         raise GatewayDexError("classes2.dex class whitelist mismatch; observed="+repr(sorted(defs)))
     method_names=set()
     for idx in range(methods):
