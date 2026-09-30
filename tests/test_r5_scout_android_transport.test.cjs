@@ -75,6 +75,8 @@ function make(){
   }
  };
  gateway.submitAsync=(_ctx,requestId,operation,count,digest,receiver)=>{
+  assert.ok(['preview','draw'].includes(operation),
+   'Java submitAsync accepts preview/draw; transport init must map to preview');
   called.push('submitAsync-'+operation);
   if(submitMode==='throw')throw Error('simulated Java scheduling failure');
   if(submitMode==='false')return false;

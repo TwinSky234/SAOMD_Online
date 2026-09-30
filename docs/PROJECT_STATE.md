@@ -1,5 +1,19 @@
 # SAOMD Project State / Handoff
 
+## CURRENT CONTINUATION — M8 ASYNC SCOUT MENU CONTRACT FIX (2026-09-30 SGT)
+
+Read current handoff and then branch head `72a67665347c7fb938be066d9e6be96728144bfa`. Newer source already includes `tools/build_r5_m8_scout_raw_agent.mjs`, BASE/ARM64 copy builders and DEX contract tools; do not restart their implementation from the older handoff's missing-assembly description. These remain source/test tools, not evidence of a signed playable Scout APK.
+
+**Fixed actual Java/JS integration blocker:** the transport's internal `requestAsync('init')` sent literal `init` to Java `submitAsync`, whose allowlist accepts only `preview` or `draw`. Thus menu preview would be refused on the real worker. Map internal init to Java preview; draw remains draw. Mock now rejects operation names outside the real Java allowlist. All 17 transport tests pass (previously five async preview-dependent tests failed). Preserve current R5 K1-only Kirito LV70 and default-first Supabase catalogue design.
+
+**Fixed CI coverage:** actual Scout core workflow still contained a literal backslash-n combined path entry and did not execute `test_r5_scout_android_transport.test.cjs`. Correct independent path entries, avoid duplicate transport entry, and add that suite to executed Node command. Java source guard updated to require the correct mapping.
+
+Local verification: **68 Node tests PASS** across original native factory/provenance, delivery, live controller, gateway contract, transport, release gate, M8 raw loader; **6 Python Java gateway source guards PASS**. Workflow YAML parses, separate triggers and transport execution checked. M8 raw loader retains exact pinned K1 prefix. These are offline source/mock checks, not Android/paid-draw evidence. No APK was signed/installed; no live backend mutation, account change or charged draw occurred.
+
+Next: continue the existing M8 one-time gateway/Scout assembly and verify on-device read-only default menu first, followed by separately authorized single-draw/new-owner/restart proof. Keep routine title/price/pool updates in-game through authenticated Supabase content; do not use legacy LiveScout/952 merge or repeat the old R5 install.
+
+---
+
 ## CURRENT — M8 SCOUT-FIRST ONE-TIME ENGINE + LIVE DEFAULT BANNER CONTENT PROTOCOL (2026-09-30 SGT)
 
 **User's decision:** pause Kirito native Level1; real K1 Kirito LV70 is accepted baseline. Keep the ACTUAL currently installed signed ARM64 `e7145e9efb828477f6e88f9e08d3ce2ba7b54c9725a5baff922b9d1ea25a68ab` on 5595; Town works, one Kirito, offline 952 absent. **Do not ask user to run old -Apply, uninstall, clear save, or use legacy `Connect-BridgeProbe.ps1 -LiveScout`**. Desired priority is DEFAULT in-game Scout FIRST (`personal-client555`, original custom banner ID555001, display order0) → one actual draw → Supabase atomic wallet+owner → genuine new native UserCharacter appended → Inventory/Selection/UI/restart persistence, then duplicate/11. Routine Scout changes should be IN-GAME Supabase content refresh, not repeated APK builds. A **single substantial initial client upgrade** is justified for the new private Android gateway/original native Scout hooks; subsequent banner title/price/pool changes come from database on every Scout open. No live Supabase mutations/paid draws nor user APK installation occurred in this source turn.

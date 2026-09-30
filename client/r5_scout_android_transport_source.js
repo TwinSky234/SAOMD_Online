@@ -239,7 +239,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     pendingCallbacks.set(id,state);
     let allowed=false;
     try{
-     allowed=Boolean(Gateway.submitAsync(context,id,action,
+     allowed=Boolean(Gateway.submitAsync(context,id,action==='init'?'preview':'draw',
       state.count,action==='draw'?current.catalogDigest:'',receiver));
     }catch(_){
      pendingCallbacks.delete(id);

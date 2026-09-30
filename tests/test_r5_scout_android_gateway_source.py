@@ -86,7 +86,7 @@ class JavaGatewaySourceGuards(unittest.TestCase):
         self.assertNotIn('new Thread(new Runnable()',GATEWAY)
         self.assertIn('!IN_FLIGHT.isEmpty() || !ASYNC_RESULTS.isEmpty()',GATEWAY)
         self.assertIn('noAutomaticRetry',GATEWAY)
-        self.assertIn('Gateway.submitAsync(context,id,action,',TRANSPORT)
+        self.assertIn("Gateway.submitAsync(context,id,action==='init'?'preview':'draw',",TRANSPORT)
         self.assertIn('Gateway.takeAsyncResult(id)',TRANSPORT)
         self.assertIn('asyncReceiverClass()',TRANSPORT)
         self.assertIn("transport.requestAsync('init'",SCOUT)
