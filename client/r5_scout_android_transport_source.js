@@ -25,6 +25,62 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   }catch(_){}
  }
  let lastAuthenticatedOwnedProofEpoch=0;
+ let pendingNativeRecovery=null;
+ function beginNativeRecovery(plan,proofEpoch=lastAuthenticatedOwnedProofEpoch){
+  if(!plan||plan.scope!=='r5-original-native-scout-delivery-plan'||
+     !Number.isInteger(proofEpoch)||proofEpoch<=0)
+   throw Error('Verified direct Scout recovery plan/proof missing');
+  const hydrator=globalThis.SAOMDR5OwnedNativeHydrator;
+  if(!hydrator||typeof hydrator.publishScoutRecovery!=='function')
+   throw Error('Native owned recovery hydrator unavailable');
+  pendingNativeRecovery=Object.freeze({plan,proofEpoch});
+  if(hydrator.publishScoutRecovery(plan)!==true){
+   pendingNativeRecovery=null;
+   throw Error('Native owned recovery plan rejected');
+  }
+  m8diag('scout-r5-native-recovery-plan-published');
+  return true;
+ }
+ globalThis.SAOMDR5ScoutRecoveryNativeReadbackConsumer=readback=>{
+  const state=pendingNativeRecovery;
+  if(!state||!readback||
+     readback.scope!=='r5-original-native-owned-vector-readback'||
+     readback.authenticatedOwnedCount!==state.plan.expectedNativeCount||
+     readback.nativeOwnedCount!==state.plan.expectedNativeCount||
+     !Array.isArray(readback.nativeRows))
+   return false;
+  try{
+   const check=Object.freeze({
+    scope:'original-authenticated-native-owned-readback',
+    originalV05aVerifierPassed:true,sameRegisteredAccount:true,
+    requestKey:state.plan.requestKey,drawId:state.plan.drawId,
+    authenticatedOwnedCount:state.plan.expectedNativeCount,
+    nativeOwnedCount:readback.nativeOwnedCount,
+    nativeRows:readback.nativeRows.map(row=>Object.freeze({...row})),
+    newMasterIds:[...state.plan.newMasterIds]
+   });
+   verifyR5ScoutNativeReadback(state.plan,check);
+   const receipt=Object.freeze({
+    scope:'direct-jni-authenticated-native-owned-recovery',
+    requestKey:state.plan.requestKey,drawId:state.plan.drawId,
+    authenticatedOwnedProofEpoch:state.proofEpoch,
+    authenticatedOwnedCount:state.plan.expectedNativeCount,
+    nativeOwnedCount:readback.nativeOwnedCount,
+    nativeRows:readback.nativeRows.map(row=>Object.freeze({...row})),
+    newMasterIds:[...state.plan.newMasterIds]
+   });
+   m8diag('scout-r5-jni-recovery-ack-enter');
+   const ok=jniAcknowledgeRecoveredNativeReadback(
+    state.plan.requestKey,JSON.stringify(receipt));
+   m8diag(ok?'scout-r5-jni-recovery-acknowledged':
+    'scout-r5-jni-recovery-ack-rejected');
+   if(ok)pendingNativeRecovery=null;
+   return ok;
+  }catch(_){
+   m8diag('scout-r5-jni-recovery-ack-incomplete');
+   return false;
+  }
+ };
 
  function probeNativeJni(){
   let modules=[];
@@ -283,7 +339,41 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    }
   });
  }
- function jniRefreshOriginalVerifierAsync(){
+ function jniPendingRecovery(){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'pendingRecoveryFromNative','()Ljava/lang/String;');
+   const call=jniFn(jni,116,'pointer',
+    ['pointer','pointer','pointer','pointer']);
+   const value=call(env,clazz,id,ptr(0));
+   if(clearJniException(env,jni)||value.isNull())
+    throw Error('JNI pending Scout recovery unavailable');
+   try{return readJniString(env,jni,value);}
+   finally{try{jniFn(jni,23,'void',['pointer','pointer'])(env,value);}catch(_){}}
+  });
+ }
+ function jniAcknowledgeRecoveredNativeReadback(key,receiptJson){
+  return withGatewayClass((env,jni,clazz)=>{
+   const id=jniStaticMethod(env,jni,clazz,
+    'acknowledgeRecoveredNativeReadbackFromNative',
+    '(Ljava/lang/String;Ljava/lang/String;)Z');
+   const jk=newJniString(env,jni,key),jr=newJniString(env,jni,receiptJson);
+   const args=Memory.alloc(Process.pointerSize*2);
+   args.writePointer(jk);args.add(Process.pointerSize).writePointer(jr);
+   try{
+    const call=jniFn(jni,119,'uchar',
+     ['pointer','pointer','pointer','pointer']);
+    const ok=call(env,clazz,id,args)!==0;
+    if(clearJniException(env,jni))
+     throw Error('JNI recovered native readback ACK threw');
+    return ok;
+   }finally{
+    try{jniFn(jni,23,'void',['pointer','pointer'])(env,jk);}catch(_){}
+    try{jniFn(jni,23,'void',['pointer','pointer'])(env,jr);}catch(_){}
+   }
+  });
+ }
+  function jniRefreshOriginalVerifierAsync(){
   return withGatewayClass((env,jni,clazz)=>{
    const id=jniStaticMethod(env,jni,clazz,
     'refreshOriginalVerifierAsyncFromNative','()Z');
@@ -548,8 +638,30 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      done(Error('Read-only Scout preview cache not ready; reopen after refresh'),null);
      return id;
     }
-    const verified=acceptPreview(
-      JSON.parse(cached),directAuthenticatedProofEpoch);
+    const rawCached=JSON.parse(cached);
+    if(rawCached&&rawCached.pendingDrawRequiresReconciliation===true){
+     m8diag('scout-r5-pending-recovery-detected');
+     const recoveryPreview=validateInGameScoutPreview(
+      {...rawCached,pendingDrawRequiresReconciliation:false},masters);
+     const rawRecovery=JSON.parse(jniPendingRecovery());
+     const count=rawRecovery?.draw?.results?.length;
+     if(![1,11].includes(count)||
+        rawRecovery.replayedIntent!==true||
+        rawRecovery.nativeDeliveryAttempted!==true||
+        !Number.isInteger(rawRecovery.authenticatedOwnedProofEpoch)||
+        rawRecovery.authenticatedOwnedProofEpoch<=0)
+      throw Error('Pending Scout recovery envelope invalid');
+     const reconciled=reconcileInGameScoutDraw(
+      rawRecovery,count,recoveryPreview,masters);
+     const plan=prepareR5ScoutNativeDelivery(reconciled);
+     lastAuthenticatedOwnedProofEpoch=
+      rawRecovery.authenticatedOwnedProofEpoch;
+     beginNativeRecovery(plan,rawRecovery.authenticatedOwnedProofEpoch);
+     m8diag('scout-r5-pending-recovery-ready-for-native-hydration');
+     try{done(Error('Pending Scout recovery is hydrating owned roster'),null);}catch(_){}
+     return id;
+    }
+    const verified=acceptPreview(rawCached,directAuthenticatedProofEpoch);
     m8diag(directAuthenticatedProofEpoch>0?
       'scout-r5-direct-jni-preview-draw-ready':
       'scout-r5-direct-jni-preview-readonly');
@@ -719,7 +831,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   return String(javaCall('claimNativeDelivery',[requestKey]))==='true';
  }
  return Object.freeze({
-  request,requestAsync,claimNativeDelivery,
+  request,requestAsync,claimNativeDelivery,beginNativeRecovery,
   primeReadOnlyCache(){
    try{
     const started=jniRefreshPreviewCache();
@@ -738,6 +850,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    originalVerifierReady:currentOriginalEpoch!==null,
    asynchronousInGameGateway:true,pendingAsyncOperations:pendingCallbacks.size,
    bearerInGumJS:false,pcListenGatewayNeeded:false,
-   authenticatedOwnedProofEpoch:lastAuthenticatedOwnedProofEpoch};}
+   authenticatedOwnedProofEpoch:lastAuthenticatedOwnedProofEpoch,
+   pendingNativeRecovery:pendingNativeRecovery?
+    pendingNativeRecovery.plan.requestKey:null};}
  });
 })();
