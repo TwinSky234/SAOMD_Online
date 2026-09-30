@@ -1,5 +1,29 @@
 # SAOMD Project State / Handoff
 
+## CURRENT — P3 DEVICE PASS; P4 DIRECT-JNI 1X GATE SOURCE GREEN (2026-10-01 SGT)
+
+P3 real-device log `SAOMD-M8-R5-P3-20261001-061734.log` passes:
+- both Scout opens resolve the direct JNI draw methods;
+- first open observes authenticated-owned proof epoch zero and starts the verifier probe;
+- exact original v0.5a owned-profile verification succeeds;
+- second open observes a positive authenticated-owned proof epoch;
+- Dream Stage art still routes and second open installs the live default list;
+- full log contains zero `scout-r5-jni-single-draw-enter` events, so no charged draw occurred.
+
+P4 source work started immediately after P3:
+- Java gateway commit `c288d049a23b713d93a29f359f5589cd956dfa33` stores a bounded authenticated-owned proof record, requires that proof to be <=120s old and EXACTLY match the fresh pre-charge owned snapshot before creating a new paid intent, and publishes a strictly newer proof only after post-draw original-verifier invocation plus a fresh complete authenticated owned snapshot that exactly matches the journaled post-draw profile.
+- transport commit `d16966e3868347e4c5587c3bfef18e47e8447582` removes the unavailable Frida verifier object from the BlueStacks direct-JNI 1x gate. It requires a positive pre-charge proof epoch and a strictly newer matching post-draw epoch before reconciliation/native delivery.
+- test commit `ed77ee18d0404b69df43a546c6639661e68e80e4` asserts the direct-JNI branch no longer calls `verifiedOriginalFor(...)` and guards the new pre/post proof markers.
+- DEX whitelist/workflow commits `0f1ad80134bd58ab8160b6b835716a739567e46f` and `03241d5de6d609d7807a59ab0fb30a75a44da8ba` explicitly whitelist the new internal `AuthenticatedOwnedProof` record rather than weakening the class whitelist.
+
+Green CI:
+- P4 transport/core: run `36785353589` SUCCESS at `ed77ee18...`;
+- P4 loader/raw-agent: run `36785353710` SUCCESS at `ed77ee18...`;
+- corrected isolated gateway DEX: run `36785416988` SUCCESS at `03241d5d...`, artifact ID `11129632427`;
+- matching raw-agent/source artifact from run `36785353710`, artifact ID `11129537393`.
+
+IMPORTANT: live charged Scout remains disabled. Do not enable the global banner switch, per-player rollout, or credit the test account yet. Next handoff is to package these green P4 payloads against the exact installed P3 state, install the capability update with the server gate still closed, then explicitly open only the single-player 1x pilot for the first charged test. 11x remains disabled.
+
 ## DEVICE PASS — M8-R5 P3 AUTHENTICATED PROOF (2026-10-01 SGT)
 
 Real-device P3 log `SAOMD-M8-R5-P3-20261001-061734.log` passes the read-only acceptance gate.
