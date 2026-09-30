@@ -12,7 +12,7 @@ const BASE=0x50000000,SIZE=40330480,STARTER=11001;
 const bl=(site,target)=>(0x94000000|(((target-site)/4)&0x03ffffff))>>>0;
 function model(){
  const mem=new Map(),ints=new Map(),bytes=new Map(),characters=new Map();
- const hooks=new Map(),events=[],knownMasters=new Set([11001,12001,13001]);
+ const hooks=new Map(),events=[],readbacks=[],knownMasters=new Set([11001,12001,13001]);
  const wordMap=new Map();
  const pinned=SOURCE.slice(SOURCE.indexOf('const PIN='),SOURCE.indexOf('const TAG='));
  for(const match of pinned.matchAll(/\[(0x[\da-f]+),(0x[\da-f]+)\]/g))
@@ -65,6 +65,7 @@ function model(){
  };
  const env={
   planOwnedNativeRoster,validateR5Snapshot(){},SAOMDR5OriginalVerifierBridge:bridge,
+  SAOMDR5ScoutNativeReadbackConsumer(value){readbacks.push(value);return true;},
   Process:{arch:'arm64',pointerSize:8,attachModuleObserver({onAdded}){
    onAdded({name:'libcocos2dcpp.so',size:SIZE,base:ptr(BASE)});
    return {detach(){}};
@@ -166,7 +167,7 @@ function model(){
   return HEADER2;
  }
  return {bridge,addon,roster,visitMemberSelection,visitOriginalGetter,
-  simulateSecondOriginalDummyDriverPass,events,characters,ptrs,
+  simulateSecondOriginalDummyDriverPass,events,readbacks,characters,ptrs,
   setNativeLevel(id,level){
    for(const row of characters.values())if(row.localId===id)row.level=level;
   },
@@ -196,6 +197,15 @@ test('native mock: preserve playable native Kirito70, construct real original Sc
  assert.ok(m.events.some(e=>e.event==='complete-native-owned-roster-readback-pass'&&
   e.kiritoProtectedNativeLevel===70&&e.authenticatedStarterBackendLevel===1&&e.nativeOwnedCount===2));
  assert.equal(m.events.filter(e=>e.event==='native-owned-character-readback-pass').length,2);
+ assert.equal(m.readbacks.length,1);
+ assert.equal(m.readbacks[0].scope,'r5-original-native-owned-vector-readback');
+ assert.equal(m.readbacks[0].originalV05aVerifierPassed,true);
+ assert.equal(m.readbacks[0].authenticatedOwnedCount,2);
+ assert.equal(m.readbacks[0].nativeOwnedCount,2);
+ assert.deepEqual(JSON.parse(JSON.stringify(m.readbacks[0].nativeRows)),[
+  {masterId:11001,localId:1,protectedNativeLevel:70},
+  {masterId:12001,localId:9,protectedNativeLevel:7}
+ ]);
 });
 test('native mock: one subsequent authenticated acquisition appended without resurrecting offline roster',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
