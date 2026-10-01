@@ -131,7 +131,12 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
   rejectInGameGateway('missing original confirmed Scout intent');
  const before=verifiedProfile(raw.before),after=verifiedProfile(raw.after);
  const beforeLocal=compactLocalIds(before),afterLocal=compactLocalIds(after);
- if(count>verifiedPreview.pilotMaxCount)
+ // A committed journal recovery must remain reconcilable even after the live
+ // charged-draw rollout is closed. The current rollout only gates NEW draw
+ // submissions; it must not strand an already-paid request.
+ const recoveredIntent=raw.replayedIntent===true;
+ const replayed=raw.nativeDeliveryAttempted===true;
+ if(!recoveredIntent&&!replayed&&count>verifiedPreview.pilotMaxCount)
   rejectInGameGateway('Scout count exceeds current server rollout');
  const a=raw.before.player,z=raw.after.player,d=raw.draw;
  if(a.id!==z.id||a.player_code!==z.player_code||
@@ -148,8 +153,6 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
  // Reusing the SAME journal key is harmless if the original C++ event was
  // NEVER claimed. The Java journal persists nativeDeliveryAttempted BEFORE
  // calling GameApi, so only an already-claimed event must suppress replay.
- const recoveredIntent=raw.replayedIntent===true;
- const replayed=raw.nativeDeliveryAttempted===true;
  const quotes=Array.isArray(verifiedPreview.quotes)&&verifiedPreview.quotes.length?
   verifiedPreview.quotes:[{clientId:CLIENT,catalogDigest:verifiedPreview.catalogDigest,
    singleCost:verifiedPreview.singleCost,elevenCost:verifiedPreview.elevenCost,
