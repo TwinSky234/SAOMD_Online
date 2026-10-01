@@ -1,3 +1,14 @@
+## P4.10 M8 ARTIFACT AND HOST PREPARE KIT READY (2026-10-01 SGT)
+
+- Code/test commit f9d793fc53d10e57021120333d8a7509280d632e.
+- GitHub loader run 36884376734 SUCCESS, including actual Linux Gadget smoke.
+- Artifact11173506655 archive SHA256 94373b892e5628a300f7b636b85622d4966f4d3d1cd03322dc3e0d788f2ee88e verified after download.
+- Exact M8 raw agent SHA256 680d372eaee6d440ea06179127a871b9b5d5698224f180569f2f953acf142d23 matches smoke/provenance.
+- Delivered SAOMD-M8-R5-P4.10-Active-Scout-Callback.zip: Prepare + ReviewOnly + separate one-attempt ARM64 installer; source pinned to user's verified P4.9 whole ARM64 bae083d15e10a414cf232bfdcd65b22950c3acff3fd521970fdc0060e2851be8 and P4.9 agent43f30406b87fe6146850291310fb5185a206c61a9684751389d13dff60ef2ba6.
+- Package CRC/hash manifest, payload verifier and full raw-agent syntax PASS locally. Signing/preparation/installation must occur on the user's Windows host; no P4.10 installation occurred here.
+- Installed app remains P4.9; Android animation NOT VERIFIED. Gate OFF; wallet0/owned5/draws4 preserved.
+- Next: user runs Prepare and ReviewOnly in fresh kit folder and returns output. No new draw, refill or replay during this step.
+
 ## P4.9 DEVICE ANIMATION FAILURE; P4.10 CALLBACK HYDRATION CANDIDATE (2026-10-01 SGT)
 
 Device log: SAOMD-P4.9-ANIMATION-FAIL-20261001-232158.log.
