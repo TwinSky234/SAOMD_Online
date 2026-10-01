@@ -1,3 +1,45 @@
+## P4.12 SOURCE CANDIDATE — PRECHARGE SCOUT GAMEAPI VERIFICATION (2026-10-02 SGT)
+
+P4.11 real-device result:
+- one controlled Dream Stage 1x draw committed exactly once; backend 270 -> 245 diamonds, owned 6 -> 7, personal-client555 draw count 5 -> 6.
+- result: [Flying Without Wings] Leafa, master185008, rarity5, genuinely new.
+- post-draw authenticated profile reached inventoryCount7 and the recovery plan expectedNativeCount7/newMasterCount1 was published.
+- immediate confirmed-callback recovery remained PENDING; there was NO native 7-owner readback, NO durable recovery ACK, and NO post-ACK presentation event.
+- a later Scout interaction was same-key reconciliation-only and did not create another charge.
+- therefore P4.11's top-level animation local-ID1 alias was never reached on this proof; the failure is earlier than the presentation payload hypothesis.
+- global personal-client555 registered_live_draw_enabled has been closed again. Do not redraw Leafa or delete the pending journal.
+
+Root cause supported by source + device trace:
+- hydrateScoutRecovery(api, requestKey) previously accepted the active Scout GameApi only if its GameApi+0xE0 character-vector header had already been observed by one of the 21 pinned original roster getters on the same native thread.
+- the live Scout callback supplied a valid GameApi, but that exact header had not yet passed one of those getter hooks, so callback hydration returned false before scout-confirmed-callback-native-hydration-enter.
+- staying on Scout did not naturally execute another ownership getter, leaving the committed draw pending until a later scene/reader.
+
+P4.12 correction:
+- client/r5_owned_native_append_source.js adds observeScoutApi(api): a READ-ONLY, fail-closed scan of the exact active Scout GameApi+0xE0 vector before any charge.
+- it requires the current authenticated owned plan, exact K1 boot proof, exact current owned count, exact master/local identities, and records only that verified header + current native thread.
+- client/r5_registered_scout_live.js requires observeScoutApi(api) to PASS before either sync or async paid transport can start. Failure therefore blocks before debit.
+- after a successful charge returns on the same Scout/GL thread, existing hydrateScoutRecovery can use the already-verified exact header immediately, construct a new owner, obtain native readback, ACK the journal, then reach presentation.
+- P4.11 animation alias remains unchanged: for a genuinely new item, only the top-level presentation user_data_id can be local1; embedded result identity remains the real compact new local ID.
+- current pending Leafa must be reconciled with draws OFF before any new P4.12 paid proof. On a fresh process, no old result animation is automatically replayed.
+- P4.12 is ARM64-only; installed P4.11 BASE remains unchanged.
+
+Source:
+- 4e1443d98c92a19ad2788ee19ccba0603ce0dd2f prime exact Scout GameApi header before charge.
+- 4fd52e59a7e999caf849914ede38e7b11b538c5d require verified Scout GameApi before charging.
+- 7bffb3a7f2dcae99879285a89130680974a47e11 runtime model coverage for precharge header + recovery.
+- 0074a76b73cb07a7136e4cab8fafa795f6fad21a test mock compatibility.
+- 4cb0a111cd22909bad3eb19d7e8ac5a0d3eb77cc passes active Scout GameApi through init context for future pending-recovery refinement.
+- R5 Scout-first registered ownership core run36913253981 SUCCESS.
+- R5 M7 isolated loader run36913253882 SUCCESS; artifact11187198532.
+- raw P4.12 M8 agent SHA256 64546c7fd8900cd650aa3bc709fd6d677e0bb2f0ae646b01c15c3ac1bc5d8197.
+
+Next device sequence:
+1. prepare/review/install ONE inherited ARM64-only P4.12 update; BASE must remain exact P4.11.
+2. keep global charged draw gate OFF.
+3. fresh launch -> Town -> Scout once -> Party/Member Selection once -> Town, with collector running; press NO draw buttons.
+4. require exact 7-owner native readback + durable same-key recovery ACK; backend must remain diamonds245/owned7/draws6.
+5. only after pending Leafa is reconciled may one NEW controlled 1x animation proof be considered.
+
 ## P4.11 SOURCE CANDIDATE — MULTI-SCHEDULED SCOUT MENU + PRESENTATION-ID ALIAS (2026-10-01 SGT)
 
 User clarified that "Scout animation" means the original pre-result summon sequence (for example the clock-tower/night scene), not the banner artwork.
