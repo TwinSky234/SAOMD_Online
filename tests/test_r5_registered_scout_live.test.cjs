@@ -126,7 +126,7 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
    return {vector:p,dispose(){released++;}};
   }})},
   SAOMDScoutArtFix:{install:()=>({begin(m){arts.push([...m]);},dispose(){}})},
-  SAOMDR5OwnedNativeHydrator:{observeScoutApi(){transportCalls.push({action:'observeScoutApi'});return true;}},
+  SAOMDR5OwnedNativeHydrator:{observeScoutApi(){return true;}},
   send(e){sent.push(e);},console
  };
  context.globalThis=context;
