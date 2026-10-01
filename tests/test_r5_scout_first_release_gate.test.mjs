@@ -5,12 +5,13 @@ const trueKeys=['signedPinnedAndroidInstallVerified',
  'originalK1OneCharacterObserved','noOffline952Observed',
  'scoutFooterAndPersonalBannerObserved','originalRegisteredAccountVerified',
  'nativeConfirmedSingleDrawObserved','atomicServerDrawAndLedgerReadback',
- 'durableRequestKeyAndRetryProven','originalNativeResultEventObserved',
+ 'durableRequestKeyAndRetryProven','crashSafeNativeHydrationObserved',
+ 'nativeReadbackJournalAckObserved','nativeResultAnimationSuppressed',
  'newOwnerOriginalNativeModelObserved','fullOwnedCountEqualsServerAfterDraw',
  'characterShownInInventoryAndSelection','restartOwnershipPersists',
  'noChargedDrawOnLaunchOrRefresh','noNativeSaveClearOrOfflineMerge'];
 const scenario=()=>Object.fromEntries([...trueKeys.map(x=>[x,true]),
- ['serverOwnedCountBefore',1],['serverOwnedCountAfter',2],
+ ['serverOwnedCountBefore',2],['serverOwnedCountAfter',3],
  ['starterNativeLevelObserved',70],['newlyAcquiredNativeLevelObserved',70]]);
 test('Scout core can be accepted with original playable Kirito LV70, not forced backend LV1',()=>{
  const x=assessR5ScoutFirstAcceptance(scenario());
@@ -25,7 +26,8 @@ test('pure mock/source CI cannot claim APK/Scout core pass',()=>{
 });
 test('missing newly acquired original model or restart persistence blocks rollout',()=>{
  for(const k of ['newOwnerOriginalNativeModelObserved','restartOwnershipPersists',
-    'durableRequestKeyAndRetryProven','originalRegisteredAccountVerified',
+    'durableRequestKeyAndRetryProven','nativeReadbackJournalAckObserved',
+    'crashSafeNativeHydrationObserved','originalRegisteredAccountVerified',
     'noOffline952Observed','noChargedDrawOnLaunchOrRefresh']){
   const e=scenario();e[k]=false;
   assert.equal(assessR5ScoutFirstAcceptance(e).accepted,false,k);
