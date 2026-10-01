@@ -1,3 +1,46 @@
+## P4.5 DEVICE FAIL — POST-BATTLE SECOND DUMMYDRIVER GENERATION EMPTIED ROSTER; P4.6 FIX READY (2026-10-01 SGT)
+
+P4.5 compact-ID end-to-end device test result:
+- Town remained alive with one process PID through Stage 1.
+- Party/Member Selection opened successfully; Alice was selected as slot1 and returned to Town successfully.
+- authenticated compact boot run1 completed attempts=954, starter=1, accepted=2, expectedAuthenticatedOwnedCount=2, localWriteFailures=0, exactOriginalSourceShape=true.
+- compact formation bridge translated the stale Alice formation value backendOwnedId/local68997 -> compact local2 before Party/battle consumption.
+- native owned readback proved Kirito master11001 local1 and Alice master524019 local2; no offline unowned characters.
+- actual battle native reader 0xDAC434 observed globalNativeCount=2.
+- AFTER battle, the game legitimately executed a SECOND original 954-row DummyDriver construction generation.
+- P4.5 run2 logged attempts=954, starter=0, accepted=0, skipped=954, forcedNull=952, expectedAuthenticatedOwnedCount=2, exactOriginalSourceShape=false.
+- about 0.8 seconds later GLThread crashed SIGSEGV fault addr 0x80.
+- therefore this P4.5 failure is NOT a return of the 68997 compact-ID bug; Party and battle were already operating on Alice local2.
+
+Root cause found in client/r5_kirito_only_dummy_bootstrap_pilot.js:
+- acceptedMasters was process-global.
+- run1 correctly inserted Kirito+Alice into acceptedMasters.
+- on the second post-battle 954-row generation, both authenticated masters were incorrectly treated as already accepted from the previous generation and filtered out.
+- the game then reached post-battle scene code with an empty second-generation native roster.
+
+P4.6 correction:
+- acceptedMasters is reset only at the original 0x12BEC44 loop-end boundary, after the completed generation is logged.
+- each legitimate DummyDriver/GameApi generation can therefore rebuild the same authenticated compact owner set independently.
+- compact mapping remains unchanged: Kirito local1, Alice local2, future owners local3..N.
+- formation bridge, all 21 character-vector synchronization readers, both formation collections and Scout/cached restore compact-ID architecture from P4.5 remain unchanged.
+- charged Scout remains OFF.
+
+Regression proof:
+- new test executes TWO complete authenticated 954-row generations in one process.
+- both generations must report attempts=954, starter=1, accepted=2, wantedMissing=0, localWriteFailures=0 and exactOriginalSourceShape=true.
+- this regression test passes.
+- new K1 source SHA256: 2dd7f867cc67b9de86215cbc9eaede5ff789607e4979bad80845289ddefd1603.
+- final P4.6 M8 raw agent SHA256: 2030e5e6fc9042c83e63155f4cfbee508efbf19583fa9f019f2f6e790bae1fcd.
+- loader workflow 36834852752 passed at runtime source head c01435a8f4f565d3ab5de9db7d9dee34a00d3a3b, artifact 11149155055.
+- repository head later advances only for historical K2 source-pin/test compatibility; P4.6 runtime agent bytes remain the above hash.
+
+Conversation handoff:
+- SAOMD-M8-R5-P4.6-PostBattle-GenerationFix.zip
+- ARM64-only update from exact installed P4.5 agent 51b45377354b209abbe8e836882725f28995ba15fa1704b769a84d4bdbba279a.
+- BASE classes2.dex remains f9d5798f9fa47a51ef18eed9cfa2116eb8bac5259bd02daec80067a44005a6c9 and is untouched.
+- next device acceptance is ONE reduced sequence: fresh Town -> Alice battle -> complete battle -> post-battle Town -> full close/restart -> open Party once and verify Alice remains slot1.
+- do not reopen Scout, enable charged draws, uninstall, Clear Data or retry an ambiguous install.
+
 ## P4.5 COMPACT-ID END-TO-END CANDIDATE READY — ONE CONSOLIDATED DEVICE TEST NEXT (2026-10-01 SGT)
 
 User explicitly requested that compact native IDs be made consistent for FUTURE owned characters across Town, Party, battle and battle-return BEFORE another device test. The separate P4.4-D1 Party-only tracer is therefore superseded and must NOT be installed first.
