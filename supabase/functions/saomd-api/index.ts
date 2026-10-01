@@ -212,9 +212,8 @@ Deno.serve(async req=>{
      from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
      where p.banner_id=${source.id} order by p.character_id`;
    let bundle;
-   try{bundle=defaultScoutCatalogFromRows(source,pool,{
-     drawsEnabled:gates[0].registered_live_draw_enabled===true
-   });}
+   try{bundle=defaultScoutCatalogFromRows(
+     gates[0],pool,scheduled.length?scheduled[0]:null);}
    catch{return fail(409,"Default Scout catalogue is incomplete");}
    const catalogDigest=await digest(JSON.stringify(bundle.canonical));
    const rollout=await sql`select enabled,max_count from saomd.registered_scout_rollout
@@ -342,9 +341,8 @@ Deno.serve(async req=>{
        where banner_id=${banner.id} order by character_id for share of p`;
      if(!pool.length)fail(409,"Banner pool is empty");
      let bundle;
-     try{bundle=defaultScoutCatalogFromRows(banner,pool,{
-       drawsEnabled:gates[0].registered_live_draw_enabled===true
-     });}
+     try{bundle=defaultScoutCatalogFromRows(
+       gates[0],pool,scheduled.length?scheduled[0]:null);}
      catch{return fail(409,"Scout catalogue no longer valid");}
      const current=await digest(JSON.stringify(bundle.canonical));
      if(current!==catalogDigest)fail(409,"Scout catalogue changed; reopen Scout before confirming");
