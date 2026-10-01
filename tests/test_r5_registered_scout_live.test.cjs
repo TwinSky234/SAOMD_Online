@@ -78,6 +78,12 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
   transportCalls.push({action:'verifyOriginalResult',key:plan.requestKey,scoutApi});
   return true;
  };
+ transport.deferNativeRecoveryUntilMemberSelection=(plan,proofEpoch)=>{
+  recoveryPlans.push(plan);
+  transportCalls.push({action:'deferNativeRecoveryUntilMemberSelection',
+   key:plan.requestKey,proofEpoch});
+  return true;
+ };
  if(asyncMode){
   transport.requestAsync=(action,data,done)=>{
    transportCalls.push({action:'async-'+action,detail:data});
@@ -181,7 +187,7 @@ test('real in-game default Scout loads via background Java worker and original G
  assert.equal(m.transportCalls.length,1);
 });
 
-test('P4.13 async single claims journal then runs original result event before any compact recovery',()=>{
+test('P4.14 async single runs original result event then defers compact recovery',()=>{
  const m=env({asyncMode:true,deliveryClaim:true});
  m.live.refreshAsync(m.api,()=>{});m.flush();
  const outcomes=[];
@@ -190,12 +196,12 @@ test('P4.13 async single claims journal then runs original result event before a
  assert.deepEqual(m.transportCalls.map(x=>x.action),['async-init','async-draw']);
  m.flush();
  assert.equal(m.nativeEvents.length,1,'original native result event is the first native delivery');
- assert.equal(m.recoveryPlans.length,0,'no pre-animation compact hydration');
- assert.equal(m.transportCalls.at(-1).action,'verifyOriginalResult');
+ assert.equal(m.recoveryPlans.length,1,'post-Scout recovery plan is retained for later Member Selection');
+ assert.equal(m.transportCalls.at(-1).action,'deferNativeRecoveryUntilMemberSelection');
  assert.equal(outcomes.length,1);assert.equal(outcomes[0].err,null);
  assert.equal(outcomes[0].p.expectedNativeCount,2);
  assert.equal(m.live.canDraw(555001),false);
- assert.equal(m.sent.at(-1).event,'scout-r513-async-original-result-verified-after-event');
+ assert.equal(m.sent.at(-1).event,'scout-r514-async-original-result-finished-recovery-deferred');
  assert.ok(m.sent.some(x=>x.event==='scout-r513-original-result-identities-preserved'&&
   x.noAnimationAlias===true));
 });
@@ -298,28 +304,29 @@ test('reopening Scout reflects changed server banner title/price/pool with zero 
  assert.equal(m.nativeEvents.length,0);
 });
 
-test('P4.13 in-game confirmed single routes through original result event first',()=>{
+test('P4.14 in-game confirmed single routes original result first then defers recovery',()=>{
  const m=env();m.live.refresh(m.api);
  const result=m.live.run(m.api,555001,1,2,0,0,0);
  assert.equal(result.expectedNativeCount,2);
  assert.deepEqual(JSON.parse(JSON.stringify(result.newMasterIds)),[12001]);
- assert.deepEqual(m.transportCalls.map(x=>x.action),['init','draw','verifyOriginalResult']);
+ assert.deepEqual(m.transportCalls.map(x=>x.action),
+  ['init','draw','deferNativeRecoveryUntilMemberSelection']);
  assert.equal(m.nativeEvents.length,1);
- assert.equal(m.recoveryPlans.length,0);
+ assert.equal(m.recoveryPlans.length,1);
  assert.equal(m.memory.get(1000+0x620),975);
  assert.equal(m.live.status().ready,false);
  assert.equal(m.live.status().nativePersistenceVerified,false);
- assert.equal(m.sent.at(-1).event,'scout-r513-original-result-verified-after-event');
+ assert.equal(m.sent.at(-1).event,'scout-r514-original-result-finished-recovery-deferred');
  assert.ok(!m.transportCalls.some(x=>x.action==='ack'));
 });
-test('one-time Java native delivery claim is persisted before original result event',()=>{
+test('one-time Java native delivery claim is persisted before original result event and deferred recovery',()=>{
  const m=env({deliveryClaim:true});
  m.live.refresh(m.api);
  m.live.run(m.api,555001,1,2,0,0,0);
  assert.deepEqual(m.transportCalls.map(x=>x.action),
-  ['init','draw','claimNativeDelivery','verifyOriginalResult']);
+  ['init','draw','claimNativeDelivery','deferNativeRecoveryUntilMemberSelection']);
  assert.equal(m.nativeEvents.length,1);
- assert.equal(m.recoveryPlans.length,0);
+ assert.equal(m.recoveryPlans.length,1);
 });
 test('already claimed in-game native event suppresses duplicate append and keeps reconciliation pending',()=>{
  const m=env({deliveryClaim:false});
@@ -360,7 +367,7 @@ test('forged native ID rejects prior to result event and never acknowledges',()=
 });
 
 
-test('P4.13 async and synchronous fresh draws verify the exact active Scout GameApi after original event',()=>{
+test('P4.14 async and synchronous fresh draws never require Scout GameApi header verification',()=>{
  for(const asyncMode of [false,true]){
   const m=env({asyncMode,deliveryClaim:true});
   if(asyncMode){
@@ -369,9 +376,10 @@ test('P4.13 async and synchronous fresh draws verify the exact active Scout Game
   }else{
    m.live.refresh(m.api);m.live.run(m.api,555001,1,2,0,0,0);
   }
-  const call=m.transportCalls.find(x=>x.action==='verifyOriginalResult');
-  assert.equal(call.scoutApi,m.api);
+  assert.equal(m.transportCalls.some(x=>x.action==='verifyOriginalResult'),false);
+  assert.equal(m.transportCalls.some(x=>x.action==='deferNativeRecoveryUntilMemberSelection'),true);
   assert.equal(m.nativeEvents.length,1);
   assert.equal(m.live.status().pendingPresentation,false);
+  assert.ok(m.sent.some(x=>x.event==='scout-r514-precharge-authenticated-proof-only'));
  }
 });
