@@ -49,7 +49,7 @@ def validate_frida_entrypoint(data: bytes, expected_basename: str = 'entry.js') 
         raise ValueError('unexpected trailing bytes or extra package')
     if executable is None or PurePosixPath(executable).name != expected_basename:
         raise ValueError('wrong executable entry selected by GumJS: ' + str(executable))
-    if (b'r5-k1-one-original-kirito-boot-source-pilot' not in entry_source or
+    if (b'r5-p43-authenticated-original-owned-boot' not in entry_source or
             b'rpc.exports' not in entry_source):
         raise ValueError('selected entry is not the SAOMD K1 application')
     return executable
