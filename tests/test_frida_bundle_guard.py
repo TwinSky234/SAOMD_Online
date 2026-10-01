@@ -1,7 +1,7 @@
 import unittest
 from tools.frida_bundle_guard import MAGIC, SEP, validate_frida_entrypoint
 
-APP = b"rpc.exports={}; // r5-k1-one-original-kirito-boot-source-pilot"
+APP = b"rpc.exports={}; // r5-p43-authenticated-original-owned-boot"
 
 
 def bundle(assets):
