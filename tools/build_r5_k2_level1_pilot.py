@@ -19,7 +19,7 @@ from pathlib import Path
 
 BASE_SHA="9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b"
 WORKING_K1_ARM_SHA="af6a24925b07c5b9f96c2b15cf68b87bddb06333576176c3015ca329762f5413"
-WORKING_K1_AGENT_SHA="9e249ea1d9de05f687241ee8d45e9d3212383b650e2fd6fbd5796ce9497f0a34"
+WORKING_K1_AGENT_SHA="91ccd660c27e89780e3fa53aa6b401c2e98c488cbb2ea2d96e19b5488bf335e0"
 ORIGINAL_GAME_SHA="71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952"
 CERT_SHA="1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
 BASE_NAME="split-00-aligned-debugSigned-aligned-debugSigned.apk"
@@ -49,7 +49,7 @@ def integrated_source(root: Path)->bytes:
     )
     data=result.stdout
     markers=(
-        b"r5-k1-one-original-kirito-boot-source-pilot",
+        b"r5-p43-authenticated-original-owned-boot",
         b"globalThis.SAOMDR5OriginalVerifierBridge=",
         b"function validateR5Snapshot(",
         b"function resolveK2SingleStarter(",
