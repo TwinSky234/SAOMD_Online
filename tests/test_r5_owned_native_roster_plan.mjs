@@ -35,7 +35,7 @@ test('reject unverified, duplicate, inconsistent, or unowned references',()=>{
  s=>{s.entries[0].authoritativeLevel=0},
  s=>{s.entries[1].authoritativeLevel=70.5},
  s=>{s.entries[0].masterId=33333},
- s=>{s.entries[1].backendOwnedId=1}
+ s=>{s.entries[1].backendOwnedId=0x80000000}
  ];
  for(const fn of mutate){const s=sample();fn(s);
   assert.throws(()=>planOwnedNativeRoster(s),/rejected/);}
