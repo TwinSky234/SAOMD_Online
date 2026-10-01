@@ -1,3 +1,20 @@
+## P4.8 FIRST READINESS — SERVER CATALOGUE 409 FOUND/FIXED (2026-10-01 SGT)
+
+Device readiness log SAOMD-P4.8-READINESS-20261001-211408.log:
+- process stayed alive;
+- authenticated original owned boot rebuilt exact 3/954 compact roster;
+- Scout hook entered and placeholder rendered;
+- first-open cache refresh started, but bounded wait missed and placeholder was retained.
+Supabase function logs at the exact 21:14:57 SGT window proved /v1/owned-profile HTTP200 but /v1/scout/catalog HTTP409 on Edge version19.
+Root cause: index.ts was still calling v2 defaultScoutCatalogFromRows with the old (resolved source, pool, {drawsEnabled}) signature. v2 requires (personal-client555 gate row, selected pool, scheduled source|null). Both preview and charged-draw digest reconstruction had the mismatch.
+Fix commit e1f618166edd24cc281803194771ee816e5a27eb updates both call sites and records scheduled_source_banner_id in digest-backed draw response.
+R5 Scout-first registered ownership core run 36867862203: SUCCESS.
+R5 M7 isolated loader run 36867862286: SUCCESS.
+Supabase saomd-api redeployed as production version20, ezbr_sha256 3f6b9c9ed28a38f984efc3fc01fc806bb3875cf6de96e99115595bca083c36d9.
+No APK change required; installed P4.8 remains valid.
+Global registered_live_draw_enabled remains FALSE. Registered rollout remains enabled max_count=11.
+Next: rerun the same non-charging P4.8 readiness collector after closing/restarting SAOMD; open Scout once, press neither button, verify live 1x+11x replaces placeholder, return Town, upload focused log.
+
 ## P4.8 DEVICE INSTALL PASS (2026-10-01 SGT)
 
 - Fix2 Prepare verified exact installed P4.6 ARM64 + compact BASE before install.
