@@ -220,6 +220,12 @@ function attachPilot(mod){
         exactOriginalSourceShape:valid
       };
       log('dummy-construction-loop-complete',lastComplete);
+      // acceptedMasters is scoped to ONE original 954-row constructor
+      // generation. The game legitimately executes this DummyDriver pass again
+      // for a new GameApi/scene after battle. Keeping prior masters here would
+      // filter every authenticated owner from the next generation and leave an
+      // empty native roster. Reset only after the original loop-end boundary.
+      acceptedMasters.clear();
       current={attempts:0,starter:0,accepted:0,skipped:0,alreadyMissing:0,
        forcedNull:0,wantedMissing:0,localWriteFailures:0};
     }
