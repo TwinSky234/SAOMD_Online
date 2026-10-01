@@ -107,9 +107,13 @@ globalThis.SAOMDR5BootOwnedProfileProvider=(()=>{
     throw Error('boot local identity collision');
    locals.add(row.localId);
   }
+  const frozenRows=Object.freeze(rows.map(Object.freeze));
+  const registry=globalThis.SAOMDR5CompactNativeRegistry;
+  if(registry&&typeof registry.publish==='function')
+   registry.publish(frozenRows,'authenticated-boot-cache');
   return Object.freeze({scope:PLAN,build:555,complete:true,
    compatibilityMode:'compact-native-local-id-v1',
-   entries:Object.freeze(rows.map(Object.freeze))});
+   entries:frozenRows});
  }
  function current(){
   if(cached)return cached;
