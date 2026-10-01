@@ -1,0 +1,32 @@
+name: P4.21 content-art pilot package
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - 'tools/Install-SAOMD-P4.21-Content-Art-Pilot.ps1'
+      - 'docs/P4_21_CONTENT_ART_PILOT.md'
+      - '.github/workflows/p421-content-art-pilot-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build flat pilot package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/SAOMD-P4.21-CONTENT-ART-PILOT
+          cp tools/Install-SAOMD-P4.21-Content-Art-Pilot.ps1 out/SAOMD-P4.21-CONTENT-ART-PILOT/
+          cp docs/P4_21_CONTENT_ART_PILOT.md out/SAOMD-P4.21-CONTENT-ART-PILOT/README-FIRST.md
+          (cd out && zip -r SAOMD-P4.21-CONTENT-ART-PILOT.zip SAOMD-P4.21-CONTENT-ART-PILOT)
+          sha256sum out/SAOMD-P4.21-CONTENT-ART-PILOT.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-P4.21-CONTENT-ART-PILOT-PACKAGE
+          path: out/SAOMD-P4.21-CONTENT-ART-PILOT.zip
+          if-no-files-found: error
