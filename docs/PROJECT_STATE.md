@@ -3680,3 +3680,49 @@ Source now logs fixed startup stage events through __android_log_write with cons
 Comparison against working helper Scout source 609c07dee3706051dda1f329d4add6b27910c49b confirms footer hook block is identical. Standalone M8 previously deferred ALL native menu hooks inside Java.perform; a delayed application-loader callback can miss initial Town footer creation. R1 attaches native Scout synchronously before that Java callback. Gateway readiness is tracked separately; transport authentication, original owned verifier/readback and disabled paid gate remain unchanged. This removes a demonstrated scheduling dependency, but actual cause on 5595 and successful unlock remain pending Android confirmation.
 
 Deferred-callback tests prove native hooks arm before Java, only once, retain lifecycle disposal, and fail closed on native failure. Gateway absence keeps entry hooks while status.armed=false; no network or draw request occurs at arm time. Relevant loader/native/transport/controller tests pass. Signed correction ARM64 SHA bbf67447648352b7328a904b2983efc91727f6d1f1778699f6a9c02ae484bb2b, certificate unchanged. Only boot script payload differs; game ELF, Gadget/config and manifest preserved. M8 BASE remains 4eac352ff5922128a8ba80c9c1a4b5550903a894da5fb7615f0da7e54bf98987. R1 installer is a NEW one-attempt ARM64-only update pinned to currently installed M8 ARM64 50dbbdbe04e181727bcdcb255bc2650b75458116ae5b560d421e015ffa2cc618; never reuse original M8 installer. No install occurred here. Paid gate remains false.
+
+
+## 2026-10-01 P4.3 battle-return crash proves backend ID is unsafe as native local ID
+
+Device evidence now narrows the remaining dynamic-owned Party failure:
+- corrected P4.3 original-boot construction successfully admits exactly two authenticated owners through the complete 954-row original DummyDriver path
+- Kirito remains master 11001 / native local 1
+- Alice master 524019 was still constructed with native local 68997 because P4.3 deliberately preserved the P4.2 legacy mapping
+- Alice survives Town, Member Selection, Party slot 1, fresh-process restart, battle load and actual attack
+- after battle completion / return transition, Android crashes on the GL thread with SIGSEGV fault 0x80
+- the 09:38:12 tombstone again contains r13=0x10D85, decimal 68997
+- the earlier 07:45:51 Alice Party crash had the same fault 0x80 and the same r13=0x10D85
+- therefore original constructor/bookkeeping was necessary but not sufficient: backend-owned ID 68997 itself is not a safe UserCharacter native local-owned ID
+
+Do NOT:
+- retry the Alice battle on the legacy 68997 mapping
+- open/test paid Scout during this migration
+- delete Alice ownership, Scout journal, app data or emulator data
+- raw-patch Party save bytes
+
+P4.4 compact native ID rule is now implemented across boot, cached restore, Scout reconciliation, native delivery and Android ACK validation:
+- Kirito native local ID = 1
+- non-starter owners sorted by immutable backend acquisition ID receive compact native locals 2..N
+- current Alice backend-owned ID 68997 therefore maps to native local ID 2
+- later append-only acquisitions map to 3, 4, 5, ... without copying backend IDs into UserCharacter+0x10
+- backend-owned IDs remain backend identity metadata only
+- existing owners must retain the same compact mapping across a draw or the draw reconciliation fails closed
+
+Exact compact-ID source head:
+- e378f115c1b22bb47d7611b6766d25685056b53d
+- R5 M7 isolated loader run 36803359479: PASS
+- Scout-first registered ownership core run 36803359416: PASS
+- Backend/converter run 36803359412: PASS
+
+Built but NOT YET INSTALLABLE pending local Party migration:
+- raw P4.4 ARM64 agent SHA256: b844f699477c37fe72717cd5857b51cd1f7952d96eecd647b26fc171aa9d38ea
+- compact-ID gateway classes2.dex SHA256: f9d5798f9fa47a51ef18eed9cfa2116eb8bac5259bd02daec80067a44005a6c9
+
+Required device migration before P4.4 installation:
+1. under the CURRENT P4.3 build, change Party slot 1 from Alice back to original Kirito exactly once using the normal game UI
+2. remain in Town and prove no native crash
+3. fully close/relaunch and visually prove Kirito remains slot 1
+4. only after those two proofs may P4.4 BASE+ARM64 be prepared/installed
+5. first P4.4 proof must show Alice native local ID 2 before Party testing
+6. then retest Alice Party -> restart -> battle load -> attack -> battle COMPLETE -> return Town, with capture continuing through the return transition
+7. charged Scout remains globally OFF until the full battle-return sequence passes
