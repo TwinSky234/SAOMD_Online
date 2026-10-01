@@ -52,6 +52,22 @@ The prior Alice battle capture observed original character-vector caller 0xDAC43
 
 This establishes a direct formation source on the previously observed battle route. The bridge therefore covers a native boundary used by actual battle runtime, not only a Party UI candidate.
 
+## All character-vector consumers
+
+The owned native hydrator now synchronizes at **all 21** direct original
+GameApi+0xE0 character-vector BL callers from the pinned ELF, not only the
+earlier three UI/bootstrap callers.
+
+The exact list includes the device-observed battle caller 0xDAC434. Before
+each original caller consumes the returned vector, authenticated ownership is
+checked and any missing legitimately owned UserCharacter is constructed with
+its canonical compact local ID. Per-vector/epoch readback caching prevents
+repeat mutation after the vector has been verified.
+
+This closes the same-process future-acquisition gap: a newly Scout-owned
+character can be first encountered by battle or another native reader without
+requiring Member Selection to be opened first.
+
 ## Runtime architecture
 
 ### Canonical registry
