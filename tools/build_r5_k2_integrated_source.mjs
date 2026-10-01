@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const K1_HASH='9e249ea1d9de05f687241ee8d45e9d3212383b650e2fd6fbd5796ce9497f0a34';
+const K1_HASH='91ccd660c27e89780e3fa53aa6b401c2e98c488cbb2ea2d96e19b5488bf335e0';
 const COMPONENTS=Object.freeze([
   'client/r5_authenticated_snapshot_contract.mjs',
   'client/r5_original_v05a_bridge_source.js',
@@ -31,7 +31,7 @@ export function buildK2Source(){
   let [validator,bridge,k1,gate,k2]=COMPONENTS.map(checkedContent);
   if(!validator.includes('export function validateR5Snapshot(')||
      !bridge.includes('globalThis.SAOMDR5OriginalVerifierBridge=')||
-     !k1.includes("const VERSION='r5-k1-one-original-kirito-boot-source-pilot'")||
+     !k1.includes("const VERSION='r5-p43-authenticated-original-owned-boot'")||
      !gate.includes('export function resolveK2SingleStarter(')||
      !k2.includes('globalThis.SAOMDR5K2StarterLevel='))
     throw Error('K2 original verifier/bootstrap/source contract drifted');
