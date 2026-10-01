@@ -17,12 +17,11 @@
  * chain and independently validate their own original native readback.
  * This source does NOT yet hook Party/Favourite confirmations or enable the
  * actual Scout UI; it does not remove objects and is not Android-accepted.
- * Calls are restricted to three original, independently BL-pinned getter
- * callers after original v0.5a verification AND exact completed K1 bootstrap:
- * earliest original Kirito-level query 0xe91590, original roster reader
- * 0x11b4c40, and observed Member Selection 0x11ac684. The first two
- * were already logged on real Android K1 ahead of Member Selection.
- * This does not imply a proven all-screen Android UI integration.
+ * Sync is allowed at all 21 direct original build555 GameApi+0xE0
+ * character-vector callers, each independently verified as a BL to 0xDDA7F0.
+ * This includes the device-observed battle caller 0xDAC434 and Member
+ * Selection 0x11AC684. Native mutation remains gated by authenticated
+ * ownership, exact boot proof and full post-construction readback.
  */
 'use strict';
 globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
