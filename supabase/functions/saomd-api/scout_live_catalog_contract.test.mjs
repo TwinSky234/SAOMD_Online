@@ -48,12 +48,13 @@ test('catalogue digest is deterministic over pool ordering but changes after Sup
 test('scheduled normal banner projects into fixed client slot with independent 11x price and original art',()=>{
  const scheduled={
   id:'historical-start-dash-20011-v1',active:true,provenance:'historical_verified',
-  name:'Start Dash Scout',cost:25,registered_live_draw_enabled:false,
+  name:'Start Dash Scout',historical_source_id:20011,cost:25,registered_live_draw_enabled:false,
   step_rules:null,historical_art_file:'20011_scout_top.png',
   starts_at:'2026-10-01T00:00:00Z',ends_at:'2026-10-08T00:00:00Z',
   draw_options:{revision:3,options:[{count:1,cost:25},{count:11,cost:250}]}
  };
- const b=defaultScoutCatalogFromRows(scheduled,entries(),{drawsEnabled:true});
+ const b=defaultScoutCatalogFromRows(
+  banner({registered_live_draw_enabled:true}),entries(),scheduled);
  const out=composeLiveScoutCatalog(b,sha(b.canonical));
  assert.equal(out.defaultBannerId,DEFAULT_ID);
  assert.equal(out.scheduledSourceBannerId,scheduled.id);
@@ -62,18 +63,18 @@ test('scheduled normal banner projects into fixed client slot with independent 1
  assert.deepEqual(out.banners[0].prices,[{count:1,cost:25},{count:11,cost:250}]);
  assert.deepEqual(out.banners[0].art,{kind:'scheduled-original',key:'20011_scout_top.png'});
  assert.equal(out.drawsEnabled,true);
- assert.equal(b.canonical.sourceBannerId,scheduled.id);
+ assert.equal(b.canonical.selectedSourceBannerId,scheduled.id);
 });
 test('catalogue fails closed for duplicate/invalid master, absent banner or price overflow',()=>{
  const failures=[
   ()=>defaultScoutCatalogFromRows(banner({active:false}),entries()),
   ()=>defaultScoutCatalogFromRows(banner({provenance:'historical_verified'}),entries()),
-  ()=>defaultScoutCatalogFromRows({
+  ()=>defaultScoutCatalogFromRows(banner(),entries(),{
     id:'bad-scheduled',active:true,provenance:'historical_verified',name:'Bad',
-    cost:25,step_rules:null,historical_art_file:'../bad.png',
+    historical_source_id:20011,cost:25,step_rules:null,historical_art_file:'../bad.png',
     starts_at:'2026-10-01T00:00:00Z',ends_at:'2026-10-02T00:00:00Z',
     draw_options:{revision:1,options:[{count:1,cost:25},{count:11,cost:250}]}
-   },entries(),{drawsEnabled:true}),
+   }),
   ()=>defaultScoutCatalogFromRows(banner({step_rules:{revision:1}}),entries()),
   ()=>defaultScoutCatalogFromRows(banner({cost:2147483647}),entries()),
   ()=>defaultScoutCatalogFromRows(banner(),[]),
