@@ -36,7 +36,13 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   allocateNothrow:0x96eb50,nothrowGOT:0x2487900,
   protectedSet:0xc6f510,hydrate:0xc70dd4,push:0xc83084
  });
- const SYNC_CALLERS=Object.freeze([0xe91590,0x11b4c40,0x11ac684]);
+ const SYNC_CALLERS=Object.freeze([
+  0x00b5853c,0x00b59460,0x00cb0154,0x00da8cc4,0x00dac434,
+  0x00e90df0,0x00e90fa0,0x00e91590,
+  0x011218c0,0x0112c7dc,0x011a7f04,0x011a91fc,0x011aa35c,
+  0x011ac684,0x011b4c40,0x011b8d88,0x011b8e70,0x011b9d94,
+  0x013b709c,0x013b8930,0x013ba120
+ ]);
  const PIN=Object.freeze([
   [0xe91590,0x97fd2498],[0x11b4c40,0x97f096ec],
   [0x11ac684,0x97f0b85b], // ORIGINAL direct BL 0x11ac684 -> 0xdda7f0
@@ -98,9 +104,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     throw Error('original Scout creation opcode drift 0x'+rva.toString(16));
   }
   const calls=[
-   [RV.memberGetterCall,RV.getter],
-   [RV.initialKiritoGetterCall,RV.getter],
-   [RV.firstRosterRendererGetterCall,RV.getter],
+   ...SYNC_CALLERS.map(site=>[site,RV.getter]),
    [0xe24f58,RV.allocateNothrow],[0xe24f68,RV.constructor],
    [0xe25044,RV.push],[0xe250d8,RV.protectedSet],
    [0xe250e4,RV.hydrate]
