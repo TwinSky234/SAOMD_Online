@@ -205,14 +205,16 @@ test('P4.14 async single runs original result event then defers compact recovery
  assert.ok(m.sent.some(x=>x.event==='scout-r513-original-result-identities-preserved'&&
   x.noAnimationAlias===true));
 });
-test('P4.13 fresh draw does not arm a second post-ACK presentation',()=>{
+test('P4.14 recovery ACK clears pending controller state without replaying original event',()=>{
  const m=env({asyncMode:true,deliveryClaim:true});
  m.live.refreshAsync(m.api,()=>{});m.flush();
  m.live.runAsync(m.api,555001,1,2,0,0,0,()=>{});m.flush();
  assert.equal(m.live.status().pendingPresentation,false);
  assert.equal(m.nativeEvents.length,1);
- assert.equal(m.present('scout_ABC12345678'),false);
+ assert.equal(m.present('scout_ABC12345678'),true);
  assert.equal(m.nativeEvents.length,1,'durable ACK path cannot replay the original event');
+ assert.equal(m.live.status().pendingRequestKey,null);
+ assert.equal(m.sent.at(-1).event,'scout-r514-postscene-recovery-ack-observed');
 });
 test('verified native owned vector schedules ONE background Java ACK then clears pending Scout journal state',()=>{
  const m=env({asyncMode:true,deliveryClaim:true});
