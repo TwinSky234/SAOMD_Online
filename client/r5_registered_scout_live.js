@@ -26,6 +26,7 @@ globalThis.SAOMDScoutLive=(()=>{
   const art=globalThis.SAOMDScoutArtFix?SAOMDScoutArtFix.install(base):null;
   let ready=false,busy=false,preview=null,lastPrepared=null,disposed=false;
   let nativePersistenceVerified=false,ackInFlight=false,ackAttempted=false;
+  let pendingPresentation=null,presentationAttempted=false;
   const wallets=new Set([0xb1a974,0x117bb1c,0x117c9f0,0xcfe1bc,
    0xfe54bc,0x1137ee4,0x113b818]);
   function call(action,data={}){
@@ -49,7 +50,9 @@ globalThis.SAOMDScoutLive=(()=>{
       !Array.isArray(result.bannerEntries)||result.bannerEntries.length!==1||
       !valid(result.registeredOwnedCount,1,4096)||
       !valid(result.availableMasterCount,1,4096)||
-      !valid(result.balance))
+      !valid(result.balance)||!valid(result.pilotMaxCount,0,11)||
+      (result.drawsEnabled===true?![1,11].includes(result.pilotMaxCount):
+       result.pilotMaxCount!==0))
     throw Error('Registered Scout readonly preview failed');
    const first=result.bannerEntries[0];
    if(!first||first.backendBannerId!==BANNER||
@@ -58,12 +61,15 @@ globalThis.SAOMDScoutLive=(()=>{
       typeof first.name!=='string'||!first.name||
       first.name.length>96||typeof first.description!=='string'||
       first.description.length>255||
-      !first.art||first.art.kind!=='bundled-default'||
-      first.art.key!=='dream_stage_default.jpg'||
+      !first.art||
+      !((first.art.kind==='bundled-default'&&first.art.key==='dream_stage_default.jpg')||
+        (first.art.kind==='scheduled-original'&&
+         typeof first.art.key==='string'&&
+         /^[A-Za-z0-9_.-]+\.png$/.test(first.art.key)))||
       !Array.isArray(first.prices)||first.prices.length!==2||
       first.prices[0].count!==1||first.prices[1].count!==11||
       !valid(first.prices[0].cost,1,195225786)||
-      first.prices[1].cost!==first.prices[0].cost*11||
+      !valid(first.prices[1].cost,1,2147483647)||
       result.singleCost!==first.prices[0].cost||
       result.elevenCost!==first.prices[1].cost)
     throw Error('Invalid dynamic default Scout description/prices');
@@ -71,7 +77,7 @@ globalThis.SAOMDScoutLive=(()=>{
    // Draw authorization needs existing original signed-BASE account verifier;
    // default banner can still be presented read-only while it is unavailable.
    ready=result.originalV05aDrawReady!==false&&
-     result.drawsEnabled!==false;
+     result.drawsEnabled===true&&result.pilotMaxCount>=1;
    send({event:'scout-r5-registered-ready',bannerId:BANNER,
     serverOwnedCount:result.registeredOwnedCount,
     originalMasterPoolCount:result.availableMasterCount,
@@ -80,6 +86,8 @@ globalThis.SAOMDScoutLive=(()=>{
     readyForRealDraw:ready,defaultFirst:true,
     catalogDigest:result.catalogDigest,
     quotedSingleCost:result.singleCost,quotedElevenCost:result.elevenCost,
+    pilotMaxCount:result.pilotMaxCount,
+    scheduledSourceBannerId:result.scheduledSourceBannerId||null,
     offlineRosterMerged:false,chargedDrawsSubmitted:0});
    return result;
   }
@@ -132,12 +140,41 @@ globalThis.SAOMDScoutLive=(()=>{
     nativeEvent(ptr(0),longString,result,1,0,message,0);
    }finally{owner.dispose();}
   }
+  function armPresentation(api,plan,countType){
+   pendingPresentation=Object.freeze({api,plan,countType});
+   presentationAttempted=false;
+  }
+  function presentAfterAck(requestKey,source){
+   const p=pendingPresentation;
+   if(!p||presentationAttempted||!p.plan||
+      p.plan.requestKey!==requestKey)return false;
+   presentationAttempted=true;
+   try{
+    if(art)art.begin(p.plan.items.map(i=>i.master_data_id));
+    send({event:'scout-r5-post-ack-result-animation-enter',
+     requestKey,source,count:p.plan.items.length,
+     ownershipAlreadyHydrated:true,journalAlreadyAcknowledged:true});
+    nativeResultEvent(p.api,p.plan.items,p.plan.balance,p.countType);
+    send({event:'scout-r5-post-ack-result-animation-return',
+     requestKey,source,count:p.plan.items.length,
+     ownershipAlreadyHydrated:true});
+    pendingPresentation=null;
+    return true;
+   }catch(_){
+    send({event:'scout-r5-post-ack-result-animation-failed',
+     requestKey,source,acquisitionRemainsDurable:true,noAutomaticReplay:true});
+    pendingPresentation=null;
+    return false;
+   }
+  }
   function run(api,banner,countType,route,step,other,numbersCount){
    if(busy)throw Error('Another confirmed Scout is awaiting native result');
    if(!ready||banner!==CLIENT_BANNER||![1,2].includes(countType)||
       route!==2||step!==0||other!==0||numbersCount!==0)
     throw Error('Unsupported/locked original registered character Scout action');
    const count=countType===1?1:11;
+   if(!preview||count>preview.pilotMaxCount)
+    throw Error('Requested Scout count exceeds current server rollout');
    busy=true;
    let plan=null,drawRequested=false;
    try{
@@ -177,6 +214,7 @@ globalThis.SAOMDScoutLive=(()=>{
      }
     }
     balance(api,plan.balance);
+    armPresentation(api,plan,countType);
     if(typeof transport.beginNativeRecovery!=='function'||
        typeof transport.status!=='function'||
        transport.status().authenticatedOwnedProofEpoch<=0)
@@ -205,6 +243,8 @@ globalThis.SAOMDScoutLive=(()=>{
       other!==0||numbersCount!==0)
     throw Error('Default Scout is not safely ready for a charged native draw');
    const count=countType===1?1:11,quoted=preview;
+   if(count>quoted.pilotMaxCount)
+    throw Error('Requested Scout count exceeds current server rollout');
    busy=true;
    try{
     return transport.requestAsync('draw',{
@@ -242,6 +282,7 @@ globalThis.SAOMDScoutLive=(()=>{
        return;
       }
       balance(api,plan.balance);
+      armPresentation(api,plan,countType);
       if(typeof transport.beginNativeRecovery!=='function'||
          typeof transport.status!=='function'||
          transport.status().authenticatedOwnedProofEpoch<=0)
@@ -301,6 +342,7 @@ globalThis.SAOMDScoutLive=(()=>{
       if(!err&&acknowledged===true&&lastPrepared&&
          lastPrepared.requestKey===expectedKey){
        nativePersistenceVerified=true;
+       presentAfterAck(expectedKey,'background-native-readback-ack');
        lastPrepared=null;
        send({event:'scout-r5-native-owned-readback-acknowledged',
         requestKey:expectedKey,journalCleared:true,
@@ -325,6 +367,14 @@ globalThis.SAOMDScoutLive=(()=>{
      globalThis.SAOMDR5ScoutNativeReadbackConsumer!==nativeReadbackConsumer)
    throw Error('Another registered Scout native readback consumer is active');
   globalThis.SAOMDR5ScoutNativeReadbackConsumer=nativeReadbackConsumer;
+  const presentationConsumer=payload=>{
+   if(!payload||typeof payload.requestKey!=='string')return false;
+   return presentAfterAck(payload.requestKey,payload.source||'transport-recovery-ack');
+  };
+  if(globalThis.SAOMDR5ScoutPresentationConsumer&&
+     globalThis.SAOMDR5ScoutPresentationConsumer!==presentationConsumer)
+   throw Error('Another registered Scout presentation consumer is active');
+  globalThis.SAOMDR5ScoutPresentationConsumer=presentationConsumer;
 
   return Object.freeze({
    refresh,refreshAsync,run,runAsync,
@@ -336,7 +386,10 @@ globalThis.SAOMDScoutLive=(()=>{
     return preview.bannerEntries.map(entry=>({
      info:{id:entry.clientId,type:2,name:entry.name,
       description:entry.description,button_image_path:'',
-      opened_at:0,closed_at:2147483647,step:0,step_type:[],label_image:[]},
+      opened_at:0,closed_at:2147483647,step:0,step_type:[],label_image:[],
+      preview_image_path:entry.art.kind==='scheduled-original'?
+       '/sdcard/Android/data/com.bandainamcoent.saomdeu/files/banner-preview/'+entry.art.key:
+       (globalThis.SAOMDDreamStageImage||'')},
      item:[],price_list:entry.prices.map(option=>({
       consume_type:1,consume_master_item_id:0,remain_limit_count:0,
       count_type:option.count===1?1:2,price:option.cost,bonus_item_id:0
@@ -350,11 +403,15 @@ globalThis.SAOMDScoutLive=(()=>{
    },
    status(){return {ready,busy,registeredMode:true,
     pendingRequestKey:lastPrepared?lastPrepared.requestKey:null,
-    nativePersistenceVerified,ackInFlight,ackAttempted};},
+    nativePersistenceVerified,ackInFlight,ackAttempted,
+    presentationAttempted,pendingPresentation:!!pendingPresentation};},
    dispose(){
     disposed=true;ready=false;preview=null;
     if(globalThis.SAOMDR5ScoutNativeReadbackConsumer===nativeReadbackConsumer)
      globalThis.SAOMDR5ScoutNativeReadbackConsumer=null;
+    if(globalThis.SAOMDR5ScoutPresentationConsumer===presentationConsumer)
+     globalThis.SAOMDR5ScoutPresentationConsumer=null;
+    pendingPresentation=null;
     if(art)art.dispose();
    }
   });
