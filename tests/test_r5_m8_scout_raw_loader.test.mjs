@@ -136,8 +136,12 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("scout-r513-original-result-event-enter"));
  assert.ok(source.includes("scout-r513-async-original-result-event-enter"));
  assert.ok(source.includes("scout-r513-original-result-identities-preserved"));
- assert.ok(source.includes("verifyOriginalResult"));
- assert.ok(source.includes("verifyOriginalScoutResult"));
+ assert.ok(source.includes("scout-r514-original-result-finished-recovery-deferred"));
+ assert.ok(source.includes("scout-r514-async-original-result-finished-recovery-deferred"));
+ assert.ok(source.includes("deferNativeRecoveryUntilMemberSelection"));
+ assert.ok(source.includes("SAOMDR5ScoutDeferredRecoveryProvider"));
+ assert.ok(source.includes("siteRva!==0x11ac684"));
+ assert.ok(source.includes("scoutGameApiHeaderRequired:false"));
  assert.ok(source.includes("compactHydrationBeforeEvent:false"));
  assert.ok(!source.includes("scout-r5-native-animation-suppressed-recovery-hydration"));
  assert.ok(!source.includes("scout-r5-async-native-animation-suppressed-recovery-hydration"));
