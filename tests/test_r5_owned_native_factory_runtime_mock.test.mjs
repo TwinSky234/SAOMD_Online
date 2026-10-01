@@ -203,7 +203,7 @@ test('P4.2 cached authenticated profile restores owned roster on a later fresh p
  assert.equal(m.addon.status().cachedOwnedRestoreReady,true);
  m.visitOriginalGetter(0xe91590);
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,70],[9,12001,7]]);
+  [[1,11001,70],[2,12001,7]]);
  assert.ok(m.events.some(e=>e.event==='cached-owned-restore-plan-ready'));
  assert.ok(m.events.some(e=>e.event==='cached-owned-restore-native-readback-pass'));
 });
@@ -216,14 +216,14 @@ test('P4.2 pending Scout recovery hydrates owned roster without Frida snapshot p
   beforeOwnedCount:1,expectedNativeCount:2,newMasterIds:[12001],
   expectedNativeRows:[
    {masterId:11001,localId:1,expectedBackendLevel:1,starterNativeLevelExempt:true},
-   {masterId:12001,localId:9,expectedBackendLevel:7,starterNativeLevelExempt:false}
+   {masterId:12001,localId:2,expectedBackendLevel:7,starterNativeLevelExempt:false}
   ],items:[],balance:75,nativeHydrationProven:false,chargeAcknowledged:false
  };
  assert.equal(m.addon.publishScoutRecovery(plan),true);
  assert.equal(m.addon.status().recoveryPlanReady,true);
  m.visitOriginalGetter(0x11b4c40);
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,70],[9,12001,7]]);
+  [[1,11001,70],[2,12001,7]]);
  assert.ok(m.events.some(e=>e.event==='scout-recovery-plan-ready'));
  assert.ok(m.events.some(e=>e.event==='scout-recovery-native-readback-offered'));
  assert.equal(m.readbacks.at(-1).nativeOwnedCount,2);
@@ -235,9 +235,9 @@ test('late Scout receipt gets freshly scanned cached roster without repeating na
  m.bridge.publish(profile());m.visitMemberSelection();
  assert.equal(offers.length,1);
  const writes=m.writes,created=m.addon.status().nativeCreated;
- ready=true;m.setNativeLevel(9,8);m.visitMemberSelection();
+ ready=true;m.setNativeLevel(2,8);m.visitMemberSelection();
  assert.equal(offers.length,2);
- assert.equal(offers[1].nativeRows.find(x=>x.localId===9).protectedNativeLevel,8);
+ assert.equal(offers[1].nativeRows.find(x=>x.localId===2).protectedNativeLevel,8);
  assert.equal(m.writes,writes);
  assert.equal(m.addon.status().nativeCreated,created);
  m.visitMemberSelection();assert.equal(offers.length,2);
@@ -258,7 +258,7 @@ test('native mock: preserve playable native Kirito70, construct real original Sc
  assert.equal(m.addon.status().nativeFactoryPinned,true);
  assert.equal(m.addon.status().completedCount,2);
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,70],[9,12001,7]]);
+  [[1,11001,70],[2,12001,7]]);
  assert.notEqual(m.roster()[0].vtable,m.roster()[1].vtable,
   'original DummyDriver starter and original Scout class differ');
  assert.ok(m.events.some(e=>e.event==='complete-native-owned-roster-readback-pass'&&
@@ -271,14 +271,14 @@ test('native mock: preserve playable native Kirito70, construct real original Sc
  assert.equal(m.readbacks[0].nativeOwnedCount,2);
  assert.deepEqual(JSON.parse(JSON.stringify(m.readbacks[0].nativeRows)),[
   {masterId:11001,localId:1,protectedNativeLevel:70},
-  {masterId:12001,localId:9,protectedNativeLevel:7}
+  {masterId:12001,localId:2,protectedNativeLevel:7}
  ]);
 });
 test('native mock: one subsequent authenticated acquisition appended without resurrecting offline roster',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
  m.bridge.publish(profile(true));m.visitMemberSelection();
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,70],[9,12001,7],[10,13001,12]]);
+  [[1,11001,70],[2,12001,7],[3,13001,12]]);
  assert.equal(m.addon.status().completedCount,3);
 });
 test('native mock: native starter level changes remain independent of backend Level1',()=>{
@@ -304,7 +304,7 @@ test('native mock: earliest actual original getter can append acquired owners wi
  m.visitOriginalGetter(0xe91590);
  assert.equal(m.addon.status().lastSyncCaller,'0xe91590');
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,70],[9,12001,7]]);
+  [[1,11001,70],[2,12001,7]]);
  const prior=m.writes;
  m.visitOriginalGetter(0x11b4c40);
  m.visitMemberSelection();
@@ -325,21 +325,21 @@ test('native mock: second K1 bootstrap gets independent verified ownership and p
  const m=model(),s=profile();
  m.bridge.publish(s);m.visitOriginalGetter(0xe91590);
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,70],[9,12001,7]]);
+  [[1,11001,70],[2,12001,7]]);
  const writesBefore=m.writes;
  const secondHeader=m.simulateSecondOriginalDummyDriverPass();
  assert.deepEqual(m.roster(secondHeader).map(r=>[r.localId,r.masterId,r.level]),
   [[1,11001,70]]);
  m.visitOriginalGetter(0xe91590,secondHeader);
  assert.deepEqual(m.roster(secondHeader).map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,70],[9,12001,7]]);
+  [[1,11001,70],[2,12001,7]]);
  assert.equal(m.addon.status().verifiedNativeVectorCount,2);
  const writesAfter=m.writes;
  assert.ok(writesAfter>writesBefore);
  m.visitOriginalGetter(0x11ac684,secondHeader);
  assert.equal(m.writes,writesAfter,'same verified K1 generation must not inject twice');
  assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId,r.level]),
-  [[1,11001,70],[9,12001,7]],'first GameApi remains intact');
+  [[1,11001,70],[2,12001,7]],'first GameApi remains intact');
 });
 test('native mock: already progressed Kirito in older GameApi is never mistaken for a new K1 bootstrap',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
@@ -353,7 +353,7 @@ test('native mock: already progressed Kirito in older GameApi is never mistaken 
 
 test('native mock: preserve acquired original native gameplay Level even if backend level lags',()=>{
  const m=model();m.bridge.publish(profile());m.visitMemberSelection();
- m.setNativeLevel(9,8);
+ m.setNativeLevel(2,8);
  const oldWrites=m.writes;
  const stale={...profile(),formationRevision:6};
  m.bridge.publish(stale);m.visitMemberSelection();
