@@ -134,6 +134,14 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
  const live=context.SAOMDScoutLive.create(new P(0),null,transport),api=new P(1000);
  return {live,api,memory,sent,transportCalls,nativeEvents,arts,recoveryPlans,
   flush(){const task=queue.shift();assert.ok(task,'expected queued original GL completion');task();},
+  rearmPresentation(plan){
+   return context.SAOMDR5ScoutRecoveryPresentationArm(plan);
+  },
+  present(key){
+   return context.SAOMDR5ScoutPresentationConsumer({
+    requestKey:key,source:'test-durable-ack'
+   });
+  },
   nativeReadback(rows=[
    {masterId:11001,localId:1,protectedNativeLevel:70},
    {masterId:12001,localId:2,protectedNativeLevel:70}
@@ -184,6 +192,20 @@ test('native single draw submits on worker, claims journal, then uses crash-safe
  assert.equal(m.live.canDraw(555001),false);
  assert.equal(m.sent.at(-1).event,'scout-r53-async-crash-safe-native-hydration-started');
  assert.equal(m.sent.at(-1).nativeResultAnimationInvoked,false);
+});
+test('same-process recovery can rearm the still-unpresented result without invoking animation early',()=>{
+ const m=env({asyncMode:true,deliveryClaim:true});
+ m.live.refreshAsync(m.api,()=>{});m.flush();
+ m.live.runAsync(m.api,555001,1,2,0,0,0,()=>{});m.flush();
+ const plan=m.recoveryPlans[0];
+ assert.ok(plan);
+ assert.equal(m.live.status().pendingPresentation,true);
+ assert.equal(m.nativeEvents.length,0);
+ assert.equal(m.rearmPresentation(plan),true);
+ assert.equal(m.nativeEvents.length,0,'rearm alone must not call native result event');
+ assert.equal(m.present(plan.requestKey),true);
+ assert.equal(m.nativeEvents.length,1);
+ assert.equal(m.sent.at(-1).event,'scout-r5-post-ack-result-animation-return');
 });
 test('verified native owned vector schedules ONE background Java ACK then clears pending Scout journal state',()=>{
  const m=env({asyncMode:true,deliveryClaim:true});
