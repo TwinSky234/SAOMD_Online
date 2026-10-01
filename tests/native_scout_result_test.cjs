@@ -80,3 +80,16 @@ test('invalid identities, integer ranges and flags fail before allocation', () =
   assert.throws(() => adapter.parse([]));
   assert.equal(s.allocations.size, 0); assert.equal(s.destroyed(), 0);
 });
+
+test('presentation alias changes only animation-facing user_data_id and retains real result id', () => {
+  const s = setup(), adapter = s.api.create(s.base, s.codec);
+  const owner = adapter.parsePresentation([fixture()], 1);
+  const row = owner.snapshot()[0];
+  assert.equal(row.user_data_id, 1);
+  assert.equal(row.id, 555);
+  assert.equal(row.master_data_id, 123);
+  assert.equal(row.master_character_id, 123);
+  assert.equal(row.is_new, true);
+  owner.dispose();
+  assert.equal(s.destroyed(), 1);
+});

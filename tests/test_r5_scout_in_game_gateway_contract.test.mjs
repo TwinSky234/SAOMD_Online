@@ -185,3 +185,28 @@ test('no catalogue response or draw result can silently introduce server-side ex
  assert.equal(native.nativeDrawDeliveryAcknowledged,false);
  assert.equal(JSON.stringify(native).includes('Bearer '),false);
 });
+
+test('multi-banner preview exposes all scheduled entries and reconciles selected digest',()=>{
+ const raw=preview();
+ const D2='b'.repeat(64);
+ raw.catalog.catalogDigest='f'.repeat(64);
+ raw.catalog.banners[0].catalogDigest=D;
+ raw.catalog.banners[0].pool=raw.catalog.pool.map(x=>({...x}));
+ raw.catalog.banners.push({
+  clientId:720011,backendBannerId:'personal-client555',displayOrder:1,
+  isDefault:false,mode:'normal',name:'Start Dash Scout',drawsEnabled:true,
+  description:'Scheduled character Scout',
+  art:{kind:'scheduled-original',key:'20011_scout_top.png'},
+  scheduledSourceBannerId:'historical-start-dash-20011-v1',
+  scheduledSourceTargetId:20011,catalogDigest:D2,
+  prices:[{count:1,cost:25},{count:11,cost:250}],
+  poolCount:1,totalWeight:1,pool:[{characterId:12001,weight:1,rarity:4}]
+ });
+ const quote=validateInGameScoutPreview(raw,ORIGINAL);
+ assert.equal(quote.bannerEntries.length,2);
+ assert.equal(quote.quotes[1].clientId,720011);
+ assert.equal(quote.quotes[1].catalogDigest,D2);
+ const result=reconcileInGameScoutDraw(gateway({digest:D2}),1,quote,ORIGINAL);
+ assert.equal(result.presentationClientId,720011);
+ assert.equal(result.catalogDigest,D2);
+});

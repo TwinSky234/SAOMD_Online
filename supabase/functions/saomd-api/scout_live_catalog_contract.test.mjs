@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {DEFAULT_ID,DEFAULT_CLIENT_ID,defaultScoutCatalogFromRows,
- composeLiveScoutCatalog} from './scout_live_catalog_contract.mjs';
+ scheduledScoutCatalogFromRows,composeLiveScoutCatalog,composeLiveScoutMenu}
+ from './scout_live_catalog_contract.mjs';
 const banner=(values={})=>({id:DEFAULT_ID,active:true,provenance:'personal',
  name:'Default Character Scout',cost:25,registered_live_draw_enabled:false,
  draw_options:null,step_rules:null,...values});
@@ -85,4 +86,26 @@ test('catalogue fails closed for duplicate/invalid master, absent banner or pric
  for(const make of failures)assert.throws(make,/Invalid default Scout catalogue/);
  assert.throws(()=>composeLiveScoutCatalog(defaultScoutCatalogFromRows(banner(),entries()),'bad'),
   /Invalid default Scout catalogue/);
+});
+
+test('live menu keeps Dream Stage first and exposes every supplied scheduled normal banner',()=>{
+ const gate=banner({registered_live_draw_enabled:true});
+ const scheduled=(id,name)=>({
+  id:'historical-'+id+'-v1',active:true,provenance:'historical_verified',
+  name,historical_source_id:id,cost:25,registered_live_draw_enabled:false,
+  step_rules:null,historical_art_file:id+'_scout_top.png',
+  starts_at:'2026-10-01T00:00:00Z',ends_at:'2026-10-08T00:00:00Z',
+  draw_options:{revision:1,options:[{count:1,cost:25},{count:11,cost:250}]}
+ });
+ const fallback=defaultScoutCatalogFromRows(gate,entries());
+ const a=scheduledScoutCatalogFromRows(gate,entries(),scheduled(20011,'Start Dash'));
+ const b=scheduledScoutCatalogFromRows(gate,entries(),scheduled(20012,'SAO Rate-Up'));
+ const records=[fallback,a,b].map(bundle=>({bundle,digest:sha(bundle.canonical)}));
+ const out=composeLiveScoutMenu(records,sha(records.map(x=>x.bundle.canonical)));
+ assert.equal(out.banners.length,3);
+ assert.deepEqual(out.banners.map(x=>x.clientId),[555001,720011,720012]);
+ assert.deepEqual(out.banners.map(x=>x.isDefault),[true,false,false]);
+ assert.deepEqual(out.scheduledSourceTargetIds,[20011,20012]);
+ assert.equal(out.banners[1].catalogDigest,records[1].digest);
+ assert.equal(out.banners[2].art.key,'20012_scout_top.png');
 });
