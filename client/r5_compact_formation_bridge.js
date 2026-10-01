@@ -23,9 +23,11 @@
 globalThis.SAOMDR5CompactFormationBridge=(()=>{
  const SIZE=40330480,MAX_RECORDS=4096;
  const TAG=Memory.allocUtf8String('SAOMD_COMPACT_FORMATION');
- const RV=Object.freeze({lookup:0x00ddac2c,vectorF8:0x00ddaed0});
+ const RV=Object.freeze({lookup:0x00ddac2c,get100:0x00ddac90,
+  get200:0x00ddadb0,vectorF8:0x00ddaed0});
  const FIELDS=Object.freeze([0x10,0x14,0x18,0x1c,0x20,0x24]);
- let observer=null,lookupHook=null,vectorHook=null,base=null,disposed=false;
+ let observer=null,lookupHook=null,get100Hook=null,get200Hook=null,
+  vectorHook=null,base=null,disposed=false;
  let busy=false,recordsSeen=0,fieldsTranslated=0,unknownSeen=0,logFn=null;
  function log(event,detail={}){
   const payload=JSON.stringify({event,build:555,
@@ -97,28 +99,60 @@ globalThis.SAOMDR5CompactFormationBridge=(()=>{
   if(changes>0)log('formation-vector-canonicalized',{source,count,changes});
   return changes;
  }
+ function normalizeGameApi(gameApi,source){
+  if(!gameApi||gameApi.isNull()||!registry())return 0;
+  let total=0;
+  try{total+=normalizeVector(gameApi.add(0xf8),source+'-f8');}catch(_){}
+  try{total+=normalizeVector(gameApi.add(0x110),source+'-110');}catch(_){}
+  return total;
+ }
  function attach(mod){
   if(Process.arch!=='arm64'||Process.pointerSize!==8||mod.size!==SIZE)
    throw Error('formation bridge pinned build555 ARM64 mismatch');
   base=mod.base;
   lookupHook=Interceptor.attach(base.add(RV.lookup),{
-   onEnter(args){this.formationId=this.context.w1.toUInt32();},
+   onEnter(args){
+    this.gameApi=this.context.x0;
+    this.formationId=this.context.w1.toUInt32();
+   },
    onLeave(record){
-    try{normalizeRecord(record,'central-lookup',this.formationId);}
-    catch(e){log('formation-translation-blocked',{source:'central-lookup',
+    try{
+     normalizeGameApi(this.gameApi,'central-lookup-gameapi');
+     normalizeRecord(record,'central-lookup',this.formationId);
+    }catch(e){log('formation-translation-blocked',{source:'central-lookup',
      reason:String(e.message||e)});}
    }
   });
+  function getHook(rva,label){
+   return Interceptor.attach(base.add(rva),{
+    onEnter(){this.gameApi=this.context.x0;},
+    onLeave(record){
+     try{
+      normalizeGameApi(this.gameApi,label+'-gameapi');
+      normalizeRecord(record,label,null);
+     }catch(e){log('formation-translation-blocked',{source:label,
+       reason:String(e.message||e)});}
+    }
+   });
+  }
+  get100Hook=getHook(RV.get100,'formation-get100');
+  get200Hook=getHook(RV.get200,'formation-get200');
   vectorHook=Interceptor.attach(base.add(RV.vectorF8),{
+   onEnter(){this.gameApi=this.context.x0;},
    onLeave(header){
-    try{normalizeVector(header,'formation-vector-f8');}
-    catch(e){log('formation-translation-blocked',{source:'formation-vector-f8',
+    try{
+     normalizeGameApi(this.gameApi,'formation-vector');
+     normalizeVector(header,'formation-vector-returned-f8');
+    }catch(e){log('formation-translation-blocked',{source:'formation-vector',
      reason:String(e.message||e)});}
    }
   });
   log('compact-formation-bridge-attached',{
    centralLookupRva:'0xddac2c',centralLookupDirectCallers:24,
+   get100Rva:'0xddac90',get100DirectCallers:5,
+   get200Rva:'0xddadb0',get200DirectCallers:5,
    formationVectorRva:'0xddaed0',formationVectorDirectCallers:21,
+   gameApiFormationVectors:['0xf8','0x110'],
    characterIdFields:FIELDS.map(x=>'0x'+x.toString(16))
   });
  }
@@ -132,13 +166,16 @@ globalThis.SAOMDR5CompactFormationBridge=(()=>{
  }
  function dispose(){
   disposed=true;
-  for(const h of [vectorHook,lookupHook,observer])if(h)try{h.detach();}catch(_){}
-  vectorHook=lookupHook=observer=null;base=null;
+  for(const h of [vectorHook,get200Hook,get100Hook,lookupHook,observer])
+   if(h)try{h.detach();}catch(_){}
+  vectorHook=get200Hook=get100Hook=lookupHook=observer=null;base=null;
  }
  return Object.freeze({arm,dispose,status(){return Object.freeze({
-  armed:!!lookupHook&&!!vectorHook&&!disposed,disposed,recordsSeen,
-  fieldsTranslated,unknownSeen,centralLookupDirectCallers:24,
+  armed:!!lookupHook&&!!get100Hook&&!!get200Hook&&!!vectorHook&&!disposed,
+  disposed,recordsSeen,fieldsTranslated,unknownSeen,
+  centralLookupDirectCallers:24,get100DirectCallers:5,get200DirectCallers:5,
   formationVectorDirectCallers:21,formationFieldCount:FIELDS.length,
+  gameApiFormationVectors:Object.freeze(['0xf8','0x110']),
   genericFutureOwners:true,policy:'compact-native-local-id-v1'
  });}});
 })();
