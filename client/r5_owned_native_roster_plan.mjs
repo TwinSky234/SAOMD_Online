@@ -15,6 +15,7 @@ export function planOwnedNativeRoster(verified) {
   const raw = verified.entries.map(e => {
     if (!e || !Number.isSafeInteger(e.masterId) || e.masterId < 1 ||
         !Number.isSafeInteger(e.backendOwnedId) || e.backendOwnedId < 1 ||
+        e.backendOwnedId > 0x7fffffff ||
         !Number.isSafeInteger(e.authoritativeLevel) ||
         e.authoritativeLevel < 1 || e.authoritativeLevel > 1000 ||
         !Number.isSafeInteger(e.rarity) || e.rarity < 1 || e.rarity > 6 ||
