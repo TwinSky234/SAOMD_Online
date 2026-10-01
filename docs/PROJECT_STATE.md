@@ -1,3 +1,36 @@
+## P4.11 SOURCE CANDIDATE — MULTI-SCHEDULED SCOUT MENU + PRESENTATION-ID ALIAS (2026-10-01 SGT)
+
+User clarified that "Scout animation" means the original pre-result summon sequence (for example the clock-tower/night scene), not the banner artwork.
+
+Multi-banner architecture:
+- Dream Stage remains the permanent first native entry at client ID 555001.
+- /v1/scout/catalog now prepares Dream Stage plus EVERY currently active, fully quoted normal scheduled source instead of selecting only one active schedule.
+- each scheduled entry gets a stable native presentation ID 700000 + historical_source_id, its own original scout_top art, pool, 1x/11x prices and digest.
+- charged backend routing remains fixed to personal-client555; the selected scheduled source is resolved server-side from the exact per-entry digest before any wallet mutation.
+- Android/JS transport caches all currently displayed per-entry digests and confirms the selected one. Schedule rotation after this client capability is installed remains server-driven.
+- this is a new BASE capability because SaomdStandaloneScoutGateway.java previously remembered only one preview digest. Do NOT deploy the multi-banner Edge response against the currently installed P4.10 client before the matching BASE+ARM64 client update is ready.
+
+Animation-ID hypothesis:
+- result event banner ID remains the proven/default client ID 555001.
+- for a NEW pulled character only, P4.11 can present top-level result-record user_data_id as existing compact local ID1 during the native presentation event.
+- the embedded result map still contains the real newly hydrated compact local ID, so ownership/result identity is not replaced by ID1.
+- this happens only after authenticated native ownership readback + durable journal ACK, preserving the P4.8-P4.10 no-recharge/no-replay safety model.
+- this split is a device hypothesis: native visual animation has NOT yet been proven to read the top-level ID while the final result reveal reads the embedded real ID. A successful native call is not visual proof.
+
+Source/test evidence:
+- implementation commit 65141fb058f97e80efe940ed747e147f4d2ca1ab.
+- test/guard commit 908820c0d68bb7bea508f10c371503a4be2b192e.
+- R5 Scout-first registered ownership core run 36890197661 SUCCESS.
+- R5 M7 isolated loader run 36890198362 SUCCESS; artifact 11175309695.
+- Java gateway source-compile run 36889750576 SUCCESS on implementation commit 65141fb....
+- broader Backend and converter workflow still reaches the same pre-existing K2.1 working-K1 source-fingerprint packaging failure already present at pre-P4.11 head 905a3ada...; relevant Scout suites are not the cause.
+
+Deployment safety:
+- no Supabase deployment was performed for P4.11.
+- no P4.11 APK/BASE/ARM64 was installed.
+- paid Scout gate remains OFF; no wallet/ownership/draw mutation was made.
+- next engineering step is a matched P4.11 BASE+ARM64 package/readiness pass. After that, routine scheduled banner additions/date changes should not require another APK.
+
 ## P4.10 M8 ARTIFACT AND HOST PREPARE KIT READY (2026-10-01 SGT)
 
 - Code/test commit f9d793fc53d10e57021120333d8a7509280d632e.
