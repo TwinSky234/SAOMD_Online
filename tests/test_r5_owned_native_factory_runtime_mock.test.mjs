@@ -457,6 +457,30 @@ function scoutPlan(){return {
   {masterId:12001,localId:2,backendOwnedId:9,expectedBackendLevel:7}
  ],items:[],balance:0
 };}
+test('P4.17 pre-result preparation constructs real compact owner but does not ACK journal',()=>{
+ const m=model();m.bridge.publish(profile());m.visitOriginalGetter(0xe91590);
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId]),
+  [[1,11001],[2,12001]]);
+ const plan={
+  scope:'r5-original-native-scout-delivery-plan',
+  requestKey:'scout_P417PRERESULT12345678901',drawId:'draw-p417',
+  beforeOwnedCount:2,expectedNativeCount:3,newMasterIds:[13001],
+  expectedNativeRows:[
+   {masterId:11001,localId:1,backendOwnedId:4,expectedBackendLevel:1},
+   {masterId:12001,localId:2,backendOwnedId:9,expectedBackendLevel:7},
+   {masterId:13001,localId:3,backendOwnedId:10,expectedBackendLevel:12}
+  ],items:[],balance:0
+ };
+ const beforeReadbacks=m.readbacks.length;
+ assert.equal(m.addon.prepareScoutResultOwner(m.scoutApi,plan),true);
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId]),
+  [[1,11001],[2,12001],[3,13001]]);
+ assert.equal(m.readbacks.length,beforeReadbacks,
+  'pre-result owner construction must not consume durable recovery ACK');
+ assert.ok(m.events.some(e=>e.event==='scout-preresult-native-owner-ready'&&
+  e.nativeOwnedCount===3));
+});
+
 test('P4.10 confirmed Scout callback completes native readback without leaving Scout',()=>{
  const m=model(),plan=scoutPlan();
  m.visitOriginalGetter(0xe91590);
