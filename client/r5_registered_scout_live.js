@@ -206,6 +206,26 @@ globalThis.SAOMDScoutLive=(()=>{
     chargedDrawSubmitted:false});
    if(!ok)throw Error('Current Scout GameApi/native roster is not verified; no charge');
   }
+  function prepareNewOwnersBeforeResult(api,plan){
+   if(!plan||!Array.isArray(plan.newMasterIds))
+    throw Error('Verified Scout delivery plan missing');
+   if(plan.newMasterIds.length===0){
+    diagnostic({event:'scout-r517-preresult-native-owner-not-needed',
+     expectedNativeCount:plan.expectedNativeCount});
+    return true;
+   }
+   const hydrator=globalThis.SAOMDR5OwnedNativeHydrator;
+   if(!hydrator||typeof hydrator.prepareScoutResultOwner!=='function')
+    throw Error('Pre-result native owner constructor unavailable');
+   const ready=hydrator.prepareScoutResultOwner(api,plan)===true;
+   diagnostic({event:ready?'scout-r517-preresult-native-owner-ready':
+    'scout-r517-preresult-native-owner-incomplete',
+    expectedNativeCount:plan.expectedNativeCount,
+    newMasterIds:plan.newMasterIds});
+   if(!ready)
+    throw Error('New Scout owner was not constructed before result scene');
+   return true;
+  }
   function run(api,banner,countType,route,step,other,numbersCount){
    lastPresentationApi=api;
    if(busy)throw Error('Another confirmed Scout is awaiting native result');
@@ -260,8 +280,13 @@ globalThis.SAOMDScoutLive=(()=>{
       return plan;
      }
     }
+    prepareNewOwnersBeforeResult(api,plan);
     balance(api,plan.balance);
     if(art)art.begin(plan.items.map(i=>i.master_data_id));
+    diagnostic({event:'scout-r517-original-result-event-enter',
+     drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
+     newMasterIds:plan.newMasterIds,requestKey:plan.requestKey,
+     originalEventAfterOwnerReady:true,noSecondCharge:true});
     diagnostic({event:'scout-r513-original-result-event-enter',
      drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
      newMasterIds:plan.newMasterIds,requestKey:plan.requestKey,
@@ -337,8 +362,13 @@ globalThis.SAOMDScoutLive=(()=>{
        if(typeof done==='function')done(null,plan);
        return;
       }
+      prepareNewOwnersBeforeResult(api,plan);
       balance(api,plan.balance);
       if(art)art.begin(plan.items.map(i=>i.master_data_id));
+      diagnostic({event:'scout-r517-async-original-result-event-enter',
+       requestKey:plan.requestKey,newMasterIds:plan.newMasterIds,
+       expectedNativeCount:plan.expectedNativeCount,
+       originalEventAfterOwnerReady:true,noSecondCharge:true});
       diagnostic({event:'scout-r513-async-original-result-event-enter',
        requestKey:plan.requestKey,newMasterIds:plan.newMasterIds,
        expectedNativeCount:plan.expectedNativeCount,
