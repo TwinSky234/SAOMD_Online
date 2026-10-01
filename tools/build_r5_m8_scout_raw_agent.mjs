@@ -40,7 +40,9 @@ export function assembleM8ScoutRawSource(javaIife){
       'SAOMDR5BootOwnedProfileProvider'))
   throw Error('Required registered Scout gateway/native/boot contract exports drifted');
  const addon=[
+  read('client/r5_compact_native_registry.js'),
   read('client/r5_boot_authenticated_owned_provider.js'),
+  read('client/r5_compact_formation_bridge.js'),
   read('client/r5_party_local_id_trace.js'),
   contract,delivery,
   'globalThis.SAOMDR5OriginalMasterIds=Object.freeze('+JSON.stringify(registry.masters)+');',
@@ -80,6 +82,8 @@ export function assembleM8ScoutRawSource(javaIife){
     // Java.perform's application class-loader callback. Network/draw calls
     // retain the transport's independent authentication/readback checks.
     try{
+     if(globalThis.SAOMDR5CompactFormationBridge)
+      globalThis.SAOMDR5CompactFormationBridge.arm();
      if(globalThis.SAOMDR5PartyLocalIdTrace)
       globalThis.SAOMDR5PartyLocalIdTrace.arm();
      preview=globalThis.SAOMDScoutPreview.install(base);
@@ -126,6 +130,8 @@ export function assembleM8ScoutRawSource(javaIife){
     if(preview)try{preview.dispose();}catch(_){}
     if(globalThis.SAOMDR5PartyLocalIdTrace)
      try{globalThis.SAOMDR5PartyLocalIdTrace.dispose();}catch(_){}
+    if(globalThis.SAOMDR5CompactFormationBridge)
+     try{globalThis.SAOMDR5CompactFormationBridge.dispose();}catch(_){}
     preview=null;
    }
    return Object.freeze({arm,dispose,
@@ -191,6 +197,8 @@ export function assembleM8ScoutRawSource(javaIife){
     source.includes('merge-local')||source.includes('scout-live-reply-')||
     source.includes('frida-compiled-vfs-entry.mjs')||
     !source.includes('SAOMDM8ScoutInstaller')||
+    !source.includes('SAOMDR5CompactNativeRegistry')||
+    !source.includes('SAOMDR5CompactFormationBridge')||
     !source.includes('SAOMDR5BootOwnedProfileProvider'))
   throw Error('K1/owned-boot prefix or standalone registered Scout isolation violated');
  return Object.freeze({source,sha256:sha(source),
