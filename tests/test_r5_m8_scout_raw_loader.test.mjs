@@ -133,8 +133,12 @@ test('R4 keeps proven read-only shell visible while live catalogue loads asynchr
  assert.ok(source.includes("scout-r5-jni-recovery-acknowledged"));
  assert.ok(source.includes("scout-r53-town-readiness-prime"));
  assert.ok(source.includes("scout-r53-first-open-bounded-wait-hit"));
- assert.ok(source.includes("scout-r53-crash-safe-native-hydration-started"));
- assert.ok(source.includes("scout-r53-async-crash-safe-native-hydration-started"));
+ assert.ok(source.includes("scout-r513-original-result-event-enter"));
+ assert.ok(source.includes("scout-r513-async-original-result-event-enter"));
+ assert.ok(source.includes("scout-r513-original-result-identities-preserved"));
+ assert.ok(source.includes("verifyOriginalResult"));
+ assert.ok(source.includes("verifyOriginalScoutResult"));
+ assert.ok(source.includes("compactHydrationBeforeEvent:false"));
  assert.ok(!source.includes("scout-r5-native-animation-suppressed-recovery-hydration"));
  assert.ok(!source.includes("scout-r5-async-native-animation-suppressed-recovery-hydration"));
  assert.ok(source.includes("owned-java-bridge-unavailable-native-recovery-retained"));
