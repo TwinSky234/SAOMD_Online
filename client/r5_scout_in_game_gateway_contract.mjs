@@ -12,6 +12,17 @@ const integer=(x,a=1,b=2147483647)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
 const DEFAULT='personal-client555',CLIENT=555001,STARTER=11001;
 const digest=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
 const code=x=>typeof x==='string'&&/^SAO-[A-F0-9]{20}$/.test(x);
+function compactLocalIds(masters){
+ const starter=masters.get(STARTER);
+ if(!starter)rejectInGameGateway('starter missing');
+ const others=[...masters.entries()].filter(([master])=>master!==STARTER)
+  .sort((a,b)=>a[1].backend_owned_id-b[1].backend_owned_id);
+ const map=new Map([[STARTER,1]]);
+ others.forEach(([master],i)=>map.set(master,i+2));
+ if(map.size!==masters.size||map.size>4096)
+  rejectInGameGateway('compact native local ID mapping invalid');
+ return map;
+}
 
 function verifiedProfile(p){
  if(!p||p.version!==1||p.build!==555||
@@ -21,19 +32,18 @@ function verifiedProfile(p){
     !integer(p.formation_revision,1,9007199254740990)||
     !Array.isArray(p.inventory)||p.inventory.length<1||
     p.inventory.length>4096||!Array.isArray(p.party))rejectInGameGateway('registered owner missing');
- const masters=new Map(),nativeIds=new Set(),localIds=new Set();
+ const masters=new Map(),nativeIds=new Set();
  for(const row of p.inventory){
   if(!row||!integer(row.character_id,1,0xffffffff)||
      !integer(row.backend_owned_id)||!integer(row.level,1,1000)||
      !integer(row.copies,1,Number.MAX_SAFE_INTEGER)||
      !integer(row.rarity,1,6)||masters.has(row.character_id)||
      nativeIds.has(row.backend_owned_id))rejectInGameGateway('invalid authenticated owned inventory');
-  const local=row.character_id===STARTER?1:row.backend_owned_id;
-  if(localIds.has(local))rejectInGameGateway('native starter/earned ID collision');
   masters.set(row.character_id,row);
-  nativeIds.add(row.backend_owned_id);localIds.add(local);
+  nativeIds.add(row.backend_owned_id);
  }
  if(!masters.has(STARTER)||masters.get(STARTER).rarity!==1)rejectInGameGateway('starter missing');
+ compactLocalIds(masters);
  const slots=new Set(),partyMasters=new Set();
  for(const row of p.party){
   if(!row||!integer(row.slot,1,3)||slots.has(row.slot)||
@@ -107,6 +117,7 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
     typeof raw.requestKey!=='string'||!/^scout_[A-Za-z0-9_-]{24,64}$/.test(raw.requestKey))
   rejectInGameGateway('missing original confirmed Scout intent');
  const before=verifiedProfile(raw.before),after=verifiedProfile(raw.after);
+ const beforeLocal=compactLocalIds(before),afterLocal=compactLocalIds(after);
  const a=raw.before.player,z=raw.after.player,d=raw.draw;
  if(a.id!==z.id||a.player_code!==z.player_code||
     raw.before.formation_revision!==raw.after.formation_revision||
@@ -149,7 +160,7 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
    rejectInGameGateway('unowned/newness/duplicate result differs from full backend');
   copies.set(master,prev+1);
   if(prev===0)added.add(master);
-  const local=master===STARTER?1:owner.backend_owned_id;
+  const local=afterLocal.get(master);
   items.push({master_data_id:master,user_data_id:local,
    id:local,master_character_id:master,level:owner.level,
    character_replace_item_id:result.replace_item_id??0,
@@ -163,11 +174,12 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
   if(row.copies!==copies.get(master))rejectInGameGateway('copy delta mismatch');
   const old=before.get(master);
   if(old&&(old.backend_owned_id!==row.backend_owned_id||
-      old.level!==row.level||old.rarity!==row.rarity))
+      old.level!==row.level||old.rarity!==row.rarity||
+      beforeLocal.get(master)!==afterLocal.get(master)))
    rejectInGameGateway('preexisting owner ID/Level changed unexpectedly');
  }
  const ownedPlan=[...after].map(([master,row])=>({
-  masterId:master,localId:master===STARTER?1:row.backend_owned_id,
+  masterId:master,localId:afterLocal.get(master),
   backendOwnedId:row.backend_owned_id,backendLevel:row.level,copies:row.copies
  })).sort((a,b)=>a.backendOwnedId-b.backendOwnedId);
  return Object.freeze({
