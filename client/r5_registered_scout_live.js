@@ -216,7 +216,8 @@ globalThis.SAOMDScoutLive=(()=>{
    const count=countType===1?1:11;
    if(!preview||count>preview.pilotMaxCount)
     throw Error('Requested Scout count exceeds current server rollout');
-   requirePrechargeScoutApi(api);
+   diagnostic({event:'scout-r514-precharge-authenticated-proof-only',
+    scoutGameApiHeaderRequired:false});
    busy=true;
    let plan=null,drawRequested=false;
    try{
@@ -266,11 +267,12 @@ globalThis.SAOMDScoutLive=(()=>{
     nativeResultEvent(api,plan.items,plan.balance,countType);
     diagnostic({event:'scout-r513-original-result-event-return',
      requestKey:plan.requestKey,count,originalEventFirst:true});
-    const verified=transport.verifyOriginalResult(plan,api)===true;
-    diagnostic({event:verified?
-     'scout-r513-original-result-verified-after-event':
-     'scout-r513-original-result-awaits-recovery',
+    if(typeof transport.deferNativeRecoveryUntilMemberSelection!=='function')
+     throw Error('Deferred post-Scout native recovery unavailable; journal retained');
+    transport.deferNativeRecoveryUntilMemberSelection(plan);
+    diagnostic({event:'scout-r514-original-result-finished-recovery-deferred',
      requestKey:plan.requestKey,originalEventAlreadyAttempted:true,
+     compactHydrationDuringScout:false,recoveryTrigger:'member-selection',
      noAutomaticReplay:true,noSecondCharge:true});
     preview=null;ready=false;
     return plan;
@@ -295,7 +297,8 @@ globalThis.SAOMDScoutLive=(()=>{
    const count=countType===1?1:11,quoted=preview;
    if(count>quoted.pilotMaxCount)
     throw Error('Requested Scout count exceeds current server rollout');
-   requirePrechargeScoutApi(api);
+   diagnostic({event:'scout-r514-precharge-authenticated-proof-only',
+    scoutGameApiHeaderRequired:false});
    busy=true;
    try{
     return transport.requestAsync('draw',{
@@ -344,11 +347,12 @@ globalThis.SAOMDScoutLive=(()=>{
       nativeResultEvent(api,plan.items,plan.balance,countType);
       diagnostic({event:'scout-r513-async-original-result-event-return',
        requestKey:plan.requestKey,count,originalEventFirst:true});
-      const verified=transport.verifyOriginalResult(plan,api)===true;
-      diagnostic({event:verified?
-       'scout-r513-async-original-result-verified-after-event':
-       'scout-r513-async-original-result-awaits-recovery',
+      if(typeof transport.deferNativeRecoveryUntilMemberSelection!=='function')
+       throw Error('Deferred post-Scout native recovery unavailable; journal retained');
+      transport.deferNativeRecoveryUntilMemberSelection(plan);
+      diagnostic({event:'scout-r514-async-original-result-finished-recovery-deferred',
        requestKey:plan.requestKey,originalEventAlreadyAttempted:true,
+       compactHydrationDuringScout:false,recoveryTrigger:'member-selection',
        noAutomaticReplay:true,noSecondCharge:true});
       if(typeof done==='function')done(null,plan);
      }catch(_){
@@ -429,6 +433,14 @@ globalThis.SAOMDScoutLive=(()=>{
   globalThis.SAOMDR5ScoutNativeReadbackConsumer=nativeReadbackConsumer;
   const presentationConsumer=payload=>{
    if(!payload||typeof payload.requestKey!=='string')return false;
+   if(!pendingPresentation&&lastPrepared&&
+      lastPrepared.requestKey===payload.requestKey){
+    nativePersistenceVerified=true;
+    lastPrepared=null;
+    diagnostic({event:'scout-r514-postscene-recovery-ack-observed',
+     requestKey:payload.requestKey,noSecondNativeEvent:true});
+    return true;
+   }
    return presentAfterAck(payload.requestKey,payload.source||'transport-recovery-ack');
   };
   const recoveryPresentationArm=plan=>rearmPresentationFromRecovery(plan);
