@@ -183,3 +183,42 @@ test('a late attach without original constructor hits never reports one-Kirito s
  assert.equal(r.api.status().completedRun,null);
  assert.equal(r.logs.some(x=>x.event==='shared-original-character-vector-read'),false);
 });
+
+
+test('authenticated compact roster rebuilds on a second full 954-row generation after battle',()=>{
+ const plan={
+  scope:'r5-authenticated-original-boot-plan-v1',build:555,complete:true,
+  compatibilityMode:'compact-native-local-id-v1',
+  entries:[
+   {masterId:11001,backendOwnedId:68996,localId:1},
+   {masterId:524019,backendOwnedId:68997,localId:2}
+  ]
+ };
+ const r=frida({},plan);
+ function fullPass(){
+  assert.equal(r.lookup(36011,0),0);
+  assert.equal(r.lookup(36012,0),0);
+  for(let n=0;n<950;n++)assert.equal(r.lookup(400000+n,BASE+0x490000),0);
+  assert.equal(r.lookup(11001,BASE+0x470000),BASE+0x470000);
+  assert.equal(r.lastLookupLocal,1);
+  assert.equal(r.lookup(524019,BASE+0x480000),BASE+0x480000);
+  assert.equal(r.lastLookupLocal,2);
+  r.loopEnd();
+  return r.api.status().completedRun;
+ }
+ const first=fullPass();
+ assert.equal(first.run,1);
+ assert.equal(first.attempts,954);
+ assert.equal(first.starter,1);
+ assert.equal(first.accepted,2);
+ assert.equal(first.exactOriginalSourceShape,true);
+ const second=fullPass();
+ assert.equal(second.run,2);
+ assert.equal(second.attempts,954);
+ assert.equal(second.starter,1);
+ assert.equal(second.accepted,2);
+ assert.equal(second.expectedAuthenticatedOwnedCount,2);
+ assert.equal(second.localWriteFailures,0);
+ assert.equal(second.wantedMissing,0);
+ assert.equal(second.exactOriginalSourceShape,true);
+});
