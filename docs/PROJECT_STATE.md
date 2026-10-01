@@ -1,3 +1,53 @@
+## P4.13 SOURCE CANDIDATE — ORIGINAL SCOUT EVENT FIRST (2026-10-02 SGT)
+
+User hypothesis:
+- keep Scout on the original game result path, then let authenticated compact/native ownership take over after Scout instead of forcing the compact recovery path before animation.
+
+Evidence-based interpretation:
+- build555 native owned identity at UserCharacter+0x10 is a local owned-ID namespace; the original offline loader starts this counter at 1 and increments only after successful construction.
+- Supabase backend-owned IDs are a separate namespace and MUST NOT be substituted as native/local IDs.
+- therefore P4.13 does not invent an unknown "original server ID". It preserves one consistent expected local ID in both Scout result user_data_id and the embedded result-map id, and lets the original drawLottery event process it first.
+- P4.11's presentation-only local-ID1 alias is removed from fresh-draw delivery.
+
+Fresh P4.13 draw order:
+1. fail-closed precharge verification of the exact active Scout GameApi/native roster.
+2. exactly one authenticated backend draw.
+3. persist the one-time native-delivery claim BEFORE native callback.
+4. update the active GameApi wallet.
+5. call the original build555 GameApiEvent::drawLotteryEventName immediately, with no compact/native pre-hydration.
+6. after the original event returns, perform READ-ONLY verification of GameApi+0xe0 against the exact authenticated master/local-ID plan.
+7. if native readback matches, schedule the existing durable journal ACK.
+8. ACK never emits the original result event a second time.
+9. if original result verification is incomplete, keep the exact same durable request pending; never auto-replay the original event and never submit a second charge.
+
+Old P4.11 Leafa:
+- the already-paid [Flying Without Wings] Leafa request is NOT a fresh P4.13 draw and MUST NOT be replayed.
+- global charged-draw gate remains OFF.
+- after P4.13 installation, reconcile the old request first using the existing authenticated recovery path on a fresh process / original roster getter.
+- backend must remain diamonds245 / owned7 / personal draws6 during that reconciliation.
+- only after exact seven-owner native readback and durable ACK may a new one-time 1x P4.13 animation proof be considered.
+
+Source commits:
+- 0d9c49a8ada4a9ff1d184f27b9f660c577c805e9 — read-only verifier for an original Scout-created owner.
+- 0020f51628ef958354c51fe312b38f2221dd8b4d — transport wrapper for original-result verification.
+- 7f5c0802ea2cc19a318efc471b8a6aa98e52f31b — fresh sync/async draws call original result event before compact recovery.
+- 78d3f2daabfc99288daff4b7e9f26bd529029416 — P4.13 live-controller tests.
+- 81452cf9248fff22bf98dc0a6beefcf27ce90fa0 — original-event-first source guards.
+- 089dbdf7019687e6406c3900ac106ff8ead8159b — raw-loader P4.13 expectations.
+- cb7b2af433720eb79a7b173b39d86a4cfdd0619e — runtime mock proves original-created owner verification performs zero native writes.
+
+CI:
+- Scout core run 36918968518: PASS.
+- M8 raw loader run 36918968444: PASS.
+- raw loader artifact 11190593660.
+- P4.13 raw agent SHA256 ce776bb6cc8fd85e4a3b1f2f74d6e46304e14be6013f65e1c850db0bcb1e285e.
+- wider Backend workflow still reaches the known unrelated K2.1 packaging guard: "Frida17 agent source not generated from unchanged working K1"; this is not a P4.13 Scout regression.
+
+Device package:
+- P4.13 is ARM64-only and expects exact installed P4.11 BASE b481475e97610e983f9c2a69a89859d0e599b0827df51f0ac616f6198ddf96f2 and P4.11 ARM64 ab6193231099856d27ada8de1ced07acf513c52a0fb3cce5846f2c8a2d809406 as source.
+- P4.11 BASE remains unchanged.
+- prepare/review/install must be one guarded inherited ARM64 update; no uninstall or Clear Data.
+
 ## P4.12 SOURCE CANDIDATE — PRECHARGE SCOUT GAMEAPI VERIFICATION (2026-10-02 SGT)
 
 P4.11 real-device result:
