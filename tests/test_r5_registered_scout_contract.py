@@ -123,8 +123,9 @@ class ScoutFirstContractTests(unittest.TestCase):
         a=profile()
         b=profile([row(STARTER,5,rarity=1),row(12001,1)],75)
         result=plan(a,b,receipt([slot(12001,1,True)]))
-        self.assertEqual(result["nativeOwnedPlan"][1]["backendOwnedId"],1)
-        self.assertEqual(result["nativeOwnedPlan"][1]["localId"],2)
+        acquired=next(r for r in result["nativeOwnedPlan"] if r["masterId"]==12001)
+        self.assertEqual(acquired["backendOwnedId"],1)
+        self.assertEqual(acquired["localId"],2)
         self.assertEqual(result["nativeResponse"]["data"]["items"][0]["user_data_id"],2)
 
     def test_existing_kirito_alice_keep_1_2_and_next_new_owner_becomes_3(self):
