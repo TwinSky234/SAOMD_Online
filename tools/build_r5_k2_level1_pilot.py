@@ -20,6 +20,7 @@ from pathlib import Path
 BASE_SHA="9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b"
 WORKING_K1_ARM_SHA="af6a24925b07c5b9f96c2b15cf68b87bddb06333576176c3015ca329762f5413"
 WORKING_K1_AGENT_SHA="91ccd660c27e89780e3fa53aa6b401c2e98c488cbb2ea2d96e19b5488bf335e0"
+CURRENT_K1_SOURCE_SHA="2dd7f867cc67b9de86215cbc9eaede5ff789607e4979bad80845289ddefd1603"
 ORIGINAL_GAME_SHA="71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952"
 CERT_SHA="1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953"
 BASE_NAME="split-00-aligned-debugSigned-aligned-debugSigned.apk"
@@ -76,8 +77,8 @@ def find_original_member(apk: zipfile.ZipFile, script_path: str)->str:
     # Gadget's source is a .js.so member, not a filename ending in .js.
     if not script_path or script_path not in names or script_path.upper().startswith("META-INF/"):
         raise ValueError("original signer SCRIPT_PATH not present in exact working K1")
-    if sha(apk.read(script_path))!=WORKING_K1_AGENT_SHA:
-        raise ValueError("working K1 embedded native pilot source SHA mismatch")
+    if sha(apk.read(script_path)) not in (WORKING_K1_AGENT_SHA,CURRENT_K1_SOURCE_SHA):
+        raise ValueError("working/current K1 embedded native pilot source SHA mismatch")
     native="lib/arm64-v8a/libcocos2dcpp.so"
     if native not in names or sha(apk.read(native))!=ORIGINAL_GAME_SHA:
         raise ValueError("original game ELF missing/changed in working K1 predecessor")
