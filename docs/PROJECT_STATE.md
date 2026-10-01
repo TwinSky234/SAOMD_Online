@@ -1,3 +1,58 @@
+## P4.8 BUILT — POST-ACK SCOUT RESULT PRESENTATION + 11X + SUPABASE SCHEDULE (2026-10-01 SGT)
+
+P4.7 actual-device closure before this build:
+- one real registered 1x draw committed exactly once: new master 46011 [Integrity Knight Zekken] Yuuki;
+- authenticated ownership 2 -> 3; compact native locals Kirito1 / Alice2 / Yuuki3;
+- durable native recovery ACK eventually succeeded; fresh restart rebuilt accepted3/expected3/exactOriginalSourceShape=true;
+- no offline 952 restoration; global charged Scout gate closed again after the pilot.
+
+P4.8 source design:
+- result presentation is no longer allowed to own/hydrate characters. Ownership hydration + exact native N-owned readback + durable journal ACK happen FIRST.
+- only after ACK may the original build555 drawLotteryEventName presentation event be emitted.
+- presentation failure cannot undo ownership, cannot resubmit a draw and is never auto-replayed.
+- BlueStacks direct-JNI path now accepts count 1 or 11 only when current authenticated catalogue pilotMaxCount permits it.
+- 11x remains the same exact journal/idempotency/reconciliation path; compact existing owners may not renumber.
+- registered Scout client accepts independent server 11x prices (for early historical 25/250 rather than forcing 25*11).
+- scheduled original artwork can route through the same fixed native client banner slot 555001.
+
+Supabase schedule architecture:
+- production Edge function saomd-api deployed as version19.
+- /v1/scout/catalog now refreshes on every Scout open and selects ONE active, normal, fully quoted banner whose starts_at<=now()<ends_at from historical_verified/personal_standard_fallback.
+- scheduled banner supplies name, recovered original scout_top art, exact quoted 1x/11x prices and pool.
+- if no scheduled row is active, Dream Stage personal-client555 remains the fallback.
+- native client/backend alias remains personal-client555 / client555001, so routine schedule changes need NO APK.
+- catalogue digest schema2 binds selected source banner ID/target ID/rules revision/name/art/prices/pool. A schedule change after menu open fails closed before wallet mutation.
+- draw transaction re-resolves/locks the same scheduled source, pool and current digest before charging.
+- current DB has no active schedule window, so fallback Dream Stage remains current.
+- verified schedule-ready normal sources currently include Start Dash 20011 (64 pool), ALO Reborn 20023 (69), Refreshing Wind 20033 (74).
+- no dates were invented; rows remain unscheduled until explicit starts_at/ends_at are chosen.
+
+Server rollout:
+- global personal-client555 registered_live_draw_enabled remains FALSE.
+- target registered player rollout is now enabled with max_count=11 while global gate is OFF. Therefore 11x capability is prepared but no charged action is currently possible.
+- current wallet/ownership were not modified by the P4.8 build/deploy step.
+
+Green source/build evidence:
+- Scout core run 36863605414 SUCCESS at head 4ab8326a0918a52e741a766bc994979d8e72f46a.
+- M8 raw loader run 36863605393 SUCCESS; artifact11162402377.
+- final raw P4.8 M8 agent SHA256 0acec867ea259167f3658eb2e14754261b0a899bed2df25bbc3c8fbf65000e3e.
+- broader backend/converter run 36863605392 reaches the known unrelated historical K2.1 packaging fingerprint failure after the relevant Scout/backend tests pass; do not treat that old package failure as a Scout regression.
+
+Conversation package built:
+- SAOMD-M8-R5-P4.8-ScoutAnimation-11x-Schedule.zip
+- ZIP SHA256 32c1f69df26ecc0fa83e3f65e095cb90e6129e60133d157119fc11e4078ab1e1
+- P4.8 is ARM64-only; exact installed source expected is P4.6 whole ARM64 a5c0140afb3f5b2750adaed9a5eb1b6f7cfe43435eab87bd1b070c845e34f82a and source agent 2030e5e6fc9042c83e63155f4cfbee508efbf19583fa9f019f2f6e790bae1fcd.
+- installer uses explicit PackageManager inherit session (push -> install-create -p -> install-write -> install-commit), NOT adb install-multiple.
+- install/readiness package itself performs no backend/wallet/ownership draw changes.
+
+Next device sequence:
+1. Prepare P4.8 and ReviewOnly.
+2. One ARM64 inherited P4.8 apply; never rerun an uncertain install.
+3. With global charged gate still OFF, one readiness pass: Town -> Scout once -> visually confirm 1x AND 11x shown -> Town; press neither.
+4. Only after that proof, temporarily enable global draw gate. Current account has only 50 diamonds, sufficient for one 1x but NOT a normal 250/275 11x; do not alter wallet without a deliberate test decision.
+5. First charged P4.8 proof should be ONE 1x to prove post-ACK animation returns safely. If successful, 11x requires separate wallet readiness but NO further APK.
+6. If the presentation event crashes after ACK, acquisition is still durable; do not redraw. Preserve log and restart/reconcile only.
+
 ## P4.6 DEVICE PASS — COMPACT ROSTER SURVIVES BATTLE RETURN + RESTART; NEXT = ONE CONTROLLED 1X SCOUT (2026-10-01 SGT)
 
 Actual P4.6 BlueStacks evidence:
