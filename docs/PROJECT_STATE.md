@@ -1,3 +1,44 @@
+## P4.8 REAL-DEVICE ANIMATION PROOF + P4.9 POST-ACK REARM (2026-10-01 SGT)
+
+P4.8 charged 1x proof:
+- exactly one backend POST /v1/gacha/draw at 21:31:21 SGT; no second charge despite a later same-key direct-JNI recovery entry.
+- wallet 50 -> 25; personal-client555 draw count 2 -> 3; owned count 3 -> 4.
+- result: [Countless Swords Blessing] Rain, master 45005, rarity5, backend owned ID68999, compact native local ID4.
+- authenticated postdraw owned-profile count4 verified.
+- compact native roster readback passed exactly 4 owners with no offline/unowned rows.
+- direct-JNI recovery journal ACK succeeded.
+- game process remained alive.
+- visual result animation did NOT appear.
+- no post-ACK animation enter/return/failure event was emitted after the ACK.
+
+Root cause / P4.9 design:
+- P4.8 presentation state was process-local to the live Scout presenter; the same-process pending-recovery path could reach ACK without a usable/rearmed presentation state.
+- Do NOT move animation before native hydration/ACK.
+- P4.9 tracks presentation-eligible request keys only in current process memory.
+- on same-process pending recovery, the current Scout GameApi pointer + verified delivery plan may rearm presentation.
+- after durable recovery ACK, transport records accepted/declined/unavailable dispatch and removes the one-shot eligibility key.
+- a process restart has an empty eligibility set, so it cannot automatically replay an uncertain result animation.
+
+Source:
+- da5c3a2f5bcf7c660302747933b4c80e4fd122d0 preserve live presentation state/rearm hook.
+- f152c4e59962d97041021585c46bb65e6f505b08 transport same-process eligibility/rearm/ACK diagnostics.
+- 59b584d95a51c4659bceb60fa8ce6c2853197060 static source guards.
+- 734bd8c452fdd573c441f2394baaea96d5d225b1 live presenter recovery test.
+- R5 Scout-first registered ownership core run 36874245299: SUCCESS.
+- R5 M7 isolated loader run 36874245427: SUCCESS.
+- M8 artifact 11167768935, archive digest sha256:fe311fa1c7b865742a3af8162b2ff7be964d1b8b015a5338c139d135a3d6a9d5.
+- exact P4.9 raw M8 agent SHA256 43f30406b87fe6146850291310fb5185a206c61a9684751389d13dff60ef2ba6.
+- broader Backend and converter run 36874245114 still fails only at the pre-existing K2.1 working-K1 source fingerprint guard.
+
+Current safety baseline:
+- registered_live_draw_enabled FALSE.
+- wallet 25.
+- owned count 4.
+- personal Scout draw count 3.
+- do not replay/recharge Rain draw.
+- installed device remains exact P4.8 until explicit P4.9 inherited ARM64 update.
+- P4.9 installation must be one inherited PackageManager session only; BASE unchanged.
+
 ## P4.8 FIRST READINESS — SERVER CATALOGUE 409 FOUND/FIXED (2026-10-01 SGT)
 
 Device readiness log SAOMD-P4.8-READINESS-20261001-211408.log:
