@@ -27,7 +27,7 @@ function fixture(replayed=false){
  };
 }
 function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncFail=false,ackFail=false}={}){
- const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[],queue=[],recoveryPlans=[];
+ const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[],queue=[],recoveryPlans=[],preResultOwners=[];
  let next=10000,released=0;
  let currentCatalogPrice=25,currentCatalogName='Default Character Scout',
   currentCatalogDigest='a'.repeat(64),currentPoolCount=896;
@@ -136,14 +136,21 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
    return {vector:p,dispose(){released++;}};
   }})},
   SAOMDScoutArtFix:{install:()=>({begin(m){arts.push([...m]);},dispose(){}})},
-  SAOMDR5OwnedNativeHydrator:{observeScoutApi(){return true;}},
+  SAOMDR5OwnedNativeHydrator:{
+   observeScoutApi(){return true;},
+   prepareScoutResultOwner(api,plan){
+    preResultOwners.push({api:api.n,expectedNativeCount:plan.expectedNativeCount,
+     newMasterIds:[...plan.newMasterIds],nativeEventsBefore:nativeEvents.length});
+    return true;
+   }
+  },
   send(e){sent.push(e);},console
  };
  context.globalThis=context;
  vm.createContext(context);
  vm.runInContext(pure+'\n'+source,context);
  const live=context.SAOMDScoutLive.create(new P(0),null,transport),api=new P(1000);
- return {live,api,memory,sent,transportCalls,nativeEvents,arts,recoveryPlans,
+ return {live,api,memory,sent,transportCalls,nativeEvents,arts,recoveryPlans,preResultOwners,
   flush(){const task=queue.shift();assert.ok(task,'expected queued original GL completion');task();},
   rearmPresentation(plan){
    return context.SAOMDR5ScoutRecoveryPresentationArm(plan);
@@ -320,6 +327,18 @@ test('P4.14 in-game confirmed single routes original result first then defers re
  assert.equal(m.live.status().nativePersistenceVerified,false);
  assert.equal(m.sent.at(-1).event,'scout-r514-original-result-finished-recovery-deferred');
  assert.ok(!m.transportCalls.some(x=>x.action==='ack'));
+});
+test('P4.17 constructs the genuine new native owner before original result event',()=>{
+ const m=env({deliveryClaim:true});
+ m.live.refresh(m.api);
+ m.live.run(m.api,555001,1,2,0,0,0);
+ assert.equal(m.preResultOwners.length,1);
+ assert.equal(m.preResultOwners[0].expectedNativeCount,2);
+ assert.deepEqual(m.preResultOwners[0].newMasterIds,[12001]);
+ assert.equal(m.preResultOwners[0].nativeEventsBefore,0,
+  'new UserCharacter must exist before drawLotteryEventName runs');
+ assert.equal(m.nativeEvents.length,1);
+ assert.ok(m.sent.some(x=>x.event==='scout-r517-preresult-native-owner-ready'));
 });
 test('one-time Java native delivery claim is persisted before original result event and deferred recovery',()=>{
  const m=env({deliveryClaim:true});
