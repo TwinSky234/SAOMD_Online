@@ -132,13 +132,13 @@ test('genuine original 954-row sample becomes ONE Kirito; old 952 are not constr
  assert.equal(r.api.status().partyCompatibilityRecovery,false);
  assert.equal(r.api.status().kiritoLevelChangeApplied,false);
 });
-test('authenticated P4.3 boot admits owned Alice through original constructor and writes legacy saved local ID',()=>{
+test('authenticated boot admits owned Alice through original constructor with compact native local ID',()=>{
  const plan={
   scope:'r5-authenticated-original-boot-plan-v1',build:555,complete:true,
-  compatibilityMode:'p42-backend-id-as-legacy-local-id',
+  compatibilityMode:'compact-native-local-id-v1',
   entries:[
    {masterId:11001,backendOwnedId:68996,localId:1},
-   {masterId:524019,backendOwnedId:68997,localId:68997}
+   {masterId:524019,backendOwnedId:68997,localId:2}
   ]
  };
  const r=frida({},plan);
@@ -146,7 +146,7 @@ test('authenticated P4.3 boot admits owned Alice through original constructor an
  assert.equal(r.lookup(11001,BASE+0x470000),BASE+0x470000);
  assert.equal(r.lastLookupLocal,1);
  assert.equal(r.lookup(524019,BASE+0x480000),BASE+0x480000);
- assert.equal(r.lastLookupLocal,68997);
+ assert.equal(r.lastLookupLocal,2);
  for(let n=0;n<951;n++)r.lookup(400000+n,n<2?0:BASE+0x490000);
  r.loopEnd();
  const summary=r.api.status().completedRun;
