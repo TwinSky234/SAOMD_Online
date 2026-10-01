@@ -62,55 +62,64 @@ export function validateInGameScoutPreview(raw, originalMasterIds){
     raw.pendingDrawRequiresReconciliation!==false||
     !Array.isArray(originalMasterIds)||originalMasterIds.length<1)
   rejectInGameGateway('Scout menu has pending draw or missing original catalogue');
- const owned=verifiedProfile(raw.ownedProfile);
- const c=raw.catalog;
- if(!c||c.scope!=='registered-live-scout-catalog'||
-    c.version!==1||c.build!==555||c.defaultBannerId!==DEFAULT||
-    c.defaultClientId!==CLIENT||c.refresh!=='on-every-scout-open'||
-    typeof c.drawsEnabled!=='boolean'||
-    !integer(c.pilotMaxCount,0,11)||
-     (c.drawsEnabled===true?![1,11].includes(c.pilotMaxCount):
-      c.pilotMaxCount!==0)||
-    !digest(c.catalogDigest)||!Array.isArray(c.banners)||
-    c.banners.length!==1||!Array.isArray(c.pool)||c.pool.length<1||
-    c.pool.length>4096)rejectInGameGateway('live server default Scout metadata');
- const b=c.banners[0],prices=b?.prices;
- if(!b||b.clientId!==CLIENT||b.backendBannerId!==DEFAULT||
-    b.displayOrder!==0||b.isDefault!==true||b.mode!=='normal'||
-    b.drawsEnabled!==c.drawsEnabled||
-    typeof b.name!=='string'||!b.name||b.name.length>96||
-    typeof b.description!=='string'||b.description.length>255||
+ const owned=verifiedProfile(raw.ownedProfile),c=raw.catalog;
+ if(!c||c.scope!=='registered-live-scout-catalog'||c.version!==1||c.build!==555||
+    c.defaultBannerId!==DEFAULT||c.defaultClientId!==CLIENT||
+    c.refresh!=='on-every-scout-open'||typeof c.drawsEnabled!=='boolean'||
+    !digest(c.catalogDigest)||!integer(c.pilotMaxCount,0,11)||
+    (c.drawsEnabled===true?![1,11].includes(c.pilotMaxCount):c.pilotMaxCount!==0)||
+    !Array.isArray(c.banners)||c.banners.length<1||c.banners.length>128)
+  rejectInGameGateway('live server Scout menu metadata');
+ const original=new Set(originalMasterIds),clientIds=new Set(),digests=new Set();
+ const available=new Set(),entries=[];
+ for(let index=0;index<c.banners.length;index++){
+  const b=c.banners[index],prices=b?.prices;
+  const entryDigest=digest(b?.catalogDigest)?b.catalogDigest:(c.banners.length===1?c.catalogDigest:null);
+  const rows=Array.isArray(b?.pool)?b.pool:(c.banners.length===1&&Array.isArray(c.pool)?c.pool:null);
+  if(!b||!integer(b.clientId,1,0xffffffff)||clientIds.has(b.clientId)||
+     !entryDigest||digests.has(entryDigest)||b.backendBannerId!==DEFAULT||
+     b.displayOrder!==index||b.isDefault!==(index===0)||b.mode!=='normal'||
+     b.drawsEnabled!==c.drawsEnabled||typeof b.name!=='string'||!b.name||
+     b.name.length>96||typeof b.description!=='string'||b.description.length>255||
      !((b.art?.kind==='bundled-default'&&b.art?.key==='dream_stage_default.jpg')||
        (b.art?.kind==='scheduled-original'&&typeof b.art?.key==='string'&&
         /^[A-Za-z0-9_.-]+\.png$/.test(b.art.key)))||
-    !Array.isArray(prices)||prices.length!==2||
-    prices[0].count!==1||prices[1].count!==11||
-    !integer(prices[0].cost,1,195225786)||
-     !integer(prices[1].cost,1,2147483647)||
-    b.poolCount!==c.pool.length)rejectInGameGateway('default-first native banner layout');
- const original=new Set(originalMasterIds),pool=new Set();let total=0;
- for(const row of c.pool){
-  if(!row||!integer(row.characterId,1,0xffffffff)||
-     !integer(row.weight)||!integer(row.rarity,1,6)||
-     pool.has(row.characterId)||!original.has(row.characterId))
-   rejectInGameGateway('invalid/non-original server master in live banner');
-  total+=row.weight;pool.add(row.characterId);
+     !Array.isArray(prices)||prices.length!==2||prices[0].count!==1||
+     prices[1].count!==11||!integer(prices[0].cost,1,195225786)||
+     !integer(prices[1].cost,1,2147483647)||!Array.isArray(rows)||
+     rows.length<1||rows.length>4096)
+    rejectInGameGateway('native Scout banner entry layout');
+  if(index===0){if(b.clientId!==CLIENT)rejectInGameGateway('permanent default Scout must remain first');}
+  else if(b.clientId===CLIENT||typeof b.scheduledSourceBannerId!=='string'||
+          !b.scheduledSourceBannerId||!integer(b.scheduledSourceTargetId,1,0x7fffffff)||
+          b.art?.kind!=='scheduled-original')
+   rejectInGameGateway('scheduled Scout identity missing');
+  clientIds.add(b.clientId);digests.add(entryDigest);
+  const pool=new Set();let total=0;
+  for(const row of rows){
+   if(!row||!integer(row.characterId,1,0xffffffff)||!integer(row.weight)||
+      !integer(row.rarity,1,6)||pool.has(row.characterId)||!original.has(row.characterId))
+    rejectInGameGateway('invalid/non-original server master in live banner');
+   total+=row.weight;pool.add(row.characterId);available.add(row.characterId);
+  }
+  if(!integer(total)||b.poolCount!==rows.length||b.totalWeight!==total)
+   rejectInGameGateway('Scout server rate weight mismatch');
+  entries.push(Object.freeze({...b,catalogDigest:entryDigest,
+   prices:prices.map(p=>({...p})),pool:rows.map(row=>({...row}))}));
  }
- if(!integer(total)||b.totalWeight!==total)
-  rejectInGameGateway('Scout server rate weight mismatch');
- // A new account may own ONLY Kirito while pool contains many unowned masters.
- return Object.freeze({
-  scope:'registered-scout-readonly-preview',bannerId:DEFAULT,
-  singleCost:prices[0].cost,elevenCost:prices[1].cost,
-  catalogDigest:c.catalogDigest,drawsEnabled:c.drawsEnabled,
-  pilotMaxCount:c.pilotMaxCount,
-   scheduledSourceBannerId:typeof c.scheduledSourceBannerId==='string'?
-    c.scheduledSourceBannerId:null,
-  bannerEntries:[{...b,prices:prices.map(p=>({...p}))}],
-  registeredOwnedCount:owned.size,
-  availableMasterCount:pool.size,balance:raw.ownedProfile.player.diamonds,
-  offlineRosterMerged:false,drawSubmitted:false
- });
+ const quotes=entries.map(entry=>Object.freeze({clientId:entry.clientId,
+  catalogDigest:entry.catalogDigest,singleCost:entry.prices[0].cost,
+  elevenCost:entry.prices[1].cost,
+  scheduledSourceBannerId:entry.scheduledSourceBannerId??null,
+  scheduledSourceTargetId:entry.scheduledSourceTargetId??null}));
+ return Object.freeze({scope:'registered-scout-readonly-preview',bannerId:DEFAULT,
+  singleCost:quotes[0].singleCost,elevenCost:quotes[0].elevenCost,
+  catalogDigest:quotes[0].catalogDigest,menuCatalogDigest:c.catalogDigest,
+  drawsEnabled:c.drawsEnabled,pilotMaxCount:c.pilotMaxCount,
+  scheduledSourceBannerId:quotes[0].scheduledSourceBannerId,
+  bannerEntries:entries,quotes,registeredOwnedCount:owned.size,
+  availableMasterCount:available.size,balance:raw.ownedProfile.player.diamonds,
+  offlineRosterMerged:false,drawSubmitted:false});
 }
 
 export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMasterIds){
@@ -141,13 +150,20 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
  // calling GameApi, so only an already-claimed event must suppress replay.
  const recoveredIntent=raw.replayedIntent===true;
  const replayed=raw.nativeDeliveryAttempted===true;
- // A new confirmation must still bind exactly the quote displayed by this
- // in-game screen. A pending old key may be recovered without reenacting it
- // after the Supabase admin changed the current banner.
- if(!recoveredIntent&&!replayed&&
-    (verifiedPreview.drawsEnabled!==true||
-    verifiedPreview.catalogDigest!==raw.catalogDigest||
-    d.cost!==(count===1?verifiedPreview.singleCost:verifiedPreview.elevenCost)))
+ const quotes=Array.isArray(verifiedPreview.quotes)&&verifiedPreview.quotes.length?
+  verifiedPreview.quotes:[{clientId:CLIENT,catalogDigest:verifiedPreview.catalogDigest,
+   singleCost:verifiedPreview.singleCost,elevenCost:verifiedPreview.elevenCost,
+   scheduledSourceBannerId:verifiedPreview.scheduledSourceBannerId??null,
+   scheduledSourceTargetId:null}];
+ let quote=quotes.find(q=>q.catalogDigest===raw.catalogDigest);
+ if(!quote){
+  if(!recoveredIntent&&!replayed)rejectInGameGateway('Scout confirmed menu entry is no longer visible');
+  quote={clientId:CLIENT,catalogDigest:raw.catalogDigest,singleCost:d.cost,elevenCost:d.cost,
+   scheduledSourceBannerId:d.scheduled_source_banner_id??null,
+   scheduledSourceTargetId:d.scheduled_source_target_id??null};
+ }
+ if(!recoveredIntent&&!replayed&&(verifiedPreview.drawsEnabled!==true||
+    d.cost!==(count===1?quote.singleCost:quote.elevenCost)))
   rejectInGameGateway('Scout confirmed stale menu price/revision');
  const allowed=new Set(originalMasterIds);
  const copies=new Map([...before].map(([id,row])=>[id,row.copies]));
@@ -192,6 +208,9 @@ export function reconcileInGameScoutDraw(raw,count,verifiedPreview,originalMaste
   scope:'registered-scout-acquisition-reconciled',version:1,build:555,
   requestKey:raw.requestKey,drawId:d.draw_id,cost:d.cost,
   catalogDigest:raw.catalogDigest,backendBannerId:DEFAULT,
+  presentationClientId:quote.clientId,
+  scheduledSourceBannerId:quote.scheduledSourceBannerId??null,
+  scheduledSourceTargetId:quote.scheduledSourceTargetId??null,
   beforeOwnedCount:before.size,afterOwnedCount:after.size,
   newMasterIds:[...added].sort((a,b)=>a-b),
   nativeResponse:{data:{items,remain_resource:d.balance}},

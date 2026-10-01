@@ -3,7 +3,7 @@ import {normalPlan, normalRules} from "./historical_rules.mjs";
 import postgres from "postgres";
 import {ownedProfileFromRows, mayMergeOfflineRoster} from "./owned_profile_contract.mjs";
 import {validatePartyChange, validateFavoriteChange, requireOwnedMasters} from "./formation_contract.mjs";
-import {DEFAULT_ID,defaultScoutCatalogFromRows,composeLiveScoutCatalog} from "./scout_live_catalog_contract.mjs";
+import {DEFAULT_ID,defaultScoutCatalogFromRows,scheduledScoutCatalogFromRows,composeLiveScoutMenu} from "./scout_live_catalog_contract.mjs";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -194,31 +194,36 @@ Deno.serve(async req=>{
   let match=path.match(/^\/v1\/catalog\/([^/]+)\/records$/);
   if(method==="GET"&&match){const {limit,offset}=page(url,50,20);return response(await sql`select collection,ordinal,record_key,payload from saomd.master_records where source_name=${decodeURIComponent(match[1])} order by collection,ordinal limit ${limit} offset ${offset}`);}
   if(method==="GET"&&path==="/v1/scout/catalog"){
-   // One original client slot is refreshed on EVERY Scout-menu open.
-   // A currently scheduled, fully quoted NORMAL banner takes over that slot;
-   // otherwise Dream Stage remains the fallback. Schedule changes require no APK.
    if(!users[0].player_code)fail(409,"Registered account required");
    const gates=await sql`select * from saomd.banners
      where id=${DEFAULT_ID} and active and provenance='personal'`;
    if(gates.length!==1)fail(409,"Default Scout banner is unavailable");
+   const fallbackPool=await sql`select p.character_id,p.weight,c.rarity
+     from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
+     where p.banner_id=${gates[0].id} order by p.character_id`;
+   let fallback;
+   try{fallback=defaultScoutCatalogFromRows(gates[0],fallbackPool,null);}
+   catch{return fail(409,"Default Scout catalogue is incomplete");}
    const scheduled=await sql`select * from saomd.banners
      where active and provenance in ('historical_verified','personal_standard_fallback')
      and starts_at is not null and ends_at is not null
      and starts_at<=now() and ends_at>now()
      and step_rules is null and draw_options is not null
-     order by starts_at desc,id asc limit 1`;
-   const source=scheduled.length?scheduled[0]:gates[0];
-   const pool=await sql`select p.character_id,p.weight,c.rarity
-     from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
-     where p.banner_id=${source.id} order by p.character_id`;
-   let bundle;
-   try{bundle=defaultScoutCatalogFromRows(
-     gates[0],pool,scheduled.length?scheduled[0]:null);}
-   catch{return fail(409,"Default Scout catalogue is incomplete");}
-   const catalogDigest=await digest(JSON.stringify(bundle.canonical));
+     order by starts_at desc,id asc limit 128`;
+   const records:any[]=[{bundle:fallback,digest:await digest(JSON.stringify(fallback.canonical))}];
+   for(const source of scheduled){
+    const pool=await sql`select p.character_id,p.weight,c.rarity
+      from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
+      where p.banner_id=${source.id} order by p.character_id`;
+    try{
+     const bundle=scheduledScoutCatalogFromRows(gates[0],pool,source);
+     records.push({bundle,digest:await digest(JSON.stringify(bundle.canonical))});
+    }catch{}
+   }
+   const menuDigest=await digest(JSON.stringify(records.map(r=>r.bundle.canonical)));
    const rollout=await sql`select enabled,max_count from saomd.registered_scout_rollout
      where player_id=${user}`;
-   const baseCatalog=composeLiveScoutCatalog(bundle,catalogDigest);
+   const baseCatalog=composeLiveScoutMenu(records,menuDigest);
    const pilotEnabled=baseCatalog.drawsEnabled===true&&
      rollout.length===1&&rollout[0].enabled===true;
    const pilotMaxCount=pilotEnabled?Number(rollout[0].max_count):0;
@@ -322,42 +327,54 @@ Deno.serve(async req=>{
      return old[0].response;
     }
     let banner:any,pool:postgres.Row[],catalogueCost:number|null=null;
-    let scheduledSourceBannerId:string|null=null;
+    let scheduledSourceBannerId:string|null=null,scheduledSourceTargetId:number|null=null;
     if(catalogDigest!==null){
      if(bannerId!==DEFAULT_ID)fail(409,"Catalogue revision not supported for this banner");
      const gates=await tx`select * from saomd.banners
        where id=${DEFAULT_ID} and active and provenance='personal' for share`;
-     if(gates.length!==1)fail(409,"Default Scout banner is unavailable");
+     if(gates.length!==1||gates[0].registered_live_draw_enabled!==true)
+      fail(409,"Registered in-game Scout draws are not enabled");
+     const rollout=await tx`select enabled,max_count from saomd.registered_scout_rollout
+       where player_id=${user} for share`;
+     if(rollout.length!==1||rollout[0].enabled!==true||
+        ![1,11].includes(Number(rollout[0].max_count))||
+        count>Number(rollout[0].max_count))
+      fail(409,"Registered Scout count is not enabled for this player");
+     const candidates:any[]=[];
+     const fallbackPool=await tx`select p.character_id,p.weight,c.rarity,c.name,c.attribute
+       from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
+       where banner_id=${gates[0].id} order by character_id for share of p`;
+     try{
+      const bundle=defaultScoutCatalogFromRows(gates[0],fallbackPool,null);
+      candidates.push({source:null,pool:fallbackPool,bundle,
+       digest:await digest(JSON.stringify(bundle.canonical))});
+     }catch{fail(409,"Default Scout catalogue is incomplete");}
      const scheduled=await tx`select * from saomd.banners
        where active and provenance in ('historical_verified','personal_standard_fallback')
        and starts_at is not null and ends_at is not null
        and starts_at<=now() and ends_at>now()
        and step_rules is null and draw_options is not null
-       order by starts_at desc,id asc limit 1 for share`;
-     banner=scheduled.length?scheduled[0]:gates[0];
-     scheduledSourceBannerId=scheduled.length?String(banner.id):null;
-     pool=await tx`select p.character_id,p.weight,c.name,c.rarity,c.attribute
-       from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
-       where banner_id=${banner.id} order by character_id for share of p`;
-     if(!pool.length)fail(409,"Banner pool is empty");
-     let bundle;
-     try{bundle=defaultScoutCatalogFromRows(
-       gates[0],pool,scheduled.length?scheduled[0]:null);}
-     catch{return fail(409,"Scout catalogue no longer valid");}
-     const current=await digest(JSON.stringify(bundle.canonical));
-     if(current!==catalogDigest)fail(409,"Scout catalogue changed; reopen Scout before confirming");
-     if(gates[0].registered_live_draw_enabled!==true)
-      fail(409,"Registered in-game Scout draws are not yet enabled");
-     const quoted=bundle.display.prices.find((x:{count:number,cost:number})=>x.count===count);
-     if(!quoted)fail(409,"Current Scout does not quote this pull count");
-     catalogueCost=quoted.cost;
-     const rollout=await tx`select enabled,max_count
-       from saomd.registered_scout_rollout where player_id=${user} for share`;
-     if(rollout.length!==1||rollout[0].enabled!==true)
-      fail(409,"Registered in-game Scout pilot is not enabled for this player");
-     const maxCount=Number(rollout[0].max_count);
-     if(!Number.isSafeInteger(maxCount)||![1,11].includes(maxCount)||count>maxCount)
-      fail(409,"Registered in-game Scout pilot does not allow this pull count");
+       order by starts_at desc,id asc limit 128 for share`;
+     for(const source of scheduled){
+      const sourcePool=await tx`select p.character_id,p.weight,c.rarity,c.name,c.attribute
+        from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
+        where p.banner_id=${source.id} order by p.character_id for share of p`;
+      try{
+       const bundle=scheduledScoutCatalogFromRows(gates[0],sourcePool,source);
+       candidates.push({source,pool:sourcePool,bundle,
+        digest:await digest(JSON.stringify(bundle.canonical))});
+      }catch{}
+     }
+     const selected=candidates.find(x=>x.digest===catalogDigest);
+     if(!selected)fail(409,"Scout catalogue changed; reopen before draw");
+     banner=selected.source??gates[0];pool=selected.pool;
+     scheduledSourceBannerId=selected.source?String(selected.source.id):null;
+     scheduledSourceTargetId=selected.source&&
+       Number.isSafeInteger(Number(selected.source.historical_source_id))?
+       Number(selected.source.historical_source_id):null;
+     const option=selected.bundle.display.prices.find((x:any)=>x.count===count);
+     if(!option)fail(409,"Requested Scout count is unavailable");
+     catalogueCost=Number(option.cost);
     }else{
      const banners=await tx`select * from saomd.banners where id=${bannerId} and active and
        (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback')
@@ -418,7 +435,9 @@ Deno.serve(async req=>{
     }
     const balance=wallet.diamonds-cost,id=crypto.randomUUID();
     const result={draw_id:id,banner_id:bannerId,cost,balance,results,
-     ...(catalogDigest!==null?{expected_catalog_digest:catalogDigest}:{}),
+     ...(catalogDigest!==null?{expected_catalog_digest:catalogDigest,
+       scheduled_source_banner_id:scheduledSourceBannerId,
+       scheduled_source_target_id:scheduledSourceTargetId}:{}),
      ...(stepPlanValue?{step_up:{request:ruleRequest,step:stepPlanValue.step,sequence:stepPlanValue.sequence,revision:stepPlanValue.revision}}:{}),
      ...(stepSide?{step_up_side:stepSide}:{}),
      ...(historical?{historical_normal:historical}:{})};

@@ -32,8 +32,12 @@ globalThis.SAOMDNativeScoutResult = (() => {
     const allocate = new NativeFunction(base.add(0x97aeb0), 'pointer', ['ulong']);
     const copyMap = new NativeFunction(base.add(0xb0c230), 'void', ['pointer', 'pointer']);
     const destroyVector = new NativeFunction(base.add(0xc04328), 'void', ['pointer']);
-    function parse(items) {
+    function build(items, animationLocalId = null) {
       validate(items);
+      if (animationLocalId !== null &&
+          (!Number.isInteger(animationLocalId) || animationLocalId < 1 ||
+           animationLocalId > 0x7fffffff))
+        throw Error('invalid animation local id alias');
       const vector = Memory.alloc(24);
       vector.writeByteArray(new Array(24).fill(0));
       let disposed = false;
@@ -74,19 +78,24 @@ globalThis.SAOMDNativeScoutResult = (() => {
         items.forEach((item, index) => {
           const record = start.add(index * STRIDE);
           for (const [name, offset, unsigned] of fields) {
-            if (unsigned) record.add(offset).writeU32(item[name]);
-            else record.add(offset).writeS32(item[name]);
+            const value=name==='user_data_id'&&animationLocalId!==null&&item.is_new?
+              animationLocalId:item[name];
+            if (unsigned) record.add(offset).writeU32(value);
+            else record.add(offset).writeS32(value);
           }
           record.add(0x20).writeU8(item.is_new ? 1 : 0);
           record.add(0x21).writeU8(item.is_evolution ? 1 : 0);
-          // Include the zeroed map in cleanup even if construction fails.
           vector.add(8).writePointer(record.add(STRIDE));
           codec.withMap(item, map => copyMap(record.add(0x28), map));
         });
         return owner;
       } catch (error) { owner.dispose(); throw error; }
     }
-    return Object.freeze({parse});
+    function parse(items) { return build(items, null); }
+    function parsePresentation(items, animationLocalId = 1) {
+      return build(items, animationLocalId);
+    }
+    return Object.freeze({parse, parsePresentation});
   }
   function selfTest(base, codec) {
     const adapter = create(base, codec);

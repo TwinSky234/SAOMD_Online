@@ -561,6 +561,13 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   return Object.freeze({...verified,
    originalV05aDrawReady:original!==null||directProofReady});
  }
+ function selectedQuote(data){
+  if(!current||!data)return null;
+  const clientId=Number.isSafeInteger(data.clientId)?data.clientId:555001;
+  const quotes=Array.isArray(current.quotes)&&current.quotes.length?current.quotes:
+   [{clientId:555001,catalogDigest:current.catalogDigest}];
+  return quotes.find(q=>q.clientId===clientId&&q.catalogDigest===data.catalogDigest)||null;
+ }
  function request(action,data={}){
   if(pendingCallbacks.size!==0)
    throw Error('Background Scout operation in progress; synchronous gateway blocked');
@@ -571,10 +578,10 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    return acceptPreview(jsonCall('preview'));
   }
   if(action==='draw'){
+   const selected=selectedQuote(data);
    if(!current||current.drawsEnabled!==true||
-      typeof accountId!=='string'||
+      typeof accountId!=='string'||!selected||
       !data||data.bannerId!==BANNER||
-      data.catalogDigest!==current.catalogDigest||
       data.source!=='original-native-character-scout-confirmed'||
       ![1,11].includes(data.count))
     throw Error('Original current character-Scout confirmation missing');
@@ -585,7 +592,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    if(!initial||currentOriginalEpoch===null||
       initial.epoch!==currentOriginalEpoch)
     throw Error('Original v0.5a owned verifier not ready; no Scout charge');
-   const raw=jsonCall('confirmedDraw',[data.count,current.catalogDigest]);
+   const raw=jsonCall('confirmedDraw',[data.count,selected.catalogDigest]);
    if(raw.before?.player?.id!==accountId||
       raw.before?.player?.player_code!==publicCode)
     throw Error('Original registered Scout session changed');
@@ -708,6 +715,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
 
   let javaAvailable=false;
   try{javaAvailable=Java.available===true;}catch(_){javaAvailable=false;}
+  const selected=action==='draw'?selectedQuote(data):null;
 
   // R4.3 real-device proof: this exact original Scout/Cocos thread has a
   // valid JNIEnv and can FindClass the app's gateway even though the bundled
@@ -814,9 +822,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   }
 
   if(action==='draw'&&!javaAvailable){
-   if(!current||current.drawsEnabled!==true||
+   if(!current||current.drawsEnabled!==true||!selected||
       !data||data.bannerId!==BANNER||
-      data.catalogDigest!==current.catalogDigest||
       data.source!=='original-native-character-scout-confirmed'||
       ![1,11].includes(data.count)||
       !Number.isInteger(current.pilotMaxCount)||
@@ -832,7 +839,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    m8diag(data.count===11?'scout-r5-jni-eleven-draw-enter':
     'scout-r5-jni-single-draw-enter');
    try{
-    const raw=JSON.parse(jniConfirmedDraw(data.count,current.catalogDigest));
+    const raw=JSON.parse(jniConfirmedDraw(data.count,selected.catalogDigest));
     if(raw.before?.player?.id!==accountId||
        raw.before?.player?.player_code!==publicCode)
      throw Error('Original registered account changed during direct-JNI Scout');
@@ -861,9 +868,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
 
   let initial=null;
   if(action==='draw'){
-   if(!current||current.drawsEnabled!==true||
+   if(!current||current.drawsEnabled!==true||!selected||
       !data||data.bannerId!==BANNER||
-      data.catalogDigest!==current.catalogDigest||
       data.source!=='original-native-character-scout-confirmed'||
       ![1,11].includes(data.count))
     throw Error('No current enabled default Scout confirmation');
@@ -876,7 +882,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   const state={
    action,done,preview:current,
    originalEpoch:initial?initial.epoch:null,
-   accountId,publicCode,count:action==='draw'?data.count:0,callback:null
+   accountId,publicCode,count:action==='draw'?data.count:0,
+   catalogDigest:selected?selected.catalogDigest:'',callback:null
   };
   pendingCallbacks.set(id,state);
   try{
@@ -892,7 +899,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      receiver.scoutRequestId.value=id;state.callback=receiver;
      const allowed=Boolean(Gateway.submitAsync(context,id,
       action==='init'?'preview':'draw',state.count,
-      action==='draw'?current.catalogDigest:'',receiver));
+      action==='draw'?state.catalogDigest:'',receiver));
      if(!allowed)throw Error('Original Android Scout HTTPS worker busy');
     }catch(_){
      pendingCallbacks.delete(id);
@@ -992,6 +999,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   status(){return {registered:true,defaultBannerFirst:true,
    inGameCatalogRefresh:true,previewGeneration:seen,
    activeCatalogDigest:current?current.catalogDigest:null,
+   activeCatalogDigests:current&&Array.isArray(current.quotes)?
+    current.quotes.map(q=>q.catalogDigest):[],
    originalVerifierReady:currentOriginalEpoch!==null,
    asynchronousInGameGateway:true,pendingAsyncOperations:pendingCallbacks.size,
    bearerInGumJS:false,pcListenGatewayNeeded:false,

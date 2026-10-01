@@ -123,7 +123,7 @@ class JavaGatewaySourceGuards(unittest.TestCase):
         self.assertIn("scout-r5-jni-single-draw-enter",TRANSPORT)
         self.assertIn("scout-r5-jni-precharge-authenticated-proof-ready",TRANSPORT)
         self.assertIn("scout-r5-jni-postdraw-authenticated-proof-observed",TRANSPORT)
-        self.assertIn("jniConfirmedDraw(data.count,current.catalogDigest)",TRANSPORT)
+        self.assertIn("jniConfirmedDraw(data.count,selected.catalogDigest)",TRANSPORT)
         self.assertIn("scout-r5-jni-eleven-draw-enter",TRANSPORT)
         self.assertIn("raw.authenticatedOwnedProofEpoch<=initialProofEpoch",TRANSPORT)
         self.assertIn("postProofEpoch!==raw.authenticatedOwnedProofEpoch",TRANSPORT)

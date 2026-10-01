@@ -46,7 +46,7 @@ public final class SaomdStandaloneScoutGateway {
     private static final Object LOCK = new Object();
     // Pre/post registered snapshots may each approach the bounded 1 MiB GET cap.
     private static final int MAX_JOURNAL_BYTES = 4 * 1024 * 1024;
-    private static String previewDigest;
+    private static final Set<String> previewDigests = new HashSet<>();
     private static String previewPlayerId;
     // A strictly one-in-flight app-local HTTPS worker avoids blocking the
     // original Cocos/GL Scout menu and draw callback. Results are transferred
@@ -635,6 +635,24 @@ public final class SaomdStandaloneScoutGateway {
         return proof.epoch;
     }
 
+    private static Set<String> catalogDigests(JSONObject catalog) throws Exception {
+        String menuDigest=catalog.getString("catalogDigest");
+        if (!menuDigest.matches("[0-9a-f]{64}"))
+            throw new IllegalStateException("Invalid Scout menu digest");
+        JSONArray banners=catalog.getJSONArray("banners");
+        if (banners.length() < 1 || banners.length() > 128)
+            throw new IllegalStateException("Invalid Scout menu size");
+        Set<String> result=new HashSet<>();
+        for (int i=0;i<banners.length();i++) {
+            JSONObject banner=banners.getJSONObject(i);
+            String value=banner.optString("catalogDigest", "");
+            if (value.length()==0 && banners.length()==1) value=menuDigest;
+            if (!value.matches("[0-9a-f]{64}") || !result.add(value))
+                throw new IllegalStateException("Invalid/duplicate Scout banner digest");
+        }
+        return result;
+    }
+
     /** READ ONLY. Invoke when the user opens in-game Scout, never draw here. */
     public static String preview(Context context) throws Exception {
         synchronized (LOCK) {
@@ -642,7 +660,9 @@ public final class SaomdStandaloneScoutGateway {
             JSONObject catalog = scoutApi(context, "catalog", null);
             JSONObject pending = readPending(context);
             if (pending != null) sameAccount(owner, pending.getJSONObject("before"));
-            previewDigest = catalog.getString("catalogDigest");
+            Set<String> digests=catalogDigests(catalog);
+            previewDigests.clear();
+            previewDigests.addAll(digests);
             previewPlayerId = owner.getJSONObject("player").getString("id");
             return new JSONObject().put("scope", "r5-in-game-scout-preview")
                 .put("catalog", catalog).put("ownedProfile", owner)
@@ -673,10 +693,10 @@ public final class SaomdStandaloneScoutGateway {
                 // exactly matches the fresh server-owned snapshot above.
                 requireFreshAuthenticatedOwnedProof(now);
                 if (!account.equals(previewPlayerId) ||
-                        !displayedDigest.equals(previewDigest))
+                        !previewDigests.contains(displayedDigest))
                     throw new IllegalStateException("Open Scout to obtain a fresh in-game quote");
                 JSONObject latest = scoutApi(context, "catalog", null);
-                if (!displayedDigest.equals(latest.getString("catalogDigest")))
+                if (!catalogDigests(latest).contains(displayedDigest))
                     throw new IllegalStateException("Scout banner changed; reopen the menu");
                 if (!latest.getBoolean("drawsEnabled"))
                     throw new IllegalStateException(

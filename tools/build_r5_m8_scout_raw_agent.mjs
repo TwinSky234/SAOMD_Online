@@ -48,9 +48,9 @@ export function assembleM8ScoutRawSource(javaIife){
   read('client/native_lottery.js'),
   read('client/native_scout_result.js'),
   read('client/scout_art_fix.js'),
-  // Reuse the previously device-verified native Scout artwork resolver for
-  // the permanent Dream Stage default banner. Only ID 555001 is populated by
-  // the standalone build; historical preview entries remain dormant until M10.
+  // Reuse the device-verified native Scout artwork resolver. ID 555001 stays
+  // the permanent Dream Stage entry; live scheduled entries are added from
+  // the authenticated server menu and routed to installed banner-preview art.
   "globalThis.SAOMDDreamStageImage='/sdcard/Android/data/com.bandainamcoent.saomdeu/files/personal-scout/dream_stage_default.jpg';",
   read('client/historical_banner_preview.js'),
   read('client/r5_scout_android_transport_source.js'),

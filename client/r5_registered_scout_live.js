@@ -49,57 +49,56 @@ globalThis.SAOMDScoutLive=(()=>{
    api.add(0x620).writeS32(value);
   }
   function acceptPreview(api,result){
-   if(result.scope!=='registered-scout-readonly-preview'||
-      result.bannerId!==BANNER||result.offlineRosterMerged!==false||
-      result.drawSubmitted!==false||
-      (result.drawsEnabled!==undefined&&typeof result.drawsEnabled!=='boolean')||
-      typeof result.catalogDigest!=='string'||
-      !/^[0-9a-f]{64}$/.test(result.catalogDigest)||
-      !Array.isArray(result.bannerEntries)||result.bannerEntries.length!==1||
-      !valid(result.registeredOwnedCount,1,4096)||
-      !valid(result.availableMasterCount,1,4096)||
-      !valid(result.balance)||!valid(result.pilotMaxCount,0,11)||
-      (result.drawsEnabled===true?![1,11].includes(result.pilotMaxCount):
-       result.pilotMaxCount!==0))
+   if(result.scope!=='registered-scout-readonly-preview'||result.bannerId!==BANNER||
+      result.offlineRosterMerged!==false||result.drawSubmitted!==false||
+      !Array.isArray(result.bannerEntries)||result.bannerEntries.length<1||
+      result.bannerEntries.length>128||!valid(result.registeredOwnedCount,1,4096)||
+      !valid(result.availableMasterCount,1,4096)||!valid(result.balance)||
+      !valid(result.pilotMaxCount,0,11)||
+      (result.drawsEnabled===true?![1,11].includes(result.pilotMaxCount):result.pilotMaxCount!==0))
     throw Error('Registered Scout readonly preview failed');
-   const first=result.bannerEntries[0];
-   if(!first||first.backendBannerId!==BANNER||
-      first.clientId!==CLIENT_BANNER||first.displayOrder!==0||
-      first.isDefault!==true||first.mode!=='normal'||
-      typeof first.name!=='string'||!first.name||
-      first.name.length>96||typeof first.description!=='string'||
-      first.description.length>255||
-      !first.art||
-      !((first.art.kind==='bundled-default'&&first.art.key==='dream_stage_default.jpg')||
-        (first.art.kind==='scheduled-original'&&
-         typeof first.art.key==='string'&&
-         /^[A-Za-z0-9_.-]+\.png$/.test(first.art.key)))||
-      !Array.isArray(first.prices)||first.prices.length!==2||
-      first.prices[0].count!==1||first.prices[1].count!==11||
-      !valid(first.prices[0].cost,1,195225786)||
-      !valid(first.prices[1].cost,1,2147483647)||
-      result.singleCost!==first.prices[0].cost||
-      result.elevenCost!==first.prices[1].cost)
-    throw Error('Invalid dynamic default Scout description/prices');
-   preview=result;balance(api,result.balance);
-   // Draw authorization needs existing original signed-BASE account verifier;
-   // default banner can still be presented read-only while it is unavailable.
-   ready=result.originalV05aDrawReady!==false&&
-     result.drawsEnabled===true&&result.pilotMaxCount>=1;
+   const ids=new Set(),digests=new Set(),entries=[],quotes=[];
+   for(let index=0;index<result.bannerEntries.length;index++){
+    const entry=result.bannerEntries[index];
+    const d=typeof entry?.catalogDigest==='string'?entry.catalogDigest:
+     (result.bannerEntries.length===1?result.catalogDigest:null);
+    if(!entry||entry.backendBannerId!==BANNER||!valid(entry.clientId,1,0xffffffff)||
+       ids.has(entry.clientId)||entry.displayOrder!==index||entry.isDefault!==(index===0)||
+       entry.mode!=='normal'||typeof entry.name!=='string'||!entry.name||
+       typeof d!=='string'||!/^[0-9a-f]{64}$/.test(d)||digests.has(d)||
+       !entry.art||!((entry.art.kind==='bundled-default'&&entry.art.key==='dream_stage_default.jpg')||
+       (entry.art.kind==='scheduled-original'&&typeof entry.art.key==='string'&&
+        /^[A-Za-z0-9_.-]+\.png$/.test(entry.art.key)))||
+       !Array.isArray(entry.prices)||entry.prices.length!==2||
+       entry.prices[0].count!==1||entry.prices[1].count!==11)
+      throw Error('Invalid dynamic Scout menu entry');
+    if(index===0&&entry.clientId!==CLIENT_BANNER)throw Error('Permanent default Scout must remain first');
+    ids.add(entry.clientId);digests.add(d);entries.push(Object.freeze({...entry,catalogDigest:d}));
+    quotes.push(Object.freeze({clientId:entry.clientId,catalogDigest:d,
+     singleCost:entry.prices[0].cost,elevenCost:entry.prices[1].cost,
+     scheduledSourceBannerId:entry.scheduledSourceBannerId||null,
+     scheduledSourceTargetId:entry.scheduledSourceTargetId||null}));
+   }
+   preview=Object.freeze({...result,bannerEntries:Object.freeze(entries),quotes:Object.freeze(quotes),
+    catalogDigest:quotes[0].catalogDigest,singleCost:quotes[0].singleCost,elevenCost:quotes[0].elevenCost});
+   balance(api,result.balance);
+   ready=result.originalV05aDrawReady!==false&&result.drawsEnabled===true&&result.pilotMaxCount>=1;
    diagnostic({event:'scout-r5-registered-ready',bannerId:BANNER,
-    serverOwnedCount:result.registeredOwnedCount,
-    originalMasterPoolCount:result.availableMasterCount,
+    serverOwnedCount:result.registeredOwnedCount,originalMasterPoolCount:result.availableMasterCount,
     balance:result.balance,originalV05aDrawReady:result.originalV05aDrawReady!==false,
-    remoteChargedDrawsEnabled:result.drawsEnabled!==false,
-    readyForRealDraw:ready,defaultFirst:true,
-    catalogDigest:result.catalogDigest,
-    quotedSingleCost:result.singleCost,quotedElevenCost:result.elevenCost,
-    pilotMaxCount:result.pilotMaxCount,
-    scheduledSourceBannerId:result.scheduledSourceBannerId||null,
+    remoteChargedDrawsEnabled:result.drawsEnabled!==false,readyForRealDraw:ready,
+    defaultFirst:true,bannerCount:entries.length,catalogDigest:quotes[0].catalogDigest,
+    menuCatalogDigest:result.menuCatalogDigest||null,quotedSingleCost:quotes[0].singleCost,
+    quotedElevenCost:quotes[0].elevenCost,pilotMaxCount:result.pilotMaxCount,
+    scheduledSourceBannerIds:quotes.map(q=>q.scheduledSourceBannerId).filter(Boolean),
     offlineRosterMerged:false,chargedDrawsSubmitted:0});
-   return result;
+   return preview;
   }
-  function refresh(api){
+  function quoteFor(clientId){
+   if(!preview||!Array.isArray(preview.quotes))return null;
+   return preview.quotes.find(q=>q.clientId===clientId)||null;
+  }
+ function refresh(api){
    if(busy)throw Error('Scout draw still pending; do not refresh during delivery');
    lastPresentationApi=api;
    ready=false;preview=null;
@@ -130,7 +129,11 @@ globalThis.SAOMDScoutLive=(()=>{
    }
   }
   function nativeResultEvent(api,items,wallet,countType){
-   const owner=nativeResult.parse(items);
+   const useDefaultAnimationId=items.some(i=>i.is_new===true)&&
+    typeof nativeResult.parsePresentation==='function';
+   const owner=useDefaultAnimationId?nativeResult.parsePresentation(items,1):nativeResult.parse(items);
+   if(useDefaultAnimationId)diagnostic({event:'scout-r5-result-animation-default-local-id-alias',
+    defaultAnimationLocalId:1,realOwnershipAlreadyHydrated:true});
    try{
     const result=Memory.alloc(0x80);result.writeByteArray(new Array(0x80).fill(0));
     for(const n of [0,8,16])
@@ -196,7 +199,8 @@ globalThis.SAOMDScoutLive=(()=>{
   function run(api,banner,countType,route,step,other,numbersCount){
    lastPresentationApi=api;
    if(busy)throw Error('Another confirmed Scout is awaiting native result');
-   if(!ready||banner!==CLIENT_BANNER||![1,2].includes(countType)||
+   const quote=quoteFor(banner);
+   if(!ready||!quote||![1,2].includes(countType)||
       route!==2||step!==0||other!==0||numbersCount!==0)
     throw Error('Unsupported/locked original registered character Scout action');
    const count=countType===1?1:11;
@@ -206,8 +210,8 @@ globalThis.SAOMDScoutLive=(()=>{
    let plan=null,drawRequested=false;
    try{
     drawRequested=true;
-    const result=call('draw',{bannerId:BANNER,count,
-      catalogDigest:preview.catalogDigest,
+    const result=call('draw',{bannerId:BANNER,clientId:banner,count,
+      catalogDigest:quote.catalogDigest,
       source:'original-native-character-scout-confirmed'});
     plan=prepareR5ScoutNativeDelivery(result);
     if(plan.items.length!==count||
@@ -266,17 +270,18 @@ globalThis.SAOMDScoutLive=(()=>{
    if(typeof transport.requestAsync!=='function'||
       typeof transport.claimNativeDelivery!=='function')
     throw Error('Reviewed in-game atomic background Scout gateway required');
-   if(busy||disposed||!ready||!preview||banner!==CLIENT_BANNER||
+   const quote=quoteFor(banner);
+   if(busy||disposed||!ready||!preview||!quote||
       ![1,2].includes(countType)||route!==2||step!==0||
       other!==0||numbersCount!==0)
-    throw Error('Default Scout is not safely ready for a charged native draw');
+    throw Error('Selected Scout is not safely ready for a charged native draw');
    const count=countType===1?1:11,quoted=preview;
    if(count>quoted.pilotMaxCount)
     throw Error('Requested Scout count exceeds current server rollout');
    busy=true;
    try{
     return transport.requestAsync('draw',{
-     bannerId:BANNER,count,catalogDigest:quoted.catalogDigest,
+     bannerId:BANNER,clientId:banner,count,catalogDigest:quote.catalogDigest,
      source:'original-native-character-scout-confirmed'
     },(err,result)=>{
      if(disposed){
@@ -429,7 +434,7 @@ globalThis.SAOMDScoutLive=(()=>{
      }))
     }));
    },
-   canDraw(id){return ready&&id===CLIENT_BANNER;},
+   canDraw(id){return ready&&quoteFor(id)!==null;},
    decorateHistorical(){return [];},
    walletGate(returnAddress){
     return ready&&wallets.has(returnAddress.sub(base).toInt32());

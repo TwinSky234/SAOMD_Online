@@ -147,3 +147,49 @@ export function composeLiveScoutCatalog(bundle,digest){
   banners:[bundle.display],pool:bundle.canonical.pool
  });
 }
+export const SCHEDULED_CLIENT_BASE=700000;
+export function scheduledScoutClientId(sourceTargetId){
+ if(!int(sourceTargetId,1,0x7fffffff))fail('scheduled source target id missing');
+ const value=SCHEDULED_CLIENT_BASE+sourceTargetId;
+ if(!int(value,1,0xffffffff)||value===DEFAULT_CLIENT_ID)
+  fail('scheduled client id overflow/collision');
+ return value;
+}
+export function scheduledScoutCatalogFromRows(banner,pool,scheduled){
+ if(!scheduled)fail('scheduled source required');
+ const bundle=defaultScoutCatalogFromRows(banner,pool,scheduled);
+ const clientId=scheduledScoutClientId(scheduled.historical_source_id);
+ return {canonical:{...bundle.canonical,clientId},
+  display:{...bundle.display,clientId,isDefault:false}};
+}
+export function composeLiveScoutMenu(records,menuDigest){
+ if(!Array.isArray(records)||records.length<1||records.length>128||
+    typeof menuDigest!=='string'||!/^[0-9a-f]{64}$/.test(menuDigest))
+  fail('live Scout menu unavailable');
+ const ids=new Set(),digests=new Set();
+ const banners=records.map((record,index)=>{
+  const bundle=record?.bundle,digest=record?.digest;
+  if(!bundle?.canonical||!bundle.display||
+     typeof digest!=='string'||!/^[0-9a-f]{64}$/.test(digest)||
+     ids.has(bundle.display.clientId)||digests.has(digest)||
+     bundle.display.backendBannerId!==DEFAULT_ID||
+     bundle.display.drawsEnabled!==records[0]?.bundle?.display?.drawsEnabled)
+   fail('live Scout menu entry invalid');
+  ids.add(bundle.display.clientId);digests.add(digest);
+  return {...bundle.display,displayOrder:index,isDefault:index===0,
+   catalogDigest:digest,pool:bundle.canonical.pool.map(row=>({...row}))};
+ });
+ if(banners[0].clientId!==DEFAULT_CLIENT_ID||
+    banners[0].backendBannerId!==DEFAULT_ID)
+  fail('permanent default must remain first');
+ return Object.freeze({
+  version:1,build:555,scope:'registered-live-scout-catalog',
+  refresh:'on-every-scout-open',cachePolicy:'no-store',
+  defaultBannerId:DEFAULT_ID,defaultClientId:DEFAULT_CLIENT_ID,
+  catalogDigest:menuDigest,drawsEnabled:records[0].bundle.canonical.drawsEnabled,
+  scheduledSourceBannerId:null,
+  scheduledSourceBannerIds:banners.slice(1).map(b=>b.scheduledSourceBannerId),
+  scheduledSourceTargetIds:banners.slice(1).map(b=>b.scheduledSourceTargetId),
+  banners,pool:records[0].bundle.canonical.pool
+ });
+}
