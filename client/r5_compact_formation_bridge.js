@@ -25,6 +25,15 @@ globalThis.SAOMDR5CompactFormationBridge=(()=>{
  const TAG=Memory.allocUtf8String('SAOMD_COMPACT_FORMATION');
  const RV=Object.freeze({lookup:0x00ddac2c,get100:0x00ddac90,
   get200:0x00ddadb0,vectorF8:0x00ddaed0});
+ const PIN=Object.freeze([
+  [0x00ddac2c,0xa94fa809],[0x00ddac58,0xa9512809],
+  [0x00ddac8c,0xd65f03c0],
+  [0x00ddac90,0xa9bd57f6],[0x00ddacb8,0xa94fa668],
+  [0x00ddace4,0xa9515a68],
+  [0x00ddadb0,0xa9bd57f6],[0x00ddadd8,0xa94fa668],
+  [0x00ddae04,0xa9515a68],
+  [0x00ddaed0,0x9103e000],[0x00ddaed4,0xd65f03c0]
+ ]);
  const FIELDS=Object.freeze([0x10,0x14,0x18,0x1c,0x20,0x24]);
  let observer=null,lookupHook=null,get100Hook=null,get200Hook=null,
   vectorHook=null,base=null,disposed=false;
@@ -109,6 +118,9 @@ globalThis.SAOMDR5CompactFormationBridge=(()=>{
  function attach(mod){
   if(Process.arch!=='arm64'||Process.pointerSize!==8||mod.size!==SIZE)
    throw Error('formation bridge pinned build555 ARM64 mismatch');
+  for(const [rva,word] of PIN)
+   if((mod.base.add(rva).readU32()>>>0)!==(word>>>0))
+    throw Error('formation bridge original opcode drift 0x'+rva.toString(16));
   base=mod.base;
   lookupHook=Interceptor.attach(base.add(RV.lookup),{
    onEnter(args){
