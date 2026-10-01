@@ -55,8 +55,35 @@ function resolvedPresentation(banner){
  };
 }
 
-export function defaultScoutCatalogFromRows(banner,pool,controls={}){
- const view=resolvedPresentation(banner);
+function normalScheduledOptions(source){
+ if(source==null)return null;
+ if(!['historical_verified','personal_standard_fallback'].includes(source.provenance)||
+    source.active!==true||source.step_rules!=null||
+    !source.draw_options||typeof source.draw_options!=='object')
+  fail('unsupported scheduled banner');
+ const rules=source.draw_options;
+ if(!int(rules.revision,1,0x7fffffff)||!Array.isArray(rules.options))
+  fail('invalid scheduled normal rules');
+ const byCount=new Map();
+ for(const option of rules.options){
+  if(!option||![1,11].includes(option.count)||
+     !int(option.cost,1,0x7fffffff)||byCount.has(option.count))
+   fail('invalid scheduled normal option');
+  byCount.set(option.count,option.cost);
+ }
+ if(byCount.size!==2||!byCount.has(1)||!byCount.has(11))
+  fail('scheduled banner needs exact 1x/11x options');
+ if(!exactText(source.historical_art_file,128)||
+    !/^[A-Za-z0-9_.-]+\.png$/.test(source.historical_art_file))
+  fail('scheduled banner artwork unavailable');
+ return {revision:rules.revision,single:byCount.get(1),eleven:byCount.get(11)};
+}
+export function defaultScoutCatalogFromRows(banner,pool,scheduled=null){
+ if(!banner||banner.id!==DEFAULT_ID||banner.active!==true||
+    banner.provenance!=='personal'||banner.step_rules!=null||
+    banner.draw_options!=null||!exactText(banner.name,96)||
+    !int(banner.cost,1,195225786))fail('unavailable/unsupported default banner');
+ const scheduledOptions=normalScheduledOptions(scheduled);
  if(!Array.isArray(pool)||pool.length<1||pool.length>4096)
   fail('missing or oversized original character pool');
  const seen=new Set();
@@ -70,24 +97,38 @@ export function defaultScoutCatalogFromRows(banner,pool,controls={}){
  const totalWeight=rows.reduce((n,r)=>n+r.weight,0);
  if(!Number.isSafeInteger(totalWeight)||totalWeight<1||
     totalWeight>0x7fffffff)fail('weight overflow');
- const drawsEnabled=controls.drawsEnabled===undefined?
-  banner.registered_live_draw_enabled===true:controls.drawsEnabled===true;
+ const selected=scheduled??banner;
+ const singleCost=scheduledOptions?scheduledOptions.single:banner.cost;
+ const elevenCost=scheduledOptions?scheduledOptions.eleven:banner.cost*11;
+ const scheduledSourceBannerId=scheduled?scheduled.id:null;
+ const scheduledSourceTargetId=scheduled?
+  (int(scheduled.historical_source_id,1,0x7fffffff)?
+   scheduled.historical_source_id:null):null;
  const canonical={
   schema:2,build:555,bannerId:DEFAULT_ID,clientId:DEFAULT_CLIENT_ID,
-  sourceBannerId:banner.id,sourceRevision:view.revision,
-  startsAt:view.scheduled?String(banner.starts_at):null,
-  endsAt:view.scheduled?String(banner.ends_at):null,
-  name:banner.name,prices:view.prices,art:view.art,
-  drawsEnabled,totalWeight,pool:rows
+  selectedSourceBannerId:scheduledSourceBannerId,
+  selectedSourceTargetId:scheduledSourceTargetId,
+  selectedRulesRevision:scheduledOptions?scheduledOptions.revision:null,
+  name:selected.name,costPerPull:singleCost,elevenCost,
+  artKey:scheduled?scheduled.historical_art_file:'dream_stage_default.jpg',
+  drawsEnabled:banner.registered_live_draw_enabled===true,
+  totalWeight,pool:rows
  };
  return {
   canonical,
   display:{
    clientId:DEFAULT_CLIENT_ID,backendBannerId:DEFAULT_ID,
-   scheduledSourceBannerId:view.scheduled?banner.id:null,
+   scheduledSourceBannerId,scheduledSourceTargetId,
    displayOrder:0,isDefault:true,mode:'normal',
-   drawsEnabled,name:banner.name,description:view.description,
-   art:view.art,prices:view.prices,poolCount:rows.length,totalWeight
+   drawsEnabled:canonical.drawsEnabled,
+   name:selected.name,
+   description:scheduled?'Scheduled Supabase character Scout':
+    'Permanent personal character Scout',
+   art:scheduled?
+    {kind:'scheduled-original',key:scheduled.historical_art_file}:
+    {kind:'bundled-default',key:'dream_stage_default.jpg'},
+   prices:[{count:1,cost:singleCost},{count:11,cost:elevenCost}],
+   poolCount:rows.length,totalWeight
   }
  };
 }
@@ -101,6 +142,8 @@ export function composeLiveScoutCatalog(bundle,digest){
   defaultBannerId:DEFAULT_ID,defaultClientId:DEFAULT_CLIENT_ID,
   scheduledSourceBannerId:bundle.display.scheduledSourceBannerId,
   catalogDigest:digest,drawsEnabled:bundle.canonical.drawsEnabled,
+  scheduledSourceBannerId:bundle.canonical.selectedSourceBannerId,
+  scheduledSourceTargetId:bundle.canonical.selectedSourceTargetId,
   banners:[bundle.display],pool:bundle.canonical.pool
  });
 }
