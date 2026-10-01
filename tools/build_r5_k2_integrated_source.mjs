@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const K1_HASH='91ccd660c27e89780e3fa53aa6b401c2e98c488cbb2ea2d96e19b5488bf335e0';
+const K1_HASH='2dd7f867cc67b9de86215cbc9eaede5ff789607e4979bad80845289ddefd1603';
 const COMPONENTS=Object.freeze([
   'client/r5_authenticated_snapshot_contract.mjs',
   'client/r5_original_v05a_bridge_source.js',
