@@ -30,7 +30,10 @@ function setup(live = null, historical = null) {
     }}
   };
   if (historical) sandbox.SAOMDHistoricalBanners = historical;
-  if (live) sandbox.SAOMDScoutLive = {create: () => live};
+  if (live) {
+    sandbox.SAOMDScoutLive = {create: () => live};
+    if (live.registeredMode === true) sandbox.SAOMDR5RegisteredScoutMode = true;
+  }
   vm.createContext(sandbox); vm.runInContext(source, sandbox);
   const preview = sandbox.SAOMDScoutPreview.install(ptr(0));
   memory.set(0x3000000, 0x3100000);
@@ -145,4 +148,26 @@ test('live historical entry routes only when backend capability enables it', () 
   x.replacements.get(0xded2d8)(x.ptr(1),600001,1,2,0,0,x.ptr(0));
   assert.equal(runs.length,1);
   assert.equal(x.events.at(-1).reason,'historical-not-verified');
+});
+
+test('registered synchronous direct-JNI preview delivers all dynamic banners only once', () => {
+  const entries=[
+    {info:{id:555001,preview_image_path:'dream.jpg'}},
+    {info:{id:720023,preview_image_path:'20023_scout_top.png'}},
+    {info:{id:720091,preview_image_path:'20091_scout_top_s.png'}}
+  ];
+  const live={
+    registeredMode:true,
+    refreshAsync(_api,done){done(null,{scope:'ok'});return 1;},
+    bannerEntries(){return entries;},
+    canDraw(){return false;},
+    walletGate(){return false;},
+    dispose(){}
+  };
+  const x=setup(live);
+  x.replacements.get(0xdecce0)(x.ptr(1),105);
+  assert.equal(x.calls.length,1,'build555 must receive one initial list delivery');
+  assert.equal(x.calls[0][2].length,3);
+  assert.deepEqual(Array.from(x.calls[0][2],e=>e.info.id),[555001,720023,720091]);
+  assert.equal(x.events.some(e=>e.event==='scout-r4-readonly-placeholder-delivered'),false);
 });
