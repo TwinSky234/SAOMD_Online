@@ -41,6 +41,7 @@ function frida(script,overrides={}){
    isNull(){return this.n===0;}
    readU32(){return words.get(this.n-BASE)??0;}
    readS32(){return objects.get(this.n)?.s32??0;}
+   writeS32(v){const old=objects.get(this.n)||{};objects.set(this.n,{...old,s32:v|0});}
    readPointer(){return new P(objects.get(this.n)?.pointer??0);}
    replace(o){this.n=o.n;}
  }
@@ -62,7 +63,9 @@ function frida(script,overrides={}){
  function lookup(master,originalResult=BASE+0x400000,returnSite=0x012be108){
    const h=hooks.get(BASE+0x00b31cf4);
    assert.ok(h,'original master lookup hook must exist');
-   const state={returnAddress:ptr(BASE+returnSite)};
+   const stack=BASE+0x3500000;
+   objects.set(stack+0x74,{s32:1});
+   const state={returnAddress:ptr(BASE+returnSite),context:{sp:ptr(stack)}};
    const result=ptr(originalResult);
    h.onEnter.call(state,[ptr(BASE+0x555),ptr(master)]);
    h.onLeave.call(state,result);
