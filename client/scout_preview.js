@@ -95,40 +95,48 @@ globalThis.SAOMDScoutPreview = (() => {
         try {
           diag('scout-list-hook-enter');
           if(live&&globalThis.SAOMDR5RegisteredScoutMode){
-            // R3 proved the original scene/list ABI by rendering this local
-            // read-only shell. R4 keeps that immediate safe shell visible, but
-            // NEVER performs HTTPS synchronously on the original Cocos/GL
-            // callback. The app-private Java worker fetches the authenticated
-            // catalogue/profile and returns on the pinned original GL
-            // dispatcher. Only then replace the shell with the live list.
-            const placeholderCount=adapter.deliverList(api,requestType,[banner]);
-            diag('scout-r4-readonly-placeholder-delivered');
-            send({event:'scout-r4-readonly-placeholder-delivered',
-              count:placeholderCount,requestType,drawsEnabled:false});
+            // On BlueStacks ARM64 the reviewed direct-JNI cache path completes
+            // refreshAsync synchronously on this ORIGINAL list callback after
+            // a bounded cache wait. Do NOT publish a one-entry placeholder
+            // first: build555 consumes the first list delivery to construct the
+            // page and may ignore a second delivery, hiding scheduled banners.
+            let callbackFired=false,liveDelivered=false;
             try{
               live.refreshAsync(api,(err)=>{
+                callbackFired=true;
                 if(err){
-                  diag('scout-r4-live-preview-failed-placeholder-retained');
-                  send({event:'scout-r4-live-preview-failed-placeholder-retained',
-                    drawsEnabled:false});
+                  diag('scout-r520-live-preview-failed');
                   return;
                 }
                 try{
+                  const dynamic=live.bannerEntries();
+                  diag('scout-r520-live-list-count-'+dynamic.length);
+                  for(const entry of dynamic)
+                    if(entry&&entry.info&&Number.isInteger(entry.info.id))
+                      diag('scout-r520-live-banner-'+entry.info.id);
                   deliverLiveList();
+                  liveDelivered=true;
                   if(globalThis.SAOMDM8ScoutGatewayReady)
                     globalThis.SAOMDM8ScoutGatewayReady();
-                  diag('scout-r4-live-default-list-delivered');
+                  diag('scout-r520-live-list-primary-delivered');
                 }catch(_){
-                  diag('scout-r4-live-list-delivery-failed-placeholder-retained');
-                  send({event:'scout-r4-live-list-delivery-failed-placeholder-retained',
-                    drawsEnabled:false});
+                  diag('scout-r520-live-list-primary-failed');
                 }
               });
               diag('scout-r4-live-preview-scheduled');
             }catch(_){
+              callbackFired=true;
               diag('scout-r4-live-preview-schedule-failed-placeholder-retained');
-              send({event:'scout-r4-live-preview-schedule-failed-placeholder-retained',
-                drawsEnabled:false});
+            }
+            // Only genuinely asynchronous/cold-cache environments receive the
+            // safe local shell. Target BlueStacks should have callbackFired
+            // and liveDelivered before refreshAsync returns, yielding exactly
+            // ONE list delivery containing default + scheduled entries.
+            if(!callbackFired||!liveDelivered){
+              const placeholderCount=adapter.deliverList(api,requestType,[banner]);
+              diag('scout-r4-readonly-placeholder-delivered');
+              send({event:'scout-r4-readonly-placeholder-delivered',
+                count:placeholderCount,requestType,drawsEnabled:false});
             }
             return;
           }
