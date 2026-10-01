@@ -46,10 +46,10 @@ class ScoutFirstContractTests(unittest.TestCase):
         self.assertEqual(result["newMasterIds"],[12001])
         i=result["nativeResponse"]["data"]["items"][0]
         self.assertEqual((i["id"],i["user_data_id"],i["master_character_id"],i["level"]),
-                         (9,9,12001,70))
+                         (2,2,12001,70))
         self.assertEqual(result["nativeOwnedPlan"],[
             dict(masterId=STARTER,localId=1,backendOwnedId=5,backendLevel=1,copies=1),
-            dict(masterId=12001,localId=9,backendOwnedId=9,backendLevel=70,copies=1)
+            dict(masterId=12001,localId=2,backendOwnedId=9,backendLevel=70,copies=1)
         ])
         self.assertEqual(result["originalKiritoNativeLevelPolicy"],
                          "retain-existing-k1-level70-baseline")
@@ -119,11 +119,26 @@ class ScoutFirstContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ScoutAcquisitionError,"newness"):
             plan(a,b,receipt([slot(12001,2,True)]))
 
-    def test_rejects_legacy_local_one_collision_with_acquired_backend_id(self):
+    def test_backend_identity_namespace_never_becomes_native_local_identity(self):
         a=profile()
         b=profile([row(STARTER,5,rarity=1),row(12001,1)],75)
-        with self.assertRaisesRegex(ScoutAcquisitionError,"Duplicate"):
-            plan(a,b,receipt([slot(12001,1,True)]))
+        result=plan(a,b,receipt([slot(12001,1,True)]))
+        self.assertEqual(result["nativeOwnedPlan"][1]["backendOwnedId"],1)
+        self.assertEqual(result["nativeOwnedPlan"][1]["localId"],2)
+        self.assertEqual(result["nativeResponse"]["data"]["items"][0]["user_data_id"],2)
+
+    def test_existing_kirito_alice_keep_1_2_and_next_new_owner_becomes_3(self):
+        a=profile([row(STARTER,5,level=1,rarity=1),
+                   row(524019,9,level=100,rarity=5)],100)
+        b=profile([row(STARTER,5,level=1,rarity=1),
+                   row(524019,9,level=100,rarity=5),
+                   row(12001,10,level=70,rarity=4)],75)
+        result=plan(a,b,receipt([slot(12001,1,True)]))
+        self.assertEqual(
+            [(r["masterId"],r["localId"]) for r in result["nativeOwnedPlan"]],
+            [(STARTER,1),(524019,2),(12001,3)])
+        self.assertEqual(result["nativeResponse"]["data"]["items"][0]["user_data_id"],3)
+        self.assertEqual(result["newMasterIds"],[12001])
 
     def test_rejects_interleaved_formation_edit_and_stale_level(self):
         a=profile()
