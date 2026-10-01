@@ -216,6 +216,10 @@ globalThis.SAOMDScoutLive=(()=>{
    const count=countType===1?1:11;
    if(!preview||count>preview.pilotMaxCount)
     throw Error('Requested Scout count exceeds current server rollout');
+   if(typeof transport.deferNativeRecoveryUntilMemberSelection!=='function')
+    throw Error('Deferred post-Scout native recovery unavailable; no charge');
+   if(typeof transport.deferNativeRecoveryUntilMemberSelection!=='function')
+    throw Error('Deferred post-Scout native recovery unavailable; no charge');
    diagnostic({event:'scout-r514-precharge-authenticated-proof-only',
     scoutGameApiHeaderRequired:false});
    busy=true;
@@ -257,8 +261,6 @@ globalThis.SAOMDScoutLive=(()=>{
      }
     }
     balance(api,plan.balance);
-    if(typeof transport.verifyOriginalResult!=='function')
-     throw Error('Original Scout result verification unavailable; journal retained');
     if(art)art.begin(plan.items.map(i=>i.master_data_id));
     diagnostic({event:'scout-r513-original-result-event-enter',
      drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
@@ -336,8 +338,6 @@ globalThis.SAOMDScoutLive=(()=>{
        return;
       }
       balance(api,plan.balance);
-      if(typeof transport.verifyOriginalResult!=='function')
-       throw Error('Original Scout result verification unavailable; journal retained');
       if(art)art.begin(plan.items.map(i=>i.master_data_id));
       diagnostic({event:'scout-r513-async-original-result-event-enter',
        requestKey:plan.requestKey,newMasterIds:plan.newMasterIds,
