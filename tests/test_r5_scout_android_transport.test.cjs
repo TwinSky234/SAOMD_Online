@@ -210,7 +210,7 @@ test('confirmed native draw queues original Java HTTPS worker then returns verif
  assert.equal(seen[0].err,null);
  assert.equal(seen[0].result.scope,'registered-scout-acquisition-reconciled');
  assert.deepEqual(JSON.parse(JSON.stringify(seen[0].result.newMasterIds)),[12001]);
- assert.equal(seen[0].result.nativeOwnedPlan[1].localId,9);
+ assert.equal(seen[0].result.nativeOwnedPlan[1].localId,2);
  assert.equal(m.transport.status().pendingAsyncOperations,0);
  assert.equal(m.called.filter(x=>x==='confirmedDraw').length,1);
 });
@@ -220,7 +220,7 @@ test('verified native readback ACK runs on Java worker and returns on original G
   originalV05aVerifierPassed:true,sameRegisteredAccount:true,
   requestKey:key,drawId:'draw001',authenticatedOwnedCount:2,nativeOwnedCount:2,
   nativeRows:[{masterId:11001,localId:1,protectedNativeLevel:70},
-   {masterId:12001,localId:9,protectedNativeLevel:70}],
+   {masterId:12001,localId:2,protectedNativeLevel:70}],
   newMasterIds:[12001]};
  const token=m.transport.acknowledgeAfterOriginalNativeReadbackAsync(
   key,receipt,(err,value)=>seen.push({err,value}));
@@ -288,14 +288,14 @@ test('remote default banner rollout is read-only before enablement; no backend c
   catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'}));
  assert.equal(m.called.filter(x=>x==='confirmedDraw').length,0);
 });
-test('confirmed default single composes genuine dynamic native owner ID9 without offline roster',()=>{
+test('confirmed default single composes genuine dynamic native owner ID2 without offline roster',()=>{
  const m=make();m.transport.request('init');
  const reply=m.transport.request('draw',{bannerId:'personal-client555',count:1,
   catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'});
  assert.equal(reply.scope,'registered-scout-acquisition-reconciled');
  assert.equal(reply.nativeOwnedPlan.length,2);
  assert.deepEqual(JSON.parse(JSON.stringify(reply.newMasterIds)),[12001]);
- assert.equal(reply.nativeResponse.data.items[0].user_data_id,9);
+ assert.equal(reply.nativeResponse.data.items[0].user_data_id,2);
  assert.equal(m.called.filter(x=>x==='confirmedDraw').length,1);
  assert.equal(m.transport.claimNativeDelivery(reply.requestKey),true);
  assert.equal(m.called.at(-1),'claimNativeDelivery');
