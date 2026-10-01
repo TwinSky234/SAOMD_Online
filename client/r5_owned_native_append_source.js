@@ -602,6 +602,68 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    return false;
   }
  }
+ function verifyOriginalScoutResult(api,plan){
+  if(disposed||busy||!active||partialNativeMutationRisk||!plan||
+     plan.scope!=='r5-original-native-scout-delivery-plan'||
+     !Number.isSafeInteger(plan.expectedNativeCount)||
+     plan.expectedNativeCount<1||plan.expectedNativeCount>MAX||
+     !Array.isArray(plan.expectedNativeRows)||
+     plan.expectedNativeRows.length!==plan.expectedNativeCount||
+     !api||api.isNull()||!lastComplete||
+     lastComplete.exactOriginalSourceShape!==true||
+     lastComplete.starter!==1)return false;
+  const header=api.add(0xe0),key=header.toString();
+  if(!observedScoutHeaders.has(key)||
+     observedScoutHeaders.get(key)!==Process.getCurrentThreadId())return false;
+  busy=true;
+  try{
+   const state=scan(header);
+   if(state.entries.length!==plan.expectedNativeCount){
+    log('scout-original-result-native-count-pending',{
+     observed:state.entries.length,expected:plan.expectedNativeCount});
+    return false;
+   }
+   const expected=new Map();
+   for(const row of plan.expectedNativeRows){
+    if(!row||!safeInt(row.localId)||!Number.isSafeInteger(row.masterId)||
+       row.masterId<1||row.masterId>0xffffffff||
+       expected.has(row.masterId))return false;
+    expected.set(row.masterId,row);
+   }
+   if(expected.size!==plan.expectedNativeCount)return false;
+   const nativeRows=[];
+   for(const row of plan.expectedNativeRows){
+    const actual=state.byMaster.get(row.masterId);
+    if(!actual||actual.localId!==row.localId){
+     log('scout-original-result-native-identity-pending',{
+      masterId:row.masterId,expectedLocalId:row.localId});
+     return false;
+    }
+    nativeRows.push(Object.freeze({masterId:row.masterId,localId:actual.localId,
+     protectedNativeLevel:actual.level}));
+   }
+   for(const actual of state.entries){
+    const row=expected.get(actual.masterId);
+    if(!row||row.localId!==actual.localId)return false;
+   }
+   const consumer=globalThis.SAOMDR5ScoutNativeReadbackConsumer;
+   if(typeof consumer!=='function')return false;
+   const accepted=consumer(Object.freeze({
+    scope:'r5-original-native-owned-vector-readback',
+    originalV05aVerifierPassed:true,
+    authenticatedOwnedCount:plan.expectedNativeCount,
+    nativeOwnedCount:state.entries.length,
+    nativeRows:Object.freeze(nativeRows)
+   }))===true;
+   log(accepted?'scout-original-result-native-readback-offered':
+    'scout-original-result-native-readback-declined',{
+     nativeOwnedCount:state.entries.length});
+   return accepted;
+  }catch(_){
+   log('scout-original-result-native-readback-blocked');
+   return false;
+  }finally{busy=false;}
+ }
  function hydrateScoutRecovery(api,requestKey){
   const p=published;
   if(disposed||busy||!active||partialNativeMutationRisk||!p||
@@ -628,6 +690,6 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   if(B)try{B.dispose();}catch(_){}
   hook=watcher=null;active=false;observedScoutHeaders.clear();
  }
- return Object.freeze({armNative,armBridge,publishScoutRecovery,observeScoutApi,hydrateScoutRecovery,
-  publishCachedOwnedProfile,status,dispose});
+ return Object.freeze({armNative,armBridge,publishScoutRecovery,observeScoutApi,
+  verifyOriginalScoutResult,hydrateScoutRecovery,publishCachedOwnedProfile,status,dispose});
 })();
