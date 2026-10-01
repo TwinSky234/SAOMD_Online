@@ -569,6 +569,39 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   nativePartialMutationRisk:partialNativeMutationRisk,
   actualAndroidVerified:false,completeZipReady:false,
   nativePartyFavouriteActionsIntegrated:false});}
+ function observeScoutApi(api){
+  const p=published;
+  if(disposed||busy||!active||partialNativeMutationRisk||!p||
+     p.source==='scout-recovery'||!stillCurrent(p)||
+     !lastComplete||lastComplete.exactOriginalSourceShape!==true||
+     lastComplete.starter!==1||!api||api.isNull())return false;
+  const header=api.add(0xe0),key=header.toString();
+  try{
+   const state=scan(header);
+   if(state.entries.length!==p.plan.expectedNativeCount)return false;
+   const desired=new Map(p.plan.entries.map(e=>[e.masterId,e]));
+   const starter=state.byMaster.get(STARTER);
+   if(!starter||starter.localId!==1)return false;
+   for(const row of state.entries){
+    const expected=desired.get(row.masterId);
+    if(!expected||expected.localId!==row.localId)return false;
+   }
+   for(const expected of p.plan.entries){
+    const row=state.byMaster.get(expected.masterId);
+    if(!row||row.localId!==expected.localId)return false;
+   }
+   if(!observedScoutHeaders.has(key)&&
+      observedScoutHeaders.size>=MAX_VERIFIED_HEADERS)return false;
+   observedScoutHeaders.set(key,Process.getCurrentThreadId());
+   log('scout-precharge-gameapi-header-verified',{
+    nativeOwnedCount:state.entries.length
+   });
+   return true;
+  }catch(_){
+   log('scout-precharge-gameapi-header-blocked');
+   return false;
+  }
+ }
  function hydrateScoutRecovery(api,requestKey){
   const p=published;
   if(disposed||busy||!active||partialNativeMutationRisk||!p||
@@ -595,6 +628,6 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   if(B)try{B.dispose();}catch(_){}
   hook=watcher=null;active=false;observedScoutHeaders.clear();
  }
- return Object.freeze({armNative,armBridge,publishScoutRecovery,hydrateScoutRecovery,
+ return Object.freeze({armNative,armBridge,publishScoutRecovery,observeScoutApi,hydrateScoutRecovery,
   publishCachedOwnedProfile,status,dispose});
 })();
