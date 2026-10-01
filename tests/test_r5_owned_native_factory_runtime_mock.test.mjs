@@ -175,10 +175,17 @@ function model(){
   vm.runInContext('lastComplete={...lastComplete,run:lastComplete.run+1};',context);
   return HEADER2;
  }
+ function mirrorCurrentRosterToUnobservedScoutApi(){
+  const rows=roster(HEADER);
+  ptrs.set(HEADER2,DATA2);ptrs.set(HEADER2+8,DATA2+rows.length*8);
+  rows.forEach((row,i)=>ptrs.set(DATA2+i*8,row.address));
+  return HEADER2;
+ }
  return {bridge,addon,roster,visitMemberSelection,visitOriginalGetter,
   scoutApi:ptr(HEADER-0xe0),unobservedApi:ptr(HEADER2-0xe0),
   setThread(n){currentThread=n;},
-  simulateSecondOriginalDummyDriverPass,events,readbacks,characters,ptrs,
+  simulateSecondOriginalDummyDriverPass,mirrorCurrentRosterToUnobservedScoutApi,
+  events,readbacks,characters,ptrs,
   setReadbackConsumer(fn){env.SAOMDR5ScoutNativeReadbackConsumer=fn;},
   setNativeLevel(id,level){
    for(const row of characters.values())if(row.localId===id)row.level=level;
@@ -443,5 +450,39 @@ test('P4.10 missing or disposed recovery refuses callback hydration',()=>{
  assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,'missing'),false);
  const plan=scoutPlan();m.addon.publishScoutRecovery(plan);m.addon.dispose();
  assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,plan.requestKey),false);
+ assert.equal(m.writes,0);
+});
+test('P4.12 precharge can verify an exact Scout GameApi header before any charge',()=>{
+ const m=model();
+ m.bridge.publish(profile());m.visitOriginalGetter(0xe91590);
+ m.mirrorCurrentRosterToUnobservedScoutApi();
+ assert.equal(m.addon.observeScoutApi(m.unobservedApi),true);
+ assert.ok(m.events.some(e=>e.event==='scout-precharge-gameapi-header-verified'&&
+  e.nativeOwnedCount===2));
+ const plan={
+  scope:'r5-original-native-scout-delivery-plan',
+  requestKey:'scout_P412CALLBACK123456789012',drawId:'draw-p412',
+  beforeOwnedCount:2,expectedNativeCount:3,newMasterIds:[13001],
+  expectedNativeRows:[
+   {masterId:11001,localId:1,backendOwnedId:4,expectedBackendLevel:1},
+   {masterId:12001,localId:2,backendOwnedId:9,expectedBackendLevel:7},
+   {masterId:13001,localId:3,backendOwnedId:10,expectedBackendLevel:12}
+  ],items:[],balance:0
+ };
+ m.addon.publishScoutRecovery(plan);
+ assert.equal(m.addon.hydrateScoutRecovery(m.unobservedApi,plan.requestKey),true);
+ assert.deepEqual(m.roster(m.mirrorCurrentRosterToUnobservedScoutApi())
+   .map(r=>[r.localId,r.masterId]).slice(0,2),[[1,11001],[2,12001]]);
+ // The actual recovery happened on HEADER2; re-mirroring above intentionally
+ // restores the precharge mirror, so assert the readback instead of mutation.
+ assert.equal(m.readbacks.at(-1).nativeOwnedCount,3);
+ assert.deepEqual(JSON.parse(JSON.stringify(m.readbacks.at(-1).nativeRows))
+   .map(r=>[r.localId,r.masterId]),[[1,11001],[2,12001],[3,13001]]);
+});
+
+test('P4.12 precharge Scout header is fail-closed for incomplete native ownership',()=>{
+ const m=model();
+ m.bridge.publish(profile());
+ assert.equal(m.addon.observeScoutApi(m.scoutApi),false);
  assert.equal(m.writes,0);
 });
