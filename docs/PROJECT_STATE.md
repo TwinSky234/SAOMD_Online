@@ -1,3 +1,36 @@
+## P4.4 INSTALLED — COMPACT BOOT PASSES, PARTY OPEN STILL CARRIES LEGACY 68997 (2026-10-01 SGT)
+
+P4.4 compact native-ID BASE+ARM64 migration was installed after the user manually returned Party slot1 to Kirito under P4.3. Charged Scout remains OFF.
+
+P4.4 boot proof:
+- authenticated boot uses compatibilityMode `compact-native-local-id-v1`;
+- original 954-row constructor completed with exactly 2 authenticated owners, wantedMissing=0 and localWriteFailures=0;
+- Town remained stable before Party was opened.
+
+New Party-open failure:
+- opening Party/Member Selection crashes on GLThread at 10:09:22 with SIGSEGV SEGV_MAPERR fault addr 0x28;
+- this is a NEW fault address, but the tombstone still carries `r14=0x10D85` = decimal 68997;
+- therefore a secondary persisted formation/Party reference still contains Alice's legacy P4.2/P4.3 local ID 68997 even though the newly constructed P4.4 native roster maps Alice to compact local ID2;
+- do NOT infer compact boot failed and do NOT revert Alice to local68997;
+- do NOT raw-edit save bytes.
+
+Original build555 evidence:
+- formation-adjacent routine around RVA 0xE90FA0 copies the shared roster and compares three stored local-owned IDs in w23/w24/w25 against UserCharacter+0x10;
+- this is the current narrow diagnostic target.
+
+Read-only D1 tracer:
+- source commits: 72b4a65ee92da57f125c0e35337a07c8aff0514d then e51f6226fa5ab35f3a6fddd2530a00fefa576895;
+- raw-loader workflow 36805065200 SUCCESS, artifact 11136888304;
+- D1 ARM64 agent SHA256 `72fa375b979bc4533780ca3cb1174bdfddb484246f3531eb28b318951a8a93d3`;
+- conversation package `SAOMD-M8-R5-P4.4-D1-PartyLocalID-Trace.zip`, ZIP SHA256 `d05efdaef455fca50af0c57e8023f7c736524f74913af6bc8b60e4eb6615f1f1`;
+- tracer only observes original 0xE90F80 Party-like refs and 0xE90FC8 roster candidates; no register replacement, native/save/backend write, Party mutation, Scout enablement or charge.
+
+Next device step:
+1. Prepare + ReviewOnly D1 against exact installed P4.4 compact BASE/ARM64.
+2. ONE ARM64-only D1 install.
+3. Fresh launch -> Town ~20s -> open Party ONCE, no selection/change.
+4. Upload D1 trace; if stored refs show 68997 while roster candidate shows local2, implement a narrow generic formation legacy->compact bridge. Do not retry Party before review.
+
 ## P4.3 PARTY-SAFE ORIGINAL BOOT BUILD READY — CHARGED SCOUT OFF (2026-10-01 SGT)
 
 Corrected P4.3 supersedes the earlier held one-open-only package. Device remains on exact successful P4.2 until the user explicitly applies this new guarded package.
