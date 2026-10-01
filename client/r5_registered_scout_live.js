@@ -129,11 +129,11 @@ globalThis.SAOMDScoutLive=(()=>{
    }
   }
   function nativeResultEvent(api,items,wallet,countType){
-   const useDefaultAnimationId=items.some(i=>i.is_new===true)&&
-    typeof nativeResult.parsePresentation==='function';
-   const owner=useDefaultAnimationId?nativeResult.parsePresentation(items,1):nativeResult.parse(items);
-   if(useDefaultAnimationId)diagnostic({event:'scout-r5-result-animation-default-local-id-alias',
-    defaultAnimationLocalId:1,realOwnershipAlreadyHydrated:true});
+   const owner=nativeResult.parse(items);
+   diagnostic({event:'scout-r513-original-result-identities-preserved',
+    resultLocalIds:items.map(i=>i.user_data_id),
+    embeddedMapIds:items.map(i=>i.id),
+    noAnimationAlias:true});
    try{
     const result=Memory.alloc(0x80);result.writeByteArray(new Array(0x80).fill(0));
     for(const n of [0,8,16])
@@ -256,17 +256,23 @@ globalThis.SAOMDScoutLive=(()=>{
      }
     }
     balance(api,plan.balance);
-    armPresentation(api,plan,countType);
-    if(typeof transport.beginNativeRecovery!=='function'||
-       typeof transport.status!=='function'||
-       transport.status().authenticatedOwnedProofEpoch<=0)
-     throw Error('Crash-safe native recovery hydration unavailable; journal retained');
-    transport.beginNativeRecovery(plan,undefined,api);
-    diagnostic({event:'scout-r53-crash-safe-native-hydration-started',
+    if(typeof transport.verifyOriginalResult!=='function')
+     throw Error('Original Scout result verification unavailable; journal retained');
+    if(art)art.begin(plan.items.map(i=>i.master_data_id));
+    diagnostic({event:'scout-r513-original-result-event-enter',
      drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
      newMasterIds:plan.newMasterIds,requestKey:plan.requestKey,
-     nativeResultAnimationInvoked:false,crashSafeRecovery:true,noSecondCharge:true});
-    preview=null;ready=false; // re-read authoritative roster before next draw
+     originalEventFirst:true,compactHydrationBeforeEvent:false,noSecondCharge:true});
+    nativeResultEvent(api,plan.items,plan.balance,countType);
+    diagnostic({event:'scout-r513-original-result-event-return',
+     requestKey:plan.requestKey,count,originalEventFirst:true});
+    const verified=transport.verifyOriginalResult(plan,api)===true;
+    diagnostic({event:verified?
+     'scout-r513-original-result-verified-after-event':
+     'scout-r513-original-result-awaits-recovery',
+     requestKey:plan.requestKey,originalEventAlreadyAttempted:true,
+     noAutomaticReplay:true,noSecondCharge:true});
+    preview=null;ready=false;
     return plan;
    }catch(_){
     diagnostic({event:'scout-r5-draw-or-native-delivery-incomplete',
@@ -327,17 +333,23 @@ globalThis.SAOMDScoutLive=(()=>{
        return;
       }
       balance(api,plan.balance);
-      armPresentation(api,plan,countType);
-      if(typeof transport.beginNativeRecovery!=='function'||
-         typeof transport.status!=='function'||
-         transport.status().authenticatedOwnedProofEpoch<=0)
-       throw Error('Crash-safe native recovery hydration unavailable; journal retained');
-      transport.beginNativeRecovery(plan,undefined,api);
-      diagnostic({event:'scout-r53-async-crash-safe-native-hydration-started',
+      if(typeof transport.verifyOriginalResult!=='function')
+       throw Error('Original Scout result verification unavailable; journal retained');
+      if(art)art.begin(plan.items.map(i=>i.master_data_id));
+      diagnostic({event:'scout-r513-async-original-result-event-enter',
        requestKey:plan.requestKey,newMasterIds:plan.newMasterIds,
        expectedNativeCount:plan.expectedNativeCount,
-       nativeResultAnimationInvoked:false,crashSafeRecovery:true,
+       originalEventFirst:true,compactHydrationBeforeEvent:false,
        noSecondCharge:true,chargedDrawAutomaticRetry:false});
+      nativeResultEvent(api,plan.items,plan.balance,countType);
+      diagnostic({event:'scout-r513-async-original-result-event-return',
+       requestKey:plan.requestKey,count,originalEventFirst:true});
+      const verified=transport.verifyOriginalResult(plan,api)===true;
+      diagnostic({event:verified?
+       'scout-r513-async-original-result-verified-after-event':
+       'scout-r513-async-original-result-awaits-recovery',
+       requestKey:plan.requestKey,originalEventAlreadyAttempted:true,
+       noAutomaticReplay:true,noSecondCharge:true});
       if(typeof done==='function')done(null,plan);
      }catch(_){
       ready=false;preview=null;
@@ -387,7 +399,10 @@ globalThis.SAOMDScoutLive=(()=>{
       if(!err&&acknowledged===true&&lastPrepared&&
          lastPrepared.requestKey===expectedKey){
        nativePersistenceVerified=true;
-       presentAfterAck(expectedKey,'background-native-readback-ack');
+       if(pendingPresentation)
+        presentAfterAck(expectedKey,'background-native-readback-ack');
+       else diagnostic({event:'scout-r513-original-event-already-presented',
+        requestKey:expectedKey,noSecondNativeEvent:true});
        lastPrepared=null;
        diagnostic({event:'scout-r5-native-owned-readback-acknowledged',
         requestKey:expectedKey,journalCleared:true,
