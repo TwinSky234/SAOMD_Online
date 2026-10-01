@@ -35,9 +35,12 @@ export function assembleM8ScoutRawSource(javaIife){
   .replaceAll('export function ','function ');
  if(!contract.includes('function validateInGameScoutPreview(')||
     !contract.includes('function reconcileInGameScoutDraw(')||
-    !delivery.includes('function prepareR5ScoutNativeDelivery('))
-  throw Error('Required registered Scout gateway/native contract exports drifted');
+    !delivery.includes('function prepareR5ScoutNativeDelivery(')||
+    !read('client/r5_boot_authenticated_owned_provider.js').includes(
+      'SAOMDR5BootOwnedProfileProvider'))
+  throw Error('Required registered Scout gateway/native/boot contract exports drifted');
  const addon=[
+  read('client/r5_boot_authenticated_owned_provider.js'),
   contract,delivery,
   'globalThis.SAOMDR5OriginalMasterIds=Object.freeze('+JSON.stringify(registry.masters)+');',
   read('client/native_lottery.js'),
@@ -182,8 +185,9 @@ export function assembleM8ScoutRawSource(javaIife){
  if(sha(k1)!==K1_SHA||!source.startsWith(k1)||
     source.includes('merge-local')||source.includes('scout-live-reply-')||
     source.includes('frida-compiled-vfs-entry.mjs')||
-    !source.includes('SAOMDM8ScoutInstaller'))
-  throw Error('K1 binary prefix or standalone registered Scout isolation violated');
+    !source.includes('SAOMDM8ScoutInstaller')||
+    !source.includes('SAOMDR5BootOwnedProfileProvider'))
+  throw Error('K1/owned-boot prefix or standalone registered Scout isolation violated');
  return Object.freeze({source,sha256:sha(source),
   originalK1PrefixSHA256:K1_SHA,defaultClientBannerId:555001,
   originalMasterCount:registry.masters.length,
