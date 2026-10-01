@@ -196,6 +196,16 @@ globalThis.SAOMDScoutLive=(()=>{
     return false;
    }
   }
+  function requirePrechargeScoutApi(api){
+   const hydrator=globalThis.SAOMDR5OwnedNativeHydrator;
+   const ok=!!hydrator&&typeof hydrator.observeScoutApi==='function'&&
+    hydrator.observeScoutApi(api)===true;
+   diagnostic({event:ok?
+    'scout-r54-precharge-gameapi-header-verified':
+    'scout-r54-precharge-gameapi-header-unverified',
+    chargedDrawSubmitted:false});
+   if(!ok)throw Error('Current Scout GameApi/native roster is not verified; no charge');
+  }
   function run(api,banner,countType,route,step,other,numbersCount){
    lastPresentationApi=api;
    if(busy)throw Error('Another confirmed Scout is awaiting native result');
@@ -206,6 +216,7 @@ globalThis.SAOMDScoutLive=(()=>{
    const count=countType===1?1:11;
    if(!preview||count>preview.pilotMaxCount)
     throw Error('Requested Scout count exceeds current server rollout');
+   requirePrechargeScoutApi(api);
    busy=true;
    let plan=null,drawRequested=false;
    try{
@@ -278,6 +289,7 @@ globalThis.SAOMDScoutLive=(()=>{
    const count=countType===1?1:11,quoted=preview;
    if(count>quoted.pilotMaxCount)
     throw Error('Requested Scout count exceeds current server rollout');
+   requirePrechargeScoutApi(api);
    busy=true;
    try{
     return transport.requestAsync('draw',{
