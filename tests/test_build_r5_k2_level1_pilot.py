@@ -37,7 +37,7 @@ def test_only_original_embedded_k1_gadget_script_changes_in_staged_split(tmp_pat
         "assets/frida-gadget.config":b"config-not-changed",
         "AndroidManifest.xml":b"manifest-not-changed",
     }
-    assert k2.sha(k1_script)==k2.WORKING_K1_AGENT_SHA
+    assert k2.sha(k1_script)==k2.CURRENT_K1_SOURCE_SHA
     monkeypatch.setattr(k2,"ORIGINAL_GAME_SHA",k2.sha(fake_native))
     with ZipFile(previous,"w") as archive:
         for name,data in members.items():archive.writestr(name,data)
