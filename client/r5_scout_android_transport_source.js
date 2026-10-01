@@ -792,8 +792,10 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
       !data||data.bannerId!==BANNER||
       data.catalogDigest!==current.catalogDigest||
       data.source!=='original-native-character-scout-confirmed'||
-      data.count!==1)
-    throw Error('R5 direct-JNI pilot permits only the current confirmed single Scout');
+      ![1,11].includes(data.count)||
+      !Number.isInteger(current.pilotMaxCount)||
+      data.count>current.pilotMaxCount)
+    throw Error('R5 direct-JNI pilot count exceeds the current confirmed Scout rollout');
    let initialProofEpoch;
    try{initialProofEpoch=jniAuthenticatedOwnedProofEpoch();}
    catch(_){throw Error('Authenticated owned proof unavailable; no Scout charge');}
@@ -801,9 +803,10 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     throw Error('Authenticated owned proof must precede charging');
    lastAuthenticatedOwnedProofEpoch=initialProofEpoch;
    m8diag('scout-r5-jni-precharge-authenticated-proof-ready');
-   m8diag('scout-r5-jni-single-draw-enter');
+   m8diag(data.count===11?'scout-r5-jni-eleven-draw-enter':
+    'scout-r5-jni-single-draw-enter');
    try{
-    const raw=JSON.parse(jniConfirmedDraw(1,current.catalogDigest));
+    const raw=JSON.parse(jniConfirmedDraw(data.count,current.catalogDigest));
     if(raw.before?.player?.id!==accountId||
        raw.before?.player?.player_code!==publicCode)
      throw Error('Original registered account changed during direct-JNI Scout');
@@ -815,13 +818,15 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      throw Error('Charged Scout pending without fresh authenticated post-draw proof');
     lastAuthenticatedOwnedProofEpoch=postProofEpoch;
     authenticatedPreviewOwner=raw.after;
-    const verified=reconcileInGameScoutDraw(raw,1,current,masters);
+    const verified=reconcileInGameScoutDraw(raw,data.count,current,masters);
     m8diag('scout-r5-jni-postdraw-authenticated-proof-observed');
-    m8diag('scout-r5-jni-single-draw-response-verified');
+    m8diag(data.count===11?'scout-r5-jni-eleven-draw-response-verified':
+     'scout-r5-jni-single-draw-response-verified');
     done(null,verified);
    }catch(_){
-    m8diag('scout-r5-jni-single-draw-incomplete');
-    try{done(Error('R5 single Scout pending/rejected; do not press Scout again'),null);}catch(_){}
+    m8diag(data.count===11?'scout-r5-jni-eleven-draw-incomplete':
+     'scout-r5-jni-single-draw-incomplete');
+    try{done(Error('R5 Scout pending/rejected; do not press Scout again'),null);}catch(_){}
    }
    return id;
   }
