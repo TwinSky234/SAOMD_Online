@@ -26,6 +26,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
  }
  let lastAuthenticatedOwnedProofEpoch=0;
  let pendingNativeRecovery=null;
+ const sameProcessPresentationKeys=new Set();
  let cachedOwnedRestoreAttempted=false;
  function beginNativeRecovery(plan,proofEpoch=lastAuthenticatedOwnedProofEpoch){
   if(!plan||plan.scope!=='r5-original-native-scout-delivery-plan'||
@@ -98,9 +99,18 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     pendingNativeRecovery=null;
     try{
      const present=globalThis.SAOMDR5ScoutPresentationConsumer;
-     if(typeof present==='function')
-      present({requestKey:key,source:'direct-jni-recovery-ack'});
+     if(typeof present!=='function'){
+      m8diag('scout-r5-post-ack-result-animation-consumer-unavailable');
+     }else{
+      const accepted=present({
+       requestKey:key,source:'direct-jni-recovery-ack'
+      })===true;
+      m8diag(accepted?
+       'scout-r5-post-ack-result-animation-dispatch-accepted':
+       'scout-r5-post-ack-result-animation-dispatch-declined');
+     }
     }catch(_){m8diag('scout-r5-post-ack-result-animation-dispatch-failed');}
+    sameProcessPresentationKeys.delete(key);
    }
    return ok;
   }catch(_){
@@ -768,6 +778,17 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      const plan=prepareR5ScoutNativeDelivery(reconciled);
      lastAuthenticatedOwnedProofEpoch=
       rawRecovery.authenticatedOwnedProofEpoch;
+     if(sameProcessPresentationKeys.has(plan.requestKey)){
+      try{
+       const arm=globalThis.SAOMDR5ScoutRecoveryPresentationArm;
+       const rearmed=typeof arm==='function'&&arm(plan)===true;
+       m8diag(rearmed?
+        'scout-r5-post-ack-presentation-rearmed-from-same-process-recovery':
+        'scout-r5-post-ack-presentation-rearm-unavailable');
+      }catch(_){
+       m8diag('scout-r5-post-ack-presentation-rearm-failed');
+      }
+     }
      beginNativeRecovery(plan,rawRecovery.authenticatedOwnedProofEpoch);
      m8diag('scout-r5-pending-recovery-ready-for-native-hydration');
      try{done(Error('Pending Scout recovery is hydrating owned roster'),null);}catch(_){}
@@ -819,6 +840,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     lastAuthenticatedOwnedProofEpoch=postProofEpoch;
     authenticatedPreviewOwner=raw.after;
     const verified=reconcileInGameScoutDraw(raw,data.count,current,masters);
+    if(verified.replayed!==true)
+     sameProcessPresentationKeys.add(verified.requestKey);
     m8diag('scout-r5-jni-postdraw-authenticated-proof-observed');
     m8diag(data.count===11?'scout-r5-jni-eleven-draw-response-verified':
      'scout-r5-jni-single-draw-response-verified');
