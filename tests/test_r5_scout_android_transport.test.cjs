@@ -25,10 +25,11 @@ const originalSnapshot=p=>({
   authoritativeLevel:x.level,copies:x.copies
  }))
 });
-const makeCatalog=(name='Default Character Scout',cost=25,digest='a'.repeat(64))=>({
+const makeCatalog=(name='Default Character Scout',cost=25,digest='a'.repeat(64),
+ maxCount=1,elevenCost=cost*11)=>({
  version:1,build:555,scope:'registered-live-scout-catalog',
  defaultBannerId:'personal-client555',defaultClientId:555001,
- refresh:'on-every-scout-open',catalogDigest:digest,drawsEnabled:true,pilotMaxCount:1,
+ refresh:'on-every-scout-open',catalogDigest:digest,drawsEnabled:true,pilotMaxCount:maxCount,
  banners:[{clientId:555001,backendBannerId:'personal-client555',
   displayOrder:0,isDefault:true,mode:'normal',name,drawsEnabled:true,
   description:'Permanent personal character Scout',
@@ -212,6 +213,34 @@ test('confirmed native draw queues original Java HTTPS worker then returns verif
  assert.deepEqual(JSON.parse(JSON.stringify(seen[0].result.newMasterIds)),[12001]);
  assert.equal(seen[0].result.nativeOwnedPlan[1].localId,2);
  assert.equal(m.transport.status().pendingAsyncOperations,0);
+ assert.equal(m.called.filter(x=>x==='confirmedDraw').length,1);
+});
+test('server max_count 11 permits an eleven-result draw through the same authenticated worker',()=>{
+ const m=make(),seen=[];
+ const catalog=makeCatalog('Scheduled Scout',25,'a'.repeat(64),11,250);
+ m.setCatalog(catalog);
+ const before=profile(false,1000);
+ const after=profile(true,750);after.inventory[1].copies=11;
+ m.setDraw({
+  scope:'r5-in-game-scout-prepared-pending-native-readback',
+  catalogDigest:'a'.repeat(64),requestKey:'scout_'+'A'.repeat(24),
+  before,after,replayedIntent:false,nativeDeliveryAttempted:false,
+  originalVerifierRefreshAttempted:true,
+  draw:{draw_id:'draw011',banner_id:'personal-client555',
+   expected_catalog_digest:'a'.repeat(64),cost:250,balance:750,
+   results:Array.from({length:11},(_,i)=>({
+    character_id:12001,copies:i+1,is_new:i===0,rarity:4,
+    replace_item_id:i===0?0:2003,replace_item_amount:i===0?0:50
+   }))}
+ });
+ m.transport.requestAsync('init',{},()=>{});m.flushAsync();
+ m.transport.requestAsync('draw',{bannerId:'personal-client555',count:11,
+  catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'},
+  (err,result)=>seen.push({err,result}));
+ m.flushAsync();
+ assert.equal(seen[0].err,null);
+ assert.equal(seen[0].result.nativeResponse.data.items.length,11);
+ assert.equal(seen[0].result.nativeOwnedPlan[1].localId,2);
  assert.equal(m.called.filter(x=>x==='confirmedDraw').length,1);
 });
 test('verified native readback ACK runs on Java worker and returns on original GL without blocking caller',()=>{
