@@ -1,3 +1,47 @@
+## P4.3 PARTY-SAFE ORIGINAL BOOT BUILD READY — CHARGED SCOUT OFF (2026-10-01 SGT)
+
+Corrected P4.3 supersedes the earlier held one-open-only package. Device remains on exact successful P4.2 until the user explicitly applies this new guarded package.
+
+Conversation package:
+- `SAOMD-M8-R5-P4.3-Party-Safe-Original-Boot.zip`
+- ZIP SHA256 `b13c79669155e97e88917c4562213ccec4207f11955f646f16eaeb68fb2ad1fd`
+
+Exact installed P4.2 source payloads required:
+- BASE `classes2.dex` SHA256 `0b712c92cfeac8ec4ae34c401746ffec2c9a0652f00b5920bac0608975ef0dd3`
+- ARM64 agent SHA256 `9139e8ffb5a224a458c2541f1543631e4b9e25eb5d6c6853885f5fb297000ea5`
+
+P4.3 payloads:
+- BASE `classes2.dex` SHA256 `d47f380717ddb329bc351e392475e71bedc89c0603f91ea5ad7c9994cab63602`
+- ARM64 agent SHA256 `cb6673e09df6f4311b2461593c0990c6935218bf2999cab4c424693c802a4f33`
+
+Source/build:
+- final corrected head `801cf6e379c24ad6d5f9e741d30e2a86a01a766a`;
+- raw-loader/native run `36799701804`: SUCCESS, artifact `11134189638`;
+- backend/converter run `36799701716`: SUCCESS;
+- gateway DEX reused from unchanged P4.3 Java gateway, run `36792694675`: SUCCESS, artifact `11133000042`.
+
+Party-crash diagnosis and correction:
+- P4.2 restored Alice 524019 into the native roster later through the Scout/cached-owned append path; roster readback passed but selecting Alice as active Party member produced a GL-thread SIGSEGV.
+- Corrected P4.3 admits authenticated cached owners during the ORIGINAL 954-row DummyDriver bootstrap instead. Alice therefore executes the game's complete original constructor/hydration/bookkeeping path before Party/battle code can consume her.
+- Recovery compatibility deliberately preserves the already-persisted P4.2 Alice local reference `68997` for this first recovery build rather than clearing data or blindly rewriting Party save bytes.
+- If the authenticated cached owned profile is missing/invalid, boot fails closed to the proven Kirito-only K1 baseline.
+- Earlier one-open Scout Town priming/bounded cache wait remains included.
+- Future registered Scout delivery remains hydration-only; the crashing native result-animation fallback stays removed.
+
+Safety:
+- Supabase global charged Scout switch `personal-client555.registered_live_draw_enabled=false`.
+- One per-player rollout row may still be enabled, but global OFF prevents charging; no rollout has max_count > 1.
+- Do not draw during P4.3 boot/Party recovery validation.
+- Never uninstall, Clear Data, delete the Scout journal, or retry an ambiguous install.
+
+Device sequence:
+1. Prepare + ReviewOnly against exact installed P4.2.
+2. One guarded BASE+ARM64 Apply only after review.
+3. First collector: fresh launch -> Town ~20s -> Member Selection once -> confirm Kirito + Alice -> Town. DO NOT change Party and DO NOT open Scout.
+4. Only after BOOT-RECOVERY log passes, run gated Alice Party collector and switch slot1 to Alice exactly once; no battle yet.
+5. Only after Party pass, test restart/battle and then one-open Scout.
+6. Charged Scout stays OFF until all recovery gates pass.
+
 # SAOMD Project State / Handoff
 
 ## P4.3 HOLD — dynamic Alice Party switch crash discovered (2026-10-01 SGT)
