@@ -1,3 +1,14 @@
+## P4.8 DEVICE INSTALL PASS (2026-10-01 SGT)
+
+- Fix2 Prepare verified exact installed P4.6 ARM64 + compact BASE before install.
+- prepared P4.8 candidate ARM64 SHA256: 1180ec6d48b1bb5088ff2937bfdb09b5f727117ee96383ce0a77e5da76725ec2.
+- one explicit PackageManager inherited session was created: 320040936.
+- install-write returned valid streamed-success form and was accepted.
+- install committed successfully.
+- exact P4.8 ARM64 installed; BASE unchanged; exact nine split names preserved.
+- DO NOT rerun P4.8 -Apply.
+- paid Scout gate remains a separate server switch; next device step is non-charging readiness only: Town -> Scout once -> confirm 1x + 11x -> Town, press neither.
+
 ## P4.8 BUILT — POST-ACK SCOUT RESULT PRESENTATION + 11X + SUPABASE SCHEDULE (2026-10-01 SGT)
 
 P4.7 actual-device closure before this build:
