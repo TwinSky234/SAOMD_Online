@@ -10,7 +10,7 @@ const item=(master,id,level,{isNew=true,total=1}={})=>({
 });
 function after({duplicate=false}={}){
  const rows=[{masterId:11001,localId:1,backendOwnedId:5,backendLevel:1,copies:1},
-  {masterId:12001,localId:9,backendOwnedId:9,backendLevel:70,copies:duplicate?2:1}];
+  {masterId:12001,localId:2,backendOwnedId:9,backendLevel:70,copies:duplicate?2:1}];
  return {
   scope:'registered-scout-acquisition-reconciled',version:1,build:555,
   requestKey:'scout_abc123456',drawId:'draw-new-asuna',
@@ -20,7 +20,7 @@ function after({duplicate=false}={}){
   originalKiritoNativeLevelPolicy:'retain-existing-k1-level70-baseline',
   newMasterIds:duplicate?[]:[12001],
   nativeOwnedPlan:rows,
-  nativeResponse:{data:{items:[item(12001,9,70,{isNew:!duplicate,total:duplicate?2:1})],
+  nativeResponse:{data:{items:[item(12001,2,70,{isNew:!duplicate,total:duplicate?2:1})],
    remain_resource:975}}
  };
 }
@@ -31,11 +31,11 @@ function readback(p,starterLevel=70){
   authenticatedOwnedCount:2,nativeOwnedCount:2,
   newMasterIds:[...p.newMasterIds],
   nativeRows:[{masterId:11001,localId:1,protectedNativeLevel:starterLevel},
-   {masterId:12001,localId:9,protectedNativeLevel:70}]};
+   {masterId:12001,localId:2,protectedNativeLevel:70}]};
 }
 test('newly pulled Asuna is eligible for the original native Scout result without offline ID lookup',()=>{
  const p=prepareR5ScoutNativeDelivery(after());
- assert.equal(p.items[0].user_data_id,9);
+ assert.equal(p.items[0].user_data_id,2);
  assert.equal(p.items[0].master_data_id,12001);
  assert.deepEqual(p.newMasterIds,[12001]);
  assert.equal(p.expectedNativeCount,2);
