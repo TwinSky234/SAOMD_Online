@@ -39,6 +39,29 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    'scout-r513-original-result-native-readback-pending');
   return accepted;
  }
+ function deferNativeRecoveryUntilMemberSelection(plan,proofEpoch=lastAuthenticatedOwnedProofEpoch){
+  if(!plan||plan.scope!=='r5-original-native-scout-delivery-plan'||
+     !Number.isInteger(proofEpoch)||proofEpoch<=0)
+   throw Error('Verified deferred Scout recovery plan/proof missing');
+  pendingNativeRecovery=Object.freeze({plan,proofEpoch,deferredForMemberSelection:true});
+  m8diag('scout-r514-native-recovery-deferred-until-member-selection');
+  return true;
+ }
+ globalThis.SAOMDR5ScoutDeferredRecoveryProvider=siteRva=>{
+  const state=pendingNativeRecovery;
+  if(!state||state.deferredForMemberSelection!==true||siteRva!==0x11ac684)
+   return false;
+  const hydrator=globalThis.SAOMDR5OwnedNativeHydrator;
+  if(!hydrator||typeof hydrator.publishScoutRecovery!=='function')
+   throw Error('Deferred native owned recovery hydrator unavailable');
+  if(hydrator.publishScoutRecovery(state.plan)!==true)
+   throw Error('Deferred native owned recovery plan rejected');
+  pendingNativeRecovery=Object.freeze({
+   plan:state.plan,proofEpoch:state.proofEpoch,deferredForMemberSelection:false
+  });
+  m8diag('scout-r514-member-selection-recovery-plan-published');
+  return true;
+ };
  function beginNativeRecovery(plan,proofEpoch=lastAuthenticatedOwnedProofEpoch,scoutApi=null){
   if(!plan||plan.scope!=='r5-original-native-scout-delivery-plan'||
      !Number.isInteger(proofEpoch)||proofEpoch<=0)
@@ -994,7 +1017,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   return String(javaCall('claimNativeDelivery',[requestKey]))==='true';
  }
  return Object.freeze({
-  request,requestAsync,claimNativeDelivery,verifyOriginalResult,beginNativeRecovery,primeReadiness,
+  request,requestAsync,claimNativeDelivery,verifyOriginalResult,
+  deferNativeRecoveryUntilMemberSelection,beginNativeRecovery,primeReadiness,
   primeReadOnlyCache(){
    try{
     const started=jniRefreshPreviewCache();
