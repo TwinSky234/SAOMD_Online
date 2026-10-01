@@ -157,6 +157,20 @@ test('remote rollout false still displays default menu but prohibits an unconfir
  assert.equal(quoted.bannerEntries[0].clientId,555001);
  assert.throws(()=>reconcileInGameScoutDraw(gateway(),1,quoted,ORIGINAL),/rejected/);
 });
+test('committed recovery remains valid after live draw gate is closed',()=>{
+ const raw=preview();
+ raw.catalog.drawsEnabled=false;
+ raw.catalog.pilotMaxCount=0;
+ raw.catalog.banners[0].drawsEnabled=false;
+ const quoted=validateInGameScoutPreview(raw,ORIGINAL);
+ const recovered=gateway({replayedIntent:true,attempted:true});
+ const result=reconcileInGameScoutDraw(recovered,1,quoted,ORIGINAL);
+ assert.equal(result.recoveredIntent,true);
+ assert.equal(result.replayed,true);
+ assert.deepEqual(result.newMasterIds,[12001]);
+ const plan=prepareR5ScoutNativeDelivery(result);
+ assert.equal(plan.expectedNativeCount,2);
+});
 test('gateway rejects offline/extra/forged master in catalogue before exposing native buttons',()=>{
  assert.throws(()=>validateInGameScoutPreview(preview({pool:[952]}),ORIGINAL),/rejected/);
  assert.throws(()=>validateInGameScoutPreview(preview({pending:true}),ORIGINAL),/rejected/);
