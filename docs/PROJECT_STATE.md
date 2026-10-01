@@ -1,3 +1,74 @@
+## P4.5 COMPACT-ID END-TO-END CANDIDATE READY — ONE CONSOLIDATED DEVICE TEST NEXT (2026-10-01 SGT)
+
+User explicitly requested that compact native IDs be made consistent for FUTURE owned characters across Town, Party, battle and battle-return BEFORE another device test. The separate P4.4-D1 Party-only tracer is therefore superseded and must NOT be installed first.
+
+Current device state before P4.5:
+- P4.4 compact BASE is installed; classes2.dex SHA256 f9d5798f9fa47a51ef18eed9cfa2116eb8bac5259bd02daec80067a44005a6c9.
+- P4.4 ARM64 agent SHA256 b844f699477c37fe72717cd5857b51cd1f7952d96eecd647b26fc171aa9d38ea.
+- P4.4 boot successfully uses compact-native-local-id-v1, but opening Party crashes because secondary formation state still carries legacy Alice backend/local value 68997.
+- latest P4.4 Party-open crash is SIGSEGV fault 0x28 and translated tombstone register r14 contains 0x10D85 = 68997.
+- charged Scout remains OFF.
+
+Final identity architecture:
+- masterId, backendOwnedId and native localId are separate namespaces.
+- Kirito11001 = native local1.
+- authenticated non-starter owners sorted by immutable backend acquisition/backendOwnedId receive compact native locals 2..N.
+- existing owners cannot be renumbered in-process.
+- future acquisitions append at the next compact ID.
+- client/source audit contains no backendOwnedId -> native localId copy.
+
+Generic future-owner coverage completed BEFORE device testing:
+1. process-wide canonical compact registry shared by boot, fresh verified owned profile, cached restore and Scout recovery/post-acquisition;
+2. all 21 direct original build555 GameApi+0xE0 character-vector callers now synchronize authenticated native ownership before their original caller consumes the vector, including device-observed battle caller 0xDAC434;
+3. central formation lookup 0xDDAC2C (24 direct original callers) canonicalizes returned formation records;
+4. original formation get/create helpers 0xDDAC90 and 0xDDADB0 (5 direct callers each) canonicalize both GameApi formation collections;
+5. original formation-vector accessor 0xDDAED0 (21 direct callers) canonicalizes BOTH GameApi+0xF8 and GameApi+0x110 collections;
+6. all six formation character local-ID fields +0x10,+0x14,+0x18,+0x1C,+0x20,+0x24 are covered;
+7. only an exact currently-authenticated owner's legacy backendOwnedId is translated to that owner's compact native localId; already-compact, zero and unknown/non-owned IDs are left unchanged;
+8. exact original formation hook opcodes are runtime-pinned before the bridge arms;
+9. earlier Party-only D1 tracer is excluded from the final agent.
+
+Pinned original ELF audit:
+- libcocos2dcpp.so SHA256 71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952.
+- direct BL count to character accessor 0xDDA7F0 = 21.
+- direct BL count to central formation lookup 0xDDAC2C = 24.
+- direct BL count to formation vector accessor 0xDDAED0 = 21.
+- actual previously observed battle routine links all relevant systems:
+  - 0xDAC294 -> 0xDDAC90
+  - 0xDAC2C4 -> 0xDDADB0
+  - 0xDAC2F4 -> 0xDDAED0
+  - 0xDAC434 -> 0xDDA7F0
+
+Future-owner tests:
+- compact registry growth stress test reaches 100 owners with shuffled inventory order and preserves every existing compact ID.
+- runtime formation model verifies legacy IDs translate across BOTH +0xF8/+0x110 formation vectors while compact/zero/unknown IDs remain correct.
+- native factory mock verifies a NEW third owner can hydrate first through battle reader 0xDAC434 without opening Member Selection first.
+- native factory mock accepts all 21 original character-vector readers as synchronization boundaries.
+
+Frozen executable source head:
+- 3a13216cc9e80370df3d809f9cf67adfb3f045d5
+- M7/raw-agent workflow 36807573972: SUCCESS
+- raw artifact 11137489247
+- backend/converter workflow 36807573893: SUCCESS
+- Scout-core workflow 36807510991: SUCCESS on the same executable source logic (subsequent head only added runtime test coverage)
+- final ARM64 agent SHA256 51b45377354b209abbe8e836882725f28995ba15fa1704b769a84d4bdbba279a
+
+Conversation handoff:
+- SAOMD-M8-R5-P4.5-CompactID-EndToEnd.zip
+- ZIP SHA256 49c339a182fd95d41f7652ee5fa0f1c08613fc76fe393416679c4f9ed543690b
+- ARM64-only update; installed P4.4 BASE remains byte-for-byte unchanged.
+- Prepare dynamically records exact current whole-APK hashes, verifies internal BASE DEX/ARM agent/certificate/exact nine splits, patches only lib/arm64-v8a/libsaomd_boot.js.so, and verifies payload-only diff.
+- ReviewOnly makes no install/backend/wallet/save changes.
+- Apply is one inherited ARM64 install with no retry/uninstall/Clear Data.
+- final collector is ONE consolidated sequence: fresh boot -> Party -> Alice slot1 -> Town -> battle -> COMPLETE battle -> post-battle Town -> completely close -> fresh restart -> Party -> verify Alice still slot1.
+
+Honesty boundary:
+- source/static/mock coverage is comprehensive for the identified native identity and formation boundaries.
+- do NOT claim all routes are device-proven until the one consolidated P4.5 test passes.
+- a later real newly acquired third character is still required before claiming future Scout acquisition device-proven, but no additional per-screen compact-ID architecture should be required.
+- do NOT open Scout or enable charged draws during P4.5 acceptance.
+
+
 ## P4.4 INSTALLED — COMPACT BOOT PASSES, PARTY OPEN STILL CARRIES LEGACY 68997 (2026-10-01 SGT)
 
 P4.4 compact native-ID BASE+ARM64 migration was installed after the user manually returned Party slot1 to Kirito under P4.3. Charged Scout remains OFF.
