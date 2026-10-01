@@ -111,7 +111,7 @@ globalThis.SAOMDScoutLive=(()=>{
    if(busy||disposed)throw Error('Scout request in progress or disposed');
    ready=false;preview=null;
    try{
-    return transport.requestAsync('init',{},(err,result)=>{
+    return transport.requestAsync('init',{scoutApi:api},(err,result)=>{
      if(disposed)return;
      try{
       if(err)throw Error('Readonly Scout worker unavailable');
