@@ -121,15 +121,11 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     newMasterIds:[...state.plan.newMasterIds]
    });
    verifyR5ScoutNativeReadback(state.plan,check);
-   const receipt=Object.freeze({
-    scope:'direct-jni-authenticated-native-owned-recovery',
-    requestKey:state.plan.requestKey,drawId:state.plan.drawId,
-    authenticatedOwnedProofEpoch:state.proofEpoch,
-    authenticatedOwnedCount:state.plan.expectedNativeCount,
-    nativeOwnedCount:readback.nativeOwnedCount,
-    nativeRows:readback.nativeRows.map(row=>Object.freeze({...row})),
-    newMasterIds:[...state.plan.newMasterIds]
-   });
+   // The Java ACK validator intentionally accepts one canonical receipt
+   // contract only. Recovery already verified that exact contract above, so
+   // pass the same canonical receipt through JNI instead of a recovery-only
+   // wrapper scope that Java will reject.
+   const receipt=check;
    m8diag('scout-r5-jni-recovery-ack-enter');
    const ok=jniAcknowledgeRecoveredNativeReadback(
     state.plan.requestKey,JSON.stringify(receipt));
