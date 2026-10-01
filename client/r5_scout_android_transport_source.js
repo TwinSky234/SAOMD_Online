@@ -28,6 +28,17 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
  let pendingNativeRecovery=null;
  const sameProcessPresentationKeys=new Set();
  let cachedOwnedRestoreAttempted=false;
+ function verifyOriginalResult(plan,scoutApi){
+  if(!plan||plan.scope!=='r5-original-native-scout-delivery-plan'||
+     !scoutApi||scoutApi.isNull())return false;
+  const hydrator=globalThis.SAOMDR5OwnedNativeHydrator;
+  if(!hydrator||typeof hydrator.verifyOriginalScoutResult!=='function')
+   throw Error('Original Scout result verifier unavailable');
+  const accepted=hydrator.verifyOriginalScoutResult(scoutApi,plan)===true;
+  m8diag(accepted?'scout-r513-original-result-native-readback-accepted':
+   'scout-r513-original-result-native-readback-pending');
+  return accepted;
+ }
  function beginNativeRecovery(plan,proofEpoch=lastAuthenticatedOwnedProofEpoch,scoutApi=null){
   if(!plan||plan.scope!=='r5-original-native-scout-delivery-plan'||
      !Number.isInteger(proofEpoch)||proofEpoch<=0)
@@ -983,7 +994,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   return String(javaCall('claimNativeDelivery',[requestKey]))==='true';
  }
  return Object.freeze({
-  request,requestAsync,claimNativeDelivery,beginNativeRecovery,primeReadiness,
+  request,requestAsync,claimNativeDelivery,verifyOriginalResult,beginNativeRecovery,primeReadiness,
   primeReadOnlyCache(){
    try{
     const started=jniRefreshPreviewCache();
