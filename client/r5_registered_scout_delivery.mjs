@@ -31,16 +31,21 @@ export function prepareR5ScoutNativeDelivery(prepared){
 
  const masters=new Map(),localIds=new Set(),ownedBackend=new Set();
  for(const row of prepared.nativeOwnedPlan){
-  if(!row||!valid(row.masterId,1,0xffffffff)||!valid(row.localId)||
+  if(!row||!valid(row.masterId,1,0xffffffff)||!valid(row.localId,1,4096)||
      !valid(row.backendOwnedId)||!valid(row.backendLevel,1,1000)||
      !valid(row.copies,1,Number.MAX_SAFE_INTEGER)||
      masters.has(row.masterId)||localIds.has(row.localId)||
-     ownedBackend.has(row.backendOwnedId)||
-     row.localId!==(row.masterId===11001?1:row.backendOwnedId))stop();
+     ownedBackend.has(row.backendOwnedId))stop();
   masters.set(row.masterId,row);
   localIds.add(row.localId);ownedBackend.add(row.backendOwnedId);
  }
  if(!masters.has(11001)||masters.get(11001).localId!==1)stop();
+ const compact=new Map([[11001,1]]);
+ [...masters.values()].filter(row=>row.masterId!==11001)
+  .sort((a,b)=>a.backendOwnedId-b.backendOwnedId)
+  .forEach((row,i)=>compact.set(row.masterId,i+2));
+ for(const row of masters.values())
+  if(row.localId!==compact.get(row.masterId))stop();
  const newMasters=new Set();
  const items=prepared.nativeResponse.data.items;
  for(const i of items){
@@ -73,6 +78,7 @@ export function prepareR5ScoutNativeDelivery(prepared){
   newMasterIds:Object.freeze([...newMasters].sort((a,b)=>a-b)),
   expectedNativeRows:Object.freeze([...masters.values()].map(row=>
     Object.freeze({masterId:row.masterId,localId:row.localId,
+      backendOwnedId:row.backendOwnedId,
       expectedBackendLevel:row.backendLevel,
       starterNativeLevelExempt:row.masterId===11001}))),
   items:Object.freeze(items.map(item=>Object.freeze({...item}))),
