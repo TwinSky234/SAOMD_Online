@@ -45,6 +45,13 @@ globalThis.SAOMDNativeScoutResult = (() => {
         vector,
         dispose() {
           if (disposed) return;
+          // The registered Scout event drives an asynchronous animation/result
+          // scene and retains pointers into this vector after the native event
+          // callback returns. Keep those records alive for the process lifetime;
+          // Android reclaims them on process exit. This is intentionally bounded
+          // by registered Scout use and avoids freeing the result vector while
+          // the original result scene is still consuming it.
+          if (globalThis.SAOMDR5RegisteredScoutMode === true) return;
           disposed = true;
           destroyVector(vector);
         },
