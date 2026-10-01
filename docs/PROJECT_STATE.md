@@ -1,3 +1,48 @@
+## P4.6 DEVICE PASS — COMPACT ROSTER SURVIVES BATTLE RETURN + RESTART; NEXT = ONE CONTROLLED 1X SCOUT (2026-10-01 SGT)
+
+Actual P4.6 BlueStacks evidence:
+- Stage1 Town alive on PID5700.
+- Alice battle completed and post-battle Town remained alive on the SAME PID5700.
+- app then closed normally and fresh restart/Party remained alive on PID6270.
+- authenticated compact run1: attempts954, starter1, accepted2, expected2, exactOriginalSourceShape=true.
+- actual battle character-vector caller 0xDAC434 observed exactly 2 native owners.
+- native readback: Kirito master11001/local1/Lv70 and Alice master524019/local2/Lv100.
+- no offline unowned characters entered the native owned roster.
+- crucial post-battle DummyDriver generations run2 AND run3 both rebuilt attempts954/starter1/accepted2/exactOriginalSourceShape=true.
+- fresh restart rebuilt the same authenticated two-owner compact roster and native readback again confirmed locals1/2.
+- known growthbeat-thread exception remained nonblocking; gameplay process survived through battle return.
+
+P4.6 root-cause closure:
+- P4.5 process-global acceptedMasters bug is fixed by clearing that set at each original 0x12BEC44 generation boundary.
+- compact identity architecture is now device-proven for current Kirito+Alice across Town, Party, battle, battle completion, post-battle scene reconstruction and fresh restart.
+- future real Scout owner local3 remains the next device proof; source/mock coverage alone is not enough to call that acquisition proven.
+
+Scout acquisition readiness:
+- exact installed P4.6 M8 agent SHA256 2030e5e6fc9042c83e63155f4cfbee508efbf19583fa9f019f2f6e790bae1fcd already contains compact Scout reconciliation, crash-safe native hydration, pending-recovery handling and result-animation suppression.
+- Android Java gateway already treats UserCharacter+0x10 as compact game-local identity: Kirito1; non-starters ordered by immutable backend-owned acquisition ID -> 2..N.
+- current account backend state freshly checked: 75 diamonds, exactly 2 owned (Kirito backend68996 + Alice backend68997), exactly 1 prior registered personal-client555 draw, per-player rollout enabled with max_count=1.
+- global personal-client555 registered_live_draw_enabled remains FALSE until the controlled pilot is opened.
+- existing old Python reference Scout reconciliation was corrected to the same compact ID rule; regression proves Kirito1 + Alice2 + next new owner3.
+- Scout-core CI is green at commit 52618c05e3c1fa464beafc9c463a753e241df74b.
+- broader backend/converter workflow currently has an unrelated historical K2.1 package source-pin failure after the P4.6 K1 hash change; do not confuse that with Scout-core failure.
+
+Next controlled device sequence:
+1. no APK change;
+2. enable ONLY personal-client555 global registered_live_draw_enabled; per-player rollout stays max_count=1;
+3. open Scout and press 1x exactly ONCE; never press 11x;
+4. capture precharge -> committed draw -> postdraw authenticated proof -> crash-safe native hydration -> exact native readback -> durable journal ACK;
+5. verify authenticated server owned count changes 2 -> 3 only if result is genuinely new; if duplicate, owned count remains2 and repeat is NOT automatic;
+6. if new, expected compact locals are Kirito1, Alice2, new owner3;
+7. verify Inventory/Member Selection, one easy battle if selected, battle return, then fresh restart;
+8. immediately close the global gate after reviewing the one draw; never retry an uncertain result.
+
+Safety unchanged:
+- never uninstall or Clear Data;
+- never replay/recharge the prior Alice draw;
+- never delete Scout journal to force a retry;
+- 11x remains disabled by per-player max_count=1;
+- if any draw outcome is uncertain, preserve journal/logs and reconcile before any new draw.
+
 ## P4.5 DEVICE FAIL — POST-BATTLE SECOND DUMMYDRIVER GENERATION EMPTIED ROSTER; P4.6 FIX READY (2026-10-01 SGT)
 
 P4.5 compact-ID end-to-end device test result:
