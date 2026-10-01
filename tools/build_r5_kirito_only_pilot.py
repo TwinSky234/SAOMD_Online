@@ -41,26 +41,28 @@ def sha(value: bytes | Path) -> str:
 
 def verify_agent(script: bytes) -> str:
     markers = (
-        b"const VERSION='r5-k1-one-original-kirito-boot-source-pilot'",
+        b"const VERSION='r5-p43-authenticated-original-owned-boot'",
         b"masterLookup:0x00b31cf4,sourceReturn:0x012be108",
         b"const SIZE=40330480,STARTER=11001,EXPECTED_SOURCE_ROWS=954",
         b"this.sourceMaster=scopedOriginalMasterLookup(base,args,this.returnAddress)",
-        b"retval.replace(ptr(0));",
-        b"current.starter===1&&current.skipped===EXPECTED_SOURCE_ROWS-1",
+        b"authenticated-original-boot-plan-ready",
+        b"this.callerSp.add(0x74).writeS32(row.localId)",
+        b"fallback:'proven-kirito-only'",
         b"shared-original-character-vector-read",
         b"gameApiVectorDirectlyModified:false",
     )
     banned = (
         b"Interceptor.replace(", b"Memory.patchCode(", b"Memory.protect(",
-        b".writePointer(", b".writeU32(", b".writeS32(", b".writeByteArray(",
+        b".writePointer(", b".writeU32(", b".writeByteArray(",
         b"pm uninstall", b"pm clear", b"adb install", b"/v1/gacha/draw",
         b"Authorization:", b"Bearer ",
     )
-    if any(s not in script for s in markers) or any(s in script for s in banned) or (
-        script.count(b"retval.replace(ptr(0));") != 1 or
-        script.count(b"Interceptor.attach(") != 3
+    if any(value not in script for value in markers) or any(value in script for value in banned) or (
+        script.count(b"retval.replace(ptr(0));") != 2 or
+        script.count(b"Interceptor.attach(") != 3 or
+        script.count(b".writeS32(") != 1
     ):
-        raise ValueError("R5 K1 original-master-only pilot source altered/out of scope")
+        raise ValueError("R5 authenticated original-boot source altered/out of scope")
     return sha(script)
 
 
