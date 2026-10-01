@@ -339,6 +339,12 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   }catch(_){log('scout-native-readback-consumer-blocked');return false;}
  }
  function sync(header,siteRva){
+  if(!published&&typeof globalThis.SAOMDR5ScoutDeferredRecoveryProvider==='function'){
+   try{
+    const activated=globalThis.SAOMDR5ScoutDeferredRecoveryProvider(siteRva)===true;
+    if(activated)log('scout-deferred-recovery-activated',{siteRva:'0x'+siteRva.toString(16)});
+   }catch(_){log('scout-deferred-recovery-provider-blocked');}
+  }
   if(!published&&typeof globalThis.SAOMDR5ScoutCachedOwnedRecoveryProvider==='function'){
    try{globalThis.SAOMDR5ScoutCachedOwnedRecoveryProvider();}catch(_){
     log('cached-owned-restore-provider-blocked');
