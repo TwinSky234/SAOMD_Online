@@ -68,6 +68,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  // incorrectly suppress Level1 and acquired characters in that new vector.
  // Key only by the actual original vector HEADER, never catalogue master ID.
  const verifiedByNativeVectorHeader=new Map();
+ const observedScoutHeaders=new Map();
  const MAX_VERIFIED_HEADERS=32;
  const safeInt=x=>Number.isSafeInteger(x)&&x>=1&&x<=0x7fffffff;
  function log(event,extra={}){
@@ -190,6 +191,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    const generation=++recoveryEpoch;
    const epoch=0x40000000+generation;
    published=Object.freeze({source:'scout-recovery',recoveryEpoch:generation,
+    requestKey:plan.requestKey,
     epoch,snapshot:Object.freeze({count:entries.length}),
     plan:Object.freeze({formationRevision:0,entries:Object.freeze(entries),
      expectedNativeCount:entries.length})});
@@ -519,7 +521,17 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
     this.ownedSite=!disposed&&!busy&&rva!==null;
     this.ownedSourceRva=rva;
    },
-   onLeave(header){if(this.ownedSite)sync(header,this.ownedSourceRva);}
+   onLeave(header){
+    if(!this.ownedSite)return;
+    // Only remember headers returned by pinned original readers on their
+    // actual game thread; the Scout callback cannot guess a header/thread.
+    try{
+     const key=header.toString();
+     if(observedScoutHeaders.has(key)||observedScoutHeaders.size<MAX_VERIFIED_HEADERS)
+      observedScoutHeaders.set(key,Process.getCurrentThreadId());
+    }catch(_){}
+    sync(header,this.ownedSourceRva);
+   }
   });
   active=true;hasNativeFactory=true;
   log('original-scout-native-factory-candidate-armed');
@@ -557,13 +569,32 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   nativePartialMutationRisk:partialNativeMutationRisk,
   actualAndroidVerified:false,completeZipReady:false,
   nativePartyFavouriteActionsIntegrated:false});}
+ function hydrateScoutRecovery(api,requestKey){
+  const p=published;
+  if(disposed||busy||!active||partialNativeMutationRisk||!p||
+     p.source!=='scout-recovery'||p.requestKey!==requestKey||
+     !stillCurrent(p)||!api||api.isNull())return false;
+  const header=api.add(0xe0),key=header.toString();
+  // Reuse the existing guarded original constructor/readback on the same
+  // observed game thread, before the active Scout result listener is lost.
+  if(!observedScoutHeaders.has(key)||
+     observedScoutHeaders.get(key)!==Process.getCurrentThreadId())return false;
+  log('scout-confirmed-callback-native-hydration-enter');
+  sync(header,0xded2d8);
+  const verified=verifiedByNativeVectorHeader.get(key);
+  const complete=stillCurrent(p)&&verified&&verified.epoch===p.epoch&&
+   verified.scoutReadbackConsumed===true;
+  log(complete?'scout-confirmed-callback-native-hydration-complete':
+   'scout-confirmed-callback-native-hydration-pending');
+  return complete===true;
+ }
  function dispose(){
   if(disposed)return;disposed=true;published=null;
   if(hook)try{hook.detach();}catch(_){}
   if(watcher)try{watcher.detach();}catch(_){}
   if(B)try{B.dispose();}catch(_){}
-  hook=watcher=null;active=false;
+  hook=watcher=null;active=false;observedScoutHeaders.clear();
  }
- return Object.freeze({armNative,armBridge,publishScoutRecovery,
+ return Object.freeze({armNative,armBridge,publishScoutRecovery,hydrateScoutRecovery,
   publishCachedOwnedProfile,status,dispose});
 })();
