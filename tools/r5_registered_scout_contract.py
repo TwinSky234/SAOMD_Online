@@ -40,7 +40,7 @@ def owned(profile):
     rows = profile.get("inventory")
     check(type(rows) is list and 1 <= len(rows) <= 4096,
           "Registered owned inventory is incomplete")
-    result, ids, local_ids = {}, set(), set()
+    result, ids = {}, set()
     for row in rows:
         check(type(row) is dict and integer(row.get("character_id"), 1, 0xffffffff)
               and integer(row.get("backend_owned_id"), 1, MAX_ID)
@@ -51,12 +51,10 @@ def owned(profile):
               and type(row.get("sprite_image")) is str,
               "Invalid owned character row")
         master, backend_id = row["character_id"], row["backend_owned_id"]
-        local_id = 1 if master == STARTER else backend_id
-        check(master not in result and backend_id not in ids and local_id not in local_ids,
-              "Duplicate master/backend/native identity")
+        check(master not in result and backend_id not in ids,
+              "Duplicate master/backend identity")
         result[master] = row
         ids.add(backend_id)
-        local_ids.add(local_id)
     check(STARTER in result and result[STARTER]["rarity"] == 1,
           "Starter ownership must remain present (not necessarily in Party)")
     party = profile.get("party")
@@ -80,6 +78,23 @@ def owned(profile):
           and favourite in result), "Unowned favourite")
     return result
 
+def compact_local_ids(rows):
+    """Canonical native local IDs: starter=1, other owners by acquisition ID."""
+    check(type(rows) is dict and STARTER in rows and 1 <= len(rows) <= 4096,
+          "Cannot derive compact native identity from incomplete ownership")
+    ordered = sorted(
+        (row["backend_owned_id"], master)
+        for master, row in rows.items() if master != STARTER
+    )
+    result = {STARTER: 1}
+    for index, (_, master) in enumerate(ordered, start=2):
+        result[master] = index
+    check(len(result) == len(rows) and
+          set(result) == set(rows) and
+          set(result.values()) == set(range(1, len(rows) + 1)),
+          "Compact native identity derivation failed")
+    return result
+
 def prepare_registered_acquisition(before, after, draw, *,
                                    banner_id, count, request_key):
     """Reconcile a CHARGED response with two same-account authenticated snapshots.
@@ -89,6 +104,7 @@ def prepare_registered_acquisition(before, after, draw, *,
     independently verifies the freshly authenticated profile.
     """
     a, b = owned(before), owned(after)
+    compact_before, compact_after = compact_local_ids(a), compact_local_ids(b)
     p, q = before["player"], after["player"]
     check(p["id"] == q["id"] and p["player_code"] == q["player_code"],
           "Draw crossed registered accounts")
@@ -137,7 +153,7 @@ def prepare_registered_acquisition(before, after, draw, *,
               and (result["is_new"] is False or (item_id == 0 and item_amount == 0))
               and (item_id == 0) is (item_amount == 0),
               "Duplicate replacement-item fields invalid")
-        local_id = 1 if master == STARTER else post["backend_owned_id"]
+        local_id = compact_after[master]
         native.append({
             "master_data_id": master, "user_data_id": local_id,
             "id": local_id, "master_character_id": master,
@@ -161,6 +177,9 @@ def prepare_registered_acquisition(before, after, draw, *,
                   "Existing owned identity or level changed during Scout")
         else:
             check(acquired[master] >= 1, "Unexpected newly owned character")
+    for master in a:
+        check(compact_after.get(master) == compact_before[master],
+              "Existing compact native identity changed during Scout")
     newly_owned = sorted(set(b) - set(a))
     return {
         "version": 1, "build": 555,
@@ -171,7 +190,7 @@ def prepare_registered_acquisition(before, after, draw, *,
         "nativeResponse": {"data": {"items": native, "remain_resource": draw["balance"]}},
         "nativeOwnedPlan": [
             {"masterId": master,
-             "localId": 1 if master == STARTER else row["backend_owned_id"],
+             "localId": compact_after[master],
              "backendOwnedId": row["backend_owned_id"],
              "backendLevel": row["level"], "copies": row["copies"]}
             for master, row in sorted(b.items(), key=lambda t:t[1]["backend_owned_id"])
