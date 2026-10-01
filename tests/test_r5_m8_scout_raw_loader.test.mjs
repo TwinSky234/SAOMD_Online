@@ -102,14 +102,16 @@ test('R2 early Java.perform throw keeps native Scout hooks and defers readiness 
  assert.equal(sandbox.SAOMDM8ScoutInstaller.status().gatewayReady,true);
  assert.ok(events.includes('scout-gateway-ready-on-menu-open'));
 });
-test('R4 keeps proven read-only shell visible while live catalogue loads asynchronously',()=>{
+test('R5.20 prefers one dynamic first-list delivery and keeps placeholder only as fallback',()=>{
  const source=assembleM8ScoutRawSource(java).source;
  assert.ok(source.includes("diag('scout-list-hook-enter')"));
  assert.ok(source.includes("diag('scout-r4-readonly-placeholder-delivered')"));
  assert.ok(source.includes("live.refreshAsync(api,(err)=>"));
  assert.ok(source.includes("diag('scout-r4-live-preview-scheduled')"));
- assert.ok(source.includes("diag('scout-r4-live-default-list-delivered')"));
- assert.ok(source.includes("diag('scout-r4-live-preview-failed-placeholder-retained')"));
+ assert.ok(source.includes("diag('scout-r520-live-list-primary-delivered')"));
+ assert.ok(source.includes("diag('scout-r520-live-list-count-'+dynamic.length)"));
+ assert.ok(source.includes("diag('scout-r520-live-banner-'+entry.info.id)"));
+ assert.ok(source.includes("if(!callbackFired||!liveDelivered)"));
  assert.ok(source.includes("m8diag('scout-r44-jni-cache-path-enter')"));
  assert.ok(source.includes("scout-r44-cache-hit"));
  assert.ok(source.includes("scout-r44-cache-miss"));
