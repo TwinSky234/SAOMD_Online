@@ -77,7 +77,7 @@ globalThis.SAOMDR5BootOwnedProfileProvider=(()=>{
      typeof p.player.player_code!=='string'||
      !Array.isArray(p.inventory)||p.inventory.length<1||p.inventory.length>4096)
    throw Error('authenticated owned cache invalid');
-  const masters=new Set(),backend=new Set(),rows=[];
+  const masters=new Set(),backend=new Set(),raw=[];
   for(const row of p.inventory){
    if(!row||!Number.isSafeInteger(row.character_id)||row.character_id<1||
       !Number.isSafeInteger(row.backend_owned_id)||row.backend_owned_id<1||
@@ -85,20 +85,30 @@ globalThis.SAOMDR5BootOwnedProfileProvider=(()=>{
       backend.has(row.backend_owned_id))
     throw Error('authenticated owned identity invalid');
    masters.add(row.character_id);backend.add(row.backend_owned_id);
-   rows.push({
-    masterId:row.character_id,
-    backendOwnedId:row.backend_owned_id,
-    localId:row.character_id===11001?1:row.backend_owned_id
-   });
+   raw.push({masterId:row.character_id,backendOwnedId:row.backend_owned_id});
   }
   if(!masters.has(11001))throw Error('starter missing from authenticated cache');
+  // Native local-owned IDs are a compact game-local namespace, NEVER a
+  // Supabase/backend identity.  Kirito is fixed at 1.  Every other currently
+  // owned character is ordered by immutable acquisition/backend-owned ID and
+  // assigned 2..N.  Inventory JSON reorder therefore cannot change IDs, and
+  // later normal acquisitions append without renumbering existing owners.
+  const nonStarter=raw.filter(x=>x.masterId!==11001)
+   .sort((a,b)=>a.backendOwnedId-b.backendOwnedId);
+  const localByMaster=new Map([[11001,1]]);
+  nonStarter.forEach((row,i)=>localByMaster.set(row.masterId,i+2));
+  const rows=raw.map(row=>({
+   ...row,localId:localByMaster.get(row.masterId)
+  }));
   const locals=new Set();
   for(const row of rows){
-   if(locals.has(row.localId))throw Error('boot local identity collision');
+   if(!Number.isSafeInteger(row.localId)||row.localId<1||
+      row.localId>4096||locals.has(row.localId))
+    throw Error('boot local identity collision');
    locals.add(row.localId);
   }
   return Object.freeze({scope:PLAN,build:555,complete:true,
-   compatibilityMode:'p42-backend-id-as-legacy-local-id',
+   compatibilityMode:'compact-native-local-id-v1',
    entries:Object.freeze(rows.map(Object.freeze))});
  }
  function current(){
