@@ -117,7 +117,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    throw Error('original std::nothrow relocation unavailable');
  }
  function stillCurrent(p){
-  if(p&&p.source==='scout-recovery')
+  if(p&&(p.source==='scout-recovery'||p.source==='scout-preresult'))
    return !disposed&&active&&published===p&&p.recoveryEpoch===recoveryEpoch;
   if(p&&p.source==='cached-owned-restore')
    return !disposed&&active&&published===p&&
@@ -314,7 +314,10 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   nativeCreated++;
  }
  function offerScoutReadback(p,state){
-  if(p&&p.source==='cached-owned-restore')return false;
+  // Pre-result construction exists only so the ORIGINAL result scene can
+  // resolve the newly assigned compact local ID. Do not ACK the durable draw
+  // here; full authenticated recovery/ACK still happens after leaving Scout.
+  if(p&&(p.source==='cached-owned-restore'||p.source==='scout-preresult'))return false;
   const consumer=p&&p.source==='scout-recovery'?
     globalThis.SAOMDR5ScoutRecoveryNativeReadbackConsumer:
     globalThis.SAOMDR5ScoutNativeReadbackConsumer;
@@ -695,6 +698,44 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    'scout-confirmed-callback-native-hydration-pending');
   return complete===true;
  }
+ function prepareScoutResultOwner(api,plan){
+  if(disposed||busy||!active||partialNativeMutationRisk||!plan||
+     plan.scope!=='r5-original-native-scout-delivery-plan'||
+     !Number.isSafeInteger(plan.expectedNativeCount)||plan.expectedNativeCount<2||
+     plan.expectedNativeCount>MAX||!Array.isArray(plan.expectedNativeRows)||
+     plan.expectedNativeRows.length!==plan.expectedNativeCount||
+     !Array.isArray(plan.newMasterIds)||plan.newMasterIds.length<1||
+     !api||api.isNull())return false;
+
+  // Reuse the exact authenticated recovery plan, but mark this publication as
+  // PRE-RESULT only. It may construct missing UserCharacter objects with their
+  // real compact local IDs so the original result screen can resolve them.
+  // It MUST NOT consume/ACK the durable journal in this phase.
+  publishScoutRecovery(plan);
+  const recovery=published;
+  if(!recovery||recovery.source!=='scout-recovery')return false;
+  published=Object.freeze({...recovery,source:'scout-preresult'});
+  const p=published,header=api.add(0xe0);
+  log('scout-preresult-native-owner-enter',{
+   expectedNativeCount:plan.expectedNativeCount,newMasterCount:plan.newMasterIds.length});
+  sync(header,0xded2d8);
+  if(!stillCurrent(p))return false;
+  const state=scan(header);
+  if(state.entries.length!==plan.expectedNativeCount)return false;
+  const expected=new Map(plan.expectedNativeRows.map(row=>[row.masterId,row]));
+  if(expected.size!==plan.expectedNativeCount)return false;
+  for(const row of state.entries){
+   const wanted=expected.get(row.masterId);
+   if(!wanted||wanted.localId!==row.localId)return false;
+  }
+  for(const wanted of plan.expectedNativeRows){
+   const row=state.byMaster.get(wanted.masterId);
+   if(!row||row.localId!==wanted.localId)return false;
+  }
+  log('scout-preresult-native-owner-ready',{
+   nativeOwnedCount:state.entries.length,newMasterCount:plan.newMasterIds.length});
+  return true;
+ }
  function dispose(){
   if(disposed)return;disposed=true;published=null;
   if(hook)try{hook.detach();}catch(_){}
@@ -703,5 +744,6 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   hook=watcher=null;active=false;observedScoutHeaders.clear();
  }
  return Object.freeze({armNative,armBridge,publishScoutRecovery,observeScoutApi,
-  verifyOriginalScoutResult,hydrateScoutRecovery,publishCachedOwnedProfile,status,dispose});
+  verifyOriginalScoutResult,hydrateScoutRecovery,prepareScoutResultOwner,
+  publishCachedOwnedProfile,status,dispose});
 })();
