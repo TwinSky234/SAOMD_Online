@@ -455,7 +455,7 @@ test('P4.10 missing or disposed recovery refuses callback hydration',()=>{
 test('P4.12 precharge can verify an exact Scout GameApi header before any charge',()=>{
  const m=model();
  m.bridge.publish(profile());m.visitOriginalGetter(0xe91590);
- m.mirrorCurrentRosterToUnobservedScoutApi();
+ const header=m.mirrorCurrentRosterToUnobservedScoutApi();
  assert.equal(m.addon.observeScoutApi(m.unobservedApi),true);
  assert.ok(m.events.some(e=>e.event==='scout-precharge-gameapi-header-verified'&&
   e.nativeOwnedCount===2));
@@ -471,10 +471,8 @@ test('P4.12 precharge can verify an exact Scout GameApi header before any charge
  };
  m.addon.publishScoutRecovery(plan);
  assert.equal(m.addon.hydrateScoutRecovery(m.unobservedApi,plan.requestKey),true);
- assert.deepEqual(m.roster(m.mirrorCurrentRosterToUnobservedScoutApi())
-   .map(r=>[r.localId,r.masterId]).slice(0,2),[[1,11001],[2,12001]]);
- // The actual recovery happened on HEADER2; re-mirroring above intentionally
- // restores the precharge mirror, so assert the readback instead of mutation.
+ assert.deepEqual(m.roster(header).map(r=>[r.localId,r.masterId]),
+  [[1,11001],[2,12001],[3,13001]]);
  assert.equal(m.readbacks.at(-1).nativeOwnedCount,3);
  assert.deepEqual(JSON.parse(JSON.stringify(m.readbacks.at(-1).nativeRows))
    .map(r=>[r.localId,r.masterId]),[[1,11001],[2,12001],[3,13001]]);
