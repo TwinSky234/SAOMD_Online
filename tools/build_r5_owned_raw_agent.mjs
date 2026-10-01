@@ -24,7 +24,9 @@ export function assembleOwnedRawSource(javaIife){
   throw Error('locked Frida 17 Java IIFE required');
  new vm.Script(javaIife);
  const k1=read('client/r5_kirito_only_dummy_bootstrap_pilot.js');
- if(sha(k1)!==K1_SHA)throw Error('proven original K1 source SHA changed');
+ const actualK1Sha=sha(k1);
+ if(actualK1Sha!==K1_SHA)
+  throw Error('proven original K1 source SHA changed; actual='+actualK1Sha);
  const optional=[
   javaIife,
   'const Java=SAOMDM7Java.default;',
