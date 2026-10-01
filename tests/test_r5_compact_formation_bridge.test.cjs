@@ -12,11 +12,18 @@ const append=fs.readFileSync(path.join(root,'client','r5_owned_native_append_sou
 
 test('formation bridge covers central lookup plus all six formation character ID fields',()=>{
  assert.match(bridge,/lookup:0x00ddac2c/);
+ assert.match(bridge,/get100:0x00ddac90/);
+ assert.match(bridge,/get200:0x00ddadb0/);
  assert.match(bridge,/vectorF8:0x00ddaed0/);
  for(const offset of ['0x10','0x14','0x18','0x1c','0x20','0x24'])
   assert.ok(bridge.includes(offset),'missing formation field '+offset);
  assert.match(bridge,/centralLookupDirectCallers:24/);
+ assert.match(bridge,/get100DirectCallers:5/);
+ assert.match(bridge,/get200DirectCallers:5/);
  assert.match(bridge,/formationVectorDirectCallers:21/);
+ assert.match(bridge,/gameApiFormationVectors/);
+ assert.match(bridge,/gameApi\.add\(0xf8\)/);
+ assert.match(bridge,/gameApi\.add\(0x110\)/);
  assert.match(bridge,/genericFutureOwners:true/);
  assert.match(bridge,/registry\.translate\(value\)/);
  assert.doesNotMatch(bridge,/68997\s*=>|524019\s*=>/);
