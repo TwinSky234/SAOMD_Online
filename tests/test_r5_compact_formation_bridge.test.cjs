@@ -22,6 +22,9 @@ test('formation bridge covers central lookup plus all six formation character ID
  assert.match(bridge,/get200DirectCallers:5/);
  assert.match(bridge,/formationVectorDirectCallers:21/);
  assert.match(bridge,/gameApiFormationVectors/);
+ assert.match(bridge,/exactOriginalOpcodePins:PIN\.length/);
+ assert.match(bridge,/\[0x00ddac2c,0xa94fa809\]/);
+ assert.match(bridge,/\[0x00ddaed0,0x9103e000\]/);
  assert.match(bridge,/gameApi\.add\(0xf8\)/);
  assert.match(bridge,/gameApi\.add\(0x110\)/);
  assert.match(bridge,/genericFutureOwners:true/);
