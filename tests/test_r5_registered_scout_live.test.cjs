@@ -17,10 +17,10 @@ function fixture(replayed=false){
   newMasterIds:[12001],replayed,
   nativeOwnedPlan:[
    {masterId:11001,localId:1,backendOwnedId:5,backendLevel:1,copies:1},
-   {masterId:12001,localId:9,backendOwnedId:9,backendLevel:70,copies:1}
+   {masterId:12001,localId:2,backendOwnedId:9,backendLevel:70,copies:1}
   ],
   nativeResponse:{data:{items:[{
-   master_data_id:12001,user_data_id:9,id:9,master_character_id:12001,
+   master_data_id:12001,user_data_id:2,id:2,master_character_id:12001,
    level:70,character_replace_item_id:0,item_type:1,amount:1,total:1,
    animation_rarity:4,replace_item_amount:0,is_new:true,is_evolution:false
   }],remain_resource:975}}
@@ -118,7 +118,7 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
   },
   SAOMDNativeCodec:{create:()=>({})},
   SAOMDNativeScoutResult:{create:()=>({parse(items){
-   assert.equal(items[0].user_data_id,9);
+   assert.equal(items[0].user_data_id,2);
    const p=new P(next+=24);
    memory.set(p.n,new P(500));
    memory.set(p.n+8,new P(588));
@@ -136,7 +136,7 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
   flush(){const task=queue.shift();assert.ok(task,'expected queued original GL completion');task();},
   nativeReadback(rows=[
    {masterId:11001,localId:1,protectedNativeLevel:70},
-   {masterId:12001,localId:9,protectedNativeLevel:70}
+   {masterId:12001,localId:2,protectedNativeLevel:70}
   ]){
    return context.SAOMDR5ScoutNativeReadbackConsumer({
     scope:'r5-original-native-owned-vector-readback',
