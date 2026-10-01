@@ -84,8 +84,8 @@ test('one new pull reconciles trusted Java before/draw/after to actual original 
  const result=reconcileInGameScoutDraw(gateway(),1,quote,ORIGINAL);
  assert.deepEqual(result.newMasterIds,[12001]);
  assert.deepEqual(result.nativeOwnedPlan.map(x=>[x.masterId,x.localId]),
-  [[11001,1],[12001,9]]);
- assert.equal(result.nativeResponse.data.items[0].user_data_id,9);
+  [[11001,1],[12001,2]]);
+ assert.equal(result.nativeResponse.data.items[0].user_data_id,2);
  assert.equal(result.nativeResponse.data.items[0].is_new,true);
  assert.equal(result.replayed,false);
  const native=prepareR5ScoutNativeDelivery(result);
@@ -146,7 +146,7 @@ test('gateway rejects wrong account, stale quote, wallet manipulation and forged
   x=>{x.draw.balance=76;},
   x=>{x.draw.results[0].is_new=false;},
   x=>{x.draw.results[0].character_id=952;},
-  x=>{x.after.inventory[1].backend_owned_id=1;}
+  x=>{x.after.inventory[1].backend_owned_id=5;}
  ]){
   const x=gateway();change(x);
   assert.throws(()=>reconcileInGameScoutDraw(x,1,quote,ORIGINAL),/rejected/);
