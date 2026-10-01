@@ -194,23 +194,29 @@ Deno.serve(async req=>{
   let match=path.match(/^\/v1\/catalog\/([^/]+)\/records$/);
   if(method==="GET"&&match){const {limit,offset}=page(url,50,20);return response(await sql`select collection,ordinal,record_key,payload from saomd.master_records where source_name=${decodeURIComponent(match[1])} order by collection,ordinal limit ${limit} offset ${offset}`);}
   if(method==="GET"&&path==="/v1/scout/catalog"){
-   // Default-only first milestone. Server-controlled name/price/pool update
-   // on every in-game Scout open; NO new APK and NO charged draw here.
+   // One original client slot is refreshed on EVERY Scout-menu open.
+   // A currently scheduled, fully quoted NORMAL banner takes over that slot;
+   // otherwise Dream Stage remains the fallback. Schedule changes require no APK.
    if(!users[0].player_code)fail(409,"Registered account required");
-   const banners=await sql`select id,name,cost,active,provenance,draw_options,step_rules,
-      registered_live_draw_enabled
-     from saomd.banners where id=${DEFAULT_ID} and active and provenance='personal'`;
-   if(banners.length!==1)fail(409,"Default Scout banner is unavailable");
+   const gates=await sql`select * from saomd.banners
+     where id=${DEFAULT_ID} and active and provenance='personal'`;
+   if(gates.length!==1)fail(409,"Default Scout banner is unavailable");
+   const scheduled=await sql`select * from saomd.banners
+     where active and provenance in ('historical_verified','personal_standard_fallback')
+     and starts_at is not null and ends_at is not null
+     and starts_at<=now() and ends_at>now()
+     and step_rules is null and draw_options is not null
+     order by starts_at desc,id asc limit 1`;
+   const source=scheduled.length?scheduled[0]:gates[0];
    const pool=await sql`select p.character_id,p.weight,c.rarity
      from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
-     where p.banner_id=${DEFAULT_ID} order by p.character_id`;
+     where p.banner_id=${source.id} order by p.character_id`;
    let bundle;
-   try{bundle=defaultScoutCatalogFromRows(banners[0],pool);}
+   try{bundle=defaultScoutCatalogFromRows(source,pool,{
+     drawsEnabled:gates[0].registered_live_draw_enabled===true
+   });}
    catch{return fail(409,"Default Scout catalogue is incomplete");}
    const catalogDigest=await digest(JSON.stringify(bundle.canonical));
-   // The banner flag is the global capability switch. A separate per-player
-   // row is required for the first charged pilot so every other registered
-   // account remains preview-only even after the engine capability ships.
    const rollout=await sql`select enabled,max_count from saomd.registered_scout_rollout
      where player_id=${user}`;
    const baseCatalog=composeLiveScoutCatalog(bundle,catalogDigest);
@@ -316,26 +322,37 @@ Deno.serve(async req=>{
       fail(409,"Request key already used with different parameters");
      return old[0].response;
     }
-    const banners=await tx`select * from saomd.banners where id=${bannerId} and active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) for share`;
-    if(!banners.length)fail(404,"Banner is not available");
-    const banner=banners[0];
-    const pool=await tx`select p.character_id,p.weight,c.name,c.rarity,c.attribute from saomd.banner_pool p join saomd.characters c on c.id=p.character_id where banner_id=${bannerId} order by character_id for share of p`;
-    if(!pool.length)fail(409,"Banner pool is empty");
-    // Reject stale displayed prices/pool before any wallet/inventory write.
-    // Banner and pool are already locked in this player transaction.
+    let banner:any,pool:postgres.Row[],catalogueCost:number|null=null;
+    let scheduledSourceBannerId:string|null=null;
     if(catalogDigest!==null){
      if(bannerId!==DEFAULT_ID)fail(409,"Catalogue revision not supported for this banner");
+     const gates=await tx`select * from saomd.banners
+       where id=${DEFAULT_ID} and active and provenance='personal' for share`;
+     if(gates.length!==1)fail(409,"Default Scout banner is unavailable");
+     const scheduled=await tx`select * from saomd.banners
+       where active and provenance in ('historical_verified','personal_standard_fallback')
+       and starts_at is not null and ends_at is not null
+       and starts_at<=now() and ends_at>now()
+       and step_rules is null and draw_options is not null
+       order by starts_at desc,id asc limit 1 for share`;
+     banner=scheduled.length?scheduled[0]:gates[0];
+     scheduledSourceBannerId=scheduled.length?String(banner.id):null;
+     pool=await tx`select p.character_id,p.weight,c.name,c.rarity,c.attribute
+       from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
+       where banner_id=${banner.id} order by character_id for share of p`;
+     if(!pool.length)fail(409,"Banner pool is empty");
      let bundle;
-     try{bundle=defaultScoutCatalogFromRows(banner,pool);}
+     try{bundle=defaultScoutCatalogFromRows(banner,pool,{
+       drawsEnabled:gates[0].registered_live_draw_enabled===true
+     });}
      catch{return fail(409,"Scout catalogue no longer valid");}
      const current=await digest(JSON.stringify(bundle.canonical));
      if(current!==catalogDigest)fail(409,"Scout catalogue changed; reopen Scout before confirming");
-     // The default banner can appear as an in-game READ-ONLY preview before
-     // the initial Scout-capable client is accepted. An administrator can
-     // enable this flag after Android preview QA; it is included in SHA-256,
-     // so an already-open preview must reopen after the release switch.
-     if(banner.registered_live_draw_enabled!==true)
+     if(gates[0].registered_live_draw_enabled!==true)
       fail(409,"Registered in-game Scout draws are not yet enabled");
+     const quoted=bundle.display.prices.find((x:{count:number,cost:number})=>x.count===count);
+     if(!quoted)fail(409,"Current Scout does not quote this pull count");
+     catalogueCost=quoted.cost;
      const rollout=await tx`select enabled,max_count
        from saomd.registered_scout_rollout where player_id=${user} for share`;
      if(rollout.length!==1||rollout[0].enabled!==true)
@@ -343,9 +360,22 @@ Deno.serve(async req=>{
      const maxCount=Number(rollout[0].max_count);
      if(!Number.isSafeInteger(maxCount)||![1,11].includes(maxCount)||count>maxCount)
       fail(409,"Registered in-game Scout pilot does not allow this pull count");
+    }else{
+     const banners=await tx`select * from saomd.banners where id=${bannerId} and active and
+       (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback')
+       and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) for share`;
+     if(!banners.length)fail(404,"Banner is not available");
+     banner=banners[0];
+     pool=await tx`select p.character_id,p.weight,c.name,c.rarity,c.attribute
+       from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
+       where banner_id=${bannerId} order by character_id for share of p`;
+     if(!pool.length)fail(409,"Banner pool is empty");
     }
     let stepPlanValue=null,stepSide=null,historical=null,cost:number;
-    if(banner.step_rules){
+    if(catalogueCost!==null){
+     if(ruleRequest)fail(409,"Scheduled live Scout is already bound by catalogue digest");
+     cost=catalogueCost;
+    }else if(banner.step_rules){
      const sides=sideOptions(banner.step_rules);
      const side=ruleRequest?.sequence===null?sides.find((o:{count:number,cost:number})=>o.count===count):null;
      if(side){
