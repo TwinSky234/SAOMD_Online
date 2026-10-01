@@ -34,7 +34,7 @@ const makeCatalog=(name='Default Character Scout',cost=25,digest='a'.repeat(64),
   displayOrder:0,isDefault:true,mode:'normal',name,drawsEnabled:true,
   description:'Permanent personal character Scout',
   art:{kind:'bundled-default',key:'dream_stage_default.jpg'},
-  prices:[{count:1,cost},{count:11,cost:cost*11}],poolCount:1,totalWeight:1}],
+  prices:[{count:1,cost},{count:11,cost:elevenCost}],poolCount:1,totalWeight:1}],
  pool:[{characterId:12001,weight:1,rarity:4}]
 });
 const makeDraw=({replayedIntent=false,attempted=false}={})=>({
@@ -60,7 +60,8 @@ function make(){
     ownedProfile:profile(false),catalog,
     pendingDrawRequiresReconciliation:pending});},
   confirmedDraw:(_ctx,count,digest)=>{called.push('confirmedDraw');
-   assert.equal(count,1);assert.equal(digest,'a'.repeat(64));
+   assert.ok([1,11].includes(count));
+   assert.equal(count,draw.draw.results.length);assert.equal(digest,'a'.repeat(64));
    if(refreshSuccessful){
     verifierEpoch++;
     verifierSnapshot=originalSnapshot(draw.after);
