@@ -24,7 +24,7 @@ const CALLERS=[
   0x013ba120
 ];
 function bl(at,target){const diff=(target-at)/4;assert.equal(diff|0,diff);return (0x94000000|(diff&0x03ffffff))>>>0;}
-function frida(overrides={}){
+function frida(overrides={},bootPlan=null){
  const words=new Map(WORDS);
  words.set(0x012be104,bl(0x012be104,0x00b31cf4));
  words.set(0x012be08c,bl(0x012be08c,0x012bdddc));
@@ -41,6 +41,7 @@ function frida(overrides={}){
    isNull(){return this.n===0;}
    readU32(){return words.get(this.n-BASE)??0;}
    readS32(){return objects.get(this.n)?.s32??0;}
+   writeS32(v){const old=objects.get(this.n)||{};objects.set(this.n,{...old,s32:v|0});}
    readPointer(){return new P(objects.get(this.n)?.pointer??0);}
    replace(o){this.n=o.n;}
  }
@@ -57,15 +58,22 @@ function frida(overrides={}){
       return {detach(){hooks.delete(address.n);}};}},
    ptr, rpc:{exports:{}},console
  };
+ if(bootPlan)sandbox.SAOMDR5BootOwnedProfileProvider={
+  current(){return bootPlan;}
+ };
  vm.runInNewContext(script,sandbox,{filename:'r5_kirito_only_dummy_bootstrap_pilot.js'});
  sandbox.rpc.exports.init('early');
+ let lastLookupLocal=1;
  function lookup(master,originalResult=BASE+0x400000,returnSite=0x012be108){
    const h=hooks.get(BASE+0x00b31cf4);
    assert.ok(h,'original master lookup hook must exist');
-   const state={returnAddress:ptr(BASE+returnSite)};
+   const stack=BASE+0x3500000;
+   objects.set(stack+0x74,{s32:lastLookupLocal});
+   const state={returnAddress:ptr(BASE+returnSite),context:{sp:ptr(stack)}};
    const result=ptr(originalResult);
    h.onEnter.call(state,[ptr(BASE+0x555),ptr(master)]);
    h.onLeave.call(state,result);
+   lastLookupLocal=objects.get(stack+0x74)?.s32??lastLookupLocal;
    return result.n;
  }
  function loopEnd(){
@@ -84,7 +92,8 @@ function frida(overrides={}){
    hook.onEnter.call(state);
    hook.onLeave.call(state,ptr(header));
  }
- return {lookup,loopEnd,sampleAccessor,logs,hooks,api:sandbox.rpc.exports,ptr};
+ return {lookup,loopEnd,sampleAccessor,logs,hooks,api:sandbox.rpc.exports,ptr,
+  get lastLookupLocal(){return lastLookupLocal;}};
 }
 test('original pinned selector/lookup and 21 getter callsites guard; scope only the original DummyDriver call',()=>{
  const r=frida();
@@ -118,9 +127,38 @@ test('genuine original 954-row sample becomes ONE Kirito; old 952 are not constr
  assert.equal(observer.globalNativeCount,1);
  assert.equal(observer.firstLocalId,1);
  assert.equal(observer.oneKiritoExpected,true);
- assert.equal(r.api.status().awaitingActualPartyAndScreenVisualProof,true);
+ assert.equal(r.api.status().partyCompatibilityRecovery,false);
  assert.equal(r.api.status().kiritoLevelChangeApplied,false);
 });
+test('authenticated P4.3 boot admits owned Alice through original constructor and writes legacy saved local ID',()=>{
+ const plan={
+  scope:'r5-authenticated-original-boot-plan-v1',build:555,complete:true,
+  compatibilityMode:'p42-backend-id-as-legacy-local-id',
+  entries:[
+   {masterId:11001,backendOwnedId:68996,localId:1},
+   {masterId:524019,backendOwnedId:68997,localId:68997}
+  ]
+ };
+ const r=frida({},plan);
+ assert.equal(r.lookup(36011,BASE+0x430000),0);
+ assert.equal(r.lookup(11001,BASE+0x470000),BASE+0x470000);
+ assert.equal(r.lastLookupLocal,1);
+ assert.equal(r.lookup(524019,BASE+0x480000),BASE+0x480000);
+ assert.equal(r.lastLookupLocal,68997);
+ for(let n=0;n<951;n++)r.lookup(400000+n,n<2?0:BASE+0x490000);
+ r.loopEnd();
+ const summary=r.api.status().completedRun;
+ assert.equal(summary.attempts,954);
+ assert.equal(summary.accepted,2);
+ assert.equal(summary.expectedAuthenticatedOwnedCount,2);
+ assert.equal(summary.starter,1);
+ assert.equal(summary.localWriteFailures,0);
+ assert.equal(summary.wantedMissing,0);
+ assert.equal(summary.authenticatedOwnedBoot,true);
+ assert.equal(summary.exactOriginalSourceShape,true);
+ assert.equal(r.logs.some(x=>x.event==='authenticated-original-boot-plan-ready'),true);
+});
+
 test('all other master lookup call sites preserve original return; wrong code fails closed',()=>{
  const r=frida({[0x012be10c]:0x00000000});
  assert.equal(r.api.status().filterHookAttached,false);
