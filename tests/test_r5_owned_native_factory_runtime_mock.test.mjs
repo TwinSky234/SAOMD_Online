@@ -199,7 +199,10 @@ function model(){
   simulateSecondOriginalDummyDriverPass,mirrorCurrentRosterToUnobservedScoutApi,
   simulateOriginalScoutAppend,events,readbacks,characters,ptrs,
   setReadbackConsumer(fn){env.SAOMDR5ScoutNativeReadbackConsumer=fn;},
-  setDeferredRecoveryProvider(fn){env.SAOMDR5ScoutDeferredRecoveryProvider=fn;},
+  setDeferredRecoveryProvider(fn){
+   env.SAOMDR5ScoutDeferredRecoveryProvider=fn;
+   env.SAOMDR5ScoutDeferredRecoveryPending=()=>true;
+  },
   setNativeLevel(id,level){
    for(const row of characters.values())if(row.localId===id)row.level=level;
   },
