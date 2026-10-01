@@ -47,7 +47,7 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
   transportCalls.push({action,detail});
   if(action==='init')return {scope:'registered-scout-readonly-preview',
    bannerId:'personal-client555',offlineRosterMerged:false,drawSubmitted:false,
-   drawsEnabled:true,
+   drawsEnabled:true,pilotMaxCount:1,
    singleCost:currentCatalogPrice,elevenCost:currentCatalogPrice*11,
    catalogDigest:currentCatalogDigest,
    bannerEntries:[{clientId:555001,backendBannerId:'personal-client555',
@@ -200,6 +200,7 @@ test('verified native owned vector schedules ONE background Java ACK then clears
  assert.equal(m.live.status().ackInFlight,false);
  assert.equal(m.live.status().nativePersistenceVerified,true);
  assert.equal(m.live.status().pendingRequestKey,null);
+ assert.equal(m.nativeEvents.length,1,'result animation emits only after durable native ACK');
  assert.equal(m.sent.at(-1).event,'scout-r5-native-owned-readback-acknowledged');
 });
 test('failed background ACK keeps same durable request pending and native readback never auto-retries',()=>{
