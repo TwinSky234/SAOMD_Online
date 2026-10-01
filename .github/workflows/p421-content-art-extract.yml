@@ -1,0 +1,46 @@
+name: P4.21 content-art extraction helper
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - '.github/workflows/p421-content-art-extract.yml'
+      - 'downloads/*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate exact scheduled Scout artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          wanted=(20023_scout_top.png 20091_scout_top_s.png)
+          for name in "${wanted[@]}"; do
+            found=0
+            while IFS= read -r zip; do
+              member="$(unzip -Z1 "$zip" | grep -E "(^|/)$name$" | head -n1 || true)"
+              if [[ -n "$member" ]]; then
+                echo "FOUND $name in $zip :: $member"
+                unzip -p "$zip" "$member" > "out/$name"
+                found=1
+                break
+              fi
+            done < <(find downloads -maxdepth 1 -type f -name '*.zip' -print | sort)
+            if [[ "$found" -ne 1 ]]; then
+              echo "MISSING $name"
+            fi
+          done
+          ls -l out
+          sha256sum out/* || true
+      - name: Upload exact content pilot assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-P4.21-CONTENT-PILOT-ASSETS
+          path: out/
+          if-no-files-found: error
