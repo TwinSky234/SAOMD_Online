@@ -14,6 +14,14 @@ globalThis.SAOMDR5RegisteredScoutMode=true;
 globalThis.SAOMDScoutLive=(()=>{
  const BANNER='personal-client555',CLIENT_BANNER=555001;
  const valid=(x,min=0,max=2147483647)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+ function diagnostic(payload){
+  try{send(payload);}catch(_){}
+  try{
+   if(typeof globalThis.SAOMDM8ScoutEvent==='function')
+    globalThis.SAOMDM8ScoutEvent(payload.event);
+  }catch(_){}
+ }
+
  function create(base,_nativeLottery,transport=globalThis.SAOMDR5ScoutTransport){
   if(!transport||typeof transport.request!=='function')
    throw Error('Registered Scout backend transport is not authenticated/available');
@@ -78,7 +86,7 @@ globalThis.SAOMDScoutLive=(()=>{
    // default banner can still be presented read-only while it is unavailable.
    ready=result.originalV05aDrawReady!==false&&
      result.drawsEnabled===true&&result.pilotMaxCount>=1;
-   send({event:'scout-r5-registered-ready',bannerId:BANNER,
+   diagnostic({event:'scout-r5-registered-ready',bannerId:BANNER,
     serverOwnedCount:result.registeredOwnedCount,
     originalMasterPoolCount:result.availableMasterCount,
     balance:result.balance,originalV05aDrawReady:result.originalV05aDrawReady!==false,
@@ -112,7 +120,7 @@ globalThis.SAOMDScoutLive=(()=>{
       if(typeof done==='function')done(null,verified);
      }catch(_){
       ready=false;preview=null;
-      send({event:'scout-r5-async-preview-incomplete',chargedDrawsSubmitted:0});
+      diagnostic({event:'scout-r5-async-preview-incomplete',chargedDrawsSubmitted:0});
       if(typeof done==='function')done(Error('In-game default Scout preview incomplete'));
      }
     });
@@ -157,7 +165,7 @@ globalThis.SAOMDScoutLive=(()=>{
       pendingPresentation.plan.requestKey===plan.requestKey)return true;
    const countType=plan.items.length===1?1:2;
    armPresentation(lastPresentationApi,plan,countType);
-   send({event:'scout-r5-post-ack-presentation-rearmed-from-same-process-recovery',
+   diagnostic({event:'scout-r5-post-ack-presentation-rearmed-from-same-process-recovery',
     requestKey:plan.requestKey,count:plan.items.length,
     nativeResultAnimationInvoked:false,awaitingDurableAck:true});
    return true;
@@ -169,17 +177,17 @@ globalThis.SAOMDScoutLive=(()=>{
    presentationAttempted=true;
    try{
     if(art)art.begin(p.plan.items.map(i=>i.master_data_id));
-    send({event:'scout-r5-post-ack-result-animation-enter',
+    diagnostic({event:'scout-r5-post-ack-result-animation-enter',
      requestKey,source,count:p.plan.items.length,
      ownershipAlreadyHydrated:true,journalAlreadyAcknowledged:true});
     nativeResultEvent(p.api,p.plan.items,p.plan.balance,p.countType);
-    send({event:'scout-r5-post-ack-result-animation-return',
+    diagnostic({event:'scout-r5-post-ack-result-animation-return',
      requestKey,source,count:p.plan.items.length,
      ownershipAlreadyHydrated:true});
     pendingPresentation=null;
     return true;
    }catch(_){
-    send({event:'scout-r5-post-ack-result-animation-failed',
+    diagnostic({event:'scout-r5-post-ack-result-animation-failed',
      requestKey,source,acquisitionRemainsDurable:true,noAutomaticReplay:true});
     pendingPresentation=null;
     return false;
@@ -214,7 +222,7 @@ globalThis.SAOMDScoutLive=(()=>{
      // original GameApi readback first, then explicitly reconcile as needed.
      balance(api,plan.balance);
      ready=false;preview=null;
-     send({event:'scout-r5-replayed-request-awaits-native-reconciliation',
+     diagnostic({event:'scout-r5-replayed-request-awaits-native-reconciliation',
       requestKey:plan.requestKey,expectedNativeCount:plan.expectedNativeCount,
       newMasterIds:plan.newMasterIds,additionalDrawSubmitted:false,
       nativeAnimationReplayed:false});
@@ -226,7 +234,7 @@ globalThis.SAOMDScoutLive=(()=>{
     if(typeof transport.claimNativeDelivery==='function'){
      if(transport.claimNativeDelivery(plan.requestKey)!==true){
       ready=false;preview=null;
-      send({event:'scout-r5-native-event-already-claimed-reconcile-only',
+      diagnostic({event:'scout-r5-native-event-already-claimed-reconcile-only',
        requestKey:plan.requestKey,expectedNativeCount:plan.expectedNativeCount,
        newMasterIds:plan.newMasterIds,secondNativeEventSuppressed:true});
       return plan;
@@ -238,15 +246,15 @@ globalThis.SAOMDScoutLive=(()=>{
        typeof transport.status!=='function'||
        transport.status().authenticatedOwnedProofEpoch<=0)
      throw Error('Crash-safe native recovery hydration unavailable; journal retained');
-    transport.beginNativeRecovery(plan);
-    send({event:'scout-r53-crash-safe-native-hydration-started',
+    transport.beginNativeRecovery(plan,undefined,api);
+    diagnostic({event:'scout-r53-crash-safe-native-hydration-started',
      drawId:plan.drawId,count,expectedNativeCount:plan.expectedNativeCount,
      newMasterIds:plan.newMasterIds,requestKey:plan.requestKey,
      nativeResultAnimationInvoked:false,crashSafeRecovery:true,noSecondCharge:true});
     preview=null;ready=false; // re-read authoritative roster before next draw
     return plan;
    }catch(_){
-    send({event:'scout-r5-draw-or-native-delivery-incomplete',
+    diagnostic({event:'scout-r5-draw-or-native-delivery-incomplete',
      drawMayBeDurablyCommitted:drawRequested,
      sameRequestKeyMustBeRecovered:true,automaticRetry:false});
     // Do NOT revert wallet or submit another draw on a native/UI failure.
@@ -287,7 +295,7 @@ globalThis.SAOMDScoutLive=(()=>{
       ready=false;preview=null;
       if(result.replayed===true){
        balance(api,plan.balance);
-       send({event:'scout-r5-async-previous-native-event-reconciliation-only',
+       diagnostic({event:'scout-r5-async-previous-native-event-reconciliation-only',
         requestKey:plan.requestKey,expectedNativeCount:plan.expectedNativeCount,
         secondNativeEventSuppressed:true});
        if(typeof done==='function')done(null,plan);
@@ -296,7 +304,7 @@ globalThis.SAOMDScoutLive=(()=>{
       // This same app-private Java AtomicFile claim is persisted BEFORE the
       // native GameApi C++ result event, and returns on original Cocos GL.
       if(transport.claimNativeDelivery(plan.requestKey)!==true){
-       send({event:'scout-r5-async-native-claim-unavailable-reconcile-only',
+       diagnostic({event:'scout-r5-async-native-claim-unavailable-reconcile-only',
         requestKey:plan.requestKey,secondNativeEventSuppressed:true});
        if(typeof done==='function')done(null,plan);
        return;
@@ -307,8 +315,8 @@ globalThis.SAOMDScoutLive=(()=>{
          typeof transport.status!=='function'||
          transport.status().authenticatedOwnedProofEpoch<=0)
        throw Error('Crash-safe native recovery hydration unavailable; journal retained');
-      transport.beginNativeRecovery(plan);
-      send({event:'scout-r53-async-crash-safe-native-hydration-started',
+      transport.beginNativeRecovery(plan,undefined,api);
+      diagnostic({event:'scout-r53-async-crash-safe-native-hydration-started',
        requestKey:plan.requestKey,newMasterIds:plan.newMasterIds,
        expectedNativeCount:plan.expectedNativeCount,
        nativeResultAnimationInvoked:false,crashSafeRecovery:true,
@@ -316,7 +324,7 @@ globalThis.SAOMDScoutLive=(()=>{
       if(typeof done==='function')done(null,plan);
      }catch(_){
       ready=false;preview=null;
-      send({event:'scout-r5-async-draw-or-native-incomplete',
+      diagnostic({event:'scout-r5-async-draw-or-native-incomplete',
        exactSameJournalRecoveryRequired:true,
        noAutomaticRetry:true,noOfflineImport:true});
       if(typeof done==='function')done(Error('Scout receipt or original native delivery incomplete'));
@@ -364,21 +372,21 @@ globalThis.SAOMDScoutLive=(()=>{
        nativePersistenceVerified=true;
        presentAfterAck(expectedKey,'background-native-readback-ack');
        lastPrepared=null;
-       send({event:'scout-r5-native-owned-readback-acknowledged',
+       diagnostic({event:'scout-r5-native-owned-readback-acknowledged',
         requestKey:expectedKey,journalCleared:true,
         noAutomaticRedraw:true,offlineRosterImported:false});
       }else{
-       send({event:'scout-r5-native-owned-readback-ack-pending',
+       diagnostic({event:'scout-r5-native-owned-readback-ack-pending',
         requestKey:expectedKey,journalRetained:true,
         noAutomaticRetry:true});
       }
      });
-    send({event:'scout-r5-native-owned-readback-ack-scheduled',
+    diagnostic({event:'scout-r5-native-owned-readback-ack-scheduled',
      requestKey:expectedKey,backgroundWorker:true});
     return true;
    }catch(_){
     ackInFlight=false;ackAttempted=true;
-    send({event:'scout-r5-native-owned-readback-ack-blocked',
+    diagnostic({event:'scout-r5-native-owned-readback-ack-blocked',
      journalRetained:true,noAutomaticRetry:true});
     return false;
    }
