@@ -76,6 +76,11 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    logger(4,TAG,Memory.allocUtf8String(payload));
   }catch(_){console.log('SAOMD_R5_OWNED '+payload);}
  }
+ function publishCompactRegistry(entries,source){
+  const registry=globalThis.SAOMDR5CompactNativeRegistry;
+  if(registry&&typeof registry.publish==='function')
+   registry.publish(entries,source);
+ }
  function blTarget(word,at){
   if((word>>>26)!==0x25)return null;
   let offset=word&0x3ffffff;
@@ -138,6 +143,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   }
   if(starterBackendSessionId===null)
    starterBackendSessionId=currentStarter.backendOwnedId;
+  publishCompactRegistry(plan.entries,'verified-owned-profile');
   published=Object.freeze({epoch:n.epoch,snapshot:n.snapshot,plan});
   log('verified-owned-plan-ready',{expectedNativeCount:plan.expectedNativeCount});
  }
@@ -177,6 +183,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    for(const master of plan.newMasterIds)
     if(!masters.has(master)||master===STARTER)
      throw Error('direct Scout recovery new master invalid');
+   publishCompactRegistry(entries,'scout-recovery');
    const generation=++recoveryEpoch;
    const epoch=0x40000000+generation;
    published=Object.freeze({source:'scout-recovery',recoveryEpoch:generation,
@@ -220,6 +227,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    if(entries.some(e=>!safeInt(e.localId)||e.localId>MAX)||
       entries.find(e=>e.masterId===STARTER).localId!==1)
     throw Error('cached authenticated compact local identity invalid');
+   publishCompactRegistry(entries,'cached-owned-restore');
    const generation=++cachedRestoreEpoch;
    const epoch=0x50000000+generation;
    published=Object.freeze({source:'cached-owned-restore',
