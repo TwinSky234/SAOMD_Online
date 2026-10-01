@@ -78,6 +78,10 @@ globalThis.SAOMDScoutPreview = (() => {
           let entries;
           if(live&&globalThis.SAOMDR5RegisteredScoutMode){
             entries=live.bannerEntries();
+            if(bannerImages&&typeof bannerImages.setDynamic==='function')
+              for(const entry of entries)
+                if(entry?.info?.preview_image_path)
+                  bannerImages.setDynamic(entry.info.id,entry.info.preview_image_path);
           }else{
             const historical = globalThis.SAOMDHistoricalBanners || [];
             const visibleHistorical = live ? live.decorateHistorical(historical) : historical;
