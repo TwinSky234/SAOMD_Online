@@ -1,3 +1,29 @@
+## P4.9 DEVICE ANIMATION FAILURE; P4.10 CALLBACK HYDRATION CANDIDATE (2026-10-01 SGT)
+
+Device log: SAOMD-P4.9-ANIMATION-FAIL-20261001-232158.log.
+- Fresh charged response verified at 23:19:40; native delivery claimed and five-owner recovery plan published.
+- A later same-key draw entry is logged; backend count remains four total personal-client555 draws, so do not treat that entry as another charge.
+- Same-process presentation rearm logged at 23:19:55.
+- Exact native five-owner roster readback at 23:20:00 through original getter caller 0xe91590.
+- New master196006, compact local5, backend owned69000.
+- Durable recovery ACK succeeded, then post-ACK animation dispatch ACCEPTED.
+- User visually confirmed no animation or character reveal. Accepted dispatch is NOT visual success.
+- Backend verified: wallet0, owned5, personal draws4. Global paid gate closed again.
+
+Comparison: old client/scout_live.js at 609c07d invokes the same 0xdd8f04 original drawLotteryEventName event directly from the confirmed Scout flow. P4.9 instead waits for a later original roster getter before hydration/ACK/presentation. Loss of the active Scout listener is a timing hypothesis supported by this delay, not yet a proven native scene trace.
+
+P4.10 SOURCE CANDIDATE:
+- Fresh non-replayed draw passes current Scout GameApi into beginNativeRecovery after claim and presentation arming.
+- Hydrator may synchronize GameApi+0xe0 immediately only if that exact header was returned by a pinned original reader on the same current native thread.
+- Existing original constructor, compact-ID, epoch, native ownership readback and partial-mutation protections remain enforced.
+- Durable journal ACK still precedes the original result event. No old draw replay or wallet changes.
+- Unknown header/wrong thread/missing plan stays on existing recovery path.
+- Registered Scout event names now reach Android logcat as well as Frida send.
+- Local relevant suites: 34/34 PASS; syntax checks PASS.
+- Source changes pushed to codex/personal-backend; final code/test commit f9d793fc53d10e57021120333d8a7509280d632e.
+- CI/artifact, signed installer and real Android animation are NOT yet verified. Installed device remains P4.9.
+- Do not enable/charge another draw, refill wallet, replay master196006, delete journal, uninstall or Clear Data during candidate preparation.
+
 ## P4.8 REAL-DEVICE ANIMATION PROOF + P4.9 POST-ACK REARM (2026-10-01 SGT)
 
 P4.8 charged 1x proof:
