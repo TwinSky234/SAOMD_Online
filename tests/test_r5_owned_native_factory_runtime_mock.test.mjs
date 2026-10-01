@@ -17,8 +17,16 @@ function model(){
  const pinned=SOURCE.slice(SOURCE.indexOf('const PIN='),SOURCE.indexOf('const TAG='));
  for(const match of pinned.matchAll(/\[(0x[\da-f]+),(0x[\da-f]+)\]/g))
   wordMap.set(Number(match[1]),Number(match[2])>>>0);
+ const CHARACTER_READERS=[
+  0x00b5853c,0x00b59460,0x00cb0154,0x00da8cc4,0x00dac434,
+  0x00e90df0,0x00e90fa0,0x00e91590,
+  0x011218c0,0x0112c7dc,0x011a7f04,0x011a91fc,0x011aa35c,
+  0x011ac684,0x011b4c40,0x011b8d88,0x011b8e70,0x011b9d94,
+  0x013b709c,0x013b8930,0x013ba120
+ ];
+ for(const at of CHARACTER_READERS)wordMap.set(at,bl(at,0xdda7f0));
  for(const [at,target] of [
-  [0x11ac684,0xdda7f0],[0xe24f58,0x96eb50],[0xe24f68,0xb94afc],
+  [0xe24f58,0x96eb50],[0xe24f68,0xb94afc],
   [0xe25044,0xc83084],[0xe250d8,0xc6f510],[0xe250e4,0xc70dd4]
  ])wordMap.set(at,bl(at,target));
  const HEADER=BASE+0x3200000,DATA=BASE+0x3300000,ONE=BASE+0x3100000;
@@ -140,7 +148,7 @@ function model(){
  const addon=env.SAOMDR5OwnedNativeHydrator;
  addon.armNative();addon.armBridge();
  function visitOriginalGetter(siteRva=0x11ac684,whichHeader=HEADER){
-  assert.ok([0xe91590,0x11b4c40,0x11ac684].includes(siteRva));
+  assert.ok(CHARACTER_READERS.includes(siteRva));
   assert.ok(allowedHeaders.has(whichHeader));
   const h=hooks.get(BASE+0xdda7f0);
   assert.ok(h,'original getter observer attached');
@@ -362,4 +370,33 @@ test('native mock: preserve acquired original native gameplay Level even if back
  assert.equal(m.writes,oldWrites);
  assert.ok(m.events.some(e=>e.event==='complete-native-owned-roster-readback-pass'&&
   e.allExistingNativeLevelsPreserved===true));
+});
+
+
+test('native mock: future owner can hydrate first through device-observed battle reader',()=>{
+ const m=model();
+ m.bridge.publish(profile());m.visitOriginalGetter(0xe91590);
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId]),
+  [[1,11001],[2,12001]]);
+ m.bridge.publish(profile(true));
+ m.visitOriginalGetter(0x00dac434);
+ assert.equal(m.addon.status().lastSyncCaller,'0xdac434');
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId]),
+  [[1,11001],[2,12001],[3,13001]]);
+});
+
+test('native mock: every one of 21 original character readers is accepted as a sync boundary',()=>{
+ const callers=[
+  0x00b5853c,0x00b59460,0x00cb0154,0x00da8cc4,0x00dac434,
+  0x00e90df0,0x00e90fa0,0x00e91590,
+  0x011218c0,0x0112c7dc,0x011a7f04,0x011a91fc,0x011aa35c,
+  0x011ac684,0x011b4c40,0x011b8d88,0x011b8e70,0x011b9d94,
+  0x013b709c,0x013b8930,0x013ba120
+ ];
+ for(const caller of callers){
+  const m=model();m.bridge.publish(profile());
+  m.visitOriginalGetter(caller);
+  assert.equal(m.addon.status().lastSyncCaller,'0x'+caller.toString(16));
+  assert.equal(m.roster().length,2);
+ }
 });
