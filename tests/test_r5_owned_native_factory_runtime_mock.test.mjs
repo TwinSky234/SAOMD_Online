@@ -34,7 +34,7 @@ function model(){
  const allowedHeaders=new Set([HEADER,HEADER2]);
  const SCOUT_VTABLE=BASE+0x21dce98,DUMMY_VTABLE=BASE+0x21dc850;
  const SETTER=BASE+0x1777000,MAP=BASE+0x4100000;
- let nextChar=BASE+0x3110000,nextAlloc=BASE+0x4600000,nativeWrites=0;
+ let nextChar=BASE+0x3110000,nextAlloc=BASE+0x4600000,nativeWrites=0,currentThread=10179;
  const ptrs=new Map([[HEADER,DATA],[HEADER+8,DATA+8],
   [DATA,ONE],[ONE,DUMMY_VTABLE],
   [BASE+0x2489528,BASE+0x21dce88],
@@ -75,7 +75,7 @@ function model(){
   planOwnedNativeRoster,validateR5Snapshot(){},SAOMDR5OriginalVerifierBridge:bridge,
   SAOMDR5ScoutNativeReadbackConsumer(value){readbacks.push(value);return true;},
   SAOMDR5ScoutRecoveryNativeReadbackConsumer(value){readbacks.push(value);return true;},
-  Process:{arch:'arm64',pointerSize:8,attachModuleObserver({onAdded}){
+  Process:{arch:'arm64',pointerSize:8,getCurrentThreadId:()=>currentThread,attachModuleObserver({onAdded}){
    onAdded({name:'libcocos2dcpp.so',size:SIZE,base:ptr(BASE)});
    return {detach(){}};
   }},
@@ -176,6 +176,8 @@ function model(){
   return HEADER2;
  }
  return {bridge,addon,roster,visitMemberSelection,visitOriginalGetter,
+  scoutApi:ptr(HEADER-0xe0),unobservedApi:ptr(HEADER2-0xe0),
+  setThread(n){currentThread=n;},
   simulateSecondOriginalDummyDriverPass,events,readbacks,characters,ptrs,
   setReadbackConsumer(fn){env.SAOMDR5ScoutNativeReadbackConsumer=fn;},
   setNativeLevel(id,level){
@@ -399,4 +401,47 @@ test('native mock: every one of 21 original character readers is accepted as a s
   assert.equal(m.addon.status().lastSyncCaller,'0x'+caller.toString(16));
   assert.equal(m.roster().length,2);
  }
+});
+
+
+function scoutPlan(){return {
+ scope:'r5-original-native-scout-delivery-plan',
+ requestKey:'scout_CALLBACK1234567890123456',drawId:'draw-callback',
+ beforeOwnedCount:1,expectedNativeCount:2,newMasterIds:[12001],
+ expectedNativeRows:[
+  {masterId:11001,localId:1,backendOwnedId:4,expectedBackendLevel:1},
+  {masterId:12001,localId:2,backendOwnedId:9,expectedBackendLevel:7}
+ ],items:[],balance:0
+};}
+test('P4.10 confirmed Scout callback completes native readback without leaving Scout',()=>{
+ const m=model(),plan=scoutPlan();
+ m.visitOriginalGetter(0xe91590);
+ m.addon.publishScoutRecovery(plan);
+ assert.equal(m.roster().length,1,'publishing alone does not mutate');
+ assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,plan.requestKey),true);
+ assert.equal(m.roster().length,2);
+ assert.equal(m.readbacks.length,1);
+ assert.equal(m.addon.status().lastSyncCaller,'0xded2d8');
+ const writes=m.writes;
+ assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,plan.requestKey),true);
+ assert.equal(m.writes,writes,'no second native append');
+ assert.equal(m.readbacks.length,1,'no second ACK/presentation');
+});
+test('P4.10 callback rejects an unobserved GameApi, wrong thread or request key',()=>{
+ const m=model(),plan=scoutPlan();m.visitOriginalGetter(0xe91590);
+ m.addon.publishScoutRecovery(plan);
+ assert.equal(m.addon.hydrateScoutRecovery(m.unobservedApi,plan.requestKey),false);
+ assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,'wrong-key'),false);
+ m.setThread(999);
+ assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,plan.requestKey),false);
+ assert.equal(m.writes,0);assert.equal(m.readbacks.length,0);
+ m.setThread(10179);
+ assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,plan.requestKey),true);
+});
+test('P4.10 missing or disposed recovery refuses callback hydration',()=>{
+ const m=model();m.visitOriginalGetter(0xe91590);
+ assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,'missing'),false);
+ const plan=scoutPlan();m.addon.publishScoutRecovery(plan);m.addon.dispose();
+ assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,plan.requestKey),false);
+ assert.equal(m.writes,0);
 });
