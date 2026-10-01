@@ -175,6 +175,18 @@ function model(){
   vm.runInContext('lastComplete={...lastComplete,run:lastComplete.run+1};',context);
   return HEADER2;
  }
+ function simulateOriginalScoutAppend(localId,masterId,level){
+  const baseData=ptrs.get(HEADER);
+  const count=(ptrs.get(HEADER+8)-baseData)/8;
+  const address=nextChar;nextChar+=0x2000;
+  characters.set(address,{localId,masterId,level,
+   owner:[1,2,3,4,0,0,0,0],vtable:SCOUT_VTABLE});
+  bytes.set(address+0x68,[1,2,3,4,0,0,0,0]);
+  ptrs.set(address,SCOUT_VTABLE);
+  ptrs.set(baseData+count*8,address);
+  ptrs.set(HEADER+8,baseData+(count+1)*8);
+  return ptr(address);
+ }
  function mirrorCurrentRosterToUnobservedScoutApi(){
   const rows=roster(HEADER);
   ptrs.set(HEADER2,DATA2);ptrs.set(HEADER2+8,DATA2+rows.length*8);
@@ -185,7 +197,7 @@ function model(){
   scoutApi:ptr(HEADER-0xe0),unobservedApi:ptr(HEADER2-0xe0),
   setThread(n){currentThread=n;},
   simulateSecondOriginalDummyDriverPass,mirrorCurrentRosterToUnobservedScoutApi,
-  events,readbacks,characters,ptrs,
+  simulateOriginalScoutAppend,events,readbacks,characters,ptrs,
   setReadbackConsumer(fn){env.SAOMDR5ScoutNativeReadbackConsumer=fn;},
   setNativeLevel(id,level){
    for(const row of characters.values())if(row.localId===id)row.level=level;
@@ -483,4 +495,28 @@ test('P4.12 precharge Scout header is fail-closed for incomplete native ownershi
  m.bridge.publish(profile());
  assert.equal(m.addon.observeScoutApi(m.scoutApi),false);
  assert.equal(m.writes,0);
+});
+
+test('P4.13 verifies an original Scout-created owner without compact pre-hydration',()=>{
+ const m=model();
+ m.bridge.publish(profile());m.visitOriginalGetter(0xe91590);
+ assert.equal(m.addon.observeScoutApi(m.scoutApi),true);
+ const writes=m.writes;
+ m.simulateOriginalScoutAppend(3,13001,12);
+ const plan={
+  scope:'r5-original-native-scout-delivery-plan',
+  requestKey:'scout_P413ORIGINAL123456789012',drawId:'draw-p413',
+  beforeOwnedCount:2,expectedNativeCount:3,newMasterIds:[13001],
+  expectedNativeRows:[
+   {masterId:11001,localId:1,backendOwnedId:4,expectedBackendLevel:1},
+   {masterId:12001,localId:2,backendOwnedId:9,expectedBackendLevel:7},
+   {masterId:13001,localId:3,backendOwnedId:10,expectedBackendLevel:12}
+  ],items:[],balance:0
+ };
+ assert.equal(m.addon.verifyOriginalScoutResult(m.scoutApi,plan),true);
+ assert.equal(m.writes,writes,'P4.13 verification itself performs zero native writes');
+ assert.equal(m.readbacks.at(-1).nativeOwnedCount,3);
+ assert.deepEqual(JSON.parse(JSON.stringify(m.readbacks.at(-1).nativeRows))
+  .map(r=>[r.localId,r.masterId]),[[1,11001],[2,12001],[3,13001]]);
+ assert.ok(m.events.some(e=>e.event==='scout-original-result-native-readback-offered'));
 });
