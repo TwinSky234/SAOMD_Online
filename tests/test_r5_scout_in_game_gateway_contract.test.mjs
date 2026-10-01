@@ -21,20 +21,21 @@ function profile(inventory,diamonds=100){
 }
 const first=()=>profile([row(11001,5,1,1,1)],100);
 const second=()=>profile([row(11001,5,1,1,1),row(12001,9,1,1,4)],75);
-function preview({digest=D,name='Default Character Scout',price=25,pool=[12001,13001],
- pending=false,owned=first()}={}){
+function preview({digest=D,name='Default Character Scout',price=25,elevenPrice=11*price,
+ pool=[12001,13001],pending=false,owned=first(),maxCount=1,
+ scheduledSourceBannerId=null,art={kind:'bundled-default',key:'dream_stage_default.jpg'}}={}){
  const total=pool.length;
  return {scope:'r5-in-game-scout-preview',
   pendingDrawRequiresReconciliation:pending,ownedProfile:owned,
   catalog:{version:1,build:555,scope:'registered-live-scout-catalog',
    refresh:'on-every-scout-open',cachePolicy:'no-store',
    defaultBannerId:'personal-client555',defaultClientId:555001,catalogDigest:digest,
-   drawsEnabled:true,pilotMaxCount:1,
+   drawsEnabled:true,pilotMaxCount:maxCount,scheduledSourceBannerId,
    banners:[{clientId:555001,backendBannerId:'personal-client555',displayOrder:0,
     isDefault:true,mode:'normal',name,drawsEnabled:true,
-    description:'Permanent personal character Scout',
-    art:{kind:'bundled-default',key:'dream_stage_default.jpg'},
-    prices:[{count:1,cost:price},{count:11,cost:11*price}],
+    description:scheduledSourceBannerId?'Scheduled character Scout':'Permanent personal character Scout',
+    art,scheduledSourceBannerId,
+    prices:[{count:1,cost:price},{count:11,cost:elevenPrice}],
     poolCount:total,totalWeight:total}],
    pool:pool.map(characterId=>({characterId,weight:1,rarity:4}))}
  };
@@ -79,6 +80,17 @@ test('next menu open reflects changed Supabase title/cost/rates without an APK r
  assert.equal(b.singleCost,20);assert.equal(b.elevenCost,220);
  assert.equal(b.availableMasterCount,1);
 });
+test('scheduled Supabase banner can quote 11x independently and preserves fixed client slot',()=>{
+ const out=validateInGameScoutPreview(preview({
+  maxCount:11,elevenPrice:250,scheduledSourceBannerId:'historical-start-dash-20011-v1',
+  art:{kind:'scheduled-original',key:'20011_scout_top.png'}
+ }),ORIGINAL);
+ assert.equal(out.pilotMaxCount,11);
+ assert.equal(out.elevenCost,250);
+ assert.equal(out.scheduledSourceBannerId,'historical-start-dash-20011-v1');
+ assert.equal(out.bannerEntries[0].clientId,555001);
+ assert.deepEqual(out.bannerEntries[0].art,{kind:'scheduled-original',key:'20011_scout_top.png'});
+});
 test('one new pull reconciles trusted Java before/draw/after to actual original native owned ID',()=>{
  const quote=validateInGameScoutPreview(preview(),ORIGINAL);
  const result=reconcileInGameScoutDraw(gateway(),1,quote,ORIGINAL);
@@ -93,7 +105,7 @@ test('one new pull reconciles trusted Java before/draw/after to actual original 
  assert.equal(native.nativeHydrationProven,false);
 });
 test('one eleven Scout maps same newly acquired master to ONE native character and 11 copies',()=>{
- const quote=validateInGameScoutPreview(preview(),ORIGINAL);
+ const quote=validateInGameScoutPreview(preview({maxCount:11}),ORIGINAL);
  // Rich fixture uses enough wallet for the 275-diamond case.
  const before=profile([row(11001,5,1,1,1)],1000);
  const after=profile([row(11001,5,1,1,1),row(12001,9,11,1,4)],725);
@@ -122,6 +134,18 @@ test('recovered same-key committed draw can emit ONCE when Java journal says eve
  assert.equal(result.replayed,false,'fresh atomic claim is permitted');
  const guarded=prepareR5ScoutNativeDelivery(result);
  assert.equal(guarded.nativeHydrationProven,false);
+});
+test('11x reconciliation is blocked while server rollout is still max_count=1',()=>{
+ const quote=validateInGameScoutPreview(preview({maxCount:1}),ORIGINAL);
+ const before=profile([row(11001,5,1,1,1)],1000);
+ const after=profile([row(11001,5,1,1,1),row(12001,9,11,1,4)],725);
+ const x=gateway({before,after});
+ x.draw.cost=275;x.draw.balance=725;
+ x.draw.results=Array.from({length:11},(_,i)=>({
+  character_id:12001,copies:i+1,rarity:4,is_new:i===0,
+  replace_item_id:i===0?0:2003,replace_item_amount:i===0?0:50
+ }));
+ assert.throws(()=>reconcileInGameScoutDraw(x,11,quote,ORIGINAL),/rejected/);
 });
 test('remote rollout false still displays default menu but prohibits an unconfirmed/new draw plan',()=>{
  const raw=preview();
