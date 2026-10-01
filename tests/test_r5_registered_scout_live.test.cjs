@@ -69,9 +69,9 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
   throw Error('Unexpected transport action');
  }};
  transport.status=()=>({authenticatedOwnedProofEpoch:2});
- transport.beginNativeRecovery=plan=>{
+ transport.beginNativeRecovery=(plan,proofEpoch,scoutApi)=>{
   recoveryPlans.push(plan);
-  transportCalls.push({action:'beginNativeRecovery',key:plan.requestKey});
+  transportCalls.push({action:'beginNativeRecovery',key:plan.requestKey,scoutApi});
   return true;
  };
  if(asyncMode){
@@ -357,4 +357,21 @@ test('forged native ID rejects prior to result event and never acknowledges',()=
  assert.equal(m.sent.at(-1).sameRequestKeyMustBeRecovered,true);
  assert.equal(m.sent.at(-1).drawMayBeDurablyCommitted,true);
  assert.ok(!m.transportCalls.some(x=>x.action==='ack'));
+});
+
+
+test('P4.10 async and synchronous fresh draws pass the active Scout GameApi into recovery',()=>{
+ for(const asyncMode of [false,true]){
+  const m=env({asyncMode,deliveryClaim:true});
+  if(asyncMode){
+   m.live.refreshAsync(m.api,()=>{});m.flush();
+   m.live.runAsync(m.api,555001,1,2,0,0,0,()=>{});m.flush();
+  }else{
+   m.live.refresh(m.api);m.live.run(m.api,555001,1,2,0,0,0);
+  }
+  const call=m.transportCalls.find(x=>x.action==='beginNativeRecovery');
+  assert.equal(call.scoutApi,m.api);
+  assert.equal(m.nativeEvents.length,0,'ownership/ACK still precede presentation');
+  assert.equal(m.live.status().pendingPresentation,true,'armed before hydration');
+ }
 });
