@@ -199,6 +199,7 @@ function model(){
   simulateSecondOriginalDummyDriverPass,mirrorCurrentRosterToUnobservedScoutApi,
   simulateOriginalScoutAppend,events,readbacks,characters,ptrs,
   setReadbackConsumer(fn){env.SAOMDR5ScoutNativeReadbackConsumer=fn;},
+  setDeferredRecoveryProvider(fn){env.SAOMDR5ScoutDeferredRecoveryProvider=fn;},
   setNativeLevel(id,level){
    for(const row of characters.values())if(row.localId===id)row.level=level;
   },
@@ -256,6 +257,27 @@ test('P4.2 pending Scout recovery hydrates owned roster without Frida snapshot p
  assert.ok(m.events.some(e=>e.event==='scout-recovery-plan-ready'));
  assert.ok(m.events.some(e=>e.event==='scout-recovery-native-readback-offered'));
  assert.equal(m.readbacks.at(-1).nativeOwnedCount,2);
+});
+
+test('P4.14 deferred recovery stays inert until original Member Selection getter',()=>{
+ const m=model(),plan=scoutPlan(),sites=[];
+ m.setDeferredRecoveryProvider(site=>{
+  sites.push(site);
+  if(site!==0x11ac684)return false;
+  return m.addon.publishScoutRecovery(plan);
+ });
+ m.visitOriginalGetter(0xe91590);
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId]),[[1,11001]]);
+ assert.deepEqual(sites,[0xe91590]);
+ assert.equal(m.addon.status().recoveryPlanReady,false);
+ m.visitMemberSelection();
+ assert.deepEqual(m.roster().map(r=>[r.localId,r.masterId]),
+  [[1,11001],[2,12001]]);
+ assert.deepEqual(sites,[0xe91590,0x11ac684]);
+ assert.equal(m.addon.status().recoveryPlanReady,true);
+ assert.ok(m.events.some(e=>e.event==='scout-deferred-recovery-activated'&&
+  e.siteRva==='0x11ac684'));
+ assert.ok(m.events.some(e=>e.event==='scout-recovery-native-readback-offered'));
 });
 
 test('late Scout receipt gets freshly scanned cached roster without repeating native writes',()=>{
