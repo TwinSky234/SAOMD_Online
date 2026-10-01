@@ -215,8 +215,8 @@ test('P4.2 pending Scout recovery hydrates owned roster without Frida snapshot p
   requestKey:'scout_RECOVERY1234567890123456',drawId:'draw-recovery',
   beforeOwnedCount:1,expectedNativeCount:2,newMasterIds:[12001],
   expectedNativeRows:[
-   {masterId:11001,localId:1,expectedBackendLevel:1,starterNativeLevelExempt:true},
-   {masterId:12001,localId:2,expectedBackendLevel:7,starterNativeLevelExempt:false}
+   {masterId:11001,localId:1,backendOwnedId:4,expectedBackendLevel:1,starterNativeLevelExempt:true},
+   {masterId:12001,localId:2,backendOwnedId:9,expectedBackendLevel:7,starterNativeLevelExempt:false}
   ],items:[],balance:75,nativeHydrationProven:false,chargeAcknowledged:false
  };
  assert.equal(m.addon.publishScoutRecovery(plan),true);
