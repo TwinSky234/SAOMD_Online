@@ -380,9 +380,14 @@ test('native readback ACK rejects unverified receipt before any Java worker is s
  assert.equal(m.called.some(x=>x==='submitAckAsync'),false);
  assert.equal(m.called.some(x=>x==='acknowledgeVerifiedNativeReadback'),false);
 });
-test('direct-JNI recovery ACK uses the canonical Java native-readback receipt contract',()=>{
- assert.equal(source.includes("scope:'direct-jni-authenticated-native-owned-recovery'"),false);
- assert.ok(source.includes('const receipt=check;'));
+test('P4.19 routes same-process ACK canonical and restart ACK by proof epoch',()=>{
+ assert.ok(source.includes("recoveryMode:'same-process-deferred'"));
+ assert.ok(source.includes("recoveryMode:'process-restart'"));
+ assert.ok(source.includes("if(state.recoveryMode==='same-process-deferred')"));
+ assert.ok(source.includes('ok=jniAcknowledgeNativeReadback('));
+ assert.ok(source.includes("scope:'direct-jni-authenticated-native-owned-recovery'"));
+ assert.ok(source.includes('authenticatedOwnedProofEpoch:state.proofEpoch'));
+ assert.ok(source.includes('ok=jniAcknowledgeRecoveredNativeReadback('));
  assert.ok(source.includes("scope:'original-authenticated-native-owned-readback'"));
  assert.ok(source.includes('originalV05aVerifierPassed:true,sameRegisteredAccount:true'));
 });
