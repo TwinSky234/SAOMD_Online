@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-export const K1_SHA='9e249ea1d9de05f687241ee8d45e9d3212383b650e2fd6fbd5796ce9497f0a34';
+export const K1_SHA='91ccd660c27e89780e3fa53aa6b401c2e98c488cbb2ea2d96e19b5488bf335e0';
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const read=p=>fs.readFileSync(path.join(ROOT,p),'utf8');
 
