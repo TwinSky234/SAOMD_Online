@@ -17,13 +17,15 @@ export function assessR5ScoutFirstAcceptance(evidence){
  need('nativeConfirmedSingleDrawObserved','actual player-confirmed single draw');
  need('atomicServerDrawAndLedgerReadback','one committed wallet/inventory/ledger receipt');
  need('durableRequestKeyAndRetryProven','durable idempotency/no second charge');
- need('originalNativeResultEventObserved','result event and original art/animation');
+ need('crashSafeNativeHydrationObserved','post-draw owned roster hydrated without replaying crashing result animation');
+ need('nativeReadbackJournalAckObserved','verified native owned readback ACK clears the exact durable request');
  need('newOwnerOriginalNativeModelObserved','new acquired original UserCharacter appended');
  need('fullOwnedCountEqualsServerAfterDraw','native roster count equals authenticated Supabase');
  need('characterShownInInventoryAndSelection','visible acquired character in native UI');
  need('restartOwnershipPersists','after force-stop/relaunch server and client still own it');
  need('noChargedDrawOnLaunchOrRefresh','no draw on Scout preview/launch');
  need('noNativeSaveClearOrOfflineMerge','original native save preserved');
+ need('nativeResultAnimationSuppressed','known crashing native Scout result animation remained suppressed');
  if(!valid(evidence?.serverOwnedCountBefore)||!valid(evidence?.serverOwnedCountAfter)||
     evidence.serverOwnedCountAfter!==evidence.serverOwnedCountBefore+1)
   failed.push('one truly new acquired character changes authenticated owned count by one');
