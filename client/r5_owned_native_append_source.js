@@ -142,14 +142,61 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   log('verified-owned-plan-ready',{expectedNativeCount:plan.expectedNativeCount});
  }
  function publishScoutRecovery(plan){
-  if(disposed||!active||partialNativeMutationRisk||!plan||
-     plan.scope!=='r5-original-native-scout-delivery-plan'||
-     !Number.isSafeInteger(plan.expectedNativeCount)||
-     plan.expectedNativeCount<2||plan.expectedNativeCount>MAX||
-     !Array.isArray(plan.expectedNativeRows)||
-     plan.expectedNativeRows.length!==plan.expectedNativeCount||
-     !Array.isArray(plan.newMasterIds)||plan.newMasterIds.length<1)
-   throw Error('invalid direct Scout recovery plan');
+   if(disposed||!active||partialNativeMutationRisk||!plan||
+      plan.scope!=='r5-original-native-scout-delivery-plan'||
+      !Number.isSafeInteger(plan.expectedNativeCount)||
+      plan.expectedNativeCount<2||plan.expectedNativeCount>MAX||
+      !Array.isArray(plan.expectedNativeRows)||
+      plan.expectedNativeRows.length!==plan.expectedNativeCount||
+      !Array.isArray(plan.newMasterIds)||plan.newMasterIds.length<1)
+    throw Error('invalid direct Scout recovery plan');
+   const masters=new Set(),locals=new Set(),backend=new Set(),entries=[];
+   for(const row of plan.expectedNativeRows){
+    if(!row||!Number.isSafeInteger(row.masterId)||row.masterId<1||
+       !Number.isSafeInteger(row.localId)||row.localId<1||row.localId>MAX||
+       !Number.isSafeInteger(row.backendOwnedId)||row.backendOwnedId<1||
+       row.backendOwnedId>0x7fffffff||
+       !Number.isSafeInteger(row.expectedBackendLevel)||
+       row.expectedBackendLevel<1||row.expectedBackendLevel>1000||
+       masters.has(row.masterId)||locals.has(row.localId)||
+       backend.has(row.backendOwnedId))
+     throw Error('invalid direct Scout recovery row');
+    masters.add(row.masterId);locals.add(row.localId);backend.add(row.backendOwnedId);
+    entries.push(Object.freeze({localId:row.localId,masterId:row.masterId,
+     backendOwnedId:row.backendOwnedId,level:row.expectedBackendLevel}));
+   }
+   if(!masters.has(STARTER)||entries.find(e=>e.masterId===STARTER).localId!==1)
+    throw Error('direct Scout recovery starter missing');
+   const compact=new Map([[STARTER,1]]);
+   entries.filter(e=>e.masterId!==STARTER)
+    .sort((a,b)=>a.backendOwnedId-b.backendOwnedId)
+    .forEach((e,i)=>compact.set(e.masterId,i+2));
+   for(const row of entries)
+    if(row.localId!==compact.get(row.masterId))
+     throw Error('direct Scout recovery compact local identity mismatch');
+   for(const master of plan.newMasterIds)
+    if(!masters.has(master)||master===STARTER)
+     throw Error('direct Scout recovery new master invalid');
+   const generation=++recoveryEpoch;
+   const epoch=0x40000000+generation;
+   published=Object.freeze({source:'scout-recovery',recoveryEpoch:generation,
+    epoch,snapshot:Object.freeze({count:entries.length}),
+    plan:Object.freeze({formationRevision:0,entries:Object.freeze(entries),
+     expectedNativeCount:entries.length})});
+   completedEpoch=0;blockedEpoch=0;
+   log('scout-recovery-plan-ready',{expectedNativeCount:entries.length,
+    newMasterCount:plan.newMasterIds.length,recoveryEpoch:generation});
+   return true;
+  }
+ function publishCachedOwnedProfile(profile){
+   if(disposed||!active||partialNativeMutationRisk||!profile||
+      profile.version!==1||profile.build!==555||
+      profile.scope!=='registered-owned-profile'||profile.complete!==true||
+      !profile.player||typeof profile.player.id!=='string'||
+      typeof profile.player.player_code!=='string'||
+      !Array.isArray(profile.inventory)||profile.inventory.length<1||
+      profile.inventory.length>MAX)
+    throw Error('invalid cached authenticated owned profile');
    const masters=new Set(),backend=new Set(),raw=[];
    for(const row of profile.inventory){
     if(!row||!Number.isSafeInteger(row.character_id)||row.character_id<1||
@@ -166,23 +213,24 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
    }
    if(!masters.has(STARTER))throw Error('cached authenticated starter missing');
    const compact=new Map([[STARTER,1]]);
-   raw.filter(e=>e.masterId!==STARTER).sort((a,b)=>a.backendOwnedId-b.backendOwnedId)
+   raw.filter(e=>e.masterId!==STARTER)
+    .sort((a,b)=>a.backendOwnedId-b.backendOwnedId)
     .forEach((e,i)=>compact.set(e.masterId,i+2));
    const entries=raw.map(e=>Object.freeze({...e,localId:compact.get(e.masterId)}));
    if(entries.some(e=>!safeInt(e.localId)||e.localId>MAX)||
       entries.find(e=>e.masterId===STARTER).localId!==1)
     throw Error('cached authenticated compact local identity invalid');
-  const generation=++cachedRestoreEpoch;
-  const epoch=0x50000000+generation;
-  published=Object.freeze({source:'cached-owned-restore',
-   cachedRestoreEpoch:generation,epoch,snapshot:Object.freeze({count:entries.length}),
-   plan:Object.freeze({formationRevision:0,entries:Object.freeze(entries),
-    expectedNativeCount:entries.length})});
-  completedEpoch=0;blockedEpoch=0;
-  log('cached-owned-restore-plan-ready',{expectedNativeCount:entries.length,
-   cachedRestoreEpoch:generation});
-  return true;
- }
+   const generation=++cachedRestoreEpoch;
+   const epoch=0x50000000+generation;
+   published=Object.freeze({source:'cached-owned-restore',
+    cachedRestoreEpoch:generation,epoch,snapshot:Object.freeze({count:entries.length}),
+    plan:Object.freeze({formationRevision:0,entries:Object.freeze(entries),
+     expectedNativeCount:entries.length})});
+   completedEpoch=0;blockedEpoch=0;
+   log('cached-owned-restore-plan-ready',{expectedNativeCount:entries.length,
+    cachedRestoreEpoch:generation});
+   return true;
+  }
   function scan(header){
   if(header.isNull())throw Error('null original GameApi vector header');
   const begin=header.readPointer(),end=header.add(8).readPointer();
