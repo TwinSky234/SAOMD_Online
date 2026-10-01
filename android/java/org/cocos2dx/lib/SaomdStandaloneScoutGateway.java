@@ -15,8 +15,11 @@ import java.net.URL;
 import javax.net.ssl.HttpsURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -870,6 +873,7 @@ public final class SaomdStandaloneScoutGateway {
             JSONObject before=state.getJSONObject("before");
             Map<Long, JSONObject> oldOwned=ownedByMaster(before);
             Map<Long, JSONObject> expected=ownedByMaster(after);
+            Map<Long, Long> expectedLocal=nativeLocalIds(expected);
             if (receipt.optInt("authenticatedOwnedCount", -1) != expected.size() ||
                     receipt.optInt("nativeOwnedCount", -1) != expected.size())
                 return false;
@@ -882,8 +886,8 @@ public final class SaomdStandaloneScoutGateway {
                 long local=row.getLong("localId");
                 int actualLevel=row.getInt("protectedNativeLevel");
                 JSONObject source=expected.get(master);
-                long expectedId=master == 11001 ? 1 :
-                    source == null ? -1 : source.getLong("backend_owned_id");
+                long expectedId=source == null ? -1 :
+                    expectedLocal.get(master);
                 if (source == null || local != expectedId ||
                         actualLevel < 1 || actualLevel > 1000 ||
                         !nativeMasters.add(master) || !nativeIds.add(local))
@@ -946,6 +950,37 @@ public final class SaomdStandaloneScoutGateway {
     }
 
     /**
+     * UserCharacter+0x10 is a compact game-local namespace, not a backend ID.
+     * Kirito is always 1. Other owned characters are ordered by immutable
+     * backend acquisition identity and receive 2..N.
+     */
+    private static Map<Long, Long> nativeLocalIds(
+                Map<Long, JSONObject> owned) throws Exception {
+        if (owned == null || owned.size() < 1 || owned.size() > 4096 ||
+                !owned.containsKey(11001L))
+            throw new IllegalStateException("Invalid compact native owner set");
+        List<Long> backendIds = new ArrayList<>();
+        Map<Long, Long> masterByBackend = new HashMap<>();
+        for (Map.Entry<Long, JSONObject> entry : owned.entrySet()) {
+            long master = entry.getKey();
+            if (master == 11001L) continue;
+            long backendId = entry.getValue().getLong("backend_owned_id");
+            if (masterByBackend.put(backendId, master) != null)
+                throw new IllegalStateException("Duplicated backend owner identity");
+            backendIds.add(backendId);
+        }
+        Collections.sort(backendIds);
+        Map<Long, Long> result = new HashMap<>();
+        result.put(11001L, 1L);
+        long local=2L;
+        for (Long backendId : backendIds)
+            result.put(masterByBackend.get(backendId), local++);
+        if (result.size() != owned.size() || local > 4098L)
+            throw new IllegalStateException("Compact native owner map mismatch");
+        return result;
+    }
+
+    /**
      * Only after a scoped original C++ N-owned vector AND a fresh original
      * same-account v0.5a proof have been compared. The signed source must call
      * this with exact original master/local/real-level readback, NOT just the
@@ -967,6 +1002,7 @@ public final class SaomdStandaloneScoutGateway {
             Map<Long, JSONObject> oldOwned = ownedByMaster(before);
             Map<Long, JSONObject> expected = ownedByMaster(after);
             Map<Long, JSONObject> current = ownedByMaster(latest);
+            Map<Long, Long> expectedLocal = nativeLocalIds(expected);
             if (expected.size() != current.size() ||
                     !expected.keySet().equals(current.keySet()))
                 return false;
@@ -996,8 +1032,8 @@ public final class SaomdStandaloneScoutGateway {
                 long local = row.getLong("localId");
                 int actualLevel = row.getInt("protectedNativeLevel");
                 JSONObject source = expected.get(master);
-                long expectedId = master == 11001 ? 1 :
-                    source == null ? -1 : source.getLong("backend_owned_id");
+                long expectedId = source == null ? -1 :
+                    expectedLocal.get(master);
                 if (source == null || local != expectedId ||
                         actualLevel < 1 || actualLevel > 1000 ||
                         !nativeMasters.add(master) || !nativeIds.add(local))
