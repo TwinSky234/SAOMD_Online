@@ -32,6 +32,8 @@ Whole executable direct callers of 0xDDAC2C: 24.
 Original 0xDDAED0 = ADD X0,X0,#0xF8; RET.
 Whole executable direct callers of 0xDDAED0: 21.
 
+The central formation helpers also search the alternate GameApi formation vector at +0x110. The runtime bridge therefore normalizes BOTH +0xF8 and +0x110 collections whenever a central formation API is crossed.
+
 ### Six formation character local-ID fields
 
 Static original code proves a formation record carries six character native local-ID fields:
@@ -46,7 +48,7 @@ Therefore changing only visible Party Slot 1 is insufficient to migrate a legacy
 
 ## Actual-device battle correlation
 
-The prior Alice battle capture observed original character-vector caller 0xDAC434. In the same original native routine, 0xDAC2F4 calls formation-vector accessor 0xDDAED0 shortly before 0xDAC434 calls character-vector accessor 0xDDA7F0.
+The prior Alice battle capture observed original character-vector caller 0xDAC434. In the same original native routine, 0xDAC294 calls formation get/create helper 0xDDAC90, 0xDAC2C4 calls formation get/create helper 0xDDADB0, and 0xDAC2F4 calls formation-vector accessor 0xDDAED0 shortly before 0xDAC434 calls character-vector accessor 0xDDA7F0. Static whole-ELF counts are 5 direct callers each for 0xDDAC90 and 0xDDADB0.
 
 This establishes a direct formation source on the previously observed battle route. The bridge therefore covers a native boundary used by actual battle runtime, not only a Party UI candidate.
 
@@ -72,7 +74,8 @@ A third/fourth/etc. character acquired during the same process therefore becomes
 
 client/r5_compact_formation_bridge.js hooks both original central boundaries:
 - 0xDDAC2C: normalize a returned matching formation record before its original caller consumes it.
-- 0xDDAED0: normalize every record before original vector callers consume them.
+- 0xDDAC90 and 0xDDADB0: normalize both GameApi formation vectors and each returned get/create record; these helpers are directly present in the observed battle routine.
+- 0xDDAED0: normalize both +0xF8 and +0x110 formation vectors before original vector callers consume them.
 
 For each of the six fields, it rewrites only:
 current authenticated owner's legacy backendOwnedId -> same owner's compact localId.
