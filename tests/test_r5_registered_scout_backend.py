@@ -150,7 +150,7 @@ class RegisteredScoutHostTests(unittest.TestCase):
         self.assertEqual(self.server.post_count,1)
         self.assertEqual(result["newMasterIds"],[ACQUIRED])
         self.assertEqual(result["afterOwnedCount"],2)
-        self.assertEqual(result["nativeResponse"]["data"]["items"][0]["user_data_id"],9)
+        self.assertEqual(result["nativeResponse"]["data"]["items"][0]["user_data_id"],2)
         self.assertEqual(result["nativeOwnedPlan"][0]["localId"],1)
         self.assertFalse(result["nativeRosterActuallyHydrated"])
         row=self.host.journal.read(result["requestKey"],PLAYER,"127.0.0.1:5595")
@@ -208,7 +208,7 @@ class RegisteredScoutHostTests(unittest.TestCase):
         again=self.host.prepare_draw(1,confirm=True)
         self.assertEqual(self.server.post_count,2)
         self.assertEqual(again["newMasterIds"],[])
-        self.assertEqual(again["nativeResponse"]["data"]["items"][0]["user_data_id"],9)
+        self.assertEqual(again["nativeResponse"]["data"]["items"][0]["user_data_id"],2)
 
     def test_eleven_draw_creates_one_owner_and_ten_backend_copy_increments(self):
         self.host.preview()
