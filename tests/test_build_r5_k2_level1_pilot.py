@@ -14,7 +14,7 @@ def test_full_k2_bundle_is_deterministic_k1_pinned_and_original_verified():
     a=k2.integrated_source(ROOT)
     b=k2.integrated_source(ROOT)
     assert a==b
-    assert b"const VERSION='r5-k1-one-original-kirito-boot-source-pilot'" in a
+    assert b"const VERSION='r5-p43-authenticated-original-owned-boot'" in a
     assert b"function validateR5Snapshot(" in a
     assert b"function resolveK2SingleStarter(" in a
     assert b"originalLevelSet(character,authorisation.level);" in a
