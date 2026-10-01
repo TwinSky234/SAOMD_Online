@@ -62,3 +62,21 @@ test('registry rejects a backend/native namespace collision',()=>{
   {masterId:20003,backendOwnedId:70000,localId:3}
  ],'bad'),/namespace numeric collision/);
 });
+
+
+test('100-owner append-only growth keeps every prior compact ID stable',()=>{
+ const r=loadRegistry();
+ const all=[{masterId:11001,backendOwnedId:68996,localId:1}];
+ for(let i=2;i<=100;i++){
+  all.push({masterId:600000+i,backendOwnedId:68995+i,localId:i});
+  // Deliberately scramble JSON/inventory order on every publish.
+  const current=all.slice().sort((a,b)=>((a.masterId*17)%101)-((b.masterId*17)%101));
+  r.publish(current,'growth-'+i);
+  assert.equal(r.status().count,i);
+  for(const row of all){
+   assert.equal(r.translate(row.backendOwnedId).value,row.localId);
+   assert.equal(r.translate(row.localId).value,row.localId);
+  }
+ }
+ assert.equal(r.snapshot().count,100);
+});
