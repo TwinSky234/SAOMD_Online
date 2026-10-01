@@ -43,7 +43,6 @@ export function assembleM8ScoutRawSource(javaIife){
   read('client/r5_compact_native_registry.js'),
   read('client/r5_boot_authenticated_owned_provider.js'),
   read('client/r5_compact_formation_bridge.js'),
-  read('client/r5_party_local_id_trace.js'),
   contract,delivery,
   'globalThis.SAOMDR5OriginalMasterIds=Object.freeze('+JSON.stringify(registry.masters)+');',
   read('client/native_lottery.js'),
@@ -84,8 +83,6 @@ export function assembleM8ScoutRawSource(javaIife){
     try{
      if(globalThis.SAOMDR5CompactFormationBridge)
       globalThis.SAOMDR5CompactFormationBridge.arm();
-     if(globalThis.SAOMDR5PartyLocalIdTrace)
-      globalThis.SAOMDR5PartyLocalIdTrace.arm();
      preview=globalThis.SAOMDScoutPreview.install(base);
      nativeArmed=true;
      event('scout-native-hooks-installed-before-java-wait');
@@ -128,8 +125,6 @@ export function assembleM8ScoutRawSource(javaIife){
    function dispose(){
     disposed=true;armed=false;nativeArmed=false;gatewayReady=false;
     if(preview)try{preview.dispose();}catch(_){}
-    if(globalThis.SAOMDR5PartyLocalIdTrace)
-     try{globalThis.SAOMDR5PartyLocalIdTrace.dispose();}catch(_){}
     if(globalThis.SAOMDR5CompactFormationBridge)
      try{globalThis.SAOMDR5CompactFormationBridge.dispose();}catch(_){}
     preview=null;
