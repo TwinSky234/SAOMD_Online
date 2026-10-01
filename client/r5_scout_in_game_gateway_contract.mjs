@@ -69,7 +69,8 @@ export function validateInGameScoutPreview(raw, originalMasterIds){
     c.defaultClientId!==CLIENT||c.refresh!=='on-every-scout-open'||
     typeof c.drawsEnabled!=='boolean'||
     !integer(c.pilotMaxCount,0,11)||
-    (c.drawsEnabled===true?c.pilotMaxCount!==1:c.pilotMaxCount!==0)||
+     (c.drawsEnabled===true?![1,11].includes(c.pilotMaxCount):
+      c.pilotMaxCount!==0)||
     !digest(c.catalogDigest)||!Array.isArray(c.banners)||
     c.banners.length!==1||!Array.isArray(c.pool)||c.pool.length<1||
     c.pool.length>4096)rejectInGameGateway('live server default Scout metadata');
@@ -79,12 +80,13 @@ export function validateInGameScoutPreview(raw, originalMasterIds){
     b.drawsEnabled!==c.drawsEnabled||
     typeof b.name!=='string'||!b.name||b.name.length>96||
     typeof b.description!=='string'||b.description.length>255||
-    b.art?.kind!=='bundled-default'||
-    b.art?.key!=='dream_stage_default.jpg'||
+     !((b.art?.kind==='bundled-default'&&b.art?.key==='dream_stage_default.jpg')||
+       (b.art?.kind==='scheduled-original'&&typeof b.art?.key==='string'&&
+        /^[A-Za-z0-9_.-]+\.png$/.test(b.art.key)))||
     !Array.isArray(prices)||prices.length!==2||
     prices[0].count!==1||prices[1].count!==11||
     !integer(prices[0].cost,1,195225786)||
-    prices[1].cost!==prices[0].cost*11||
+     !integer(prices[1].cost,1,2147483647)||
     b.poolCount!==c.pool.length)rejectInGameGateway('default-first native banner layout');
  const original=new Set(originalMasterIds),pool=new Set();let total=0;
  for(const row of c.pool){
@@ -102,6 +104,8 @@ export function validateInGameScoutPreview(raw, originalMasterIds){
   singleCost:prices[0].cost,elevenCost:prices[1].cost,
   catalogDigest:c.catalogDigest,drawsEnabled:c.drawsEnabled,
   pilotMaxCount:c.pilotMaxCount,
+   scheduledSourceBannerId:typeof c.scheduledSourceBannerId==='string'?
+    c.scheduledSourceBannerId:null,
   bannerEntries:[{...b,prices:prices.map(p=>({...p}))}],
   registeredOwnedCount:owned.size,
   availableMasterCount:pool.size,balance:raw.ownedProfile.player.diamonds,
