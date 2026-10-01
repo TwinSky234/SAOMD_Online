@@ -47,6 +47,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   m8diag('scout-r514-native-recovery-deferred-until-member-selection');
   return true;
  }
+ globalThis.SAOMDR5ScoutDeferredRecoveryPending=()=>!!pendingNativeRecovery&&
+  pendingNativeRecovery.deferredForMemberSelection===true;
  globalThis.SAOMDR5ScoutDeferredRecoveryProvider=siteRva=>{
   const state=pendingNativeRecovery;
   if(!state||state.deferredForMemberSelection!==true||siteRva!==0x11ac684)
