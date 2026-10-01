@@ -93,7 +93,15 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     state.plan.requestKey,JSON.stringify(receipt));
    m8diag(ok?'scout-r5-jni-recovery-acknowledged':
     'scout-r5-jni-recovery-ack-rejected');
-   if(ok)pendingNativeRecovery=null;
+   if(ok){
+    const key=state.plan.requestKey;
+    pendingNativeRecovery=null;
+    try{
+     const present=globalThis.SAOMDR5ScoutPresentationConsumer;
+     if(typeof present==='function')
+      present({requestKey:key,source:'direct-jni-recovery-ack'});
+    }catch(_){m8diag('scout-r5-post-ack-result-animation-dispatch-failed');}
+   }
    return ok;
   }catch(_){
    m8diag('scout-r5-jni-recovery-ack-incomplete');
