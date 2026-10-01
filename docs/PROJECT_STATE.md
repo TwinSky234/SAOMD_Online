@@ -1,3 +1,58 @@
+## P4.14 SOURCE CANDIDATE — ORIGINAL SCOUT THEN POST-SCENE RECOVERY (2026-10-02 SGT)
+
+P4.13 real-device result:
+- the attempted 1x test did NOT submit a paid draw.
+- device trace reached scout-r54-precharge-gameapi-header-unverified twice and never reached scout-r5-jni-single-draw-enter.
+- backend therefore remained diamonds245 / owned7 / personal draws6.
+- global registered_live_draw_enabled was immediately closed again.
+- the missing character in that test was not lost ownership; no new character had been drawn.
+
+Root cause:
+- P4.13 still required the active Scout GameApi+0xE0 header to match the compact authenticated roster BEFORE charge.
+- real device evidence shows the Scout callback's GameApi header is not a reliable ownership-vector proof at that moment.
+- the original owned vector is independently proven by the pinned original getter hooks and authenticated proof epoch, so this extra Scout-header requirement is both redundant and false-negative.
+
+P4.14 architecture:
+1. keep the existing authenticated owned proof + server quote + one-time durable native-delivery claim before charge.
+2. do NOT require observeScoutApi()/Scout GameApi header verification before charge.
+3. after exactly one confirmed backend draw, call the original build555 GameApiEvent::drawLotteryEventName immediately.
+4. do not publish/hydrate the compact ownership recovery during the Scout scene.
+5. store the exact recovery plan process-locally and mark it deferred.
+6. only when the original Member Selection character-vector caller 0x11AC684 executes after leaving Scout may the deferred provider publish the compact recovery plan.
+7. the pinned original factory then hydrates/reads back the authenticated owned roster and the existing durable ACK clears the journal.
+8. ACK never replays the original Scout event.
+
+Safety:
+- ARM64-only; P4.11 BASE remains unchanged.
+- no P4.13 rollback/uninstall/Clear Data.
+- paid Scout gate remains OFF through install/readiness.
+- P4.14 preparation verifies exact P4.11 BASE, historical signer, P4.13 boot-agent lineage, and protected ARM64 payloads before building.
+
+Source commits:
+- c301144cd4b60e438d7602f58d3ef083fa379a26 — defer recovery until Member Selection.
+- 2ba2ad30cfab4e4116054651a6dae726fe603d09 — activate deferred provider from original getter.
+- 536ad9cb1fa8ec83179cccbe8b5da9f52c98179b — original event first / no Scout-scene compact hydration.
+- 965b03da36377646e04b78519ab87c0e05aae502 — fail closed on deferred-recovery capability before charge.
+- 1e5fd7caebcd2b072d616f27ba420c035395535c — source guards for P4.14 ordering.
+- 4f1dfc69045006973919ecfe8b2b4bea6df79d60 — raw-loader P4.14 expectations.
+- 4895da74bf8d607f4c29c57a58b1de0265664042 / 1e4f333d394fe0c0d35dfa2a3145302ece3fd9ff — runtime model proves recovery stays inert until Member Selection and models pending state.
+- 8b5dd734602340349525539e932535c0b6b7df27 / 1587379798f83480a357d1364217945ac0cf3a73 — deferred state overrides cached restore until activation.
+- 0afafca488a8fd825d32ba9a7c30f9239f181d3d — final P4.14 controller test alignment.
+
+CI:
+- Scout core run 36924016873: PASS.
+- M8 raw loader run 36924016880: PASS.
+- raw loader artifact 11192394208.
+- raw P4.14 agent SHA256 9840568ec41e719c598e04e1b3bffd5a6263027a7254d2a52fdc7983dab981cd.
+- wider Backend workflow retains the known unrelated K2.1 packaging guard and is not treated as a Scout regression.
+
+Next device sequence:
+1. prepare/review/install ONE inherited ARM64-only P4.14 update from installed P4.13; BASE unchanged.
+2. keep paid draw gate OFF.
+3. fresh launch -> Town -> Scout once (NO draw) -> Town -> Member Selection once -> Town; capture P4.14 readiness.
+4. if 7/7 baseline remains exact and no P4.13 precharge-header blocker appears, enable exactly one 1x proof.
+5. fresh draw proof must show original result-event enter/return before any deferred recovery activation; after leaving Scout, Member Selection must activate recovery and ACK exactly once.
+
 ## P4.13 SOURCE CANDIDATE — ORIGINAL SCOUT EVENT FIRST (2026-10-02 SGT)
 
 User hypothesis:
