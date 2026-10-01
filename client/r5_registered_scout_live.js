@@ -26,7 +26,7 @@ globalThis.SAOMDScoutLive=(()=>{
   const art=globalThis.SAOMDScoutArtFix?SAOMDScoutArtFix.install(base):null;
   let ready=false,busy=false,preview=null,lastPrepared=null,disposed=false;
   let nativePersistenceVerified=false,ackInFlight=false,ackAttempted=false;
-  let pendingPresentation=null,presentationAttempted=false;
+  let pendingPresentation=null,presentationAttempted=false,lastPresentationApi=null;
   const wallets=new Set([0xb1a974,0x117bb1c,0x117c9f0,0xcfe1bc,
    0xfe54bc,0x1137ee4,0x113b818]);
   function call(action,data={}){
@@ -93,10 +93,12 @@ globalThis.SAOMDScoutLive=(()=>{
   }
   function refresh(api){
    if(busy)throw Error('Scout draw still pending; do not refresh during delivery');
+   lastPresentationApi=api;
    ready=false;preview=null;
    return acceptPreview(api,call('init'));
   }
   function refreshAsync(api,done){
+   lastPresentationApi=api;
    if(typeof transport.requestAsync!=='function')
     throw Error('Reviewed app-private Scout background transport not available');
    if(busy||disposed)throw Error('Scout request in progress or disposed');
@@ -143,6 +145,22 @@ globalThis.SAOMDScoutLive=(()=>{
   function armPresentation(api,plan,countType){
    pendingPresentation=Object.freeze({api,plan,countType});
    presentationAttempted=false;
+   lastPresentationApi=api;
+  }
+  function rearmPresentationFromRecovery(plan){
+   if(disposed||!lastPresentationApi||!plan||
+      plan.scope!=='r5-original-native-scout-delivery-plan'||
+      typeof plan.requestKey!=='string'||!Array.isArray(plan.items)||
+      ![1,11].includes(plan.items.length))return false;
+   if(pendingPresentation&&!presentationAttempted&&
+      pendingPresentation.plan&&
+      pendingPresentation.plan.requestKey===plan.requestKey)return true;
+   const countType=plan.items.length===1?1:2;
+   armPresentation(lastPresentationApi,plan,countType);
+   send({event:'scout-r5-post-ack-presentation-rearmed-from-same-process-recovery',
+    requestKey:plan.requestKey,count:plan.items.length,
+    nativeResultAnimationInvoked:false,awaitingDurableAck:true});
+   return true;
   }
   function presentAfterAck(requestKey,source){
    const p=pendingPresentation;
@@ -168,6 +186,7 @@ globalThis.SAOMDScoutLive=(()=>{
    }
   }
   function run(api,banner,countType,route,step,other,numbersCount){
+   lastPresentationApi=api;
    if(busy)throw Error('Another confirmed Scout is awaiting native result');
    if(!ready||banner!==CLIENT_BANNER||![1,2].includes(countType)||
       route!==2||step!==0||other!==0||numbersCount!==0)
@@ -235,6 +254,7 @@ globalThis.SAOMDScoutLive=(()=>{
    }finally{busy=false;}
   }
   function runAsync(api,banner,countType,route,step,other,numbersCount,done){
+   lastPresentationApi=api;
    if(typeof transport.requestAsync!=='function'||
       typeof transport.claimNativeDelivery!=='function')
     throw Error('Reviewed in-game atomic background Scout gateway required');
@@ -371,10 +391,15 @@ globalThis.SAOMDScoutLive=(()=>{
    if(!payload||typeof payload.requestKey!=='string')return false;
    return presentAfterAck(payload.requestKey,payload.source||'transport-recovery-ack');
   };
+  const recoveryPresentationArm=plan=>rearmPresentationFromRecovery(plan);
   if(globalThis.SAOMDR5ScoutPresentationConsumer&&
      globalThis.SAOMDR5ScoutPresentationConsumer!==presentationConsumer)
    throw Error('Another registered Scout presentation consumer is active');
+  if(globalThis.SAOMDR5ScoutRecoveryPresentationArm&&
+     globalThis.SAOMDR5ScoutRecoveryPresentationArm!==recoveryPresentationArm)
+   throw Error('Another registered Scout recovery presentation arm is active');
   globalThis.SAOMDR5ScoutPresentationConsumer=presentationConsumer;
+  globalThis.SAOMDR5ScoutRecoveryPresentationArm=recoveryPresentationArm;
 
   return Object.freeze({
    refresh,refreshAsync,run,runAsync,
@@ -411,7 +436,9 @@ globalThis.SAOMDScoutLive=(()=>{
      globalThis.SAOMDR5ScoutNativeReadbackConsumer=null;
     if(globalThis.SAOMDR5ScoutPresentationConsumer===presentationConsumer)
      globalThis.SAOMDR5ScoutPresentationConsumer=null;
-    pendingPresentation=null;
+    if(globalThis.SAOMDR5ScoutRecoveryPresentationArm===recoveryPresentationArm)
+     globalThis.SAOMDR5ScoutRecoveryPresentationArm=null;
+    pendingPresentation=null;lastPresentationApi=null;
     if(art)art.dispose();
    }
   });
