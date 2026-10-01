@@ -29,7 +29,7 @@
  * Its generated Kirito retains original DummyDriver Level70 intentionally.
  */
 'use strict';
-const VERSION='r5-k1-one-original-kirito-boot-source-pilot';
+const VERSION='r5-p43-authenticated-original-owned-boot';
 const SIZE=40330480,STARTER=11001,EXPECTED_SOURCE_ROWS=954;
 const TAG=Memory.allocUtf8String('SAOMD_R5K1');
 const R=Object.freeze({
@@ -56,7 +56,10 @@ const GETTER_CALLERS=Object.freeze([
 ]);
 let base=null,observer=null,masterHook=null,loopHook=null,accessorHook=null;
 let androidLog=null,disposed=false,initialized=false,run=0,lastComplete=null;
-let current={attempts:0,starter:0,skipped:0,alreadyMissing:0,forcedNull:0};
+let bootPlan=null,bootPlanLocked=false;
+let current={attempts:0,starter:0,accepted:0,skipped:0,alreadyMissing:0,
+ forcedNull:0,wantedMissing:0,localWriteFailures:0};
+const acceptedMasters=new Set();
 const seenSites=Object.create(null);
 function log(event,detail={}){
   // Only hardcoded/statistical information. No dynamic pointers, credentials,
@@ -104,26 +107,93 @@ function scopedOriginalMasterLookup(baseRef,args,ret){
   if(!ret.equals(baseRef.add(R.sourceReturn)))return null;
   return args[1].toUInt32();
 }
+function resolveBootPlan(){
+  if(bootPlanLocked)return bootPlan;
+  bootPlanLocked=true;
+  try{
+    const provider=globalThis.SAOMDR5BootOwnedProfileProvider;
+    if(!provider||typeof provider.current!=='function')throw Error('provider unavailable');
+    const raw=provider.current();
+    if(!raw||raw.scope!=='r5-authenticated-original-boot-plan-v1'||
+       raw.build!==555||raw.complete!==true||!Array.isArray(raw.entries)||
+       raw.entries.length<1||raw.entries.length>4096)
+      throw Error('invalid authenticated boot plan');
+    const byMaster=new Map(),locals=new Set(),backend=new Set();
+    for(const row of raw.entries){
+      if(!row||!Number.isSafeInteger(row.masterId)||row.masterId<1||
+         !Number.isSafeInteger(row.localId)||row.localId<1||
+         row.localId>0x7fffffff||
+         !Number.isSafeInteger(row.backendOwnedId)||row.backendOwnedId<1||
+         byMaster.has(row.masterId)||locals.has(row.localId)||
+         backend.has(row.backendOwnedId))
+        throw Error('invalid authenticated boot identity');
+      byMaster.set(row.masterId,Object.freeze({
+        masterId:row.masterId,localId:row.localId,backendOwnedId:row.backendOwnedId
+      }));
+      locals.add(row.localId);backend.add(row.backendOwnedId);
+    }
+    const starter=byMaster.get(STARTER);
+    if(!starter||starter.localId!==1)
+      throw Error('authenticated boot starter identity invalid');
+    bootPlan=Object.freeze({
+      scope:raw.scope,entries:Object.freeze([...byMaster.values()]),byMaster,
+      compatibilityMode:String(raw.compatibilityMode||'unspecified')
+    });
+    log('authenticated-original-boot-plan-ready',{
+      ownedCount:bootPlan.entries.length,
+      compatibilityMode:bootPlan.compatibilityMode,
+      starterLocalId:starter.localId
+    });
+  }catch(_){
+    bootPlan=null;
+    log('authenticated-original-boot-plan-unavailable',{
+      fallback:'proven-kirito-only'
+    });
+  }
+  return bootPlan;
+}
 function attachPilot(mod){
   guardOriginal(mod);base=mod.base;
   masterHook=Interceptor.attach(base.add(R.masterLookup),{
     onEnter(args){
       this.sourceMaster=scopedOriginalMasterLookup(base,args,this.returnAddress);
+      this.callerSp=this.sourceMaster===null?null:this.context.sp;
+      this.plan=this.sourceMaster===null?null:resolveBootPlan();
     },
     onLeave(retval){
       const id=this.sourceMaster;
       if(!Number.isSafeInteger(id)||disposed)return;
       current.attempts++;
-      if(id===STARTER && current.starter===0){
-        if(!retval.isNull())current.starter++;
+      const plan=this.plan;
+      const row=plan&&plan.byMaster.get(id);
+      if(row&&!acceptedMasters.has(id)){
+        if(retval.isNull()){
+          current.wantedMissing++;current.alreadyMissing++;current.skipped++;
+          return;
+        }
+        try{
+          if(!this.callerSp)throw Error('caller stack unavailable');
+          // Original 0x12BE144 loads this exact caller stack slot and
+          // 0x12BE148 writes it to UserCharacter+0x10. The game then executes
+          // its complete original construction/hydration/bookkeeping chain.
+          this.callerSp.add(0x74).writeS32(row.localId);
+        }catch(_){
+          current.localWriteFailures++;current.skipped++;
+          retval.replace(ptr(0));current.forcedNull++;
+          return;
+        }
+        acceptedMasters.add(id);current.accepted++;
+        if(id===STARTER)current.starter++;
+        return;
+      }
+      if(!plan&&id===STARTER&&current.starter===0){
+        if(!retval.isNull()){current.starter++;current.accepted++;}
         else current.alreadyMissing++;
-        return; // Allow the untouched genuine Kirito master through.
+        return; // Fail-closed fallback retains the proven K1 baseline.
       }
       current.skipped++;
       if(retval.isNull())current.alreadyMissing++;
       else{
-        // ORIGINAL 0x12BE10C CBZ already handles this result by advancing to
-        // the next source entry WITHOUT constructing an unowned UserCharacter.
         retval.replace(ptr(0));
         current.forcedNull++;
       }
@@ -134,15 +204,24 @@ function attachPilot(mod){
   loopHook=Interceptor.attach(base.add(R.loopEnd),{
     onEnter(){
       if(disposed)return;
+      const expected=bootPlan?bootPlan.entries.length:1;
       const valid=current.attempts===EXPECTED_SOURCE_ROWS&&
-        current.starter===1&&current.skipped===EXPECTED_SOURCE_ROWS-1;
+        current.starter===1&&current.accepted===expected&&
+        current.skipped===EXPECTED_SOURCE_ROWS-expected&&
+        current.wantedMissing===0&&current.localWriteFailures===0;
       lastComplete={
         run:++run,attempts:current.attempts,starter:current.starter,
+        accepted:current.accepted,expectedAuthenticatedOwnedCount:expected,
         skipped:current.skipped,forcedNull:current.forcedNull,
-        alreadyMissing:current.alreadyMissing,exactOriginalSourceShape:valid
+        alreadyMissing:current.alreadyMissing,wantedMissing:current.wantedMissing,
+        localWriteFailures:current.localWriteFailures,
+        authenticatedOwnedBoot:!!bootPlan,
+        compatibilityMode:bootPlan?bootPlan.compatibilityMode:'proven-kirito-only',
+        exactOriginalSourceShape:valid
       };
       log('dummy-construction-loop-complete',lastComplete);
-      current={attempts:0,starter:0,skipped:0,alreadyMissing:0,forcedNull:0};
+      current={attempts:0,starter:0,accepted:0,skipped:0,alreadyMissing:0,
+       forcedNull:0,wantedMissing:0,localWriteFailures:0};
     }
   });
   // Count ONLY the actual game's existing GameApi+0xE0 std::vector,
@@ -169,15 +248,27 @@ function attachPilot(mod){
         const bytes=end.sub(begin).toUInt32();
         if(bytes%8)return;
         const count=bytes/8;
-        let firstLocalId=null;
-        if(count===1){
-          const first=begin.readPointer();
-          if(!first.isNull())firstLocalId=first.add(0x10).readS32();
+        let firstLocalId=null,starterSeen=false,uniqueLocals=true;
+        const locals=new Set();
+        for(let i=0;i<count;i++){
+          const character=begin.add(i*8).readPointer();
+          if(character.isNull())continue;
+          const localId=character.add(0x10).readS32();
+          if(i===0)firstLocalId=localId;
+          if(locals.has(localId))uniqueLocals=false;
+          locals.add(localId);
+          try{
+            const masterRead=new NativeFunction(base.add(0x00b2c9d0),'int',['pointer']);
+            if(masterRead(character.add(0x18))===STARTER)starterSeen=true;
+          }catch(_){}
         }
         seenSites[site]=true;
         log('shared-original-character-vector-read',{
           siteRva:'0x'+site.toString(16),globalNativeCount:count,
-          firstLocalId,oneKiritoExpected:count===1&&firstLocalId===1
+          firstLocalId,starterSeen,uniqueLocals,
+          expectedAuthenticatedOwnedCount:lastComplete.expectedAuthenticatedOwnedCount,
+          authenticatedOwnedCountMatches:
+            count===lastComplete.expectedAuthenticatedOwnedCount
         });
       }catch(_){ /* No speculative native memory reads when vector is changing. */ }
     }
@@ -185,7 +276,7 @@ function attachPilot(mod){
   log('filter-attached',{
     originalMasterLookupRva:'0xb31cf4',onlyOriginalCallReturn:'0x12be108',
     expectedSourceRows:EXPECTED_SOURCE_ROWS,starterMasterId:STARTER,
-    note:'Requires NEW app-process boot BEFORE original DummyDriver creates its roster.'
+    note:'P4.3 admits only same-account cached authenticated owners through the complete ORIGINAL constructor; fallback remains K1-only.'
   });
 }
 function dispose(){
@@ -226,7 +317,9 @@ rpc.exports={
   status(){
     return {version:VERSION,filterHookAttached:!!masterHook&&!disposed,
       completedRun:lastComplete,starterMasterId:STARTER,
-      awaitingActualPartyAndScreenVisualProof:true,
+      bootPlanReady:!!bootPlan,bootPlanLocked,
+      expectedAuthenticatedOwnedCount:bootPlan?bootPlan.entries.length:1,
+      partyCompatibilityRecovery:!!bootPlan,
       kiritoLevelChangeApplied:false,backendWritten:false,deviceVerified:false};
   },
   dispose
