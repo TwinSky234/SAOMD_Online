@@ -43,7 +43,10 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   if(!plan||plan.scope!=='r5-original-native-scout-delivery-plan'||
      !Number.isInteger(proofEpoch)||proofEpoch<=0)
    throw Error('Verified deferred Scout recovery plan/proof missing');
-  pendingNativeRecovery=Object.freeze({plan,proofEpoch,deferredForMemberSelection:true});
+  pendingNativeRecovery=Object.freeze({
+   plan,proofEpoch,deferredForMemberSelection:true,
+   recoveryMode:'same-process-deferred'
+  });
   m8diag('scout-r514-native-recovery-deferred-until-member-selection');
   return true;
  }
@@ -59,7 +62,8 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   if(hydrator.publishScoutRecovery(state.plan)!==true)
    throw Error('Deferred native owned recovery plan rejected');
   pendingNativeRecovery=Object.freeze({
-   plan:state.plan,proofEpoch:state.proofEpoch,deferredForMemberSelection:false
+   plan:state.plan,proofEpoch:state.proofEpoch,deferredForMemberSelection:false,
+   recoveryMode:state.recoveryMode||'same-process-deferred'
   });
   m8diag('scout-r514-member-selection-recovery-plan-published');
   return true;
@@ -71,7 +75,9 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   const hydrator=globalThis.SAOMDR5OwnedNativeHydrator;
   if(!hydrator||typeof hydrator.publishScoutRecovery!=='function')
    throw Error('Native owned recovery hydrator unavailable');
-  pendingNativeRecovery=Object.freeze({plan,proofEpoch});
+  pendingNativeRecovery=Object.freeze({
+   plan,proofEpoch,recoveryMode:'process-restart'
+  });
   if(hydrator.publishScoutRecovery(plan)!==true){
    pendingNativeRecovery=null;
    throw Error('Native owned recovery plan rejected');
@@ -121,14 +127,30 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     newMasterIds:[...state.plan.newMasterIds]
    });
    verifyR5ScoutNativeReadback(state.plan,check);
-   // The Java ACK validator intentionally accepts one canonical receipt
-   // contract only. Recovery already verified that exact contract above, so
-   // pass the same canonical receipt through JNI instead of a recovery-only
-   // wrapper scope that Java will reject.
-   const receipt=check;
+   // Same-process deferred delivery already has the journaled post-draw
+   // profile and complete native readback, so use the canonical Java ACK.
+   // Process-restart recovery is stricter: it must bind the fresh recovery
+   // proof epoch published by pendingRecoveryFromNative().
+   let ok=false;
    m8diag('scout-r5-jni-recovery-ack-enter');
-   const ok=jniAcknowledgeRecoveredNativeReadback(
-    state.plan.requestKey,JSON.stringify(receipt));
+   if(state.recoveryMode==='same-process-deferred'){
+    m8diag('scout-r519-same-process-canonical-ack');
+    ok=jniAcknowledgeNativeReadback(
+     state.plan.requestKey,JSON.stringify(check));
+   }else{
+    const receipt=Object.freeze({
+     scope:'direct-jni-authenticated-native-owned-recovery',
+     requestKey:state.plan.requestKey,drawId:state.plan.drawId,
+     authenticatedOwnedProofEpoch:state.proofEpoch,
+     authenticatedOwnedCount:state.plan.expectedNativeCount,
+     nativeOwnedCount:readback.nativeOwnedCount,
+     nativeRows:readback.nativeRows.map(row=>Object.freeze({...row})),
+     newMasterIds:[...state.plan.newMasterIds]
+    });
+    m8diag('scout-r519-process-restart-epoch-ack');
+    ok=jniAcknowledgeRecoveredNativeReadback(
+     state.plan.requestKey,JSON.stringify(receipt));
+   }
    m8diag(ok?'scout-r5-jni-recovery-acknowledged':
     'scout-r5-jni-recovery-ack-rejected');
    if(ok){
