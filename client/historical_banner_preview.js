@@ -121,7 +121,15 @@ globalThis.SAOMDHistoricalBannerImages = (() => {
         } catch(error){diag({event:'scout-preview-banner-image-failed',bannerId:this.bannerId,reason:String(error.message)});}
       }
     });
-    return {dispose(){hook.detach();}};
+    return {
+      setDynamic(clientId,path){
+        if(!Number.isSafeInteger(clientId)||clientId<=0||
+           typeof path!=='string'||!path.startsWith('/sdcard/Android/data/com.bandainamcoent.saomdeu/files/'))
+          throw Error('Invalid dynamic Scout banner image');
+        paths.set(clientId,path);
+      },
+      dispose(){hook.detach();}
+    };
   }
   return Object.freeze({install});
 })();
