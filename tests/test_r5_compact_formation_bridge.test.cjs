@@ -42,6 +42,7 @@ test('M8 final agent loads registry before boot provider and arms formation brid
  assert.ok(registryAt>=0&&providerAt>registryAt);
  assert.match(builder,/SAOMDR5CompactFormationBridge\.arm\(\)/);
  assert.match(builder,/SAOMDR5CompactFormationBridge\.dispose\(\)/);
+ assert.doesNotMatch(builder,/read\('client\/r5_party_local_id_trace\.js'\)/);
  assert.match(builder,/!source\.includes\('SAOMDR5CompactNativeRegistry'\)/);
  assert.match(builder,/!source\.includes\('SAOMDR5CompactFormationBridge'\)/);
 });
