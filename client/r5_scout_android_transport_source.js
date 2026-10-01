@@ -28,7 +28,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
  let pendingNativeRecovery=null;
  const sameProcessPresentationKeys=new Set();
  let cachedOwnedRestoreAttempted=false;
- function beginNativeRecovery(plan,proofEpoch=lastAuthenticatedOwnedProofEpoch){
+ function beginNativeRecovery(plan,proofEpoch=lastAuthenticatedOwnedProofEpoch,scoutApi=null){
   if(!plan||plan.scope!=='r5-original-native-scout-delivery-plan'||
      !Number.isInteger(proofEpoch)||proofEpoch<=0)
    throw Error('Verified direct Scout recovery plan/proof missing');
@@ -41,6 +41,11 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    throw Error('Native owned recovery plan rejected');
   }
   m8diag('scout-r5-native-recovery-plan-published');
+  if(scoutApi&&typeof hydrator.hydrateScoutRecovery==='function'){
+   const completed=hydrator.hydrateScoutRecovery(scoutApi,plan.requestKey)===true;
+   m8diag(completed?'scout-r5-confirmed-callback-recovery-complete':
+    'scout-r5-confirmed-callback-recovery-pending');
+  }
   return true;
  }
  globalThis.SAOMDR5ScoutCachedOwnedRecoveryProvider=()=>{
