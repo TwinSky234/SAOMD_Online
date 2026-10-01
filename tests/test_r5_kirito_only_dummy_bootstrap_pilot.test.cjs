@@ -126,7 +126,10 @@ test('genuine original 954-row sample becomes ONE Kirito; old 952 are not constr
  assert.equal(observer.siteRva,'0x11ac684');
  assert.equal(observer.globalNativeCount,1);
  assert.equal(observer.firstLocalId,1);
- assert.equal(observer.oneKiritoExpected,true);
+ assert.equal(observer.starterSeen,true);
+ assert.equal(observer.uniqueLocals,true);
+ assert.equal(observer.expectedAuthenticatedOwnedCount,1);
+ assert.equal(observer.authenticatedOwnedCountMatches,true);
  assert.equal(r.api.status().partyCompatibilityRecovery,false);
  assert.equal(r.api.status().kiritoLevelChangeApplied,false);
 });
