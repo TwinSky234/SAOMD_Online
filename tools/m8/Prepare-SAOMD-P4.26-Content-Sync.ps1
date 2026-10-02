@@ -33,12 +33,12 @@ function Signer([string]$Path){
   Guard ($m.Count -eq 1) 'Certificate fingerprint ambiguous'
   return $m[0].Groups[1].Value.Replace(':','').ToLowerInvariant()
 }
-function RunNative([string]$Exe,[string[]]$Args,[string]$Label){
+function RunNative([string]$Exe,[string[]]$NativeArgs,[string]$Label){
   $id=[guid]::NewGuid().ToString('N')
   $stdout=Join-Path $env:TEMP ('p426-'+$id+'-stdout.txt')
   $stderr=Join-Path $env:TEMP ('p426-'+$id+'-stderr.txt')
   try{
-    $p=Start-Process -FilePath $Exe -ArgumentList $Args -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $p=Start-Process -FilePath $Exe -ArgumentList $NativeArgs -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     $o=Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue
     $e=Get-Content -LiteralPath $stderr -Raw -ErrorAction SilentlyContinue
     $combined=((@($o,$e)|Where-Object{$_}) -join "`n").Trim()
