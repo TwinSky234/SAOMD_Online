@@ -1,3 +1,44 @@
+## P4.27 BULK SOURCE LIBRARY SEED — READY FOR LOCAL ARCHIVES (2026-10-02 SGT)
+
+Prepared production bulk-seed path:
+- extracted_art_index.json contains exactly 546 unique scout_top PNGs / 131,362,831 bytes.
+- archive split:
+  - 01-Extracted2-001-ownards-.zip: 259 PNGs.
+  - 02-Extracted3-051-ownards-.zip: 287 PNGs.
+- zero duplicate filename/hash conflicts in the 546-image index.
+- migration 20261002015204_scout_art_bulk_import_catalog is applied and tracked.
+- saomd.content_source_catalog contains all 546 exact filename/SHA-256/size/archive/entry allowlist rows.
+- saomd-content-import Edge Function v2 is ACTIVE:
+  - custom expiring bearer import job, no public seed route.
+  - GET /missing exposes only allowlisted missing source metadata to an authorized import job.
+  - PUT /asset accepts only exact indexed filename, Content-Length, PNG signature and SHA-256.
+  - uploads seed saomd.content_source_assets; existing scheduled-art trigger handles promotion.
+  - POST /finish refuses to close while any indexed source remains missing.
+  - successful finish disables the import job token.
+- tools/Seed-SAOMD-Scout-SourceLibrary.ps1 is committed:
+  - accepts the two local archive paths or auto-searches common Downloads/Desktop locations.
+  - cross-checks server allowlist against local catalog/extracted_art_index.json.
+  - reads the exact indexed ZIP entry, verifies size/SHA/PNG before each upload.
+  - resumable: server lists only missing files; an interrupted run can resume safely with the same unexpired token.
+  - does NOT publish all 546 images to P4.26; it only fills the private source library.
+- live production status before local bulk run:
+  - indexed=546
+  - seeded=2 (P4.25 pilot 20023 and 20091)
+  - remaining=544
+- tracked commits:
+  - bd54bee39706db246f85e94b3d1cca061d6b42d9 — catalog/import-job migration with 546 allowlist rows.
+  - eda1dc09e7ef2aacd676dd1022d10cf3e87e2c43 / c4090d8e1a4cb74e2d0238641bc728306ff2ca9e — import Edge Function source.
+  - 9ed401a3840e49d520ed313f39331fc1e8481511 — resumable Windows bulk seeder.
+  - 8c534d0c092ad12fe4ffae01a7d71a13d37c2e47 — Windows PowerShell parser workflow.
+- the temporary import credential is intentionally NOT committed or written into PROJECT_STATE.
+
+Next:
+1. git pull codex/personal-backend.
+2. run tools/Seed-SAOMD-Scout-SourceLibrary.ps1 with the temporary token and the two archives Extracted2(001 ownards).zip / Extracted3(051 ownards).zip.
+3. return the generated reports/Scout-Art-BulkSeed-*.json or terminal PASS output.
+4. verify source library = 546 and import job disabled.
+5. then test one newly scheduled banner whose art was not one of the P4.25 pilot files; P4.26 should download it automatically on fresh process/Town readiness.
+
 ## P4.27 BACKEND — SCHEDULED SCOUT ART AUTO-PROMOTION (2026-10-02 SGT)
 
 Implemented after P4.26 device proof:
