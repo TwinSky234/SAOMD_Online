@@ -1,4 +1,4 @@
-## CURRENT CHECKPOINT — P4.35.2 CRASH / RECOVERY TO STABLE P4.34.1 PREPARED (2026-10-03 SGT)
+## CURRENT CHECKPOINT — P4.35.2 RECOVERED / P4.34.1 STABLE AGAIN (2026-10-03 SGT)
 
 P4.35.2 device result:
 - uploaded log: `SAOMD-P4.35.2-QUEST21-MISSION-RELEASE-20261003-035453.log`.
@@ -22,18 +22,16 @@ Recovery prepared:
 - focused recovery validation workflow run `37057858075` PASS at commit `d68a43fed576c5f545b24b80041e26b3548f11b5`.
 - recovery source must contain exact P4.35.2 agent.
 - recovery strips P4.35.2 back to exact P4.20 boot and restores exact previously-stable P4.34.1 observer.
+- Device recovery confirmation: after applying the guarded recovery, SAOMD launches normally and reaches Town without the P4.35.2 crash loop.
 - only `libsaomd_boot.js.so` changes.
 - P4.26 BASE, P4.33 libcocos, Gadget/config/manifest, backend, wallet, ownership and Scout remain unchanged.
 
 NEXT:
-1. do not launch the crashing app again.
-2. `git pull origin codex/personal-backend`.
-3. run `Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1`.
-4. run `Install-SAOMD-P4.35.2-Crash-Recovery.ps1 -ReviewOnly`.
-5. after ReviewOnly PASS, run `-Apply` and authorize:
-   `RECOVER SAOMD P4.35.2 TO P4.34.1 ON 5595`.
-6. launch SAOMD normally and confirm Town is stable.
-7. do not run another quest until the recovery is confirmed.
+1. keep the recovered P4.34.1 build installed as the stable baseline.
+2. do NOT replay Quest 2-1 yet.
+3. do NOT reinstall P4.35/P4.35.1/P4.35.2.
+4. redesign the Mission release milestone so startup performs no custom LocalStorage read before `probe-ready`.
+5. preserve the already-proven Quest 2-1 success predicate and validate any new release write in a staged, same-process test before restart-persistence work.
 
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
