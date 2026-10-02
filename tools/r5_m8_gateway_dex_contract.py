@@ -15,6 +15,16 @@ EXPECTED_PROBE="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$OriginalVerifierPr
 EXPECTED_AUTH_PROOF="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$AuthenticatedOwnedProof;"
 EXPECTED_CONTENT_SYNC="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ContentSyncTask;"
 EXPECTED_STORY_SYNC="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$StoryNetworkTask;"
+REQUIRED_STORY_SIGNATURES={
+    "startStoryProgressSyncFromNative":"()Z",
+    "cachedStoryProgressFromNative":"()Ljava/lang/String;",
+    "submitStoryClearFromNative":"(JJLjava/lang/String;)Z",
+    "submitStoryBattleClearFromNative":"(JJ)Z",
+    "submitStoryReadClearFromNative":"(J)Z",
+    "retryPendingStoryClearFromNative":"()Z",
+    "storyCacheAgeMsFromNative":"()J",
+    "awaitStoryProgressFromNative":"(I)Ljava/lang/String;",
+}
 REQUIRED_METHODS=frozenset({
     "preview", "confirmedDraw", "claimNativeDelivery",
     "acknowledgeVerifiedNativeReadback", "pendingStatus",
@@ -87,16 +97,44 @@ def inspect_gateway_dex(data):
     if len(defs)!=6 or set(defs)!={EXPECTED_CLASS,EXPECTED_WORKER,EXPECTED_PROBE,
             EXPECTED_AUTH_PROOF,EXPECTED_CONTENT_SYNC,EXPECTED_STORY_SYNC}:
         raise GatewayDexError("classes2.dex class whitelist mismatch; observed="+repr(sorted(defs)))
+    def proto_descriptor(index):
+        if not 0<=index<protos:raise GatewayDexError("Invalid method proto index")
+        _,return_idx,params_off=struct.unpack_from("<III",data,po+index*12)
+        if return_idx>=len(typs):raise GatewayDexError("Invalid method return type")
+        params=[]
+        if params_off:
+            if params_off+4>len(data):raise GatewayDexError("Invalid method parameter list")
+            count=u32(params_off)
+            if count>64 or params_off+4+count*2>len(data):
+                raise GatewayDexError("Invalid method parameter count")
+            for i in range(count):
+                tidx=u16(params_off+4+i*2)
+                if tidx>=len(typs):raise GatewayDexError("Invalid method parameter type")
+                params.append(typs[tidx])
+        return "("+ "".join(params) +")"+typs[return_idx]
+
     method_names=set()
+    method_signatures={}
     for idx in range(methods):
-        owner,_,name_idx=struct.unpack_from("<HHI",data,mo+idx*8)
+        owner,proto_idx,name_idx=struct.unpack_from("<HHI",data,mo+idx*8)
         if owner>=len(typs):raise GatewayDexError("Invalid method owner type")
-        if typs[owner]==EXPECTED_CLASS:method_names.add(string(name_idx))
+        if typs[owner]==EXPECTED_CLASS:
+            name=string(name_idx)
+            method_names.add(name)
+            method_signatures.setdefault(name,set()).add(proto_descriptor(proto_idx))
     if not REQUIRED_METHODS<=method_names:
         raise GatewayDexError("New gateway DEX missing critical private journal/verified refresh methods")
+    for name,descriptor in REQUIRED_STORY_SIGNATURES.items():
+        observed=method_signatures.get(name,set())
+        if observed!={descriptor}:
+            raise GatewayDexError(
+                "P4.36 story JNI signature mismatch for "+name+
+                "; expected="+descriptor+" observed="+repr(sorted(observed)))
     return {"format":"new-standalone-art-classes2",
         "classDefinitions":defs,
         "methodNames":sorted(method_names),
+        "methodSignatures":{k:sorted(v) for k,v in sorted(method_signatures.items())},
+        "storyMethodSignatures":dict(REQUIRED_STORY_SIGNATURES),
         "size":len(data),"sha256":hashlib.sha256(data).hexdigest(),
         "originalIdentityRecompiled":False,
         "originalProfileRecompiled":False,"isInstallableApk":False}
