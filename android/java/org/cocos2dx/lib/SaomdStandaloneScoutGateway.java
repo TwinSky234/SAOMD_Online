@@ -406,10 +406,13 @@ public final class SaomdStandaloneScoutGateway {
                 // request key and retry only that same completion later.
             } finally {
                 STORY_SYNC_IN_PROGRESS.set(false);
+                // Chain a journaled clear BEFORE waking any native waiter.
+                // Otherwise a waiter can observe the just-finished GET cache
+                // during the tiny gap before the clear worker starts.
+                if(retryPending) retryPendingStoryClearFromNative();
                 synchronized(STORY_CACHE_MONITOR) {
                     STORY_CACHE_MONITOR.notifyAll();
                 }
-                if(retryPending) retryPendingStoryClearFromNative();
             }
         }
     }
@@ -888,18 +891,31 @@ public final class SaomdStandaloneScoutGateway {
             throws Exception {
         if(timeoutMs<0 || timeoutMs>1500)
             throw new IllegalArgumentException("Story cache wait outside bounded limit");
-        JSONObject value=readStoryCache(processApp());
-        if(value!=null || timeoutMs==0)
+        final Context application=processApp();
+        JSONObject value=readStoryCache(application);
+        JSONObject pending=readStoryPending(application);
+        if(timeoutMs==0 || (value!=null && pending==null))
             return value==null?"{\"cached\":false}":
                 new JSONObject().put("cached",true).put("progress",value).toString();
+
+        // A durable clear may have been journaled while the boot GET was
+        // finishing, or a prior worker launch may have failed. Start only the
+        // SAME pending idempotent request; never invent a replacement key.
+        if(pending!=null && !STORY_SYNC_IN_PROGRESS.get())
+            retryPendingStoryClearFromNative();
+
         long deadline=System.currentTimeMillis()+timeoutMs;
         synchronized(STORY_CACHE_MONITOR) {
-            while(STORY_SYNC_IN_PROGRESS.get()) {
+            while(true) {
+                pending=readStoryPending(application);
+                if(pending==null && !STORY_SYNC_IN_PROGRESS.get()) {
+                    value=readStoryCache(application);
+                    break;
+                }
                 long remaining=deadline-System.currentTimeMillis();
                 if(remaining<=0)break;
                 STORY_CACHE_MONITOR.wait(remaining);
-                value=readStoryCache(processApp());
-                if(value!=null)break;
+                value=readStoryCache(application);
             }
         }
         return value==null?"{\"cached\":false}":
