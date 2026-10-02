@@ -8,6 +8,12 @@ on:
       - 'client/p434_quest_progress_autoprobe.js'
       - 'client/p4341_quest_save_context_autoprobe.js'
       - 'client/p435_quest21_mission_release.js'
+      - 'client/p4351_quest21_mission_release.js'
+      - 'tools/build_p4351_quest21_mission_release_repair.py'
+      - 'tests/test_p4351_quest21_mission_release_repair.py'
+      - 'tools/m8/Prepare-SAOMD-P4.35.1-Quest21-Mission-Release.ps1'
+      - 'tools/m8/Install-SAOMD-P4.35.1-Quest21-Mission-Release.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.35.1-Quest21-Mission-Release.ps1'
       - 'tools/build_p435_quest21_mission_release.py'
       - 'tests/test_p435_quest21_mission_release.py'
       - 'tools/m8/Prepare-SAOMD-P4.35-Quest21-Mission-Release.ps1'
@@ -57,6 +63,9 @@ jobs:
           node --check client/p435_quest21_mission_release.js
           python -m py_compile tools/build_p435_quest21_mission_release.py
           python -m unittest tests.test_p435_quest21_mission_release -v
+          node --check client/p4351_quest21_mission_release.js
+          python -m py_compile tools/build_p4351_quest21_mission_release_repair.py
+          python -m unittest tests.test_p4351_quest21_mission_release_repair -v
           python -m py_compile tools/build_p434_quest_autoprobe_arm64.py
           python -m unittest tests.test_p434_quest_autoprobe -v
           python -m py_compile tools/capture_client.py
@@ -78,7 +87,10 @@ jobs:
             'tools/m8/Collect-SAOMD-P4.34.1-Quest-Save-Context.ps1',
             'tools/m8/Prepare-SAOMD-P4.35-Quest21-Mission-Release.ps1',
             'tools/m8/Install-SAOMD-P4.35-Quest21-Mission-Release.ps1',
-            'tools/m8/Collect-SAOMD-P4.35-Quest21-Mission-Release.ps1'
+            'tools/m8/Collect-SAOMD-P4.35-Quest21-Mission-Release.ps1',
+            'tools/m8/Prepare-SAOMD-P4.35.1-Quest21-Mission-Release.ps1',
+            'tools/m8/Install-SAOMD-P4.35.1-Quest21-Mission-Release.ps1',
+            'tools/m8/Collect-SAOMD-P4.35.1-Quest21-Mission-Release.ps1'
           )){
             $tokens=$null
             $errors=$null
