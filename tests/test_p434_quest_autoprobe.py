@@ -6,7 +6,7 @@ class P434AutonomousProbeTests(unittest.TestCase):
     def test_installed_lineage_is_script_mode(self):
         self.assertEqual(
             m.CONFIG_BYTES,
-            b'{"interaction":{"type":"script","path":"libsaomd_boot.js.so","on_change":"ignore"}'
+            b'{"interaction":{"type":"script","path":"libsaomd_boot.js.so","on_change":"ignore"}}'
         )
         self.assertEqual(m.CONFIG_SHA,"130ab9bb72ab62fe821625880ffe2de891da878ccf2aefefe53f9396a2070005")
         self.assertEqual(m.P433_LIB_SHA,"2c4a79131dc1846353c67a4cfa568e1870a11e373499f5c97c52bb9df3b17958")
