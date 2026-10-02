@@ -5,6 +5,12 @@ on:
     paths:
       - 'client/p434_story_progression_contract.mjs'
       - 'client/p434_quest_progress_probe.js'
+      - 'client/p434_quest_progress_autoprobe.js'
+      - 'tools/build_p434_quest_autoprobe_arm64.py'
+      - 'tests/test_p434_quest_autoprobe.py'
+      - 'tools/m8/Prepare-SAOMD-P4.34-Quest-Autoprobe.ps1'
+      - 'tools/m8/Install-SAOMD-P4.34-Quest-Autoprobe.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.34-Quest-Autoprobe.ps1'
       - 'tools/capture_client.py'
       - 'tools/Connect-BridgeProbe.ps1'
       - 'tools/m8/Collect-SAOMD-P4.34-Quest-Progression.ps1'
@@ -32,6 +38,9 @@ jobs:
         run: |
           node --check client/p434_story_progression_contract.mjs
           node --check client/p434_quest_progress_probe.js
+          node --check client/p434_quest_progress_autoprobe.js
+          python -m py_compile tools/build_p434_quest_autoprobe_arm64.py
+          python -m unittest tests.test_p434_quest_autoprobe -v
           python -m py_compile tools/capture_client.py
           node --test tests/test_p434_story_progression.test.mjs
           node --check supabase/functions/saomd-api/story_progression.mjs
@@ -42,7 +51,10 @@ jobs:
           $ErrorActionPreference='Stop'
           foreach($path in @(
             'tools/Connect-BridgeProbe.ps1',
-            'tools/m8/Collect-SAOMD-P4.34-Quest-Progression.ps1'
+            'tools/m8/Collect-SAOMD-P4.34-Quest-Progression.ps1',
+            'tools/m8/Prepare-SAOMD-P4.34-Quest-Autoprobe.ps1',
+            'tools/m8/Install-SAOMD-P4.34-Quest-Autoprobe.ps1',
+            'tools/m8/Collect-SAOMD-P4.34-Quest-Autoprobe.ps1'
           )){
             $tokens=$null
             $errors=$null
