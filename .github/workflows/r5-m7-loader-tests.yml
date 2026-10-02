@@ -18,6 +18,8 @@ jobs:
         run: |
           node --test tests/test_r5_m7_raw_loader.test.mjs tests/test_r5_kirito_only_dummy_bootstrap_pilot.test.cjs tests/test_r5_k2_native_level_mock.test.cjs tests/test_r5_k2_verified_starter_gate.test.mjs tests/test_r5_owned_native_roster_plan.mjs tests/test_r5_owned_raw_loader.test.mjs tests/test_r5_owned_native_factory_provenance.test.mjs tests/test_r5_owned_native_factory_runtime_mock.test.mjs tests/test_r5_m8_scout_raw_loader.test.mjs
           python -m unittest discover -s tests -p test_frida_bundle_guard.py -v
+          python -m unittest tests.test_p429_town_probe_builder -v
+          node --check client/p429_town_probe.js
       - name: Build isolated raw source with locked Java dependency
         run: |
           npm ci --prefix tools/r5_m7 --ignore-scripts --no-audit --no-fund
