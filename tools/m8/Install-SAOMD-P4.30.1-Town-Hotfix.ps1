@@ -13,7 +13,7 @@ $Cert='1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953'
 $RepoRoot=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Prepared=Join-Path $RepoRoot 'prepared\p4301'
 $Manifest=Join-Path $Prepared 'P4.30.1-CANDIDATE.json'
-$Candidate=Join-Path $Prepared 'p4301-town-restore-arm64.apk'
+$Candidate=Join-Path $Prepared 'p4301-town-hotfix-arm64.apk'
 $Marker=Join-Path $Prepared 'P4.30.1-INSTALL-ATTEMPTED.txt'
 
 function Guard([bool]$Ok,[string]$Message){if(-not $Ok){throw ('STOP: '+$Message)}}
@@ -103,7 +103,7 @@ function Preflight([bool]$After){
 Guard ([bool]($ReviewOnly -xor $Apply)) 'Specify exactly -ReviewOnly OR -Apply'
 Guard ($Serial -ceq '127.0.0.1:5595') 'P4.30.1 installer is pinned to 5595'
 Guard ($null -ne (Get-Command keytool -ErrorAction SilentlyContinue)) 'JDK keytool missing from PATH'
-Guard (Test-Path -LiteralPath $Manifest -PathType Leaf) 'Run Prepare-SAOMD-P4.30.1-Town-Restore.ps1 first'
+Guard (Test-Path -LiteralPath $Manifest -PathType Leaf) 'Run Prepare-SAOMD-P4.30.1-Town-Hotfix.ps1 first'
 Guard (Test-Path -LiteralPath $Candidate -PathType Leaf) 'Prepared P4.30.1 ARM64 candidate missing'
 
 $M=Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json
