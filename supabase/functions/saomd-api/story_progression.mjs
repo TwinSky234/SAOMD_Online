@@ -112,7 +112,7 @@ export function firstUnlockAppearance(rows,questId){
  return nonSelf[0];
 }
 
-export function validateMainStoryClear(rows,clearedIds,questMaster,request){
+export function validateStoryMasterRequest(questMaster,request){
  const req=validateStoryClearRequest(request);
  if(!questMaster||typeof questMaster!=='object'||Array.isArray(questMaster))
   stop('quest master required');
@@ -124,11 +124,32 @@ export function validateMainStoryClear(rows,clearedIds,questMaster,request){
  const expectedKind=STORY_QUEST_TYPES[type];
  if(!expectedKind||expectedKind!==req.clearKind)
   stop('clear kind does not match original quest type');
- // Build555 battle runtime stage IDs are quest_id*100 + difficulty/variant.
- // The server never trusts the client/native bridge to name a different quest.
- if(req.clearKind==='battle'&&Math.floor(req.nativeStageId/100)!==req.questId)
-  stop('native battle stage does not belong to quest');
 
+ if(req.clearKind==='battle'){
+  // Observed original build555 runtime stage identity is quest_id*100+difficulty.
+  // Require BOTH the quest prefix and an original quest_level difficulty.
+  if(Math.floor(req.nativeStageId/100)!==req.questId)
+   stop('native battle stage does not belong to quest');
+  const allowed=questMaster.allowed_difficulties;
+  if(!Array.isArray(allowed)||allowed.length<1||
+     allowed.some(x=>!Number.isSafeInteger(Number(x))||Number(x)<1)||
+     new Set(allowed.map(Number)).size!==allowed.length)
+   stop('original battle difficulties missing');
+  const difficulty=req.nativeStageId%100;
+  if(!allowed.map(Number).includes(difficulty))
+   stop('native battle difficulty is not in original quest_level');
+ }
+ return Object.freeze({
+  request:req,questType:type,worldId,
+  allowedDifficulties:req.clearKind==='battle'?
+   Object.freeze(questMaster.allowed_difficulties.map(Number).sort((a,b)=>a-b)):
+   Object.freeze([])
+ });
+}
+
+export function validateMainStoryClear(rows,clearedIds,questMaster,request){
+ const master=validateStoryMasterRequest(questMaster,request);
+ const req=master.request;
  const progress=computeStoryProgress(rows,clearedIds);
  if(!progress.unlockedQuestIds.includes(req.questId))
   stop('quest is still locked');
@@ -139,7 +160,8 @@ export function validateMainStoryClear(rows,clearedIds,questMaster,request){
   progressBefore:progress,
   appearance,
   canonicalStageId:appearance.stageId,
-  questType:type,
-  worldId
+  questType:master.questType,
+  worldId:master.worldId,
+  allowedDifficulties:master.allowedDifficulties
  });
 }
