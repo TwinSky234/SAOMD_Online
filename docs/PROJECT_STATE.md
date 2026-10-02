@@ -1,3 +1,23 @@
+## P4.33 GUARD CORRECTION (2026-10-02 SGT)
+
+The first P4.33 Prepare attempts failed safely before any installation due to incorrect guard constants, not due to a changed device state.
+
+Correct exact native constants from pinned build555 libcocos:
+- 0x123984C raw bytes: 71 52 ee 97 (word 0x97EE5271).
+- 0x1239850 raw bytes: e1 03 00 32.
+- 0x1239854 raw bytes: d8 d9 ee 97.
+- 0x1239858 raw bytes: f5 03 00 2a.
+- 0x123985C raw bytes: 4e a2 e5 97.
+- 0x1239860 raw bytes: 01 1f 00 11.
+- 0x1239864 raw bytes: e8 a3 03 91.
+- Mission callback 0x123AD18 raw bytes: 68 42 40 39.
+- Mission callback branch 0x123AD1C raw bytes: 28 03 00 34.
+
+Correct P4.33 resulting libcocos SHA256 after exact P4.31 + P4.32 + one 4-byte instruction-field replacement at 0x1239858:
+2c4a79131dc1846353c67a4cfa568e1870a11e373499f5c97c52bb9df3b17958
+
+No device/backend/wallet/ownership/save changes occurred during either failed Prepare attempt.
+
 ## P4.33 MISSION CLICK — STATIC ROUTE PREPARED (2026-10-02 SGT)
 
 Static build555 analysis:
@@ -14,7 +34,7 @@ Static build555 analysis:
 
 P4.33 exact libcocos expectations:
 - source P4.32 SHA256 611130e6238ee493207cded4db21687d7229f7c6ca6bd1bb313c0a30fbbf01f3
-- patched P4.33 SHA256 49054a7c9e46e947e4ce5cdaf2ed8015b199d325184b7f83665ce513fb41ee8b
+- patched P4.33 SHA256 2c4a79131dc1846353c67a4cfa568e1870a11e373499f5c97c52bb9df3b17958
 
 Preserved:
 - P4.31 Mission visibility.
