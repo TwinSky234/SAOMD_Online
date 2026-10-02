@@ -11,7 +11,7 @@ from pathlib import Path
 from tools.r5_m8_gateway_dex_contract import inspect_gateway_dex
 
 SOURCE_BASE_SHA256="a6037d61e5b3312c6426f975aaaa57ea5795a23a2d9053fcb4d406964c05cea3"
-NEW_DEX_SHA256="a2def570f43fd13b4853ddf9a8f1acef251704adaf70a3e55eb480f1aaec1595"
+NEW_DEX_SHA256="dbff609b8237101a3a1b4afb92cc54e133464d617f33752d75b4bbf041421eed"
 DEX_NAME="classes2.dex"
 
 def sha_file(path:Path)->str:
