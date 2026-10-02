@@ -1,36 +1,98 @@
-## CURRENT CHECKPOINT — P4.34.1 CONTROL CAPTURE EXPOSED DIFFICULTY MISMATCH (2026-10-03 SGT)
+## CURRENT CHECKPOINT — P4.34.1 SAME-DIFFICULTY CONTROL PASS / P4.35 MISSION RELEASE PREPARED (2026-10-03 SGT)
 
-Successful Quest 2-1 capture:
-- file: `SAOMD-P4.34.1-QUEST-SAVE-CONTEXT-20261003-024042.log`.
-- observed end-of-quest `last_stage_id = 100200102`.
-- observed `clear_state = 1` before original `quest/result`.
-- release ID 1 still remained absent/locked.
+Current installed device state:
+- P4.26 BASE unchanged.
+- P4.34.1 autonomous read-only ARM64 currently installed on BlueStacks 5595.
+- P4.33 libcocos remains exact:
+  `2c4a79131dc1846353c67a4cfa568e1870a11e373499f5c97c52bb9df3b17958`.
+- P4.31 Mission visibility, P4.32 Announce hide, P4.33 Mission click route preserved.
+- no P4.35 APK installed yet.
+- no story-progression Supabase migration/API deployed.
 
-Failed/retired control capture:
-- file: `SAOMD-P4.34.1-QUEST-SAVE-CONTEXT-20261003-025656.log`.
-- observed `last_stage_id = 100200101`.
-- no post-save `clear_state = 1` was observed.
-- no original `quest/result` event was observed.
-- release ID 1 remained absent/locked.
+P4.34.1 SUCCESS capture:
+- `SAOMD-P4.34.1-QUEST-SAVE-CONTEXT-20261003-024042.log`.
+- Quest 2-1 difficulty 2 produced:
+  - `last_stage_id = 100200102`;
+  - original `quest/save`;
+  - post-save `clear_state = 1`;
+  - original `quest/result`;
+  - release ID 1 still remained absent/locked.
 
-Critical master-data finding:
-- original `quest_level.bin` entry for quest_id 1002001 (Quest 2-1) has exactly two difficulty rows:
-  - difficulty 1
-  - difficulty 2
-- the observed stage IDs map directly as:
-  - 100200101 = quest 1002001, difficulty 1.
-  - 100200102 = quest 1002001, difficulty 2.
-- therefore the first failed/retired control is NOT a valid apples-to-apples comparison against the successful run because it used a different difficulty.
-- do NOT implement a release write from this pair yet.
+P4.34.1 SAME-DIFFICULTY FAIL/RETIRE control:
+- `SAOMD-P4.34.1-QUEST-SAVE-CONTEXT-20261003-031010.log`.
+- same Quest 2-1 difficulty 2 produced:
+  - `last_stage_id = 100200102`;
+  - original `quest/save`;
+  - NO post-save `clear_state = 1`;
+  - NO `quest/result`;
+  - release ID 1 remained absent/locked.
+- this removes the earlier difficulty mismatch and proves the success/failure discriminator on the same stage.
 
-NEXT DEVICE STEP — NO APK INSTALL:
-- keep currently installed P4.34.1.
-- rerun `Collect-SAOMD-P4.34.1-Quest-Save-Context.ps1`.
-- choose Quest 2-1 **difficulty 2**, matching successful stage ID 100200102.
-- deliberately retire/quit/fail before completion.
-- return to Town, tap Mission, finish capture, upload the log.
-- required control result should show `last_stage_id = 100200102` while failing; only then compare clear_state/result behavior against the successful difficulty-2 run.
-- no progression/release write should be enabled until that same-difficulty control is captured.
+Validated Quest 2-1 clear predicate:
+- stage is one of the original Quest 2-1 stage IDs:
+  - 100200101 = quest 1002001 difficulty 1.
+  - 100200102 = quest 1002001 difficulty 2.
+- original quest/save has run.
+- a post-save `clear_state = 1` is observed on the same thread/sequence.
+- original quest/result is then called within a bounded 30-second window.
+- the same-difficulty failed/retired capture cannot satisfy this predicate.
+
+Original release persistence finding:
+- `0xFC4E0C(releaseId, flush)` writes `releaseId_{N}=true` through the game's original LocalStorage object and optionally flushes.
+- exact disassembly confirms:
+  - w0 = release ID.
+  - w1 = flush flag.
+  - LocalStorage set-bool uses value true.
+- original code at `0xE21F98..0xE21FA0` loads a release ID, sets w1=1 and calls `0xFC4E0C`.
+- release presence checker is `0xFC4FC0`.
+
+Offline compatibility issue:
+- when DummyDriver/offline mode is active, `0xFC4FC0` uses the original hard-coded release fallback mask before consulting persisted LocalStorage.
+- release ID 1's offline fallback bit is false.
+- therefore writing `releaseId_1` alone would persist correctly but still be hidden by the offline fallback.
+- P4.35 does NOT globally force Mission open. It adapts release presence ONLY for release ID 1 and ONLY when the original persisted `releaseId_1` key is true.
+
+P4.35 prepared source:
+- `client/p435_quest21_mission_release.js`
+- `tools/build_p435_quest21_mission_release.py`
+- `tests/test_p435_quest21_mission_release.py`
+- `tools/m8/Prepare-SAOMD-P4.35-Quest21-Mission-Release.ps1`
+- `tools/m8/Install-SAOMD-P4.35-Quest21-Mission-Release.ps1`
+- `tools/m8/Collect-SAOMD-P4.35-Quest21-Mission-Release.ps1`
+
+P4.35 behavior:
+- strips P4.34.1 observer back to exact P4.20 base boot before adding P4.35.
+- changes only `lib/arm64-v8a/libsaomd_boot.js.so`.
+- P4.33 libcocos, Gadget binary/config, AndroidManifest and all other payloads remain unchanged.
+- accepts Quest 2-1 stage IDs 100200101 / 100200102.
+- requires quest/save + post-save clear_state=1 + quest/result within 30 seconds.
+- only then calls original native `0xFC4E0C(1,true)`.
+- release presence compatibility affects only release ID 1 and only when stored `releaseId_1` is true.
+- backend/wallet/ownership/Scout/roster/quest-list are unchanged.
+
+Validation:
+- focused P4.34/P4.34.1/P4.35 workflow run `37053436048` PASS at commit `9c76ed81437064f95978e50dcc8ec4aff9875cfa`.
+
+NEXT DEVICE STEP:
+1. pull latest `codex/personal-backend`.
+2. run `Prepare-SAOMD-P4.35-Quest21-Mission-Release.ps1`.
+3. run `Install-SAOMD-P4.35-Quest21-Mission-Release.ps1 -ReviewOnly`.
+4. only after ReviewOnly PASS, close SAOMD and run `-Apply`.
+5. authorize exactly:
+   `INSTALL SAOMD P4.35 QUEST21 MISSION RELEASE ARM64 ON 5595`.
+6. run `Collect-SAOMD-P4.35-Quest21-Mission-Release.ps1`.
+7. test:
+   - Mission before clear should still show Quest 2-1 lock.
+   - genuinely clear Quest 2-1 difficulty 2.
+   - return Town and tap Mission; expected to open.
+   - fully restart SAOMD and tap Mission again; expected to remain open from persisted releaseId_1.
+8. upload `reports/SAOMD-P4.35-QUEST21-MISSION-RELEASE-*.log`.
+
+After P4.35 device proof:
+- move to the separate quest-list milestone:
+  - fresh account should expose only the first allowed story quest.
+  - each genuine clear should unlock only the next quest from `quest_appearance.required_cleared_quest`.
+  - do not blanket-unlock the full quest list.
 
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
