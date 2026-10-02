@@ -88,21 +88,26 @@ $Extracted3=Resolve-Archive $Extracted3 @(
 ) 'Extracted3'
 
 Write-Host ''
-Write-Host '=== SAOMD SCOUT ART BULK SOURCE SEED ==='
+Write-Host '=== SAOMD CONTENT SOURCE LIBRARY SEED ==='
 Write-Host ('Extracted2: '+$Extracted2)
 Write-Host ('Extracted3: '+$Extracted3)
-Write-Host 'Mode: source-library seed only. This does NOT publish all 546 files to the phone.'
-Write-Host 'Only artwork referenced by an eligible scheduled banner is promoted into the P4.26 manifest.'
+Write-Host 'Mode: private source-library seed only. This does NOT publish all source files to the phone.'
+Write-Host 'Only artwork referenced by an eligible scheduled feature is promoted into the P4.26 manifest.'
 Write-Host ''
 
 $parsedIndex=Get-Content -LiteralPath $IndexPath -Raw | ConvertFrom-Json
 $index=@()
 foreach($row in @($parsedIndex)){
-  if($row.kind -ceq 'scout_top' -and $row.name -cmatch '^[A-Za-z0-9._-]+\.png$'){
+  if(($row.kind -ceq 'scout_top' -or $row.kind -ceq 'announcement') -and
+      $row.name -cmatch '^[A-Za-z0-9._-]+\.png$'){
     $index += $row
   }
 }
-Guard ($index.Count -eq 546) ('Expected exactly 546 indexed Scout PNGs, found '+$index.Count)
+$expectedScout=@($index | Where-Object { $_.kind -ceq 'scout_top' }).Count
+$expectedPromo=@($index | Where-Object { $_.kind -ceq 'announcement' }).Count
+Guard ($expectedScout -eq 546) ('Expected exactly 546 indexed Scout PNGs, found '+$expectedScout)
+Guard ($expectedPromo -eq 563) ('Expected exactly 563 indexed Town/promo PNGs, found '+$expectedPromo)
+Guard ($index.Count -eq 1109) ('Expected exactly 1109 indexed content PNGs, found '+$index.Count)
 
 $indexByName=@{}
 foreach($row in $index){
@@ -224,14 +229,15 @@ $report=[ordered]@{
 
 try{
   $status=Invoke-JsonGet '/status'
-  Guard ([int]$status.indexed -eq 546) ('Server catalog expected 546 entries, got '+$status.indexed)
+  Guard ([int]$status.indexed -eq $index.Count) ('Server catalog expected '+$index.Count+' entries, got '+$status.indexed)
 
   $missing=Invoke-JsonGet '/missing'
   $targets=@($missing.assets)
   $report.server_indexed=[int]$status.indexed
   $report.missing_before=$targets.Count
 
-  Write-Host ('PASS: server source catalog = '+$status.indexed)
+  Write-Host ('PASS: server source catalog = '+$status.indexed+
+    ' (Scout='+$expectedScout+', Town/promo='+$expectedPromo+')')
   Write-Host ('Missing source PNGs before this run: '+$targets.Count)
   Write-Host ''
 
@@ -283,9 +289,9 @@ try{
   $report.finished_at=(Get-Date).ToString('o')
 
   Write-Host ''
-  Write-Host 'PASS: all 546 indexed Scout PNG sources are now present in the private source library.'
+  Write-Host ('PASS: all '+$index.Count+' indexed content PNG sources are now present in the private source library.')
   Write-Host 'PASS: import session closed; the one-time token is now disabled.'
-  Write-Host 'PASS: future eligible schedules auto-promote only their referenced artwork into the P4.26 manifest.'
+  Write-Host 'PASS: future eligible schedules auto-promote only their referenced Scout/Town artwork into the P4.26 manifest.'
   Write-Host ('Uploaded this run: '+$report.uploaded+' files / '+$report.uploaded_bytes+' bytes')
   Write-Host ('Saved report: '+$ReportPath)
 }
