@@ -4,7 +4,7 @@ import postgres from "postgres";
 import {ownedProfileFromRows, mayMergeOfflineRoster} from "./owned_profile_contract.mjs";
 import {validatePartyChange, validateFavoriteChange, requireOwnedMasters} from "./formation_contract.mjs";
 import {DEFAULT_ID,defaultScoutCatalogFromRows,scheduledScoutCatalogFromRows,composeLiveScoutMenu} from "./scout_live_catalog_contract.mjs";
-import {computeStoryProgress,validateStoryClearRequest,validateMainStoryClear} from "./story_progression.mjs";
+import {computeStoryProgress,validateStoryClearRequest,validateStoryMasterRequest,validateMainStoryClear} from "./story_progression.mjs";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -233,6 +233,35 @@ Deno.serve(async req=>{
       where player_id=${user} order by quest_id`;
     const beforeIds=before.map((x:any)=>Number(x.quest_id));
 
+    const masters=await tx`select q.id,q.world_id,q.payload->>'type' as type
+      from saomd.quests q
+      where q.id=${clearRequest.questId} and q.source_name='quest'
+        and q.world_id in (1001,1002,1003)`;
+    if(masters.length!==1)fail(409,"Quest is not in registered main story");
+    const expectedKind=String(masters[0].type)==="Quest"?"battle":
+      String(masters[0].type)==="Story"?"story":null;
+    if(expectedKind===null||expectedKind!==clearRequest.clearKind)
+      fail(409,"Clear kind does not match original quest type");
+
+    let allowedDifficulties:number[]=[];
+    if(expectedKind==="battle"){
+     const levelRows=await tx`select payload from saomd.master_records
+       where source_name='quest_level' and collection='items'
+         and record_key=${String(clearRequest.questId)}`;
+     if(levelRows.length!==1||!Array.isArray(levelRows[0].payload?.levels))
+      fail(409,"Original battle difficulties unavailable");
+     allowedDifficulties=levelRows[0].payload.levels.map((x:any)=>Number(x?.difficulty));
+    }
+    const masterSpec={
+      id:Number(masters[0].id),world_id:Number(masters[0].world_id),
+      type:String(masters[0].type),allowed_difficulties:allowedDifficulties
+    };
+    try{
+     validateStoryMasterRequest(masterSpec,{
+       quest_id:clearRequest.questId,native_stage_id:clearRequest.nativeStageId,
+       clear_kind:clearRequest.clearKind,request_key:clearRequest.requestKey});
+    }catch(e){return fail(409,e instanceof Error?e.message:"Invalid story completion identity");}
+
     // First bind every accepted request key to one immutable completion
     // identity. This makes network retries safe without allowing key reuse.
     const receipt=await tx`select quest_id,native_stage_id,clear_kind
@@ -251,16 +280,6 @@ Deno.serve(async req=>{
        stateChanged:false,clearedQuestId:clearRequest.questId,
        clearKind:clearRequest.clearKind,nativeStageId:clearRequest.nativeStageId};
     }
-
-    const masters=await tx`select q.id,q.world_id,q.payload->>'type' as type
-      from saomd.quests q
-      where q.id=${clearRequest.questId} and q.source_name='quest'
-        and q.world_id in (1001,1002,1003)`;
-    if(masters.length!==1)fail(409,"Quest is not in registered main story");
-    const expectedKind=String(masters[0].type)==="Quest"?"battle":
-      String(masters[0].type)==="Story"?"story":null;
-    if(expectedKind===null||expectedKind!==clearRequest.clearKind)
-      fail(409,"Clear kind does not match original quest type");
 
     const already=await tx`select quest_id,canonical_stage_id,clear_kind,native_stage_id
       from saomd.story_quest_clears
@@ -287,8 +306,7 @@ Deno.serve(async req=>{
     try{
      accepted=validateMainStoryClear(
        appearance,beforeIds,
-       {id:Number(masters[0].id),world_id:Number(masters[0].world_id),
-        type:String(masters[0].type)},
+       masterSpec,
        {quest_id:clearRequest.questId,native_stage_id:clearRequest.nativeStageId,
         clear_kind:clearRequest.clearKind,request_key:clearRequest.requestKey});
     }catch(e){return fail(409,e instanceof Error?e.message:"Quest is still locked");}
