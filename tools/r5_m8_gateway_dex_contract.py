@@ -33,7 +33,8 @@ REQUIRED_METHODS=frozenset({
     "authenticatedOwnedProofEpochFromNative",
     "startContentSyncFromNative","contentSyncStatusFromNative",
     "startStoryProgressSyncFromNative","cachedStoryProgressFromNative",
-    "submitStoryClearFromNative","retryPendingStoryClearFromNative",
+    "submitStoryClearFromNative","submitStoryBattleClearFromNative",
+    "submitStoryReadClearFromNative","retryPendingStoryClearFromNative",
     "storyCacheAgeMsFromNative"
 })
 
