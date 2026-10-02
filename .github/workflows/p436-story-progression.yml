@@ -10,6 +10,7 @@ on:
       - 'tools/build_p436_story_bridge_arm64.py'
       - 'tests/test_p436_registered_story_bridge.test.mjs'
       - 'tests/test_p436_story_builders.py'
+      - 'tests/test_p436_story_gateway_source.py'
       - 'supabase/functions/saomd-api/story_progression.mjs'
       - 'supabase/functions/saomd-api/story_progression.test.mjs'
       - 'supabase/functions/saomd-api/index.ts'
@@ -52,6 +53,7 @@ jobs:
           node --test tests/test_p436_registered_story_bridge.test.mjs
           python -m py_compile tools/build_p436_story_base.py tools/build_p436_story_bridge_arm64.py
           python -m unittest tests.test_p436_story_builders -v
+          python -m unittest tests.test_p436_story_gateway_source -v
 
       - name: Parse final PowerShell handoff
         shell: pwsh
