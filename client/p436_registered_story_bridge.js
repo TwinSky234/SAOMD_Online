@@ -314,8 +314,8 @@
     onEnter(args){this.releaseId=args[1].toUInt32();this.caller=rel(base,this.returnAddress);},
     onLeave(result){
      if(this.releaseId!==1)return;
-     let progress=snapshot(0,false);
-     if(!progress){startSync();progress=snapshot(0,true);}
+     let progress=snapshot(1200,true);
+     if(!progress){startSync();progress=snapshot(1200,true);}
      const unlocked=!!(progress&&progress.mission);
      result.replace(ptr(unlocked?1:0));
      log('mission-projected',{unlocked,cacheReady:!!progress,caller:this.caller});
