@@ -14,6 +14,8 @@ on:
       - 'tests/test_p436_registered_story_bridge.test.mjs'
       - 'tests/test_p436_story_builders.py'
       - 'tests/test_p436_story_gateway_source.py'
+      - 'tests/test_p436_native_static_proof.py'
+      - 'docs/P4_36_NATIVE_STATIC_PROOF.json'
       - 'supabase/functions/saomd-api/story_progression.mjs'
       - 'supabase/functions/saomd-api/story_progression.test.mjs'
       - 'supabase/functions/saomd-api/index.ts'
@@ -58,6 +60,7 @@ jobs:
           python -m unittest tests.test_p436_story_builders -v
           python -m unittest tests.test_p436_story_gateway_source -v
           python -m unittest tests.test_p436_story_master_contract -v
+          python -m unittest tests.test_p436_native_static_proof -v
           python tools/p436_story_master_contract.py
 
       - name: Parse final PowerShell handoff
