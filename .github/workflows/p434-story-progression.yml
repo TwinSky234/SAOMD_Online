@@ -1,0 +1,23 @@
+name: P4.34 Story progression contract
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - 'client/p434_story_progression_contract.mjs'
+      - 'tests/test_p434_story_progression.test.mjs'
+      - '.github/workflows/p434-story-progression.yml'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate original quest prerequisite contract
+        run: |
+          node --check client/p434_story_progression_contract.mjs
+          node --test tests/test_p434_story_progression.test.mjs
