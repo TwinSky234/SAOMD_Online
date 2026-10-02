@@ -1,3 +1,43 @@
+## P4.29 TOWN HUB BACKEND + PROMO ASSET PIPELINE — IN PROGRESS (2026-10-02 SGT)
+
+User target:
+- restore original-style Town MISSION and SHOP controls;
+- restore the small rotating/current Town promo banner;
+- keep the offline Announce notice separate and move it to its own announcement area in a later milestone rather than reusing the Town promo slot.
+
+Recovered original data:
+- build555 town_object_button.bin exposes original Town destinations including Quest, Co-op Quest, Scout, Base, Training Grounds, Diamond Shop, Blacksmith and Weapon Shop.
+- banner.bin contains original Town/promo artwork routing for character Scout, weapon, event and announcement entries.
+- scout_top is the large Scout-page artwork; scout_banner is the 680x320 Town/promo artwork class.
+- extracted_art_index.json contains 563 unique announcement/promo PNGs / 43,277,567 bytes with zero filename/hash conflicts.
+- recovered_banners.json provides 536 unique character source_target_id -> original promo image mappings with zero target conflicts.
+
+Production backend now:
+- migration 20261002111123 town_hub_promo_catalog applied.
+- content_source_catalog expanded from 546 to 1109 allowlisted PNGs:
+  - 546 scout_top
+  - 563 announcement/Town promo
+- town_promo_catalog contains 536 recovered character promo mappings.
+- town_hub_config singleton revision1:
+  - mission_visible=true
+  - shop_visible=true
+  - announcement_placement=separate-pending
+- scheduled Town promo promotion is fail-closed: only exact source assets already present in content_source_assets are promoted to banner-preview/<promo>.png.
+- GET /v1/town/hub added and saomd-api deployed as production version23.
+- API response is backend-driven: MISSION/SHOP visibility + current ready promo list + exact cache path/source target.
+- P4.26 can reuse its existing downloader because Town promo files are promoted into the already allowlisted banner-preview directory; no second downloader/folder is required.
+
+Current asset boundary:
+- source catalog=1109, source bytes currently seeded=546, so 563 promo PNGs still need one-time private source seeding.
+- current scheduled 20023 and 20091 promo statuses are missing-source until that seed completes.
+- tools/Seed-SAOMD-Scout-SourceLibrary.ps1 commit 05eb92e6d05abfdba33269eeeed0d9f9e6341745 now accepts both scout_top and announcement kinds and requires exact counts 546+563=1109.
+
+Native boundary:
+- Mission/Shop/Town promo native UI is NOT yet hooked.
+- existing R5 native scene model explicitly has nativeTownScreenHooked=false.
+- repository contains no original ARM64 APK/ELF artifact for static Town callback disassembly.
+- next client work after promo seed is a read-only Town callback trace (or static trace if exact installed ARM64 is supplied), then one reviewed capability update that restores original controls/slot rather than drawing fake overlay UI.
+
 ## P4.28 11X SCHEDULED SCOUT — DEVICE VERIFIED (2026-10-02 SGT)
 
 Device proof on Refreshing Wind Bonds (20033):
