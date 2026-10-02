@@ -59,34 +59,57 @@ def main():
         import frida
     except ImportError:
         parser.error('Install frida in your local analysis environment; a compatible Frida-enabled Android test device is required.')
-    if args.remote:
-        options = {}
-        if args.token_file:
-            token = args.token_file.read_text(encoding='utf-8').strip()
-            if not token:
-                parser.error('Empty Gadget token file')
-            options['token'] = token
-        device = frida.get_device_manager().add_remote_device(args.remote, **options)
-    else:
-        device = frida.get_usb_device(timeout=10)
+    manager = frida.get_device_manager()
+    options = {}
+    if args.token_file:
+        token = args.token_file.read_text(encoding='utf-8').strip()
+        if not token:
+            parser.error('Empty Gadget token file')
+        options['token'] = token
+
+    def open_device():
+        if args.remote:
+            return manager.add_remote_device(args.remote, **options)
+        return frida.get_usb_device(timeout=10)
+
+    device = open_device()
     target = 'Gadget' if args.gadget else PACKAGE
-    try:
-        pid = device.spawn([PACKAGE]) if args.spawn else device.get_process(target).pid
-    except frida.TransportError as error:
-        if args.gadget:
-            raise RuntimeError(
-                'Gadget connection closed before process enumeration. '
-                'Start from a freshly force-stopped SAOMD process and wait for '
-                'the on_load=wait Gadget listener before attaching.'
-            ) from error
-        raise
-    except frida.ProcessNotFoundError as error:
-        if args.gadget:
-            raise RuntimeError(
-                'Gadget process was not found. Launch SAOMD after the helper '
-                'force-stops it, then attach while startup is waiting.'
-            ) from error
-        raise
+
+    # listen/on_load=wait Gadget can need a short moment after Android creates
+    # the process before Frida enumeration is usable. A single early enumerate
+    # may close the transport even though the fresh process is healthy.
+    # Retry only the read-only Gadget attach bootstrap; never respawn or mutate.
+    deadline = time.monotonic() + (12.0 if args.gadget else 0.0)
+    last_error = None
+    while True:
+        try:
+            pid = device.spawn([PACKAGE]) if args.spawn else device.get_process(target).pid
+            break
+        except (frida.TransportError, frida.ProcessNotFoundError) as error:
+            last_error = error
+            if not args.gadget or time.monotonic() >= deadline:
+                if isinstance(error, frida.TransportError):
+                    raise RuntimeError(
+                        'Gadget connection did not become stable within the bounded '
+                        'startup window. Keep SAOMD freshly launched at its startup '
+                        'wait screen and rerun the helper.'
+                    ) from error
+                raise RuntimeError(
+                    'Gadget process did not appear within the bounded startup window. '
+                    'Keep SAOMD freshly launched at its startup wait screen and rerun '
+                    'the helper.'
+                ) from error
+            time.sleep(0.35)
+            if args.remote:
+                try:
+                    manager.remove_remote_device(args.remote)
+                except Exception:
+                    pass
+                try:
+                    device = open_device()
+                except frida.TransportError as reconnect_error:
+                    last_error = reconnect_error
+                    time.sleep(0.35)
     session = None
     done = threading.Event()
     detach_reason = []
