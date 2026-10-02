@@ -96,112 +96,21 @@ try {
     if ($QuestProgressProbe) {
         Write-Host 'P4.34 quest progression probe is READ ONLY. No APK installation/backend/save/wallet/ownership change is performed.'
         Write-Host 'SAOMD was force-stopped only to recreate Gadget''s on_load=wait listener.'
-        Write-Host 'Launching the original AppActivity automatically so there is no manual startup race.'
-        & $Adb -s $Serial shell am start -n 'com.bandainamcoent.saomdeu/org.cocos2dx.cpp.AppActivity'
-        if ($LASTEXITCODE -ne 0) { throw 'Could not launch SAOMD AppActivity for the fresh Gadget session.' }
-
-        $probePid = ''
-        $pidDeadline = (Get-Date).AddSeconds(8)
-        do {
-            Start-Sleep -Milliseconds 250
-            $probePid = (& $Adb -s $Serial shell pidof com.bandainamcoent.saomdeu 2>$null | Out-String).Trim()
-        } while ($probePid -notmatch '^[0-9]+
-    $captureOptions = @()
-    if ($ScoutPreview) { $captureOptions += '--scout-preview' }
-    if ($ScoutResultPreview) { $captureOptions += '--scout-result-preview' }
-    if ($LiveScout) { $captureOptions += @('--live-scout', '--journal-file', $JournalFile, '--device-profile', $Serial) }
-    if ($ArtPage -gt 0) { $captureOptions += @('--art-page', [string]$ArtPage) }
-    if ($BannerArtPreview) { $captureOptions += '--banner-art-preview' }
-    if ($NativeCodecTest) { $captureOptions += '--native-codec-test' }
-    if ($QuestProgressProbe) { $captureOptions += '--quest-progress-probe' }
-
-    Write-Host "Helper root: $HelperRoot"
-    Push-Location $HelperRoot
-    try {
-        & $Python -X utf8 -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions
-        if ($LASTEXITCODE -ne 0) { throw 'Diagnostic connection failed; see the error above.' }
-    }
-    finally {
-        Pop-Location
-    }
-}
-finally {
-    if ($ScoutPreview) {
-        & $Adb -s $Serial shell am force-stop com.bandainamcoent.saomdeu
-    }
-    & $Adb -s $Serial forward --remove tcp:27042
-}
- -and (Get-Date) -lt $pidDeadline)
-
-        if ($probePid -notmatch '^[0-9]+
-    $captureOptions = @()
-    if ($ScoutPreview) { $captureOptions += '--scout-preview' }
-    if ($ScoutResultPreview) { $captureOptions += '--scout-result-preview' }
-    if ($LiveScout) { $captureOptions += @('--live-scout', '--journal-file', $JournalFile, '--device-profile', $Serial) }
-    if ($ArtPage -gt 0) { $captureOptions += @('--art-page', [string]$ArtPage) }
-    if ($BannerArtPreview) { $captureOptions += '--banner-art-preview' }
-    if ($NativeCodecTest) { $captureOptions += '--native-codec-test' }
-    if ($QuestProgressProbe) { $captureOptions += '--quest-progress-probe' }
-
-    Write-Host "Helper root: $HelperRoot"
-    Push-Location $HelperRoot
-    try {
-        & $Python -X utf8 -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions
-        if ($LASTEXITCODE -ne 0) { throw 'Diagnostic connection failed; see the error above.' }
-    }
-    finally {
-        Pop-Location
-    }
-}
-finally {
-    if ($ScoutPreview) {
-        & $Adb -s $Serial shell am force-stop com.bandainamcoent.saomdeu
-    }
-    & $Adb -s $Serial forward --remove tcp:27042
-}
-) {
-            throw 'SAOMD process did not appear after automatic launch.'
-        }
-        Write-Host ('Fresh SAOMD PID: ' + $probePid + '. Waiting for Gadget listener...')
-        Start-Sleep -Milliseconds 700
+        Write-Host 'Launch SAOMD NOW. It should remain at startup while Gadget waits for this probe.'
     }
     else {
         Write-Host 'Start the diagnostic test app in the selected test instance. No APK installation is performed.'
-        [void](Read-Host 'Press Enter only after SAOMD has been launched and is waiting at startup')
+    }
 
-        if ($NeedsFreshGadget) {
-            $probePid = (& $Adb -s $Serial shell pidof com.bandainamcoent.saomdeu 2>$null | Out-String).Trim()
-            if ($probePid -notmatch '^[0-9]+
-    $captureOptions = @()
-    if ($ScoutPreview) { $captureOptions += '--scout-preview' }
-    if ($ScoutResultPreview) { $captureOptions += '--scout-result-preview' }
-    if ($LiveScout) { $captureOptions += @('--live-scout', '--journal-file', $JournalFile, '--device-profile', $Serial) }
-    if ($ArtPage -gt 0) { $captureOptions += @('--art-page', [string]$ArtPage) }
-    if ($BannerArtPreview) { $captureOptions += '--banner-art-preview' }
-    if ($NativeCodecTest) { $captureOptions += '--native-codec-test' }
-    if ($QuestProgressProbe) { $captureOptions += '--quest-progress-probe' }
+    [void](Read-Host 'Press Enter only after SAOMD has been launched and is waiting at startup')
 
-    Write-Host "Helper root: $HelperRoot"
-    Push-Location $HelperRoot
-    try {
-        & $Python -X utf8 -m tools.capture_client --gadget --remote 127.0.0.1:27042 --token-file $TokenFile --output $Output --seconds $Seconds --stop-file $StopFile @captureOptions
-        if ($LASTEXITCODE -ne 0) { throw 'Diagnostic connection failed; see the error above.' }
-    }
-    finally {
-        Pop-Location
-    }
-}
-finally {
-    if ($ScoutPreview) {
-        & $Adb -s $Serial shell am force-stop com.bandainamcoent.saomdeu
-    }
-    & $Adb -s $Serial forward --remove tcp:27042
-}
-) {
-                throw 'SAOMD is not running. Launch it first, then rerun this helper.'
-            }
-            Start-Sleep -Milliseconds 1200
+    if ($NeedsFreshGadget) {
+        $probePid = (& $Adb -s $Serial shell pidof com.bandainamcoent.saomdeu 2>$null | Out-String).Trim()
+        if ($probePid -notmatch '^[0-9]+$') {
+            throw 'SAOMD is not running. Launch it first, then rerun this helper.'
         }
+        # Give the native loader a short bounded window to bind 127.0.0.1:27042.
+        Start-Sleep -Milliseconds 1200
     }
 
     $captureOptions = @()
