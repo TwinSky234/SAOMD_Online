@@ -179,14 +179,14 @@ globalThis.SAOMDP430TownRestore=(()=>{
   value.add(16).writePointer(bytes);
   return callback(value);
  }
- function fileExists(base,path){
-  const files=new NativeFunction(base.add(RVAS.fileUtils),'pointer',[])();
+ function fileExists(mod,path){
+  const files=new NativeFunction(mod.base.add(RVAS.fileUtils),'pointer',[])();
   if(files.isNull())return false;
   const fn=new NativeFunction(files.readPointer().add(0xe8).readPointer(),
    'bool',['pointer','pointer']);
   return withString(path,value=>Boolean(fn(files,value)));
  }
- function parsePromos(base){
+ function parsePromos(mod){
   try{
    let raw=cachedPreview(0);
    if(raw===null){
@@ -200,9 +200,9 @@ globalThis.SAOMDP430TownRestore=(()=>{
       !catalog||catalog.scope!=='registered-live-scout-catalog'||
       catalog.build!==555||!Array.isArray(catalog.banners))
     throw Error('cached catalog envelope invalid');
-   const manager=new NativeFunction(base.add(RVAS.bannerMasterManager),'pointer',[])();
+   const manager=new NativeFunction(mod.base.add(RVAS.bannerMasterManager),'pointer',[])();
    if(manager.isNull())throw Error('banner master manager unavailable');
-   const lookup=new NativeFunction(base.add(RVAS.bannerMasterLookup),
+   const lookup=new NativeFunction(mod.base.add(RVAS.bannerMasterLookup),
     'pointer',['pointer','uint']);
    const seen=new Set(),out=[];
    for(const entry of catalog.banners){
@@ -220,7 +220,7 @@ globalThis.SAOMDP430TownRestore=(()=>{
      log('town-promo-master-missing',{masterBannerId:master,sourceTargetId:source});
      continue;
     }
-    if(!fileExists(base,absolute)){
+    if(!fileExists(mod,absolute)){
      log('town-promo-file-missing',{masterBannerId:master,sourceTargetId:source,
       manifestRevision:rev});
      continue;
@@ -250,8 +250,8 @@ globalThis.SAOMDP430TownRestore=(()=>{
   vector.add(16).writePointer(array.add(promos.length*Process.pointerSize));
   return {vector,array,objects,promos};
  }
- function refreshVector(base){
-  const promos=parsePromos(base);
+ function refreshVector(mod){
+  const promos=parsePromos(mod);
   const sig=promos.map(p=>p.master+':'+p.rev+':'+p.path).join('|');
   if(sig!==lastPromoSignature){
    pathByMaster.clear();
@@ -264,14 +264,15 @@ globalThis.SAOMDP430TownRestore=(()=>{
   }
   return fake;
  }
- function install(base){
+ function install(mod){
+  const base=mod.base;
   const assign=new NativeFunction(base.add(RVAS.stringAssign),
    'pointer',['pointer','pointer']);
 
   // Exact release-gate callsites only. Never change this function globally.
   listeners.push(Interceptor.attach(base.add(RVAS.releaseGate),{
    onEnter(args){
-    const feature=args[1].toInt32(),ret=rva(base,this.returnAddress);
+    const feature=args[1].toInt32(),ret=rva(mod,this.returnAddress);
     this.force=(feature===1&&(ret===CALL.townMissionGate||
       ret===CALL.menuMissionGate||ret===CALL.menuMissionFollowupGate))||
       (feature===15&&ret===CALL.menuShopGate);
@@ -289,7 +290,7 @@ globalThis.SAOMDP430TownRestore=(()=>{
   // The offline Diamond Shop branch reports unavailable here. Override only
   // this exact BannerWidget caller so its own original enabled path runs.
   listeners.push(Interceptor.attach(base.add(RVAS.restriction),{
-   onEnter(){this.shop=rva(base,this.returnAddress)===CALL.shopAvailability;},
+   onEnter(){this.shop=rva(mod,this.returnAddress)===CALL.shopAvailability;},
    onLeave(value){
     if(!this.shop)return;
     const previous=value.toInt32()&1;
@@ -302,7 +303,7 @@ globalThis.SAOMDP430TownRestore=(()=>{
   // Exact original setVisible calls only.
   listeners.push(Interceptor.attach(base.add(RVAS.setVisible),{
    onEnter(args){
-    const ret=rva(base,this.returnAddress);
+    const ret=rva(mod,this.returnAddress);
     if(ret===CALL.shopInitialHide){
      const previous=args[1].toInt32()&1;
      args[1]=ptr(1);
@@ -333,7 +334,7 @@ globalThis.SAOMDP430TownRestore=(()=>{
       log('town-promo-original-vector-preserved',{count});
       return;
      }
-     const state=refreshVector(base);
+     const state=refreshVector(mod);
      if(!state||state.promos.length===0){
       log('town-promo-no-ready-items',{count:0});
       return;
@@ -349,7 +350,7 @@ globalThis.SAOMDP430TownRestore=(()=>{
   // Remember the master ID for each original BannerWidget page iteration.
   listeners.push(Interceptor.attach(base.add(RVAS.bannerMasterLookup),{
    onEnter(args){
-    if(rva(base,this.returnAddress)!==CALL.bannerMasterLookup)return;
+    if(rva(mod,this.returnAddress)!==CALL.bannerMasterLookup)return;
     const id=args[1].toUInt32();
     if(pathByMaster.has(id))activeMasterByThread.set(this.threadId,id);
     else activeMasterByThread.delete(this.threadId);
@@ -360,7 +361,7 @@ globalThis.SAOMDP430TownRestore=(()=>{
   // All other master-data reads remain untouched.
   listeners.push(Interceptor.attach(base.add(RVAS.flatStringCopy),{
    onEnter(){
-    const ret=rva(base,this.returnAddress),id=activeMasterByThread.get(this.threadId);
+    const ret=rva(mod,this.returnAddress),id=activeMasterByThread.get(this.threadId);
     if(!STRING_RETURNS.has(ret)||!id||!pathByMaster.has(id))return;
     this.target=this.context.x8;
     this.path=pathByMaster.get(id);
