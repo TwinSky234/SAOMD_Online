@@ -47,7 +47,26 @@ function RunAdb([string[]]$AdbArgs,[string]$Label,[string]$Log=''){
     $p=Start-Process -FilePath $Adb -ArgumentList $AdbArgs -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     $o=Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue
     $e=Get-Content -LiteralPath $stderr -Raw -ErrorAction SilentlyContinue
-    if($Log){if($o){Add-Content -LiteralPath $Log -Value $o};if($e){Add-Content -LiteralPath $Log -Value $e}}
+    if($Log){
+      try{
+        $logText=((@($o,$e)|Where-Object{$_}) -join "`n")
+        if(-not [string]::IsNullOrWhiteSpace($logText)){
+          $logDir=Split-Path -Parent $Log
+          if(-not (Test-Path -LiteralPath $logDir -PathType Container)){[void](New-Item -ItemType Directory -Force -Path $logDir)}
+          $bytes=[System.Text.Encoding]::UTF8.GetBytes($logText+"`r`n")
+          $fs=$null
+          try{
+            $fs=[System.IO.File]::Open($Log,[System.IO.FileMode]::Append,[System.IO.FileAccess]::Write,[System.IO.FileShare]::ReadWrite)
+            $fs.Write($bytes,0,$bytes.Length)
+            $fs.Flush()
+          } finally {
+            if($null -ne $fs){$fs.Dispose()}
+          }
+        }
+      } catch {
+        Write-Warning ('Non-fatal: could not append installer report log: '+$_.Exception.Message)
+      }
+    }
     $combined=((@($o,$e)|Where-Object{$_}) -join "`n").Trim()
     Guard ($null -ne $p -and $p.ExitCode -eq 0) ($Label+' failed: '+$combined)
     return $combined
