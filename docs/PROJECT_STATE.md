@@ -1,79 +1,37 @@
-## CURRENT CHECKPOINT — P4.35.1 DEVICE REJECTED BY SECOND GUARD TYPO / P4.35.2 READY (2026-10-03 SGT)
+## CURRENT CHECKPOINT — P4.35.2 CRASH / RECOVERY TO STABLE P4.34.1 PREPARED (2026-10-03 SGT)
 
-P4.35.1 device result:
-- uploaded log: `SAOMD-P4.35.1-QUEST21-MISSION-RELEASE-20261003-033351.log`.
-- P4.35.1 again failed closed before installing any hooks.
-- rejection is at RVA `0xFC4FC0`.
-- exact mismatch:
-  - P4.35.1 expected: `f657bda9f44f01a9f44f02a9fd830091`
-  - actual build555 bytes: `f657bda9f44f01a9fd7b02a9fd830091`
-- therefore P4.35.1 performed no Quest 2-1 release write and Mission correctly stayed locked.
-- this does NOT invalidate the previously proven same-difficulty Quest 2-1 success predicate.
+P4.35.2 device result:
+- uploaded log: `SAOMD-P4.35.2-QUEST21-MISSION-RELEASE-20261003-035453.log`.
+- all nine byte guards passed: `fingerprint-audit-pass`.
+- no `probe-ready` event was reached.
+- the process then entered a repeated crash/restart loop.
+- therefore the crash is after static fingerprint verification but before P4.35.2 finishes arming.
 
-Audit before P4.35.2:
-- all P4.35/P4.35.1 guarded function-entry bytes were cross-checked against the known build555 libcocos image.
-- exact audited entries:
-  - 0xD6BDC8 = `fc6fbaa9fa6701a9f85f02a9f65703a9`
-  - 0xD636EC = `dab32a94e803583968000036e00b43f9`
-  - 0xD6DD50 = `e103002ae00316aa508a2a94e8035439`
-  - 0xDD4778 = `f44fbea9fd7b01a9fd430091ff8301d1`
-  - 0xDD48A4 = `f657bda9f44f01a9fd7b02a9fd830091`
-  - 0xDEFFB4 = `f44fbea9fd7b01a9fd430091f303012a`
-  - 0xFC4E0C = `f85fbca9f65701a9f44f02a9fd7b03a9`
-  - 0xFC4FC0 = `f657bda9f44f01a9fd7b02a9fd830091`
-  - 0x180F85C = `f44fbea9fd7b01a9fd430091f37200b0`
-- P4.35.2 tests additionally compare every overlapping quest/release guard against the already device-proven P4.34.1 guard set, so another f44/fd7 transcription mismatch is caught in CI.
+Crash narrowing:
+- P4.34.1 had already run the same quest/save/result/release observation hooks stably.
+- between P4.35.2 `fingerprint-audit-pass` and `probe-ready`, the new native operation is the persisted-release read path `storedRelease1()`, which calls the LocalStorage singleton/getBool path.
+- do not keep relaunching P4.35.2.
+- do not clear data, uninstall, or mutate backend/save state.
 
-Native release implementation audit:
-- 0xFC4E0C:
-  - calls LocalStorage singleton 0x180F85C.
-  - uses vtable +0x30 setter with generated key `releaseId_{N}`.
-  - writes boolean true.
-  - when its second argument is true, calls LocalStorage vtable +0x60 flush.
-- 0xFC4FC0:
-  - is the release-presence checker.
-  - in offline/DummyDriver mode, release IDs 1..19 can return from hard-coded mask 0x2F5E before persisted LocalStorage is consulted.
-  - release ID 1's fallback bit is false.
-  - otherwise it calls LocalStorage vtable slot 0 with key `releaseId_{N}` and default false.
-- this confirms P4.35.2's direct persisted-key read uses the same LocalStorage getter convention as original build555.
-
-P4.35.2 files:
-- `client/p4352_quest21_mission_release.js`
-- `tools/build_p4352_quest21_mission_release_repair.py`
-- `tests/test_p4352_quest21_mission_release_repair.py`
-- `tools/m8/Prepare-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`
-- `tools/m8/Install-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`
-- `tools/m8/Collect-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`
-
-P4.35.2 behavior:
-- source must be exact installed rejected P4.35.1.
-- strips exact P4.35.1 block back to exact P4.20 boot.
-- appends corrected P4.35.2 agent only.
+Recovery prepared:
+- `tools/build_p4352_recovery_to_p4341.py`
+- `tools/m8/Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1`
+- `tools/m8/Install-SAOMD-P4.35.2-Crash-Recovery.ps1`
+- `tests/test_p4352_recovery_to_p4341.py`
+- recovery source must contain exact P4.35.2 agent.
+- recovery strips P4.35.2 back to exact P4.20 boot and restores exact previously-stable P4.34.1 observer.
 - only `libsaomd_boot.js.so` changes.
-- P4.33 libcocos / P4.26 BASE / Gadget / config / manifest / other splits remain unchanged.
-- keeps proven Quest 2-1 predicate:
-  - stage 100200101 or 100200102.
-  - quest/save seen.
-  - post-save clear_state=1.
-  - quest/result within 30 seconds.
-- only then persists original release ID 1.
-- offline release-presence adaptation is still release-ID-1-only and only when persisted `releaseId_1` is true.
-- verification now reports a complete fingerprint audit instead of failing silently on the first typo.
+- P4.26 BASE, P4.33 libcocos, Gadget/config/manifest, backend, wallet, ownership and Scout remain unchanged.
 
-Validation:
-- focused P4.34/P4.35/P4.35.1/P4.35.2 workflow run `37055780085` PASS at commit `2d0500b01ae5994c49dcc11f8ca1828d5473b4b7`.
-
-NEXT DEVICE STEP:
-1. pull latest `codex/personal-backend`.
-2. run `Prepare-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`.
-3. run `Install-SAOMD-P4.35.2-Quest21-Mission-Release.ps1 -ReviewOnly`.
-4. only after ReviewOnly PASS, completely close SAOMD and run `-Apply`.
-5. authorize exactly:
-   `INSTALL SAOMD P4.35.2 QUEST21 MISSION RELEASE ARM64 ON 5595`.
-6. run `Collect-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`.
-7. genuine-clear Quest 2-1 difficulty 2, return Town, test Mission.
-8. if Mission opens, fully restart and test Mission again for persisted release proof.
-9. upload `reports/SAOMD-P4.35.2-QUEST21-MISSION-RELEASE-*.log`.
+NEXT:
+1. do not launch the crashing app again.
+2. `git pull origin codex/personal-backend`.
+3. run `Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1`.
+4. run `Install-SAOMD-P4.35.2-Crash-Recovery.ps1 -ReviewOnly`.
+5. after ReviewOnly PASS, run `-Apply` and authorize:
+   `RECOVER SAOMD P4.35.2 TO P4.34.1 ON 5595`.
+6. launch SAOMD normally and confirm Town is stable.
+7. do not run another quest until the recovery is confirmed.
 
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
