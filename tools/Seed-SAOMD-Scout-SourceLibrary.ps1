@@ -97,7 +97,7 @@ Write-Host ''
 
 $parsedIndex=Get-Content -LiteralPath $IndexPath -Raw | ConvertFrom-Json
 $index=@()
-foreach($row in $parsedIndex){
+foreach($row in @($parsedIndex)){
   if($row.kind -ceq 'scout_top' -and $row.name -cmatch '^[A-Za-z0-9._-]+\.png
 $indexByName=@{}
 foreach($row in $index){
