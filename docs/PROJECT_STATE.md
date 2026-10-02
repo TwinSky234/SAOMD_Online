@@ -1,3 +1,19 @@
+## P4.27 BULK SOURCE LIBRARY SEED — DEVICE/PRODUCTION COMPLETE (2026-10-02 SGT)
+
+Verified from reports/Scout-Art-BulkSeed-20261002-162418.json and live Supabase:
+- server_indexed=546.
+- missing_before=544.
+- uploaded=544.
+- uploaded_bytes=130842981.
+- remaining_after=0.
+- finished=true; error=null.
+- private source library now contains all 546 indexed Scout PNGs.
+- total source-library bytes=131362831.
+- import job a0a6598f-7d05-408b-a473-ef2e42b18b29 is disabled and finished_at=2026-10-02T08:29:13.758637Z.
+- production import token is no longer active.
+- no public seed route was opened.
+- next proof: schedule/promote one non-P4.25-pilot banner and verify P4.26 downloads its image automatically on a fresh process/Town readiness, without drawing.
+
 ## P4.27 BULK SOURCE LIBRARY SEED — READY FOR LOCAL ARCHIVES (2026-10-02 SGT)
 
 Prepared production bulk-seed path:
