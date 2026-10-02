@@ -7,6 +7,7 @@ param(
     [ValidateRange(10,1800)][int]$Seconds = 180,
     [string]$StopFile = '',
     [switch]$NativeCodecTest,
+    [switch]$QuestProgressProbe,
     [switch]$ScoutPreview,
     [switch]$ScoutResultPreview,
     [switch]$LiveScout,
@@ -29,6 +30,7 @@ $JournalFile = Resolve-CallerPath $JournalFile
 if ($StopFile) { $StopFile = Resolve-CallerPath $StopFile }
 if ($ArtPage -gt 0 -and -not $LiveScout) { $BannerArtPreview = $true }
 if ($BannerArtPreview -and ($LiveScout -or $ScoutResultPreview)) { throw 'Artwork preview cannot be combined with draw modes.' }
+if ($QuestProgressProbe -and ($ScoutPreview -or $ScoutResultPreview -or $LiveScout -or $BannerArtPreview -or $NativeCodecTest)) { throw 'Quest progress probe cannot be combined with Scout/art/native-codec modes.' }
 if ($BannerArtPreview) { $ScoutPreview = $true }
 if ($LiveScout -and $ScoutResultPreview) { throw 'Choose live Scout or fixed preview, not both.' }
 if ($ScoutResultPreview -or $LiveScout) { $ScoutPreview = $true }
@@ -58,6 +60,9 @@ try {
         }
         else { Write-Host 'Preview mode restarts the app on the selected instance. Backend draws are disabled.' }
     }
+    if ($QuestProgressProbe) {
+        Write-Host 'P4.34 quest progression probe is READ ONLY. No APK installation/backend/save/wallet/ownership change is performed.'
+    }
     Write-Host 'Start the diagnostic test app in the selected test instance. No APK installation is performed.'
     Read-Host 'Press Enter once the test app is waiting at launch'
     $captureOptions = @()
@@ -67,6 +72,7 @@ try {
     if ($ArtPage -gt 0) { $captureOptions += @('--art-page', [string]$ArtPage) }
     if ($BannerArtPreview) { $captureOptions += '--banner-art-preview' }
     if ($NativeCodecTest) { $captureOptions += '--native-codec-test' }
+    if ($QuestProgressProbe) { $captureOptions += '--quest-progress-probe' }
     Write-Host "Helper root: $HelperRoot"
     Push-Location $HelperRoot
     try {
