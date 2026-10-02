@@ -13,7 +13,7 @@ jobs:
   compile-noninstallable-source:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       statuses: write
     steps:
       - uses: actions/checkout@v4
@@ -100,6 +100,27 @@ jobs:
             echo "github_run_id=$GITHUB_RUN_ID"
           } > /tmp/saomd-scout-extra-dex/build-provenance.txt
           echo "PASS: private M8 Scout gateway+nonblocking worker isolated in NEW classes2.dex. Original signed v0.5a classes.dex NEVER loaded, modified or uploaded."
+      - name: Publish deterministic P4.26 gateway DEX into branch
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          mkdir -p generated/p426
+          cp /tmp/saomd-scout-extra-dex/classes2.dex generated/p426/classes2.dex
+          cp /tmp/saomd-scout-extra-dex/classes2.sha256 generated/p426/classes2.sha256
+          {
+            echo "source_sha=$GITHUB_SHA"
+            echo "source_run_id=$GITHUB_RUN_ID"
+            echo "scope=P4.26-content-sync-gateway-dex"
+          } > generated/p426/provenance.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add generated/p426/classes2.dex generated/p426/classes2.sha256 generated/p426/provenance.txt
+          if git diff --cached --quiet; then
+            echo "P4.26 generated gateway DEX already current."
+          else
+            git commit -m "Publish P4.26 content-sync gateway DEX"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: R5-M8-SCOUT-GATEWAY-EXTRA-DEX-NO-ORIGINAL-GAME
