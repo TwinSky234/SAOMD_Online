@@ -39,12 +39,12 @@ function ZipEntrySha([string]$ZipPath,[string]$EntryName){
     }finally{$stream.Dispose()}
   }finally{$zip.Dispose()}
 }
-function RunAdb([string[]]$Args,[string]$Label,[string]$Log=''){
+function RunAdb([string[]]$AdbArgs,[string]$Label,[string]$Log=''){
   $id=[guid]::NewGuid().ToString('N')
   $stdout=Join-Path $env:TEMP ('p426-install-'+$id+'-stdout.txt')
   $stderr=Join-Path $env:TEMP ('p426-install-'+$id+'-stderr.txt')
   try{
-    $p=Start-Process -FilePath $Adb -ArgumentList $Args -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $p=Start-Process -FilePath $Adb -ArgumentList $AdbArgs -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     $o=Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue
     $e=Get-Content -LiteralPath $stderr -Raw -ErrorAction SilentlyContinue
     if($Log){if($o){Add-Content -LiteralPath $Log -Value $o};if($e){Add-Content -LiteralPath $Log -Value $e}}
