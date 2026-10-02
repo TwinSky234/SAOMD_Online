@@ -1,3 +1,83 @@
+## P4.29 PROBE RESULT + P4.30 ORIGINAL TOWN RESTORE CANDIDATE (2026-10-02 SGT)
+
+P4.29 device trace:
+- capture: SAOMD-P4.29-TOWN-PROBE-20261002-200155.log.
+- read-only probe armed successfully on exact build555.
+- original BannerWidget initialized successfully.
+- original nodes were resolved:
+  - announce_base
+  - mission_base
+  - diamond_shop_base
+  - banner_base_quest_selection
+  - banner_base_town
+- observed original visibility:
+  - diamond_shop_base -> false at return RVA 0xFD389C.
+  - banner_base_quest_selection -> false.
+  - banner_base_town initially false then true; Town promo slot itself is still present.
+  - announce_base -> true at return RVA 0xFD5120.
+  - mission_base -> false at return RVA 0xFD547C.
+- original menu feature gates:
+  - Shop featureId15 at return 0x12397E0 -> false.
+  - Mission featureId1 at return 0x1239858 -> false.
+  - Mission follow-up featureId1 at return 0x1239944 -> false.
+- conclusion: offline build did not delete original Mission/Shop/Town promo widgets. It selectively hides Mission/Shop and leaves Announce visible. The Town promo container exists but is starved of live vector content.
+
+Additional exact native analysis:
+- Town Mission gate call: featureId1, return 0xFD5374.
+- exact original setVisible implementation used by these nodes: RVA 0x17AEAB0.
+- Diamond Shop is initially hidden by exact setVisible caller 0xFD389C.
+- BannerWidget Town branch already makes banner_base_town visible; do not force it globally.
+- BannerWidget::initWidget vector consumer: RVA 0xFD4D74; Town position=1.
+- page population uses runtime Banner* ID then static Banner master lookup at RVA 0xC319B0.
+- exact Banner.image string-copy return sites used for scoped external-path routing:
+  0xFD6D2C, 0xFD7068, 0xFD716C.
+- do not route 0xFD6ED0: it belongs to f005, not image.
+
+P4.30 backend:
+- town_promo_catalog now stores exact recovered original master_banner_id for all 536 source-target mappings.
+- migration town_promo_master_banner_ids applied and tracked in repo.
+- saomd-api production v24:
+  - /v1/town/hub includes master_banner_id.
+  - /v1/scout/catalog scheduled entries include townPromo {masterBannerId,sourceTargetId,imageFile,cachePath,manifestRevision,actionKind}.
+- current active ready examples:
+  - source target 20023 -> original Banner master ID10 -> banner-preview/20021_scout_banner.png rev4.
+  - source target 20091 -> original Banner master ID220091 -> banner-preview/20091_scout_banner.png rev5.
+- this reuses the already proven authenticated cached Scout catalog and P4.26 content downloader; no new BASE/DEX update is required.
+
+P4.30 native candidate architecture:
+- client/p430_town_restore.js.
+- exact-callsite only; NO global release-gate override:
+  - Town Mission feature1 return 0xFD5374.
+  - menu Mission feature1 returns 0x1239858 and 0x1239944.
+  - menu Shop feature15 return 0x12397E0.
+- exact original setVisible callers only:
+  - 0xFD389C: restore Diamond Shop visible.
+  - 0xFD5120: hide temporary offline Town Announce.
+  - 0xFD547C: restore Mission visible.
+- original banner_base_town visibility path is left untouched.
+- if original Town promo vector is empty, inject only validated current backend promo master IDs into the ORIGINAL BannerWidget vector.
+- only exact Banner.image copies for those injected master IDs are rerouted to verified P4.26 external cache paths.
+- no overlay UI, no arbitrary remote executable content, no Scout draw, no wallet/save/ownership mutation.
+- do not tap Town promo during first proof; render/navigation behavior should be proved before click behavior.
+
+P4.30 files:
+- client/p430_town_restore.js
+- tools/build_p430_town_restore_arm64.py
+- tests/test_p430_town_restore_builder.py
+- tools/m8/Prepare-SAOMD-P4.30-Town-Restore.ps1
+- tools/m8/Install-SAOMD-P4.30-Town-Restore.ps1
+- tools/m8/Collect-SAOMD-P4.30-Town-Restore.ps1
+- migration: supabase/migrations/20261002122200_town_promo_master_banner_ids.sql
+- R5 M7 isolated loader CI run 37006524603: SUCCESS for P4.30 source/builder tests and node syntax check.
+
+First P4.30 device proof should verify:
+1. Mission visible.
+2. Shop visible.
+3. offline Announce no longer occupies Town slot.
+4. original Town promo banner renders from active scheduled backend promo(s).
+5. optionally open Mission once and Shop once without claiming/buying; content inside those scenes is NOT yet assumed restored.
+6. no Scout draw during this proof.
+
 ## P4.29 TOWN NATIVE TRACE PACKAGE READY — READ-ONLY (2026-10-02 SGT)
 
 Source/art backend completion:
