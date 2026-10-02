@@ -21,9 +21,11 @@ jobs:
           python -m unittest tests.test_p429_town_probe_builder -v
           python -m unittest tests.test_p430_town_restore_builder -v
           python -m unittest tests.test_p4301_town_hotfix_builder -v
+          python -m unittest tests.test_p4302_town_visibility_only -v
           node --check client/p429_town_probe.js
           node --check client/p430_town_restore.js
           node --check client/p4301_town_restore_hotfix.js
+          node --check client/p4302_town_visibility_only.js
       - name: Build isolated raw source with locked Java dependency
         run: |
           npm ci --prefix tools/r5_m7 --ignore-scripts --no-audit --no-fund
