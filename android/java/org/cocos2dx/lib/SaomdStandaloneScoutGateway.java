@@ -9,12 +9,16 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.FileInputStream;
+import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URL;
+import java.net.URLEncoder;
 import javax.net.ssl.HttpsURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -73,6 +77,21 @@ public final class SaomdStandaloneScoutGateway {
     private static volatile AuthenticatedOwnedProof AUTHENTICATED_OWNED_PROOF;
     private static volatile String PREVIEW_CACHE;
     private static volatile long PREVIEW_CACHE_AT_MS;
+
+    // P4.26 one-time capability: immutable, hash-verified content updates are
+    // fetched separately from the APK. This worker is READ-ONLY toward game
+    // state/backend economy and may write only allowlisted app external files.
+    private static final String CONTENT_BASE =
+        "https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-content";
+    private static final int MAX_CONTENT_ASSETS = 128;
+    private static final long MAX_CONTENT_BYTES = 64L * 1024L * 1024L;
+    private static final int MAX_CONTENT_FILE_BYTES = 8 * 1024 * 1024;
+    private static final AtomicBoolean CONTENT_SYNC_STARTED_THIS_PROCESS =
+        new AtomicBoolean(false);
+    private static final AtomicBoolean CONTENT_SYNC_IN_PROGRESS =
+        new AtomicBoolean(false);
+    private static volatile String CONTENT_SYNC_STATUS =
+        "{\"scope\":\"saomd-content-sync-v1\",\"state\":\"idle\"}";
 
     private SaomdStandaloneScoutGateway() {}
 
@@ -162,6 +181,227 @@ public final class SaomdStandaloneScoutGateway {
         }
     }
 
+    private static String contentSha256(File file) throws Exception {
+        MessageDigest digest=MessageDigest.getInstance("SHA-256");
+        try (InputStream in=new FileInputStream(file)) {
+            byte[] buffer=new byte[16384];
+            int n;
+            while((n=in.read(buffer))!=-1) digest.update(buffer,0,n);
+        }
+        byte[] hash=digest.digest();
+        StringBuilder out=new StringBuilder(64);
+        for(byte b:hash) out.append(String.format("%02x",b & 0xff));
+        return out.toString();
+    }
+
+    private static boolean validContentPath(String path) {
+        return path != null &&
+            path.matches("banner-preview/[A-Za-z0-9._-]+\\.png");
+    }
+
+    private static JSONObject fetchContentManifest() throws Exception {
+        HttpsURLConnection conn=(HttpsURLConnection)new URL(
+            CONTENT_BASE + "/manifest").openConnection();
+        try {
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(15000);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Accept","application/json");
+            conn.setRequestProperty("Cache-Control","no-store");
+            int status=conn.getResponseCode();
+            if(status!=200)
+                throw new IllegalStateException("Content manifest HTTP "+status);
+            JSONObject manifest=new JSONObject(new String(
+                readLimited(conn.getInputStream(),1024*1024),
+                StandardCharsets.UTF_8));
+            if(!"saomd-content-manifest-v1".equals(manifest.getString("scope")) ||
+                    manifest.getInt("min_client_build")>555 ||
+                    manifest.getInt("max_client_build")<555 ||
+                    !manifest.has("assets"))
+                throw new IllegalStateException("Content manifest compatibility rejected");
+            JSONArray assets=manifest.getJSONArray("assets");
+            if(assets.length()>MAX_CONTENT_ASSETS)
+                throw new IllegalStateException("Content manifest asset count exceeds cap");
+            long total=0;
+            for(int i=0;i<assets.length();i++) {
+                JSONObject asset=assets.getJSONObject(i);
+                String path=asset.getString("path");
+                String sha=asset.getString("sha256");
+                int size=asset.getInt("size_bytes");
+                if(!validContentPath(path) ||
+                        !sha.matches("[0-9a-f]{64}") ||
+                        size<1 || size>MAX_CONTENT_FILE_BYTES ||
+                        !"image/png".equals(asset.getString("mime_type")))
+                    throw new IllegalStateException("Content manifest asset rejected");
+                total+=size;
+                if(total>MAX_CONTENT_BYTES)
+                    throw new IllegalStateException("Content manifest bytes exceed cap");
+            }
+            if(manifest.getLong("total_download_bytes")!=total)
+                throw new IllegalStateException("Content manifest total mismatch");
+            return manifest;
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private static boolean syncContentAsset(Context app, JSONObject asset)
+            throws Exception {
+        String path=asset.getString("path");
+        String expectedSha=asset.getString("sha256");
+        int expectedBytes=asset.getInt("size_bytes");
+        if(!validContentPath(path) ||
+                !expectedSha.matches("[0-9a-f]{64}") ||
+                expectedBytes<1 || expectedBytes>MAX_CONTENT_FILE_BYTES)
+            throw new IllegalStateException("Content asset contract rejected");
+
+        File external=app.getExternalFilesDir(null);
+        if(external==null) throw new IllegalStateException("External files unavailable");
+        File root=new File(external,"banner-preview");
+        if(!root.exists() && !root.mkdirs() && !root.isDirectory())
+            throw new IllegalStateException("Content directory unavailable");
+        File target=new File(root,new File(path).getName());
+
+        if(target.isFile() && target.length()==expectedBytes &&
+                expectedSha.equals(contentSha256(target)))
+            return false;
+
+        String encoded=URLEncoder.encode(path,"UTF-8");
+        HttpsURLConnection conn=(HttpsURLConnection)new URL(
+            CONTENT_BASE + "/asset?path=" + encoded).openConnection();
+        AtomicFile atomic=new AtomicFile(target);
+        FileOutputStream out=null;
+        try {
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(20000);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Accept","image/png");
+            int status=conn.getResponseCode();
+            if(status!=200)
+                throw new IllegalStateException("Content asset HTTP "+status);
+            int declared=conn.getContentLength();
+            if(declared>=0 && declared!=expectedBytes)
+                throw new IllegalStateException("Content asset length header mismatch");
+
+            MessageDigest digest=MessageDigest.getInstance("SHA-256");
+            int total=0;
+            out=atomic.startWrite();
+            try(InputStream in=conn.getInputStream()) {
+                byte[] buffer=new byte[16384];
+                int n;
+                while((n=in.read(buffer))!=-1) {
+                    total+=n;
+                    if(total>expectedBytes)
+                        throw new IllegalStateException("Content asset exceeds expected bytes");
+                    out.write(buffer,0,n);
+                    digest.update(buffer,0,n);
+                }
+            }
+            if(total!=expectedBytes)
+                throw new IllegalStateException("Content asset truncated");
+            StringBuilder actual=new StringBuilder(64);
+            for(byte b:digest.digest()) actual.append(String.format("%02x",b & 0xff));
+            if(!expectedSha.equals(actual.toString()))
+                throw new IllegalStateException("Content asset SHA-256 mismatch");
+            atomic.finishWrite(out);
+            out=null;
+            if(!target.isFile() || target.length()!=expectedBytes ||
+                    !expectedSha.equals(contentSha256(target)))
+                throw new IllegalStateException("Installed content verification failed");
+            return true;
+        } catch(Exception failure) {
+            if(out!=null) atomic.failWrite(out);
+            throw failure;
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private static void setContentSyncStatus(String state, int revision,
+                                              int downloaded, int skipped,
+                                              long downloadedBytes) {
+        try {
+            CONTENT_SYNC_STATUS=new JSONObject()
+                .put("scope","saomd-content-sync-v1")
+                .put("state",state)
+                .put("revision",revision)
+                .put("downloaded",downloaded)
+                .put("skipped",skipped)
+                .put("downloadedBytes",downloadedBytes)
+                .toString();
+        } catch(Exception ignored) {
+            CONTENT_SYNC_STATUS=
+                "{\"scope\":\"saomd-content-sync-v1\",\"state\":\"status-error\"}";
+        }
+    }
+
+    private static final class ContentSyncTask implements Runnable {
+        private final Context app;
+        ContentSyncTask(Context app) { this.app=app; }
+        @Override public void run() {
+            int revision=0,downloaded=0,skipped=0;
+            long downloadedBytes=0;
+            try {
+                JSONObject manifest=fetchContentManifest();
+                revision=manifest.getInt("revision");
+                JSONArray assets=manifest.getJSONArray("assets");
+                for(int i=0;i<assets.length();i++) {
+                    JSONObject asset=assets.getJSONObject(i);
+                    boolean changed=syncContentAsset(app,asset);
+                    if(changed) {
+                        downloaded++;
+                        downloadedBytes+=asset.getInt("size_bytes");
+                    } else {
+                        skipped++;
+                    }
+                }
+                setContentSyncStatus("complete",revision,downloaded,skipped,downloadedBytes);
+            } catch(Exception ignored) {
+                setContentSyncStatus("failed",revision,downloaded,skipped,downloadedBytes);
+            } finally {
+                CONTENT_SYNC_IN_PROGRESS.set(false);
+            }
+        }
+    }
+
+    /**
+     * Starts at most one immutable-content sync per process. Existing P4.20
+     * ARM64 already calls refreshPreviewCacheAsync() during ordinary boot, so
+     * P4.26 needs only a BASE/classes2.dex update; the proven Scout ARM64
+     * remains byte-identical.
+     */
+    public static boolean startContentSyncFromNative() {
+        if(!CONTENT_SYNC_STARTED_THIS_PROCESS.compareAndSet(false,true))
+            return false;
+        final Context app;
+        try {
+            app=processApp();
+        } catch(Exception unavailable) {
+            CONTENT_SYNC_STARTED_THIS_PROCESS.set(false);
+            return false;
+        }
+        if(!CONTENT_SYNC_IN_PROGRESS.compareAndSet(false,true)) {
+            CONTENT_SYNC_STARTED_THIS_PROCESS.set(false);
+            return false;
+        }
+        setContentSyncStatus("running",0,0,0,0);
+        try {
+            new Thread(new ContentSyncTask(app),"SAOMD-Content-Sync").start();
+            return true;
+        } catch(Exception failure) {
+            CONTENT_SYNC_IN_PROGRESS.set(false);
+            CONTENT_SYNC_STARTED_THIS_PROCESS.set(false);
+            setContentSyncStatus("failed",0,0,0,0);
+            return false;
+        }
+    }
+
+    public static String contentSyncStatusFromNative() {
+        return CONTENT_SYNC_STATUS;
+    }
+
     /**
      * Dedicated read-only proof worker. It invokes the exact installed v0.5a
      * verifier, then independently requires a fresh same-account authenticated
@@ -202,6 +442,9 @@ public final class SaomdStandaloneScoutGateway {
      * Scout path where Frida Java.available is false. No draw/write occurs.
      */
     public static boolean refreshPreviewCacheAsync() {
+        // P4.26 piggybacks on the already proven P4.20 boot-time cache prime.
+        // Content sync is independent, background-only and never blocks Scout.
+        startContentSyncFromNative();
         if(!PREVIEW_CACHE_IN_PROGRESS.compareAndSet(false,true)) return false;
         final Context app;
         try {
