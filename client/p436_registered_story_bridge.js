@@ -435,12 +435,20 @@
    attach(base,0xdf3174,{
     onEnter(args){
      const questId=args[1].toUInt32();
+     const storyLevel=args[2].toUInt32();
+     const masterEventId=args[3].toUInt32();
+     const completionFlag=args[4].toUInt32()&1;
+     // Original build555 has exactly one direct xref to saveStoryQuest
+     // (0xB597EC); that caller sets w4=1 before the tail branch. Fail closed
+     // if a future/different call shape does not carry the proven completion
+     // flag. Backend still independently requires original type=Story.
+     if(completionFlag!==1)return;
      const progress=snapshot(0,false);
      if(!allowedNewClear(progress,questId))return;
      const queued=submitStory(questId);
      if(queued){
       snapshotCache=null;snapshotAt=0;
-      log('story-clear-journaled',{questId});
+      log('story-clear-journaled',{questId,storyLevel,masterEventId,completionFlag});
      }
     }
    });
