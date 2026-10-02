@@ -1,3 +1,38 @@
+## P4.33 MISSION CLICK — STATIC ROUTE PREPARED (2026-10-02 SGT)
+
+Static build555 analysis:
+- original Mission feature gate call remains at 0x1239854 (featureId=1).
+- its boolean result is captured by 0x1239858:
+  - original 0x2A0003F5 = mov w21,w0
+- that captured value is reduced at 0x1239888 and stored into the Mission callback closure at 0x12398B4.
+- original Mission callback operator is at 0x123ACD8.
+- callback reads the captured boolean at 0x123AD18 and branches at 0x123AD1C.
+- therefore the smallest click-route test is to preserve the original gate call and patch only the captured result:
+  - 0x1239858: mov w21,w0 -> mov w21,#1
+  - raw f5 03 00 2a -> f5 03 00 32.
+- separate follow-up gate at 0x1239940 remains untouched.
+
+P4.33 exact libcocos expectations:
+- source P4.32 SHA256 611130e6238ee493207cded4db21687d7229f7c6ca6bd1bb313c0a30fbbf01f3
+- patched P4.33 SHA256 49054a7c9e46e947e4ce5cdaf2ed8015b199d325184b7f83665ce513fb41ee8b
+
+Preserved:
+- P4.31 Mission visibility.
+- P4.32 Announce hidden.
+- P4.20 boot agent.
+- original Mission feature-gate call and callback code.
+- Shop/Town promo/Scout/backend/wallet/ownership/save unchanged.
+
+Files:
+- tools/build_p433_mission_click_static.py
+- tools/m8/Prepare-SAOMD-P4.33-Mission-Click.ps1
+- tools/m8/Install-SAOMD-P4.33-Mission-Click.ps1
+- tests/test_p433_mission_click_static.py
+- .github/workflows/p433-mission-click-static.yml
+
+P4.33 validation workflow passed (Python tests + PowerShell parser).
+Do not Apply until ReviewOnly passes on the exact installed P4.32 device state.
+
 ## P4.32 ANNOUNCE HIDE — DEVICE VERIFIED (2026-10-02 SGT)
 
 Device screenshot confirms:
