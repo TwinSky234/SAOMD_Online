@@ -133,6 +133,34 @@ Important retry behavior:
 - after the prompt `Launch SAOMD NOW`, launch SAOMD and wait at its startup screen; only then press Enter in PowerShell.
 - then perform the same one-time Mission -> Quest 2-1 clear -> Mission sequence and upload the generated JSONL.
 
+
+#### P4.34 fresh-Gadget attach hardening (2026-10-03 SGT)
+
+A second guard was added after the same user-side `frida.TransportError: connection closed` reproduced at process enumeration.
+
+Additional fix:
+- `tools/capture_client.py` now gives a fresh listen/on_load=wait Gadget up to 12 seconds to become enumerable.
+- on a bounded `TransportError` or `ProcessNotFoundError`, it recreates only the Frida remote-device handle and retries; it does NOT respawn SAOMD, write memory, call backend APIs or alter save state.
+- `tools/Connect-BridgeProbe.ps1` now removes the manual launch timing race for `-QuestProgressProbe`:
+  - force-stop existing SAOMD.
+  - automatically launch the original `org.cocos2dx.cpp.AppActivity` through ADB.
+  - wait for a fresh PID.
+  - then start the bounded Frida attach retry.
+- retry implementation commits:
+  - `761fd87f9d6abb250a8ea31a49bd74818702885f` — bounded Gadget attach retries.
+  - `fafe30a4e2ff0152a7e05364502ba17b43e15154` — automatic quest-probe launch/no manual startup race.
+- no APK/backend/save/wallet/ownership mutation is performed by this recovery.
+
+Updated retry command remains:
+
+```powershell
+cd "C:\Users\chio1\OneDrive\Desktop\SAO-REPO\SAOMD_Online"
+git pull origin codex/personal-backend
+powershell -ExecutionPolicy Bypass -File .\tools\m8\Collect-SAOMD-P4.34-Quest-Progression.ps1
+```
+
+With this version the helper launches SAOMD itself. Do not manually open SAOMD before running it.
+
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
 The first P4.33 Prepare attempts failed safely before any installation due to incorrect guard constants, not due to a changed device state.
