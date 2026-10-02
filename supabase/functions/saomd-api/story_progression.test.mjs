@@ -77,7 +77,7 @@ test('battle native stage must belong to the same quest id',()=>{
   {id:1002001,world_id:1001,type:'Quest'},good));
  assert.throws(()=>validateMainStoryClear(rows,[1001001],
   {id:1002001,world_id:1001,type:'Quest'},
-  {...good,native_stage_id:100200202,request_key:'story_stageMismatchQuest1'}),
+  {...good,native_stage_id:100200202,request_key:'story_stageMismatchQuest12'}),
   /native battle stage does not belong/);
 });
 
