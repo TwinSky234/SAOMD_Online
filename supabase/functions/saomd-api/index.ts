@@ -4,6 +4,7 @@ import postgres from "postgres";
 import {ownedProfileFromRows, mayMergeOfflineRoster} from "./owned_profile_contract.mjs";
 import {validatePartyChange, validateFavoriteChange, requireOwnedMasters} from "./formation_contract.mjs";
 import {DEFAULT_ID,defaultScoutCatalogFromRows,scheduledScoutCatalogFromRows,composeLiveScoutMenu} from "./scout_live_catalog_contract.mjs";
+import {computeStoryProgress,validateStoryClearRequest,validateFirstClearAgainstAppearance} from "./story_progression.mjs";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -184,6 +185,91 @@ Deno.serve(async req=>{
     const after=Number((await tx`select count(*) as n from saomd.inventory where player_id=${user}`)[0].n);
     return {version:1,scope:"server-character-baseline-merge",complete:true,capture_count:count,
       added:after-before,inventory_count:after,copies_policy:"preserve-existing-or-one",level_policy:"maximum-existing-or-local"};
+   });
+   return response(result);
+  }
+  if(method==="GET"&&path==="/v1/story/progress"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const appearance=await sql`select
+       (m.payload->>'quest_id')::bigint as quest_id,
+       (m.payload->>'stage_id')::bigint as stage_id,
+       (m.payload->>'required_cleared_quest')::bigint as required_cleared_quest
+     from saomd.master_records m
+     join saomd.quests q on q.id=(m.payload->>'quest_id')::bigint
+     where m.source_name='quest_appearance' and m.collection='items'
+       and q.source_name='quest'
+     order by (m.payload->>'stage_id')::bigint`;
+   const cleared=await sql`select quest_id from saomd.story_quest_clears
+     where player_id=${user} order by quest_id`;
+   let progress;
+   try{progress=computeStoryProgress(appearance,cleared.map((x:any)=>Number(x.quest_id)));}
+   catch{return fail(409,"Registered story progression is inconsistent");}
+   return response({...progress,playerId:user});
+  }
+  if(method==="POST"&&path==="/v1/story/clear"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   let clearRequest;
+   try{clearRequest=validateStoryClearRequest(await body(req));}
+   catch(e){return fail(422,e instanceof Error?e.message:"Invalid story clear request");}
+   const result=await sql.begin(async tx=>{
+    const registered=await tx`select id,player_code from saomd.players
+      where id=${user} for update`;
+    if(registered.length!==1||!registered[0].player_code)
+     fail(409,"Registered account required");
+    const previous=await tx`select quest_id,stage_id,request_key,first_cleared_at
+      from saomd.story_quest_clears
+      where player_id=${user} and request_key=${clearRequest.requestKey}`;
+    if(previous.length){
+     if(Number(previous[0].quest_id)!==clearRequest.questId||
+        Number(previous[0].stage_id)!==clearRequest.stageId)
+      fail(409,"Quest request key already used with different parameters");
+     const appearance=await tx`select
+         (m.payload->>'quest_id')::bigint as quest_id,
+         (m.payload->>'stage_id')::bigint as stage_id,
+         (m.payload->>'required_cleared_quest')::bigint as required_cleared_quest
+       from saomd.master_records m
+       join saomd.quests q on q.id=(m.payload->>'quest_id')::bigint
+       where m.source_name='quest_appearance' and m.collection='items'
+         and q.source_name='quest'
+       order by (m.payload->>'stage_id')::bigint`;
+     const cleared=await tx`select quest_id from saomd.story_quest_clears
+       where player_id=${user} order by quest_id`;
+     let progress;
+     try{progress=computeStoryProgress(appearance,cleared.map((x:any)=>Number(x.quest_id)));}
+     catch{return fail(409,"Registered story progression is inconsistent");}
+     return {...progress,playerId:user,acknowledged:true,idempotentReplay:true,
+       clearedQuestId:clearRequest.questId,clearedStageId:clearRequest.stageId};
+    }
+    const already=await tx`select quest_id from saomd.story_quest_clears
+      where player_id=${user} and quest_id=${clearRequest.questId}`;
+    if(already.length)fail(409,"Quest is already cleared");
+    const appearance=await tx`select
+        (m.payload->>'quest_id')::bigint as quest_id,
+        (m.payload->>'stage_id')::bigint as stage_id,
+        (m.payload->>'required_cleared_quest')::bigint as required_cleared_quest
+      from saomd.master_records m
+      join saomd.quests q on q.id=(m.payload->>'quest_id')::bigint
+      where m.source_name='quest_appearance' and m.collection='items'
+        and q.source_name='quest'
+      order by (m.payload->>'stage_id')::bigint`;
+    const before=await tx`select quest_id from saomd.story_quest_clears
+      where player_id=${user} order by quest_id`;
+    try{
+     validateFirstClearAgainstAppearance(
+       appearance,before.map((x:any)=>Number(x.quest_id)),
+       {quest_id:clearRequest.questId,stage_id:clearRequest.stageId,
+        request_key:clearRequest.requestKey});
+    }catch(e){return fail(409,e instanceof Error?e.message:"Quest is still locked");}
+    await tx`insert into saomd.story_quest_clears(
+        player_id,quest_id,stage_id,request_key)
+      values(${user},${clearRequest.questId},${clearRequest.stageId},
+        ${clearRequest.requestKey})`;
+    const clearedIds=[...before.map((x:any)=>Number(x.quest_id)),clearRequest.questId];
+    let progress;
+    try{progress=computeStoryProgress(appearance,clearedIds);}
+    catch{return fail(409,"Registered story progression is inconsistent after clear");}
+    return {...progress,playerId:user,acknowledged:true,idempotentReplay:false,
+      clearedQuestId:clearRequest.questId,clearedStageId:clearRequest.stageId};
    });
    return response(result);
   }
