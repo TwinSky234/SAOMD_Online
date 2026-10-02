@@ -1,0 +1,70 @@
+name: P4.36 registered story progression
+
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - 'android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java'
+      - 'client/p436_registered_story_bridge.js'
+      - 'tools/build_p436_story_base.py'
+      - 'tools/build_p436_story_bridge_arm64.py'
+      - 'tests/test_p436_registered_story_bridge.test.mjs'
+      - 'tests/test_p436_story_builders.py'
+      - 'supabase/functions/saomd-api/story_progression.mjs'
+      - 'supabase/functions/saomd-api/story_progression.test.mjs'
+      - 'supabase/functions/saomd-api/index.ts'
+      - 'supabase/migrations/20261002152000_story_quest_progression.sql'
+      - 'tools/m8/Prepare-SAOMD-P4.36-Registered-Story.ps1'
+      - 'tools/m8/Install-SAOMD-P4.36-Registered-Story.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.36-Registered-Story.ps1'
+      - 'generated/p436/**'
+      - '.github/workflows/p436-story-progression.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Validate server story contract
+        run: |
+          node --check supabase/functions/saomd-api/story_progression.mjs
+          node --test supabase/functions/saomd-api/story_progression.test.mjs
+          cd supabase/functions/saomd-api
+          deno install
+          deno check index.ts
+
+      - name: Validate P4.36 native bridge and builders
+        run: |
+          node --check client/p436_registered_story_bridge.js
+          node --test tests/test_p436_registered_story_bridge.test.mjs
+          python -m py_compile tools/build_p436_story_base.py tools/build_p436_story_bridge_arm64.py
+          python -m unittest tests.test_p436_story_builders -v
+
+      - name: Parse final PowerShell handoff
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach($path in @(
+            'tools/m8/Prepare-SAOMD-P4.36-Registered-Story.ps1',
+            'tools/m8/Install-SAOMD-P4.36-Registered-Story.ps1',
+            'tools/m8/Collect-SAOMD-P4.36-Registered-Story.ps1'
+          )){
+            $tokens=$null;$errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $path),[ref]$tokens,[ref]$errors)
+            if($errors.Count -gt 0){throw ($errors|Out-String)}
+            Write-Host ('PASS PowerShell parser: '+$path)
+          }
