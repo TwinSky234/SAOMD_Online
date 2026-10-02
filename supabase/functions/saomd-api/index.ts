@@ -364,7 +364,7 @@ Deno.serve(async req=>{
      where s.status='ready' and a.active and a.data is not null`;
    const promoByBanner=new Map(promoRows.map((row:any)=>[String(row.banner_id),row]));
    return response({...baseCatalog,drawsEnabled:pilotEnabled,pilotMaxCount,
-     banners:baseCatalog.banners.map(entry=>{
+     banners:baseCatalog.banners.map((entry:any)=>{
        const sourceId=entry.scheduledSourceBannerId??null;
        const promo=sourceId?promoByBanner.get(String(sourceId)):null;
        return {...entry,drawsEnabled:pilotEnabled,
