@@ -1,3 +1,31 @@
+## P4.30.2 DEVICE RESULT — REPEATED CRASH; RECOVERY TO P4.20 PREPARED (2026-10-02 SGT)
+
+P4.30.2 device result:
+- capture: SAOMD-P4.30.2-TOWN-VISIBILITY-20261002-212801.log.
+- P4.29, P4.30.1 and P4.30.2 startup markers appear, then GLThread hits SIGSEGV/SEGV_MAPERR at 0xdead0000 within ~0.5 seconds.
+- Android restarts the process and the same crash loop repeats multiple times.
+- no P4.30.2 town-shop-visible / town-announce-hidden / town-mission-visible marker appears before the crash.
+- therefore do not continue stacking Town hooks on this runtime.
+
+Recovery decision:
+- return ARM64 runtime to exact proven P4.20 boot agent while preserving exact P4.26 BASE.
+- recovery builder validates the currently installed Town-experiment chain contains P4.29/P4.30/P4.30.1/P4.30.2 and that its prefix SHA256 is exact P4.20:
+  f3117b3a4fc4708dbeb43fca2572b72d3f53111d0bbe01936b618b471a157a69.
+- recovery removes all appended Town experiment JS and changes only lib/arm64-v8a/libsaomd_boot.js.so.
+- original libcocos2dcpp/Gadget/config/AndroidManifest remain byte-identical.
+- P4.26 BASE, Supabase, wallet, ownership/roster, Scout content sync and cached artwork remain untouched.
+- files:
+  - tools/build_p430_recovery_to_p420_arm64.py
+  - tools/m8/Prepare-SAOMD-P4.30-Recovery.ps1
+  - tools/m8/Install-SAOMD-P4.30-Recovery.ps1
+
+Next:
+1. do not launch the crashing app again.
+2. git pull.
+3. run Prepare-SAOMD-P4.30-Recovery.ps1.
+4. run Install-SAOMD-P4.30-Recovery.ps1 -ReviewOnly and return PASS output.
+5. only after review, perform one inherited ARM64 recovery install.
+
 ## P4.30.2 PREPARE FALSE-POSITIVE FIX (2026-10-02 SGT)
 
 - First P4.30.2 preparation failed before candidate creation because tools/build_p4302_town_visibility_arm64.py's static FORBID list rejected the literal word "restriction" appearing only in a source comment ("No release-gate hook, restriction hook...").
