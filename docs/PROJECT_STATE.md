@@ -1,3 +1,27 @@
+## P4.27 BACKEND — SCHEDULED SCOUT ART AUTO-PROMOTION (2026-10-02 SGT)
+
+Implemented after P4.26 device proof:
+- production migration 20261002014322 scheduled_scout_art_promotion.
+- new private source library saomd.content_source_assets stores verified original PNG bytes independently of the client manifest.
+- scheduling/updating an eligible normal Scout banner automatically promotes its historical_art_file to saomd.content_assets as banner-preview/<file> when the exact source PNG exists.
+- content manifest revision advances only when the promoted bytes/hash/size actually change or a new file is added.
+- if the source PNG is missing, status becomes missing-source and no broken manifest entry is produced.
+- saomd-api v22 gates /v1/scout/catalog scheduled entries on a ready promoted content asset, so a banner cannot enter the in-game menu with missing artwork.
+- adding the source PNG later automatically re-runs promotion for already-scheduled banners; no second schedule edit is required.
+- existing P4.25 sources 20023_scout_top.png and 20091_scout_top_s.png were backfilled into the source library and remain manifest revision 1.
+- expired 20057 schedule is tracked inactive.
+- rollback-only integration proof passed: ready source promoted, missing source blocked, transaction rolled back with no test rows retained.
+- GitHub commits:
+  - 6d07ffcbebe2c9c230f15dc68dd5f34f645bb4f4 — Scout menu ready-art gate.
+  - 7b3b10970d4c6df287c8444af85dca8a95ec5b63 — tracked production migration.
+- current content manifest backing rows remain exactly 2 assets / 519850 bytes at revision 1.
+
+Important remaining source-library boundary:
+- scheduling is now automatic, but only artwork whose actual original PNG bytes already exist in saomd.content_source_assets can be promoted/downloaded.
+- currently the source library contains the two P4.25 pilot PNGs (20023 and 20091).
+- catalog/extracted_art_index.json records archive/entry/hash/size metadata for many more recovered Scout PNGs, but those archive bytes still need a one-time bulk seed into content_source_assets before arbitrary future schedules can auto-publish them.
+- do not reopen a public /seed route; bulk source ingestion must remain admin/offline-only.
+
 ## P4.26 SOURCE/INSTALL CANDIDATE — AUTOMATIC HASH-VERIFIED SCOUT CONTENT SYNC (2026-10-02 SGT)
 
 P4.20/P4.21/P4.25 device/backend proof:
