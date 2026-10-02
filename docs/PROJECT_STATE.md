@@ -1,3 +1,30 @@
+## P4.28 11X SCHEDULED SCOUT — DEVICE VERIFIED (2026-10-02 SGT)
+
+Device proof on Refreshing Wind Bonds (20033):
+- global registered_live_draw_enabled was switched ON.
+- target player rollout was already enabled with max_count=11.
+- scheduled 20033 normal Scout quoted 1x=25 and 11x=250.
+- one 11x draw was performed exactly once from the live game UI.
+- backend draw id: dbc29e87-742a-476b-9d16-31a45efb0740.
+- backend recorded:
+  - banner_id=personal-client555 (native/backend alias)
+  - pull_count=11
+  - cost=250
+  - scheduled_source_banner_id=historical-refreshing-wind-20033-v1
+  - scheduled_source_target_id=20033
+  - wallet balance 895 -> 645.
+- results: 11 total, 9 new + 2 duplicates.
+- inventory unique-character count after draw: 30.
+- duplicate rewards: item 2003 amount=2 total from this proof state.
+- client visually showed all 11 Scout results and then the updated 30-character roster.
+- no crash and no duplicate submission occurred.
+- post-result UI displayed the fallback/default 11x price 275 on the "Scout again" control, but the completed scheduled 20033 transaction was correctly bound and charged at 250. Treat this as a post-result presentation/quote-refresh issue, not a backend draw-cost failure.
+
+Conclusion:
+- scheduled live 11x routing, atomic wallet charge, 11-result generation, duplicate handling, ownership hydration/persistence and roster expansion are DEVICE-VERIFIED.
+- 11x can remain enabled for registered live Scout testing.
+- before broader feature work, optional polish is to make the post-result "Scout again" control retain/refresh the selected scheduled banner quote instead of showing fallback 275.
+
 ## P4.27 END-TO-END SCHEDULED ART AUTO-DOWNLOAD — DEVICE VERIFIED (2026-10-02 SGT)
 
 Device proof with non-pilot historical banner 20033:
