@@ -1,40 +1,54 @@
-## CURRENT CHECKPOINT — P4.33 REVIEWONLY PASSED (2026-10-02 SGT)
+## CURRENT CHECKPOINT — P4.33 DEVICE CLICK PASS / P4.34 QUEST PROGRESSION STARTED (2026-10-02 SGT)
 
 Current installed device state:
 - P4.26 BASE remains installed and unchanged.
-- P4.32 ARM64 is the current installed Town baseline.
+- P4.33 ARM64 is now installed on the existing 5595 instance.
 - P4.31 Mission visibility remains active.
-- P4.32 Announce hide is device-verified:
-  - Mission visible.
-  - Announce hidden.
-  - Shop still hidden.
-  - Town stable.
-- Scout was briefly showing only the default banner because an older draw recovery journal was still pending.
-- native recovery completed with scout-r5-jni-recovery-acknowledged.
-- after fully closing and reopening the app, the scheduled Scout catalogue returned normally.
-- no Scout schedule/backend data was removed.
+- P4.32 Announce hide remains active.
+- Shop remains hidden.
+- Town remains stable.
+- Scout/backend/wallet/ownership were not changed by P4.33.
 
-P4.33 Mission click status:
-- candidate is prepared from exact installed P4.32.
-- corrected exact patched libcocos SHA256:
-  2c4a79131dc1846353c67a4cfa568e1870a11e373499f5c97c52bb9df3b17958
-- ReviewOnly passed on device:
-  - exact installed P4.32 source verified.
-  - exact P4.26 BASE verified.
-  - signed P4.33 Mission-click candidate verified.
-  - only the Mission gate-result capture instruction changes.
-  - original Mission callback and both original gate calls remain intact.
-  - Mission stays visible.
-  - Announce stays hidden.
-  - Shop/Town promo/Scout/wallet/ownership/save unchanged.
-  - ZERO installation/backend/wallet/ownership/save changes during ReviewOnly.
+P4.33 device result:
+- user tapped the restored Mission control.
+- the original game did NOT enter Mission while progression is unmet.
+- instead it displayed the original lock dialog:
+  - `Unlocked with [Unlock_Feature #2] Complete quest 2-1.`
+- this is the desired evidence: P4.33 restored the click route without bypassing the underlying release requirement.
+- therefore do NOT force Mission open. Preserve the original feature gate and make quest completion drive it.
 
-IMPORTANT CURRENT NEXT STEP:
-- P4.33 has NOT been applied yet.
-- do not rerun Prepare unless the prepared candidate is intentionally discarded/rebuilt.
-- next action is the guarded ONE-TIME P4.33 -Apply after explicit authorization.
-- after install: launch SAOMD, wait at Town, tap Mission ONCE, and report exactly what opens.
-- do not test or modify Shop yet.
+Recovered original quest progression data:
+- `quest_appearance.required_cleared_quest` is the build-555 prerequisite source.
+- exact early chain from the imported original master:
+  - Quest 1-1 / quest_id 1001001 / first stage 10010011 requires 0.
+  - Quest 2-1 / quest_id 1002001 / first stage 10020011 requires 1001001.
+  - Quest 2-2 / quest_id 1002002 / first stage 10020021 requires 1002001.
+  - Quest 2-3 / quest_id 1002003 / first stage 10020031 requires 1002002.
+  - the same prerequisite chain continues through later original story nodes.
+- the imported `quest` master independently maps quest_id 1002001 to tag `Quest 2-1` and name `To Tolbana`.
+- P4.33's device lock dialog therefore aligns with the original master: Mission remains locked until Quest 2-1 is genuinely completed.
+
+P4.34 source work now committed:
+- `client/p434_story_progression_contract.mjs`
+- `tests/test_p434_story_progression.test.mjs`
+- `.github/workflows/p434-story-progression.yml`
+- contract uses the original `required_cleared_quest` relationships; it does NOT invent a blanket numeric sequence.
+- fresh-state proof: only Quest 1-1 is available.
+- after Quest 1-1 clear: Quest 2-1 becomes available and Mission remains locked.
+- after Quest 2-1 clear: the next story node becomes available and Mission state becomes eligible.
+- source contract makes ZERO APK/backend/save changes.
+
+IMPORTANT NEXT DEVICE EVIDENCE BEFORE ANY P4.34 INSTALL:
+1. Keep the currently installed P4.33 exactly as-is.
+2. Play Quest 2-1 once using the current quest screen.
+3. Return to Town and tap Mission once.
+4. Fully close/reopen SAOMD and tap Mission once again.
+5. Report whether Mission opens after the clear and after restart.
+
+Reason for this one test:
+- if the existing original quest-clear/release state already changes and persists, P4.34 only needs to restore the original quest availability/lock gate.
+- if Mission remains locked after a real Quest 2-1 clear, P4.34 must also restore/persist the original quest-clear -> feature-release write path.
+- do not install another patch or alter backend progress until this distinction is proven.
 
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
