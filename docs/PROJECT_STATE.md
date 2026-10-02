@@ -1,3 +1,52 @@
+## P4.32 ANNOUNCE-HIDE STATIC PATCH — PREPARED (2026-10-02 SGT)
+
+Input evidence:
+- exact installed P4.31 read-only inspector around the original Announce visibility call:
+  - 0xFD5108: 48 03 40 f9
+  - 0xFD510C: 08 b1 40 f9
+  - 0xFD5110: e1 03 00 32 = 0x320003E1 = mov w1,#1
+  - 0xFD5114: f8 03 00 32
+  - 0xFD5118: e0 03 1a aa
+  - 0xFD511C: 00 01 3f d6 = blr x8
+- this proves the original Announce setVisible call receives true in w1.
+
+P4.32 patch:
+- source must be exact P4.31 libcocos SHA256:
+  32b6fd3f2251ff89b550bf33fea797a224a2200a5809e7f27f7b3ae7ca52a47f
+- exact 4-byte change only at RVA/file offset 0xFD5110:
+  e1 03 00 32 (mov w1,#1)
+  ->
+  e1 03 1f 2a (mov w1,wzr / false)
+- the original call at 0xFD511C remains untouched.
+- P4.31 Mission visibility NOP at 0xFD5380 must remain 1f 20 03 d5.
+- exact P4.20 boot agent must remain unchanged.
+
+Scope:
+- Announce hide ONLY.
+- Mission remains visible.
+- Mission click routing unchanged and still must not be tested yet.
+- Shop unchanged/hidden.
+- Town promo unchanged.
+- Scout unchanged.
+- P4.26 BASE/content sync, backend, wallet, ownership and save unchanged.
+
+Files:
+- tools/build_p432_announce_hide_static.py
+- tools/m8/Prepare-SAOMD-P4.32-Announce-Hide.ps1
+- tools/m8/Install-SAOMD-P4.32-Announce-Hide.ps1
+- tests/test_p432_announce_hide_static.py
+- .github/workflows/p432-announce-static.yml
+
+Device proof after guarded install:
+1. fresh Town launch.
+2. wait at least 30 seconds.
+3. Mission must remain visible.
+4. Announce must be hidden.
+5. Shop remains hidden.
+6. do NOT tap Mission yet.
+7. no SIGSEGV/crash.
+8. verify Scout is still healthy separately only if needed; P4.32 does not alter Scout.
+
 ## P4.31 MISSION VISIBILITY — DEVICE VERIFIED (2026-10-02 SGT)
 
 Device result:
