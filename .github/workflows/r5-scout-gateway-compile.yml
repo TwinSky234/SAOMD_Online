@@ -54,6 +54,7 @@ jobs:
           test ! -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneIdentity.class
           test -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway.class
           test -f '/tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask.class'
+          test -f '/tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway$ContentSyncTask.class'
           echo "PASS: NEW gateway-only compile, pinned signed original v0.5a Identity/Profile explicitly excluded. NO APK, installation or backend draws."
       - name: Assemble ONLY new gateway into independent ART classes2.dex (never rebuild original classes.dex)
         run: |
@@ -87,7 +88,8 @@ jobs:
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;',
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;',
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$OriginalVerifierProbeTask;',
-            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$AuthenticatedOwnedProof;'
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$AuthenticatedOwnedProof;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ContentSyncTask;'
           }
           print('PASS: isolated classes2.dex verified:',inspected['size'],
                 'bytes SHA256',inspected['sha256'])
