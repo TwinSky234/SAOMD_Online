@@ -35,7 +35,7 @@ REQUIRED_METHODS=frozenset({
     "startStoryProgressSyncFromNative","cachedStoryProgressFromNative",
     "submitStoryClearFromNative","submitStoryBattleClearFromNative",
     "submitStoryReadClearFromNative","retryPendingStoryClearFromNative",
-    "storyCacheAgeMsFromNative"
+    "storyCacheAgeMsFromNative","awaitStoryProgressFromNative"
 })
 
 class GatewayDexError(ValueError):
