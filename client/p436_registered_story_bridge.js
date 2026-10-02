@@ -130,9 +130,78 @@
  }
  function gatewayClass(env,jni){
   const find=jniFn(jni,6,'pointer',['pointer','pointer']);
-  const clazz=find(env,Memory.allocUtf8String(GATEWAY));
-  if(clazz.isNull()||clearException(env,jni))throw Error('story gateway class unavailable');
-  return clazz;
+  const deleteLocal=jniFn(jni,23,'void',['pointer','pointer']);
+  let clazz=find(env,Memory.allocUtf8String(GATEWAY));
+  const directThrew=clearException(env,jni);
+  if(!clazz.isNull()&&!directThrew)return clazz;
+  if(!clazz.isNull()){try{deleteLocal(env,clazz);}catch(_){}}
+
+  // Native-attached workers may resolve FindClass through the bootstrap
+  // loader. Fall back to the application's own ClassLoader without exposing
+  // credentials or relying on Frida's Java bridge.
+  let activity=null,app=null,appClass=null,loader=null,loaderClass=null,name=null;
+  try{
+   activity=find(env,Memory.allocUtf8String('android/app/ActivityThread'));
+   if(activity.isNull()||clearException(env,jni))
+    throw Error('ActivityThread unavailable');
+
+   const getStaticId=jniFn(jni,113,'pointer',
+    ['pointer','pointer','pointer','pointer']);
+   const callStaticObjectA=jniFn(jni,116,'pointer',
+    ['pointer','pointer','pointer','pointer']);
+   const currentApp=getStaticId(env,activity,
+    Memory.allocUtf8String('currentApplication'),
+    Memory.allocUtf8String('()Landroid/app/Application;'));
+   if(currentApp.isNull()||clearException(env,jni))
+    throw Error('currentApplication unavailable');
+   app=callStaticObjectA(env,activity,currentApp,ptr(0));
+   if(app.isNull()||clearException(env,jni))
+    throw Error('application unavailable');
+
+   const getObjectClass=jniFn(jni,31,'pointer',['pointer','pointer']);
+   const getMethodId=jniFn(jni,33,'pointer',
+    ['pointer','pointer','pointer','pointer']);
+   const callObjectA=jniFn(jni,36,'pointer',
+    ['pointer','pointer','pointer','pointer']);
+   appClass=getObjectClass(env,app);
+   if(appClass.isNull()||clearException(env,jni))
+    throw Error('application class unavailable');
+   const getClassLoader=getMethodId(env,appClass,
+    Memory.allocUtf8String('getClassLoader'),
+    Memory.allocUtf8String('()Ljava/lang/ClassLoader;'));
+   if(getClassLoader.isNull()||clearException(env,jni))
+    throw Error('getClassLoader unavailable');
+   loader=callObjectA(env,app,getClassLoader,ptr(0));
+   if(loader.isNull()||clearException(env,jni))
+    throw Error('application ClassLoader unavailable');
+
+   loaderClass=getObjectClass(env,loader);
+   if(loaderClass.isNull()||clearException(env,jni))
+    throw Error('ClassLoader class unavailable');
+   const loadClass=getMethodId(env,loaderClass,
+    Memory.allocUtf8String('loadClass'),
+    Memory.allocUtf8String('(Ljava/lang/String;)Ljava/lang/Class;'));
+   if(loadClass.isNull()||clearException(env,jni))
+    throw Error('ClassLoader.loadClass unavailable');
+
+   const newStringUtf=jniFn(jni,167,'pointer',['pointer','pointer']);
+   name=newStringUtf(env,Memory.allocUtf8String(
+    'org.cocos2dx.lib.SaomdStandaloneScoutGateway'));
+   if(name.isNull()||clearException(env,jni))
+    throw Error('gateway class name unavailable');
+   const callArgs=Memory.alloc(Process.pointerSize);
+   callArgs.writePointer(name);
+   clazz=callObjectA(env,loader,loadClass,callArgs);
+   if(clazz.isNull()||clearException(env,jni))
+    throw Error('story gateway class unavailable');
+   return clazz;
+  }finally{
+   for(const ref of [name,loaderClass,loader,appClass,app,activity]){
+    if(ref!==null&&!ref.isNull()){
+     try{deleteLocal(env,ref);}catch(_){}
+    }
+   }
+  }
  }
  function method(env,jni,clazz,name,sig){
   const getId=jniFn(jni,113,'pointer',['pointer','pointer','pointer','pointer']);
