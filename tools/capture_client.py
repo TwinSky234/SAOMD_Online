@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--scout-result-preview', action='store_true', help='Local result-screen fixture; no backend draw')
     parser.add_argument('--scout-preview', action='store_true', help='Experimental local Scout list preview; no backend draws')
     parser.add_argument('--native-codec-test', action='store_true', help='Test native JSON conversion on temporary objects after fingerprint verification')
+    parser.add_argument('--quest-progress-probe', action='store_true', help='P4.34 read-only quest/release probe; no Scout or backend writes')
     parser.add_argument('--seconds', type=int, default=180)
     parser.add_argument('--stop-file', type=Path, help='Create this file from another terminal to end capture')
     parser.add_argument('--remote', help='Frida endpoint after ADB forwarding, e.g. 127.0.0.1:27042')
@@ -39,6 +40,8 @@ def main():
         parser.error('Live Scout and fixed result preview are mutually exclusive')
     if args.scout_result_preview or args.live_scout:
         args.scout_preview = True
+    if args.quest_progress_probe and (args.scout_preview or args.scout_result_preview or args.live_scout or args.banner_art_preview or args.native_codec_test):
+        parser.error('--quest-progress-probe cannot be combined with Scout/art/native-codec modes')
     live = None
     if args.live_scout:
         from tools.live_scout_backend import LiveScoutBackend
@@ -77,11 +80,14 @@ def main():
             detach_reason.append(str(reason))
             done.set()
         session.on('detached', detached)
-        source = (Path(__file__).resolve().parents[1] / 'client/scout_probe.js').read_text(encoding='utf-8')
+        client = Path(__file__).resolve().parents[1] / 'client'
+        if args.quest_progress_probe:
+            source = (client / 'p434_quest_progress_probe.js').read_text(encoding='utf-8')
+        else:
+            source = (client / 'scout_probe.js').read_text(encoding='utf-8')
         if args.native_codec_test or args.scout_preview:
-            source = (Path(__file__).resolve().parents[1] / 'client/native_codec.js').read_text(encoding='utf-8') + '\n' + source
+            source = (client / 'native_codec.js').read_text(encoding='utf-8') + '\n' + source
         if args.scout_preview:
-            client = Path(__file__).resolve().parents[1] / 'client'
             source = '\n'.join((client / name).read_text(encoding='utf-8') for name in (
                 'native_player_state.js', 'native_scout_result.js', 'native_lottery.js', 'scout_preview.js')) + '\n' + source
         if args.scout_result_preview:
@@ -129,7 +135,7 @@ def main():
                         event = {'event': 'text-verification', 'accepted': accepted}
                     if count < 20000:
                         output.write(json.dumps(event) + '\n'); output.flush(); count += 1
-                    if str(event.get('event', '')).startswith(('scout-preview-', 'scout-live-', 'scout-art-')) or event.get('event') in ('native-scout-result-test','native-banner-test','native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
+                    if str(event.get('event', '')).startswith(('scout-preview-', 'scout-live-', 'scout-art-', 'p434-')) or event.get('event') in ('native-scout-result-test','native-banner-test','native-codec-test','probe-ready','fingerprint-rejected','hook-installation-failed','unsupported-architecture'):
                         if event.get('event') == 'scout-preview-player-state':
                             print({key: value for key, value in event.items() if key != 'characters'})
                         else:
@@ -147,7 +153,9 @@ def main():
             elif args.scout_preview:
                 print('PREVIEW: once Town loads, tap Scout once. Draws/details are disabled; this does not test a backend draw.')
             print(f'Capture ends automatically after {args.seconds} seconds. Stay on the Town screen if Scout is locked; no Scout interaction is required.')
-            if not args.scout_preview:
+            if args.quest_progress_probe:
+                print('No function replacement, backend call, save write, quest unlock, Mission unlock, Scout action, or wallet action is performed by this probe.')
+            elif not args.scout_preview:
                 print('Observation only: this does not unlock Scout or submit draws. Ctrl-C ends capture.')
             if args.stop_file:
                 print(f'To stop from another terminal, create this file: {args.stop_file.resolve()}')
