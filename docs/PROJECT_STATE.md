@@ -1,3 +1,49 @@
+## P4.30 DEVICE RESULT — DID NOT ARM; P4.30.1 HOTFIX PREPARED (2026-10-02 SGT)
+
+P4.30 device result:
+- user screenshot remained visually unchanged: offline Announce still visible; Mission/Shop not restored.
+- collector: SAOMD-P4.30-TOWN-RESTORE-20261002-203329.log.
+- root cause is explicit and occurs before any restoration hook is installed:
+  - P4.29 read-only probe armed first.
+  - P4.30 logged town-restore-arm-failed with reason "P4.30 code pin mismatch at 0xdeffb4".
+- 0xDEFFB4 is the same releaseGate function entry already intercepted by P4.29. P4.30 then compared the live, interceptor-patched function entry against the original build555 machine word and correctly failed closed.
+- therefore P4.30 made ZERO Town visibility changes; subsequent P4.29 observations still show:
+  - diamond_shop_base hidden
+  - mission_base hidden
+  - announce_base visible
+  - banner_base_town visible container
+  - Shop feature15 false
+  - Mission feature1 false
+- P4.26 content side is healthy in the same capture:
+  - 20021_scout_banner.png current
+  - 20091_scout_banner.png current
+  - revision5 complete, downloaded0, skipped5.
+
+P4.30.1 fix:
+- do NOT change Supabase/content again.
+- client/p4301_town_restore_hotfix.js:
+  - explicitly calls SAOMDP429TownProbe.dispose() before arming.
+  - uses a fresh SAOMDP4301TownRestore instance because original P4.30 object is permanently failed for that process.
+  - removes the direct [0xDEFFB4 original-word] entry pin.
+  - retains exact immutable caller pins around the Mission/Shop release-gate callsites.
+  - retains exact original Mission/Shop/Announce/BannerWidget restoration behavior.
+- builder validates exact installed P4.30 chain and appends only P4.30.1.
+- no libcocos/Gadget/manifest changes; no overlay UI; no wallet/save/ownership mutation.
+- files:
+  - client/p4301_town_restore_hotfix.js
+  - tools/build_p4301_town_hotfix_arm64.py
+  - tests/test_p4301_town_hotfix_builder.py
+  - tools/m8/Prepare-SAOMD-P4.30.1-Town-Hotfix.ps1
+  - tools/m8/Install-SAOMD-P4.30.1-Town-Hotfix.ps1
+  - tools/m8/Collect-SAOMD-P4.30.1-Town-Hotfix.ps1
+
+Next:
+1. git pull.
+2. Prepare-SAOMD-P4.30.1-Town-Hotfix.ps1.
+3. Install... -ReviewOnly and return PASS output.
+4. one authorized inherited ARM64 install only after review.
+5. collector + screenshot; first required runtime marker is SAOMD_TOWN_P4301 town-restore-armed, with NO town-hotfix-bootstrap-failed / town-restore-arm-failed.
+
 ## P4.29 PROBE RESULT + P4.30 ORIGINAL TOWN RESTORE CANDIDATE (2026-10-02 SGT)
 
 P4.29 device trace:
