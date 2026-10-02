@@ -1,3 +1,24 @@
+## P4.31 MISSION VISIBILITY — DEVICE VERIFIED (2026-10-02 SGT)
+
+Device result:
+- P4.31 static Mission visibility patch installed successfully from exact stable P4.20 ARM64 + P4.26 BASE.
+- user screenshot confirms the original Mission control is now visible in Town.
+- Mission is currently partially/fully covered by the old offline Announce control because Announce was intentionally left unchanged in P4.31.
+- Shop remains unchanged/hidden.
+- Mission click routing remains unchanged and was not tested in this milestone.
+- uploaded collector SAOMD-P4.31-MISSION-VISIBILITY-20261002-215344.log shows Town readiness/content sync continuing normally:
+  - P4.26 sync started.
+  - all five cached assets current.
+  - revision5 sync complete.
+- no P4.29/P4.30 runtime Town hook stack was reintroduced.
+- the Growthbeat-thread fatal exception still appears as the known background exception, but the process continues into Town readiness/content sync afterward.
+
+Next one-by-one milestone:
+- P4.32 = hide offline Announce ONLY.
+- do not change Mission visibility/click routing, Shop or Town promo.
+- first use tools/m8/Inspect-SAOMD-P4.32-Announce-Bytes.ps1 to read exact installed P4.31 libcocos bytes around the original Announce setVisible(true) call at return RVA 0xFD5120.
+- only after exact bytes are confirmed should a static single-instruction Announce hide patch be built.
+
 ## P4.31 MISSION-FIRST STATIC RESTORATION — PREPARED (2026-10-02 SGT)
 
 Strategy reset after successful recovery to stable P4.20 ARM64:
