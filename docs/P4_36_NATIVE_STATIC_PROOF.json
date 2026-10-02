@@ -1,0 +1,47 @@
+{
+  "scope": "p436-build555-native-static-proof",
+  "build": 555,
+  "source": {
+    "artifact": "original build555 ARM64 split supplied during restoration",
+    "libcocos2dcppSha256": "71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952"
+  },
+  "clearedQuestCallback": {
+    "rva": "0xE28630",
+    "entry16": "fa67bba9f85f01a9f65702a9f44f03a9",
+    "evidence": [
+      {"rva":"0xE2865C","instruction":"ldr x8, [x1]","meaning":"arg1 points to the response vector holder"},
+      {"rva":"0xE28660","instruction":"ldrb w24, [x2]","meaning":"arg2 carries the response success byte"},
+      {"rva":"0xE28668","instruction":"ldp x21, x22, [x8]","meaning":"the response vector uses begin/end pointers"}
+    ]
+  },
+  "saveStoryQuest": {
+    "rva": "0xDF3174",
+    "entry16": "fc6fbba9f85f01a9f65702a9f44f03a9",
+    "mangledTypeEvidence": "l_client::GameApi::saveStoryQuest(unsigned int,int,unsigned int,bool)",
+    "routeString": "quest/save-story",
+    "argumentEvidence": [
+      {"rva":"0xDF319C","instruction":"mov w23, w1","meaning":"preserves first integer argument"},
+      {"rva":"0xDF31F4","instruction":"mov w1, w23","nearLiteral":"quest_key","meaning":"first integer argument is serialized as quest_key"},
+      {"rva":"0xDF3238","instruction":"mov w1, w22","nearLiteral":"level","meaning":"second integer argument is serialized as level"},
+      {"rva":"0xDF3280","instruction":"mov w1, w21","nearLiteral":"master_event_id","meaning":"third integer argument is serialized as master_event_id"},
+      {"rva":"0xDF32E0","instruction":"and w6, w19, #0x1","meaning":"fourth argument is passed as a boolean to the driver"}
+    ],
+    "directCallerEvidence": [
+      {"rva":"0xB597D4","instruction":"mov w4, #0x1"},
+      {"rva":"0xB597D8","instruction":"mov w1, w19"},
+      {"rva":"0xB597DC","instruction":"mov w3, w20"},
+      {"rva":"0xB597EC","instruction":"b 0xDF3174"}
+    ]
+  },
+  "missionReleaseGate": {
+    "rva": "0xDEFFB4",
+    "entry16": "f44fbea9fd7b01a9fd430091f303012a",
+    "releaseId": 1,
+    "clientRule": "P4.36 may adapt only release ID 1 from authenticated missionUnlocked"
+  },
+  "notes": [
+    "This proof records static argument/layout evidence only.",
+    "P4.36 does not use the abandoned P4.35 direct LocalStorage release path.",
+    "Backend quest type and prerequisite validation remain authoritative for accepting a Story or battle completion."
+  ]
+}
