@@ -45,3 +45,10 @@ class P436NativeStaticProofTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+    def test_story_hook_requires_proven_completion_flag(self):
+        callers=self.proof["saveStoryQuest"]["directCallerEvidence"]
+        self.assertIn({"rva":"0xB597D4","instruction":"mov w4, #0x1"},callers)
+        self.assertIn("const completionFlag=args[4].toUInt32()&1;",self.bridge)
+        self.assertIn("if(completionFlag!==1)return;",self.bridge)
