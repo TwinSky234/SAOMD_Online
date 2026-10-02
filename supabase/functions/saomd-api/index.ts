@@ -5,6 +5,7 @@ import {ownedProfileFromRows, mayMergeOfflineRoster} from "./owned_profile_contr
 import {validatePartyChange, validateFavoriteChange, requireOwnedMasters} from "./formation_contract.mjs";
 import {DEFAULT_ID,defaultScoutCatalogFromRows,scheduledScoutCatalogFromRows,composeLiveScoutMenu} from "./scout_live_catalog_contract.mjs";
 import {computeStoryProgress,validateStoryClearRequest,validateStoryMasterRequest,validateMainStoryClear} from "./story_progression.mjs";
+import {validateTownPresenceInput} from "./town_presence_contract.mjs";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -684,6 +685,38 @@ Deno.serve(async req=>{
   match=path.match(/^\/v1\/ranking\/([^/]+)\/leaderboard$/);
   if(method==="GET"&&match)return response((await sql`select id,score,duration_ms,quest_id,created_at from saomd.ranking_runs where event_id=${decodeURIComponent(match[1])} and player_id=${user} order by score desc,duration_ms,created_at,id limit 1`).map(r=>({...r,rank:1})));
   if(method==="GET"&&path==="/v1/progress"){const {limit,offset}=page(url,200);return response(await sql`select * from saomd.quest_progress where player_id=${user} order by quest_id limit ${limit} offset ${offset}`);}
+  if(method==="PUT"&&path==="/v1/town/presence"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   let p;try{p=validateTownPresenceInput(await body(req));}catch(e){return fail(422,e instanceof Error?e.message:"Invalid Town presence");}
+   const result=await sql.begin(async tx=>{
+    await tx`select pg_advisory_xact_lock(hashtext(${p.room_id}))`;
+    await tx`delete from saomd.town_presence where lease_expires_at<=now()`;
+    const owned=await tx`select 1 from saomd.inventory where player_id=${user} and character_id=${p.character_id}`;
+    if(owned.length!==1)fail(422,"Town character must be owned by this player");
+    const occupants=await tx`select player_id from saomd.town_presence where room_id=${p.room_id} and lease_expires_at>now() and player_id<>${user}`;
+    if(occupants.length>=1)fail(409,"Town pilot room is full");
+    await tx`insert into saomd.town_presence(player_id,room_id,character_id,x,y,facing,lease_expires_at,updated_at)
+      values(${user},${p.room_id},${p.character_id},${p.x},${p.y},${p.facing},now()+interval '8 seconds',now())
+      on conflict(player_id) do update set room_id=excluded.room_id,character_id=excluded.character_id,
+        x=excluded.x,y=excluded.y,facing=excluded.facing,lease_expires_at=excluded.lease_expires_at,updated_at=now()`;
+    return {version:1,build:555,scope:"p437-two-player-town-presence",room_id:p.room_id,lease_ms:8000};
+   });
+   return response(result);
+  }
+  if(method==="GET"&&path==="/v1/town/presence"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const room=url.searchParams.get("room_id")??"";
+   if(!/^town-[a-z0-9_-]{1,32}$/.test(room))fail(422,"Invalid room_id");
+   const rows=await sql`select t.player_id,p.display_name,t.character_id,t.x,t.y,t.facing,t.updated_at
+     from saomd.town_presence t join saomd.players p on p.id=t.player_id
+     where t.room_id=${room} and t.lease_expires_at>now() and t.player_id<>${user}
+     order by t.updated_at desc limit 1`;
+   return response({version:1,build:555,scope:"p437-two-player-town-presence",room_id:room,peer:rows[0]??null});
+  }
+  if(method==="DELETE"&&path==="/v1/town/presence"){
+   await sql`delete from saomd.town_presence where player_id=${user}`;
+   return response({version:1,build:555,scope:"p437-two-player-town-presence",left:true});
+  }
   fail(404,"Route not found");
  }catch(e){if(e instanceof ApiError)return response({detail:e.message},e.status);console.error("API failed",e instanceof Error?e.name:"error");return response({detail:"Internal server error"},500);}
 });
