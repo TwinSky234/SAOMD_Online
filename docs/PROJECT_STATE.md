@@ -1,3 +1,28 @@
+## P4.27 END-TO-END SCHEDULED ART AUTO-DOWNLOAD — DEVICE VERIFIED (2026-10-02 SGT)
+
+Device proof with non-pilot historical banner 20033:
+- candidate: historical-refreshing-wind-20033-v1 / Refreshing Wind Bonds.
+- before proof, 20033 had no schedule and no promoted manifest asset.
+- production source library already contained 20033_scout_top.png from the completed 546-image bulk seed.
+- temporary schedule activation automatically promoted:
+  - path: banner-preview/20033_scout_top.png
+  - size: 333672 bytes
+  - SHA256: edcaae9b6b95216c89e5d2972f23df88479dfdf5e4f78732e5dd76ce3df3c91c
+  - manifest revision: 3
+- P4.26 client then downloaded the image automatically on fresh process/Town readiness.
+- device-side SHA256 matched the backend source exactly:
+  edcaae9b6b95216c89e5d2972f23df88479dfdf5e4f78732e5dd76ce3df3c91c
+- user visually confirmed the correct Refreshing Wind banner artwork renders in the live Scout UI.
+- no APK rebuild or manual image copy was required.
+- no Scout draw was required for this proof.
+
+Conclusion:
+- full chain is DEVICE-VERIFIED:
+  Supabase schedule -> source library lookup -> automatic content_assets promotion -> manifest revision -> P4.26 client download -> correct in-game banner rendering.
+- future recovered banners can now be scheduled from backend/Supabase and receive their artwork automatically, provided the client performs its normal P4.26 content check.
+- temporary 20033 proof schedule was reverted after verification; starts_at/ends_at are null again and schedule status is inactive.
+- locally downloaded/cached 20033 artwork may remain on device, which is harmless and will be reused if scheduled again.
+
 ## P4.27 BULK SOURCE LIBRARY SEED — DEVICE/PRODUCTION COMPLETE (2026-10-02 SGT)
 
 Verified from reports/Scout-Art-BulkSeed-20261002-162418.json and live Supabase:
