@@ -80,12 +80,17 @@ def validate_source(path):
     return raw,infos,data
 
 def patch_lib(lib):
-    out=bytearray(lib)
-    out[ANNOUNCE_OFFSET:ANNOUNCE_OFFSET+4]=ANNOUNCE_NEW
-    out=bytes(out)
-    diffs=[i for i,(a,b) in enumerate(zip(lib,out)) if a!=b]
-    if diffs!=list(range(ANNOUNCE_OFFSET,ANNOUNCE_OFFSET+4)):
-        raise ValueError("Patch changed bytes outside exact 4-byte Announce instruction")
+    expected=bytearray(lib)
+    expected[ANNOUNCE_OFFSET:ANNOUNCE_OFFSET+4]=ANNOUNCE_NEW
+    out=bytes(expected)
+    # Verify semantic patch scope by reconstructing the exact expected binary.
+    # OLD e1 03 00 32 -> NEW e1 03 1f 2a changes only two byte values,
+    # even though the patched ARM64 instruction field is exactly 4 bytes wide.
+    if out[:ANNOUNCE_OFFSET]!=lib[:ANNOUNCE_OFFSET] or \
+       out[ANNOUNCE_OFFSET+4:]!=lib[ANNOUNCE_OFFSET+4:]:
+        raise ValueError("Patch changed bytes outside exact 4-byte Announce instruction field")
+    if out[ANNOUNCE_OFFSET:ANNOUNCE_OFFSET+4]!=ANNOUNCE_NEW:
+        raise ValueError("Announce instruction replacement failed")
     if out[MISSION_OFFSET:MISSION_OFFSET+4]!=MISSION_P431:
         raise ValueError("P4.31 Mission patch changed")
     return out
