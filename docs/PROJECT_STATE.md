@@ -1,3 +1,46 @@
+## P4.31 MISSION-FIRST STATIC RESTORATION — PREPARED (2026-10-02 SGT)
+
+Strategy reset after successful recovery to stable P4.20 ARM64:
+- restore Town capabilities ONE AT A TIME from the exact stable baseline.
+- do not stack runtime Frida Town hooks.
+- first capability: Mission VISIBILITY ONLY.
+- do not alter Shop, Announce, Town promo, Mission click routing, wallet, ownership or save in this milestone.
+
+Exact native finding from original build555 libcocos2dcpp:
+- Mission node is already created.
+- control flow:
+  - feature check returns into RVA 0xFD5374.
+  - result is tested at RVA 0xFD5380:
+    0x36000789 = tbz w9,#0,0xFD5470.
+  - false branch leads to mov w1,wzr then original setVisible(false).
+  - fall-through leads to orr w1,wzr,#1 then original setVisible(true).
+- P4.31 replaces ONLY the 4-byte TBZ instruction at file/RVA 0xFD5380 with:
+  0xD503201F = NOP.
+- original libcocos SHA256:
+  71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952.
+- exact patched libcocos SHA256:
+  32b6fd3f2251ff89b550bf33fea797a224a2200a5809e7f27f7b3ae7ca52a47f.
+- exact P4.20 boot agent remains:
+  f3117b3a4fc4708dbeb43fca2572b72d3f53111d0bbe01936b618b471a157a69.
+
+P4.31 files:
+- tools/build_p431_mission_visibility_static.py
+- tools/m8/Prepare-SAOMD-P4.31-Mission-Visibility.ps1
+- tools/m8/Install-SAOMD-P4.31-Mission-Visibility.ps1
+- tools/m8/Collect-SAOMD-P4.31-Mission-Visibility.ps1
+- tests/test_p431_mission_visibility_static.py
+- .github/workflows/p431-mission-static.yml
+
+First device proof:
+1. launch from fresh process.
+2. wait in Town at least 30 seconds.
+3. Mission should be visible.
+4. Shop should remain hidden/unchanged.
+5. Announce should remain visible.
+6. do NOT tap Mission yet.
+7. no crash/SIGSEGV.
+Only after this passes should Mission click routing be studied/restored as a separate milestone.
+
 ## P4.30 RECOVERY — EXACT P4.20 ARM64 STABLE AGAIN (2026-10-02 SGT)
 
 Device recovery result:
