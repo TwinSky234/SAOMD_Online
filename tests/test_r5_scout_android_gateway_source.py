@@ -40,6 +40,32 @@ class JavaGatewaySourceGuards(unittest.TestCase):
         self.assertNotIn("new URL(operation)",GATEWAY)
         self.assertNotIn("new URL(drawRequest",GATEWAY)
 
+    def test_p426_content_sync_is_hash_verified_allowlisted_and_wallet_independent(self):
+        self.assertIn('CONTENT_BASE =',GATEWAY)
+        self.assertIn('/functions/v1/saomd-content',GATEWAY)
+        self.assertIn('private static final class ContentSyncTask implements Runnable',GATEWAY)
+        self.assertIn('public static boolean startContentSyncFromNative()',GATEWAY)
+        self.assertIn('public static String contentSyncStatusFromNative()',GATEWAY)
+        self.assertIn('startContentSyncFromNative();',GATEWAY)
+        self.assertIn('public static boolean refreshPreviewCacheAsync()',GATEWAY)
+        self.assertIn('banner-preview/[A-Za-z0-9._-]+\\\\.png',GATEWAY)
+        self.assertIn('MessageDigest.getInstance("SHA-256")',GATEWAY)
+        self.assertIn('AtomicFile atomic=new AtomicFile(target);',GATEWAY)
+        self.assertIn('atomic.finishWrite(out);',GATEWAY)
+        self.assertIn('atomic.failWrite(out);',GATEWAY)
+        self.assertIn('CONTENT_SYNC_STARTED_THIS_PROCESS',GATEWAY)
+        self.assertIn('MAX_CONTENT_BYTES = 64L * 1024L * 1024L',GATEWAY)
+        self.assertIn('MAX_CONTENT_FILE_BYTES = 8 * 1024 * 1024',GATEWAY)
+        self.assertIn('getExternalFilesDir(null)',GATEWAY)
+        self.assertIn('new File(external,"banner-preview")',GATEWAY)
+        self.assertNotIn('CONTENT_BASE + "/seed"',GATEWAY)
+        content_start=GATEWAY.index('private static JSONObject fetchContentManifest()')
+        content_end=GATEWAY.index('/**\n     * Dedicated read-only proof worker',content_start)
+        content_block=GATEWAY[content_start:content_end]
+        self.assertNotIn('"Bearer "',content_block)
+        self.assertNotIn('/v1/gacha/draw',content_block)
+        self.assertNotIn('persist(context, state)',content_block)
+
     def test_atomic_exact_idempotency_intent_saved_before_paid_post(self):
         self.assertIn('getNoBackupFilesDir()',GATEWAY)
         self.assertIn('new AtomicFile(',GATEWAY)
