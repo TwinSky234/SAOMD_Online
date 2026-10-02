@@ -9,12 +9,10 @@ class P436StoryMasterContractTests(unittest.TestCase):
         self.assertEqual(c["worldIds"],[1001,1002,1003])
         self.assertEqual(c["questCount"],249)
         self.assertEqual(c["appearanceRowCount"],498)
-        self.assertEqual(c["battleQuestCount"],137)
-        self.assertEqual(c["storyNodeCount"],112)
+        self.assertEqual(c["questLevelRowsValidated"],249)
         self.assertEqual(c["rootQuestId"],1001001)
         self.assertEqual(c["missionUnlockQuestId"],1002001)
         self.assertEqual(c["finalQuestId"],1044004)
-        self.assertEqual(c["finalTag"],"Story 14-4")
         self.assertTrue(c["linearChain"])
         self.assertEqual(c["branchingPredecessors"],0)
         self.assertEqual(c["missingPredecessors"],0)
@@ -24,20 +22,20 @@ class P436StoryMasterContractTests(unittest.TestCase):
         c=build_contract()
         early=c["earlyChain"]
         self.assertEqual(early[0],{
-          "questId":1001001,"tag":"Quest 1-1","type":"Quest",
-          "firstStageId":10010011,"requiredClearedQuest":0
+          "questId":1001001,"firstStageId":10010011,
+          "requiredClearedQuest":0
         })
         self.assertEqual(early[1],{
-          "questId":1002001,"tag":"Quest 2-1","type":"Quest",
-          "firstStageId":10020011,"requiredClearedQuest":1001001
+          "questId":1002001,"firstStageId":10020011,
+          "requiredClearedQuest":1001001
         })
         self.assertEqual(early[2],{
-          "questId":1002002,"tag":"Story 2-2","type":"Story",
-          "firstStageId":10020021,"requiredClearedQuest":1002001
+          "questId":1002002,"firstStageId":10020021,
+          "requiredClearedQuest":1002001
         })
         self.assertEqual(early[3],{
-          "questId":1002003,"tag":"Quest 2-3","type":"Quest",
-          "firstStageId":10020031,"requiredClearedQuest":1002002
+          "questId":1002003,"firstStageId":10020031,
+          "requiredClearedQuest":1002002
         })
 
 if __name__=="__main__":
