@@ -1,3 +1,41 @@
+## CURRENT CHECKPOINT — P4.33 REVIEWONLY PASSED (2026-10-02 SGT)
+
+Current installed device state:
+- P4.26 BASE remains installed and unchanged.
+- P4.32 ARM64 is the current installed Town baseline.
+- P4.31 Mission visibility remains active.
+- P4.32 Announce hide is device-verified:
+  - Mission visible.
+  - Announce hidden.
+  - Shop still hidden.
+  - Town stable.
+- Scout was briefly showing only the default banner because an older draw recovery journal was still pending.
+- native recovery completed with scout-r5-jni-recovery-acknowledged.
+- after fully closing and reopening the app, the scheduled Scout catalogue returned normally.
+- no Scout schedule/backend data was removed.
+
+P4.33 Mission click status:
+- candidate is prepared from exact installed P4.32.
+- corrected exact patched libcocos SHA256:
+  2c4a79131dc1846353c67a4cfa568e1870a11e373499f5c97c52bb9df3b17958
+- ReviewOnly passed on device:
+  - exact installed P4.32 source verified.
+  - exact P4.26 BASE verified.
+  - signed P4.33 Mission-click candidate verified.
+  - only the Mission gate-result capture instruction changes.
+  - original Mission callback and both original gate calls remain intact.
+  - Mission stays visible.
+  - Announce stays hidden.
+  - Shop/Town promo/Scout/wallet/ownership/save unchanged.
+  - ZERO installation/backend/wallet/ownership/save changes during ReviewOnly.
+
+IMPORTANT CURRENT NEXT STEP:
+- P4.33 has NOT been applied yet.
+- do not rerun Prepare unless the prepared candidate is intentionally discarded/rebuilt.
+- next action is the guarded ONE-TIME P4.33 -Apply after explicit authorization.
+- after install: launch SAOMD, wait at Town, tap Mission ONCE, and report exactly what opens.
+- do not test or modify Shop yet.
+
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
 The first P4.33 Prepare attempts failed safely before any installation due to incorrect guard constants, not due to a changed device state.
