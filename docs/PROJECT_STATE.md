@@ -14,6 +14,7 @@ Crash narrowing:
 - do not clear data, uninstall, or mutate backend/save state.
 
 Recovery prepared:
+- PowerShell output-capture bug fixed in `Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1`: stdout/stderr are now read into separate variables before joining, avoiding the invalid `-ErrorAction SilentlyContinue,Get-Content` binding.
 - `tools/build_p4352_recovery_to_p4341.py`
 - `tools/m8/Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1`
 - `tools/m8/Install-SAOMD-P4.35.2-Crash-Recovery.ps1`
