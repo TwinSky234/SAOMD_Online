@@ -49,6 +49,15 @@ export function storyProgressionFromRows(rows,clearedQuestIds=[]){
   if(!questIds.has(id))bad('cleared quest absent from supplied appearance scope');
   cleared.add(id);
  }
+ // A persisted cleared set must itself be reachable from the original
+ // prerequisite graph. A self-prerequisite is a replay/difficulty unlock, not
+ // permission to claim a quest as initially cleared.
+ for(const id of cleared){
+  const own=appearance.filter(x=>x.questId===id);
+  const reachable=own.some(x=>x.requiredClearedQuest===0||
+   (x.requiredClearedQuest!==id&&cleared.has(x.requiredClearedQuest)));
+  if(!reachable)bad('cleared quest violates original prerequisite graph');
+ }
  const unlockedStages=appearance.filter(x=>
   x.requiredClearedQuest===0||cleared.has(x.requiredClearedQuest));
  const unlockedQuestIds=[...new Set(unlockedStages.map(x=>x.questId))].sort((a,b)=>a-b);
