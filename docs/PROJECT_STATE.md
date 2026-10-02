@@ -1,125 +1,102 @@
-## CURRENT CHECKPOINT — P4.34 AUTONOMOUS QUEST/RELEASE PROBE READY (2026-10-03 SGT)
+## CURRENT CHECKPOINT — P4.34 DEVICE EVIDENCE READ / P4.34.1 QUEST-SAVE CONTEXT PROBE READY (2026-10-03 SGT)
 
 Current installed device state:
 - P4.26 BASE remains installed and unchanged.
-- P4.33 ARM64 remains installed on BlueStacks 5595.
-- P4.31 Mission visibility remains active.
-- P4.32 Announce hide remains active.
-- P4.33 Mission click route remains active.
-- Shop remains hidden.
-- Town remains stable.
-- no P4.34 APK has been installed yet.
-- no P4.34 Supabase migration/API route has been deployed.
-- Scout/wallet/ownership/save are outside this milestone and remain unchanged.
-
-P4.33 device proof:
-- tapping Mission reaches the original lock flow.
-- original dialog shown on-device:
-  - `Unlocked with [Unlock_Feature #2] Complete quest 2-1.`
-- Mission must NOT be globally force-unlocked. Genuine quest progress must drive the original release state.
-
-Recovered original story prerequisite graph:
-- source: `quest_appearance.required_cleared_quest`.
-- Quest 1-1: quest 1001001 / first stage 10010011 / requires 0.
-- Quest 2-1: quest 1002001 / first stage 10020011 / requires 1001001.
-- Quest 2-2: quest 1002002 / first stage 10020021 / requires 1002001.
-- Quest 2-3: quest 1002003 / first stage 10020031 / requires 1002002.
-- `quest` independently maps 1002001 to `Quest 2-1` / `To Tolbana`.
-- `tutorial_release.f001` is NOT treated as a quest ID; recovered values overlap chapter/event identifiers.
-
-Mission/release native path identified:
-- Mission release ID: 1.
-- release gate RVA 0xDEFFB4.
-- release presence RVA 0xFC4FC0, using LocalStorage key `releaseId_{0}`.
-- function lock RVA 0xFC50E8, using `function_lock_{0}`.
-- P4.33 preserves both original Mission release-gate calls:
-  - call at 0x1239854 -> return 0x1239858.
-  - call at 0x1239940 -> return 0x1239944.
-- original quest functions identified:
-  - `GameApi::fetchQuestDetail(unsigned int, DifficultyLevel)` RVA 0xDD54E8.
-  - `GameApi::fetchQuestResult(unsigned int)` RVA 0xDD48A4.
-  - `GameApi::fetchClearedQuestKeyList()` RVA 0xDEA8A4.
-
-### Corrected root cause of the failed PC Frida probe
-
-The repeated:
-- `frida.TransportError: connection closed`
-- `Gadget connection did not become stable within the bounded startup window`
-
-was NOT a startup timing problem.
-
-Exact preserved P4.33 lineage evidence:
-- P4.33 builder pins Gadget config SHA256:
-  `130ab9bb72ab62fe821625880ffe2de891da878ccf2aefefe53f9396a2070005`.
-- that exact config payload is:
-  `{"interaction":{"type":"script","path":"libsaomd_boot.js.so","on_change":"ignore"}}`
-- therefore the installed Gadget is autonomous **SCRIPT mode**, not `listen/on_load=wait`.
-- P4.31/P4.32/P4.33 intentionally preserved this config byte-for-byte.
-- attempting `device.get_process('Gadget')` through forwarded port 27042 is therefore the wrong architecture for this installed lineage and explains the repeated closed transport.
-
-The old listen-mode collector has now been retired:
-- `tools/m8/Collect-SAOMD-P4.34-Quest-Progression.ps1` stops immediately with the corrected explanation.
-- do not retry the old `Connect-BridgeProbe.ps1 -QuestProgressProbe` route for P4.33.
-
-No APK/backend/save/wallet/ownership mutation occurred during either failed PC Frida attempt.
-
-### P4.34 autonomous replacement
-
-New source:
-- `client/p434_quest_progress_autoprobe.js`
-- `tools/build_p434_quest_autoprobe_arm64.py`
-- `tests/test_p434_quest_autoprobe.py`
-- `tools/m8/Prepare-SAOMD-P4.34-Quest-Autoprobe.ps1`
-- `tools/m8/Install-SAOMD-P4.34-Quest-Autoprobe.ps1`
-- `tools/m8/Collect-SAOMD-P4.34-Quest-Autoprobe.ps1`
-
-Architecture:
-- exact currently installed P4.33 ARM64 is pulled from 5595.
-- exact P4.33 libcocos SHA256 must remain:
+- P4.34 autonomous read-only probe ARM64 is currently installed on BlueStacks 5595.
+- P4.33 libcocos remains unchanged inside P4.34:
   `2c4a79131dc1846353c67a4cfa568e1870a11e373499f5c97c52bb9df3b17958`.
-- exact P4.20 boot source SHA256 must be:
+- P4.31 Mission visibility, P4.32 Announce hide and P4.33 Mission click route remain present.
+- Gadget remains autonomous script mode.
+- no P4.34 Supabase progression migration/API route has been deployed.
+- P4.34 probe made no backend/save/wallet/ownership/Scout mutation.
+
+P4.33 prerequisite proof remains authoritative:
+- Mission opens the original lock dialog:
+  `Unlocked with [Unlock_Feature #2] Complete quest 2-1.`
+- Mission must NOT be globally force-unlocked.
+- original story availability is derived from `quest_appearance.required_cleared_quest`:
+  - Quest 1-1 = quest 1001001 / first stage 10010011 / requires 0.
+  - Quest 2-1 = quest 1002001 / first stage 10020011 / requires 1001001.
+  - Quest 2-2 = quest 1002002 / first stage 10020021 / requires 1002001.
+  - Quest 2-3 = quest 1002003 / first stage 10020031 / requires 1002002.
+
+### P4.34 actual device capture — decisive result
+
+Uploaded device log:
+- `SAOMD-P4.34-QUEST-AUTOPROBE-20261003-014057.log`
+- 7015 lines of P4.34 tag output.
+
+Observed:
+- autonomous probe reached `probe-ready` on exact build555/P4.33 lineage.
+- the user played the requested quest flow.
+- original `quest/result` path was observed exactly once at 01:42:22.794:
+  - probe field `questResultId=0`;
+  - no prior `quest-detail` event was observed by this probe, so selectedQuestId/difficulty remained unknown.
+- immediately after the result path, release ID 1 remained:
+  - `present=false`;
+  - gate `unlocked=false`.
+- later Town/release checks still reported release ID 1 absent and locked at the release gate.
+- the full capture contains no observed `cleared-quests-fetch`, no `quest-detail`, no `release-presence present=true`, and no `release-gate-return unlocked=true`.
+- `function-lock` for release ID 1 reports false; this is distinct from release presence. The actual blocker is missing release presence / release-gate eligibility, not that auxiliary function-lock flag.
+- the original release-presence driver stays on its offline branch.
+
+Conclusion:
+- P4.34 proves current offline battle/result flow does NOT persist enough original quest-clear/release state to unlock Mission.
+- the missing milestone is the quest-clear/result -> persisted progression/release path, not Mission visibility or click routing.
+- do NOT globally return true from the Mission gate.
+- do NOT deploy the source-only progression API yet.
+- before any write implementation, identify the actual cleared stage/quest context carried by the original quest/save serializer.
+
+### P4.34.1 target — original quest/save context
+
+New static build555 evidence:
+- original `quest/save` API entry: RVA `0xDD4778`.
+- original `quest/result` API entry: RVA `0xDD48A4`.
+- QuestStatus serializer: RVA `0xD6BDC8`.
+- `clear_state` is serialized at RVA `0xD636EC`; decoded value is already in w1 at that point.
+- `last_stage_id` getter returns immediately before RVA `0xD6DD50`; w0 at `0xD6DD50` is the exact value written as `last_stage_id`.
+
+P4.34.1 is a narrower autonomous read-only replacement probe:
+- `client/p4341_quest_save_context_autoprobe.js`
+- `tools/build_p4341_quest_save_context_arm64.py`
+- `tests/test_p4341_quest_save_context.py`
+- `tools/m8/Prepare-SAOMD-P4.34.1-Quest-Save-Context.ps1`
+- `tools/m8/Install-SAOMD-P4.34.1-Quest-Save-Context.ps1`
+- `tools/m8/Collect-SAOMD-P4.34.1-Quest-Save-Context.ps1`
+
+P4.34.1 behavior:
+- strips the installed P4.34 observer block and verifies the remaining boot bytes are exact P4.20 boot:
   `f3117b3a4fc4708dbeb43fca2572b72d3f53111d0bbe01936b618b471a157a69`.
-- only `lib/arm64-v8a/libsaomd_boot.js.so` is extended with the autonomous read-only observer.
-- libcocos, Gadget binary, Gadget script-mode config, AndroidManifest and all other non-signature payloads remain unchanged.
-- probe writes events only to Android tag `SAOMD_P434`.
-- collector uses ADB logcat only; no PC Frida listener/port-forward/Gadget enumeration is used.
-
-Probe observations:
-- quest ID + difficulty entering original quest-detail call.
-- original quest-result fetch invocation.
-- original cleared-quest-list refresh invocation.
-- release ID 1 gate enter/return.
-- release ID 1 presence state.
-- release ID 1 function-lock state.
-- offline release-driver branch selection.
-
-Probe safety:
-- no function replacement.
-- no argument/return edits.
-- no backend call.
-- no native save write.
-- no wallet/ownership/Scout mutation.
+- replaces that observer with P4.34.1; it does not stack a second observer.
+- only `lib/arm64-v8a/libsaomd_boot.js.so` changes.
+- P4.33 libcocos, Gadget binary, script-mode Gadget config, AndroidManifest and all other nonsignature payloads remain unchanged.
+- observes:
+  - `quest-status-serialize-begin`;
+  - `quest-save-clear-state`;
+  - `quest-save-last-stage-id`;
+  - `quest-save-dispatch`;
+  - `quest-result-fetch`;
+  - release ID 1 gate result and presence transitions.
+- no function replacement, argument/return edit, backend call, native save write, wallet change, ownership change or Scout change.
 
 Validation:
-- autonomous P4.34 source/tests/PowerShell parsers/Deno checks PASS in GitHub workflow run 37034630620 at commit `41a6ed0d4871d16f1376a50f07540b2465a5ad6c`.
-- old listen-mode collector retired at commit `22bbbc6c0a276f725ae1809446eb73fdaf314e60`.
+- focused P4.34/P4.34.1 workflow run `37044610977` PASS at commit `8b86d4b2750d708298239d7e5f8a8428f2ad3d7f`.
+- an unrelated full Python workflow exposed a pre-existing P4.33 synthetic-test allocation bug; test-only fix committed as `7a147d259a40f63a8b716b2265c5c78bba3dce50`.
 
-NEXT DEVICE STEPS:
-1. `git pull origin codex/personal-backend`.
-2. run `Prepare-SAOMD-P4.34-Quest-Autoprobe.ps1`.
-3. run `Install-SAOMD-P4.34-Quest-Autoprobe.ps1 -ReviewOnly`.
-4. only after ReviewOnly PASS, run `Install-SAOMD-P4.34-Quest-Autoprobe.ps1 -Apply` and type the exact authorization phrase.
-5. run `Collect-SAOMD-P4.34-Quest-Autoprobe.ps1`.
+NEXT DEVICE STEP:
+1. pull latest `codex/personal-backend`.
+2. run `Prepare-SAOMD-P4.34.1-Quest-Save-Context.ps1`.
+3. run `Install-SAOMD-P4.34.1-Quest-Save-Context.ps1 -ReviewOnly`.
+4. only after ReviewOnly PASS, run `-Apply` and authorize exactly:
+   `INSTALL SAOMD P4.34.1 QUEST SAVE CONTEXT ARM64 ON 5595`.
+5. run `Collect-SAOMD-P4.34.1-Quest-Save-Context.ps1`.
 6. during capture:
-   - Mission once before quest -> close lock popup.
-   - complete Quest 2-1 once.
-   - return Town.
-   - Mission once again.
-7. upload `reports/SAOMD-P4.34-QUEST-AUTOPROBE-*.log`.
-
-Decision from that capture:
-- if Quest 2-1 changes release ID 1 and Mission opens, preserve the original release persistence and restore quest availability around it.
-- if the quest clear occurs but release ID 1 remains locked, trace and restore only the missing quest-clear -> release write/callback; do not globally bypass Mission.
+   - tap Mission once and close the lock dialog.
+   - play Quest 2-1 once through its result/clear screen.
+   - return to Town.
+   - tap Mission once again.
+7. upload `reports/SAOMD-P4.34.1-QUEST-SAVE-CONTEXT-*.log`.
+8. do NOT deploy the progression backend or alter quest/release save state until this log maps the real clear_state + last_stage_id to the original prerequisite graph.
 
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
