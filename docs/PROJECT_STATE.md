@@ -1,37 +1,62 @@
-## CURRENT CHECKPOINT — P4.35.2 RECOVERED / P4.34.1 STABLE AGAIN (2026-10-03 SGT)
+## CURRENT CHECKPOINT — P4.36 REGISTERED STORY PROGRESSION READY TO PACKAGE (2026-10-03 SGT)
 
-P4.35.2 device result:
-- uploaded log: `SAOMD-P4.35.2-QUEST21-MISSION-RELEASE-20261003-035453.log`.
-- all nine byte guards passed: `fingerprint-audit-pass`.
-- no `probe-ready` event was reached.
-- the process then entered a repeated crash/restart loop.
-- therefore the crash is after static fingerprint verification but before P4.35.2 finishes arming.
+Stable device baseline:
+- P4.35.2 was recovered successfully.
+- current installed client is the stable recovered P4.34.1/P4.33 ARM64 lineage with exact P4.26 BASE.
+- Town launches normally again.
+- do NOT reinstall P4.35/P4.35.1/P4.35.2.
 
-Crash narrowing:
-- P4.34.1 had already run the same quest/save/result/release observation hooks stably.
-- between P4.35.2 `fingerprint-audit-pass` and `probe-ready`, the new native operation is the persisted-release read path `storedRelease1()`, which calls the LocalStorage singleton/getBool path.
-- do not keep relaunching P4.35.2.
-- do not clear data, uninstall, or mutate backend/save state.
+P4.36 server/backend is production-ready:
+- production migrations are deployed:
+  - 20261002204603 registered_main_story_progression
+  - 20261002204613 registered_main_story_progression_guards
+  - 20261002213549 story_progression_integrity
+- production saomd-api is ACTIVE at version 28.
+- registered main-story progression is scoped to original SAO/ALO/GGO worlds 1001/1002/1003.
+- event/ranking quests do not count as main-story clears.
+- backend stores first clear/read per player and computes:
+  - clearedQuestIds
+  - unlockedQuestIds
+  - lockedQuestIds
+  - unlockedStageIds
+  - missionUnlocked from cleared Quest 2-1 / quest 1002001.
+- battle clears are bound to original build555 quest/difficulty evidence.
+- Story read completion is a separate clear_kind and advances the same prerequisite graph.
+- idempotent request receipts prevent duplicate network retries from double-applying progress.
 
-Recovery prepared:
-- PowerShell output-capture bug fixed in `Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1`: stdout/stderr are now read into separate variables before joining, avoiding the invalid `-ErrorAction SilentlyContinue,Get-Content` binding.
-- `tools/build_p4352_recovery_to_p4341.py`
-- `tools/m8/Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1`
-- `tools/m8/Install-SAOMD-P4.35.2-Crash-Recovery.ps1`
-- `tests/test_p4352_recovery_to_p4341.py`
-- focused recovery validation workflow run `37057858075` PASS at commit `d68a43fed576c5f545b24b80041e26b3548f11b5`.
-- recovery source must contain exact P4.35.2 agent.
-- recovery strips P4.35.2 back to exact P4.20 boot and restores exact previously-stable P4.34.1 observer.
-- Device recovery confirmation: after applying the guarded recovery, SAOMD launches normally and reaches Town without the P4.35.2 crash loop.
-- only `libsaomd_boot.js.so` changes.
-- P4.26 BASE, P4.33 libcocos, Gadget/config/manifest, backend, wallet, ownership and Scout remain unchanged.
+P4.36 client is source/build complete:
+- `android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java` contains authenticated story sync/clear support.
+- generated isolated DEX:
+  - `generated/p436/classes2.dex`
+  - SHA256 `dbff609b8237101a3a1b4afb92cc54e133464d617f33752d75b4bbf041421eed`
+  - provenance source commit `75434de6d72ec7f21bb1558da8f051b173815634`.
+- `client/p436_registered_story_bridge.js` bridges original build555 story/quest callbacks to the Java gateway.
+- P4.36 does NOT use the failed P4.35 direct LocalStorage Mission-unlock path.
+- P4.36 BASE builder changes only `classes2.dex`.
+- P4.36 ARM64 builder replaces only the P4.34.1 read-only observer with the P4.36 story bridge while preserving exact P4.33 libcocos.
+- wallet/ownership/Scout/roster are out of scope and remain unchanged.
 
-NEXT:
-1. keep the recovered P4.34.1 build installed as the stable baseline.
-2. do NOT replay Quest 2-1 yet.
-3. do NOT reinstall P4.35/P4.35.1/P4.35.2.
-4. redesign the Mission release milestone so startup performs no custom LocalStorage read before `probe-ready`.
-5. preserve the already-proven Quest 2-1 success predicate and validate any new release write in a staged, same-process test before restart-persistence work.
+Device-local signed APK generation:
+- a final signed APK pair cannot be safely prebuilt in GitHub CI because the source must be the exact currently installed recovered P4.34.1 split set on BlueStacks 5595.
+- `Prepare-SAOMD-P4.36-Registered-Story.ps1` pulls that exact installed BASE + ARM64, verifies hashes/signer, builds and signs:
+  - `prepared/p436/p436-base.apk`
+  - `prepared/p436/p436-arm64.apk`
+  - `prepared/p436/P4.36-CANDIDATE.json`
+- `Package-SAOMD-P4.36-Test-Bundle.ps1` verifies those candidate hashes and packages the signed APK pair plus guarded install/collector scripts into:
+  - `prepared/p436/SAOMD-P4.36-REGISTERED-STORY-TEST-BUNDLE.zip`.
+- actual APK binaries are intentionally not committed from CI because CI does not possess the user's exact installed proprietary source splits.
+
+Validation:
+- P4.36 registered story workflow has passed repeatedly through API v28/database-integrity guards.
+- preparation PASS-output quoting was corrected at `bf2729d3073b49a2176a1123cbaf7df7b0f3be7c`.
+- signed test-bundle packager added at `7bd86e461419f4c488f01834c92b340078486dd7c`.
+- packager parser/contract validation added at `e1a9108a2178b7522a71d087f6872c947a175a1f`.
+
+Next packaging step (NOT installation):
+1. pull `codex/personal-backend`.
+2. run `Prepare-SAOMD-P4.36-Registered-Story.ps1`; this only generates/reviews signed APK candidates locally and does not install.
+3. optionally run `Package-SAOMD-P4.36-Test-Bundle.ps1` to produce one local ZIP containing the two signed split APKs + manifest/install/collector.
+4. do not Apply until the generated manifest/hash output has been reviewed.
 
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
