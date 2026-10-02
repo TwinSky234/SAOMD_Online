@@ -1,46 +1,79 @@
-## CURRENT CHECKPOINT — P4.35 DEVICE REJECTED BY TYPOED GUARD / P4.35.1 REPAIR READY (2026-10-03 SGT)
+## CURRENT CHECKPOINT — P4.35.1 DEVICE REJECTED BY SECOND GUARD TYPO / P4.35.2 READY (2026-10-03 SGT)
 
-P4.35 device result:
-- uploaded log: `SAOMD-P4.35-QUEST21-MISSION-RELEASE-20261003-032502.log`.
-- Mission remained locked because the P4.35 agent never installed its hooks.
-- log shows `fingerprint-rejected` twice at RVA `0xDD48A4`.
+P4.35.1 device result:
+- uploaded log: `SAOMD-P4.35.1-QUEST21-MISSION-RELEASE-20261003-033351.log`.
+- P4.35.1 again failed closed before installing any hooks.
+- rejection is at RVA `0xFC4FC0`.
 - exact mismatch:
-  - P4.35 expected: `f657bda9f44f01a9f44f02a9fd830091`
-  - actual installed build555 bytes: `f657bda9f44f01a9fd7b02a9fd830091`
-- this is a source guard typo in P4.35; it is NOT evidence that the Quest 2-1 success predicate or release-write logic failed.
-- because rejection happens during startup verification, P4.35 performed no hooks, no release write and no game-state mutation.
+  - P4.35.1 expected: `f657bda9f44f01a9f44f02a9fd830091`
+  - actual build555 bytes: `f657bda9f44f01a9fd7b02a9fd830091`
+- therefore P4.35.1 performed no Quest 2-1 release write and Mission correctly stayed locked.
+- this does NOT invalidate the previously proven same-difficulty Quest 2-1 success predicate.
 
-P4.35.1 repair:
-- `client/p4351_quest21_mission_release.js`
-- `tools/build_p4351_quest21_mission_release_repair.py`
-- `tests/test_p4351_quest21_mission_release_repair.py`
-- `tools/m8/Prepare-SAOMD-P4.35.1-Quest21-Mission-Release.ps1`
-- `tools/m8/Install-SAOMD-P4.35.1-Quest21-Mission-Release.ps1`
-- `tools/m8/Collect-SAOMD-P4.35.1-Quest21-Mission-Release.ps1`
+Audit before P4.35.2:
+- all P4.35/P4.35.1 guarded function-entry bytes were cross-checked against the known build555 libcocos image.
+- exact audited entries:
+  - 0xD6BDC8 = `fc6fbaa9fa6701a9f85f02a9f65703a9`
+  - 0xD636EC = `dab32a94e803583968000036e00b43f9`
+  - 0xD6DD50 = `e103002ae00316aa508a2a94e8035439`
+  - 0xDD4778 = `f44fbea9fd7b01a9fd430091ff8301d1`
+  - 0xDD48A4 = `f657bda9f44f01a9fd7b02a9fd830091`
+  - 0xDEFFB4 = `f44fbea9fd7b01a9fd430091f303012a`
+  - 0xFC4E0C = `f85fbca9f65701a9f44f02a9fd7b03a9`
+  - 0xFC4FC0 = `f657bda9f44f01a9fd7b02a9fd830091`
+  - 0x180F85C = `f44fbea9fd7b01a9fd430091f37200b0`
+- P4.35.2 tests additionally compare every overlapping quest/release guard against the already device-proven P4.34.1 guard set, so another f44/fd7 transcription mismatch is caught in CI.
 
-Repair behavior:
-- source must be the exact installed rejected P4.35 lineage.
-- strips the exact P4.35 block back to exact P4.20 boot.
-- appends corrected P4.35.1 agent.
+Native release implementation audit:
+- 0xFC4E0C:
+  - calls LocalStorage singleton 0x180F85C.
+  - uses vtable +0x30 setter with generated key `releaseId_{N}`.
+  - writes boolean true.
+  - when its second argument is true, calls LocalStorage vtable +0x60 flush.
+- 0xFC4FC0:
+  - is the release-presence checker.
+  - in offline/DummyDriver mode, release IDs 1..19 can return from hard-coded mask 0x2F5E before persisted LocalStorage is consulted.
+  - release ID 1's fallback bit is false.
+  - otherwise it calls LocalStorage vtable slot 0 with key `releaseId_{N}` and default false.
+- this confirms P4.35.2's direct persisted-key read uses the same LocalStorage getter convention as original build555.
+
+P4.35.2 files:
+- `client/p4352_quest21_mission_release.js`
+- `tools/build_p4352_quest21_mission_release_repair.py`
+- `tests/test_p4352_quest21_mission_release_repair.py`
+- `tools/m8/Prepare-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`
+- `tools/m8/Install-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`
+- `tools/m8/Collect-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`
+
+P4.35.2 behavior:
+- source must be exact installed rejected P4.35.1.
+- strips exact P4.35.1 block back to exact P4.20 boot.
+- appends corrected P4.35.2 agent only.
 - only `libsaomd_boot.js.so` changes.
-- P4.33 libcocos, P4.26 BASE, Gadget binary/config, AndroidManifest and all other payloads remain unchanged.
-- corrected guard at 0xDD48A4 is exactly:
-  `f657bda9f44f01a9fd7b02a9fd830091`.
-- Quest 2-1 success predicate and release-ID-1 behavior are otherwise unchanged from P4.35.
+- P4.33 libcocos / P4.26 BASE / Gadget / config / manifest / other splits remain unchanged.
+- keeps proven Quest 2-1 predicate:
+  - stage 100200101 or 100200102.
+  - quest/save seen.
+  - post-save clear_state=1.
+  - quest/result within 30 seconds.
+- only then persists original release ID 1.
+- offline release-presence adaptation is still release-ID-1-only and only when persisted `releaseId_1` is true.
+- verification now reports a complete fingerprint audit instead of failing silently on the first typo.
 
 Validation:
-- focused P4.34/P4.35/P4.35.1 workflow run `37054641599` PASS at commit `4806b20a5ed2630c5044971baf22964786468199`.
+- focused P4.34/P4.35/P4.35.1/P4.35.2 workflow run `37055780085` PASS at commit `2d0500b01ae5994c49dcc11f8ca1828d5473b4b7`.
 
 NEXT DEVICE STEP:
 1. pull latest `codex/personal-backend`.
-2. run `Prepare-SAOMD-P4.35.1-Quest21-Mission-Release.ps1`.
-3. run `Install-SAOMD-P4.35.1-Quest21-Mission-Release.ps1 -ReviewOnly`.
-4. only after ReviewOnly PASS, fully close SAOMD and run `-Apply`.
+2. run `Prepare-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`.
+3. run `Install-SAOMD-P4.35.2-Quest21-Mission-Release.ps1 -ReviewOnly`.
+4. only after ReviewOnly PASS, completely close SAOMD and run `-Apply`.
 5. authorize exactly:
-   `INSTALL SAOMD P4.35.1 QUEST21 MISSION RELEASE ARM64 ON 5595`.
-6. run `Collect-SAOMD-P4.35.1-Quest21-Mission-Release.ps1`.
-7. test Quest 2-1 difficulty 2 genuine clear, then Mission, then restart persistence.
-8. upload `reports/SAOMD-P4.35.1-QUEST21-MISSION-RELEASE-*.log`.
+   `INSTALL SAOMD P4.35.2 QUEST21 MISSION RELEASE ARM64 ON 5595`.
+6. run `Collect-SAOMD-P4.35.2-Quest21-Mission-Release.ps1`.
+7. genuine-clear Quest 2-1 difficulty 2, return Town, test Mission.
+8. if Mission opens, fully restart and test Mission again for persisted release proof.
+9. upload `reports/SAOMD-P4.35.2-QUEST21-MISSION-RELEASE-*.log`.
 
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
