@@ -96,6 +96,43 @@ Decision after that single capture:
 - if the real Quest 2-1 clear changes release ID 1 and Mission opens, preserve that original persistence route and restore quest availability around it.
 - if the clear occurs but release ID 1 remains locked, trace the missing clear -> release write/callback next; do NOT bypass the gate globally.
 
+### P4.34 Gadget attach failure + helper fix (2026-10-03 SGT)
+
+Observed user-side failure:
+- `frida.TransportError: connection closed` from `device.get_process('Gadget')`.
+- failure occurred before script attach and before any P4.34 runtime evidence was collected.
+- no P4.34 APK/backend/save/wallet/ownership mutation occurred.
+
+Root cause in the new quest collector path:
+- Frida Gadget is configured as `interaction.type=listen` with `on_load=wait`.
+- the P4.34 quest mode did not force-stop an already-running SAOMD process before asking for the new attach.
+- an already-resumed process no longer has the one-shot startup wait listener available, so the forwarded Frida connection can close during process enumeration.
+
+Fix committed:
+- `tools/Connect-BridgeProbe.ps1` now treats `-QuestProgressProbe` as a fresh-Gadget mode:
+  - force-stops SAOMD first.
+  - verifies the old process is gone.
+  - asks the user to launch SAOMD again.
+  - verifies a fresh PID exists.
+  - waits a bounded 1.2 s for Gadget to bind before Python attaches.
+- `tools/capture_client.py` now gives an explicit diagnostic for stale/closed Gadget attachment.
+- PowerShell parser validation added to the P4.34 workflow.
+- repaired helper commit: `4fc9a0221e5e21d4080ea790b2e71dd8e46827a3`.
+- latest P4.34 workflow at that commit: PASS.
+
+Retry command remains:
+```powershell
+cd "C:\Users\chio1\OneDrive\Desktop\SAO-REPO\SAOMD_Online"
+git pull origin codex/personal-backend
+powershell -ExecutionPolicy Bypass -File .\tools\m8\Collect-SAOMD-P4.34-Quest-Progression.ps1
+```
+
+Important retry behavior:
+- do not manually keep SAOMD running before starting the collector.
+- the updated collector/helper will force-stop it safely and then tell the user exactly when to launch it.
+- after the prompt `Launch SAOMD NOW`, launch SAOMD and wait at its startup screen; only then press Enter in PowerShell.
+- then perform the same one-time Mission -> Quest 2-1 clear -> Mission sequence and upload the generated JSONL.
+
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
 The first P4.33 Prepare attempts failed safely before any installation due to incorrect guard constants, not due to a changed device state.
