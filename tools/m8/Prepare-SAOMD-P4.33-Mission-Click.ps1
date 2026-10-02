@@ -40,7 +40,9 @@ function RunNative([string]$Exe,[string[]]$NativeArgs,[string]$Label){
   $id=[guid]::NewGuid().ToString('N');$o=Join-Path $env:TEMP ($id+'-o.txt');$e=Join-Path $env:TEMP ($id+'-e.txt')
   try{
     $p=Start-Process -FilePath $Exe -ArgumentList $NativeArgs -Wait -PassThru -NoNewWindow -RedirectStandardOutput $o -RedirectStandardError $e
-    $out=((@(Get-Content $o -Raw -ErrorAction SilentlyContinue,Get-Content $e -Raw -ErrorAction SilentlyContinue)|Where-Object{$_}) -join [Environment]::NewLine).Trim()
+    $stdoutText=Get-Content -LiteralPath $o -Raw -ErrorAction SilentlyContinue
+    $stderrText=Get-Content -LiteralPath $e -Raw -ErrorAction SilentlyContinue
+    $out=((@($stdoutText,$stderrText)|Where-Object{$_}) -join [Environment]::NewLine).Trim()
     Guard ($p.ExitCode -eq 0) ($Label+' failed: '+$out);$out
   }finally{Remove-Item $o,$e -Force -ErrorAction SilentlyContinue}
 }
