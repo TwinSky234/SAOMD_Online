@@ -1,3 +1,20 @@
+## P4.32 ANNOUNCE HIDE — DEVICE VERIFIED (2026-10-02 SGT)
+
+Device screenshot confirms:
+- Mission button is visible in Town.
+- Announce button is hidden.
+- Shop remains hidden.
+- Town remains stable after launch.
+- P4.31 Mission visibility is preserved.
+- P4.32 changed only the Announce visibility argument; Scout/promo/Mission click routing were not modified.
+
+Milestone result: PASS.
+
+Next one-by-one milestone:
+- Mission click/open behavior only.
+- Do not combine with Shop visibility, Shop routing, Town promo, or Announce relocation.
+- Prefer exact original static/data-path restoration over runtime Frida Town hooks.
+
 ## P4.32 ANNOUNCE-HIDE STATIC PATCH — PREPARED (2026-10-02 SGT)
 
 Input evidence:
