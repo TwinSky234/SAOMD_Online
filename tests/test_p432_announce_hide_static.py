@@ -23,7 +23,9 @@ class P432AnnounceHideTests(unittest.TestCase):
         self.assertEqual(patched[m.ANNOUNCE_OFFSET:m.ANNOUNCE_OFFSET+4],m.ANNOUNCE_NEW)
         self.assertEqual(patched[m.MISSION_OFFSET:m.MISSION_OFFSET+4],m.MISSION_P431)
         diffs=[i for i,(a,b) in enumerate(zip(original,patched)) if a!=b]
-        self.assertEqual(diffs,list(range(m.ANNOUNCE_OFFSET,m.ANNOUNCE_OFFSET+4)))
+        self.assertEqual(diffs,[m.ANNOUNCE_OFFSET+2,m.ANNOUNCE_OFFSET+3])
+        self.assertEqual(patched[:m.ANNOUNCE_OFFSET],bytes(original[:m.ANNOUNCE_OFFSET]))
+        self.assertEqual(patched[m.ANNOUNCE_OFFSET+4:],bytes(original[m.ANNOUNCE_OFFSET+4:]))
 
     def test_scope_is_announce_only(self):
         src=(Path(__file__).resolve().parents[1]/"tools"/"build_p432_announce_hide_static.py").read_text(encoding="utf-8")
