@@ -6,6 +6,8 @@ import {
  firstUnlockAppearance
 } from './story_progression.mjs';
 
+const battle=id=>({id,world_id:1001,type:'Quest',allowed_difficulties:[1,2]});
+
 const rows=[
  {quest_id:1001001,stage_id:10010011,required_cleared_quest:0},
  {quest_id:1001001,stage_id:10010012,required_cleared_quest:1001001},
@@ -62,7 +64,7 @@ test('battle clear requires native stage and original Quest type',()=>{
  const req={quest_id:1002001,native_stage_id:100200102,clear_kind:'battle',
   request_key:'story_QRSTUVWXYZabcdefghij'};
  const result=validateMainStoryClear(rows,[1001001],
-  {id:1002001,world_id:1001,type:'Quest'},req);
+  battle(1002001),req);
  assert.equal(result.canonicalStageId,10020011);
  assert.equal(result.request.nativeStageId,100200102);
  assert.throws(()=>validateStoryClearRequest({
@@ -70,13 +72,27 @@ test('battle clear requires native stage and original Quest type',()=>{
  }),/battle clear requires native stage/);
 });
 
+test('battle runtime difficulty must exist in original quest_level',()=>{
+ const good={quest_id:1002001,native_stage_id:100200102,clear_kind:'battle',
+  request_key:'story_validDifficulty123456'};
+ assert.doesNotThrow(()=>validateMainStoryClear(rows,[1001001],
+  battle(1002001),good));
+ assert.throws(()=>validateMainStoryClear(rows,[1001001],
+  battle(1002001),
+  {...good,native_stage_id:100200103,request_key:'story_badDifficulty1234567'}),
+  /difficulty is not in original quest_level/);
+ assert.throws(()=>validateMainStoryClear(rows,[1001001],
+  {id:1002001,world_id:1001,type:'Quest'},good),
+  /original battle difficulties missing/);
+});
+
 test('battle native stage must belong to the same quest id',()=>{
  const good={quest_id:1002001,native_stage_id:100200102,clear_kind:'battle',
   request_key:'story_stageBelongsQuest123'};
  assert.doesNotThrow(()=>validateMainStoryClear(rows,[1001001],
-  {id:1002001,world_id:1001,type:'Quest'},good));
+  battle(1002001),good));
  assert.throws(()=>validateMainStoryClear(rows,[1001001],
-  {id:1002001,world_id:1001,type:'Quest'},
+  battle(1002001),
   {...good,native_stage_id:100200202,request_key:'story_stageMismatchQuest12'}),
   /native battle stage does not belong/);
 });
@@ -85,7 +101,7 @@ test('cannot clear locked later story node',()=>{
  const req={quest_id:1002003,native_stage_id:100200302,clear_kind:'battle',
   request_key:'story_1234567890abcdefghij'};
  assert.throws(()=>validateMainStoryClear(rows,[1001001],
-  {id:1002003,world_id:1001,type:'Quest'},req),/still locked/);
+  battle(1002003),req),/still locked/);
 });
 
 test('SAO -> ALO -> GGO cross-world prerequisites remain one chain',()=>{
@@ -99,7 +115,7 @@ test('event-world quest master is rejected even if id exists in supplied rows',(
  const req={quest_id:1002001,native_stage_id:100200102,clear_kind:'battle',
   request_key:'story_eventWorldReject12345'};
  assert.throws(()=>validateMainStoryClear(rows,[1001001],
-  {id:1002001,world_id:9001,type:'Quest'},req),/not in registered main story/);
+  {...battle(1002001),world_id:9001},req),/not in registered main story/);
 });
 
 test('first appearance rejects ambiguous non-self roots',()=>{
