@@ -15,8 +15,16 @@ globalThis.SAOMDP429TownProbe=(()=>{
   shopReturn:0x12397e0,
   missionVisibilityReturn:0x1239858,
   missionFollowupReturn:0x1239944,
-  bannerWidgetInit:0xfd355c
+  bannerWidgetInit:0xfd355c,
+  nodeLookup:0xfb0a40
  });
+ const NODE_RETURNS=Object.freeze(new Map([
+  [0xfd36a8,'announce-base'],
+  [0xfd3724,'mission-base'],
+  [0xfd383c,'diamond-shop-base'],
+  [0xfd3960,'banner-base-quest-selection'],
+  [0xfd39b0,'banner-base-town']
+ ]));
  const PINS=Object.freeze([
   [0xdeffb4,0xa9be4ff4],[0xdeffb8,0xa9017bfd],
   [0x12397d4,0x97ee528f],[0x12397d8,0x32000fe1],
@@ -27,11 +35,14 @@ globalThis.SAOMDP429TownProbe=(()=>{
   [0x1239940,0x97eed99d],[0x1239944,0x360002e0],
   [0xfd355c,0x6db82beb],[0xfd3560,0x6d0123e9],
   [0xfd3598,0x941f6a8e],[0xfd359c,0x36002780],
-  [0xfd3a8c,0x2a1f03e0],[0xfd4230,0x320003e0]
+  [0xfd3a8c,0x2a1f03e0],[0xfd4230,0x320003e0],
+  [0xfb0a40,0xa9bd57f6],[0xfb0a44,0xa9014ff4]
  ]);
  let armed=false,failed=false,timer=null,ticks=0;
  const listeners=[];
  const counts=new Map();
+ const townNodes=new Map();
+ const visibilityHooks=new Map();
  function log(event,fields={}){
   const safe={event,build:555,readOnly:true};
   for(const k of ['featureId','result','returnRva','hit']){
@@ -62,6 +73,34 @@ globalThis.SAOMDP429TownProbe=(()=>{
   for(const [rva,word] of PINS)
    if(mod.base.add(rva).readU32()!==word)
     throw Error('exact P4.29 native code pin mismatch at 0x'+rva.toString(16));
+ }
+ function armVisibilityFor(mod,node,key){
+  try{
+   if(!node||node.isNull())return;
+   townNodes.set(node.toString(),key);
+   const vtable=node.readPointer();
+   if(vtable.isNull())return;
+   const method=vtable.add(0x160).readPointer();
+   if(method.isNull())return;
+   const methodRva=rvaOf(mod,method);
+   if(methodRva<0)return;
+   limited('resolve-'+key,'town-'+key+'-node-resolved',{returnRva:methodRva});
+   const hookKey=method.toString();
+   if(visibilityHooks.has(hookKey))return;
+   const listener=Interceptor.attach(method,{
+    onEnter(args){
+     const nodeKey=townNodes.get(args[0].toString());
+     if(!nodeKey)return;
+     const visible=args[1].toInt32()&1;
+     limited('visible-'+nodeKey,'town-'+nodeKey+'-visibility',
+      {result:visible,returnRva:rvaOf(mod,this.returnAddress)});
+    }
+   });
+   visibilityHooks.set(hookKey,listener);
+   listeners.push(listener);
+  }catch(_){
+   limited('visibility-hook-failed-'+key,'town-'+key+'-visibility-hook-failed');
+  }
  }
  function arm(){
   if(armed||failed)return armed;
@@ -95,6 +134,17 @@ globalThis.SAOMDP429TownProbe=(()=>{
     }
    });
    listeners.push(gate);
+   const lookup=Interceptor.attach(mod.base.add(RVAS.nodeLookup),{
+    onEnter(){
+     const returnRva=rvaOf(mod,this.returnAddress);
+     this.p429NodeKey=NODE_RETURNS.get(returnRva)||null;
+    },
+    onLeave(retval){
+     if(!this.p429NodeKey||retval.isNull())return;
+     armVisibilityFor(mod,retval,this.p429NodeKey);
+    }
+   });
+   listeners.push(lookup);
    const banner=Interceptor.attach(mod.base.add(RVAS.bannerWidgetInit),{
     onEnter(){
      const returnRva=rvaOf(mod,this.returnAddress);
@@ -137,10 +187,12 @@ globalThis.SAOMDP429TownProbe=(()=>{
   for(const listener of listeners.splice(0)){
    try{listener.detach();}catch(_){}
   }
+  visibilityHooks.clear();townNodes.clear();
   armed=false;
  }
  return Object.freeze({start,arm,dispose,status:()=>Object.freeze({
-  armed,failed,readOnly:true,ticks,listeners:listeners.length
+  armed,failed,readOnly:true,ticks,listeners:listeners.length,
+  townNodes:townNodes.size,visibilityMethods:visibilityHooks.size
  })});
 })();
 try{globalThis.SAOMDP429TownProbe.start();}catch(_){}
