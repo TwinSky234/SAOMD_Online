@@ -115,7 +115,7 @@ try{
     changedInstalledMembers=@('base','split_config.arm64_v8a')
     inheritedOtherSplits=7
     backendSchemaDeployed=$true
-    backendApiVersion=25
+    backendApiVersion=26
     directLocalStorage=$false
     walletModified=$false;ownershipModified=$false;scoutModified=$false;rosterModified=$false
   }|ConvertTo-Json -Depth 6|Set-Content $Manifest -Encoding UTF8
