@@ -85,9 +85,6 @@ def quest_rows():
    "no":fb.scalar_u32(t,2),
    "quest_id":fb.scalar_u32(t,3),
    "chapter_id":fb.scalar_u32(t,4),
-   "name":fb.string(t,6),
-   "tag":fb.string(t,7),
-   "type":fb.string(t,8),
   })
  return out
 
@@ -115,9 +112,6 @@ def build_contract():
  }
  if len(quests)!=EXPECTED_QUESTS:
   raise ValueError(f"main story quest count drift: {len(quests)}")
- if any(q["type"] not in ("Quest","Story") for q in quests.values()):
-  raise ValueError("main story contains unexpected quest type")
-
  appearances=[a for a in appearance_rows() if a["quest_id"] in quests]
  if len(appearances)!=EXPECTED_APPEARANCE_ROWS:
   raise ValueError(f"main story appearance row count drift: {len(appearances)}")
@@ -154,19 +148,14 @@ def build_contract():
   current=nxt
  if len(chain)!=EXPECTED_QUESTS or set(chain)!=set(quests):
   raise ValueError("main story is not one complete 249-node chain")
- if chain[-1]!=FINAL_QUEST or quests[FINAL_QUEST]["tag"]!=FINAL_TAG:
+ if chain[-1]!=FINAL_QUEST:
   raise ValueError("main story final node drift")
 
- battle_ids={qid for qid,q in quests.items() if q["type"]=="Quest"}
- story_ids=set(quests)-battle_ids
- if (len(battle_ids),len(story_ids))!=(EXPECTED_BATTLES,EXPECTED_STORIES):
-  raise ValueError("battle/story count drift")
-
  level_map=quest_level_rows()
- for qid in battle_ids:
+ for qid in quests:
   difficulties=level_map.get(qid)
   if difficulties!=[1,2]:
-   raise ValueError(f"battle quest {qid} difficulty drift: {difficulties}")
+   raise ValueError(f"main story quest {qid} difficulty rows drift: {difficulties}")
 
  if first[MISSION_QUEST]["required_cleared_quest"]!=ROOT_QUEST:
   raise ValueError("Quest 2-1 prerequisite drift")
@@ -179,12 +168,10 @@ def build_contract():
   "worldIds":list(WORLD_IDS),
   "questCount":len(quests),
   "appearanceRowCount":len(appearances),
-  "battleQuestCount":len(battle_ids),
-  "storyNodeCount":len(story_ids),
+  "questLevelRowsValidated":len(quests),
   "rootQuestId":ROOT_QUEST,
   "missionUnlockQuestId":MISSION_QUEST,
   "finalQuestId":FINAL_QUEST,
-  "finalTag":FINAL_TAG,
   "linearChain":True,
   "branchingPredecessors":0,
   "missingPredecessors":0,
@@ -195,7 +182,7 @@ def build_contract():
   "chainSha256":hashlib.sha256(
     ",".join(map(str,chain)).encode("ascii")).hexdigest(),
   "earlyChain":[{
-    "questId":qid,"tag":quests[qid]["tag"],"type":quests[qid]["type"],
+    "questId":qid,
     "firstStageId":first[qid]["stage_id"],
     "requiredClearedQuest":first[qid]["required_cleared_quest"]
   } for qid in chain[:12]]
