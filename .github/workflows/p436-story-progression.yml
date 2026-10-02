@@ -7,6 +7,9 @@ on:
       - 'android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java'
       - 'client/p436_registered_story_bridge.js'
       - 'tools/build_p436_story_base.py'
+      - 'tools/p436_story_master_contract.py'
+      - 'tests/test_p436_story_master_contract.py'
+      - 'tools/r5_m8_gateway_dex_contract.py'
       - 'tools/build_p436_story_bridge_arm64.py'
       - 'tests/test_p436_registered_story_bridge.test.mjs'
       - 'tests/test_p436_story_builders.py'
@@ -54,6 +57,8 @@ jobs:
           python -m py_compile tools/build_p436_story_base.py tools/build_p436_story_bridge_arm64.py
           python -m unittest tests.test_p436_story_builders -v
           python -m unittest tests.test_p436_story_gateway_source -v
+          python -m unittest tests.test_p436_story_master_contract -v
+          python tools/p436_story_master_contract.py
 
       - name: Parse final PowerShell handoff
         shell: pwsh
