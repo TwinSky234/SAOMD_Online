@@ -70,7 +70,23 @@ def main():
     else:
         device = frida.get_usb_device(timeout=10)
     target = 'Gadget' if args.gadget else PACKAGE
-    pid = device.spawn([PACKAGE]) if args.spawn else device.get_process(target).pid
+    try:
+        pid = device.spawn([PACKAGE]) if args.spawn else device.get_process(target).pid
+    except frida.TransportError as error:
+        if args.gadget:
+            raise RuntimeError(
+                'Gadget connection closed before process enumeration. '
+                'Start from a freshly force-stopped SAOMD process and wait for '
+                'the on_load=wait Gadget listener before attaching.'
+            ) from error
+        raise
+    except frida.ProcessNotFoundError as error:
+        if args.gadget:
+            raise RuntimeError(
+                'Gadget process was not found. Launch SAOMD after the helper '
+                'force-stops it, then attach while startup is waiting.'
+            ) from error
+        raise
     session = None
     done = threading.Event()
     detach_reason = []
