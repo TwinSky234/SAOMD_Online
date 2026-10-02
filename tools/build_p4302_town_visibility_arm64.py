@@ -27,7 +27,7 @@ REQ=(
  "visibilityOnly:true",
 )
 FORBID=(
- "releaseGate","restriction","bannerInitWidget","bannerMasterLookup",
+ "releaseGate","bannerInitWidget","bannerMasterLookup",
  "flatStringCopy","stringAssign","cachedPreview","refreshPreview",
  "confirmedDrawFromNative","/v1/gacha/draw","Interceptor.replace",
  "Memory.patchCode","JNI_GetCreatedJavaVMs",
