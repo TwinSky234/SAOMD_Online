@@ -199,7 +199,7 @@ Deno.serve(async req=>{
      from saomd.town_hub_config where id=1`;
    if(cfg.length!==1)fail(409,"Town hub configuration unavailable");
    const promos=await sql`select b.id,b.name,b.historical_source_id,
-       p.image_file,p.action_kind,
+       p.master_banner_id,p.image_file,p.action_kind,
        extract(epoch from b.starts_at)::double precision as starts_at_epoch,
        extract(epoch from b.ends_at)::double precision as ends_at_epoch,
        s.manifest_path,s.manifest_revision
@@ -224,6 +224,7 @@ Deno.serve(async req=>{
      promos:promos.map((p:any)=>({
        kind:String(p.action_kind),banner_id:String(p.id),title:String(p.name),
        source_target_id:Number(p.historical_source_id),
+       master_banner_id:Number(p.master_banner_id),
        image_file:String(p.image_file),cache_path:String(p.manifest_path),
        manifest_revision:Number(p.manifest_revision),
        starts_at:Number(p.starts_at_epoch),ends_at:Number(p.ends_at_epoch)
@@ -269,8 +270,27 @@ Deno.serve(async req=>{
    const pilotEnabled=baseCatalog.drawsEnabled===true&&
      rollout.length===1&&rollout[0].enabled===true;
    const pilotMaxCount=pilotEnabled?Number(rollout[0].max_count):0;
+   const promoRows=await sql`select s.banner_id,s.source_target_id,s.manifest_path,
+       s.manifest_revision,p.master_banner_id,p.image_file,p.action_kind
+     from saomd.town_promo_status s
+     join saomd.town_promo_catalog p on p.source_target_id=s.source_target_id
+     join saomd.content_assets a on a.path=s.manifest_path
+     where s.status='ready' and a.active and a.data is not null`;
+   const promoByBanner=new Map(promoRows.map((row:any)=>[String(row.banner_id),row]));
    return response({...baseCatalog,drawsEnabled:pilotEnabled,pilotMaxCount,
-     banners:baseCatalog.banners.map(entry=>({...entry,drawsEnabled:pilotEnabled}))});
+     banners:baseCatalog.banners.map(entry=>{
+       const sourceId=entry.scheduledSourceBannerId??null;
+       const promo=sourceId?promoByBanner.get(String(sourceId)):null;
+       return {...entry,drawsEnabled:pilotEnabled,
+         townPromo:promo?{
+           masterBannerId:Number(promo.master_banner_id),
+           sourceTargetId:Number(promo.source_target_id),
+           imageFile:String(promo.image_file),
+           cachePath:String(promo.manifest_path),
+           manifestRevision:Number(promo.manifest_revision),
+           actionKind:String(promo.action_kind)
+         }:null};
+     })});
   }
   if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) order by id`);
   if(method==="GET"&&path==="/v1/historical-banners"){
