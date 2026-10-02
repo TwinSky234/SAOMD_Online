@@ -90,6 +90,7 @@ public final class SaomdStandaloneScoutGateway {
         "https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api";
     private static final int MAX_STORY_BYTES = 256 * 1024;
     private static final Object STORY_LOCK = new Object();
+    private static final Object STORY_CACHE_MONITOR = new Object();
     private static final AtomicBoolean STORY_SYNC_IN_PROGRESS =
         new AtomicBoolean(false);
     private static volatile String STORY_CACHE;
@@ -405,6 +406,9 @@ public final class SaomdStandaloneScoutGateway {
                 // request key and retry only that same completion later.
             } finally {
                 STORY_SYNC_IN_PROGRESS.set(false);
+                synchronized(STORY_CACHE_MONITOR) {
+                    STORY_CACHE_MONITOR.notifyAll();
+                }
                 if(retryPending) retryPendingStoryClearFromNative();
             }
         }
@@ -878,6 +882,28 @@ public final class SaomdStandaloneScoutGateway {
         } catch(Exception e) {
             return false;
         }
+    }
+
+    public static String awaitStoryProgressFromNative(int timeoutMs)
+            throws Exception {
+        if(timeoutMs<0 || timeoutMs>1500)
+            throw new IllegalArgumentException("Story cache wait outside bounded limit");
+        JSONObject value=readStoryCache(processApp());
+        if(value!=null || timeoutMs==0)
+            return value==null?"{\"cached\":false}":
+                new JSONObject().put("cached",true).put("progress",value).toString();
+        long deadline=System.currentTimeMillis()+timeoutMs;
+        synchronized(STORY_CACHE_MONITOR) {
+            while(STORY_SYNC_IN_PROGRESS.get()) {
+                long remaining=deadline-System.currentTimeMillis();
+                if(remaining<=0)break;
+                STORY_CACHE_MONITOR.wait(remaining);
+                value=readStoryCache(processApp());
+                if(value!=null)break;
+            }
+        }
+        return value==null?"{\"cached\":false}":
+            new JSONObject().put("cached",true).put("progress",value).toString();
     }
 
     public static long storyCacheAgeMsFromNative() {
