@@ -1,54 +1,100 @@
-## CURRENT CHECKPOINT — P4.33 DEVICE CLICK PASS / P4.34 QUEST PROGRESSION STARTED (2026-10-02 SGT)
+## CURRENT CHECKPOINT — P4.34 READ-ONLY QUEST/RELEASE PROBE READY (2026-10-02 SGT)
 
 Current installed device state:
 - P4.26 BASE remains installed and unchanged.
-- P4.33 ARM64 is now installed on the existing 5595 instance.
+- P4.33 ARM64 remains installed on the existing BlueStacks 5595 instance.
 - P4.31 Mission visibility remains active.
 - P4.32 Announce hide remains active.
 - Shop remains hidden.
 - Town remains stable.
-- Scout/backend/wallet/ownership were not changed by P4.33.
+- no P4.34 APK has been installed.
+- no P4.34 migration or Edge API route has been deployed.
+- Scout/wallet/ownership/save state remain outside this milestone.
 
-P4.33 device result:
-- user tapped the restored Mission control.
-- the original game did NOT enter Mission while progression is unmet.
-- instead it displayed the original lock dialog:
+P4.33 device proof:
+- tapping Mission reaches the original lock flow.
+- original dialog shown on-device:
   - `Unlocked with [Unlock_Feature #2] Complete quest 2-1.`
-- this is the desired evidence: P4.33 restored the click route without bypassing the underlying release requirement.
-- therefore do NOT force Mission open. Preserve the original feature gate and make quest completion drive it.
+- therefore Mission must NOT be force-unlocked. A genuine quest completion must drive the original release state.
 
-Recovered original quest progression data:
-- `quest_appearance.required_cleared_quest` is the build-555 prerequisite source.
-- exact early chain from the imported original master:
-  - Quest 1-1 / quest_id 1001001 / first stage 10010011 requires 0.
-  - Quest 2-1 / quest_id 1002001 / first stage 10020011 requires 1001001.
-  - Quest 2-2 / quest_id 1002002 / first stage 10020021 requires 1002001.
-  - Quest 2-3 / quest_id 1002003 / first stage 10020031 requires 1002002.
-  - the same prerequisite chain continues through later original story nodes.
-- the imported `quest` master independently maps quest_id 1002001 to tag `Quest 2-1` and name `To Tolbana`.
-- P4.33's device lock dialog therefore aligns with the original master: Mission remains locked until Quest 2-1 is genuinely completed.
+Original story progression master:
+- `quest_appearance.required_cleared_quest` is the recovered build-555 prerequisite graph.
+- early main-story chain:
+  - Quest 1-1: quest 1001001, first stage 10010011, requires 0.
+  - Quest 2-1: quest 1002001, first stage 10020011, requires 1001001.
+  - Quest 2-2: quest 1002002, first stage 10020021, requires 1002001.
+  - Quest 2-3: quest 1002003, first stage 10020031, requires 1002002.
+- `quest` independently identifies 1002001 as `Quest 2-1` / `To Tolbana`.
+- `quest_level` confirms early story quests have the original difficulty entries; progression must be based on quest clear prerequisites, not blanket visibility.
 
-P4.34 source work now committed:
+Important tutorial-release correction:
+- `tutorial_release.f001` is NOT proven to be a quest ID and MUST NOT be used as one.
+- recovered release rows include release_id 1 -> f001 4702, release_id 2 -> 4703, etc.; these values overlap chapter/event identifiers in the imported masters.
+- P4.34 therefore derives story availability from `quest_appearance.required_cleared_quest`, while native runtime evidence will determine how a completed quest turns into the original release flag.
+
+New native static evidence:
+- Mission's original feature-release ID is 1.
+- original release gate: RVA 0xDEFFB4.
+- original release-presence routine: RVA 0xFC4FC0, which references LocalStorage key `releaseId_{0}`.
+- original function-lock routine: RVA 0xFC50E8, which references `function_lock_{0}`.
+- P4.33 still contains both original Mission release-gate calls:
+  - call at 0x1239854; return address 0x1239858.
+  - follow-up call at 0x1239940; return address 0x1239944.
+- the original offline release-presence branch contains mask 0x2F5E; static inspection shows release ID 1 is not enabled by that fallback path.
+- this explains why restoring the real clear/release path is preferable to permanently bypassing Mission's gate.
+
+Original quest API/runtime functions identified:
+- `GameApi::fetchQuestDetail(unsigned int, DifficultyLevel)` at RVA 0xDD54E8:
+  - w1 = quest_id
+  - w2 = difficulty
+- `GameApi::fetchQuestResult(unsigned int)` at RVA 0xDD48A4:
+  - w1 = quest_result_id
+  - original route `quest/result`
+- `GameApi::fetchClearedQuestKeyList()` at RVA 0xDEA8A4:
+  - original route `user/cleared-quests`
+- these provide a safe observation path for proving whether Quest 2-1 completion reaches the original clear/release machinery.
+
+P4.34 source-only progression work:
 - `client/p434_story_progression_contract.mjs`
 - `tests/test_p434_story_progression.test.mjs`
-- `.github/workflows/p434-story-progression.yml`
-- contract uses the original `required_cleared_quest` relationships; it does NOT invent a blanket numeric sequence.
-- fresh-state proof: only Quest 1-1 is available.
-- after Quest 1-1 clear: Quest 2-1 becomes available and Mission remains locked.
-- after Quest 2-1 clear: the next story node becomes available and Mission state becomes eligible.
-- source contract makes ZERO APK/backend/save changes.
+- `supabase/functions/saomd-api/story_progression.mjs`
+- `supabase/functions/saomd-api/story_progression.test.mjs`
+- `supabase/migrations/20261002152000_story_quest_progression.sql`
+- source-only `GET /v1/story/progress` and `POST /v1/story/clear` route implementation in `supabase/functions/saomd-api/index.ts`.
+- migration/routes are intentionally NOT deployed yet.
+- progression contract rejects skipped/impossible clears and uses the original prerequisite graph.
+- P4.34 CI including Node tests and Deno Edge API type-check is passing.
 
-IMPORTANT NEXT DEVICE EVIDENCE BEFORE ANY P4.34 INSTALL:
-1. Keep the currently installed P4.33 exactly as-is.
-2. Play Quest 2-1 once using the current quest screen.
-3. Return to Town and tap Mission once.
-4. Fully close/reopen SAOMD and tap Mission once again.
-5. Report whether Mission opens after the clear and after restart.
+P4.34 read-only runtime probe now prepared:
+- `client/p434_quest_progress_probe.js`
+- `tools/capture_client.py --quest-progress-probe`
+- `tools/Connect-BridgeProbe.ps1 -QuestProgressProbe`
+- `tools/m8/Collect-SAOMD-P4.34-Quest-Progression.ps1`
+- latest validation workflow for the probe source passed at commit `30a15726fc088309dd9da7a1a975cf3c3c17624a`.
+- probe uses targeted exact-byte guards compatible with P4.33 rather than the old whole-text original-build fingerprint.
+- probe is observation-only:
+  - no Interceptor.replace.
+  - no return-value edit.
+  - no APK install.
+  - no backend request/write.
+  - no native save write.
+  - no wallet/Scout/ownership mutation.
 
-Reason for this one test:
-- if the existing original quest-clear/release state already changes and persists, P4.34 only needs to restore the original quest availability/lock gate.
-- if Mission remains locked after a real Quest 2-1 clear, P4.34 must also restore/persist the original quest-clear -> feature-release write path.
-- do not install another patch or alter backend progress until this distinction is proven.
+NEXT DEVICE STEP:
+1. pull the latest `codex/personal-backend`.
+2. run `tools/m8/Collect-SAOMD-P4.34-Quest-Progression.ps1` on 5595.
+3. during the capture:
+   - tap Mission once before the quest and close the lock popup.
+   - open normal story quests.
+   - select and complete Quest 2-1 once.
+   - return to Town.
+   - tap Mission once again.
+4. upload the generated `reports/SAOMD-P4.34-QUEST-PROGRESSION-*.jsonl`.
+5. do NOT Clear Data, uninstall, install another APK, open Scout, or apply the source-only backend migration before this probe is read.
+
+Decision after that single capture:
+- if the real Quest 2-1 clear changes release ID 1 and Mission opens, preserve that original persistence route and restore quest availability around it.
+- if the clear occurs but release ID 1 remains locked, trace the missing clear -> release write/callback next; do NOT bypass the gate globally.
 
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
