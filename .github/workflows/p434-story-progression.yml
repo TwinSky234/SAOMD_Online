@@ -4,6 +4,10 @@ on:
     branches: [codex/personal-backend]
     paths:
       - 'client/p434_story_progression_contract.mjs'
+      - 'client/p434_quest_progress_probe.js'
+      - 'tools/capture_client.py'
+      - 'tools/Connect-BridgeProbe.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.34-Quest-Progression.ps1'
       - 'tests/test_p434_story_progression.test.mjs'
       - 'supabase/functions/saomd-api/story_progression.mjs'
       - 'supabase/functions/saomd-api/story_progression.test.mjs'
@@ -27,6 +31,8 @@ jobs:
       - name: Validate original quest prerequisite contract
         run: |
           node --check client/p434_story_progression_contract.mjs
+          node --check client/p434_quest_progress_probe.js
+          python -m py_compile tools/capture_client.py
           node --test tests/test_p434_story_progression.test.mjs
           node --check supabase/functions/saomd-api/story_progression.mjs
           node --test supabase/functions/saomd-api/story_progression.test.mjs
