@@ -39,8 +39,9 @@ class P436NativeStaticProofTests(unittest.TestCase):
         self.assertEqual(ev["0xE2865C"],"ldr x8, [x1]")
         self.assertEqual(ev["0xE28660"],"ldrb w24, [x2]")
         self.assertEqual(ev["0xE28668"],"ldp x21, x22, [x8]")
-        self.assertIn("const holder=args[1];",self.bridge)
-        self.assertIn("args[2].writeU8(1)",self.bridge)
+        self.assertIn("rewriteClearedVector(args[1],args[2])",self.bridge)
+        self.assertIn("const vector=argVector.readPointer();",self.bridge)
+        self.assertIn("argSuccess.writeU8(1)",self.bridge)
 
 if __name__=="__main__":
     unittest.main()
