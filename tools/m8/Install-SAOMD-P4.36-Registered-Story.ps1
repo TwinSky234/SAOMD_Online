@@ -74,7 +74,8 @@ Guard($Serial-ceq'127.0.0.1:5595')'P4.36 installer pinned to 5595'
 foreach($cmd in @('keytool',$Python)){Guard($null-ne(Get-Command $cmd -ErrorAction SilentlyContinue))('Missing command: '+$cmd)}
 foreach($path in @($Manifest,$Base,$Arm,$BaseBuilder,$ArmBuilder,$Dex)){Guard(Test-Path -LiteralPath $path -PathType Leaf)('Missing P4.36 prepared artifact: '+$path)}
 $M=Get-Content $Manifest -Raw|ConvertFrom-Json
-Guard($M.scope-ceq'SAOMD-P4.36-registered-main-story' -and [int]$M.build-eq 555 -and $M.targetSerial-ceq$Serial)'P4.36 manifest scope/target mismatch'
+Guard($M.scope-ceq'SAOMD-P4.36-registered-main-story' -and [int]$M.build-eq 555 -and
+      $M.targetSerial-ceq$Serial -and [int]$M.backendApiVersion-eq 28)'P4.36 manifest scope/target/API-version mismatch'
 Guard($M.sourceBaseSha256-ceq$ExpectedBaseSha -and $M.sourceLibcocosSha256-ceq$ExpectedP433Lib -and $M.classes2DexSha256-ceq$ExpectedDex)'P4.36 manifest lineage mismatch'
 Guard($M.certificateSha256-ceq$Cert -and $M.directLocalStorage-eq$false)'P4.36 manifest safety mismatch'
 Guard((Sha $Base)-ceq[string]$M.baseCandidateSha256 -and (Sha $Arm)-ceq[string]$M.arm64CandidateSha256)'Prepared candidate hash mismatch'
