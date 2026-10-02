@@ -16,6 +16,14 @@ class P4352RecoveryTests(unittest.TestCase):
         self.assertIn("base+GOOD_BEGIN+stable_agent()+GOOD_END",src)
         self.assertIn('"changedPayloadMembers":[BOOT]',src)
 
+
+    def test_prepare_run_native_uses_separate_stream_reads(self):
+        text=(ROOT/"tools"/"m8"/"Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1").read_text(encoding="utf-8")
+        self.assertIn("$stdoutText=Get-Content -LiteralPath $o -Raw -ErrorAction SilentlyContinue",text)
+        self.assertIn("$stderrText=Get-Content -LiteralPath $e -Raw -ErrorAction SilentlyContinue",text)
+        self.assertIn("@($stdoutText,$stderrText)",text)
+        self.assertNotIn("@(Get-Content $o -Raw -ErrorAction SilentlyContinue,Get-Content",text)
+
     def test_powershell_exists(self):
         for name in (
             "Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1",
