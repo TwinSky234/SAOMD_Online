@@ -3,6 +3,10 @@ from pathlib import Path
 import tools.build_p431_mission_visibility_static as m
 
 class P431MissionStaticTests(unittest.TestCase):
+    def test_exact_original_context_bytes(self):
+        self.assertEqual(m.CONTEXT_BEFORE.hex(),"a80240f908b140f909000012")
+        self.assertEqual(m.OLD.hex(),"89070036")
+        self.assertEqual(m.CONTEXT_AFTER.hex(),"e10300323b000014")
     def test_exact_single_instruction_patch(self):
         original=bytearray(m.OFFSET+32)
         original[m.OFFSET-len(m.CONTEXT_BEFORE):m.OFFSET]=m.CONTEXT_BEFORE
