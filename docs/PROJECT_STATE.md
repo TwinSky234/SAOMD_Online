@@ -1,3 +1,11 @@
+## P4.30.2 PREPARE FALSE-POSITIVE FIX (2026-10-02 SGT)
+
+- First P4.30.2 preparation failed before candidate creation because tools/build_p4302_town_visibility_arm64.py's static FORBID list rejected the literal word "restriction" appearing only in a source comment ("No release-gate hook, restriction hook...").
+- This was a build-time safety-checker false positive, not an APK/runtime failure and not a device/backend mutation.
+- Fix commit 33f1260db95c9172c62a788eb4cf4301f3c00b92 removes the bare prose token "restriction" from the substring blocker while continuing to forbid the actual unsafe runtime surfaces: releaseGate, bannerInitWidget, bannerMasterLookup, flatStringCopy, stringAssign, cachedPreview, refreshPreview, JNI_GetCreatedJavaVMs, draw endpoint, Interceptor.replace, and Memory.patchCode.
+- Current branch verification: zero forbidden-surface hits in client/p4302_town_visibility_only.js; all required visibility-only markers are present.
+- Safe next step: git pull, rerun Prepare-SAOMD-P4.30.2-Town-Visibility.ps1, then ReviewOnly. No cleanup/install rollback is required from the failed preparation because it failed in the temporary build stage before any candidate manifest/install step.
+
 ## P4.30 DEVICE RESULT — DID NOT ARM; P4.30.1 HOTFIX PREPARED (2026-10-02 SGT)
 
 P4.30 device result:
