@@ -204,12 +204,17 @@ Deno.serve(async req=>{
    let fallback;
    try{fallback=defaultScoutCatalogFromRows(gates[0],fallbackPool,null);}
    catch{return fail(409,"Default Scout catalogue is incomplete");}
-   const scheduled=await sql`select * from saomd.banners
-     where active and provenance in ('historical_verified','personal_standard_fallback')
-     and starts_at is not null and ends_at is not null
-     and starts_at<=now() and ends_at>now()
-     and step_rules is null and draw_options is not null
-     order by starts_at desc,id asc limit 128`;
+   const scheduled=await sql`select b.* from saomd.banners b
+     where b.active and b.provenance in ('historical_verified','personal_standard_fallback')
+     and b.starts_at is not null and b.ends_at is not null
+     and b.starts_at<=now() and b.ends_at>now()
+     and b.step_rules is null and b.draw_options is not null
+     and exists (
+       select 1 from saomd.content_assets a
+       where a.path=('banner-preview/'||b.historical_art_file)
+         and a.active and a.data is not null
+     )
+     order by b.starts_at desc,b.id asc limit 128`;
    const records:any[]=[{bundle:fallback,digest:await digest(JSON.stringify(fallback.canonical))}];
    for(const source of scheduled){
     const pool=await sql`select p.character_id,p.weight,c.rarity
