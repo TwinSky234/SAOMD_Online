@@ -257,6 +257,10 @@ Deno.serve(async req=>{
       where q.id=${clearRequest.questId} and q.source_name='quest'
         and q.world_id in (1001,1002,1003)`;
     if(masters.length!==1)fail(409,"Quest is not in registered main story");
+    const expectedKind=String(masters[0].type)==="Quest"?"battle":
+      String(masters[0].type)==="Story"?"story":null;
+    if(expectedKind===null||expectedKind!==clearRequest.clearKind)
+      fail(409,"Clear kind does not match original quest type");
 
     const already=await tx`select quest_id,canonical_stage_id,clear_kind,native_stage_id
       from saomd.story_quest_clears
