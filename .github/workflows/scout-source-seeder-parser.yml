@@ -1,0 +1,25 @@
+name: Scout source bulk seeder parser
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - 'tools/Seed-SAOMD-Scout-SourceLibrary.ps1'
+      - '.github/workflows/scout-source-seeder-parser.yml'
+  workflow_dispatch:
+jobs:
+  parse:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse bulk seeder with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $file=Resolve-Path 'tools/Seed-SAOMD-Scout-SourceLibrary.ps1'
+          $tokens=$null
+          $parseErrors=$null
+          $null=[System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$parseErrors)
+          if($parseErrors.Count -gt 0){throw ($parseErrors | Out-String)}
+          Write-Host 'PASS Windows PowerShell 5.1 parser: Seed-SAOMD-Scout-SourceLibrary.ps1'
