@@ -124,6 +124,10 @@ export function validateMainStoryClear(rows,clearedIds,questMaster,request){
  const expectedKind=STORY_QUEST_TYPES[type];
  if(!expectedKind||expectedKind!==req.clearKind)
   stop('clear kind does not match original quest type');
+ // Build555 battle runtime stage IDs are quest_id*100 + difficulty/variant.
+ // The server never trusts the client/native bridge to name a different quest.
+ if(req.clearKind==='battle'&&Math.floor(req.nativeStageId/100)!==req.questId)
+  stop('native battle stage does not belong to quest');
 
  const progress=computeStoryProgress(rows,clearedIds);
  if(!progress.unlockedQuestIds.includes(req.questId))
