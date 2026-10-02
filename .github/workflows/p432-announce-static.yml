@@ -1,0 +1,38 @@
+name: P4.32 Announce static patch checks
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - 'tools/build_p432_announce_hide_static.py'
+      - 'tests/test_p432_announce_hide_static.py'
+      - 'tools/m8/Prepare-SAOMD-P4.32-Announce-Hide.ps1'
+      - 'tools/m8/Install-SAOMD-P4.32-Announce-Hide.ps1'
+      - '.github/workflows/p432-announce-static.yml'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python P4.32 tests
+        shell: powershell
+        run: |
+          python -m unittest tests.test_p432_announce_hide_static -v
+          python -m py_compile tools/build_p432_announce_hide_static.py
+      - name: Parse P4.32 PowerShell scripts
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $files=@(
+            'tools/m8/Prepare-SAOMD-P4.32-Announce-Hide.ps1',
+            'tools/m8/Install-SAOMD-P4.32-Announce-Hide.ps1'
+          )
+          foreach($path in $files){
+            $tokens=$null
+            $errors=$null
+            $null=[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $path),[ref]$tokens,[ref]$errors)
+            if($errors.Count -gt 0){throw ($errors | Out-String)}
+            Write-Host ('PASS PowerShell parser: '+$path)
+          }
