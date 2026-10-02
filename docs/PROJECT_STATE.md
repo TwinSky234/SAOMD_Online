@@ -1,3 +1,46 @@
+## P4.29 TOWN NATIVE TRACE PACKAGE READY — READ-ONLY (2026-10-02 SGT)
+
+Source/art backend completion:
+- user completed the expanded source seed successfully.
+- production verification: content_source_catalog=1109, content_source_assets=1109, remaining=0.
+- exact composition: 546 scout_top + 563 original 680x320 announcement/Town promo PNGs.
+- scheduled 20023 Town promo is READY at banner-preview/20021_scout_banner.png, manifest revision4 (this is the original banner.bin mapping for source target 20023).
+- scheduled 20091 Town promo is READY at banner-preview/20091_scout_banner.png, manifest revision5.
+- 20033 proof schedule expired/inactive after the earlier 11x test.
+
+Exact current ARM64 supplied by user and statically inspected:
+- uploaded/installed ARM64 APK SHA256 c0b72d4102cbe94f50932e6af3a3a08f4bf1e4888801aa4566662baeb6f51fca.
+- embedded P4.20 boot agent SHA256 f3117b3a4fc4708dbeb43fca2572b72d3f53111d0bbe01936b618b471a157a69.
+- unchanged original libcocos2dcpp SHA256 71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952.
+- original BannerWidget retains node names:
+  announce_base, mission_base, diamond_shop_base,
+  banner_base_quest_selection, banner_base_town.
+- BannerWidget init RVA 0xFD355C resolves those exact original nodes.
+- original MenuPopupUI related release gate at 0xDEFFB4:
+  - Exchange Shop call: featureId15, return RVA 0x12397E0.
+  - Mission visibility call: featureId1, return RVA 0x1239858.
+  - Mission follow-up call: featureId1, return RVA 0x1239944.
+- These MenuPopupUI checks are useful correlated evidence, but are not by themselves assumed to be the same widgets as the Town-side quick controls.
+
+P4.29 read-only probe:
+- client/p429_town_probe.js
+- exact machine-word guards cover the release gate/callsites, BannerWidget init and original node lookup.
+- probe observes only exact Mission/Shop gate results, BannerWidget init, exact original node resolution and subsequent native visibility calls for the captured original nodes.
+- no retval replacement, register writes, game-memory writes, save/backend/wallet/ownership changes or Scout draw calls.
+- tools/build_p429_town_probe_arm64.py appends the probe to the exact proven P4.20 raw boot script and preserves libcocos/Gadget/config/manifest bytes.
+- tools/m8/Prepare-SAOMD-P4.29-Town-Probe.ps1: verifies actual installed P4.26 BASE + exact P4.20 ARM64, builds/signs one ARM64 candidate, no install.
+- tools/m8/Install-SAOMD-P4.29-Town-Probe.ps1: ReviewOnly or one explicitly authorized inherited ARM64 session; no uninstall/Clear Data/retry.
+- tools/m8/Collect-SAOMD-P4.29-Town-Probe.ps1: fresh-process logcat capture; Town -> open MENU once -> Town; no Scout draw.
+- R5 M7 isolated loader CI run 37002998723: SUCCESS, including Python P4.29 builder/read-only tests and node --check of probe source.
+
+NEXT:
+1. user git pull.
+2. run Prepare-SAOMD-P4.29-Town-Probe.ps1.
+3. run installer -ReviewOnly and send output.
+4. only after ReviewOnly PASS, run -Apply once with exact typed authorization.
+5. run collector and upload SAOMD-P4.29-TOWN-PROBE-*.log.
+6. use device evidence to implement the actual original Mission/Shop/Town-promo restoration, scoped to exact original nodes/data paths; do not force a global feature gate.
+
 ## P4.29 TOWN HUB BACKEND + PROMO ASSET PIPELINE — IN PROGRESS (2026-10-02 SGT)
 
 User target:
