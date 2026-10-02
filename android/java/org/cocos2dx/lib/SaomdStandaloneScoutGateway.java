@@ -3,6 +3,7 @@ package org.cocos2dx.lib;
 import android.content.Context;
 import android.util.AtomicFile;
 import android.util.Base64;
+import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.File;
@@ -81,6 +82,7 @@ public final class SaomdStandaloneScoutGateway {
     // P4.26 one-time capability: immutable, hash-verified content updates are
     // fetched separately from the APK. This worker is READ-ONLY toward game
     // state/backend economy and may write only allowlisted app external files.
+    private static final String CONTENT_TAG = "SAOMD_CONTENT";
     private static final String CONTENT_BASE =
         "https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-content";
     private static final int MAX_CONTENT_ASSETS = 128;
@@ -353,13 +355,19 @@ public final class SaomdStandaloneScoutGateway {
                     if(changed) {
                         downloaded++;
                         downloadedBytes+=asset.getInt("size_bytes");
+                        Log.i(CONTENT_TAG,"p426-downloaded " + asset.getString("path"));
                     } else {
                         skipped++;
+                        Log.i(CONTENT_TAG,"p426-current " + asset.getString("path"));
                     }
                 }
                 setContentSyncStatus("complete",revision,downloaded,skipped,downloadedBytes);
+                Log.i(CONTENT_TAG,"p426-sync-complete revision=" + revision +
+                    " downloaded=" + downloaded + " skipped=" + skipped +
+                    " bytes=" + downloadedBytes);
             } catch(Exception ignored) {
                 setContentSyncStatus("failed",revision,downloaded,skipped,downloadedBytes);
+                Log.w(CONTENT_TAG,"p426-sync-failed");
             } finally {
                 CONTENT_SYNC_IN_PROGRESS.set(false);
             }
@@ -387,6 +395,7 @@ public final class SaomdStandaloneScoutGateway {
             return false;
         }
         setContentSyncStatus("running",0,0,0,0);
+        Log.i(CONTENT_TAG,"p426-sync-start");
         try {
             new Thread(new ContentSyncTask(app),"SAOMD-Content-Sync").start();
             return true;
