@@ -6,7 +6,7 @@
  * connection is required or expected.
  *
  * Observation only:
- * - no Interceptor.replace
+ * - no native function replacement
  * - no argument/return mutation
  * - no backend call
  * - no save/wallet/ownership/Scout write
