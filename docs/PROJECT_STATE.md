@@ -1,3 +1,23 @@
+## P4.30 RECOVERY — EXACT P4.20 ARM64 STABLE AGAIN (2026-10-02 SGT)
+
+Device recovery result:
+- user completed the guarded inherited ARM64 recovery from the crashing P4.29/P4.30/P4.30.1/P4.30.2 Town experiment stack.
+- exact proven P4.20 boot agent restored:
+  f3117b3a4fc4708dbeb43fca2572b72d3f53111d0bbe01936b618b471a157a69
+- exact P4.26 BASE remains installed and unchanged.
+- app launches normally and reaches Town without crash.
+- user visually confirmed stable Town screen after recovery.
+- expected baseline UI after recovery:
+  - offline Announce remains visible.
+  - Mission/Shop remain unavailable/hidden.
+  - no P4.29/P4.30/P4.30.1/P4.30.2 Town runtime hooks remain.
+- Supabase/backend, Scout, 11x draw support, ownership/roster, wallet state, P4.26 content sync, cached artwork, and the 1109-image private source library are preserved.
+
+Safety conclusion:
+- treat exact P4.20 ARM64 + P4.26 BASE as the current known-good device baseline.
+- do NOT stack additional Town-runtime Frida hooks onto the old failed chain.
+- future Mission/Shop/Town-promo restoration should use a fresh architecture from this stable baseline, with one capability isolated at a time and no persistent diagnostic hook left active underneath it.
+
 ## P4.30.2 DEVICE RESULT — REPEATED CRASH; RECOVERY TO P4.20 PREPARED (2026-10-02 SGT)
 
 P4.30.2 device result:
