@@ -193,6 +193,43 @@ Deno.serve(async req=>{
   if(method==="GET"&&path==="/v1/catalog/sources")return response(await sql`select * from saomd.asset_sources order by name`);
   let match=path.match(/^\/v1\/catalog\/([^/]+)\/records$/);
   if(method==="GET"&&match){const {limit,offset}=page(url,50,20);return response(await sql`select collection,ordinal,record_key,payload from saomd.master_records where source_name=${decodeURIComponent(match[1])} order by collection,ordinal limit ${limit} offset ${offset}`);}
+  if(method==="GET"&&path==="/v1/town/hub"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const cfg=await sql`select mission_visible,shop_visible,announcement_placement,revision
+     from saomd.town_hub_config where id=1`;
+   if(cfg.length!==1)fail(409,"Town hub configuration unavailable");
+   const promos=await sql`select b.id,b.name,b.historical_source_id,
+       p.image_file,p.action_kind,
+       extract(epoch from b.starts_at)::double precision as starts_at_epoch,
+       extract(epoch from b.ends_at)::double precision as ends_at_epoch,
+       s.manifest_path,s.manifest_revision
+     from saomd.banners b
+     join saomd.town_promo_catalog p
+       on p.source_target_id=b.historical_source_id
+     join saomd.town_promo_status s on s.banner_id=b.id and s.status='ready'
+     join saomd.content_assets a on a.path=s.manifest_path and a.active and a.data is not null
+     where b.active
+       and b.provenance in ('historical_verified','personal_standard_fallback')
+       and b.starts_at is not null and b.ends_at is not null
+       and b.starts_at<=now() and b.ends_at>now()
+     order by b.starts_at desc,b.id asc
+     limit 16`;
+   return response({
+     scope:"registered-town-hub-v1",build:555,revision:Number(cfg[0].revision),
+     buttons:[
+       {id:"mission",label:"MISSION",visible:cfg[0].mission_visible===true},
+       {id:"shop",label:"SHOP",visible:cfg[0].shop_visible===true}
+     ],
+     announcement:{placement:String(cfg[0].announcement_placement)},
+     promos:promos.map((p:any)=>({
+       kind:String(p.action_kind),banner_id:String(p.id),title:String(p.name),
+       source_target_id:Number(p.historical_source_id),
+       image_file:String(p.image_file),cache_path:String(p.manifest_path),
+       manifest_revision:Number(p.manifest_revision),
+       starts_at:Number(p.starts_at_epoch),ends_at:Number(p.ends_at_epoch)
+     }))
+   });
+  }
   if(method==="GET"&&path==="/v1/scout/catalog"){
    if(!users[0].player_code)fail(409,"Registered account required");
    const gates=await sql`select * from saomd.banners
