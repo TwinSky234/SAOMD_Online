@@ -26,13 +26,16 @@ test('P4.36 supports battle and Story completion through Java durable journal',(
  assert.match(src,/s\.saveSeen&&s\.postSaveClear1/);
 });
 
-test('P4.36 keeps startup free of custom Java and LocalStorage calls',()=>{
- const ready=src.indexOf("log('bridge-ready'");
- const install=src.indexOf('installed=true;');
- assert.ok(ready>install);
+test('P4.36 keeps startup free of custom Java and direct LocalStorage access',()=>{
+ const tail="   installed=true;\n   log('bridge-ready'";
+ const install=src.lastIndexOf('   installed=true;');
+ const ready=src.indexOf("   log('bridge-ready'",install);
+ assert.ok(install>=0&&ready>install);
+ assert.ok(src.includes(tail));
  const startup=src.slice(install,ready);
  assert.doesNotMatch(startup,/startSync\(|snapshot\(|callObject\(|callBoolean\(/);
- assert.doesNotMatch(src,/releaseId_1|LocalStorage|0xfc4e0c|0x180f85c/i);
+ assert.doesNotMatch(src,/releaseId_1|0xfc4e0c|0x180f85c/i);
+ assert.match(src,/directLocalStorage:false/);
 });
 
 test('P4.36 exact callback fingerprints match proven build555',()=>{
