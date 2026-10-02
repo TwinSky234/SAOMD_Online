@@ -377,7 +377,6 @@
    });
 
    installed=true;
-   startSync();
    log('bridge-ready',{
     clearedQuestCallback:'0xe28630',
     questSaveStory:'0xdf3174',
