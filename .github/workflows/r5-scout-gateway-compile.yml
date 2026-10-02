@@ -1,4 +1,4 @@
-name: R5 Scout one-time Android gateway source compile (no APK)
+name: P4.36 Android gateway source compile (no APK)
 on:
   push:
     branches: [codex/personal-backend]
@@ -55,6 +55,7 @@ jobs:
           test -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway.class
           test -f '/tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask.class'
           test -f '/tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway$ContentSyncTask.class'
+          test -f '/tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway$StoryNetworkTask.class'
           echo "PASS: NEW gateway-only compile, pinned signed original v0.5a Identity/Profile explicitly excluded. NO APK, installation or backend draws."
       - name: Assemble ONLY new gateway into independent ART classes2.dex (never rebuild original classes.dex)
         run: |
@@ -71,63 +72,64 @@ jobs:
             test "$result" = 0
             D8="$SDK_ROOT/build-tools/35.0.0/d8"
           fi
-          mkdir -p /tmp/saomd-scout-extra-dex
+          mkdir -p /tmp/saomd-p436-extra-dex
           "$D8" --release --min-api 28 \
             --lib "$SDK_ROOT/platforms/android-35/android.jar" \
-            --output /tmp/saomd-scout-extra-dex \
+            --output /tmp/saomd-p436-extra-dex \
             /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway*.class
-          test -s /tmp/saomd-scout-extra-dex/classes.dex
-          mv /tmp/saomd-scout-extra-dex/classes.dex /tmp/saomd-scout-extra-dex/classes2.dex
-          sha256sum /tmp/saomd-scout-extra-dex/classes2.dex
+          test -s /tmp/saomd-p436-extra-dex/classes.dex
+          mv /tmp/saomd-p436-extra-dex/classes.dex /tmp/saomd-p436-extra-dex/classes2.dex
+          sha256sum /tmp/saomd-p436-extra-dex/classes2.dex
           python - <<'PY'
           from pathlib import Path
           from tools.r5_m8_gateway_dex_contract import inspect_gateway_dex
           inspected=inspect_gateway_dex(
-            Path('/tmp/saomd-scout-extra-dex/classes2.dex').read_bytes())
+            Path('/tmp/saomd-p436-extra-dex/classes2.dex').read_bytes())
           assert set(inspected['classDefinitions'])=={
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;',
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;',
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$OriginalVerifierProbeTask;',
             'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$AuthenticatedOwnedProof;',
-            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ContentSyncTask;'
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ContentSyncTask;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$StoryNetworkTask;'
           }
           print('PASS: isolated classes2.dex verified:',inspected['size'],
                 'bytes SHA256',inspected['sha256'])
           PY
-          sha256sum /tmp/saomd-scout-extra-dex/classes2.dex > /tmp/saomd-scout-extra-dex/classes2.sha256
+          sha256sum /tmp/saomd-p436-extra-dex/classes2.dex > /tmp/saomd-p436-extra-dex/classes2.sha256
           {
             echo "github_sha=$GITHUB_SHA"
             echo "github_run_id=$GITHUB_RUN_ID"
-          } > /tmp/saomd-scout-extra-dex/build-provenance.txt
+          } > /tmp/saomd-p436-extra-dex/build-provenance.txt
           echo "PASS: private M8 Scout gateway+nonblocking worker isolated in NEW classes2.dex. Original signed v0.5a classes.dex NEVER loaded, modified or uploaded."
-      - name: Publish deterministic P4.26 gateway DEX into branch
+      - name: Publish deterministic P4.36 gateway DEX into branch
         if: github.event_name == 'push'
         run: |
           set -euo pipefail
-          mkdir -p generated/p426
-          cp /tmp/saomd-scout-extra-dex/classes2.dex generated/p426/classes2.dex
-          cp /tmp/saomd-scout-extra-dex/classes2.sha256 generated/p426/classes2.sha256
+          mkdir -p generated/p436
+          cp /tmp/saomd-p436-extra-dex/classes2.dex generated/p436/classes2.dex
+          cp /tmp/saomd-p436-extra-dex/classes2.sha256 generated/p436/classes2.sha256
           {
             echo "source_sha=$GITHUB_SHA"
             echo "source_run_id=$GITHUB_RUN_ID"
-            echo "scope=P4.26-content-sync-gateway-dex"
-          } > generated/p426/provenance.txt
+            echo "scope=P4.36-story-sync-gateway-dex"
+          } > generated/p436/provenance.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add generated/p426/classes2.dex generated/p426/classes2.sha256 generated/p426/provenance.txt
+          git add generated/p436/classes2.dex generated/p436/classes2.sha256 generated/p436/provenance.txt
           if git diff --cached --quiet; then
             echo "P4.26 generated gateway DEX already current."
           else
-            git commit -m "Publish P4.26 content-sync gateway DEX"
+            git commit -m "Publish P4.36 story-sync gateway DEX"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: R5-M8-SCOUT-GATEWAY-EXTRA-DEX-NO-ORIGINAL-GAME
+          name: P4.36-STORY-GATEWAY-EXTRA-DEX-NO-ORIGINAL-GAME
           path: |
-            /tmp/saomd-scout-extra-dex/classes2.dex
-            /tmp/saomd-scout-extra-dex/classes2.sha256
-            /tmp/saomd-scout-extra-dex/build-provenance.txt
+            /tmp/saomd-p436-extra-dex/classes2.dex
+            /tmp/saomd-p436-extra-dex/classes2.sha256
+            /tmp/saomd-p436-extra-dex/build-provenance.txt
           retention-days: 7
       - name: Publish successful M8 gateway DEX run locator on push
         env:
@@ -136,5 +138,5 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
             -f state=success \
             -f context='saomd/m8-gateway-dex-artifact' \
-            -f description='M8 isolated classes2.dex artifact ready' \
+            -f description='P4.36 isolated classes2.dex artifact ready' \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
