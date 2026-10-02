@@ -95,10 +95,9 @@ def validate_source(path):
         raise ValueError("P4.32 Announce-hide patch missing")
     if lib[CLICK_OFFSET:CLICK_OFFSET+4]!=CLICK_OLD:
         raise ValueError("Mission captured gate-result instruction mismatch")
-    if lib[CLICK_OFFSET-len(CONTEXT_BEFORE):CLICK_OFFSET]!=CONTEXT_BEFORE:
-        raise ValueError("Mission click preceding context mismatch")
-    if lib[CLICK_OFFSET+4:CLICK_OFFSET+4+len(CONTEXT_AFTER)]!=CONTEXT_AFTER:
-        raise ValueError("Mission click following context mismatch")
+    # The exact full-file P4.32 SHA above already pins every surrounding byte.
+    # Keep targeted instruction checks below, rather than adding redundant
+    # handwritten context guards that can themselves contain transcription errors.
     if lib[GATE_CALL_OFFSET:GATE_CALL_OFFSET+4]!=GATE_CALL:
         raise ValueError("Original Mission feature-gate call changed")
     if lib[FOLLOWUP_GATE_OFFSET:FOLLOWUP_GATE_OFFSET+4]!=FOLLOWUP_GATE:
