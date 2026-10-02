@@ -29,7 +29,11 @@ IMMUTABLE={
  "lib/arm64-v8a/libsaomd_gadget.config.so":"130ab9bb72ab62fe821625880ffe2de891da878ccf2aefefe53f9396a2070005",
  BOOT:P420_BOOT_SHA,
 }
-CONTEXT_BEFORE=bytes.fromhex("f94002a8f940b10812000009")
+# Raw FILE bytes are little-endian ARM64 encodings:
+#   0xF94002A8 -> a8 02 40 f9
+#   0xF940B108 -> 08 b1 40 f9
+#   0x12000009 -> 09 00 00 12
+CONTEXT_BEFORE=bytes.fromhex("a80240f908b140f909000012")
 CONTEXT_AFTER=bytes.fromhex("e10300323b000014")
 
 def sha(data): return hashlib.sha256(data).hexdigest()
