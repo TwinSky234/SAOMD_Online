@@ -27,7 +27,11 @@ class P433MissionClickTests(unittest.TestCase):
         self.assertNotIn('Mission click following context mismatch',src)
 
     def test_only_instruction_field_changes(self):
-        size=m.ANNOUNCE_HIDE_OFFSET+8
+        size=max(
+            m.CLICK_OFFSET,m.GATE_CALL_OFFSET,m.FOLLOWUP_GATE_OFFSET,
+            m.CALLBACK_BOOL_LOAD_OFFSET,m.CALLBACK_BOOL_BRANCH_OFFSET,
+            m.MISSION_VISIBLE_OFFSET,m.ANNOUNCE_HIDE_OFFSET
+        )+8
         original=bytearray(size)
         original[m.CLICK_OFFSET-len(m.CONTEXT_BEFORE):m.CLICK_OFFSET]=m.CONTEXT_BEFORE
         original[m.CLICK_OFFSET:m.CLICK_OFFSET+4]=m.CLICK_OLD
