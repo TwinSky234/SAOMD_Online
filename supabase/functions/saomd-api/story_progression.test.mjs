@@ -70,6 +70,17 @@ test('battle clear requires native stage and original Quest type',()=>{
  }),/battle clear requires native stage/);
 });
 
+test('battle native stage must belong to the same quest id',()=>{
+ const good={quest_id:1002001,native_stage_id:100200102,clear_kind:'battle',
+  request_key:'story_stageBelongsQuest123'};
+ assert.doesNotThrow(()=>validateMainStoryClear(rows,[1001001],
+  {id:1002001,world_id:1001,type:'Quest'},good));
+ assert.throws(()=>validateMainStoryClear(rows,[1001001],
+  {id:1002001,world_id:1001,type:'Quest'},
+  {...good,native_stage_id:100200202,request_key:'story_stageMismatchQuest1'}),
+  /native battle stage does not belong/);
+});
+
 test('cannot clear locked later story node',()=>{
  const req={quest_id:1002003,native_stage_id:100200302,clear_kind:'battle',
   request_key:'story_1234567890abcdefghij'};
