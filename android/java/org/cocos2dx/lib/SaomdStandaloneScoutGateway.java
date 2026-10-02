@@ -79,6 +79,22 @@ public final class SaomdStandaloneScoutGateway {
     private static volatile String PREVIEW_CACHE;
     private static volatile long PREVIEW_CACHE_AT_MS;
 
+    // P4.36 registered MAIN STORY progression. The bearer remains in Java.
+    // Native receives only validated cleared/unlocked ID arrays and may submit
+    // a bounded completion identity; all prerequisite authority stays server-side.
+    private static final String STORY_CACHE_FILE =
+        "saomd-main-story-progress-v1.json";
+    private static final String STORY_PENDING_FILE =
+        "saomd-main-story-pending-v1.json";
+    private static final String STORY_API_BASE =
+        "https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api";
+    private static final int MAX_STORY_BYTES = 256 * 1024;
+    private static final Object STORY_LOCK = new Object();
+    private static final AtomicBoolean STORY_SYNC_IN_PROGRESS =
+        new AtomicBoolean(false);
+    private static volatile String STORY_CACHE;
+    private static volatile long STORY_CACHE_AT_MS;
+
     // P4.26 one-time capability: immutable, hash-verified content updates are
     // fetched separately from the APK. This worker is READ-ONLY toward game
     // state/backend economy and may write only allowlisted app external files.
@@ -339,7 +355,62 @@ public final class SaomdStandaloneScoutGateway {
         }
     }
 
-    private static final class ContentSyncTask implements Runnable {
+    private static final class StoryNetworkTask implements Runnable {
+        private final Context app;
+        private final String operation;
+        private final long questId;
+        private final long nativeStageId;
+        private final String clearKind;
+        private final String requestKey;
+
+        StoryNetworkTask(Context app, String operation, long questId,
+                         long nativeStageId, String clearKind,
+                         String requestKey) {
+            this.app=app;this.operation=operation;this.questId=questId;
+            this.nativeStageId=nativeStageId;this.clearKind=clearKind;
+            this.requestKey=requestKey;
+        }
+
+        @Override public void run() {
+            boolean retryPending=false;
+            try {
+                JSONObject result;
+                if ("sync".equals(operation)) {
+                    result=storyApi(app,"progress",null);
+                } else if ("clear".equals(operation)) {
+                    JSONObject body=new JSONObject()
+                        .put("quest_id",questId)
+                        .put("native_stage_id",
+                            "battle".equals(clearKind)?nativeStageId:JSONObject.NULL)
+                        .put("clear_kind",clearKind)
+                        .put("request_key",requestKey);
+                    result=storyApi(app,"clear",body);
+                } else {
+                    throw new IllegalStateException("Unexpected story worker operation");
+                }
+                validateStoryProgress(app,result);
+                persistStoryCache(app,result);
+                if ("clear".equals(operation)) {
+                    synchronized(STORY_LOCK) {
+                        JSONObject pending=readStoryPending(app);
+                        if(pending!=null &&
+                           requestKey.equals(pending.getString("request_key")))
+                            clearStoryPending(app);
+                    }
+                } else {
+                    retryPending=true;
+                }
+            } catch(Exception ignored) {
+                // A POST may already have committed. Keep the exact durable
+                // request key and retry only that same completion later.
+            } finally {
+                STORY_SYNC_IN_PROGRESS.set(false);
+                if(retryPending) retryPendingStoryClearFromNative();
+            }
+        }
+    }
+
+        private static final class ContentSyncTask implements Runnable {
         private final Context app;
         ContentSyncTask(Context app) { this.app=app; }
         @Override public void run() {
@@ -451,9 +522,10 @@ public final class SaomdStandaloneScoutGateway {
      * Scout path where Frida Java.available is false. No draw/write occurs.
      */
     public static boolean refreshPreviewCacheAsync() {
-        // P4.26 piggybacks on the already proven P4.20 boot-time cache prime.
-        // Content sync is independent, background-only and never blocks Scout.
+        // P4.26 content and P4.36 main-story sync piggyback on the already
+        // proven P4.20 boot-time cache prime. Both are background-only.
         startContentSyncFromNative();
+        startStoryProgressSyncFromNative();
         if(!PREVIEW_CACHE_IN_PROGRESS.compareAndSet(false,true)) return false;
         final Context app;
         try {
@@ -527,6 +599,278 @@ public final class SaomdStandaloneScoutGateway {
         JSONObject cached=readOwnedCache(processApp());
         if (cached == null) return 0;
         return publishAuthenticatedOwnedProof(cached);
+    }
+
+    private static AtomicFile storyCache(Context context) {
+        return new AtomicFile(new File(app(context).getNoBackupFilesDir(),
+            STORY_CACHE_FILE));
+    }
+
+    private static AtomicFile storyPending(Context context) {
+        return new AtomicFile(new File(app(context).getNoBackupFilesDir(),
+            STORY_PENDING_FILE));
+    }
+
+    private static void atomicWriteJson(AtomicFile target, JSONObject value)
+            throws Exception {
+        byte[] bytes=value.toString().getBytes(StandardCharsets.UTF_8);
+        if(bytes.length<2 || bytes.length>MAX_STORY_BYTES)
+            throw new IllegalStateException("Story JSON exceeds safe bounds");
+        FileOutputStream out=target.startWrite();
+        try {
+            out.write(bytes);
+            target.finishWrite(out);
+        } catch(Exception e) {
+            target.failWrite(out);
+            throw e;
+        }
+    }
+
+    private static void validateStoryIdArray(JSONArray values, String name)
+            throws Exception {
+        if(values.length()>512)
+            throw new IllegalStateException("Story "+name+" exceeds safe count");
+        long previous=-1;
+        Set<Long> seen=new HashSet<>();
+        for(int i=0;i<values.length();i++) {
+            long id=values.getLong(i);
+            if(id<1 || !seen.add(id) || id<previous)
+                throw new IllegalStateException("Story "+name+" invalid");
+            previous=id;
+        }
+    }
+
+    private static void validateStoryProgress(Context context, JSONObject value)
+            throws Exception {
+        if(!"registered-main-story-progress".equals(value.getString("scope")) ||
+           value.getInt("version")!=1 || value.getInt("build")!=555 ||
+           !value.getBoolean("complete") ||
+           value.getLong("missionUnlockQuestId")!=1002001L)
+            throw new IllegalStateException("Registered main-story response invalid");
+        JSONArray worlds=value.getJSONArray("worldIds");
+        if(worlds.length()!=3 || worlds.getInt(0)!=1001 ||
+           worlds.getInt(1)!=1002 || worlds.getInt(2)!=1003)
+            throw new IllegalStateException("Main-story world scope invalid");
+        validateStoryIdArray(value.getJSONArray("clearedQuestIds"),"cleared");
+        validateStoryIdArray(value.getJSONArray("unlockedQuestIds"),"unlocked");
+        validateStoryIdArray(value.getJSONArray("lockedQuestIds"),"locked");
+        validateStoryIdArray(value.getJSONArray("unlockedStageIds"),"stages");
+        JSONObject registration=existingPublicReceipt(app(context));
+        if(registration==null ||
+           !registration.getString("player_id").equals(value.getString("playerId")))
+            throw new IllegalStateException("Main-story account mismatch");
+        boolean mission=value.getBoolean("missionUnlocked");
+        JSONArray cleared=value.getJSONArray("clearedQuestIds");
+        boolean contains=false;
+        for(int i=0;i<cleared.length();i++)
+            if(cleared.getLong(i)==1002001L){contains=true;break;}
+        if(mission!=contains)
+            throw new IllegalStateException("Mission unlock disagrees with cleared Quest 2-1");
+    }
+
+    private static JSONObject storyApi(Context context, String operation,
+                                       JSONObject payload) throws Exception {
+        Context application=app(context);
+        existingPublicReceipt(application);
+        final boolean post;
+        final String endpoint;
+        if("progress".equals(operation)) {
+            post=false;endpoint="/v1/story/progress";
+            if(payload!=null) throw new IllegalArgumentException("Story GET body forbidden");
+        } else if("clear".equals(operation)) {
+            post=true;endpoint="/v1/story/clear";
+            if(payload==null || payload.length()!=4 ||
+               !payload.getString("clear_kind").matches("battle|story") ||
+               !payload.getString("request_key").matches(
+                    "story_[A-Za-z0-9_-]{20,90}"))
+                throw new IllegalArgumentException("Story clear payload invalid");
+        } else {
+            throw new IllegalArgumentException("Unsupported story route");
+        }
+        HttpsURLConnection conn=(HttpsURLConnection)new URL(
+            STORY_API_BASE+endpoint).openConnection();
+        try {
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(15000);
+            conn.setRequestMethod(post?"POST":"GET");
+            conn.setRequestProperty("Accept","application/json");
+            conn.setRequestProperty("Cache-Control","no-store");
+            conn.setRequestProperty("Authorization",
+                "Bearer "+existingCredential(application));
+            if(post) {
+                byte[] bytes=payload.toString().getBytes(StandardCharsets.UTF_8);
+                if(bytes.length>4096)
+                    throw new IllegalStateException("Story clear request too large");
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type","application/json");
+                conn.setFixedLengthStreamingMode(bytes.length);
+                try(OutputStream out=conn.getOutputStream()){out.write(bytes);}
+            }
+            int status=conn.getResponseCode();
+            if(status!=200)
+                throw new IllegalStateException("Restricted Story API HTTP "+status);
+            JSONObject result=new JSONObject(new String(
+                readLimited(conn.getInputStream(),MAX_STORY_BYTES),
+                StandardCharsets.UTF_8));
+            validateStoryProgress(application,result);
+            return result;
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private static void persistStoryCache(Context context, JSONObject progress)
+            throws Exception {
+        validateStoryProgress(context,progress);
+        atomicWriteJson(storyCache(context),progress);
+        STORY_CACHE=progress.toString();
+        STORY_CACHE_AT_MS=System.currentTimeMillis();
+    }
+
+    private static JSONObject readStoryCache(Context context) throws Exception {
+        String memory=STORY_CACHE;
+        if(memory!=null) {
+            JSONObject value=new JSONObject(memory);
+            validateStoryProgress(context,value);
+            return value;
+        }
+        AtomicFile source=storyCache(context);
+        File file=source.getBaseFile();
+        if(!file.exists()&&!new File(file.getPath()+".bak").exists())return null;
+        byte[] bytes=source.readFully();
+        if(bytes.length<2||bytes.length>MAX_STORY_BYTES)
+            throw new IllegalStateException("Story cache corrupted");
+        JSONObject value=new JSONObject(new String(bytes,StandardCharsets.UTF_8));
+        validateStoryProgress(context,value);
+        STORY_CACHE=value.toString();
+        STORY_CACHE_AT_MS=System.currentTimeMillis();
+        return value;
+    }
+
+    private static JSONObject readStoryPending(Context context) throws Exception {
+        AtomicFile source=storyPending(context);
+        File file=source.getBaseFile();
+        if(!file.exists()&&!new File(file.getPath()+".bak").exists())return null;
+        byte[] bytes=source.readFully();
+        if(bytes.length<30||bytes.length>4096)
+            throw new IllegalStateException("Story pending journal corrupted");
+        JSONObject value=new JSONObject(new String(bytes,StandardCharsets.UTF_8));
+        String kind=value.getString("clear_kind");
+        long quest=value.getLong("quest_id");
+        long stage=value.isNull("native_stage_id")?0:value.getLong("native_stage_id");
+        if(value.getInt("version")!=1 ||
+           !"registered-main-story-clear-intent".equals(value.getString("scope")) ||
+           quest<1 || (!"battle".equals(kind)&&!"story".equals(kind)) ||
+           ("battle".equals(kind)&&stage<1) ||
+           ("story".equals(kind)&&stage!=0) ||
+           !value.getString("request_key").matches("story_[A-Za-z0-9_-]{20,90}"))
+            throw new IllegalStateException("Story pending journal invalid");
+        return value;
+    }
+
+    private static void clearStoryPending(Context context) {
+        AtomicFile file=storyPending(context);
+        file.delete();
+    }
+
+    public static boolean startStoryProgressSyncFromNative() {
+        if(!STORY_SYNC_IN_PROGRESS.compareAndSet(false,true))return false;
+        final Context application;
+        try{application=processApp();}
+        catch(Exception e){STORY_SYNC_IN_PROGRESS.set(false);return false;}
+        try {
+            new Thread(new StoryNetworkTask(application,"sync",0,0,null,null),
+                "SAOMD-Story-Sync").start();
+            return true;
+        } catch(Exception e) {
+            STORY_SYNC_IN_PROGRESS.set(false);
+            return false;
+        }
+    }
+
+    public static String cachedStoryProgressFromNative() throws Exception {
+        JSONObject value=readStoryCache(processApp());
+        if(value==null)return "{\"cached\":false}";
+        return new JSONObject().put("cached",true)
+            .put("progress",value).toString();
+    }
+
+    public static boolean submitStoryClearFromNative(long questId,
+            long nativeStageId, String clearKind) {
+        if(questId<1 || (!"battle".equals(clearKind)&&!"story".equals(clearKind)) ||
+           ("battle".equals(clearKind)&&nativeStageId<1) ||
+           ("story".equals(clearKind)&&nativeStageId!=0))
+            return false;
+        if(!STORY_SYNC_IN_PROGRESS.compareAndSet(false,true))return false;
+        final Context application;
+        try{application=processApp();}
+        catch(Exception e){STORY_SYNC_IN_PROGRESS.set(false);return false;}
+        try {
+            final JSONObject pending;
+            synchronized(STORY_LOCK) {
+                JSONObject previous=readStoryPending(application);
+                if(previous!=null) {
+                    long oldStage=previous.isNull("native_stage_id")?0:
+                        previous.getLong("native_stage_id");
+                    if(previous.getLong("quest_id")!=questId ||
+                       !previous.getString("clear_kind").equals(clearKind) ||
+                       oldStage!=nativeStageId) {
+                        STORY_SYNC_IN_PROGRESS.set(false);
+                        return false;
+                    }
+                    pending=previous;
+                } else {
+                    byte[] random=new byte[18];
+                    new SecureRandom().nextBytes(random);
+                    String key="story_"+Base64.encodeToString(random,
+                        Base64.URL_SAFE|Base64.NO_PADDING|Base64.NO_WRAP);
+                    pending=new JSONObject()
+                        .put("version",1)
+                        .put("scope","registered-main-story-clear-intent")
+                        .put("quest_id",questId)
+                        .put("native_stage_id",
+                            "battle".equals(clearKind)?nativeStageId:JSONObject.NULL)
+                        .put("clear_kind",clearKind)
+                        .put("request_key",key);
+                    atomicWriteJson(storyPending(application),pending);
+                }
+            }
+            long stage=pending.isNull("native_stage_id")?0:
+                pending.getLong("native_stage_id");
+            new Thread(new StoryNetworkTask(application,"clear",
+                pending.getLong("quest_id"),stage,
+                pending.getString("clear_kind"),
+                pending.getString("request_key")),
+                "SAOMD-Story-Clear").start();
+            return true;
+        } catch(Exception e) {
+            STORY_SYNC_IN_PROGRESS.set(false);
+            return false;
+        }
+    }
+
+    public static boolean retryPendingStoryClearFromNative() {
+        if(STORY_SYNC_IN_PROGRESS.get())return false;
+        final Context application;
+        try{application=processApp();}catch(Exception e){return false;}
+        try {
+            JSONObject pending=readStoryPending(application);
+            if(pending==null)return false;
+            long stage=pending.isNull("native_stage_id")?0:
+                pending.getLong("native_stage_id");
+            return submitStoryClearFromNative(pending.getLong("quest_id"),stage,
+                pending.getString("clear_kind"));
+        } catch(Exception e) {
+            return false;
+        }
+    }
+
+    public static long storyCacheAgeMsFromNative() {
+        long at=STORY_CACHE_AT_MS;
+        if(at<=0)return -1L;
+        long age=System.currentTimeMillis()-at;
+        return age<0?-1L:age;
     }
 
     /** Nonblocking entry on the original Cocos native UI/GL thread. */
