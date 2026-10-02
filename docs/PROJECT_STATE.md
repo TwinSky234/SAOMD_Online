@@ -1,3 +1,40 @@
+## P4.26 SOURCE/INSTALL CANDIDATE — AUTOMATIC HASH-VERIFIED SCOUT CONTENT SYNC (2026-10-02 SGT)
+
+P4.20/P4.21/P4.25 device/backend proof:
+- P4.20 delivers all three active Scout menu entries in the original in-game menu.
+- scheduled artwork rendered immediately once exact original files existed under app external files/banner-preview.
+- P4.25 now hosts the two exact original pilot images on the personal backend with immutable path/size/SHA-256 metadata.
+- content service revision1 is read-only to game clients; the temporary seed route was removed after both files became ready.
+- paid Scout gate remains OFF during content-update work.
+
+P4.26 capability:
+- modifies ONLY BASE classes2.dex; proven P4.20 ARM64 remains byte-identical/inherited.
+- SaomdStandaloneScoutGateway gains one background ContentSyncTask.
+- existing P4.20 Town/readiness call to refreshPreviewCacheAsync() starts the content sync once per process; no new ARM64 hook is required.
+- manifest is fetched from the read-only saomd-content service.
+- build compatibility, allowlisted banner-preview path, PNG type, per-file/total byte caps, exact byte count and SHA-256 are all fail-closed.
+- matching local files are skipped; missing/outdated files are streamed through Android AtomicFile and verified again after activation.
+- content sync uses no player bearer and contains no wallet/ownership/draw endpoint.
+- diagnostics use SAOMD_CONTENT p426-sync-start/current/downloaded/complete/failed markers without logging secrets or URLs.
+- IMPORTANT: this first automatic-sync proof is tied to the already-proven Town/readiness cache prime, NOT yet to the visible pre-Link-Start original Updating progress screen. Original Updating-screen integration remains a later UI/timing milestone after automatic file delivery is device-proven.
+
+Gateway evidence:
+- reviewed source commit ada873afc2cf5fcc9586e1372b70c6a7446566e4.
+- gateway compile run36949764266 SUCCESS.
+- generated classes2.dex size34944, SHA256 2969cc548f0de5517b2d9f453a7cdb76f4605871f76aaca33b5ee0ba2c4b33f6.
+- generated/p426/classes2.dex + hash + provenance are committed to codex/personal-backend.
+- Scout core at source commit ada873... SUCCESS.
+- M7 raw loader at source commit ada873... SUCCESS.
+- Windows PowerShell parser run36950208788 SUCCESS for the P4.26 prepare/install/collector scripts.
+
+Device sequence:
+1. git pull.
+2. run tools/m8/Prepare-SAOMD-P4.26-Content-Sync.ps1.
+3. run tools/m8/Install-SAOMD-P4.26-Content-Sync.ps1 -ReviewOnly and return PASS output.
+4. after review, ONE BASE-only inherited PackageManager Apply; never rerun an uncertain/successful Apply.
+5. run tools/m8/Collect-SAOMD-P4.26-Content-Sync.ps1. It backs up the two exact verified pilot images, removes only those two cache files, launches the game, and asks the user to enter Town. P4.26 must automatically restore both exact hashes from backend; collector falls back to the verified backup only if automatic sync fails.
+6. no Scout draw during this proof.
+
 ## P4.14 SOURCE CANDIDATE — ORIGINAL SCOUT THEN POST-SCENE RECOVERY (2026-10-02 SGT)
 
 P4.13 real-device result:
