@@ -21,9 +21,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - name: Validate original quest prerequisite contract
         run: |
           node --check client/p434_story_progression_contract.mjs
           node --test tests/test_p434_story_progression.test.mjs
           node --check supabase/functions/saomd-api/story_progression.mjs
           node --test supabase/functions/saomd-api/story_progression.test.mjs
+      - name: Type-check P4.34 Edge API source
+        working-directory: supabase/functions/saomd-api
+        run: deno check index.ts
