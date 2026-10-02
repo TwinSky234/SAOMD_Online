@@ -69,27 +69,40 @@ def decode_add_imm(insn):
     shift=(insn>>22)&1
     return rn,rd,imm12<<(12 if shift else 0)
 
-def find_adrp_add_refs(data, loads, target_va):
-    refs=[]
+def build_adrp_add_index(data, loads, interesting_targets):
+    """Scan executable code ONCE and index ADRP+ADD refs to wanted addresses.
+
+    The previous P4.23 draft rescanned ~40 MB of executable code separately
+    for every matching string, which could look hung for a very long time.
+    """
+    wanted=set(interesting_targets)
+    refs={va:[] for va in wanted}
+    scanned=0
+    print(f"Indexing native ADRP+ADD references for {len(wanted)} target strings...", flush=True)
     for start,end,base_va in executable_ranges(loads):
-        lim=end-8
+        lim=end-16
         for off in range(start,lim,4):
+            scanned+=1
+            if scanned % 1000000 == 0:
+                print(f"  scanned {scanned:,} ARM64 instructions...", flush=True)
             a=u32(data,off)
             pc=base_va+(off-start)
             dec=decode_adrp(a,pc)
-            if not dec: continue
+            if not dec:
+                continue
             page,reg=dec
-            # Compiler can insert one instruction between ADRP and ADD.
             for delta in (4,8,12):
-                if off+delta+4>end: continue
                 b=u32(data,off+delta)
                 add=decode_add_imm(b)
-                if not add: continue
+                if not add:
+                    continue
                 rn,rd,imm=add
-                if rn != reg: continue
+                if rn != reg:
+                    continue
                 addr=page+imm
-                if addr == target_va:
-                    refs.append(dict(rva=pc,add_rva=pc+delta,register=reg))
+                if addr in wanted:
+                    refs[addr].append(dict(rva=pc,add_rva=pc+delta,register=reg))
+    print(f"Reference index complete after {scanned:,} instructions.", flush=True)
     return refs
 
 def find_ascii(data, needle):
@@ -120,21 +133,28 @@ def main():
             raise SystemExit("ARM64 split does not contain "+name)
         elf=z.read(name)
     loads=parse_elf_loads(elf)
-    findings=[]
+    raw_hits=[]
     seen=set()
     for term in TERMS:
         for off in find_ascii(elf,term):
             va=off_to_va(loads,off)
-            if va is None: continue
+            if va is None:
+                continue
             key=(term.decode("ascii","replace"),va)
-            if key in seen: continue
+            if key in seen:
+                continue
             seen.add(key)
-            refs=find_adrp_add_refs(elf,loads,va)
-            findings.append({
-                "term":term.decode("ascii","replace"),
-                "file_offset":hex(off),"rva":hex(va),
-                "adrp_add_refs":[{**r,"window":window_words(elf,loads,r["rva"])} for r in refs]
-            })
+            raw_hits.append((term.decode("ascii","replace"),off,va))
+    print(f"Found {len(raw_hits)} unique candidate strings.", flush=True)
+    ref_index=build_adrp_add_index(elf,loads,[va for _,_,va in raw_hits])
+    findings=[]
+    for term,off,va in raw_hits:
+        refs=ref_index.get(va,[])
+        findings.append({
+            "term":term,
+            "file_offset":hex(off),"rva":hex(va),
+            "adrp_add_refs":[{**r,"window":window_words(elf,loads,r["rva"])} for r in refs]
+        })
     report={
         "scope":"P4.23-read-only-installed-arm64-update-stage-static-trace",
         "apk_sha256":hashlib.sha256(args.apk.read_bytes()).hexdigest(),
