@@ -14,12 +14,12 @@ $Targets=@(
 
 function Guard([bool]$Ok,[string]$Message){if(-not $Ok){throw ('STOP: '+$Message)}}
 function Sha([string]$Path){return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()}
-function RunAdb([string[]]$Args,[string]$Label){
+function RunAdb([string[]]$AdbArgs,[string]$Label){
   $id=[guid]::NewGuid().ToString('N')
   $stdout=Join-Path $env:TEMP ('p426-collect-'+$id+'-stdout.txt')
   $stderr=Join-Path $env:TEMP ('p426-collect-'+$id+'-stderr.txt')
   try{
-    $p=Start-Process -FilePath $Adb -ArgumentList $Args -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $p=Start-Process -FilePath $Adb -ArgumentList $AdbArgs -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     $o=Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue
     $e=Get-Content -LiteralPath $stderr -Raw -ErrorAction SilentlyContinue
     $combined=((@($o,$e)|Where-Object{$_}) -join "`n").Trim()
