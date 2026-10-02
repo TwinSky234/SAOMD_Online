@@ -138,20 +138,22 @@ Important retry behavior:
 
 A second guard was added after the same user-side `frida.TransportError: connection closed` reproduced at process enumeration.
 
-Additional fix:
+Retained fix:
 - `tools/capture_client.py` now gives a fresh listen/on_load=wait Gadget up to 12 seconds to become enumerable.
 - on a bounded `TransportError` or `ProcessNotFoundError`, it recreates only the Frida remote-device handle and retries; it does NOT respawn SAOMD, write memory, call backend APIs or alter save state.
-- `tools/Connect-BridgeProbe.ps1` now removes the manual launch timing race for `-QuestProgressProbe`:
-  - force-stop existing SAOMD.
-  - automatically launch the original `org.cocos2dx.cpp.AppActivity` through ADB.
-  - wait for a fresh PID.
-  - then start the bounded Frida attach retry.
-- retry implementation commits:
-  - `761fd87f9d6abb250a8ea31a49bd74818702885f` — bounded Gadget attach retries.
-  - `fafe30a4e2ff0152a7e05364502ba17b43e15154` — automatic quest-probe launch/no manual startup race.
-- no APK/backend/save/wallet/ownership mutation is performed by this recovery.
+- commit `761fd87f9d6abb250a8ea31a49bd74818702885f` passed the P4.34 workflow.
 
-Updated retry command remains:
+A follow-up automatic-launch edit to `Connect-BridgeProbe.ps1` failed the PowerShell parser guard in CI and was NOT retained. The helper was restored byte-for-byte to the previously validated fresh-Gadget version from commit `4fc9a0221e5e21d4080ea790b2e71dd8e46827a3` in commit `e88b68341d4742992e1d13b5488ced3387921e16`.
+
+Therefore retry behavior remains explicit and safe:
+- start the collector while SAOMD is not being manually kept open.
+- the helper force-stops any existing SAOMD process.
+- when it prints `Launch SAOMD NOW`, open SAOMD from BlueStacks.
+- wait until it is sitting at the startup/wait screen.
+- only then press Enter in PowerShell.
+- the Python side now retries the fresh Gadget attach for up to 12 seconds.
+
+Updated retry command:
 
 ```powershell
 cd "C:\Users\chio1\OneDrive\Desktop\SAO-REPO\SAOMD_Online"
@@ -159,7 +161,7 @@ git pull origin codex/personal-backend
 powershell -ExecutionPolicy Bypass -File .\tools\m8\Collect-SAOMD-P4.34-Quest-Progression.ps1
 ```
 
-With this version the helper launches SAOMD itself. Do not manually open SAOMD before running it.
+No APK/backend/save/wallet/ownership mutation is performed by this recovery.
 
 ## P4.33 GUARD CORRECTION (2026-10-02 SGT)
 
