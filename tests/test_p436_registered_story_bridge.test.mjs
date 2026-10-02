@@ -54,3 +54,14 @@ test('P4.36 fail-closes cleared list to zero instead of exposing DummyDriver cle
  assert.match(src,/vector\.add\(8\)\.writePointer\(begin\)/);
  assert.match(src,/args\[2\]\.writeU8\(1\)/);
 });
+
+
+test('P4.36 resolves gateway through app ClassLoader when raw FindClass cannot',()=>{
+ assert.match(src,/android\/app\/ActivityThread/);
+ assert.match(src,/currentApplication/);
+ assert.match(src,/getClassLoader/);
+ assert.match(src,/ClassLoader\.loadClass|loadClass/);
+ assert.match(src,/org\.cocos2dx\.lib\.SaomdStandaloneScoutGateway/);
+ assert.match(src,/jniFn\(jni,167,'pointer'/);
+ assert.match(src,/callObjectA\(env,loader,loadClass,callArgs\)/);
+});
