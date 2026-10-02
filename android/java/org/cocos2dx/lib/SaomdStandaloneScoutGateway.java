@@ -802,11 +802,12 @@ public final class SaomdStandaloneScoutGateway {
            ("battle".equals(clearKind)&&nativeStageId<1) ||
            ("story".equals(clearKind)&&nativeStageId!=0))
             return false;
-        if(!STORY_SYNC_IN_PROGRESS.compareAndSet(false,true))return false;
         final Context application;
         try{application=processApp();}
-        catch(Exception e){STORY_SYNC_IN_PROGRESS.set(false);return false;}
+        catch(Exception e){return false;}
         try {
+            // Durably journal FIRST. If the boot-time GET is still running,
+            // its finally block will retry this exact request key.
             final JSONObject pending;
             synchronized(STORY_LOCK) {
                 JSONObject previous=readStoryPending(application);
@@ -815,10 +816,8 @@ public final class SaomdStandaloneScoutGateway {
                         previous.getLong("native_stage_id");
                     if(previous.getLong("quest_id")!=questId ||
                        !previous.getString("clear_kind").equals(clearKind) ||
-                       oldStage!=nativeStageId) {
-                        STORY_SYNC_IN_PROGRESS.set(false);
+                       oldStage!=nativeStageId)
                         return false;
-                    }
                     pending=previous;
                 } else {
                     byte[] random=new byte[18];
@@ -836,18 +835,33 @@ public final class SaomdStandaloneScoutGateway {
                     atomicWriteJson(storyPending(application),pending);
                 }
             }
-            long stage=pending.isNull("native_stage_id")?0:
-                pending.getLong("native_stage_id");
-            new Thread(new StoryNetworkTask(application,"clear",
-                pending.getLong("quest_id"),stage,
-                pending.getString("clear_kind"),
-                pending.getString("request_key")),
-                "SAOMD-Story-Clear").start();
-            return true;
+            if(!STORY_SYNC_IN_PROGRESS.compareAndSet(false,true))
+                return true; // durable pending intent will be retried, not lost
+            try {
+                long stage=pending.isNull("native_stage_id")?0:
+                    pending.getLong("native_stage_id");
+                new Thread(new StoryNetworkTask(application,"clear",
+                    pending.getLong("quest_id"),stage,
+                    pending.getString("clear_kind"),
+                    pending.getString("request_key")),
+                    "SAOMD-Story-Clear").start();
+                return true;
+            } catch(Exception e) {
+                STORY_SYNC_IN_PROGRESS.set(false);
+                return true; // journal remains for bounded later retry
+            }
         } catch(Exception e) {
-            STORY_SYNC_IN_PROGRESS.set(false);
             return false;
         }
+    }
+
+    public static boolean submitStoryBattleClearFromNative(long questId,
+                                                            long nativeStageId) {
+        return submitStoryClearFromNative(questId,nativeStageId,"battle");
+    }
+
+    public static boolean submitStoryReadClearFromNative(long questId) {
+        return submitStoryClearFromNative(questId,0,"story");
     }
 
     public static boolean retryPendingStoryClearFromNative() {
