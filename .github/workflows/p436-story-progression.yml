@@ -25,6 +25,7 @@ on:
       - 'tools/m8/Prepare-SAOMD-P4.36-Registered-Story.ps1'
       - 'tools/m8/Install-SAOMD-P4.36-Registered-Story.ps1'
       - 'tools/m8/Collect-SAOMD-P4.36-Registered-Story.ps1'
+      - 'tools/m8/Package-SAOMD-P4.36-Test-Bundle.ps1'
       - 'generated/p436/**'
       - '.github/workflows/p436-story-progression.yml'
   workflow_dispatch:
@@ -73,7 +74,8 @@ jobs:
           foreach($path in @(
             'tools/m8/Prepare-SAOMD-P4.36-Registered-Story.ps1',
             'tools/m8/Install-SAOMD-P4.36-Registered-Story.ps1',
-            'tools/m8/Collect-SAOMD-P4.36-Registered-Story.ps1'
+            'tools/m8/Collect-SAOMD-P4.36-Registered-Story.ps1',
+            'tools/m8/Package-SAOMD-P4.36-Test-Bundle.ps1'
           )){
             $tokens=$null;$errors=$null
             [void][System.Management.Automation.Language.Parser]::ParseFile(
