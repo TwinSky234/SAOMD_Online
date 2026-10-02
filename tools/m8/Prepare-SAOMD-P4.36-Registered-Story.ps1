@@ -124,7 +124,8 @@ try{
   Write-Host 'PASS: exact stable P4.26 BASE + recovered P4.34.1/P4.33 ARM64 verified.'
   Write-Host 'PASS: P4.36 BASE changes classes2.dex only; original classes.dex/assets/manifest preserved.'
   Write-Host 'PASS: P4.36 ARM64 replaces only P4.34.1 observer with registered-story bridge; P4.33 libcocos preserved.'
-  Write-Host 'PASS: P4.36 uses backend-cleared IDs for original cleared-quest callback, battle/story clear journals, and Mission projection.\n  Write-Host 'PASS: production saomd-api version 28 contains the final quest_level difficulty guard.''
+  Write-Host 'PASS: P4.36 uses backend-cleared IDs for original cleared-quest callback, battle/story clear journals, and Mission projection.'
+  Write-Host 'PASS: production saomd-api version 28 contains the final quest_level difficulty guard.'
   Write-Host 'PASS: no direct LocalStorage, wallet, ownership, Scout or roster mutation.'
   Write-Host ('PASS: signed BASE SHA256 '+(Sha $BaseCandidate))
   Write-Host ('PASS: signed ARM64 SHA256 '+(Sha $ArmCandidate))
