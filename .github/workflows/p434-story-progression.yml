@@ -32,4 +32,6 @@ jobs:
           node --test supabase/functions/saomd-api/story_progression.test.mjs
       - name: Type-check P4.34 Edge API source
         working-directory: supabase/functions/saomd-api
-        run: deno check index.ts
+        run: |
+          deno install
+          deno check index.ts
