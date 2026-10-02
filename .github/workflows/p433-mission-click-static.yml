@@ -34,3 +34,18 @@ jobs:
             if($errors.Count -gt 0){throw ($errors|Out-String)}
             Write-Host ('PASS PowerShell parser: '+$path)
           }
+
+      - name: Reject ambiguous Get-Content comma binding
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach($path in @(
+            'tools/m8/Prepare-SAOMD-P4.33-Mission-Click.ps1',
+            'tools/m8/Install-SAOMD-P4.33-Mission-Click.ps1'
+          )){
+            $raw=Get-Content -LiteralPath $path -Raw
+            if($raw -match '-ErrorAction\s+SilentlyContinue,Get-Content'){
+              throw ('Unsafe PowerShell Get-Content comma binding remains in '+$path)
+            }
+            Write-Host ('PASS redirected-output read form: '+$path)
+          }
