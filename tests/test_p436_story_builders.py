@@ -19,6 +19,16 @@ class P436StoryBuildersTests(unittest.TestCase):
             "submitStoryReadClearFromNative"
         ):
             self.assertIn(name,methods)
+        self.assertEqual(meta["storyMethodSignatures"],{
+            "startStoryProgressSyncFromNative":"()Z",
+            "cachedStoryProgressFromNative":"()Ljava/lang/String;",
+            "submitStoryClearFromNative":"(JJLjava/lang/String;)Z",
+            "submitStoryBattleClearFromNative":"(JJ)Z",
+            "submitStoryReadClearFromNative":"(J)Z",
+            "retryPendingStoryClearFromNative":"()Z",
+            "storyCacheAgeMsFromNative":"()J",
+            "awaitStoryProgressFromNative":"(I)Ljava/lang/String;",
+        })
 
     def test_base_builder_changes_only_classes2(self):
         src=Path(base.__file__).read_text(encoding="utf-8")
