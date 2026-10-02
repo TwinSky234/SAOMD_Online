@@ -18,6 +18,7 @@ Recovery prepared:
 - `tools/m8/Prepare-SAOMD-P4.35.2-Crash-Recovery.ps1`
 - `tools/m8/Install-SAOMD-P4.35.2-Crash-Recovery.ps1`
 - `tests/test_p4352_recovery_to_p4341.py`
+- focused recovery validation workflow run `37057858075` PASS at commit `d68a43fed576c5f545b24b80041e26b3548f11b5`.
 - recovery source must contain exact P4.35.2 agent.
 - recovery strips P4.35.2 back to exact P4.20 boot and restores exact previously-stable P4.34.1 observer.
 - only `libsaomd_boot.js.so` changes.
