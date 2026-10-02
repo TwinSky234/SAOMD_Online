@@ -13,6 +13,7 @@ EXPECTED_CLASS="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;"
 EXPECTED_WORKER="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;"
 EXPECTED_PROBE="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$OriginalVerifierProbeTask;"
 EXPECTED_AUTH_PROOF="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$AuthenticatedOwnedProof;"
+EXPECTED_CONTENT_SYNC="Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ContentSyncTask;"
 REQUIRED_METHODS=frozenset({
     "preview", "confirmedDraw", "claimNativeDelivery",
     "acknowledgeVerifiedNativeReadback", "pendingStatus",
@@ -28,7 +29,8 @@ REQUIRED_METHODS=frozenset({
     "pendingRecoveryFromNative",
     "acknowledgeRecoveredNativeReadbackFromNative",
     "refreshOriginalVerifierAsyncFromNative",
-    "authenticatedOwnedProofEpochFromNative"
+    "authenticatedOwnedProofEpochFromNative",
+    "startContentSyncFromNative","contentSyncStatusFromNative"
 })
 
 class GatewayDexError(ValueError):
@@ -77,7 +79,8 @@ def inspect_gateway_dex(data):
         tidx=u32(co+idx*32)
         if tidx>=len(typs):raise GatewayDexError("Invalid defined ART class type index")
         defs.append(typs[tidx])
-    if len(defs)!=4 or set(defs)!={EXPECTED_CLASS,EXPECTED_WORKER,EXPECTED_PROBE,EXPECTED_AUTH_PROOF}:
+    if len(defs)!=5 or set(defs)!={EXPECTED_CLASS,EXPECTED_WORKER,EXPECTED_PROBE,
+            EXPECTED_AUTH_PROOF,EXPECTED_CONTENT_SYNC}:
         raise GatewayDexError("classes2.dex class whitelist mismatch; observed="+repr(sorted(defs)))
     method_names=set()
     for idx in range(methods):
