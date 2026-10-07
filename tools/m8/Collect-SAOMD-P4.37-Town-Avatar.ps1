@@ -1,5 +1,5 @@
 param(
- [string]$Serial="127.0.0.1:5555",
+ [string]$Serial="127.0.0.1:5595",
  [string]$Adb="C:\Users\chio1\Downloads\SAOMD-ADB-20260924-175149\platform-tools\adb.exe",
  [int]$Seconds=90,
  [string]$Output=("SAOMD-P4.37-Town-Avatar-"+(Get-Date -Format "yyyyMMdd-HHmmss")+".log")
