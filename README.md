@@ -2,7 +2,7 @@
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 
-**Status:** the Supabase database and custom Edge API are live; 155,046 records are imported and gacha/ranking persistence is verified. The original Android app is **not yet connected or unlocked**. The base APK and native splits are now available; static inspection found retained scout/ranking identifiers and route names, but their protocol and runtime behavior are not yet verified. A database alone cannot restore the original app's disabled scout menu or battle requests.
+**Status:** the Supabase database and custom Edge API are live, and the restored build555 Android client is now substantially integrated beyond the original offline baseline. Scout/ownership/story work is documented in `docs/PROJECT_STATE.md`. The original Town **MULTI** button now opens the game's original multiplayer Quest Board; **Form Co-op Party** reaches original event and quest/difficulty selection. The current multiplayer blocker is at **Now Connecting**, before confirmed Photon room creation. Current device/runtime milestone label: **P4.48.60**. See `docs/P44860_MULTIPLAYER_HANDOVER.md` for the exact verified runtime state and repository/source caveat.
 
 ## What works
 
@@ -68,7 +68,7 @@ The existing **SAOMD** project now hosts both the database and API:
 
 Use this base URL in place of `http://127.0.0.1:8000` in the examples. Your private player token is delivered separately and is never committed here. The personal account starts with 10,000 diamonds. Python hosting is optional for local development.
 
-See [deployment results](docs/DEPLOYMENT.md) and [Supabase operations](docs/SUPABASE.md). The original game still needs client integration.
+See [deployment results](docs/DEPLOYMENT.md) and [Supabase operations](docs/SUPABASE.md). Client integration is now active for restored Scout/story/Town flows; multiplayer work is currently focused on the original Photon client/session lifecycle before room creation.
 
 ## Conversion gaps
 
@@ -78,7 +78,7 @@ Unknown schema fields are omitted from JSON and listed in each report entry. Ori
 
 ## Original app integration
 
-The base APK and native libraries are available. The next step is tracing offline/menu checks and request/response code, then testing a compatibility adapter. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md) and the [device test / whole-pack upload instructions](docs/CLIENT_TESTING.md). All three complete asset packs have been received and integrity-verified through Drive. The build-555 offline driver selection is now traced; the original app still needs a scoped adapter and Android validation. Custom `/v1/` endpoints do not impersonate unverified original endpoints.
+The base APK and native libraries are available and substantial build555 integration work has now been device-verified. The original MULTI front-end, Quest Board, event selection, and quest/difficulty selection are reachable. The next multiplayer step is to prove the lifecycle of the exact Photon `Client*` used when the game stalls at `opSetPropertiesOfPlayer(...)`, before implementing or bridging room creation. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md), [docs/CLIENT_TESTING.md](docs/CLIENT_TESTING.md), and [docs/P44860_MULTIPLAYER_HANDOVER.md](docs/P44860_MULTIPLAYER_HANDOVER.md). Custom `/v1/` endpoints do not impersonate unverified original endpoints.
 
 ## Verification and downloadable data
 
