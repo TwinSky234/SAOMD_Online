@@ -1,3 +1,36 @@
+## P4.48.68 PREPARED — PERSISTENT NOTICES JSON BRIDGE (2026-10-14 SGT)
+
+Problem after P4.48.67:
+- first Notices open renders correctly.
+- later reopen can fall back to the dead Wright Flyer WebView URL.
+- cause: P4.48.67 inherits P4.48.66 one-shot 7-second fallback; after one rewrite it disarms.
+
+Runtime signature from successful P4.48.67 log:
+- wrapper entry index=0.
+- cleanCache=1.
+- firstByte=113 (0x71).
+- libc++ size field at +8 is 102 bytes.
+- 102 exactly equals the captured original announcement URL length:
+  https://api-defrag-eu.wrightflyer.net/webview/announcement?phone_type=2&lang=en&user_id=1&os_version=9
+
+P4.48.68 behavior:
+- preserves P4.48.67 embedded renderer byte-for-byte.
+- augments decode logging with libc++ size/capacity fields.
+- persistent fallback redirects any later wrapper call matching:
+  index=0, cleanCache=1, decoded raw empty, firstByte=113, size=102.
+- original scene/tag-15 7-second fallback remains as backup.
+- no Shop/payment/wallet/ownership/save/Scout/MULTI/story mutation.
+
+Pinned source:
+- installed P4.48.67 ARM64 SHA256 662e70e3960f788d121cb9e8ae8d46570a89acb9abd1a39ba535e35319ac94b7
+- installed P4.48.67 boot SHA256 e7eb616c31930b75d901ca26ca50ff23e7a29c18fe96fd1800edf49182f14dc0
+- libcocos SHA256 76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44
+
+Package ZIP SHA256:
+- 7ef7cac8123fbb865583d7f934cfc52542563e724fb27b0bcecfd9f6944335e8
+
+---
+
 ## P4.48.67 DEVICE SUCCESS — NOTICES JSON RENDERER WORKING (2026-10-14 SGT)
 
 User confirmed P4.48.67 renders the Notices screen successfully in-game.
