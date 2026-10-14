@@ -2,7 +2,7 @@
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 
-**Status:** the Supabase database and custom Edge API are live, and the restored build555 Android client is now substantially integrated beyond the original offline baseline. Scout/ownership/story work is documented in `docs/PROJECT_STATE.md`. The original Town **MULTI** button now opens the game's original multiplayer Quest Board; **Form Co-op Party** reaches original event and quest/difficulty selection. The current multiplayer blocker is at **Now Connecting**, before confirmed Photon room creation. Current device/runtime milestone label: **P4.48.60**. See `docs/P44860_MULTIPLAYER_HANDOVER.md` for the exact verified runtime state and repository/source caveat.
+**Status:** the Supabase database and custom Edge API are live, and the restored build555 Android client is now substantially integrated beyond the original offline baseline. Scout/ownership/story work is documented in `docs/PROJECT_STATE.md`. The original Town **MULTI** button now opens the game's original multiplayer Quest Board; **Form Co-op Party** reaches original event and quest/difficulty selection. The current multiplayer blocker is at **Now Connecting**, before confirmed Photon room creation. Current verified device/runtime milestone remains **P4.48.60**. **P4.48.61 is now prepared as a read-only Menu + Town Shop mapping probe** before any activation patch. See `docs/P44861_MENU_SHOP_PROBE.md`; multiplayer/Photon work is temporarily paused.
 
 ## What works
 
@@ -78,7 +78,7 @@ Unknown schema fields are omitted from JSON and listed in each report entry. Ori
 
 ## Original app integration
 
-The base APK and native libraries are available and substantial build555 integration work has now been device-verified. The original MULTI front-end, Quest Board, event selection, and quest/difficulty selection are reachable. The next multiplayer step is to prove the lifecycle of the exact Photon `Client*` used when the game stalls at `opSetPropertiesOfPlayer(...)`, before implementing or bridging room creation. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md), [docs/CLIENT_TESTING.md](docs/CLIENT_TESTING.md), and [docs/P44860_MULTIPLAYER_HANDOVER.md](docs/P44860_MULTIPLAYER_HANDOVER.md). Custom `/v1/` endpoints do not impersonate unverified original endpoints.
+The base APK and native libraries are available and substantial build555 integration work has now been device-verified. The original MULTI front-end, Quest Board, event selection, and quest/difficulty selection are reachable. The Photon `Client*` investigation remains the multiplayer blocker, but it is temporarily paused while P4.48.61 maps the original disabled Menu controls and Town Shop so they can be restored safely with narrow/static changes. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md), [docs/CLIENT_TESTING.md](docs/CLIENT_TESTING.md), and [docs/P44860_MULTIPLAYER_HANDOVER.md](docs/P44860_MULTIPLAYER_HANDOVER.md). Custom `/v1/` endpoints do not impersonate unverified original endpoints.
 
 ## Verification and downloadable data
 
