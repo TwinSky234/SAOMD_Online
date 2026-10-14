@@ -1,3 +1,23 @@
+## P4.48.68 REVIEW PASS — READY FOR INSTALL (2026-10-14 SGT)
+
+Review result:
+- exact installed P4.48.67 still matches Prepare.
+- candidate preserves libcocos and every non-boot payload byte-for-byte.
+- P4.48.67 embedded JSON renderer remains unchanged.
+- persistent fallback is pinned to captured Notices string shape: index=0, cleanCache=1, firstByte=113, size=102.
+- original scene/tag-15 fallback remains as backup.
+- Review performed zero installation/game-state/backend changes.
+
+Next test after one-shot install:
+1. open Notices and confirm JSON renderer.
+2. close it.
+3. wait >15 seconds.
+4. reopen Notices.
+5. confirm it still renders privately and does not return to Wright Flyer.
+6. collect P4.48.68 log.
+
+---
+
 ## P4.48.68 PREPARED — PERSISTENT NOTICES JSON BRIDGE (2026-10-14 SGT)
 
 Problem after P4.48.67:
