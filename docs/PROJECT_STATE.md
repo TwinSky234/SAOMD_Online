@@ -1,3 +1,9 @@
+## P4.48.65 INSTALLER FIX1 — POWERSHELL $PID COLLISION (2026-10-14 SGT)
+
+Original P4.48.65 installer stopped before installation because it assigned to `$pid`. PowerShell variable names are case-insensitive, so `$pid` collides with the read-only automatic `$PID` variable. Fix: rename the local process variable to `$gamePid`. This failure occurred before the install-attempt marker and before PackageManager installation, so the prepared/reviewed APK candidate remains unchanged and does not need to be rebuilt solely for this script correction.
+
+---
+
 ## P4.48.65 PREPARED — EXACT NOTICES URL BRIDGE (2026-10-14 SGT)
 
 Screenshot confirms original Notices URL still reaches Android unchanged and fails with ERR_NAME_NOT_RESOLVED. P4.48.65 moves interception to build555 RVA 0x16D7DCC, immediately before JNI NewStringUTF, so it can inspect and replace the raw URL C string without Frida Java API or libc++ string decoding. Rewrite scope remains announcement pages only and preserves query parameters. Shop remains trace-only; corrected static product-list endpoint xref is 0xE1785C inside routine 0xE17624.
