@@ -1,3 +1,20 @@
+## P4.48.61.3 PREPARE — DEVICE LINEAGE PINNED (2026-10-14 SGT)
+
+User Prepare result on BlueStacks 5595:
+- source installed P4.48.61.2 ARM64 SHA256:
+  acf00d1aeab11f29963aafb55dc913414fd6fc62a3df3438616470b9c00e6879
+- source installed P4.48.61.2 boot SHA256:
+  bfe93d8e2a02a96cbbe3b2029fd88ca9592463aa9091d1c6b1d9d6e785124d55
+- prepared P4.48.61.3 candidate boot SHA256:
+  14567961ea9598de0f0c757409448fc45e997b90ee9e58c1aa29a8edf4b0a449
+- signed P4.48.61.3 candidate APK SHA256:
+  b73116a2493f29851a82508f114d88d3a7d553590bb1662995daa786d0250e4a
+- preparation result: PASS.
+- full read-only Menu/Shop probe is inserted before the proven P4.48.59 execution anchor.
+- next required gate is Review only; no installation has occurred yet.
+
+---
+
 ## P4.48.61.2 RESULT — BOOT POSITION PROVEN; P4.48.61.3 FULL MENU/SHOP PROBE READY (2026-10-14 SGT)
 
 P4.48.61.2 device result:
