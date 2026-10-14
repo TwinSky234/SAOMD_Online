@@ -1,3 +1,82 @@
+## CURRENT CHECKPOINT — P4.48.61 MENU + SHOP READ-ONLY PROBE PREPARED (2026-10-14 SGT)
+
+Priority changed before continuing Photon multiplayer:
+- pause Photon/session work temporarily.
+- restore/map the original Town/Menu features first.
+- user-visible target set from the original MENU screenshot:
+  - Notices
+  - Friends
+  - Items
+  - Notification
+  - Gift Box
+  - Exchange Shop
+  - Guild
+  - preserve working Status / Missions / Other
+- separate Town target: restore the original left-side SHOP quick button.
+
+P4.48.61 strategy:
+- READ-ONLY mapping first; no activation yet.
+- do NOT reintroduce the crash-prone P4.30 stacked Town runtime-hook design.
+- reuse the proven narrow/static restoration philosophy from P4.31-P4.33.
+- capture the exact currently installed P4.48.60 ARM64 split from BlueStacks 5595 during Prepare because the exact P4.48.60 boot hash/source delta was not previously archived.
+- require exact build555/P4.33 native lineage:
+  - libcocos2dcpp SHA256 2c4a79131dc1846353c67a4cfa568e1870a11e373499f5c97c52bb9df3b17958
+  - exact BASE SHA256 edb50c502fb016ef37bcf02a6d949c8db1f3e9a783ecc514acf699b6c66116ad
+  - signer SHA256 1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953
+
+Probe coverage:
+- original release gate at 0xdeffb4 for MenuPopupUI callers in RVA range 0x1239000..0x123c500.
+- known Exchange Shop correlation:
+  - featureId 15
+  - return RVA 0x12397e0.
+- known Mission correlations retained only as control evidence:
+  - featureId 1 / return 0x1239858
+  - featureId 1 / return 0x1239944.
+- node lookup at 0xfb0a40.
+- visibility observer at 0x17aeab0.
+- touch-state observer at 0x16af368.
+- original Town node returns tracked, including:
+  - announce_base 0xfd36a8
+  - mission_base 0xfd3724
+  - diamond_shop_base 0xfd383c
+  - banner_base_quest_selection 0xfd3960
+  - banner_base_town 0xfd39b0.
+
+Safety:
+- P4.48.61 never replaces retval/registers/arguments.
+- no Memory.patchCode / memory write.
+- no BASE/libcocos/backend/save/wallet/ownership/quest/story/Scout/MULTI/room mutation.
+- installer is one-shot, 5595-only, no uninstall/Clear Data/force-stop/blind retry.
+- backup emulator 5555 must never be touched.
+
+Repository files:
+- client/p44861_menu_shop_probe.js
+- tools/build_p44861_menu_shop_probe.py
+- tools/m8/Prepare-SAOMD-P4.48.61-Menu-Shop-Probe.ps1
+- tools/m8/Review-SAOMD-P4.48.61-Menu-Shop-Probe.ps1
+- tools/m8/Install-SAOMD-P4.48.61-Menu-Shop-Probe.ps1
+- tools/m8/Collect-SAOMD-P4.48.61-Menu-Shop-Probe.ps1
+- tests/test_p44861_menu_shop_probe.py
+- docs/P44861_MENU_SHOP_PROBE.md
+
+Current status:
+- source/build scripts are committed.
+- local release ZIP has passed Python scope tests, Node syntax check, Python compile and ZIP integrity.
+- P4.48.61 is PREPARED, NOT device-verified yet.
+- exact installed P4.48.60 ARM64 + boot hashes will be learned from the user's Prepare output and must then become the pinned lineage for the next activation milestone.
+
+Device proof requested:
+1. run Prepare.
+2. run Review.
+3. only after both PASS, completely close SAOMD and perform one authorized Apply.
+4. launch Town.
+5. open MENU, leave 5-10 seconds, close, open once more.
+6. do not tap grey controls yet.
+7. collect/upload P4.48.61 log.
+8. use that evidence to build the next narrow activation patch for Town Shop + individual Menu entries.
+
+---
+
 ## CURRENT CHECKPOINT — P4.48.60 MULTIPLAYER FRONT-END RESTORED / PHOTON SESSION BLOCKER (2026-10-14 SGT)
 
 Current device/runtime milestone:
