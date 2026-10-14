@@ -38,24 +38,27 @@ const fmt = (v: unknown) => {
   });
 };
 
-const headers = {
-  "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff"
+const baseHeaders = {
+  "cache-control": "no-store"
 };
 
 function html(body: string, status = 200) {
-  return new Response(body, {
-    status,
-    headers: { ...headers, "Content-Type": "text/html; charset=utf-8" }
-  });
+  const h = new Headers();
+  h.set("content-type", "text/html; charset=utf-8");
+  h.set("cache-control", "no-store");
+  h.set("content-disposition", "inline");
+  return new Response(
+    new Blob([body], { type: "text/html; charset=utf-8" }),
+    { status, headers: h }
+  );
 }
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
-      ...headers,
-      "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": "*"
+      ...baseHeaders,
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "*"
     }
   });
 }
