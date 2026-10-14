@@ -1,3 +1,40 @@
+## P4.48.61.4 RESULT — STAGED MENU/SHOP PROBE SUCCEEDED (2026-10-14 SGT)
+
+Device proof:
+- staged probe bootstrapped and all four observers attached.
+- strict native entry pins at 0xDEFFB4 and 0xFB0A40 no longer match original prologue words because those addresses are already instrumented by earlier boot hooks; observed first words include 0x58000050 / 0xD65F0200 trampoline form.
+- despite pin mismatch, attaching observation hooks at the live addresses worked and produced stable repeated MenuPopupUI traces.
+
+Town evidence:
+- announce_base resolved at return 0xFD36A8.
+- mission_base resolved at return 0xFD3724.
+- diamond_shop_base resolved at return 0xFD383C.
+- original Town shop visibility call returned from 0xFD389C with value=0, directly proving the original Town SHOP quick node is explicitly hidden in current state.
+- mission_base later receives visible=1; announce_base receives visible=0.
+
+Menu release-gate evidence, repeated across opens:
+- 0x1238D9C -> featureId 14 -> result 1.
+- 0x1238E10 -> featureId 4 -> result 1.
+- 0x123920C -> featureId 1 -> result 0.
+- 0x12397E0 -> featureId 15 -> result 0. This remains the known Exchange Shop gate.
+- 0x1239858 -> featureId 1 -> result 0. P4.33 separately forces the captured Mission result after this original call.
+- 0x1239944 -> featureId 1 -> result 0. Mission follow-up gate remains original.
+- 0x1239AB4 -> featureId 16 -> result 0.
+
+Current interpretation:
+- Exchange Shop is definitively blocked by featureId 15 in MenuPopupUI.
+- Town SHOP quick button is definitively hidden by setVisible(false) at return RVA 0xFD389C.
+- featureId 16 is another disabled menu feature but its visible label should not be asserted until static/callback correlation is pinned.
+- other grey menu entries are not all explained by the release-gate results alone; some are likely controlled by separate button-state/callback logic.
+- no broad/global release-gate bypass should be used.
+
+Next evidence step:
+- pull the exact currently installed P4.48.61.4 ARM64 split from 5595 and inspect the MenuPopupUI native windows around 0x1238C00..0x1239C00 plus Town shop 0xFD3860..0xFD38B0.
+- use static instruction/literal/callback correlation to label each menu node/callback before behavioral activation.
+- first activation candidate should remain narrow: original Town SHOP visibility and individually proven Menu button gates only.
+
+---
+
 ## P4.48.61.3 REVIEW PASS — READY FOR ONE-SHOT INSTALL (2026-10-14 SGT)
 
 User Fix2 Review result: PASS.
