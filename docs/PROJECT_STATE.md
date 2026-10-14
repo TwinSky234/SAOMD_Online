@@ -1,3 +1,30 @@
+## P4.48.67 PREPARED — EMBEDDED NOTICES JSON RENDERER (2026-10-14 SGT)
+
+Reason:
+- P4.48.66 successfully redirects Notices to the private Supabase service.
+- Supabase hosted Edge Functions serve HTML responses as text/plain on the default domain, so literal HTML source is displayed.
+- JSON responses remain suitable for dynamic data delivery.
+
+P4.48.67 architecture:
+- preserve P4.48.66 scene/tag-15 one-shot WebView bridge.
+- replace the P4.48.66 notice target with an embedded data:text/html renderer.
+- renderer fetches live JSON from saomd-notices/v1/notices.
+- renderer visually approximates original SAOMD Notices: grey cards, blue type tab, date row, wide banner, centered title, orange chevron, in-page detail view.
+- if image_url exists, the banner is loaded dynamically; if absent, a generated private-server banner is shown.
+- title, body_text, category, starts_at, ends_at, pinned and image_url remain database-driven.
+- future notice edits and banner URL changes require no APK rebuild.
+- no Shop/payment/wallet/ownership/Scout/MULTI/story/save mutation.
+
+Pinned source:
+- installed P4.48.66 ARM64 SHA256 d2e1f9ffed954238c3ce1c97b6b4f6776e9e39ef5c101e9bf84f54bb3b132514
+- installed P4.48.66 boot SHA256 54cdde71361d984aced82525b210397c18fb273c4040afc774c7e87810c2dc90
+- libcocos SHA256 76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44
+
+Package ZIP SHA256:
+- 628d8010568c74e60e80384fce8d3f05db6eb27e8f4e199e0c440607a0ac478d
+
+---
+
 ## saomd-notices v3 — HTML rendering header fix (2026-10-14 SGT)
 
 Device reached the private Supabase Notices endpoint successfully, proving P4.48.66 bridge connectivity. However the page rendered literal HTML source because the live Edge response was logged as Content-Type text/plain.
