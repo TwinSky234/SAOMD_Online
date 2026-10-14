@@ -1,3 +1,79 @@
+## P4.48.62 — ORIGINAL MENU + TOWN SHOP STATIC ACTIVATION PREPARED (2026-10-14 SGT)
+
+Exact native binary inspected:
+- uploaded libcocos2dcpp.so SHA256:
+  2c4a79131dc1846353c67a4cfa568e1870a11e373499f5c97c52bb9df3b17958
+- exact size: 38,381,824 bytes.
+- ELF first executable LOAD maps RVA == file offset for all patch locations below.
+
+Static MenuPopupUI map:
+- Notices:
+  - node_announce lookup at 0x1238ECC.
+  - callback route string: announce.
+  - local offline-disable path calls menu-button state setter with 0 at 0x1238FA8.
+- Items:
+  - node_item lookup at 0x1238FF4.
+  - callback route: itemstrage.
+  - local offline-disable setter arg 0 at 0x12390CC.
+- Gift Box:
+  - node_gift_box lookup at 0x1239118.
+  - local featureId 1 consumed at 0x123920C.
+- Status:
+  - node_status lookup at 0x1239368.
+  - currently active; preserve.
+- Friends:
+  - node_friend lookup at 0x1239478.
+  - callback route: friendlist.
+  - local offline-disable setter arg 0 at 0x1239550.
+- Notification:
+  - node_notification lookup at 0x123959C.
+  - callback route: notification.
+  - local offline-disable setter arg 0 at 0x123966C.
+- Exchange Shop:
+  - node_exchangeshop lookup at 0x1239704.
+  - callback route: exchangeshop.
+  - featureId 15 local result consumed at 0x12397E0.
+- Missions:
+  - node_mission lookup at 0x1239830.
+  - P4.33 local Mission release patch at 0x1239858 remains preserved.
+- Guild:
+  - node_guild lookup at 0x12399CC.
+  - callback route: guild.
+  - featureId 16 local result consumed at 0x1239AB4.
+- Other:
+  - node_others lookup at 0x1239B54.
+  - callback route: other.
+  - currently active; preserve.
+
+Town Shop static proof:
+- diamond_shop_base lookup returns at 0xFD383C.
+- vtable slot 0x160 resolves to original visibility setter.
+- 0xFD3890 currently sets w1=0 before that setter; runtime caller return is 0xFD389C.
+- therefore Town SHOP can be restored with one local false->true instruction, without fake UI.
+
+P4.48.62 planned static changes (8 instructions total):
+- 0xFD3890: 0x2A1F03E1 -> 0x320003E1  Town SHOP visible.
+- 0x1238FA8: 0x2A1F03E1 -> 0x320003E1  Notices enabled.
+- 0x12390CC: 0x2A1F03E1 -> 0x320003E1  Items enabled.
+- 0x123920C: 0x12000008 -> 0x320003E8  Gift Box local feature result true.
+- 0x1239550: 0x2A1F03E1 -> 0x320003E1  Friends enabled.
+- 0x123966C: 0x2A1F03E1 -> 0x320003E1  Notification enabled.
+- 0x12397E0: 0x12000001 -> 0x320003E1  Exchange Shop local feature 15 result true.
+- 0x1239AB4: 0x12000008 -> 0x320003E8  Guild local feature 16 result true.
+
+Expected patched libcocos SHA256:
+- 76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44
+
+Scope:
+- current P4.48.61.4 boot must remain byte-for-byte unchanged.
+- BASE unchanged.
+- Status / Missions / Other unchanged.
+- Scout / MULTI unchanged.
+- no backend, wallet, ownership, quest/story, save or Supabase changes.
+- first device proof is SCREEN OPENING ONLY; no purchase, gift claim, exchange, friend or guild transaction yet.
+
+---
+
 ## P4.48.61.4 RESULT — STAGED MENU/SHOP PROBE SUCCEEDED (2026-10-14 SGT)
 
 Device proof:
