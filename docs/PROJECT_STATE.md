@@ -1,3 +1,38 @@
+## P4.48.61.2 RESULT — BOOT POSITION PROVEN; P4.48.61.3 FULL MENU/SHOP PROBE READY (2026-10-14 SGT)
+
+P4.48.61.2 device result:
+- package update succeeded and build555 launched normally.
+- known-working P4.48.59 lifecycle marker emitted at startup.
+- P4.48.61.2 marker emitted immediately afterward:
+  - SAOMD_MENU_P448612
+  - event bootstrap-before-p44859-delayed
+- therefore JavaScript placed before the P4.48.59 module executes correctly.
+- conclusion: the original P4.48.61 no-output failure was a boot-position/order problem, not an APK install failure and not evidence that the Menu/Shop native hooks themselves are invalid.
+
+P4.48.61.3:
+- full read-only Menu + Town Shop mapping probe is moved to the proven pre-P4.48.59 execution position.
+- still observation-only; no disabled control is enabled yet.
+- target evidence remains:
+  - MenuPopupUI release feature IDs/results
+  - node lookups
+  - visibility/touch-state writes
+  - known Exchange Shop featureId 15 correlation
+  - Town diamond_shop_base observation
+- source candidate will use the exact currently installed P4.48.61.2 ARM64 as its input and dynamically pin its source ARM64/boot hashes during Prepare.
+- backup emulator 5555 remains forbidden.
+
+Test gate:
+1. Prepare against current 5595 installation.
+2. Review.
+3. one authorized ARM64-only install while app is manually closed.
+4. launch Town.
+5. open MENU 5-10 seconds, close it, open it once more.
+6. do not tap grey controls.
+7. collect P4.48.61.3 log.
+8. only then design the activation milestone.
+
+---
+
 ## P4.48.61 DEVICE RESULT — PROBE DID NOT EMIT; P4.48.61.1 INSTALLED-BOOT CHECK REQUIRED (2026-10-14 SGT)
 
 Observed from uploaded P4.48.61 collector log:
