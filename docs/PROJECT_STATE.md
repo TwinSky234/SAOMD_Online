@@ -1,3 +1,20 @@
+## saomd-notices v3 — HTML rendering header fix (2026-10-14 SGT)
+
+Device reached the private Supabase Notices endpoint successfully, proving P4.48.66 bridge connectivity. However the page rendered literal HTML source because the live Edge response was logged as Content-Type text/plain.
+
+Backend-only fix deployed:
+- saomd-notices upgraded to v3 ACTIVE.
+- HTML responses now use an explicit Headers object.
+- content-type is explicitly text/html; charset=utf-8.
+- content-disposition is inline.
+- response body is a Blob typed text/html.
+- cache-control remains no-store.
+- no APK/game-state change required for this header fix.
+
+Next proof: reload Notices (or open the private announcement URL with a cache-busting query such as v=3) and confirm the styled page renders instead of literal HTML source.
+
+---
+
 ## P4.48.65 DEVICE RESULT / P4.48.66 PREPARED (2026-10-14 SGT)
 
 P4.48.65 runtime evidence:
