@@ -1,3 +1,23 @@
+## P4.48.67 REVIEW PASS — READY FOR ONE-SHOT INSTALL (2026-10-14 SGT)
+
+Device Review result:
+- exact installed P4.48.66 still matches Prepare.
+- candidate preserves libcocos and every non-boot payload byte-for-byte.
+- P4.48.66 scene/tag-15 one-shot WebView bridge is preserved.
+- bridge target is embedded SAOMD-style HTML fetching only /v1/notices JSON.
+- notice images render from image_url; title/body/dates/category remain database-driven.
+- Review performed zero installation, game-state or backend changes.
+
+Prepared candidate hashes:
+- source ARM64: d2e1f9ffed954238c3ce1c97b6b4f6776e9e39ef5c101e9bf84f54bb3b132514
+- source boot: 54cdde71361d984aced82525b210397c18fb273c4040afc774c7e87810c2dc90
+- candidate boot: e7eb616c31930b75d901ca26ca50ff23e7a29c18fe96fd1800edf49182f14dc0
+- candidate APK: 662e70e3960f788d121cb9e8ae8d46570a89acb9abd1a39ba535e35319ac94b7
+
+Next: one-shot install on 127.0.0.1:5595, clear log, launch, test MENU -> Notices only, then collect evidence.
+
+---
+
 ## P4.48.67 PREPARED — EMBEDDED NOTICES JSON RENDERER (2026-10-14 SGT)
 
 Reason:
