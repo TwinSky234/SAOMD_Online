@@ -1,3 +1,33 @@
+## P4.48.61.3 REVIEW PASS — READY FOR ONE-SHOT INSTALL (2026-10-14 SGT)
+
+User Fix2 Review result: PASS.
+
+Pinned lineage:
+- source ARM64 SHA256:
+  acf00d1aeab11f29963aafb55dc913414fd6fc62a3df3438616470b9c00e6879
+- source boot SHA256:
+  bfe93d8e2a02a96cbbe3b2029fd88ca9592463aa9091d1c6b1d9d6e785124d55
+- candidate boot SHA256:
+  14567961ea9598de0f0c757409448fc45e997b90ee9e58c1aa29a8edf4b0a449
+- candidate APK SHA256:
+  b73116a2493f29851a82508f114d88d3a7d553590bb1662995daa786d0250e4a
+
+Verified:
+- installed P4.48.61.2 still matches captured source.
+- structural verification passed using the actual report path.
+- P4.48.61.3 remains read-only.
+- full Menu/Shop probe is inserted before the proven P4.48.59 execution anchor.
+- zero installation/game-state/backend changes occurred during Review.
+
+Next:
+1. manually close SAOMD completely.
+2. from the original Fix1 kit, run Install-P44861.3-Menu-Shop-Probe.ps1 -Apply once.
+3. launch -> Town -> open MENU 5-10 sec -> close -> open MENU again 5-10 sec.
+4. do not tap grey buttons.
+5. collect P4.48.61.3 log.
+
+---
+
 ## P4.48.61.3 PREPARE — DEVICE LINEAGE PINNED (2026-10-14 SGT)
 
 User Prepare result on BlueStacks 5595:
