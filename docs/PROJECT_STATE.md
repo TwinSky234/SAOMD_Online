@@ -1,3 +1,35 @@
+## P4.48.61 DEVICE RESULT — PROBE DID NOT EMIT; P4.48.61.1 INSTALLED-BOOT CHECK REQUIRED (2026-10-14 SGT)
+
+Observed from uploaded P4.48.61 collector log:
+- the package update completed and build555 launched normally afterward.
+- the older P4.48.59 Photon lifecycle markers still execute after the update.
+- ZERO `SAOMD_MENU_P44861` events were captured.
+- therefore no Menu/Shop feature-gate mapping result may be claimed from this run.
+- do NOT enable Shop/Menu controls yet.
+
+Interpretation:
+- either the installed boot payload does not actually contain the P4.48.61 append, or
+- the append is present but its bootstrap never executes.
+- the log alone cannot distinguish those cases.
+
+Next diagnostic:
+- `tools/m8/Inspect-SAOMD-P4.48.61.1-Installed-Boot.ps1`
+- READ ONLY; no install, force-stop, Clear Data, backend/game-state write.
+- pulls only installed ARM64 from 5595.
+- records installed ARM64/boot hashes.
+- checks whether installed boot contains:
+  - SAOMDP44861MenuShopProbe
+  - SAOMD_MENU_P44861
+  - P4.48.59 / P4.48.58 / P4.48.55 lineage markers
+- if the local candidate manifest is available, compares installed boot SHA with prepared candidate boot SHA.
+
+Decision gate:
+- marker absent => fix packaging/install lineage before any further runtime probing.
+- marker present + candidate match => build a minimal bootstrap-only P4.48.61.2 trace to isolate execution/guard behavior.
+- no activation patch until one of those paths is proven.
+
+---
+
 ## CURRENT CHECKPOINT — P4.48.61 MENU + SHOP READ-ONLY PROBE PREPARED (2026-10-14 SGT)
 
 Priority changed before continuing Photon multiplayer:
