@@ -1,3 +1,61 @@
+## CURRENT CHECKPOINT — P4.48.60 MULTIPLAYER FRONT-END RESTORED / PHOTON SESSION BLOCKER (2026-10-14 SGT)
+
+Current device/runtime milestone:
+- current milestone label is P4.48.60.
+- original Town MULTI is now tappable and opens the original multiplayer Quest Board.
+- original Quest Board destination is scene 27 / page 0.
+- original Form Co-op Party flow reaches event selection, then quest/difficulty selection.
+- selecting a multiplayer quest reaches Now Connecting.
+- current blocker is before confirmed room creation.
+
+Verified native/runtime findings:
+- MULTI neighboring footer pair:
+  - padlock getter return 0x1174534
+  - padlock setter return 0x1174560
+  - button getter return 0x1174614
+  - button setter return 0x1174660
+- original MULTI scene request tag is 20.
+- original gate at 0xe80e30 denied tag 20 until a scoped test override allowed only that MULTI gate.
+- successful original transition after that override: scene 27 / page 0.
+- Form Co-op Party retains the original event and quest/difficulty selection flow.
+- at Now Connecting, runtime reaches Photon getLocalPlayer() then opSetPropertiesOfPlayer(...).
+- observed player number at the stalled property call: -1.
+- P4.48.58 state observation reported client state 0, disconnectedCause 0, and no observed service/send/dispatch activity.
+- no confirmed opCreateRoom / opJoinRoom / opJoinOrCreateRoom follows before the stall.
+- the dedicated pre-room API trace did not prove quest/multi/start or another HTTP request as the immediate blocker.
+
+Repository/source boundary:
+- branch tip before the P4.48.60 handover update was P4.39 commit 23fcada6058ba0c80b95281eda1e36645a0e4eaf.
+- P4.48.53-P4.48.60 artifacts were device-tested outside this branch and are not yet fully archived/reproducible from repository source.
+- exact P4.48.60 implementation delta is not yet committed; do not invent it.
+- detailed current handover is docs/P44860_MULTIPLAYER_HANDOVER.md.
+
+Backend direction:
+- retain the existing production Supabase/saomd-api v28 state for authenticated player/scout/story data.
+- do not add a guessed REST room endpoint yet.
+- first prove whether the exact Photon Client object used by MULTI was ever constructed/connected, disconnected, or replaced/reset before opSetPropertiesOfPlayer.
+- next investigation should correlate Client constructor/connect/disconnect history with the exact Client* used at the SAOMD pre-opSet callsite around 0xca1760.
+- only after that evidence should the project choose between restoring a compatible Photon connection lifecycle or implementing a narrowly scoped compatibility bridge.
+- do not globally bypass arbitrary Photon state checks.
+
+Milestone bridge:
+- P4.48.53: MULTI footer unlock worked; original button became tappable.
+- P4.48.54: original scene tag 20 and denied scene gate proved.
+- P4.48.55: scoped tag-20 gate override opened original Quest Board.
+- P4.48.56: Form Co-op event + quest/difficulty flow confirmed.
+- P4.48.57: pre-room API trace did not prove HTTP/room-create as immediate blocker.
+- P4.48.58: Photon state 0 / no service-send-dispatch observed at stall.
+- P4.48.59: Photon client lifecycle correlation prepared.
+- P4.48.60: current device/runtime milestone label; exact delta still needs archival.
+
+NEXT:
+1. use docs/P44860_MULTIPLAYER_HANDOVER.md as the current handover.
+2. archive exact P4.48.53-P4.48.60 source/build/review/collector artifacts into codex/personal-backend as they are recovered.
+3. continue as P4.48.61 only after the exact P4.48.60 lineage/source is pinned.
+4. P4.48.61 should focus on Photon Client lifecycle/ownership evidence before any new backend room implementation.
+
+---
+
 ## CURRENT CHECKPOINT — P4.36 REGISTERED STORY PROGRESSION READY TO PACKAGE (2026-10-03 SGT)
 
 Stable device baseline:
