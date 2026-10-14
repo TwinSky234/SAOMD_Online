@@ -1,3 +1,36 @@
+## P4.48.67 DEVICE SUCCESS — NOTICES JSON RENDERER WORKING (2026-10-14 SGT)
+
+User confirmed P4.48.67 renders the Notices screen successfully in-game.
+
+Device/runtime proof:
+- PackageManager updated SAOMD and retained existing app data.
+- P4.48.66 wrapper fallback rewrote the Notices WebView target to embedded data:text/html content.
+- Android WebView loaded the embedded renderer normally.
+- renderer displayed the database-driven card "Private Server Notices Online" with SAOMD-style layout.
+- visible fields include category "Normal", date, fallback banner, title and chevron.
+- no raw HTML source and no Wright Flyer DNS error.
+
+Independent backend proof:
+- Supabase function_edge_logs at 2026-10-14T12:43:24.765Z show Android WebView requested:
+  /functions/v1/saomd-notices/v1/notices
+- response status: 200
+- response Content-Type: application/json; charset=utf-8
+- confirms end-to-end path: SAOMD -> embedded renderer -> Supabase JSON -> rendered notice.
+
+Current architecture:
+- notice content stays database-driven.
+- image_url can provide promotional banners later without APK rebuild.
+- title/body/category/dates/pinned/image_url are live content fields.
+- current fallback banner appears because the test notice has no image_url.
+
+Next optional polish:
+1. upload/set a real banner image URL for the test notice.
+2. verify notice detail view on tap.
+3. add more notices and test schedule filtering/order.
+4. continue Shop restoration separately; P4.48.67 did not change Shop behavior.
+
+---
+
 ## P4.48.67 REVIEW PASS — READY FOR ONE-SHOT INSTALL (2026-10-14 SGT)
 
 Device Review result:
