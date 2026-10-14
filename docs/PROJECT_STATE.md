@@ -1,3 +1,56 @@
+## P4.48.62 DEVICE RESULT / P4.48.63 NOTICES BRIDGE PREPARED (2026-10-14 SGT)
+
+P4.48.62 device result:
+- original Town SHOP quick button is visibly restored.
+- original MENU entries Notices, Friends, Items, Notification, Gift Box, Exchange Shop and Guild are visibly active again.
+- Status / Missions / Other remain active.
+- runtime proof shows diamond_shop_base resolves, is visible=1, and receives touch-state=1.
+- pressing Town SHOP still produces no visible shop screen, so remaining Shop work is downstream callback/data/payment behavior, not visibility/touch.
+- pressing Notices reaches enabled original announce UI but the user receives an unable-to-connect result, so remaining Notices work is server/transport content.
+
+Notices backend now created:
+- new table saomd.notices.
+- fields include title, body_text, category, starts_at, ends_at, published, pinned, optional image_url and timestamps.
+- RLS enabled; no direct client table policy is created.
+- public game reads are through dedicated Edge Function saomd-notices.
+- live Edge Function saomd-notices version 2 is ACTIVE.
+- public routes:
+  - /health
+  - /v1/notices
+  - /announcement
+  - /announcement-detail?id=...
+  - /announcement_maintenance.json
+- active scheduling rule:
+  published=true AND starts_at<=now() AND (ends_at IS NULL OR ends_at>now()).
+- one temporary 7-day verification notice was inserted as id 1:
+  Private Server Notices Online.
+
+P4.48.63 client milestone:
+- source must be exact current P4.48.62 activation lineage.
+- preserves P4.48.62 libcocos SHA256:
+  76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44
+- appends only a narrow boot bridge/trace before the proven P4.48.59 anchor.
+- hooks Cocos2dxWebViewHelper.loadUrl.
+- rewrites only old Wright Flyer /webview/announcement, announcement-detail and announcement_maintenance.json URLs to the saomd-notices Edge Function.
+- all unrelated WebView URLs are preserved.
+- hooks getaddrinfo read-only for Wright Flyer / Supabase host evidence.
+- Town SHOP remains trace-only in this milestone; no payment, purchase, wallet or product mutation.
+
+Test order:
+1. Prepare / Review.
+2. manually close SAOMD.
+3. one install on 127.0.0.1:5595.
+4. launch -> MENU -> Notices and verify the temporary database notice appears.
+5. return Town -> press SHOP once; do not buy anything.
+6. Collect log.
+7. if Notices still fails before WebView rewrite, use captured DNS/native evidence to bridge original GameApi announcement fetches next.
+8. use Shop trace to identify whether the remaining blocker is callback, GameApi catalog, or Gamelib payment initialization.
+
+Security note:
+- Supabase currently reports saomd.item_inventory has RLS disabled. Do not auto-enable until required policies are designed because enabling RLS without policies would break current access.
+
+---
+
 ## P4.48.62 — ORIGINAL MENU + TOWN SHOP STATIC ACTIVATION PREPARED (2026-10-14 SGT)
 
 Exact native binary inspected:
