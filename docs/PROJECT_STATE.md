@@ -1,3 +1,32 @@
+## P4.48.64 DEVICE TEST — NOTICES AND SHOP STILL UNRESOLVED (2026-10-14 SGT)
+
+User confirmed P4.48.64 installed and tested both controls; neither works.
+
+Source file: P4.48.64-NATIVE-NOTICES-SHOP-20261014-144037(1).log
+- Android PackageManager updated the package and explicitly retained existing data at local 14:39:54.
+- app launched around local 14:40:00.
+- P4.48.64 trace records scene transition entries at 14:40:05, 14:40:09 and 14:40:12.
+- original Town diamond_shop_base is visible=1 (P4.48.62 patch persisted).
+- native scene request at 0xE7FDF4 with a0=15 occurs twice at 14:40:18.593 and 14:40:22.513.
+- native WebView announcement rewrite marker is absent; native WebView URL observation marker is absent; native shop product list / payment callbacks absent from retained log.
+- P4.48.63 Java-hook polling still times out; must not rely on Frida Java bridge.
+- Cocos2dxWebViewHelper$11.run / Android WebView.loadUrl stack appears about 14:40:20, but this does not prove navigation to private service.
+- numerous chatty collapses occur at process startup, so no conclusion about whether individual P4.48.64 hooks attached from missing start markers.
+- P4.48.64 Review PASS verified structure, NOT end-to-end behavior.
+
+Independent live Supabase evidence:
+- saomd-notices function active at v2.
+- saomd.notices has 1 published, currently scheduled notice.
+- Supabase function_edge_logs for 2026-10-14 06:35-07:00 UTC contain ZERO saomd-notices path requests.
+- in 06:39-06:43 UTC game activity reached other Supabase functions including saomd-api /v1/owned-profile, /v1/player-state, /v1/me, /v1/scout/catalog, /v1/story/progress, and bootstrap/content.
+- Thus existing game-Supabase transport works generally, but original Notices action never reached the Notices service during this test.
+
+Next engineering step: make narrow read-only trace at the TRUE announcement producer or native WebView JNI dispatch, record actual FULL URL irrespective of host/path, and correlate with menu tap before any new redirect; do not blindly redirect unrelated URLs.
+Next Shop step: prove which callback invokes when original Town SHOP touched, then trace GREE product list / GameApi catalog separately; do not add purchasing or wallet changes.
+Avoid repeated installs merely to restore button visuals; P4.48.62 visuals already done. No game/data modifications performed as part of this analysis.
+
+---
+
 ## P4.48.62 DEVICE RESULT / P4.48.63 NOTICES BRIDGE PREPARED (2026-10-14 SGT)
 
 P4.48.62 device result:
