@@ -1,3 +1,37 @@
+## P4.48.65 DEVICE RESULT / P4.48.66 PREPARED (2026-10-14 SGT)
+
+P4.48.65 runtime evidence:
+- all intended hooks attached successfully.
+- exact WebView wrapper hook at 0x16D7D60 fired when Notices opened.
+- pre-NewStringUTF hook at 0x16D7DCC also fired, but its observed x1 C string was empty.
+- Android WebView then loaded the old Wright Flyer announcement URL unchanged, so no rewrite occurred.
+- therefore the issue is not hook installation; it is unreliable register/string context at the interior pre-NewStringUTF hook in this BlueStacks translation environment.
+- P4.48.65 bridge-health before testing showed zero web rewrites and zero Shop endpoint hits.
+- no Shop layer / product-list / GREE result events were present in this specific log.
+
+Static verification of build555 WebView wrapper:
+- 0x16D7D78 moves incoming x1 std::string object into x21.
+- 0x16D7DB8 reads the libc++ short/long flag byte.
+- long form loads data pointer from x21+0x10 at 0x16D7DC0.
+- short form uses x21+1 at 0x16D7DC8.
+- JNI call sequence begins at 0x16D7DCC.
+
+P4.48.66 design:
+- keep all previous P4.48.62 Menu/Shop activation unchanged.
+- perform mutation at the stable WebView wrapper argument instead of the unreliable interior hook.
+- first attempt exact libc++ string decode/rewrite.
+- fallback: scene/tag 15 arms a 7-second one-shot window; only the next index-0 WebView can be redirected to the private saomd-notices announcement page.
+- fallback disarms immediately after one rewrite.
+- controlled test is Town -> MENU -> Notices promptly, with no other WebView opened in the window.
+- no Shop/payment/wallet/ownership mutation.
+
+Pinned source required:
+- installed P4.48.65 ARM64 SHA256 86f34e12e080ff230514795e7b33873de14e806e3e6c7d9097d774674516e6ba
+- installed P4.48.65 boot SHA256 7df2c8da2249b0adf0d74f25c7153e1abc9178b4e36fe18661bc14447cbb5e1f
+- libcocos SHA256 76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44
+
+---
+
 ## P4.48.65 INSTALLER FIX1 — POWERSHELL $PID COLLISION (2026-10-14 SGT)
 
 Original P4.48.65 installer stopped before installation because it assigned to `$pid`. PowerShell variable names are case-insensitive, so `$pid` collides with the read-only automatic `$PID` variable. Fix: rename the local process variable to `$gamePid`. This failure occurred before the install-attempt marker and before PackageManager installation, so the prepared/reviewed APK candidate remains unchanged and does not need to be rebuilt solely for this script correction.
