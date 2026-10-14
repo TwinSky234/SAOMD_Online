@@ -1,3 +1,11 @@
+## P4.48.65 PREPARED — EXACT NOTICES URL BRIDGE (2026-10-14 SGT)
+
+Screenshot confirms original Notices URL still reaches Android unchanged and fails with ERR_NAME_NOT_RESOLVED. P4.48.65 moves interception to build555 RVA 0x16D7DCC, immediately before JNI NewStringUTF, so it can inspect and replace the raw URL C string without Frida Java API or libc++ string decoding. Rewrite scope remains announcement pages only and preserves query parameters. Shop remains trace-only; corrected static product-list endpoint xref is 0xE1785C inside routine 0xE17624.
+
+Pinned source: P4.48.64 ARM64 fdb709232bb64d5ed59bd6053cc7009685ba59f28ac6e1aa5e39ded2c2021155; boot e540940df7957fe7423a049dbd0ab3f7ae8c78b2b073eeadf56cac7e4eeeea26; libcocos 76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44.
+
+---
+
 ## P4.48.64 DEVICE TEST — NOTICES AND SHOP STILL UNRESOLVED (2026-10-14 SGT)
 
 User confirmed P4.48.64 installed and tested both controls; neither works.
