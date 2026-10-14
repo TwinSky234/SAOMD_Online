@@ -75,7 +75,7 @@ Write-Host ('BOOT_SHA256:  '+$SourceBootSha)
 $Unsigned=Join-Path $Prepared 'p44861-arm64-unsigned.apk'
 $Report=Join-Path $Prepared 'P4.48.61-CANDIDATE.json'
 $Payload=Join-Path $PSScriptRoot 'payload\p44861_menu_shop_probe.js'
-& python (Join-Path $PSScriptRoot 'tools\build_p44861_menu_shop_probe.py') --source $SourceArm --payload $Payload --output $Unsigned --report $Report
+& python (Join-Path $PSScriptRoot '..\build_p44861_menu_shop_probe.py') --source $SourceArm --payload $Payload --output $Unsigned --report $Report
 Guard($LASTEXITCODE -eq 0)'P4.48.61 builder failed'
 if([string]::IsNullOrWhiteSpace($SignerJar)){
   $roots=@($PSScriptRoot,(Join-Path $env:USERPROFILE 'Downloads\SAOMD-BlueStacks-Bridge-Test'),(Join-Path $env:USERPROFILE 'Downloads'))|Where-Object{Test-Path $_}
