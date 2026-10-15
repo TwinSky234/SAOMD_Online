@@ -158,7 +158,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
       plan.expectedNativeCount<2||plan.expectedNativeCount>MAX||
       !Array.isArray(plan.expectedNativeRows)||
       plan.expectedNativeRows.length!==plan.expectedNativeCount||
-      !Array.isArray(plan.newMasterIds)||plan.newMasterIds.length<1)
+      !Array.isArray(plan.newMasterIds))
     throw Error('invalid direct Scout recovery plan');
    const masters=new Set(),locals=new Set(),backend=new Set(),entries=[];
    for(const row of plan.expectedNativeRows){
