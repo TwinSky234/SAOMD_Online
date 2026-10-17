@@ -14,6 +14,12 @@ typedef void (*connect_fn)(void *);
 typedef void *(*singleton_fn)(void);
 typedef uint32_t (*quest_id_fn)(void *);
 typedef void *(*quest_lookup_fn)(void *,uint32_t);
+typedef int (*photon_state_fn)(void *);
+typedef unsigned char (*photon_region_fn)(void *,const void *);
+static photon_state_fn photon_state;
+static photon_region_fn photon_region;
+static const void *private_region;
+static struct {uintptr_t owner,vtable;int selected,last_state;} photon_clients[4];
 static singleton_fn get_context,get_master;
 static quest_id_fn get_quest_id;
 static quest_lookup_fn lookup_quest;
@@ -27,9 +33,57 @@ static _Atomic(int) requested, pumping, configured, enabled;
 static unsigned long frame, native_frames, original_seen;
 static unsigned long seen_frame;
 static int busy;
+static void *last_render_env;
 static struct timespec previous;
 static void event(const char *message) {
   __android_log_write(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK",message);
+}
+static void (*original_stack_failure)(void);
+static uintptr_t stack_game_base;
+EXPORT void st_stack_failure(void) {
+  uintptr_t caller=(uintptr_t)__builtin_return_address(0);
+  __android_log_print(ANDROID_LOG_FATAL,"SAOMD_NATIVE_TICK",
+    "native-stack-protector-failure returnRva=%lx",(unsigned long)(caller-stack_game_base));
+  original_stack_failure();
+  // The original terminating check remains mandatory even if a broken handler
+  // unexpectedly returns. Never resume a function with a damaged stack.
+  __builtin_trap();
+}
+EXPORT void *st_configure_stack_failure(void (*failure)(void),const void *base) {
+  if(!failure || !base || original_stack_failure)return 0;
+  original_stack_failure=failure;stack_game_base=(uintptr_t)base;
+  return (void *)st_stack_failure;
+}
+EXPORT int st_configure_photon_region(photon_state_fn state,photon_region_fn select,const void *region) {
+  if(!state || !select || !region || photon_state)return 0;
+  photon_state=state;photon_region=select;private_region=region;return 1;
+}
+EXPORT int st_track_photon(void *candidate,const void *vtable) {
+  if(!photon_state || !candidate || ((uintptr_t)candidate&7) || !vtable)return 0;
+  for(unsigned i=0;i<4;i++)if(photon_clients[i].owner==(uintptr_t)candidate)return 1;
+  for(unsigned i=0;i<4;i++)if(!photon_clients[i].owner){
+    photon_clients[i].vtable=(uintptr_t)vtable;photon_clients[i].selected=0;
+    photon_clients[i].last_state=-1;photon_clients[i].owner=(uintptr_t)candidate;return 1;
+  }
+  return 0;
+}
+static void select_private_regions(void) {
+  if(!photon_state)return;
+  for(unsigned i=0;i<4;i++){
+    uintptr_t candidate=photon_clients[i].owner;
+    if(!candidate || *(uintptr_t *)candidate!=photon_clients[i].vtable)continue;
+    void *client=(void *)(candidate+8);
+    int state=photon_state(client);
+    if(state!=photon_clients[i].last_state){
+      photon_clients[i].last_state=state;
+      __android_log_print(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK","compiled-photon-state slot=%u value=%d",i,state);
+    }
+    if(state<3)photon_clients[i].selected=0;
+    if(state==3 && !photon_clients[i].selected){
+      photon_clients[i].selected=photon_region(client,private_region)!=0;
+      if(photon_clients[i].selected)event("compiled-private-region-selected");
+    }
+  }
 }
 EXPORT int st_configure_passthrough(render_fn render) {
   if (!render || atomic_load(&configured)) return 0;
@@ -73,6 +127,8 @@ EXPORT int st_request(void *candidate) {
   atomic_store(&requested,1);event("co-op-request-accepted");return 1;
 }
 EXPORT void st_retire(void *candidate) {
+  for(unsigned i=0;i<4;i++)if(photon_clients[i].owner==(uintptr_t)candidate)
+    photon_clients[i].owner=0;
   if (atomic_load(&owner)==(uintptr_t)candidate) {
     atomic_store(&requested,0);atomic_store(&owner,0);atomic_store(&enabled,0);event("owner-retired");
   }
@@ -88,6 +144,10 @@ EXPORT unsigned long st_original_updates(void) {return original_seen;}
 EXPORT void st_frame(void *env, void *object) {
   render_fn render=original_render;
   if (!render || !atomic_load(&configured)) return;
+  if(env!=last_render_env){
+    event(last_render_env?"render-environment-changed":"render-environment-first");
+    last_render_env=env;
+  }
   if (busy) {render(env,object);return;}
   busy=1;frame++;
   struct timespec now;
@@ -97,6 +157,7 @@ EXPORT void st_frame(void *env, void *object) {
   if (dt<0.001f) dt=0.001f;
   if (dt>0.1f) dt=0.1f;
   render(env,object);
+  select_private_regions();
   if (frame==1 || frame==60 || frame==300)
     __android_log_print(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK","render-forwarded frame=%lu",frame);
   uintptr_t current=atomic_load(&owner);
@@ -170,6 +231,15 @@ static void test_connect(void *target) {
 static unsigned char test_context[0x1c8];
 static uint32_t test_selected;
 static int test_catalog_present;
+static int test_photon_state_value,test_region_calls,test_state_reads;
+static int test_photon_state(void *client) {
+  if(client!=(unsigned char *)&test_owner+8)failed=1;
+  test_state_reads++;return test_photon_state_value;
+}
+static unsigned char test_photon_region(void *client,const void *region) {
+  if(client!=(unsigned char *)&test_owner+8 || region!=test_context)failed=1;
+  test_region_calls++;return 1;
+}
 static void *test_get_context(void) {return test_context;}
 static void *test_get_master(void) {return &test_catalog_present;}
 static uint32_t test_get_quest(void *p) {
@@ -216,7 +286,19 @@ JNIEXPORT jint JNICALL Java_com_saomd_nativeticktest_TestActivity_nativeSelfTest
   st_frame(test_env,test_object); /* Never overwrite a different initialized quest. */
   if(updates!=3 || connects!=3 || *quest!=123 || failed)return 17;
   st_retire(&test_owner);
-  event("PASS-native-frame-ABI-and-lifecycle");event("PASS-guarded-room-quest-context");return 0;
+  if(!st_configure_photon_region(test_photon_state,test_photon_region,test_context))return 18;
+  if(!st_track_photon(&test_owner,&test_vtable))return 19;
+  test_photon_state_value=3;st_frame(test_env,test_object);st_frame(test_env,test_object);
+  if(test_region_calls!=1 || failed)return 20;
+  test_photon_state_value=2;st_frame(test_env,test_object);
+  test_photon_state_value=3;st_frame(test_env,test_object);
+  if(test_region_calls!=2 || failed)return 21;
+  st_retire(&test_owner);int previous_reads=test_state_reads;
+  st_frame(test_env,test_object);
+  if(test_state_reads!=previous_reads || failed)return 22;
+  if(st_track_photon((unsigned char *)&test_owner+1,&test_vtable))return 23;
+  event("PASS-native-frame-ABI-and-lifecycle");event("PASS-guarded-room-quest-context");
+  event("PASS-compiled-region-reconnect-and-retirement");return 0;
 }
 static _Atomic(int) jni_renders,jni_failure;
 static jclass jni_target;

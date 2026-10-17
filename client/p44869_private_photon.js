@@ -3,6 +3,23 @@
  * The working SDK owns connection state, rooms, callbacks and game events.
  */
 'use strict';
+function inlinePrivateRoomNumber(bytes){
+  if(!bytes || bytes.length!==24 || bytes[0]!==10 || bytes[6]!==0)return null;
+  for(let i=1;i<=5;i++)if(bytes[i]<48 || bytes[i]>57)return null;
+  return String.fromCharCode(...bytes.slice(1,6));
+}
+function summarizeTownRoster(rows){
+  if(!Array.isArray(rows) || rows.length>64)throw Error('Town roster exceeds diagnostic bound');
+  const ids=new Set(),actors=new Set();let zeroIds=0,duplicateIds=0;
+  for(const row of rows){
+    if(typeof row.uid!=='string' || !/^[0-9]{1,20}$/.test(row.uid) ||
+       !Number.isInteger(row.actor) || row.actor<1)throw Error('Invalid Town roster metadata');
+    if(row.uid==='0')zeroIds++;
+    if(ids.has(row.uid))duplicateIds++;
+    ids.add(row.uid);actors.add(row.actor);
+  }
+  return {players:rows.length,distinctActors:actors.size,zeroIds,duplicateIds};
+}
 function installP44869PrivatePhoton(config,env=globalThis){
   if(config.appId!=='9b037705-051b-4962-bb0a-0b18097520db' ||
      config.developmentAnonymous!==true || config.nativeSha256!==
@@ -24,11 +41,33 @@ function installP44869PrivatePhoton(config,env=globalThis){
     enableNetworking:[0xc8a284,'f44fbea9fd7b01a9fd430091']
   };
   if(config.nativeFrameBridge===true)Object.assign(sites,{
+    stateLayout:[0x15955bc,'00b041b9c0035fd600c00991'],
+    selectRegion:[0x159aed8,'ff0301d1f35300a9747700d0'],
     roomCreate:[0xc990f0,'f85fbca9f65701a9f44f02a9'],
     connectReturn:[0xc8bab8,'f85fbca9f65701a9f44f02a9'],
     createReturn:[0xc8bca4,'fa67bba9f85f01a9f65702a9'],
     joinReturn:[0xc99a04,'f85fbca9f65701a9f44f02a9']
   });
+  if(config.townNetwork===true)Object.assign(sites,{
+    townCtor:[0xca2568,'f657bda9f44f01a9fd7b02a9'],
+    townStart:[0xca3e54,'f85fbca9f65701a9f44f02a9'],
+    townUpdate:[0xc8aed4,'f44fbea9fd7b01a9fd430091'],
+    townRoom:[0xca29c8,'fc6fbda9f44f01a9fd7b02a9'],
+    townJoined:[0xca2c08,'fa67bba9f85f01a9f65702a9'],
+    townCreated:[0xca3430,'fa67bba9f85f01a9f65702a9'],
+    townDirectJoined:[0xca2ed8,'fc6fbaa9fa6701a9f85f02a9'],
+    townJoinOrCreated:[0xca3628,'fa67bba9f85f01a9f65702a9'],
+    stackFailure:[0x97c200,'10d800f011ba47f910c23d91'],
+    townRoster:[0xc8b0ac,'fc6fbaa9fa6701a9f85f02a9']
+  });
+  if(config.repairEmptyPartyName===true){
+    if(config.nativeFrameBridge!==true)throw Error('Party number recovery requires the native frame bridge');
+    Object.assign(sites,{
+      partyNameBranch:[0xc9911c,'688a4c391f05007141030054'],
+      partyNameGenerate:[0xc99128,'74820a912100a052e1d39072'],
+      partyNumberPublish:[0xc9918c,'e0430491b856f39768024d39']
+    });
+  }
   if(config.roomDiagnostics===true){
     if(config.nativeFrameBridge!==true)throw Error('room diagnostics require native JNI experiment');
     Object.assign(sites,{
@@ -74,10 +113,12 @@ function installP44869PrivatePhoton(config,env=globalThis){
   function alloc(n){const p=env.Memory.alloc(n);p.writeByteArray(new Uint8Array(n));keep.push(p);return p;}
   function string(s){const p=alloc(128);jctor(p,env.Memory.allocUtf8String(s));return p;}
   const appId=string(config.appId),version=string('saomd-p44869-private-dev-v1');
+  const townVersion=config.townNetwork===true?string('saomd-p44869-private-town-dev-v1'):null;
   const server=string('ns.photonengine.io:5058'),region=string('asia');
   const nickname=string('SAOMD-private-development');
   function report(event,fields={}){if(typeof config.onEvent==='function')config.onEvent({...fields,event,developmentOnly:true});}
   function partyOwner(owner){return owner.readPointer().equals(m.base.add(0x2278718));}
+  function validOwner(row){return row.owner.readPointer().equals(m.base.add(row.kind==='town'?0x2278c58:0x2278718));}
   function hook(name,callbacks){handles.push(env.Interceptor.attach(m.base.add(sites[name][0]),callbacks));}
   // Read only bounded metadata. Never stringify room/player values or keys.
   function pointerInfo(pointer,length=1){
@@ -123,13 +164,103 @@ function installP44869PrivatePhoton(config,env=globalThis){
     }catch(_){return null;}
   }
   try {
+    if(config.repairEmptyPartyName===true)hook('partyNumberPublish',{
+      onEnter(){
+        const owner=this.context.x19,row=clients.get(owner.add(8).toString());
+        if(!row || row.kind!=='party' || !validOwner(row) || owner.add(0x322).readU8()!==1)return;
+        const source=new Uint8Array(owner.add(0x2a0).readByteArray(24));
+        const number=inlinePrivateRoomNumber(source);
+        if(number===null)return;
+        const target=owner.add(0x340),old=new Uint8Array(target.readByteArray(24));
+        // The original public-number field is distinct from the Photon room
+        // name. Fill an absent field before native room properties are built.
+        // Retries may replace only the same number previously supplied here.
+        if(old[0]!==0 && inlinePrivateRoomNumber(old)!==row.lastPrivateNumber)return;
+        const value=new Uint8Array(24);value[0]=10;
+        value.set(source.slice(1,6),1);target.writeByteArray(value);
+        row.lastPrivateNumber=number;
+        report('private-party-number-published',{number});
+      }
+    });
+    if(config.townNetwork===true){
+      if(typeof env.Process.setExceptionHandler==='function')env.Process.setExceptionHandler(details=>{
+        try{
+          const address=p=>p && p.compare(m.base)>=0 && p.compare(m.base.add(m.size))<0?
+            p.sub(m.base).toString():'outside-game';
+          const frames=[];let fp=details.context.fp || details.context.x29;
+          for(let i=0;fp && i<8 && pointerInfo(fp,16).readable;i++){
+            const saved=fp.add(8).readPointer();frames.push(address(saved));
+            const next=fp.readPointer();
+            if(next.compare(fp)<=0 || next.sub(fp).toInt32()>65536)break;
+            fp=next;
+          }
+          report('native-fatal-context',{type:details.type,pcRva:address(details.context.pc),
+            lrRva:address(details.context.lr),frames,operation:details.memory?.operation || 'unknown'});
+        }catch(_){}
+        return false; // Always propagate the original fatal exception.
+      });
+      hook('townRoster',{
+        onEnter(args){
+          const row=clients.get(args[0].add(8).toString());
+          this.row=row && row.kind==='town' && validOwner(row)?row:null;
+        },
+        onLeave(){
+          if(!this.row || !validOwner(this.row))return;
+          try{
+            const first=this.row.owner.add(0x2d0).readPointer(),end=this.row.owner.add(0x2d8).readPointer();
+            const bytes=end.sub(first).toInt32();
+            if(bytes<0 || bytes>64*16 || bytes%16 || bytes && !pointerInfo(first,bytes).readable)
+              throw Error('Invalid roster bounds');
+            const rows=[];
+            for(let off=0;off<bytes;off+=16)rows.push({uid:first.add(off).readU64().toString(),actor:first.add(off+8).readU32()});
+            const summary=summarizeTownRoster(rows),key=JSON.stringify(summary);
+            if(key!==this.row.rosterSummary){this.row.rosterSummary=key;report('town-roster-summary',summary);}
+          }catch(_){report('town-roster-diagnostic-unavailable');}
+        }
+      });
+      hook('townCtor',{
+        onEnter(args){this.previous=constructors.get(this.threadId);constructors.set(this.threadId,{owner:args[0],kind:'town'});},
+        onLeave(){if(this.previous)constructors.set(this.threadId,this.previous);else constructors.delete(this.threadId);}
+      });
+      for(const name of ['townStart','townUpdate','townRoom','townJoined','townCreated','townDirectJoined','townJoinOrCreated'])hook(name,{
+        onEnter(args){
+          this.row=clients.get(args[0].add(8).toString());
+          if(!this.row || this.row.kind!=='town' || !validOwner(this.row)){this.row=null;return;}
+          if(name==='townUpdate'){
+            if(this.row.updateSeen){this.row=null;return;}
+            this.row.updateSeen=true;
+          }
+          report(name+'-enter',{network:'town',state:args[0].add(0x298).readU8(),
+            enabled:args[0].add(0x321).readU8(),mode:args[0].add(0x322).readU8(),
+            ...(['townJoined','townCreated','townDirectJoined','townJoinOrCreated'].includes(name)?
+              {localActor:args[1].toInt32(),errorCode:args[4].toInt32()}:{} )});
+        },
+        onLeave(){if(this.row)report(name+'-leave',{network:'town'});}
+      });
+    }
     if(config.nativeFrameBridge===true){
       if(typeof config.installNativeTick!=='function')throw Error('missing native frame installer');
       tick=config.installNativeTick(m,env);keep.push(tick);
+      if(config.townNetwork===true && typeof tick.traceStackFailure==='function')
+        tick.traceStackFailure(m.base.add(0x247ff70),m.base);
+      if(typeof tick.configureRegion!=='function' || typeof tick.track!=='function' ||
+         tick.configureRegion(m.base.add(0x15955bc),m.base.add(0x159aed8),region)!==1)
+        throw Error('compiled Photon region selector unavailable');
       report('experimental-native-frame-installed');
       for(const name of ['roomCreate','connectReturn','createReturn','joinReturn'])hook(name,{
         onEnter(args){
           this.row=clients.get(args[0].add(8).toString());
+          if(this.row && name==='roomCreate' && this.row.kind==='party' &&
+             config.repairEmptyPartyName===true && validOwner(this.row) &&
+             args[0].add(0x298).readU8()===3 && args[0].add(0x322).readU8()===0 &&
+             args[0].add(0x2a0).readU8()===0 && args[0].add(0x334).readU32()>0){
+            // This is already the original CREATE operation, not a search/join.
+            // Its empty, inline std::string cannot identify a numbered room.
+            // Select the preserved native number generator; Photon still decides
+            // whether the resulting real room name can be created.
+            args[0].add(0x322).writeU8(1);
+            report('empty-party-name-native-generator-enabled');
+          }
           if(this.row && config.roomDiagnostics===true && (name==='createReturn'||name==='joinReturn')){
             this.previousCallback=callbackFrames.get(this.threadId);
             callbackFrames.set(this.threadId,{name,counts:new Map()});this.callbackActive=true;
@@ -225,18 +356,23 @@ function installP44869PrivatePhoton(config,env=globalThis){
       }
     }
     hook('partyCtor',{
-      onEnter(args){this.previous=constructors.get(this.threadId);constructors.set(this.threadId,args[0]);},
+      onEnter(args){this.previous=constructors.get(this.threadId);constructors.set(this.threadId,{owner:args[0],kind:'party'});},
       onLeave(){if(this.previous)constructors.set(this.threadId,this.previous);else constructors.delete(this.threadId);}
     });
     hook('sdkCtor',{
       onEnter(args){
         clients.delete(args[0].toString()); // A new unrelated object may reuse this address.
-        const owner=constructors.get(this.threadId);
+        const construction=constructors.get(this.threadId),owner=construction?.owner;
         if(!owner || !args[0].equals(owner.add(8)) || !this.returnAddress.equals(m.base.add(0xc8a148)))return;
-        this.row={owner,client:args[0],ready:false,regionSelected:false};
-        args[2]=appId;args[3]=version;
+        this.row={owner,client:args[0],kind:construction.kind,ready:false,regionSelected:false};
+        args[2]=appId;args[3]=construction.kind==='town'?townVersion:version;
       },
-      onLeave(){if(this.row){this.row.ready=true;clients.set(this.row.client.toString(),this.row);report('party-client-configured');}}
+      onLeave(){if(this.row){
+        this.row.ready=true;clients.set(this.row.client.toString(),this.row);
+        if(tick && tick.track(this.row.owner,m.base.add(this.row.kind==='town'?0x2278c58:0x2278718))!==1)
+          throw Error('compiled Photon client tracking rejected');
+        report(this.row.kind+'-client-configured');
+      }}
     });
     hook('sdkDtor',{
       onEnter(args){const row=clients.get(args[0].toString());if(row){row.ready=false;if(tick)tick.retire(row.owner);}clients.delete(args[0].toString());}
@@ -281,14 +417,14 @@ function installP44869PrivatePhoton(config,env=globalThis){
       onEnter(args){
         this.previous=frames.get(this.threadId);
         const row=clients.get(args[0].add(8).toString());
-        if(row && row.ready && row.owner.equals(args[0]) && partyOwner(args[0]))frames.set(this.threadId,row);
+        if(row && row.ready && row.owner.equals(args[0]) && validOwner(row))frames.set(this.threadId,row);
         else frames.delete(this.threadId);
       },
       onLeave(){if(this.previous)frames.set(this.threadId,this.previous);else frames.delete(this.threadId);}
     });
     hook('predicate',{
-      onEnter(){this.allow=!!frames.get(this.threadId) && this.returnAddress.equals(m.base.add(0xc8a334));},
-      onLeave(value){if(this.allow){value.replace(env.ptr(0));report('party-connect-gate-opened');}}
+      onEnter(){this.row=frames.get(this.threadId);this.allow=!!this.row && this.returnAddress.equals(m.base.add(0xc8a334));},
+      onLeave(value){if(this.allow){value.replace(env.ptr(0));report(this.row.kind+'-connect-gate-opened');}}
     });
     hook('connect',{
       onEnter(args){
@@ -304,9 +440,12 @@ function installP44869PrivatePhoton(config,env=globalThis){
       onEnter(args){this.row=clients.get(args[0].toString());},
       onLeave(){
         if(!this.row || !this.row.ready)return;
-        const current=state(this.row.client);
-        if(this.row.lastState!==current){this.row.lastState=current;report('party-sdk-state',{value:current});}
-        if(!this.row.regionSelected && current===3){
+        // getState is exactly LDR w0,[x0,#0x1b0]; RET in the pinned image.
+        // Region selection executes through C on the renderer thread, outside
+        // this Frida callback. Avoid translated native reentry on reconnect.
+        const current=tick?this.row.client.add(0x1b0).readU32():state(this.row.client);
+        if(this.row.lastState!==current){this.row.lastState=current;report(this.row.kind+'-sdk-state',{value:current});}
+        if(!tick && !this.row.regionSelected && current===3){
           this.row.regionSelected=!!select(this.row.client,region);
           if(this.row.regionSelected)report('private-asia-region-selected');
         }
@@ -318,5 +457,5 @@ function installP44869PrivatePhoton(config,env=globalThis){
   // the isolated test process with the original boot to remove this adapter.
   return {developmentOnly:true,accountBound:false,installed:true};
 }
-if(typeof module!=='undefined')module.exports={installP44869PrivatePhoton};
+if(typeof module!=='undefined')module.exports={installP44869PrivatePhoton,inlinePrivateRoomNumber,summarizeTownRoster};
 else globalThis.installP44869PrivatePhoton=installP44869PrivatePhoton;

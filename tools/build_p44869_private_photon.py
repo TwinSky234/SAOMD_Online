@@ -9,13 +9,17 @@ import zipfile
 from p44869_multiplayer_gate import APK_SHA,ELF_SHA,BOOT_SHA,LIB,BOOT,is_signature
 
 def sha(data):return hashlib.sha256(data).hexdigest()
-def prepare(source,adapter,output,native_tick=None,room_diagnostics=False):
+def prepare(source,adapter,output,native_tick=None,room_diagnostics=False,town_network=False,repair_party_number=False):
     raw=source.read_bytes()
     if sha(raw)!=APK_SHA:raise ValueError('Wrong P4.48.69 APK')
     script=adapter.read_bytes()
     if b'function installP44869PrivatePhoton(' not in script:raise ValueError('Missing adapter installer')
     config={'appId':'9b037705-051b-4962-bb0a-0b18097520db',
             'developmentAnonymous':True,'nativeSha256':ELF_SHA}
+    if town_network:config['townNetwork']=True
+    if repair_party_number:
+        if not native_tick:raise ValueError('Party number recovery requires native bridge')
+        config['repairEmptyPartyName']=True
     if room_diagnostics:
         if not native_tick:raise ValueError('Room diagnostics require native bridge')
         config['roomDiagnostics']=True
@@ -68,13 +72,16 @@ def prepare(source,adapter,output,native_tick=None,room_diagnostics=False):
             'installed':False,'signed':False,'developmentOnly':True,'accountBound':False,
             'inGamePartyFlowValidated':False,'nativeFrameExperimental':bool(native_data),
             'nativeFrameSha256':sha(native_data) if native_data else None,
-            'scope':'PartyNetwork private Photon adapter candidate'}
+            'townNetwork':town_network,'repairPartyNumber':repair_party_number,
+            'scope':'PartyNetwork and TownNetwork private Photon adapter candidate' if town_network else 'PartyNetwork private Photon adapter candidate'}
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('source','adapter','output'):parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--native-tick',type=Path)
     parser.add_argument('--room-diagnostics',action='store_true')
-    args=parser.parse_args();report=prepare(args.source,args.adapter,args.output,args.native_tick,args.room_diagnostics)
+    parser.add_argument('--town-network',action='store_true')
+    parser.add_argument('--repair-party-number',action='store_true')
+    args=parser.parse_args();report=prepare(args.source,args.adapter,args.output,args.native_tick,args.room_diagnostics,args.town_network,args.repair_party_number)
     args.output.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))

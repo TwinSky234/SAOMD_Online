@@ -13,6 +13,9 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
   const request=fn('st_request','int',['pointer']);
   const retire=fn('st_retire','void',['pointer']);
   const observe=fn('st_note_original_update','void',['pointer']);
+  const configureRegion=fn('st_configure_photon_region','int',['pointer','pointer','pointer']);
+  const track=fn('st_track_photon','int',['pointer','pointer']);
+  const configureFailure=fn('st_configure_stack_failure','pointer',['pointer','pointer']);
   const original=game.base.add(0x15323f0),init=game.base.add(0x152eb40);
   for(const [target,expected] of [[original,'fd7bbfa9fd030091a7020b94'],[init,'f85fbca9f65701a9f44f02a9']]){
     const prefix=Array.from(new Uint8Array(target.readByteArray(12)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -39,8 +42,30 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
     if(attempted)return;attempted=true;
     try{report(bind(args[0])===1?'jni-render-bound':'jni-render-bind-rejected');}
     catch(error){report('jni-render-bind-failed');}
+  },onLeave(){
+    // RegisterNatives remains installed on the Java class. The cold-entry hook
+    // is no longer needed after that attempt and must not intercept a recreated
+    // GL thread's initialization. Detach only after the original init returns.
+    if(attempted)handle.detach();
   }});
-  return {request,retire,observe,module:mod,original,
+  return {request,retire,observe,configureRegion,track,module:mod,original,
+    traceStackFailure(slot,base){
+      const range=env.Process.findRangeByAddress(slot);
+      if(!range || !range.protection.includes('r'))throw Error('Stack failure import is unreadable');
+      const prior=slot.readPointer();
+      if(prior.isNull())throw Error('Stack failure import is unresolved');
+      const replacement=configureFailure(prior,base);
+      if(replacement.isNull())throw Error('Stack failure trace configuration rejected');
+      const changed=!range.protection.includes('w');
+      if(changed && !env.Memory.protect(slot,8,range.protection[0]+'w'+range.protection[2]))
+        throw Error('Stack failure import protection rejected');
+      try{slot.writePointer(replacement);}
+      finally{
+        if(changed && !env.Memory.protect(slot,8,range.protection))
+          throw Error('Stack failure import protection restore failed');
+      }
+      report('stack-failure-native-observer-installed');
+    },
     dispose(){handle.detach();}};
 }
 if(typeof module!=='undefined')module.exports={installNativePartyFrame};

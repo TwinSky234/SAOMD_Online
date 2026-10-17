@@ -1,10 +1,16 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {installP44869PrivatePhoton}=require('../client/p44869_private_photon.js');
+const {installP44869PrivatePhoton,inlinePrivateRoomNumber,summarizeTownRoster}=require('../client/p44869_private_photon.js');
+assert.deepEqual(summarizeTownRoster([{uid:'1',actor:1},{uid:'1',actor:2}]),
+  {players:2,distinctActors:2,zeroIds:0,duplicateIds:1});
+assert.deepEqual(summarizeTownRoster([{uid:'0',actor:1},{uid:'99',actor:2}]),
+  {players:2,distinctActors:2,zeroIds:1,duplicateIds:0});
+assert.throws(()=>summarizeTownRoster(Array(65).fill({uid:'1',actor:1})));
+assert.throws(()=>summarizeTownRoster([{uid:'secret',actor:1}]));
 const CONFIG={appId:'9b037705-051b-4962-bb0a-0b18097520db',developmentAnonymous:true,
  nativeSha256:'76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44'};
 function fixture(badPrefix=false){
- const base=0x10000000,hooks=new Map(),memory=new Map(),calls=[],reads=[];let next=0x80000000;
+ const base=0x10000000,hooks=new Map(),memory=new Map(),rawMemory=new Map(),calls=[],reads=[];let next=0x80000000;
  const prefixes=new Map([[0xc9896c,'f657bda9f44f01a9fd7b02a9'],[0x15959ac,'ff0303d187770090841c0053'],
  [0xc8a300,'f85fbca9f65701a9f44f02a9'],[0xba3f5c,'e0030032c0035fd6f85fbca9'],
  [0x1596b50,'ffc302d1f76302a9977700d0'],[0x1596e84,'00200091865fcf1700200091'],
@@ -24,7 +30,15 @@ function fixture(badPrefix=false){
  [0xd902f4,'fa67bba9f85f01a9f65702a9'],[0xd90544,'fd7bbfa9fd0300910f2fff97'],
  [0x128093c,'f44fbea9fd7b01a9fd430091'],
  [0x16e4c4c,'001040b9c0035fd6ff0301d1'],[0x15a6268,'00400091c0035fd6ff4300d1'],
- [0x15a6258,'00284039c0035fd601280039']])prefixes.set(r,p);
+ [0x15a6258,'00284039c0035fd601280039'],
+ [0xca2568,'f657bda9f44f01a9fd7b02a9'],[0xca3e54,'f85fbca9f65701a9f44f02a9'],
+ [0xc8aed4,'f44fbea9fd7b01a9fd430091'],[0xca29c8,'fc6fbda9f44f01a9fd7b02a9'],
+ [0xca2c08,'fa67bba9f85f01a9f65702a9'],[0xca3430,'fa67bba9f85f01a9f65702a9'],
+ [0xca2ed8,'fc6fbaa9fa6701a9f85f02a9'],[0xca3628,'fa67bba9f85f01a9f65702a9'],
+ [0x97c200,'10d800f011ba47f910c23d91'],[0xc8b0ac,'fc6fbaa9fa6701a9f85f02a9'],
+ [0xc9911c,'688a4c391f05007141030054'],[0xc99128,'74820a912100a052e1d39072'],
+ [0xc9918c,'e0430491b856f39768024d39'],[0x15955bc,'00b041b9c0035fd600c00991'],
+ [0x159aed8,'ff0301d1f35300a9747700d0']])prefixes.set(r,p);
  class Pointer {
    constructor(value){this.value=value;}
    add(n){return new Pointer(this.value+n);}
@@ -36,11 +50,12 @@ function fixture(badPrefix=false){
    compare(other){return Math.sign(this.value-other.value);}
    readU32(){reads.push(this.value);assert(memory.has(this.value),'unplanned memory read');return memory.get(this.value);}
    readU8(){return this.readU32();}
+   writeU8(value){memory.set(this.value,value);}
    readS32(){return this.readU32()|0;}
    readU16(){return this.readU32();}
    readPointer(){return memory.get(this.value)||new Pointer(0);}
-   readByteArray(n){return Buffer.from(badPrefix?'00'.repeat(n):prefixes.get(this.value-base),'hex');}
-   writeByteArray(){}
+   readByteArray(n){return rawMemory.get(this.value)?.subarray(0,n)||Buffer.from(badPrefix?'00'.repeat(n):prefixes.get(this.value-base),'hex');}
+   writeByteArray(value){rawMemory.set(this.value,Buffer.from(value));}
  }
  const ptr=n=>new Pointer(n);
  const env={ptr,Process:{arch:'arm64',pointerSize:8,getModuleByName:()=>({base:ptr(base),size:0x3000000})},
@@ -55,7 +70,7 @@ function fixture(badPrefix=false){
  };
  env.Process.findRangeByAddress=p=>p.value>=0x60000000&&p.value<0x60001000?{base:ptr(0x60000000),size:0x1000,protection:'rw-'}:
    p.value>=base&&p.value<base+0x3000000?{base:ptr(base),size:0x3000000,protection:'r--'}:null;
- return {env,hooks,ptr,memory,base,calls,reads};
+ return {env,hooks,ptr,memory,rawMemory,base,calls,reads};
 }
 assert.throws(()=>installP44869PrivatePhoton({...CONFIG,developmentAnonymous:false},fixture().env));
 const bad=fixture(true);assert.throws(()=>installP44869PrivatePhoton(CONFIG,bad.env));assert.equal(bad.hooks.size,0);
@@ -106,7 +121,7 @@ assert.equal(retired[1].value,123);assert.equal(retired[3].value,125);
 console.log('PASS: adapter guards, Party-only constructor, thread/callsite-scoped gate, private endpoint, historical auth removal, unrelated client isolation');
 const d=fixture(),events=[];
 installP44869PrivatePhoton({...CONFIG,nativeFrameBridge:true,roomDiagnostics:true,
- installNativeTick:()=>({request:()=>1,retire(){},observe(){},dispose(){}}),onEvent:e=>events.push(e)},d.env);
+ installNativeTick:()=>({configureRegion:()=>1,track:()=>1,request:()=>1,retire(){},observe(){},dispose(){}}),onEvent:e=>events.push(e)},d.env);
 function invoke(r,args,ret=0,thread=1){const c={threadId:thread,returnAddress:d.ptr(d.base+ret)};d.hooks.get(r).onEnter.call(c,args);return c;}
 function finish(r,c){d.hooks.get(r).onLeave?.call(c,d.ptr(1));}
 const o=d.ptr(0x60000000),p=o.add(8);
@@ -160,3 +175,78 @@ finish(0xb0f9f8,accepted);
 const ended=events.length;const afterAccepted=invoke(0x1805340,[thunk]);finish(0x1805340,afterAccepted);
 assert.equal(events.length,ended);finish(0xc8bca4,cb3);
 console.log('PASS: Cocos listener trace gated to accepted-room dispatch only');
+
+// Town is a distinct original owner, with a distinct Photon application version.
+// Its own scheduler services it: enabling Town never requests the Party tick.
+const t=fixture(),townEvents=[];let partyRequests=0;
+let fatalHandler;
+t.env.Process.setExceptionHandler=fn=>{fatalHandler=fn;};
+installP44869PrivatePhoton({...CONFIG,townNetwork:true,nativeFrameBridge:true,
+ installNativeTick:()=>({configureRegion:()=>1,track:()=>1,request(){partyRequests++;return 1;},retire(){},observe(){},dispose(){}}),
+ onEvent:e=>townEvents.push(e)},t.env);
+assert.equal(fatalHandler({type:'access-violation',context:{pc:t.ptr(t.base+0x1234),lr:t.ptr(0)},memory:{operation:'read'}}),false);
+assert.equal(townEvents.at(-1).pcRva,'1234');
+assert.equal(townEvents.at(-1).lrRva,'outside-game');
+assert.equal(fatalHandler({}),false);
+const fp=t.ptr(0x60000800);
+t.memory.set(fp.value,fp.add(16));t.memory.set(fp.value+8,t.ptr(t.base+0x5678));
+t.memory.set(fp.value+16,fp.add(16));t.memory.set(fp.value+24,t.ptr(t.base+0x7890));
+assert.equal(fatalHandler({type:'access-violation',context:{pc:t.ptr(t.base+0x1234),lr:t.ptr(0),fp}}),false);
+assert.deepEqual(townEvents.at(-1).frames,['5678','7890']);
+function townEnter(r,args,ret=0,thread=1){const c={threadId:thread,returnAddress:t.ptr(t.base+ret)};t.hooks.get(r).onEnter.call(c,args);return c;}
+function townLeave(r,c,v=t.ptr(1)){t.hooks.get(r).onLeave?.call(c,v);}
+const town=t.ptr(0x60000000),tc=town.add(8);
+const construction=townEnter(0xca2568,[town]);
+const sdkArgs=[tc,town,t.ptr(20),t.ptr(30)];
+const sdk=townEnter(0x15959ac,sdkArgs,0xc8a148);townLeave(0x15959ac,sdk);townLeave(0xca2568,construction);
+assert.equal(sdkArgs[2].text,CONFIG.appId);
+assert.equal(sdkArgs[3].text,'saomd-p44869-private-town-dev-v1');
+assert(townEvents.some(e=>e.event==='town-client-configured'));
+for(const [off,value] of [[0x298,1],[0x321,0],[0x322,1]])t.memory.set(town.value+off,value);
+t.memory.set(town.value,t.ptr(t.base+0x2278c58));
+const tw=townEnter(0xc8a300,[town]);let townGate=false;
+const gate=townEnter(0xba3f5c,[],0xc8a334);townLeave(0xba3f5c,gate,{replace(){townGate=true;}});
+assert.equal(townGate,true);townLeave(0xc8a300,tw);
+townEnter(0x159d9f0,[tc],0x159f1b4);assert.equal(partyRequests,0);
+for(let i=0;i<2;i++){const u=townEnter(0xc8aed4,[town]);townLeave(0xc8aed4,u);}
+assert.equal(townEvents.filter(e=>e.event==='townUpdate-enter').length,1);
+assert.equal(t.calls.includes(0xc8aed4),false);assert.equal(t.calls.includes(0xc9d434),false);
+assert.equal(t.hooks.has(0x97c200),false,'Do not attach Frida to an unsupported PLT entry');
+// Reused / incorrect owner types must never open the scoped offline gate.
+t.memory.set(town.value,t.ptr(t.base+0x2278718));
+const stale=townEnter(0xc8a300,[town]);townGate=false;
+const refused=townEnter(0xba3f5c,[],0xc8a334);townLeave(0xba3f5c,refused,{replace(){townGate=true;}});
+assert.equal(townGate,false);townLeave(0xc8a300,stale);
+for(const match of pinned.matchAll(/\[(0x[0-9a-f]+),(0x[0-9a-f]+)\]/g))
+ assert.equal(t.hooks.has(Number(match[1])),false,'Town hook collides with Scout pin');
+console.log('PASS: Town constructor isolation, separate room namespace, original scheduling, stale owner rejection and Scout pin preservation');
+
+// Only a native create operation with an empty inline name gets the fallback.
+const h=fixture();installP44869PrivatePhoton({...CONFIG,nativeFrameBridge:true,repairEmptyPartyName:true,
+ installNativeTick:()=>({configureRegion:()=>1,track:()=>1,request:()=>1,retire(){},observe(){},dispose(){}})},h.env);
+function hostEnter(r,args,ret=0){const c={threadId:1,returnAddress:h.ptr(h.base+ret)};h.hooks.get(r).onEnter.call(c,args);return c;}
+const host=h.ptr(0x60000000),hostCtor=hostEnter(0xc9896c,[host]);
+const hostSdk=hostEnter(0x15959ac,[host.add(8),host,h.ptr(20),h.ptr(30)],0xc8a148);
+h.hooks.get(0x15959ac).onLeave.call(hostSdk);h.hooks.get(0xc9896c).onLeave.call(hostCtor);
+h.memory.set(host.value,h.ptr(h.base+0x2278718));
+for(const [state,mode,name,quest,expected] of [[3,0,0,4202021,1],[3,0,10,4202021,0],
+ [3,1,0,4202021,1],[1,0,0,4202021,0],[3,0,0,0,0]]){
+ for(const [off,value] of [[0x298,state],[0x322,mode],[0x2a0,name],[0x334,quest]])h.memory.set(host.value+off,value);
+ hostEnter(0xc990f0,[host]);assert.equal(h.memory.get(host.value+0x322),expected);
+}
+console.log('PASS: original numbered-room generation selected only for empty-name native creation; named rooms and invalid contexts preserved');
+function numberBytes(value){const b=Buffer.alloc(24);b[0]=value.length*2;b.write(value,1);return b;}
+for(const value of ['1234','123456','ab123','12 34'])assert.equal(inlinePrivateRoomNumber(numberBytes(value)),null);
+const longString=numberBytes('12345');longString[0]|=1;assert.equal(inlinePrivateRoomNumber(longString),null);
+const unterminated=numberBytes('12345');unterminated[6]=1;assert.equal(inlinePrivateRoomNumber(unterminated),null);
+h.memory.set(host.value+0x322,1);
+h.rawMemory.set(host.value+0x2a0,numberBytes('12345'));h.rawMemory.set(host.value+0x340,Buffer.alloc(24));
+const publish=()=>h.hooks.get(0xc9918c).onEnter.call({context:{x19:host}});
+publish();assert.equal(inlinePrivateRoomNumber(h.rawMemory.get(host.value+0x340)),'12345');
+h.rawMemory.set(host.value+0x2a0,numberBytes('23456'));publish();
+assert.equal(inlinePrivateRoomNumber(h.rawMemory.get(host.value+0x340)),'23456');
+h.rawMemory.set(host.value+0x340,numberBytes('99999'));publish();
+assert.equal(inlinePrivateRoomNumber(h.rawMemory.get(host.value+0x340)),'99999');
+for(const match of pinned.matchAll(/\[(0x[0-9a-f]+),(0x[0-9a-f]+)\]/g))
+ assert.equal(h.hooks.has(Number(match[1])),false,'Party-number hook collides with Scout pin');
+console.log('PASS: publish real native room name to absent public number before property serialization; bounded strings, retries and initialized values preserved');
