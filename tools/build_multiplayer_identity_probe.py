@@ -36,7 +36,7 @@ def repack(source,output,extra):
   if set(z.namelist())!=set(old)|set(extra):raise ValueError('Unexpected payload')
  return sha(output.read_bytes())
 def main():
- p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v31','v32','v32b'],default='v32b');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v31','v32','v32b','v33'],default='v33');a=p.parse_args()
  out=a.work/('identity-'+a.version);out.mkdir(exist_ok=False)
  classes=out/'classes';classes.mkdir();dex=out/'dex';dex.mkdir()
  android=a.sdk/'platforms/android-35/android.jar'

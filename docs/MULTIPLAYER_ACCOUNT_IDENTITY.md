@@ -1,4 +1,4 @@
-# Town account identity bridge — V32b investigation
+# Town account identity bridge — V33 investigation
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
 
@@ -120,12 +120,43 @@ and re-authenticated their existing database mapping. New reconnecting diagnosti
 captures are `SAOMD-v32b-native-5555.log` and `SAOMD-v32b-native-5595.log`.
 Town/identity acceptance remains pending; V32b is not a proven avatar fix.
 
+The V32b user test failed on 5595. At 05:21:25.106 the connection hook recorded
+the expected getter caller 0xc8a340 with mappingReady=true, but no projection
+completion marker followed. At 05:21:26.193 another GL thread failed with
+SIGSEGV while the SDK was in state 5, before the room callback. On restart,
+5595 again reached the expected read marker, joined as actor 2 and still
+measured two actors/one duplicate ID at 05:21:51.960. This does not establish
+that the getter return replacement ran. The native callback mismatch and
+pre-room GL-thread crash remain unresolved; database authentication succeeded.
+
+V33 removes the shared GameApi getter interceptor entirely. It uses only an
+entry hook at the original next instruction 0xc8a340 (MOV x21,x0), with pinned
+bytes f50300aaa04302d14a92f397. The hook validates the Town owner in x19 and
+the original readable account record in x0, constructs the same bounded
+UID/name/flag read projection, then sets the current x0 register before the
+original MOV. It has no onLeave callback and does not intercept other GameApi
+getter consumers. Tests assert this entry-only dispatch, isolation from other
+owner types and preservation of the original UID value. The existing native
+Party Number repair already uses an entry-only instruction-site/context hook;
+that precedent does not prove V33's CPU register replacement on Android.
+
+V33 signed ARM64 split SHA-256:
+`5c1689870fb4858849f034e6784b7eeb4406a3d0a32453a2a8179ad1021e1f0a`.
+Installed on both authorized devices with data retained and unchanged V30 bases.
+Both fresh processes passed JNI binding, mapping authentication and frame 300.
+5555 additionally logged a growthbeat-thread HTTP initialization exception;
+subsequent frames used the same PID. That analytics exception is distinct from
+the reported native GL-thread failures and has not been silently suppressed.
+V33 first-client Town entry on 5595 is pending. Shared-room/remote avatar
+acceptance and all-crashes-fixed claims remain unestablished.
+
 54 targeted Node checks passed, including exact serialization callsite isolation,
 local-only aliasing, other-actor preservation, unavailable-identity gating,
 original JNI behavior and Scout ownership/recovery. These model checks do not
 establish actual remote avatar rendering.
 
-The requested next run must show both clients accepted into the same V31 Town,
+The requested next run must first show a V33 single-client projection marker,
+then both clients accepted into the same V33 Town,
 two native roster actors with zero duplicate IDs, and working local/remote avatars
 without a fatal exception. If remote profiles still carry placeholder identity,
 their original packet/profile hydration boundary must also be mapped and tested.

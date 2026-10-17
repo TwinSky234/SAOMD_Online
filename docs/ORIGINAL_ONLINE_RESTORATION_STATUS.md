@@ -1,9 +1,9 @@
-# Original online restoration — V32b account identity investigation
+# Original online restoration — V33 account identity investigation
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
-Latest checkpoint: V32b is installed on both instances with the additive private
+Latest checkpoint: V33 is installed on both instances with the additive private
 database identity service. See MULTIPLAYER_ACCOUNT_IDENTITY.md for exact scope,
-hashes, V31's failed runtime test, verified ownership counts and pending V32b
+hashes, V31/V32b's failed runtime tests, verified ownership counts and pending V33
 shared-Town acceptance. It does
 not establish full multiplayer restoration.
 The original 2.4.0 APK is a verified reference. The tested client remains the
@@ -196,7 +196,7 @@ ownership opcode pins. The earlier diagnostic-pin collision is not reintroduced.
 | Co-op creation and Party Number | Native party screen and number observed on V21. |
 | Find Party / Search Number / friends-only slots | Original HTTP registry/join bridge remains incomplete. Visible number alone does not prove another client can join. |
 | Co-op battles, scene transitions, reconnect/master change | Not validated with two actual clients. |
-| Database ownership / formation in multiplayer | Persistent authenticated account-to-numeric-ID mapping is deployed and verified on both apps. V31 did not publish the mapped UID; V32b moves projection to the original connection getter, runtime test pending. Photon remains anonymous development; peer profile/formation hydration and co-op integration remain incomplete. |
+| Database ownership / formation in multiplayer | Persistent authenticated account-to-numeric-ID mapping is deployed and verified on both apps. V31/V32b did not establish a mapped outgoing UID; V33 uses an entry-only instruction hook at the original connection read, runtime test pending. Photon remains anonymous development; peer profile/formation hydration and co-op integration remain incomplete. |
 | Story progression | Existing restricted main-story service; not evidence of all event/co-op progression. |
 | Drops, rewards, missions, event points | Original catalogs exist; complete server-authoritative run validation, item consumption and idempotent reward delivery remain incomplete. |
 | Guild / Friends / mail / all Shop and upgrade services | Not restored by the room adapter. |

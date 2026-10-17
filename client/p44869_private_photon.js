@@ -59,8 +59,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
     townJoinOrCreated:[0xca3628,'fa67bba9f85f01a9f65702a9'],
     stackFailure:[0x97c200,'10d800f011ba47f910c23d91'],
     townRoster:[0xc8b0ac,'fc6fbaa9fa6701a9f85f02a9'],
-    connectionIdentityRead:[0xc8a33c,'b50f0594f50300aaa04302d1'],
-    gameApiForConnection:[0xdce210,'f657bda9f44f01a9fd7b02a9'],
+    connectionIdentityRead:[0xc8a340,'f50300aaa04302d14a92f397'],
     fieldUpdate:[0xee002c,'e923bd6df44f01a9fd7b02a9'],
     nodeDestructor:[0x17adc88,'f44fbea9fd7b01a9fd430091'],
     nodeDestructorThunk:[0x17b2958,'ccecff17f44fbea9fd7b01a9']
@@ -189,21 +188,11 @@ function installP44869PrivatePhoton(config,env=globalThis){
       }
     });
     if(config.townNetwork===true){
-      hook('gameApiForConnection',{
+      hook('connectionIdentityRead',{
         onEnter(){
-          const row=frames.get(this.threadId);
-          if(row && row.kind==='town' && (row.identityReads||0)<4){
-            row.identityReads=(row.identityReads||0)+1;
-            report('town-connection-game-api-read-observed',{
-              callerRva:this.returnAddress.sub(m.base).toString(),mappingReady:!!row.identity});
-          }
-          if(!row || row.kind!=='town' || !row.identity || !validOwner(row) ||
-             !this.returnAddress.equals(m.base.add(0xc8a340)))return;
-          this.identityRow=row;
-        },
-        onLeave(value){
-          if(!this.identityRow)return;
-          const row=this.identityRow;
+          const owner=this.context.x19,row=clients.get(owner.add(8).toString());
+          if(!row || row.kind!=='town' || !row.identity || !validOwner(row))return;
+          const value=this.context.x0;
           if(!pointerInfo(value,0xa8).readable ||
              value.add(0x80).readU64().toString()!==row.identity.local_native_user_id){
             report('town-connection-identity-read-mismatch');return;
@@ -216,7 +205,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
           const shadow=alloc(0xa8);
           shadow.add(0x80).writeByteArray(value.add(0x80).readByteArray(0x28));
           shadow.add(0x80).writeU64(row.identity.native_user_id);
-          value.replace(shadow);row.identityPublished=true;
+          this.context.x0=shadow;row.identityPublished=true;
           report('town-account-wire-identity-published');
         }
       });
