@@ -67,7 +67,7 @@ Read-only checks confirmed the SAOMD Supabase project is healthy and `saomd-api`
 
 The repository contains a P4.37 two-player Town presence prototype: an eight-second lease, an owned-character check, and room occupancy limited to two players. Its routes are HTTP `PUT/GET/DELETE /v1/town/presence`. This is useful source material for player identity and simple presence, but it is not a Photon-compatible co-op service or the original quest event protocol.
 
-The deployed API source contains none of those Town presence routes, Photon room handlers, or `/v1/rooms`. A metadata-only table-name query found no `saomd.town_presence` or multiplayer-room table in the checked `public` and `saomd` schemas. Consequently this source prototype must not be described as a deployed, working multiplayer backend. The two-player trial the user remembers may be another local or hosted project; its link or folder is requested so it can be inspected and reused where compatible.
+The deployed API source contains none of those Town presence routes, Photon room handlers, or `/v1/rooms`. A metadata-only table-name query found no `saomd.town_presence` or multiplayer-room table in the checked `public` and `saomd` schemas. The user clarified that the remembered working trial runs locally on this PC, rather than through the deployed API. Its absence from Supabase is therefore expected and says nothing about whether that local trial works. Its source folder or launch command is still needed to identify and inspect the actual local server. Searches of the known SAOMD build folders found the source Town presence prototype but did not identify the remembered running trial.
 
 Supabase can retain account/persistent game state. A compatible real-time room transport is still required for the original native Photon client. A REST URL or ordinary WebSocket endpoint cannot be substituted for Photon without protocol/callback translation. Supabase's own WebSocket documentation also describes worker lifetime limits; it should not be assumed to provide an indefinitely running native Photon server.
 
@@ -75,7 +75,7 @@ Documentation checked: https://supabase.com/docs/guides/functions/websockets and
 
 ## Remaining implementation boundary
 
-The next required input is the remembered two-player trial's link/source or an identified compatible Photon service. Inspect that transport and auth model first, then connect the existing registered account identity through server-side validation without exposing database service credentials in the APK.
+The next required input is the local two-player trial's source folder or launch command. Inspect that transport and auth model first, then connect the existing registered account identity through server-side validation without exposing database service credentials in the APK.
 
 Only after a compatible endpoint and native configuration mapping are validated should the scoped gate repair be combined with the transport adapter. Then test original MULTI → Form Co-op Party → quest selection → create/join with two isolated clients, followed by event synchronization, disconnect/rejoin and quest completion. Wallet/Scout/ownership/progression regression tests remain separate acceptance checks.
 
