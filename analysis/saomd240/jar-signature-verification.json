@@ -1,0 +1,8 @@
+{
+  "v1_cms_signature": "verified offline with OpenSSL CMS -noverify",
+  "certificate_chain": "not independently trusted",
+  "manifest_sha1": "matched signed SF",
+  "payload_digests_verified": 18501,
+  "unsigned_non_meta_entries": [],
+  "apk_v2_v3": "not verified"
+}

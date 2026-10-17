@@ -1,0 +1,4310 @@
+[
+  {
+    "offset": "0x52c63",
+    "text": "_ZN9ExitGames13LoadBalancing6ClientD1Ev"
+  },
+  {
+    "offset": "0x52ccf",
+    "text": "_ZN9ExitGames13LoadBalancing6Client16opJoinRandomRoomERKNS_6Common9HashtableEhhRKNS2_7JStringEhS8_"
+  },
+  {
+    "offset": "0x52d55",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptionsC1EbbhRKNS_6Common9HashtableERKNS2_7JVectorINS2_7JStringEEERKS7_hii"
+  },
+  {
+    "offset": "0x52dc2",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptions13setMaxPlayersEh"
+  },
+  {
+    "offset": "0x52dfd",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptions12setIsVisibleEb"
+  },
+  {
+    "offset": "0x52e37",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptions9setIsOpenEb"
+  },
+  {
+    "offset": "0x52e6d",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptions12setLobbyNameERKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x52ede",
+    "text": "_ZN9ExitGames13LoadBalancing6Client18opJoinOrCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsEi"
+  },
+  {
+    "offset": "0x52f41",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptionsD1Ev"
+  },
+  {
+    "offset": "0x53012",
+    "text": "_ZN9ExitGames13LoadBalancing6Client22getCurrentlyJoinedRoomEv"
+  },
+  {
+    "offset": "0x53050",
+    "text": "_ZNK9ExitGames13LoadBalancing4Room7getNameEv"
+  },
+  {
+    "offset": "0x5320d",
+    "text": "_ZNK9ExitGames13LoadBalancing4Room13getMaxPlayersEv"
+  },
+  {
+    "offset": "0x53241",
+    "text": "_ZNK9ExitGames13LoadBalancing4Room9getIsOpenEv"
+  },
+  {
+    "offset": "0x53270",
+    "text": "_ZN9ExitGames13LoadBalancing6ClientC1ERNS0_8ListenerERKNS_6Common7JStringES7_hbb"
+  },
+  {
+    "offset": "0x532e6",
+    "text": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv"
+  },
+  {
+    "offset": "0x5331c",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayer21mergeCustomPropertiesERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x53377",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValuesC1Ev"
+  },
+  {
+    "offset": "0x533ae",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValues7setTypeEh"
+  },
+  {
+    "offset": "0x533eb",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValues33setParametersWithUsernameAndTokenERKNS_6Common7JStringES5_"
+  },
+  {
+    "offset": "0x5345a",
+    "text": "_ZN9ExitGames13LoadBalancing6Client7connectENS0_20AuthenticationValuesERKNS_6Common7JStringES6_h"
+  },
+  {
+    "offset": "0x534bb",
+    "text": "_ZN9ExitGames13LoadBalancing6Client12M_NAMESERVERE"
+  },
+  {
+    "offset": "0x534ee",
+    "text": "_ZTVN9ExitGames13LoadBalancing20AuthenticationValuesE"
+  },
+  {
+    "offset": "0x535ba",
+    "text": "_ZN9ExitGames13LoadBalancing6Client12selectRegionERKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x53602",
+    "text": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv"
+  },
+  {
+    "offset": "0x53634",
+    "text": "_ZN9ExitGames13LoadBalancing6Client12opCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsE"
+  },
+  {
+    "offset": "0x53690",
+    "text": "_ZN9ExitGames13LoadBalancing6Client11opLeaveRoomEb"
+  },
+  {
+    "offset": "0x536c3",
+    "text": "_ZN9ExitGames13LoadBalancing6Client7serviceEb"
+  },
+  {
+    "offset": "0x536f1",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptionsC1EhhPKishhbi"
+  },
+  {
+    "offset": "0x5372e",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptionsD1Ev"
+  },
+  {
+    "offset": "0x53762",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom10getPlayersEv"
+  },
+  {
+    "offset": "0x5379b",
+    "text": "_ZNK9ExitGames13LoadBalancing6Player9getNumberEv"
+  },
+  {
+    "offset": "0x537cc",
+    "text": "_ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv"
+  },
+  {
+    "offset": "0x53828",
+    "text": "_ZNK9ExitGames13LoadBalancing6Player7getNameEv"
+  },
+  {
+    "offset": "0x53857",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptionsC1ERKS1_"
+  },
+  {
+    "offset": "0x5397a",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom17getMasterClientIDEv"
+  },
+  {
+    "offset": "0x539e2",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptions12setChannelIDEh"
+  },
+  {
+    "offset": "0x53a22",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptions15setEventCachingEh"
+  },
+  {
+    "offset": "0x53a65",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptions16setTargetPlayersEPKi"
+  },
+  {
+    "offset": "0x53aab",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptions19setNumTargetPlayersEs"
+  },
+  {
+    "offset": "0x53b19",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client11getRoomListEv"
+  },
+  {
+    "offset": "0x53b4d",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom9setIsOpenEbb"
+  },
+  {
+    "offset": "0x53e35",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptions23setCustomRoomPropertiesERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x53ec4",
+    "text": "_ZN9ExitGames13LoadBalancing6Client10opJoinRoomERKNS_6Common7JStringEii"
+  },
+  {
+    "offset": "0x53f0c",
+    "text": "_ZNK9ExitGames13LoadBalancing4Room19getCustomPropertiesEv"
+  },
+  {
+    "offset": "0x53f46",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom21mergeCustomPropertiesERKNS_6Common9HashtableEb"
+  },
+  {
+    "offset": "0x54187",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client13getServerTimeEv"
+  },
+  {
+    "offset": "0x16ca10",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValuesC2Ev"
+  },
+  {
+    "offset": "0x16ca47",
+    "text": "_ZNK9ExitGames13LoadBalancing20AuthenticationValues7getTypeEv"
+  },
+  {
+    "offset": "0x16ca85",
+    "text": "_ZNK9ExitGames13LoadBalancing20AuthenticationValues13getParametersEv"
+  },
+  {
+    "offset": "0x16caca",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValues13setParametersERKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x16cb47",
+    "text": "_ZNK9ExitGames13LoadBalancing20AuthenticationValues7getDataEv"
+  },
+  {
+    "offset": "0x16cb85",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValues7setDataERKNS_6Common7JVectorIhEE"
+  },
+  {
+    "offset": "0x16cbd9",
+    "text": "_ZNK9ExitGames13LoadBalancing20AuthenticationValues9getSecretEv"
+  },
+  {
+    "offset": "0x16cc19",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValues9setSecretERKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x16cc6c",
+    "text": "_ZNK9ExitGames13LoadBalancing20AuthenticationValues9getUserIDEv"
+  },
+  {
+    "offset": "0x16ccac",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValues9setUserIDERKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x16cd80",
+    "text": "_ZNK9ExitGames13LoadBalancing20AuthenticationValues8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x16cdf4",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValuesD2Ev"
+  },
+  {
+    "offset": "0x16ce2b",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValuesD1Ev"
+  },
+  {
+    "offset": "0x16ce62",
+    "text": "_ZN9ExitGames13LoadBalancing20AuthenticationValuesD0Ev"
+  },
+  {
+    "offset": "0x16ce99",
+    "text": "_ZTSN9ExitGames13LoadBalancing20AuthenticationValuesE"
+  },
+  {
+    "offset": "0x16cecf",
+    "text": "_ZTIN9ExitGames13LoadBalancing20AuthenticationValuesE"
+  },
+  {
+    "offset": "0x16cf79",
+    "text": "_ZN9ExitGames6Photon14PhotonListenerD1Ev"
+  },
+  {
+    "offset": "0x16cfa2",
+    "text": "_ZN9ExitGames13LoadBalancing6Client11debugReturnEiRKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x16d778",
+    "text": "_ZN9ExitGames6Photon14PhotonListenerD0Ev"
+  },
+  {
+    "offset": "0x16d7a1",
+    "text": "_ZN9ExitGames13LoadBalancing6Client10createRoomERKNS_6Common7JStringERKNS2_9HashtableE"
+  },
+  {
+    "offset": "0x16d7f8",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal11RoomFactory6createERKNS_6Common7JStringERKNS3_9HashtableE"
+  },
+  {
+    "offset": "0x16d859",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client11destroyRoomEPKNS0_4RoomE"
+  },
+  {
+    "offset": "0x16d898",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal11RoomFactory7destroyEPKNS0_4RoomE"
+  },
+  {
+    "offset": "0x16daaf",
+    "text": "_ZN9ExitGames13LoadBalancing10FriendInfoD2Ev"
+  },
+  {
+    "offset": "0x16dadc",
+    "text": "_ZTVN9ExitGames13LoadBalancing10FriendInfoE"
+  },
+  {
+    "offset": "0x16db08",
+    "text": "_ZN9ExitGames13LoadBalancing10FriendInfoD1Ev"
+  },
+  {
+    "offset": "0x16db35",
+    "text": "_ZN9ExitGames13LoadBalancing10FriendInfoD0Ev"
+  },
+  {
+    "offset": "0x16db62",
+    "text": "_ZN9ExitGames13LoadBalancing18LobbyStatsResponseD2Ev"
+  },
+  {
+    "offset": "0x16db97",
+    "text": "_ZTVN9ExitGames13LoadBalancing18LobbyStatsResponseE"
+  },
+  {
+    "offset": "0x16dbcb",
+    "text": "_ZN9ExitGames13LoadBalancing18LobbyStatsResponseD1Ev"
+  },
+  {
+    "offset": "0x16dc00",
+    "text": "_ZN9ExitGames13LoadBalancing18LobbyStatsResponseD0Ev"
+  },
+  {
+    "offset": "0x16dc35",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEED2Ev"
+  },
+  {
+    "offset": "0x16dc7f",
+    "text": "_ZTVN9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEEE"
+  },
+  {
+    "offset": "0x16dcc8",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEED1Ev"
+  },
+  {
+    "offset": "0x16dd12",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEED0Ev"
+  },
+  {
+    "offset": "0x16e785",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client23getMutablePlayerFactoryEv"
+  },
+  {
+    "offset": "0x16e7c5",
+    "text": "_ZTVN9ExitGames13LoadBalancing20MutablePlayerFactoryE"
+  },
+  {
+    "offset": "0x16e7fb",
+    "text": "_ZN9ExitGames13LoadBalancing20MutablePlayerFactoryD1Ev"
+  },
+  {
+    "offset": "0x16e832",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client21getMutableRoomFactoryEv"
+  },
+  {
+    "offset": "0x16e870",
+    "text": "_ZTVN9ExitGames13LoadBalancing18MutableRoomFactoryE"
+  },
+  {
+    "offset": "0x16e8a4",
+    "text": "_ZN9ExitGames13LoadBalancing18MutableRoomFactoryD1Ev"
+  },
+  {
+    "offset": "0x16e968",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEED2Ev"
+  },
+  {
+    "offset": "0x16e9a4",
+    "text": "_ZTVN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEEE"
+  },
+  {
+    "offset": "0x16e9df",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEED1Ev"
+  },
+  {
+    "offset": "0x16ea1b",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEED0Ev"
+  },
+  {
+    "offset": "0x16ea57",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client19getServerTimeOffsetEv"
+  },
+  {
+    "offset": "0x16ea93",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer19getServerTimeOffsetEv"
+  },
+  {
+    "offset": "0x16eacc",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer13getServerTimeEv"
+  },
+  {
+    "offset": "0x16eaff",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client11getBytesOutEv"
+  },
+  {
+    "offset": "0x16eb33",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer11getBytesOutEv"
+  },
+  {
+    "offset": "0x16eb64",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client10getBytesInEv"
+  },
+  {
+    "offset": "0x16eb97",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer10getBytesInEv"
+  },
+  {
+    "offset": "0x16ebc7",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client27getByteCountCurrentDispatchEv"
+  },
+  {
+    "offset": "0x16ec0b",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer27getByteCountCurrentDispatchEv"
+  },
+  {
+    "offset": "0x16ec4c",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client25getByteCountLastOperationEv"
+  },
+  {
+    "offset": "0x16ec8e",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer25getByteCountLastOperationEv"
+  },
+  {
+    "offset": "0x16eccd",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client21getSentCountAllowanceEv"
+  },
+  {
+    "offset": "0x16ed0b",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer21getSentCountAllowanceEv"
+  },
+  {
+    "offset": "0x16ed46",
+    "text": "_ZN9ExitGames13LoadBalancing6Client21setSentCountAllowanceEi"
+  },
+  {
+    "offset": "0x16ed83",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer21setSentCountAllowanceEi"
+  },
+  {
+    "offset": "0x16edbd",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client19getTimePingIntervalEv"
+  },
+  {
+    "offset": "0x16edf9",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer19getTimePingIntervalEv"
+  },
+  {
+    "offset": "0x16ee32",
+    "text": "_ZN9ExitGames13LoadBalancing6Client19setTimePingIntervalEi"
+  },
+  {
+    "offset": "0x16ee6d",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer19setTimePingIntervalEi"
+  },
+  {
+    "offset": "0x16eea5",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client16getRoundTripTimeEv"
+  },
+  {
+    "offset": "0x16eede",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer16getRoundTripTimeEv"
+  },
+  {
+    "offset": "0x16ef14",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client24getRoundTripTimeVarianceEv"
+  },
+  {
+    "offset": "0x16ef55",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer24getRoundTripTimeVarianceEv"
+  },
+  {
+    "offset": "0x16ef93",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client31getTimestampOfLastSocketReceiveEv"
+  },
+  {
+    "offset": "0x16efdb",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer31getTimestampOfLastSocketReceiveEv"
+  },
+  {
+    "offset": "0x16f020",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client19getDebugOutputLevelEv"
+  },
+  {
+    "offset": "0x16f05c",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer19getDebugOutputLevelEv"
+  },
+  {
+    "offset": "0x16f095",
+    "text": "_ZN9ExitGames13LoadBalancing6Client19setDebugOutputLevelEi"
+  },
+  {
+    "offset": "0x16f103",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer19setDebugOutputLevelEi"
+  },
+  {
+    "offset": "0x16f13b",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client32getIncomingReliableCommandsCountEv"
+  },
+  {
+    "offset": "0x16f184",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer32getIncomingReliableCommandsCountEv"
+  },
+  {
+    "offset": "0x16f1ca",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client9getPeerIdEv"
+  },
+  {
+    "offset": "0x16f1fb",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer9getPeerIdEv"
+  },
+  {
+    "offset": "0x16f229",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client20getDisconnectTimeoutEv"
+  },
+  {
+    "offset": "0x16f266",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer20getDisconnectTimeoutEv"
+  },
+  {
+    "offset": "0x16f2a0",
+    "text": "_ZN9ExitGames13LoadBalancing6Client20setDisconnectTimeoutEi"
+  },
+  {
+    "offset": "0x16f2dc",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer20setDisconnectTimeoutEi"
+  },
+  {
+    "offset": "0x16f315",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client25getQueuedIncomingCommandsEv"
+  },
+  {
+    "offset": "0x16f357",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer25getQueuedIncomingCommandsEv"
+  },
+  {
+    "offset": "0x16f396",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client25getQueuedOutgoingCommandsEv"
+  },
+  {
+    "offset": "0x16f3d8",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer25getQueuedOutgoingCommandsEv"
+  },
+  {
+    "offset": "0x16f417",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client24getIsEncryptionAvailableEv"
+  },
+  {
+    "offset": "0x16f458",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer24getIsEncryptionAvailableEv"
+  },
+  {
+    "offset": "0x16f496",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client25getResentReliableCommandsEv"
+  },
+  {
+    "offset": "0x16f4d8",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer25getResentReliableCommandsEv"
+  },
+  {
+    "offset": "0x16f517",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client28getLimitOfUnreliableCommandsEv"
+  },
+  {
+    "offset": "0x16f55c",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer28getLimitOfUnreliableCommandsEv"
+  },
+  {
+    "offset": "0x16f59e",
+    "text": "_ZN9ExitGames13LoadBalancing6Client28setLimitOfUnreliableCommandsEi"
+  },
+  {
+    "offset": "0x16f5e2",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer28setLimitOfUnreliableCommandsEi"
+  },
+  {
+    "offset": "0x16f623",
+    "text": "_ZN9ExitGames13LoadBalancing6Client13setCrcEnabledEb"
+  },
+  {
+    "offset": "0x16f658",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer13setCrcEnabledEb"
+  },
+  {
+    "offset": "0x16f68a",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client13getCrcEnabledEv"
+  },
+  {
+    "offset": "0x16f6c0",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer13getCrcEnabledEv"
+  },
+  {
+    "offset": "0x16f6f3",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client18getPacketLossByCrcEv"
+  },
+  {
+    "offset": "0x16f72e",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer18getPacketLossByCrcEv"
+  },
+  {
+    "offset": "0x16f766",
+    "text": "_ZN9ExitGames13LoadBalancing6Client22setTrafficStatsEnabledEb"
+  },
+  {
+    "offset": "0x16f7a4",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer22setTrafficStatsEnabledEb"
+  },
+  {
+    "offset": "0x16f7df",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client22getTrafficStatsEnabledEv"
+  },
+  {
+    "offset": "0x16f81e",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer22getTrafficStatsEnabledEv"
+  },
+  {
+    "offset": "0x16f85a",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client24getTrafficStatsElapsedMsEv"
+  },
+  {
+    "offset": "0x16f89b",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer24getTrafficStatsElapsedMsEv"
+  },
+  {
+    "offset": "0x16f8d9",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client23getTrafficStatsIncomingEv"
+  },
+  {
+    "offset": "0x16f919",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer23getTrafficStatsIncomingEv"
+  },
+  {
+    "offset": "0x16f956",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client23getTrafficStatsOutgoingEv"
+  },
+  {
+    "offset": "0x16f996",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer23getTrafficStatsOutgoingEv"
+  },
+  {
+    "offset": "0x16f9d3",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client24getTrafficStatsGameLevelEv"
+  },
+  {
+    "offset": "0x16fa14",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer24getTrafficStatsGameLevelEv"
+  },
+  {
+    "offset": "0x16fa52",
+    "text": "_ZN9ExitGames13LoadBalancing6Client22getQuickResendAttemptsEv"
+  },
+  {
+    "offset": "0x16fa90",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer22getQuickResendAttemptsEv"
+  },
+  {
+    "offset": "0x16facb",
+    "text": "_ZN9ExitGames13LoadBalancing6Client22setQuickResendAttemptsEh"
+  },
+  {
+    "offset": "0x16fb09",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer22setQuickResendAttemptsEh"
+  },
+  {
+    "offset": "0x16fb44",
+    "text": "_ZN9ExitGames13LoadBalancing6Client12getPeerCountEv"
+  },
+  {
+    "offset": "0x16fb78",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer12getPeerCountEv"
+  },
+  {
+    "offset": "0x16fba9",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client8getStateEv"
+  },
+  {
+    "offset": "0x16fbd9",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client22getMasterserverAddressEv"
+  },
+  {
+    "offset": "0x16fc18",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client21getCountPlayersIngameEv"
+  },
+  {
+    "offset": "0x16fc56",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client20getCountGamesRunningEv"
+  },
+  {
+    "offset": "0x16fc93",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client21getCountPlayersOnlineEv"
+  },
+  {
+    "offset": "0x16fcd1",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client15getRoomNameListEv"
+  },
+  {
+    "offset": "0x16fd09",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client15getIsInGameRoomEv"
+  },
+  {
+    "offset": "0x16fd41",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client12getIsInLobbyEv"
+  },
+  {
+    "offset": "0x16fd76",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client11getIsInRoomEv"
+  },
+  {
+    "offset": "0x16fdaa",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client16getAutoJoinLobbyEv"
+  },
+  {
+    "offset": "0x16fde3",
+    "text": "_ZN9ExitGames13LoadBalancing6Client16setAutoJoinLobbyEb"
+  },
+  {
+    "offset": "0x16fe1b",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client13getFriendListEv"
+  },
+  {
+    "offset": "0x16fe51",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client16getFriendListAgeEv"
+  },
+  {
+    "offset": "0x16fe9b",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client20getDisconnectedCauseEv"
+  },
+  {
+    "offset": "0x16fed8",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client9getUserIDEv"
+  },
+  {
+    "offset": "0x16ff09",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv"
+  },
+  {
+    "offset": "0x16ff43",
+    "text": "_ZN9ExitGames13LoadBalancing6Client19createMutablePlayerEiRKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x16ff95",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client20destroyMutablePlayerEPKNS0_13MutablePlayerE"
+  },
+  {
+    "offset": "0x16ffe7",
+    "text": "_ZN9ExitGames13LoadBalancing6Client17createMutableRoomERKNS_6Common7JStringERKNS2_9HashtableERKNS2_7JVectorIS3_EEii"
+  },
+  {
+    "offset": "0x17005b",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client18destroyMutableRoomEPKNS0_11MutableRoomE"
+  },
+  {
+    "offset": "0x17018e",
+    "text": "_ZN9ExitGames13LoadBalancing6Client12opLeaveLobbyEv"
+  },
+  {
+    "offset": "0x1701c2",
+    "text": "_ZN9ExitGames6Photon16OperationRequestC1EhRKNS_6Common10DictionaryIhNS2_6ObjectEEE"
+  },
+  {
+    "offset": "0x170215",
+    "text": "_ZN9ExitGames6Photon16OperationRequestD1Ev"
+  },
+  {
+    "offset": "0x1702d6",
+    "text": "_ZN9ExitGames13LoadBalancing6ClientC2ERNS0_8ListenerERKNS_6Common7JStringES7_hbb"
+  },
+  {
+    "offset": "0x170327",
+    "text": "_ZN9ExitGames13LoadBalancing4PeerC1ERNS_6Photon14PhotonListenerEh"
+  },
+  {
+    "offset": "0x17041e",
+    "text": "_ZTVN9ExitGames6Common7JVectorINS_13LoadBalancing10FriendInfoEEE"
+  },
+  {
+    "offset": "0x17045f",
+    "text": "_ZTVN9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEEE"
+  },
+  {
+    "offset": "0x1704a7",
+    "text": "_ZTVN9ExitGames13LoadBalancing6ClientE"
+  },
+  {
+    "offset": "0x1704ce",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEEixEj"
+  },
+  {
+    "offset": "0x1707f8",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing10FriendInfoEE17removeAllElementsEv"
+  },
+  {
+    "offset": "0x17084b",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing10FriendInfoEED2Ev"
+  },
+  {
+    "offset": "0x17088d",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing10FriendInfoEED1Ev"
+  },
+  {
+    "offset": "0x1708cf",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing10FriendInfoEED0Ev"
+  },
+  {
+    "offset": "0x170911",
+    "text": "_ZN9ExitGames13LoadBalancing10FriendInfoC2ERKS1_"
+  },
+  {
+    "offset": "0x170942",
+    "text": "_ZN9ExitGames13LoadBalancing10FriendInfoC1ERKS1_"
+  },
+  {
+    "offset": "0x1709e5",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEE10addElementERKS3_"
+  },
+  {
+    "offset": "0x170a3d",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEEixEj"
+  },
+  {
+    "offset": "0x170c2e",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEE10addElementERKS4_"
+  },
+  {
+    "offset": "0x170cad",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEE17removeAllElementsEv"
+  },
+  {
+    "offset": "0x170d07",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEED2Ev"
+  },
+  {
+    "offset": "0x170d50",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEED1Ev"
+  },
+  {
+    "offset": "0x170d99",
+    "text": "_ZN9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEED0Ev"
+  },
+  {
+    "offset": "0x170eea",
+    "text": "_ZNK9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEE8toStringERNS0_7JStringEb"
+  },
+  {
+    "offset": "0x170f4a",
+    "text": "_ZNK9ExitGames6Common7JVectorINS_13LoadBalancing10FriendInfoEE8toStringERNS0_7JStringEb"
+  },
+  {
+    "offset": "0x170fa2",
+    "text": "_ZNK9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEE8toStringERNS0_7JStringEb"
+  },
+  {
+    "offset": "0x170ff4",
+    "text": "_ZNK9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEE8toStringERNS0_7JStringEb"
+  },
+  {
+    "offset": "0x171053",
+    "text": "_ZN9ExitGames13LoadBalancing6Client25onConnectToMasterFinishedEb"
+  },
+  {
+    "offset": "0x171094",
+    "text": "_ZN9ExitGames13LoadBalancing6ClientD2Ev"
+  },
+  {
+    "offset": "0x1710bc",
+    "text": "_ZN9ExitGames13LoadBalancing4PeerD1Ev"
+  },
+  {
+    "offset": "0x1710e2",
+    "text": "_ZN9ExitGames13LoadBalancing6ClientD0Ev"
+  },
+  {
+    "offset": "0x17110a",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayer7setNameERKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x17117c",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer7connectERKNS_6Common7JStringES5_"
+  },
+  {
+    "offset": "0x1711be",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer10disconnectEv"
+  },
+  {
+    "offset": "0x1711ed",
+    "text": "_ZN9ExitGames13LoadBalancing6Client25handleConnectionFlowErrorEiiRKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x171244",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer7serviceEb"
+  },
+  {
+    "offset": "0x17126f",
+    "text": "_ZN9ExitGames13LoadBalancing6Client12serviceBasicEv"
+  },
+  {
+    "offset": "0x1712a3",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer12serviceBasicEv"
+  },
+  {
+    "offset": "0x1712d4",
+    "text": "_ZN9ExitGames13LoadBalancing6Client8opCustomERKNS_6Photon16OperationRequestEbhb"
+  },
+  {
+    "offset": "0x171324",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer8opCustomERKNS0_16OperationRequestEbhb"
+  },
+  {
+    "offset": "0x17136b",
+    "text": "_ZN9ExitGames13LoadBalancing6Client20sendOutgoingCommandsEv"
+  },
+  {
+    "offset": "0x1713a7",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer20sendOutgoingCommandsEv"
+  },
+  {
+    "offset": "0x1713e0",
+    "text": "_ZN9ExitGames13LoadBalancing6Client12sendAcksOnlyEv"
+  },
+  {
+    "offset": "0x171414",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer12sendAcksOnlyEv"
+  },
+  {
+    "offset": "0x171445",
+    "text": "_ZN9ExitGames13LoadBalancing6Client24dispatchIncomingCommandsEv"
+  },
+  {
+    "offset": "0x171485",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer24dispatchIncomingCommandsEv"
+  },
+  {
+    "offset": "0x1714c2",
+    "text": "_ZN9ExitGames13LoadBalancing6Client19establishEncryptionEv"
+  },
+  {
+    "offset": "0x1714fd",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer19establishEncryptionEv"
+  },
+  {
+    "offset": "0x171535",
+    "text": "_ZN9ExitGames13LoadBalancing6Client20fetchServerTimestampEv"
+  },
+  {
+    "offset": "0x171571",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer20fetchServerTimestampEv"
+  },
+  {
+    "offset": "0x1715aa",
+    "text": "_ZN9ExitGames13LoadBalancing6Client17resetTrafficStatsEv"
+  },
+  {
+    "offset": "0x1715e3",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer17resetTrafficStatsEv"
+  },
+  {
+    "offset": "0x171619",
+    "text": "_ZN9ExitGames13LoadBalancing6Client32resetTrafficStatsMaximumCountersEv"
+  },
+  {
+    "offset": "0x171661",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer32resetTrafficStatsMaximumCountersEv"
+  },
+  {
+    "offset": "0x1716a6",
+    "text": "_ZNK9ExitGames13LoadBalancing6Client18vitalStatsToStringEb"
+  },
+  {
+    "offset": "0x1716e1",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer18vitalStatsToStringEb"
+  },
+  {
+    "offset": "0x171719",
+    "text": "_ZN9ExitGames13LoadBalancing6Client11opJoinLobbyERKNS_6Common7JStringEh"
+  },
+  {
+    "offset": "0x171761",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer11opJoinLobbyERKNS_6Common7JStringEh"
+  },
+  {
+    "offset": "0x171821",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer24opJoinRoomImplementationERKNS_6Common7JStringERKNS0_11RoomOptionsERKNS2_9HashtableEbii"
+  },
+  {
+    "offset": "0x171985",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptionsC1ERKS1_"
+  },
+  {
+    "offset": "0x1719b7",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions23getCustomRoomPropertiesEv"
+  },
+  {
+    "offset": "0x1719fd",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv"
+  },
+  {
+    "offset": "0x171a41",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptions21setPropsListedInLobbyERKNS_6Common7JVectorINS2_7JStringEEE"
+  },
+  {
+    "offset": "0x171aa7",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal5Utils23stripToCustomPropertiesERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x171b04",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions9getIsOpenEv"
+  },
+  {
+    "offset": "0x171b3b",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions12getIsVisibleEv"
+  },
+  {
+    "offset": "0x171b76",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions13getMaxPlayersEv"
+  },
+  {
+    "offset": "0x171bb2",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions12getPlayerTtlEv"
+  },
+  {
+    "offset": "0x171bed",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions15getEmptyRoomTtlEv"
+  },
+  {
+    "offset": "0x171c2b",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer26opCreateRoomImplementationERKNS_6Common7JStringERKNS0_11RoomOptionsERKNS2_9HashtableE"
+  },
+  {
+    "offset": "0x171ca4",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer16opJoinRandomRoomERKNS_6Common9HashtableEhhRKNS2_7JStringEhS8_"
+  },
+  {
+    "offset": "0x171d05",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer11opLeaveRoomEb"
+  },
+  {
+    "offset": "0x171d36",
+    "text": "_ZN9ExitGames13LoadBalancing6Client13opFindFriendsEPKNS_6Common7JStringEs"
+  },
+  {
+    "offset": "0x171d80",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer13opFindFriendsEPKNS_6Common7JStringEs"
+  },
+  {
+    "offset": "0x171dc8",
+    "text": "_ZN9ExitGames13LoadBalancing6Client12opLobbyStatsERKNS_6Common7JVectorINS0_17LobbyStatsRequestEEE"
+  },
+  {
+    "offset": "0x171e2a",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer12opLobbyStatsERKNS_6Common7JVectorINS0_17LobbyStatsRequestEEE"
+  },
+  {
+    "offset": "0x171e8a",
+    "text": "_ZTVN9ExitGames13LoadBalancing17LobbyStatsRequestE"
+  },
+  {
+    "offset": "0x171ebd",
+    "text": "_ZN9ExitGames13LoadBalancing6Client38opCustomAuthenticationSendNextStepDataERKNS0_20AuthenticationValuesE"
+  },
+  {
+    "offset": "0x171f27",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer14opAuthenticateERKNS_6Common7JStringES5_bRKNS0_20AuthenticationValuesEbS5_"
+  },
+  {
+    "offset": "0x1722be",
+    "text": "_ZN9ExitGames13LoadBalancing6Client17readoutPropertiesERNS_6Common9HashtableES4_bi"
+  },
+  {
+    "offset": "0x17233b",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal20RoomPropertiesCacher5cacheERNS0_4RoomERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1723a0",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal5Utils23stripKeysWithNullValuesERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x172447",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal31PlayerPropertiesUpdateInformant8onUpdateERNS0_11MutableRoomEiRKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1725c5",
+    "text": "_ZN9ExitGames13LoadBalancing6Client7onEventERKNS_6Photon9EventDataE"
+  },
+  {
+    "offset": "0x172609",
+    "text": "_ZNK9ExitGames6Photon9EventData8toStringEbb"
+  },
+  {
+    "offset": "0x172635",
+    "text": "_ZNK9ExitGames6Photon9EventData7getCodeEv"
+  },
+  {
+    "offset": "0x17265f",
+    "text": "_ZNK9ExitGames6Photon9EventData19getParameterForCodeEh"
+  },
+  {
+    "offset": "0x1726bc",
+    "text": "_ZN9ExitGames13LoadBalancing18LobbyStatsResponseC1ERKNS_6Common7JStringEhii"
+  },
+  {
+    "offset": "0x172708",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal23PlayerMovementInformant13onEnterRemoteERNS0_11MutableRoomEiRKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x172782",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom18getPlayerForNumberEi"
+  },
+  {
+    "offset": "0x1727c3",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal31PlayerPropertiesUpdateInformant13setIsInactiveERNS0_11MutableRoomEib"
+  },
+  {
+    "offset": "0x17282f",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal23PlayerMovementInformant13onLeaveRemoteERNS0_11MutableRoomEi"
+  },
+  {
+    "offset": "0x172b03",
+    "text": "_ZN9ExitGames13LoadBalancing6Client19onOperationResponseERKNS_6Photon17OperationResponseE"
+  },
+  {
+    "offset": "0x172b5d",
+    "text": "_ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv"
+  },
+  {
+    "offset": "0x172b97",
+    "text": "_ZNK9ExitGames6Photon17OperationResponse8toStringEbbb"
+  },
+  {
+    "offset": "0x172bf2",
+    "text": "_ZNK9ExitGames6Photon17OperationResponse13getParametersEv"
+  },
+  {
+    "offset": "0x172c2c",
+    "text": "_ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh"
+  },
+  {
+    "offset": "0x172c6c",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal32AuthenticationValuesSecretSetter9setSecretERNS0_20AuthenticationValuesERKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x172cf0",
+    "text": "_ZNK9ExitGames6Photon17OperationResponse16getOperationCodeEv"
+  },
+  {
+    "offset": "0x172d2d",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal23PlayerMovementInformant12onLeaveLocalERNS0_11MutableRoomEi"
+  },
+  {
+    "offset": "0x172d8f",
+    "text": "_ZNK9ExitGames6Photon17OperationResponse15getDebugMessageEv"
+  },
+  {
+    "offset": "0x172dcb",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom12getIsVisibleEv"
+  },
+  {
+    "offset": "0x172e06",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom21getPropsListedInLobbyEv"
+  },
+  {
+    "offset": "0x172e4a",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom12getPlayerTtlEv"
+  },
+  {
+    "offset": "0x172e85",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom15getEmptyRoomTtlEv"
+  },
+  {
+    "offset": "0x172ec3",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal23PlayerMovementInformant12onEnterLocalERNS0_11MutableRoomERNS0_6PlayerE"
+  },
+  {
+    "offset": "0x172f31",
+    "text": "_ZN9ExitGames13LoadBalancing10FriendInfoC1ERKNS_6Common7JStringEbS5_"
+  },
+  {
+    "offset": "0x172f76",
+    "text": "_ZNK9ExitGames13LoadBalancing17LobbyStatsRequest7getNameEv"
+  },
+  {
+    "offset": "0x172fb1",
+    "text": "_ZNK9ExitGames13LoadBalancing17LobbyStatsRequest7getTypeEv"
+  },
+  {
+    "offset": "0x173019",
+    "text": "_ZN9ExitGames13LoadBalancing6Client15onStatusChangedEi"
+  },
+  {
+    "offset": "0x173050",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer12opGetRegionsEbRKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x173097",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer12getPeerStateEv"
+  },
+  {
+    "offset": "0x1730c9",
+    "text": "_ZN9ExitGames13LoadBalancing6Client12opGetRegionsEbRKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x173112",
+    "text": "_ZN9ExitGames13LoadBalancing6Client14opChangeGroupsEPKNS_6Common7JVectorIhEES6_"
+  },
+  {
+    "offset": "0x173162",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer14opChangeGroupsEPKNS_6Common7JVectorIhEES6_"
+  },
+  {
+    "offset": "0x1731b0",
+    "text": "_ZN9ExitGames13LoadBalancing6Client8opWebRpcERKNS_6Common7JStringERKNS2_6ObjectE"
+  },
+  {
+    "offset": "0x173201",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer8opWebRpcERKNS_6Common7JStringERKNS2_6ObjectE"
+  },
+  {
+    "offset": "0x173250",
+    "text": "_ZN9ExitGames13LoadBalancing6Client23opSetPropertiesOfPlayerEiRKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1732a6",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer23opSetPropertiesOfPlayerEiRKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1732fa",
+    "text": "_ZN9ExitGames13LoadBalancing6Client21opSetPropertiesOfRoomERKNS_6Common9HashtableEb"
+  },
+  {
+    "offset": "0x17334e",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer21opSetPropertiesOfRoomERKNS_6Common9HashtableEb"
+  },
+  {
+    "offset": "0x173472",
+    "text": "_ZTv0_n12_N9ExitGames6Photon14PhotonListenerD1Ev"
+  },
+  {
+    "offset": "0x1734a3",
+    "text": "_ZTv0_n16_N9ExitGames13LoadBalancing6Client11debugReturnEiRKNS_6Common7JStringE"
+  },
+  {
+    "offset": "0x1734f3",
+    "text": "_ZTv0_n12_N9ExitGames6Photon14PhotonListenerD0Ev"
+  },
+  {
+    "offset": "0x173524",
+    "text": "_ZTv0_n12_N9ExitGames13LoadBalancing6ClientD1Ev"
+  },
+  {
+    "offset": "0x173554",
+    "text": "_ZTv0_n12_N9ExitGames13LoadBalancing6ClientD0Ev"
+  },
+  {
+    "offset": "0x173584",
+    "text": "_ZTIN9ExitGames6Photon14PhotonListenerE"
+  },
+  {
+    "offset": "0x1735ac",
+    "text": "_ZTSN9ExitGames6Photon14PhotonListenerE"
+  },
+  {
+    "offset": "0x173662",
+    "text": "_ZTIN9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEEE"
+  },
+  {
+    "offset": "0x1736aa",
+    "text": "_ZTSN9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEEE"
+  },
+  {
+    "offset": "0x1736f2",
+    "text": "_ZTIN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEEE"
+  },
+  {
+    "offset": "0x17372d",
+    "text": "_ZTSN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEEE"
+  },
+  {
+    "offset": "0x173768",
+    "text": "_ZTIN9ExitGames6Common7JVectorINS_13LoadBalancing10FriendInfoEEE"
+  },
+  {
+    "offset": "0x1737a9",
+    "text": "_ZTSN9ExitGames6Common7JVectorINS_13LoadBalancing10FriendInfoEEE"
+  },
+  {
+    "offset": "0x1737ea",
+    "text": "_ZTSN9ExitGames13LoadBalancing6ClientE"
+  },
+  {
+    "offset": "0x173811",
+    "text": "_ZTIN9ExitGames13LoadBalancing6ClientE"
+  },
+  {
+    "offset": "0x173af4",
+    "text": "_ZTIN9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEEE"
+  },
+  {
+    "offset": "0x173b3d",
+    "text": "_ZTSN9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEEE"
+  },
+  {
+    "offset": "0x173d2a",
+    "text": "_ZTTN9ExitGames6Photon14PhotonListenerE"
+  },
+  {
+    "offset": "0x173d52",
+    "text": "_ZTVN9ExitGames6Photon14PhotonListenerE"
+  },
+  {
+    "offset": "0x173def",
+    "text": "_ZTTN9ExitGames13LoadBalancing6ClientE"
+  },
+  {
+    "offset": "0x173e16",
+    "text": "_ZN9ExitGames13LoadBalancing10FriendInfoC2ERKNS_6Common7JStringEbS5_"
+  },
+  {
+    "offset": "0x173e5b",
+    "text": "_ZNK9ExitGames13LoadBalancing10FriendInfo7getNameEv"
+  },
+  {
+    "offset": "0x173e8f",
+    "text": "_ZNK9ExitGames13LoadBalancing10FriendInfo11getIsOnlineEv"
+  },
+  {
+    "offset": "0x173ec8",
+    "text": "_ZNK9ExitGames13LoadBalancing10FriendInfo7getRoomEv"
+  },
+  {
+    "offset": "0x173efc",
+    "text": "_ZNK9ExitGames13LoadBalancing10FriendInfo11getIsInRoomEv"
+  },
+  {
+    "offset": "0x173f35",
+    "text": "_ZNK9ExitGames13LoadBalancing10FriendInfo8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x173f7e",
+    "text": "_ZTSN9ExitGames13LoadBalancing10FriendInfoE"
+  },
+  {
+    "offset": "0x173faa",
+    "text": "_ZTIN9ExitGames13LoadBalancing10FriendInfoE"
+  },
+  {
+    "offset": "0x173fd6",
+    "text": "_ZN9ExitGames13LoadBalancing20MutablePlayerFactoryD2Ev"
+  },
+  {
+    "offset": "0x17400d",
+    "text": "_ZN9ExitGames13LoadBalancing20MutablePlayerFactoryD0Ev"
+  },
+  {
+    "offset": "0x174044",
+    "text": "_ZN9ExitGames13LoadBalancing20MutablePlayerFactory6createEiRKNS_6Common9HashtableEPKNS0_11MutableRoomEPNS0_6ClientE"
+  },
+  {
+    "offset": "0x1740b8",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayerC1EiRKNS_6Common9HashtableEPKNS0_11MutableRoomEPNS0_6ClientE"
+  },
+  {
+    "offset": "0x174120",
+    "text": "_ZN9ExitGames13LoadBalancing20MutablePlayerFactory7destroyEPKNS0_13MutablePlayerE"
+  },
+  {
+    "offset": "0x174172",
+    "text": "_ZTSN9ExitGames13LoadBalancing20MutablePlayerFactoryE"
+  },
+  {
+    "offset": "0x1741a8",
+    "text": "_ZTIN9ExitGames13LoadBalancing20MutablePlayerFactoryE"
+  },
+  {
+    "offset": "0x1741de",
+    "text": "_ZN9ExitGames13LoadBalancing18MutableRoomFactoryD2Ev"
+  },
+  {
+    "offset": "0x174213",
+    "text": "_ZN9ExitGames13LoadBalancing18MutableRoomFactoryD0Ev"
+  },
+  {
+    "offset": "0x174248",
+    "text": "_ZN9ExitGames13LoadBalancing18MutableRoomFactory6createERKNS_6Common7JStringERKNS2_9HashtableEPNS0_6ClientERKNS2_7JVectorIS3_EEii"
+  },
+  {
+    "offset": "0x1742ca",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoomC1ERKNS_6Common7JStringERKNS2_9HashtableEPNS0_6ClientERKNS2_7JVectorIS3_EEii"
+  },
+  {
+    "offset": "0x174340",
+    "text": "_ZN9ExitGames13LoadBalancing18MutableRoomFactory7destroyEPKNS0_11MutableRoomE"
+  },
+  {
+    "offset": "0x17438e",
+    "text": "_ZTSN9ExitGames13LoadBalancing18MutableRoomFactoryE"
+  },
+  {
+    "offset": "0x1743c2",
+    "text": "_ZTIN9ExitGames13LoadBalancing18MutableRoomFactoryE"
+  },
+  {
+    "offset": "0x1743f6",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom14addLocalPlayerERNS0_6PlayerE"
+  },
+  {
+    "offset": "0x17443e",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom9addPlayerEiRKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x17448b",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom12removePlayerEi"
+  },
+  {
+    "offset": "0x1744c5",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom16removeAllPlayersEv"
+  },
+  {
+    "offset": "0x174503",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom18getNonConstPlayersEv"
+  },
+  {
+    "offset": "0x174543",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal22PlayerPropertiesCacher13setIsInactiveERNS0_6PlayerEb"
+  },
+  {
+    "offset": "0x17459f",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal22PlayerPropertiesCacher5cacheERNS0_6PlayerERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x174608",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomC1ERKNS_6Common7JStringERKNS2_9HashtableE"
+  },
+  {
+    "offset": "0x1746db",
+    "text": "_ZN9ExitGames13LoadBalancing17LobbyStatsRequestC2ERKNS_6Common7JStringEh"
+  },
+  {
+    "offset": "0x174724",
+    "text": "_ZN9ExitGames13LoadBalancing17LobbyStatsRequestC1ERKNS_6Common7JStringEh"
+  },
+  {
+    "offset": "0x17476d",
+    "text": "_ZNK9ExitGames13LoadBalancing17LobbyStatsRequest8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x1747bd",
+    "text": "_ZN9ExitGames13LoadBalancing17LobbyStatsRequestD2Ev"
+  },
+  {
+    "offset": "0x1747f1",
+    "text": "_ZN9ExitGames13LoadBalancing17LobbyStatsRequestD1Ev"
+  },
+  {
+    "offset": "0x174825",
+    "text": "_ZN9ExitGames13LoadBalancing17LobbyStatsRequestD0Ev"
+  },
+  {
+    "offset": "0x174859",
+    "text": "_ZTSN9ExitGames13LoadBalancing17LobbyStatsRequestE"
+  },
+  {
+    "offset": "0x17488c",
+    "text": "_ZTIN9ExitGames13LoadBalancing17LobbyStatsRequestE"
+  },
+  {
+    "offset": "0x1748bf",
+    "text": "_ZN9ExitGames13LoadBalancing18LobbyStatsResponseC2ERKNS_6Common7JStringEhii"
+  },
+  {
+    "offset": "0x17490b",
+    "text": "_ZNK9ExitGames13LoadBalancing18LobbyStatsResponse7getNameEv"
+  },
+  {
+    "offset": "0x174947",
+    "text": "_ZNK9ExitGames13LoadBalancing18LobbyStatsResponse7getTypeEv"
+  },
+  {
+    "offset": "0x174983",
+    "text": "_ZNK9ExitGames13LoadBalancing18LobbyStatsResponse12getPeerCountEv"
+  },
+  {
+    "offset": "0x1749c5",
+    "text": "_ZNK9ExitGames13LoadBalancing18LobbyStatsResponse12getRoomCountEv"
+  },
+  {
+    "offset": "0x174a6d",
+    "text": "_ZNK9ExitGames13LoadBalancing18LobbyStatsResponse8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x174abe",
+    "text": "_ZTSN9ExitGames13LoadBalancing18LobbyStatsResponseE"
+  },
+  {
+    "offset": "0x174af2",
+    "text": "_ZTIN9ExitGames13LoadBalancing18LobbyStatsResponseE"
+  },
+  {
+    "offset": "0x174b26",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayeraSERKNS0_6PlayerE"
+  },
+  {
+    "offset": "0x174b63",
+    "text": "_ZNK9ExitGames13LoadBalancing13MutablePlayer12getIsMutableEv"
+  },
+  {
+    "offset": "0x174ba0",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayerD2Ev"
+  },
+  {
+    "offset": "0x174bd0",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayerD2Ev"
+  },
+  {
+    "offset": "0x174bf8",
+    "text": "_ZTVN9ExitGames13LoadBalancing13MutablePlayerE"
+  },
+  {
+    "offset": "0x174c27",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayerD1Ev"
+  },
+  {
+    "offset": "0x174c57",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayerD0Ev"
+  },
+  {
+    "offset": "0x174c87",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayerC2EiRKNS_6Common9HashtableEPKNS0_11MutableRoomEPNS0_6ClientE"
+  },
+  {
+    "offset": "0x174cef",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayerC2EiRKNS_6Common9HashtableEPKNS0_11MutableRoomE"
+  },
+  {
+    "offset": "0x174d42",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayerC2ERKS1_"
+  },
+  {
+    "offset": "0x174d76",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayerC2ERKS1_"
+  },
+  {
+    "offset": "0x174da2",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayeraSERKS1_"
+  },
+  {
+    "offset": "0x174dce",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayerC1ERKS1_"
+  },
+  {
+    "offset": "0x174e02",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayer6assignERKNS0_6PlayerE"
+  },
+  {
+    "offset": "0x174e44",
+    "text": "_ZN9ExitGames13LoadBalancing6Player6assignERKS1_"
+  },
+  {
+    "offset": "0x174ec6",
+    "text": "_ZN9ExitGames13LoadBalancing13MutablePlayer19addCustomPropertiesERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x174f45",
+    "text": "_ZTSN9ExitGames13LoadBalancing13MutablePlayerE"
+  },
+  {
+    "offset": "0x174f74",
+    "text": "_ZTIN9ExitGames13LoadBalancing13MutablePlayerE"
+  },
+  {
+    "offset": "0x174fa3",
+    "text": "_ZTIN9ExitGames13LoadBalancing6PlayerE"
+  },
+  {
+    "offset": "0x174fca",
+    "text": "_ZNK9ExitGames13LoadBalancing6Player8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x17500e",
+    "text": "_ZNK9ExitGames13LoadBalancing6Player8toStringEbb"
+  },
+  {
+    "offset": "0x17503f",
+    "text": "_ZN9ExitGames13LoadBalancing6Player13setIsInactiveEb"
+  },
+  {
+    "offset": "0x175074",
+    "text": "_ZN9ExitGames13LoadBalancing6Player15cachePropertiesERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1750c1",
+    "text": "_ZNK9ExitGames13LoadBalancing6Player15payloadToStringEbb"
+  },
+  {
+    "offset": "0x1750fa",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoomaSERKNS0_4RoomE"
+  },
+  {
+    "offset": "0x175133",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom12getIsMutableEv"
+  },
+  {
+    "offset": "0x17516e",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom14getPlayerCountEv"
+  },
+  {
+    "offset": "0x1751ab",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom12createPlayerEiRKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1751fd",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal13PlayerFactory6createEiRKNS_6Common9HashtableEPKNS0_11MutableRoomE"
+  },
+  {
+    "offset": "0x175266",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom13destroyPlayerEPKNS0_6PlayerE"
+  },
+  {
+    "offset": "0x1752af",
+    "text": "_ZN9ExitGames13LoadBalancing8Internal13PlayerFactory7destroyEPKNS0_6PlayerE"
+  },
+  {
+    "offset": "0x1752fb",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEED2Ev"
+  },
+  {
+    "offset": "0x175339",
+    "text": "_ZTVN9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEEE"
+  },
+  {
+    "offset": "0x175376",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEED1Ev"
+  },
+  {
+    "offset": "0x1753b4",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEED0Ev"
+  },
+  {
+    "offset": "0x1753f2",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom9addPlayerERNS0_6PlayerE"
+  },
+  {
+    "offset": "0x175434",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEEaSERKS5_"
+  },
+  {
+    "offset": "0x175476",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom10setPlayersERKNS_6Common7JVectorIPNS0_6PlayerEEE"
+  },
+  {
+    "offset": "0x175505",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoomC2ERKS1_"
+  },
+  {
+    "offset": "0x175537",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomC2ERKS1_"
+  },
+  {
+    "offset": "0x175561",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomaSERKS1_"
+  },
+  {
+    "offset": "0x17558b",
+    "text": "_ZTVN9ExitGames13LoadBalancing11MutableRoomE"
+  },
+  {
+    "offset": "0x1755b8",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoomC1ERKS1_"
+  },
+  {
+    "offset": "0x1755ea",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom6assignERKNS0_4RoomE"
+  },
+  {
+    "offset": "0x175628",
+    "text": "_ZN9ExitGames13LoadBalancing4Room6assignERKS1_"
+  },
+  {
+    "offset": "0x175657",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom19addCustomPropertiesERKNS_6Common9HashtableEb"
+  },
+  {
+    "offset": "0x1756af",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom12setIsVisibleEbb"
+  },
+  {
+    "offset": "0x1756ea",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom13setMaxPlayersEhb"
+  },
+  {
+    "offset": "0x175726",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom15cachePropertiesERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x175779",
+    "text": "_ZN9ExitGames13LoadBalancing4Room15cachePropertiesERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1757c4",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoomC2ERKNS_6Common7JStringERKNS2_9HashtableEPNS0_6ClientERKNS2_7JVectorIS3_EEii"
+  },
+  {
+    "offset": "0x17583a",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomC2ERKNS_6Common7JStringERKNS2_9HashtableE"
+  },
+  {
+    "offset": "0x1758b4",
+    "text": "_ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEEixEj"
+  },
+  {
+    "offset": "0x1758f2",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom17destroyAllPlayersEv"
+  },
+  {
+    "offset": "0x175931",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoomD2Ev"
+  },
+  {
+    "offset": "0x17595f",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomD2Ev"
+  },
+  {
+    "offset": "0x175985",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoomD1Ev"
+  },
+  {
+    "offset": "0x1759b3",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoomD0Ev"
+  },
+  {
+    "offset": "0x1759e1",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom15payloadToStringEbbb"
+  },
+  {
+    "offset": "0x175a21",
+    "text": "_ZNK9ExitGames13LoadBalancing4Room15payloadToStringEbb"
+  },
+  {
+    "offset": "0x175a79",
+    "text": "_ZN9ExitGames13LoadBalancing11MutableRoom21setPropsListedInLobbyERKNS_6Common7JVectorINS2_7JStringEEEb"
+  },
+  {
+    "offset": "0x175ae0",
+    "text": "_ZNK9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEE8toStringERNS0_7JStringEb"
+  },
+  {
+    "offset": "0x175b34",
+    "text": "_ZNK9ExitGames13LoadBalancing11MutableRoom8toStringEbbb"
+  },
+  {
+    "offset": "0x175b6c",
+    "text": "_ZTIN9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEEE"
+  },
+  {
+    "offset": "0x175ba9",
+    "text": "_ZTSN9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEEE"
+  },
+  {
+    "offset": "0x175be6",
+    "text": "_ZTSN9ExitGames13LoadBalancing11MutableRoomE"
+  },
+  {
+    "offset": "0x175c13",
+    "text": "_ZTIN9ExitGames13LoadBalancing11MutableRoomE"
+  },
+  {
+    "offset": "0x175c40",
+    "text": "_ZTIN9ExitGames13LoadBalancing4RoomE"
+  },
+  {
+    "offset": "0x175c65",
+    "text": "_ZNK9ExitGames13LoadBalancing4Room8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x175ca7",
+    "text": "_ZNK9ExitGames13LoadBalancing4Room8toStringEbb"
+  },
+  {
+    "offset": "0x175e23",
+    "text": "_ZN9ExitGames13LoadBalancing4PeerD2Ev"
+  },
+  {
+    "offset": "0x175e49",
+    "text": "_ZN9ExitGames6Photon10PhotonPeerD2Ev"
+  },
+  {
+    "offset": "0x175e6e",
+    "text": "_ZTVN9ExitGames13LoadBalancing4PeerE"
+  },
+  {
+    "offset": "0x175e93",
+    "text": "_ZN9ExitGames13LoadBalancing4PeerD0Ev"
+  },
+  {
+    "offset": "0x1760ea",
+    "text": "_ZN9ExitGames13LoadBalancing4PeerC2ERNS_6Photon14PhotonListenerEh"
+  },
+  {
+    "offset": "0x17612c",
+    "text": "_ZN9ExitGames6Photon10PhotonPeerC2ERNS0_14PhotonListenerEh"
+  },
+  {
+    "offset": "0x176167",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer12opLeaveLobbyEv"
+  },
+  {
+    "offset": "0x1763a5",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer12opRaiseEventEbRKNS_6Common6ObjectEhNS0_17RaiseEventOptionsE"
+  },
+  {
+    "offset": "0x176404",
+    "text": "_ZNK9ExitGames13LoadBalancing17RaiseEventOptions15getEventCachingEv"
+  },
+  {
+    "offset": "0x176448",
+    "text": "_ZNK9ExitGames13LoadBalancing17RaiseEventOptions18getCacheSliceIndexEv"
+  },
+  {
+    "offset": "0x17648f",
+    "text": "_ZNK9ExitGames13LoadBalancing17RaiseEventOptions12getChannelIDEv"
+  },
+  {
+    "offset": "0x1764d0",
+    "text": "_ZNK9ExitGames13LoadBalancing17RaiseEventOptions16getTargetPlayersEv"
+  },
+  {
+    "offset": "0x176515",
+    "text": "_ZNK9ExitGames13LoadBalancing17RaiseEventOptions19getNumTargetPlayersEv"
+  },
+  {
+    "offset": "0x17655d",
+    "text": "_ZNK9ExitGames13LoadBalancing17RaiseEventOptions16getReceiverGroupEv"
+  },
+  {
+    "offset": "0x1765a2",
+    "text": "_ZNK9ExitGames13LoadBalancing17RaiseEventOptions16getInterestGroupEv"
+  },
+  {
+    "offset": "0x1765e7",
+    "text": "_ZNK9ExitGames13LoadBalancing17RaiseEventOptions19getForwardToWebhookEv"
+  },
+  {
+    "offset": "0x17662f",
+    "text": "_ZNK9ExitGames6Photon16OperationRequest8toStringEbb"
+  },
+  {
+    "offset": "0x176663",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer23enterRoomImplementationEPKNS0_11RoomOptionsERKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1766ca",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions12getLobbyNameEv"
+  },
+  {
+    "offset": "0x176705",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions12getLobbyTypeEv"
+  },
+  {
+    "offset": "0x176740",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer12opCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsERKNS2_9HashtableE"
+  },
+  {
+    "offset": "0x1767ab",
+    "text": "_ZN9ExitGames13LoadBalancing4Peer10opJoinRoomERKNS_6Common7JStringERKNS0_11RoomOptionsERKNS2_9HashtableEbii"
+  },
+  {
+    "offset": "0x1768da",
+    "text": "_ZTSN9ExitGames13LoadBalancing4PeerE"
+  },
+  {
+    "offset": "0x1768ff",
+    "text": "_ZTIN9ExitGames13LoadBalancing4PeerE"
+  },
+  {
+    "offset": "0x176a38",
+    "text": "_ZTIN9ExitGames6Photon10PhotonPeerE"
+  },
+  {
+    "offset": "0x176a5c",
+    "text": "_ZNK9ExitGames13LoadBalancing6Player12getIsMutableEv"
+  },
+  {
+    "offset": "0x176a91",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayerC2Ev"
+  },
+  {
+    "offset": "0x176ab9",
+    "text": "_ZTVN9ExitGames13LoadBalancing6PlayerE"
+  },
+  {
+    "offset": "0x176ae0",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayerC1Ev"
+  },
+  {
+    "offset": "0x176b08",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayerC1ERKS1_"
+  },
+  {
+    "offset": "0x176b34",
+    "text": "_ZNK9ExitGames13LoadBalancing6Player13getIsInactiveEv"
+  },
+  {
+    "offset": "0x176b6a",
+    "text": "_ZNK9ExitGames13LoadBalancing6Player17getIsMasterClientEv"
+  },
+  {
+    "offset": "0x176ba4",
+    "text": "_ZNK9ExitGames13LoadBalancing6PlayereqERKS1_"
+  },
+  {
+    "offset": "0x176bd1",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayerD1Ev"
+  },
+  {
+    "offset": "0x176bf9",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayerD0Ev"
+  },
+  {
+    "offset": "0x176c21",
+    "text": "_ZN9ExitGames13LoadBalancing6PlayerC1EiRKNS_6Common9HashtableEPKNS0_11MutableRoomE"
+  },
+  {
+    "offset": "0x176c74",
+    "text": "_ZTSN9ExitGames13LoadBalancing6PlayerE"
+  },
+  {
+    "offset": "0x176c9b",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptionsD2Ev"
+  },
+  {
+    "offset": "0x176ccf",
+    "text": "_ZTVN9ExitGames13LoadBalancing17RaiseEventOptionsE"
+  },
+  {
+    "offset": "0x176d02",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptionsD0Ev"
+  },
+  {
+    "offset": "0x176d36",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptionsC2EhhPKishhbi"
+  },
+  {
+    "offset": "0x176d73",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptionsaSERKS1_"
+  },
+  {
+    "offset": "0x176dab",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptionsC2ERKS1_"
+  },
+  {
+    "offset": "0x176de3",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptions16setReceiverGroupEh"
+  },
+  {
+    "offset": "0x176e27",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptions16setInterestGroupEh"
+  },
+  {
+    "offset": "0x176e6b",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptions19setForwardToWebhookEb"
+  },
+  {
+    "offset": "0x176eb2",
+    "text": "_ZN9ExitGames13LoadBalancing17RaiseEventOptions18setCacheSliceIndexEi"
+  },
+  {
+    "offset": "0x176f93",
+    "text": "_ZNK9ExitGames13LoadBalancing17RaiseEventOptions8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x176fe3",
+    "text": "_ZTSN9ExitGames13LoadBalancing17RaiseEventOptionsE"
+  },
+  {
+    "offset": "0x177016",
+    "text": "_ZTIN9ExitGames13LoadBalancing17RaiseEventOptionsE"
+  },
+  {
+    "offset": "0x177049",
+    "text": "_ZNK9ExitGames13LoadBalancing4Room12getIsMutableEv"
+  },
+  {
+    "offset": "0x17707c",
+    "text": "_ZNK9ExitGames13LoadBalancing4Room14getPlayerCountEv"
+  },
+  {
+    "offset": "0x1770b1",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomC2Ev"
+  },
+  {
+    "offset": "0x1770d7",
+    "text": "_ZTVN9ExitGames13LoadBalancing4RoomE"
+  },
+  {
+    "offset": "0x1770fc",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomC1Ev"
+  },
+  {
+    "offset": "0x177122",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomC1ERKS1_"
+  },
+  {
+    "offset": "0x17714c",
+    "text": "_ZNK9ExitGames13LoadBalancing4RoomeqERKS1_"
+  },
+  {
+    "offset": "0x1771ac",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomD1Ev"
+  },
+  {
+    "offset": "0x1771d2",
+    "text": "_ZN9ExitGames13LoadBalancing4RoomD0Ev"
+  },
+  {
+    "offset": "0x17725c",
+    "text": "_ZTSN9ExitGames13LoadBalancing4RoomE"
+  },
+  {
+    "offset": "0x177281",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptions12setLobbyTypeEh"
+  },
+  {
+    "offset": "0x1772bb",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptions12setPlayerTtlEi"
+  },
+  {
+    "offset": "0x1772f5",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptions15setEmptyRoomTtlEi"
+  },
+  {
+    "offset": "0x177332",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptionsaSERKS1_"
+  },
+  {
+    "offset": "0x177364",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptionsC2ERKS1_"
+  },
+  {
+    "offset": "0x177396",
+    "text": "_ZTVN9ExitGames13LoadBalancing11RoomOptionsE"
+  },
+  {
+    "offset": "0x1773c3",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptionsC2EbbhRKNS_6Common9HashtableERKNS2_7JVectorINS2_7JStringEEERKS7_hii"
+  },
+  {
+    "offset": "0x177461",
+    "text": "_ZNK9ExitGames13LoadBalancing11RoomOptions8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x1774ab",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptionsD2Ev"
+  },
+  {
+    "offset": "0x1774d9",
+    "text": "_ZN9ExitGames13LoadBalancing11RoomOptionsD0Ev"
+  },
+  {
+    "offset": "0x177507",
+    "text": "_ZTSN9ExitGames13LoadBalancing11RoomOptionsE"
+  },
+  {
+    "offset": "0x177534",
+    "text": "_ZTIN9ExitGames13LoadBalancing11RoomOptionsE"
+  },
+  {
+    "offset": "0x177701",
+    "text": "_ZN9ExitGames6Photon9EventDataC2ERKS1_"
+  },
+  {
+    "offset": "0x177728",
+    "text": "_ZN9ExitGames6Photon9EventDataC1ERKS1_"
+  },
+  {
+    "offset": "0x17774f",
+    "text": "_ZN9ExitGames6Photon9EventDataaSERKS1_"
+  },
+  {
+    "offset": "0x177776",
+    "text": "_ZN9ExitGames6Photon9EventDataC2EhRKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1777b0",
+    "text": "_ZN9ExitGames6Photon9EventDataC1EhRKNS_6Common9HashtableE"
+  },
+  {
+    "offset": "0x1777ea",
+    "text": "_ZNK9ExitGames6Photon9EventDataixEj"
+  },
+  {
+    "offset": "0x17780e",
+    "text": "_ZNK9ExitGames6Photon9EventData13getParametersEv"
+  },
+  {
+    "offset": "0x17783f",
+    "text": "_ZN9ExitGames6Photon9EventDataD2Ev"
+  },
+  {
+    "offset": "0x177862",
+    "text": "_ZN9ExitGames6Photon9EventDataD1Ev"
+  },
+  {
+    "offset": "0x177885",
+    "text": "_ZN9ExitGames6Photon16OperationRequestD2Ev"
+  },
+  {
+    "offset": "0x1778b0",
+    "text": "_ZNK9ExitGames6Photon16OperationRequestixEj"
+  },
+  {
+    "offset": "0x177920",
+    "text": "_ZNK9ExitGames6Photon16OperationRequest16getOperationCodeEv"
+  },
+  {
+    "offset": "0x17795c",
+    "text": "_ZNK9ExitGames6Photon16OperationRequest13getParametersEv"
+  },
+  {
+    "offset": "0x177995",
+    "text": "_ZN9ExitGames6Photon16OperationRequest13getParametersEv"
+  },
+  {
+    "offset": "0x177a05",
+    "text": "_ZN9ExitGames6Photon16OperationRequestaSERKS1_"
+  },
+  {
+    "offset": "0x177a34",
+    "text": "_ZN9ExitGames6Photon16OperationRequest13setParametersERKNS_6Common10DictionaryIhNS2_6ObjectEEE"
+  },
+  {
+    "offset": "0x177a93",
+    "text": "_ZN9ExitGames6Photon16OperationRequestC2EhRKNS_6Common10DictionaryIhNS2_6ObjectEEE"
+  },
+  {
+    "offset": "0x177ae6",
+    "text": "_ZN9ExitGames6Photon16OperationRequestC2ERKS1_"
+  },
+  {
+    "offset": "0x177b15",
+    "text": "_ZN9ExitGames6Photon16OperationRequestC1ERKS1_"
+  },
+  {
+    "offset": "0x177b44",
+    "text": "_ZNK9ExitGames6Photon16OperationRequest19getParameterForCodeEh"
+  },
+  {
+    "offset": "0x177b83",
+    "text": "_ZN9ExitGames6Photon17OperationResponseC2ERKS1_"
+  },
+  {
+    "offset": "0x177bb3",
+    "text": "_ZN9ExitGames6Photon17OperationResponseC1ERKS1_"
+  },
+  {
+    "offset": "0x177be3",
+    "text": "_ZN9ExitGames6Photon17OperationResponseaSERKS1_"
+  },
+  {
+    "offset": "0x177c13",
+    "text": "_ZN9ExitGames6Photon17OperationResponseC2Ehs"
+  },
+  {
+    "offset": "0x177c40",
+    "text": "_ZN9ExitGames6Photon17OperationResponseC1Ehs"
+  },
+  {
+    "offset": "0x177c6d",
+    "text": "_ZNK9ExitGames6Photon17OperationResponseixEj"
+  },
+  {
+    "offset": "0x177c9a",
+    "text": "_ZN9ExitGames6Photon17OperationResponse15setDebugMessageEPKw"
+  },
+  {
+    "offset": "0x177cd7",
+    "text": "_ZN9ExitGames6Photon17OperationResponseD2Ev"
+  },
+  {
+    "offset": "0x177d03",
+    "text": "_ZN9ExitGames6Photon17OperationResponseD1Ev"
+  },
+  {
+    "offset": "0x177d50",
+    "text": "_ZN9ExitGames6Photon17OperationResponse12addParameterEhRKNS_6Common6ObjectE"
+  },
+  {
+    "offset": "0x177d9c",
+    "text": "_ZTVN9ExitGames6Photon10PhotonPeerE"
+  },
+  {
+    "offset": "0x177dc0",
+    "text": "_ZN9ExitGames6Photon10PhotonPeerD1Ev"
+  },
+  {
+    "offset": "0x177de5",
+    "text": "_ZN9ExitGames6Photon10PhotonPeerD0Ev"
+  },
+  {
+    "offset": "0x177e0a",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase17resetTrafficStatsEv"
+  },
+  {
+    "offset": "0x177e46",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase22setTrafficStatsEnabledEb"
+  },
+  {
+    "offset": "0x177e87",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase32resetTrafficStatsMaximumCountersEv"
+  },
+  {
+    "offset": "0x177ed2",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer11getListenerEv"
+  },
+  {
+    "offset": "0x177f37",
+    "text": "_ZNK9ExitGames6Photon10PhotonPeer16getServerAddressEv"
+  },
+  {
+    "offset": "0x177f6d",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase12getPeerCountEv"
+  },
+  {
+    "offset": "0x177fa4",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer17getMaxAppIDLengthEv"
+  },
+  {
+    "offset": "0x177fda",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase22getTrafficStatsEnabledEv"
+  },
+  {
+    "offset": "0x17801c",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase26getTrafficStatsEnabledTimeEv"
+  },
+  {
+    "offset": "0x178062",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase23getTrafficStatsIncomingEv"
+  },
+  {
+    "offset": "0x1780a5",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase23getTrafficStatsOutgoingEv"
+  },
+  {
+    "offset": "0x1780e8",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase24getTrafficStatsGameLevelEv"
+  },
+  {
+    "offset": "0x17812c",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase22getQuickResendAttemptsEv"
+  },
+  {
+    "offset": "0x17816d",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase22setQuickResendAttemptsEh"
+  },
+  {
+    "offset": "0x1781ae",
+    "text": "_ZN9ExitGames6Common16MemoryManagement8allocateINS_6Photon8Internal8EnetPeerENS3_14PhotonListenerENS0_6LoggerEbEEPT_RT0_RT1_RT2_"
+  },
+  {
+    "offset": "0x17822f",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeerC1ERNS0_14PhotonListenerERKNS_6Common6LoggerEb"
+  },
+  {
+    "offset": "0x178284",
+    "text": "_ZN9ExitGames6Photon10PhotonPeer4initERNS0_14PhotonListenerEbh"
+  },
+  {
+    "offset": "0x1782c3",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeerC1ERNS0_14PhotonListenerERKNS_6Common6LoggerEb"
+  },
+  {
+    "offset": "0x178315",
+    "text": "_ZN9ExitGames6Photon10PhotonPeerC1ERNS0_14PhotonListenerEh"
+  },
+  {
+    "offset": "0x178350",
+    "text": "_ZN9ExitGames6Photon10PhotonPeerC2ERNS0_14PhotonListenerEbh"
+  },
+  {
+    "offset": "0x17838c",
+    "text": "_ZN9ExitGames6Photon10PhotonPeerC1ERNS0_14PhotonListenerEbh"
+  },
+  {
+    "offset": "0x1783c8",
+    "text": "_ZTSN9ExitGames6Photon10PhotonPeerE"
+  },
+  {
+    "offset": "0x1783ec",
+    "text": "_ZNK9ExitGames6Photon8Internal8EnetPeer32getIncomingReliableCommandsCountEv"
+  },
+  {
+    "offset": "0x178438",
+    "text": "_ZNK9ExitGames6Photon8Internal8EnetPeer25getQueuedIncomingCommandsEv"
+  },
+  {
+    "offset": "0x17847d",
+    "text": "_ZNK9ExitGames6Photon8Internal8EnetPeer25getQueuedOutgoingCommandsEv"
+  },
+  {
+    "offset": "0x1784c2",
+    "text": "_ZNK9ExitGames6Photon8Internal8EnetPeer21getSentCountAllowanceEv"
+  },
+  {
+    "offset": "0x178503",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer21setSentCountAllowanceEi"
+  },
+  {
+    "offset": "0x178543",
+    "text": "_ZNK9ExitGames6Photon8Internal8EnetPeer25getResentReliableCommandsEv"
+  },
+  {
+    "offset": "0x178588",
+    "text": "_ZNK9ExitGames6Photon8Internal8EnetPeer28getLimitOfUnreliableCommandsEv"
+  },
+  {
+    "offset": "0x1785d0",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer28setLimitOfUnreliableCommandsEi"
+  },
+  {
+    "offset": "0x178617",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer15startConnectionERKNS_6Common7JStringES6_"
+  },
+  {
+    "offset": "0x178668",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect15startConnectionERKNS_6Common7JStringES6_"
+  },
+  {
+    "offset": "0x1786bf",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeerC2ERNS0_14PhotonListenerERKNS_6Common6LoggerEb"
+  },
+  {
+    "offset": "0x178714",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBaseC2ERNS0_14PhotonListenerERKNS_6Common6LoggerEbi"
+  },
+  {
+    "offset": "0x17876a",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase20getDisconnectTimeoutEv"
+  },
+  {
+    "offset": "0x1787ca",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetConnectC1ERNS1_21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x178815",
+    "text": "_ZTVN9ExitGames6Photon8Internal8EnetPeerE"
+  },
+  {
+    "offset": "0x17883f",
+    "text": "_ZTVN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEEE"
+  },
+  {
+    "offset": "0x178882",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer19copyCommandToBufferEPhPKhRi"
+  },
+  {
+    "offset": "0x1788c6",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer29setTimeOfLastReconnectAttemptEv"
+  },
+  {
+    "offset": "0x178930",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer12calculateCrcEPhi"
+  },
+  {
+    "offset": "0x178969",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer16sendDataInternalEv"
+  },
+  {
+    "offset": "0x1789a4",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect11sendPackageEPKhi"
+  },
+  {
+    "offset": "0x178a24",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEE17removeAllElementsEv"
+  },
+  {
+    "offset": "0x178a79",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandD1Ev"
+  },
+  {
+    "offset": "0x178aa8",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer22cleanupNonHierarchicalEv"
+  },
+  {
+    "offset": "0x178ae9",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetChannelD1Ev"
+  },
+  {
+    "offset": "0x178b18",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer14clearAllQueuesEv"
+  },
+  {
+    "offset": "0x178b51",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEED2Ev"
+  },
+  {
+    "offset": "0x178b95",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEED1Ev"
+  },
+  {
+    "offset": "0x178bd9",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEED0Ev"
+  },
+  {
+    "offset": "0x178c5b",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEE10addElementERKS4_"
+  },
+  {
+    "offset": "0x178cad",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC1ERKS2_"
+  },
+  {
+    "offset": "0x178ce0",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeerD2Ev"
+  },
+  {
+    "offset": "0x178d0b",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect7releaseEv"
+  },
+  {
+    "offset": "0x178d62",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBaseD2Ev"
+  },
+  {
+    "offset": "0x178d8d",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeerD1Ev"
+  },
+  {
+    "offset": "0x178db8",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeerD0Ev"
+  },
+  {
+    "offset": "0x178de3",
+    "text": "_ZNK9ExitGames6Photon8Internal8EnetPeer22getDidReconnectAttemptEv"
+  },
+  {
+    "offset": "0x178e6e",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer7cleanupEv"
+  },
+  {
+    "offset": "0x178e9f",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase7cleanupEv"
+  },
+  {
+    "offset": "0x178ed0",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer5resetEv"
+  },
+  {
+    "offset": "0x178eff",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase5resetEv"
+  },
+  {
+    "offset": "0x178f2e",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetChannelC1Eh"
+  },
+  {
+    "offset": "0x178f5d",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer7connectERKNS_6Common7JStringES6_"
+  },
+  {
+    "offset": "0x178fa5",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase7connectERKNS_6Common7JStringES6_"
+  },
+  {
+    "offset": "0x178fed",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer14stopConnectionEv"
+  },
+  {
+    "offset": "0x179026",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase14stopConnectionEv"
+  },
+  {
+    "offset": "0x17905f",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEEixEj"
+  },
+  {
+    "offset": "0x1790a3",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer22sortLastElementInQueueERNS_6Common7JVectorINS1_11EnetCommandEEEb"
+  },
+  {
+    "offset": "0x17910c",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC1Ev"
+  },
+  {
+    "offset": "0x17913b",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandaSERKS2_"
+  },
+  {
+    "offset": "0x17916e",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEE15removeElementAtEj"
+  },
+  {
+    "offset": "0x1791c1",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer24dispatchIncomingCommandsEv"
+  },
+  {
+    "offset": "0x179204",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounter30dispatchIncomingCommandsCalledEv"
+  },
+  {
+    "offset": "0x179262",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetChannel27getReliableCommandFromQueueEi"
+  },
+  {
+    "offset": "0x1792ac",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetChannel30removeReliableCommandFromQueueEi"
+  },
+  {
+    "offset": "0x1792f9",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer20fetchServerTimestampEv"
+  },
+  {
+    "offset": "0x179338",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer30queueOutgoingUnreliableCommandERNS1_11EnetCommandE"
+  },
+  {
+    "offset": "0x179393",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer28queueOutgoingReliableCommandERNS1_11EnetCommandE"
+  },
+  {
+    "offset": "0x1793ec",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer10disconnectEv"
+  },
+  {
+    "offset": "0x179421",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC1EPNS1_8EnetPeerEhPKhi"
+  },
+  {
+    "offset": "0x179463",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounter19countControlCommandEi"
+  },
+  {
+    "offset": "0x1794ad",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer15sendInFragmentsEPhjh"
+  },
+  {
+    "offset": "0x1794ea",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommand10getMTUSizeEv"
+  },
+  {
+    "offset": "0x179523",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounter22countFragmentOpCommandEi"
+  },
+  {
+    "offset": "0x179570",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounter14countOperationEi"
+  },
+  {
+    "offset": "0x1795be",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer4sendEhPhjh"
+  },
+  {
+    "offset": "0x1795f0",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounter22countReliableOpCommandEi"
+  },
+  {
+    "offset": "0x17963d",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounter24countUnreliableOpCommandEi"
+  },
+  {
+    "offset": "0x17968c",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer28queueOutgoingAcknowledgementERKNS1_11EnetCommandE"
+  },
+  {
+    "offset": "0x1796e6",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer24queueSentReliableCommandERKNS1_11EnetCommandE"
+  },
+  {
+    "offset": "0x17973c",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer20queueIncomingCommandERKNS1_11EnetCommandE"
+  },
+  {
+    "offset": "0x17978e",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetChannel29getUnreliableCommandFromQueueEi"
+  },
+  {
+    "offset": "0x1797da",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer17serializeToBufferERNS_6Common7JVectorINS1_11EnetCommandEEE"
+  },
+  {
+    "offset": "0x17983d",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommand9serializeEPPhPi"
+  },
+  {
+    "offset": "0x179878",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer12sendAcksOnlyEv"
+  },
+  {
+    "offset": "0x1798af",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounter26sendOutgoingCommandsCalledEv"
+  },
+  {
+    "offset": "0x179909",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounter19totalPacketCountIncEi"
+  },
+  {
+    "offset": "0x179953",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounter25totalCommandsInPacketsIncEi"
+  },
+  {
+    "offset": "0x1799a3",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer25removeSentReliableCommandEiiRNS1_11EnetCommandE"
+  },
+  {
+    "offset": "0x1799fb",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer20sendOutgoingCommandsEv"
+  },
+  {
+    "offset": "0x179a3a",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer7executeERKNS1_11EnetCommandE"
+  },
+  {
+    "offset": "0x179a7e",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounter21setTimestampOfLastAckEi"
+  },
+  {
+    "offset": "0x179aca",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer13onReceiveDataEPhii"
+  },
+  {
+    "offset": "0x179b05",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect14stopConnectionEv"
+  },
+  {
+    "offset": "0x179b44",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC1EPNS1_8EnetPeerEPhjPii"
+  },
+  {
+    "offset": "0x179b87",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommand9createAckEv"
+  },
+  {
+    "offset": "0x179bbe",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounter33setTimestampOfLastReliableCommandEi"
+  },
+  {
+    "offset": "0x179c16",
+    "text": "_ZNK9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEE8toStringERNS0_7JStringEb"
+  },
+  {
+    "offset": "0x179c70",
+    "text": "_ZNK9ExitGames6Photon8Internal11EnetCommand8toStringEb"
+  },
+  {
+    "offset": "0x179ca7",
+    "text": "_ZN9ExitGames6Photon8Internal8EnetPeer9onConnectEi"
+  },
+  {
+    "offset": "0x179cda",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase9onConnectEi"
+  },
+  {
+    "offset": "0x179d0d",
+    "text": "_ZTIN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEEE"
+  },
+  {
+    "offset": "0x179d50",
+    "text": "_ZTSN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEEE"
+  },
+  {
+    "offset": "0x179d93",
+    "text": "_ZTSN9ExitGames6Photon8Internal8EnetPeerE"
+  },
+  {
+    "offset": "0x179dbd",
+    "text": "_ZTIN9ExitGames6Photon8Internal8EnetPeerE"
+  },
+  {
+    "offset": "0x179de7",
+    "text": "_ZTIN9ExitGames6Photon8Internal8PeerBaseE"
+  },
+  {
+    "offset": "0x179e11",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase14onSendCommandsEi"
+  },
+  {
+    "offset": "0x179e4a",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase7serviceEb"
+  },
+  {
+    "offset": "0x179e7b",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase12serviceBasicEv"
+  },
+  {
+    "offset": "0x179eb2",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase8opCustomEPKNS0_16OperationRequestEbhbh"
+  },
+  {
+    "offset": "0x179f00",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase19establishEncryptionEv"
+  },
+  {
+    "offset": "0x179f3e",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase19getServerTimeOffsetEv"
+  },
+  {
+    "offset": "0x179f7d",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase13getServerTimeEv"
+  },
+  {
+    "offset": "0x179fb6",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase11getBytesOutEv"
+  },
+  {
+    "offset": "0x179fed",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase10getBytesInEv"
+  },
+  {
+    "offset": "0x17a023",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase12getPeerStateEv"
+  },
+  {
+    "offset": "0x17a05b",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase19getTimePingIntervalEv"
+  },
+  {
+    "offset": "0x17a09a",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase19setTimePingIntervalEi"
+  },
+  {
+    "offset": "0x17a0d8",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase16getRoundTripTimeEv"
+  },
+  {
+    "offset": "0x17a114",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase24getRoundTripTimeVarianceEv"
+  },
+  {
+    "offset": "0x17a158",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase25getTimestampOfLastReceiveEv"
+  },
+  {
+    "offset": "0x17a19d",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase25getByteCountLastOperationEv"
+  },
+  {
+    "offset": "0x17a1e2",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase27getByteCountCurrentDispatchEv"
+  },
+  {
+    "offset": "0x17a229",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase9getPeerIDEv"
+  },
+  {
+    "offset": "0x17a25d",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase20setDisconnectTimeoutEi"
+  },
+  {
+    "offset": "0x17a29c",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase15getServerAdressEv"
+  },
+  {
+    "offset": "0x17a2d7",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase24getIsEncryptionAvailableEv"
+  },
+  {
+    "offset": "0x17a31b",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase11getListenerEv"
+  },
+  {
+    "offset": "0x17a352",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase13setCRCEnabledEb"
+  },
+  {
+    "offset": "0x17a38a",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase13getCrcEnabledEv"
+  },
+  {
+    "offset": "0x17a3c3",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase18getPacketLossByCrcEv"
+  },
+  {
+    "offset": "0x17a401",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase14onDisconnectedEv"
+  },
+  {
+    "offset": "0x17a43a",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase18serializeOperationEPKNS0_16OperationRequestEPPhPibh"
+  },
+  {
+    "offset": "0x17a496",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase20deserializeOperationEPhi"
+  },
+  {
+    "offset": "0x17a4d7",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase28deserializeOperationResponseEPhbih"
+  },
+  {
+    "offset": "0x17a522",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase16deserializeEventEPhbi"
+  },
+  {
+    "offset": "0x17a560",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase30updateRoundTripTimeAndVarianceEi"
+  },
+  {
+    "offset": "0x17a5a9",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase27opExchangeKeysForEncryptionEv"
+  },
+  {
+    "offset": "0x17a5ef",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase15deriveSharedKeyEPKNS0_17OperationResponseE"
+  },
+  {
+    "offset": "0x17a642",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase18readPingOpResponseEPKNS0_17OperationResponseE"
+  },
+  {
+    "offset": "0x17a698",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase12initCallbackEv"
+  },
+  {
+    "offset": "0x17a6cf",
+    "text": "_ZN9ExitGames6Photon8Internal21PhotonConnectListenerD2Ev"
+  },
+  {
+    "offset": "0x17a708",
+    "text": "_ZTVN9ExitGames6Photon8Internal21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x17a740",
+    "text": "_ZN9ExitGames6Photon8Internal21PhotonConnectListenerD1Ev"
+  },
+  {
+    "offset": "0x17a779",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase12sendAcksOnlyEv"
+  },
+  {
+    "offset": "0x17a7b0",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase21getSentCountAllowanceEv"
+  },
+  {
+    "offset": "0x17a7f1",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase21setSentCountAllowanceEi"
+  },
+  {
+    "offset": "0x17a831",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase25getResentReliableCommandsEv"
+  },
+  {
+    "offset": "0x17a876",
+    "text": "_ZNK9ExitGames6Photon8Internal8PeerBase28getLimitOfUnreliableCommandsEv"
+  },
+  {
+    "offset": "0x17a8be",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase28setLimitOfUnreliableCommandsEi"
+  },
+  {
+    "offset": "0x17a905",
+    "text": "_ZN9ExitGames6Photon8Internal21PhotonConnectListenerD0Ev"
+  },
+  {
+    "offset": "0x17a93e",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect11getBytesOutEv"
+  },
+  {
+    "offset": "0x17a97a",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect10getBytesInEv"
+  },
+  {
+    "offset": "0x17aaa8",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase10mPeerCountE"
+  },
+  {
+    "offset": "0x17aadc",
+    "text": "_ZN9ExitGames6Photon21TrafficStatsGameLevel20resetMaximumCountersEv"
+  },
+  {
+    "offset": "0x17ab20",
+    "text": "_ZN9ExitGames6Common16MemoryManagement8allocateINS_6Photon8Internal19TrafficStatsCounterEiEEPT_RT0_"
+  },
+  {
+    "offset": "0x17ab84",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounterC1Ei"
+  },
+  {
+    "offset": "0x17abbb",
+    "text": "_ZN9ExitGames6Common16MemoryManagement8allocateINS_6Photon8Internal28TrafficStatsGameLevelCounterEEEPT_v"
+  },
+  {
+    "offset": "0x17ac24",
+    "text": "_ZN9ExitGames6Photon21TrafficStatsGameLevelC2Ev"
+  },
+  {
+    "offset": "0x17ac54",
+    "text": "_ZTVN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounterE"
+  },
+  {
+    "offset": "0x17ac9b",
+    "text": "_ZTVN9ExitGames6Photon8Internal8PeerBaseE"
+  },
+  {
+    "offset": "0x17acc5",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBaseC1ERNS0_14PhotonListenerERKNS_6Common6LoggerEbi"
+  },
+  {
+    "offset": "0x17ad1b",
+    "text": "_ZN9ExitGames6Common16MemoryManagement10deallocateINS_6Photon8Internal19TrafficStatsCounterEEEvPKT_"
+  },
+  {
+    "offset": "0x17ad7f",
+    "text": "_ZN9ExitGames6Common16MemoryManagement10deallocateINS_6Photon8Internal28TrafficStatsGameLevelCounterEEEvPKT_"
+  },
+  {
+    "offset": "0x17adec",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats20getPackageHeaderSizeEv"
+  },
+  {
+    "offset": "0x17ae28",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBase22cleanupNonHierarchicalEv"
+  },
+  {
+    "offset": "0x17ae69",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBaseD1Ev"
+  },
+  {
+    "offset": "0x17ae94",
+    "text": "_ZN9ExitGames6Photon8Internal8PeerBaseD0Ev"
+  },
+  {
+    "offset": "0x17aebf",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect12getUsingIPv6Ev"
+  },
+  {
+    "offset": "0x17b10a",
+    "text": "_ZN9ExitGames6Photon8Internal10Encryption7encryptEPKhiS4_PPhPi"
+  },
+  {
+    "offset": "0x17b1fd",
+    "text": "_ZN9ExitGames6Photon8Internal10Encryption19calculateSHA256HashEPKhiPh"
+  },
+  {
+    "offset": "0x17b243",
+    "text": "_ZN9ExitGames6Photon8Internal10Encryption7decryptEPKhiS4_PPhPi"
+  },
+  {
+    "offset": "0x17b3e5",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounter11countResultEi"
+  },
+  {
+    "offset": "0x17b430",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounter23timeForResponseCallbackEhi"
+  },
+  {
+    "offset": "0x17b4d7",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounter10countEventEi"
+  },
+  {
+    "offset": "0x17b521",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounter20timeForEventCallbackEhi"
+  },
+  {
+    "offset": "0x17b576",
+    "text": "_ZTIN9ExitGames6Photon8Internal21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x17b5ae",
+    "text": "_ZTSN9ExitGames6Photon8Internal21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x17b5e6",
+    "text": "_ZTSN9ExitGames6Photon8Internal8PeerBaseE"
+  },
+  {
+    "offset": "0x17b610",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect10sendBufferEPcRi"
+  },
+  {
+    "offset": "0x17b653",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect10initializeEv"
+  },
+  {
+    "offset": "0x17b68e",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect14mInstanceCountE"
+  },
+  {
+    "offset": "0x17b6cc",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect12deinitializeEv"
+  },
+  {
+    "offset": "0x17b709",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect6retainEv"
+  },
+  {
+    "offset": "0x17b73f",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnectC2ERNS1_21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x17b7b1",
+    "text": "_ZTVN9ExitGames6Photon8Internal13PhotonConnectE"
+  },
+  {
+    "offset": "0x17b7e1",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnectC1ERNS1_21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x17b82e",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect11getAddrInfoEPv"
+  },
+  {
+    "offset": "0x17b884",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect21getRecvAvailableBytesEv"
+  },
+  {
+    "offset": "0x17b8ca",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect10recvBufferEPhiPi"
+  },
+  {
+    "offset": "0x17b90e",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect7connectEv"
+  },
+  {
+    "offset": "0x17b95e",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnect7serviceEv"
+  },
+  {
+    "offset": "0x17b995",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnectD2Ev"
+  },
+  {
+    "offset": "0x17b9c6",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnectD1Ev"
+  },
+  {
+    "offset": "0x17b9f7",
+    "text": "_ZN9ExitGames6Photon8Internal13PhotonConnectD0Ev"
+  },
+  {
+    "offset": "0x17bb37",
+    "text": "_ZTSN9ExitGames6Photon8Internal13PhotonConnectE"
+  },
+  {
+    "offset": "0x17bb67",
+    "text": "_ZTIN9ExitGames6Photon8Internal13PhotonConnectE"
+  },
+  {
+    "offset": "0x17bb97",
+    "text": "_ZNK9ExitGames6Photon8Internal5TPeer32getIncomingReliableCommandsCountEv"
+  },
+  {
+    "offset": "0x17bbe0",
+    "text": "_ZNK9ExitGames6Photon8Internal5TPeer25getQueuedIncomingCommandsEv"
+  },
+  {
+    "offset": "0x17bc22",
+    "text": "_ZNK9ExitGames6Photon8Internal5TPeer25getQueuedOutgoingCommandsEv"
+  },
+  {
+    "offset": "0x17bc64",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer15startConnectionERKNS_6Common7JStringES6_"
+  },
+  {
+    "offset": "0x17bcb2",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer10disconnectEv"
+  },
+  {
+    "offset": "0x17bce4",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9OperationC2Ev"
+  },
+  {
+    "offset": "0x17bd16",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9OperationC1Ev"
+  },
+  {
+    "offset": "0x17bd48",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeerC2ERNS0_14PhotonListenerERKNS_6Common6LoggerEb"
+  },
+  {
+    "offset": "0x17bd9a",
+    "text": "_ZN9ExitGames6Photon8Internal8TConnectC1ERNS1_21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x17bde1",
+    "text": "_ZTVN9ExitGames6Photon8Internal5TPeerE"
+  },
+  {
+    "offset": "0x17be08",
+    "text": "_ZTVN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEEE"
+  },
+  {
+    "offset": "0x17be4e",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer22cleanupNonHierarchicalEv"
+  },
+  {
+    "offset": "0x17be8c",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer17updateByPingTimesEii"
+  },
+  {
+    "offset": "0x17bec6",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer18readPingFromBufferEPhPi"
+  },
+  {
+    "offset": "0x17bf03",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer8sendPingEv"
+  },
+  {
+    "offset": "0x17bf32",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer8sendInitEv"
+  },
+  {
+    "offset": "0x17bf61",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer10mTcpHeaderE"
+  },
+  {
+    "offset": "0x17bf92",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9OperationD2Ev"
+  },
+  {
+    "offset": "0x17bfc4",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9OperationD1Ev"
+  },
+  {
+    "offset": "0x17bff6",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9OperationaSERKS3_"
+  },
+  {
+    "offset": "0x17c02c",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9OperationC2ERKS3_"
+  },
+  {
+    "offset": "0x17c062",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9OperationC1ERKS3_"
+  },
+  {
+    "offset": "0x17c098",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9Operation7setDataEPKhj"
+  },
+  {
+    "offset": "0x17c0d3",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEE10addElementERKS5_"
+  },
+  {
+    "offset": "0x17c128",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEE17removeAllElementsEv"
+  },
+  {
+    "offset": "0x17c180",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer14clearAllQueuesEv"
+  },
+  {
+    "offset": "0x17c1b6",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEED2Ev"
+  },
+  {
+    "offset": "0x17c1fd",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEED1Ev"
+  },
+  {
+    "offset": "0x17c244",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeerD2Ev"
+  },
+  {
+    "offset": "0x17c26c",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeerD1Ev"
+  },
+  {
+    "offset": "0x17c294",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeerD0Ev"
+  },
+  {
+    "offset": "0x17c2bc",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEED0Ev"
+  },
+  {
+    "offset": "0x17c339",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9Operation8toStringEb"
+  },
+  {
+    "offset": "0x17c393",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEE15removeElementAtEj"
+  },
+  {
+    "offset": "0x17c3e9",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEEixEj"
+  },
+  {
+    "offset": "0x17c430",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer20sendOutgoingCommandsEv"
+  },
+  {
+    "offset": "0x17c46c",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer12sendAcksOnlyEv"
+  },
+  {
+    "offset": "0x17c4a0",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer24dispatchIncomingCommandsEv"
+  },
+  {
+    "offset": "0x17c4e0",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer20fetchServerTimestampEv"
+  },
+  {
+    "offset": "0x17c51c",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer13onReceiveDataEPhii"
+  },
+  {
+    "offset": "0x17c554",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer4sendEhPhjh"
+  },
+  {
+    "offset": "0x17c583",
+    "text": "_ZNK9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEE8toStringERNS0_7JStringEb"
+  },
+  {
+    "offset": "0x17c5e0",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer7cleanupEv"
+  },
+  {
+    "offset": "0x17c60e",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer5resetEv"
+  },
+  {
+    "offset": "0x17c63a",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer7connectERKNS_6Common7JStringES6_"
+  },
+  {
+    "offset": "0x17c67f",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer14stopConnectionEv"
+  },
+  {
+    "offset": "0x17c6b5",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer12serviceBasicEv"
+  },
+  {
+    "offset": "0x17c6e9",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer9onConnectEi"
+  },
+  {
+    "offset": "0x17c719",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer18serializeOperationEPKNS0_16OperationRequestEPPhPibh"
+  },
+  {
+    "offset": "0x17c772",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer12initCallbackEv"
+  },
+  {
+    "offset": "0x17c7a6",
+    "text": "_ZN9ExitGames6Photon8Internal5TPeer18readPingOpResponseEPKNS0_17OperationResponseE"
+  },
+  {
+    "offset": "0x17c7f9",
+    "text": "_ZTIN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEEE"
+  },
+  {
+    "offset": "0x17c83f",
+    "text": "_ZTSN9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEEE"
+  },
+  {
+    "offset": "0x17c885",
+    "text": "_ZTSN9ExitGames6Photon8Internal5TPeerE"
+  },
+  {
+    "offset": "0x17c8ac",
+    "text": "_ZTIN9ExitGames6Photon8Internal5TPeerE"
+  },
+  {
+    "offset": "0x17c8d3",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounterD2Ev"
+  },
+  {
+    "offset": "0x17c90a",
+    "text": "_ZN9ExitGames6Photon12TrafficStatsD2Ev"
+  },
+  {
+    "offset": "0x17c931",
+    "text": "_ZTVN9ExitGames6Photon8Internal19TrafficStatsCounterE"
+  },
+  {
+    "offset": "0x17c967",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounterD1Ev"
+  },
+  {
+    "offset": "0x17c99e",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounterD0Ev"
+  },
+  {
+    "offset": "0x17c9d5",
+    "text": "_ZN9ExitGames6Photon8Internal19TrafficStatsCounterC2Ei"
+  },
+  {
+    "offset": "0x17ca0c",
+    "text": "_ZN9ExitGames6Photon12TrafficStatsC2Ei"
+  },
+  {
+    "offset": "0x17ca33",
+    "text": "_ZTSN9ExitGames6Photon8Internal19TrafficStatsCounterE"
+  },
+  {
+    "offset": "0x17ca69",
+    "text": "_ZTIN9ExitGames6Photon8Internal19TrafficStatsCounterE"
+  },
+  {
+    "offset": "0x17ca9f",
+    "text": "_ZTIN9ExitGames6Photon12TrafficStatsE"
+  },
+  {
+    "offset": "0x17cac5",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x17cb08",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounterD2Ev"
+  },
+  {
+    "offset": "0x17cb48",
+    "text": "_ZN9ExitGames6Photon21TrafficStatsGameLevelD2Ev"
+  },
+  {
+    "offset": "0x17cb78",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounterD1Ev"
+  },
+  {
+    "offset": "0x17cbb8",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounterD0Ev"
+  },
+  {
+    "offset": "0x17cbf8",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounter22timeForMessageCallbackEi"
+  },
+  {
+    "offset": "0x17cc4e",
+    "text": "_ZN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounter25timeForRawMessageCallbackEi"
+  },
+  {
+    "offset": "0x17cca7",
+    "text": "_ZTSN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounterE"
+  },
+  {
+    "offset": "0x17cce6",
+    "text": "_ZTIN9ExitGames6Photon8Internal28TrafficStatsGameLevelCounterE"
+  },
+  {
+    "offset": "0x17cd25",
+    "text": "_ZTIN9ExitGames6Photon21TrafficStatsGameLevelE"
+  },
+  {
+    "offset": "0x17cd54",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel8toStringERNS_6Common7JStringEb"
+  },
+  {
+    "offset": "0x17cda0",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel18toStringVitalStatsEv"
+  },
+  {
+    "offset": "0x17cde3",
+    "text": "_ZTVN9ExitGames6Photon12TrafficStatsE"
+  },
+  {
+    "offset": "0x17ce09",
+    "text": "_ZN9ExitGames6Photon12TrafficStatsD1Ev"
+  },
+  {
+    "offset": "0x17ce30",
+    "text": "_ZN9ExitGames6Photon12TrafficStatsD0Ev"
+  },
+  {
+    "offset": "0x17ce57",
+    "text": "_ZN9ExitGames6Photon12TrafficStatsC1Ei"
+  },
+  {
+    "offset": "0x17ce7e",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats23getReliableCommandCountEv"
+  },
+  {
+    "offset": "0x17cebd",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats25getUnreliableCommandCountEv"
+  },
+  {
+    "offset": "0x17cefe",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats23getFragmentCommandCountEv"
+  },
+  {
+    "offset": "0x17cf3d",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats22getControlCommandCountEv"
+  },
+  {
+    "offset": "0x17cf7b",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats19getTotalPacketCountEv"
+  },
+  {
+    "offset": "0x17cfb6",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats25getTotalCommandsInPacketsEv"
+  },
+  {
+    "offset": "0x17cff7",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats23getReliableCommandBytesEv"
+  },
+  {
+    "offset": "0x17d036",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats25getUnreliableCommandBytesEv"
+  },
+  {
+    "offset": "0x17d077",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats23getFragmentCommandBytesEv"
+  },
+  {
+    "offset": "0x17d0b6",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats22getControlCommandBytesEv"
+  },
+  {
+    "offset": "0x17d0f4",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats20getTotalCommandCountEv"
+  },
+  {
+    "offset": "0x17d130",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats20getTotalCommandBytesEv"
+  },
+  {
+    "offset": "0x17d16c",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats19getTotalPacketBytesEv"
+  },
+  {
+    "offset": "0x17d1a7",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats21getTimestampOfLastAckEv"
+  },
+  {
+    "offset": "0x17d1e4",
+    "text": "_ZNK9ExitGames6Photon12TrafficStats33getTimestampOfLastReliableCommandEv"
+  },
+  {
+    "offset": "0x17d22d",
+    "text": "_ZTSN9ExitGames6Photon12TrafficStatsE"
+  },
+  {
+    "offset": "0x17d253",
+    "text": "_ZTVN9ExitGames6Photon21TrafficStatsGameLevelE"
+  },
+  {
+    "offset": "0x17d282",
+    "text": "_ZN9ExitGames6Photon21TrafficStatsGameLevelD1Ev"
+  },
+  {
+    "offset": "0x17d2b2",
+    "text": "_ZN9ExitGames6Photon21TrafficStatsGameLevelD0Ev"
+  },
+  {
+    "offset": "0x17d2e2",
+    "text": "_ZN9ExitGames6Photon21TrafficStatsGameLevelC1Ev"
+  },
+  {
+    "offset": "0x17d312",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel21getOperationByteCountEv"
+  },
+  {
+    "offset": "0x17d358",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel17getOperationCountEv"
+  },
+  {
+    "offset": "0x17d39a",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel18getResultByteCountEv"
+  },
+  {
+    "offset": "0x17d3dd",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel14getResultCountEv"
+  },
+  {
+    "offset": "0x17d41c",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel17getEventByteCountEv"
+  },
+  {
+    "offset": "0x17d45e",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel13getEventCountEv"
+  },
+  {
+    "offset": "0x17d49c",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel28getLongestOpResponseCallbackEv"
+  },
+  {
+    "offset": "0x17d4e9",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel34getLongestOpResponseCallbackOpCodeEv"
+  },
+  {
+    "offset": "0x17d53c",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel23getLongestEventCallbackEv"
+  },
+  {
+    "offset": "0x17d584",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel27getLongestEventCallbackCodeEv"
+  },
+  {
+    "offset": "0x17d5d0",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel25getLongestMessageCallbackEv"
+  },
+  {
+    "offset": "0x17d61a",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel28getLongestRawMessageCallbackEv"
+  },
+  {
+    "offset": "0x17d667",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel33getLongestDeltaBetweenDispatchingEv"
+  },
+  {
+    "offset": "0x17d6b9",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel29getLongestDeltaBetweenSendingEv"
+  },
+  {
+    "offset": "0x17d707",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel32getDispatchIncomingCommandsCallsEv"
+  },
+  {
+    "offset": "0x17d758",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel28getSendOutgoingCommandsCallsEv"
+  },
+  {
+    "offset": "0x17d7a5",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel17getTotalByteCountEv"
+  },
+  {
+    "offset": "0x17d7e7",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel20getTotalMessageCountEv"
+  },
+  {
+    "offset": "0x17d82c",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel25getTotalIncomingByteCountEv"
+  },
+  {
+    "offset": "0x17d876",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel28getTotalIncomingMessageCountEv"
+  },
+  {
+    "offset": "0x17d8c3",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel25getTotalOutgoingByteCountEv"
+  },
+  {
+    "offset": "0x17d90d",
+    "text": "_ZNK9ExitGames6Photon21TrafficStatsGameLevel28getTotalOutgoingMessageCountEv"
+  },
+  {
+    "offset": "0x17d98f",
+    "text": "_ZTSN9ExitGames6Photon21TrafficStatsGameLevelE"
+  },
+  {
+    "offset": "0x17df63",
+    "text": "_ZN9ExitGames6Photon8Internal10Encryption4_xorEPKhS4_iPA16_h"
+  },
+  {
+    "offset": "0x17dfa0",
+    "text": "_ZN9ExitGames6Photon8Internal10Encryption7paddingEPKhi"
+  },
+  {
+    "offset": "0x17e0ca",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetChannelD2Ev"
+  },
+  {
+    "offset": "0x17e0f9",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEEC2Ejj"
+  },
+  {
+    "offset": "0x17e13e",
+    "text": "_ZN9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEEC1Ejj"
+  },
+  {
+    "offset": "0x17e183",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetChannelC2Eh"
+  },
+  {
+    "offset": "0x17e1b2",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetChannel32removeUnreliableCommandFromQueueEi"
+  },
+  {
+    "offset": "0x17e201",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandD2Ev"
+  },
+  {
+    "offset": "0x17e230",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommand4initEv"
+  },
+  {
+    "offset": "0x17e262",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC2Ev"
+  },
+  {
+    "offset": "0x17e291",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommand4initEPNS1_8EnetPeerEhPKhi"
+  },
+  {
+    "offset": "0x17e2d6",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC2EPNS1_8EnetPeerEhPKhi"
+  },
+  {
+    "offset": "0x17e318",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC2EPNS1_8EnetPeerEhPKhih"
+  },
+  {
+    "offset": "0x17e35b",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC1EPNS1_8EnetPeerEhPKhih"
+  },
+  {
+    "offset": "0x17e39e",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC2EPNS1_8EnetPeerEPhjPii"
+  },
+  {
+    "offset": "0x17e3e1",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetCommandC2ERKS2_"
+  },
+  {
+    "offset": "0x17e414",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetConnect14getDefaultPortEv"
+  },
+  {
+    "offset": "0x17e451",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetConnect15checkConnectionEv"
+  },
+  {
+    "offset": "0x17e48f",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetConnectD2Ev"
+  },
+  {
+    "offset": "0x17e4be",
+    "text": "_ZTVN9ExitGames6Photon8Internal11EnetConnectE"
+  },
+  {
+    "offset": "0x17e4ec",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetConnectD1Ev"
+  },
+  {
+    "offset": "0x17e51b",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetConnectD0Ev"
+  },
+  {
+    "offset": "0x17e54a",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetConnect6socketEv"
+  },
+  {
+    "offset": "0x17e585",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetConnect10recvBufferEPPhPi"
+  },
+  {
+    "offset": "0x17e5c2",
+    "text": "_ZN9ExitGames6Photon8Internal11EnetConnectC2ERNS1_21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x17e60d",
+    "text": "_ZTSN9ExitGames6Photon8Internal11EnetConnectE"
+  },
+  {
+    "offset": "0x17e63b",
+    "text": "_ZTIN9ExitGames6Photon8Internal11EnetConnectE"
+  },
+  {
+    "offset": "0x17e669",
+    "text": "_ZN9ExitGames6Photon8Internal8TConnect14getDefaultPortEv"
+  },
+  {
+    "offset": "0x17e6a2",
+    "text": "_ZN9ExitGames6Photon8Internal8TConnectD2Ev"
+  },
+  {
+    "offset": "0x17e6cd",
+    "text": "_ZTVN9ExitGames6Photon8Internal8TConnectE"
+  },
+  {
+    "offset": "0x17e6f7",
+    "text": "_ZN9ExitGames6Photon8Internal8TConnectD1Ev"
+  },
+  {
+    "offset": "0x17e722",
+    "text": "_ZN9ExitGames6Photon8Internal8TConnectD0Ev"
+  },
+  {
+    "offset": "0x17e74d",
+    "text": "_ZN9ExitGames6Photon8Internal8TConnect6socketEv"
+  },
+  {
+    "offset": "0x17e77d",
+    "text": "_ZN9ExitGames6Photon8Internal8TConnect15checkConnectionEv"
+  },
+  {
+    "offset": "0x17e7be",
+    "text": "_ZN9ExitGames6Photon8Internal8TConnectC2ERNS1_21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x17e805",
+    "text": "_ZN9ExitGames6Photon8Internal8TConnect10recvBufferEPPhPi"
+  },
+  {
+    "offset": "0x17e83e",
+    "text": "_ZTSN9ExitGames6Photon8Internal8TConnectE"
+  },
+  {
+    "offset": "0x17e868",
+    "text": "_ZTIN9ExitGames6Photon8Internal8TConnectE"
+  },
+  {
+    "offset": "0xc2d14c",
+    "text": "  (http://www.crickettechnology.com/free_license)."
+  },
+  {
+    "offset": "0x11dcf0f",
+    "text": "https://bn-moderation-eu.wrightflyer.net"
+  },
+  {
+    "offset": "0x11dcf69",
+    "text": "https://bn-payment-eu.wrightflyer.net"
+  },
+  {
+    "offset": "0x11dd0db",
+    "text": "http://bnfaq.channel.or.jp/contact/faq_list/1803"
+  },
+  {
+    "offset": "0x11dd15a",
+    "text": "https://bncrssup.channel.or.jp/Remedies/index/rLjo"
+  },
+  {
+    "offset": "0x11dd18d",
+    "text": "https://bncrssup.channel.or.jp/Remedies/index/PDMh"
+  },
+  {
+    "offset": "0x11dd1c0",
+    "text": "https://bncrssup.channel.or.jp/Remedies/index/Fq1M"
+  },
+  {
+    "offset": "0x11dd1f3",
+    "text": "https://bncrssup.channel.or.jp/Remedies/index/G7Fh"
+  },
+  {
+    "offset": "0x11e62d9",
+    "text": "quest/multi/start"
+  },
+  {
+    "offset": "0x11e6356",
+    "text": "quest/multi/save"
+  },
+  {
+    "offset": "0x11e6b63",
+    "text": "event/{}/multi-score"
+  },
+  {
+    "offset": "0x11e6c4e",
+    "text": "event/dungeon/multi/status"
+  },
+  {
+    "offset": "0x11e6e3a",
+    "text": "https://api-defrag-eu.wrightflyer.net/api"
+  },
+  {
+    "offset": "0x11e6e64",
+    "text": "https://assets-defrag-gl.gree.net/maintenance/eu"
+  },
+  {
+    "offset": "0x11e6e95",
+    "text": "https://assets-defrag-gl.gree.net/web/"
+  },
+  {
+    "offset": "0x11e6ebc",
+    "text": "https://api-defrag-eu.wrightflyer.net/webview/"
+  },
+  {
+    "offset": "0x11e751e",
+    "text": "https://legal.bandainamcoent.co.jp/privacy/saomdcnsnt"
+  },
+  {
+    "offset": "0x11ed3f6",
+    "text": "images/lottery_equipment/{0}/lottery{0}_feature_{1}.png"
+  },
+  {
+    "offset": "0x11ed42e",
+    "text": "images/lottery_character/{0}/lottery{0}_feature_{1}.png"
+  },
+  {
+    "offset": "0x11eda92",
+    "text": "images/lottery/{0}/{1}_{2}_top_s"
+  },
+  {
+    "offset": "0x11edac0",
+    "text": "images/lottery/{0}/{1}_{2}_top"
+  },
+  {
+    "offset": "0x11edb08",
+    "text": "images/lottery/image_lottery_tutorial_{0}_s"
+  },
+  {
+    "offset": "0x11f1074",
+    "text": "https://assets-defrag-gl.gree.net/assets/"
+  },
+  {
+    "offset": "0x11f20b3",
+    "text": "ui/lottery/bg_shop_egil.png"
+  },
+  {
+    "offset": "0x11f6050",
+    "text": "ui/lottery/button_lottery_medal_1.png"
+  },
+  {
+    "offset": "0x11f6076",
+    "text": "ui/lottery/button_lottery_medal_2.png"
+  },
+  {
+    "offset": "0x11f609c",
+    "text": "ui/lottery/button_lottery_medal_3.png"
+  },
+  {
+    "offset": "0x11f60c2",
+    "text": "ui/lottery/button_lottery_medal_4.png"
+  },
+  {
+    "offset": "0x11f60e8",
+    "text": "ui/lottery/button_lottery_medal_failed.png"
+  },
+  {
+    "offset": "0x11f613c",
+    "text": "ui/lottery/button_lottery_event_1_3.png"
+  },
+  {
+    "offset": "0x11f6164",
+    "text": "ui/lottery/button_lottery_event_1_1.png"
+  },
+  {
+    "offset": "0x11f618c",
+    "text": "ui/lottery/button_lottery_event_3_1.png"
+  },
+  {
+    "offset": "0x11f61b4",
+    "text": "ui/lottery/button_lottery_event_5_1.png"
+  },
+  {
+    "offset": "0x11f622b",
+    "text": "ui/lottery/button_lottery_event_2_3.png"
+  },
+  {
+    "offset": "0x11f6253",
+    "text": "ui/lottery/button_lottery_event_2_1.png"
+  },
+  {
+    "offset": "0x11f627b",
+    "text": "ui/lottery/button_lottery_event_4_1.png"
+  },
+  {
+    "offset": "0x11f62a3",
+    "text": "ui/lottery/button_lottery_event_6_1.png"
+  },
+  {
+    "offset": "0x11f62df",
+    "text": "ui/lottery/button_crystal_scout.png"
+  },
+  {
+    "offset": "0x11f6303",
+    "text": "ui/lottery/button_crystal_scout_failed.png"
+  },
+  {
+    "offset": "0x11f6380",
+    "text": "ui/lottery/button_lottery_1_3.png"
+  },
+  {
+    "offset": "0x11f63a2",
+    "text": "ui/lottery/button_lottery_3_3.png"
+  },
+  {
+    "offset": "0x11f63c4",
+    "text": "ui/lottery/button_lottery_1_1.png"
+  },
+  {
+    "offset": "0x11f63e6",
+    "text": "ui/lottery/button_lottery_3_1.png"
+  },
+  {
+    "offset": "0x11f6408",
+    "text": "ui/lottery/button_lottery_2_3.png"
+  },
+  {
+    "offset": "0x11f642a",
+    "text": "ui/lottery/button_lottery_4_3.png"
+  },
+  {
+    "offset": "0x11f644c",
+    "text": "ui/lottery/button_lottery_2_1.png"
+  },
+  {
+    "offset": "0x11f646e",
+    "text": "ui/lottery/button_lottery_4_1.png"
+  },
+  {
+    "offset": "0x11f64a3",
+    "text": "images/lottery/step_up/"
+  },
+  {
+    "offset": "0x11f67b3",
+    "text": "ss/lottery_character_skill/{0}/lottery_skill_{1}.ssbp"
+  },
+  {
+    "offset": "0x11f687c",
+    "text": "ui/lottery_s/tittle_scout_result.png"
+  },
+  {
+    "offset": "0x11f704b",
+    "text": "ss/others/common/lottery_result_particle_s/lottery_result_particle.ssbp"
+  },
+  {
+    "offset": "0x11f72e6",
+    "text": "images/lottery/still/{}"
+  },
+  {
+    "offset": "0x11f77d2",
+    "text": "ui/lottery_s/icon_new.png"
+  },
+  {
+    "offset": "0x11f77fa",
+    "text": "ui/lottery_s/image_item_thumbnail_lighting.png"
+  },
+  {
+    "offset": "0x11f7854",
+    "text": "ui/lottery_s/image_scout_completion.png"
+  },
+  {
+    "offset": "0x12067fe",
+    "text": "https://optout.channel.or.jp"
+  },
+  {
+    "offset": "0x120681b",
+    "text": "https://legal.bandainamcoent.co.jp/terms/"
+  },
+  {
+    "offset": "0x1206845",
+    "text": "https://legal.bandainamcoent.co.jp/privacy/"
+  },
+  {
+    "offset": "0x12080eb",
+    "text": "Lcom/google/android/gms/games/multiplayer/Invitations;"
+  },
+  {
+    "offset": "0x120813d",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/OnInvitationReceivedListener;)V"
+  },
+  {
+    "offset": "0x12081d0",
+    "text": "Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer;"
+  },
+  {
+    "offset": "0x1208236",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/turnbased/OnTurnBasedMatchUpdateReceivedListener;)V"
+  },
+  {
+    "offset": "0x1208497",
+    "text": "Lcom/google/android/gms/games/multiplayer/realtime/RealTimeMultiplayer;"
+  },
+  {
+    "offset": "0x120a0dd",
+    "text": "com/google/android/gms/games/multiplayer/Invitation"
+  },
+  {
+    "offset": "0x120a111",
+    "text": "com/google/android/gms/games/multiplayer/InvitationBuffer"
+  },
+  {
+    "offset": "0x120a14b",
+    "text": "com/google/android/gms/games/multiplayer/Invitations"
+  },
+  {
+    "offset": "0x120a180",
+    "text": "com/google/android/gms/games/multiplayer/Invitations$LoadInvitationsResult"
+  },
+  {
+    "offset": "0x120a1cb",
+    "text": "com/google/android/gms/games/multiplayer/Multiplayer"
+  },
+  {
+    "offset": "0x120a200",
+    "text": "com/google/android/gms/games/multiplayer/Participant"
+  },
+  {
+    "offset": "0x120a235",
+    "text": "com/google/android/gms/games/multiplayer/ParticipantResult"
+  },
+  {
+    "offset": "0x120a270",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/LoadMatchesResponse"
+  },
+  {
+    "offset": "0x120a2b7",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMatch"
+  },
+  {
+    "offset": "0x120a2f9",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchBuffer"
+  },
+  {
+    "offset": "0x120a341",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig"
+  },
+  {
+    "offset": "0x120a389",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder"
+  },
+  {
+    "offset": "0x120a3d9",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer"
+  },
+  {
+    "offset": "0x120a421",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$CancelMatchResult"
+  },
+  {
+    "offset": "0x120a47b",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$InitiateMatchResult"
+  },
+  {
+    "offset": "0x120a4d7",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$LeaveMatchResult"
+  },
+  {
+    "offset": "0x120a530",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$LoadMatchesResult"
+  },
+  {
+    "offset": "0x120a58a",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$LoadMatchResult"
+  },
+  {
+    "offset": "0x120a5e2",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$UpdateMatchResult"
+  },
+  {
+    "offset": "0x120aa90",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RealTimeMessageReceivedListener"
+  },
+  {
+    "offset": "0x120aae2",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RealTimeMultiplayer"
+  },
+  {
+    "offset": "0x120ab28",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RealTimeMessage"
+  },
+  {
+    "offset": "0x120ab6a",
+    "text": "com/google/android/gms/games/multiplayer/realtime/Room"
+  },
+  {
+    "offset": "0x120aba1",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RoomConfig"
+  },
+  {
+    "offset": "0x120abde",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder"
+  },
+  {
+    "offset": "0x120b11f",
+    "text": "(Lcom/google/android/gms/games/multiplayer/Invitation;)V"
+  },
+  {
+    "offset": "0x120b185",
+    "text": "(Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatch;)V"
+  },
+  {
+    "offset": "0x120b267",
+    "text": "(ILcom/google/android/gms/games/multiplayer/realtime/Room;)V"
+  },
+  {
+    "offset": "0x120b2fe",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/RealTimeMessage;)V"
+  },
+  {
+    "offset": "0x120b357",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/Room;)V"
+  },
+  {
+    "offset": "0x120b3da",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/Room;Ljava/util/List;)V"
+  },
+  {
+    "offset": "0x120c036",
+    "text": "()Lcom/google/android/gms/games/multiplayer/ParticipantResult;"
+  },
+  {
+    "offset": "0x120c0c3",
+    "text": "(Ljava/lang/String;)Lcom/google/android/gms/games/multiplayer/Participant;"
+  },
+  {
+    "offset": "0x120d432",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/RoomUpdateListener;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d4dc",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/RealTimeMessageReceivedListener;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d594",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/RoomStatusUpdateListener;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d641",
+    "text": "(Ljava/lang/String;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d69c",
+    "text": "()Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig;"
+  },
+  {
+    "offset": "0x120d6e2",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig;)V"
+  },
+  {
+    "offset": "0x120d7e4",
+    "text": "(I)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d874",
+    "text": "(Landroid/os/Bundle;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d8e3",
+    "text": "(Ljava/util/ArrayList;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d967",
+    "text": "()Lcom/google/android/gms/games/multiplayer/InvitationBuffer;"
+  },
+  {
+    "offset": "0x120d9ab",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/realtime/RoomUpdateListener;Ljava/lang/String;)V"
+  },
+  {
+    "offset": "0x120da53",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/realtime/RealTimeMultiplayer$ReliableMessageSentCallback;[BLjava/lang/String;Ljava/lang/String;)I"
+  },
+  {
+    "offset": "0x120dc7d",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/realtime/Room;I)Landroid/content/Intent;"
+  },
+  {
+    "offset": "0x120dd70",
+    "text": "()Lcom/google/android/gms/games/multiplayer/Participant;"
+  },
+  {
+    "offset": "0x120e99d",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder;"
+  },
+  {
+    "offset": "0x120e9f1",
+    "text": "(I)Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder;"
+  },
+  {
+    "offset": "0x120ea46",
+    "text": "(Landroid/os/Bundle;)Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder;"
+  },
+  {
+    "offset": "0x120eabe",
+    "text": "(Ljava/lang/String;)Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder;"
+  },
+  {
+    "offset": "0x120eb24",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig;"
+  },
+  {
+    "offset": "0x120eb7c",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig;)Lcom/google/android/gms/common/api/PendingResult;"
+  },
+  {
+    "offset": "0x120ec35",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatch;"
+  },
+  {
+    "offset": "0x120ed03",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/LoadMatchesResponse;"
+  },
+  {
+    "offset": "0x120ed5f",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchBuffer;"
+  },
+  {
+    "offset": "0x121297f",
+    "text": "https://www.googleapis.com/auth/drive.appdata"
+  },
+  {
+    "offset": "0x1216c6d",
+    "text": "  (http://www.crickettechnology.com/source_license)."
+  },
+  {
+    "offset": "0x1219b02",
+    "text": "images/lottery/still"
+  },
+  {
+    "offset": "0x121be81",
+    "text": "https://"
+  },
+  {
+    "offset": "0x121c8e5",
+    "text": "!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\""
+  },
+  {
+    "offset": "0x1247c40",
+    "text": "N9ExitGames13LoadBalancing8ListenerE"
+  },
+  {
+    "offset": "0x137477f",
+    "text": "ZN9ExitGames13LoadBalancing20AuthenticationValuesE"
+  },
+  {
+    "offset": "0x13747b2",
+    "text": "N9ExitGames6Photon14PhotonListenerE"
+  },
+  {
+    "offset": "0x1374805",
+    "text": "N9ExitGames6Common7JVectorINS_13LoadBalancing17LobbyStatsRequestEEE"
+  },
+  {
+    "offset": "0x1374849",
+    "text": "N9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEEE"
+  },
+  {
+    "offset": "0x1374880",
+    "text": "N9ExitGames6Common7JVectorINS_13LoadBalancing10FriendInfoEEE"
+  },
+  {
+    "offset": "0x13749ff",
+    "text": "N9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEEE"
+  },
+  {
+    "offset": "0x1374bf7",
+    "text": "N9ExitGames13LoadBalancing6ClientE"
+  },
+  {
+    "offset": "0x1374c1a",
+    "text": "N9ExitGames13LoadBalancing10FriendInfoE"
+  },
+  {
+    "offset": "0x1374c42",
+    "text": "N9ExitGames13LoadBalancing20MutablePlayerFactoryE"
+  },
+  {
+    "offset": "0x1374c74",
+    "text": "N9ExitGames13LoadBalancing18MutableRoomFactoryE"
+  },
+  {
+    "offset": "0x1374cbc",
+    "text": "N9ExitGames13LoadBalancing17LobbyStatsRequestE"
+  },
+  {
+    "offset": "0x1374ceb",
+    "text": "N9ExitGames13LoadBalancing18LobbyStatsResponseE"
+  },
+  {
+    "offset": "0x1374d1b",
+    "text": "N9ExitGames13LoadBalancing13MutablePlayerE"
+  },
+  {
+    "offset": "0x1374d46",
+    "text": "N9ExitGames6Common7JVectorIPNS_13LoadBalancing6PlayerEEE"
+  },
+  {
+    "offset": "0x1374d97",
+    "text": "N9ExitGames13LoadBalancing11MutableRoomE"
+  },
+  {
+    "offset": "0x1374e8a",
+    "text": "N9ExitGames13LoadBalancing4PeerE"
+  },
+  {
+    "offset": "0x1374eab",
+    "text": "N9ExitGames13LoadBalancing6PlayerE"
+  },
+  {
+    "offset": "0x1374ece",
+    "text": "N9ExitGames13LoadBalancing17RaiseEventOptionsE"
+  },
+  {
+    "offset": "0x1374efd",
+    "text": "N9ExitGames13LoadBalancing4RoomE"
+  },
+  {
+    "offset": "0x1374f1e",
+    "text": "N9ExitGames13LoadBalancing11RoomOptionsE"
+  },
+  {
+    "offset": "0x13780bb",
+    "text": "N9ExitGames6Photon10PhotonPeerE"
+  },
+  {
+    "offset": "0x13780db",
+    "text": "N9ExitGames6Common7JVectorINS_6Photon8Internal11EnetCommandEEE"
+  },
+  {
+    "offset": "0x1378254",
+    "text": "N9ExitGames6Photon8Internal8EnetPeerE"
+  },
+  {
+    "offset": "0x137827a",
+    "text": "N9ExitGames6Photon8Internal21PhotonConnectListenerE"
+  },
+  {
+    "offset": "0x13783e1",
+    "text": "N9ExitGames6Photon8Internal8PeerBaseE"
+  },
+  {
+    "offset": "0x1378407",
+    "text": "N9ExitGames6Photon8Internal13PhotonConnectE"
+  },
+  {
+    "offset": "0x1378433",
+    "text": "N9ExitGames6Common7JVectorINS_6Photon8Internal5TPeer9OperationEEE"
+  },
+  {
+    "offset": "0x13784f1",
+    "text": "N9ExitGames6Photon8Internal5TPeerE"
+  },
+  {
+    "offset": "0x137851d",
+    "text": "N9ExitGames6Photon8Internal19TrafficStatsCounterE"
+  },
+  {
+    "offset": "0x137854f",
+    "text": "N9ExitGames6Photon8Internal28TrafficStatsGameLevelCounterE"
+  },
+  {
+    "offset": "0x137858a",
+    "text": "N9ExitGames6Photon12TrafficStatsE"
+  },
+  {
+    "offset": "0x13785ac",
+    "text": "N9ExitGames6Photon21TrafficStatsGameLevelE"
+  },
+  {
+    "offset": "0x1378b0c",
+    "text": "N9ExitGames6Photon8Internal11EnetConnectE"
+  },
+  {
+    "offset": "0x1378b36",
+    "text": "N9ExitGames6Photon8Internal8TConnectE"
+  },
+  {
+    "offset": "0x1389438",
+    "text": "# https://curl.haxx.se/docs/http-cookies.html"
+  },
+  {
+    "offset": "0x13af6e8",
+    "text": "You need to read the OpenSSL FAQ, http://www.openssl.org/support/faq.html"
+  }
+]

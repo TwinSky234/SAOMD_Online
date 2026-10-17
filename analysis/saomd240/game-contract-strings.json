@@ -1,0 +1,2062 @@
+[
+  {
+    "offset": "0x14d762",
+    "text": "GameServices_Builder_SetOnMultiplayerInvitationEvent"
+  },
+  {
+    "offset": "0x14e0e2",
+    "text": "MultiplayerInvitation_InvitingParticipant"
+  },
+  {
+    "offset": "0x14e10c",
+    "text": "MultiplayerInvitation_Id"
+  },
+  {
+    "offset": "0x14e125",
+    "text": "MultiplayerInvitation_Copy"
+  },
+  {
+    "offset": "0x14e140",
+    "text": "MultiplayerInvitation_Participants_Length"
+  },
+  {
+    "offset": "0x14e16a",
+    "text": "MultiplayerInvitation_Participants_GetElement"
+  },
+  {
+    "offset": "0x14e198",
+    "text": "MultiplayerInvitation_CreationTime"
+  },
+  {
+    "offset": "0x14e1bb",
+    "text": "MultiplayerInvitation_Valid"
+  },
+  {
+    "offset": "0x14e1d7",
+    "text": "MultiplayerInvitation_AutomatchingSlotsAvailable"
+  },
+  {
+    "offset": "0x14e208",
+    "text": "MultiplayerInvitation_Type"
+  },
+  {
+    "offset": "0x14e223",
+    "text": "MultiplayerInvitation_Variant"
+  },
+  {
+    "offset": "0x14e241",
+    "text": "MultiplayerInvitation_Dispose"
+  },
+  {
+    "offset": "0x14e25f",
+    "text": "MultiplayerParticipant_DisplayName"
+  },
+  {
+    "offset": "0x14e282",
+    "text": "MultiplayerParticipant_HasPlayer"
+  },
+  {
+    "offset": "0x14e2a3",
+    "text": "MultiplayerParticipant_Id"
+  },
+  {
+    "offset": "0x14e2bd",
+    "text": "MultiplayerParticipant_MatchResult"
+  },
+  {
+    "offset": "0x14e2e0",
+    "text": "MultiplayerParticipant_Status"
+  },
+  {
+    "offset": "0x14e2fe",
+    "text": "MultiplayerParticipant_Copy"
+  },
+  {
+    "offset": "0x14e31a",
+    "text": "MultiplayerParticipant_IsConnectedToRoom"
+  },
+  {
+    "offset": "0x14e343",
+    "text": "MultiplayerParticipant_Valid"
+  },
+  {
+    "offset": "0x14e360",
+    "text": "MultiplayerParticipant_HasMatchResult"
+  },
+  {
+    "offset": "0x14e386",
+    "text": "MultiplayerParticipant_AvatarUrl"
+  },
+  {
+    "offset": "0x14e3a7",
+    "text": "MultiplayerParticipant_MatchRank"
+  },
+  {
+    "offset": "0x14e3c8",
+    "text": "MultiplayerParticipant_Player"
+  },
+  {
+    "offset": "0x14e3e6",
+    "text": "MultiplayerParticipant_Dispose"
+  },
+  {
+    "offset": "0x14fdb8",
+    "text": "RealTimeMultiplayerManager_DismissInvitation"
+  },
+  {
+    "offset": "0x14fde5",
+    "text": "RealTimeMultiplayerManager_DeclineInvitation"
+  },
+  {
+    "offset": "0x14fe12",
+    "text": "RealTimeMultiplayerManager_RealTimeRoomResponse_GetStatus"
+  },
+  {
+    "offset": "0x14fe4c",
+    "text": "RealTimeMultiplayerManager_RoomInboxUIResponse_GetStatus"
+  },
+  {
+    "offset": "0x14fe85",
+    "text": "RealTimeMultiplayerManager_WaitingRoomUIResponse_GetStatus"
+  },
+  {
+    "offset": "0x14fec0",
+    "text": "RealTimeMultiplayerManager_FetchInvitationsResponse_GetStatus"
+  },
+  {
+    "offset": "0x14fefe",
+    "text": "RealTimeMultiplayerManager_RoomInboxUIResponse_GetInvitation"
+  },
+  {
+    "offset": "0x14ff3b",
+    "text": "RealTimeMultiplayerManager_RoomInboxUIResponse_Dispose"
+  },
+  {
+    "offset": "0x14ff72",
+    "text": "RealTimeMultiplayerManager_RealTimeRoomResponse_GetRoom"
+  },
+  {
+    "offset": "0x14ffaa",
+    "text": "RealTimeMultiplayerManager_WaitingRoomUIResponse_GetRoom"
+  },
+  {
+    "offset": "0x14ffe3",
+    "text": "RealTimeMultiplayerManager_RealTimeRoomResponse_Dispose"
+  },
+  {
+    "offset": "0x15001b",
+    "text": "RealTimeMultiplayerManager_WaitingRoomUIResponse_Dispose"
+  },
+  {
+    "offset": "0x150054",
+    "text": "RealTimeMultiplayerManager_CreateRealTimeRoom"
+  },
+  {
+    "offset": "0x150082",
+    "text": "RealTimeMultiplayerManager_AcceptInvitation"
+  },
+  {
+    "offset": "0x1500ae",
+    "text": "RealTimeMultiplayerManager_ShowPlayerSelectUI"
+  },
+  {
+    "offset": "0x1500dc",
+    "text": "RealTimeMultiplayerManager_ShowWaitingRoomUI"
+  },
+  {
+    "offset": "0x150109",
+    "text": "RealTimeMultiplayerManager_SendReliableMessage"
+  },
+  {
+    "offset": "0x150138",
+    "text": "RealTimeMultiplayerManager_SendUnreliableMessageToOthers"
+  },
+  {
+    "offset": "0x150171",
+    "text": "RealTimeMultiplayerManager_LeaveRoom"
+  },
+  {
+    "offset": "0x150196",
+    "text": "RealTimeMultiplayerManager_ShowRoomInboxUI"
+  },
+  {
+    "offset": "0x1501c1",
+    "text": "RealTimeMultiplayerManager_FetchInvitationsResponse_GetInvitations_Length"
+  },
+  {
+    "offset": "0x15020b",
+    "text": "RealTimeMultiplayerManager_FetchInvitationsResponse_GetInvitations_GetElement"
+  },
+  {
+    "offset": "0x150259",
+    "text": "RealTimeMultiplayerManager_FetchInvitationsResponse_Dispose"
+  },
+  {
+    "offset": "0x150295",
+    "text": "RealTimeMultiplayerManager_FetchInvitations"
+  },
+  {
+    "offset": "0x1502c1",
+    "text": "RealTimeMultiplayerManager_SendUnreliableMessage"
+  },
+  {
+    "offset": "0x151a5c",
+    "text": "TurnBasedMultiplayerManager_SynchronizeData"
+  },
+  {
+    "offset": "0x151b12",
+    "text": "TurnBasedMultiplayerManager_DismissMatch"
+  },
+  {
+    "offset": "0x151b3b",
+    "text": "TurnBasedMultiplayerManager_DismissInvitation"
+  },
+  {
+    "offset": "0x151b69",
+    "text": "TurnBasedMultiplayerManager_DeclineInvitation"
+  },
+  {
+    "offset": "0x151b97",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchResponse_GetStatus"
+  },
+  {
+    "offset": "0x151bd4",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_GetStatus"
+  },
+  {
+    "offset": "0x151c13",
+    "text": "TurnBasedMultiplayerManager_MatchInboxUIResponse_GetStatus"
+  },
+  {
+    "offset": "0x151c4e",
+    "text": "TurnBasedMultiplayerManager_PlayerSelectUIResponse_GetStatus"
+  },
+  {
+    "offset": "0x151c8b",
+    "text": "TurnBasedMultiplayerManager_PlayerSelectUIResponse_GetMinimumAutomatchingPlayers"
+  },
+  {
+    "offset": "0x151cdc",
+    "text": "TurnBasedMultiplayerManager_PlayerSelectUIResponse_GetMaximumAutomatchingPlayers"
+  },
+  {
+    "offset": "0x151d2d",
+    "text": "TurnBasedMultiplayerManager_CancelMatch"
+  },
+  {
+    "offset": "0x151d55",
+    "text": "TurnBasedMultiplayerManager_LeaveMatchDuringMyTurn"
+  },
+  {
+    "offset": "0x151d88",
+    "text": "TurnBasedMultiplayerManager_LeaveMatchDuringTheirTurn"
+  },
+  {
+    "offset": "0x151dbe",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchResponse_GetMatch"
+  },
+  {
+    "offset": "0x151dfa",
+    "text": "TurnBasedMultiplayerManager_MatchInboxUIResponse_GetMatch"
+  },
+  {
+    "offset": "0x151e34",
+    "text": "TurnBasedMultiplayerManager_MatchInboxUIResponse_Dispose"
+  },
+  {
+    "offset": "0x151e6d",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchResponse_Dispose"
+  },
+  {
+    "offset": "0x151ea8",
+    "text": "TurnBasedMultiplayerManager_ShowMatchInboxUI"
+  },
+  {
+    "offset": "0x151ed5",
+    "text": "TurnBasedMultiplayerManager_ConfirmPendingCompletion"
+  },
+  {
+    "offset": "0x151f0a",
+    "text": "TurnBasedMultiplayerManager_CreateTurnBasedMatch"
+  },
+  {
+    "offset": "0x151f3b",
+    "text": "TurnBasedMultiplayerManager_Rematch"
+  },
+  {
+    "offset": "0x151f5f",
+    "text": "TurnBasedMultiplayerManager_AcceptInvitation"
+  },
+  {
+    "offset": "0x151f8c",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_GetInvitations_Length"
+  },
+  {
+    "offset": "0x151fd7",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_GetInvitations_GetElement"
+  },
+  {
+    "offset": "0x152026",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_Dispose"
+  },
+  {
+    "offset": "0x152063",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_GetMyTurnMatches_Length"
+  },
+  {
+    "offset": "0x1520b0",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_GetMyTurnMatches_GetElement"
+  },
+  {
+    "offset": "0x152101",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_GetTheirTurnMatches_Length"
+  },
+  {
+    "offset": "0x152151",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_GetTheirTurnMatches_GetElement"
+  },
+  {
+    "offset": "0x1521a5",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_GetCompletedMatches_Length"
+  },
+  {
+    "offset": "0x1521f5",
+    "text": "TurnBasedMultiplayerManager_TurnBasedMatchesResponse_GetCompletedMatches_GetElement"
+  },
+  {
+    "offset": "0x152249",
+    "text": "TurnBasedMultiplayerManager_FetchMatches"
+  },
+  {
+    "offset": "0x152272",
+    "text": "TurnBasedMultiplayerManager_PlayerSelectUIResponse_Dispose"
+  },
+  {
+    "offset": "0x1522ad",
+    "text": "TurnBasedMultiplayerManager_ShowPlayerSelectUI"
+  },
+  {
+    "offset": "0x1522dc",
+    "text": "TurnBasedMultiplayerManager_FinishMatchDuringMyTurn"
+  },
+  {
+    "offset": "0x152310",
+    "text": "TurnBasedMultiplayerManager_TakeMyTurn"
+  },
+  {
+    "offset": "0x152337",
+    "text": "TurnBasedMultiplayerManager_FetchMatch"
+  },
+  {
+    "offset": "0x15235e",
+    "text": "TurnBasedMultiplayerManager_PlayerSelectUIResponse_GetPlayerIds_Length"
+  },
+  {
+    "offset": "0x1523a5",
+    "text": "TurnBasedMultiplayerManager_PlayerSelectUIResponse_GetPlayerIds_GetElement"
+  },
+  {
+    "offset": "0x11e1879",
+    "text": "count_type"
+  },
+  {
+    "offset": "0x11e18b2",
+    "text": "replace_item_amount"
+  },
+  {
+    "offset": "0x11e18c6",
+    "text": "master_lottery_item_id"
+  },
+  {
+    "offset": "0x11e18dd",
+    "text": "replace_item_id"
+  },
+  {
+    "offset": "0x11e1917",
+    "text": "master_lottery_bonus_item_id"
+  },
+  {
+    "offset": "0x11e195e",
+    "text": "replace_item_list"
+  },
+  {
+    "offset": "0x11e23e8",
+    "text": "LC_PartyNetwork_retry_to_register_multiplay"
+  },
+  {
+    "offset": "0x11e2426",
+    "text": "LC_PartyNetwork"
+  },
+  {
+    "offset": "0x11e3c09",
+    "text": "{0}lottery/ratio?master_lottery_id={1}"
+  },
+  {
+    "offset": "0x11e5c38",
+    "text": "multi_play"
+  },
+  {
+    "offset": "0x11e64a2",
+    "text": "lottery/active-list"
+  },
+  {
+    "offset": "0x11e64b6",
+    "text": "lottery/character/detail/"
+  },
+  {
+    "offset": "0x11e64d0",
+    "text": "lottery/equipment/detail/"
+  },
+  {
+    "offset": "0x11e64ea",
+    "text": "master_lottery_id"
+  },
+  {
+    "offset": "0x11e6504",
+    "text": "lottery/tutorial-draw"
+  },
+  {
+    "offset": "0x11e651a",
+    "text": "lottery/tutorial-equipment-draw"
+  },
+  {
+    "offset": "0x11e653a",
+    "text": "lottery/bonus-draw"
+  },
+  {
+    "offset": "0x11e654d",
+    "text": "lottery/draw"
+  },
+  {
+    "offset": "0x11e655a",
+    "text": "lottery/medal-draw"
+  },
+  {
+    "offset": "0x11e656d",
+    "text": "lottery/event-draw"
+  },
+  {
+    "offset": "0x11e6580",
+    "text": "lottery/selection-character-draw"
+  },
+  {
+    "offset": "0x11e65a1",
+    "text": "lottery/selection-equipment-draw"
+  },
+  {
+    "offset": "0x11e6c69",
+    "text": "lottery/selection-item-list/{0}"
+  },
+  {
+    "offset": "0x11e6c89",
+    "text": "lottery/reward/box/{0}"
+  },
+  {
+    "offset": "0x11eda92",
+    "text": "images/lottery/{0}/{1}_{2}_top_s"
+  },
+  {
+    "offset": "0x11edac0",
+    "text": "images/lottery/{0}/{1}_{2}_top"
+  },
+  {
+    "offset": "0x11edb08",
+    "text": "images/lottery/image_lottery_tutorial_{0}_s"
+  },
+  {
+    "offset": "0x11ee043",
+    "text": "function_lock_{0}"
+  },
+  {
+    "offset": "0x11f20b3",
+    "text": "ui/lottery/bg_shop_egil.png"
+  },
+  {
+    "offset": "0x11f26fc",
+    "text": "tab_multi_play_history"
+  },
+  {
+    "offset": "0x11f6050",
+    "text": "ui/lottery/button_lottery_medal_1.png"
+  },
+  {
+    "offset": "0x11f6076",
+    "text": "ui/lottery/button_lottery_medal_2.png"
+  },
+  {
+    "offset": "0x11f609c",
+    "text": "ui/lottery/button_lottery_medal_3.png"
+  },
+  {
+    "offset": "0x11f60c2",
+    "text": "ui/lottery/button_lottery_medal_4.png"
+  },
+  {
+    "offset": "0x11f60e8",
+    "text": "ui/lottery/button_lottery_medal_failed.png"
+  },
+  {
+    "offset": "0x11f613c",
+    "text": "ui/lottery/button_lottery_event_1_3.png"
+  },
+  {
+    "offset": "0x11f6164",
+    "text": "ui/lottery/button_lottery_event_1_1.png"
+  },
+  {
+    "offset": "0x11f618c",
+    "text": "ui/lottery/button_lottery_event_3_1.png"
+  },
+  {
+    "offset": "0x11f61b4",
+    "text": "ui/lottery/button_lottery_event_5_1.png"
+  },
+  {
+    "offset": "0x11f622b",
+    "text": "ui/lottery/button_lottery_event_2_3.png"
+  },
+  {
+    "offset": "0x11f6253",
+    "text": "ui/lottery/button_lottery_event_2_1.png"
+  },
+  {
+    "offset": "0x11f627b",
+    "text": "ui/lottery/button_lottery_event_4_1.png"
+  },
+  {
+    "offset": "0x11f62a3",
+    "text": "ui/lottery/button_lottery_event_6_1.png"
+  },
+  {
+    "offset": "0x11f62df",
+    "text": "ui/lottery/button_crystal_scout.png"
+  },
+  {
+    "offset": "0x11f6303",
+    "text": "ui/lottery/button_crystal_scout_failed.png"
+  },
+  {
+    "offset": "0x11f6380",
+    "text": "ui/lottery/button_lottery_1_3.png"
+  },
+  {
+    "offset": "0x11f63a2",
+    "text": "ui/lottery/button_lottery_3_3.png"
+  },
+  {
+    "offset": "0x11f63c4",
+    "text": "ui/lottery/button_lottery_1_1.png"
+  },
+  {
+    "offset": "0x11f63e6",
+    "text": "ui/lottery/button_lottery_3_1.png"
+  },
+  {
+    "offset": "0x11f6408",
+    "text": "ui/lottery/button_lottery_2_3.png"
+  },
+  {
+    "offset": "0x11f642a",
+    "text": "ui/lottery/button_lottery_4_3.png"
+  },
+  {
+    "offset": "0x11f644c",
+    "text": "ui/lottery/button_lottery_2_1.png"
+  },
+  {
+    "offset": "0x11f646e",
+    "text": "ui/lottery/button_lottery_4_1.png"
+  },
+  {
+    "offset": "0x11f64a3",
+    "text": "images/lottery/step_up/"
+  },
+  {
+    "offset": "0x11f72e6",
+    "text": "images/lottery/still/{}"
+  },
+  {
+    "offset": "0x11f73db",
+    "text": "ss/others/character_lottery/character_lottery_curtain_atlas_3.png"
+  },
+  {
+    "offset": "0x11f741d",
+    "text": "ss/others/character_lottery/character_lottery_curtain_atlas_2.png"
+  },
+  {
+    "offset": "0x11f75b1",
+    "text": "ss/others/equipment_lottery/equipment_lottery_box_1_atlas.png"
+  },
+  {
+    "offset": "0x11f75ef",
+    "text": "ss/others/equipment_lottery/equipment_lottery_box_2_atlas.png"
+  },
+  {
+    "offset": "0x11f762d",
+    "text": "ss/others/equipment_lottery/equipment_lottery_box_3_atlas.png"
+  },
+  {
+    "offset": "0x11f857a",
+    "text": "MultiPlayEvent::registerEventName"
+  },
+  {
+    "offset": "0x11f859c",
+    "text": "MultiPlayEvent::startMultiTimeoutEventName"
+  },
+  {
+    "offset": "0x11f876d",
+    "text": "SendMessageEvent::eventNameToPartyNetwork"
+  },
+  {
+    "offset": "0x11f8d53",
+    "text": "panel_multi_player_buttons"
+  },
+  {
+    "offset": "0x11ff2bb",
+    "text": "QuestMultiSelectionEvent::selectedMultiPlayEventName"
+  },
+  {
+    "offset": "0x1200c8c",
+    "text": "character_replace_item_id"
+  },
+  {
+    "offset": "0x1200cbd",
+    "text": "remain_resource"
+  },
+  {
+    "offset": "0x1200d17",
+    "text": "function_lock"
+  },
+  {
+    "offset": "0x1201d75",
+    "text": "GameApiEvent::startMultiPlayEventName"
+  },
+  {
+    "offset": "0x1202333",
+    "text": "GameApiEvent::fetchMultiPlayerHistoryEventName"
+  },
+  {
+    "offset": "0x12080eb",
+    "text": "Lcom/google/android/gms/games/multiplayer/Invitations;"
+  },
+  {
+    "offset": "0x120813d",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/OnInvitationReceivedListener;)V"
+  },
+  {
+    "offset": "0x12081bb",
+    "text": "TurnBasedMultiplayer"
+  },
+  {
+    "offset": "0x12081d0",
+    "text": "Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer;"
+  },
+  {
+    "offset": "0x1208236",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/turnbased/OnTurnBasedMatchUpdateReceivedListener;)V"
+  },
+  {
+    "offset": "0x1208483",
+    "text": "RealTimeMultiplayer"
+  },
+  {
+    "offset": "0x1208497",
+    "text": "Lcom/google/android/gms/games/multiplayer/realtime/RealTimeMultiplayer;"
+  },
+  {
+    "offset": "0x120a0dd",
+    "text": "com/google/android/gms/games/multiplayer/Invitation"
+  },
+  {
+    "offset": "0x120a111",
+    "text": "com/google/android/gms/games/multiplayer/InvitationBuffer"
+  },
+  {
+    "offset": "0x120a14b",
+    "text": "com/google/android/gms/games/multiplayer/Invitations"
+  },
+  {
+    "offset": "0x120a180",
+    "text": "com/google/android/gms/games/multiplayer/Invitations$LoadInvitationsResult"
+  },
+  {
+    "offset": "0x120a1cb",
+    "text": "com/google/android/gms/games/multiplayer/Multiplayer"
+  },
+  {
+    "offset": "0x120a200",
+    "text": "com/google/android/gms/games/multiplayer/Participant"
+  },
+  {
+    "offset": "0x120a235",
+    "text": "com/google/android/gms/games/multiplayer/ParticipantResult"
+  },
+  {
+    "offset": "0x120a270",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/LoadMatchesResponse"
+  },
+  {
+    "offset": "0x120a2b7",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMatch"
+  },
+  {
+    "offset": "0x120a2f9",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchBuffer"
+  },
+  {
+    "offset": "0x120a341",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig"
+  },
+  {
+    "offset": "0x120a389",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder"
+  },
+  {
+    "offset": "0x120a3d9",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer"
+  },
+  {
+    "offset": "0x120a421",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$CancelMatchResult"
+  },
+  {
+    "offset": "0x120a47b",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$InitiateMatchResult"
+  },
+  {
+    "offset": "0x120a4d7",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$LeaveMatchResult"
+  },
+  {
+    "offset": "0x120a530",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$LoadMatchesResult"
+  },
+  {
+    "offset": "0x120a58a",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$LoadMatchResult"
+  },
+  {
+    "offset": "0x120a5e2",
+    "text": "com/google/android/gms/games/multiplayer/turnbased/TurnBasedMultiplayer$UpdateMatchResult"
+  },
+  {
+    "offset": "0x120aa90",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RealTimeMessageReceivedListener"
+  },
+  {
+    "offset": "0x120aae2",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RealTimeMultiplayer"
+  },
+  {
+    "offset": "0x120ab28",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RealTimeMessage"
+  },
+  {
+    "offset": "0x120ab6a",
+    "text": "com/google/android/gms/games/multiplayer/realtime/Room"
+  },
+  {
+    "offset": "0x120aba1",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RoomConfig"
+  },
+  {
+    "offset": "0x120abde",
+    "text": "com/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder"
+  },
+  {
+    "offset": "0x120b11f",
+    "text": "(Lcom/google/android/gms/games/multiplayer/Invitation;)V"
+  },
+  {
+    "offset": "0x120b185",
+    "text": "(Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatch;)V"
+  },
+  {
+    "offset": "0x120b267",
+    "text": "(ILcom/google/android/gms/games/multiplayer/realtime/Room;)V"
+  },
+  {
+    "offset": "0x120b2fe",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/RealTimeMessage;)V"
+  },
+  {
+    "offset": "0x120b357",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/Room;)V"
+  },
+  {
+    "offset": "0x120b3da",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/Room;Ljava/util/List;)V"
+  },
+  {
+    "offset": "0x120c036",
+    "text": "()Lcom/google/android/gms/games/multiplayer/ParticipantResult;"
+  },
+  {
+    "offset": "0x120c0c3",
+    "text": "(Ljava/lang/String;)Lcom/google/android/gms/games/multiplayer/Participant;"
+  },
+  {
+    "offset": "0x120d432",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/RoomUpdateListener;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d4dc",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/RealTimeMessageReceivedListener;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d594",
+    "text": "(Lcom/google/android/gms/games/multiplayer/realtime/RoomStatusUpdateListener;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d641",
+    "text": "(Ljava/lang/String;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d69c",
+    "text": "()Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig;"
+  },
+  {
+    "offset": "0x120d6e2",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig;)V"
+  },
+  {
+    "offset": "0x120d7e4",
+    "text": "(I)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d874",
+    "text": "(Landroid/os/Bundle;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d8e3",
+    "text": "(Ljava/util/ArrayList;)Lcom/google/android/gms/games/multiplayer/realtime/RoomConfig$Builder;"
+  },
+  {
+    "offset": "0x120d967",
+    "text": "()Lcom/google/android/gms/games/multiplayer/InvitationBuffer;"
+  },
+  {
+    "offset": "0x120d9ab",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/realtime/RoomUpdateListener;Ljava/lang/String;)V"
+  },
+  {
+    "offset": "0x120da53",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/realtime/RealTimeMultiplayer$ReliableMessageSentCallback;[BLjava/lang/String;Ljava/lang/String;)I"
+  },
+  {
+    "offset": "0x120dc7d",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/realtime/Room;I)Landroid/content/Intent;"
+  },
+  {
+    "offset": "0x120dd70",
+    "text": "()Lcom/google/android/gms/games/multiplayer/Participant;"
+  },
+  {
+    "offset": "0x120e99d",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder;"
+  },
+  {
+    "offset": "0x120e9f1",
+    "text": "(I)Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder;"
+  },
+  {
+    "offset": "0x120ea46",
+    "text": "(Landroid/os/Bundle;)Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder;"
+  },
+  {
+    "offset": "0x120eabe",
+    "text": "(Ljava/lang/String;)Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig$Builder;"
+  },
+  {
+    "offset": "0x120eb24",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig;"
+  },
+  {
+    "offset": "0x120eb7c",
+    "text": "(Lcom/google/android/gms/common/api/GoogleApiClient;Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchConfig;)Lcom/google/android/gms/common/api/PendingResult;"
+  },
+  {
+    "offset": "0x120ec35",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatch;"
+  },
+  {
+    "offset": "0x120ed03",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/LoadMatchesResponse;"
+  },
+  {
+    "offset": "0x120ed5f",
+    "text": "()Lcom/google/android/gms/games/multiplayer/turnbased/TurnBasedMatchBuffer;"
+  },
+  {
+    "offset": "0x120fa3d",
+    "text": "ERROR_MULTIPLAYER_CREATION_NOT_ALLOWED"
+  },
+  {
+    "offset": "0x120fa64",
+    "text": "ERROR_MULTIPLAYER_NOT_TRUSTED_TESTER"
+  },
+  {
+    "offset": "0x120fa89",
+    "text": "ERROR_MULTIPLAYER_INVALID_MULTIPLAYER_TYPE"
+  },
+  {
+    "offset": "0x120fab4",
+    "text": "ERROR_MULTIPLAYER_DISABLED"
+  },
+  {
+    "offset": "0x120facf",
+    "text": "ERROR_MULTIPLAYER_INVALID_OPERATION"
+  },
+  {
+    "offset": "0x121025d",
+    "text": "Received MultiplayerInvitation with id %s."
+  },
+  {
+    "offset": "0x1210958",
+    "text": "Attempting to get type from an invalid MultiplayerInvitation."
+  },
+  {
+    "offset": "0x1210996",
+    "text": "Attempting to get Id from an invalid MultiplayerInvitation."
+  },
+  {
+    "offset": "0x12109d2",
+    "text": "Attempting to get creation time from an invalid MultiplayerInvitation."
+  },
+  {
+    "offset": "0x1210a19",
+    "text": "Attempting to get inviting participant from an invalid MultiplayerInvitation."
+  },
+  {
+    "offset": "0x1210a67",
+    "text": "Attempting to get participants from an invalid MultiplayerInvitation."
+  },
+  {
+    "offset": "0x1210aad",
+    "text": "Attempting to get available automatching slots from an invalid MultiplayerInvitation."
+  },
+  {
+    "offset": "0x1210b03",
+    "text": "Attempting to get variant from an invalid MultiplayerInvitation."
+  },
+  {
+    "offset": "0x1210b44",
+    "text": "Attempting to get id of an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1210b7e",
+    "text": "Attempting to get name of an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1210bba",
+    "text": "Attempting to get avatar URL of an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1210c3b",
+    "text": "Attempting to call HasPlayer on an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1210c7d",
+    "text": "Attempting to get player from an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1210cbd",
+    "text": "Attempting to get status from an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1210cfd",
+    "text": "Attempting to call HasMatchResult on an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1210d44",
+    "text": "Attempting to get result from an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1210d84",
+    "text": "Attempting to get rank from an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1210dc2",
+    "text": "Attempting to call IsConnectedToRoom on an invalid MultiplayerParticipant"
+  },
+  {
+    "offset": "0x1212bda",
+    "text": ") to a MultiplayerStatus."
+  },
+  {
+    "offset": "0x1213b5f",
+    "text": "gpg.proto.MultiplayerParticipantImpl"
+  },
+  {
+    "offset": "0x1219b02",
+    "text": "images/lottery/still"
+  },
+  {
+    "offset": "0x1232230",
+    "text": "N8l_client21MultiPlayHistoryLayerE"
+  },
+  {
+    "offset": "0x1232260",
+    "text": "NSt3__110__function6__funcIZN8l_client21MultiPlayHistoryLayer27fetchMutiPlayerHistoryEventEPN7cocos2d11EventCustomEE3$_1NS_9allocatorIS7_EEFvvEEE"
+  },
+  {
+    "offset": "0x1232300",
+    "text": "ZN8l_client21MultiPlayHistoryLayer27fetchMutiPlayerHistoryEventEPN7cocos2d11EventCustomEE3$_1"
+  },
+  {
+    "offset": "0x1232360",
+    "text": "NSt3__110__function6__funcIZN8l_client21MultiPlayHistoryLayer27fetchMutiPlayerHistoryEventEPN7cocos2d11EventCustomEE3$_0NS_9allocatorIS7_EEFvvEEE"
+  },
+  {
+    "offset": "0x1232400",
+    "text": "ZN8l_client21MultiPlayHistoryLayer27fetchMutiPlayerHistoryEventEPN7cocos2d11EventCustomEE3$_0"
+  },
+  {
+    "offset": "0x1232460",
+    "text": "NSt3__110__function6__funcINS_6__bindIMN8l_client21MultiPlayHistoryLayerEFvPN7cocos2d11EventCustomEEJPS4_RNS_12placeholders4__phILi1EEEEEENS_9allocatorISF_EEFvS7_EEE"
+  },
+  {
+    "offset": "0x1232510",
+    "text": "NSt3__16__bindIMN8l_client21MultiPlayHistoryLayerEFvPN7cocos2d11EventCustomEEJPS2_RNS_12placeholders4__phILi1EEEEEE"
+  },
+  {
+    "offset": "0x1232590",
+    "text": "NSt3__118__weak_result_typeIMN8l_client21MultiPlayHistoryLayerEFvPN7cocos2d11EventCustomEEEE"
+  },
+  {
+    "offset": "0x12325f0",
+    "text": "NSt3__115binary_functionIPN8l_client21MultiPlayHistoryLayerEPN7cocos2d11EventCustomEvEE"
+  },
+  {
+    "offset": "0x124ede0",
+    "text": "N8l_client12PartyNetworkE"
+  },
+  {
+    "offset": "0x124ee00",
+    "text": "NSt3__110__function6__funcIZN8l_client12PartyNetwork19onRegisterMultiPlayEPN7cocos2d11EventCustomEE3$_1NS_9allocatorIS7_EEFvfEEE"
+  },
+  {
+    "offset": "0x124ee90",
+    "text": "ZN8l_client12PartyNetwork19onRegisterMultiPlayEPN7cocos2d11EventCustomEE3$_1"
+  },
+  {
+    "offset": "0x124eee0",
+    "text": "NSt3__110__function6__funcIZN8l_client12PartyNetwork12startPollingEvE3$_0NS_9allocatorIS4_EEFvPN7cocos2d11EventCustomEEEE"
+  },
+  {
+    "offset": "0x124ef60",
+    "text": "ZN8l_client12PartyNetwork12startPollingEvE3$_0"
+  },
+  {
+    "offset": "0x124f010",
+    "text": "NSt3__110__function6__funcINS_6__bindIMN8l_client12PartyNetworkEFvPN7cocos2d11EventCustomEEJPS4_RNS_12placeholders4__phILi1EEEEEENS_9allocatorISF_EEFvS7_EEE"
+  },
+  {
+    "offset": "0x124f0b0",
+    "text": "NSt3__16__bindIMN8l_client12PartyNetworkEFvPN7cocos2d11EventCustomEEJPS2_RNS_12placeholders4__phILi1EEEEEE"
+  },
+  {
+    "offset": "0x124f120",
+    "text": "NSt3__118__weak_result_typeIMN8l_client12PartyNetworkEFvPN7cocos2d11EventCustomEEEE"
+  },
+  {
+    "offset": "0x124f180",
+    "text": "NSt3__115binary_functionIPN8l_client12PartyNetworkEPN7cocos2d11EventCustomEvEE"
+  },
+  {
+    "offset": "0x124f1d0",
+    "text": "NSt3__110__function6__funcINS_6__bindIMN8l_client12PartyNetworkEFvfEJPS4_RNS_12placeholders4__phILi1EEEEEENS_9allocatorISC_EEFvfEEE"
+  },
+  {
+    "offset": "0x124f260",
+    "text": "NSt3__16__bindIMN8l_client12PartyNetworkEFvfEJPS2_RNS_12placeholders4__phILi1EEEEEE"
+  },
+  {
+    "offset": "0x124f2c0",
+    "text": "NSt3__118__weak_result_typeIMN8l_client12PartyNetworkEFvfEEE"
+  },
+  {
+    "offset": "0x124f300",
+    "text": "NSt3__115binary_functionIPN8l_client12PartyNetworkEfvEE"
+  },
+  {
+    "offset": "0x126fcf0",
+    "text": "NSt3__110__function6__funcIZN8l_client7GameApi21fetchMultiplayHistoryEvE5$_120NS_9allocatorIS4_EEFvPNS_6vectorIyNS5_IyEEEEbEEE"
+  },
+  {
+    "offset": "0x126fd70",
+    "text": "ZN8l_client7GameApi21fetchMultiplayHistoryEvE5$_120"
+  },
+  {
+    "offset": "0x12722c0",
+    "text": "NSt3__110__function6__funcIZN8l_client7GameApi13saveMultiPlayERKNS_13unordered_mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN7cocos2d5ValueENS_4hashISA_EENS_8equal_toISA_EENS8_INS_4pairIKSA_SC_EEEEEEE4$_81NS8_ISO_EEFvbRSI_NS2_13ResponseValueEEEE"
+  },
+  {
+    "offset": "0x12723d0",
+    "text": "ZN8l_client7GameApi13saveMultiPlayERKNSt3__113unordered_mapINS1_12basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEN7cocos2d5ValueENS1_4hashIS8_EENS1_8equal_toIS8_EENS6_INS1_4pairIKS8_SA_EEEEEEE4$_81"
+  },
+  {
+    "offset": "0x12728b0",
+    "text": "NSt3__110__function6__funcIZN8l_client7GameApi14startMultiPlayERKNS_13unordered_mapINS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEN7cocos2d5ValueENS_4hashISA_EENS_8equal_toISA_EENS8_INS_4pairIKSA_SC_EEEEEEE4$_76NS8_ISO_EEFvPSM_SQ_bNS2_13ResponseValueEEEE"
+  },
+  {
+    "offset": "0x12729c0",
+    "text": "ZN8l_client7GameApi14startMultiPlayERKNSt3__113unordered_mapINS1_12basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEN7cocos2d5ValueENS1_4hashIS8_EENS1_8equal_toIS8_EENS6_INS1_4pairIKS8_SA_EEEEEEE4$_76"
+  },
+  {
+    "offset": "0x12ac3c0",
+    "text": "N8l_client18MultiPlayHistoryUIE"
+  },
+  {
+    "offset": "0x12fb350",
+    "text": "NSt3__110__function6__funcIZN8l_client10RealDriver25fetchMultiPlayHistoryListERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yNS_8functionIFvPNS_6vectorIyNS7_IyEEEEbEEEE5$_212NS7_ISJ_EEFvPN7cocos2d7network10HttpClientENS2_13ResponseValueES9_EEE"
+  },
+  {
+    "offset": "0x12fb460",
+    "text": "ZN8l_client10RealDriver25fetchMultiPlayHistoryListERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_yNS1_8functionIFvPNS1_6vectorIyNS5_IyEEEEbEEEE5$_212"
+  },
+  {
+    "offset": "0x12fb510",
+    "text": "NSt3__110__function6__funcIZN8l_client10RealDriver25fetchMultiPlayHistoryListERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yNS_8functionIFvPNS_6vectorIyNS7_IyEEEEbEEEE5$_211NS7_ISJ_EEFvPN7cocos2d7network10HttpClientERKNS_13unordered_mapIS9_NSL_5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SQ_EEEEEENS2_13ResponseValueEEEE"
+  },
+  {
+    "offset": "0x12fb670",
+    "text": "ZN8l_client10RealDriver25fetchMultiPlayHistoryListERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_yNS1_8functionIFvPNS1_6vectorIyNS5_IyEEEEbEEEE5$_211"
+  },
+  {
+    "offset": "0x13070f0",
+    "text": "NSt3__110__function6__funcIZN8l_client10RealDriver13saveMultiPlayERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvbSB_NS2_13ResponseValueEEEEE5$_130NS7_IST_EEFvPNSD_7network10HttpClientESQ_S9_EEE"
+  },
+  {
+    "offset": "0x1307240",
+    "text": "ZN8l_client10RealDriver13saveMultiPlayERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_yRKNS1_13unordered_mapIS7_N7cocos2d5ValueENS1_4hashIS7_EENS1_8equal_toIS7_EENS5_INS1_4pairIS8_SC_EEEEEENS1_8functionIFvbS9_NS_13ResponseValueEEEEE5$_130"
+  },
+  {
+    "offset": "0x1307350",
+    "text": "NSt3__110__function6__funcIZN8l_client10RealDriver13saveMultiPlayERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvbSB_NS2_13ResponseValueEEEEE5$_129NS7_IST_EEFvPNSD_7network10HttpClientESO_SQ_EEE"
+  },
+  {
+    "offset": "0x13074a0",
+    "text": "ZN8l_client10RealDriver13saveMultiPlayERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_yRKNS1_13unordered_mapIS7_N7cocos2d5ValueENS1_4hashIS7_EENS1_8equal_toIS7_EENS5_INS1_4pairIS8_SC_EEEEEENS1_8functionIFvbS9_NS_13ResponseValueEEEEE5$_129"
+  },
+  {
+    "offset": "0x13075b0",
+    "text": "NSt3__110__function6__funcIZN8l_client10RealDriver14startMultiPlayERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvPSN_SQ_bNS2_13ResponseValueEEEEE5$_128NS7_ISU_EEFvPNSD_7network10HttpClientESR_S9_EEE"
+  },
+  {
+    "offset": "0x1307700",
+    "text": "ZN8l_client10RealDriver14startMultiPlayERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_yRKNS1_13unordered_mapIS7_N7cocos2d5ValueENS1_4hashIS7_EENS1_8equal_toIS7_EENS5_INS1_4pairIS8_SC_EEEEEENS1_8functionIFvPSL_SO_bNS_13ResponseValueEEEEE5$_128"
+  },
+  {
+    "offset": "0x1307810",
+    "text": "NSt3__110__function6__funcIZN8l_client10RealDriver14startMultiPlayERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvPSN_SQ_bNS2_13ResponseValueEEEEE5$_127NS7_ISU_EEFvPNSD_7network10HttpClientESO_SR_EEE"
+  },
+  {
+    "offset": "0x1307960",
+    "text": "ZN8l_client10RealDriver14startMultiPlayERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_yRKNS1_13unordered_mapIS7_N7cocos2d5ValueENS1_4hashIS7_EENS1_8equal_toIS7_EENS5_INS1_4pairIS8_SC_EEEEEENS1_8functionIFvPSL_SO_bNS_13ResponseValueEEEEE5$_127"
+  },
+  {
+    "offset": "0x1343a51",
+    "text": "NSt3__114unary_functionIRKN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEvEE"
+  },
+  {
+    "offset": "0x1343aac",
+    "text": "NSt3__114unary_functionIRKN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEvEE"
+  },
+  {
+    "offset": "0x1343b05",
+    "text": "NSt3__114unary_functionIRKN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEvEE"
+  },
+  {
+    "offset": "0x1344023",
+    "text": "NSt3__114unary_functionIRKN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEvEE"
+  },
+  {
+    "offset": "0x1344079",
+    "text": "NSt3__114unary_functionIRKN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEvEE"
+  },
+  {
+    "offset": "0x1344107",
+    "text": "NSt3__114unary_functionIRKN3gpg17MultiplayerStatusEvEE"
+  },
+  {
+    "offset": "0x134413e",
+    "text": "NSt3__114unary_functionIRKN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEvEE"
+  },
+  {
+    "offset": "0x1344193",
+    "text": "NSt3__114unary_functionIRKN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEvEE"
+  },
+  {
+    "offset": "0x1344350",
+    "text": "NSt3__114unary_functionIRKN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEvEE"
+  },
+  {
+    "offset": "0x1344449",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1344b86",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1344c05",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1344ce5",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvRKN3gpg17MultiplayerStatusEEEELb1EEE"
+  },
+  {
+    "offset": "0x1344d45",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1344dc3",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1345076",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x13450f8",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x134517c",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x13454cb",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEEEELb0EEE"
+  },
+  {
+    "offset": "0x134554c",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEEELb0EEE"
+  },
+  {
+    "offset": "0x13455d1",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEEELb0EEE"
+  },
+  {
+    "offset": "0x134588c",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEEEELb0EEE"
+  },
+  {
+    "offset": "0x134590d",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEEEELb0EEE"
+  },
+  {
+    "offset": "0x134598c",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvRKN3gpg17MultiplayerStatusEEEELb0EEE"
+  },
+  {
+    "offset": "0x1345a4b",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEEEELb0EEE"
+  },
+  {
+    "offset": "0x1345acf",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEEEELb0EEE"
+  },
+  {
+    "offset": "0x1346177",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEEELb0EEE"
+  },
+  {
+    "offset": "0x1346300",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1346a04",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1346a77",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1346b3f",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvRKN3gpg17MultiplayerStatusEEEELb1EEE"
+  },
+  {
+    "offset": "0x1346b93",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1346c05",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1346e70",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1346ee6",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x1346f5e",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEEEELb1EEE"
+  },
+  {
+    "offset": "0x134735e",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEEEEE"
+  },
+  {
+    "offset": "0x13479c6",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEEEEEE"
+  },
+  {
+    "offset": "0x1347a31",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEEEEEE"
+  },
+  {
+    "offset": "0x1347ae9",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvRKN3gpg17MultiplayerStatusEEEEEE"
+  },
+  {
+    "offset": "0x1347b35",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEEEEEE"
+  },
+  {
+    "offset": "0x1347b9f",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvRKN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEEEEEE"
+  },
+  {
+    "offset": "0x1347dda",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEEEEE"
+  },
+  {
+    "offset": "0x1347e48",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEEEEE"
+  },
+  {
+    "offset": "0x1347eb8",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEEEEEE"
+  },
+  {
+    "offset": "0x1348657",
+    "text": "NSt3__16__bindIRKNS_8functionIFvRKN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEEEEIRS4_EEE"
+  },
+  {
+    "offset": "0x13486bd",
+    "text": "NSt3__16__bindIRKNS_8functionIFvRKN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEEEEIRS4_EEE"
+  },
+  {
+    "offset": "0x134876b",
+    "text": "NSt3__16__bindIRKNS_8functionIFvRKN3gpg17MultiplayerStatusEEEEIRS3_EEE"
+  },
+  {
+    "offset": "0x13487b2",
+    "text": "NSt3__16__bindIRKNS_8functionIFvRKN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEEEEIRS4_EEE"
+  },
+  {
+    "offset": "0x1348817",
+    "text": "NSt3__16__bindIRKNS_8functionIFvRKN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEEEEIRS4_EEE"
+  },
+  {
+    "offset": "0x1348a34",
+    "text": "NSt3__16__bindIRKNS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEEEIRS4_EEE"
+  },
+  {
+    "offset": "0x1348a9d",
+    "text": "NSt3__16__bindIRKNS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEEEIRS4_EEE"
+  },
+  {
+    "offset": "0x1348b08",
+    "text": "NSt3__16__bindIRKNS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEEEEIRS4_EEE"
+  },
+  {
+    "offset": "0x1348cb7",
+    "text": "NSt3__16__bindIRKNS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEEEIRS4_EEE"
+  },
+  {
+    "offset": "0x1348d20",
+    "text": "N3gpg14CallbackHelperINS_23AndroidGameServicesImpl25AndroidUIFetcherOperationINS_27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEEEE"
+  },
+  {
+    "offset": "0x134903c",
+    "text": "ZN3gpg31RealTimeEventListenerHelperImpl28WrappedRealTimeEventListener14OnDataReceivedERKNS_12RealTimeRoomERKNS_22MultiplayerParticipantENSt3__16vectorIhNS8_9allocatorIhEEEEbEUlvE_"
+  },
+  {
+    "offset": "0x13490f0",
+    "text": "ZN3gpg31RealTimeEventListenerHelperImpl28WrappedRealTimeEventListener26OnParticipantStatusChangedERKNS_12RealTimeRoomERKNS_22MultiplayerParticipantEEUlvE_"
+  },
+  {
+    "offset": "0x134918b",
+    "text": "ZN3gpg31RealTimeEventListenerHelperImpl28WrappedRealTimeEventListener17OnP2PDisconnectedERKNS_12RealTimeRoomERKNS_22MultiplayerParticipantEEUlvE_"
+  },
+  {
+    "offset": "0x134921d",
+    "text": "ZN3gpg31RealTimeEventListenerHelperImpl28WrappedRealTimeEventListener14OnP2PConnectedERKNS_12RealTimeRoomERKNS_22MultiplayerParticipantEEUlvE_"
+  },
+  {
+    "offset": "0x134942f",
+    "text": "NSt3__110__function6__funcIN3gpg14CallbackHelperINS2_23AndroidGameServicesImpl25AndroidUIFetcherOperationINS2_27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEEEENS_9allocatorIS9_EEFvNS2_13JavaReferenceEiiEEE"
+  },
+  {
+    "offset": "0x1349506",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEEEIRS6_EEENS_9allocatorISE_EEFvvEEE"
+  },
+  {
+    "offset": "0x13497a7",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEEEEIRS6_EEENS_9allocatorISE_EEFvvEEE"
+  },
+  {
+    "offset": "0x134983e",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEEEIRS6_EEENS_9allocatorISE_EEFvvEEE"
+  },
+  {
+    "offset": "0x13498d9",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvRKN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEEEIRS6_EEENS_9allocatorISE_EEFvvEEE"
+  },
+  {
+    "offset": "0x1349c18",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvRKN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEEEEIRS6_EEENS_9allocatorISE_EEFvvEEE"
+  },
+  {
+    "offset": "0x1349caf",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvRKN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEEEEIRS6_EEENS_9allocatorISE_EEFvvEEE"
+  },
+  {
+    "offset": "0x1349d44",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvRKN3gpg17MultiplayerStatusEEEEIRS5_EEENS_9allocatorISD_EEFvvEEE"
+  },
+  {
+    "offset": "0x1349e2f",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvRKN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEEEEIRS6_EEENS_9allocatorISE_EEFvvEEE"
+  },
+  {
+    "offset": "0x1349ec9",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvRKN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEEEEIRS6_EEENS_9allocatorISE_EEFvvEEE"
+  },
+  {
+    "offset": "0x134b289",
+    "text": "N3gpg23AndroidGameServicesImpl27AndroidFetcherOperationBaseINS_26RealTimeMultiplayerManager20RealTimeRoomResponseEEE"
+  },
+  {
+    "offset": "0x134b2fe",
+    "text": "N3gpg23AndroidGameServicesImpl27AndroidFetcherOperationBaseINS_26RealTimeMultiplayerManager24FetchInvitationsResponseEEE"
+  },
+  {
+    "offset": "0x134b377",
+    "text": "N3gpg23AndroidGameServicesImpl23AndroidFetcherOperationINS_26RealTimeMultiplayerManager24FetchInvitationsResponseEEE"
+  },
+  {
+    "offset": "0x134b43f",
+    "text": "N3gpg23AndroidGameServicesImpl27AndroidFetcherOperationBaseINS_17MultiplayerStatusEEE"
+  },
+  {
+    "offset": "0x134b495",
+    "text": "N3gpg23AndroidGameServicesImpl27AndroidFetcherOperationBaseINS_26RealTimeMultiplayerManager19RoomInboxUIResponseEEE"
+  },
+  {
+    "offset": "0x134b509",
+    "text": "N3gpg23AndroidGameServicesImpl25AndroidUIFetcherOperationINS_26RealTimeMultiplayerManager19RoomInboxUIResponseEEE"
+  },
+  {
+    "offset": "0x134b57b",
+    "text": "N3gpg23AndroidGameServicesImpl27AndroidFetcherOperationBaseINS_26RealTimeMultiplayerManager21WaitingRoomUIResponseEEE"
+  },
+  {
+    "offset": "0x134b5f1",
+    "text": "N3gpg23AndroidGameServicesImpl25AndroidUIFetcherOperationINS_26RealTimeMultiplayerManager21WaitingRoomUIResponseEEE"
+  },
+  {
+    "offset": "0x134bb19",
+    "text": "N3gpg23AndroidGameServicesImpl27AndroidFetcherOperationBaseINS_27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEE"
+  },
+  {
+    "offset": "0x134bb91",
+    "text": "N3gpg23AndroidGameServicesImpl23AndroidFetcherOperationINS_27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEE"
+  },
+  {
+    "offset": "0x134bc05",
+    "text": "N3gpg23AndroidGameServicesImpl27AndroidFetcherOperationBaseINS_27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEE"
+  },
+  {
+    "offset": "0x134bc7f",
+    "text": "N3gpg23AndroidGameServicesImpl23AndroidFetcherOperationINS_27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEE"
+  },
+  {
+    "offset": "0x134bcf5",
+    "text": "N3gpg23AndroidGameServicesImpl27AndroidFetcherOperationBaseINS_27TurnBasedMultiplayerManager20MatchInboxUIResponseEEE"
+  },
+  {
+    "offset": "0x134bd6b",
+    "text": "N3gpg23AndroidGameServicesImpl25AndroidUIFetcherOperationINS_27TurnBasedMultiplayerManager20MatchInboxUIResponseEEE"
+  },
+  {
+    "offset": "0x134c140",
+    "text": "N3gpg23AndroidGameServicesImpl27AndroidFetcherOperationBaseINS_27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEE"
+  },
+  {
+    "offset": "0x134c1b8",
+    "text": "N3gpg23AndroidGameServicesImpl25AndroidUIFetcherOperationINS_27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEE"
+  },
+  {
+    "offset": "0x134c22e",
+    "text": "N3gpg23AndroidGameServicesImpl38MultiplayerShowPlayerSelectUIOperationINS_27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEE"
+  },
+  {
+    "offset": "0x134c4d3",
+    "text": "NSt3__110__function6__funcIZN3gpg31RealTimeEventListenerHelperImpl28WrappedRealTimeEventListener14OnP2PConnectedERKNS2_12RealTimeRoomERKNS2_22MultiplayerParticipantEEUlvE_NS_9allocatorISB_EEFvvEEE"
+  },
+  {
+    "offset": "0x134c598",
+    "text": "NSt3__110__function6__funcIZN3gpg31RealTimeEventListenerHelperImpl28WrappedRealTimeEventListener17OnP2PDisconnectedERKNS2_12RealTimeRoomERKNS2_22MultiplayerParticipantEEUlvE_NS_9allocatorISB_EEFvvEEE"
+  },
+  {
+    "offset": "0x134c660",
+    "text": "NSt3__110__function6__funcIZN3gpg31RealTimeEventListenerHelperImpl28WrappedRealTimeEventListener26OnParticipantStatusChangedERKNS2_12RealTimeRoomERKNS2_22MultiplayerParticipantEEUlvE_NS_9allocatorISB_EEFvvEEE"
+  },
+  {
+    "offset": "0x134c731",
+    "text": "NSt3__110__function6__funcIZN3gpg31RealTimeEventListenerHelperImpl28WrappedRealTimeEventListener14OnDataReceivedERKNS2_12RealTimeRoomERKNS2_22MultiplayerParticipantENS_6vectorIhNS_9allocatorIhEEEEbEUlvE_NSC_ISF_EEFvvEEE"
+  },
+  {
+    "offset": "0x134da46",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg23AndroidGameServicesImpl38MultiplayerShowPlayerSelectUIOperationINS1_27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEENS_9allocatorIS6_EEEE"
+  },
+  {
+    "offset": "0x135149a",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg26MultiplayerParticipantImplENS_9allocatorIS2_EEEE"
+  },
+  {
+    "offset": "0x1354245",
+    "text": "N3gpg14CallbackHelperINS_23AndroidGameServicesImpl25AndroidUIFetcherOperationINS_26RealTimeMultiplayerManager19RoomInboxUIResponseEEEEE"
+  },
+  {
+    "offset": "0x13542cd",
+    "text": "NSt3__110__function6__funcIN3gpg14CallbackHelperINS2_23AndroidGameServicesImpl25AndroidUIFetcherOperationINS2_26RealTimeMultiplayerManager19RoomInboxUIResponseEEEEENS_9allocatorIS9_EEFvNS2_13JavaReferenceEiiEEE"
+  },
+  {
+    "offset": "0x13543da",
+    "text": "N3gpg14CallbackHelperINS_23AndroidGameServicesImpl25AndroidUIFetcherOperationINS_26RealTimeMultiplayerManager21WaitingRoomUIResponseEEEEE"
+  },
+  {
+    "offset": "0x1354464",
+    "text": "NSt3__110__function6__funcIN3gpg14CallbackHelperINS2_23AndroidGameServicesImpl25AndroidUIFetcherOperationINS2_26RealTimeMultiplayerManager21WaitingRoomUIResponseEEEEENS_9allocatorIS9_EEFvNS2_13JavaReferenceEiiEEE"
+  },
+  {
+    "offset": "0x1355fab",
+    "text": "N3gpg14CallbackHelperINS_23AndroidGameServicesImpl25AndroidUIFetcherOperationINS_27TurnBasedMultiplayerManager20MatchInboxUIResponseEEEEE"
+  },
+  {
+    "offset": "0x1356035",
+    "text": "NSt3__110__function6__funcIN3gpg14CallbackHelperINS2_23AndroidGameServicesImpl25AndroidUIFetcherOperationINS2_27TurnBasedMultiplayerManager20MatchInboxUIResponseEEEEENS_9allocatorIS9_EEFvNS2_13JavaReferenceEiiEEE"
+  },
+  {
+    "offset": "0x1357485",
+    "text": "FvN3gpg16MultiplayerEventENSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEENS_14TurnBasedMatchEE"
+  },
+  {
+    "offset": "0x13574f5",
+    "text": "FvN3gpg16MultiplayerEventENSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEENS_21MultiplayerInvitationEE"
+  },
+  {
+    "offset": "0x1357690",
+    "text": "PFvN3gpg16MultiplayerEventENSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEENS_14TurnBasedMatchEE"
+  },
+  {
+    "offset": "0x1357701",
+    "text": "PFvN3gpg16MultiplayerEventENSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEENS_21MultiplayerInvitationEE"
+  },
+  {
+    "offset": "0x135791f",
+    "text": "NSt3__110__function6__baseIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_21MultiplayerInvitationEEEE"
+  },
+  {
+    "offset": "0x13579ae",
+    "text": "NSt3__110__function6__baseIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_14TurnBasedMatchEEEE"
+  },
+  {
+    "offset": "0x1357c23",
+    "text": "NSt3__110__function6__funcIPFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_21MultiplayerInvitationEENS7_ISC_EESB_EE"
+  },
+  {
+    "offset": "0x1357cc0",
+    "text": "NSt3__110__function6__funcIPFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_14TurnBasedMatchEENS7_ISC_EESB_EE"
+  },
+  {
+    "offset": "0x1358955",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_14TurnBasedMatchEEEELb0EEE"
+  },
+  {
+    "offset": "0x1358a01",
+    "text": "NSt3__134__maybe_derive_from_unary_functionINS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_21MultiplayerInvitationEEEELb0EEE"
+  },
+  {
+    "offset": "0x1358dba",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_21MultiplayerInvitationEEEELb0EEE"
+  },
+  {
+    "offset": "0x1358e6e",
+    "text": "NSt3__135__maybe_derive_from_binary_functionINS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_14TurnBasedMatchEEEELb0EEE"
+  },
+  {
+    "offset": "0x135908b",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_14TurnBasedMatchEEEELb1EEE"
+  },
+  {
+    "offset": "0x135912b",
+    "text": "NSt3__122__weak_result_type_impINS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_21MultiplayerInvitationEEEELb1EEE"
+  },
+  {
+    "offset": "0x13593be",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_14TurnBasedMatchEEEEEE"
+  },
+  {
+    "offset": "0x1359456",
+    "text": "NSt3__118__weak_result_typeINS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_21MultiplayerInvitationEEEEEE"
+  },
+  {
+    "offset": "0x1359662",
+    "text": "NSt3__16__bindIRKNS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_14TurnBasedMatchEEEEIRS3_RS9_RSA_EEE"
+  },
+  {
+    "offset": "0x13596fd",
+    "text": "NSt3__16__bindIRKNS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_21MultiplayerInvitationEEEEIRS3_RS9_RSA_EEE"
+  },
+  {
+    "offset": "0x1359d9b",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS4_21MultiplayerInvitationEEEEIRS5_RSB_RSC_EEENS9_ISK_EEFvvEEE"
+  },
+  {
+    "offset": "0x1359e64",
+    "text": "NSt3__110__function6__funcINS_6__bindIRKNS_8functionIFvN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS4_14TurnBasedMatchEEEEIRS5_RSB_RSC_EEENS9_ISK_EEFvvEEE"
+  },
+  {
+    "offset": "0x135ce30",
+    "text": "ZN3gpg28InternalizeBlockingRefHelperINS_26RealTimeMultiplayerManager24FetchInvitationsResponseEEENS_16InternalCallbackIIRKT_EEENS_14BlockingHelperIS4_EEEUlRKS2_E_"
+  },
+  {
+    "offset": "0x135ced3",
+    "text": "ZN3gpg28InternalizeBlockingRefHelperINS_26RealTimeMultiplayerManager21WaitingRoomUIResponseEEENS_16InternalCallbackIIRKT_EEENS_14BlockingHelperIS4_EEEUlRKS2_E_"
+  },
+  {
+    "offset": "0x135cf73",
+    "text": "ZN3gpg28InternalizeBlockingRefHelperINS_27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEENS_16InternalCallbackIIRKT_EEENS_14BlockingHelperIS4_EEEUlRKS2_E_"
+  },
+  {
+    "offset": "0x135d015",
+    "text": "ZN3gpg28InternalizeBlockingRefHelperINS_26RealTimeMultiplayerManager19RoomInboxUIResponseEEENS_16InternalCallbackIIRKT_EEENS_14BlockingHelperIS4_EEEUlRKS2_E_"
+  },
+  {
+    "offset": "0x135d0b3",
+    "text": "ZN3gpg28InternalizeBlockingRefHelperINS_17MultiplayerStatusEEENS_16InternalCallbackIIRKT_EEENS_14BlockingHelperIS3_EEEUlRKS1_E_"
+  },
+  {
+    "offset": "0x135d1b0",
+    "text": "ZN3gpg28InternalizeBlockingRefHelperINS_26RealTimeMultiplayerManager20RealTimeRoomResponseEEENS_16InternalCallbackIIRKT_EEENS_14BlockingHelperIS4_EEEUlRKS2_E_"
+  },
+  {
+    "offset": "0x135d24f",
+    "text": "ZN3gpg31RealTimeEventListenerHelperImplC1EPNS_22IRealTimeEventListenerEEUlRKNS_12RealTimeRoomERKNS_22MultiplayerParticipantENSt3__16vectorIhNS9_9allocatorIhEEEEbE4_"
+  },
+  {
+    "offset": "0x135d2f4",
+    "text": "ZN3gpg31RealTimeEventListenerHelperImplC1EPNS_22IRealTimeEventListenerEEUlRKNS_12RealTimeRoomERKNS_22MultiplayerParticipantEE3_"
+  },
+  {
+    "offset": "0x135d374",
+    "text": "ZN3gpg31RealTimeEventListenerHelperImplC1EPNS_22IRealTimeEventListenerEEUlRKNS_12RealTimeRoomERKNS_22MultiplayerParticipantEE2_"
+  },
+  {
+    "offset": "0x135d3f4",
+    "text": "ZN3gpg31RealTimeEventListenerHelperImplC1EPNS_22IRealTimeEventListenerEEUlRKNS_12RealTimeRoomERKNS_22MultiplayerParticipantEE1_"
+  },
+  {
+    "offset": "0x135d56e",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg12RealTimeRoomERKNS2_22MultiplayerParticipantEEEE"
+  },
+  {
+    "offset": "0x135d5c4",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg12RealTimeRoomERKNS2_22MultiplayerParticipantENS_6vectorIhNS_9allocatorIhEEEEbEEE"
+  },
+  {
+    "offset": "0x135d76d",
+    "text": "NSt3__110__function6__funcIZN3gpg31RealTimeEventListenerHelperImplC1EPNS2_22IRealTimeEventListenerEEUlRKNS2_12RealTimeRoomERKNS2_22MultiplayerParticipantEE1_NS_9allocatorISC_EEFvS8_SB_EEE"
+  },
+  {
+    "offset": "0x135d829",
+    "text": "NSt3__110__function6__funcIZN3gpg31RealTimeEventListenerHelperImplC1EPNS2_22IRealTimeEventListenerEEUlRKNS2_12RealTimeRoomERKNS2_22MultiplayerParticipantEE2_NS_9allocatorISC_EEFvS8_SB_EEE"
+  },
+  {
+    "offset": "0x135d8e5",
+    "text": "NSt3__110__function6__funcIZN3gpg31RealTimeEventListenerHelperImplC1EPNS2_22IRealTimeEventListenerEEUlRKNS2_12RealTimeRoomERKNS2_22MultiplayerParticipantEE3_NS_9allocatorISC_EEFvS8_SB_EEE"
+  },
+  {
+    "offset": "0x135d9a1",
+    "text": "NSt3__110__function6__funcIZN3gpg31RealTimeEventListenerHelperImplC1EPNS2_22IRealTimeEventListenerEEUlRKNS2_12RealTimeRoomERKNS2_22MultiplayerParticipantENS_6vectorIhNS_9allocatorIhEEEEbE4_NSD_ISG_EEFvS8_SB_SF_bEEE"
+  },
+  {
+    "offset": "0x135da78",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEEEE"
+  },
+  {
+    "offset": "0x135db0c",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg17MultiplayerStatusEEEE"
+  },
+  {
+    "offset": "0x135db48",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEEEE"
+  },
+  {
+    "offset": "0x135dba2",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEEE"
+  },
+  {
+    "offset": "0x135dc00",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEEEE"
+  },
+  {
+    "offset": "0x135dc5c",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEEEE"
+  },
+  {
+    "offset": "0x135dcbb",
+    "text": "NSt3__110__function6__funcIZN3gpg28InternalizeBlockingRefHelperINS2_26RealTimeMultiplayerManager20RealTimeRoomResponseEEENS2_16InternalCallbackIIRKT_EEENS2_14BlockingHelperIS7_EEEUlRKS5_E_NS_9allocatorISF_EEFvSE_EEE"
+  },
+  {
+    "offset": "0x135de49",
+    "text": "NSt3__110__function6__funcIZN3gpg28InternalizeBlockingRefHelperINS2_17MultiplayerStatusEEENS2_16InternalCallbackIIRKT_EEENS2_14BlockingHelperIS6_EEEUlRKS4_E_NS_9allocatorISE_EEFvSD_EEE"
+  },
+  {
+    "offset": "0x135df02",
+    "text": "NSt3__110__function6__funcIZN3gpg28InternalizeBlockingRefHelperINS2_26RealTimeMultiplayerManager19RoomInboxUIResponseEEENS2_16InternalCallbackIIRKT_EEENS2_14BlockingHelperIS7_EEEUlRKS5_E_NS_9allocatorISF_EEFvSE_EEE"
+  },
+  {
+    "offset": "0x135dfd9",
+    "text": "NSt3__110__function6__funcIZN3gpg28InternalizeBlockingRefHelperINS2_27TurnBasedMultiplayerManager22PlayerSelectUIResponseEEENS2_16InternalCallbackIIRKT_EEENS2_14BlockingHelperIS7_EEEUlRKS5_E_NS_9allocatorISF_EEFvSE_EEE"
+  },
+  {
+    "offset": "0x135e0b4",
+    "text": "NSt3__110__function6__funcIZN3gpg28InternalizeBlockingRefHelperINS2_26RealTimeMultiplayerManager21WaitingRoomUIResponseEEENS2_16InternalCallbackIIRKT_EEENS2_14BlockingHelperIS7_EEEUlRKS5_E_NS_9allocatorISF_EEFvSE_EEE"
+  },
+  {
+    "offset": "0x135e18d",
+    "text": "NSt3__110__function6__funcIZN3gpg28InternalizeBlockingRefHelperINS2_26RealTimeMultiplayerManager24FetchInvitationsResponseEEENS2_16InternalCallbackIIRKT_EEENS2_14BlockingHelperIS7_EEEUlRKS5_E_NS_9allocatorISF_EEFvSE_EEE"
+  },
+  {
+    "offset": "0x135e269",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg14BlockingHelperINS1_26RealTimeMultiplayerManager20RealTimeRoomResponseEE11SharedStateENS_9allocatorIS6_EEEE"
+  },
+  {
+    "offset": "0x135e367",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg14BlockingHelperINS1_17MultiplayerStatusEE11SharedStateENS_9allocatorIS5_EEEE"
+  },
+  {
+    "offset": "0x135e3d8",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg14BlockingHelperINS1_26RealTimeMultiplayerManager19RoomInboxUIResponseEE11SharedStateENS_9allocatorIS6_EEEE"
+  },
+  {
+    "offset": "0x135e467",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg14BlockingHelperINS1_27TurnBasedMultiplayerManager22PlayerSelectUIResponseEE11SharedStateENS_9allocatorIS6_EEEE"
+  },
+  {
+    "offset": "0x135e4fa",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg14BlockingHelperINS1_26RealTimeMultiplayerManager21WaitingRoomUIResponseEE11SharedStateENS_9allocatorIS6_EEEE"
+  },
+  {
+    "offset": "0x135e58b",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg14BlockingHelperINS1_26RealTimeMultiplayerManager24FetchInvitationsResponseEE11SharedStateENS_9allocatorIS6_EEEE"
+  },
+  {
+    "offset": "0x135f7b3",
+    "text": "ZN3gpg28InternalizeBlockingRefHelperINS_27TurnBasedMultiplayerManager20MatchInboxUIResponseEEENS_16InternalCallbackIIRKT_EEENS_14BlockingHelperIS4_EEEUlRKS2_E_"
+  },
+  {
+    "offset": "0x135f853",
+    "text": "ZN3gpg28InternalizeBlockingRefHelperINS_27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEENS_16InternalCallbackIIRKT_EEENS_14BlockingHelperIS4_EEEUlRKS2_E_"
+  },
+  {
+    "offset": "0x135f8f7",
+    "text": "ZN3gpg28InternalizeBlockingRefHelperINS_27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEENS_16InternalCallbackIIRKT_EEENS_14BlockingHelperIS4_EEEUlRKS2_E_"
+  },
+  {
+    "offset": "0x135f999",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEEE"
+  },
+  {
+    "offset": "0x135f9f7",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEEE"
+  },
+  {
+    "offset": "0x135fa57",
+    "text": "NSt3__110__function6__baseIFvRKN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEEEE"
+  },
+  {
+    "offset": "0x135fab3",
+    "text": "NSt3__110__function6__funcIZN3gpg28InternalizeBlockingRefHelperINS2_27TurnBasedMultiplayerManager22TurnBasedMatchResponseEEENS2_16InternalCallbackIIRKT_EEENS2_14BlockingHelperIS7_EEEUlRKS5_E_NS_9allocatorISF_EEFvSE_EEE"
+  },
+  {
+    "offset": "0x135fb8e",
+    "text": "NSt3__110__function6__funcIZN3gpg28InternalizeBlockingRefHelperINS2_27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEEENS2_16InternalCallbackIIRKT_EEENS2_14BlockingHelperIS7_EEEUlRKS5_E_NS_9allocatorISF_EEFvSE_EEE"
+  },
+  {
+    "offset": "0x135fc6b",
+    "text": "NSt3__110__function6__funcIZN3gpg28InternalizeBlockingRefHelperINS2_27TurnBasedMultiplayerManager20MatchInboxUIResponseEEENS2_16InternalCallbackIIRKT_EEENS2_14BlockingHelperIS7_EEEUlRKS5_E_NS_9allocatorISF_EEFvSE_EEE"
+  },
+  {
+    "offset": "0x135fd44",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg14BlockingHelperINS1_27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE11SharedStateENS_9allocatorIS6_EEEE"
+  },
+  {
+    "offset": "0x135fdd7",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg14BlockingHelperINS1_27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEE11SharedStateENS_9allocatorIS6_EEEE"
+  },
+  {
+    "offset": "0x135fe6c",
+    "text": "NSt3__120__shared_ptr_emplaceIN3gpg14BlockingHelperINS1_27TurnBasedMultiplayerManager20MatchInboxUIResponseEE11SharedStateENS_9allocatorIS6_EEEE"
+  },
+  {
+    "offset": "0x135fefd",
+    "text": "*ZN3gpg27TurnBasedMultiplayerManager22LeaveMatchDuringMyTurnERKNS_14TurnBasedMatchERKNS_22MultiplayerParticipantENSt3__18functionIFvNS_17MultiplayerStatusEEEEEUlRKNS0_22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x135ffc0",
+    "text": "*ZN3gpg27TurnBasedMultiplayerManager11CancelMatchERKNS_14TurnBasedMatchENSt3__18functionIFvNS_17MultiplayerStatusEEEEEUlRKNS0_22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x136005a",
+    "text": "*NSt3__110__function6__funcIZN3gpg27TurnBasedMultiplayerManager11CancelMatchERKNS2_14TurnBasedMatchENS_8functionIFvNS2_17MultiplayerStatusEEEEEUlRKNS3_22TurnBasedMatchResponseEE_NS_9allocatorISE_EEFvSD_EEE"
+  },
+  {
+    "offset": "0x1360128",
+    "text": "*NSt3__110__function6__funcIZN3gpg27TurnBasedMultiplayerManager25LeaveMatchDuringTheirTurnERKNS2_14TurnBasedMatchENS_8functionIFvNS2_17MultiplayerStatusEEEEEUlRKNS3_22TurnBasedMatchResponseEE_NS_9allocatorISE_EEFvSD_EEE"
+  },
+  {
+    "offset": "0x1360204",
+    "text": "*NSt3__110__function6__funcIZN3gpg27TurnBasedMultiplayerManager22LeaveMatchDuringMyTurnERKNS2_14TurnBasedMatchERKNS2_22MultiplayerParticipantENS_8functionIFvNS2_17MultiplayerStatusEEEEEUlRKNS3_22TurnBasedMatchResponseEE_NS_9allocatorISH_EEFvSG_EEE"
+  },
+  {
+    "offset": "0x13602fc",
+    "text": "*ZN3gpg27TurnBasedMultiplayerManager25LeaveMatchDuringTheirTurnERKNS_14TurnBasedMatchENSt3__18functionIFvNS_17MultiplayerStatusEEEEEUlRKNS0_22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x1361049",
+    "text": "*NSt3__110__function6__funcIZ52GameServices_Builder_SetOnMultiplayerInvitationEventEUlN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_21MultiplayerInvitationEE_NS7_ISB_EEFvS3_S9_SA_EEE"
+  },
+  {
+    "offset": "0x13613a5",
+    "text": "*NSt3__110__function6__funcIZ45GameServices_Builder_SetOnTurnBasedMatchEventEUlN3gpg16MultiplayerEventENS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEENS2_14TurnBasedMatchEE_NS7_ISB_EEFvS3_S9_SA_EEE"
+  },
+  {
+    "offset": "0x136150b",
+    "text": "*Z45GameServices_Builder_SetOnTurnBasedMatchEventEUlN3gpg16MultiplayerEventENSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEENS_14TurnBasedMatchEE_"
+  },
+  {
+    "offset": "0x1361698",
+    "text": "*Z52GameServices_Builder_SetOnMultiplayerInvitationEventEUlN3gpg16MultiplayerEventENSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEENS_21MultiplayerInvitationEE_"
+  },
+  {
+    "offset": "0x136334c",
+    "text": "*NSt3__110__function6__funcIZ53RealTimeEventListenerHelper_SetOnDataReceivedCallbackEUlN3gpg12RealTimeRoomENS2_22MultiplayerParticipantENS_6vectorIhNS_9allocatorIhEEEEbE_NS6_IS9_EEFvRKS3_RKS4_S8_bEEE"
+  },
+  {
+    "offset": "0x1363502",
+    "text": "*NSt3__110__function6__funcIZ53RealTimeEventListenerHelper_SetOnP2PConnectedCallbackEUlN3gpg12RealTimeRoomENS2_22MultiplayerParticipantEE_NS_9allocatorIS5_EEFvRKS3_RKS4_EEE"
+  },
+  {
+    "offset": "0x1363607",
+    "text": "*Z53RealTimeEventListenerHelper_SetOnDataReceivedCallbackEUlN3gpg12RealTimeRoomENS_22MultiplayerParticipantENSt3__16vectorIhNS2_9allocatorIhEEEEbE_"
+  },
+  {
+    "offset": "0x136369b",
+    "text": "*Z56RealTimeEventListenerHelper_SetOnP2PDisconnectedCallbackEUlN3gpg12RealTimeRoomENS_22MultiplayerParticipantEE_"
+  },
+  {
+    "offset": "0x136370d",
+    "text": "*Z53RealTimeEventListenerHelper_SetOnP2PConnectedCallbackEUlN3gpg12RealTimeRoomENS_22MultiplayerParticipantEE_"
+  },
+  {
+    "offset": "0x136377c",
+    "text": "*NSt3__110__function6__funcIZ65RealTimeEventListenerHelper_SetOnParticipantStatusChangedCallbackEUlN3gpg12RealTimeRoomENS2_22MultiplayerParticipantEE_NS_9allocatorIS5_EEFvRKS3_RKS4_EEE"
+  },
+  {
+    "offset": "0x1363835",
+    "text": "*Z65RealTimeEventListenerHelper_SetOnParticipantStatusChangedCallbackEUlN3gpg12RealTimeRoomENS_22MultiplayerParticipantEE_"
+  },
+  {
+    "offset": "0x13638b0",
+    "text": "*NSt3__110__function6__funcIZ56RealTimeEventListenerHelper_SetOnP2PDisconnectedCallbackEUlN3gpg12RealTimeRoomENS2_22MultiplayerParticipantEE_NS_9allocatorIS5_EEFvRKS3_RKS4_EEE"
+  },
+  {
+    "offset": "0x1363960",
+    "text": "*NSt3__110__function6__funcIZ43RealTimeMultiplayerManager_AcceptInvitationEUlN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1363a05",
+    "text": "*NSt3__110__function6__funcIZ45RealTimeMultiplayerManager_ShowPlayerSelectUIEUlN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1363aaf",
+    "text": "*Z43RealTimeMultiplayerManager_FetchInvitationsEUlN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEE_"
+  },
+  {
+    "offset": "0x1363b20",
+    "text": "*Z45RealTimeMultiplayerManager_ShowPlayerSelectUIEUlN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEE_"
+  },
+  {
+    "offset": "0x1363b92",
+    "text": "*NSt3__110__function6__funcIZ45RealTimeMultiplayerManager_CreateRealTimeRoomEUlN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1363c39",
+    "text": "*NSt3__110__function6__funcIZ42RealTimeMultiplayerManager_ShowRoomInboxUIEUlN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1363cdc",
+    "text": "*Z43RealTimeMultiplayerManager_AcceptInvitationEUlN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEE_"
+  },
+  {
+    "offset": "0x1363d49",
+    "text": "*NSt3__110__function6__funcIZ36RealTimeMultiplayerManager_LeaveRoomEUlN3gpg14ResponseStatusEE_NS_9allocatorIS4_EEFvRKS3_EEE"
+  },
+  {
+    "offset": "0x1363dc5",
+    "text": "*Z42RealTimeMultiplayerManager_ShowRoomInboxUIEUlN3gpg26RealTimeMultiplayerManager19RoomInboxUIResponseEE_"
+  },
+  {
+    "offset": "0x1363e30",
+    "text": "*NSt3__110__function6__funcIZ43RealTimeMultiplayerManager_FetchInvitationsEUlN3gpg26RealTimeMultiplayerManager24FetchInvitationsResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1363ed9",
+    "text": "*Z44RealTimeMultiplayerManager_ShowWaitingRoomUIEUlN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEE_"
+  },
+  {
+    "offset": "0x1363f48",
+    "text": "*Z36RealTimeMultiplayerManager_LeaveRoomEUlN3gpg14ResponseStatusEE_"
+  },
+  {
+    "offset": "0x1363f8c",
+    "text": "*Z46RealTimeMultiplayerManager_SendReliableMessageEUlN3gpg17MultiplayerStatusEE_"
+  },
+  {
+    "offset": "0x1363fdd",
+    "text": "*NSt3__110__function6__funcIZ44RealTimeMultiplayerManager_ShowWaitingRoomUIEUlN3gpg26RealTimeMultiplayerManager21WaitingRoomUIResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1364084",
+    "text": "*Z45RealTimeMultiplayerManager_CreateRealTimeRoomEUlN3gpg26RealTimeMultiplayerManager20RealTimeRoomResponseEE_"
+  },
+  {
+    "offset": "0x13640f3",
+    "text": "*NSt3__110__function6__funcIZ46RealTimeMultiplayerManager_SendReliableMessageEUlN3gpg17MultiplayerStatusEE_NS_9allocatorIS4_EEFvRKS3_EEE"
+  },
+  {
+    "offset": "0x1364736",
+    "text": "NSt3__110__function6__baseIFvN3gpg17MultiplayerStatusEEEE"
+  },
+  {
+    "offset": "0x1364770",
+    "text": "*Z53TurnBasedMultiplayerManager_LeaveMatchDuringTheirTurnEUlN3gpg17MultiplayerStatusEE_"
+  },
+  {
+    "offset": "0x13647c8",
+    "text": "*NSt3__110__function6__funcIZ39TurnBasedMultiplayerManager_CancelMatchEUlN3gpg17MultiplayerStatusEE_NS_9allocatorIS4_EEFvS3_EEE"
+  },
+  {
+    "offset": "0x1364848",
+    "text": "*NSt3__110__function6__funcIZ44TurnBasedMultiplayerManager_AcceptInvitationEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x13648f1",
+    "text": "*NSt3__110__function6__funcIZ53TurnBasedMultiplayerManager_LeaveMatchDuringTheirTurnEUlN3gpg17MultiplayerStatusEE_NS_9allocatorIS4_EEFvS3_EEE"
+  },
+  {
+    "offset": "0x136497f",
+    "text": "*NSt3__110__function6__funcIZ50TurnBasedMultiplayerManager_LeaveMatchDuringMyTurnEUlN3gpg17MultiplayerStatusEE_NS_9allocatorIS4_EEFvS3_EEE"
+  },
+  {
+    "offset": "0x1364a0a",
+    "text": "*NSt3__110__function6__funcIZ38TurnBasedMultiplayerManager_FetchMatchEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1364aad",
+    "text": "*Z44TurnBasedMultiplayerManager_AcceptInvitationEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x1364b1e",
+    "text": "*NSt3__110__function6__funcIZ52TurnBasedMultiplayerManager_ConfirmPendingCompletionEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1364bcf",
+    "text": "*NSt3__110__function6__funcIZ40TurnBasedMultiplayerManager_FetchMatchesEUlN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1364c76",
+    "text": "*Z44TurnBasedMultiplayerManager_ShowMatchInboxUIEUlN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEE_"
+  },
+  {
+    "offset": "0x1364ce5",
+    "text": "*Z39TurnBasedMultiplayerManager_CancelMatchEUlN3gpg17MultiplayerStatusEE_"
+  },
+  {
+    "offset": "0x1364d2f",
+    "text": "*NSt3__110__function6__funcIZ38TurnBasedMultiplayerManager_TakeMyTurnEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1364dd2",
+    "text": "*Z46TurnBasedMultiplayerManager_ShowPlayerSelectUIEUlN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEE_"
+  },
+  {
+    "offset": "0x1364e45",
+    "text": "*NSt3__110__function6__funcIZ35TurnBasedMultiplayerManager_RematchEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1364ee5",
+    "text": "*Z38TurnBasedMultiplayerManager_FetchMatchEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x1364f50",
+    "text": "*Z38TurnBasedMultiplayerManager_TakeMyTurnEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x1364fbb",
+    "text": "*Z51TurnBasedMultiplayerManager_FinishMatchDuringMyTurnEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x1365033",
+    "text": "*Z40TurnBasedMultiplayerManager_FetchMatchesEUlN3gpg27TurnBasedMultiplayerManager24TurnBasedMatchesResponseEE_"
+  },
+  {
+    "offset": "0x13650a2",
+    "text": "*Z50TurnBasedMultiplayerManager_LeaveMatchDuringMyTurnEUlN3gpg17MultiplayerStatusEE_"
+  },
+  {
+    "offset": "0x13650f7",
+    "text": "*Z48TurnBasedMultiplayerManager_CreateTurnBasedMatchEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x136516c",
+    "text": "*NSt3__110__function6__funcIZ44TurnBasedMultiplayerManager_ShowMatchInboxUIEUlN3gpg27TurnBasedMultiplayerManager20MatchInboxUIResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1365213",
+    "text": "*NSt3__110__function6__funcIZ51TurnBasedMultiplayerManager_FinishMatchDuringMyTurnEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x13652c3",
+    "text": "*NSt3__110__function6__funcIZ48TurnBasedMultiplayerManager_CreateTurnBasedMatchEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x1365370",
+    "text": "*NSt3__110__function6__funcIZ46TurnBasedMultiplayerManager_ShowPlayerSelectUIEUlN3gpg27TurnBasedMultiplayerManager22PlayerSelectUIResponseEE_NS_9allocatorIS5_EEFvRKS4_EEE"
+  },
+  {
+    "offset": "0x136541b",
+    "text": "*Z35TurnBasedMultiplayerManager_RematchEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x1365483",
+    "text": "*Z52TurnBasedMultiplayerManager_ConfirmPendingCompletionEUlN3gpg27TurnBasedMultiplayerManager22TurnBasedMatchResponseEE_"
+  },
+  {
+    "offset": "0x136696c",
+    "text": "N3gpg5proto26MultiplayerParticipantImplE"
+  }
+]

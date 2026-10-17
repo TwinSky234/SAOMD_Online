@@ -1,0 +1,4863 @@
+
+UNWIND INTERVAL 0x68b11c..0x68b490 contains 0x68b160; may include literal data
+0x68b11c push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0x68b120 sub sp, #0x18c
+0x68b122 ldr r4, [pc, #0x320]
+0x68b124 mov r5, r0
+0x68b126 ldr.w sl, [pc, #0x320]
+0x68b12a add r4, pc
+0x68b12c ldr.w r0, [sl, r4]
+0x68b130 ldr r0, [r0]
+0x68b132 str r0, [sp, #0x188]
+0x68b134 bl #0x746f68
+0x68b138 mov r6, r0
+0x68b13a add r0, sp, #0x154
+0x68b13c blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x68b140 ldr r1, [pc, #0x308]
+0x68b142 add r1, r4
+0x68b144 mov r4, r6
+0x68b146 str r1, [sp, #0x150]
+0x68b148 ldr r1, [r4, #0x40]!
+0x68b14c ldr r2, [r6, #0x44]
+0x68b14e str r2, [sp, #0x14c]
+0x68b150 str r1, [sp, #0x148]
+0x68b152 add r1, sp, #0x150
+0x68b154 add r2, sp, #0x148
+0x68b156 bl #0x68b490
+0x68b15a add.w fp, r5, #4
+0x68b15e mov r0, fp
+0x68b160 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x68b164 add r1, sp, #0x154
+0x68b166 blx #0x45d6e0 _ZN9ExitGames13LoadBalancing13MutablePlayer21mergeCustomPropertiesERKNS_6Common9HashtableE
+0x68b16a add.w sb, sp, #0xfc
+0x68b16e mov r0, sb
+0x68b170 blx #0x45d6ec _ZN9ExitGames13LoadBalancing20AuthenticationValuesC1Ev
+0x68b174 mov r7, r6
+0x68b176 ldrb r0, [r7, #0x48]!
+0x68b17a tst.w r0, #1
+0x68b17e ite eq
+0x68b180 lsreq r0, r0, #1
+0x68b182 ldrne r0, [r6, #0x4c]
+0x68b184 cbz r0, #0x68b1e8
+0x68b186 add r0, sp, #0xfc
+0x68b188 movs r1, #0
+0x68b18a blx #0x45d6f8 _ZN9ExitGames13LoadBalancing20AuthenticationValues7setTypeEh
+0x68b18e ldrd r2, r3, [r4]
+0x68b192 add r4, sp, #0xe0
+0x68b194 mov r0, r4
+0x68b196 blx #0x45d4a0 _ZNSt3__19to_stringEy
+0x68b19a ldrb.w r0, [sp, #0xe0]
+0x68b19e tst.w r0, #1
+0x68b1a2 ite eq
+0x68b1a4 orreq r1, r4, #1
+0x68b1a8 ldrne r1, [sp, #0xe8]
+0x68b1aa add r0, sp, #0xec
+0x68b1ac blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0x68b1b0 ldrb r0, [r7]
+0x68b1b2 tst.w r0, #1
+0x68b1b6 ite eq
+0x68b1b8 addeq r1, r7, #1
+0x68b1ba ldrne r1, [r6, #0x50]
+0x68b1bc add r0, sp, #0xd0
+0x68b1be blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0x68b1c2 add r0, sp, #0xfc
+0x68b1c4 add r1, sp, #0xec
+0x68b1c6 add r2, sp, #0xd0
+0x68b1c8 blx #0x45d704 _ZN9ExitGames13LoadBalancing20AuthenticationValues33setParametersWithUsernameAndTokenERKNS_6Common7JStringES5_
+0x68b1cc add r0, sp, #0xd0
+0x68b1ce blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b1d2 add r0, sp, #0xec
+0x68b1d4 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b1d8 ldrb.w r0, [sp, #0xe0]
+0x68b1dc tst.w r0, #1
+0x68b1e0 itt ne
+0x68b1e2 ldrne r0, [sp, #0xe8]
+0x68b1e4 blxne #0x45d134
+0x68b1e8 ldrb.w r0, [r6, #0x54]
+0x68b1ec cmp r0, #0
+0x68b1ee beq #0x68b282
+0x68b1f0 add.w r8, sp, #0x84
+0x68b1f4 add r1, sp, #0xfc
+0x68b1f6 mov r0, r8
+0x68b1f8 bl #0x68b524
+0x68b1fc ldr r0, [pc, #0x250]
+0x68b1fe ldr r1, [pc, #0x254]
+0x68b200 add r0, pc
+0x68b202 add r1, r0
+0x68b204 add r0, sp, #0x74
+0x68b206 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0x68b20a ldr r0, [pc, #0x24c]
+0x68b20c ldr r1, [pc, #0x24c]
+0x68b20e add r0, pc
+0x68b210 ldr r3, [r1, r0]
+0x68b212 movs r2, #0
+0x68b214 add r7, sp, #0x84
+0x68b216 str r2, [sp]
+0x68b218 add r2, sp, #0x74
+0x68b21a mov r0, fp
+0x68b21c mov r1, r7
+0x68b21e blx #0x45d710 _ZN9ExitGames13LoadBalancing6Client7connectENS0_20AuthenticationValuesERKNS_6Common7JStringES6_h
+0x68b222 add r0, sp, #0x74
+0x68b224 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b228 ldr r4, [pc, #0x23c]
+0x68b22a ldr r0, [pc, #0x238]
+0x68b22c add r4, pc
+0x68b22e ldr r0, [r0, r4]
+0x68b230 adds r0, #8
+0x68b232 str r0, [sp, #0x84]
+0x68b234 add.w r0, r7, #0x3c
+0x68b238 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b23c add.w r0, r7, #0x2c
+0x68b240 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b244 add.w r0, r7, #0x18
+0x68b248 bl #0x68db30
+0x68b24c add.w r0, r7, #8
+0x68b250 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b254 mov r0, r7
+0x68b256 blx #0x45d608 _ZN9ExitGames6Common4BaseD2Ev
+0x68b25a ldr r0, [pc, #0x210]
+0x68b25c movs r2, #2
+0x68b25e ldrb.w r1, [r5, #0x1a0]
+0x68b262 strb.w r2, [r5, #0x1a0]
+0x68b266 ldr r0, [r0, r4]
+0x68b268 ldrb.w r3, [r5, #0x1ef]
+0x68b26c strb.w r3, [sp, #0x180]
+0x68b270 strb.w r1, [sp, #0x181]
+0x68b274 ldr r1, [r0]
+0x68b276 strb.w r2, [sp, #0x182]
+0x68b27a add r0, sp, #0x180
+0x68b27c bl #0x599be8
+0x68b280 b #0x68b320
+0x68b282 add.w r8, sp, #0x28
+0x68b286 add r1, sp, #0xfc
+0x68b288 mov r0, r8
+0x68b28a bl #0x68b524
+0x68b28e ldr r0, [pc, #0x1e0]
+0x68b290 ldr r1, [pc, #0x1c0]
+0x68b292 add r0, pc
+0x68b294 add r1, r0
+0x68b296 add r0, sp, #0x18
+0x68b298 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0x68b29c ldr r0, [pc, #0x1d4]
+0x68b29e ldr r1, [pc, #0x1d8]
+0x68b2a0 add r0, pc
+0x68b2a2 add r1, r0
+0x68b2a4 add r0, sp, #8
+0x68b2a6 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0x68b2aa add r7, sp, #0x28
+0x68b2ac movs r0, #1
+0x68b2ae add r2, sp, #0x18
+0x68b2b0 add r3, sp, #8
+0x68b2b2 str r0, [sp]
+0x68b2b4 mov r0, fp
+0x68b2b6 mov r1, r7
+0x68b2b8 blx #0x45d710 _ZN9ExitGames13LoadBalancing6Client7connectENS0_20AuthenticationValuesERKNS_6Common7JStringES6_h
+0x68b2bc add r0, sp, #8
+0x68b2be blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b2c2 add r0, sp, #0x18
+0x68b2c4 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b2c8 ldr r4, [pc, #0x1b4]
+0x68b2ca ldr r0, [pc, #0x198]
+0x68b2cc add r4, pc
+0x68b2ce ldr r0, [r0, r4]
+0x68b2d0 adds r0, #8
+0x68b2d2 str r0, [sp, #0x28]
+0x68b2d4 add.w r0, r7, #0x3c
+0x68b2d8 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b2dc add.w r0, r7, #0x2c
+0x68b2e0 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b2e4 add.w r0, r7, #0x18
+0x68b2e8 bl #0x68db30
+0x68b2ec add.w r0, r7, #8
+0x68b2f0 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b2f4 mov r0, r7
+0x68b2f6 blx #0x45d608 _ZN9ExitGames6Common4BaseD2Ev
+0x68b2fa ldr r0, [pc, #0x170]
+0x68b2fc movs r2, #2
+0x68b2fe ldrb.w r1, [r5, #0x1a0]
+0x68b302 strb.w r2, [r5, #0x1a0]
+0x68b306 ldr r0, [r0, r4]
+0x68b308 ldrb.w r3, [r5, #0x1ef]
+0x68b30c strb.w r3, [sp, #0x184]
+0x68b310 strb.w r1, [sp, #0x185]
+0x68b314 ldr r1, [r0]
+0x68b316 strb.w r2, [sp, #0x186]
+0x68b31a add r0, sp, #0x184
+0x68b31c bl #0x599be8
+0x68b320 ldr r0, [pc, #0x164]
+0x68b322 ldr r1, [pc, #0x140]
+0x68b324 add r0, pc
+0x68b326 ldr r0, [r1, r0]
+0x68b328 adds r0, #8
+0x68b32a str r0, [sp, #0xfc]
+0x68b32c add.w r0, sb, #0x3c
+0x68b330 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b334 add.w r0, sb, #0x2c
+0x68b338 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b33c add.w r0, sb, #0x18
+0x68b340 bl #0x68db30
+0x68b344 add.w r0, sb, #8
+0x68b348 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b34c mov r0, sb
+0x68b34e blx #0x45d608 _ZN9ExitGames6Common4BaseD2Ev
+0x68b352 add r0, sp, #0x154
+0x68b354 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x68b358 ldr r0, [pc, #0x130]
+0x68b35a ldr r1, [sp, #0x188]
+0x68b35c add r0, pc
+0x68b35e ldr.w r0, [sl, r0]
+0x68b362 ldr r0, [r0]
+0x68b364 subs r0, r0, r1
+0x68b366 itt eq
+0x68b368 addeq sp, #0x18c
+0x68b36a popeq.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}
+0x68b36e blx #0x45d140 __stack_chk_fail
+0x68b372 mov r5, r0
+0x68b374 b #0x68b436
+0x68b376 mov r5, r0
+0x68b378 b #0x68b404
+0x68b37a mov r5, r0
+0x68b37c b #0x68b390
+0x68b37e mov r5, r0
+0x68b380 b #0x68b38a
+0x68b382 mov r5, r0
+0x68b384 add r0, sp, #0xd0
+0x68b386 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b38a add r0, sp, #0xec
+0x68b38c blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b390 ldrb.w r0, [sp, #0xe0]
+0x68b394 tst.w r0, #1
+0x68b398 beq #0x68b404
+0x68b39a ldr r0, [sp, #0xe8]
+0x68b39c blx #0x45d134 _ZdlPv
+0x68b3a0 b #0x68b404
+0x68b3a2 mov r5, r0
+0x68b3a4 b #0x68b3ae
+0x68b3a6 mov r5, r0
+0x68b3a8 add r0, sp, #0x74
+0x68b3aa blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b3ae ldr r0, [pc, #0xb0]
+0x68b3b0 ldr r1, [pc, #0xb0]
+0x68b3b2 add r0, pc
+0x68b3b4 ldr r0, [r1, r0]
+0x68b3b6 adds r0, #8
+0x68b3b8 str r0, [sp, #0x84]
+0x68b3ba b #0x68b3de
+0x68b3bc mov r5, r0
+0x68b3be b #0x68b3d2
+0x68b3c0 mov r5, r0
+0x68b3c2 b #0x68b3cc
+0x68b3c4 mov r5, r0
+0x68b3c6 add r0, sp, #8
+0x68b3c8 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b3cc add r0, sp, #0x18
+0x68b3ce blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b3d2 ldr r0, [pc, #0xa8]
+0x68b3d4 ldr r1, [pc, #0x8c]
+0x68b3d6 add r0, pc
+0x68b3d8 ldr r0, [r1, r0]
+0x68b3da adds r0, #8
+0x68b3dc str r0, [sp, #0x28]
+0x68b3de add.w r0, r8, #0x3c
+0x68b3e2 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b3e6 add.w r0, r8, #0x2c
+0x68b3ea blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b3ee add.w r0, r8, #0x18
+0x68b3f2 bl #0x68db30
+0x68b3f6 add.w r0, r8, #8
+0x68b3fa blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b3fe mov r0, r8
+0x68b400 blx #0x45d608 _ZN9ExitGames6Common4BaseD2Ev
+0x68b404 ldr r0, [pc, #0x7c]
+0x68b406 ldr r1, [pc, #0x5c]
+0x68b408 add r0, pc
+0x68b40a ldr r0, [r1, r0]
+0x68b40c adds r0, #8
+0x68b40e str r0, [sp, #0xfc]
+0x68b410 add.w r0, sb, #0x3c
+0x68b414 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b418 add.w r0, sb, #0x2c
+0x68b41c blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b420 add.w r0, sb, #0x18
+0x68b424 bl #0x68db30
+0x68b428 add.w r0, sb, #8
+0x68b42c blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b430 mov r0, sb
+0x68b432 blx #0x45d608 _ZN9ExitGames6Common4BaseD2Ev
+0x68b436 add r0, sp, #0x154
+0x68b438 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x68b43c mov r0, r5
+0x68b43e blx #0x45d14c _Unwind_Resume
+0x68b442 nop
+0x68b444 beq #0x68b37c
+0x68b446 lsls r2, r5, #3
+0x68b448 pop {r2, r4, r5, pc}
+0x68b44a vsra.u32 d26, d24, #1
+
+UNWIND INTERVAL 0x68b61c..0x68b680 contains 0x68b630; may include literal data
+0x68b61c push {r4, r5, r6, lr}
+0x68b61e sub sp, #8
+0x68b620 ldr r5, [pc, #0x4c]
+0x68b622 mov r4, r0
+0x68b624 ldr r6, [pc, #0x4c]
+0x68b626 add r5, pc
+0x68b628 ldr r0, [r6, r5]
+0x68b62a ldr r0, [r0]
+0x68b62c str r0, [sp, #4]
+0x68b62e adds r0, r4, #4
+0x68b630 blx #0x45d74c _ZN9ExitGames13LoadBalancing6Client10disconnectEv
+0x68b634 ldr r0, [pc, #0x40]
+0x68b636 movs r2, #8
+0x68b638 ldrb.w r1, [r4, #0x1a0]
+0x68b63c strb.w r2, [r4, #0x1a0]
+0x68b640 ldr r0, [r0, r5]
+0x68b642 ldrb.w r3, [r4, #0x1ef]
+0x68b646 strb.w r3, [sp]
+0x68b64a strb.w r1, [sp, #1]
+0x68b64e ldr r1, [r0]
+0x68b650 mov r0, sp
+0x68b652 strb.w r2, [sp, #2]
+0x68b656 bl #0x599be8
+0x68b65a ldr r0, [pc, #0x20]
+0x68b65c ldr r1, [sp, #4]
+0x68b65e add r0, pc
+0x68b660 ldr r0, [r6, r0]
+0x68b662 ldr r0, [r0]
+0x68b664 subs r0, r0, r1
+0x68b666 itt eq
+0x68b668 addeq sp, #8
+0x68b66a popeq {r4, r5, r6, pc}
+0x68b66c blx #0x45d140 __stack_chk_fail
+0x68b670 ldm r3, {r1, r2, r3, r4, r7}
+0x68b672 lsls r2, r5, #3
+0x68b674 pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x68b680..0x68b834 contains 0x68b780; may include literal data
+0x68b680 push.w {r4, r5, r6, r7, r8, lr}
+0x68b684 sub sp, #0xf8
+0x68b686 mov r4, r0
+0x68b688 ldr r0, [pc, #0x18c]
+0x68b68a ldr.w r8, [pc, #0x190]
+0x68b68e add r0, pc
+0x68b690 ldr.w r0, [r8, r0]
+0x68b694 ldr r0, [r0]
+0x68b696 str r0, [sp, #0xf4]
+0x68b698 ldrb.w r0, [r4, #0x1ee]
+0x68b69c cmp r0, #1
+0x68b69e bne #0x68b6f2
+0x68b6a0 movw r1, #0x869f
+0x68b6a4 movs r0, #0
+0x68b6a6 movt r1, #1
+0x68b6aa bl #0x88448c
+0x68b6ae ldr r1, [pc, #0x170]
+0x68b6b0 add r6, sp, #0xe4
+0x68b6b2 ldr r2, [pc, #0x170]
+0x68b6b4 add r3, sp, #0xe0
+0x68b6b6 add r1, pc
+0x68b6b8 str r0, [sp, #0xe0]
+0x68b6ba add r1, r2
+0x68b6bc mov r0, r6
+0x68b6be movs r2, #0
+0x68b6c0 bl #0x5a638c
+0x68b6c4 ldrb.w r0, [sp, #0xe4]
+0x68b6c8 add.w r5, r4, #0x1a4
+0x68b6cc ands r7, r0, #1
+0x68b6d0 ite eq
+0x68b6d2 orreq r6, r6, #1
+0x68b6d6 ldrne r6, [sp, #0xec]
+0x68b6d8 mov r0, r6
+0x68b6da blx #0x45d218 strlen
+0x68b6de mov r2, r0
+0x68b6e0 mov r0, r5
+0x68b6e2 mov r1, r6
+0x68b6e4 bl #0x598b30
+0x68b6e8 cmp r7, #0
+0x68b6ea itt ne
+0x68b6ec ldrne r0, [sp, #0xec]
+0x68b6ee blxne #0x45d134
+0x68b6f2 add r5, sp, #0x50
+0x68b6f4 mov r0, r5
+0x68b6f6 blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x68b6fa add r6, sp, #0x3c
+0x68b6fc movs r1, #0x28
+0x68b6fe movs r2, #0xa
+0x68b700 mov r0, r6
+0x68b702 bl #0x688138
+0x68b706 add r0, sp, #0x2c
+0x68b708 movs r1, #0
+0x68b70a movs r7, #0
+0x68b70c blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0x68b710 stm.w sp, {r5, r6}
+0x68b714 movs r1, #1
+0x68b716 movs r2, #1
+0x68b718 str r0, [sp, #8]
+0x68b71a add r0, sp, #0x7c
+0x68b71c movs r3, #0
+0x68b71e str r7, [sp, #0xc]
+0x68b720 str r7, [sp, #0x10]
+0x68b722 str r7, [sp, #0x14]
+0x68b724 blx #0x45d59c _ZN9ExitGames13LoadBalancing11RoomOptionsC1EbbhRKNS_6Common9HashtableERKNS2_7JVectorINS2_7JStringEEERKS7_hii
+0x68b728 add r0, sp, #0x2c
+0x68b72a blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b72e add r0, sp, #0x3c
+0x68b730 bl #0x688178
+0x68b734 add r0, sp, #0x50
+0x68b736 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x68b73a ldrb.w r1, [r4, #0x1f4]
+0x68b73e add r0, sp, #0x7c
+0x68b740 blx #0x45d5a8 _ZN9ExitGames13LoadBalancing11RoomOptions13setMaxPlayersEh
+0x68b744 add r0, sp, #0x7c
+0x68b746 movs r1, #1
+0x68b748 blx #0x45d5b4 _ZN9ExitGames13LoadBalancing11RoomOptions12setIsVisibleEb
+0x68b74c add r0, sp, #0x7c
+0x68b74e movs r1, #1
+0x68b750 blx #0x45d5c0 _ZN9ExitGames13LoadBalancing11RoomOptions9setIsOpenEb
+0x68b754 add.w r1, r4, #0x1b0
+0x68b758 add r0, sp, #0x7c
+0x68b75a blx #0x45d5cc _ZN9ExitGames13LoadBalancing11RoomOptions12setLobbyNameERKNS_6Common7JStringE
+0x68b75e ldrb.w r0, [r4, #0x1a4]
+0x68b762 tst.w r0, #1
+0x68b766 beq #0x68b76e
+0x68b768 ldr.w r1, [r4, #0x1ac]
+0x68b76c b #0x68b774
+0x68b76e add.w r0, r4, #0x1a4
+0x68b772 adds r1, r0, #1
+0x68b774 add r0, sp, #0x1c
+0x68b776 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0x68b77a adds r0, r4, #4
+0x68b77c add r1, sp, #0x1c
+0x68b77e add r2, sp, #0x7c
+0x68b780 blx #0x45d758 _ZN9ExitGames13LoadBalancing6Client12opCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsE
+0x68b784 add r0, sp, #0x1c
+0x68b786 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b78a ldr r0, [pc, #0x9c]
+0x68b78c movs r3, #4
+0x68b78e ldr r1, [pc, #0x9c]
+0x68b790 add r0, pc
+0x68b792 ldrb.w r2, [r4, #0x1a0]
+0x68b796 strb.w r3, [r4, #0x1a0]
+0x68b79a ldr r0, [r1, r0]
+0x68b79c ldrb.w r7, [r4, #0x1ef]
+0x68b7a0 strb.w r7, [sp, #0xf0]
+0x68b7a4 ldr r1, [r0]
+0x68b7a6 strb.w r2, [sp, #0xf1]
+0x68b7aa strb.w r3, [sp, #0xf2]
+0x68b7ae add r0, sp, #0xf0
+0x68b7b0 bl #0x599be8
+0x68b7b4 add r0, sp, #0x7c
+0x68b7b6 blx #0x45d5f0 _ZN9ExitGames13LoadBalancing11RoomOptionsD1Ev
+0x68b7ba ldr r0, [pc, #0x74]
+0x68b7bc ldr r1, [sp, #0xf4]
+0x68b7be add r0, pc
+0x68b7c0 ldr.w r0, [r8, r0]
+0x68b7c4 ldr r0, [r0]
+0x68b7c6 subs r0, r0, r1
+0x68b7c8 itt eq
+0x68b7ca addeq sp, #0xf8
+0x68b7cc popeq.w {r4, r5, r6, r7, r8, pc}
+0x68b7d0 blx #0x45d140 __stack_chk_fail
+0x68b7d4 mov r4, r0
+0x68b7d6 add r0, sp, #0x7c
+0x68b7d8 blx #0x45d5f0 _ZN9ExitGames13LoadBalancing11RoomOptionsD1Ev
+0x68b7dc b #0x68b7fa
+0x68b7de mov r4, r0
+0x68b7e0 b #0x68b7f4
+0x68b7e2 mov r4, r0
+0x68b7e4 b #0x68b7ee
+0x68b7e6 mov r4, r0
+0x68b7e8 add r0, sp, #0x2c
+0x68b7ea blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b7ee add r0, sp, #0x3c
+0x68b7f0 bl #0x688178
+0x68b7f4 add r0, sp, #0x50
+0x68b7f6 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x68b7fa mov r0, r4
+0x68b7fc blx #0x45d14c _Unwind_Resume
+0x68b800 mov r4, r0
+0x68b802 add r0, sp, #0x1c
+0x68b804 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x68b808 b #0x68b7d6
+0x68b80a mov r4, r0
+0x68b80c cmp r7, #0
+0x68b80e beq #0x68b7fa
+0x68b810 ldr r0, [sp, #0xec]
+0x68b812 blx #0x45d134 _ZdlPv
+0x68b816 b #0x68b7fa
+0x68b818 ldm r3!, {r1, r2, r4, r5}
+0x68b81a lsls r2, r5, #3
+0x68b81c pop {r2, r4, r5, pc}
+0x68b81e vtbl.8 d28, {d15, d16, d17, d18}, d14
+0x68b822 lsls r2, r5, #3
+0x68b824 adr r1, #0x190
+0x68b826 vshll.u8 q14, d20, #2
+0x68b82a lsls r2, r5, #3
+0x68b82c ldm r0!, {r2, r3, r4, r5, r6, r7}
+0x68b82e vtbl.8 d28, {d15, d16, d17}, d6
+0x68b832 lsls r2, r5, #3
+
+UNWIND INTERVAL 0x68b89c..0x68b8c8 contains 0x68b8c4; may include literal data
+0x68b89c push.w {r4, r5, fp, lr}
+0x68b8a0 mov r4, r0
+0x68b8a2 bl #0x68b8c8
+0x68b8a6 mov r0, r4
+0x68b8a8 movs r1, #1
+0x68b8aa bl #0x68ba28
+0x68b8ae mov r5, r4
+0x68b8b0 ldr r0, [r5], #4
+0x68b8b4 ldr.w r1, [r0, #0x90]
+0x68b8b8 mov r0, r4
+0x68b8ba blx r1
+0x68b8bc mov r0, r5
+0x68b8be movs r1, #1
+0x68b8c0 pop.w {r4, r5, fp, lr}
+0x68b8c4 b.w #0x86ebac
+
+UNWIND INTERVAL 0x68b8c8..0x68ba28 contains 0x68b9ba; may include literal data
+0x68b8c8 push.w {r4, r5, fp, lr}
+0x68b8cc sub sp, #0x10
+0x68b8ce mov r4, r0
+0x68b8d0 ldr r0, [pc, #0x12c]
+0x68b8d2 ldr r5, [pc, #0x130]
+0x68b8d4 add r0, pc
+0x68b8d6 ldr r0, [r5, r0]
+0x68b8d8 ldr r0, [r0]
+0x68b8da str r0, [sp, #0xc]
+0x68b8dc ldrb.w r0, [r4, #0x1a0]
+0x68b8e0 subs r0, #1
+0x68b8e2 uxtb r0, r0
+0x68b8e4 cmp r0, #8
+0x68b8e6 bhi.w #0x68b9e8
+0x68b8ea tbb [pc, r0]
+0x68b8ee ldrb r5, [r0, #0x14]
+0x68b8f0 ldrb r0, [r3, #0x14]
+0x68b8f2 ldrb r3, [r5, #0x14]
+0x68b8f4 ldrb r5, [r7, #0x14]
+0x68b8f6 lsls r0, r2, #1
+0x68b8f8 ldr r0, [pc, #0x124]
+0x68b8fa movs r2, #9
+0x68b8fc ldr r1, [pc, #0x110]
+0x68b8fe add r0, pc
+0x68b900 strb.w r2, [r4, #0x1a0]
+0x68b904 ldrb.w r3, [r4, #0x1ef]
+0x68b908 ldr r0, [r1, r0]
+0x68b90a movs r1, #1
+0x68b90c strb.w r3, [sp]
+0x68b910 strb.w r1, [sp, #1]
+0x68b914 ldr r1, [r0]
+0x68b916 mov r0, sp
+0x68b918 strb.w r2, [sp, #2]
+0x68b91c b #0x68b9e4
+0x68b91e ldrb.w r0, [r4, #0x1f0]
+0x68b922 cmp r0, #2
+0x68b924 bne #0x68b9b6
+0x68b926 ldr r0, [r4]
+0x68b928 ldr.w r1, [r0, #0x80]
+0x68b92c ldr r0, [pc, #0xe4]
+0x68b92e ldr r2, [sp, #0xc]
+0x68b930 add r0, pc
+0x68b932 ldr r0, [r5, r0]
+0x68b934 ldr r0, [r0]
+0x68b936 subs r0, r0, r2
+0x68b938 bne #0x68b9fc
+0x68b93a mov r0, r4
+0x68b93c add sp, #0x10
+0x68b93e pop.w {r4, r5, fp, lr}
+0x68b942 bx r1
+0x68b944 ldrb.w r0, [r4, #0x1f0]
+0x68b948 cmp r0, #1
+0x68b94a bhi #0x68b9e8
+0x68b94c ldr r0, [pc, #0xb8]
+0x68b94e ldr r1, [sp, #0xc]
+0x68b950 add r0, pc
+0x68b952 ldr r0, [r5, r0]
+0x68b954 ldr r0, [r0]
+0x68b956 subs r0, r0, r1
+0x68b958 itttt eq
+0x68b95a moveq r0, r4
+0x68b95c addeq sp, #0x10
+0x68b95e popeq.w {r4, r5, fp, lr}
+0x68b962 beq.w #0x68b834
+0x68b966 b #0x68b9fc
+0x68b968 ldr r0, [pc, #0xa0]
+0x68b96a movs r2, #3
+0x68b96c ldr r1, [pc, #0xa0]
+0x68b96e add r0, pc
+0x68b970 strb.w r2, [r4, #0x1a0]
+0x68b974 ldrb.w r3, [r4, #0x1ef]
+0x68b978 ldr r0, [r1, r0]
+0x68b97a movs r1, #7
+0x68b97c strb.w r3, [sp, #8]
+0x68b980 strb.w r1, [sp, #9]
+0x68b984 ldr r1, [r0]
+0x68b986 add r0, sp, #8
+0x68b988 strb.w r2, [sp, #0xa]
+0x68b98c b #0x68b9e4
+0x68b98e ldrb.w r0, [r4, #0x1f0]
+0x68b992 subs r0, #1
+0x68b994 uxtb r0, r0
+0x68b996 cmp r0, #1
+0x68b998 bhi #0x68b9e8
+0x68b99a ldr r0, [pc, #0x80]
+0x68b99c ldr r1, [sp, #0xc]
+0x68b99e add r0, pc
+0x68b9a0 ldr r0, [r5, r0]
+0x68b9a2 ldr r0, [r0]
+0x68b9a4 subs r0, r0, r1
+0x68b9a6 itttt eq
+0x68b9a8 moveq r0, r4
+0x68b9aa addeq sp, #0x10
+0x68b9ac popeq.w {r4, r5, fp, lr}
+0x68b9b0 beq.w #0x68b11c
+0x68b9b4 b #0x68b9fc
+0x68b9b6 cbnz r0, #0x68b9e8
+0x68b9b8 adds r0, r4, #4
+0x68b9ba blx #0x45d74c _ZN9ExitGames13LoadBalancing6Client10disconnectEv
+0x68b9be ldr r0, [pc, #0x58]
+0x68b9c0 movs r3, #8
+0x68b9c2 ldr r1, [pc, #0x4c]
+0x68b9c4 add r0, pc
+0x68b9c6 ldrb.w r2, [r4, #0x1a0]
+0x68b9ca strb.w r3, [r4, #0x1a0]
+0x68b9ce ldr r0, [r1, r0]
+0x68b9d0 ldrb.w r4, [r4, #0x1ef]
+0x68b9d4 strb.w r4, [sp, #4]
+0x68b9d8 strb.w r2, [sp, #5]
+0x68b9dc ldr r1, [r0]
+0x68b9de add r0, sp, #4
+0x68b9e0 strb.w r3, [sp, #6]
+0x68b9e4 bl #0x599be8
+0x68b9e8 ldr r0, [pc, #0x38]
+0x68b9ea ldr r1, [sp, #0xc]
+0x68b9ec add r0, pc
+0x68b9ee ldr r0, [r5, r0]
+0x68b9f0 ldr r0, [r0]
+0x68b9f2 subs r0, r0, r1
+0x68b9f4 itt eq
+0x68b9f6 addeq sp, #0x10
+0x68b9f8 popeq.w {r4, r5, fp, pc}
+0x68b9fc blx #0x45d140 __stack_chk_fail
+0x68ba00 ldm r0!, {r4, r5, r6, r7}
+0x68ba02 lsls r2, r5, #3
+0x68ba04 pop {r2, r4, r5, pc}
+0x68ba06 vqrshrun.s64 d28, q10, #1
+0x68ba0a lsls r2, r5, #3
+0x68ba0c ldm r0!, {r1, r2, r4, r6}
+0x68ba0e lsls r2, r5, #3
+0x68ba10 ldm r0!, {r2, r3, r4, r5, r6, r7}
+
+UNWIND INTERVAL 0x68be78..0x68bee8 contains 0x68be98; may include literal data
+0x68be78 push {r4, r5, r6, lr}
+0x68be7a sub sp, #8
+0x68be7c ldr r6, [pc, #0x58]
+0x68be7e mov r4, r0
+0x68be80 ldr r5, [pc, #0x58]
+0x68be82 movs r1, #0
+0x68be84 add r6, pc
+0x68be86 ldr r0, [r5, r6]
+0x68be88 ldr r0, [r0]
+0x68be8a str r0, [sp, #4]
+0x68be8c ldr r0, [r4]
+0x68be8e ldr.w r2, [r0, #0x88]
+0x68be92 mov r0, r4
+0x68be94 blx r2
+0x68be96 adds r0, r4, #4
+0x68be98 blx #0x45d74c _ZN9ExitGames13LoadBalancing6Client10disconnectEv
+0x68be9c ldr r0, [pc, #0x40]
+0x68be9e movs r2, #8
+0x68bea0 ldrb.w r1, [r4, #0x1a0]
+0x68bea4 strb.w r2, [r4, #0x1a0]
+0x68bea8 ldr r0, [r0, r6]
+0x68beaa ldrb.w r3, [r4, #0x1ef]
+0x68beae strb.w r3, [sp]
+0x68beb2 strb.w r1, [sp, #1]
+0x68beb6 ldr r1, [r0]
+0x68beb8 mov r0, sp
+0x68beba strb.w r2, [sp, #2]
+0x68bebe bl #0x599be8
+0x68bec2 ldr r0, [pc, #0x20]
+0x68bec4 ldr r1, [sp, #4]
+0x68bec6 add r0, pc
+0x68bec8 ldr r0, [r5, r0]
+0x68beca ldr r0, [r0]
+0x68becc subs r0, r0, r1
+0x68bece itt eq
+0x68bed0 addeq sp, #8
+0x68bed2 popeq {r4, r5, r6, pc}
+0x68bed4 blx #0x45d140 __stack_chk_fail
+0x68bed8 stm r3!, {r6}
+0x68beda lsls r2, r5, #3
+0x68bedc pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x68c344..0x68c574 contains 0x68c378; may include literal data
+0x68c344 push.w {r4, r5, r6, r7, r8, sb, sl, lr}
+0x68c348 sub sp, #0x18
+0x68c34a mov sb, r0
+0x68c34c ldr r0, [pc, #0x200]
+0x68c34e ldr.w r8, [pc, #0x204]
+0x68c352 add r0, pc
+0x68c354 ldr r4, [sp, #0x38]
+0x68c356 ldr.w r0, [r8, r0]
+0x68c35a cmp r4, #0
+0x68c35c ldr r0, [r0]
+0x68c35e str r0, [sp, #0x14]
+0x68c360 str.w r1, [sb, #0x1e4]
+0x68c364 beq #0x68c3e4
+0x68c366 ldr.w r0, [sb]
+0x68c36a movs r1, #0
+0x68c36c ldr.w r2, [r0, #0x88]
+0x68c370 mov r0, sb
+0x68c372 blx r2
+0x68c374 add.w r0, sb, #4
+0x68c378 blx #0x45d74c _ZN9ExitGames13LoadBalancing6Client10disconnectEv
+0x68c37c ldr r5, [pc, #0x1d8]
+0x68c37e movs r2, #8
+0x68c380 ldr r0, [pc, #0x1d8]
+0x68c382 add r5, pc
+0x68c384 ldrb.w r1, [sb, #0x1a0]
+0x68c388 strb.w r2, [sb, #0x1a0]
+0x68c38c ldr r0, [r0, r5]
+0x68c38e ldrb.w r3, [sb, #0x1ef]
+0x68c392 strb.w r3, [sp, #0x10]
+0x68c396 strb.w r1, [sp, #0x11]
+0x68c39a ldr r1, [r0]
+0x68c39c add r0, sp, #0x10
+0x68c39e strb.w r2, [sp, #0x12]
+0x68c3a2 bl #0x599be8
+0x68c3a6 ldr r0, [pc, #0x1b8]
+0x68c3a8 str r4, [sp, #0xc]
+0x68c3aa ldr r5, [r0, r5]
+0x68c3ac bl #0xdbe078
+0x68c3b0 ldr r4, [r5]
+0x68c3b2 ldr r5, [r0, #0x5c]
+0x68c3b4 mov r0, r4
+0x68c3b6 blx #0x45d218 strlen
+0x68c3ba mov r6, sp
+0x68c3bc mov r2, r0
+0x68c3be mov r0, r6
+0x68c3c0 mov r1, r4
+0x68c3c2 bl #0x599444
+0x68c3c6 add r2, sp, #0xc
+0x68c3c8 mov r0, r5
+0x68c3ca mov r1, r6
+0x68c3cc bl #0xdc4978
+0x68c3d0 ldrb.w r0, [sp]
+0x68c3d4 tst.w r0, #1
+0x68c3d8 beq.w #0x68c4d2
+0x68c3dc ldr r0, [sp, #8]
+0x68c3de blx #0x45d134 _ZdlPv
+0x68c3e2 b #0x68c4d2
+0x68c3e4 bl #0x5f6288
+0x68c3e8 mov r5, r0
+0x68c3ea bl #0x709c34
+0x68c3ee adds r0, #0xf8
+0x68c3f0 bl #0x5acd20
+0x68c3f4 mov r6, r0
+0x68c3f6 add.w r0, r5, #0x1f0
+0x68c3fa bl #0xdbe068
+0x68c3fe ldr r1, [r0]
+0x68c400 add r0, r1
+0x68c402 bl #0x5f7968
+0x68c406 mov r1, r6
+0x68c408 bl #0x5f7988
+0x68c40c cmp r0, #0
+0x68c40e beq #0x68c4a8
+0x68c410 bl #0x5f728c
+0x68c414 mov r5, r0
+0x68c416 movs r1, #0
+0x68c418 ldr r0, [r5]
+0x68c41a cmp.w r1, r0, lsl #2
+0x68c41e beq #0x68c4a8
+0x68c420 lsl.w sl, r0, #2
+0x68c424 movs r7, #0
+0x68c426 adds r0, r5, r7
+0x68c428 ldr r4, [r0, #4]
+0x68c42a adds r0, r5, r4
+0x68c42c adds r6, r0, r7
+0x68c42e ldr r0, [r6, #4]
+0x68c430 subs r0, r4, r0
+0x68c432 add r0, r5
+0x68c434 add r0, r7
+0x68c436 ldrh r1, [r0, #4]
+0x68c438 cmp r1, #7
+0x68c43a blo #0x68c4a2
+0x68c43c ldrh r0, [r0, #0xa]
+0x68c43e cbz r0, #0x68c4a2
+0x68c440 add r0, r4
+0x68c442 add r0, r5
+0x68c444 add r0, r7
+0x68c446 ldrb r0, [r0, #4]
+0x68c448 cmp r0, #0xf
+0x68c44a bne #0x68c4a2
+0x68c44c bl #0x746f68
+0x68c450 ldr r1, [r6, #4]
+0x68c452 subs r1, r4, r1
+0x68c454 add r1, r5
+0x68c456 add r1, r7
+0x68c458 ldrh r2, [r1, #4]
+0x68c45a cmp r2, #9
+0x68c45c blo #0x68c46c
+0x68c45e ldrh r1, [r1, #0xc]
+0x68c460 cbz r1, #0x68c46c
+0x68c462 add r1, r4
+0x68c464 add r1, r5
+0x68c466 add r1, r7
+0x68c468 ldr r1, [r1, #4]
+0x68c46a b #0x68c46e
+0x68c46c movs r1, #0
+0x68c46e bl #0x749ed4
+0x68c472 cmp r0, #0
+0x68c474 beq #0x68c47e
+0x68c476 adds r0, #4
+0x68c478 bl #0x5ad3e0
+0x68c47c b #0x68c480
+0x68c47e movs r0, #0
+0x68c480 ldr r1, [r6, #4]
+0x68c482 subs r1, r4, r1
+0x68c484 add r1, r5
+0x68c486 add r1, r7
+0x68c488 ldrh r2, [r1, #4]
+0x68c48a cmp r2, #0x11
+0x68c48c blo #0x68c49c
+0x68c48e ldrh r1, [r1, #0x14]
+0x68c490 cbz r1, #0x68c49c
+0x68c492 add r1, r4
+0x68c494 add r1, r5
+0x68c496 add r1, r7
+0x68c498 ldr r1, [r1, #4]
+0x68c49a b #0x68c49e
+0x68c49c movs r1, #0
+0x68c49e cmp r0, r1
+0x68c4a0 blo #0x68c4ec
+0x68c4a2 adds r7, #4
+0x68c4a4 cmp sl, r7
+0x68c4a6 bne #0x68c426
+0x68c4a8 ldr r0, [pc, #0xc0]
+0x68c4aa movs r3, #5
+0x68c4ac ldr r1, [pc, #0xac]
+0x68c4ae add r0, pc
+0x68c4b0 ldrb.w r2, [sb, #0x1a0]
+0x68c4b4 strb.w r3, [sb, #0x1a0]
+0x68c4b8 ldr r0, [r1, r0]
+0x68c4ba ldrb.w r7, [sb, #0x1ef]
+0x68c4be strb.w r7, [sp, #0x10]
+0x68c4c2 ldr r1, [r0]
+0x68c4c4 add r0, sp, #0x10
+0x68c4c6 strb.w r2, [sp, #0x11]
+0x68c4ca strb.w r3, [sp, #0x12]
+0x68c4ce bl #0x599be8
+0x68c4d2 ldr r0, [pc, #0x9c]
+0x68c4d4 ldr r1, [sp, #0x14]
+0x68c4d6 add r0, pc
+0x68c4d8 ldr.w r0, [r8, r0]
+0x68c4dc ldr r0, [r0]
+0x68c4de subs r0, r0, r1
+0x68c4e0 itt eq
+0x68c4e2 addeq sp, #0x18
+0x68c4e4 popeq.w {r4, r5, r6, r7, r8, sb, sl, pc}
+0x68c4e8 blx #0x45d140 __stack_chk_fail
+0x68c4ec ldr.w r0, [sb]
+0x68c4f0 movs r1, #0
+0x68c4f2 ldr.w r2, [r0, #0x88]
+0x68c4f6 mov r0, sb
+0x68c4f8 blx r2
+0x68c4fa add.w r0, sb, #4
+0x68c4fe blx #0x45d74c _ZN9ExitGames13LoadBalancing6Client10disconnectEv
+0x68c502 ldr r4, [pc, #0x60]
+0x68c504 movs r2, #8
+0x68c506 ldr r0, [pc, #0x54]
+0x68c508 add r4, pc
+0x68c50a ldrb.w r1, [sb, #0x1a0]
+0x68c50e strb.w r2, [sb, #0x1a0]
+0x68c512 ldr r0, [r0, r4]
+0x68c514 ldrb.w r3, [sb, #0x1ef]
+0x68c518 strb.w r3, [sp, #0x10]
+0x68c51c strb.w r1, [sp, #0x11]
+0x68c520 ldr r1, [r0]
+0x68c522 add r0, sp, #0x10
+0x68c524 strb.w r2, [sp, #0x12]
+0x68c528 bl #0x599be8
+0x68c52c ldr r0, [pc, #0x38]
+0x68c52e ldr r0, [r0, r4]
+0x68c530 ldr r0, [r0]
+0x68c532 bl #0x599c74
+0x68c536 b #0x68c4d2
+0x68c538 mov r4, r0
+0x68c53a ldrb.w r0, [sp]
+0x68c53e tst.w r0, #1
+0x68c542 itt ne
+0x68c544 ldrne r0, [sp, #8]
+0x68c546 blxne #0x45d134
+0x68c54a mov r0, r4
+0x68c54c blx #0x45d14c _Unwind_Resume
+0x68c550 bkpt #0x72
+0x68c552 lsls r2, r5, #3
+0x68c554 pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x68c574..0x68c6c0 contains 0x68c5f8; may include literal data
+0x68c574 push.w {r4, r5, r6, r7, r8, sb, fp, lr}
+0x68c578 sub sp, #0x28
+0x68c57a mov r4, r0
+0x68c57c ldr r0, [pc, #0x124]
+0x68c57e ldr.w r8, [pc, #0x128]
+0x68c582 add r0, pc
+0x68c584 ldr r3, [pc, #0x124]
+0x68c586 ldr.w sb, [sp, #0x48]
+0x68c58a ldr.w r2, [r8, r0]
+0x68c58e ldr r5, [r3, r0]
+0x68c590 cmp.w sb, #0
+0x68c594 ldr r2, [r2]
+0x68c596 str r2, [sp, #0x24]
+0x68c598 str.w r1, [r4, #0x1e4]
+0x68c59c ldrb.w r0, [r4, #0x1ef]
+0x68c5a0 strb.w r0, [sp, #0x1c]
+0x68c5a4 mov.w r0, #0
+0x68c5a8 it eq
+0x68c5aa moveq r0, #1
+0x68c5ac strb.w r0, [sp, #0x1d]
+0x68c5b0 bl #0xdbe078
+0x68c5b4 ldr r5, [r5]
+0x68c5b6 ldr r6, [r0, #0x5c]
+0x68c5b8 mov r0, r5
+0x68c5ba blx #0x45d218 strlen
+0x68c5be add r7, sp, #0x10
+0x68c5c0 mov r2, r0
+0x68c5c2 mov r1, r5
+0x68c5c4 mov r0, r7
+0x68c5c6 bl #0x599444
+0x68c5ca add r2, sp, #0x1c
+0x68c5cc mov r0, r6
+0x68c5ce mov r1, r7
+0x68c5d0 bl #0xdc4978
+0x68c5d4 ldrb.w r0, [sp, #0x10]
+0x68c5d8 tst.w r0, #1
+0x68c5dc itt ne
+0x68c5de ldrne r0, [sp, #0x18]
+0x68c5e0 blxne #0x45d134
+0x68c5e4 cmp.w sb, #0
+0x68c5e8 beq #0x68c662
+0x68c5ea ldr r0, [r4]
+0x68c5ec movs r1, #0
+0x68c5ee ldr.w r2, [r0, #0x88]
+0x68c5f2 mov r0, r4
+0x68c5f4 blx r2
+0x68c5f6 adds r0, r4, #4
+0x68c5f8 blx #0x45d74c _ZN9ExitGames13LoadBalancing6Client10disconnectEv
+0x68c5fc ldr r5, [pc, #0xb0]
+0x68c5fe movs r2, #8
+0x68c600 ldr r0, [pc, #0xb0]
+0x68c602 add r5, pc
+0x68c604 ldrb.w r1, [r4, #0x1a0]
+0x68c608 strb.w r2, [r4, #0x1a0]
+0x68c60c ldr r0, [r0, r5]
+0x68c60e ldrb.w r3, [r4, #0x1ef]
+0x68c612 strb.w r3, [sp, #0x20]
+0x68c616 strb.w r1, [sp, #0x21]
+0x68c61a ldr r1, [r0]
+0x68c61c add r0, sp, #0x20
+0x68c61e strb.w r2, [sp, #0x22]
+0x68c622 bl #0x599be8
+0x68c626 ldr r0, [pc, #0x90]
+0x68c628 str.w sb, [sp, #0xc]
+0x68c62c ldr r4, [r0, r5]
+0x68c62e bl #0xdbe078
+0x68c632 ldr r4, [r4]
+0x68c634 ldr r5, [r0, #0x5c]
+0x68c636 mov r0, r4
+0x68c638 blx #0x45d218 strlen
+0x68c63c mov r6, sp
+0x68c63e mov r2, r0
+0x68c640 mov r0, r6
+0x68c642 mov r1, r4
+0x68c644 bl #0x599444
+0x68c648 add r2, sp, #0xc
+0x68c64a mov r0, r5
+0x68c64c mov r1, r6
+0x68c64e bl #0xdc4978
+0x68c652 ldrb.w r0, [sp]
+0x68c656 tst.w r0, #1
+0x68c65a itt ne
+0x68c65c ldrne r0, [sp, #8]
+0x68c65e blxne #0x45d134
+0x68c662 ldr r0, [pc, #0x58]
+0x68c664 ldr r1, [sp, #0x24]
+0x68c666 add r0, pc
+0x68c668 ldr.w r0, [r8, r0]
+0x68c66c ldr r0, [r0]
+0x68c66e subs r0, r0, r1
+0x68c670 itt eq
+0x68c672 addeq sp, #0x28
+0x68c674 popeq.w {r4, r5, r6, r7, r8, sb, fp, pc}
+0x68c678 blx #0x45d140 __stack_chk_fail
+0x68c67c mov r4, r0
+0x68c67e ldrb.w r0, [sp, #0x10]
+0x68c682 tst.w r0, #1
+0x68c686 beq #0x68c69e
+0x68c688 ldr r0, [sp, #0x18]
+0x68c68a b #0x68c69a
+0x68c68c mov r4, r0
+0x68c68e ldrb.w r0, [sp]
+0x68c692 tst.w r0, #1
+0x68c696 beq #0x68c69e
+0x68c698 ldr r0, [sp, #8]
+0x68c69a blx #0x45d134 _ZdlPv
+0x68c69e mov r0, r4
+0x68c6a0 blx #0x45d14c _Unwind_Resume
+0x68c6a4 pop {r1, r6}
+0x68c6a6 lsls r2, r5, #3
+0x68c6a8 pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x68c6c0..0x68c830 contains 0x68c744; may include literal data
+0x68c6c0 push.w {r4, r5, r6, r7, r8, sb, fp, lr}
+0x68c6c4 sub sp, #0x28
+0x68c6c6 mov r4, r0
+0x68c6c8 ldr r0, [pc, #0x148]
+0x68c6ca ldr.w r8, [pc, #0x14c]
+0x68c6ce add r0, pc
+0x68c6d0 ldr r3, [pc, #0x148]
+0x68c6d2 ldr.w sb, [sp, #0x48]
+0x68c6d6 ldr.w r2, [r8, r0]
+0x68c6da ldr r5, [r3, r0]
+0x68c6dc cmp.w sb, #0
+0x68c6e0 ldr r2, [r2]
+0x68c6e2 str r2, [sp, #0x24]
+0x68c6e4 str.w r1, [r4, #0x1e4]
+0x68c6e8 ldrb.w r0, [r4, #0x1ef]
+0x68c6ec strb.w r0, [sp, #0x1c]
+0x68c6f0 mov.w r0, #0
+0x68c6f4 it eq
+0x68c6f6 moveq r0, #1
+0x68c6f8 strb.w r0, [sp, #0x1d]
+0x68c6fc bl #0xdbe078
+0x68c700 ldr r5, [r5]
+0x68c702 ldr r6, [r0, #0x5c]
+0x68c704 mov r0, r5
+0x68c706 blx #0x45d218 strlen
+0x68c70a add r7, sp, #0x10
+0x68c70c mov r2, r0
+0x68c70e mov r1, r5
+0x68c710 mov r0, r7
+0x68c712 bl #0x599444
+0x68c716 add r2, sp, #0x1c
+0x68c718 mov r0, r6
+0x68c71a mov r1, r7
+0x68c71c bl #0xdc4978
+0x68c720 ldrb.w r0, [sp, #0x10]
+0x68c724 tst.w r0, #1
+0x68c728 itt ne
+0x68c72a ldrne r0, [sp, #0x18]
+0x68c72c blxne #0x45d134
+0x68c730 cmp.w sb, #0
+0x68c734 beq #0x68c774
+0x68c736 ldr r0, [r4]
+0x68c738 movs r1, #0
+0x68c73a ldr.w r2, [r0, #0x88]
+0x68c73e mov r0, r4
+0x68c740 blx r2
+0x68c742 adds r0, r4, #4
+0x68c744 blx #0x45d74c _ZN9ExitGames13LoadBalancing6Client10disconnectEv
+0x68c748 ldr r0, [pc, #0xd4]
+0x68c74a movs r3, #8
+0x68c74c ldr r1, [pc, #0xd4]
+0x68c74e add r0, pc
+0x68c750 ldrb.w r2, [r4, #0x1a0]
+0x68c754 strb.w r3, [r4, #0x1a0]
+0x68c758 ldr r0, [r1, r0]
+0x68c75a ldrb.w r7, [r4, #0x1ef]
+0x68c75e strb.w r7, [sp, #0x20]
+0x68c762 ldr r1, [r0]
+0x68c764 add r0, sp, #0x20
+0x68c766 strb.w r2, [sp, #0x21]
+0x68c76a strb.w r3, [sp, #0x22]
+0x68c76e bl #0x599be8
+0x68c772 b #0x68c7d8
+0x68c774 ldr r0, [pc, #0xb0]
+0x68c776 movs r3, #5
+0x68c778 ldr r1, [pc, #0xa8]
+0x68c77a add r0, pc
+0x68c77c ldrb.w r2, [r4, #0x1a0]
+0x68c780 strb.w r3, [r4, #0x1a0]
+0x68c784 ldr r0, [r1, r0]
+0x68c786 ldrb.w r7, [r4, #0x1ef]
+0x68c78a strb.w r7, [sp, #0x20]
+0x68c78e ldr r1, [r0]
+0x68c790 add r0, sp, #0x20
+0x68c792 strb.w r2, [sp, #0x21]
+0x68c796 strb.w r3, [sp, #0x22]
+0x68c79a bl #0x599be8
+0x68c79e adds r0, r4, #4
+0x68c7a0 blx #0x45d620 _ZN9ExitGames13LoadBalancing6Client22getCurrentlyJoinedRoomEv
+0x68c7a4 blx #0x45d62c _ZNK9ExitGames13LoadBalancing4Room7getNameEv
+0x68c7a8 add r5, sp, #4
+0x68c7aa mov r1, r0
+0x68c7ac mov r0, r5
+0x68c7ae blx #0x45d638 _ZNK9ExitGames6Common7JString18UTF8RepresentationEv
+0x68c7b2 mov r0, r5
+0x68c7b4 blx #0x45d644 _ZNK9ExitGames6Common10UTF8StringcvPKcEv
+0x68c7b8 mov r5, r0
+0x68c7ba mov r0, r5
+0x68c7bc blx #0x45d218 strlen
+0x68c7c0 mov r2, r0
+0x68c7c2 add.w r0, r4, #0x1a4
+0x68c7c6 mov r1, r5
+0x68c7c8 bl #0x598b30
+0x68c7cc add r0, sp, #4
+0x68c7ce blx #0x45d650 _ZN9ExitGames6Common10UTF8StringD1Ev
+0x68c7d2 movs r0, #0
+0x68c7d4 strb.w r0, [r4, #0x1ee]
+0x68c7d8 ldr r0, [pc, #0x50]
+0x68c7da ldr r1, [sp, #0x24]
+0x68c7dc add r0, pc
+0x68c7de ldr.w r0, [r8, r0]
+0x68c7e2 ldr r0, [r0]
+0x68c7e4 subs r0, r0, r1
+0x68c7e6 itt eq
+0x68c7e8 addeq sp, #0x28
+0x68c7ea popeq.w {r4, r5, r6, r7, r8, sb, fp, pc}
+0x68c7ee blx #0x45d140 __stack_chk_fail
+0x68c7f2 mov r4, r0
+0x68c7f4 ldrb.w r0, [sp, #0x10]
+0x68c7f8 tst.w r0, #1
+0x68c7fc beq #0x68c80e
+0x68c7fe ldr r0, [sp, #0x18]
+0x68c800 blx #0x45d134 _ZdlPv
+0x68c804 b #0x68c80e
+0x68c806 mov r4, r0
+0x68c808 add r0, sp, #4
+0x68c80a blx #0x45d650 _ZN9ExitGames6Common10UTF8StringD1Ev
+0x68c80e mov r0, r4
+0x68c810 blx #0x45d14c _Unwind_Resume
+0x68c814 revsh r6, r6
+0x68c816 lsls r2, r5, #3
+0x68c818 pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x68c834..0x68c8e0 contains 0x68c85a; may include literal data
+0x68c834 push.w {r4, r5, fp, lr}
+0x68c838 sub sp, #0x10
+0x68c83a mov r4, r0
+0x68c83c ldr r0, [pc, #0x88]
+0x68c83e ldr r5, [pc, #0x8c]
+0x68c840 cmp r1, #0
+0x68c842 add r0, pc
+0x68c844 ldr r0, [r5, r0]
+0x68c846 ldr r0, [r0]
+0x68c848 str r0, [sp, #0xc]
+0x68c84a beq #0x68c886
+0x68c84c ldr r0, [r4]
+0x68c84e movs r1, #0
+0x68c850 ldr.w r2, [r0, #0x88]
+0x68c854 mov r0, r4
+0x68c856 blx r2
+0x68c858 adds r0, r4, #4
+0x68c85a blx #0x45d74c _ZN9ExitGames13LoadBalancing6Client10disconnectEv
+0x68c85e ldr r0, [pc, #0x70]
+0x68c860 movs r3, #8
+0x68c862 ldr r1, [pc, #0x70]
+0x68c864 add r0, pc
+0x68c866 ldrb.w r2, [r4, #0x1a0]
+0x68c86a strb.w r3, [r4, #0x1a0]
+0x68c86e ldr r0, [r1, r0]
+0x68c870 ldrb.w r4, [r4, #0x1ef]
+0x68c874 strb.w r4, [sp, #4]
+0x68c878 strb.w r2, [sp, #5]
+0x68c87c ldr r1, [r0]
+0x68c87e add r0, sp, #4
+0x68c880 strb.w r3, [sp, #6]
+0x68c884 b #0x68c8ac
+0x68c886 ldr r0, [pc, #0x50]
+0x68c888 movs r3, #7
+0x68c88a ldr r1, [pc, #0x48]
+0x68c88c add r0, pc
+0x68c88e ldrb.w r2, [r4, #0x1a0]
+0x68c892 strb.w r3, [r4, #0x1a0]
+0x68c896 ldr r0, [r1, r0]
+0x68c898 ldrb.w r4, [r4, #0x1ef]
+0x68c89c strb.w r4, [sp, #8]
+0x68c8a0 ldr r1, [r0]
+0x68c8a2 add r0, sp, #8
+0x68c8a4 strb.w r2, [sp, #9]
+0x68c8a8 strb.w r3, [sp, #0xa]
+0x68c8ac bl #0x599be8
+0x68c8b0 ldr r0, [pc, #0x28]
+0x68c8b2 ldr r1, [sp, #0xc]
+0x68c8b4 add r0, pc
+0x68c8b6 ldr r0, [r5, r0]
+0x68c8b8 ldr r0, [r0]
+0x68c8ba subs r0, r0, r1
+0x68c8bc itt eq
+0x68c8be addeq sp, #0x10
+0x68c8c0 popeq.w {r4, r5, fp, pc}
+0x68c8c4 blx #0x45d140 __stack_chk_fail
+0x68c8c8 cbnz r2, #0x68c8ec
+0x68c8ca lsls r2, r5, #3
+0x68c8cc pop {r2, r4, r5, pc}
+0x68c8ce vtbx.8 d27, {d15, d16}, d16
+0x68c8d2 lsls r2, r5, #3
+0x68c8d4 ldm r0!, {r2, r3, r4, r5, r6, r7}
+0x68c8d6 vqshrn.u64 d27, q12, #1
+0x68c8da lsls r2, r5, #3
+0x68c8dc cbnz r0, #0x68c8e4
+0x68c8de lsls r2, r5, #3
+
+UNWIND INTERVAL 0x695bbc..0x695eb4 contains 0x695dd0; may include literal data
+0x695bbc push.w {r4, r5, r6, r7, r8, lr}
+0x695bc0 sub sp, #0x150
+0x695bc2 mov r4, r0
+0x695bc4 ldr r0, [pc, #0x290]
+0x695bc6 ldr.w r8, [pc, #0x294]
+0x695bca add r0, pc
+0x695bcc ldr.w r0, [r8, r0]
+0x695bd0 ldr r0, [r0]
+0x695bd2 str r0, [sp, #0x14c]
+0x695bd4 ldrb.w r0, [r4, #0x1ee]
+0x695bd8 cmp r0, #1
+0x695bda bne #0x695c2e
+0x695bdc movw r1, #0x869f
+0x695be0 movs r0, #0
+0x695be2 movt r1, #1
+0x695be6 bl #0x88448c
+0x695bea ldr r1, [pc, #0x274]
+0x695bec add r6, sp, #0x140
+0x695bee ldr r2, [pc, #0x274]
+0x695bf0 add r3, sp, #0x13c
+0x695bf2 add r1, pc
+0x695bf4 str r0, [sp, #0x13c]
+0x695bf6 add r1, r2
+0x695bf8 mov r0, r6
+0x695bfa movs r2, #0
+0x695bfc bl #0x5a638c
+0x695c00 ldrb.w r0, [sp, #0x140]
+0x695c04 add.w r5, r4, #0x1a4
+0x695c08 ands r7, r0, #1
+0x695c0c ite eq
+0x695c0e orreq r6, r6, #1
+0x695c12 ldrne r6, [sp, #0x148]
+0x695c14 mov r0, r6
+0x695c16 blx #0x45d218 strlen
+0x695c1a mov r2, r0
+0x695c1c mov r0, r5
+0x695c1e mov r1, r6
+0x695c20 bl #0x598b30
+0x695c24 cmp r7, #0
+0x695c26 itt ne
+0x695c28 ldrne r0, [sp, #0x148]
+0x695c2a blxne #0x45d134
+0x695c2e add r0, sp, #0x110
+0x695c30 blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x695c34 ldrb.w r0, [r4, #0x204]
+0x695c38 tst.w r0, #1
+0x695c3c beq #0x695c44
+0x695c3e ldr.w r0, [r4, #0x20c]
+0x695c42 b #0x695c4a
+0x695c44 add.w r0, r4, #0x204
+0x695c48 adds r0, #1
+0x695c4a ldr r1, [pc, #0x21c]
+0x695c4c ldr r2, [pc, #0x21c]
+0x695c4e add r1, pc
+0x695c50 str r0, [sp, #0x10c]
+0x695c52 add r1, r2
+0x695c54 add r0, sp, #0x110
+0x695c56 add r2, sp, #0x10c
+0x695c58 bl #0x695eb4
+0x695c5c movs r0, #0
+0x695c5e str r0, [sp, #0x108]
+0x695c60 ldrb.w r0, [r4, #0x210]
+0x695c64 tst.w r0, #1
+0x695c68 beq #0x695c74
+0x695c6a ldr.w r1, [r4, #0x214]
+0x695c6e ldr.w r0, [r4, #0x218]
+0x695c72 b #0x695c7c
+0x695c74 add.w r2, r4, #0x210
+0x695c78 lsrs r1, r0, #1
+0x695c7a adds r0, r2, #1
+0x695c7c add r2, sp, #0x108
+0x695c7e bl #0xdd4dcc
+0x695c82 ldr r0, [sp, #0x108]
+0x695c84 cbz r0, #0x695c9e
+0x695c86 ldr r1, [pc, #0x1e8]
+0x695c88 ldr r2, [pc, #0x1e8]
+0x695c8a add r1, pc
+0x695c8c str r0, [sp, #0x104]
+0x695c8e add r1, r2
+0x695c90 add r0, sp, #0x110
+0x695c92 add r2, sp, #0x104
+0x695c94 bl #0x695eb4
+0x695c98 ldr r0, [sp, #0x108]
+0x695c9a blx #0x45d3c8 free
+0x695c9e ldr r0, [pc, #0x1d8]
+0x695ca0 ldr r1, [pc, #0x1d8]
+0x695ca2 add r0, pc
+0x695ca4 ldrb.w r2, [r4, #0x260]
+0x695ca8 add r1, r0
+0x695caa str r2, [sp, #0x100]
+0x695cac add r0, sp, #0x110
+0x695cae add r2, sp, #0x100
+0x695cb0 bl #0x695f60
+0x695cb4 ldr r0, [pc, #0x1c8]
+0x695cb6 ldr r1, [pc, #0x1cc]
+0x695cb8 add r0, pc
+0x695cba ldrb.w r2, [r4, #0x278]
+0x695cbe add r1, r0
+0x695cc0 str r2, [sp, #0xfc]
+0x695cc2 add r0, sp, #0x110
+0x695cc4 add r2, sp, #0xfc
+0x695cc6 bl #0x695f60
+0x695cca ldr r0, [pc, #0x1bc]
+0x695ccc ldr r1, [pc, #0x1bc]
+0x695cce add r0, pc
+0x695cd0 ldrb.w r2, [r4, #0x290]
+0x695cd4 add r1, r0
+0x695cd6 str r2, [sp, #0xf8]
+0x695cd8 add r0, sp, #0x110
+0x695cda add r2, sp, #0xf8
+0x695cdc bl #0x695f60
+0x695ce0 bl #0x746f68
+0x695ce4 ldr r1, [pc, #0x1a8]
+0x695ce6 ldr r2, [pc, #0x1ac]
+0x695ce8 add r1, pc
+0x695cea ldr r3, [r0, #0x44]
+0x695cec ldr r0, [r0, #0x40]
+0x695cee add r1, r2
+0x695cf0 str r3, [sp, #0xf4]
+0x695cf2 str r0, [sp, #0xf0]
+0x695cf4 add r0, sp, #0x110
+0x695cf6 add r2, sp, #0xf0
+0x695cf8 bl #0x68b490
+0x695cfc ldr r0, [pc, #0x198]
+0x695cfe movs r5, #0
+0x695d00 ldr r1, [pc, #0x198]
+0x695d02 add r0, pc
+0x695d04 str r5, [sp, #0xec]
+0x695d06 add r1, r0
+0x695d08 str r5, [sp, #0xe8]
+0x695d0a add r0, sp, #0x110
+0x695d0c add r2, sp, #0xe8
+0x695d0e bl #0x68b490
+0x695d12 ldr r0, [pc, #0x18c]
+0x695d14 ldr r1, [pc, #0x18c]
+0x695d16 add r0, pc
+0x695d18 str r5, [sp, #0xe4]
+0x695d1a add r1, r0
+0x695d1c str r5, [sp, #0xe0]
+0x695d1e add r0, sp, #0x110
+0x695d20 add r2, sp, #0xe0
+0x695d22 bl #0x68b490
+0x695d26 ldr r0, [pc, #0x180]
+0x695d28 movs r2, #0
+0x695d2a ldr r1, [pc, #0x180]
+0x695d2c add r0, pc
+0x695d2e str r2, [sp, #0xdc]
+0x695d30 add r1, r0
+0x695d32 add r0, sp, #0x110
+0x695d34 add r2, sp, #0xdc
+0x695d36 bl #0x695f60
+0x695d3a add r5, sp, #0x4c
+0x695d3c mov r0, r5
+0x695d3e blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x695d42 add r6, sp, #0x38
+0x695d44 movs r1, #0x28
+0x695d46 movs r2, #0xa
+0x695d48 mov r0, r6
+0x695d4a bl #0x688138
+0x695d4e add r0, sp, #0x28
+0x695d50 movs r1, #0
+0x695d52 movs r7, #0
+0x695d54 blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0x695d58 stm.w sp, {r5, r6}
+0x695d5c movs r1, #1
+0x695d5e movs r2, #1
+0x695d60 str r0, [sp, #8]
+0x695d62 add r0, sp, #0x78
+0x695d64 movs r3, #0
+0x695d66 str r7, [sp, #0xc]
+0x695d68 str r7, [sp, #0x10]
+0x695d6a str r7, [sp, #0x14]
+0x695d6c blx #0x45d59c _ZN9ExitGames13LoadBalancing11RoomOptionsC1EbbhRKNS_6Common9HashtableERKNS2_7JVectorINS2_7JStringEEERKS7_hii
+0x695d70 add r0, sp, #0x28
+0x695d72 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x695d76 add r0, sp, #0x38
+0x695d78 bl #0x688178
+0x695d7c add r0, sp, #0x4c
+0x695d7e blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x695d82 ldrb.w r1, [r4, #0x1f4]
+0x695d86 add r0, sp, #0x78
+0x695d88 blx #0x45d5a8 _ZN9ExitGames13LoadBalancing11RoomOptions13setMaxPlayersEh
+0x695d8c add r0, sp, #0x78
+0x695d8e movs r1, #1
+0x695d90 blx #0x45d5b4 _ZN9ExitGames13LoadBalancing11RoomOptions12setIsVisibleEb
+0x695d94 add r0, sp, #0x78
+0x695d96 movs r1, #1
+0x695d98 blx #0x45d5c0 _ZN9ExitGames13LoadBalancing11RoomOptions9setIsOpenEb
+0x695d9c add r0, sp, #0x78
+0x695d9e add r1, sp, #0x110
+0x695da0 blx #0x45d95c _ZN9ExitGames13LoadBalancing11RoomOptions23setCustomRoomPropertiesERKNS_6Common9HashtableE
+0x695da4 add.w r1, r4, #0x1b0
+0x695da8 add r0, sp, #0x78
+0x695daa blx #0x45d5cc _ZN9ExitGames13LoadBalancing11RoomOptions12setLobbyNameERKNS_6Common7JStringE
+0x695dae ldrb.w r0, [r4, #0x1a4]
+0x695db2 tst.w r0, #1
+0x695db6 beq #0x695dbe
+0x695db8 ldr.w r1, [r4, #0x1ac]
+0x695dbc b #0x695dc4
+0x695dbe add.w r0, r4, #0x1a4
+0x695dc2 adds r1, r0, #1
+0x695dc4 add r0, sp, #0x18
+0x695dc6 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0x695dca adds r0, r4, #4
+0x695dcc add r1, sp, #0x18
+0x695dce add r2, sp, #0x78
+0x695dd0 blx #0x45d758 _ZN9ExitGames13LoadBalancing6Client12opCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsE
+0x695dd4 add r0, sp, #0x18
+0x695dd6 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x695dda mov r0, r4
+0x695ddc movs r1, #4
+0x695dde bl #0x68b058
+0x695de2 add r0, sp, #0x78
+0x695de4 blx #0x45d5f0 _ZN9ExitGames13LoadBalancing11RoomOptionsD1Ev
+0x695de8 add r0, sp, #0x110
+0x695dea blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x695dee ldr r0, [pc, #0xc0]
+0x695df0 ldr r1, [sp, #0x14c]
+0x695df2 add r0, pc
+0x695df4 ldr.w r0, [r8, r0]
+0x695df8 ldr r0, [r0]
+0x695dfa subs r0, r0, r1
+0x695dfc itt eq
+0x695dfe addeq sp, #0x150
+0x695e00 popeq.w {r4, r5, r6, r7, r8, pc}
+0x695e04 blx #0x45d140 __stack_chk_fail
+0x695e08 mov r4, r0
+0x695e0a b #0x695e32
+0x695e0c mov r4, r0
+0x695e0e add r0, sp, #0x78
+0x695e10 blx #0x45d5f0 _ZN9ExitGames13LoadBalancing11RoomOptionsD1Ev
+0x695e14 b #0x695e32
+0x695e16 mov r4, r0
+0x695e18 b #0x695e2c
+0x695e1a mov r4, r0
+0x695e1c b #0x695e26
+0x695e1e mov r4, r0
+0x695e20 add r0, sp, #0x28
+0x695e22 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x695e26 add r0, sp, #0x38
+0x695e28 bl #0x688178
+0x695e2c add r0, sp, #0x4c
+0x695e2e blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x695e32 add r0, sp, #0x110
+0x695e34 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x695e38 mov r0, r4
+0x695e3a blx #0x45d14c _Unwind_Resume
+0x695e3e mov r4, r0
+0x695e40 add r0, sp, #0x18
+0x695e42 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x695e46 b #0x695e0e
+0x695e48 mov r4, r0
+0x695e4a cmp r7, #0
+0x695e4c beq #0x695e38
+0x695e4e ldr r0, [sp, #0x148]
+0x695e50 blx #0x45d134 _ZdlPv
+0x695e54 b #0x695e38
+0x695e56 nop
+0x695e58 movs r5, #0xfa
+0x695e5a lsls r2, r5, #3
+0x695e5c pop {r2, r4, r5, pc}
+0x695e5e vsli.64 q9, q1, #0x3f
+0x695e62 lsls r2, r5, #3
+0x695e64 adr r1, #0x190
+0x695e66 vsli.8 q9, q11, #2
+0x695e6a lsls r2, r5, #3
+0x695e6c adr r0, #0x60
+0x695e6e movs r0, r0
+0x695e70 movs r5, #0x3a
+0x695e72 lsls r2, r5, #3
+0x695e74 adr r0, #0x70
+0x695e76 movs r0, r0
+0x695e78 movs r5, #0x22
+0x695e7a lsls r2, r5, #3
+0x695e7c adr r0, #0x80
+0x695e7e movs r0, r0
+0x695e80 movs r5, #0xc
+0x695e82 lsls r2, r5, #3
+0x695e84 adr r0, #0x90
+0x695e86 movs r0, r0
+0x695e88 movs r4, #0xf6
+0x695e8a lsls r2, r5, #3
+0x695e8c adr r0, #0xa0
+0x695e8e movs r0, r0
+0x695e90 movs r4, #0xdc
+0x695e92 lsls r2, r5, #3
+0x695e94 adr r0, #0xb0
+0x695e96 movs r0, r0
+0x695e98 movs r4, #0xc2
+0x695e9a lsls r2, r5, #3
+0x695e9c adr r0, #0xc0
+0x695e9e movs r0, r0
+0x695ea0 movs r4, #0xae
+0x695ea2 lsls r2, r5, #3
+0x695ea4 adr r0, #0xd0
+0x695ea6 movs r0, r0
+0x695ea8 movs r4, #0x98
+0x695eaa lsls r2, r5, #3
+0x695eac adr r0, #0xe0
+0x695eae movs r0, r0
+0x695eb0 movs r3, #0xd2
+0x695eb2 lsls r2, r5, #3
+
+UNWIND INTERVAL 0x6960b0..0x6961c8 contains 0x696180; may include literal data
+0x6960b0 push.w {r4, r5, r6, r7, fp, lr}
+0x6960b4 sub sp, #0x18
+0x6960b6 mov r4, r0
+0x6960b8 ldr r0, [pc, #0xfc]
+0x6960ba ldr r7, [pc, #0x100]
+0x6960bc add r0, pc
+0x6960be ldr r0, [r7, r0]
+0x6960c0 ldr r0, [r0]
+0x6960c2 str r0, [sp, #0x14]
+0x6960c4 ldr.w r1, [r4, #0x2d4]
+0x6960c8 ldr.w r0, [r4, #0x2d8]
+0x6960cc cmp r0, r1
+0x6960ce beq #0x6960e4
+0x6960d0 sub.w r2, r0, #8
+0x6960d4 subs r1, r2, r1
+0x6960d6 mvn r2, #7
+0x6960da bic.w r1, r2, r1
+0x6960de add r0, r1
+0x6960e0 str.w r0, [r4, #0x2d8]
+0x6960e4 ldrb.w r0, [r4, #0x1ee]
+0x6960e8 cbnz r0, #0x696106
+0x6960ea ldrb.w r1, [r4, #0x1a4]
+0x6960ee ands r0, r1, #1
+0x6960f2 ite eq
+0x6960f4 lsreq r1, r1, #1
+0x6960f6 ldrne.w r1, [r4, #0x1a8]
+0x6960fa cbz r1, #0x696106
+0x6960fc adds r5, r4, #4
+0x6960fe cbz r0, #0x69616a
+0x696100 ldr.w r1, [r4, #0x1ac]
+0x696104 b #0x696170
+0x696106 add.w r5, r4, #0x238
+0x69610a movs r6, #0
+0x69610c adds r0, r5, r6
+0x69610e movs r1, #0x12
+0x696110 movs r2, #0
+0x696112 blx #0x45d224 __aeabi_memset
+0x696116 adds r6, #0x18
+0x696118 cmp r6, #0x60
+0x69611a bne #0x69610c
+0x69611c movs r0, #0
+0x69611e str.w r0, [r4, #0x2bc]
+0x696122 str.w r0, [r4, #0x2c0]
+0x696126 ldr.w r2, [r4, #0x2c4]
+0x69612a ldr.w r1, [r4, #0x2c8]
+0x69612e cmp r1, r2
+0x696130 beq #0x696146
+0x696132 sub.w r3, r1, #8
+0x696136 subs r2, r3, r2
+0x696138 mvn r3, #7
+0x69613c bic.w r2, r3, r2
+0x696140 add r1, r2
+0x696142 str.w r1, [r4, #0x2c8]
+0x696146 str.w r0, [r4, #0x2e4]
+0x69614a strb.w r0, [r4, #0x1f0]
+0x69614e ldr r0, [pc, #0x74]
+0x696150 ldr r1, [sp, #0x14]
+0x696152 add r0, pc
+0x696154 ldr r0, [r7, r0]
+0x696156 ldr r0, [r0]
+0x696158 subs r0, r0, r1
+0x69615a itttt eq
+0x69615c moveq r0, r4
+0x69615e addeq sp, #0x18
+0x696160 popeq.w {r4, r5, r6, r7, fp, lr}
+0x696164 beq.w #0x68b61c
+0x696168 b #0x6961a6
+0x69616a add.w r0, r4, #0x1a4
+0x69616e adds r1, r0, #1
+0x696170 add r6, sp, #4
+0x696172 mov r0, r6
+0x696174 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0x696178 mov r0, r5
+0x69617a mov r1, r6
+0x69617c movs r2, #0
+0x69617e movs r3, #0
+0x696180 blx #0x45d974 _ZN9ExitGames13LoadBalancing6Client10opJoinRoomERKNS_6Common7JStringEii
+0x696184 add r0, sp, #4
+0x696186 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x69618a mov r0, r4
+0x69618c movs r1, #4
+0x69618e bl #0x68b058
+0x696192 ldr r0, [pc, #0x2c]
+0x696194 ldr r1, [sp, #0x14]
+0x696196 add r0, pc
+0x696198 ldr r0, [r7, r0]
+0x69619a ldr r0, [r0]
+0x69619c subs r0, r0, r1
+0x69619e itt eq
+0x6961a0 addeq sp, #0x18
+0x6961a2 popeq.w {r4, r5, r6, r7, fp, pc}
+0x6961a6 blx #0x45d140 __stack_chk_fail
+0x6961aa mov r4, r0
+0x6961ac add r0, sp, #4
+0x6961ae blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0x6961b2 mov r0, r4
+0x6961b4 blx #0x45d14c _Unwind_Resume
+0x6961b8 movs r1, #8
+0x6961ba lsls r2, r5, #3
+0x6961bc pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x69a3fc..0x69a47c contains 0x69a402; may include literal data
+0x69a3fc push {r4, lr}
+0x69a3fe mov r4, r0
+0x69a400 adds r0, r4, #4
+0x69a402 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a406 blx #0x45d7ac _ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv
+0x69a40a mov r1, r0
+0x69a40c mov r0, r4
+0x69a40e movs r2, #0
+0x69a410 movs r3, #0
+0x69a412 pop.w {r4, lr}
+0x69a416 b.w #0x696784
+0x69a41a nop
+0x69a41c push {r4, lr}
+0x69a41e mov r4, r0
+0x69a420 adds r0, r4, #4
+0x69a422 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a426 blx #0x45d7ac _ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv
+0x69a42a mov r1, r0
+0x69a42c mov r0, r4
+0x69a42e movs r2, #1
+0x69a430 movs r3, #0
+0x69a432 bl #0x696784
+0x69a436 uxtb r0, r0
+0x69a438 pop {r4, pc}
+0x69a43a nop
+0x69a43c push {r4, lr}
+0x69a43e mov r4, r0
+0x69a440 adds r0, r4, #4
+0x69a442 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a446 blx #0x45d7ac _ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv
+0x69a44a mov r1, r0
+0x69a44c mov r0, r4
+0x69a44e movs r2, #2
+0x69a450 movs r3, #0
+0x69a452 pop.w {r4, lr}
+0x69a456 b.w #0x696800
+0x69a45a nop
+0x69a45c push {r4, lr}
+0x69a45e mov r4, r0
+0x69a460 adds r0, r4, #4
+0x69a462 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a466 blx #0x45d7ac _ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv
+0x69a46a mov r1, r0
+0x69a46c mov r0, r4
+0x69a46e movs r2, #3
+0x69a470 movs r3, #0
+0x69a472 pop.w {r4, lr}
+0x69a476 b.w #0x696784
+0x69a47a nop
+
+UNWIND INTERVAL 0x69a480..0x69a4f4 contains 0x69a4ac; may include literal data
+0x69a480 push.w {r4, r5, fp, lr}
+0x69a484 sub sp, #0x38
+0x69a486 mov r4, r0
+0x69a488 ldr r0, [pc, #0x58]
+0x69a48a ldr r5, [pc, #0x5c]
+0x69a48c add r0, pc
+0x69a48e ldr r3, [pc, #0x5c]
+0x69a490 ldr r2, [r5, r0]
+0x69a492 add r0, r3
+0x69a494 ldr r2, [r2]
+0x69a496 str r2, [sp, #0x34]
+0x69a498 str r0, [sp, #0x2c]
+0x69a49a mov r0, sp
+0x69a49c str r1, [sp, #0x30]
+0x69a49e blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x69a4a2 add r1, sp, #0x2c
+0x69a4a4 add r2, sp, #0x30
+0x69a4a6 bl #0x695f60
+0x69a4aa adds r0, r4, #4
+0x69a4ac blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a4b0 mov r1, sp
+0x69a4b2 blx #0x45d6e0 _ZN9ExitGames13LoadBalancing13MutablePlayer21mergeCustomPropertiesERKNS_6Common9HashtableE
+0x69a4b6 mov r0, sp
+0x69a4b8 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a4bc ldr r0, [pc, #0x30]
+0x69a4be ldr r1, [sp, #0x34]
+0x69a4c0 add r0, pc
+0x69a4c2 ldr r0, [r5, r0]
+0x69a4c4 ldr r0, [r0]
+0x69a4c6 subs r0, r0, r1
+0x69a4c8 itt eq
+0x69a4ca addeq sp, #0x38
+0x69a4cc popeq.w {r4, r5, fp, pc}
+0x69a4d0 blx #0x45d140 __stack_chk_fail
+0x69a4d4 mov r4, r0
+0x69a4d6 mov r0, sp
+0x69a4d8 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a4dc mov r0, r4
+0x69a4de blx #0x45d14c _Unwind_Resume
+0x69a4e2 nop
+0x69a4e4 ble #0x69a558
+0x69a4e6 lsls r1, r5, #3
+0x69a4e8 pop {r2, r4, r5, pc}
+0x69a4ea vsra.u64 d26, d15, #1
+
+UNWIND INTERVAL 0x69a4f8..0x69a56c contains 0x69a524; may include literal data
+0x69a4f8 push.w {r4, r5, fp, lr}
+0x69a4fc sub sp, #0x38
+0x69a4fe mov r4, r0
+0x69a500 ldr r0, [pc, #0x58]
+0x69a502 ldr r5, [pc, #0x5c]
+0x69a504 add r0, pc
+0x69a506 ldr r3, [pc, #0x5c]
+0x69a508 ldr r2, [r5, r0]
+0x69a50a add r0, r3
+0x69a50c ldr r2, [r2]
+0x69a50e str r2, [sp, #0x34]
+0x69a510 str r0, [sp, #0x2c]
+0x69a512 mov r0, sp
+0x69a514 str r1, [sp, #0x30]
+0x69a516 blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x69a51a add r1, sp, #0x2c
+0x69a51c add r2, sp, #0x30
+0x69a51e bl #0x695f60
+0x69a522 adds r0, r4, #4
+0x69a524 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a528 mov r1, sp
+0x69a52a blx #0x45d6e0 _ZN9ExitGames13LoadBalancing13MutablePlayer21mergeCustomPropertiesERKNS_6Common9HashtableE
+0x69a52e mov r0, sp
+0x69a530 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a534 ldr r0, [pc, #0x30]
+0x69a536 ldr r1, [sp, #0x34]
+0x69a538 add r0, pc
+0x69a53a ldr r0, [r5, r0]
+0x69a53c ldr r0, [r0]
+0x69a53e subs r0, r0, r1
+0x69a540 itt eq
+0x69a542 addeq sp, #0x38
+0x69a544 popeq.w {r4, r5, fp, pc}
+0x69a548 blx #0x45d140 __stack_chk_fail
+0x69a54c mov r4, r0
+0x69a54e mov r0, sp
+0x69a550 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a554 mov r0, r4
+0x69a556 blx #0x45d14c _Unwind_Resume
+0x69a55a nop
+0x69a55c bgt #0x69a4e0
+0x69a55e lsls r1, r5, #3
+0x69a560 pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x69a56c..0x69a5e4 contains 0x69a59c; may include literal data
+0x69a56c push.w {r4, r5, fp, lr}
+0x69a570 sub sp, #0x38
+0x69a572 mov r4, r0
+0x69a574 ldr r0, [pc, #0x5c]
+0x69a576 ldr r5, [pc, #0x60]
+0x69a578 add r0, pc
+0x69a57a ldr r3, [pc, #0x60]
+0x69a57c ldr r2, [r5, r0]
+0x69a57e add r0, r3
+0x69a580 ldr r2, [r2]
+0x69a582 str r2, [sp, #0x34]
+0x69a584 str r0, [sp, #0x2c]
+0x69a586 mov r0, sp
+0x69a588 strb.w r1, [sp, #0x33]
+0x69a58c blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x69a590 add r1, sp, #0x2c
+0x69a592 add.w r2, sp, #0x33
+0x69a596 bl #0x69ab08
+0x69a59a adds r0, r4, #4
+0x69a59c blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a5a0 mov r1, sp
+0x69a5a2 blx #0x45d6e0 _ZN9ExitGames13LoadBalancing13MutablePlayer21mergeCustomPropertiesERKNS_6Common9HashtableE
+0x69a5a6 mov r0, sp
+0x69a5a8 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a5ac ldr r0, [pc, #0x30]
+0x69a5ae ldr r1, [sp, #0x34]
+0x69a5b0 add r0, pc
+0x69a5b2 ldr r0, [r5, r0]
+0x69a5b4 ldr r0, [r0]
+0x69a5b6 subs r0, r0, r1
+0x69a5b8 itt eq
+0x69a5ba addeq sp, #0x38
+0x69a5bc popeq.w {r4, r5, fp, pc}
+0x69a5c0 blx #0x45d140 __stack_chk_fail
+0x69a5c4 mov r4, r0
+0x69a5c6 mov r0, sp
+0x69a5c8 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a5cc mov r0, r4
+0x69a5ce blx #0x45d14c _Unwind_Resume
+0x69a5d2 nop
+0x69a5d4 bgt #0x69a670
+0x69a5d6 lsls r1, r5, #3
+0x69a5d8 pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x69a5e4..0x69a658 contains 0x69a610; may include literal data
+0x69a5e4 push.w {r4, r5, fp, lr}
+0x69a5e8 sub sp, #0x38
+0x69a5ea mov r4, r0
+0x69a5ec ldr r0, [pc, #0x58]
+0x69a5ee ldr r5, [pc, #0x5c]
+0x69a5f0 add r0, pc
+0x69a5f2 ldr r3, [pc, #0x5c]
+0x69a5f4 ldr r2, [r5, r0]
+0x69a5f6 add r0, r3
+0x69a5f8 ldr r2, [r2]
+0x69a5fa str r2, [sp, #0x34]
+0x69a5fc str r0, [sp, #0x2c]
+0x69a5fe mov r0, sp
+0x69a600 str r1, [sp, #0x30]
+0x69a602 blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x69a606 add r1, sp, #0x2c
+0x69a608 add r2, sp, #0x30
+0x69a60a bl #0x695f60
+0x69a60e adds r0, r4, #4
+0x69a610 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a614 mov r1, sp
+0x69a616 blx #0x45d6e0 _ZN9ExitGames13LoadBalancing13MutablePlayer21mergeCustomPropertiesERKNS_6Common9HashtableE
+0x69a61a mov r0, sp
+0x69a61c blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a620 ldr r0, [pc, #0x30]
+0x69a622 ldr r1, [sp, #0x34]
+0x69a624 add r0, pc
+0x69a626 ldr r0, [r5, r0]
+0x69a628 ldr r0, [r0]
+0x69a62a subs r0, r0, r1
+0x69a62c itt eq
+0x69a62e addeq sp, #0x38
+0x69a630 popeq.w {r4, r5, fp, pc}
+0x69a634 blx #0x45d140 __stack_chk_fail
+0x69a638 mov r4, r0
+0x69a63a mov r0, sp
+0x69a63c blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a640 mov r0, r4
+0x69a642 blx #0x45d14c _Unwind_Resume
+0x69a646 nop
+0x69a648 blt #0x69a5f4
+0x69a64a lsls r1, r5, #3
+0x69a64c pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x69a65c..0x69a6d0 contains 0x69a688; may include literal data
+0x69a65c push.w {r4, r5, fp, lr}
+0x69a660 sub sp, #0x38
+0x69a662 mov r4, r0
+0x69a664 ldr r0, [pc, #0x58]
+0x69a666 ldr r5, [pc, #0x5c]
+0x69a668 add r0, pc
+0x69a66a ldr r3, [pc, #0x5c]
+0x69a66c ldr r2, [r5, r0]
+0x69a66e add r0, r3
+0x69a670 ldr r2, [r2]
+0x69a672 str r2, [sp, #0x34]
+0x69a674 str r0, [sp, #0x2c]
+0x69a676 mov r0, sp
+0x69a678 str r1, [sp, #0x30]
+0x69a67a blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x69a67e add r1, sp, #0x2c
+0x69a680 add r2, sp, #0x30
+0x69a682 bl #0x695f60
+0x69a686 adds r0, r4, #4
+0x69a688 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a68c mov r1, sp
+0x69a68e blx #0x45d6e0 _ZN9ExitGames13LoadBalancing13MutablePlayer21mergeCustomPropertiesERKNS_6Common9HashtableE
+0x69a692 mov r0, sp
+0x69a694 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a698 ldr r0, [pc, #0x30]
+0x69a69a ldr r1, [sp, #0x34]
+0x69a69c add r0, pc
+0x69a69e ldr r0, [r5, r0]
+0x69a6a0 ldr r0, [r0]
+0x69a6a2 subs r0, r0, r1
+0x69a6a4 itt eq
+0x69a6a6 addeq sp, #0x38
+0x69a6a8 popeq.w {r4, r5, fp, pc}
+0x69a6ac blx #0x45d140 __stack_chk_fail
+0x69a6b0 mov r4, r0
+0x69a6b2 mov r0, sp
+0x69a6b4 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a6b8 mov r0, r4
+0x69a6ba blx #0x45d14c _Unwind_Resume
+0x69a6be nop
+0x69a6c0 blt #0x69a77c
+0x69a6c2 lsls r1, r5, #3
+0x69a6c4 pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0x69a6d0..0x69a744 contains 0x69a6fc; may include literal data
+0x69a6d0 push.w {r4, r5, fp, lr}
+0x69a6d4 sub sp, #0x38
+0x69a6d6 mov r4, r0
+0x69a6d8 ldr r0, [pc, #0x58]
+0x69a6da ldr r5, [pc, #0x5c]
+0x69a6dc add r0, pc
+0x69a6de ldr r3, [pc, #0x5c]
+0x69a6e0 ldr r2, [r5, r0]
+0x69a6e2 add r0, r3
+0x69a6e4 ldr r2, [r2]
+0x69a6e6 str r2, [sp, #0x34]
+0x69a6e8 str r0, [sp, #0x2c]
+0x69a6ea mov r0, sp
+0x69a6ec str r1, [sp, #0x30]
+0x69a6ee blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0x69a6f2 add r1, sp, #0x2c
+0x69a6f4 add r2, sp, #0x30
+0x69a6f6 bl #0x695f60
+0x69a6fa adds r0, r4, #4
+0x69a6fc blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0x69a700 mov r1, sp
+0x69a702 blx #0x45d6e0 _ZN9ExitGames13LoadBalancing13MutablePlayer21mergeCustomPropertiesERKNS_6Common9HashtableE
+0x69a706 mov r0, sp
+0x69a708 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a70c ldr r0, [pc, #0x30]
+0x69a70e ldr r1, [sp, #0x34]
+0x69a710 add r0, pc
+0x69a712 ldr r0, [r5, r0]
+0x69a714 ldr r0, [r0]
+0x69a716 subs r0, r0, r1
+0x69a718 itt eq
+0x69a71a addeq sp, #0x38
+0x69a71c popeq.w {r4, r5, fp, pc}
+0x69a720 blx #0x45d140 __stack_chk_fail
+0x69a724 mov r4, r0
+0x69a726 mov r0, sp
+0x69a728 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0x69a72c mov r0, r4
+0x69a72e blx #0x45d14c _Unwind_Resume
+0x69a732 nop
+0x69a734 bge #0x69a708
+0x69a736 lsls r1, r5, #3
+0x69a738 pop {r2, r4, r5, pc}
+
+UNWIND INTERVAL 0xc471b0..0xc47324 contains 0xc471c2; may include literal data
+0xc471b0 push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0xc471b4 sub sp, #0x3c
+0xc471b6 mov r6, r2
+0xc471b8 mov r4, r0
+0xc471ba mov r5, r1
+0xc471bc mov r8, r3
+0xc471be ldrb.w r7, [sp, #0x60]
+0xc471c2 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc471c6 mov r1, r6
+0xc471c8 blx #0x46de14 _ZN9ExitGames13LoadBalancing13MutablePlayer7setNameERKNS_6Common7JStringE
+0xc471cc ldrb r3, [r5, #4]
+0xc471ce add.w r0, r4, #0x120
+0xc471d2 add.w r1, r5, #8
+0xc471d6 strb.w r3, [r4, #0x11c]
+0xc471da blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc471de ldr.w r3, [r4, #0x134]
+0xc471e2 cbnz r3, #0xc471ee
+0xc471e4 ldr.w r2, [r4, #0x138]
+0xc471e8 ldr r3, [r5, #0x20]
+0xc471ea cmp r2, r3
+0xc471ec bhs #0xc4720a
+0xc471ee movs r3, #0
+0xc471f0 ldr.w r0, [r4, #0x140]
+0xc471f4 str.w r3, [r4, #0x134]
+0xc471f8 blx #0x45d614 _ZN9ExitGames6Common16MemoryManagement8Internal9Interface4freeEPv
+0xc471fc ldr r0, [r5, #0x20]
+0xc471fe str.w r0, [r4, #0x138]
+0xc47202 blx #0x45d5fc _ZN9ExitGames6Common16MemoryManagement8Internal9Interface6mallocEj
+0xc47206 str.w r0, [r4, #0x140]
+0xc4720a ldr r3, [r5, #0x1c]
+0xc4720c movs r2, #0
+0xc4720e str.w r3, [r4, #0x134]
+0xc47212 ldr r3, [r5, #0x24]
+0xc47214 str.w r3, [r4, #0x13c]
+0xc47218 ldr.w r3, [r4, #0x134]
+0xc4721c cmp r2, r3
+0xc4721e bhs #0xc47232
+0xc47220 ldr.w r3, [r4, #0x140]
+0xc47224 adds r1, r3, r2
+0xc47226 cbz r1, #0xc4722e
+0xc47228 ldr r1, [r5, #0x28]
+0xc4722a ldrb r1, [r1, r2]
+0xc4722c strb r1, [r3, r2]
+0xc4722e adds r2, #1
+0xc47230 b #0xc47218
+0xc47232 add.w r1, r5, #0x2c
+0xc47236 add.w r0, r4, #0x144
+0xc4723a blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc4723e add.w r0, r4, #0x154
+0xc47242 add.w r1, r5, #0x3c
+0xc47246 blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc4724a cmp r7, #1
+0xc4724c bne #0xc47258
+0xc4724e add.w r0, r4, #0x188
+0xc47252 mov r1, r8
+0xc47254 blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc47258 ldrb.w sb, [r4, #0x198]
+0xc4725c mov r0, r8
+0xc4725e movs r1, #0x3a
+0xc47260 movw r3, #0x13bf
+0xc47264 movw r2, #0x11b2
+0xc47268 cmp.w sb, #0
+0xc4726c ite ne
+0xc4726e movne sb, r2
+0xc47270 moveq sb, r3
+0xc47272 blx #0x46de20 _ZNK9ExitGames6Common7JString7indexOfEw
+0xc47276 add.w sl, r4, #4
+0xc4727a add r5, sp, #0x28
+0xc4727c add r6, sp, #0x18
+0xc4727e adds r0, #1
+0xc47280 bne #0xc472c6
+0xc47282 add.w fp, sp, #8
+0xc47286 ldr r1, [pc, #0x98]
+0xc47288 mov r0, fp
+0xc4728a add r1, pc
+0xc4728c blx #0x45d668 _ZN9ExitGames6Common7JStringC1EPKw
+0xc47290 cmp r7, #0
+0xc47292 ite eq
+0xc47294 moveq r3, #3
+0xc47296 movne r3, #0
+0xc47298 add r3, sb
+0xc4729a add.w sb, sp, #0x38
+0xc4729e mov r1, fp
+0xc472a0 mov r0, r5
+0xc472a2 str r3, [sb, #-0x34]!
+0xc472a6 blx #0x45d6c8 _ZN9ExitGames6Common7JStringC1ERKS1_
+0xc472aa mov r1, sb
+0xc472ac mov r0, r5
+0xc472ae blx #0x46dda8 _ZN9ExitGames6Common7JStringpLIiEERS1_RKT_
+0xc472b2 mov.w sb, #1
+0xc472b6 mov r1, r0
+0xc472b8 mov r0, r6
+0xc472ba blx #0x45d6c8 _ZN9ExitGames6Common7JStringC1ERKS1_
+0xc472be mov r0, r5
+0xc472c0 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc472c4 b #0xc472d2
+0xc472c6 mov r0, r6
+0xc472c8 movs r1, #0
+0xc472ca blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc472ce mov.w sb, #0
+0xc472d2 mov r1, r8
+0xc472d4 mov r0, r5
+0xc472d6 mov r2, r6
+0xc472d8 blx #0x46d958 _ZN9ExitGames6CommonplERKNS0_7JStringES3_
+0xc472dc mov r1, r5
+0xc472de add.w r2, r4, #0x60
+0xc472e2 mov r0, sl
+0xc472e4 blx #0x46de2c _ZN9ExitGames6Photon10PhotonPeer7connectERKNS_6Common7JStringES5_
+0xc472e8 mov r8, r0
+0xc472ea mov r0, r5
+0xc472ec blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc472f0 mov r0, r6
+0xc472f2 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc472f6 cmp.w sb, #0
+0xc472fa beq #0xc47302
+0xc472fc add r0, sp, #8
+0xc472fe blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc47302 cmp.w r8, #0
+0xc47306 beq #0xc47318
+0xc47308 cmp r7, #0
+0xc4730a ite ne
+0xc4730c movne r7, #5
+0xc4730e moveq r7, #2
+0xc47310 movs r0, #1
+0xc47312 str.w r7, [r4, #0x114]
+0xc47316 b #0xc4731a
+0xc47318 mov r0, r8
+0xc4731a add sp, #0x3c
+0xc4731c pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}
+0xc47320 asrs r6, r6, #6
+0xc47322 lsls r0, r4, #1
+
+UNWIND INTERVAL 0xc47378..0xc47384 contains 0xc4737a; may include literal data
+0xc47378 adds r0, #4
+0xc4737a b.w #0xc65368
+0xc4737e adds r0, #4
+0xc47380 b.w #0xc65378
+
+UNWIND INTERVAL 0xc47396..0xc473c0 contains 0xc47398; may include literal data
+0xc47396 adds r0, #4
+0xc47398 b.w #0xc65398
+0xc4739c adds r0, #4
+0xc4739e b.w #0xc653a8
+0xc473a2 adds r0, #4
+0xc473a4 b.w #0xc653b8
+0xc473a8 adds r0, #4
+0xc473aa b.w #0xc653c8
+0xc473ae adds r0, #4
+0xc473b0 b.w #0xc653d8
+0xc473b4 adds r0, #4
+0xc473b6 b.w #0xc653e8
+0xc473ba adds r0, #4
+0xc473bc b.w #0xc653f8
+
+UNWIND INTERVAL 0xc474c8..0xc476c8 contains 0xc47528; may include literal data
+0xc474c8 push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0xc474cc sub sp, #0x144
+0xc474ce mov r4, r0
+0xc474d0 mov fp, r1
+0xc474d2 str r3, [sp, #0x1c]
+0xc474d4 adds r3, r0, #4
+0xc474d6 adds r0, #0x40
+0xc474d8 str r3, [sp, #0x20]
+0xc474da str r2, [sp, #0x18]
+0xc474dc blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc474e0 add r6, sp, #0x7c
+0xc474e2 add.w sb, sp, #0x3c
+0xc474e6 add.w sl, sp, #0x2c
+0xc474ea add r5, sp, #0xdc
+0xc474ec add r7, sp, #0x50
+0xc474ee str r0, [sp, #0x24]
+0xc474f0 mov r0, r6
+0xc474f2 blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc474f6 movs r2, #0xa
+0xc474f8 movs r1, #0x28
+0xc474fa mov r0, sb
+0xc474fc blx #0x46dd24 _ZN9ExitGames6Common7JVectorINS0_7JStringEEC1Ejj
+0xc47500 movs r1, #0
+0xc47502 mov r0, sl
+0xc47504 blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc47508 movs r1, #1
+0xc4750a movs r3, #0
+0xc4750c mov r2, r1
+0xc4750e str r3, [sp, #0xc]
+0xc47510 mov r0, r5
+0xc47512 str r3, [sp, #0x10]
+0xc47514 str r3, [sp, #0x14]
+0xc47516 stm.w sp, {r6, sb, sl}
+0xc4751a blx #0x45d59c _ZN9ExitGames13LoadBalancing11RoomOptionsC1EbbhRKNS_6Common9HashtableERKNS2_7JVectorINS2_7JStringEEERKS7_hii
+0xc4751e mov r0, r4
+0xc47520 blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc47524 cbz r0, #0xc4753a
+0xc47526 mov r0, r4
+0xc47528 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc4752c blx #0x45d7ac _ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv
+0xc47530 mov r1, r0
+0xc47532 mov r0, r7
+0xc47534 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc47538 b #0xc47540
+0xc4753a mov r0, r7
+0xc4753c blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc47540 mov r0, r4
+0xc47542 add.w r8, sp, #0xa8
+0xc47546 blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc4754a ldr r3, [sp, #0x1c]
+0xc4754c ldr r1, [sp, #0x20]
+0xc4754e ldr r2, [sp, #0x24]
+0xc47550 str r7, [sp]
+0xc47552 cmp r0, #0
+0xc47554 it eq
+0xc47556 moveq r3, #0
+0xc47558 mov r0, r3
+0xc4755a movs r3, #0
+0xc4755c str r3, [sp, #4]
+0xc4755e ldr r3, [sp, #0x18]
+0xc47560 str r0, [sp, #0xc]
+0xc47562 mov r0, r8
+0xc47564 str r3, [sp, #8]
+0xc47566 mov r3, r5
+0xc47568 blx #0x46def8 _ZN9ExitGames13LoadBalancing4Peer24opJoinRoomImplementationERKNS_6Common7JStringERKNS0_11RoomOptionsERKNS2_9HashtableEbii
+0xc4756c mov r0, r7
+0xc4756e blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47572 mov r0, r5
+0xc47574 blx #0x45d5f0 _ZN9ExitGames13LoadBalancing11RoomOptionsD1Ev
+0xc47578 mov r0, sl
+0xc4757a blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc4757e mov r0, sb
+0xc47580 blx #0x46ddc0 _ZN9ExitGames6Common7JVectorINS0_7JStringEED1Ev
+0xc47584 mov r0, r6
+0xc47586 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc4758a mov r0, r4
+0xc4758c blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc47590 blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc47594 blx #0x46df04 _ZNK9ExitGames6Common7JString6lengthEv
+0xc47598 cmp r0, #0
+0xc4759a beq #0xc4762e
+0xc4759c mov r0, r8
+0xc4759e mov r1, r5
+0xc475a0 mov.w sl, #0xf9
+0xc475a4 strb.w sl, [sp, #0xdc]
+0xc475a8 bl #0xc4745e
+0xc475ac cbz r0, #0xc475dc
+0xc475ae mov r1, r5
+0xc475b0 mov r0, r8
+0xc475b2 strb.w sl, [sp, #0xdc]
+0xc475b6 bl #0xc4745e
+0xc475ba blx #0x46df10 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE14getDataAddressEv
+0xc475be movs r3, #0xff
+0xc475c0 strb.w r3, [sp, #0x7c]
+0xc475c4 mov r7, r0
+0xc475c6 mov r0, r4
+0xc475c8 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc475cc blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc475d0 mov r1, r6
+0xc475d2 mov r2, r0
+0xc475d4 mov r0, r7
+0xc475d6 bl #0x694268
+0xc475da b #0xc4762e
+0xc475dc mov r0, r6
+0xc475de blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc475e2 mov r0, r4
+0xc475e4 movs r3, #0xff
+0xc475e6 strb.w r3, [sp, #0xdc]
+0xc475ea blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc475ee blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc475f2 mov r1, r5
+0xc475f4 mov r2, r0
+0xc475f6 mov r0, r6
+0xc475f8 bl #0x694268
+0xc475fc mov r1, r6
+0xc475fe mov r0, r5
+0xc47600 strb.w sl, [sb]
+0xc47604 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc47608 mov r1, r5
+0xc4760a mov r0, r7
+0xc4760c blx #0x46df1c _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ES2_
+0xc47610 mov r1, sb
+0xc47612 mov r2, r7
+0xc47614 add.w r0, r8, #4
+0xc47618 blx #0x46df28 _ZN9ExitGames6Common9Hashtable3putIhNS0_6ObjectEEEvRKT_RKT0_
+0xc4761c mov r0, r7
+0xc4761e blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc47622 mov r0, r5
+0xc47624 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47628 mov r0, r6
+0xc4762a blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc4762e mov r0, fp
+0xc47630 blx #0x46df04 _ZNK9ExitGames6Common7JString6lengthEv
+0xc47634 cbnz r0, #0xc4763a
+0xc47636 movs r7, #0
+0xc47638 b #0xc476b8
+0xc4763a ldr r3, [r4]
+0xc4763c movs r1, #0xe2
+0xc4763e mov r2, r8
+0xc47640 mov.w sl, #0
+0xc47644 mov r0, r5
+0xc47646 ldr r7, [r3, #0x28]
+0xc47648 blx #0x46dce8 _ZN9ExitGames6Photon16OperationRequestC1EhRKNS_6Common10DictionaryIhNS2_6ObjectEEE
+0xc4764c str.w sl, [sp]
+0xc47650 mov r0, r4
+0xc47652 mov r1, r5
+0xc47654 movs r2, #1
+0xc47656 mov r3, sl
+0xc47658 blx r7
+0xc4765a mov r7, r0
+0xc4765c mov r0, r5
+0xc4765e blx #0x46dcf4 _ZN9ExitGames6Photon16OperationRequestD1Ev
+0xc47662 cmp r7, #0
+0xc47664 beq #0xc47636
+0xc47666 mov r0, r5
+0xc47668 ldr.w sb, [r4, #0x88]
+0xc4766c blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc47670 movs r1, #0x28
+0xc47672 movs r2, #0xa
+0xc47674 mov r0, r6
+0xc47676 blx #0x46dd24 _ZN9ExitGames6Common7JVectorINS0_7JStringEEC1Ejj
+0xc4767a mov r3, r6
+0xc4767c mov r1, fp
+0xc4767e mov r2, r5
+0xc47680 str.w sl, [sp]
+0xc47684 mov r0, r4
+0xc47686 str.w sl, [sp, #4]
+0xc4768a blx #0x46ddb4 _ZN9ExitGames13LoadBalancing6Client17createMutableRoomERKNS_6Common7JStringERKNS2_9HashtableERKNS2_7JVectorIS3_EEii
+0xc4768e str.w r0, [r4, #0x88]
+0xc47692 mov r0, r6
+0xc47694 blx #0x46ddc0 _ZN9ExitGames6Common7JVectorINS0_7JStringEED1Ev
+0xc47698 mov r0, r5
+0xc4769a blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc4769e mov r0, r4
+0xc476a0 mov r1, sb
+0xc476a2 blx #0x46ddd8 _ZNK9ExitGames13LoadBalancing6Client18destroyMutableRoomEPKNS0_11MutableRoomE
+0xc476a6 ldr r3, [sp, #0x18]
+0xc476a8 str.w r3, [r4, #0x80]
+0xc476ac ldr r3, [sp, #0x1c]
+0xc476ae str.w r3, [r4, #0x84]
+0xc476b2 movs r3, #0xfd
+0xc476b4 strb.w r3, [r4, #0x7c]
+0xc476b8 mov r0, r8
+0xc476ba blx #0x46da0c _ZN9ExitGames6Common10DictionaryIhNS0_6ObjectEED1Ev
+0xc476be mov r0, r7
+0xc476c0 add sp, #0x144
+0xc476c2 pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}
+0xc476c6 movs r0, r0
+
+UNWIND INTERVAL 0xc478b0..0xc47b80 contains 0xc4793c; may include literal data
+0xc478b0 push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0xc478b4 sub sp, #0x134
+0xc478b6 mov r5, r0
+0xc478b8 mov r6, r2
+0xc478ba str r3, [sp, #0x24]
+0xc478bc adds r3, r0, #4
+0xc478be adds r0, #0x40
+0xc478c0 str r3, [sp, #0x18]
+0xc478c2 str r1, [sp, #0x20]
+0xc478c4 blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc478c8 add r4, sp, #0xcc
+0xc478ca mov r1, r6
+0xc478cc add r7, sp, #0x6c
+0xc478ce str r0, [sp, #0x1c]
+0xc478d0 mov r0, r4
+0xc478d2 blx #0x46df64 _ZN9ExitGames13LoadBalancing11RoomOptionsC1ERKS1_
+0xc478d6 mov r0, r5
+0xc478d8 blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc478dc cbz r0, #0xc478ee
+0xc478de mov r0, r6
+0xc478e0 blx #0x46df70 _ZNK9ExitGames13LoadBalancing11RoomOptions23getCustomRoomPropertiesEv
+0xc478e4 mov r1, r0
+0xc478e6 mov r0, r7
+0xc478e8 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc478ec b #0xc478f4
+0xc478ee mov r0, r7
+0xc478f0 blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc478f4 mov r1, r7
+0xc478f6 mov r0, r4
+0xc478f8 blx #0x45d95c _ZN9ExitGames13LoadBalancing11RoomOptions23setCustomRoomPropertiesERKNS_6Common9HashtableE
+0xc478fc add.w sl, sp, #0x2c
+0xc47900 mov r8, r0
+0xc47902 mov r0, r5
+0xc47904 blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc47908 cbz r0, #0xc4791a
+0xc4790a mov r0, r6
+0xc4790c blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47910 mov r1, r0
+0xc47912 mov r0, sl
+0xc47914 blx #0x46df88 _ZN9ExitGames6Common7JVectorINS0_7JStringEEC1ERKS3_
+0xc47918 b #0xc47924
+0xc4791a mov r0, sl
+0xc4791c movs r1, #0x28
+0xc4791e movs r2, #0xa
+0xc47920 blx #0x46dd24 _ZN9ExitGames6Common7JVectorINS0_7JStringEEC1Ejj
+0xc47924 mov r0, r8
+0xc47926 mov r1, sl
+0xc47928 blx #0x46df94 _ZN9ExitGames13LoadBalancing11RoomOptions21setPropsListedInLobbyERKNS_6Common7JVectorINS2_7JStringEEE
+0xc4792c add.w r8, sp, #0x40
+0xc47930 mov fp, r0
+0xc47932 mov r0, r5
+0xc47934 blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc47938 cbz r0, #0xc4794e
+0xc4793a mov r0, r5
+0xc4793c blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc47940 blx #0x45d7ac _ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv
+0xc47944 mov r1, r0
+0xc47946 mov r0, r8
+0xc47948 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc4794c b #0xc47954
+0xc4794e mov r0, r8
+0xc47950 blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc47954 mov r0, r5
+0xc47956 add.w sb, sp, #0x98
+0xc4795a blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc4795e ldr r3, [sp, #0x24]
+0xc47960 ldr r1, [sp, #0x18]
+0xc47962 ldr r2, [sp, #0x1c]
+0xc47964 str.w r8, [sp]
+0xc47968 cmp r0, #0
+0xc4796a it eq
+0xc4796c moveq r3, #0
+0xc4796e mov r0, r3
+0xc47970 movs r3, #1
+0xc47972 str r0, [sp, #0xc]
+0xc47974 mov r0, sb
+0xc47976 str r3, [sp, #4]
+0xc47978 movs r3, #0
+0xc4797a str r3, [sp, #8]
+0xc4797c mov r3, fp
+0xc4797e blx #0x46def8 _ZN9ExitGames13LoadBalancing4Peer24opJoinRoomImplementationERKNS_6Common7JStringERKNS0_11RoomOptionsERKNS2_9HashtableEbii
+0xc47982 mov r0, r8
+0xc47984 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47988 mov r0, sl
+0xc4798a blx #0x46ddc0 _ZN9ExitGames6Common7JVectorINS0_7JStringEED1Ev
+0xc4798e mov r0, r7
+0xc47990 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47994 mov r0, r4
+0xc47996 blx #0x45d5f0 _ZN9ExitGames13LoadBalancing11RoomOptionsD1Ev
+0xc4799a mov r0, r5
+0xc4799c blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc479a0 blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc479a4 blx #0x46df04 _ZNK9ExitGames6Common7JString6lengthEv
+0xc479a8 cmp r0, #0
+0xc479aa beq #0xc47a3e
+0xc479ac mov r0, sb
+0xc479ae mov r1, r4
+0xc479b0 mov.w fp, #0xf9
+0xc479b4 strb.w fp, [sp, #0xcc]
+0xc479b8 bl #0xc4745e
+0xc479bc cbz r0, #0xc479ec
+0xc479be mov r1, r4
+0xc479c0 mov r0, sb
+0xc479c2 strb.w fp, [sp, #0xcc]
+0xc479c6 bl #0xc4745e
+0xc479ca blx #0x46df10 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE14getDataAddressEv
+0xc479ce movs r3, #0xff
+0xc479d0 strb.w r3, [sp, #0x6c]
+0xc479d4 mov r8, r0
+0xc479d6 mov r0, r5
+0xc479d8 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc479dc blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc479e0 mov r1, r7
+0xc479e2 mov r2, r0
+0xc479e4 mov r0, r8
+0xc479e6 bl #0x694268
+0xc479ea b #0xc47a3e
+0xc479ec mov r0, r7
+0xc479ee blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc479f2 mov r0, r5
+0xc479f4 movs r2, #0xff
+0xc479f6 strb.w r2, [sp, #0xcc]
+0xc479fa blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc479fe blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc47a02 mov r1, r4
+0xc47a04 mov r2, r0
+0xc47a06 mov r0, r7
+0xc47a08 bl #0x694268
+0xc47a0c mov r1, r7
+0xc47a0e mov r0, r4
+0xc47a10 strb.w fp, [sl]
+0xc47a14 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc47a18 mov r1, r4
+0xc47a1a mov r0, r8
+0xc47a1c blx #0x46df1c _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ES2_
+0xc47a20 mov r1, sl
+0xc47a22 mov r2, r8
+0xc47a24 add.w r0, sb, #4
+0xc47a28 blx #0x46df28 _ZN9ExitGames6Common9Hashtable3putIhNS0_6ObjectEEEvRKT_RKT0_
+0xc47a2c mov r0, r8
+0xc47a2e blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc47a32 mov r0, r4
+0xc47a34 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47a38 mov r0, r7
+0xc47a3a blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47a3e ldr r0, [sp, #0x20]
+0xc47a40 blx #0x46df04 _ZNK9ExitGames6Common7JString6lengthEv
+0xc47a44 cbnz r0, #0xc47a4c
+0xc47a46 mov.w r8, #0
+0xc47a4a b #0xc47b72
+0xc47a4c ldr r3, [r5]
+0xc47a4e movs r1, #0xe2
+0xc47a50 mov r2, sb
+0xc47a52 mov.w sl, #0
+0xc47a56 mov r0, r4
+0xc47a58 ldr.w r8, [r3, #0x28]
+0xc47a5c blx #0x46dce8 _ZN9ExitGames6Photon16OperationRequestC1EhRKNS_6Common10DictionaryIhNS2_6ObjectEEE
+0xc47a60 str.w sl, [sp]
+0xc47a64 mov r0, r5
+0xc47a66 mov r1, r4
+0xc47a68 movs r2, #1
+0xc47a6a mov r3, sl
+0xc47a6c blx r8
+0xc47a6e mov r8, r0
+0xc47a70 mov r0, r4
+0xc47a72 blx #0x46dcf4 _ZN9ExitGames6Photon16OperationRequestD1Ev
+0xc47a76 cmp.w r8, #0
+0xc47a7a beq #0xc47a46
+0xc47a7c mov r0, r6
+0xc47a7e blx #0x46df70 _ZNK9ExitGames13LoadBalancing11RoomOptions23getCustomRoomPropertiesEv
+0xc47a82 mov r1, r0
+0xc47a84 mov r0, r4
+0xc47a86 blx #0x46dfa0 _ZN9ExitGames13LoadBalancing8Internal5Utils23stripToCustomPropertiesERKNS_6Common9HashtableE
+0xc47a8a mov r0, r6
+0xc47a8c blx #0x46dfac _ZNK9ExitGames13LoadBalancing11RoomOptions9getIsOpenEv
+0xc47a90 mov r2, r7
+0xc47a92 movs r1, #0xfd
+0xc47a94 strb.w r0, [sp, #0x6c]
+0xc47a98 mov r0, r4
+0xc47a9a bl #0xc47734
+0xc47a9e mov r0, r6
+0xc47aa0 blx #0x46dfb8 _ZNK9ExitGames13LoadBalancing11RoomOptions12getIsVisibleEv
+0xc47aa4 mov r2, r7
+0xc47aa6 movs r1, #0xfe
+0xc47aa8 strb.w r0, [sp, #0x6c]
+0xc47aac mov r0, r4
+0xc47aae bl #0xc47734
+0xc47ab2 mov r0, r6
+0xc47ab4 blx #0x46dfc4 _ZNK9ExitGames13LoadBalancing11RoomOptions13getMaxPlayersEv
+0xc47ab8 mov r1, r7
+0xc47aba strb.w r0, [sp, #0x6c]
+0xc47abe mov r0, r4
+0xc47ac0 bl #0xc4784c
+0xc47ac4 mov r0, r6
+0xc47ac6 blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47aca ldr r0, [r0, #4]
+0xc47acc blx #0x46dfd0 _ZN9ExitGames6Common16MemoryManagement13allocateArrayINS0_7JStringEEEPT_j
+0xc47ad0 mov r7, r0
+0xc47ad2 mov r0, r6
+0xc47ad4 blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47ad8 ldr r3, [r0, #4]
+0xc47ada cmp sl, r3
+0xc47adc bhs #0xc47b0e
+0xc47ade lsl.w r3, sl, #4
+0xc47ae2 mov r0, r6
+0xc47ae4 str r3, [sp, #0x18]
+0xc47ae6 add r3, r7
+0xc47ae8 str r3, [sp, #0x1c]
+0xc47aea blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47aee ldr r3, [r0, #4]
+0xc47af0 cmp sl, r3
+0xc47af2 blo #0xc47afc
+0xc47af4 str r0, [sp, #0x14]
+0xc47af6 bl #0xc45c5c
+0xc47afa ldr r0, [sp, #0x14]
+0xc47afc ldr r1, [r0, #0x10]
+0xc47afe add.w sl, sl, #1
+0xc47b02 ldr r3, [sp, #0x18]
+0xc47b04 ldr r0, [sp, #0x1c]
+0xc47b06 add r1, r3
+0xc47b08 blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc47b0c b #0xc47ad2
+0xc47b0e mov r0, r6
+0xc47b10 blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47b14 mov r1, r7
+0xc47b16 ldrsh.w r2, [r0, #4]
+0xc47b1a mov r0, r4
+0xc47b1c bl #0xc477ec
+0xc47b20 mov r0, r7
+0xc47b22 blx #0x46dfdc _ZN9ExitGames6Common16MemoryManagement15deallocateArrayINS0_7JStringEEEvPKT_
+0xc47b26 mov r0, r6
+0xc47b28 ldr.w r7, [r5, #0x88]
+0xc47b2c blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47b30 mov sl, r0
+0xc47b32 mov r0, r6
+0xc47b34 blx #0x46dfe8 _ZNK9ExitGames13LoadBalancing11RoomOptions12getPlayerTtlEv
+0xc47b38 mov r3, r0
+0xc47b3a mov r0, r6
+0xc47b3c str r3, [sp, #0x14]
+0xc47b3e blx #0x46dff4 _ZNK9ExitGames13LoadBalancing11RoomOptions15getEmptyRoomTtlEv
+0xc47b42 ldr r3, [sp, #0x14]
+0xc47b44 mov r2, r4
+0xc47b46 ldr r1, [sp, #0x20]
+0xc47b48 str r3, [sp]
+0xc47b4a mov r3, sl
+0xc47b4c str r0, [sp, #4]
+0xc47b4e mov r0, r5
+0xc47b50 blx #0x46ddb4 _ZN9ExitGames13LoadBalancing6Client17createMutableRoomERKNS_6Common7JStringERKNS2_9HashtableERKNS2_7JVectorIS3_EEii
+0xc47b54 mov r1, r7
+0xc47b56 str.w r0, [r5, #0x88]
+0xc47b5a mov r0, r5
+0xc47b5c blx #0x46ddd8 _ZNK9ExitGames13LoadBalancing6Client18destroyMutableRoomEPKNS0_11MutableRoomE
+0xc47b60 ldr r3, [sp, #0x24]
+0xc47b62 mov r0, r4
+0xc47b64 str.w r3, [r5, #0x84]
+0xc47b68 movs r3, #0xfe
+0xc47b6a strb.w r3, [r5, #0x7c]
+0xc47b6e blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47b72 mov r0, sb
+0xc47b74 blx #0x46da0c _ZN9ExitGames6Common10DictionaryIhNS0_6ObjectEED1Ev
+0xc47b78 mov r0, r8
+0xc47b7a add sp, #0x134
+0xc47b7c pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}
+
+UNWIND INTERVAL 0xc47bec..0xc47e88 contains 0xc47c78; may include literal data
+0xc47bec push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0xc47bf0 sub sp, #0x124
+0xc47bf2 mov r5, r0
+0xc47bf4 add.w fp, r0, #4
+0xc47bf8 adds r0, #0x40
+0xc47bfa mov r6, r2
+0xc47bfc str r1, [sp, #0x14]
+0xc47bfe blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc47c02 add r4, sp, #0xbc
+0xc47c04 mov r1, r6
+0xc47c06 add.w sb, sp, #0x5c
+0xc47c0a str r0, [sp, #0xc]
+0xc47c0c mov r0, r4
+0xc47c0e blx #0x46df64 _ZN9ExitGames13LoadBalancing11RoomOptionsC1ERKS1_
+0xc47c12 mov r0, r5
+0xc47c14 blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc47c18 cbz r0, #0xc47c2a
+0xc47c1a mov r0, r6
+0xc47c1c blx #0x46df70 _ZNK9ExitGames13LoadBalancing11RoomOptions23getCustomRoomPropertiesEv
+0xc47c20 mov r1, r0
+0xc47c22 mov r0, sb
+0xc47c24 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc47c28 b #0xc47c30
+0xc47c2a mov r0, sb
+0xc47c2c blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc47c30 mov r1, sb
+0xc47c32 mov r0, r4
+0xc47c34 blx #0x45d95c _ZN9ExitGames13LoadBalancing11RoomOptions23setCustomRoomPropertiesERKNS_6Common9HashtableE
+0xc47c38 add.w sl, sp, #0x1c
+0xc47c3c mov r7, r0
+0xc47c3e mov r0, r5
+0xc47c40 blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc47c44 cbz r0, #0xc47c56
+0xc47c46 mov r0, r6
+0xc47c48 blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47c4c mov r1, r0
+0xc47c4e mov r0, sl
+0xc47c50 blx #0x46df88 _ZN9ExitGames6Common7JVectorINS0_7JStringEEC1ERKS3_
+0xc47c54 b #0xc47c60
+0xc47c56 mov r0, sl
+0xc47c58 movs r1, #0x28
+0xc47c5a movs r2, #0xa
+0xc47c5c blx #0x46dd24 _ZN9ExitGames6Common7JVectorINS0_7JStringEEC1Ejj
+0xc47c60 mov r1, sl
+0xc47c62 mov r0, r7
+0xc47c64 blx #0x46df94 _ZN9ExitGames13LoadBalancing11RoomOptions21setPropsListedInLobbyERKNS_6Common7JVectorINS2_7JStringEEE
+0xc47c68 add.w r8, sp, #0x30
+0xc47c6c str r0, [sp, #0x10]
+0xc47c6e mov r0, r5
+0xc47c70 blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc47c74 cbz r0, #0xc47c8a
+0xc47c76 mov r0, r5
+0xc47c78 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc47c7c blx #0x45d7ac _ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv
+0xc47c80 mov r1, r0
+0xc47c82 mov r0, r8
+0xc47c84 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc47c88 b #0xc47c90
+0xc47c8a mov r0, r8
+0xc47c8c blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc47c90 add r7, sp, #0x88
+0xc47c92 mov r1, fp
+0xc47c94 ldr r2, [sp, #0xc]
+0xc47c96 ldr r3, [sp, #0x10]
+0xc47c98 mov r0, r7
+0xc47c9a str.w r8, [sp]
+0xc47c9e blx #0x46e000 _ZN9ExitGames13LoadBalancing4Peer26opCreateRoomImplementationERKNS_6Common7JStringERKNS0_11RoomOptionsERKNS2_9HashtableE
+0xc47ca2 mov r0, r8
+0xc47ca4 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47ca8 mov r0, sl
+0xc47caa blx #0x46ddc0 _ZN9ExitGames6Common7JVectorINS0_7JStringEED1Ev
+0xc47cae mov r0, sb
+0xc47cb0 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47cb4 mov r0, r4
+0xc47cb6 blx #0x45d5f0 _ZN9ExitGames13LoadBalancing11RoomOptionsD1Ev
+0xc47cba mov r0, r5
+0xc47cbc blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc47cc0 blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc47cc4 blx #0x46df04 _ZNK9ExitGames6Common7JString6lengthEv
+0xc47cc8 cmp r0, #0
+0xc47cca beq #0xc47d5c
+0xc47ccc mov r0, r7
+0xc47cce mov r1, r4
+0xc47cd0 mov.w fp, #0xf9
+0xc47cd4 strb.w fp, [sp, #0xbc]
+0xc47cd8 bl #0xc4745e
+0xc47cdc cbz r0, #0xc47d0c
+0xc47cde mov r1, r4
+0xc47ce0 mov r0, r7
+0xc47ce2 strb.w fp, [sp, #0xbc]
+0xc47ce6 bl #0xc4745e
+0xc47cea blx #0x46df10 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE14getDataAddressEv
+0xc47cee movs r3, #0xff
+0xc47cf0 strb.w r3, [sp, #0x5c]
+0xc47cf4 mov r8, r0
+0xc47cf6 mov r0, r5
+0xc47cf8 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc47cfc blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc47d00 mov r1, sb
+0xc47d02 mov r2, r0
+0xc47d04 mov r0, r8
+0xc47d06 bl #0x694268
+0xc47d0a b #0xc47d5c
+0xc47d0c mov r0, sb
+0xc47d0e blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc47d12 mov r0, r5
+0xc47d14 movs r3, #0xff
+0xc47d16 strb.w r3, [sp, #0xbc]
+0xc47d1a blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc47d1e blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc47d22 mov r1, r4
+0xc47d24 mov r2, r0
+0xc47d26 mov r0, sb
+0xc47d28 bl #0x694268
+0xc47d2c mov r1, sb
+0xc47d2e mov r0, r4
+0xc47d30 strb.w fp, [sl]
+0xc47d34 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc47d38 mov r1, r4
+0xc47d3a mov r0, r8
+0xc47d3c blx #0x46df1c _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ES2_
+0xc47d40 mov r1, sl
+0xc47d42 mov r2, r8
+0xc47d44 adds r0, r7, #4
+0xc47d46 blx #0x46df28 _ZN9ExitGames6Common9Hashtable3putIhNS0_6ObjectEEEvRKT_RKT0_
+0xc47d4a mov r0, r8
+0xc47d4c blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc47d50 mov r0, r4
+0xc47d52 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47d56 mov r0, sb
+0xc47d58 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47d5c ldr r3, [r5]
+0xc47d5e movs r1, #0xe3
+0xc47d60 mov r2, r7
+0xc47d62 mov.w r8, #0
+0xc47d66 mov r0, r4
+0xc47d68 ldr.w sl, [r3, #0x28]
+0xc47d6c blx #0x46dce8 _ZN9ExitGames6Photon16OperationRequestC1EhRKNS_6Common10DictionaryIhNS2_6ObjectEEE
+0xc47d70 str.w r8, [sp]
+0xc47d74 mov r0, r5
+0xc47d76 mov r1, r4
+0xc47d78 movs r2, #1
+0xc47d7a mov r3, r8
+0xc47d7c blx sl
+0xc47d7e mov sl, r0
+0xc47d80 mov r0, r4
+0xc47d82 blx #0x46dcf4 _ZN9ExitGames6Photon16OperationRequestD1Ev
+0xc47d86 cmp.w sl, #0
+0xc47d8a beq #0xc47e78
+0xc47d8c mov r0, r6
+0xc47d8e blx #0x46df70 _ZNK9ExitGames13LoadBalancing11RoomOptions23getCustomRoomPropertiesEv
+0xc47d92 mov r1, r0
+0xc47d94 mov r0, r4
+0xc47d96 blx #0x46dfa0 _ZN9ExitGames13LoadBalancing8Internal5Utils23stripToCustomPropertiesERKNS_6Common9HashtableE
+0xc47d9a mov r0, r6
+0xc47d9c blx #0x46dfac _ZNK9ExitGames13LoadBalancing11RoomOptions9getIsOpenEv
+0xc47da0 mov r2, sb
+0xc47da2 movs r1, #0xfd
+0xc47da4 strb.w r0, [sp, #0x5c]
+0xc47da8 mov r0, r4
+0xc47daa bl #0xc47734
+0xc47dae mov r0, r6
+0xc47db0 blx #0x46dfb8 _ZNK9ExitGames13LoadBalancing11RoomOptions12getIsVisibleEv
+0xc47db4 mov r2, sb
+0xc47db6 movs r1, #0xfe
+0xc47db8 strb.w r0, [sp, #0x5c]
+0xc47dbc mov r0, r4
+0xc47dbe bl #0xc47734
+0xc47dc2 mov r0, r6
+0xc47dc4 blx #0x46dfc4 _ZNK9ExitGames13LoadBalancing11RoomOptions13getMaxPlayersEv
+0xc47dc8 mov r1, sb
+0xc47dca strb.w r0, [sp, #0x5c]
+0xc47dce mov r0, r4
+0xc47dd0 bl #0xc4784c
+0xc47dd4 mov r0, r6
+0xc47dd6 blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47dda ldr r0, [r0, #4]
+0xc47ddc blx #0x46dfd0 _ZN9ExitGames6Common16MemoryManagement13allocateArrayINS0_7JStringEEEPT_j
+0xc47de0 mov sb, r0
+0xc47de2 mov r0, r6
+0xc47de4 blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47de8 ldr r3, [r0, #4]
+0xc47dea cmp r8, r3
+0xc47dec bhs #0xc47e1c
+0xc47dee lsl.w fp, r8, #4
+0xc47df2 mov r0, r6
+0xc47df4 add.w r3, sb, fp
+0xc47df8 str r3, [sp, #0xc]
+0xc47dfa blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47dfe ldr r3, [r0, #4]
+0xc47e00 cmp r8, r3
+0xc47e02 blo #0xc47e0c
+0xc47e04 str r0, [sp, #8]
+0xc47e06 bl #0xc45c5c
+0xc47e0a ldr r0, [sp, #8]
+0xc47e0c ldr r1, [r0, #0x10]
+0xc47e0e add.w r8, r8, #1
+0xc47e12 ldr r0, [sp, #0xc]
+0xc47e14 add r1, fp
+0xc47e16 blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc47e1a b #0xc47de2
+0xc47e1c mov r0, r6
+0xc47e1e blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47e22 mov r1, sb
+0xc47e24 ldrsh.w r2, [r0, #4]
+0xc47e28 mov r0, r4
+0xc47e2a bl #0xc477ec
+0xc47e2e mov r0, sb
+0xc47e30 blx #0x46dfdc _ZN9ExitGames6Common16MemoryManagement15deallocateArrayINS0_7JStringEEEvPKT_
+0xc47e34 mov r0, r6
+0xc47e36 ldr.w r8, [r5, #0x88]
+0xc47e3a blx #0x46df7c _ZNK9ExitGames13LoadBalancing11RoomOptions21getPropsListedInLobbyEv
+0xc47e3e mov sb, r0
+0xc47e40 mov r0, r6
+0xc47e42 blx #0x46dfe8 _ZNK9ExitGames13LoadBalancing11RoomOptions12getPlayerTtlEv
+0xc47e46 mov fp, r0
+0xc47e48 mov r0, r6
+0xc47e4a blx #0x46dff4 _ZNK9ExitGames13LoadBalancing11RoomOptions15getEmptyRoomTtlEv
+0xc47e4e mov r3, sb
+0xc47e50 ldr r1, [sp, #0x14]
+0xc47e52 mov r2, r4
+0xc47e54 str.w fp, [sp]
+0xc47e58 str r0, [sp, #4]
+0xc47e5a mov r0, r5
+0xc47e5c blx #0x46ddb4 _ZN9ExitGames13LoadBalancing6Client17createMutableRoomERKNS_6Common7JStringERKNS2_9HashtableERKNS2_7JVectorIS3_EEii
+0xc47e60 mov r1, r8
+0xc47e62 str.w r0, [r5, #0x88]
+0xc47e66 mov r0, r5
+0xc47e68 blx #0x46ddd8 _ZNK9ExitGames13LoadBalancing6Client18destroyMutableRoomEPKNS0_11MutableRoomE
+0xc47e6c movs r3, #0xff
+0xc47e6e mov r0, r4
+0xc47e70 strb.w r3, [r5, #0x7c]
+0xc47e74 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc47e78 mov r0, r7
+0xc47e7a blx #0x46da0c _ZN9ExitGames6Common10DictionaryIhNS0_6ObjectEED1Ev
+0xc47e7e mov r0, sl
+0xc47e80 add sp, #0x124
+0xc47e82 pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}
+0xc47e86 movs r0, r0
+
+UNWIND INTERVAL 0xc48688..0xc49050 contains 0xc48c8e; may include literal data
+0xc48688 ldr.w r3, [pc, #0x9a0]
+0xc4868c push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0xc48690 add r3, pc
+0xc48692 sub sp, #0x13c
+0xc48694 adds r3, #0xc5
+0xc48696 add r5, sp, #0xd8
+0xc48698 ldr.w r7, [pc, #0x994]
+0xc4869c mov r6, r1
+0xc4869e add.w sl, r0, #0x18
+0xc486a2 mov r1, r3
+0xc486a4 mov fp, r0
+0xc486a6 mov r0, r5
+0xc486a8 str r3, [sp, #0x1c]
+0xc486aa add r7, pc
+0xc486ac str r7, [sp, #0x20]
+0xc486ae blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc486b2 mov r0, r5
+0xc486b4 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc486b8 add r4, sp, #0x108
+0xc486ba movs r2, #0
+0xc486bc mov r1, r6
+0xc486be mov r3, r2
+0xc486c0 ldr.w sb, [pc, #0x970]
+0xc486c4 mov.w r8, #1
+0xc486c8 add sb, pc
+0xc486ca mov r7, r0
+0xc486cc mov r0, r4
+0xc486ce blx #0x46e0e4 _ZNK9ExitGames6Photon9EventData8toStringEbb
+0xc486d2 mov r0, r4
+0xc486d4 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc486d8 movw r3, #0x45d
+0xc486dc str r3, [sp, #4]
+0xc486de mov r2, sb
+0xc486e0 ldr.w r3, [pc, #0x954]
+0xc486e4 movs r1, #3
+0xc486e6 str.w r8, [sp]
+0xc486ea add r3, pc
+0xc486ec str r3, [sp, #8]
+0xc486ee mov r3, r7
+0xc486f0 str r0, [sp, #0xc]
+0xc486f2 mov r0, sl
+0xc486f4 blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc486f8 mov r0, r4
+0xc486fa blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc486fe mov r0, r5
+0xc48700 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc48704 mov r0, r6
+0xc48706 blx #0x46e0f0 _ZNK9ExitGames6Photon9EventData7getCodeEv
+0xc4870a cmp r0, #0xe6
+0xc4870c mov r2, r0
+0xc4870e beq.w #0xc48832
+0xc48712 bhi #0xc487e6
+0xc48714 cmp r0, #0xe2
+0xc48716 beq.w #0xc48b74
+0xc4871a cmp r0, #0xe5
+0xc4871c beq.w #0xc48950
+0xc48720 cmp r0, #0xe0
+0xc48722 bne.w #0xc48fd2
+0xc48726 add r7, sp, #0x58
+0xc48728 mov r1, r6
+0xc4872a movs r2, #0xd5
+0xc4872c mov r0, r4
+0xc4872e blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48732 mov r1, r4
+0xc48734 mov r0, r7
+0xc48736 str r7, [sp, #0x14]
+0xc48738 add.w r8, sp, #0x80
+0xc4873c blx #0x46e108 _ZN9ExitGames6Common11ValueObjectIPNS0_7JStringEEC1ERKNS0_6ObjectE
+0xc48740 mov r0, r4
+0xc48742 add.w sb, sp, #0xa8
+0xc48746 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc4874a mov r1, r6
+0xc4874c movs r2, #0xd4
+0xc4874e mov r0, r4
+0xc48750 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48754 mov r1, r4
+0xc48756 mov r0, r8
+0xc48758 mov.w sl, #0
+0xc4875c blx #0x46e114 _ZN9ExitGames6Common11ValueObjectIPhEC1ERKNS0_6ObjectE
+0xc48760 mov r0, r4
+0xc48762 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48766 mov r1, r6
+0xc48768 movs r2, #0xe5
+0xc4876a mov r0, r4
+0xc4876c blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48770 mov r1, r4
+0xc48772 mov r0, sb
+0xc48774 blx #0x46e120 _ZN9ExitGames6Common11ValueObjectIPiEC1ERKNS0_6ObjectE
+0xc48778 mov r0, r4
+0xc4877a blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc4877e movs r2, #0xe4
+0xc48780 mov r1, r6
+0xc48782 mov r0, r4
+0xc48784 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48788 mov r1, r4
+0xc4878a mov r0, r5
+0xc4878c add r6, sp, #0x30
+0xc4878e blx #0x46e120 _ZN9ExitGames6Common11ValueObjectIPiEC1ERKNS0_6ObjectE
+0xc48792 mov r0, r4
+0xc48794 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48798 add r0, sp, #0x58
+0xc4879a blx #0x46e12c _ZNK9ExitGames6Common11ValueObjectIPNS0_7JStringEE14getDataAddressEv
+0xc4879e ldr r0, [r0]
+0xc487a0 str r0, [sp, #0x1c]
+0xc487a2 mov r0, r8
+0xc487a4 blx #0x46e138 _ZNK9ExitGames6Common11ValueObjectIPhE14getDataAddressEv
+0xc487a8 ldr r0, [r0]
+0xc487aa str r0, [sp, #0x24]
+0xc487ac mov r0, sb
+0xc487ae blx #0x46e144 _ZNK9ExitGames6Common11ValueObjectIPiE14getDataAddressEv
+0xc487b2 ldr r0, [r0]
+0xc487b4 str r0, [sp, #0x28]
+0xc487b6 mov r0, r5
+0xc487b8 blx #0x46e144 _ZNK9ExitGames6Common11ValueObjectIPiE14getDataAddressEv
+0xc487bc ldr r7, [sp, #0x20]
+0xc487be ldr.w r3, [pc, #0x87c]
+0xc487c2 ldr r0, [r0]
+0xc487c4 str r0, [sp, #0x2c]
+0xc487c6 mov.w r0, #0x500
+0xc487ca ldr r3, [r7, r3]
+0xc487cc str.w sl, [r6, #4]
+0xc487d0 adds r3, #8
+0xc487d2 str r3, [r6]
+0xc487d4 movs r3, #0x28
+0xc487d6 str r3, [r6, #8]
+0xc487d8 blx #0x45d5fc _ZN9ExitGames6Common16MemoryManagement8Internal9Interface6mallocEj
+0xc487dc movs r3, #0xa
+0xc487de str r6, [sp, #0x20]
+0xc487e0 str r3, [sp, #0x3c]
+0xc487e2 str r0, [sp, #0x40]
+0xc487e4 b #0xc48bf8
+0xc487e6 cmp r0, #0xfd
+0xc487e8 beq.w #0xc48ef4
+0xc487ec bhi #0xc48824
+0xc487ee cmp r0, #0xfa
+0xc487f0 bne.w #0xc48fd2
+0xc487f4 ldr.w r7, [fp, #0x14]
+0xc487f8 movs r2, #0xcd
+0xc487fa mov r0, r5
+0xc487fc mov r1, r6
+0xc487fe ldr r3, [r7]
+0xc48800 ldr.w r8, [r3, #0x6c]
+0xc48804 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48808 mov r1, r5
+0xc4880a mov r0, r4
+0xc4880c blx #0x46e09c _ZN9ExitGames6Common11ValueObjectIiEC1ERKNS0_6ObjectE
+0xc48810 mov r0, r4
+0xc48812 bl #0x696a98
+0xc48816 mov r1, r0
+0xc48818 mov r0, r7
+0xc4881a blx r8
+0xc4881c mov r0, r4
+0xc4881e blx #0x46e0d8 _ZN9ExitGames6Common11ValueObjectIiED1Ev
+0xc48822 b #0xc48fca
+0xc48824 cmp r0, #0xfe
+0xc48826 beq.w #0xc48df0
+0xc4882a cmp r0, #0xff
+0xc4882c beq.w #0xc48c66
+0xc48830 b #0xc48fd2
+0xc48832 add.w sb, fp, #0x8c
+0xc48836 movs r7, #0
+0xc48838 ldr.w r3, [fp, #0x90]
+0xc4883c cmp r7, r3
+0xc4883e bhs #0xc4885c
+0xc48840 ldr.w r3, [fp]
+0xc48844 mov r1, r7
+0xc48846 mov r0, sb
+0xc48848 adds r7, #1
+0xc4884a ldr.w r8, [r3, #0x90]
+0xc4884e blx #0x46ddf0 _ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEEixEj
+0xc48852 mov r3, r0
+0xc48854 mov r0, fp
+0xc48856 ldr r1, [r3]
+0xc48858 blx r8
+0xc4885a b #0xc48838
+0xc4885c add.w sb, fp, #0xa0
+0xc48860 add r7, sp, #0xa8
+0xc48862 mov.w sl, #0
+0xc48866 str.w sl, [fp, #0x90]
+0xc4886a mov r0, sb
+0xc4886c blx #0x46dd54 _ZN9ExitGames6Common7JVectorINS0_7JStringEE17removeAllElementsEv
+0xc48870 movs r2, #0xde
+0xc48872 mov r1, r6
+0xc48874 mov r0, r7
+0xc48876 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc4887a mov r1, r7
+0xc4887c mov r0, r4
+0xc4887e add r6, sp, #0x80
+0xc48880 blx #0x46e0b4 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ERKNS0_6ObjectE
+0xc48884 mov r1, r4
+0xc48886 mov r0, r5
+0xc48888 blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc4888c mov r0, r4
+0xc4888e blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc48892 mov r0, r7
+0xc48894 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48898 mov r0, r5
+0xc4889a blx #0x45d92c _ZNK9ExitGames6Common9Hashtable7getKeysEv
+0xc4889e mov r1, sl
+0xc488a0 mov r8, r0
+0xc488a2 mov r0, r6
+0xc488a4 blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc488a8 add.w r3, fp, #0x8c
+0xc488ac str r3, [sp, #0x20]
+0xc488ae add r3, sp, #0x58
+0xc488b0 str r3, [sp, #0x1c]
+0xc488b2 ldr.w r3, [r8, #4]
+0xc488b6 cmp sl, r3
+0xc488b8 bhs #0xc4893e
+0xc488ba mov r1, sl
+0xc488bc mov r0, r8
+0xc488be blx #0x46e090 _ZNK9ExitGames6Common7JVectorINS0_6ObjectEE12getElementAtEj
+0xc488c2 mov r1, r0
+0xc488c4 mov r0, r4
+0xc488c6 blx #0x46e150 _ZN9ExitGames6Common9KeyObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc488ca mov r0, r7
+0xc488cc mov r1, r4
+0xc488ce blx #0x46e15c _ZNK9ExitGames6Common9KeyObjectINS0_7JStringEE11getDataCopyEv
+0xc488d2 mov r1, r7
+0xc488d4 mov r0, r6
+0xc488d6 blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc488da mov r0, r7
+0xc488dc blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc488e0 mov r0, r4
+0xc488e2 blx #0x46daa8 _ZN9ExitGames6Common9KeyObjectINS0_7JStringEED1Ev
+0xc488e6 ldr.w r3, [fp]
+0xc488ea mov r1, sl
+0xc488ec mov r0, r8
+0xc488ee add.w sl, sl, #1
+0xc488f2 ldr.w r3, [r3, #0x8c]
+0xc488f6 str r3, [sp, #0x18]
+0xc488f8 blx #0x46e090 _ZNK9ExitGames6Common7JVectorINS0_6ObjectEE12getElementAtEj
+0xc488fc mov r1, r0
+0xc488fe mov r0, r5
+0xc48900 blx #0x46e168 _ZNK9ExitGames6Common9Hashtable8getValueINS0_6ObjectEEEPKS3_RKT_
+0xc48904 mov r1, r0
+0xc48906 mov r0, r7
+0xc48908 blx #0x46e174 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1EPKNS0_6ObjectE
+0xc4890c mov r0, r4
+0xc4890e mov r1, r7
+0xc48910 blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc48914 mov r2, r4
+0xc48916 ldr r3, [sp, #0x18]
+0xc48918 mov r1, r6
+0xc4891a mov r0, fp
+0xc4891c blx r3
+0xc4891e add r1, sp, #0x58
+0xc48920 str r0, [sp, #0x58]
+0xc48922 ldr r0, [sp, #0x20]
+0xc48924 blx #0x46e180 _ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEE10addElementERKS4_
+0xc48928 mov r0, r4
+0xc4892a blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc4892e mov r0, r7
+0xc48930 blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc48934 mov r0, sb
+0xc48936 mov r1, r6
+0xc48938 blx #0x46e024 _ZN9ExitGames6Common7JVectorINS0_7JStringEE10addElementERKS2_
+0xc4893c b #0xc488b2
+0xc4893e ldr.w r0, [fp, #0x14]
+0xc48942 ldr r3, [r0]
+0xc48944 ldr r3, [r3, #0x58]
+0xc48946 blx r3
+0xc48948 mov r0, r6
+0xc4894a blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc4894e b #0xc48b6c
+0xc48950 add r7, sp, #0xa8
+0xc48952 movs r2, #0xde
+0xc48954 mov r1, r6
+0xc48956 add r6, sp, #0x80
+0xc48958 mov r0, r7
+0xc4895a mov.w sl, #0
+0xc4895e blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48962 mov r1, r7
+0xc48964 mov r0, r4
+0xc48966 blx #0x46e0b4 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ERKNS0_6ObjectE
+0xc4896a mov r1, r4
+0xc4896c mov r0, r5
+0xc4896e blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc48972 mov r0, r4
+0xc48974 blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc48978 mov r0, r7
+0xc4897a blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc4897e mov r0, r5
+0xc48980 blx #0x45d92c _ZNK9ExitGames6Common9Hashtable7getKeysEv
+0xc48984 add.w r1, fp, #0x8c
+0xc48988 str r1, [sp, #0x24]
+0xc4898a str r0, [sp, #0x1c]
+0xc4898c ldr r1, [sp, #0x1c]
+0xc4898e ldr r3, [r1, #4]
+0xc48990 cmp sl, r3
+0xc48992 bhs.w #0xc48b62
+0xc48996 mov r1, sl
+0xc48998 ldr r0, [sp, #0x1c]
+0xc4899a blx #0x46e090 _ZNK9ExitGames6Common7JVectorINS0_6ObjectEE12getElementAtEj
+0xc4899e mov.w r8, #0
+0xc489a2 mov r1, r0
+0xc489a4 mov r0, r5
+0xc489a6 blx #0x46e168 _ZNK9ExitGames6Common9Hashtable8getValueINS0_6ObjectEEEPKS3_RKT_
+0xc489aa mov r1, r0
+0xc489ac mov r0, r7
+0xc489ae blx #0x46e174 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1EPKNS0_6ObjectE
+0xc489b2 mov r1, r7
+0xc489b4 mov r0, r4
+0xc489b6 blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc489ba mov r0, r7
+0xc489bc blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc489c0 movs r1, #0xfb
+0xc489c2 mov r0, r4
+0xc489c4 bl #0xc4743c
+0xc489c8 mov sb, r0
+0xc489ca mov r0, r7
+0xc489cc blx #0x45d7e8 _ZN9ExitGames6Common6ObjectC2Ev
+0xc489d0 ldr r2, [sp, #0x20]
+0xc489d2 ldr.w r3, [pc, #0x66c]
+0xc489d6 mov r1, sb
+0xc489d8 mov r0, r7
+0xc489da ldr r3, [r2, r3]
+0xc489dc movs r2, #0x6f
+0xc489de adds r3, #8
+0xc489e0 str r3, [sp, #0xa8]
+0xc489e2 movs r3, #0
+0xc489e4 bl #0x694ba4
+0xc489e8 mov r0, r7
+0xc489ea blx #0x46e18c _ZNK9ExitGames6Common11ValueObjectIbE11getDataCopyEv
+0xc489ee mov sb, r0
+0xc489f0 mov r0, r7
+0xc489f2 blx #0x46df34 _ZN9ExitGames6Common11ValueObjectIbED1Ev
+0xc489f6 mov r1, sl
+0xc489f8 ldr r0, [sp, #0x1c]
+0xc489fa blx #0x46e090 _ZNK9ExitGames6Common7JVectorINS0_6ObjectEE12getElementAtEj
+0xc489fe mov r1, r0
+0xc48a00 mov r0, r7
+0xc48a02 blx #0x46e150 _ZN9ExitGames6Common9KeyObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc48a06 mov r0, r6
+0xc48a08 mov r1, r7
+0xc48a0a blx #0x46e15c _ZNK9ExitGames6Common9KeyObjectINS0_7JStringEE11getDataCopyEv
+0xc48a0e ldr.w r2, [fp, #0xa4]
+0xc48a12 cmp r8, r2
+0xc48a14 bhs #0xc48a2c
+0xc48a16 ldr.w r0, [fp, #0xb0]
+0xc48a1a mov r1, r6
+0xc48a1c add.w r0, r0, r8, lsl #4
+0xc48a20 blx #0x46e198 _ZNK9ExitGames6Common7JStringeqERKS1_
+0xc48a24 cbnz r0, #0xc48a30
+0xc48a26 add.w r8, r8, #1
+0xc48a2a b #0xc48a0e
+0xc48a2c mov.w r8, #-1
+0xc48a30 mov r0, r6
+0xc48a32 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc48a36 mov r0, r7
+0xc48a38 blx #0x46daa8 _ZN9ExitGames6Common9KeyObjectINS0_7JStringEED1Ev
+0xc48a3c cmp.w sb, #0
+0xc48a40 bne #0xc48aa4
+0xc48a42 cmp.w r8, #-1
+0xc48a46 bne #0xc48a92
+0xc48a48 mov r1, sl
+0xc48a4a ldr r0, [sp, #0x1c]
+0xc48a4c blx #0x46e090 _ZNK9ExitGames6Common7JVectorINS0_6ObjectEE12getElementAtEj
+0xc48a50 mov r1, r0
+0xc48a52 mov r0, r7
+0xc48a54 blx #0x46e150 _ZN9ExitGames6Common9KeyObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc48a58 mov r1, r7
+0xc48a5a mov r0, r6
+0xc48a5c blx #0x46e15c _ZNK9ExitGames6Common9KeyObjectINS0_7JStringEE11getDataCopyEv
+0xc48a60 mov r0, r7
+0xc48a62 blx #0x46daa8 _ZN9ExitGames6Common9KeyObjectINS0_7JStringEED1Ev
+0xc48a66 ldr.w r3, [fp]
+0xc48a6a mov r2, r4
+0xc48a6c mov r1, r6
+0xc48a6e mov r0, fp
+0xc48a70 ldr.w r3, [r3, #0x8c]
+0xc48a74 blx r3
+0xc48a76 mov r1, r7
+0xc48a78 str r0, [sp, #0xa8]
+0xc48a7a ldr r0, [sp, #0x24]
+0xc48a7c blx #0x46e180 _ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEE10addElementERKS4_
+0xc48a80 add.w r0, fp, #0xa0
+0xc48a84 mov r1, r6
+0xc48a86 blx #0x46e024 _ZN9ExitGames6Common7JVectorINS0_7JStringEE10addElementERKS2_
+0xc48a8a mov r0, r6
+0xc48a8c blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc48a90 b #0xc48b56
+0xc48a92 mov r1, r8
+0xc48a94 ldr r0, [sp, #0x24]
+0xc48a96 blx #0x46ddf0 _ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEEixEj
+0xc48a9a mov r1, r4
+0xc48a9c ldr r0, [r0]
+0xc48a9e blx #0x46e06c _ZN9ExitGames13LoadBalancing8Internal20RoomPropertiesCacher5cacheERNS0_4RoomERKNS_6Common9HashtableE
+0xc48aa2 b #0xc48b56
+0xc48aa4 cmp.w r8, #0
+0xc48aa8 blt #0xc48b56
+0xc48aaa ldr.w r2, [fp]
+0xc48aae mov r1, r8
+0xc48ab0 ldr r0, [sp, #0x24]
+0xc48ab2 ldr.w sb, [r2, #0x90]
+0xc48ab6 blx #0x46ddf0 _ZN9ExitGames6Common7JVectorIPNS_13LoadBalancing4RoomEEixEj
+0xc48aba mov r2, r0
+0xc48abc mov r0, fp
+0xc48abe ldr r1, [r2]
+0xc48ac0 blx sb
+0xc48ac2 ldr.w r2, [fp, #0x90]
+0xc48ac6 cmp r8, r2
+0xc48ac8 blo #0xc48ace
+0xc48aca bl #0xc45c08
+0xc48ace add.w sb, r8, #1
+0xc48ad2 lsl.w r2, r8, #2
+0xc48ad6 mov r1, sb
+0xc48ad8 ldr.w r0, [fp, #0x90]
+0xc48adc cmp r1, r0
+0xc48ade bhs #0xc48af2
+0xc48ae0 ldr.w r3, [fp, #0x9c]
+0xc48ae4 adds r1, #1
+0xc48ae6 adds r0, r3, r2
+0xc48ae8 itt ne
+0xc48aea ldrne r0, [r0, #4]
+0xc48aec strne r0, [r3, r2]
+0xc48aee adds r2, #4
+0xc48af0 b #0xc48ad8
+0xc48af2 ldr.w r2, [fp, #0xa4]
+0xc48af6 subs r0, #1
+0xc48af8 str.w r0, [fp, #0x90]
+0xc48afc cmp r8, r2
+0xc48afe blo #0xc48b04
+0xc48b00 bl #0xc45c5c
+0xc48b04 lsl.w r3, r8, #4
+0xc48b08 ldr.w r2, [fp, #0xa4]
+0xc48b0c ldr.w r0, [fp, #0xb0]
+0xc48b10 cmp sb, r2
+0xc48b12 bhs #0xc48b3c
+0xc48b14 ldr r2, [r0, r3]
+0xc48b16 add r0, r3
+0xc48b18 ldr r2, [r2]
+0xc48b1a str r3, [sp, #0x18]
+0xc48b1c blx r2
+0xc48b1e ldr r3, [sp, #0x18]
+0xc48b20 ldr.w r1, [fp, #0xb0]
+0xc48b24 adds r0, r1, r3
+0xc48b26 add.w r3, r3, #0x10
+0xc48b2a beq #0xc48b36
+0xc48b2c add r1, r3
+0xc48b2e str r3, [sp, #0x18]
+0xc48b30 blx #0x45d6c8 _ZN9ExitGames6Common7JStringC1ERKS1_
+0xc48b34 ldr r3, [sp, #0x18]
+0xc48b36 add.w sb, sb, #1
+0xc48b3a b #0xc48b08
+0xc48b3c add.w r3, r2, #0x10000000
+0xc48b40 subs r3, #1
+0xc48b42 lsls r3, r3, #4
+0xc48b44 ldr r2, [r0, r3]
+0xc48b46 add r0, r3
+0xc48b48 ldr r2, [r2]
+0xc48b4a blx r2
+0xc48b4c ldr.w r3, [fp, #0xa4]
+0xc48b50 subs r3, #1
+0xc48b52 str.w r3, [fp, #0xa4]
+0xc48b56 mov r0, r4
+0xc48b58 add.w sl, sl, #1
+0xc48b5c blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc48b60 b #0xc4898c
+0xc48b62 ldr.w r0, [fp, #0x14]
+0xc48b66 ldr r3, [r0]
+0xc48b68 ldr r3, [r3, #0x58]
+0xc48b6a blx r3
+0xc48b6c mov r0, r5
+0xc48b6e blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc48b72 b #0xc49024
+0xc48b74 movs r2, #0xe5
+0xc48b76 mov r0, r5
+0xc48b78 mov r1, r6
+0xc48b7a blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48b7e mov r1, r5
+0xc48b80 mov r0, r4
+0xc48b82 blx #0x46e09c _ZN9ExitGames6Common11ValueObjectIiEC1ERKNS0_6ObjectE
+0xc48b86 mov r0, r4
+0xc48b88 bl #0x696a98
+0xc48b8c str.w r0, [fp, #0x70]
+0xc48b90 mov r0, r4
+0xc48b92 blx #0x46e0d8 _ZN9ExitGames6Common11ValueObjectIiED1Ev
+0xc48b96 mov r0, r5
+0xc48b98 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48b9c movs r2, #0xe4
+0xc48b9e mov r0, r5
+0xc48ba0 mov r1, r6
+0xc48ba2 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48ba6 mov r1, r5
+0xc48ba8 mov r0, r4
+0xc48baa blx #0x46e09c _ZN9ExitGames6Common11ValueObjectIiEC1ERKNS0_6ObjectE
+0xc48bae mov r0, r4
+0xc48bb0 bl #0x696a98
+0xc48bb4 str.w r0, [fp, #0x74]
+0xc48bb8 mov r0, r4
+0xc48bba blx #0x46e0d8 _ZN9ExitGames6Common11ValueObjectIiED1Ev
+0xc48bbe mov r0, r5
+0xc48bc0 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48bc4 movs r2, #0xe3
+0xc48bc6 mov r0, r5
+0xc48bc8 mov r1, r6
+0xc48bca blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48bce mov r1, r5
+0xc48bd0 mov r0, r4
+0xc48bd2 blx #0x46e09c _ZN9ExitGames6Common11ValueObjectIiEC1ERKNS0_6ObjectE
+0xc48bd6 mov r0, r4
+0xc48bd8 bl #0x696a98
+0xc48bdc str.w r0, [fp, #0x78]
+0xc48be0 mov r0, r4
+0xc48be2 blx #0x46e0d8 _ZN9ExitGames6Common11ValueObjectIiED1Ev
+0xc48be6 mov r0, r5
+0xc48be8 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48bec ldr.w r0, [fp, #0x14]
+0xc48bf0 ldr r3, [r0]
+0xc48bf2 ldr r3, [r3, #0x64]
+0xc48bf4 blx r3
+0xc48bf6 b #0xc49024
+0xc48bf8 add r0, sp, #0x58
+0xc48bfa blx #0x45d824 _ZNK9ExitGames6Common6Object8getSizesEv
+0xc48bfe ldrsh.w r3, [r0]
+0xc48c02 cmp sl, r3
+0xc48c04 bge #0xc48c3a
+0xc48c06 ldr r7, [sp, #0x24]
+0xc48c08 mov r0, r4
+0xc48c0a ldrb.w r2, [r7, sl]
+0xc48c0e ldr r7, [sp, #0x2c]
+0xc48c10 ldr.w r3, [r7, sl, lsl #2]
+0xc48c14 ldr r7, [sp, #0x1c]
+0xc48c16 add.w r1, r7, sl, lsl #4
+0xc48c1a ldr r7, [sp, #0x28]
+0xc48c1c str r3, [sp]
+0xc48c1e ldr.w r3, [r7, sl, lsl #2]
+0xc48c22 add.w sl, sl, #1
+0xc48c26 blx #0x46e1a4 _ZN9ExitGames13LoadBalancing18LobbyStatsResponseC1ERKNS_6Common7JStringEhii
+0xc48c2a add r0, sp, #0x30
+0xc48c2c mov r1, r4
+0xc48c2e blx #0x46e1b0 _ZN9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEE10addElementERKS3_
+0xc48c32 mov r0, r4
+0xc48c34 blx #0x46da30 _ZN9ExitGames13LoadBalancing18LobbyStatsResponseD1Ev
+0xc48c38 b #0xc48bf8
+0xc48c3a ldr.w r0, [fp, #0x14]
+0xc48c3e mov r1, r6
+0xc48c40 ldr r3, [r0]
+0xc48c42 ldr r3, [r3, #0x68]
+0xc48c44 blx r3
+0xc48c46 mov r0, r6
+0xc48c48 blx #0x46da3c _ZN9ExitGames6Common7JVectorINS_13LoadBalancing18LobbyStatsResponseEED1Ev
+0xc48c4c mov r0, r5
+0xc48c4e blx #0x46da90 _ZN9ExitGames6Common11ValueObjectIPiED1Ev
+0xc48c52 mov r0, sb
+0xc48c54 blx #0x46da90 _ZN9ExitGames6Common11ValueObjectIPiED1Ev
+0xc48c58 mov r0, r8
+0xc48c5a blx #0x46da84 _ZN9ExitGames6Common11ValueObjectIPhED1Ev
+0xc48c5e add r0, sp, #0x58
+0xc48c60 blx #0x46da78 _ZN9ExitGames6Common11ValueObjectIPNS0_7JStringEED1Ev
+0xc48c64 b #0xc49024
+0xc48c66 movs r2, #0xfe
+0xc48c68 mov r0, r5
+0xc48c6a mov r1, r6
+0xc48c6c blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48c70 mov r1, r5
+0xc48c72 mov r0, r4
+0xc48c74 blx #0x46e09c _ZN9ExitGames6Common11ValueObjectIiEC1ERKNS0_6ObjectE
+0xc48c78 mov r0, r4
+0xc48c7a bl #0x696a98
+0xc48c7e mov r7, r0
+0xc48c80 mov r0, r4
+0xc48c82 blx #0x46e0d8 _ZN9ExitGames6Common11ValueObjectIiED1Ev
+0xc48c86 mov r0, r5
+0xc48c88 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48c8c mov r0, fp
+0xc48c8e blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc48c92 blx #0x45d7a0 _ZNK9ExitGames13LoadBalancing6Player9getNumberEv
+0xc48c96 cmp r7, r0
+0xc48c98 beq #0xc48cdc
+0xc48c9a mov r0, fp
+0xc48c9c add.w r8, sp, #0xa8
+0xc48ca0 blx #0x45d620 _ZN9ExitGames13LoadBalancing6Client22getCurrentlyJoinedRoomEv
+0xc48ca4 movs r2, #0xf9
+0xc48ca6 mov r1, r6
+0xc48ca8 mov sb, r0
+0xc48caa mov r0, r8
+0xc48cac blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48cb0 mov r1, r8
+0xc48cb2 mov r0, r5
+0xc48cb4 blx #0x46e0b4 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ERKNS0_6ObjectE
+0xc48cb8 mov r0, r4
+0xc48cba mov r1, r5
+0xc48cbc blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc48cc0 mov r1, r7
+0xc48cc2 mov r2, r4
+0xc48cc4 mov r0, sb
+0xc48cc6 blx #0x46e1bc _ZN9ExitGames13LoadBalancing8Internal23PlayerMovementInformant13onEnterRemoteERNS0_11MutableRoomEiRKNS_6Common9HashtableE
+0xc48cca mov r0, r4
+0xc48ccc blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc48cd0 mov r0, r5
+0xc48cd2 blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc48cd6 mov r0, r8
+0xc48cd8 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48cdc movs r2, #0xfc
+0xc48cde mov r1, r6
+0xc48ce0 mov r0, r5
+0xc48ce2 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48ce6 mov r1, r5
+0xc48ce8 mov r0, r4
+0xc48cea blx #0x46e120 _ZN9ExitGames6Common11ValueObjectIPiEC1ERKNS0_6ObjectE
+0xc48cee mov r0, r4
+0xc48cf0 blx #0x45d8f0 _ZNK9ExitGames6Common6Object7getDataEv
+0xc48cf4 mov sl, r0
+0xc48cf6 mov r0, r4
+0xc48cf8 blx #0x45d824 _ZNK9ExitGames6Common6Object8getSizesEv
+0xc48cfc mov sb, r0
+0xc48cfe mov r0, r4
+0xc48d00 blx #0x45d7f4 _ZNK9ExitGames6Common6Object7getTypeEv
+0xc48d04 mov r6, r0
+0xc48d06 mov r0, r4
+0xc48d08 blx #0x45d800 _ZNK9ExitGames6Common6Object13getDimensionsEv
+0xc48d0c cmp r6, #0x69
+0xc48d0e bne #0xc48d26
+0xc48d10 cbz r0, #0xc48d2a
+0xc48d12 str r0, [sp, #4]
+0xc48d14 movs r1, #0
+0xc48d16 str r6, [sp]
+0xc48d18 add r0, sp, #0xa8
+0xc48d1a str r1, [sp, #8]
+0xc48d1c mov r2, sl
+0xc48d1e mov r3, sb
+0xc48d20 blx #0x46dd9c _ZNK9ExitGames6Common11ValueObjectIPiE25getDataCopyImplementationIS2_E18dimensionRecursionEPvPKvPKshjj
+0xc48d24 b #0xc48d2a
+0xc48d26 movs r6, #0
+0xc48d28 b #0xc48d2c
+0xc48d2a mov r6, r0
+0xc48d2c mov r0, r4
+0xc48d2e mov.w r8, #0
+0xc48d32 blx #0x46da90 _ZN9ExitGames6Common11ValueObjectIPiED1Ev
+0xc48d36 ldr r1, [sp, #0x20]
+0xc48d38 ldr r3, [pc, #0x308]
+0xc48d3a movs r0, #0xa0
+0xc48d3c ldr r3, [r1, r3]
+0xc48d3e str.w r8, [sp, #0x10c]
+0xc48d42 adds r3, #8
+0xc48d44 str r3, [sp, #0x108]
+0xc48d46 movs r3, #0x28
+0xc48d48 str r3, [sp, #0x110]
+0xc48d4a blx #0x45d5fc _ZN9ExitGames6Common16MemoryManagement8Internal9Interface6mallocEj
+0xc48d4e movs r3, #0xa
+0xc48d50 str r3, [sp, #0x114]
+0xc48d52 str r0, [sp, #0x118]
+0xc48d54 mov r0, r5
+0xc48d56 blx #0x45d824 _ZNK9ExitGames6Common6Object8getSizesEv
+0xc48d5a ldrsh.w r3, [r0]
+0xc48d5e cmp r8, r3
+0xc48d60 bge #0xc48dbe
+0xc48d62 ldr r3, [sp, #0x10c]
+0xc48d64 ldr r2, [sp, #0x110]
+0xc48d66 cmp r3, r2
+0xc48d68 bne #0xc48da0
+0xc48d6a ldr r0, [sp, #0x114]
+0xc48d6c add r0, r3
+0xc48d6e cmp r0, r3
+0xc48d70 bls #0xc48da0
+0xc48d72 str r0, [sp, #0x110]
+0xc48d74 lsls r0, r0, #2
+0xc48d76 blx #0x45d5fc _ZN9ExitGames6Common16MemoryManagement8Internal9Interface6mallocEj
+0xc48d7a movs r3, #0
+0xc48d7c mov sb, r0
+0xc48d7e mov r2, r0
+0xc48d80 ldr r1, [sp, #0x10c]
+0xc48d82 cmp r3, r1
+0xc48d84 bhs #0xc48d96
+0xc48d86 cbz r2, #0xc48d90
+0xc48d88 ldr r1, [sp, #0x118]
+0xc48d8a ldr.w r1, [r1, r3, lsl #2]
+0xc48d8e str r1, [r2]
+0xc48d90 adds r3, #1
+0xc48d92 adds r2, #4
+0xc48d94 b #0xc48d80
+0xc48d96 ldr r0, [sp, #0x118]
+0xc48d98 blx #0x45d614 _ZN9ExitGames6Common16MemoryManagement8Internal9Interface4freeEPv
+0xc48d9c str.w sb, [sp, #0x118]
+0xc48da0 ldr r2, [sp, #0x10c]
+0xc48da2 ldr r3, [sp, #0x118]
+0xc48da4 add.w r1, r3, r2, lsl #2
+0xc48da8 cbz r1, #0xc48db2
+0xc48daa ldr.w r1, [r6, r8, lsl #2]
+0xc48dae str.w r1, [r3, r2, lsl #2]
+0xc48db2 ldr r3, [sp, #0x10c]
+0xc48db4 add.w r8, r8, #1
+0xc48db8 adds r3, #1
+0xc48dba str r3, [sp, #0x10c]
+0xc48dbc b #0xc48d54
+0xc48dbe ldr.w r8, [fp, #0x14]
+0xc48dc2 mov r0, fp
+0xc48dc4 ldr.w r3, [r8]
+0xc48dc8 ldr.w sb, [r3, #0x1c]
+0xc48dcc blx #0x45d620 _ZN9ExitGames13LoadBalancing6Client22getCurrentlyJoinedRoomEv
+0xc48dd0 mov r1, r7
+0xc48dd2 blx #0x46e1c8 _ZNK9ExitGames13LoadBalancing11MutableRoom18getPlayerForNumberEi
+0xc48dd6 mov r1, r7
+0xc48dd8 mov r2, r4
+0xc48dda mov r3, r0
+0xc48ddc mov r0, r8
+0xc48dde blx sb
+0xc48de0 cbz r6, #0xc48de8
+0xc48de2 subs r0, r6, #4
+0xc48de4 blx #0x45d614 _ZN9ExitGames6Common16MemoryManagement8Internal9Interface4freeEPv
+0xc48de8 mov r0, r4
+0xc48dea blx #0x46dacc _ZN9ExitGames6Common7JVectorIiED1Ev
+0xc48dee b #0xc48fca
+0xc48df0 add r7, sp, #0xa8
+0xc48df2 mov r0, r4
+0xc48df4 mov r1, r6
+0xc48df6 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48dfa mov r1, r4
+0xc48dfc mov r0, r7
+0xc48dfe blx #0x46e09c _ZN9ExitGames6Common11ValueObjectIiEC1ERKNS0_6ObjectE
+0xc48e02 mov r0, r4
+0xc48e04 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48e08 mov r1, r6
+0xc48e0a movs r2, #0xe9
+0xc48e0c mov r0, r4
+0xc48e0e blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48e12 mov r0, r5
+0xc48e14 blx #0x45d7e8 _ZN9ExitGames6Common6ObjectC2Ev
+0xc48e18 ldr r2, [sp, #0x20]
+0xc48e1a ldr r3, [pc, #0x224]
+0xc48e1c mov r0, r5
+0xc48e1e mov r1, r4
+0xc48e20 ldr r3, [r2, r3]
+0xc48e22 movs r2, #0x6f
+0xc48e24 adds r3, #8
+0xc48e26 str r3, [sp, #0xd8]
+0xc48e28 movs r3, #0
+0xc48e2a bl #0x694ba4
+0xc48e2e mov r0, r4
+0xc48e30 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48e34 mov r0, r5
+0xc48e36 blx #0x46e18c _ZNK9ExitGames6Common11ValueObjectIbE11getDataCopyEv
+0xc48e3a cbz r0, #0xc48e7a
+0xc48e3c mov r0, r7
+0xc48e3e ldr.w r6, [fp, #0x88]
+0xc48e42 bl #0x696a98
+0xc48e46 mov r2, r8
+0xc48e48 mov r1, r0
+0xc48e4a mov r0, r6
+0xc48e4c blx #0x46e1d4 _ZN9ExitGames13LoadBalancing8Internal31PlayerPropertiesUpdateInformant13setIsInactiveERNS0_11MutableRoomEib
+0xc48e50 cmp r0, #0
+0xc48e52 bne #0xc48ecc
+0xc48e54 ldr r1, [sp, #0x1c]
+0xc48e56 mov r0, r4
+0xc48e58 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc48e5c mov r0, r4
+0xc48e5e blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc48e62 mov r6, r0
+0xc48e64 mov r0, r7
+0xc48e66 bl #0x696a98
+0xc48e6a movw r3, #0x4c2
+0xc48e6e str r3, [sp, #4]
+0xc48e70 ldr r3, [pc, #0x1d4]
+0xc48e72 str.w r8, [sp]
+0xc48e76 add r3, pc
+0xc48e78 b #0xc48eb6
+0xc48e7a mov r0, fp
+0xc48e7c blx #0x45d620 _ZN9ExitGames13LoadBalancing6Client22getCurrentlyJoinedRoomEv
+0xc48e80 mov r6, r0
+0xc48e82 mov r0, r7
+0xc48e84 bl #0x696a98
+0xc48e88 mov r1, r0
+0xc48e8a mov r0, r6
+0xc48e8c blx #0x46e1e0 _ZN9ExitGames13LoadBalancing8Internal23PlayerMovementInformant13onLeaveRemoteERNS0_11MutableRoomEi
+0xc48e90 cbnz r0, #0xc48ecc
+0xc48e92 ldr r1, [sp, #0x1c]
+0xc48e94 mov r0, r4
+0xc48e96 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc48e9a mov r0, r4
+0xc48e9c blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc48ea0 mov r6, r0
+0xc48ea2 mov r0, r7
+0xc48ea4 bl #0x696a98
+0xc48ea8 movw r3, #0x4c5
+0xc48eac str r3, [sp, #4]
+0xc48eae ldr r3, [pc, #0x19c]
+0xc48eb0 str.w r8, [sp]
+0xc48eb4 add r3, pc
+0xc48eb6 str r3, [sp, #8]
+0xc48eb8 movs r1, #2
+0xc48eba str r0, [sp, #0xc]
+0xc48ebc mov r2, sb
+0xc48ebe mov r0, sl
+0xc48ec0 mov r3, r6
+0xc48ec2 blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc48ec6 mov r0, r4
+0xc48ec8 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc48ecc ldr.w r4, [fp, #0x14]
+0xc48ed0 mov r0, r7
+0xc48ed2 ldr r3, [r4]
+0xc48ed4 ldr r6, [r3, #0x20]
+0xc48ed6 bl #0x696a98
+0xc48eda mov r8, r0
+0xc48edc mov r0, r5
+0xc48ede blx #0x46e18c _ZNK9ExitGames6Common11ValueObjectIbE11getDataCopyEv
+0xc48ee2 mov r1, r8
+0xc48ee4 mov r2, r0
+0xc48ee6 mov r0, r4
+0xc48ee8 blx r6
+0xc48eea mov r0, r5
+0xc48eec blx #0x46df34 _ZN9ExitGames6Common11ValueObjectIbED1Ev
+0xc48ef0 mov r0, r7
+0xc48ef2 b #0xc49020
+0xc48ef4 add.w sl, sp, #0x30
+0xc48ef8 mov r0, r4
+0xc48efa mov r1, r6
+0xc48efc add r7, sp, #0xa8
+0xc48efe blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48f02 mov r1, r4
+0xc48f04 mov r0, sl
+0xc48f06 add.w sb, sp, #0x80
+0xc48f0a blx #0x46e09c _ZN9ExitGames6Common11ValueObjectIiEC1ERKNS0_6ObjectE
+0xc48f0e mov r0, r4
+0xc48f10 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48f14 mov r0, r7
+0xc48f16 blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc48f1a mov r0, r5
+0xc48f1c blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc48f20 mov r0, sl
+0xc48f22 bl #0x696a98
+0xc48f26 add.w r8, sp, #0x58
+0xc48f2a cbz r0, #0xc48f4a
+0xc48f2c movs r2, #0xfb
+0xc48f2e mov r0, r8
+0xc48f30 mov r1, r6
+0xc48f32 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48f36 mov r1, r8
+0xc48f38 mov r0, sb
+0xc48f3a blx #0x46e0b4 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ERKNS0_6ObjectE
+0xc48f3e mov r0, r4
+0xc48f40 mov r1, sb
+0xc48f42 blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc48f46 mov r0, r7
+0xc48f48 b #0xc48f66
+0xc48f4a movs r2, #0xfb
+0xc48f4c mov r0, r8
+0xc48f4e mov r1, r6
+0xc48f50 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48f54 mov r1, r8
+0xc48f56 mov r0, sb
+0xc48f58 blx #0x46e0b4 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ERKNS0_6ObjectE
+0xc48f5c mov r0, r4
+0xc48f5e mov r1, sb
+0xc48f60 blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc48f64 mov r0, r5
+0xc48f66 mov r1, r4
+0xc48f68 blx #0x46e084 _ZN9ExitGames6Common9HashtableaSERKS1_
+0xc48f6c mov r0, r4
+0xc48f6e blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc48f72 mov r0, sb
+0xc48f74 blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc48f78 mov r0, r8
+0xc48f7a blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48f7e mov r0, sl
+0xc48f80 bl #0x696a98
+0xc48f84 movs r3, #0
+0xc48f86 mov r1, r5
+0xc48f88 mov r2, r7
+0xc48f8a str r0, [sp]
+0xc48f8c mov r0, fp
+0xc48f8e blx #0x46e1ec _ZN9ExitGames13LoadBalancing6Client17readoutPropertiesERNS_6Common9HashtableES4_bi
+0xc48f92 mov r0, r7
+0xc48f94 blx #0x46e060 _ZNK9ExitGames6Common9Hashtable7getSizeEv
+0xc48f98 ldr.w r4, [fp, #0x14]
+0xc48f9c ldr r3, [r4]
+0xc48f9e cbz r0, #0xc48fb2
+0xc48fa0 mov r0, sl
+0xc48fa2 ldr r6, [r3, #0x60]
+0xc48fa4 bl #0x696a98
+0xc48fa8 mov r2, r7
+0xc48faa mov r1, r0
+0xc48fac mov r0, r4
+0xc48fae blx r6
+0xc48fb0 b #0xc48fba
+0xc48fb2 ldr r3, [r3, #0x5c]
+0xc48fb4 mov r0, r4
+0xc48fb6 mov r1, r5
+0xc48fb8 blx r3
+0xc48fba mov r0, r5
+0xc48fbc blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc48fc0 mov r0, r7
+0xc48fc2 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc48fc6 mov r0, sl
+0xc48fc8 b #0xc49020
+0xc48fca mov r0, r5
+0xc48fcc blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48fd0 b #0xc49024
+0xc48fd2 movs r2, #0xfe
+0xc48fd4 mov r0, r4
+0xc48fd6 mov r1, r6
+0xc48fd8 blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc48fdc mov r1, r4
+0xc48fde mov r0, r5
+0xc48fe0 blx #0x46e09c _ZN9ExitGames6Common11ValueObjectIiEC1ERKNS0_6ObjectE
+0xc48fe4 mov r0, r4
+0xc48fe6 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc48fea ldr.w r7, [fp, #0x14]
+0xc48fee mov r0, r5
+0xc48ff0 ldr r3, [r7]
+0xc48ff2 ldr.w r8, [r3, #0x24]
+0xc48ff6 bl #0x696a98
+0xc48ffa mov sl, r0
+0xc48ffc mov r0, r6
+0xc48ffe blx #0x46e0f0 _ZNK9ExitGames6Photon9EventData7getCodeEv
+0xc49002 mov r1, r6
+0xc49004 movs r2, #0xf5
+0xc49006 mov sb, r0
+0xc49008 mov r0, r4
+0xc4900a blx #0x46e0fc _ZNK9ExitGames6Photon9EventData19getParameterForCodeEh
+0xc4900e mov r0, r7
+0xc49010 mov r1, sl
+0xc49012 mov r2, sb
+0xc49014 mov r3, r4
+0xc49016 blx r8
+0xc49018 mov r0, r4
+0xc4901a blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc4901e mov r0, r5
+0xc49020 blx #0x46e0d8 _ZN9ExitGames6Common11ValueObjectIiED1Ev
+0xc49024 add sp, #0x13c
+0xc49026 pop.w {r4, r5, r6, r7, r8, sb, sl, fp, pc}
+0xc4902a nop
+0xc4902c stm r4!, {r1, r4, r5, r6}
+0xc4902e lsls r2, r6, #1
+
+UNWIND INTERVAL 0xc4914c..0xc4a614 contains 0xc492c6; may include literal data
+0xc4914c push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}
+0xc49150 sub sp, #0x194
+0xc49152 ldr.w r5, [pc, #0xb68]
+0xc49156 mov sb, r0
+0xc49158 mov sl, r1
+0xc4915a ldr.w r8, [pc, #0xb64]
+0xc4915e add r5, pc
+0xc49160 str r5, [sp, #0x28]
+0xc49162 add.w r5, r0, #0x18
+0xc49166 mov r0, r1
+0xc49168 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc4916c add r8, pc
+0xc4916e add.w fp, sp, #0xf8
+0xc49172 add.w r8, r8, #0xcd
+0xc49176 add r4, sp, #0x128
+0xc49178 ldr.w r7, [pc, #0xb48]
+0xc4917c mov r1, r8
+0xc4917e add r7, pc
+0xc49180 cmp r0, #0
+0xc49182 ite eq
+0xc49184 moveq.w ip, #3
+0xc49188 movne.w ip, #1
+0xc4918c mov r0, fp
+0xc4918e str.w ip, [sp, #0x20]
+0xc49192 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc49196 mov r0, fp
+0xc49198 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc4919c movs r3, #0
+0xc4919e mov r1, sl
+0xc491a0 str r3, [sp]
+0xc491a2 movs r2, #1
+0xc491a4 mov r6, r0
+0xc491a6 mov r0, r4
+0xc491a8 blx #0x46e204 _ZNK9ExitGames6Photon17OperationResponse8toStringEbbb
+0xc491ac mov r0, r4
+0xc491ae blx #0x46e210 _ZNK9ExitGames6Common7JStringcvPKwEv
+0xc491b2 ldr.w ip, [sp, #0x20]
+0xc491b6 str r7, [sp, #0x24]
+0xc491b8 movw r3, #0x2aa
+0xc491bc ldr r2, [sp, #0x24]
+0xc491be movs r7, #1
+0xc491c0 mov r1, ip
+0xc491c2 str r3, [sp, #4]
+0xc491c4 str r7, [sp]
+0xc491c6 mov r3, r6
+0xc491c8 str r0, [sp, #8]
+0xc491ca mov r0, r5
+0xc491cc blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc491d0 mov r0, r4
+0xc491d2 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc491d6 mov r0, fp
+0xc491d8 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc491dc mov r0, sl
+0xc491de blx #0x46e21c _ZNK9ExitGames6Photon17OperationResponse13getParametersEv
+0xc491e2 movs r1, #0xdd
+0xc491e4 bl #0xc47798
+0xc491e8 cmp r0, #0
+0xc491ea beq #0xc49274
+0xc491ec movs r2, #0xdd
+0xc491ee add r6, sp, #0xc8
+0xc491f0 mov r0, fp
+0xc491f2 mov r1, sl
+0xc491f4 add.w r3, sb, #0x118
+0xc491f8 str r3, [sp, #0x1c]
+0xc491fa blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc491fe mov r1, fp
+0xc49200 mov r0, r4
+0xc49202 blx #0x46e234 _ZN9ExitGames6Common11ValueObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc49206 mov r0, r6
+0xc49208 mov r1, r4
+0xc4920a bl #0x68df8c
+0xc4920e ldr r3, [sp, #0x1c]
+0xc49210 mov r1, r6
+0xc49212 mov r0, r3
+0xc49214 str r3, [sp, #0x20]
+0xc49216 blx #0x46e240 _ZN9ExitGames13LoadBalancing8Internal32AuthenticationValuesSecretSetter9setSecretERNS0_20AuthenticationValuesERKNS_6Common7JStringE
+0xc4921a mov r0, r6
+0xc4921c blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49220 mov r0, r4
+0xc49222 blx #0x46e24c _ZN9ExitGames6Common11ValueObjectINS0_7JStringEED1Ev
+0xc49226 mov r0, fp
+0xc49228 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc4922c mov r1, r8
+0xc4922e mov r0, r4
+0xc49230 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc49234 mov r0, r4
+0xc49236 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc4923a mov.w r2, #0x2b0
+0xc4923e str r2, [sp, #4]
+0xc49240 movs r1, #3
+0xc49242 ldr.w r2, [pc, #0xa84]
+0xc49246 str r7, [sp]
+0xc49248 add r2, pc
+0xc4924a str r2, [sp, #8]
+0xc4924c ldr r2, [sp, #0x24]
+0xc4924e mov r3, r0
+0xc49250 mov r0, r5
+0xc49252 blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc49256 mov r0, r4
+0xc49258 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc4925c ldr.w r6, [sb, #0x14]
+0xc49260 ldr.w ip, [sp, #0x20]
+0xc49264 ldr r3, [r6]
+0xc49266 mov r0, ip
+0xc49268 ldr r7, [r3, #0x78]
+0xc4926a blx #0x46d9a0 _ZNK9ExitGames13LoadBalancing20AuthenticationValues9getSecretEv
+0xc4926e mov r1, r0
+0xc49270 mov r0, r6
+0xc49272 blx r7
+0xc49274 mov r0, sl
+0xc49276 blx #0x46e258 _ZNK9ExitGames6Photon17OperationResponse16getOperationCodeEv
+0xc4927a cmp r0, #0xe3
+0xc4927c bhi #0xc492ac
+0xc4927e cmp r0, #0xe2
+0xc49280 bhs.w #0xc49836
+0xc49284 cmp r0, #0xdd
+0xc49286 beq.w #0xc49fda
+0xc4928a bhi #0xc4929c
+0xc4928c cmp r0, #0xdb
+0xc4928e beq.w #0xc4a37a
+0xc49292 cmp r0, #0xdc
+0xc49294 beq.w #0xc4a1e4
+0xc49298 b.w #0xc4a5c0
+0xc4929c cmp r0, #0xde
+0xc4929e beq.w #0xc49e4a
+0xc492a2 cmp r0, #0xe1
+0xc492a4 beq.w #0xc49d24
+0xc492a8 b.w #0xc4a5c0
+0xc492ac cmp r0, #0xe5
+0xc492ae beq.w #0xc49e06
+0xc492b2 blo.w #0xc49e32
+0xc492b6 cmp r0, #0xe6
+0xc492b8 beq #0xc49336
+0xc492ba cmp r0, #0xfe
+0xc492bc bne.w #0xc4a5c0
+0xc492c0 mov r0, sb
+0xc492c2 ldr.w r5, [sb, #0x88]
+0xc492c6 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc492ca blx #0x45d7a0 _ZNK9ExitGames13LoadBalancing6Player9getNumberEv
+0xc492ce mov r1, r0
+0xc492d0 mov r0, r5
+0xc492d2 blx #0x46e264 _ZN9ExitGames13LoadBalancing8Internal23PlayerMovementInformant12onLeaveLocalERNS0_11MutableRoomEi
+0xc492d6 mov r0, sb
+0xc492d8 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc492dc blx #0x45d7ac _ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv
+0xc492e0 mov r1, r0
+0xc492e2 mov r0, r4
+0xc492e4 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc492e8 mov r0, sb
+0xc492ea movs r3, #0xff
+0xc492ec strb.w r3, [sp, #0xf8]
+0xc492f0 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc492f4 blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc492f8 mov r1, fp
+0xc492fa mov r2, r0
+0xc492fc mov r0, r4
+0xc492fe bl #0x694268
+0xc49302 mov r0, sb
+0xc49304 ldr.w r1, [sb, #0xcc]
+0xc49308 blx #0x46dde4 _ZNK9ExitGames13LoadBalancing6Client20destroyMutablePlayerEPKNS0_13MutablePlayerE
+0xc4930c mov.w r1, #-1
+0xc49310 mov r2, r4
+0xc49312 mov r0, sb
+0xc49314 blx #0x46ddcc _ZN9ExitGames13LoadBalancing6Client19createMutablePlayerEiRKNS_6Common9HashtableE
+0xc49318 movs r3, #0
+0xc4931a strb.w r3, [sb, #0xfc]
+0xc4931e movs r3, #0x12
+0xc49320 str.w r3, [sb, #0x114]
+0xc49324 str.w r0, [sb, #0xcc]
+0xc49328 add.w r0, sb, #4
+0xc4932c blx #0x46de38 _ZN9ExitGames6Photon10PhotonPeer10disconnectEv
+0xc49330 mov r0, r4
+0xc49332 b.w #0xc49e44
+0xc49336 mov r0, sl
+0xc49338 ldr.w r7, [sb, #0x114]
+0xc4933c blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc49340 cmp r0, #0
+0xc49342 beq #0xc493ec
+0xc49344 ldr.w r1, [pc, #0x984]
+0xc49348 mov r0, r4
+0xc4934a add r1, pc
+0xc4934c adds r1, #0xcd
+0xc4934e blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc49352 mov r0, r4
+0xc49354 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc49358 mov r6, r0
+0xc4935a mov r0, sl
+0xc4935c blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc49360 mov r8, r0
+0xc49362 mov r0, sl
+0xc49364 blx #0x46e270 _ZNK9ExitGames6Photon17OperationResponse15getDebugMessageEv
+0xc49368 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc4936c movs r1, #1
+0xc4936e movw r3, #0x2bb
+0xc49372 ldr.w r2, [pc, #0x95c]
+0xc49376 stm.w sp, {r1, r3}
+0xc4937a ldr.w r3, [pc, #0x958]
+0xc4937e add r2, pc
+0xc49380 str.w r8, [sp, #0xc]
+0xc49384 add r3, pc
+0xc49386 str r3, [sp, #8]
+0xc49388 mov r3, r6
+0xc4938a str r0, [sp, #0x10]
+0xc4938c mov r0, r5
+0xc4938e blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc49392 mov r0, r4
+0xc49394 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49398 mov r0, sl
+0xc4939a blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc4939e movw r3, #0x7ff4
+0xc493a2 cmp r0, r3
+0xc493a4 beq #0xc493c8
+0xc493a6 bgt #0xc493b6
+0xc493a8 adds r4, r0, #3
+0xc493aa beq #0xc493d0
+0xc493ac subs r3, #1
+0xc493ae cmp r0, r3
+0xc493b0 bne #0xc493d6
+0xc493b2 movs r3, #0xb
+0xc493b4 b #0xc493d2
+0xc493b6 movw r3, #0x7ff5
+0xc493ba cmp r0, r3
+0xc493bc beq #0xc493cc
+0xc493be adds r3, #0xa
+0xc493c0 cmp r0, r3
+0xc493c2 bne #0xc493d6
+0xc493c4 movs r3, #7
+0xc493c6 b #0xc493d2
+0xc493c8 movs r3, #9
+0xc493ca b #0xc493d2
+0xc493cc movs r3, #8
+0xc493ce b #0xc493d2
+0xc493d0 movs r3, #0xa
+0xc493d2 str.w r3, [sb, #0x170]
+0xc493d6 mov r0, sl
+0xc493d8 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc493dc mov r4, r0
+0xc493de mov r0, sl
+0xc493e0 blx #0x46e270 _ZNK9ExitGames6Photon17OperationResponse15getDebugMessageEv
+0xc493e4 mov r1, r7
+0xc493e6 mov r3, r0
+0xc493e8 mov r0, sb
+0xc493ea b #0xc498d6
+0xc493ec ldr.w r3, [sb, #0x114]
+0xc493f0 cmp r3, #3
+0xc493f2 beq #0xc493fe
+0xc493f4 cmp r3, #6
+0xc493f6 beq #0xc493fe
+0xc493f8 cmp r3, #0x14
+0xc493fa bne.w #0xc495c4
+0xc493fe mov r0, sl
+0xc49400 blx #0x46e21c _ZNK9ExitGames6Photon17OperationResponse13getParametersEv
+0xc49404 movs r1, #0xe1
+0xc49406 bl #0xc47798
+0xc4940a cmp r0, #0
+0xc4940c beq #0xc494e2
+0xc4940e movs r2, #0xe1
+0xc49410 add r6, sp, #0xc8
+0xc49412 mov r0, fp
+0xc49414 mov r1, sl
+0xc49416 blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc4941a add.w r8, sb, #0x118
+0xc4941e mov r1, fp
+0xc49420 mov r0, r4
+0xc49422 blx #0x46e234 _ZN9ExitGames6Common11ValueObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc49426 mov r0, r6
+0xc49428 mov r1, r4
+0xc4942a bl #0x68df8c
+0xc4942e mov r1, r6
+0xc49430 mov r0, r8
+0xc49432 blx #0x46e27c _ZN9ExitGames13LoadBalancing20AuthenticationValues9setUserIDERKNS_6Common7JStringE
+0xc49436 mov r0, r6
+0xc49438 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc4943c mov r0, r4
+0xc4943e blx #0x46e24c _ZN9ExitGames6Common11ValueObjectINS0_7JStringEED1Ev
+0xc49442 mov r0, fp
+0xc49444 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc49448 ldr.w r1, [pc, #0x88c]
+0xc4944c mov r0, r6
+0xc4944e add r1, pc
+0xc49450 adds r1, #0xcd
+0xc49452 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc49456 mov r0, r6
+0xc49458 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc4945c mov ip, r0
+0xc4945e mov r0, r8
+0xc49460 str.w ip, [sp, #0x20]
+0xc49464 blx #0x46d9ac _ZNK9ExitGames13LoadBalancing20AuthenticationValues9getUserIDEv
+0xc49468 movs r1, #0
+0xc4946a mov r8, r0
+0xc4946c mov r0, fp
+0xc4946e blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc49472 movs r1, #0
+0xc49474 mov r0, r4
+0xc49476 blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc4947a ldr.w r1, [pc, #0x860]
+0xc4947e mov r0, r4
+0xc49480 add r1, pc
+0xc49482 blx #0x45d680 _ZN9ExitGames6Common7JStringaSEPKw
+0xc49486 mov r1, r4
+0xc49488 mov r0, fp
+0xc4948a blx #0x45d65c _ZN9ExitGames6Common7JStringpLERKS1_
+0xc4948e mov r3, r0
+0xc49490 mov r0, r4
+0xc49492 str r3, [sp, #0x1c]
+0xc49494 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49498 ldr r3, [sp, #0x1c]
+0xc4949a mov r1, r8
+0xc4949c mov r0, r3
+0xc4949e blx #0x45d65c _ZN9ExitGames6Common7JStringpLERKS1_
+0xc494a2 mov r1, r0
+0xc494a4 mov r0, r4
+0xc494a6 blx #0x45d6c8 _ZN9ExitGames6Common7JStringC1ERKS1_
+0xc494aa mov r0, fp
+0xc494ac blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc494b0 mov r0, r4
+0xc494b2 blx #0x46e210 _ZNK9ExitGames6Common7JStringcvPKwEv
+0xc494b6 ldr.w ip, [sp, #0x20]
+0xc494ba ldr.w r2, [pc, #0x824]
+0xc494be movs r1, #1
+0xc494c0 movw r3, #0x2da
+0xc494c4 stm.w sp, {r1, r3}
+0xc494c8 add r2, pc
+0xc494ca movs r1, #3
+0xc494cc mov r3, ip
+0xc494ce str r0, [sp, #8]
+0xc494d0 mov r0, r5
+0xc494d2 blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc494d6 mov r0, r4
+0xc494d8 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc494dc mov r0, r6
+0xc494de blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc494e2 mov r0, sl
+0xc494e4 blx #0x46e21c _ZNK9ExitGames6Photon17OperationResponse13getParametersEv
+0xc494e8 movs r1, #0xca
+0xc494ea bl #0xc47798
+0xc494ee cmp r0, #0
+0xc494f0 beq #0xc495c4
+0xc494f2 movs r2, #0xca
+0xc494f4 add r6, sp, #0xc8
+0xc494f6 ldr.w r8, [sb, #0xcc]
+0xc494fa mov r0, fp
+0xc494fc mov r1, sl
+0xc494fe blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc49502 mov r1, fp
+0xc49504 mov r0, r4
+0xc49506 blx #0x46e234 _ZN9ExitGames6Common11ValueObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc4950a mov r0, r6
+0xc4950c mov r1, r4
+0xc4950e bl #0x68df8c
+0xc49512 mov r1, r6
+0xc49514 mov r0, r8
+0xc49516 blx #0x46de14 _ZN9ExitGames13LoadBalancing13MutablePlayer7setNameERKNS_6Common7JStringE
+0xc4951a mov r0, r6
+0xc4951c blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49520 mov r0, r4
+0xc49522 blx #0x46e24c _ZN9ExitGames6Common11ValueObjectINS0_7JStringEED1Ev
+0xc49526 mov r0, fp
+0xc49528 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc4952c ldr.w r1, [pc, #0x7b4]
+0xc49530 mov r0, r6
+0xc49532 add r1, pc
+0xc49534 adds r1, #0xcd
+0xc49536 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc4953a mov r0, r6
+0xc4953c blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc49540 mov r8, r0
+0xc49542 ldr.w r0, [sb, #0xcc]
+0xc49546 blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc4954a movs r1, #0
+0xc4954c mov r3, r0
+0xc4954e mov r0, fp
+0xc49550 str r3, [sp, #0x1c]
+0xc49552 blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc49556 movs r1, #0
+0xc49558 mov r0, r4
+0xc4955a blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc4955e ldr.w r1, [pc, #0x788]
+0xc49562 mov r0, r4
+0xc49564 add r1, pc
+0xc49566 blx #0x45d680 _ZN9ExitGames6Common7JStringaSEPKw
+0xc4956a mov r1, r4
+0xc4956c mov r0, fp
+0xc4956e blx #0x45d65c _ZN9ExitGames6Common7JStringpLERKS1_
+0xc49572 mov r2, r0
+0xc49574 mov r0, r4
+0xc49576 str r2, [sp, #0x20]
+0xc49578 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc4957c ldr r2, [sp, #0x20]
+0xc4957e ldr r3, [sp, #0x1c]
+0xc49580 mov r0, r2
+0xc49582 mov r1, r3
+0xc49584 blx #0x45d65c _ZN9ExitGames6Common7JStringpLERKS1_
+0xc49588 mov r1, r0
+0xc4958a mov r0, r4
+0xc4958c blx #0x45d6c8 _ZN9ExitGames6Common7JStringC1ERKS1_
+0xc49590 mov r0, fp
+0xc49592 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49596 mov r0, r4
+0xc49598 blx #0x46e210 _ZNK9ExitGames6Common7JStringcvPKwEv
+0xc4959c movs r2, #1
+0xc4959e movw r3, #0x2df
+0xc495a2 stm.w sp, {r2, r3}
+0xc495a6 ldr.w r2, [pc, #0x744]
+0xc495aa movs r1, #3
+0xc495ac mov r3, r8
+0xc495ae add r2, pc
+0xc495b0 str r0, [sp, #8]
+0xc495b2 mov r0, r5
+0xc495b4 blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc495b8 mov r0, r4
+0xc495ba blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc495be mov r0, r6
+0xc495c0 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc495c4 ldr.w r3, [sb, #0x114]
+0xc495c8 cmp r3, #3
+0xc495ca bne #0xc4969e
+0xc495cc mov r0, sl
+0xc495ce add r5, sp, #0xc8
+0xc495d0 blx #0x46e21c _ZNK9ExitGames6Photon17OperationResponse13getParametersEv
+0xc495d4 movs r1, #0xf5
+0xc495d6 bl #0xc47798
+0xc495da cmp r0, #0
+0xc495dc beq #0xc49660
+0xc495de ldr.w r6, [sb, #0x14]
+0xc495e2 movs r3, #7
+0xc495e4 str.w r3, [sb, #0x114]
+0xc495e8 mov r1, sl
+0xc495ea movs r2, #0xf5
+0xc495ec mov r0, r5
+0xc495ee ldr r3, [r6]
+0xc495f0 ldr r7, [r3, #0x70]
+0xc495f2 blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc495f6 mov r0, fp
+0xc495f8 blx #0x45d7e8 _ZN9ExitGames6Common6ObjectC2Ev
+0xc495fc ldr.w lr, [sp, #0x28]
+0xc49600 ldr.w r3, [pc, #0x6ec]
+0xc49604 mov r0, r5
+0xc49606 ldr.w r3, [lr, r3]
+0xc4960a adds r3, #8
+0xc4960c str r3, [sp, #0xf8]
+0xc4960e blx #0x45d7f4 _ZNK9ExitGames6Common6Object7getTypeEv
+0xc49612 cmp r0, #0x44
+0xc49614 bne.w #0xc4a464
+0xc49618 mov r0, r5
+0xc4961a blx #0x45d800 _ZNK9ExitGames6Common6Object13getDimensionsEv
+0xc4961e cmp r0, #0
+0xc49620 bne.w #0xc4a464
+0xc49624 mov r0, fp
+0xc49626 mov r1, r5
+0xc49628 blx #0x45d8b4 _ZN9ExitGames6Common6Object6assignERKS1_
+0xc4962c mov r0, fp
+0xc4962e blx #0x45d7f4 _ZNK9ExitGames6Common6Object7getTypeEv
+0xc49632 cmp r0, #0x44
+0xc49634 beq #0xc4963a
+0xc49636 movs r1, #0
+0xc49638 b #0xc4964c
+0xc4963a mov r0, fp
+0xc4963c blx #0x45d800 _ZNK9ExitGames6Common6Object13getDimensionsEv
+0xc49640 cmp r0, #0
+0xc49642 bne #0xc49636
+0xc49644 mov r0, fp
+0xc49646 blx #0x45d80c _ZNK9ExitGames6Common6Object14getDataPointerEv
+0xc4964a mov r1, r0
+0xc4964c mov r0, r6
+0xc4964e blx r7
+0xc49650 mov r0, fp
+0xc49652 blx #0x46da54 _ZN9ExitGames6Common11ValueObjectINS0_10DictionaryINS0_7JStringENS0_6ObjectEEEED1Ev
+0xc49656 mov r0, r5
+0xc49658 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc4965c b.w #0xc4a5c0
+0xc49660 movs r3, #4
+0xc49662 movs r2, #0xe6
+0xc49664 str.w r3, [sb, #0x114]
+0xc49668 mov r0, fp
+0xc4966a mov r1, sl
+0xc4966c blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc49670 mov r1, fp
+0xc49672 mov r0, r4
+0xc49674 blx #0x46e234 _ZN9ExitGames6Common11ValueObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc49678 mov r0, r5
+0xc4967a mov r1, r4
+0xc4967c bl #0x68df8c
+0xc49680 mov r1, r5
+0xc49682 add.w r0, sb, #0x188
+0xc49686 blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc4968a mov r0, r5
+0xc4968c blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49690 mov r0, r4
+0xc49692 blx #0x46e24c _ZN9ExitGames6Common11ValueObjectINS0_7JStringEED1Ev
+0xc49696 mov r0, fp
+0xc49698 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc4969c b #0xc49cae
+0xc4969e cmp r3, #6
+0xc496a0 beq #0xc496aa
+0xc496a2 cmp r3, #0x14
+0xc496a4 bne #0xc496e2
+0xc496a6 movs r3, #0x15
+0xc496a8 b #0xc496ac
+0xc496aa movs r3, #8
+0xc496ac str.w r3, [sb, #0x114]
+0xc496b0 ldrb.w r3, [sb, #0xc8]
+0xc496b4 cbz r3, #0xc496dc
+0xc496b6 ldr.w r3, [sb]
+0xc496ba movs r1, #0
+0xc496bc mov r0, r4
+0xc496be ldr r5, [r3, #0x4c]
+0xc496c0 blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc496c4 mov r1, r4
+0xc496c6 movs r2, #0
+0xc496c8 mov r0, sb
+0xc496ca blx r5
+0xc496cc mov r0, r4
+0xc496ce blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc496d2 movs r3, #0xfb
+0xc496d4 strb.w r3, [sb, #0x7d]
+0xc496d8 b.w #0xc4a5c0
+0xc496dc mov r0, sb
+0xc496de cmp r7, #0x14
+0xc496e0 b #0xc49e1c
+0xc496e2 cmp r3, #0xc
+0xc496e4 bne.w #0xc4a5c0
+0xc496e8 movs r3, #0xe
+0xc496ea str.w r3, [sb, #0x114]
+0xc496ee ldrb.w r3, [sb, #0x7c]
+0xc496f2 cmp r3, #0xff
+0xc496f4 bne #0xc49774
+0xc496f6 ldr.w r3, [sb]
+0xc496fa ldr.w r0, [sb, #0x88]
+0xc496fe ldr r5, [r3, #0x54]
+0xc49700 blx #0x46e288 _ZNK9ExitGames13LoadBalancing11MutableRoom12getIsVisibleEv
+0xc49704 mov r8, r0
+0xc49706 ldr.w r0, [sb, #0x88]
+0xc4970a blx #0x45d6b0 _ZNK9ExitGames13LoadBalancing4Room9getIsOpenEv
+0xc4970e mov sl, r0
+0xc49710 ldr.w r0, [sb, #0x88]
+0xc49714 blx #0x45d6a4 _ZNK9ExitGames13LoadBalancing4Room13getMaxPlayersEv
+0xc49718 mov r6, r0
+0xc4971a ldr.w r0, [sb, #0x88]
+0xc4971e blx #0x45d980 _ZNK9ExitGames13LoadBalancing4Room19getCustomPropertiesEv
+0xc49722 mov r2, r0
+0xc49724 ldr.w r0, [sb, #0x88]
+0xc49728 str r2, [sp, #0x20]
+0xc4972a blx #0x46e294 _ZNK9ExitGames13LoadBalancing11MutableRoom21getPropsListedInLobbyEv
+0xc4972e movs r1, #0
+0xc49730 mov r7, r0
+0xc49732 mov r0, fp
+0xc49734 blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc49738 ldr.w r0, [sb, #0x88]
+0xc4973c blx #0x46e2a0 _ZNK9ExitGames13LoadBalancing11MutableRoom12getPlayerTtlEv
+0xc49740 mov r3, r0
+0xc49742 ldr.w r0, [sb, #0x88]
+0xc49746 str r3, [sp, #0x1c]
+0xc49748 blx #0x46e2ac _ZNK9ExitGames13LoadBalancing11MutableRoom15getEmptyRoomTtlEv
+0xc4974c ldr r2, [sp, #0x20]
+0xc4974e mov r1, r8
+0xc49750 ldr r3, [sp, #0x1c]
+0xc49752 stm.w sp, {r2, r7, fp}
+0xc49756 movs r2, #0
+0xc49758 str r3, [sp, #0x10]
+0xc4975a mov r3, r6
+0xc4975c str r2, [sp, #0xc]
+0xc4975e mov r2, sl
+0xc49760 str r0, [sp, #0x14]
+0xc49762 mov r0, r4
+0xc49764 blx #0x45d59c _ZN9ExitGames13LoadBalancing11RoomOptionsC1EbbhRKNS_6Common9HashtableERKNS2_7JVectorINS2_7JStringEEERKS7_hii
+0xc49768 mov r0, sb
+0xc4976a add.w r1, sb, #0x40
+0xc4976e mov r2, r4
+0xc49770 blx r5
+0xc49772 b #0xc497f8
+0xc49774 cmp r3, #0xfe
+0xc49776 bne #0xc49804
+0xc49778 ldr.w r3, [sb]
+0xc4977c ldr.w r0, [sb, #0x88]
+0xc49780 ldr r5, [r3, #0x58]
+0xc49782 blx #0x46e288 _ZNK9ExitGames13LoadBalancing11MutableRoom12getIsVisibleEv
+0xc49786 mov r8, r0
+0xc49788 ldr.w r0, [sb, #0x88]
+0xc4978c blx #0x45d6b0 _ZNK9ExitGames13LoadBalancing4Room9getIsOpenEv
+0xc49790 mov sl, r0
+0xc49792 ldr.w r0, [sb, #0x88]
+0xc49796 blx #0x45d6a4 _ZNK9ExitGames13LoadBalancing4Room13getMaxPlayersEv
+0xc4979a mov r6, r0
+0xc4979c ldr.w r0, [sb, #0x88]
+0xc497a0 blx #0x45d980 _ZNK9ExitGames13LoadBalancing4Room19getCustomPropertiesEv
+0xc497a4 mov r2, r0
+0xc497a6 ldr.w r0, [sb, #0x88]
+0xc497aa str r2, [sp, #0x20]
+0xc497ac blx #0x46e294 _ZNK9ExitGames13LoadBalancing11MutableRoom21getPropsListedInLobbyEv
+0xc497b0 movs r1, #0
+0xc497b2 mov r7, r0
+0xc497b4 mov r0, fp
+0xc497b6 blx #0x45d578 _ZN9ExitGames6Common7JStringC1Ej
+0xc497ba ldr.w r0, [sb, #0x88]
+0xc497be blx #0x46e2a0 _ZNK9ExitGames13LoadBalancing11MutableRoom12getPlayerTtlEv
+0xc497c2 mov r3, r0
+0xc497c4 ldr.w r0, [sb, #0x88]
+0xc497c8 str r3, [sp, #0x1c]
+0xc497ca blx #0x46e2ac _ZNK9ExitGames13LoadBalancing11MutableRoom15getEmptyRoomTtlEv
+0xc497ce ldr r2, [sp, #0x20]
+0xc497d0 mov r1, r8
+0xc497d2 ldr r3, [sp, #0x1c]
+0xc497d4 stm.w sp, {r2, r7, fp}
+0xc497d8 movs r2, #0
+0xc497da str r3, [sp, #0x10]
+0xc497dc mov r3, r6
+0xc497de str r2, [sp, #0xc]
+0xc497e0 mov r2, sl
+0xc497e2 str r0, [sp, #0x14]
+0xc497e4 mov r0, r4
+0xc497e6 blx #0x45d59c _ZN9ExitGames13LoadBalancing11RoomOptionsC1EbbhRKNS_6Common9HashtableERKNS2_7JVectorINS2_7JStringEEERKS7_hii
+0xc497ea mov r0, sb
+0xc497ec add.w r1, sb, #0x40
+0xc497f0 mov r2, r4
+0xc497f2 ldr.w r3, [r0, #0x84]
+0xc497f6 blx r5
+0xc497f8 mov r0, r4
+0xc497fa blx #0x45d5f0 _ZN9ExitGames13LoadBalancing11RoomOptionsD1Ev
+0xc497fe mov r0, fp
+0xc49800 b.w #0xc4a238
+0xc49804 cmp r3, #0xfd
+0xc49806 bne #0xc4981c
+0xc49808 mov r1, sb
+0xc4980a mov r0, sb
+0xc4980c ldr r3, [r1], #0x40
+0xc49810 ldr.w r2, [r0, #0x80]
+0xc49814 ldr r4, [r3, #0x5c]
+0xc49816 ldr.w r3, [r0, #0x84]
+0xc4981a b #0xc49830
+0xc4981c cmp r3, #0xfc
+0xc4981e bne.w #0xc4a5c0
+0xc49822 mov r1, sb
+0xc49824 movs r2, #0
+0xc49826 ldr r3, [r1], #0x40
+0xc4982a mov r0, sb
+0xc4982c ldr r4, [r3, #0x5c]
+0xc4982e mov r3, r2
+0xc49830 blx r4
+0xc49832 b.w #0xc4a5c0
+0xc49836 mov r0, sb
+0xc49838 blx #0x46deec _ZNK9ExitGames13LoadBalancing6Client17getIsOnGameServerEv
+0xc4983c mov r6, r0
+0xc4983e mov r0, sl
+0xc49840 cmp r6, #0
+0xc49842 beq.w #0xc49af2
+0xc49846 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc4984a mov r8, r0
+0xc4984c cmp r0, #0
+0xc4984e beq #0xc498e0
+0xc49850 ldr.w r1, [pc, #0x4a0]
+0xc49854 mov r0, r4
+0xc49856 add r1, pc
+0xc49858 adds r1, #0xcd
+0xc4985a blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc4985e mov r0, r4
+0xc49860 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc49864 mov r7, r0
+0xc49866 mov r0, sl
+0xc49868 blx #0x46e258 _ZNK9ExitGames6Photon17OperationResponse16getOperationCodeEv
+0xc4986c cmp r0, #0xe3
+0xc4986e bne #0xc49878
+0xc49870 ldr.w r6, [pc, #0x484]
+0xc49874 add r6, pc
+0xc49876 b #0xc4987e
+0xc49878 ldr.w r6, [pc, #0x480]
+0xc4987c add r6, pc
+0xc4987e mov r0, sl
+0xc49880 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc49884 mov r8, r0
+0xc49886 mov r0, sl
+0xc49888 blx #0x46e270 _ZNK9ExitGames6Photon17OperationResponse15getDebugMessageEv
+0xc4988c blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc49890 movs r1, #1
+0xc49892 movw r3, #0x313
+0xc49896 ldr.w r2, [pc, #0x468]
+0xc4989a stm.w sp, {r1, r3}
+0xc4989e ldr.w r3, [pc, #0x464]
+0xc498a2 add r2, pc
+0xc498a4 str r6, [sp, #0xc]
+0xc498a6 add r3, pc
+0xc498a8 str.w r8, [sp, #0x10]
+0xc498ac str r3, [sp, #8]
+0xc498ae mov r3, r7
+0xc498b0 str r0, [sp, #0x14]
+0xc498b2 mov r0, r5
+0xc498b4 blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc498b8 mov r0, r4
+0xc498ba blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc498be mov r0, sl
+0xc498c0 ldr.w r5, [sb, #0x114]
+0xc498c4 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc498c8 mov r4, r0
+0xc498ca mov r0, sl
+0xc498cc blx #0x46e270 _ZNK9ExitGames6Photon17OperationResponse15getDebugMessageEv
+0xc498d0 mov r1, r5
+0xc498d2 mov r3, r0
+0xc498d4 mov r0, sb
+0xc498d6 mov r2, r4
+0xc498d8 blx #0x46e2b8 _ZN9ExitGames13LoadBalancing6Client25handleConnectionFlowErrorEiiRKNS_6Common7JStringE
+0xc498dc b.w #0xc4a5c0
+0xc498e0 movs r2, #0xfe
+0xc498e2 movs r3, #0xf
+0xc498e4 mov r0, fp
+0xc498e6 str.w r3, [sb, #0x114]
+0xc498ea mov r1, sl
+0xc498ec add r5, sp, #0x98
+0xc498ee blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc498f2 mov r1, fp
+0xc498f4 mov r0, r4
+0xc498f6 add r7, sp, #0x70
+0xc498f8 blx #0x46e09c _ZN9ExitGames6Common11ValueObjectIiEC1ERKNS0_6ObjectE
+0xc498fc mov r0, r4
+0xc498fe bl #0x696a98
+0xc49902 mov r6, r0
+0xc49904 mov r0, r4
+0xc49906 blx #0x46e0d8 _ZN9ExitGames6Common11ValueObjectIiED1Ev
+0xc4990a mov r0, fp
+0xc4990c blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc49910 mov r0, sb
+0xc49912 blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc49916 blx #0x45d7ac _ZNK9ExitGames13LoadBalancing6Player19getCustomPropertiesEv
+0xc4991a str r5, [sp, #0x2c]
+0xc4991c mov r1, r0
+0xc4991e mov r0, r5
+0xc49920 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc49924 mov r0, sb
+0xc49926 movs r3, #0xff
+0xc49928 strb.w r3, [sp, #0x128]
+0xc4992c blx #0x45d6d4 _ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv
+0xc49930 blx #0x45d7c4 _ZNK9ExitGames13LoadBalancing6Player7getNameEv
+0xc49934 mov r1, r4
+0xc49936 mov r2, r0
+0xc49938 add r0, sp, #0x98
+0xc4993a bl #0x694268
+0xc4993e mov r0, sb
+0xc49940 ldr.w r1, [sb, #0xcc]
+0xc49944 blx #0x46dde4 _ZNK9ExitGames13LoadBalancing6Client20destroyMutablePlayerEPKNS0_13MutablePlayerE
+0xc49948 add r2, sp, #0x98
+0xc4994a mov r1, r6
+0xc4994c mov r0, sb
+0xc4994e ldr.w r5, [sb, #0x88]
+0xc49952 blx #0x46ddcc _ZN9ExitGames13LoadBalancing6Client19createMutablePlayerEiRKNS_6Common9HashtableE
+0xc49956 mov r1, r0
+0xc49958 str.w r0, [sb, #0xcc]
+0xc4995c mov r0, r5
+0xc4995e add r5, sp, #0xc8
+0xc49960 blx #0x46e2c4 _ZN9ExitGames13LoadBalancing8Internal23PlayerMovementInformant12onEnterLocalERNS0_11MutableRoomERNS0_6PlayerE
+0xc49964 movs r2, #0xf8
+0xc49966 mov r0, fp
+0xc49968 mov r1, sl
+0xc4996a blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc4996e mov r1, fp
+0xc49970 mov r0, r4
+0xc49972 blx #0x46e0b4 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ERKNS0_6ObjectE
+0xc49976 mov r1, r4
+0xc49978 mov r0, r5
+0xc4997a blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc4997e mov r0, r4
+0xc49980 blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc49984 mov r0, fp
+0xc49986 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc4998a movs r2, #0xf9
+0xc4998c mov r0, r7
+0xc4998e mov r1, sl
+0xc49990 blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc49994 mov r1, r7
+0xc49996 mov r0, r4
+0xc49998 blx #0x46e0b4 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1ERKNS0_6ObjectE
+0xc4999c mov r1, r4
+0xc4999e mov r0, fp
+0xc499a0 blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc499a4 mov r0, r4
+0xc499a6 blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc499aa mov r0, r7
+0xc499ac blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc499b0 mov r0, fp
+0xc499b2 blx #0x45d92c _ZNK9ExitGames6Common9Hashtable7getKeysEv
+0xc499b6 str.w r8, [sp, #0x24]
+0xc499ba add.w r8, sp, #0x48
+0xc499be str r0, [sp, #0x30]
+0xc499c0 ldr r1, [sp, #0x30]
+0xc499c2 ldr r2, [sp, #0x24]
+0xc499c4 ldr r3, [r1, #4]
+0xc499c6 cmp r2, r3
+0xc499c8 bhs #0xc49a7c
+0xc499ca ldr.w r2, [sb, #0x88]
+0xc499ce ldr r1, [sp, #0x24]
+0xc499d0 ldr r0, [sp, #0x30]
+0xc499d2 str r2, [sp, #0x34]
+0xc499d4 blx #0x46e090 _ZNK9ExitGames6Common7JVectorINS0_6ObjectEE12getElementAtEj
+0xc499d8 mov r1, r0
+0xc499da mov r0, r8
+0xc499dc str r1, [sp, #0x20]
+0xc499de blx #0x45d7e8 _ZN9ExitGames6Common6ObjectC2Ev
+0xc499e2 ldr r3, [pc, #0x324]
+0xc499e4 ldr.w lr, [sp, #0x28]
+0xc499e8 ldr.w r3, [lr, r3]
+0xc499ec adds r3, #8
+0xc499ee str.w r3, [r8]
+0xc499f2 ldr r1, [sp, #0x20]
+0xc499f4 cbz r1, #0xc49a0a
+0xc499f6 mov r0, r1
+0xc499f8 blx #0x45d7f4 _ZNK9ExitGames6Common6Object7getTypeEv
+0xc499fc ldr r1, [sp, #0x20]
+0xc499fe cmp r0, #0x69
+0xc49a00 bne #0xc49a0a
+0xc49a02 mov r0, r4
+0xc49a04 blx #0x45d8a8 _ZN9ExitGames6Common6ObjectC1ERKS1_
+0xc49a08 b #0xc49a10
+0xc49a0a mov r0, r4
+0xc49a0c blx #0x45d8c0 _ZN9ExitGames6Common6ObjectC1Ev
+0xc49a10 mov r1, r4
+0xc49a12 mov r0, r8
+0xc49a14 blx #0x45d8b4 _ZN9ExitGames6Common6Object6assignERKS1_
+0xc49a18 mov r0, r4
+0xc49a1a blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc49a1e mov r0, r8
+0xc49a20 blx #0x45d7f4 _ZNK9ExitGames6Common6Object7getTypeEv
+0xc49a24 cmp r0, #0x69
+0xc49a26 bne #0xc49a32
+0xc49a28 mov r0, r8
+0xc49a2a blx #0x45d8f0 _ZNK9ExitGames6Common6Object7getDataEv
+0xc49a2e ldr r3, [r0]
+0xc49a30 b #0xc49a34
+0xc49a32 movs r3, #0
+0xc49a34 ldr r1, [sp, #0x24]
+0xc49a36 ldr r0, [sp, #0x30]
+0xc49a38 str r3, [sp, #0x1c]
+0xc49a3a blx #0x46e090 _ZNK9ExitGames6Common7JVectorINS0_6ObjectEE12getElementAtEj
+0xc49a3e mov r1, r0
+0xc49a40 mov r0, fp
+0xc49a42 blx #0x46e168 _ZNK9ExitGames6Common9Hashtable8getValueINS0_6ObjectEEEPKS3_RKT_
+0xc49a46 mov r1, r0
+0xc49a48 mov r0, r7
+0xc49a4a blx #0x46e174 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEEC1EPKNS0_6ObjectE
+0xc49a4e mov r0, r4
+0xc49a50 mov r1, r7
+0xc49a52 blx #0x46e0c0 _ZNK9ExitGames6Common11ValueObjectINS0_9HashtableEE11getDataCopyEv
+0xc49a56 ldr r3, [sp, #0x1c]
+0xc49a58 mov r2, r4
+0xc49a5a ldr r0, [sp, #0x34]
+0xc49a5c mov r1, r3
+0xc49a5e blx #0x46e1bc _ZN9ExitGames13LoadBalancing8Internal23PlayerMovementInformant13onEnterRemoteERNS0_11MutableRoomEiRKNS_6Common9HashtableE
+0xc49a62 mov r0, r4
+0xc49a64 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc49a68 mov r0, r7
+0xc49a6a blx #0x46da48 _ZN9ExitGames6Common11ValueObjectINS0_9HashtableEED1Ev
+0xc49a6e mov r0, r8
+0xc49a70 blx #0x46da60 _ZN9ExitGames6Common9KeyObjectIiED1Ev
+0xc49a74 ldr r3, [sp, #0x24]
+0xc49a76 adds r3, #1
+0xc49a78 str r3, [sp, #0x24]
+0xc49a7a b #0xc499c0
+0xc49a7c movs r3, #0
+0xc49a7e mov r0, sb
+0xc49a80 str r3, [sp]
+0xc49a82 mov r1, r5
+0xc49a84 movs r3, #1
+0xc49a86 mov r2, fp
+0xc49a88 blx #0x46e1ec _ZN9ExitGames13LoadBalancing6Client17readoutPropertiesERNS_6Common9HashtableES4_bi
+0xc49a8c ldrb.w r3, [sb, #0x7c]
+0xc49a90 subs r3, #0xfc
+0xc49a92 cmp r3, #3
+0xc49a94 bhi #0xc49ae2
+0xc49a96 tbb [pc, r3]
+0xc49a9a lsrs r1, r2, #0x10
+0xc49a9c lsls r7, r0, #8
+0xc49a9e ldr.w r4, [sb, #0x14]
+0xc49aa2 ldr r3, [r4]
+0xc49aa4 ldr r7, [r3, #0x30]
+0xc49aa6 b #0xc49ac4
+0xc49aa8 ldr.w r4, [sb, #0x14]
+0xc49aac ldr r3, [r4]
+0xc49aae ldr r7, [r3, #0x34]
+0xc49ab0 b #0xc49ac4
+0xc49ab2 ldr.w r4, [sb, #0x14]
+0xc49ab6 ldr r3, [r4]
+0xc49ab8 ldr r7, [r3, #0x38]
+0xc49aba b #0xc49ac4
+0xc49abc ldr.w r4, [sb, #0x14]
+0xc49ac0 ldr r3, [r4]
+0xc49ac2 ldr r7, [r3, #0x3c]
+0xc49ac4 mov r0, sl
+0xc49ac6 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc49aca mov r8, r0
+0xc49acc mov r0, sl
+0xc49ace blx #0x46e270 _ZNK9ExitGames6Photon17OperationResponse15getDebugMessageEv
+0xc49ad2 str.w r8, [sp]
+0xc49ad6 mov r1, r6
+0xc49ad8 mov r2, r5
+0xc49ada mov r3, fp
+0xc49adc str r0, [sp, #4]
+0xc49ade mov r0, r4
+0xc49ae0 blx r7
+0xc49ae2 mov r0, fp
+0xc49ae4 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc49ae8 mov r0, r5
+0xc49aea blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc49aee add r0, sp, #0x98
+0xc49af0 b #0xc49e44
+0xc49af2 blx #0x46e258 _ZNK9ExitGames6Photon17OperationResponse16getOperationCodeEv
+0xc49af6 cmp r0, #0xe2
+0xc49af8 beq #0xc49be4
+0xc49afa cmp r0, #0xe3
+0xc49afc bne.w #0xc4a5c0
+0xc49b00 mov r0, sl
+0xc49b02 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc49b06 cbz r0, #0xc49b60
+0xc49b08 ldr r1, [pc, #0x200]
+0xc49b0a mov r0, r4
+0xc49b0c add r1, pc
+0xc49b0e adds r1, #0xcd
+0xc49b10 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc49b14 mov r0, r4
+0xc49b16 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc49b1a mov r7, r0
+0xc49b1c mov r0, sl
+0xc49b1e blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc49b22 mov r8, r0
+0xc49b24 mov r0, sl
+0xc49b26 blx #0x46e270 _ZNK9ExitGames6Photon17OperationResponse15getDebugMessageEv
+0xc49b2a blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc49b2e movs r1, #1
+0xc49b30 movw r3, #0x341
+0xc49b34 ldr r2, [pc, #0x1d8]
+0xc49b36 stm.w sp, {r1, r3}
+0xc49b3a ldr r3, [pc, #0x1d8]
+0xc49b3c add r2, pc
+0xc49b3e str.w r8, [sp, #0xc]
+0xc49b42 add r3, pc
+0xc49b44 str r3, [sp, #8]
+0xc49b46 mov r3, r7
+0xc49b48 str r0, [sp, #0x10]
+0xc49b4a mov r0, r5
+0xc49b4c blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc49b50 mov r0, r4
+0xc49b52 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49b56 ldr.w r5, [sb, #0x14]
+0xc49b5a ldr r3, [r5]
+0xc49b5c ldr r7, [r3, #0x30]
+0xc49b5e b #0xc49c44
+0xc49b60 movs r2, #0xff
+0xc49b62 mov r0, fp
+0xc49b64 mov r1, sl
+0xc49b66 add r5, sp, #0x98
+0xc49b68 blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc49b6c mov r1, fp
+0xc49b6e mov r0, r4
+0xc49b70 blx #0x46e234 _ZN9ExitGames6Common11ValueObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc49b74 mov r1, r4
+0xc49b76 mov r0, r5
+0xc49b78 bl #0x68df8c
+0xc49b7c mov r0, r4
+0xc49b7e blx #0x46e24c _ZN9ExitGames6Common11ValueObjectINS0_7JStringEED1Ev
+0xc49b82 mov r0, fp
+0xc49b84 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc49b88 mov r0, r5
+0xc49b8a blx #0x46df04 _ZNK9ExitGames6Common7JString6lengthEv
+0xc49b8e cbz r0, #0xc49b9a
+0xc49b90 add.w r0, sb, #0x40
+0xc49b94 mov r1, r5
+0xc49b96 blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc49b9a movs r2, #0xe6
+0xc49b9c add r6, sp, #0xc8
+0xc49b9e mov r0, fp
+0xc49ba0 mov r1, sl
+0xc49ba2 blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc49ba6 mov r1, fp
+0xc49ba8 mov r0, r4
+0xc49baa blx #0x46e234 _ZN9ExitGames6Common11ValueObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc49bae mov r0, r6
+0xc49bb0 mov r1, r4
+0xc49bb2 bl #0x68df8c
+0xc49bb6 mov r1, r6
+0xc49bb8 add.w r0, sb, #0x20
+0xc49bbc blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc49bc0 mov r0, r6
+0xc49bc2 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49bc6 mov r0, r4
+0xc49bc8 blx #0x46e24c _ZN9ExitGames6Common11ValueObjectINS0_7JStringEED1Ev
+0xc49bcc mov r0, fp
+0xc49bce blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc49bd2 movs r3, #0xa
+0xc49bd4 add.w r0, sb, #4
+0xc49bd8 str.w r3, [sb, #0x114]
+0xc49bdc blx #0x46de38 _ZN9ExitGames6Photon10PhotonPeer10disconnectEv
+0xc49be0 mov r0, r5
+0xc49be2 b #0xc4a238
+0xc49be4 mov r0, sl
+0xc49be6 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc49bea cmp r0, #0
+0xc49bec beq #0xc49c70
+0xc49bee ldr r1, [pc, #0x128]
+0xc49bf0 mov r0, r4
+0xc49bf2 add r1, pc
+0xc49bf4 adds r1, #0xcd
+0xc49bf6 blx #0x45d5d8 _ZN9ExitGames6Common7JStringC1EPKc
+0xc49bfa mov r0, r4
+0xc49bfc blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc49c00 mov r7, r0
+0xc49c02 mov r0, sl
+0xc49c04 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc49c08 mov r8, r0
+0xc49c0a mov r0, sl
+0xc49c0c blx #0x46e270 _ZNK9ExitGames6Photon17OperationResponse15getDebugMessageEv
+0xc49c10 blx #0x45d884 _ZNK9ExitGames6Common7JString4cstrEv
+0xc49c14 movs r1, #1
+0xc49c16 movw r3, #0x351
+0xc49c1a ldr r2, [pc, #0x100]
+0xc49c1c stm.w sp, {r1, r3}
+0xc49c20 ldr r3, [pc, #0xfc]
+0xc49c22 add r2, pc
+0xc49c24 str.w r8, [sp, #0xc]
+0xc49c28 add r3, pc
+0xc49c2a str r3, [sp, #8]
+0xc49c2c mov r3, r7
+0xc49c2e str r0, [sp, #0x10]
+0xc49c30 mov r0, r5
+0xc49c32 blx #0x45d890 _ZNK9ExitGames6Common6Logger3logEiPKwS3_bjS3_z
+0xc49c36 mov r0, r4
+0xc49c38 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49c3c ldr.w r5, [sb, #0x14]
+0xc49c40 ldr r3, [r5]
+0xc49c42 ldr r7, [r3, #0x38]
+0xc49c44 mov r0, fp
+0xc49c46 blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc49c4a mov r0, r4
+0xc49c4c blx #0x45d56c _ZN9ExitGames6Common9HashtableC1Ev
+0xc49c50 mov r0, sl
+0xc49c52 blx #0x46e1f8 _ZNK9ExitGames6Photon17OperationResponse13getReturnCodeEv
+0xc49c56 mov r8, r0
+0xc49c58 mov r0, sl
+0xc49c5a blx #0x46e270 _ZNK9ExitGames6Photon17OperationResponse15getDebugMessageEv
+0xc49c5e str.w r8, [sp]
+0xc49c62 mov r1, r6
+0xc49c64 mov r2, fp
+0xc49c66 mov r3, r4
+0xc49c68 str r0, [sp, #4]
+0xc49c6a mov r0, r5
+0xc49c6c blx r7
+0xc49c6e b #0xc49db0
+0xc49c70 mov r0, fp
+0xc49c72 mov r1, sl
+0xc49c74 movs r2, #0xe6
+0xc49c76 add r5, sp, #0xc8
+0xc49c78 blx #0x46e228 _ZNK9ExitGames6Photon17OperationResponse19getParameterForCodeEh
+0xc49c7c mov r0, r4
+0xc49c7e mov r1, fp
+0xc49c80 blx #0x46e234 _ZN9ExitGames6Common11ValueObjectINS0_7JStringEEC1ERKNS0_6ObjectE
+0xc49c84 mov r0, r5
+0xc49c86 mov r1, r4
+0xc49c88 bl #0x68df8c
+0xc49c8c mov r1, r5
+0xc49c8e add.w r0, sb, #0x20
+0xc49c92 blx #0x46d940 _ZN9ExitGames6Common7JStringaSERKS1_
+0xc49c96 mov r0, r5
+0xc49c98 blx #0x45d554 _ZN9ExitGames6Common7JStringD1Ev
+0xc49c9c mov r0, r4
+0xc49c9e blx #0x46e24c _ZN9ExitGames6Common11ValueObjectINS0_7JStringEED1Ev
+0xc49ca2 mov r0, fp
+0xc49ca4 blx #0x45d734 _ZN9ExitGames6Common6ObjectD1Ev
+0xc49ca8 movs r3, #0xa
+0xc49caa str.w r3, [sb, #0x114]
+0xc49cae add.w r0, sb, #4
+0xc49cb2 blx #0x46de38 _ZN9ExitGames6Photon10PhotonPeer10disconnectEv
+0xc49cb6 b.w #0xc4a5c0
+0xc49cba nop
+0xc49cbc orn r0, r6, #0x8e
+0xc49cc0 cbnz r6, #0xc49ce8
+0xc49cc2 lsls r2, r6, #1
+
+UNWIND INTERVAL 0xc4a96a..0xc4a9a6 contains 0xc4a96a; may include literal data
+0xc4a96a push {r4, r5, r6, lr}
+0xc4a96c mov r4, r0
+0xc4a96e mov r6, r1
+0xc4a970 mov r5, r2
+0xc4a972 blx #0x46dcac _ZNK9ExitGames13LoadBalancing6Client15getIsInGameRoomEv
+0xc4a976 cbz r0, #0xc4a986
+0xc4a978 adds r0, r4, #4
+0xc4a97a mov r1, r6
+0xc4a97c mov r2, r5
+0xc4a97e pop.w {r4, r5, r6, lr}
+0xc4a982 b.w #0xc65438
+0xc4a986 pop {r4, r5, r6, pc}
+0xc4a988 push {r4, r5, r6, lr}
+0xc4a98a mov r4, r0
+0xc4a98c mov r6, r1
+0xc4a98e mov r5, r2
+0xc4a990 blx #0x46dcac _ZNK9ExitGames13LoadBalancing6Client15getIsInGameRoomEv
+0xc4a994 cbz r0, #0xc4a9a4
+0xc4a996 adds r0, r4, #4
+0xc4a998 mov r1, r6
+0xc4a99a mov r2, r5
+0xc4a99c pop.w {r4, r5, r6, lr}
+0xc4a9a0 b.w #0xc65448
+0xc4a9a4 pop {r4, r5, r6, pc}
+
+UNWIND INTERVAL 0xc4b520..0xc4b592 contains 0xc4b520; may include literal data
+0xc4b520 push.w {r4, r5, r6, r7, r8, lr}
+0xc4b524 sub sp, #0x88
+0xc4b526 add r4, sp, #4
+0xc4b528 mov r7, r0
+0xc4b52a mov r0, r4
+0xc4b52c blx #0x46dfa0 _ZN9ExitGames13LoadBalancing8Internal5Utils23stripToCustomPropertiesERKNS_6Common9HashtableE
+0xc4b530 mov r0, r4
+0xc4b532 blx #0x46e060 _ZNK9ExitGames6Common9Hashtable7getSizeEv
+0xc4b536 cbz r0, #0xc4b586
+0xc4b538 add.w r5, r7, #0x18
+0xc4b53c add r6, sp, #0x30
+0xc4b53e add.w r8, sp, #0x5c
+0xc4b542 mov r1, r5
+0xc4b544 mov r0, r6
+0xc4b546 blx #0x45d860 _ZN9ExitGames6Common9HashtableC1ERKS1_
+0xc4b54a mov r0, r5
+0xc4b54c mov r1, r4
+0xc4b54e blx #0x46e9d8 _ZN9ExitGames6Common9Hashtable3putERKS1_
+0xc4b552 mov r0, r8
+0xc4b554 mov r1, r5
+0xc4b556 blx #0x46e078 _ZN9ExitGames13LoadBalancing8Internal5Utils23stripKeysWithNullValuesERKNS_6Common9HashtableE
+0xc4b55a mov r1, r8
+0xc4b55c mov r0, r5
+0xc4b55e blx #0x46e084 _ZN9ExitGames6Common9HashtableaSERKS1_
+0xc4b562 mov r0, r8
+0xc4b564 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc4b568 mov r0, r5
+0xc4b56a mov r1, r6
+0xc4b56c blx #0x46e9e4 _ZNK9ExitGames6Common9HashtableneERKS1_
+0xc4b570 cbz r0, #0xc4b580
+0xc4b572 ldr r0, [r7, #0x4c]
+0xc4b574 mov r2, r4
+0xc4b576 ldr r1, [r7, #4]
+0xc4b578 ldr r3, [r0]
+0xc4b57a ldr.w r3, [r3, #0x84]
+0xc4b57e blx r3
+0xc4b580 mov r0, r6
+0xc4b582 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc4b586 mov r0, r4
+0xc4b588 blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc4b58c add sp, #0x88
+0xc4b58e pop.w {r4, r5, r6, r7, r8, pc}
+
+UNWIND INTERVAL 0xc4b592..0xc4b5b2 contains 0xc4b592; may include literal data
+0xc4b592 push {r4, r5, lr}
+0xc4b594 sub sp, #0x34
+0xc4b596 add r4, sp, #4
+0xc4b598 mov r5, r0
+0xc4b59a mov r0, r4
+0xc4b59c blx #0x46e078 _ZN9ExitGames13LoadBalancing8Internal5Utils23stripKeysWithNullValuesERKNS_6Common9HashtableE
+0xc4b5a0 mov r0, r5
+0xc4b5a2 mov r1, r4
+0xc4b5a4 blx #0x45d6e0 _ZN9ExitGames13LoadBalancing13MutablePlayer21mergeCustomPropertiesERKNS_6Common9HashtableE
+0xc4b5a8 mov r0, r4
+0xc4b5aa blx #0x45d590 _ZN9ExitGames6Common9HashtableD1Ev
+0xc4b5ae add sp, #0x34
+0xc4b5b0 pop {r4, r5, pc}

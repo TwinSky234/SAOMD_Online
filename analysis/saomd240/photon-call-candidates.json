@@ -1,0 +1,942 @@
+[
+  {
+    "site": "0x68b160",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x68b14c ldr r2, [r6, #0x44]",
+      "0x68b14e str r2, [sp, #0x14c]",
+      "0x68b150 str r1, [sp, #0x148]",
+      "0x68b152 add r1, sp, #0x150",
+      "0x68b154 add r2, sp, #0x148",
+      "0x68b156 bl #0x68b490",
+      "0x68b15a add.w fp, r5, #4",
+      "0x68b15e mov r0, fp",
+      "0x68b160 blx #0x45d6d4",
+      "0x68b164 add r1, sp, #0x154",
+      "0x68b166 blx #0x45d6e0"
+    ]
+  },
+  {
+    "site": "0x68b21e",
+    "target": "0x45d710",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client7connectENS0_20AuthenticationValuesERKNS_6Common7JStringES6_h",
+    "instruction": "blx #0x45d710",
+    "context": [
+      "0x68b20a ldr r0, [pc, #0x24c]",
+      "0x68b20c ldr r1, [pc, #0x24c]",
+      "0x68b20e add r0, pc",
+      "0x68b210 ldr r3, [r1, r0]",
+      "0x68b212 movs r2, #0",
+      "0x68b214 add r7, sp, #0x84",
+      "0x68b216 str r2, [sp]",
+      "0x68b218 add r2, sp, #0x74",
+      "0x68b21a mov r0, fp",
+      "0x68b21c mov r1, r7",
+      "0x68b21e blx #0x45d710",
+      "0x68b222 add r0, sp, #0x74",
+      "0x68b224 blx #0x45d554",
+      "0x68b228 ldr r4, [pc, #0x23c]"
+    ]
+  },
+  {
+    "site": "0x68b2b8",
+    "target": "0x45d710",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client7connectENS0_20AuthenticationValuesERKNS_6Common7JStringES6_h",
+    "instruction": "blx #0x45d710",
+    "context": [
+      "0x68b2a4 add r0, sp, #8",
+      "0x68b2a6 blx #0x45d5d8",
+      "0x68b2aa add r7, sp, #0x28",
+      "0x68b2ac movs r0, #1",
+      "0x68b2ae add r2, sp, #0x18",
+      "0x68b2b0 add r3, sp, #8",
+      "0x68b2b2 str r0, [sp]",
+      "0x68b2b4 mov r0, fp",
+      "0x68b2b6 mov r1, r7",
+      "0x68b2b8 blx #0x45d710",
+      "0x68b2bc add r0, sp, #8",
+      "0x68b2be blx #0x45d554",
+      "0x68b2c2 add r0, sp, #0x18"
+    ]
+  },
+  {
+    "site": "0x68b630",
+    "target": "0x45d74c",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "instruction": "blx #0x45d74c",
+    "context": [
+      "0x68b61c push {r4, r5, r6, lr}",
+      "0x68b61e sub sp, #8",
+      "0x68b620 ldr r5, [pc, #0x4c]",
+      "0x68b622 mov r4, r0",
+      "0x68b624 ldr r6, [pc, #0x4c]",
+      "0x68b626 add r5, pc",
+      "0x68b628 ldr r0, [r6, r5]",
+      "0x68b62a ldr r0, [r0]",
+      "0x68b62c str r0, [sp, #4]",
+      "0x68b62e adds r0, r4, #4",
+      "0x68b630 blx #0x45d74c",
+      "0x68b634 ldr r0, [pc, #0x40]",
+      "0x68b636 movs r2, #8",
+      "0x68b638 ldrb.w r1, [r4, #0x1a0]"
+    ]
+  },
+  {
+    "site": "0x68b780",
+    "target": "0x45d758",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client12opCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsE",
+    "instruction": "blx #0x45d758",
+    "context": [
+      "0x68b76c b #0x68b774",
+      "0x68b76e add.w r0, r4, #0x1a4",
+      "0x68b772 adds r1, r0, #1",
+      "0x68b774 add r0, sp, #0x1c",
+      "0x68b776 blx #0x45d5d8",
+      "0x68b77a adds r0, r4, #4",
+      "0x68b77c add r1, sp, #0x1c",
+      "0x68b77e add r2, sp, #0x7c",
+      "0x68b780 blx #0x45d758",
+      "0x68b784 add r0, sp, #0x1c",
+      "0x68b786 blx #0x45d554",
+      "0x68b78a ldr r0, [pc, #0x9c]"
+    ]
+  },
+  {
+    "site": "0x68b8c4",
+    "target": "0x86ebac",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client7serviceEb",
+    "instruction": "b.w #0x86ebac",
+    "context": [
+      "0x68b8b0 ldr r0, [r5], #4",
+      "0x68b8b4 ldr.w r1, [r0, #0x90]",
+      "0x68b8b8 mov r0, r4",
+      "0x68b8ba blx r1",
+      "0x68b8bc mov r0, r5",
+      "0x68b8be movs r1, #1",
+      "0x68b8c0 pop.w {r4, r5, fp, lr}",
+      "0x68b8c4 b.w #0x86ebac",
+      "0x68b8c8 push.w {r4, r5, fp, lr}",
+      "0x68b8cc sub sp, #0x10",
+      "0x68b8ce mov r4, r0"
+    ]
+  },
+  {
+    "site": "0x68b9ba",
+    "target": "0x45d74c",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "instruction": "blx #0x45d74c",
+    "context": [
+      "0x68b9a6 itttt eq",
+      "0x68b9a8 moveq r0, r4",
+      "0x68b9aa addeq sp, #0x10",
+      "0x68b9ac popeq.w {r4, r5, fp, lr}",
+      "0x68b9b0 beq.w #0x68b11c",
+      "0x68b9b4 b #0x68b9fc",
+      "0x68b9b6 cbnz r0, #0x68b9e8",
+      "0x68b9b8 adds r0, r4, #4",
+      "0x68b9ba blx #0x45d74c",
+      "0x68b9be ldr r0, [pc, #0x58]",
+      "0x68b9c0 movs r3, #8",
+      "0x68b9c2 ldr r1, [pc, #0x4c]",
+      "0x68b9c4 add r0, pc"
+    ]
+  },
+  {
+    "site": "0x68be98",
+    "target": "0x45d74c",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "instruction": "blx #0x45d74c",
+    "context": [
+      "0x68be84 add r6, pc",
+      "0x68be86 ldr r0, [r5, r6]",
+      "0x68be88 ldr r0, [r0]",
+      "0x68be8a str r0, [sp, #4]",
+      "0x68be8c ldr r0, [r4]",
+      "0x68be8e ldr.w r2, [r0, #0x88]",
+      "0x68be92 mov r0, r4",
+      "0x68be94 blx r2",
+      "0x68be96 adds r0, r4, #4",
+      "0x68be98 blx #0x45d74c",
+      "0x68be9c ldr r0, [pc, #0x40]",
+      "0x68be9e movs r2, #8",
+      "0x68bea0 ldrb.w r1, [r4, #0x1a0]"
+    ]
+  },
+  {
+    "site": "0x68c378",
+    "target": "0x45d74c",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "instruction": "blx #0x45d74c",
+    "context": [
+      "0x68c364 beq #0x68c3e4",
+      "0x68c366 ldr.w r0, [sb]",
+      "0x68c36a movs r1, #0",
+      "0x68c36c ldr.w r2, [r0, #0x88]",
+      "0x68c370 mov r0, sb",
+      "0x68c372 blx r2",
+      "0x68c374 add.w r0, sb, #4",
+      "0x68c378 blx #0x45d74c",
+      "0x68c37c ldr r5, [pc, #0x1d8]",
+      "0x68c37e movs r2, #8",
+      "0x68c380 ldr r0, [pc, #0x1d8]",
+      "0x68c382 add r5, pc"
+    ]
+  },
+  {
+    "site": "0x68c4fe",
+    "target": "0x45d74c",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "instruction": "blx #0x45d74c",
+    "context": [
+      "0x68c4ea mcr p8, #1, pc, c10, c9, #6",
+      "0x68c4ee movs r0, r0",
+      "0x68c4f0 movs r1, #0",
+      "0x68c4f2 ldr.w r2, [r0, #0x88]",
+      "0x68c4f6 mov r0, sb",
+      "0x68c4f8 blx r2",
+      "0x68c4fa add.w r0, sb, #4",
+      "0x68c4fe blx #0x45d74c",
+      "0x68c502 ldr r4, [pc, #0x60]",
+      "0x68c504 movs r2, #8",
+      "0x68c506 ldr r0, [pc, #0x54]",
+      "0x68c508 add r4, pc"
+    ]
+  },
+  {
+    "site": "0x68c5f8",
+    "target": "0x45d74c",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "instruction": "blx #0x45d74c",
+    "context": [
+      "0x68c5e4 cmp.w sb, #0",
+      "0x68c5e8 beq #0x68c662",
+      "0x68c5ea ldr r0, [r4]",
+      "0x68c5ec movs r1, #0",
+      "0x68c5ee ldr.w r2, [r0, #0x88]",
+      "0x68c5f2 mov r0, r4",
+      "0x68c5f4 blx r2",
+      "0x68c5f6 adds r0, r4, #4",
+      "0x68c5f8 blx #0x45d74c",
+      "0x68c5fc ldr r5, [pc, #0xb0]",
+      "0x68c5fe movs r2, #8",
+      "0x68c600 ldr r0, [pc, #0xb0]",
+      "0x68c602 add r5, pc"
+    ]
+  },
+  {
+    "site": "0x68c744",
+    "target": "0x45d74c",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "instruction": "blx #0x45d74c",
+    "context": [
+      "0x68c730 cmp.w sb, #0",
+      "0x68c734 beq #0x68c774",
+      "0x68c736 ldr r0, [r4]",
+      "0x68c738 movs r1, #0",
+      "0x68c73a ldr.w r2, [r0, #0x88]",
+      "0x68c73e mov r0, r4",
+      "0x68c740 blx r2",
+      "0x68c742 adds r0, r4, #4",
+      "0x68c744 blx #0x45d74c",
+      "0x68c748 ldr r0, [pc, #0xd4]",
+      "0x68c74a movs r3, #8",
+      "0x68c74c ldr r1, [pc, #0xd4]",
+      "0x68c74e add r0, pc"
+    ]
+  },
+  {
+    "site": "0x68c85a",
+    "target": "0x45d74c",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "instruction": "blx #0x45d74c",
+    "context": [
+      "0x68c846 ldr r0, [r0]",
+      "0x68c848 str r0, [sp, #0xc]",
+      "0x68c84a beq #0x68c886",
+      "0x68c84c ldr r0, [r4]",
+      "0x68c84e movs r1, #0",
+      "0x68c850 ldr.w r2, [r0, #0x88]",
+      "0x68c854 mov r0, r4",
+      "0x68c856 blx r2",
+      "0x68c858 adds r0, r4, #4",
+      "0x68c85a blx #0x45d74c",
+      "0x68c85e ldr r0, [pc, #0x70]",
+      "0x68c860 movs r3, #8",
+      "0x68c862 ldr r1, [pc, #0x70]",
+      "0x68c864 add r0, pc"
+    ]
+  },
+  {
+    "site": "0x695dd0",
+    "target": "0x45d758",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client12opCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsE",
+    "instruction": "blx #0x45d758",
+    "context": [
+      "0x695dbc b #0x695dc4",
+      "0x695dbe add.w r0, r4, #0x1a4",
+      "0x695dc2 adds r1, r0, #1",
+      "0x695dc4 add r0, sp, #0x18",
+      "0x695dc6 blx #0x45d5d8",
+      "0x695dca adds r0, r4, #4",
+      "0x695dcc add r1, sp, #0x18",
+      "0x695dce add r2, sp, #0x78",
+      "0x695dd0 blx #0x45d758",
+      "0x695dd4 add r0, sp, #0x18",
+      "0x695dd6 blx #0x45d554",
+      "0x695dda mov r0, r4"
+    ]
+  },
+  {
+    "site": "0x696180",
+    "target": "0x45d974",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client10opJoinRoomERKNS_6Common7JStringEii",
+    "instruction": "blx #0x45d974",
+    "context": [
+      "0x69616c strb r2, [r2, #3]",
+      "0x69616e adds r1, r0, #1",
+      "0x696170 add r6, sp, #4",
+      "0x696172 mov r0, r6",
+      "0x696174 blx #0x45d5d8",
+      "0x696178 mov r0, r5",
+      "0x69617a mov r1, r6",
+      "0x69617c movs r2, #0",
+      "0x69617e movs r3, #0",
+      "0x696180 blx #0x45d974",
+      "0x696184 add r0, sp, #4",
+      "0x696186 blx #0x45d554",
+      "0x69618a mov r0, r4"
+    ]
+  },
+  {
+    "site": "0x69a402",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a3ee lsls r1, r5, #3",
+      "0x69a3f0 pop {r3, r4, r5, pc}",
+      "0x69a3f2 vcvt.u16.f16 d27, d28, #1"
+    ]
+  },
+  {
+    "site": "0x69a422",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a40e movs r2, #0",
+      "0x69a410 movs r3, #0",
+      "0x69a412 pop.w {r4, lr}",
+      "0x69a416 b.w #0x696784",
+      "0x69a41a nop ",
+      "0x69a41c push {r4, lr}",
+      "0x69a41e mov r4, r0",
+      "0x69a420 adds r0, r4, #4",
+      "0x69a422 blx #0x45d6d4",
+      "0x69a426 blx #0x45d7ac",
+      "0x69a42a mov r1, r0",
+      "0x69a42c mov r0, r4"
+    ]
+  },
+  {
+    "site": "0x69a442",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a42e movs r2, #1",
+      "0x69a430 movs r3, #0",
+      "0x69a432 bl #0x696784",
+      "0x69a436 uxtb r0, r0",
+      "0x69a438 pop {r4, pc}",
+      "0x69a43a nop ",
+      "0x69a43c push {r4, lr}",
+      "0x69a43e mov r4, r0",
+      "0x69a440 adds r0, r4, #4",
+      "0x69a442 blx #0x45d6d4",
+      "0x69a446 blx #0x45d7ac",
+      "0x69a44a mov r1, r0",
+      "0x69a44c mov r0, r4"
+    ]
+  },
+  {
+    "site": "0x69a462",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a44e movs r2, #2",
+      "0x69a450 movs r3, #0",
+      "0x69a452 pop.w {r4, lr}",
+      "0x69a456 b.w #0x696800",
+      "0x69a45a nop ",
+      "0x69a45c push {r4, lr}",
+      "0x69a45e mov r4, r0",
+      "0x69a460 adds r0, r4, #4",
+      "0x69a462 blx #0x45d6d4",
+      "0x69a466 blx #0x45d7ac",
+      "0x69a46a mov r1, r0",
+      "0x69a46c mov r0, r4"
+    ]
+  },
+  {
+    "site": "0x69a4ac",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a498 str r0, [sp, #0x2c]",
+      "0x69a49a mov r0, sp",
+      "0x69a49c str r1, [sp, #0x30]",
+      "0x69a49e blx #0x45d56c",
+      "0x69a4a2 add r1, sp, #0x2c",
+      "0x69a4a4 add r2, sp, #0x30",
+      "0x69a4a6 bl #0x695f60",
+      "0x69a4aa adds r0, r4, #4",
+      "0x69a4ac blx #0x45d6d4",
+      "0x69a4b0 mov r1, sp",
+      "0x69a4b2 blx #0x45d6e0",
+      "0x69a4b6 mov r0, sp"
+    ]
+  },
+  {
+    "site": "0x69a524",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a510 str r0, [sp, #0x2c]",
+      "0x69a512 mov r0, sp",
+      "0x69a514 str r1, [sp, #0x30]",
+      "0x69a516 blx #0x45d56c",
+      "0x69a51a add r1, sp, #0x2c",
+      "0x69a51c add r2, sp, #0x30",
+      "0x69a51e bl #0x695f60",
+      "0x69a522 adds r0, r4, #4",
+      "0x69a524 blx #0x45d6d4",
+      "0x69a528 mov r1, sp",
+      "0x69a52a blx #0x45d6e0",
+      "0x69a52e mov r0, sp"
+    ]
+  },
+  {
+    "site": "0x69a59c",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a588 strb.w r1, [sp, #0x33]",
+      "0x69a58c blx #0x45d56c",
+      "0x69a590 add r1, sp, #0x2c",
+      "0x69a592 add.w r2, sp, #0x33",
+      "0x69a596 bl #0x69ab08",
+      "0x69a59a adds r0, r4, #4",
+      "0x69a59c blx #0x45d6d4",
+      "0x69a5a0 mov r1, sp",
+      "0x69a5a2 blx #0x45d6e0",
+      "0x69a5a6 mov r0, sp"
+    ]
+  },
+  {
+    "site": "0x69a610",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a5fc str r0, [sp, #0x2c]",
+      "0x69a5fe mov r0, sp",
+      "0x69a600 str r1, [sp, #0x30]",
+      "0x69a602 blx #0x45d56c",
+      "0x69a606 add r1, sp, #0x2c",
+      "0x69a608 add r2, sp, #0x30",
+      "0x69a60a bl #0x695f60",
+      "0x69a60e adds r0, r4, #4",
+      "0x69a610 blx #0x45d6d4",
+      "0x69a614 mov r1, sp",
+      "0x69a616 blx #0x45d6e0",
+      "0x69a61a mov r0, sp"
+    ]
+  },
+  {
+    "site": "0x69a688",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a674 str r0, [sp, #0x2c]",
+      "0x69a676 mov r0, sp",
+      "0x69a678 str r1, [sp, #0x30]",
+      "0x69a67a blx #0x45d56c",
+      "0x69a67e add r1, sp, #0x2c",
+      "0x69a680 add r2, sp, #0x30",
+      "0x69a682 bl #0x695f60",
+      "0x69a686 adds r0, r4, #4",
+      "0x69a688 blx #0x45d6d4",
+      "0x69a68c mov r1, sp",
+      "0x69a68e blx #0x45d6e0",
+      "0x69a692 mov r0, sp"
+    ]
+  },
+  {
+    "site": "0x69a6fc",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0x69a6e8 str r0, [sp, #0x2c]",
+      "0x69a6ea mov r0, sp",
+      "0x69a6ec str r1, [sp, #0x30]",
+      "0x69a6ee blx #0x45d56c",
+      "0x69a6f2 add r1, sp, #0x2c",
+      "0x69a6f4 add r2, sp, #0x30",
+      "0x69a6f6 bl #0x695f60",
+      "0x69a6fa adds r0, r4, #4",
+      "0x69a6fc blx #0x45d6d4",
+      "0x69a700 mov r1, sp",
+      "0x69a702 blx #0x45d6e0",
+      "0x69a706 mov r0, sp"
+    ]
+  },
+  {
+    "site": "0xc471c2",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc471ae movs r0, r0",
+      "0xc471b0 push.w {r4, r5, r6, r7, r8, sb, sl, fp, lr}",
+      "0xc471b4 sub sp, #0x3c",
+      "0xc471b6 mov r6, r2",
+      "0xc471b8 mov r4, r0",
+      "0xc471ba mov r5, r1",
+      "0xc471bc mov r8, r3",
+      "0xc471be ldrb.w r7, [sp, #0x60]",
+      "0xc471c2 blx #0x45d6d4",
+      "0xc471c6 mov r1, r6",
+      "0xc471c8 blx #0x46de14",
+      "0xc471cc ldrb r3, [r5, #4]"
+    ]
+  },
+  {
+    "site": "0xc4737a",
+    "target": "0xc65368",
+    "symbol": "_ZN9ExitGames6Photon10PhotonPeer7serviceEb",
+    "instruction": "b.w #0xc65368",
+    "context": [
+      "0xc47366 blx #0x46de38",
+      "0xc4736a ldr r0, [r4, #0x14]",
+      "0xc4736c mov r1, r5",
+      "0xc4736e mov r2, r6",
+      "0xc47370 ldr r3, [r0]",
+      "0xc47372 ldr r3, [r3, #0x28]",
+      "0xc47374 blx r3",
+      "0xc47376 pop {r3, r4, r5, r6, r7, pc}",
+      "0xc47378 adds r0, #4",
+      "0xc4737a b.w #0xc65368",
+      "0xc4737e adds r0, #4",
+      "0xc47380 b.w #0xc65378",
+      "0xc47384 push {r4, lr}"
+    ]
+  },
+  {
+    "site": "0xc47380",
+    "target": "0xc65378",
+    "symbol": "_ZN9ExitGames6Photon10PhotonPeer12serviceBasicEv",
+    "instruction": "b.w #0xc65378",
+    "context": [
+      "0xc4736c mov r1, r5",
+      "0xc4736e mov r2, r6",
+      "0xc47370 ldr r3, [r0]",
+      "0xc47372 ldr r3, [r3, #0x28]",
+      "0xc47374 blx r3",
+      "0xc47376 pop {r3, r4, r5, r6, r7, pc}",
+      "0xc47378 adds r0, #4",
+      "0xc4737a b.w #0xc65368",
+      "0xc4737e adds r0, #4",
+      "0xc47380 b.w #0xc65378",
+      "0xc47384 push {r4, lr}",
+      "0xc47386 adds r0, #4",
+      "0xc47388 ldrb.w r4, [sp, #8]"
+    ]
+  },
+  {
+    "site": "0xc47398",
+    "target": "0xc65398",
+    "symbol": "_ZN9ExitGames6Photon10PhotonPeer20sendOutgoingCommandsEv",
+    "instruction": "b.w #0xc65398",
+    "context": [
+      "0xc47384 push {r4, lr}",
+      "0xc47386 adds r0, #4",
+      "0xc47388 ldrb.w r4, [sp, #8]",
+      "0xc4738c str r4, [sp, #8]",
+      "0xc4738e pop.w {r4, lr}",
+      "0xc47392 b.w #0xc65388",
+      "0xc47396 adds r0, #4",
+      "0xc47398 b.w #0xc65398",
+      "0xc4739c adds r0, #4",
+      "0xc4739e b.w #0xc653a8",
+      "0xc473a2 adds r0, #4"
+    ]
+  },
+  {
+    "site": "0xc473a4",
+    "target": "0xc653b8",
+    "symbol": "_ZN9ExitGames6Photon10PhotonPeer24dispatchIncomingCommandsEv",
+    "instruction": "b.w #0xc653b8",
+    "context": [
+      "0xc47390 ands r0, r2",
+      "0xc47392 b.w #0xc65388",
+      "0xc47396 adds r0, #4",
+      "0xc47398 b.w #0xc65398",
+      "0xc4739c adds r0, #4",
+      "0xc4739e b.w #0xc653a8",
+      "0xc473a2 adds r0, #4",
+      "0xc473a4 b.w #0xc653b8",
+      "0xc473a8 adds r0, #4",
+      "0xc473aa b.w #0xc653c8",
+      "0xc473ae adds r0, #4"
+    ]
+  },
+  {
+    "site": "0xc47528",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc47514 str r3, [sp, #0x14]",
+      "0xc47516 stm.w sp, {r6, sb, sl}",
+      "0xc4751a blx #0x45d59c",
+      "0xc4751e mov r0, r4",
+      "0xc47520 blx #0x46deec",
+      "0xc47524 cbz r0, #0xc4753a",
+      "0xc47526 mov r0, r4",
+      "0xc47528 blx #0x45d6d4",
+      "0xc4752c blx #0x45d7ac",
+      "0xc47530 mov r1, r0",
+      "0xc47532 mov r0, r7"
+    ]
+  },
+  {
+    "site": "0xc4758c",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc47578 mov r0, sl",
+      "0xc4757a blx #0x45d554",
+      "0xc4757e mov r0, sb",
+      "0xc47580 blx #0x46ddc0",
+      "0xc47584 mov r0, r6",
+      "0xc47586 blx #0x45d590",
+      "0xc4758a mov r0, r4",
+      "0xc4758c blx #0x45d6d4",
+      "0xc47590 blx #0x45d7c4",
+      "0xc47594 blx #0x46df04"
+    ]
+  },
+  {
+    "site": "0xc475c8",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc475b4 adr r0, #0x370",
+      "0xc475b6 bl #0xc4745e",
+      "0xc475ba blx #0x46df10",
+      "0xc475be movs r3, #0xff",
+      "0xc475c0 strb.w r3, [sp, #0x7c]",
+      "0xc475c4 mov r7, r0",
+      "0xc475c6 mov r0, r4",
+      "0xc475c8 blx #0x45d6d4",
+      "0xc475cc blx #0x45d7c4",
+      "0xc475d0 mov r1, r6",
+      "0xc475d2 mov r2, r0"
+    ]
+  },
+  {
+    "site": "0xc475ea",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc475d6 bl #0x694268",
+      "0xc475da b #0xc4762e",
+      "0xc475dc mov r0, r6",
+      "0xc475de blx #0x45d56c",
+      "0xc475e2 mov r0, r4",
+      "0xc475e4 movs r3, #0xff",
+      "0xc475e6 strb.w r3, [sp, #0xdc]",
+      "0xc475ea blx #0x45d6d4",
+      "0xc475ee blx #0x45d7c4",
+      "0xc475f2 mov r1, r5",
+      "0xc475f4 mov r2, r0"
+    ]
+  },
+  {
+    "site": "0xc4793c",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc47928 blx #0x46df94",
+      "0xc4792c add.w r8, sp, #0x40",
+      "0xc47930 mov fp, r0",
+      "0xc47932 mov r0, r5",
+      "0xc47934 blx #0x46deec",
+      "0xc47938 cbz r0, #0xc4794e",
+      "0xc4793a mov r0, r5",
+      "0xc4793c blx #0x45d6d4",
+      "0xc47940 blx #0x45d7ac",
+      "0xc47944 mov r1, r0",
+      "0xc47946 mov r0, r8"
+    ]
+  },
+  {
+    "site": "0xc4799c",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc47988 mov r0, sl",
+      "0xc4798a blx #0x46ddc0",
+      "0xc4798e mov r0, r7",
+      "0xc47990 blx #0x45d590",
+      "0xc47994 mov r0, r4",
+      "0xc47996 blx #0x45d5f0",
+      "0xc4799a mov r0, r5",
+      "0xc4799c blx #0x45d6d4",
+      "0xc479a0 blx #0x45d7c4",
+      "0xc479a4 blx #0x46df04"
+    ]
+  },
+  {
+    "site": "0xc479d8",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc479c4 sub sp, #0x130",
+      "0xc479c6 bl #0xc4745e",
+      "0xc479ca blx #0x46df10",
+      "0xc479ce movs r3, #0xff",
+      "0xc479d0 strb.w r3, [sp, #0x6c]",
+      "0xc479d4 mov r8, r0",
+      "0xc479d6 mov r0, r5",
+      "0xc479d8 blx #0x45d6d4",
+      "0xc479dc blx #0x45d7c4",
+      "0xc479e0 mov r1, r7",
+      "0xc479e2 mov r2, r0"
+    ]
+  },
+  {
+    "site": "0xc479fa",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc479e6 bl #0x694268",
+      "0xc479ea b #0xc47a3e",
+      "0xc479ec mov r0, r7",
+      "0xc479ee blx #0x45d56c",
+      "0xc479f2 mov r0, r5",
+      "0xc479f4 movs r2, #0xff",
+      "0xc479f6 strb.w r2, [sp, #0xcc]",
+      "0xc479fa blx #0x45d6d4",
+      "0xc479fe blx #0x45d7c4",
+      "0xc47a02 mov r1, r4",
+      "0xc47a04 mov r2, r0"
+    ]
+  },
+  {
+    "site": "0xc47c78",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc47c64 blx #0x46df94",
+      "0xc47c68 add.w r8, sp, #0x30",
+      "0xc47c6c str r0, [sp, #0x10]",
+      "0xc47c6e mov r0, r5",
+      "0xc47c70 blx #0x46deec",
+      "0xc47c74 cbz r0, #0xc47c8a",
+      "0xc47c76 mov r0, r5",
+      "0xc47c78 blx #0x45d6d4",
+      "0xc47c7c blx #0x45d7ac",
+      "0xc47c80 mov r1, r0",
+      "0xc47c82 mov r0, r8"
+    ]
+  },
+  {
+    "site": "0xc47cbc",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc47ca8 mov r0, sl",
+      "0xc47caa blx #0x46ddc0",
+      "0xc47cae mov r0, sb",
+      "0xc47cb0 blx #0x45d590",
+      "0xc47cb4 mov r0, r4",
+      "0xc47cb6 blx #0x45d5f0",
+      "0xc47cba mov r0, r5",
+      "0xc47cbc blx #0x45d6d4",
+      "0xc47cc0 blx #0x45d7c4",
+      "0xc47cc4 blx #0x46df04"
+    ]
+  },
+  {
+    "site": "0xc47cf8",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc47ce4 sub sp, #0xf0",
+      "0xc47ce6 bl #0xc4745e",
+      "0xc47cea blx #0x46df10",
+      "0xc47cee movs r3, #0xff",
+      "0xc47cf0 strb.w r3, [sp, #0x5c]",
+      "0xc47cf4 mov r8, r0",
+      "0xc47cf6 mov r0, r5",
+      "0xc47cf8 blx #0x45d6d4",
+      "0xc47cfc blx #0x45d7c4",
+      "0xc47d00 mov r1, sb",
+      "0xc47d02 mov r2, r0"
+    ]
+  },
+  {
+    "site": "0xc47d1a",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc47d06 bl #0x694268",
+      "0xc47d0a b #0xc47d5c",
+      "0xc47d0c mov r0, sb",
+      "0xc47d0e blx #0x45d56c",
+      "0xc47d12 mov r0, r5",
+      "0xc47d14 movs r3, #0xff",
+      "0xc47d16 strb.w r3, [sp, #0xbc]",
+      "0xc47d1a blx #0x45d6d4",
+      "0xc47d1e blx #0x45d7c4",
+      "0xc47d22 mov r1, r4",
+      "0xc47d24 mov r2, r0"
+    ]
+  },
+  {
+    "site": "0xc48c8e",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc48c7a bl #0x696a98",
+      "0xc48c7e mov r7, r0",
+      "0xc48c80 mov r0, r4",
+      "0xc48c82 blx #0x46e0d8",
+      "0xc48c86 mov r0, r5",
+      "0xc48c88 blx #0x45d734",
+      "0xc48c8c mov r0, fp",
+      "0xc48c8e blx #0x45d6d4",
+      "0xc48c92 blx #0x45d7a0",
+      "0xc48c96 cmp r7, r0",
+      "0xc48c98 beq #0xc48cdc"
+    ]
+  },
+  {
+    "site": "0xc492c6",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc492b2 blo.w #0xc49e32",
+      "0xc492b6 cmp r0, #0xe6",
+      "0xc492b8 beq #0xc49336",
+      "0xc492ba cmp r0, #0xfe",
+      "0xc492bc bne.w #0xc4a5c0",
+      "0xc492c0 mov r0, sb",
+      "0xc492c2 ldr.w r5, [sb, #0x88]",
+      "0xc492c6 blx #0x45d6d4",
+      "0xc492ca blx #0x45d7a0",
+      "0xc492ce mov r1, r0",
+      "0xc492d0 mov r0, r5"
+    ]
+  },
+  {
+    "site": "0xc492d8",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc492c4 str r0, [r1, r2]",
+      "0xc492c6 blx #0x45d6d4",
+      "0xc492ca blx #0x45d7a0",
+      "0xc492ce mov r1, r0",
+      "0xc492d0 mov r0, r5",
+      "0xc492d2 blx #0x46e264",
+      "0xc492d6 mov r0, sb",
+      "0xc492d8 blx #0x45d6d4",
+      "0xc492dc blx #0x45d7ac",
+      "0xc492e0 mov r1, r0",
+      "0xc492e2 mov r0, r4"
+    ]
+  },
+  {
+    "site": "0xc492f0",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc492dc blx #0x45d7ac",
+      "0xc492e0 mov r1, r0",
+      "0xc492e2 mov r0, r4",
+      "0xc492e4 blx #0x45d860",
+      "0xc492e8 mov r0, sb",
+      "0xc492ea movs r3, #0xff",
+      "0xc492ec strb.w r3, [sp, #0xf8]",
+      "0xc492f0 blx #0x45d6d4",
+      "0xc492f4 blx #0x45d7c4",
+      "0xc492f8 mov r1, fp",
+      "0xc492fa mov r2, r0"
+    ]
+  },
+  {
+    "site": "0xc49912",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc498fe bl #0x696a98",
+      "0xc49902 mov r6, r0",
+      "0xc49904 mov r0, r4",
+      "0xc49906 blx #0x46e0d8",
+      "0xc4990a mov r0, fp",
+      "0xc4990c blx #0x45d734",
+      "0xc49910 mov r0, sb",
+      "0xc49912 blx #0x45d6d4",
+      "0xc49916 blx #0x45d7ac",
+      "0xc4991a str r5, [sp, #0x2c]",
+      "0xc4991c mov r1, r0"
+    ]
+  },
+  {
+    "site": "0xc4992c",
+    "target": "0x45d6d4",
+    "symbol": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "instruction": "blx #0x45d6d4",
+    "context": [
+      "0xc49918 b #0xc497b0",
+      "0xc4991a str r5, [sp, #0x2c]",
+      "0xc4991c mov r1, r0",
+      "0xc4991e mov r0, r5",
+      "0xc49920 blx #0x45d860",
+      "0xc49924 mov r0, sb",
+      "0xc49926 movs r3, #0xff",
+      "0xc49928 strb.w r3, [sp, #0x128]",
+      "0xc4992c blx #0x45d6d4",
+      "0xc49930 blx #0x45d7c4",
+      "0xc49934 mov r1, r4",
+      "0xc49936 mov r2, r0"
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "label": "connect branch A username",
+    "address": "0x11dcecc",
+    "value": ""
+  },
+  {
+    "label": "connect branch B username",
+    "address": "0x11dcecc",
+    "value": ""
+  },
+  {
+    "label": "connect branch B server",
+    "address": "0x11e2304",
+    "value": "taxbizgf.room-defrag-eu.wrightflyer.net"
+  }
+]

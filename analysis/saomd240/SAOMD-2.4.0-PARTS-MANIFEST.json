@@ -1,0 +1,29 @@
+﻿{
+    "format":  "saomd-original-apk-lossless-chunks-v1",
+    "original_name":  "sword-art-online-memory-defrag-2-4-0.apk",
+    "original_size_bytes":  772584084,
+    "original_sha256":  "604fd7eef72410fe6d33d891571c19c93d3accb6e43e52645895948b03e743d8",
+    "chunk_size_bytes":  209715200,
+    "parts":  [
+                  {
+                      "name":  "sword-art-online-memory-defrag-2-4-0.apk.part001",
+                      "size_bytes":  209715200,
+                      "sha256":  "2b19f36726f2616ce20e7d0f6515ac1fa9f4cb527e061a42c1651558745d599f"
+                  },
+                  {
+                      "name":  "sword-art-online-memory-defrag-2-4-0.apk.part002",
+                      "size_bytes":  209715200,
+                      "sha256":  "58e5506925f24a3979b1b06d268afc074242e31b6f6480e8e250cb8f33a98857"
+                  },
+                  {
+                      "name":  "sword-art-online-memory-defrag-2-4-0.apk.part003",
+                      "size_bytes":  209715200,
+                      "sha256":  "7c9612cf6a21d843601326a8ad6622f232300571ccb1faaa6c5e25b7fe472bd9"
+                  },
+                  {
+                      "name":  "sword-art-online-memory-defrag-2-4-0.apk.part004",
+                      "size_bytes":  143438484,
+                      "sha256":  "4bb0f964ecf7a83d0e8c20a426088c140af52a8c954e77a4b2b4e15c88348dc2"
+                  }
+              ]
+}

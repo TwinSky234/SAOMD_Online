@@ -1,0 +1,37 @@
+[
+  {
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "rva": 12873401,
+    "prefix": "30b50446d0f8cc308db073b9"
+  },
+  {
+    "name": "_ZN9ExitGames13LoadBalancing6Client7connectENS0_20AuthenticationValuesERKNS_6Common7JStringES6_h",
+    "rva": 12874161,
+    "prefix": "2de9f04f8fb0164604460d46"
+  },
+  {
+    "name": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "rva": 12874533,
+    "prefix": "16230430c0f810311ef014b8"
+  },
+  {
+    "name": "_ZN9ExitGames13LoadBalancing6Client12opCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsE",
+    "rva": 12877449,
+    "prefix": "70b588b005460e46144625f4"
+  },
+  {
+    "name": "_ZN9ExitGames13LoadBalancing6Client7serviceEb",
+    "rva": 12874617,
+    "prefix": "04301df0f5bf"
+  },
+  {
+    "name": "_ZN9ExitGames13LoadBalancing6Client10opJoinRoomERKNS_6Common7JStringEii",
+    "rva": 12875465,
+    "prefix": "f0b589b005460f4616461c46"
+  },
+  {
+    "name": "_ZN9ExitGames13LoadBalancing6Client23opSetPropertiesOfPlayerEiRKNS_6Common9HashtableE",
+    "rva": 12888427,
+    "prefix": "70b504460e46154623f49ce1"
+  }
+]

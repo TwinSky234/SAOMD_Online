@@ -1,0 +1,9 @@
+[
+  {
+    "subject": "CN=NAMCO BANDAI Games Inc.,OU=NAMCO BANDAI Games Inc.,O=NAMCO BANDAI Games Inc.,L=Shinagawa-ku,ST=Tokyo,C=jp",
+    "issuer": "CN=NAMCO BANDAI Games Inc.,OU=NAMCO BANDAI Games Inc.,O=NAMCO BANDAI Games Inc.,L=Shinagawa-ku,ST=Tokyo,C=jp",
+    "sha256": "336ca2245718a9ca1672bf0bf2d324b29a836d899848ac0e8c08ba79097c03b3",
+    "not_before": "2010-10-22 07:25:46+00:00",
+    "not_after": "2038-03-09 07:25:46+00:00"
+  }
+]

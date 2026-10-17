@@ -1,0 +1,135 @@
+[
+  {
+    "tag": "manifest",
+    "attributes": {
+      "versionCode": 510,
+      "versionName": "2.4.0",
+      "installLocation": 0,
+      "compileSdkVersion": 30,
+      "compileSdkVersionCodename": "11",
+      "package": "com.bandainamcoent.saomdeu",
+      "platformBuildVersionCode": 30,
+      "platformBuildVersionName": 11
+    }
+  },
+  {
+    "tag": "uses-sdk",
+    "attributes": {
+      "minSdkVersion": 16,
+      "targetSdkVersion": 30
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "android.permission.INTERNET"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.android.vending.BILLING"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "android.permission.ACCESS_NETWORK_STATE"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "android.permission.WAKE_LOCK"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "android.permission.VIBRATE"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.sec.android.provider.badge.permission.READ"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.sec.android.provider.badge.permission.WRITE"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.htc.launcher.permission.READ_SETTINGS"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.htc.launcher.permission.UPDATE_SHORTCUT"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.sonyericsson.home.permission.BROADCAST_BADGE"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.anddoes.launcher.permission.UPDATE_COUNT"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.majeur.launcher.permission.UPDATE_BADGE"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "android.permission.KILL_BACKGROUND_PROCESSES"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "android.permission.ACCESS_WIFI_STATE"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.google.android.c2dm.permission.RECEIVE"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.bandainamcoent.saomdeu.permission.C2D_MESSAGE"
+    }
+  },
+  {
+    "tag": "uses-permission",
+    "attributes": {
+      "name": "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"
+    }
+  },
+  {
+    "tag": "application",
+    "attributes": {
+      "label": 2131427360,
+      "icon": 2131099784,
+      "name": "android.support.multidex.MultiDexApplication",
+      "allowBackup": 0,
+      "supportsRtl": 4294967295,
+      "roundIcon": 2131361793
+    }
+  }
+]

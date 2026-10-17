@@ -1,0 +1,14 @@
+{
+  "apk_size": 772584084,
+  "apk_sha256": "604fd7eef72410fe6d33d891571c19c93d3accb6e43e52645895948b03e743d8",
+  "elf_sha256": "dbbda2fdaf401fdf722347f2b6293ccfc7fd68604197b458c7c62bc3778c2b96",
+  "architecture": "ARMv7 ELF32; incompatible with build555 ARM64 RVAs",
+  "zip_entries": 18504,
+  "zip_crc": "all passed",
+  "asset_entries": 17893,
+  "lottery_path_entries": 218,
+  "libraries": [
+    "lib/armeabi-v7a/libcocos2dcpp.so"
+  ],
+  "status": "archive verified; multiplayer restoration is not runtime validated"
+}
