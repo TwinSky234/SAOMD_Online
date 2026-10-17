@@ -7,6 +7,16 @@ BASES={'5555':'be770bbc97059ef6441139875104d792c1cb0898ab98562a432332f73756478d'
        '5595':'edb50c502fb016ef37bcf02a6d949c8db1f3e9a783ecc514acf699b6c66116ad'}
 SPLIT='878542551b21af6e2cd5936dcbd0656296b1f9e57d5c868afa22b07364ec72af'
 def sha(b):return hashlib.sha256(b).hexdigest()
+
+def adapt_verified_module_size(boot,profile):
+ # The separate zero-filled wire record extends only the final LOAD by 24.
+ # Keep exact-size guards rather than disabling/loosening the original bridges.
+ if profile.get('patchedSha256')!='482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58' or profile.get('recordRva')!=40330480:
+  raise ValueError('Unverified module-size adaptation')
+ pattern=rb'\b(SIZE|EXPECTED_MODULE_SIZE|__p448614_size)(\s*=\s*)40330480\b'
+ result,count=re.subn(pattern,lambda m:m.group(1)+m.group(2)+b'40330504',boot)
+ if count!=13:raise ValueError('Expected exactly 13 pinned legacy module-size declarations')
+ return result
 def inspect_dex(data):
  if data[:8] not in (b'dex\n035\0',b'dex\n038\0',b'dex\n039\0'):raise ValueError('Wrong DEX')
  u32=lambda off:struct.unpack_from('<I',data,off)[0]
@@ -36,7 +46,7 @@ def repack(source,output,extra):
   if set(z.namelist())!=set(old)|set(extra):raise ValueError('Unexpected payload')
  return sha(output.read_bytes())
 def main():
- p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v31','v32','v32b','v33','v34','v34b','v34c','v34d'],default='v33');p.add_argument('--static-native',type=Path);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v31','v32','v32b','v33','v34','v34b','v34c','v34d','v34e'],default='v33');p.add_argument('--static-native',type=Path);a=p.parse_args()
  if a.version.startswith('v34') != bool(a.static_native):raise ValueError('V34 requires its static native library exclusively')
  profile=None
  if a.static_native:
@@ -66,6 +76,7 @@ def main():
   if boot.count(previous)!=1:raise ValueError('Pinned V29 source module missing: '+name)
   boot=boot.replace(previous,(ROOT/name).read_text().encode(),1)
  if profile:
+  boot=adapt_verified_module_size(boot,profile)
   pattern=rb'const config=(\{[^\n]+?\});config.installNativeTick'
   matches=list(re.finditer(pattern,boot))
   if len(matches)!=1:raise ValueError('Unique baked config missing')

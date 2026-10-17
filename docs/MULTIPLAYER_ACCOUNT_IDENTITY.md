@@ -220,3 +220,38 @@ The pending acceptance is an actual Town run showing a published mapping slot,
 then `town-wire-roster-identity-readback` with wireLocalMatches=1. Only after that
 should a matching second client enter the same development namespace. Remote
 avatars, two-client stability and full original restoration remain unproven.
+
+
+## V34e database-content regression fix
+
+The user reported that V34d brought back unwanted offline content. The V34d
+static record extended the final native LOAD end by 24 bytes, from 40,330,480
+to 40,330,504. Thirteen legacy exact module-size declarations in the embedded
+roster, owned-character factory, compact formation and UI bridges still pinned
+the earlier size. Their rejection prevented the database-owned bootstrap from
+running. Startup and Photon adapter checks alone did not cover this regression.
+
+V34e changes exactly those 13 declarations to the new exact size, only for the
+pinned native SHA and record RVA. No size inequality, native instruction check,
+account validation, source asset or roster filtering rule is relaxed. Packaging
+compares V34d with V34e byte-for-byte: only the boot member changes, and that
+change is exactly the 13 verified declarations. All other APK payloads,
+including the native library and DEX, are identical. Three build-compatibility
+regression checks passed, including unknown-library/count rejection and
+preservation of native offsets/opcode pins.
+
+V34e signed split SHA-256:
+`d79189c139d3271488342db125875212d55f61dca1221921171297768e7fe4e5`.
+Installed on 5595 with app data preserved; 5555 is untouched and remains V33.
+At 06:03:29 the original authenticated roster filter, Scout owner factory and
+compact formation bridge all attached. JNI binding, mapping authentication and
+300 render frames followed. At 06:04:19 the original native constructor
+confirmed ownedCount=41, accepted=41, skipped=913, wantedMissing=0 and
+localWriteFailures=0. The saved account roster is admitted through the original
+constructor instead of the 954-entry offline source. The visible balance is
+still 1000. No draw, purchase, reward or save reset was performed.
+
+The current Town trace still reports authenticated-identity-not-ready and has
+not shown the static mapping slot/readback acceptance marker. Re-enabling the
+authenticated roster fixes the offline-content regression; it does not prove
+Town ID publication, remote avatar hydration or complete multiplayer.
