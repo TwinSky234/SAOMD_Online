@@ -58,7 +58,10 @@ function installP44869PrivatePhoton(config,env=globalThis){
     townDirectJoined:[0xca2ed8,'fc6fbaa9fa6701a9f85f02a9'],
     townJoinOrCreated:[0xca3628,'fa67bba9f85f01a9f65702a9'],
     stackFailure:[0x97c200,'10d800f011ba47f910c23d91'],
-    townRoster:[0xc8b0ac,'fc6fbaa9fa6701a9f85f02a9']
+    townRoster:[0xc8b0ac,'fc6fbaa9fa6701a9f85f02a9'],
+    fieldUpdate:[0xee002c,'e923bd6df44f01a9fd7b02a9'],
+    nodeDestructor:[0x17adc88,'f44fbea9fd7b01a9fd430091'],
+    nodeDestructorThunk:[0x17b2958,'ccecff17f44fbea9fd7b01a9']
   });
   if(config.repairEmptyPartyName===true){
     if(config.nativeFrameBridge!==true)throw Error('Party number recovery requires the native frame bridge');
@@ -101,7 +104,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
     if(actual!==prefix)throw Error('P4.48.69 native prefix mismatch');
   }
   const keep=[],handles=[],constructors=new Map(),frames=new Map(),clients=new Map();
-  const callbackFrames=new Map();
+  const callbackFrames=new Map(),fieldDiagnostics=new Map();
   let tick=null;
   const nf=(r,ret,args)=>new env.NativeFunction(m.base.add(r),ret,args);
   const jctor=nf(0x16eb394,'void',['pointer','pointer']);
@@ -183,6 +186,36 @@ function installP44869PrivatePhoton(config,env=globalThis){
       }
     });
     if(config.townNetwork===true){
+      hook('fieldUpdate',{
+        onEnter(args){
+          const town=Array.from(clients.values()).some(row=>row.kind==='town' && validOwner(row) &&
+            row.owner.add(0x298).readU8()===5);
+          if(!town)return;
+          const field=args[0];
+          if(!pointerInfo(field,0x368).readable)return;
+          const fieldVtable=field.readPointer();
+          const target=field.add(0x360).readPointer();
+          if(target.isNull() || !pointerInfo(target,8).readable)return;
+          const vtable=target.readPointer();
+          if(!pointerInfo(vtable.add(0x520),8).readable)return;
+          const getter=vtable.add(0x520).readPointer();
+          const key=[fieldVtable,vtable,getter].map(p=>p.sub(m.base).toString()).join(':');
+          if(fieldDiagnostics.size<64 && fieldDiagnostics.get(field.toString())!==key){
+            fieldDiagnostics.set(field.toString(),key);
+            report('town-field-controller-dispatch',{fieldVtableRva:fieldVtable.sub(m.base).toString(),
+              controllerVtableRva:vtable.sub(m.base).toString(),getterRva:getter.sub(m.base).toString()});
+          }
+          const invalidGetter=getter.equals(m.base.add(0x17adc88)) ||
+            (vtable.equals(m.base.add(0x221dd78)) && getter.equals(m.base.add(0x17b2958)));
+          if(!fieldVtable.equals(m.base.add(0x22cae90)) || !invalidGetter)return;
+          // Field::update already handles a null weak controller. A node
+          // destructor (including the observed Node-vtable branch thunk) cannot
+          // be the expected controller getter. Reject this
+          // exact invalid dispatch, preserving live/unknown controller types.
+          field.add(0x360).writePointer(env.ptr(0));
+          report('town-invalid-field-controller-cleared',{vtableRva:vtable.sub(m.base).toString()});
+        }
+      });
       if(typeof env.Process.setExceptionHandler==='function')env.Process.setExceptionHandler(details=>{
         try{
           const address=p=>p && p.compare(m.base)>=0 && p.compare(m.base.add(m.size))<0?

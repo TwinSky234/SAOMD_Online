@@ -1,4 +1,4 @@
-# Original online restoration — V21 checkpoint
+# Original online restoration — V29 shared-Town investigation
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
 The original 2.4.0 APK is a verified reference. The tested client remains the
@@ -68,7 +68,7 @@ V26 signed split SHA-256:
 It is installed on both devices with data retained and passed startup/300 frames.
 It adds bounded roster counts (including duplicate/zero UID counts, no raw IDs),
 and a fatal-context observer that always returns false to propagate the original
-exception. V26 then measured two distinct Photon actors but duplicate game UIDs on both clients. 5555 failed at 00:55:44.575 and 5595 at 00:55:54.921. Both initial fatal contexts gave ARM PC 0x178af00 and LR 0x17add18. Static disassembly shows a null manager receiver at a lookup routine called from Cocos node destruction. The later stack-protector reports follow these first access violations and should not be mistaken for the first fault. V27 adds a bounded saved-frame trace to identify the caller responsible for the node lifecycle. It is installed on both devices; signed split SHA-256 13b2fa2f004173397a7fb18d5fa239d7ff97aeb6a2cf0bf7d62eaaf370067365. Manual Town entry for this trace is pending. Native RTTI independently confirms the caller at 0x17add14 lies inside cocos2d::Node destruction: its vtable 0x221dd78 has destructor slot 0 at 0x17adc88.
+exception. V26 then measured two distinct Photon actors but duplicate game UIDs on both clients. 5555 failed at 00:55:44.575 and 5595 at 00:55:54.921. Both initial fatal contexts gave ARM PC 0x178af00 and LR 0x17add18. Static disassembly shows a null manager receiver at a lookup routine called from Cocos node destruction. The later stack-protector reports follow these first access violations and should not be mistaken for the first fault. V27 adds a bounded saved-frame trace to identify the caller responsible for the node lifecycle. It is installed on both devices; signed split SHA-256 13b2fa2f004173397a7fb18d5fa239d7ff97aeb6a2cf0bf7d62eaaf370067365. The V27 test reproduced both failures. Its first saved frames were 0xee3b74, 0xee0060, 0x180cfc4, 0x17f4bb0 and 0x17f77e8. Native RTTI identifies 0xee002c as Field::update and 0xee3b30 as FieldHorizontal method slot 198. The failure follows its controller virtual call at 0xee3b70 into Node destruction. Native RTTI independently confirms the caller at 0x17add14 lies inside cocos2d::Node destruction: its vtable 0x221dd78 has destructor slot 0 at 0x17adc88.
 
 Static native evidence: c8b0ac reconstructs the roster from each Photon player,
 using custom property uid as a 64-bit integer, or std::stoull on the Photon
@@ -77,6 +77,60 @@ are now directly measured in the reconstructed native roster. Both native offlin
 saves display UserID 1. Correcting the identity contract still requires keeping
 owned-character checks and remote-profile lookup consistent; blindly rewriting
 only the global native ID would be unsafe for existing progress.
+
+## V28b guarded-field candidate
+
+Signed split SHA-256: d19e2d9cbb01128bb58a9e54912467b7918460e27c0f28c6fdddc4ab58ac249f.
+Installed on both authorized instances with app data retained; both passed 300
+startup frames. The user reported both stayed open, but logs showed different
+Towns: 89106 on 5555 and 47989 on 5595. This did not test shared-Town stability.
+Moving 5555 explicitly to 47989 at 01:18:34 returned actor 2/error 0; both
+rosters then contained two actors and one duplicate native UID. 5555 failed at
+01:19:36.831, after about 62 seconds. The narrow guard did not fire.
+
+The new observer runs before original Field::update. Mutation is allowed only
+while a tracked, correctly typed Town owner is in native state 5, the Field
+vtable is the pinned FieldHorizontal vtable 0x22cae90, its controller and virtual
+slot are readable, and controller slot 0x520 equals Node destructor 0x17adc88.
+It clears only Field+0x360, whose existing original update handles null, avoiding
+that exact destructor-as-getter dispatch. It does not alter valid or unknown
+controller getters, call a destructor, suppress exceptions, modify native user
+IDs, or write account/progress data. A bounded one-per-controller-change marker
+records actual vtable/getter RVAs to validate this hypothesis on Android.
+Tests verify the observed-invalid case, valid-getter preservation, inactive Town
+isolation, unexpected Field type preservation and Scout opcode-pin isolation.
+Native Field type/getter behavior still needs device validation.
+
+## V29 destructor-thunk correction
+
+V28b's final controller marker at 01:19:36.632 identified FieldHorizontal
+vtable 0x22cae90, controller Node vtable 0x221dd78 and getter 0x17b2958.
+Static disassembly confirms that getter is a single branch to Node destructor
+0x17adc88, not the direct destructor address V28b checked. Normal PlayerObject
+vtable 0x22e0ac0 uses getter 0xf5a530, which reads self+0x300 and returns.
+The first fatal context remained PC 0x178af00/LR 0x17add18, with Field caller
+0xee3b74. This isolates the missed dispatch; it does not establish why the
+controller lifetime ended or prove duplicate IDs caused that disposal.
+
+V29 pins the thunk bytes ccecff17f44fbea9fd7b01a9 and additionally rejects only
+the observed Node-vtable/thunk pair under the existing active-Town/Field checks.
+The original Field::update branch at 0xee0048 handles its null weak controller.
+Tests cover direct and thunk destructor dispatch, valid getter preservation,
+unknown controller isolation, inactive Town and other Field types. Fatal
+exceptions and original stack protection remain enabled.
+
+Signed split SHA-256:
+878542551b21af6e2cd5936dcbd0656296b1f9e57d5c868afa22b07364ec72af.
+Installed on both authorized instances with app data retained; both passed
+300 startup frames. Shared-Town testing is pending manual title navigation.
+The original game library and DEX files remain unchanged, signatures v1/v2/v3
+verified, and the previous Scout recovery is retained. No backend deployment,
+native-ID rewrite, draw, purchase or account reset was performed.
+
+A read-only schema query confirmed players has UUID id, display_name and
+player_code, but no native_user_id/native_player_id or name-confirmation marker
+in players/player_profile. A consistent account-backed native ID mapping remains
+needed; no schema or account rows were modified.
 
 ## First-login name flow
 

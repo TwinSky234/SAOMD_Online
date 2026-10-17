@@ -36,6 +36,8 @@ function fixture(badPrefix=false){
  [0xca2c08,'fa67bba9f85f01a9f65702a9'],[0xca3430,'fa67bba9f85f01a9f65702a9'],
  [0xca2ed8,'fc6fbaa9fa6701a9f85f02a9'],[0xca3628,'fa67bba9f85f01a9f65702a9'],
  [0x97c200,'10d800f011ba47f910c23d91'],[0xc8b0ac,'fc6fbaa9fa6701a9f85f02a9'],
+ [0xee002c,'e923bd6df44f01a9fd7b02a9'],[0x17adc88,'f44fbea9fd7b01a9fd430091'],
+ [0x17b2958,'ccecff17f44fbea9fd7b01a9'],
  [0xc9911c,'688a4c391f05007141030054'],[0xc99128,'74820a912100a052e1d39072'],
  [0xc9918c,'e0430491b856f39768024d39'],[0x15955bc,'00b041b9c0035fd600c00991'],
  [0x159aed8,'ff0301d1f35300a9747700d0']])prefixes.set(r,p);
@@ -54,6 +56,7 @@ function fixture(badPrefix=false){
    readS32(){return this.readU32()|0;}
    readU16(){return this.readU32();}
    readPointer(){return memory.get(this.value)||new Pointer(0);}
+   writePointer(value){memory.set(this.value,value);}
    readByteArray(n){return rawMemory.get(this.value)?.subarray(0,n)||Buffer.from(badPrefix?'00'.repeat(n):prefixes.get(this.value-base),'hex');}
    writeByteArray(value){rawMemory.set(this.value,Buffer.from(value));}
  }
@@ -211,6 +214,29 @@ townEnter(0x159d9f0,[tc],0x159f1b4);assert.equal(partyRequests,0);
 for(let i=0;i<2;i++){const u=townEnter(0xc8aed4,[town]);townLeave(0xc8aed4,u);}
 assert.equal(townEvents.filter(e=>e.event==='townUpdate-enter').length,1);
 assert.equal(t.calls.includes(0xc8aed4),false);assert.equal(t.calls.includes(0xc9d434),false);
+// A live Town may reject only the observed destructor-as-getter dispatch.
+const field=t.ptr(0x60000400),controller=t.ptr(0x60000800),controllerVtable=t.ptr(t.base+0x221dd78);
+t.memory.set(field.value,t.ptr(t.base+0x22cae90));
+t.memory.set(field.value+0x360,controller);t.memory.set(controller.value,controllerVtable);
+t.memory.set(town.value+0x298,5);
+t.memory.set(controllerVtable.value+0x520,t.ptr(t.base+0xf5a530));
+townEnter(0xee002c,[field]);assert.equal(t.memory.get(field.value+0x360),controller);
+t.memory.set(controllerVtable.value+0x520,t.ptr(t.base+0x17adc88));
+townEnter(0xee002c,[field]);assert.equal(t.memory.get(field.value+0x360).value,0);
+assert.equal(townEvents.at(-1).event,'town-invalid-field-controller-cleared');
+t.memory.set(field.value+0x360,controller);
+t.memory.set(controllerVtable.value+0x520,t.ptr(t.base+0x17b2958));
+townEnter(0xee002c,[field]);assert.equal(t.memory.get(field.value+0x360).value,0);
+assert.equal(townEvents.at(-1).event,'town-invalid-field-controller-cleared');
+// The thunk alone must not reject an unknown controller type.
+t.memory.set(field.value+0x360,controller);t.memory.set(controller.value,t.ptr(t.base+0x221d858));
+t.memory.set(t.base+0x221d858+0x520,t.ptr(t.base+0x17b2958));
+townEnter(0xee002c,[field]);assert.equal(t.memory.get(field.value+0x360),controller);
+t.memory.set(controller.value,controllerVtable);
+t.memory.set(field.value+0x360,controller);t.memory.set(town.value+0x298,1);
+townEnter(0xee002c,[field]);assert.equal(t.memory.get(field.value+0x360),controller);
+t.memory.set(town.value+0x298,5);t.memory.set(field.value,t.ptr(t.base+0x22ca790));
+townEnter(0xee002c,[field]);assert.equal(t.memory.get(field.value+0x360),controller);
 assert.equal(t.hooks.has(0x97c200),false,'Do not attach Frida to an unsupported PLT entry');
 // Reused / incorrect owner types must never open the scoped offline gate.
 t.memory.set(town.value,t.ptr(t.base+0x2278718));
