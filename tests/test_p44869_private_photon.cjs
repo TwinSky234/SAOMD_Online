@@ -16,13 +16,19 @@ function fixture(badPrefix=false){
  [0x1598860,'ff4301d1f35300a993770090'],[0xba2194,'f657bda9f44f01a9fd7b02a9'],
  [0xd5c188,'f44fbea9fd7b01a9fd430091'],[0xb2c9d0,'f44fbea9fd7b01a9fd430091'],
  [0xba3d18,'f44fbea9fd7b01a9fd430091'],[0xb0f9f8,'fa67bba9f85f01a9f65702a9'],
+ [0xb237b8,'f44fbea9fd7b01a9fd430091'],[0x126caac,'ef3bb66ded33016deb2b026d'],
  [0xdd451c,'08a44ca91f0109eb20010054'],[0xb2d224,'f44fbea9fd7b01a9fd430091'],
+ [0x1805340,'f44fbea9fd7b01a9fd430091'],
+ [0xd994d4,'fc6fbaa9fa6701a9f85f02a9'],[0xd9594c,'fc6fbaa9fa6701a9f85f02a9'],
+ [0xd9c370,'f657bda9f44f01a9fd7b02a9'],[0xd9cb90,'f44fbea9fd7b01a9fd430091'],
+ [0xd902f4,'fa67bba9f85f01a9f65702a9'],[0xd90544,'fd7bbfa9fd0300910f2fff97'],
+ [0x128093c,'f44fbea9fd7b01a9fd430091'],
  [0x16e4c4c,'001040b9c0035fd6ff0301d1'],[0x15a6268,'00400091c0035fd6ff4300d1'],
  [0x15a6258,'00284039c0035fd601280039']])prefixes.set(r,p);
  class Pointer {
    constructor(value){this.value=value;}
    add(n){return new Pointer(this.value+n);}
-   sub(n){return new Pointer(this.value-n);}
+   sub(n){return new Pointer(this.value-(typeof n==='number'?n:n.value));}
    equals(other){return this.value===other.value;}
    toString(){return this.value.toString(16);}
    toInt32(){return this.value|0;}
@@ -47,7 +53,8 @@ function fixture(badPrefix=false){
    };},
    Interceptor:{attach:(address,callbacks)=>{hooks.set(address.value-base,callbacks);return{detach(){hooks.delete(address.value-base);}};}}
  };
- env.Process.findRangeByAddress=p=>p.value>=0x60000000&&p.value<0x60001000?{base:ptr(0x60000000),size:0x1000,protection:'rw-'}:null;
+ env.Process.findRangeByAddress=p=>p.value>=0x60000000&&p.value<0x60001000?{base:ptr(0x60000000),size:0x1000,protection:'rw-'}:
+   p.value>=base&&p.value<base+0x3000000?{base:ptr(base),size:0x3000000,protection:'r--'}:null;
  return {env,hooks,ptr,memory,base,calls,reads};
 }
 assert.throws(()=>installP44869PrivatePhoton({...CONFIG,developmentAnonymous:false},fixture().env));
@@ -100,6 +107,7 @@ const o=d.ptr(0x60000000),p=o.add(8);
 const pc=invoke(0xc9896c,[o]);const sc=invoke(0x15959ac,[p,o,d.ptr(20),d.ptr(30)],0xc8a148);
 finish(0x15959ac,sc);finish(0xc9896c,pc);
 d.memory.set(o.value,d.ptr(d.base+0x2278718));
+d.memory.set(o.value+0x334,0);d.memory.set(o.value+0x338,0);
 const room=d.ptr(0x60000100),players=d.ptr(0x60000200),options=d.ptr(0x60000300);
 d.memory.set(room.value+16,3);d.memory.set(players.value+16,1);
 d.memory.set(options.value+10,3);d.memory.set(options.value+32,4);
@@ -112,7 +120,8 @@ assert.equal(info.roomProperties.entryCount,3);assert.equal(info.playerPropertie
 const phase=invoke(0xba2194,[]);finish(0xba2194,phase);finish(0xc8bca4,cb);
 const n=events.length;const outsideCallback=invoke(0xba2194,[]);finish(0xba2194,outsideCallback);assert.equal(events.length,n);
 const invalid=invoke(0xc8bca4,[o,d.ptr(1),d.ptr(0),d.ptr(0xdeadbeef),d.ptr(-2)]);finish(0xc8bca4,invalid);
-assert.deepEqual(d.reads,[options.value+10,options.value+32,room.value+16,players.value+16]);
+assert.deepEqual(d.reads,[options.value+10,options.value+32,room.value+16,players.value+16,
+ o.value+0x334,o.value+0x338,o.value+0x334,o.value+0x338]);
 console.log('PASS: separate callback error/actor fields, bounded table counts, unreadable pointer rejection, callback-scoped markers, no property values read');
 // A valid public catalog row, plus a malformed vector, must remain bounded.
 const table=d.ptr(0x60000400),vt=table.sub(32),vec=table.add(24),row=table.add(60),rowvt=d.ptr(0x60000480);
@@ -127,3 +136,21 @@ const malformed=invoke(0xba3d18,[],0xc8bd94);d.hooks.get(0xba3d18).onLeave.call(
 assert.equal(events.filter(e=>e.event==='native-entry-item-requirements').at(-1).requirements,null);
 finish(0xc8bca4,cb2);
 console.log('PASS: bounded public requirement decoding and oversized vector rejection');
+// Listener metadata must only be read inside the accepted-room state dispatch.
+const thunk=d.ptr(0x60000500),listener=d.ptr(0x60000600),callable=d.ptr(0x60000700),stateEvent=d.ptr(0x60000900);
+const vtable=d.ptr(d.base+0x21e2908),target=d.ptr(d.base+0xd9d850);
+d.memory.set(thunk.value+8,listener);d.memory.set(listener.value+160,callable);
+d.memory.set(callable.value,vtable);d.memory.set(vtable.value+48,target);
+for(const [i,b] of [0,4,5].entries())d.memory.set(stateEvent.value+i,b);
+const before=events.length;const external=invoke(0x1805340,[thunk]);finish(0x1805340,external);
+assert.equal(events.length,before);
+const cb3=invoke(0xc8bca4,[o,d.ptr(1),room,players,d.ptr(0)]);
+const notAccepted=events.length;const unrelatedThunk=invoke(0x1805340,[thunk]);finish(0x1805340,unrelatedThunk);
+assert.equal(events.length,notAccepted);
+const accepted=invoke(0xb0f9f8,[stateEvent]);
+const scoped=invoke(0x1805340,[thunk]);finish(0x1805340,scoped);
+assert.equal(events.filter(e=>e.event==='accepted-room-listener-enter').at(-1).invokeRva,target.sub(d.ptr(d.base)).toString());
+finish(0xb0f9f8,accepted);
+const ended=events.length;const afterAccepted=invoke(0x1805340,[thunk]);finish(0x1805340,afterAccepted);
+assert.equal(events.length,ended);finish(0xc8bca4,cb3);
+console.log('PASS: Cocos listener trace gated to accepted-room dispatch only');

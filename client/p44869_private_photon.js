@@ -37,9 +37,19 @@ function installP44869PrivatePhoton(config,env=globalThis){
       callbackContext:[0xd5c188,'f44fbea9fd7b01a9fd430091'],
       callbackContextId:[0xb2c9d0,'f44fbea9fd7b01a9fd430091'],
       callbackLookup:[0xba3d18,'f44fbea9fd7b01a9fd430091'],
+      callbackQuest:[0xb237b8,'f44fbea9fd7b01a9fd430091'],
       callbackStateEvent:[0xb0f9f8,'fa67bba9f85f01a9f65702a9'],
       callbackItem:[0xdd451c,'08a44ca91f0109eb20010054'],
       callbackAmount:[0xb2d224,'f44fbea9fd7b01a9fd430091'],
+      customEventThunk:[0x1805340,'f44fbea9fd7b01a9fd430091'],
+      boardNetworkEvent:[0xd994d4,'fc6fbaa9fa6701a9f85f02a9'],
+      boardChangeState:[0xd9594c,'fc6fbaa9fa6701a9f85f02a9'],
+      boardPartyInfo:[0xd9c370,'f657bda9f44f01a9fd7b02a9'],
+      partyLayerCreate:[0xd9cb90,'f44fbea9fd7b01a9fd430091'],
+      partyLayerInit:[0xd902f4,'fa67bba9f85f01a9f65702a9'],
+      partyViewCreate:[0xd90544,'fd7bbfa9fd0300910f2fff97'],
+      partyViewCtor:[0x128093c,'f44fbea9fd7b01a9fd430091'],
+      partyViewInit:[0x126caac,'ef3bb66ded33016deb2b026d'],
       tableSizeLayout:[0x16e4c4c,'001040b9c0035fd6ff0301d1'],
       roomPropertiesLayout:[0x15a6268,'00400091c0035fd6ff4300d1'],
       roomMaxLayout:[0x15a6258,'00284039c0035fd601280039']
@@ -128,6 +138,8 @@ function installP44869PrivatePhoton(config,env=globalThis){
             name==='connectReturn'?{errorCode:args[1].toInt32()}:
             {localActor:args[1].toInt32(),errorCode:args[4].toInt32(),
              ...(config.roomDiagnostics===true?{roomProperties:tableInfo(args[2]),playerProperties:tableInfo(args[3])}:{})});
+          if(this.row && config.roomDiagnostics===true && name==='createReturn' && pointerInfo(args[0].add(0x334),5).readable)
+            report('party-room-quest-context',{questId:args[0].add(0x334).readU32(),levelByte:args[0].add(0x338).readU8()});
         },
         onLeave(){
           if(this.row)report(name+'-leave');
@@ -144,7 +156,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
           },
           onLeave(value){if(this.row)report('sdk-create-room-return',{accepted:!!value.toInt32()});}
         });
-        for(const name of ['callbackMaster','callbackContext','callbackContextId','callbackLookup','callbackStateEvent','callbackItem','callbackAmount'])hook(name,{
+        for(const name of ['callbackMaster','callbackContext','callbackContextId','callbackLookup','callbackQuest','callbackStateEvent','callbackItem','callbackAmount'])hook(name,{
           onEnter(args){
             const active=callbackFrames.get(this.threadId);
             this.active=false;
@@ -152,13 +164,17 @@ function installP44869PrivatePhoton(config,env=globalThis){
             if(name==='callbackAmount' && !this.returnAddress.equals(m.base.add(0xc8be6c)))return;
             const count=active?active.counts.get(name)||0:0;
             if(active)active.counts.set(name,count+1);
-            this.active=!!active && count<4;
+            this.active=!!active && count<16;
             if(!this.active)return;
             this.directLookup=name==='callbackLookup' && this.returnAddress.equals(m.base.add(0xc8bd94));
             const fields={phase:name};
             if(name==='callbackItem')fields.itemId=args[1].toInt32();
+            if(name==='callbackQuest')fields.questId=args[1].toInt32();
             if(name==='callbackStateEvent' && pointerInfo(args[0],3).readable)
               fields.stateBytes=[args[0].readU8(),args[0].add(1).readU8(),args[0].add(2).readU8()];
+            if(name==='callbackStateEvent' && fields.stateBytes?.[1]===4 && fields.stateBytes[2]===5){
+              this.acceptedFrame=active;active.acceptedDepth=(active.acceptedDepth||0)+1;
+            }
             report('room-callback-phase-enter',fields);
           },
           onLeave(value){if(this.active){
@@ -167,7 +183,44 @@ function installP44869PrivatePhoton(config,env=globalThis){
                 name==='callbackAmount'?{amount:value.toInt32()}:
                 name==='callbackStateEvent'?{}:{result:pointerInfo(value)})});
             if(this.directLookup)report('native-entry-item-requirements',{requirements:entryConditions(value)});
+            if(this.acceptedFrame)this.acceptedFrame.acceptedDepth--;
           }}
+        });
+        hook('customEventThunk',{
+          onEnter(args){
+            const active=callbackFrames.get(this.threadId);
+            if(!active?.acceptedDepth)return;
+            this.sceneMarker=true;
+            try{
+              if(!pointerInfo(args[0],16).readable)throw Error();
+              const listener=args[0].add(8).readPointer();
+              if(!pointerInfo(listener,168).readable)throw Error();
+              const callable=listener.add(160).readPointer();
+              if(!pointerInfo(callable,8).readable)throw Error();
+              const vtable=callable.readPointer();
+              if(!pointerInfo(vtable,56).readable)throw Error();
+              const invoke=vtable.add(48).readPointer();
+              if(invoke.compare(m.base)<0 || invoke.compare(m.base.add(m.size))>=0)throw Error();
+              report('accepted-room-listener-enter',{invokeRva:invoke.sub(m.base).toString(),
+                vtableRva:vtable.sub(m.base).toString()});
+            }catch(_){report('accepted-room-listener-unresolved');}
+          },
+          onLeave(){if(this.sceneMarker)report('accepted-room-listener-leave');}
+        });
+        for(const name of ['boardNetworkEvent','boardChangeState','boardPartyInfo',
+          'partyLayerCreate','partyLayerInit','partyViewCreate','partyViewCtor','partyViewInit'])hook(name,{
+          onEnter(args){
+            const active=callbackFrames.get(this.threadId);
+            this.active=!!active?.acceptedDepth;
+            if(!this.active)return;
+            const count=active.counts.get(name)||0;active.counts.set(name,count+1);
+            this.active=count<8;if(!this.active)return;
+            report('accepted-room-ui-enter',{phase:name,
+              ...(name==='boardChangeState'?{requestedState:args[1].toInt32()}:{}),
+              ...(name==='boardNetworkEvent' && pointerInfo(args[0].add(0x344),4).readable?
+                {currentState:args[0].add(0x344).readU32()}:{} )});
+          },
+          onLeave(){if(this.active)report('accepted-room-ui-leave',{phase:name});}
         });
       }
     }

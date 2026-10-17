@@ -44,6 +44,7 @@ def prepare(source,tick,output,mode,room_diagnostics=False):
         if TICK in original:raise ValueError('Bridge already present')
         gadget_file=output.with_suffix('.gadget.so')
         if gadget_file.exists() or output.exists():raise ValueError('Output already exists')
+        output.parent.mkdir(parents=True,exist_ok=True)
         gadget=gadget_dependency(original[GADGET],gadget_file)
         boot=original[BOOT]
         root=Path(__file__).resolve().parents[1]

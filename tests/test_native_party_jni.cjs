@@ -8,6 +8,9 @@ function fixture({badPrefix=false,reject=false}={}){
     add(n){return new Pointer(this.value+n);}
     readByteArray(){
       if(badPrefix)return Buffer.alloc(12);
+      const entries=new Map([[0xd5c188,'f44fbea9fd7b01a9fd430091'],[0xb2c9d0,'f44fbea9fd7b01a9fd430091'],
+        [0xba2194,'f657bda9f44f01a9fd7b02a9'],[0xb237b8,'f44fbea9fd7b01a9fd430091']]);
+      if(entries.has(this.value-base))return Buffer.from(entries.get(this.value-base),'hex');
       return Buffer.from(this.value-base===0x15323f0?'fd7bbfa9fd030091a7020b94':'f85fbca9f65701a9f44f02a9','hex');
     }
   }
@@ -39,4 +42,6 @@ const party=fixture();installNativePartyFrame(party.game,party.env,false);
 assert.equal(party.calls[0].name,'st_configure');
 assert.deepEqual(party.calls[0].args.map(p=>p.value),
   [0x15323f0,0xc9d434,0xc8a284,0xc8a300,0x2278718].map(x=>party.base+x));
+assert.equal(party.calls[1].name,'st_configure_quest_context');
+assert.deepEqual(party.calls[1].args.map(p=>p.value),[0xd5c188,0xb2c9d0,0xba2194,0xb237b8].map(x=>party.base+x));
 console.log('PASS: Android-preloaded module, exact JNI guards, no render inline replacement, one current-env binding, explicit stage selection');

@@ -8,6 +8,7 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
   const fn=(name,ret,args)=>new env.NativeFunction(mod.getExportByName(name),ret,args);
   const configure=fn('st_configure','int',['pointer','pointer','pointer','pointer','pointer']);
   const configurePass=fn('st_configure_passthrough','int',['pointer']);
+  const configureQuest=fn('st_configure_quest_context','int',['pointer','pointer','pointer','pointer']);
   const bind=fn('st_bind_renderer','int',['pointer']);
   const request=fn('st_request','int',['pointer']);
   const retire=fn('st_retire','void',['pointer']);
@@ -21,6 +22,16 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
   const result=passthrough?configurePass(original):
     configure(original,game.base.add(0xc9d434),game.base.add(0xc8a284),game.base.add(0xc8a300),game.base.add(0x2278718));
   if(result!==1)throw Error('native frame configuration rejected');
+  if(!passthrough){
+    const entries=[[0xd5c188,'f44fbea9fd7b01a9fd430091'],[0xb2c9d0,'f44fbea9fd7b01a9fd430091'],
+      [0xba2194,'f657bda9f44f01a9fd7b02a9'],[0xb237b8,'f44fbea9fd7b01a9fd430091']];
+    for(const [rva,expected] of entries){
+      const actual=Array.from(new Uint8Array(game.base.add(rva).readByteArray(12)),x=>x.toString(16).padStart(2,'0')).join('');
+      if(actual!==expected)throw Error('quest context reader prefix mismatch');
+    }
+    if(configureQuest(...entries.map(([rva])=>game.base.add(rva)))!==1)
+      throw Error('quest context configuration rejected');
+  }
   // Cold initialization callback supplies a valid, current JNI environment.
   // Render instructions are never patched. No JNIEnv is cached across threads.
   let attempted=false;

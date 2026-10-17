@@ -11,6 +11,12 @@ typedef void (*render_fn)(void *, void *);
 typedef void (*update_fn)(void *, float);
 typedef void (*enable_fn)(void *, unsigned char);
 typedef void (*connect_fn)(void *);
+typedef void *(*singleton_fn)(void);
+typedef uint32_t (*quest_id_fn)(void *);
+typedef void *(*quest_lookup_fn)(void *,uint32_t);
+static singleton_fn get_context,get_master;
+static quest_id_fn get_quest_id;
+static quest_lookup_fn lookup_quest;
 static render_fn original_render;
 static update_fn party_update;
 static enable_fn enable_network;
@@ -39,6 +45,24 @@ EXPORT int st_configure(render_fn render, update_fn update, enable_fn enable, co
   frame=native_frames=original_seen=seen_frame=0;
   atomic_store(&enabled,0);
   atomic_store(&configured,1);event("configured");return 1;
+}
+EXPORT int st_configure_quest_context(singleton_fn context,quest_id_fn quest,singleton_fn master,quest_lookup_fn lookup) {
+  if (!context || !quest || !master || !lookup || get_context || atomic_load(&requested)) return 0;
+  get_context=context;get_quest_id=quest;get_master=master;lookup_quest=lookup;return 1;
+}
+static int prepare_quest_context(uintptr_t current) {
+  if (!get_context) return 1; /* Isolated ABI test / older experiment only. */
+  void *context=get_context(),*master=get_master();
+  if (!context || !master) return 0;
+  uint32_t selected=get_quest_id((unsigned char *)context+0x1a0);
+  if (!selected || selected>INT32_MAX || !lookup_quest(master,selected)) return 0;
+  uint32_t *room_quest=(uint32_t *)(current+0x334);
+  if (*room_quest && *room_quest!=selected) return 0;
+  if (!*room_quest) {
+    *room_quest=selected;
+    __android_log_print(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK","missing-room-quest-initialized quest=%u",selected);
+  }
+  return 1;
 }
 EXPORT int st_request(void *candidate) {
   if (!party_update || !atomic_load(&configured) || !candidate || ((uintptr_t)candidate&7) ||
@@ -79,6 +103,9 @@ EXPORT void st_frame(void *env, void *object) {
   if (atomic_load(&requested) && current && !(current&7) && *(uintptr_t *)current==expected_vtable &&
       ((uintptr_t *)expected_vtable)[31]==(uintptr_t)party_update) {
     if (!atomic_load(&enabled)) {
+      if (!prepare_quest_context(current)) {
+        atomic_store(&requested,0);event("room-quest-context-rejected");busy=0;return;
+      }
       enable_network((void *)current,1);atomic_store(&enabled,1);event("native-network-enabled");
       event("before-original-connect");connect_network((void *)current);event("after-original-connect");
     }
@@ -117,7 +144,7 @@ EXPORT int st_bind_renderer(JNIEnv *env) {
 
 #ifdef ST_SELF_TEST
 static uintptr_t test_vtable[32];
-static struct {uintptr_t vtable;} test_owner;
+static struct {uintptr_t vtable;unsigned char padding[0x4f8-sizeof(uintptr_t)];} test_owner;
 static int renders,updates,enables,connects,failed,simulate_original;
 static void *test_env=(void *)(uintptr_t)0x1234;
 static void *test_object=(void *)(uintptr_t)0x5678;
@@ -140,6 +167,19 @@ static void test_connect(void *target) {
   if(target!=&test_owner)failed=1;
   connects++;
 }
+static unsigned char test_context[0x1c8];
+static uint32_t test_selected;
+static int test_catalog_present;
+static void *test_get_context(void) {return test_context;}
+static void *test_get_master(void) {return &test_catalog_present;}
+static uint32_t test_get_quest(void *p) {
+  if(p!=test_context+0x1a0)failed=1;
+  return test_selected;
+}
+static void *test_lookup_quest(void *master,uint32_t quest) {
+  if(master!=&test_catalog_present || quest!=test_selected)failed=1;
+  return test_catalog_present?test_context:0;
+}
 JNIEXPORT jint JNICALL Java_com_saomd_nativeticktest_TestActivity_nativeSelfTest(JNIEnv *env,jclass type) {
   (void)env;(void)type;
   test_owner.vtable=(uintptr_t)&test_vtable;
@@ -158,7 +198,25 @@ JNIEXPORT jint JNICALL Java_com_saomd_nativeticktest_TestActivity_nativeSelfTest
   st_frame(test_env,test_object);
   if(updates!=2 || enables!=2 || connects!=2 || failed)return 8;
   st_retire(&test_owner);
-  event("PASS-native-frame-ABI-and-lifecycle");return 0;
+  if(!st_configure_quest_context(test_get_context,test_get_quest,test_get_master,test_lookup_quest))return 9;
+  if(!st_request(&test_owner))return 10;
+  st_frame(test_env,test_object); /* Missing selection must not connect. */
+  if(updates!=2 || connects!=2 || failed)return 11;
+  st_retire(&test_owner);test_selected=4202021;
+  if(!st_request(&test_owner))return 12;
+  st_frame(test_env,test_object); /* Unknown catalog row must not connect. */
+  if(updates!=2 || connects!=2 || failed)return 13;
+  st_retire(&test_owner);test_catalog_present=1;
+  uint32_t *quest=(uint32_t *)((unsigned char *)&test_owner+0x334);
+  if(!st_request(&test_owner))return 14;
+  st_frame(test_env,test_object);
+  if(updates!=3 || connects!=3 || *quest!=4202021 || failed)return 15;
+  st_retire(&test_owner);*quest=123;
+  if(!st_request(&test_owner))return 16;
+  st_frame(test_env,test_object); /* Never overwrite a different initialized quest. */
+  if(updates!=3 || connects!=3 || *quest!=123 || failed)return 17;
+  st_retire(&test_owner);
+  event("PASS-native-frame-ABI-and-lifecycle");event("PASS-guarded-room-quest-context");return 0;
 }
 static _Atomic(int) jni_renders,jni_failure;
 static jclass jni_target;
