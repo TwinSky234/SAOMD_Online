@@ -6,6 +6,7 @@ import {validatePartyChange, validateFavoriteChange, requireOwnedMasters} from "
 import {DEFAULT_ID,defaultScoutCatalogFromRows,scheduledScoutCatalogFromRows,composeLiveScoutMenu} from "./scout_live_catalog_contract.mjs";
 import {computeStoryProgress,validateStoryClearRequest,validateStoryMasterRequest,validateMainStoryClear} from "./story_progression.mjs";
 import {validateTownPresenceInput} from "./town_presence_contract.mjs";
+import {parseCoopSelection,readCoopSnapshot,coopPreflight} from "./coop_preflight.mjs";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -64,6 +65,12 @@ Deno.serve(async req=>{
   const users=await sql`select id,player_code from saomd.players where token_sha256=${await digest(token)}`;
   if(!users.length)fail(401,"Invalid token");const user=users[0].id;
   if(method==="GET"&&path==="/v1/me")return response((await sql`select id,display_name,diamonds,created_at from saomd.players where id=${user}`)[0]);
+  if(method==="GET"&&path==="/v1/coop/preflight"){
+   let selection;try{selection=parseCoopSelection(url);}catch{return fail(422,"Invalid co-op selection");}
+   const snapshot=await readCoopSnapshot(sql,user,selection.quest_id);
+   try{return response(coopPreflight(snapshot,selection));}
+   catch{return fail(409,"Co-op catalog or owned profile is incomplete");}
+  }
   if(method==="GET"&&path==="/v1/player-state"){
    // One query keeps wallet and complete ownership in the same MVCC snapshot.
    const rows=await sql`select p.id as player_id,p.display_name,p.diamonds,i.character_id,i.native_id,i.copies,i.level

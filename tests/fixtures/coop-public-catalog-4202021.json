@@ -1,0 +1,159 @@
+{
+  "items": [],
+  "quest": {
+    "id": 4202021,
+    "name": "Graced by Goddesses on the Front Line (Int.)",
+    "payload": {
+      "no": 21,
+      "tag": "Quest 1",
+      "f001": 1,
+      "f005": 3,
+      "f012": 1,
+      "f013": 1,
+      "f014": 1,
+      "f016": 3,
+      "f018": 1,
+      "f020": 0,
+      "f022": 0,
+      "f024": "",
+      "name": "Graced by Goddesses on the Front Line (Int.)",
+      "type": "Quest",
+      "warning": "",
+      "quest_id": 4202021,
+      "world_id": 9001,
+      "thumbnail": "bg_thumbnail_8080",
+      "chapter_id": 4202,
+      "description": "Don't miss your chance to distract the boss with a parry and gain an opening to strike it with a skill!\r\nWork with your companions to protect Underworld and the human race!",
+      "reward_group_id": 0,
+      "clear_conditions": "Defeat All Enemies"
+    },
+    "world_id": 9001,
+    "source_name": "quest"
+  },
+  "events": [
+    {
+      "id": 420201,
+      "quests": [
+        {
+          "f002": 0,
+          "f005": 0,
+          "f008": 0,
+          "f009": 0,
+          "text_1": null,
+          "text_2": null,
+          "event_id": 420201,
+          "quest_id": 4202021,
+          "battle_cutin_1": null,
+          "battle_cutin_2": null
+        },
+        {
+          "f002": 0,
+          "f005": 0,
+          "f008": 0,
+          "f009": 0,
+          "text_1": null,
+          "text_2": null,
+          "event_id": 420201,
+          "quest_id": 4202022,
+          "battle_cutin_1": null,
+          "battle_cutin_2": null
+        },
+        {
+          "f002": 0,
+          "f005": 0,
+          "f008": 0,
+          "f009": 0,
+          "text_1": null,
+          "text_2": null,
+          "event_id": 420201,
+          "quest_id": 4202023,
+          "battle_cutin_1": null,
+          "battle_cutin_2": null
+        },
+        {
+          "f002": 0,
+          "f005": 0,
+          "f008": 0,
+          "f009": 0,
+          "text_1": null,
+          "text_2": null,
+          "event_id": 420201,
+          "quest_id": 4202024,
+          "battle_cutin_1": null,
+          "battle_cutin_2": null
+        },
+        {
+          "f002": 0,
+          "f005": 0,
+          "f008": 0,
+          "f009": 0,
+          "text_1": null,
+          "text_2": null,
+          "event_id": 420201,
+          "quest_id": 4202025,
+          "battle_cutin_1": null,
+          "battle_cutin_2": null
+        },
+        {
+          "f002": 0,
+          "f005": 0,
+          "f008": 0,
+          "f009": 0,
+          "text_1": null,
+          "text_2": null,
+          "event_id": 420201,
+          "quest_id": 4202026,
+          "battle_cutin_1": null,
+          "battle_cutin_2": null
+        }
+      ]
+    }
+  ],
+  "levels": [
+    {
+      "levels": [
+        {
+          "f007": 0,
+          "f008": 10010011,
+          "f012": 100,
+          "f014": 10000,
+          "f015": 1,
+          "f016": 0,
+          "f017": 1,
+          "quest_id": 4202021,
+          "clear_gold": 1908,
+          "difficulty": 2,
+          "supporters": [],
+          "enemy_level": 30,
+          "clear_rank_exp": 60,
+          "bonus_missions_id": 2,
+          "clear_a_rank_time": 120,
+          "clear_b_rank_time": 150,
+          "clear_s_rank_time": 90,
+          "clear_character_exp": 228
+        }
+      ],
+      "quest_id": 4202021
+    }
+  ],
+  "sources": [
+    {
+      "name": "event_quest_2",
+      "source_sha256": "8dd51db8cc2c222992e270eb32485b1737a9623200e3cd6b3b4d17860c4b45c4"
+    },
+    {
+      "name": "quest",
+      "source_sha256": "c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b"
+    },
+    {
+      "name": "quest_condition",
+      "source_sha256": "184cc944401c825b98648190804634456c37bc99ef325a45b0fe34464f90b409"
+    },
+    {
+      "name": "quest_level",
+      "source_sha256": "a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc"
+    }
+  ],
+  "conditions": [],
+  "profile_rows": []
+}
