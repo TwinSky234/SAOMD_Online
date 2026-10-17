@@ -75,7 +75,7 @@ Documentation checked: https://supabase.com/docs/guides/functions/websockets and
 
 ## Remaining implementation boundary
 
-The next required input is the local two-player trial's source folder or launch command. Inspect that transport and auth model first, then connect the existing registered account identity through server-side validation without exposing database service credentials in the APK.
+The local two-player trial has now been located at the path supplied by the user, tested, and reused for a server-side account-bound adapter. See `PRIVATE_TOWN_NATIVE_BRIDGE_STATUS.md` for the implementation and its limits. Native Photon/API compatibility and original in-game synchronization remain incomplete.
 
 Only after a compatible endpoint and native configuration mapping are validated should the scoped gate repair be combined with the transport adapter. Then test original MULTI → Form Co-op Party → quest selection → create/join with two isolated clients, followed by event synchronization, disconnect/rejoin and quest completion. Wallet/Scout/ownership/progression regression tests remain separate acceptance checks.
 
