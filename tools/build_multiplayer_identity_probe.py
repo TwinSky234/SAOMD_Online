@@ -36,8 +36,8 @@ def repack(source,output,extra):
   if set(z.namelist())!=set(old)|set(extra):raise ValueError('Unexpected payload')
  return sha(output.read_bytes())
 def main():
- p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);a=p.parse_args()
- out=a.work/'identity-v31';out.mkdir(exist_ok=False)
+ p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v31','v32','v32b'],default='v32b');a=p.parse_args()
+ out=a.work/('identity-'+a.version);out.mkdir(exist_ok=False)
  classes=out/'classes';classes.mkdir();dex=out/'dex';dex.mkdir()
  android=a.sdk/'platforms/android-35/android.jar'
  subprocess.run(['javac','-source','8','-target','8','-classpath',str(android),'-d',str(classes),str(ROOT/'android/java/org/cocos2dx/lib/SaomdMultiplayerIdentity.java')],check=True)
@@ -60,7 +60,7 @@ def main():
   boot=boot.replace(previous,(ROOT/name).read_text().encode(),1)
  probe=(ROOT/'client/multiplayer_identity_probe.js').read_bytes()
  code=b';(function(){\n'+probe+b'\nconst logger=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_MP_IDENTITY");const report=(event,data={})=>logger(4,tag,Memory.allocUtf8String(JSON.stringify({event,...data})));try{globalThis.SAOMDMultiplayerIdentityProbe=installMultiplayerIdentityProbe(Process.getModuleByName("libcocos2dcpp.so"),globalThis,report);report("native-identity-provider-installed");}catch(_){report("native-identity-provider-disabled");}\n})();\n'
- reports['split']=repack(split,out/'v31-arm64-unsigned.apk',{BOOT:code+boot})
+ reports['split']=repack(split,out/(a.version+'-arm64-unsigned.apk'),{BOOT:code+boot})
  report={'scope':'authenticated-town-wire-identity-with-local-owner-alias','unsignedSha256':reports,'newClass':defined,'newDexSha256':sha(data),'existingDexAndAllOtherPayloadsPreserved':True,'globalNativeIdentityWritten':False,'accountCredentialsExposed':False}
  (out/'build.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

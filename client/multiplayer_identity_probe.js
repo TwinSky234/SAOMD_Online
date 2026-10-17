@@ -52,13 +52,14 @@ function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{}){
   }
   function readable(p,size){const r=env.Process.findRangeByAddress(p);
     return r && r.protection.includes('r') && p.compare(r.base)>=0 && p.add(size).compare(r.base.add(r.size))<=0;}
+  let verifiedMapping=null;
   function mapping(){
-    const value=validateMultiplayerMapping(JSON.parse(invoke('cachedFromNative','()Ljava/lang/String;',true)));
+    if(!verifiedMapping)throw Error('Mapping has not been read back');
     const api=game.base.add(0x24abf60).readPointer();
     if(api.isNull() || !readable(api,0xf8))throw Error('Native account unavailable');
     const local=api.add(0x80).readU64().toString();
     if(!/^[1-9][0-9]{0,19}$/.test(local))throw Error('Native identity unavailable');
-    return {...value,local_native_user_id:local};
+    return {...verifiedMapping,local_native_user_id:local};
   }
   let tries=0,frames=0,completed=false;
   function poll(){
@@ -66,6 +67,7 @@ function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{}){
     tries++;
     try{
       invoke('startAsyncFromNative','()Z');
+      verifiedMapping=validateMultiplayerMapping(JSON.parse(invoke('cachedFromNative','()Ljava/lang/String;',true)));
       const identity=mapping(),api=game.base.add(0x24abf60).readPointer();
       if(api.isNull() || !readable(api,0xf8))throw Error('Native account unavailable');
       const uid=api.add(0x80).readU64().toString();

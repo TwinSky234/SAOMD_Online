@@ -38,7 +38,7 @@ function fixture(badPrefix=false){
  [0x97c200,'10d800f011ba47f910c23d91'],[0xc8b0ac,'fc6fbaa9fa6701a9f85f02a9'],
  [0xee002c,'e923bd6df44f01a9fd7b02a9'],[0x17adc88,'f44fbea9fd7b01a9fd430091'],
  [0x17b2958,'ccecff17f44fbea9fd7b01a9'],
- [0xc8a854,'f657bda9f44f01a9fd7b02a9'],
+ [0xc8a33c,'b50f0594f50300aaa04302d1'],[0xdce210,'f657bda9f44f01a9fd7b02a9'],
  [0xc9911c,'688a4c391f05007141030054'],[0xc99128,'74820a912100a052e1d39072'],
  [0xc9918c,'e0430491b856f39768024d39'],[0x15955bc,'00b041b9c0035fd600c00991'],
  [0x159aed8,'ff0301d1f35300a9747700d0']])prefixes.set(r,p);
@@ -224,13 +224,14 @@ let identityPolls=0;
 t.env.SAOMDMultiplayerIdentityProbe={poll(){identityPolls++;},
  mapping:()=>({native_user_id:'100000000',local_native_user_id:'1'})};
 const identityFrame=townEnter(0xc8a300,[town]);
-const localUid=t.ptr(0x60000900);t.memory.set(localUid.value,'1');
-const putArgs=[t.ptr(0x60000920),t.ptr(0x60000940),localUid];
-townEnter(0xc8a854,putArgs,0xc8a370);
-assert.equal(putArgs[2].readU64().toString(),'100000000');
-assert.equal(localUid.readU64().toString(),'1');
-const otherArgs=[...putArgs];otherArgs[2]=localUid;
-townEnter(0xc8a854,otherArgs,0xc9928c);assert.equal(otherArgs[2],localUid);
+const api=t.ptr(0x60000900);t.memory.set(api.value+0x80,'1');t.rawMemory.set(api.value+0x80,Buffer.alloc(0x28));
+const identityRead=townEnter(0xdce210,[],0xc8a340);let projected;
+api.replace=value=>{projected=value;};townLeave(0xdce210,identityRead,api);
+assert.equal(projected.add(0x80).readU64().toString(),'100000000');
+assert.equal(api.add(0x80).readU64().toString(),'1');
+projected=null;
+const unrelatedRead=townEnter(0xdce210,[],0xc99270);townLeave(0xdce210,unrelatedRead,api);
+assert.equal(projected,null);
 townLeave(0xc8a300,identityFrame);
 const entries=t.ptr(0x60000a00);t.memory.set(town.value+0x318,2);
 t.memory.set(town.value+0x2d0,entries);t.memory.set(town.value+0x2d8,entries.add(32));

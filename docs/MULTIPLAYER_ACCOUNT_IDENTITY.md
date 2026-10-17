@@ -1,4 +1,4 @@
-# Town account identity bridge — V31
+# Town account identity bridge — V32b investigation
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
 
@@ -87,6 +87,38 @@ preserved app data. Both V31 clients passed JNI binding and 300 startup frames;
 both re-authenticated their existing mappings before Town entry.
 
 ## Acceptance still pending
+
+V31 subsequently failed the user test: avatars were still missing and 5555
+crashed during reconnect. Logs at 02:02:38.089 and 02:02:56.808 show fatal
+SIGSEGV on recreated GL threads. Later shared-room rosters still reported
+two actors and one duplicate UID. There were no wire-identity-published or
+local-roster-alias markers. Therefore the original serialization helper hook
+did not establish a mapped outgoing ID; the missing avatars cannot yet be
+attributed solely to an additional remote-profile packet problem.
+
+V32b replaces that helper hook with a scoped original GameApi getter return
+projection at return address 0xc8a340. Static disassembly of the entire original
+connection routine shows it consumes only UID at +0x80, name at +0x88..0x9f and
+flag at +0xa0 from that return. It then overwrites its saved pointer with a
+stack address. The projection allocates a zero-filled 0xa8-byte read record,
+copies only the 0x28-byte UID/name/flag range, and replaces its numeric UID.
+It does not copy the rest of GameApi, invoke methods/destructors on the record,
+or overwrite the actual singleton. Source/opcode guards and tests isolate this
+to the exact original Town connection caller; other getters return unchanged.
+
+The Java mapping is now cached by the existing Town-update observer. Connection
+callbacks read only the validated process cache and bounded native memory;
+they no longer invoke JNI from inside the connection callback. Added bounded
+markers record the actual caller and mapping readiness before claiming a wire
+projection. The self-actor alias and original crash guard are retained.
+
+V32b ARM64 split SHA-256:
+`ee265c7820d0acd9afa2d422b8c518409e2fe1be3c1730383e828bd4ba304b0f`.
+It is installed on both instances, with the same additive V30 bases and app data
+preserved. Both fresh processes passed original JNI binding/300 startup frames
+and re-authenticated their existing database mapping. New reconnecting diagnostic
+captures are `SAOMD-v32b-native-5555.log` and `SAOMD-v32b-native-5595.log`.
+Town/identity acceptance remains pending; V32b is not a proven avatar fix.
 
 54 targeted Node checks passed, including exact serialization callsite isolation,
 local-only aliasing, other-actor preservation, unavailable-identity gating,
