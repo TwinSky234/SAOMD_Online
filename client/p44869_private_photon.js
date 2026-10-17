@@ -23,6 +23,12 @@ function installP44869PrivatePhoton(config,env=globalThis){
     partyUpdate:[0xc9d434,'e923bd6df44f01a9fd7b02a9'],
     enableNetworking:[0xc8a284,'f44fbea9fd7b01a9fd430091']
   };
+  if(config.nativeFrameBridge===true)Object.assign(sites,{
+    roomCreate:[0xc990f0,'f85fbca9f65701a9f44f02a9'],
+    connectReturn:[0xc8bab8,'f85fbca9f65701a9f44f02a9'],
+    createReturn:[0xc8bca4,'fa67bba9f85f01a9f65702a9'],
+    joinReturn:[0xc99a04,'f85fbca9f65701a9f44f02a9']
+  });
   for(const [rva,prefix] of Object.values(sites)){
     if(rva+prefix.length/2>m.size)throw Error('address outside native image');
     const bytes=new Uint8Array(m.base.add(rva).readByteArray(prefix.length/2));
@@ -30,6 +36,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
     if(actual!==prefix)throw Error('P4.48.69 native prefix mismatch');
   }
   const keep=[],handles=[],constructors=new Map(),frames=new Map(),clients=new Map();
+  let tick=null;
   const nf=(r,ret,args)=>new env.NativeFunction(m.base.add(r),ret,args);
   const jctor=nf(0x16eb394,'void',['pointer','pointer']);
   const authctor=nf(0x1593288,'void',['pointer']);
@@ -46,6 +53,18 @@ function installP44869PrivatePhoton(config,env=globalThis){
   function partyOwner(owner){return owner.readPointer().equals(m.base.add(0x2278718));}
   function hook(name,callbacks){handles.push(env.Interceptor.attach(m.base.add(sites[name][0]),callbacks));}
   try {
+    if(config.nativeFrameBridge===true){
+      if(typeof config.installNativeTick!=='function')throw Error('missing native frame installer');
+      tick=config.installNativeTick(m,env);keep.push(tick);
+      report('experimental-native-frame-installed');
+      for(const name of ['roomCreate','connectReturn','createReturn','joinReturn'])hook(name,{
+        onEnter(args){
+          this.row=clients.get(args[0].add(8).toString());
+          if(this.row)report(name+'-enter',name==='roomCreate'?{}:{code:args[1].toInt32()});
+        },
+        onLeave(){if(this.row)report(name+'-leave');}
+      });
+    }
     hook('partyCtor',{
       onEnter(args){this.previous=constructors.get(this.threadId);constructors.set(this.threadId,args[0]);},
       onLeave(){if(this.previous)constructors.set(this.threadId,this.previous);else constructors.delete(this.threadId);}
@@ -61,7 +80,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
       onLeave(){if(this.row){this.row.ready=true;clients.set(this.row.client.toString(),this.row);report('party-client-configured');}}
     });
     hook('sdkDtor',{
-      onEnter(args){const row=clients.get(args[0].toString());if(row)row.ready=false;clients.delete(args[0].toString());}
+      onEnter(args){const row=clients.get(args[0].toString());if(row){row.ready=false;if(tick)tick.retire(row.owner);}clients.delete(args[0].toString());}
     });
     hook('setPlayerProperties',{
       onEnter(args){
@@ -69,6 +88,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
         if(row && row.ready && !row.requested && partyOwner(row.owner) &&
            this.returnAddress.equals(m.base.add(0x159f1b4))){
           row.requested=true;report('original-party-profile-update-requested');
+          if(tick)report(tick.request(row.owner)===1?'native-frame-request-accepted':'native-frame-request-rejected');
         }
       }
     });
@@ -76,12 +96,13 @@ function installP44869PrivatePhoton(config,env=globalThis){
       onEnter(args){
         const row=clients.get(args[0].add(8).toString());
         if(row){
+          if(tick)tick.observe(row.owner);
           row.originalUpdateFrame=frame;
           if(!row.originalUpdateSeen){row.originalUpdateSeen=true;report('original-party-update-observed');}
         }
       }
     });
-    hook('render',{
+    if(!tick)hook('render',{
       onEnter(){
         frame++;
         // Enable only. Connection and update scheduling must remain in the
@@ -132,7 +153,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
         }
       }
     });
-  }catch(error){for(const handle of handles)handle.detach();throw error;}
+  }catch(error){for(const handle of handles)handle.detach();if(tick)tick.dispose();throw error;}
   report('adapter-installed-before-party-construction-required');
   // No detach: reverting endpoints on a live private client is unsafe. Restart
   // the isolated test process with the original boot to remove this adapter.

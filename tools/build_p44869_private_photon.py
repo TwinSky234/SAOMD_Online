@@ -9,14 +9,23 @@ import zipfile
 from p44869_multiplayer_gate import APK_SHA,ELF_SHA,BOOT_SHA,LIB,BOOT,is_signature
 
 def sha(data):return hashlib.sha256(data).hexdigest()
-def prepare(source,adapter,output):
+def prepare(source,adapter,output,native_tick=None):
     raw=source.read_bytes()
     if sha(raw)!=APK_SHA:raise ValueError('Wrong P4.48.69 APK')
     script=adapter.read_bytes()
     if b'function installP44869PrivatePhoton(' not in script:raise ValueError('Missing adapter installer')
     config={'appId':'9b037705-051b-4962-bb0a-0b18097520db',
             'developmentAnonymous':True,'nativeSha256':ELF_SHA}
+    native_data=None
+    if native_tick:
+        native_data=native_tick.read_bytes()
+        if native_data[:6]!=b'\x7fELF\x02\x01' or int.from_bytes(native_data[18:20],'little')!=183:
+            raise ValueError('Native tick must be little-endian ARM64 ELF')
+        script+=(adapter.parent/'native_party_tick/install.js').read_bytes()
+        config['nativeFrameBridge']=True
+    tick_init='config.installNativeTick=installNativePartyFrame;' if native_data else ''
     start=('\n;try{const config='+json.dumps(config)+';'
+           +tick_init+
            'const writer=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),'
            '"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_PRIVATE_PHOTON");'
            'config.onEvent=function(event){writer(4,tag,Memory.allocUtf8String(JSON.stringify(event)));};'
@@ -38,6 +47,10 @@ def prepare(source,adapter,output):
             for item in src.infolist():
                 if not is_signature(item.filename):
                     target.writestr(copy.copy(item),boot if item.filename==BOOT else original[item.filename])
+            if native_data:
+                name='lib/arm64-v8a/libsaomd_party_tick.so'
+                if name in original:raise ValueError('Native tick already present')
+                target.writestr(name,native_data,compress_type=zipfile.ZIP_DEFLATED)
     payload=result.getvalue()
     with zipfile.ZipFile(io.BytesIO(payload)) as check:
         if check.testzip() is not None:raise ValueError('Invalid candidate CRC')
@@ -50,11 +63,14 @@ def prepare(source,adapter,output):
             'originalBootSha256':BOOT_SHA,'candidateBootSha256':sha(boot),
             'adapterSha256':sha(script),'nativeBytesUnchanged':True,'originalBootPreservedAsSuffix':True,
             'installed':False,'signed':False,'developmentOnly':True,'accountBound':False,
-            'inGamePartyFlowValidated':False,'scope':'PartyNetwork private Photon adapter candidate'}
+            'inGamePartyFlowValidated':False,'nativeFrameExperimental':bool(native_data),
+            'nativeFrameSha256':sha(native_data) if native_data else None,
+            'scope':'PartyNetwork private Photon adapter candidate'}
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('source','adapter','output'):parser.add_argument('--'+name,type=Path,required=True)
-    args=parser.parse_args();report=prepare(args.source,args.adapter,args.output)
+    parser.add_argument('--native-tick',type=Path)
+    args=parser.parse_args();report=prepare(args.source,args.adapter,args.output,args.native_tick)
     args.output.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))

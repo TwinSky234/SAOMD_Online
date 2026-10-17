@@ -1,0 +1,134 @@
+/* Experimental native frame bridge. No accounts, packets, fake SDK state or rewards.
+ * All game functions and owner/vtable addresses are supplied by the pinned adapter.
+ */
+#include <stdint.h>
+#include <stdatomic.h>
+#include <time.h>
+#include <android/log.h>
+#ifdef ST_SELF_TEST
+#include <jni.h>
+#endif
+#define EXPORT __attribute__((visibility("default")))
+typedef void (*render_fn)(void *, void *);
+typedef void (*update_fn)(void *, float);
+typedef void (*enable_fn)(void *, unsigned char);
+typedef void (*connect_fn)(void *);
+static render_fn original_render;
+static update_fn party_update;
+static enable_fn enable_network;
+static connect_fn connect_network;
+static uintptr_t expected_vtable;
+static _Atomic(uintptr_t) owner;
+static _Atomic(int) requested, pumping, configured, enabled;
+static unsigned long frame, native_frames, original_seen;
+static unsigned long seen_frame;
+static int busy;
+static struct timespec previous;
+static void event(const char *message) {
+  __android_log_write(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK",message);
+}
+
+EXPORT int st_configure(render_fn render, update_fn update, enable_fn enable, connect_fn connect, const void *vtable) {
+  if (!render || !update || !enable || !connect || !vtable || atomic_load(&configured)) return 0;
+  original_render=render;party_update=update;enable_network=enable;
+  connect_network=connect;
+  expected_vtable=(uintptr_t)vtable;
+  frame=native_frames=original_seen=seen_frame=0;
+  atomic_store(&enabled,0);
+  atomic_store(&configured,1);event("configured");return 1;
+}
+EXPORT int st_request(void *candidate) {
+  if (!atomic_load(&configured) || !candidate || *(uintptr_t *)candidate!=expected_vtable) return 0;
+  if (atomic_load(&owner) && atomic_load(&owner)!=(uintptr_t)candidate) return 0;
+  atomic_store(&owner,(uintptr_t)candidate);
+  atomic_store(&requested,1);event("co-op-request-accepted");return 1;
+}
+EXPORT void st_retire(void *candidate) {
+  if (atomic_load(&owner)==(uintptr_t)candidate) {
+    atomic_store(&requested,0);atomic_store(&owner,0);atomic_store(&enabled,0);event("owner-retired");
+  }
+}
+EXPORT void st_note_original_update(void *candidate) {
+  if (!atomic_load(&pumping) && atomic_load(&owner)==(uintptr_t)candidate) {
+    seen_frame=frame;original_seen++;
+  }
+}
+EXPORT unsigned long st_native_frames(void) {return native_frames;}
+EXPORT unsigned long st_original_updates(void) {return original_seen;}
+
+EXPORT void st_frame(void *env, void *object) {
+  render_fn render=original_render;
+  if (!render || !atomic_load(&configured)) return;
+  if (busy) {render(env,object);return;}
+  busy=1;frame++;
+  struct timespec now;
+  clock_gettime(CLOCK_MONOTONIC,&now);
+  float dt=previous.tv_sec ? (float)(now.tv_sec-previous.tv_sec)+(float)(now.tv_nsec-previous.tv_nsec)*1e-9f : 1.0f/60.0f;
+  previous=now;
+  if (dt<0.001f) dt=0.001f;
+  if (dt>0.1f) dt=0.1f;
+  render(env,object);
+  uintptr_t current=atomic_load(&owner);
+  if (atomic_load(&requested) && current && *(uintptr_t *)current==expected_vtable) {
+    if (!atomic_load(&enabled)) {
+      enable_network((void *)current,1);atomic_store(&enabled,1);event("native-network-enabled");
+      event("before-original-connect");connect_network((void *)current);event("after-original-connect");
+    }
+    // Existing engine work wins; the bridge never performs a second update.
+    if (seen_frame!=frame) {
+      if (native_frames<4) event("before-original-party-update");
+      atomic_store(&pumping,1);
+      party_update((void *)current,dt);
+      atomic_store(&pumping,0);
+      native_frames++;
+      if (native_frames<=4) event("after-original-party-update");
+    }
+  }
+  busy=0;
+}
+
+#ifdef ST_SELF_TEST
+static uintptr_t test_vtable;
+static struct {uintptr_t vtable;} test_owner;
+static int renders,updates,enables,connects,failed,simulate_original;
+static void *test_env=(void *)(uintptr_t)0x1234;
+static void *test_object=(void *)(uintptr_t)0x5678;
+static void test_render(void *env,void *object) {
+  if(env!=test_env || object!=test_object)failed=1;
+  renders++;
+  if(simulate_original)st_note_original_update(&test_owner);
+}
+static void test_update(void *target,float dt) {
+  if(target!=&test_owner || dt<0.001f || dt>0.1f)failed=1;
+  updates++;
+  // The instrumented game update must not count the bridge's call as an engine call.
+  st_note_original_update(target);
+}
+static void test_enable(void *target,unsigned char value) {
+  if(target!=&test_owner || value!=1)failed=1;
+  enables++;
+}
+static void test_connect(void *target) {
+  if(target!=&test_owner)failed=1;
+  connects++;
+}
+JNIEXPORT jint JNICALL Java_com_saomd_nativeticktest_TestActivity_nativeSelfTest(JNIEnv *env,jclass type) {
+  (void)env;(void)type;
+  test_owner.vtable=(uintptr_t)&test_vtable;
+  if(!st_configure(test_render,test_update,test_enable,test_connect,&test_vtable))return 1;
+  st_frame(test_env,test_object);
+  if(updates || enables || connects || renders!=1)return 2;
+  if(!st_request(&test_owner))return 3;
+  st_frame(test_env,test_object);
+  if(updates!=1 || enables!=1 || connects!=1 || failed || original_seen)return 4;
+  simulate_original=1;st_frame(test_env,test_object);
+  if(updates!=1 || enables!=1 || connects!=1 || original_seen!=1)return 5;
+  st_retire(&test_owner);simulate_original=0;st_frame(test_env,test_object);
+  if(updates!=1 || renders!=4 || failed)return 6;
+  if(!st_request(&test_owner))return 7;
+  st_frame(test_env,test_object);
+  if(updates!=2 || enables!=2 || connects!=2 || failed)return 8;
+  st_retire(&test_owner);
+  event("PASS-native-frame-ABI-and-lifecycle");return 0;
+}
+#endif
