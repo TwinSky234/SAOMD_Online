@@ -4,19 +4,34 @@ const {installP44869PrivatePhoton}=require('../client/p44869_private_photon.js')
 const CONFIG={appId:'9b037705-051b-4962-bb0a-0b18097520db',developmentAnonymous:true,
  nativeSha256:'76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44'};
 function fixture(badPrefix=false){
- const base=0x10000000,hooks=new Map(),memory=new Map(),calls=[];let next=0x80000000;
+ const base=0x10000000,hooks=new Map(),memory=new Map(),calls=[],reads=[];let next=0x80000000;
  const prefixes=new Map([[0xc9896c,'f657bda9f44f01a9fd7b02a9'],[0x15959ac,'ff0303d187770090841c0053'],
  [0xc8a300,'f85fbca9f65701a9f44f02a9'],[0xba3f5c,'e0030032c0035fd6f85fbca9'],
  [0x1596b50,'ffc302d1f76302a9977700d0'],[0x1596e84,'00200091865fcf1700200091'],
  [0x1596980,'ffc300d1627700f0f35300a9'],[0x159d9f0,'ff8300d1f37b00a9e10f00f9'],
  [0x15323f0,'fd7bbfa9fd030091a7020b94'],[0xc9d434,'e923bd6df44f01a9fd7b02a9'],
  [0xc8a284,'f44fbea9fd7b01a9fd430091']]);
+ for(const [r,p] of [[0xc990f0,'f85fbca9f65701a9f44f02a9'],[0xc8bab8,'f85fbca9f65701a9f44f02a9'],
+ [0xc8bca4,'fa67bba9f85f01a9f65702a9'],[0xc99a04,'f85fbca9f65701a9f44f02a9'],
+ [0x1598860,'ff4301d1f35300a993770090'],[0xba2194,'f657bda9f44f01a9fd7b02a9'],
+ [0xd5c188,'f44fbea9fd7b01a9fd430091'],[0xb2c9d0,'f44fbea9fd7b01a9fd430091'],
+ [0xba3d18,'f44fbea9fd7b01a9fd430091'],[0xb0f9f8,'fa67bba9f85f01a9f65702a9'],
+ [0xdd451c,'08a44ca91f0109eb20010054'],[0xb2d224,'f44fbea9fd7b01a9fd430091'],
+ [0x16e4c4c,'001040b9c0035fd6ff0301d1'],[0x15a6268,'00400091c0035fd6ff4300d1'],
+ [0x15a6258,'00284039c0035fd601280039']])prefixes.set(r,p);
  class Pointer {
    constructor(value){this.value=value;}
    add(n){return new Pointer(this.value+n);}
+   sub(n){return new Pointer(this.value-n);}
    equals(other){return this.value===other.value;}
    toString(){return this.value.toString(16);}
    toInt32(){return this.value|0;}
+   isNull(){return this.value===0;}
+   compare(other){return Math.sign(this.value-other.value);}
+   readU32(){reads.push(this.value);assert(memory.has(this.value),'unplanned memory read');return memory.get(this.value);}
+   readU8(){return this.readU32();}
+   readS32(){return this.readU32()|0;}
+   readU16(){return this.readU32();}
    readPointer(){return memory.get(this.value)||new Pointer(0);}
    readByteArray(n){return Buffer.from(badPrefix?'00'.repeat(n):prefixes.get(this.value-base),'hex');}
    writeByteArray(){}
@@ -32,7 +47,8 @@ function fixture(badPrefix=false){
    };},
    Interceptor:{attach:(address,callbacks)=>{hooks.set(address.value-base,callbacks);return{detach(){hooks.delete(address.value-base);}};}}
  };
- return {env,hooks,ptr,memory,base,calls};
+ env.Process.findRangeByAddress=p=>p.value>=0x60000000&&p.value<0x60001000?{base:ptr(0x60000000),size:0x1000,protection:'rw-'}:null;
+ return {env,hooks,ptr,memory,base,calls,reads};
 }
 assert.throws(()=>installP44869PrivatePhoton({...CONFIG,developmentAnonymous:false},fixture().env));
 const bad=fixture(true);assert.throws(()=>installP44869PrivatePhoton(CONFIG,bad.env));assert.equal(bad.hooks.size,0);
@@ -75,3 +91,39 @@ enter(0x1596980,[client]);
 const retired=[client,f.ptr(123),f.ptr(124),f.ptr(125),f.ptr(1)];enter(0x1596b50,retired);
 assert.equal(retired[1].value,123);assert.equal(retired[3].value,125);
 console.log('PASS: adapter guards, Party-only constructor, thread/callsite-scoped gate, private endpoint, historical auth removal, unrelated client isolation');
+const d=fixture(),events=[];
+installP44869PrivatePhoton({...CONFIG,nativeFrameBridge:true,roomDiagnostics:true,
+ installNativeTick:()=>({request:()=>1,retire(){},observe(){},dispose(){}}),onEvent:e=>events.push(e)},d.env);
+function invoke(r,args,ret=0,thread=1){const c={threadId:thread,returnAddress:d.ptr(d.base+ret)};d.hooks.get(r).onEnter.call(c,args);return c;}
+function finish(r,c){d.hooks.get(r).onLeave?.call(c,d.ptr(1));}
+const o=d.ptr(0x60000000),p=o.add(8);
+const pc=invoke(0xc9896c,[o]);const sc=invoke(0x15959ac,[p,o,d.ptr(20),d.ptr(30)],0xc8a148);
+finish(0x15959ac,sc);finish(0xc9896c,pc);
+d.memory.set(o.value,d.ptr(d.base+0x2278718));
+const room=d.ptr(0x60000100),players=d.ptr(0x60000200),options=d.ptr(0x60000300);
+d.memory.set(room.value+16,3);d.memory.set(players.value+16,1);
+d.memory.set(options.value+10,3);d.memory.set(options.value+32,4);
+const op=invoke(0x1598860,[p,d.ptr(0),options]);finish(0x1598860,op);
+assert.equal(events.find(e=>e.event==='sdk-room-options').customProperties.entryCount,4);
+const cb=invoke(0xc8bca4,[o,d.ptr(1),room,players,d.ptr(0)]);
+const info=events.find(e=>e.event==='createReturn-enter');
+assert.equal(info.localActor,1);assert.equal(info.errorCode,0);
+assert.equal(info.roomProperties.entryCount,3);assert.equal(info.playerProperties.entryCount,1);
+const phase=invoke(0xba2194,[]);finish(0xba2194,phase);finish(0xc8bca4,cb);
+const n=events.length;const outsideCallback=invoke(0xba2194,[]);finish(0xba2194,outsideCallback);assert.equal(events.length,n);
+const invalid=invoke(0xc8bca4,[o,d.ptr(1),d.ptr(0),d.ptr(0xdeadbeef),d.ptr(-2)]);finish(0xc8bca4,invalid);
+assert.deepEqual(d.reads,[options.value+10,options.value+32,room.value+16,players.value+16]);
+console.log('PASS: separate callback error/actor fields, bounded table counts, unreadable pointer rejection, callback-scoped markers, no property values read');
+// A valid public catalog row, plus a malformed vector, must remain bounded.
+const table=d.ptr(0x60000400),vt=table.sub(32),vec=table.add(24),row=table.add(60),rowvt=d.ptr(0x60000480);
+for(const [address,value] of [[table.value,32],[vt.value,8],[vt.value+6,8],[table.value+8,16],
+ [vec.value,1],[vec.value+4,32],[row.value,-68],[rowvt.value,18],[rowvt.value+6,4],
+ [rowvt.value+8,8],[rowvt.value+16,16],[row.value+4,15],[row.value+8,50005],[row.value+16,1]])d.memory.set(address,value);
+const cb2=invoke(0xc8bca4,[o,d.ptr(1),room,players,d.ptr(0)]);
+const lookup=invoke(0xba3d18,[],0xc8bd94);d.hooks.get(0xba3d18).onLeave.call(lookup,table);
+assert.deepEqual(events.find(e=>e.event==='native-entry-item-requirements').requirements,[{type:15,itemId:50005,requiredAmount:1}]);
+d.memory.set(vec.value,65);
+const malformed=invoke(0xba3d18,[],0xc8bd94);d.hooks.get(0xba3d18).onLeave.call(malformed,table);
+assert.equal(events.filter(e=>e.event==='native-entry-item-requirements').at(-1).requirements,null);
+finish(0xc8bca4,cb2);
+console.log('PASS: bounded public requirement decoding and oversized vector rejection');

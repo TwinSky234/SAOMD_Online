@@ -29,6 +29,22 @@ function installP44869PrivatePhoton(config,env=globalThis){
     createReturn:[0xc8bca4,'fa67bba9f85f01a9f65702a9'],
     joinReturn:[0xc99a04,'f85fbca9f65701a9f44f02a9']
   });
+  if(config.roomDiagnostics===true){
+    if(config.nativeFrameBridge!==true)throw Error('room diagnostics require native JNI experiment');
+    Object.assign(sites,{
+      sdkCreateRoom:[0x1598860,'ff4301d1f35300a993770090'],
+      callbackMaster:[0xba2194,'f657bda9f44f01a9fd7b02a9'],
+      callbackContext:[0xd5c188,'f44fbea9fd7b01a9fd430091'],
+      callbackContextId:[0xb2c9d0,'f44fbea9fd7b01a9fd430091'],
+      callbackLookup:[0xba3d18,'f44fbea9fd7b01a9fd430091'],
+      callbackStateEvent:[0xb0f9f8,'fa67bba9f85f01a9f65702a9'],
+      callbackItem:[0xdd451c,'08a44ca91f0109eb20010054'],
+      callbackAmount:[0xb2d224,'f44fbea9fd7b01a9fd430091'],
+      tableSizeLayout:[0x16e4c4c,'001040b9c0035fd6ff0301d1'],
+      roomPropertiesLayout:[0x15a6268,'00400091c0035fd6ff4300d1'],
+      roomMaxLayout:[0x15a6258,'00284039c0035fd601280039']
+    });
+  }
   for(const [rva,prefix] of Object.values(sites)){
     if(rva+prefix.length/2>m.size)throw Error('address outside native image');
     const bytes=new Uint8Array(m.base.add(rva).readByteArray(prefix.length/2));
@@ -36,6 +52,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
     if(actual!==prefix)throw Error('P4.48.69 native prefix mismatch');
   }
   const keep=[],handles=[],constructors=new Map(),frames=new Map(),clients=new Map();
+  const callbackFrames=new Map();
   let tick=null;
   const nf=(r,ret,args)=>new env.NativeFunction(m.base.add(r),ret,args);
   const jctor=nf(0x16eb394,'void',['pointer','pointer']);
@@ -52,6 +69,49 @@ function installP44869PrivatePhoton(config,env=globalThis){
   function report(event,fields={}){if(typeof config.onEvent==='function')config.onEvent({...fields,event,developmentOnly:true});}
   function partyOwner(owner){return owner.readPointer().equals(m.base.add(0x2278718));}
   function hook(name,callbacks){handles.push(env.Interceptor.attach(m.base.add(sites[name][0]),callbacks));}
+  // Read only bounded metadata. Never stringify room/player values or keys.
+  function pointerInfo(pointer,length=1){
+    try{
+      const address=pointer.toString();
+      if(pointer.isNull())return {address,readable:false};
+      const range=env.Process.findRangeByAddress(pointer);
+      return {address,readable:!!range && range.protection.includes('r') &&
+        pointer.compare(range.base)>=0 && pointer.add(length).compare(range.base.add(range.size))<=0};
+    }catch(_){return {readable:false};}
+  }
+  function tableInfo(pointer){
+    const info=pointerInfo(pointer,20);
+    if(info.readable){
+      try{const count=pointer.add(16).readU32();info.entryCount=count<=4096?count:'outside-diagnostic-bound';}
+      catch(_){info.readable=false;}
+    }
+    return info;
+  }
+  function entryConditions(table){
+    try{
+      function need(p,n){if(!pointerInfo(p,n).readable)throw Error('unreadable catalog');return p;}
+      function field(t,index,size){
+        const vt=t.sub(need(t,4).readS32()),len=need(vt,2).readU16();
+        if(len<4 || len>128)throw Error('invalid vtable');
+        if(4+index*2+2>len)return null;
+        const offset=need(vt.add(4+index*2),2).readU16();
+        return offset?need(t.add(offset),size):null;
+      }
+      const f=field(table,1,4);if(!f)return [];
+      const vec=f.add(f.readU32()),count=need(vec,4).readU32();
+      if(count>64)throw Error('catalog count exceeds bound');
+      const out=[];
+      for(let i=0;i<count;i++){
+        const element=need(vec.add(4+i*4),4),row=element.add(element.readU32());
+        const type=field(row,1,1);
+        if(type && type.readU8()===15){
+          const id=field(row,2,4),amount=field(row,6,4);
+          out.push({type:15,itemId:id?id.readU32():0,requiredAmount:amount?amount.readU32():0});
+        }
+      }
+      return out;
+    }catch(_){return null;}
+  }
   try {
     if(config.nativeFrameBridge===true){
       if(typeof config.installNativeTick!=='function')throw Error('missing native frame installer');
@@ -60,12 +120,56 @@ function installP44869PrivatePhoton(config,env=globalThis){
       for(const name of ['roomCreate','connectReturn','createReturn','joinReturn'])hook(name,{
         onEnter(args){
           this.row=clients.get(args[0].add(8).toString());
+          if(this.row && config.roomDiagnostics===true && (name==='createReturn'||name==='joinReturn')){
+            this.previousCallback=callbackFrames.get(this.threadId);
+            callbackFrames.set(this.threadId,{name,counts:new Map()});this.callbackActive=true;
+          }
           if(this.row)report(name+'-enter',name==='roomCreate'?{}:
             name==='connectReturn'?{errorCode:args[1].toInt32()}:
-            {localActor:args[1].toInt32(),errorCode:args[4].toInt32()});
+            {localActor:args[1].toInt32(),errorCode:args[4].toInt32(),
+             ...(config.roomDiagnostics===true?{roomProperties:tableInfo(args[2]),playerProperties:tableInfo(args[3])}:{})});
         },
-        onLeave(){if(this.row)report(name+'-leave');}
+        onLeave(){
+          if(this.row)report(name+'-leave');
+          if(this.callbackActive){if(this.previousCallback)callbackFrames.set(this.threadId,this.previousCallback);else callbackFrames.delete(this.threadId);}
+        }
       });
+      if(config.roomDiagnostics===true){
+        hook('sdkCreateRoom',{
+          onEnter(args){
+            this.row=clients.get(args[0].toString());if(!this.row)return;
+            const options=pointerInfo(args[2],36),fields={options};
+            if(options.readable){fields.maxPlayers=args[2].add(10).readU8();fields.customProperties=tableInfo(args[2].add(16));}
+            report('sdk-room-options',fields);
+          },
+          onLeave(value){if(this.row)report('sdk-create-room-return',{accepted:!!value.toInt32()});}
+        });
+        for(const name of ['callbackMaster','callbackContext','callbackContextId','callbackLookup','callbackStateEvent','callbackItem','callbackAmount'])hook(name,{
+          onEnter(args){
+            const active=callbackFrames.get(this.threadId);
+            this.active=false;
+            if(name==='callbackItem' && !this.returnAddress.equals(m.base.add(0xc8be60)))return;
+            if(name==='callbackAmount' && !this.returnAddress.equals(m.base.add(0xc8be6c)))return;
+            const count=active?active.counts.get(name)||0:0;
+            if(active)active.counts.set(name,count+1);
+            this.active=!!active && count<4;
+            if(!this.active)return;
+            this.directLookup=name==='callbackLookup' && this.returnAddress.equals(m.base.add(0xc8bd94));
+            const fields={phase:name};
+            if(name==='callbackItem')fields.itemId=args[1].toInt32();
+            if(name==='callbackStateEvent' && pointerInfo(args[0],3).readable)
+              fields.stateBytes=[args[0].readU8(),args[0].add(1).readU8(),args[0].add(2).readU8()];
+            report('room-callback-phase-enter',fields);
+          },
+          onLeave(value){if(this.active){
+            report('room-callback-phase-leave',
+              {phase:name,...(name==='callbackContextId'?{contextId:value.toInt32()}:
+                name==='callbackAmount'?{amount:value.toInt32()}:
+                name==='callbackStateEvent'?{}:{result:pointerInfo(value)})});
+            if(this.directLookup)report('native-entry-item-requirements',{requirements:entryConditions(value)});
+          }}
+        });
+      }
     }
     hook('partyCtor',{
       onEnter(args){this.previous=constructors.get(this.threadId);constructors.set(this.threadId,args[0]);},

@@ -9,13 +9,16 @@ import zipfile
 from p44869_multiplayer_gate import APK_SHA,ELF_SHA,BOOT_SHA,LIB,BOOT,is_signature
 
 def sha(data):return hashlib.sha256(data).hexdigest()
-def prepare(source,adapter,output,native_tick=None):
+def prepare(source,adapter,output,native_tick=None,room_diagnostics=False):
     raw=source.read_bytes()
     if sha(raw)!=APK_SHA:raise ValueError('Wrong P4.48.69 APK')
     script=adapter.read_bytes()
     if b'function installP44869PrivatePhoton(' not in script:raise ValueError('Missing adapter installer')
     config={'appId':'9b037705-051b-4962-bb0a-0b18097520db',
             'developmentAnonymous':True,'nativeSha256':ELF_SHA}
+    if room_diagnostics:
+        if not native_tick:raise ValueError('Room diagnostics require native bridge')
+        config['roomDiagnostics']=True
     native_data=None
     if native_tick:
         native_data=native_tick.read_bytes()
@@ -71,6 +74,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('source','adapter','output'):parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--native-tick',type=Path)
-    args=parser.parse_args();report=prepare(args.source,args.adapter,args.output,args.native_tick)
+    parser.add_argument('--room-diagnostics',action='store_true')
+    args=parser.parse_args();report=prepare(args.source,args.adapter,args.output,args.native_tick,args.room_diagnostics)
     args.output.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))

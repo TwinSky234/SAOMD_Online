@@ -26,8 +26,9 @@ def gadget_dependency(raw,output):
     if needed.count('libsaomd_party_tick.so')!=1:raise ValueError('Dependency not recorded')
     return patched
 
-def prepare(source,tick,output,mode):
+def prepare(source,tick,output,mode,room_diagnostics=False):
     from elftools.elf.elffile import ELFFile
+    if room_diagnostics and mode!='party':raise ValueError('Room diagnostics require party mode')
     raw=source.read_bytes()
     if sha(raw)!=APK_SHA:raise ValueError('Wrong baseline APK')
     native=tick.read_bytes();elf=ELFFile(io.BytesIO(native))
@@ -55,7 +56,7 @@ def prepare(source,tick,output,mode):
             from build_p44869_private_photon import prepare as party_prepare
             temp=output.with_suffix('.party.tmp.apk')
             if temp.exists():raise ValueError('Temporary output exists')
-            party_prepare(source,root/'client/p44869_private_photon.js',temp,tick)
+            party_prepare(source,root/'client/p44869_private_photon.js',temp,tick,room_diagnostics)
             with zipfile.ZipFile(temp) as candidate:boot=candidate.read(BOOT)
         with zipfile.ZipFile(output,'x') as dst:
             for info in z.infolist():
@@ -73,7 +74,7 @@ def prepare(source,tick,output,mode):
         'gadgetOriginalSha256':sha(original[GADGET]),'gadgetPatchedSha256':sha(gadget),
         'nativeBridgeSha256':sha(native),'gadgetExecutableSectionsAndAddressesPreserved':True,
         'gameLibraryUnchanged':True,'dexUnchanged':True,'originalBootPreservedAsSuffix':True,
-        'bridgeImports':imports,'signed':False,'installed':False,'multiplayerValidated':False}
+        'bridgeImports':imports,'roomDiagnostics':room_diagnostics,'signed':False,'installed':False,'multiplayerValidated':False}
     output.with_suffix('.json').write_text(json.dumps(result,indent=2)+'\n')
     return result
 
@@ -82,7 +83,9 @@ if __name__=='__main__':
     for name in ('source','tick','output'):p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--deps',type=Path,required=True)
     p.add_argument('--mode',choices=('load','pass','party'),required=True)
+    p.add_argument('--room-diagnostics',action='store_true')
     a=p.parse_args()
     import sys
     sys.path.insert(0,str(a.deps.resolve()))
-    print(json.dumps(prepare(a.source,a.tick,a.output,a.mode),indent=2))
+    if a.room_diagnostics and a.mode!='party':p.error('Room diagnostics require party mode')
+    print(json.dumps(prepare(a.source,a.tick,a.output,a.mode,a.room_diagnostics),indent=2))
