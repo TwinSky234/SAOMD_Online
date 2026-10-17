@@ -1,16 +1,17 @@
-# Original online restoration — V34e database-content regression fixed
+# Original online restoration — V35b two-client identity handoff verified
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
-Latest checkpoint: V34e is installed on 5595 only; 5555 remains V33. The user
-correctly reported unwanted offline content in V34d: its 24-byte native extension
-invalidated 13 legacy exact module-size declarations. V34e updates only those
-declarations for the verified native image. At 06:04:19, the original constructor
-accepted exactly 41 authenticated owners and skipped 913 offline entries, with
-zero missing owners or construction-write errors. Existing save data and wallet
-are preserved. JNI, authenticated mapping and 300 startup frames also passed.
-Town wire-ID publication and two-player avatars remain unverified; current
-connection attempts still report identity-not-ready. See
-MULTIPLAYER_ACCOUNT_IDENTITY.md for hashes, failures and exact evidence.
+Latest checkpoint: both 5595 and 5555 run V35b. Java now pushes its validated
+numeric mapping directly through JNI. The native bridge publishes only after
+Town, session and character ownership are ready. Both joined Town 50885 as
+actors 1 and 2, each returned wireLocalMatches=1, and both measured two native
+players with zero duplicate IDs after self-aliasing. Their own avatars were
+visible and both processes remained alive with no observed native Town fatal
+exception during the test interval. The original source ownership ID and save
+remain intact. The database-roster regression fix remains; 5595 constructed
+exactly 41 authenticated owners instead of the full offline roster.
+Remote avatars, movement, reconnect and co-op battles still need validation.
+See MULTIPLAYER_ACCOUNT_IDENTITY.md and the acceptance JSON for precise scope.
 This does not establish full multiplayer restoration.
 The original 2.4.0 APK is a verified reference. The tested client remains the
 database-connected build555 offline derivative, version 3.0.2. These are not

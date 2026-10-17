@@ -38,6 +38,65 @@ static struct timespec previous;
 static void event(const char *message) {
   __android_log_write(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK",message);
 }
+/* Java validates the authenticated response. Only its public numeric mapping
+ * crosses JNI; credentials, UUIDs and account/save objects remain unchanged. */
+static _Atomic(uint64_t) authenticated_identity;
+static _Atomic(int) identity_stage;
+static uintptr_t *identity_record;
+static uintptr_t *identity_api_global;
+static uintptr_t identity_town_vtable;
+EXPORT int st_configure_identity(uintptr_t *record,uintptr_t *api,const void *town_vtable) {
+  if(!record || !api || !town_vtable || ((uintptr_t)record&7) ||
+     ((uintptr_t)api&7) || identity_record)return 0;
+  record[0]=record[1]=record[2]=0;
+  identity_record=record;identity_api_global=api;identity_town_vtable=(uintptr_t)town_vtable;
+  atomic_store(&identity_stage,1);event("identity-handoff-configured");return 1;
+}
+EXPORT int st_accept_identity(uint64_t numeric) {
+  if(!identity_record || numeric<100000000 || numeric>2147483647)return 0;
+  uint64_t previous=0;
+  if(!atomic_compare_exchange_strong(&authenticated_identity,&previous,numeric) && previous!=numeric)return 0;
+  event("authenticated-identity-callback-accepted");return 1;
+}
+EXPORT int st_identity_status(void) {return atomic_load(&identity_stage);}
+EXPORT uint64_t st_identity_numeric(void) {return atomic_load(&authenticated_identity);}
+EXPORT int st_publish_identity_if_ready(void) {
+  if(!identity_record)return 0;
+  if(atomic_load(&identity_stage)==5)return 1;
+  uint64_t numeric=atomic_load(&authenticated_identity);
+  if(!numeric)return 0;
+  int town=0;
+  for(unsigned i=0;i<4;i++)if(photon_clients[i].owner &&
+    photon_clients[i].vtable==identity_town_vtable &&
+    *(uintptr_t *)photon_clients[i].owner==identity_town_vtable){town=1;break;}
+  if(!town){atomic_store(&identity_stage,2);return 0;}
+  uintptr_t api=*identity_api_global;
+  if(!api || (api&7)){atomic_store(&identity_stage,3);return 0;}
+  uint64_t local=*(uint64_t *)(api+0x80);
+  uintptr_t begin=*(uintptr_t *)(api+0xe0),end=*(uintptr_t *)(api+0xe8);
+  if(!local || !begin || (begin&7) || end<=begin || end-begin>4096*8 || (end-begin)%8){
+    atomic_store(&identity_stage,4);return 0;
+  }
+  for(uintptr_t at=begin;at<end;at+=8){
+    uintptr_t row=*(uintptr_t *)at;
+    if(!row || (row&7) || *(uint64_t *)(row+0x68)!=local){atomic_store(&identity_stage,4);return 0;}
+  }
+  identity_record[0]=identity_town_vtable;identity_record[1]=local;
+  atomic_store_explicit((_Atomic(uint64_t) *)&identity_record[2],numeric,memory_order_release);
+  atomic_store(&identity_stage,5);event("native-town-identity-published-after-scene-ready");return 1;
+}
+static jboolean accept_java_identity(JNIEnv *env,jclass type,jlong numeric) {
+  (void)env;(void)type;return st_accept_identity((uint64_t)numeric)?JNI_TRUE:JNI_FALSE;
+}
+static int bind_identity(JNIEnv *env) {
+  if(!identity_record)return 1;
+  jclass type=(*env)->FindClass(env,"org/cocos2dx/lib/SaomdMultiplayerIdentity");
+  if(!type){if((*env)->ExceptionCheck(env))(*env)->ExceptionClear(env);return 0;}
+  JNINativeMethod method={"acceptValidatedIdentity","(J)Z",(void *)accept_java_identity};
+  int ok=(*env)->RegisterNatives(env,type,&method,1)==JNI_OK;
+  if((*env)->ExceptionCheck(env)){(*env)->ExceptionClear(env);ok=0;}
+  (*env)->DeleteLocalRef(env,type);event(ok?"identity-jni-bound":"identity-jni-bind-failed");return ok;
+}
 static void (*original_stack_failure)(void);
 static uintptr_t stack_game_base;
 EXPORT void st_stack_failure(void) {
@@ -157,6 +216,7 @@ EXPORT void st_frame(void *env, void *object) {
   if (dt<0.001f) dt=0.001f;
   if (dt>0.1f) dt=0.1f;
   render(env,object);
+  st_publish_identity_if_ready();
   select_private_regions();
   if (frame==1 || frame==60 || frame==300)
     __android_log_print(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK","render-forwarded frame=%lu",frame);
@@ -194,6 +254,7 @@ static int bind_class(JNIEnv *env,jclass target) {
 }
 EXPORT int st_bind_renderer(JNIEnv *env) {
   if (!env) return 0;
+  if(!bind_identity(env))return 0;
   jclass target=(*env)->FindClass(env,"org/cocos2dx/lib/Cocos2dxRenderer");
   if (!target) {
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);

@@ -255,3 +255,83 @@ The current Town trace still reports authenticated-identity-not-ready and has
 not shown the static mapping slot/readback acceptance marker. Re-enabling the
 authenticated roster fixes the offline-content regression; it does not prove
 Town ID publication, remote avatar hydration or complete multiplayer.
+
+
+## V35b: authenticated response callback and two-client ID round trip passed
+
+Implemented the requested Java-to-native handoff, using only the validated
+public numeric mapping. The existing Java worker still authenticates via the
+installed gateway, verifies response version/build/scope/completeness, exact
+same-account UUID/code and numeric bounds, then immediately calls private
+native `acceptValidatedIdentity(long):boolean`. No account credential, bearer,
+UUID or nickname crosses the new JNI method. RegisterNatives binds it from the
+existing cold-init current JNIEnv; no JNIEnv is cached or reused across threads.
+
+The C callback accepts a bounded numeric ID exactly once per process and
+rejects a different subsequent mapping. It does not write GameApi or owners.
+After the original render returns, the native bridge waits for a tracked,
+correctly typed Town object, a nonnull original session, a nonempty bounded
+owned vector and matching source owners. It then publishes only the separate
+24-byte wire record and marks scene identity ready. Town's original scheduler
+and connection routine remain responsible for room operations. The old
+30-update JNI/JSON polling path is disabled when this callback path is bound.
+This demonstrates a working handoff; it does not prove that timing alone caused
+all previous failed hooks/polls.
+
+V35 reached a room, but the local self-alias threw in the memory binding: the
+adapter passed a decimal string directly to writeU64. V35b explicitly constructs
+Frida UInt64 values for the self-alias and legacy shadow/slot writes. Fixtures
+now reject string writes, retaining the peer-ID preservation and owner checks.
+Diagnostic alias/error markers are bounded to one per native owner.
+
+Installed V35b on both authorized devices with data preserved. Each uses its
+own preserved base plus the single updated classes3.dex; original classes.dex,
+classes2.dex and manifest remain unchanged. Game native hash remains
+482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58,
+including the earlier two guarded ID-load branches. The new frame bridge hash
+is 7aa40faeca3a24a26ef3683cc67ecaa36386ec2422af1839a2f8969cfbb8d356.
+The 13 verified module-size adaptations remain; offline content did not return.
+
+Signed ARM64 split SHA-256:
+`0a69b42368178da4522df64d8f9473a1444ea0cc494f3cefc0d598ac8ff2d2e9`.
+5595 base SHA-256:
+`96bcd82a45cb3c271f5460ce1278f55d86a8c273e8b772fd5e40c02c07c3db6f`.
+5555 base SHA-256:
+`9d0fcb7f4d2259a0cb90409796d65e2eebced485212939552f993c4acbf2b75f`.
+New classes3.dex SHA-256:
+`4a85a127c37d424680e616ccb9639eee78d5ec58fa13f501b1ca96cf88eaaae3`.
+
+Observed acceptance (18 October, Singapore time):
+- 5595 process 7870 bound JNI at 06:15:01, accepted the authenticated callback,
+  restored exactly 41 owners/913 excluded entries at 06:15:24, published after
+  Town readiness, and created the room as actor 1/error 0 at 06:15:29.
+- Its native room readback measured wireLocalMatches=1 and a successful local
+  ownership alias. Town Number 50885 and the local avatar were visibly present.
+- 5555 process 8600 bound and accepted its own mapping, joined the same Town
+  50885 as actor 2/error 0 at 06:16:38, and measured wireLocalMatches=1.
+- Both clients then measured players=2, distinctActors=2, zeroIds=0,
+  duplicateIds=0 in their local native roster after self-aliasing. Both original
+  processes remained alive at the later acceptance check, with no native fatal
+  event observed in this test interval. Their own avatars were visible.
+- Those duplicate counts are measured after local aliasing; the evidence file
+  labels this explicitly rather than claiming a raw peer-property dump.
+- 5555 still logged its pre-existing growthbeat-thread HTTP initialization
+  exception before rendering; the same process subsequently completed this
+  successful Town test. That unrelated Java exception is not suppressed/fixed.
+
+Validation: 58 targeted Node checks and 13 Python checks passed. The newly
+compiled ARM64 C handoff was executed in CPU emulation for minimum/maximum IDs
+and both callback/scene arrival orders, including invalid IDs, wrong Town type,
+missing session, missing/mismatched owners, duplicate delivery and changed-ID
+rejection. Original account, character and owner memory remained unchanged.
+The earlier 16 ARM64 static-branch cases remain applicable to the unchanged
+game native binary. Packaging/CRC and Android signing/alignment checks passed.
+
+Evidence: SAOMD-v35-native-handoff-verification.json and
+SAOMD-v35b-multiplayer-identity-acceptance.json. This is acceptance of the
+numeric mapping/room round trip on two clients. Remote avatar/profile hydration,
+movement exchange, reconnect/Move, co-op battle/rewards, onboarding names and
+full original content remain unfinished or unverified. Photon still uses the
+explicit anonymous development application; this is not Photon custom auth or
+server-authoritative peer authorization. No draw, reward, purchase, wallet
+change or account/save reset was performed.

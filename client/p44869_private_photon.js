@@ -228,7 +228,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
           // the original singleton, save and owned objects are untouched.
           const shadow=alloc(0xa8);
           shadow.add(0x80).writeByteArray(value.add(0x80).readByteArray(0x28));
-          shadow.add(0x80).writeU64(row.identity.native_user_id);
+          shadow.add(0x80).writeU64(env.uint64(row.identity.native_user_id));
           this.context.x0=shadow;row.identityPublished=true;
           report('town-account-wire-identity-published');
         }
@@ -298,12 +298,13 @@ function installP44869PrivatePhoton(config,env=globalThis){
               const entry=first.add(off),actor=entry.add(8).readU32();
               let uid=entry.readU64().toString();
               if(this.row.identity && actor===localActor && uid===this.row.identity.native_user_id){
-                entry.writeU64(this.row.identity.local_native_user_id);
+                entry.writeU64(env.uint64(this.row.identity.local_native_user_id));
                 uid=this.row.identity.local_native_user_id;aliases++;
               }
               rows.push({uid,actor});
             }
-            if(aliases)report('town-local-roster-identity-aliased',{aliases});
+            if(aliases && !this.row.localAliasReported){this.row.localAliasReported=true;
+              report('town-local-roster-identity-aliased',{aliases});}
             if(this.row.identity && staticIdentity){
               const wireKey=[localActor,aliases,rows.length].join(':');
               if(wireKey!==this.row.wireIdentityKey){this.row.wireIdentityKey=wireKey;
@@ -311,7 +312,8 @@ function installP44869PrivatePhoton(config,env=globalThis){
             }
             const summary=summarizeTownRoster(rows),key=JSON.stringify(summary);
             if(key!==this.row.rosterSummary){this.row.rosterSummary=key;report('town-roster-summary',summary);}
-          }catch(_){report('town-roster-diagnostic-unavailable');}
+          }catch(_){if(!this.row.rosterErrorReported){this.row.rosterErrorReported=true;
+            report('town-roster-diagnostic-unavailable');}}
         }
       });
       hook('townCtor',{

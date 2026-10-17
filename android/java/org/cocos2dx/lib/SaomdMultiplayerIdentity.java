@@ -38,6 +38,7 @@ public final class SaomdMultiplayerIdentity implements Runnable {
         }catch(Exception ignored){BUSY.set(false);return false;}
     }
     public static String cachedFromNative(){return cache;}
+    private static native boolean acceptValidatedIdentity(long numericId);
     private static Object existing(Context app,String name,Class<?> result) throws Exception {
         // Invoke the already installed gateway; do not copy/recompile identity
         // or expose its credential to JNI, GumJS, files or logs.
@@ -82,10 +83,12 @@ public final class SaomdMultiplayerIdentity implements Runnable {
                     throw new IllegalStateException("Numeric identity malformed");
                 long numeric=Long.parseLong((String)raw);
                 if(numeric<100000000L || numeric>2147483647L)throw new IllegalStateException();
+                if(!acceptValidatedIdentity(numeric))throw new IllegalStateException("Native handoff rejected");
                 identity.put("ready",true);cache=identity.toString();
                 Log.i("SAOMD_MP_IDENTITY","authenticated-mapping-ready; native-save-unchanged");
             }finally{connection.disconnect();}
-        }catch(Exception ignored){Log.w("SAOMD_MP_IDENTITY","mapping-unavailable; native-save-retained");}
+        }catch(UnsatisfiedLinkError ignored){Log.w("SAOMD_MP_IDENTITY","native-identity-callback-unavailable; native-save-retained");}
+        catch(Exception ignored){Log.w("SAOMD_MP_IDENTITY","mapping-unavailable; native-save-retained");}
         finally{BUSY.set(false);}
     }
 }

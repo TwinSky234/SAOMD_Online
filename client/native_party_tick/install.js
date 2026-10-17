@@ -5,6 +5,8 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
   // Module.load here faulted in BlueStacks/Houdini before configuration in V8.
   // Fail closed until a separately validated Android loading path is supplied.
   const mod=env.Process.getModuleByName('libsaomd_party_tick.so');
+  if(env.SAOMDMultiplayerIdentityProbe && typeof env.SAOMDMultiplayerIdentityProbe.bindNativeBridge==='function')
+    env.SAOMDMultiplayerIdentityProbe.bindNativeBridge(mod);
   const fn=(name,ret,args)=>new env.NativeFunction(mod.getExportByName(name),ret,args);
   const configure=fn('st_configure','int',['pointer','pointer','pointer','pointer','pointer']);
   const configurePass=fn('st_configure_passthrough','int',['pointer']);

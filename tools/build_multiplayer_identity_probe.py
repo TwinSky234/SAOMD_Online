@@ -46,8 +46,9 @@ def repack(source,output,extra):
   if set(z.namelist())!=set(old)|set(extra):raise ValueError('Unexpected payload')
  return sha(output.read_bytes())
 def main():
- p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v31','v32','v32b','v33','v34','v34b','v34c','v34d','v34e'],default='v33');p.add_argument('--static-native',type=Path);a=p.parse_args()
- if a.version.startswith('v34') != bool(a.static_native):raise ValueError('V34 requires its static native library exclusively')
+ p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v35','v35b'],default='v35b');p.add_argument('--static-native',type=Path,required=True);p.add_argument('--native-tick',type=Path,required=True);a=p.parse_args()
+ tick=a.native_tick.read_bytes()
+ if sha(tick)!='7aa40faeca3a24a26ef3683cc67ecaa36386ec2422af1839a2f8969cfbb8d356':raise ValueError('Unverified JNI identity bridge')
  profile=None
  if a.static_native:
   profile=json.loads(a.static_native.with_suffix('.json').read_text())
@@ -90,7 +91,8 @@ def main():
   code=code.replace(needle,b'globalThis,report,'+json.dumps(profile,separators=(',',':')).encode()+b');report("native-identity-provider-installed")')
  extra={BOOT:code+boot}
  if profile:extra[LIB]=a.static_native.read_bytes()
+ extra['lib/arm64-v8a/libsaomd_party_tick.so']=tick
  reports['split']=repack(split,out/(a.version+'-arm64-unsigned.apk'),extra)
- report={'scope':'authenticated-town-wire-identity-with-local-owner-alias','unsignedSha256':reports,'newClass':defined,'newDexSha256':sha(data),'existingDexAndUndeclaredPayloadsPreserved':True,'staticNativeProfile':profile,'globalNativeIdentityWritten':False,'accountCredentialsExposed':False}
+ report={'scope':'authenticated-response-JNI-to-native-Town-identity','unsignedSha256':reports,'newClass':defined,'newDexSha256':sha(data),'nativeBridgeSha256':sha(tick),'legacyExactSizeDeclarationsUpdated':13,'existingDexAndUndeclaredPayloadsPreserved':True,'staticNativeProfile':profile,'globalNativeIdentityWritten':False,'accountCredentialsExposed':False}
  (out/'build.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

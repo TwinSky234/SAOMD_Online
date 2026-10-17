@@ -55,7 +55,7 @@ function fixture(badPrefix=false){
    readU32(){reads.push(this.value);assert(memory.has(this.value),'unplanned memory read');return memory.get(this.value);}
    readU8(){return this.readU32();}
    readU64(){const value=this.readU32();return {toString:()=>String(value)};}
-   writeU64(value){memory.set(this.value,String(value));}
+   writeU64(value){assert.notEqual(typeof value,'string','Native writeU64 requires a UInt64 value');memory.set(this.value,String(value));}
    writeU8(value){memory.set(this.value,value);}
    readS32(){return this.readU32()|0;}
    readU16(){return this.readU32();}
@@ -65,7 +65,7 @@ function fixture(badPrefix=false){
    writeByteArray(value){rawMemory.set(this.value,Buffer.from(value));}
  }
  const ptr=n=>new Pointer(n);
- const env={ptr,Process:{arch:'arm64',pointerSize:8,getModuleByName:()=>({base:ptr(base),size:0x3000000})},
+ const env={ptr,uint64:value=>({toString:()=>String(value)}),Process:{arch:'arm64',pointerSize:8,getModuleByName:()=>({base:ptr(base),size:0x3000000})},
    Memory:{alloc:n=>{const p=ptr(next);next+=n;return p;},allocUtf8String:s=>{const p=ptr(next++);p.text=s;return p;}},
    NativeFunction:function(address){return (...args)=>{
      calls.push(address.value-base);

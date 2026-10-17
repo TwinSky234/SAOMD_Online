@@ -20,14 +20,14 @@ function publishStaticTownMapping(profile,identity,local,game,env){
   const slot=game.base.add(profile.recordRva),range=env.Process.findRangeByAddress(slot);
   if(!range || !range.protection.includes('w') || slot.compare(range.base)<0 ||
      slot.add(24).compare(range.base.add(range.size))>0)throw Error('Static identity record is not writable');
-  slot.add(16).writeU64('0');
+  slot.add(16).writeU64(env.uint64(0));
   try{
-    slot.writePointer(game.base.add(profile.townVtableRva));slot.add(8).writeU64(local);
-    slot.add(16).writeU64(identity.native_user_id);
+    slot.writePointer(game.base.add(profile.townVtableRva));slot.add(8).writeU64(env.uint64(local));
+    slot.add(16).writeU64(env.uint64(identity.native_user_id));
     if(!slot.readPointer().equals(game.base.add(profile.townVtableRva)) ||
        slot.add(8).readU64().toString()!==local ||
        slot.add(16).readU64().toString()!==identity.native_user_id)throw Error('Static identity record readback failed');
-  }catch(error){slot.add(16).writeU64('0');throw error;}
+  }catch(error){slot.add(16).writeU64(env.uint64(0));throw error;}
 }
 function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{},nativeProfile=null){
   const nf=(p,r,a)=>new env.NativeFunction(p,r,a);
@@ -70,8 +70,34 @@ function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{},nativ
   }
   function readable(p,size){const r=env.Process.findRangeByAddress(p);
     return r && r.protection.includes('r') && p.compare(r.base)>=0 && p.add(size).compare(r.base.add(r.size))<=0;}
-  let verifiedMapping=null,publicationReady=!nativeProfile,publishedLocal=null;
+  let verifiedMapping=null,publicationReady=!nativeProfile,publishedLocal=null,nativeHandoff=null;
+  function bindNativeBridge(mod){
+    if(!nativeProfile || nativeHandoff)throw Error('Native handoff profile missing or already bound');
+    const slot=game.base.add(nativeProfile.recordRva),range=env.Process.findRangeByAddress(slot);
+    if(nativeProfile.patchedSha256!=='482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58' ||
+       nativeProfile.recordRva!==40330480 || !range || !range.protection.includes('w') ||
+       slot.compare(range.base)<0 || slot.add(24).compare(range.base.add(range.size))>0)
+      throw Error('Native callback record rejected');
+    const configure=nf(mod.getExportByName('st_configure_identity'),'int',['pointer','pointer','pointer']);
+    const status=nf(mod.getExportByName('st_identity_status'),'int',[]);
+    const numeric=nf(mod.getExportByName('st_identity_numeric'),'uint64',[]);
+    if(configure(slot,game.base.add(0x24abf60),game.base.add(0x2278c58))!==1)
+      throw Error('Native identity configuration rejected');
+    nativeHandoff={status,numeric,slot};report('identity-callback-handoff-configured');
+  }
   function mapping(){
+    if(nativeHandoff){
+      if(nativeHandoff.status()!==5)throw Error('Native scene identity not ready');
+      const wire=nativeHandoff.numeric().toString(),slot=nativeHandoff.slot;
+      if(!/^[1-9][0-9]{8,9}$/.test(wire) || Number(wire)<100000000 || Number(wire)>2147483647 ||
+         !slot.readPointer().equals(game.base.add(0x2278c58)) || slot.add(16).readU64().toString()!==wire)
+        throw Error('Native callback identity readback rejected');
+      const api=game.base.add(0x24abf60).readPointer();
+      if(api.isNull() || !readable(api,0xf8))throw Error('Native account unavailable');
+      const local=api.add(0x80).readU64().toString();
+      if(slot.add(8).readU64().toString()!==local)throw Error('Native account drift');
+      return {native_user_id:wire,local_native_user_id:local};
+    }
     if(!verifiedMapping || !publicationReady)throw Error('Mapping has not been read back');
     const api=game.base.add(0x24abf60).readPointer();
     if(api.isNull() || !readable(api,0xf8))throw Error('Native account unavailable');
@@ -82,6 +108,7 @@ function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{},nativ
   }
   let tries=0,frames=0,completed=false;
   function poll(){
+    if(nativeHandoff)return; // Java's validated response now owns publication.
     if(completed || ++frames%30!==0 || tries>=120)return;
     tries++;
     try{
@@ -113,6 +140,6 @@ function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{},nativ
   }
   // The existing validated JNI/Town hooks own dispatch. Attaching here before
   // their prefix checks would invalidate their instruction fingerprints.
-  return {start(){return invoke('startAsyncFromNative','()Z');},poll,mapping};
+  return {start(){return invoke('startAsyncFromNative','()Z');},poll,mapping,bindNativeBridge};
 }
 if(typeof module!=='undefined')module.exports={validateMultiplayerMapping,publishStaticTownMapping,installMultiplayerIdentityProbe};
