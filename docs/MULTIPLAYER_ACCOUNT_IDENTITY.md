@@ -167,3 +167,56 @@ mapping fetch is not Photon custom authentication or server-authoritative peer
 authorization. Co-op identities, peer profile hydration, battle synchronization,
 name onboarding, the full downloader and original rewards/progression remain
 unfinished. No paid draw, purchase, reward grant or native save reset was made.
+
+
+## V34d static native bridge: startup verified, Town test pending
+
+V33's requested single-client run reached a successful Town room callback on
+5595 at 05:39:18 with the same live process, actor 1/error 0. It did not emit the
+wire-projection marker. It therefore did not establish the account mapping in
+the actual native player property; the earlier getter/instruction interceptors
+are not accepted as a proven ID fix.
+
+V34d bakes two branches into the native library before Houdini translation.
+They replace only the UID loads at 0xc8a358 and 0xc8a3b4. The original load runs
+first, and the wire ID is substituted only when the owner has the exact Town
+vtable, the source local UID matches the published record, and the mapped UID
+is nonzero. Other owner types and unavailable/stale records return the original
+value. Neither GameApi+0x80 nor character-owner IDs are overwritten.
+
+The final native library uses checked zero padding at 0x21c27f0 for its code,
+a 17-byte signature at 0x21c28f0 and a 24-byte mapping record beyond the original
+BSS at 0x26764f0. Existing RX file/memory coverage and RW zero-fill length are
+extended within their existing pages. ELF header, program-header location/count/
+order, original allocated sections, dynamic imports/relocations and other file
+bytes are preserved except the two ID loads, those segment lengths and the
+previously zero padding. No writable executable segment is introduced.
+
+Earlier V34/V34b appended-header candidates failed Android loading with
+"missing PT_DYNAMIC" on 5595. They were each removed by a data-preserving
+rollback to V33. An explicit relocated PT_PHDR did not resolve BlueStacks's
+failure. V34c kept the original loader layout and loaded successfully, but its
+adapter guard incorrectly compared a 16-byte read with a 17-byte signature.
+V34d fixes that length and adds a complete-profile regression case. The failure
+history remains in the native log; these candidates are not supported releases.
+
+V34d signed ARM64 split SHA-256:
+`f32463eb65f69d67c2b122419ab888ceb741198df6f1c1bef6fec05bbcec87bf`.
+Native SHA-256:
+`482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58`.
+Installed on **5595 only**; 5555 retains V33 and must stay at title for this test.
+Existing additive V30 base/DEX and account data are retained. At 05:57:47-55,
+process 2015 passed static guards, JNI binding, authenticated mapping and 300
+render frames with no observed native fatal error during that startup interval.
+
+Validation: 57 targeted Node checks and 10 Python checks passed. CPU emulation
+executed the actual compiled ARM64 branch/stub bytes in 16 cases, including
+fallback, minimum/maximum mapped IDs, wrong owner, ID drift and 64-bit identity
+checks. All other registers, stack, flags and source memory were preserved.
+Build checks preserved every undeclared APK member; APK alignment, signatures
+v1/v2/v3 and the existing signing certificate were verified.
+
+The pending acceptance is an actual Town run showing a published mapping slot,
+then `town-wire-roster-identity-readback` with wireLocalMatches=1. Only after that
+should a matching second client enter the same development namespace. Remote
+avatars, two-client stability and full original restoration remain unproven.

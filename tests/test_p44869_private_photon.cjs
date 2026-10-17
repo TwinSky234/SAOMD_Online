@@ -9,6 +9,7 @@ assert.throws(()=>summarizeTownRoster(Array(65).fill({uid:'1',actor:1})));
 assert.throws(()=>summarizeTownRoster([{uid:'secret',actor:1}]));
 const CONFIG={appId:'9b037705-051b-4962-bb0a-0b18097520db',developmentAnonymous:true,
  nativeSha256:'76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44'};
+const STATIC_SHA='482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58';
 function fixture(badPrefix=false){
  const base=0x10000000,hooks=new Map(),memory=new Map(),rawMemory=new Map(),calls=[],reads=[];let next=0x80000000;
  const prefixes=new Map([[0xc9896c,'f657bda9f44f01a9fd7b02a9'],[0x15959ac,'ff0303d187770090841c0053'],
@@ -79,6 +80,19 @@ function fixture(badPrefix=false){
  return {env,hooks,ptr,memory,rawMemory,base,calls,reads};
 }
 assert.throws(()=>installP44869PrivatePhoton({...CONFIG,developmentAnonymous:false},fixture().env));
+for(const config of [
+ {...CONFIG,nativeSha256:STATIC_SHA},
+ {...CONFIG,nativeIdentityPatch:{version:1}},
+ {...CONFIG,nativeSha256:STATIC_SHA,nativeIdentityPatch:{version:1,patchedSha256:STATIC_SHA,sourceSha256:CONFIG.nativeSha256,codeHex:'00',patches:[]}}
+]){const guarded=fixture();assert.throws(()=>installP44869PrivatePhoton(config,guarded.env));assert.equal(guarded.hooks.size,0);}
+const staticFixture=fixture(),staticProfile={version:1,sourceSha256:CONFIG.nativeSha256,patchedSha256:STATIC_SHA,
+ codeRva:0x21c27f0,dataRva:0x21c28f0,codeHex:'00'.repeat(128),patches:[
+ {siteRva:0xc8a358,patchedHex:'26e15414'},{siteRva:0xc8a3b4,patchedHex:'2fe15414'}]};
+staticFixture.rawMemory.set(staticFixture.base+staticProfile.codeRva,Buffer.from(staticProfile.codeHex,'hex'));
+staticFixture.rawMemory.set(staticFixture.base+staticProfile.dataRva,Buffer.from('SAOMD-TOWN-ID-V1\0'));
+for(const p of staticProfile.patches)staticFixture.rawMemory.set(staticFixture.base+p.siteRva,Buffer.from(p.patchedHex,'hex'));
+installP44869PrivatePhoton({...CONFIG,nativeSha256:STATIC_SHA,nativeIdentityPatch:staticProfile},staticFixture.env);
+assert.equal(staticFixture.hooks.size,10,'A complete static profile passes all pre-hook guards');
 const bad=fixture(true);assert.throws(()=>installP44869PrivatePhoton(CONFIG,bad.env));assert.equal(bad.hooks.size,0);
 const f=fixture();installP44869PrivatePhoton(CONFIG,f.env);
 assert.equal(f.hooks.size,10);

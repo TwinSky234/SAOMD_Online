@@ -1,5 +1,5 @@
-/* Read-only native ownership audit for the authenticated Java mapping.
- * No native ID/owner/save writes and no bearer access. */
+/* Authenticated Java mapping with a separate guarded native wire-ID slot.
+ * No source GameApi ID/owner/save writes and no bearer access. */
 'use strict';
 function validateMultiplayerMapping(value){
   if(!value || value.ready!==true || value.version!==1 || value.build!==555 ||
@@ -11,7 +11,25 @@ function validateMultiplayerMapping(value){
     throw Error('Authenticated multiplayer mapping incomplete');
   return value;
 }
-function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{}){
+function publishStaticTownMapping(profile,identity,local,game,env){
+  validateMultiplayerMapping(identity);
+  if(profile.version!==1 || profile.patchedSha256!=='482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58' ||
+     profile.townVtableRva!==0x2278c58 || !Number.isInteger(profile.recordRva) ||
+     profile.recordRva<0 || profile.recordRva+24>game.size || !/^[1-9][0-9]{0,19}$/.test(local))
+    throw Error('Static identity profile invalid');
+  const slot=game.base.add(profile.recordRva),range=env.Process.findRangeByAddress(slot);
+  if(!range || !range.protection.includes('w') || slot.compare(range.base)<0 ||
+     slot.add(24).compare(range.base.add(range.size))>0)throw Error('Static identity record is not writable');
+  slot.add(16).writeU64('0');
+  try{
+    slot.writePointer(game.base.add(profile.townVtableRva));slot.add(8).writeU64(local);
+    slot.add(16).writeU64(identity.native_user_id);
+    if(!slot.readPointer().equals(game.base.add(profile.townVtableRva)) ||
+       slot.add(8).readU64().toString()!==local ||
+       slot.add(16).readU64().toString()!==identity.native_user_id)throw Error('Static identity record readback failed');
+  }catch(error){slot.add(16).writeU64('0');throw error;}
+}
+function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{},nativeProfile=null){
   const nf=(p,r,a)=>new env.NativeFunction(p,r,a);
   function jni(){
     const out=env.Memory.alloc(8),count=env.Memory.alloc(4);out.writePointer(env.ptr(0));count.writeU32(0);
@@ -52,13 +70,14 @@ function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{}){
   }
   function readable(p,size){const r=env.Process.findRangeByAddress(p);
     return r && r.protection.includes('r') && p.compare(r.base)>=0 && p.add(size).compare(r.base.add(r.size))<=0;}
-  let verifiedMapping=null;
+  let verifiedMapping=null,publicationReady=!nativeProfile,publishedLocal=null;
   function mapping(){
-    if(!verifiedMapping)throw Error('Mapping has not been read back');
+    if(!verifiedMapping || !publicationReady)throw Error('Mapping has not been read back');
     const api=game.base.add(0x24abf60).readPointer();
     if(api.isNull() || !readable(api,0xf8))throw Error('Native account unavailable');
     const local=api.add(0x80).readU64().toString();
     if(!/^[1-9][0-9]{0,19}$/.test(local))throw Error('Native identity unavailable');
+    if(nativeProfile && local!==publishedLocal)throw Error('Native identity changed after publication');
     return {...verifiedMapping,local_native_user_id:local};
   }
   let tries=0,frames=0,completed=false;
@@ -68,7 +87,7 @@ function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{}){
     try{
       invoke('startAsyncFromNative','()Z');
       verifiedMapping=validateMultiplayerMapping(JSON.parse(invoke('cachedFromNative','()Ljava/lang/String;',true)));
-      const identity=mapping(),api=game.base.add(0x24abf60).readPointer();
+      const api=game.base.add(0x24abf60).readPointer();
       if(api.isNull() || !readable(api,0xf8))throw Error('Native account unavailable');
       const uid=api.add(0x80).readU64().toString();
       const begin=api.add(0xe0).readPointer(),end=api.add(0xe8).readPointer();
@@ -79,8 +98,14 @@ function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{}){
         if(row.isNull() || !readable(row,0x70))throw Error('Native owner unreadable');
         if(row.add(0x68).readU64().toString()===uid)matching++;else other++;
       }
+      if(nativeProfile){
+        if(!n || other!==0)throw Error('Native ownership is not ready for publication');
+        publishStaticTownMapping(nativeProfile,verifiedMapping,uid,game,env);
+        publishedLocal=uid;publicationReady=true;
+        report('native-town-wire-identity-slot-ready',{matchingOwners:matching,sourceAccountModified:false});
+      }
       report('authenticated-native-identity-audit',{mappingReady:true,
-        nativeMatchesMapping:uid===identity.native_user_id,
+        nativeMatchesMapping:uid===verifiedMapping.native_user_id,
         nativeOfflinePlaceholder:uid==='1',ownedRows:n/8,matchingOwners:matching,
         otherOwners:other,nativeWrites:false});
       completed=true;
@@ -90,4 +115,4 @@ function installMultiplayerIdentityProbe(game,env=globalThis,report=()=>{}){
   // their prefix checks would invalidate their instruction fingerprints.
   return {start(){return invoke('startAsyncFromNative','()Z');},poll,mapping};
 }
-if(typeof module!=='undefined')module.exports={validateMultiplayerMapping,installMultiplayerIdentityProbe};
+if(typeof module!=='undefined')module.exports={validateMultiplayerMapping,publishStaticTownMapping,installMultiplayerIdentityProbe};

@@ -1,11 +1,13 @@
-# Original online restoration â€” V33 account identity investigation
+# Original online restoration — V34d native identity bridge
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
-Latest checkpoint: V33 is installed on both instances with the additive private
-database identity service. See MULTIPLAYER_ACCOUNT_IDENTITY.md for exact scope,
-hashes, V31/V32b's failed runtime tests, verified ownership counts and pending V33
-shared-Town acceptance. It does
-not establish full multiplayer restoration.
+Latest checkpoint: V34d is installed on 5595 only and passes loader, adapter,
+JNI, authenticated mapping and 300 startup frames. 5555 retains V33 at title.
+V33's last single-client run entered Town but did not prove mapped-ID publication.
+V34d uses checked native branches with source account ownership preserved;
+actual Town wire-ID readback and two-player avatars remain pending. See
+MULTIPLAYER_ACCOUNT_IDENTITY.md for exact hashes, failed candidates and evidence.
+This does not establish full multiplayer restoration.
 The original 2.4.0 APK is a verified reference. The tested client remains the
 database-connected build555 offline derivative, version 3.0.2. These are not
 interchangeable builds. The user's two images are the visual reference for the

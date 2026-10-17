@@ -1,7 +1,7 @@
 """Build-only additive identity probe from pinned V29 and each preserved base."""
-import argparse,hashlib,json,struct,zipfile,zlib,subprocess
+import argparse,hashlib,json,struct,zipfile,zlib,subprocess,re
 from pathlib import Path
-from p44869_multiplayer_gate import is_signature,BOOT
+from p44869_multiplayer_gate import is_signature,BOOT,LIB
 ROOT=Path(__file__).resolve().parents[1]
 BASES={'5555':'be770bbc97059ef6441139875104d792c1cb0898ab98562a432332f73756478d',
        '5595':'edb50c502fb016ef37bcf02a6d949c8db1f3e9a783ecc514acf699b6c66116ad'}
@@ -36,7 +36,12 @@ def repack(source,output,extra):
   if set(z.namelist())!=set(old)|set(extra):raise ValueError('Unexpected payload')
  return sha(output.read_bytes())
 def main():
- p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v31','v32','v32b','v33'],default='v33');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v31','v32','v32b','v33','v34','v34b','v34c','v34d'],default='v33');p.add_argument('--static-native',type=Path);a=p.parse_args()
+ if a.version.startswith('v34') != bool(a.static_native):raise ValueError('V34 requires its static native library exclusively')
+ profile=None
+ if a.static_native:
+  profile=json.loads(a.static_native.with_suffix('.json').read_text())
+  if profile['version']!=1 or profile['patchedSha256']!='482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58' or sha(a.static_native.read_bytes())!=profile['patchedSha256']:raise ValueError('Unverified static native library')
  out=a.work/('identity-'+a.version);out.mkdir(exist_ok=False)
  classes=out/'classes';classes.mkdir();dex=out/'dex';dex.mkdir()
  android=a.sdk/'platforms/android-35/android.jar'
@@ -51,16 +56,30 @@ def main():
   reports[port]=repack(source,out/(port+'-base-unsigned.apk'),{'classes3.dex':data})
  split=a.work/'town-restore/signed-v29/v29-aligned-debugSigned.apk'
  if sha(split.read_bytes())!=SPLIT:raise ValueError('Wrong V29 split')
- with zipfile.ZipFile(split) as z:boot=z.read(BOOT)
+ with zipfile.ZipFile(split) as z:
+  boot=z.read(BOOT)
+  if profile and sha(z.read(LIB))!=profile['sourceSha256']:raise ValueError('Static native source mismatch')
  # Replace only the two exact checked-in V29 modules inside the pinned boot.
  # Installing a new independent hook before their guards invalidates prefixes.
  for name in ['client/p44869_private_photon.js','client/native_party_tick/install.js']:
   previous=subprocess.check_output(['git','show','c4a44e2:'+name],cwd=ROOT,text=True).encode()
   if boot.count(previous)!=1:raise ValueError('Pinned V29 source module missing: '+name)
   boot=boot.replace(previous,(ROOT/name).read_text().encode(),1)
+ if profile:
+  pattern=rb'const config=(\{[^\n]+?\});config.installNativeTick'
+  matches=list(re.finditer(pattern,boot))
+  if len(matches)!=1:raise ValueError('Unique baked config missing')
+  match=matches[0];config=json.loads(match.group(1));config['nativeSha256']=profile['patchedSha256'];config['nativeIdentityPatch']=profile
+  boot=boot[:match.start(1)]+json.dumps(config,separators=(',',':')).encode()+boot[match.end(1):]
  probe=(ROOT/'client/multiplayer_identity_probe.js').read_bytes()
  code=b';(function(){\n'+probe+b'\nconst logger=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_MP_IDENTITY");const report=(event,data={})=>logger(4,tag,Memory.allocUtf8String(JSON.stringify({event,...data})));try{globalThis.SAOMDMultiplayerIdentityProbe=installMultiplayerIdentityProbe(Process.getModuleByName("libcocos2dcpp.so"),globalThis,report);report("native-identity-provider-installed");}catch(_){report("native-identity-provider-disabled");}\n})();\n'
- reports['split']=repack(split,out/(a.version+'-arm64-unsigned.apk'),{BOOT:code+boot})
- report={'scope':'authenticated-town-wire-identity-with-local-owner-alias','unsignedSha256':reports,'newClass':defined,'newDexSha256':sha(data),'existingDexAndAllOtherPayloadsPreserved':True,'globalNativeIdentityWritten':False,'accountCredentialsExposed':False}
+ if profile:
+  needle=b'globalThis,report);report("native-identity-provider-installed")'
+  if code.count(needle)!=1:raise ValueError('Identity initializer missing')
+  code=code.replace(needle,b'globalThis,report,'+json.dumps(profile,separators=(',',':')).encode()+b');report("native-identity-provider-installed")')
+ extra={BOOT:code+boot}
+ if profile:extra[LIB]=a.static_native.read_bytes()
+ reports['split']=repack(split,out/(a.version+'-arm64-unsigned.apk'),extra)
+ report={'scope':'authenticated-town-wire-identity-with-local-owner-alias','unsignedSha256':reports,'newClass':defined,'newDexSha256':sha(data),'existingDexAndUndeclaredPayloadsPreserved':True,'staticNativeProfile':profile,'globalNativeIdentityWritten':False,'accountCredentialsExposed':False}
  (out/'build.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

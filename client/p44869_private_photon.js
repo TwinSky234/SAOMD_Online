@@ -22,11 +22,34 @@ function summarizeTownRoster(rows){
 }
 function installP44869PrivatePhoton(config,env=globalThis){
   if(config.appId!=='9b037705-051b-4962-bb0a-0b18097520db' ||
-     config.developmentAnonymous!==true || config.nativeSha256!==
-     '76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44')
+     config.developmentAnonymous!==true || ![
+       '76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44',
+       '482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58'].includes(config.nativeSha256))
     throw Error('verified private DEVELOPMENT configuration required');
   if(env.Process.arch!=='arm64' || env.Process.pointerSize!==8)throw Error('ARM64 only');
   const m=env.Process.getModuleByName('libcocos2dcpp.so');
+  const staticIdentity=config.nativeIdentityPatch;
+  if(config.nativeSha256!=='76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44'){
+    if(!staticIdentity || staticIdentity.version!==1 || staticIdentity.patchedSha256!==config.nativeSha256 ||
+       staticIdentity.sourceSha256!=='76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44')
+      throw Error('Pinned static native identity profile required');
+  }else if(staticIdentity)throw Error('Static native identity profile with unpatched library');
+  if(staticIdentity){
+    const readHex=(r,n)=>{
+      if(!Number.isInteger(r)||r<0||r+n>m.size)throw Error('Static identity range outside module');
+      return Array.from(new Uint8Array(m.base.add(r).readByteArray(n)),b=>b.toString(16).padStart(2,'0')).join('');
+    };
+    if(!/^[a-f0-9]{256,512}$/.test(staticIdentity.codeHex) ||
+       readHex(staticIdentity.codeRva,staticIdentity.codeHex.length/2)!==staticIdentity.codeHex ||
+       readHex(staticIdentity.dataRva,17)!=='53414f4d442d544f574e2d49442d563100' ||
+       !Array.isArray(staticIdentity.patches)||staticIdentity.patches.length!==2)
+      throw Error('Static identity code or data guard mismatch');
+    for(let i=0;i<2;i++){
+      const p=staticIdentity.patches[i];
+      if(p.siteRva!==[0xc8a358,0xc8a3b4][i] || !/^[a-f0-9]{8}$/.test(p.patchedHex) ||
+         readHex(p.siteRva,4)!==p.patchedHex)throw Error('Static identity load guard mismatch');
+    }
+  }
   const sites={
     partyCtor:[0xc9896c,'f657bda9f44f01a9fd7b02a9'],
     sdkCtor:[0x15959ac,'ff0303d187770090841c0053'],
@@ -118,7 +141,8 @@ function installP44869PrivatePhoton(config,env=globalThis){
   function string(s){const p=alloc(128);jctor(p,env.Memory.allocUtf8String(s));return p;}
   const appId=string(config.appId),version=string('saomd-p44869-private-dev-v1');
   const townVersion=config.townNetwork===true?string(env.SAOMDMultiplayerIdentityProbe?
-    'saomd-p44869-private-town-dev-v2':'saomd-p44869-private-town-dev-v1'):null;
+    (staticIdentity?'saomd-p44869-private-town-dev-v3':'saomd-p44869-private-town-dev-v2'):
+    'saomd-p44869-private-town-dev-v1'):null;
   const server=string('ns.photonengine.io:5058'),region=string('asia');
   const nickname=string('SAOMD-private-development');
   function report(event,fields={}){if(typeof config.onEvent==='function')config.onEvent({...fields,event,developmentOnly:true});}
@@ -188,7 +212,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
       }
     });
     if(config.townNetwork===true){
-      hook('connectionIdentityRead',{
+      if(!staticIdentity)hook('connectionIdentityRead',{
         onEnter(){
           const owner=this.context.x19,row=clients.get(owner.add(8).toString());
           if(!row || row.kind!=='town' || !row.identity || !validOwner(row))return;
@@ -280,6 +304,11 @@ function installP44869PrivatePhoton(config,env=globalThis){
               rows.push({uid,actor});
             }
             if(aliases)report('town-local-roster-identity-aliased',{aliases});
+            if(this.row.identity && staticIdentity){
+              const wireKey=[localActor,aliases,rows.length].join(':');
+              if(wireKey!==this.row.wireIdentityKey){this.row.wireIdentityKey=wireKey;
+                report('town-wire-roster-identity-readback',{localActor,wireLocalMatches:aliases,players:rows.length});}
+            }
             const summary=summarizeTownRoster(rows),key=JSON.stringify(summary);
             if(key!==this.row.rosterSummary){this.row.rosterSummary=key;report('town-roster-summary',summary);}
           }catch(_){report('town-roster-diagnostic-unavailable');}
