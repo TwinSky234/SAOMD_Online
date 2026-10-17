@@ -1,0 +1,11 @@
+{
+  "apk_sha256": "f20db7fc336b0b5610533c5c1b9531ade374aad183937200a762a81606251b7f",
+  "lib/arm64-v8a/libcocos2dcpp.so": {
+    "size": 38381824,
+    "sha256": "76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44"
+  },
+  "lib/arm64-v8a/libsaomd_boot.js.so": {
+    "size": 876887,
+    "sha256": "ec0e6f74ca185ee5c0032e73c05c5fead2e289bfd4ef56a222d8f78937b81966"
+  }
+}

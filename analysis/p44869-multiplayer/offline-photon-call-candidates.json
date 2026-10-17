@@ -1,0 +1,290 @@
+[
+  {
+    "site": "0xc8a378",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8a46c",
+    "target": "0x983f50",
+    "name": "_ZN9ExitGames13LoadBalancing6Client7connectENS0_20AuthenticationValuesERKNS_6Common7JStringES6_h",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8a54c",
+    "target": "0x983f50",
+    "name": "_ZN9ExitGames13LoadBalancing6Client7connectENS0_20AuthenticationValuesERKNS_6Common7JStringES6_h",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8aba0",
+    "target": "0x986990",
+    "name": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8ad70",
+    "target": "0x972700",
+    "name": "_ZN9ExitGames13LoadBalancing6Client12opCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsE",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8af18",
+    "target": "0x986e00",
+    "name": "_ZN9ExitGames13LoadBalancing6Client7serviceEb",
+    "kind": "B"
+  },
+  {
+    "site": "0xc8b034",
+    "target": "0x986990",
+    "name": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8b5dc",
+    "target": "0x986990",
+    "name": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8bcf8",
+    "target": "0x986990",
+    "name": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8bf94",
+    "target": "0x986990",
+    "name": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8c104",
+    "target": "0x986990",
+    "name": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8c340",
+    "target": "0x986990",
+    "name": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc8c484",
+    "target": "0x986990",
+    "name": "_ZN9ExitGames13LoadBalancing6Client10disconnectEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc99408",
+    "target": "0x972700",
+    "name": "_ZN9ExitGames13LoadBalancing6Client12opCreateRoomERKNS_6Common7JStringERKNS0_11RoomOptionsE",
+    "kind": "BL"
+  },
+  {
+    "site": "0xc999b4",
+    "target": "0x97b0f0",
+    "name": "_ZN9ExitGames13LoadBalancing6Client10opJoinRoomERKNS_6Common7JStringEii",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca1634",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca166c",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca16a8",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca16e0",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca1758",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca17f8",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca1894",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca192c",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca19cc",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0xca1a64",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1596b94",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1596e88",
+    "target": "0x96eca0",
+    "name": "_ZN9ExitGames6Photon10PhotonPeer7serviceEb",
+    "kind": "B"
+  },
+  {
+    "site": "0x1596e90",
+    "target": "0x985180",
+    "name": "_ZN9ExitGames6Photon10PhotonPeer12serviceBasicEv",
+    "kind": "B"
+  },
+  {
+    "site": "0x159703c",
+    "target": "0x9700f0",
+    "name": "_ZN9ExitGames6Photon10PhotonPeer20sendOutgoingCommandsEv",
+    "kind": "B"
+  },
+  {
+    "site": "0x159704c",
+    "target": "0x977370",
+    "name": "_ZN9ExitGames6Photon10PhotonPeer24dispatchIncomingCommandsEv",
+    "kind": "B"
+  },
+  {
+    "site": "0x1597480",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x15974f8",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x15976ac",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1597718",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1597dfc",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1597e6c",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1598150",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x15981c4",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1598424",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1598478",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1598614",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x15987dc",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x1599538",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x159be18",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x159be30",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x159be50",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x159c978",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  },
+  {
+    "site": "0x159c998",
+    "target": "0x980200",
+    "name": "_ZN9ExitGames13LoadBalancing6Client14getLocalPlayerEv",
+    "kind": "BL"
+  }
+]

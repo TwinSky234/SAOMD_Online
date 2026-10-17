@@ -1,0 +1,20 @@
+{
+  "scope": "p44869-native-connect-gate-research",
+  "release_ready": false,
+  "installed": false,
+  "database_changes": false,
+  "server_compatibility_verified": false,
+  "source_apk_sha256": "f20db7fc336b0b5610533c5c1b9531ade374aad183937200a762a81606251b7f",
+  "unsigned_candidate_sha256": "7b120adf5ae9a22c10cedced220e416315d536edd33d87c3bbf396149a34aeba",
+  "patch": {
+    "rva": "0xc8a338",
+    "file_offset": "0xc8a338",
+    "before": "c8180037",
+    "after": "1f2003d5",
+    "source_sha256": "76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44",
+    "candidate_sha256": "ac8ab7907575ee6d522c99e43d134beb50ae96dd23afba9d9a2b243406e66e45"
+  },
+  "working_boot_preserved": true,
+  "all_other_payloads_preserved": true,
+  "limitation": "Unlocks one native connect guard only; original host/auth remain. Not a working multiplayer build."
+}
