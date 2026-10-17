@@ -35,10 +35,8 @@ function installP44869PrivatePhoton(config,env=globalThis){
   const authctor=nf(0x1593288,'void',['pointer']);
   const state=nf(0x15955bc,'int',['pointer']);
   const select=nf(0x159aed8,'bool',['pointer','pointer']);
-  const connectParty=nf(0xc8a300,'void',['pointer']);
-  const updateParty=nf(0xc9d434,'void',['pointer','float']);
   const enableNetworking=nf(0xc8a284,'void',['pointer','bool']);
-  let frame=0,pumping=false;
+  let frame=0;
   function alloc(n){const p=env.Memory.alloc(n);p.writeByteArray(new Uint8Array(n));keep.push(p);return p;}
   function string(s){const p=alloc(128);jctor(p,env.Memory.allocUtf8String(s));return p;}
   const appId=string(config.appId),version=string('saomd-p44869-private-dev-v1');
@@ -77,24 +75,23 @@ function installP44869PrivatePhoton(config,env=globalThis){
     hook('partyUpdate',{
       onEnter(args){
         const row=clients.get(args[0].add(8).toString());
-        if(row && !pumping)row.originalUpdateFrame=frame;
+        if(row){
+          row.originalUpdateFrame=frame;
+          if(!row.originalUpdateSeen){row.originalUpdateSeen=true;report('original-party-update-observed');}
+        }
       }
     });
     hook('render',{
-      onEnter(){frame++;},
-      onLeave(){
-        // Run original PartyNetwork work only on its existing GL/render thread,
-        // after a real co-op request, and never twice in a frame.
+      onEnter(){
+        frame++;
+        // Enable only. Connection and update scheduling must remain in the
+        // original engine; do not reenter complex game updates from Frida.
         for(const row of clients.values()){
           if(!row.ready || !row.requested || row.stopped || !partyOwner(row.owner))continue;
           try{
             if(!row.connectAttempted){
               row.connectAttempted=true;enableNetworking(row.owner,1);
               report('original-party-networking-enabled');
-              connectParty(row.owner);report('original-party-connect-invoked');
-            }
-            if(row.originalUpdateFrame!==frame){
-              pumping=true;try{updateParty(row.owner,1/60);}finally{pumping=false;}
             }
           }catch(error){row.stopped=true;report('party-update-stopped',{reason:String(error)});}
         }

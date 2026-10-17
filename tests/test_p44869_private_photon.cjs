@@ -65,12 +65,12 @@ let render=enter(0x15323f0,[]);leave(0x15323f0,render);
 assert.equal(f.calls.filter(x=>x===0xc9d434).length,0);
 enter(0x159d9f0,[client],1,0x159f1b4);
 render=enter(0x15323f0,[]);leave(0x15323f0,render);
-assert.equal(f.calls.filter(x=>x===0xc8a300).length,1);
+assert.equal(f.calls.filter(x=>x===0xc8a300).length,0);
 assert.equal(f.calls.filter(x=>x===0xc8a284).length,1);
-assert.equal(f.calls.filter(x=>x===0xc9d434).length,1);
+assert.equal(f.calls.filter(x=>x===0xc9d434).length,0);
 render=enter(0x15323f0,[]);enter(0xc9d434,[owner]);leave(0x15323f0,render);
-assert.equal(f.calls.filter(x=>x===0xc8a300).length,1);
-assert.equal(f.calls.filter(x=>x===0xc9d434).length,1); // Original update ran: no second pump.
+assert.equal(f.calls.filter(x=>x===0xc8a300).length,0);
+assert.equal(f.calls.filter(x=>x===0xc9d434).length,0); // Never invoke complex game updates through NativeFunction.
 enter(0x1596980,[client]);
 const retired=[client,f.ptr(123),f.ptr(124),f.ptr(125),f.ptr(1)];enter(0x1596b50,retired);
 assert.equal(retired[1].value,123);assert.equal(retired[3].value,125);

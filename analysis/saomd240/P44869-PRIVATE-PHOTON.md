@@ -3,6 +3,11 @@
 Branch: restore/p44869-original-multiplayer. This is a development candidate,
 not a claim that multiplayer, account binding or rewards are restored.
 
+Final test outcome: **in-game integration FAILED**. V6 crashed after connection;
+V7 stayed on Now Connecting. Both were removed. The installed ARM64 split on 5595
+was restored to the exact P4.48.69 hash and its Activity launched successfully.
+No experimental candidate is currently installed in the game package.
+
 ## Verified native transport
 
 On 2026-10-17 the original SDK embedded in P4.48.69 was executed in a separate
@@ -28,8 +33,10 @@ The offline predicate is allowed only in this Party's connect wrapper at return
 
 The original UI reaches local player-property updates while the native SDK stays
 disconnected with zero service activity. After that observed co-op request, the
-adapter calls original PartyNetwork methods on the existing nativeRender thread.
-It avoids a second update in any frame in which the original update already ran.
+current adapter calls only the original per-object networking-enable setter on
+the existing nativeRender thread. It observes original PartyNetwork updates but
+does not call complex game update methods through NativeFunction. The V5/V6
+manual update experiment was removed after a crash.
 Region selection uses the real SDK, and no Photon state, room result, callback,
 actor ID or operation return is fabricated.
 
@@ -47,10 +54,24 @@ Static analysis shows Party's create path 0xc996f0 calls 0xc8c7f0; that function
 ultimately returns owner+0x321, the per-network enable flag. If false, the create
 path clears Party state and disconnects instead of creating the room.
 
-V6 calls the original setter 0xc8a284(owner,true) on the co-op request. This changes
-only the requested Party instance through its own API. Its in-game room outcome
-is pending. The signed V6 SHA256 is
+V6 called the original setter 0xc8a284(owner,true) on the co-op request. The user
+observed connection followed by a crash. Recorded SIGSEGV faults occurred on the
+GL thread at null/near-null addresses. Tombstone backtraces show only x86_64
+libhoudini.so frames, not the responsible ARM64 game function. This does not prove
+whether the fault was caused by native reentry, a missing game contract, or another
+game/translation issue. The signed V6 SHA256 is
 fd1fac4ff3a187fc3fe7d025d3e17df7589f4f9dc9482c3206bac3531f2c1b4c.
+
+V7 removed manual connect/update NativeFunction calls entirely and retained only
+the original enable setter. Live capture confirms adapter installation, Party
+construction, a real profile update request and networking enablement. No original
+Party update or SDK state transition followed; the user remained on Now Connecting.
+This isolates an additional missing engine scheduling path. Its signed SHA256 is
+57dd9ef0cf8d11c04a681ca29792221c17780fa3347c044ffc49cb9ca2fd15a0.
+
+The next implementation must restore Party scheduling through the native engine
+and establish the ARM64 callback/room initialization failure with fresh diagnostics.
+Do not suppress disconnects, fake SDK state, or reinstate the crashing manual pump.
 
 ## Bounds
 
@@ -59,7 +80,7 @@ to verify instruction prefixes before historical diagnostic hooks patch them.
 The builder pins source APK/native/boot hashes, preserves every non-boot payload,
 checks ZIP CRCs and refuses output overwrite. Source tests cover prefix/config
 guards, constructor scope, callsite/thread scope, unrelated clients, retired
-clients, activation timing and prevention of duplicate native updates.
+clients, activation timing, and absence of manual native connect/update calls.
 
 The current connection is anonymous development access, not database-backed
 Photon identity. The local Python custom-auth provider is tested, but Photon Cloud
