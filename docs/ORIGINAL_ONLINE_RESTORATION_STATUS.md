@@ -1,6 +1,10 @@
-# Original online restoration — V29 shared-Town investigation
+# Original online restoration — V31 account identity bridge
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
+Latest checkpoint: V31 is installed on both instances with the additive private
+database identity service. See MULTIPLAYER_ACCOUNT_IDENTITY.md for exact scope,
+hashes, verified ownership counts and pending shared-Town acceptance. It does
+not establish full multiplayer restoration.
 The original 2.4.0 APK is a verified reference. The tested client remains the
 database-connected build555 offline derivative, version 3.0.2. These are not
 interchangeable builds. The user's two images are the visual reference for the
@@ -191,7 +195,7 @@ ownership opcode pins. The earlier diagnostic-pin collision is not reintroduced.
 | Co-op creation and Party Number | Native party screen and number observed on V21. |
 | Find Party / Search Number / friends-only slots | Original HTTP registry/join bridge remains incomplete. Visible number alone does not prove another client can join. |
 | Co-op battles, scene transitions, reconnect/master change | Not validated with two actual clients. |
-| Database ownership / formation in multiplayer | Existing private account APIs exist; anonymous Photon client is not bound to them. |
+| Database ownership / formation in multiplayer | Persistent authenticated account-to-numeric-ID mapping is deployed and verified on both apps; V31 Town wire/local translation installed, shared-room test pending. Photon remains anonymous development; peer profile/formation hydration and co-op integration remain incomplete. |
 | Story progression | Existing restricted main-story service; not evidence of all event/co-op progression. |
 | Drops, rewards, missions, event points | Original catalogs exist; complete server-authoritative run validation, item consumption and idempotent reward delivery remain incomplete. |
 | Guild / Friends / mail / all Shop and upgrade services | Not restored by the room adapter. |

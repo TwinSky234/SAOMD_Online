@@ -42,6 +42,8 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
     if(attempted)return;attempted=true;
     try{report(bind(args[0])===1?'jni-render-bound':'jni-render-bind-rejected');}
     catch(error){report('jni-render-bind-failed');}
+    try{if(env.SAOMDMultiplayerIdentityProbe)env.SAOMDMultiplayerIdentityProbe.start();}
+    catch(_){report('identity-start-unavailable');}
   },onLeave(){
     // RegisterNatives remains installed on the Java class. The cold-entry hook
     // is no longer needed after that attempt and must not intercept a recreated

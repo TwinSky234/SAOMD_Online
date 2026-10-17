@@ -38,6 +38,7 @@ function fixture(badPrefix=false){
  [0x97c200,'10d800f011ba47f910c23d91'],[0xc8b0ac,'fc6fbaa9fa6701a9f85f02a9'],
  [0xee002c,'e923bd6df44f01a9fd7b02a9'],[0x17adc88,'f44fbea9fd7b01a9fd430091'],
  [0x17b2958,'ccecff17f44fbea9fd7b01a9'],
+ [0xc8a854,'f657bda9f44f01a9fd7b02a9'],
  [0xc9911c,'688a4c391f05007141030054'],[0xc99128,'74820a912100a052e1d39072'],
  [0xc9918c,'e0430491b856f39768024d39'],[0x15955bc,'00b041b9c0035fd600c00991'],
  [0x159aed8,'ff0301d1f35300a9747700d0']])prefixes.set(r,p);
@@ -52,6 +53,8 @@ function fixture(badPrefix=false){
    compare(other){return Math.sign(this.value-other.value);}
    readU32(){reads.push(this.value);assert(memory.has(this.value),'unplanned memory read');return memory.get(this.value);}
    readU8(){return this.readU32();}
+   readU64(){const value=this.readU32();return {toString:()=>String(value)};}
+   writeU64(value){memory.set(this.value,String(value));}
    writeU8(value){memory.set(this.value,value);}
    readS32(){return this.readU32()|0;}
    readU16(){return this.readU32();}
@@ -214,6 +217,35 @@ townEnter(0x159d9f0,[tc],0x159f1b4);assert.equal(partyRequests,0);
 for(let i=0;i<2;i++){const u=townEnter(0xc8aed4,[town]);townLeave(0xc8aed4,u);}
 assert.equal(townEvents.filter(e=>e.event==='townUpdate-enter').length,1);
 assert.equal(t.calls.includes(0xc8aed4),false);assert.equal(t.calls.includes(0xc9d434),false);
+// Authenticated wire identity is scoped to the exact Town uid serialization;
+// the native account and ownership ID are preserved. Self is aliased locally
+// by actor number; other actors keep their distinct server ID.
+let identityPolls=0;
+t.env.SAOMDMultiplayerIdentityProbe={poll(){identityPolls++;},
+ mapping:()=>({native_user_id:'100000000',local_native_user_id:'1'})};
+const identityFrame=townEnter(0xc8a300,[town]);
+const localUid=t.ptr(0x60000900);t.memory.set(localUid.value,'1');
+const putArgs=[t.ptr(0x60000920),t.ptr(0x60000940),localUid];
+townEnter(0xc8a854,putArgs,0xc8a370);
+assert.equal(putArgs[2].readU64().toString(),'100000000');
+assert.equal(localUid.readU64().toString(),'1');
+const otherArgs=[...putArgs];otherArgs[2]=localUid;
+townEnter(0xc8a854,otherArgs,0xc9928c);assert.equal(otherArgs[2],localUid);
+townLeave(0xc8a300,identityFrame);
+const entries=t.ptr(0x60000a00);t.memory.set(town.value+0x318,2);
+t.memory.set(town.value+0x2d0,entries);t.memory.set(town.value+0x2d8,entries.add(32));
+t.memory.set(entries.value,'100000001');t.memory.set(entries.value+8,1);
+t.memory.set(entries.value+16,'100000000');t.memory.set(entries.value+24,2);
+const roster=townEnter(0xc8b0ac,[town]);townLeave(0xc8b0ac,roster);
+assert.equal(entries.readU64().toString(),'100000001');
+assert.equal(entries.add(16).readU64().toString(),'1');
+assert.deepEqual(townEvents.at(-1).players,2);assert.equal(townEvents.at(-1).duplicateIds,0);
+const nextUpdate=townEnter(0xc8aed4,[town]);townLeave(0xc8aed4,nextUpdate);assert.equal(identityPolls,1);
+t.env.SAOMDMultiplayerIdentityProbe.mapping=()=>{throw Error('not ready');};
+const waitingFrame=townEnter(0xc8a300,[town]);let opened=false;
+const waitingGate=townEnter(0xba3f5c,[],0xc8a334);townLeave(0xba3f5c,waitingGate,{replace(){opened=true;}});
+assert.equal(opened,false);townLeave(0xc8a300,waitingFrame);
+delete t.env.SAOMDMultiplayerIdentityProbe;
 // A live Town may reject only the observed destructor-as-getter dispatch.
 const field=t.ptr(0x60000400),controller=t.ptr(0x60000800),controllerVtable=t.ptr(t.base+0x221dd78);
 t.memory.set(field.value,t.ptr(t.base+0x22cae90));
