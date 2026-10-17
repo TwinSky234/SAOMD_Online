@@ -1,5 +1,10 @@
 # Photon bridge implementation status
 
+Update 2026-10-17: the supplied Photon Cloud App ID and SAOMD's actual embedded
+native SDK have now passed a two-client room/event compatibility test. See
+P44869-PRIVATE-PHOTON.md for the in-game development integration and remaining work.
+The custom-auth provider below is still local-only and not connected to an APK.
+
 This branch contains a real HTTP custom-auth provider for Photon, not a replacement
 for Photon room transport. It is not connected to an APK and multiplayer is not
 restored yet. Working P4.48.69 and live account state remain untouched.
@@ -38,8 +43,8 @@ with a local Photon server on the same computer.
 ## Required to complete native multiplayer
 
 1. Obtain a compatible Photon server SDK or an existing private Photon application.
-   No vendor server SDK is installed here. Vendor access is an external dependency;
-   no paid account or license has been purchased.
+   The user supplied a Photon Cloud Realtime app, resolving the transport
+   dependency without purchasing a server SDK or license.
 2. Validate server application ID, NameServer, MasterServer/GameServer addresses,
    transport, custom authentication and room/event exchange using the actual SDK.
    Client-visible server addresses must be reachable from both Android devices.
@@ -60,12 +65,13 @@ with a local Photon server on the same computer.
 Eight new tests cover ticket privacy, expiry/reissue, forged parameters, ownership,
 stable keyed identities, a real loopback HTTP issue/callback exchange, duplicate
 query rejection, and configuration rejection settings. Only synthetic identities
-are used. No Photon SDK/native client integration test has run.
+are used. Separate native transport integration testing has since passed; see
+P44869-PRIVATE-PHOTON.md. Database custom-auth integration is still untested.
 
 ## Primary reference
 
 The endpoint and XML follow the vendor's [Photon Server 5 custom authentication
 contract](https://doc.photonengine.com/server/v5/applications/nameserver/custom-authentication).
 The vendor documents the provider callback, type 0, server-selected UserId,
-AuthCookie and NameServer configuration. Compatibility with SAOMD's older native
-SDK still needs an actual server handshake.
+AuthCookie and NameServer configuration. SAOMD's older native SDK has since
+completed a real Photon Cloud handshake and two-client room/event test.

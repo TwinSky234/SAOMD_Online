@@ -15,12 +15,16 @@ try {
     for(int i=0;i<2;i++) {
         int index=i;
         clients[i].NickName="SAOMD-test-"+i;
+        // Exercise the legacy binary serializer used by the original native client.
+        clients[i].RealtimePeer.SerializationProtocolType=SerializationProtocol.GpBinaryV16;
+        Console.WriteLine($"client {i}: serializer {clients[i].RealtimePeer.SerializationProtocolType}");
         clients[i].StateChanged+=(oldState,state)=>Console.WriteLine($"client {index}: {state}");
         clients[i].EventReceived+=ev=>{
             if(ev.Code==190 && ev.CustomData is string s && s==payload) received[index]=true;
         };
         if(!clients[i].ConnectUsingSettings(new AppSettings {
-            AppIdRealtime=args[0],AppVersion="saomd-isolated-probe-v1",FixedRegion="asia"
+            AppIdRealtime=args[0],AppVersion="saomd-isolated-probe-v1",FixedRegion="asia",
+            Protocol=ConnectionProtocol.Udp
         })) throw new Exception("Connect request rejected locally");
     }
     while(timer.Elapsed.TotalSeconds<45) {
