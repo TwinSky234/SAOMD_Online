@@ -569,3 +569,16 @@ test('P4.13 verifies an original Scout-created owner without compact pre-hydrati
   .map(r=>[r.localId,r.masterId]),[[1,11001],[2,12001],[3,13001]]);
  assert.ok(m.events.some(e=>e.event==='scout-original-result-native-readback-offered'));
 });
+test('duplicate-only restart recovery verifies the existing roster without appending another character',()=>{
+ const m=model();m.bridge.publish(profile());m.visitOriginalGetter(0xe91590);
+ const writes=m.writes;
+ const plan={scope:'r5-original-native-scout-delivery-plan',requestKey:'scout_DUPLICATE12345678901234',
+  drawId:'existing-duplicate-draw',beforeOwnedCount:2,expectedNativeCount:2,newMasterIds:[],
+  expectedNativeRows:[{masterId:11001,localId:1,backendOwnedId:4,expectedBackendLevel:1},
+   {masterId:12001,localId:2,backendOwnedId:9,expectedBackendLevel:7}],items:[],balance:0};
+ assert.equal(m.addon.publishScoutRecovery(plan),true);
+ assert.equal(m.addon.hydrateScoutRecovery(m.scoutApi,plan.requestKey),true);
+ assert.equal(m.roster().length,2);assert.equal(m.writes,writes);
+ assert.equal(m.readbacks.at(-1).nativeOwnedCount,2);
+ assert.deepEqual(JSON.parse(JSON.stringify(m.readbacks.at(-1).nativeRows)).map(r=>r.masterId),[11001,12001]);
+});

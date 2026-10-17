@@ -61,6 +61,12 @@ assert.throws(()=>installP44869PrivatePhoton({...CONFIG,developmentAnonymous:fal
 const bad=fixture(true);assert.throws(()=>installP44869PrivatePhoton(CONFIG,bad.env));assert.equal(bad.hooks.size,0);
 const f=fixture();installP44869PrivatePhoton(CONFIG,f.env);
 assert.equal(f.hooks.size,10);
+// Co-op production hooks must not invalidate Scout's native opcode guards.
+const fs=require('node:fs'),path=require('node:path');
+const ownerSource=fs.readFileSync(path.join(__dirname,'../client/r5_owned_native_append_source.js'),'utf8');
+const pinned=ownerSource.slice(ownerSource.indexOf('const PIN='),ownerSource.indexOf('const TAG='));
+for(const match of pinned.matchAll(/\[(0x[0-9a-f]+),(0x[0-9a-f]+)\]/g))
+ assert.equal(f.hooks.has(Number(match[1])),false,'Production co-op hook collides with Scout pin '+match[1]);
 function enter(rva,args,thread=1,ret=0){const ctx={threadId:thread,returnAddress:f.ptr(f.base+ret)};f.hooks.get(rva).onEnter.call(ctx,args);return ctx;}
 function leave(rva,ctx,value=f.ptr(1)){const fn=f.hooks.get(rva).onLeave;if(fn)fn.call(ctx,value);}
 const owner=f.ptr(0x60000000),client=owner.add(8);

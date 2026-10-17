@@ -334,8 +334,26 @@ test('no draw if default confirmation/digest absent or menu pending',()=>{
  const m=make();
  assert.throws(()=>m.transport.request('draw',{}));
  m.setPending(true);
- assert.throws(()=>m.transport.request('init'));
+ const preview=m.transport.request('init');
+ assert.equal(preview.drawsEnabled,false);assert.equal(preview.pilotMaxCount,0);
+ assert.throws(()=>m.transport.request('draw',{bannerId:'personal-client555',count:1,
+  catalogDigest:'a'.repeat(64),source:'original-native-character-scout-confirmed'}));
  assert.equal(m.called.some(x=>x==='confirmedDraw'),false);
+});
+test('pending journal preserves the full authenticated menu while all new draws remain blocked',()=>{
+ const m=make(),catalog=makeCatalog();
+ catalog.banners[0].catalogDigest='a'.repeat(64);catalog.banners[0].pool=catalog.pool;
+ catalog.banners.push({...catalog.banners[0],clientId:555002,displayOrder:1,isDefault:false,
+  catalogDigest:'b'.repeat(64),scheduledSourceBannerId:'archived-verified',scheduledSourceTargetId:123,
+  art:{kind:'scheduled-original',key:'123_scout_top_s.png'}});
+ m.setCatalog(catalog);m.setPending(true);let result;
+ m.transport.requestAsync('init',{},(error,value)=>{assert.equal(error,null);result=value;});m.flushAsync();
+ assert.equal(result.bannerEntries.length,2);assert.equal(result.drawsEnabled,false);
+ assert.equal(result.bannerEntries.every(b=>b.drawsEnabled===false),true);
+ assert.equal(catalog.drawsEnabled,true);assert.equal(catalog.banners[1].drawsEnabled,true);
+ assert.equal(m.called.some(x=>x==='confirmedDraw'||x==='claimNativeDelivery'),false);
+ assert.throws(()=>m.transport.request('draw',{bannerId:'personal-client555',count:1,clientId:555002,
+  catalogDigest:'b'.repeat(64),source:'original-native-character-scout-confirmed'}));
 });
 test('same-key recovery may attempt native event only if Java journal says no prior attempt',()=>{
  const m=make();m.transport.request('init');

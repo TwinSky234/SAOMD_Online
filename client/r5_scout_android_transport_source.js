@@ -157,6 +157,10 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
     const key=state.plan.requestKey;
     pendingNativeRecovery=null;
     try{
+     jniRefreshPreviewCache();
+     m8diag('scout-recovered-journal-cache-refresh-requested');
+    }catch(_){m8diag('scout-recovered-journal-cache-refresh-deferred');}
+    try{
      const present=globalThis.SAOMDR5ScoutPresentationConsumer;
      if(typeof present!=='function'){
       m8diag('scout-r5-post-ack-result-animation-consumer-unavailable');
@@ -488,7 +492,33 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    const call=jniFn(jni,116,'pointer',
     ['pointer','pointer','pointer','pointer']);
    const value=call(env,clazz,id,ptr(0));
-   if(clearJniException(env,jni)||value.isNull())
+   const thrown=jniFn(jni,15,'pointer',['pointer'])(env);
+   if(!thrown.isNull()){
+    jniFn(jni,17,'void',['pointer'])(env);
+    let kind='unclassified',type=null;
+    try{
+     type=jniFn(jni,31,'pointer',['pointer','pointer'])(env,thrown);
+     const method=jniFn(jni,33,'pointer',['pointer','pointer','pointer','pointer'])(
+      env,type,Memory.allocUtf8String('getMessage'),Memory.allocUtf8String('()Ljava/lang/String;'));
+     if(clearJniException(env,jni)||method.isNull())throw Error();
+     const message=jniFn(jni,36,'pointer',['pointer','pointer','pointer','pointer'])(env,thrown,method,ptr(0));
+     if(clearJniException(env,jni)||message.isNull())throw Error();
+     const text=jniReadString(env,jni,message,'Recovery reason');
+     // Emit fixed categories only. Never log server payloads or account values.
+     if(text.includes('not an already-claimed'))kind='unclaimed-intent';
+     else if(text.includes('master set changed'))kind='owned-set-changed';
+     else if(text.includes('owned row changed'))kind='owned-row-changed';
+     else if(text.includes('HTTP'))kind='network-or-server';
+     else if(text.includes('Original')||text.includes('verifier'))kind='original-verifier';
+    }catch(_){clearJniException(env,jni);}
+    finally{
+     if(type&&!type.isNull())jniFn(jni,23,'void',['pointer','pointer'])(env,type);
+     jniFn(jni,23,'void',['pointer','pointer'])(env,thrown);
+    }
+    m8diag('scout-recovery-blocked-'+kind);
+    throw Error('JNI pending Scout recovery unavailable');
+   }
+   if(value.isNull())
     throw Error('JNI pending Scout recovery unavailable');
    return jniReadString(env,jni,value,'JNI pending Scout recovery');
   });
@@ -615,6 +645,13 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
   return Object.freeze({...verified,
    originalV05aDrawReady:original!==null||directProofReady});
  }
+ function pendingCatalogInput(raw){
+  if(raw?.pendingDrawRequiresReconciliation!==true)return raw;
+  if(!raw.catalog||!Array.isArray(raw.catalog.banners))throw Error('Pending catalog unavailable');
+  return {...raw,pendingDrawRequiresReconciliation:false,catalog:{...raw.catalog,
+   drawsEnabled:false,pilotMaxCount:0,
+   banners:raw.catalog.banners.map(b=>({...b,drawsEnabled:false}))}};
+ }
  function selectedQuote(data){
   if(!current||!data)return null;
   const clientId=Number.isSafeInteger(data.clientId)?data.clientId:555001;
@@ -629,7 +666,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    // Legacy direct Java path retained only for environments where the Frida
    // Java bridge is actually available. BlueStacks ARM64 uses the R4.4 JNI
    // cache path below instead.
-   return acceptPreview(jsonCall('preview'));
+   return acceptPreview(pendingCatalogInput(jsonCall('preview')));
   }
   if(action==='draw'){
    const selected=selectedQuote(data);
@@ -695,7 +732,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
        throw Error('Restricted Scout worker unavailable; pending journal not retried');
       let verified;
       if(request.action==='init'){
-       verified=validateInGameScoutPreview(raw,masters);
+       verified=validateInGameScoutPreview(pendingCatalogInput(raw),masters);
        current=null;accountId=null;publicCode=null;
        currentOriginalEpoch=null;authenticatedPreviewOwner=null;
        accountId=raw.ownedProfile.player.id;
@@ -832,7 +869,10 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      m8diag('scout-r5-pending-recovery-detected');
      const recoveryPreview=validateInGameScoutPreview(
       {...rawCached,pendingDrawRequiresReconciliation:false},masters);
+     let recoveryPhase='journal';
+     try{
      const rawRecovery=JSON.parse(jniPendingRecovery());
+     recoveryPhase='envelope';
      const count=rawRecovery&&rawRecovery.draw&&Array.isArray(rawRecovery.draw.results)?rawRecovery.draw.results.length:0;
      if(![1,11].includes(count)||
         rawRecovery.replayedIntent!==true||
@@ -840,8 +880,10 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
         !Number.isInteger(rawRecovery.authenticatedOwnedProofEpoch)||
         rawRecovery.authenticatedOwnedProofEpoch<=0)
       throw Error('Pending Scout recovery envelope invalid');
+     recoveryPhase='receipt';
      const reconciled=reconcileInGameScoutDraw(
       rawRecovery,count,recoveryPreview,masters);
+     recoveryPhase='native-plan';
      const plan=prepareR5ScoutNativeDelivery(reconciled);
      lastAuthenticatedOwnedProofEpoch=
       rawRecovery.authenticatedOwnedProofEpoch;
@@ -856,9 +898,23 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
        m8diag('scout-r5-post-ack-presentation-rearm-failed');
       }
      }
-     beginNativeRecovery(plan,rawRecovery.authenticatedOwnedProofEpoch);
+     recoveryPhase='native-hydration';
+     beginNativeRecovery(plan,rawRecovery.authenticatedOwnedProofEpoch,data?.scoutApi||null);
      m8diag('scout-r5-pending-recovery-ready-for-native-hydration');
-     try{done(Error('Pending Scout recovery is hydrating owned roster'),null);}catch(_){}
+     }catch(error){
+      m8diag('scout-pending-recovery-blocked-at-'+recoveryPhase);
+      const reasons=[['account/party/receipt/wallet changed during Scout','receipt-snapshot-mismatch'],
+       ['unowned/newness/duplicate result differs from full backend','receipt-result-mismatch'],
+       ['Native owned recovery hydrator unavailable','hydrator-unavailable'],
+       ['Native owned recovery plan rejected','hydrator-rejected']];
+      for(const [message,category] of reasons)if(String(error?.message).includes(message))
+       m8diag('scout-pending-recovery-reason-'+category);
+      m8diag('scout-pending-journal-retained-catalog-readable');
+     }
+     const visible=acceptPreview(pendingCatalogInput(rawCached),directAuthenticatedProofEpoch);
+     m8diag('scout-pending-full-catalog-readonly');
+     done(null,Object.freeze({...visible,originalV05aDrawReady:false,
+      pendingDrawRequiresReconciliation:true}));
      return id;
     }
     const verified=acceptPreview(rawCached,directAuthenticatedProofEpoch);
