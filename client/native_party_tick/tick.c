@@ -5,9 +5,7 @@
 #include <stdatomic.h>
 #include <time.h>
 #include <android/log.h>
-#ifdef ST_SELF_TEST
 #include <jni.h>
-#endif
 #define EXPORT __attribute__((visibility("default")))
 typedef void (*render_fn)(void *, void *);
 typedef void (*update_fn)(void *, float);
@@ -27,6 +25,11 @@ static struct timespec previous;
 static void event(const char *message) {
   __android_log_write(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK",message);
 }
+EXPORT int st_configure_passthrough(render_fn render) {
+  if (!render || atomic_load(&configured)) return 0;
+  original_render=render;
+  atomic_store(&configured,1);event("passthrough-configured");return 1;
+}
 
 EXPORT int st_configure(render_fn render, update_fn update, enable_fn enable, connect_fn connect, const void *vtable) {
   if (!render || !update || !enable || !connect || !vtable || atomic_load(&configured)) return 0;
@@ -38,7 +41,9 @@ EXPORT int st_configure(render_fn render, update_fn update, enable_fn enable, co
   atomic_store(&configured,1);event("configured");return 1;
 }
 EXPORT int st_request(void *candidate) {
-  if (!atomic_load(&configured) || !candidate || *(uintptr_t *)candidate!=expected_vtable) return 0;
+  if (!party_update || !atomic_load(&configured) || !candidate || ((uintptr_t)candidate&7) ||
+      *(uintptr_t *)candidate!=expected_vtable ||
+      ((uintptr_t *)expected_vtable)[31]!=(uintptr_t)party_update) return 0;
   if (atomic_load(&owner) && atomic_load(&owner)!=(uintptr_t)candidate) return 0;
   atomic_store(&owner,(uintptr_t)candidate);
   atomic_store(&requested,1);event("co-op-request-accepted");return 1;
@@ -68,8 +73,11 @@ EXPORT void st_frame(void *env, void *object) {
   if (dt<0.001f) dt=0.001f;
   if (dt>0.1f) dt=0.1f;
   render(env,object);
+  if (frame==1 || frame==60 || frame==300)
+    __android_log_print(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK","render-forwarded frame=%lu",frame);
   uintptr_t current=atomic_load(&owner);
-  if (atomic_load(&requested) && current && *(uintptr_t *)current==expected_vtable) {
+  if (atomic_load(&requested) && current && !(current&7) && *(uintptr_t *)current==expected_vtable &&
+      ((uintptr_t *)expected_vtable)[31]==(uintptr_t)party_update) {
     if (!atomic_load(&enabled)) {
       enable_network((void *)current,1);atomic_store(&enabled,1);event("native-network-enabled");
       event("before-original-connect");connect_network((void *)current);event("after-original-connect");
@@ -87,8 +95,28 @@ EXPORT void st_frame(void *env, void *object) {
   busy=0;
 }
 
+static int bind_class(JNIEnv *env,jclass target) {
+  if (!env || !target || !atomic_load(&configured)) return 0;
+  JNINativeMethod method={"nativeRender","()V",(void *)st_frame};
+  if ((*env)->RegisterNatives(env,target,&method,1)!=JNI_OK) {
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    event("register-natives-failed");return 0;
+  }
+  event("register-natives-success");return 1;
+}
+EXPORT int st_bind_renderer(JNIEnv *env) {
+  if (!env) return 0;
+  jclass target=(*env)->FindClass(env,"org/cocos2dx/lib/Cocos2dxRenderer");
+  if (!target) {
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    event("renderer-class-missing");return 0;
+  }
+  int result=bind_class(env,target);
+  (*env)->DeleteLocalRef(env,target);return result;
+}
+
 #ifdef ST_SELF_TEST
-static uintptr_t test_vtable;
+static uintptr_t test_vtable[32];
 static struct {uintptr_t vtable;} test_owner;
 static int renders,updates,enables,connects,failed,simulate_original;
 static void *test_env=(void *)(uintptr_t)0x1234;
@@ -115,6 +143,7 @@ static void test_connect(void *target) {
 JNIEXPORT jint JNICALL Java_com_saomd_nativeticktest_TestActivity_nativeSelfTest(JNIEnv *env,jclass type) {
   (void)env;(void)type;
   test_owner.vtable=(uintptr_t)&test_vtable;
+  test_vtable[31]=(uintptr_t)test_update;
   if(!st_configure(test_render,test_update,test_enable,test_connect,&test_vtable))return 1;
   st_frame(test_env,test_object);
   if(updates || enables || connects || renders!=1)return 2;
@@ -130,5 +159,22 @@ JNIEXPORT jint JNICALL Java_com_saomd_nativeticktest_TestActivity_nativeSelfTest
   if(updates!=2 || enables!=2 || connects!=2 || failed)return 8;
   st_retire(&test_owner);
   event("PASS-native-frame-ABI-and-lifecycle");return 0;
+}
+static _Atomic(int) jni_renders,jni_failure;
+static jclass jni_target;
+static void jni_original_render(void *raw_env,void *raw_type) {
+  JNIEnv *env=(JNIEnv *)raw_env;
+  if (!env || !raw_type || !(*env)->IsSameObject(env,(jobject)raw_type,jni_target))
+    atomic_store(&jni_failure,1);
+  atomic_fetch_add(&jni_renders,1);
+}
+JNIEXPORT jint JNICALL Java_com_saomd_nativeticktest_TestActivity_nativeBindJniTest(JNIEnv *env,jclass type) {
+  jni_target=(*env)->NewGlobalRef(env,type);
+  if (!jni_target || !st_configure_passthrough(jni_original_render)) return 1;
+  return bind_class(env,type)?0:2;
+}
+JNIEXPORT jint JNICALL Java_com_saomd_nativeticktest_TestActivity_nativeJniResult(JNIEnv *env,jclass type) {
+  (void)env;(void)type;
+  return !atomic_load(&jni_failure) && atomic_load(&jni_renders)==600 ? 0:1;
 }
 #endif

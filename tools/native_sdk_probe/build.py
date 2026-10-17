@@ -3,7 +3,11 @@ import argparse,hashlib,json,subprocess,zipfile
 parser=argparse.ArgumentParser(description='Build a separate synthetic native SDK test app; never installs it')
 parser.add_argument('--source',type=Path,required=True)
 parser.add_argument('--sdk',type=Path,default=Path('C:/Users/chio1/AppData/Local/Android/Sdk'))
+parser.add_argument('--gadget',type=Path)
+parser.add_argument('--bridge',type=Path)
+parser.add_argument('--script',type=Path)
 args=parser.parse_args()
+if bool(args.gadget)!=bool(args.bridge):parser.error('--gadget and --bridge must be supplied together')
 root=Path(__file__).resolve().parent
 sdk=args.sdk
 build=sdk/'build-tools/35.0.1';android=sdk/'platforms/android-35/android.jar'
@@ -22,8 +26,9 @@ with zipfile.ZipFile(source) as src,zipfile.ZipFile(root/'unsigned.apk','a') as 
  assert native.count(b'JNI_OnLoad\x00')==1
  native=native.replace(b'JNI_OnLoad\x00',b'XNI_OnLoad\x00')
  dst.writestr('lib/arm64-v8a/libcocos2dcpp.so',native,compress_type=zipfile.ZIP_DEFLATED)
- dst.writestr('lib/arm64-v8a/libsaomd_gadget.so',src.read('lib/arm64-v8a/libsaomd_gadget.so'),compress_type=zipfile.ZIP_DEFLATED)
- dst.writestr('lib/arm64-v8a/libsaomd_probe.js.so',(root/'probe.js').read_bytes())
+ dst.writestr('lib/arm64-v8a/libsaomd_gadget.so',args.gadget.read_bytes() if args.gadget else src.read('lib/arm64-v8a/libsaomd_gadget.so'),compress_type=zipfile.ZIP_DEFLATED)
+ if args.bridge:dst.writestr('lib/arm64-v8a/libsaomd_party_tick.so',args.bridge.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+ dst.writestr('lib/arm64-v8a/libsaomd_probe.js.so',(args.script or root/'probe.js').read_bytes())
  dst.writestr('lib/arm64-v8a/libsaomd_gadget.config.so',json.dumps({'interaction':{'type':'script','path':'libsaomd_probe.js.so','on_change':'ignore'}}))
  dst.write(root/'dex/classes.dex','classes.dex')
 if not (root/'test-key.jks').exists():

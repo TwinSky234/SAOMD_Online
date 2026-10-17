@@ -60,7 +60,9 @@ function installP44869PrivatePhoton(config,env=globalThis){
       for(const name of ['roomCreate','connectReturn','createReturn','joinReturn'])hook(name,{
         onEnter(args){
           this.row=clients.get(args[0].add(8).toString());
-          if(this.row)report(name+'-enter',name==='roomCreate'?{}:{code:args[1].toInt32()});
+          if(this.row)report(name+'-enter',name==='roomCreate'?{}:
+            name==='connectReturn'?{errorCode:args[1].toInt32()}:
+            {localActor:args[1].toInt32(),errorCode:args[4].toInt32()});
         },
         onLeave(){if(this.row)report(name+'-leave');}
       });
