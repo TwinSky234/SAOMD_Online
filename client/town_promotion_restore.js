@@ -98,27 +98,7 @@ function installTownPromotionRestore(game,env=globalThis,report=()=>{},readCache
       onEnter(){log(name+'-enter');},onLeave(){log(name+'-leave');}
     }));
   }
-  if(options.restoreDiamondShop===true)hooks.push(...installDiamondShopEntry(game,env,report));
   log('town-promotion-adapter-ready');return {hooks};
 }
-// Restore only the original type-0 diamond Shop entry. Other offline checks,
-// party restrictions, billing callbacks and balances retain their own behavior.
-function installDiamondShopEntry(game,env,report=()=>{}){
-  if(game.name!=='libcocos2dcpp.so'||game.size!==40330504)throw Error('Unverified Shop native image');
-  for(const [rva,word] of [[0xb23904,0x94020196],[0xb2390c,0x370003e8],[0xb23918,0xb9402508]])
-    if(game.base.add(rva).readU32()!==word)throw Error('Shop entry prefix mismatch');
-  const scopes=new Map();let count=0;
-  return [env.Interceptor.attach(game.base.add(0xb238dc),{
-    onEnter(args){
-      let diamond=false;
-      try{const data=args[1].add(0x20).readPointer();diamond=!data.isNull()&&data.add(0x24).readU32()===0;}catch(_){}
-      const stack=scopes.get(this.threadId)||[];stack.push(diamond);scopes.set(this.threadId,stack);
-    },onLeave(){const stack=scopes.get(this.threadId);if(stack){stack.pop();if(!stack.length)scopes.delete(this.threadId);}}
-  }),env.Interceptor.attach(game.base.add(0xba3f5c),{
-    onEnter(){const stack=scopes.get(this.threadId);this.diamond=!!stack&&stack[stack.length-1]===true&&this.returnAddress.equals(game.base.add(0xb23908));},
-    onLeave(result){if(this.diamond&&result.toInt32()===1){result.replace(0);if(count++<20)report('diamond-shop-original-entry-restored');}}
-  })];
-}
-if(typeof module!=='undefined')module.exports={selectTownPromotions,readTownPromotionCache,installTownPromotionRestore,installDiamondShopEntry};
+if(typeof module!=='undefined')module.exports={selectTownPromotions,readTownPromotionCache,installTownPromotionRestore};
 else globalThis.installTownPromotionRestore=installTownPromotionRestore;
-

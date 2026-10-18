@@ -12,7 +12,7 @@ def main():
  source=Path(__file__).resolve().parents[1]/'client/town_promotion_restore.js'
  with zipfile.ZipFile(a.source) as z:boot=z.read(BOOT)
  if b'town-promotion-adapter-ready' in boot:raise ValueError('Already appended')
- trailer=b'\n;(function(){\n'+source.read_bytes()+b'\nconst writeLog=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_TOWN_PROMO");const report=(event,data={})=>writeLog(4,tag,Memory.allocUtf8String(JSON.stringify({event,...data})));try{installTownPromotionRestore(Process.getModuleByName("libcocos2dcpp.so"),globalThis,report,undefined,{traceShop:true,restoreDiamondShop:true});}catch(_){report("town-promotion-adapter-rejected");}\n})();\n'
+ trailer=b'\n;(function(){\n'+source.read_bytes()+b'\nconst writeLog=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_TOWN_PROMO");const report=(event,data={})=>writeLog(4,tag,Memory.allocUtf8String(JSON.stringify({event,...data})));try{installTownPromotionRestore(Process.getModuleByName("libcocos2dcpp.so"),globalThis,report,undefined,{traceShop:true});}catch(_){report("town-promotion-adapter-rejected");}\n})();\n'
  sha=repack(a.source,a.output,{BOOT:boot+trailer})
  report={'sourceSha256':actual,'candidateSha256':sha,'changedMembers':[BOOT],'v42BootPreservedAsExactPrefix':True,'nativeRendererMultiplayerAndExistingDexPreserved':True,'sourceSha256Adapter':hashlib.sha256(source.read_bytes()).hexdigest()}
  a.output.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

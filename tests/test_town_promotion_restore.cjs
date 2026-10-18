@@ -65,20 +65,12 @@ test('file handoff accepts only current-process fresh bounded metadata and alway
  raw='x'.repeat(524289);assert.equal(readTownPromotionCache(env),null);
  raw='{bad';assert.equal(readTownPromotionCache(env),null);assert.equal(closed,7);
 });
-const {installDiamondShopEntry}=require('../client/town_promotion_restore.js');
-test('diamond Shop entry bypass is limited to type zero, matching caller and active thread',()=>{
- const hooks=new Map(),cells=new Map(),pins=new Map([[0xb23904,0x94020196],[0xb2390c,0x370003e8],[0xb23918,0xb9402508]]);
- class P{constructor(n){this.n=n;}add(n){return new P(this.n+n);}equals(p){return this.n===p.n;}isNull(){return this.n===0;}readU32(){return pins.get(this.n-0x10000000)??cells.get(this.n)??0;}readPointer(){return cells.get(this.n)||new P(0);}}
- const base=new P(0x10000000),env={Interceptor:{attach(p,h){hooks.set(p.n-base.n,h);return {};}}};
- const game={name:'libcocos2dcpp.so',size:40330504,base};installDiamondShopEntry(game,env);
- const event=new P(0x8000),data=new P(0x9000);cells.set(event.n+0x20,data);
- const entry=hooks.get(0xb238dc),gate=hooks.get(0xba3f5c);
- function check(thread=1,caller=0xb23908,value=1){const ctx={threadId:thread,returnAddress:base.add(caller)};let result=value;gate.onEnter.call(ctx);gate.onLeave.call(ctx,{toInt32:()=>value,replace:v=>result=v});return result;}
- assert.equal(check(),1);
- for(const type of [1,2,3,4294967295]){cells.set(data.n+0x24,type);entry.onEnter.call({threadId:1},[null,event]);assert.equal(check(),1);entry.onLeave.call({threadId:1});}
- cells.set(data.n+0x24,0);entry.onEnter.call({threadId:1},[null,event]);assert.equal(check(),0);assert.equal(check(2),1);assert.equal(check(1,0xb2390c),1);assert.equal(check(1,0xb23908,2),2);
- cells.set(data.n+0x24,2);entry.onEnter.call({threadId:1},[null,event]);assert.equal(check(),1);entry.onLeave.call({threadId:1});assert.equal(check(),0);entry.onLeave.call({threadId:1});assert.equal(check(),1);
- assert.throws(()=>installDiamondShopEntry({...game,size:1},env));
- pins.set(0xb23918,0);assert.throws(()=>installDiamondShopEntry(game,env));
+test('promotion-only adapter never adds another shared Shop/Scout handler or offline getter hook',()=>{
+ const fs=require('node:fs');
+ const source=fs.readFileSync(require.resolve('../client/town_promotion_restore.js'),'utf8');
+ assert.equal(source.includes('0xb238dc'),false);
+ assert.equal(source.includes('0xba3f5c'),false);
+ assert.equal(source.includes('restoreDiamondShop'),false);
+ const builder=fs.readFileSync(require.resolve('../tools/build_town_promotion_candidate.py'),'utf8');
+ assert.equal(builder.includes('restoreDiamondShop'),false);
 });
-

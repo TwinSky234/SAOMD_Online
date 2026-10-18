@@ -3,8 +3,8 @@
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
 The user confirmed both V42 clients show the correct peer avatars, remain open,
 and can change Town numbers. This replaces the earlier V41 retry-dependent result.
-5555 retains V42. 5595 now has the V48 promotion-cache base and V51 promotion/Shop
-entry candidate. App data is preserved. See TOWN_PROMOTIONS_AND_SHOP_V51.md for
+5555 retains V42. 5595 now has the V48 promotion-cache base and V49 promotion-only
+split (V51 Shop hook removed after reported Scout regression). App data is preserved. See TOWN_PROMOTIONS_AND_SHOP_V51.md for
 precise scope, failed experiments, validation and pending runtime checks.
 
 The earlier V37 successful sample was followed by a new-GL-thread crash on 5555.
@@ -206,7 +206,7 @@ ownership opcode pins. The earlier diagnostic-pin collision is not reintroduced.
 | Database ownership / formation in multiplayer | Persistent authenticated account-to-numeric-ID mapping is deployed and verified on both apps. V42 maps wire identities and hydrates selected peer characters. Photon remains development-only; complete co-op formation/authentication integration remains incomplete. |
 | Story progression | Existing restricted main-story service; not evidence of all event/co-op progression. |
 | Drops, rewards, missions, event points | Original catalogs exist; complete server-authoritative run validation, item consumption and idempotent reward delivery remain incomplete. |
-| Town promotion banner / Shop | V48 displays three original Scout promotions and opens Scout; selected advertised target still unverified. V51 diamond Shop entry candidate awaits runtime confirmation; exchange and payment services incomplete. |
+| Town promotion banner / Shop | V48 displays three original Scout promotions and opens Scout; selected advertised target still unverified. V51 Shop attempt rejected after user-reported Scout regression; 5595 restored to V49. Exchange and payment services incomplete. |
 | Guild / Friends / mail / upgrade services | Not restored by the room adapter. |
 | Full original downloader | No published full-content release/files; only banner PNG sync exists. Stock download confirmation/progress remains unconnected. |
 
