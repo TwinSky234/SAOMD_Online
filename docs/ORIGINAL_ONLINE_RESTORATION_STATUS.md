@@ -5,7 +5,8 @@ The user confirmed both V42 clients show the correct peer avatars, remain open,
 and can change Town numbers. This replaces the earlier V41 retry-dependent result.
 5555 retains V42. 5595 now has the V48 promotion-cache base and V49 promotion-only
 split (V51 Shop hook removed after reported Scout regression). App data is preserved. See TOWN_PROMOTIONS_AND_SHOP_V51.md for
-precise scope, failed experiments, validation and pending runtime checks.
+precise scope, failed experiments and validation. The user confirmed Scout opens
+again after the V51 rollback.
 
 The earlier V37 successful sample was followed by a new-GL-thread crash on 5555.
 V39/V40 reconnect crashes also remain unresolved; none establishes that the

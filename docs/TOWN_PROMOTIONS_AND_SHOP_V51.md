@@ -49,7 +49,7 @@ instead. V51 started and passed 300 render frames, but the user then reported Sc
 could no longer open. This rejects V51 regardless of its isolated test results.
 The new shared-handler/getter hooks have been removed from source, and 5595
 was restored to the prior V49 promotion-only split with data preserved.
-A fresh user confirmation of Scout after rollback is pending.
+The user confirmed Scout opens again after rollback.
 
 ## Evidence and reproducibility
 
@@ -105,8 +105,8 @@ hooks on the existing Scout workaround. The prior mock did not model the install
 Scout hook's interaction, so passing it was insufficient. The full V51 runtime
 log shows four banners delivered at 19:01:39 but does not prove later Scout taps
 worked or identify the exact failure. Do not present hook overlap as a proven
-root cause. No replacement Shop activation is installed until that interaction
-and normal Scout navigation have been verified.
+root cause. No replacement Shop activation is installed until that interaction has been verified. Normal Scout navigation after rollback
+was confirmed by the user.
 
 Local disassembly evidence: work/original240-shop-disassembly.txt and
 work/shop-event-handler.txt. Full failed-run log:
