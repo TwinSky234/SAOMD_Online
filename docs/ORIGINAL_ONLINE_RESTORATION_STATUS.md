@@ -1,13 +1,11 @@
-# Original online restoration - V41 correct peer avatars confirmed; stability unresolved
+# Original online restoration — V42 Town confirmed; promotion and Shop work in progress
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
-V41 demonstrated mutual correct avatars on 5555 and 5595. It retains the mapped player IDs and replaces
-DummyDriver's random remote character/ID 1 with the selected peer character
-metadata carried in original Town snapshots. It also maps the sender ID in
-other original Town messages. Both screenshots show the correct avatars in Town
-99560, supported by matching native character IDs. The user needed about seven
-retries; repeatable startup and reconnect remain unresolved. V42 is an isolated
-5595 renderer-binding test; 5555 retains V41.
+The user confirmed both V42 clients show the correct peer avatars, remain open,
+and can change Town numbers. This replaces the earlier V41 retry-dependent result.
+5555 retains V42. 5595 now has the V48 promotion-cache base and V51 promotion/Shop
+entry candidate. App data is preserved. See TOWN_PROMOTIONS_AND_SHOP_V51.md for
+precise scope, failed experiments, validation and pending runtime checks.
 
 The earlier V37 successful sample was followed by a new-GL-thread crash on 5555.
 V39/V40 reconnect crashes also remain unresolved; none establishes that the
@@ -200,15 +198,16 @@ ownership opcode pins. The earlier diagnostic-pin collision is not reintroduced.
 |---|---|
 | Original first-login name prompt | Native UI and submission branch identified; account-backed integration remains unimplemented. |
 | Scout banner menu and pending recovery | Four banners and existing receipt recovery verified; V21 retains fix. New draws/result presentation not retested. |
-| Town Number / Move / History | Creation and explicit Move callbacks observed; two-client stability still fails. |
-| Remote Town players, movement and chat | Shared room accepted actor 2, but no remote avatars; both clients subsequently crashed. |
+| Town Number / Move / History | V42 user-confirmed shared Town and switching; retain earlier failures as historical evidence below. |
+| Remote Town players, movement and chat | Correct mutual avatars and Town switching confirmed on V42; chat and exhaustive reconnect/soak testing remain unverified. |
 | Co-op creation and Party Number | Native party screen and number observed on V21. |
 | Find Party / Search Number / friends-only slots | Original HTTP registry/join bridge remains incomplete. Visible number alone does not prove another client can join. |
 | Co-op battles, scene transitions, reconnect/master change | Not validated with two actual clients. |
-| Database ownership / formation in multiplayer | Persistent authenticated account-to-numeric-ID mapping is deployed and verified on both apps. V31/V32b did not establish a mapped outgoing UID; V33 uses an entry-only instruction hook at the original connection read, runtime test pending. Photon remains anonymous development; peer profile/formation hydration and co-op integration remain incomplete. |
+| Database ownership / formation in multiplayer | Persistent authenticated account-to-numeric-ID mapping is deployed and verified on both apps. V42 maps wire identities and hydrates selected peer characters. Photon remains development-only; complete co-op formation/authentication integration remains incomplete. |
 | Story progression | Existing restricted main-story service; not evidence of all event/co-op progression. |
 | Drops, rewards, missions, event points | Original catalogs exist; complete server-authoritative run validation, item consumption and idempotent reward delivery remain incomplete. |
-| Guild / Friends / mail / all Shop and upgrade services | Not restored by the room adapter. |
+| Town promotion banner / Shop | V48 displays three original Scout promotions and opens Scout; selected advertised target still unverified. V51 diamond Shop entry candidate awaits runtime confirmation; exchange and payment services incomplete. |
+| Guild / Friends / mail / upgrade services | Not restored by the room adapter. |
 | Full original downloader | No published full-content release/files; only banner PNG sync exists. Stock download confirmation/progress remains unconnected. |
 
 ## Content audit and hard data limits

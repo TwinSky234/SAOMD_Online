@@ -46,10 +46,9 @@ def repack(source,output,extra):
   if set(z.namelist())!=set(old)|set(extra):raise ValueError('Unexpected payload')
  return sha(output.read_bytes())
 def main():
- p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v37','v38','v39','v40','v41','v42'],default='v42');p.add_argument('--static-native',type=Path,required=True);p.add_argument('--native-tick',type=Path,required=True);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v48'],default='v48');p.add_argument('--static-native',type=Path,required=True);p.add_argument('--native-tick',type=Path,required=True);a=p.parse_args()
  tick=a.native_tick.read_bytes()
- if a.version!='v42':raise ValueError('Historical candidates require their matching source checkout; this installer registers all 13 renderer methods')
- expected_tick='fb121a9dd400e9c86e87499d542dd79ce5b26e56ddb1cacdcce94cf71b701026' if a.version=='v42' else 'ab80c01d97509e4f959d439c1fcb7f9bc517bbfb216d88c470943c567c710480'
+ expected_tick='fb121a9dd400e9c86e87499d542dd79ce5b26e56ddb1cacdcce94cf71b701026'
  if sha(tick)!=expected_tick:raise ValueError('Unverified JNI renderer bridge')
  profile=None
  if a.static_native:
@@ -83,7 +82,7 @@ def main():
   pattern=rb'const config=(\{[^\n]+?\});config.installNativeTick'
   matches=list(re.finditer(pattern,boot))
   if len(matches)!=1:raise ValueError('Unique baked config missing')
-  match=matches[0];config=json.loads(match.group(1));config['restoreTownPeerProfiles']=a.version in ('v41','v42');config['nativeSha256']=profile['patchedSha256'];config['nativeIdentityPatch']=profile
+  match=matches[0];config=json.loads(match.group(1));config['restoreTownPeerProfiles']=True;config['nativeSha256']=profile['patchedSha256'];config['nativeIdentityPatch']=profile
   boot=boot[:match.start(1)]+json.dumps(config,separators=(',',':')).encode()+boot[match.end(1):]
  probe=(ROOT/'client/multiplayer_identity_probe.js').read_bytes()
  code=b';(function(){\n'+probe+b'\nconst logger=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_MP_IDENTITY");const report=(event,data={})=>logger(4,tag,Memory.allocUtf8String(JSON.stringify({event,...data})));try{globalThis.SAOMDMultiplayerIdentityProbe=installMultiplayerIdentityProbe(Process.getModuleByName("libcocos2dcpp.so"),globalThis,report);report("native-identity-provider-installed");}catch(_){report("native-identity-provider-disabled");}\n})();\n'
