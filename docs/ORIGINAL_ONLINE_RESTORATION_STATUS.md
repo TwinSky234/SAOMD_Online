@@ -1,19 +1,19 @@
-# Original online restoration - V37 bounded two-client test passed
+# Original online restoration - V41 correct peer avatars confirmed; stability unresolved
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
-Both 5555 and 5595 now run V37. Both joined Town 21815 with distinct mapped wire
-IDs, zero duplicates and correct own-ID readback. Two Move reconnects on 5595,
-one Move on 5555 and Home/resume on both returned successfully without process
-restart. This sample contains no native fatal. V37 forwards the original init,
-render, pause, resume and surface callbacks through typed native JNI bindings.
-The authenticated handoff, separate saves and existing ownership guards remain.
+V41 demonstrated mutual correct avatars on 5555 and 5595. It retains the mapped player IDs and replaces
+DummyDriver's random remote character/ID 1 with the selected peer character
+metadata carried in original Town snapshots. It also maps the sender ID in
+other original Town messages. Both screenshots show the correct avatars in Town
+99560, supported by matching native character IDs. The user needed about seven
+retries; repeatable startup and reconnect remain unresolved. V42 is an isolated
+5595 renderer-binding test; 5555 retains V41.
 
-This does not establish that all crashes are fixed. V36 failed a later controlled
-Move test despite its early successful sample; V37 has not yet demonstrated an
-actually recreated GL thread. Peer avatar/profile exchange and movement remain
-unresolved. Battle synchronization, onboarding and full original content delivery
-remain incomplete or unverified. See the latest V37 section in
-MULTIPLAYER_ACCOUNT_IDENTITY.md and its observation report for exact evidence.
+The earlier V37 successful sample was followed by a new-GL-thread crash on 5555.
+V39/V40 reconnect crashes also remain unresolved; none establishes that the
+wrong character caused the connection-stage crash. No all-crashes-fixed or
+full-original-restoration claim is made. See TOWN_PEER_CHARACTER_RESTORATION.md
+for exact code, validation, installation and remaining limitations.
 
 The original 2.4.0 APK is a verified reference. The tested client remains the
 database-connected build555 offline derivative, version 3.0.2. These are not

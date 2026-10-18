@@ -1,4 +1,4 @@
-# Town account identity bridge — V33 investigation
+# Town account identity bridge â€” V33 investigation
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
 
@@ -30,7 +30,7 @@ V31 uses the adapter's existing validated hooks instead of a competing hook.
 
 Migration `private_multiplayer_numeric_identity` creates the private
 `saomd.multiplayer_identities` table. Its UUID primary key references the original
-account; its unique server-generated numeric ID is within 100000000–2147483647.
+account; its unique server-generated numeric ID is within 100000000â€“2147483647.
 The range avoids the offline placeholder and remains exact in 32/64-bit clients.
 There is no UUID truncation, hash collision fallback, inventory-ID reuse,
 client-selected identity or renumbering on retry.
@@ -450,3 +450,16 @@ reset or live game API deployment was performed.
 
 Evidence: SAOMD-v37-lifecycle-observations.json,
 SAOMD-v37-native-lifecycle-verification.json and SAOMD-v37-town-5555/5595.png.
+
+
+## Later V37 failure and V41 peer-character candidate
+
+V37 process 5216 later failed at 12:28:28.140 on a new GL thread; the prior
+bounded successful sample is not a complete crash-fix acceptance. V39/V40
+subsequently exposed independent snapshot-identity and random DummyDriver peer
+character problems. See TOWN_PEER_CHARACTER_RESTORATION.md for their evidence
+and the V41 correction. Both V41 screenshots now confirm correct mutual avatars
+in Town 99560, matching original native character readbacks. The user reported
+about seven retries before success; longer lifecycle stability is still unresolved.
+V42 on 5595 tests forwarding all 13 renderer JNI methods, retaining the same
+peer-profile correction. 5555 retains V41.

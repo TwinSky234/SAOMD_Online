@@ -4,8 +4,8 @@ from pathlib import Path
 
 def verify(raw):
  from elftools.elf.elffile import ELFFile
- from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM
- from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X30,UC_ARM64_REG_SP,UC_ARM64_REG_PC
+ from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE
+ from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X30,UC_ARM64_REG_SP,UC_ARM64_REG_PC,UC_ARM64_REG_S0,UC_ARM64_REG_S1
  elf=ELFFile(io.BytesIO(raw));base=0x10000000;fake=0x90000000;stop=fake+0x100
  symbols={s.name:s['st_value'] for s in elf.get_section_by_name('.dynsym').iter_symbols() if s['st_value']}
  def machine():
@@ -17,6 +17,12 @@ def verify(raw):
   for segment in elf.iter_segments():
    if segment['p_type']=='PT_LOAD':write(base+segment['p_vaddr'],segment.data()+b'\0'*(segment['p_memsz']-segment['p_filesz']))
   write(fake,bytes.fromhex('c0035fd6')+b'\0'*4092)
+  write(fake+0x80,bytes.fromhex('c0035fd6'))
+  def copy_memory(emu,address,size,context):
+   dest=emu.reg_read(UC_ARM64_REG_X0);source=emu.reg_read(UC_ARM64_REG_X0+1);length=emu.reg_read(UC_ARM64_REG_X0+2)
+   assert length<=4096
+   emu.mem_write(dest,bytes(emu.mem_read(source,length)))
+  uc.hook_add(UC_HOOK_CODE,copy_memory,begin=fake+0x80,end=fake+0x80)
   for name in ['.rela.dyn','.rela.plt']:
    section=elf.get_section_by_name(name)
    if section is None:continue
@@ -25,7 +31,7 @@ def verify(raw):
     kind=relocation['r_info_type'];addend=relocation['r_addend']
     if kind==1027:value=base+addend
     elif kind in [257,1025,1026]:
-     symbol=table.get_symbol(relocation['r_info_sym']);value=base+symbol['st_value']+addend if symbol['st_value'] else fake
+     symbol=table.get_symbol(relocation['r_info_sym']);value=base+symbol['st_value']+addend if symbol['st_value'] else fake+0x80 if symbol.name=='memcpy' else fake
     else:raise ValueError('Unexpected relocation '+str(kind))
     write(base+relocation['r_offset'],struct.pack('<Q',value))
   write(0x50000000,b'\0'*0x5000);write(0x70000000,b'\0'*8192)
@@ -88,7 +94,79 @@ def verify(raw):
    assert bytes(uc.mem_read(owner,8))==owner_before
    assert bytes(uc.mem_read(row,0x70))==row_before
    passed.append({'numericBoundary':'min' if numeric==100000000 else 'max','order':order})
+ # Execute the actual compiled input wrappers, including AArch64's separate
+ # float registers, untouched Java references and both JNI return types.
+ input_checked=[]
+ if 'st_configure_renderer_input' in symbols:
+  uc,write,call=machine();target=fake+0x400
+  write(target,bytes.fromhex('c0035fd6'));observed=[];returned=[1]
+  def capture(emu,address,size,context):
+   observed.append(([emu.reg_read(UC_ARM64_REG_X0+i) for i in range(5)],
+     [emu.reg_read(UC_ARM64_REG_S0),emu.reg_read(UC_ARM64_REG_S1)]))
+   emu.reg_write(UC_ARM64_REG_X0,returned[0])
+  uc.hook_add(UC_HOOK_CODE,capture,begin=target,end=target)
+  assert call('st_configure_renderer_input',0,*([target]*7))==0
+  assert call('st_configure_renderer_input',*([target]*8))==1
+  assert call('st_configure_renderer_input',*([target]*8))==0
+  for env_arg in [0x50004300,0x50004400]:
+   for name in ['st_touch_begin','st_touch_end']:
+    uc.reg_write(UC_ARM64_REG_S0,0xc2f78000);uc.reg_write(UC_ARM64_REG_S1,0x447a1000)
+    call(name,env_arg,0x60000300,37)
+    regs,floats=observed[-1]
+    assert regs[:3]==[env_arg,0x60000300,37] and floats==[0xc2f78000,0x447a1000]
+   for name in ['st_touch_move','st_touch_cancel']:
+    call(name,env_arg,0x60000300,0x61000000,0x62000000,0x63000000)
+    assert observed[-1][0]==[env_arg,0x60000300,0x61000000,0x62000000,0x63000000]
+   for result in [0,1]:
+    returned[0]=result
+    assert call('st_key',env_arg,0x60000300,4,1)==result
+    assert observed[-1][0][:4]==[env_arg,0x60000300,4,1]
+   call('st_insert',env_arg,0x60000300,0x64000000)
+   assert observed[-1][0][:3]==[env_arg,0x60000300,0x64000000]
+   for text_ref in [0,0x65000000]:
+    returned[0]=text_ref;assert call('st_content',env_arg,0x60000300)==text_ref
+    assert observed[-1][0][:2]==[env_arg,0x60000300]
+   call('st_delete',env_arg,0x60000300)
+   assert observed[-1][0][:2]==[env_arg,0x60000300]
+  input_checked=['touch-float-registers','touch-array-references','boolean-return','string-reference-return','current-thread-environment','reject-partial-or-repeat-configuration']
+  # Read the real compiled RegisterNatives table through a synthetic JNI vtable.
+  # This catches wrong method signatures/counts independently of JS fixtures.
+  uc,write,call=machine();registered=[]
+  env_arg=0x50004000;table=0x50001000
+  put=lambda at,n:write(at,struct.pack('<Q',n))
+  put(env_arg,table)
+  for index in [6,23,215,228]:
+   address=fake+0x500+index*4;put(table+index*8,address);write(address,bytes.fromhex('c0035fd6'))
+  def cstring(address):
+   return bytes(uc.mem_read(address,128)).split(b'\0',1)[0].decode()
+  def jni(emu,address,size,context):
+   index=(address-fake-0x500)//4
+   if index==6:
+    assert cstring(emu.reg_read(UC_ARM64_REG_X0+1))=='org/cocos2dx/lib/Cocos2dxRenderer'
+    emu.reg_write(UC_ARM64_REG_X0,0x60000300)
+   elif index==215:
+    assert emu.reg_read(UC_ARM64_REG_X0)==env_arg
+    methods=emu.reg_read(UC_ARM64_REG_X0+2);count=emu.reg_read(UC_ARM64_REG_X0+3)
+    for n in range(count):
+     name,sig,fn=struct.unpack('<QQQ',bytes(uc.mem_read(methods+n*24,24)))
+     assert base<=fn<base+0x100000
+     registered.append((cstring(name),cstring(sig)))
+    emu.reg_write(UC_ARM64_REG_X0,0)
+   else:emu.reg_write(UC_ARM64_REG_X0,0)
+  uc.hook_add(UC_HOOK_CODE,jni,begin=fake+0x500,end=fake+0x500+228*4)
+  assert call('st_configure_passthrough',fake)==1
+  assert call('st_configure_renderer_init',fake)==1
+  assert call('st_configure_renderer_lifecycle',fake,fake,fake)==1
+  assert call('st_configure_renderer_input',*([fake]*8))==1
+  assert call('st_bind_renderer',env_arg)==1
+  expected=[('nativeRender','()V'),('nativeInit','(II)V'),('nativeOnPause','()V'),('nativeOnResume','()V'),
+    ('nativeOnSurfaceChanged','(II)V'),('nativeTouchesBegin','(IFF)V'),('nativeTouchesEnd','(IFF)V'),
+    ('nativeTouchesMove','([I[F[F)V'),('nativeTouchesCancel','([I[F[F)V'),('nativeKeyEvent','(IZ)Z'),
+    ('nativeInsertText','(Ljava/lang/String;)V'),('nativeGetContentText','()Ljava/lang/String;'),('nativeDeleteBackward','()V')]
+  assert registered==expected
+  input_checked.append('compiled-register-natives-13-exact-signatures')
  return {'bridgeSha256':hashlib.sha256(raw).hexdigest(),'compiledArm64Scenarios':passed,
+  'compiledInputForwardingChecks':input_checked,
   'checks':'reject invalid/changing mapped IDs; wait for Java, Town, session and matching owners; publish only separate slot',
   'repeatedNativeInitForwardsCurrentEnvironmentTypeAndDimensions':True,
   'pauseResumeAndSurfaceChangeForwardCurrentArguments':True,

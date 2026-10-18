@@ -13,7 +13,11 @@ function fixture({badPrefix=false,reject=false,rejectBind=false,writeFails=false
       if(badPrefix)return Buffer.alloc(12);
       const entries=new Map([[0xd5c188,'f44fbea9fd7b01a9fd430091'],[0xb2c9d0,'f44fbea9fd7b01a9fd430091'],
         [0xba2194,'f657bda9f44f01a9fd7b02a9'],[0xb237b8,'f44fbea9fd7b01a9fd430091'],
-        [0x1532404,'f44fbea9fd7b01a9fd430091'],[0x15324ec,'f44fbea9fd7b01a9fd430091'],[0x152edb4,'f44fbea9fd7b01a9fd430091']]);
+        [0x1532404,'f44fbea9fd7b01a9fd430091'],[0x15324ec,'f44fbea9fd7b01a9fd430091'],[0x152edb4,'f44fbea9fd7b01a9fd430091'],
+        [0x1532f48,'f44fbea9fd7b01a9fd430091'],[0x1532fb8,'f44fbea9fd7b01a9fd430091'],
+        [0x1533028,'fc6fbaa9fa6701a9f85f02a9'],[0x15331e8,'fc6fbaa9fa6701a9f85f02a9'],
+        [0x15333f4,'f657bda9f44f01a9fd7b02a9'],[0x15325d4,'f657bda9f44f01a9fd7b02a9'],
+        [0x1532688,'f85fbca9f65701a9f44f02a9'],[0x1532674,'fd7bbfa9fd03009123560b94']]);
       if(entries.has(this.value-base))return Buffer.from(entries.get(this.value-base),'hex');
       return Buffer.from(this.value-base===0x15323f0?'fd7bbfa9fd030091a7020b94':'f85fbca9f65701a9f44f02a9','hex');
     }
@@ -48,6 +52,8 @@ assert.equal(pass.calls.find(c=>c.name==='st_bind_renderer').args[0],currentEnv)
 assert.equal(pass.calls.find(c=>c.name==='st_configure_renderer_init').args[0].value,pass.base+0x152eb40);
 assert.deepEqual(pass.calls.find(c=>c.name==='st_configure_renderer_lifecycle').args.map(p=>p.value),
  [0x1532404,0x15324ec,0x152edb4].map(rva=>pass.base+rva));
+assert.deepEqual(pass.calls.find(c=>c.name==='st_configure_renderer_input').args.map(p=>p.value),
+ [0x1532f48,0x1532fb8,0x1533028,0x15331e8,0x15333f4,0x15325d4,0x1532688,0x1532674].map(rva=>pass.base+rva));
 assert.equal(pass.detaches.length,0);
 pass.hooks[0].onLeave();
 assert.deepEqual(pass.detaches,[pass.base+0x152eb40]);

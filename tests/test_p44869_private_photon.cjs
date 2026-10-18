@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {installP44869PrivatePhoton,inlinePrivateRoomNumber,summarizeTownRoster}=require('../client/p44869_private_photon.js');
+const {installP44869PrivatePhoton,inlinePrivateRoomNumber,summarizeTownRoster,validateTownPeerSnapshot}=require('../client/p44869_private_photon.js');
 assert.deepEqual(summarizeTownRoster([{uid:'1',actor:1},{uid:'1',actor:2}]),
   {players:2,distinctActors:2,zeroIds:0,duplicateIds:1});
 assert.deepEqual(summarizeTownRoster([{uid:'0',actor:1},{uid:'99',actor:2}]),
@@ -11,6 +11,7 @@ const CONFIG={appId:'9b037705-051b-4962-bb0a-0b18097520db',developmentAnonymous:
  nativeSha256:'76c67502ba8fac19d931c11bbfeaa3bbbbf83ead826c5ba6670b2ffe2ec72b44'};
 const STATIC_SHA='482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58';
 function fixture(badPrefix=false){
+ const nativeImpl=new Map();
  const base=0x10000000,hooks=new Map(),memory=new Map(),rawMemory=new Map(),calls=[],reads=[];let next=0x80000000;
  const prefixes=new Map([[0xc9896c,'f657bda9f44f01a9fd7b02a9'],[0x15959ac,'ff0303d187770090841c0053'],
  [0xc8a300,'f85fbca9f65701a9f44f02a9'],[0xba3f5c,'e0030032c0035fd6f85fbca9'],
@@ -40,6 +41,12 @@ function fixture(badPrefix=false){
  [0xee002c,'e923bd6df44f01a9fd7b02a9'],[0x17adc88,'f44fbea9fd7b01a9fd430091'],
  [0x17b2958,'ccecff17f44fbea9fd7b01a9'],
  [0xc8a340,'f50300aaa04302d14a92f397'],
+ [0xe83974,'e923bb6df85f01a9f65702a9'],[0xc8fff8,'fc6fbaa9fa6701a9f85f02a9'],
+ [0xde3434,'fc6fbaa9fa6701a9f85f02a9'],
+ [0xdde154,'f44fbea9fd7b01a9fd430091'],[0xc7b2b8,'e80300aa000540f9800000b4'],
+ [0xe84098,'fa67bba9f85f01a9f65702a9'],[0x12c0b68,'e00318aa00013fd6e0030032'],
+ [0x12c0b8c,'e00318aa60bae697'],[0xc8c628,'f85fbca9f65701a9f44f02a9'],
+ [0xc8f604,'f44fbea9fd7b01a9fd430091'],[0xc97578,'f657bda9f44f01a9fd7b02a9'],
  [0xc9911c,'688a4c391f05007141030054'],[0xc99128,'74820a912100a052e1d39072'],
  [0xc9918c,'e0430491b856f39768024d39'],[0x15955bc,'00b041b9c0035fd600c00991'],
  [0x159aed8,'ff0301d1f35300a9747700d0']])prefixes.set(r,p);
@@ -50,6 +57,8 @@ function fixture(badPrefix=false){
    equals(other){return this.value===other.value;}
    toString(){return this.value.toString(16);}
    toInt32(){return this.value|0;}
+   toUInt32(){return this.value>>>0;}
+   replace(p){this.value=p.value;}
    isNull(){return this.value===0;}
    compare(other){return Math.sign(this.value-other.value);}
    readU32(){reads.push(this.value);assert(memory.has(this.value),'unplanned memory read');return memory.get(this.value);}
@@ -57,6 +66,7 @@ function fixture(badPrefix=false){
    readU64(){const value=this.readU32();return {toString:()=>String(value)};}
    writeU64(value){assert.notEqual(typeof value,'string','Native writeU64 requires a UInt64 value');memory.set(this.value,String(value));}
    writeU8(value){memory.set(this.value,value);}
+   writeU32(value){memory.set(this.value,value>>>0);}
    readS32(){return this.readU32()|0;}
    readU16(){return this.readU32();}
    readPointer(){return memory.get(this.value)||new Pointer(0);}
@@ -69,6 +79,7 @@ function fixture(badPrefix=false){
    Memory:{alloc:n=>{const p=ptr(next);next+=n;return p;},allocUtf8String:s=>{const p=ptr(next++);p.text=s;return p;}},
    NativeFunction:function(address){return (...args)=>{
      calls.push(address.value-base);
+     if(nativeImpl.has(address.value-base))return nativeImpl.get(address.value-base)(...args);
      if(address.value-base===0x16eb394)args[0].text=args[1].text;
      if(address.value-base===0x15955bc)return 0;
      return 1;
@@ -77,7 +88,7 @@ function fixture(badPrefix=false){
  };
  env.Process.findRangeByAddress=p=>p.value>=0x60000000&&p.value<0x60001000?{base:ptr(0x60000000),size:0x1000,protection:'rw-'}:
    p.value>=base&&p.value<base+0x3000000?{base:ptr(base),size:0x3000000,protection:'r--'}:null;
- return {env,hooks,ptr,memory,rawMemory,base,calls,reads};
+ return {env,hooks,ptr,memory,rawMemory,base,calls,reads,nativeImpl};
 }
 assert.throws(()=>installP44869PrivatePhoton({...CONFIG,developmentAnonymous:false},fixture().env));
 for(const config of [
@@ -259,6 +270,18 @@ assert.equal(entries.readU64().toString(),'100000001');
 assert.equal(entries.add(16).readU64().toString(),'1');
 assert.deepEqual(townEvents.at(-1).players,2);assert.equal(townEvents.at(-1).duplicateIds,0);
 const nextUpdate=townEnter(0xc8aed4,[town]);townLeave(0xc8aed4,nextUpdate);assert.equal(identityPolls,1);
+// Only the original connected TownLogic snapshot gets the wire identity.
+t.memory.set(town.value+0x298,5);
+for(let i=0;i<8;i++){
+ const args=[t.ptr(0),t.ptr(1),t.ptr(0),t.ptr(2)];townEnter(0xc8fff8,args,0xe83a58);
+ assert.equal(args[1].value,100000000);
+}
+for(const [source,caller,state] of [[1,0xe83a54,5],[99,0xe83a58,5],[1,0xe83a58,4]]){
+ t.memory.set(town.value+0x298,state);const args=[t.ptr(0),t.ptr(source),t.ptr(0),t.ptr(2)];
+ townEnter(0xc8fff8,args,caller);assert.equal(args[1].value,source);
+}
+assert.equal(api.add(0x80).readU64().toString(),'1');
+console.log('PASS: Town snapshots consistently translate only the connected local source at the pinned original caller');
 t.env.SAOMDMultiplayerIdentityProbe.mapping=()=>{throw Error('not ready');};
 const waitingFrame=townEnter(0xc8a300,[town]);let opened=false;
 const waitingGate=townEnter(0xba3f5c,[],0xc8a334);townLeave(0xba3f5c,waitingGate,{replace(){opened=true;}});
@@ -326,3 +349,59 @@ assert.equal(inlinePrivateRoomNumber(h.rawMemory.get(host.value+0x340)),'99999')
 for(const match of pinned.matchAll(/\[(0x[0-9a-f]+),(0x[0-9a-f]+)\]/g))
  assert.equal(h.hooks.has(Number(match[1])),false,'Party-number hook collides with Scout pin');
 console.log('PASS: publish real native room name to absent public number before property serialization; bounded strings, retries and initialized values preserved');
+{
+const publicPeer={version:1,uid:'100000001',characterId:7,masterId:226010,level:70};
+assert.deepEqual(validateTownPeerSnapshot(publicPeer),publicPeer);
+for(const change of [{uid:'1'},{uid:'2147483648'},{characterId:0},{characterId:4097},{masterId:0},{level:0},{level:1001},{version:2}])
+ assert.throws(()=>validateTownPeerSnapshot({...publicPeer,...change}));
+const p=fixture(),peerEvents=[];
+for(const [at,data] of staticFixture.rawMemory)p.rawMemory.set(at,data);
+p.env.SAOMDMultiplayerIdentityProbe={mapping:()=>({native_user_id:'100000000',local_native_user_id:'1'})};
+installP44869PrivatePhoton({...CONFIG,nativeSha256:STATIC_SHA,nativeIdentityPatch:staticProfile,
+ townNetwork:true,nativeFrameBridge:true,restoreTownPeerProfiles:true,
+ installNativeTick:()=>({configureRegion:()=>1,track:()=>1,request:()=>1,retire(){},observe(){},dispose(){}}),
+ onEvent:e=>peerEvents.push(e)},p.env);
+function peerEnter(r,args=[],ret=0,context={}){const c={threadId:1,returnAddress:p.ptr(p.base+ret),context};p.hooks.get(r).onEnter?.call(c,args);return c;}
+function peerLeave(r,c,v=p.ptr(1)){p.hooks.get(r).onLeave?.call(c,v);}
+const pt=p.ptr(0x60000000),pc=peerEnter(0xca2568,[pt]);
+const pa=[pt.add(8),pt,p.ptr(20),p.ptr(30)],ps=peerEnter(0x15959ac,pa,0xc8a148);
+peerLeave(0x15959ac,ps);peerLeave(0xca2568,pc);
+assert.equal(pa[3].text,'saomd-p44869-private-town-dev-v4');
+p.memory.set(pt.value,p.ptr(p.base+0x2278c58));p.memory.set(pt.value+0x298,5);
+const pf=peerEnter(0xc8a300,[pt]);peerLeave(0xc8a300,pf);
+const pr=p.ptr(0x60000200);p.memory.set(pt.value+0x2d0,pr);p.memory.set(pt.value+0x2d8,pr.add(32));
+p.memory.set(pr.value,'1');p.memory.set(pr.value+16,publicPeer.uid);
+const ids=p.ptr(0x60000300),vector=p.ptr(0x60000320);p.memory.set(ids.value,publicPeer.uid);
+p.memory.set(vector.value,ids);p.memory.set(vector.value+8,ids.add(8));
+peerEnter(0xde3434,[p.ptr(0),vector],0xe83bc4);
+assert.equal(p.memory.get(vector.value+8).value,ids.value,'No generated profile before valid peer metadata');
+p.nativeImpl.set(0xb31cf4,()=>p.ptr(0x60000900));
+let packetUid=publicPeer.uid;
+p.nativeImpl.set(0xc9519c,()=>4);p.nativeImpl.set(0xc951a4,()=>({toString:()=>packetUid}));
+p.nativeImpl.set(0xc8f604,(_m,key)=>({4:7,192:1,193:226010,194:70}[key]||0));
+peerEnter(0xe84098,[p.ptr(0),p.ptr(0x60000380)]);
+assert(peerEvents.some(e=>e.event==='town-public-peer-character-received'));
+p.memory.set(vector.value+8,ids.add(8));peerEnter(0xde3434,[p.ptr(0),vector],0xe83bc4);
+assert.equal(p.memory.get(vector.value+8).value,ids.value+8);
+const remote=p.ptr(0x60000400);p.memory.set(remote.value+0x68,publicPeer.uid);p.memory.set(remote.value+0x10,1);
+const mc={x24:remote,x1:p.ptr(11001)};peerEnter(0x12c0b68,[],0,mc);
+assert.equal(mc.x1.value,publicPeer.masterId);assert.equal(p.memory.get(remote.value+0x10),7);
+const lc={x24:remote,x1:p.ptr(1)};peerEnter(0x12c0b8c,[],0,lc);assert.equal(lc.x1.value,70);
+// The same construction sites cannot modify the local owner's character.
+p.memory.set(remote.value+0x68,'1');const untouched={x24:remote,x1:p.ptr(11001)};
+peerEnter(0x12c0b68,[],0,untouched);assert.equal(untouched.x1.value,11001);
+p.memory.set(remote.value+0x68,publicPeer.uid);
+const profile=p.ptr(0x60000600),user=p.ptr(0x60000700);
+p.memory.set(profile.value,user);p.memory.set(profile.value+8,remote);p.memory.set(profile.value+0x58,1);p.memory.set(user.value,publicPeer.uid);
+p.nativeImpl.set(0xb2c9d0,()=>226010);
+const lookup=peerEnter(0xdde154,[p.ptr(0),p.ptr(100000001)]);peerLeave(0xdde154,lookup,profile);
+assert.notEqual(profile.value,0);
+p.nativeImpl.set(0xb2c9d0,()=>11001);const wrong=p.ptr(profile.value);
+peerLeave(0xdde154,peerEnter(0xdde154,[p.ptr(0),p.ptr(100000001)]),wrong);assert.equal(wrong.value,0,'Wrong generated master never reaches avatar lookup');
+let publishedUid=null;packetUid='1';p.nativeImpl.set(0xc98680,(_d,_k,value)=>{publishedUid=value.readU64().toString();});
+peerEnter(0xc8c628,[pt,p.ptr(1),p.ptr(0x60000800)]);assert.equal(publishedUid,'100000000');
+publishedUid=null;p.memory.set(pt.value,p.ptr(p.base+0x2278718));peerEnter(0xc8c628,[pt,p.ptr(1),p.ptr(0x60000800)]);assert.equal(publishedUid,null);
+assert.equal(p.hooks.has(0xc6f510),false,'Preserve original ownership/Scout setter pins');
+console.log('PASS: public Town metadata is bounded, room-peer scoped and required before original remote profile construction; local ownership and Party traffic preserved');
+
+}

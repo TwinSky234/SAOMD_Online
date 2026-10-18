@@ -28,6 +28,49 @@ static render_fn original_render;
 static init_fn original_init;
 static render_fn original_pause,original_resume;
 static init_fn original_surface_change;
+typedef void (*touch_fn)(JNIEnv *,jclass,jint,jfloat,jfloat);
+typedef void (*touches_fn)(JNIEnv *,jclass,jintArray,jfloatArray,jfloatArray);
+typedef jboolean (*key_fn)(JNIEnv *,jclass,jint,jboolean);
+typedef void (*text_fn)(JNIEnv *,jclass,jstring);
+typedef jstring (*content_fn)(JNIEnv *,jclass);
+static touch_fn original_touch_begin,original_touch_end;
+static touches_fn original_touch_move,original_touch_cancel;
+static key_fn original_key;
+static text_fn original_insert;
+static content_fn original_content;
+static render_fn original_delete;
+EXPORT int st_configure_renderer_input(touch_fn begin,touch_fn end,touches_fn move,
+    touches_fn cancel,key_fn key,text_fn insert,content_fn content,render_fn delete_text) {
+  if(!begin || !end || !move || !cancel || !key || !insert || !content || !delete_text || original_key)return 0;
+  original_touch_begin=begin;original_touch_end=end;original_touch_move=move;original_touch_cancel=cancel;
+  original_key=key;original_insert=insert;original_content=content;original_delete=delete_text;return 1;
+}
+/* Preserve JNI's floating-point ABI, references and return values verbatim.
+ * No input contents or current-thread JNIEnv are retained by these wrappers. */
+EXPORT void st_touch_begin(JNIEnv *env,jclass type,jint id,jfloat x,jfloat y) {
+  if(original_touch_begin)original_touch_begin(env,type,id,x,y);
+}
+EXPORT void st_touch_end(JNIEnv *env,jclass type,jint id,jfloat x,jfloat y) {
+  if(original_touch_end)original_touch_end(env,type,id,x,y);
+}
+EXPORT void st_touch_move(JNIEnv *env,jclass type,jintArray ids,jfloatArray x,jfloatArray y) {
+  if(original_touch_move)original_touch_move(env,type,ids,x,y);
+}
+EXPORT void st_touch_cancel(JNIEnv *env,jclass type,jintArray ids,jfloatArray x,jfloatArray y) {
+  if(original_touch_cancel)original_touch_cancel(env,type,ids,x,y);
+}
+EXPORT jboolean st_key(JNIEnv *env,jclass type,jint key,jboolean pressed) {
+  return original_key?original_key(env,type,key,pressed):JNI_FALSE;
+}
+EXPORT void st_insert(JNIEnv *env,jclass type,jstring text) {
+  if(original_insert)original_insert(env,type,text);
+}
+EXPORT jstring st_content(JNIEnv *env,jclass type) {
+  return original_content?original_content(env,type):0;
+}
+EXPORT void st_delete(JNIEnv *env,jclass type) {
+  if(original_delete)original_delete(env,type);
+}
 static update_fn party_update;
 static enable_fn enable_network;
 static connect_fn connect_network;
@@ -278,12 +321,21 @@ static int bind_class(JNIEnv *env,jclass target) {
   JNINativeMethod methods[]={{"nativeRender","()V",(void *)st_frame},
     {"nativeInit","(II)V",(void *)st_init},
     {"nativeOnPause","()V",(void *)st_pause},{"nativeOnResume","()V",(void *)st_resume},
-    {"nativeOnSurfaceChanged","(II)V",(void *)st_surface_change}};
-  if ((*env)->RegisterNatives(env,target,methods,original_pause?5:original_init?2:1)!=JNI_OK) {
+    {"nativeOnSurfaceChanged","(II)V",(void *)st_surface_change},
+    {"nativeTouchesBegin","(IFF)V",(void *)st_touch_begin},
+    {"nativeTouchesEnd","(IFF)V",(void *)st_touch_end},
+    {"nativeTouchesMove","([I[F[F)V",(void *)st_touch_move},
+    {"nativeTouchesCancel","([I[F[F)V",(void *)st_touch_cancel},
+    {"nativeKeyEvent","(IZ)Z",(void *)st_key},
+    {"nativeInsertText","(Ljava/lang/String;)V",(void *)st_insert},
+    {"nativeGetContentText","()Ljava/lang/String;",(void *)st_content},
+    {"nativeDeleteBackward","()V",(void *)st_delete}};
+  if(original_key && (!original_pause || !original_init))return 0;
+  if ((*env)->RegisterNatives(env,target,methods,original_key?13:original_pause?5:original_init?2:1)!=JNI_OK) {
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
     event("register-natives-failed");return 0;
   }
-  event(original_pause?"register-renderer-lifecycle-success":original_init?"register-init-and-render-success":"register-natives-success");return 1;
+  event(original_key?"register-renderer-all-methods-success":original_pause?"register-renderer-lifecycle-success":original_init?"register-init-and-render-success":"register-natives-success");return 1;
 }
 EXPORT int st_bind_renderer(JNIEnv *env) {
   if (!env) return 0;

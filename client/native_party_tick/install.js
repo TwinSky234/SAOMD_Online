@@ -14,6 +14,7 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
   const bind=fn('st_bind_renderer','int',['pointer']);
   const configureInit=fn('st_configure_renderer_init','int',['pointer']);
   const configureLifecycle=fn('st_configure_renderer_lifecycle','int',['pointer','pointer','pointer']);
+  const configureInput=fn('st_configure_renderer_input','int',Array(8).fill('pointer'));
   const request=fn('st_request','int',['pointer']);
   const retire=fn('st_retire','void',['pointer']);
   const observe=fn('st_note_original_update','void',['pointer']);
@@ -46,6 +47,17 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
     if(prefix!=='f44fbea9fd7b01a9fd430091')throw Error('renderer lifecycle prefix mismatch');
   }
   if(configureLifecycle(...lifecycle)!==1)throw Error('renderer lifecycle configuration rejected');
+  const inputEntries=[[0x1532f48,'f44fbea9fd7b01a9fd430091'],[0x1532fb8,'f44fbea9fd7b01a9fd430091'],
+    [0x1533028,'fc6fbaa9fa6701a9f85f02a9'],[0x15331e8,'fc6fbaa9fa6701a9f85f02a9'],
+    [0x15333f4,'f657bda9f44f01a9fd7b02a9'],[0x15325d4,'f657bda9f44f01a9fd7b02a9'],
+    [0x1532688,'f85fbca9f65701a9f44f02a9'],[0x1532674,'fd7bbfa9fd03009123560b94']];
+  // Prefixes come from the pinned original ELF, signatures from classes.dex.
+  for(const [rva,expected] of inputEntries){
+    const actual=Array.from(new Uint8Array(game.base.add(rva).readByteArray(12)),x=>x.toString(16).padStart(2,'0')).join('');
+    if(actual!==expected)throw Error('renderer input prefix mismatch');
+  }
+  if(configureInput(...inputEntries.map(([rva])=>game.base.add(rva)))!==1)
+    throw Error('renderer input configuration rejected');
   // Cold initialization callback supplies a valid, current JNI environment.
   // Render instructions are never patched. No JNIEnv is cached across threads.
   let attempted=false;

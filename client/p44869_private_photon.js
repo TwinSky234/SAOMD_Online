@@ -20,6 +20,14 @@ function summarizeTownRoster(rows){
   }
   return {players:rows.length,distinctActors:actors.size,zeroIds,duplicateIds};
 }
+function validateTownPeerSnapshot(value){
+  if(!value || value.version!==1 || typeof value.uid!=='string' || !/^[1-9][0-9]{8,9}$/.test(value.uid) ||
+     Number(value.uid)<100000000 || Number(value.uid)>2147483647 ||
+     !Number.isInteger(value.characterId) || value.characterId<1 || value.characterId>4096 ||
+     !Number.isInteger(value.masterId) || value.masterId<1 || value.masterId>0xffffffff ||
+     !Number.isInteger(value.level) || value.level<1 || value.level>1000)throw Error('Invalid public Town snapshot');
+  return Object.freeze({version:1,uid:value.uid,characterId:value.characterId,masterId:value.masterId,level:value.level});
+}
 function installP44869PrivatePhoton(config,env=globalThis){
   if(config.appId!=='9b037705-051b-4962-bb0a-0b18097520db' ||
      config.developmentAnonymous!==true || ![
@@ -82,11 +90,27 @@ function installP44869PrivatePhoton(config,env=globalThis){
     townJoinOrCreated:[0xca3628,'fa67bba9f85f01a9f65702a9'],
     stackFailure:[0x97c200,'10d800f011ba47f910c23d91'],
     townRoster:[0xc8b0ac,'fc6fbaa9fa6701a9f85f02a9'],
+    townLogicUpdate:[0xe83974,'e923bb6df85f01a9f65702a9'],
+    townSnapshot:[0xc8fff8,'fc6fbaa9fa6701a9f85f02a9'],
+    fetchOtherUsers:[0xde3434,'fc6fbaa9fa6701a9f85f02a9'],
+    otherUserLookup:[0xdde154,'f44fbea9fd7b01a9fd430091'],
+    profileCharacterLookup:[0xc7b2b8,'e80300aa000540f9800000b4'],
     connectionIdentityRead:[0xc8a340,'f50300aaa04302d14a92f397'],
     fieldUpdate:[0xee002c,'e923bd6df44f01a9fd7b02a9'],
     nodeDestructor:[0x17adc88,'f44fbea9fd7b01a9fd430091'],
     nodeDestructorThunk:[0x17b2958,'ccecff17f44fbea9fd7b01a9']
   });
+  if(config.restoreTownPeerProfiles===true){
+    if(config.townNetwork!==true || !staticIdentity)throw Error('Town peer profiles require mapped static identity');
+    Object.assign(sites,{
+      townMessage:[0xe84098,'fa67bba9f85f01a9f65702a9'],
+      dummyPeerMaster:[0x12c0b68,'e00318aa00013fd6e0030032'],
+      peerLevelPublish:[0x12c0b8c,'e00318aa60bae697'],
+      sendTownMessage:[0xc8c628,'f85fbca9f65701a9f44f02a9'],
+      packetIntGetter:[0xc8f604,'f44fbea9fd7b01a9fd430091'],
+      packetIntSetter:[0xc97578,'f657bda9f44f01a9fd7b02a9']
+    });
+  }
   if(config.repairEmptyPartyName===true){
     if(config.nativeFrameBridge!==true)throw Error('Party number recovery requires the native frame bridge');
     Object.assign(sites,{
@@ -141,7 +165,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
   function string(s){const p=alloc(128);jctor(p,env.Memory.allocUtf8String(s));return p;}
   const appId=string(config.appId),version=string('saomd-p44869-private-dev-v1');
   const townVersion=config.townNetwork===true?string(env.SAOMDMultiplayerIdentityProbe?
-    (staticIdentity?'saomd-p44869-private-town-dev-v3':'saomd-p44869-private-town-dev-v2'):
+    (staticIdentity?(config.restoreTownPeerProfiles===true?'saomd-p44869-private-town-dev-v4':'saomd-p44869-private-town-dev-v3'):'saomd-p44869-private-town-dev-v2'):
     'saomd-p44869-private-town-dev-v1'):null;
   const server=string('ns.photonengine.io:5058'),region=string('asia');
   const nickname=string('SAOMD-private-development');
@@ -212,6 +236,210 @@ function installP44869PrivatePhoton(config,env=globalThis){
       }
     });
     if(config.townNetwork===true){
+      let lastLogic='',snapshotReports=0,fetchReports=0;
+      const peerProfiles=new Set(),profileReports=new Set();
+      const readMaster=nf(0xb2c9d0,'uint',['pointer']);
+      const peerSnapshots=new Map();
+      function activeTown(){return Array.from(clients.values()).find(r=>r.kind==='town' && r.identity && validOwner(r) && r.owner.add(0x298).readU8()===5);}
+      function isRoomPeer(uid){
+        const row=activeTown();if(!row || uid===row.identity.native_user_id || uid===row.identity.local_native_user_id)return false;
+        const begin=row.owner.add(0x2d0).readPointer(),end=row.owner.add(0x2d8).readPointer(),bytes=end.sub(begin).toInt32();
+        if(bytes<0 || bytes>64*16 || bytes%16 || !pointerInfo(begin,bytes).readable)return false;
+        for(let i=0;i<bytes;i+=16)if(begin.add(i).readU64().toString()===uid)return true;
+        return false;
+      }
+      function readyPeer(uid){return isRoomPeer(uid)?peerSnapshots.get(uid):null;}
+      let setPacketInt,getPacketInt,getPacketUid,getPacketType,readLevel;
+      const extraKeys=config.restoreTownPeerProfiles===true?alloc(3):null;
+      const extraValues=config.restoreTownPeerProfiles===true?alloc(12):null;
+      if(config.restoreTownPeerProfiles===true){
+        setPacketInt=nf(0xc97578,'void',['pointer','pointer','pointer']);
+        getPacketInt=nf(0xc8f604,'uint',['pointer','int']);
+        getPacketUid=nf(0xc951a4,'uint64',['pointer']);getPacketType=nf(0xc9519c,'int',['pointer']);
+        readLevel=nf(0xb2d224,'int',['pointer']);
+        const masterInstance=nf(0xba2194,'pointer',[]),masterLookup=nf(0xb31cf4,'pointer',['pointer','uint']);
+        extraKeys.writeByteArray(new Uint8Array([0xc0,0xc1,0xc2]));
+        const setPacketUid=nf(0xc98680,'void',['pointer','pointer','pointer']);
+        const uidKey=alloc(1),uidValue=alloc(8),messageView=alloc(8);uidKey.writeU8(2);
+        let uidReports=0;
+        hook('sendTownMessage',{
+          onEnter(args){
+            const row=clients.get(args[0].add(8).toString());
+            if(!row || row.kind!=='town' || !row.identity || !validOwner(row) || row.owner.add(0x298).readU8()!==5)return;
+            messageView.writePointer(args[2]);
+            if(getPacketUid(messageView).toString()!==row.identity.local_native_user_id)return;
+            uidValue.writeU64(env.uint64(row.identity.native_user_id));
+            setPacketUid(args[2],uidKey,uidValue);
+            if(uidReports++<4)report('town-original-message-identity-translated');
+          }
+        });
+        hook('townMessage',{
+          onEnter(args){
+            if(!activeTown() || getPacketType(args[1])!==4)return;
+            try{
+              const uid=getPacketUid(args[1]).toString();if(!isRoomPeer(uid))return;
+              const value=validateTownPeerSnapshot({uid,version:getPacketInt(args[1],0xc0),
+                masterId:getPacketInt(args[1],0xc1),level:getPacketInt(args[1],0xc2),characterId:getPacketInt(args[1],4)});
+              if(masterLookup(masterInstance(),value.masterId).isNull())throw Error('Peer master absent from original catalog');
+              for(const key of peerSnapshots.keys())if(!isRoomPeer(key))peerSnapshots.delete(key);
+              if(!peerSnapshots.has(uid) && peerSnapshots.size>=64)return;
+              const old=peerSnapshots.get(uid);peerSnapshots.set(uid,value);
+              if(!old || old.masterId!==value.masterId || old.characterId!==value.characterId)
+                report('town-public-peer-character-received',{masterId:value.masterId,characterId:value.characterId});
+            }catch(_){report('town-peer-character-metadata-rejected');}
+          }
+        });
+        hook('dummyPeerMaster',{
+          onEnter(){
+            const character=this.context.x24;
+            if(!pointerInfo(character,0x70).readable)return;
+            const uid=character.add(0x68).readU64().toString(),value=readyPeer(uid);
+            if(!value)return;
+            character.add(0x10).writeU32(value.characterId);
+            this.context.x1=env.ptr(value.masterId);
+            report('town-original-peer-character-configured',{masterId:value.masterId,characterId:value.characterId});
+          }
+        });
+        hook('peerLevelPublish',{
+          onEnter(){
+            const character=this.context.x24;if(!pointerInfo(character,0x70).readable)return;
+            const value=readyPeer(character.add(0x68).readU64().toString());
+            if(value && character.add(0x10).readU32()===value.characterId)this.context.x1=env.ptr(value.level);
+          }
+        });
+      }
+      hook('otherUserLookup',{
+        onEnter(args){
+          this.peer=false;
+          if(config.restoreTownPeerProfiles!==true && ![0xb99b08,0xb99d24,0xb9a390,0xe8451c,0xca4c54,0xca718c].some(r=>this.returnAddress.equals(m.base.add(r))))return;
+          const row=Array.from(clients.values()).find(r=>r.kind==='town' && r.identity && validOwner(r));
+          if(!row || row.owner.add(0x298).readU8()!==5)return;
+          const uid=args[1].toString();
+          this.peer=uid!==env.ptr(Number(row.identity.local_native_user_id)).toString();
+          this.uid=args[1];
+          this.uidDecimal=args[1].toUInt32().toString();
+        },
+        onLeave(value){
+          if(!this.peer || value.isNull() || !pointerInfo(value,0x60).readable)return;
+          if(config.restoreTownPeerProfiles===true && isRoomPeer(this.uidDecimal)){
+            const expected=readyPeer(this.uidDecimal),character=value.add(8).readPointer(),user=value.readPointer();
+            if(!expected || !pointerInfo(user,8).readable || user.readU64().toString()!==expected.uid || !pointerInfo(character,0x70).readable ||
+               character.add(0x10).readU32()!==expected.characterId ||
+               character.add(0x68).readU64().toString()!==expected.uid ||
+               readMaster(character.add(0x18))!==expected.masterId){value.replace(env.ptr(0));return;}
+          }
+          peerProfiles.add(value.toString());
+          const key=value.toString();if(profileReports.has(key) || profileReports.size>=16)return;
+          profileReports.add(key);
+          try{
+            const user=value.readPointer(),character=value.add(8).readPointer();
+            const data={hasUser:pointerInfo(user,8).readable,hasCharacter:pointerInfo(character,0x70).readable,
+              characterCount:value.add(0x58).readU64().toString()};
+            if(data.hasUser)data.userIdMatchesRequested=user.readU64().toString()===this.uid.toUInt32().toString();
+            if(data.hasCharacter){data.selectedLocalId=character.add(0x10).readU32();data.selectedMasterId=readMaster(character.add(0x18));}
+            report('town-native-peer-profile',data);
+          }catch(_){report('town-native-peer-profile-unavailable');}
+        }
+      });
+      let characterReports=0;
+      hook('profileCharacterLookup',{
+        onEnter(args){this.peer=peerProfiles.has(args[0].toString());this.characterId=args[1].toInt32();},
+        onLeave(value){
+          if(!this.peer || characterReports>=12)return;characterReports++;
+          const data={requestedLocalId:this.characterId,found:!value.isNull()};
+          if(pointerInfo(value,0x40).readable){data.returnedLocalId=value.add(0x10).readU32();data.returnedMasterId=readMaster(value.add(0x18));}
+          report('town-native-peer-character',data);
+        }
+      });
+      hook('townLogicUpdate',{
+        onEnter(args){
+          const logic=args[0];
+          if(!pointerInfo(logic,0x45).readable || !logic.readPointer().equals(m.base.add(0x22bf440)))return;
+          const network=logic.add(0x38).readPointer();
+          const row=clients.get(network.add(8).toString());
+          if(!row || row.kind!=='town' || !validOwner(row))return;
+          const data={profileFetchEnabled:logic.add(0x44).readU8(),state:network.add(0x298).readU8()};
+          if(data.state!==5)peerSnapshots.clear();
+          const api=m.base.add(0x24abf60).readPointer();
+          if(pointerInfo(api,0x1f0).readable){
+            data.cachedProfiles=api.add(0x1d0).readU64().toString();
+            data.cachedAlternateProfiles=api.add(0x1e8).readU64().toString();
+          }
+          const context=m.base.add(0x24aa490).readPointer();
+          if(pointerInfo(context,0x2a0).readable){
+            const bytes=context.add(0x298).readPointer().sub(context.add(0x290).readPointer()).toInt32();
+            if(bytes>=0 && bytes<=64*8 && bytes%8===0)data.playerObjects=bytes/8;
+          }
+          const key=JSON.stringify(data);if(key!==lastLogic){lastLogic=key;report('town-original-profile-gate',data);}
+        }
+      });
+      hook('townSnapshot',{
+        onEnter(args){
+          this.publicSnapshot=null;
+          if(!this.returnAddress.equals(m.base.add(0xe83a58)))return;
+          const row=Array.from(clients.values()).find(r=>r.kind==='town' && r.identity && validOwner(r));
+          if(!row || row.owner.add(0x298).readU8()!==5)return;
+          const matchesLocal=args[1].equals(env.ptr(Number(row.identity.local_native_user_id)));
+          // Original TownLogic constructs a temporary type-4 snapshot here.
+          // Translate only its value argument; the local player and save retain
+          // their original UID/owner references. Original serializer owns data.
+          if(matchesLocal)args[1]=env.ptr(Number(row.identity.native_user_id));
+          if(matchesLocal && config.restoreTownPeerProfiles===true){
+            const characterId=args[3].toInt32(),registry=env.SAOMDR5CompactNativeRegistry?.snapshot();
+            const selected=registry?.rows.find(r=>r.localId===characterId);
+            const api=m.base.add(0x24abf60).readPointer();
+            if(selected && pointerInfo(api,0xf0).readable){
+              const begin=api.add(0xe0).readPointer(),end=api.add(0xe8).readPointer(),bytes=end.sub(begin).toInt32();
+              if(bytes>0 && bytes<=4096*8 && bytes%8===0 && pointerInfo(begin,bytes).readable){
+                for(let i=0;i<bytes;i+=8){
+                  const character=begin.add(i).readPointer();
+                  if(!pointerInfo(character,0x98).readable || character.add(0x10).readU32()!==characterId ||
+                     character.add(0x68).readU64().toString()!==row.identity.local_native_user_id)continue;
+                  const masterId=readMaster(character.add(0x18));if(masterId!==selected.masterId)break;
+                  this.publicSnapshot=validateTownPeerSnapshot({uid:row.identity.native_user_id,version:1,
+                    characterId,masterId,level:readLevel(character.add(0x70))});
+                  this.message=args[0];break;
+                }
+              }
+            }
+          }
+          if(snapshotReports++<4)report('town-original-snapshot-identity',{
+            matchesLocal,translated:matchesLocal,
+            matchesWire:args[1].equals(env.ptr(Number(row.identity.native_user_id))),
+            selectedLocalId:args[3].toInt32(),
+            selectedMasterId:env.SAOMDR5CompactNativeRegistry?.snapshot()?.rows.find(r=>r.localId===args[3].toInt32())?.masterId ?? 0});
+        },
+        onLeave(){
+          if(!this.publicSnapshot)return;
+          const values=[1,this.publicSnapshot.masterId,this.publicSnapshot.level];
+          for(let i=0;i<3;i++){
+            extraValues.add(i*4).writeU32(values[i]);
+            setPacketInt(this.message.readPointer(),extraKeys.add(i),extraValues.add(i*4));
+          }
+        }
+      });
+      hook('fetchOtherUsers',{
+        onEnter(args){
+          const originalTownCall=[0xe83bc4,0xe84580].some(r=>this.returnAddress.equals(m.base.add(r)));
+          if(!originalTownCall)return;
+          const vector=args[1];if(!pointerInfo(vector,16).readable)return;
+          const count=vector.add(8).readPointer().sub(vector.readPointer()).toInt32()/8;
+          if(!Number.isInteger(count) || count<0 || count>64)return;
+          let accepted=count;
+          if(config.restoreTownPeerProfiles===true && activeTown()){
+            const begin=vector.readPointer();if(count && !pointerInfo(begin,count*8).readable)return;
+            accepted=0;
+            for(let i=0;i<count;i++){
+              const entry=begin.add(i*8),uid=entry.readU64().toString();
+              if(readyPeer(uid)){if(accepted!==i)begin.add(accepted*8).writeByteArray(entry.readByteArray(8));accepted++;}
+            }
+            // This is the caller-owned temporary vector<uint64_t>, not an
+            // account roster. Capacity and allocation remain with the caller.
+            vector.add(8).writePointer(begin.add(accepted*8));
+          }
+          if(fetchReports++<8)report('town-original-peer-profile-request',{players:count,accepted});
+        }
+      });
       if(!staticIdentity)hook('connectionIdentityRead',{
         onEnter(){
           const owner=this.context.x19,row=clients.get(owner.add(8).toString());
@@ -575,5 +803,5 @@ function installP44869PrivatePhoton(config,env=globalThis){
   // the isolated test process with the original boot to remove this adapter.
   return {developmentOnly:true,accountBound:false,installed:true};
 }
-if(typeof module!=='undefined')module.exports={installP44869PrivatePhoton,inlinePrivateRoomNumber,summarizeTownRoster};
+if(typeof module!=='undefined')module.exports={installP44869PrivatePhoton,inlinePrivateRoomNumber,summarizeTownRoster,validateTownPeerSnapshot};
 else globalThis.installP44869PrivatePhoton=installP44869PrivatePhoton;
