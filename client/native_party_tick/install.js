@@ -12,6 +12,8 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
   const configurePass=fn('st_configure_passthrough','int',['pointer']);
   const configureQuest=fn('st_configure_quest_context','int',['pointer','pointer','pointer','pointer']);
   const bind=fn('st_bind_renderer','int',['pointer']);
+  const configureInit=fn('st_configure_renderer_init','int',['pointer']);
+  const configureLifecycle=fn('st_configure_renderer_lifecycle','int',['pointer','pointer','pointer']);
   const request=fn('st_request','int',['pointer']);
   const retire=fn('st_retire','void',['pointer']);
   const observe=fn('st_note_original_update','void',['pointer']);
@@ -37,6 +39,13 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
     if(configureQuest(...entries.map(([rva])=>game.base.add(rva)))!==1)
       throw Error('quest context configuration rejected');
   }
+  if(configureInit(init)!==1)throw Error('native init forwarding configuration rejected');
+  const lifecycle=[0x1532404,0x15324ec,0x152edb4].map(rva=>game.base.add(rva));
+  for(const address of lifecycle){
+    const prefix=Array.from(new Uint8Array(address.readByteArray(12)),x=>x.toString(16).padStart(2,'0')).join('');
+    if(prefix!=='f44fbea9fd7b01a9fd430091')throw Error('renderer lifecycle prefix mismatch');
+  }
+  if(configureLifecycle(...lifecycle)!==1)throw Error('renderer lifecycle configuration rejected');
   // Cold initialization callback supplies a valid, current JNI environment.
   // Render instructions are never patched. No JNIEnv is cached across threads.
   let attempted=false;

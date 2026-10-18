@@ -1,18 +1,20 @@
-# Original online restoration — V35b two-client identity handoff verified
+# Original online restoration - V37 bounded two-client test passed
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
-Latest checkpoint: both 5595 and 5555 run V35b. Java now pushes its validated
-numeric mapping directly through JNI. The native bridge publishes only after
-Town, session and character ownership are ready. Both joined Town 50885 as
-actors 1 and 2, each returned wireLocalMatches=1, and both measured two native
-players with zero duplicate IDs after self-aliasing. Their own avatars were
-visible and both processes remained alive with no observed native Town fatal
-exception during the test interval. The original source ownership ID and save
-remain intact. The database-roster regression fix remains; 5595 constructed
-exactly 41 authenticated owners instead of the full offline roster.
-Remote avatars, movement, reconnect and co-op battles still need validation.
-See MULTIPLAYER_ACCOUNT_IDENTITY.md and the acceptance JSON for precise scope.
-This does not establish full multiplayer restoration.
+Both 5555 and 5595 now run V37. Both joined Town 21815 with distinct mapped wire
+IDs, zero duplicates and correct own-ID readback. Two Move reconnects on 5595,
+one Move on 5555 and Home/resume on both returned successfully without process
+restart. This sample contains no native fatal. V37 forwards the original init,
+render, pause, resume and surface callbacks through typed native JNI bindings.
+The authenticated handoff, separate saves and existing ownership guards remain.
+
+This does not establish that all crashes are fixed. V36 failed a later controlled
+Move test despite its early successful sample; V37 has not yet demonstrated an
+actually recreated GL thread. Peer avatar/profile exchange and movement remain
+unresolved. Battle synchronization, onboarding and full original content delivery
+remain incomplete or unverified. See the latest V37 section in
+MULTIPLAYER_ACCOUNT_IDENTITY.md and its observation report for exact evidence.
+
 The original 2.4.0 APK is a verified reference. The tested client remains the
 database-connected build555 offline derivative, version 3.0.2. These are not
 interchangeable builds. The user's two images are the visual reference for the

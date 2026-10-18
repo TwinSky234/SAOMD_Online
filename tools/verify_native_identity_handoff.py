@@ -40,6 +40,21 @@ def verify(raw):
  for numeric in [100000000,2147483647]:
   for order in ['callback-first','scene-first']:
    uc,write,call=machine();slot=0x50000000;global_api=0x50000100;owner=0x50000200;vtable=0x60000000
+   # Synthetic nativeInit writes exactly the received JNI environment/type and
+   # dimensions. Exercise repeated calls with a different current environment.
+   write(fake+0x200,bytes.fromhex('020c0029010400f9c0035fd6'))
+   assert call('st_configure_renderer_init',fake+0x200)==1
+   write(fake+0x300,bytes.fromhex('010000f9c0035fd6'))
+   assert call('st_configure_renderer_lifecycle',0,fake+0x300,fake+0x200)==0
+   assert call('st_configure_renderer_lifecycle',fake+0x300,fake+0x300,fake+0x200)==1
+   for name in ['st_pause','st_resume']:
+    call(name,0x50004300,0x60000300)
+    assert bytes(uc.mem_read(0x50004300,8))==struct.pack('<Q',0x60000300)
+   call('st_surface_change',0x50004400,0x60000400,1080,1920)
+   assert bytes(uc.mem_read(0x50004400,16))==struct.pack('<IIQ',1080,1920,0x60000400)
+   for current_env,type_arg,width,height in [(0x50004000,0x60000100,640,960),(0x50004100,0x60000200,900,1600)]:
+    call('st_init',current_env,type_arg,width,height)
+    assert bytes(uc.mem_read(current_env,16))==struct.pack('<IIQ',width,height,type_arg)
    api=0x50001000;vector=0x50002000;row=0x50003000
    put=lambda at,n:write(at,struct.pack('<Q',n))
    assert call('st_accept_identity',numeric)==0
@@ -74,7 +89,9 @@ def verify(raw):
    assert bytes(uc.mem_read(row,0x70))==row_before
    passed.append({'numericBoundary':'min' if numeric==100000000 else 'max','order':order})
  return {'bridgeSha256':hashlib.sha256(raw).hexdigest(),'compiledArm64Scenarios':passed,
-  'checks':'reject invalid IDs/account drift; wait for Java, Town, session and matching owners; publish only separate slot',
+  'checks':'reject invalid/changing mapped IDs; wait for Java, Town, session and matching owners; publish only separate slot',
+  'repeatedNativeInitForwardsCurrentEnvironmentTypeAndDimensions':True,
+  'pauseResumeAndSurfaceChangeForwardCurrentArguments':True,
   'sourceAccountOwnerAndCharactersUnmodified':True,'deviceTested':False}
 
 if __name__=='__main__':

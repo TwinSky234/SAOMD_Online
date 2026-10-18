@@ -8,6 +8,7 @@
 #include <jni.h>
 #define EXPORT __attribute__((visibility("default")))
 typedef void (*render_fn)(void *, void *);
+typedef void (*init_fn)(void *,void *,int,int);
 typedef void (*update_fn)(void *, float);
 typedef void (*enable_fn)(void *, unsigned char);
 typedef void (*connect_fn)(void *);
@@ -24,6 +25,9 @@ static singleton_fn get_context,get_master;
 static quest_id_fn get_quest_id;
 static quest_lookup_fn lookup_quest;
 static render_fn original_render;
+static init_fn original_init;
+static render_fn original_pause,original_resume;
+static init_fn original_surface_change;
 static update_fn party_update;
 static enable_fn enable_network;
 static connect_fn connect_network;
@@ -37,6 +41,32 @@ static void *last_render_env;
 static struct timespec previous;
 static void event(const char *message) {
   __android_log_write(ANDROID_LOG_INFO,"SAOMD_NATIVE_TICK",message);
+}
+EXPORT int st_configure_renderer_init(init_fn init) {
+  if(!init || original_init)return 0;
+  original_init=init;return 1;
+}
+EXPORT void st_init(void *env,void *type,int width,int height) {
+  if(!original_init)return;
+  event("jni-init-forward-enter");
+  original_init(env,type,width,height);
+  event("jni-init-forward-leave");
+}
+EXPORT int st_configure_renderer_lifecycle(render_fn pause,render_fn resume,init_fn surface) {
+  if(!pause || !resume || !surface || original_pause)return 0;
+  original_pause=pause;original_resume=resume;original_surface_change=surface;return 1;
+}
+EXPORT void st_pause(void *env,void *type) {
+  if(!original_pause)return;
+  event("jni-pause-forward-enter");original_pause(env,type);event("jni-pause-forward-leave");
+}
+EXPORT void st_resume(void *env,void *type) {
+  if(!original_resume)return;
+  event("jni-resume-forward-enter");original_resume(env,type);event("jni-resume-forward-leave");
+}
+EXPORT void st_surface_change(void *env,void *type,int width,int height) {
+  if(!original_surface_change)return;
+  event("jni-surface-forward-enter");original_surface_change(env,type,width,height);event("jni-surface-forward-leave");
 }
 /* Java validates the authenticated response. Only its public numeric mapping
  * crosses JNI; credentials, UUIDs and account/save objects remain unchanged. */
@@ -245,12 +275,15 @@ EXPORT void st_frame(void *env, void *object) {
 
 static int bind_class(JNIEnv *env,jclass target) {
   if (!env || !target || !atomic_load(&configured)) return 0;
-  JNINativeMethod method={"nativeRender","()V",(void *)st_frame};
-  if ((*env)->RegisterNatives(env,target,&method,1)!=JNI_OK) {
+  JNINativeMethod methods[]={{"nativeRender","()V",(void *)st_frame},
+    {"nativeInit","(II)V",(void *)st_init},
+    {"nativeOnPause","()V",(void *)st_pause},{"nativeOnResume","()V",(void *)st_resume},
+    {"nativeOnSurfaceChanged","(II)V",(void *)st_surface_change}};
+  if ((*env)->RegisterNatives(env,target,methods,original_pause?5:original_init?2:1)!=JNI_OK) {
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
     event("register-natives-failed");return 0;
   }
-  event("register-natives-success");return 1;
+  event(original_pause?"register-renderer-lifecycle-success":original_init?"register-init-and-render-success":"register-natives-success");return 1;
 }
 EXPORT int st_bind_renderer(JNIEnv *env) {
   if (!env) return 0;

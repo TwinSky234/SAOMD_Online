@@ -46,9 +46,9 @@ def repack(source,output,extra):
   if set(z.namelist())!=set(old)|set(extra):raise ValueError('Unexpected payload')
  return sha(output.read_bytes())
 def main():
- p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v35','v35b'],default='v35b');p.add_argument('--static-native',type=Path,required=True);p.add_argument('--native-tick',type=Path,required=True);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--work',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--version',choices=['v37'],default='v37');p.add_argument('--static-native',type=Path,required=True);p.add_argument('--native-tick',type=Path,required=True);a=p.parse_args()
  tick=a.native_tick.read_bytes()
- if sha(tick)!='7aa40faeca3a24a26ef3683cc67ecaa36386ec2422af1839a2f8969cfbb8d356':raise ValueError('Unverified JNI identity bridge')
+ if sha(tick)!='ab80c01d97509e4f959d439c1fcb7f9bc517bbfb216d88c470943c567c710480':raise ValueError('Unverified JNI lifecycle bridge')
  profile=None
  if a.static_native:
   profile=json.loads(a.static_native.with_suffix('.json').read_text())

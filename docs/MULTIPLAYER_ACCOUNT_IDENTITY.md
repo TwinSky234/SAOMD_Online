@@ -335,3 +335,118 @@ full original content remain unfinished or unverified. Photon still uses the
 explicit anonymous development application; this is not Photon custom auth or
 server-authoritative peer authorization. No draw, reward, purchase, wallet
 change or account/save reset was performed.
+
+
+## V36: later reconnect crash and renderer initialization forwarding
+
+The user reported a later crash despite V35b's initial ID/room acceptance. The
+saved 5595 trace confirms process 7870 failed at 06:18:59.391 on GLThread 594,
+SIGSEGV/SI_KERNEL, after leaving Town and starting another connection (SDK
+state 2). A restarted process 8498 failed similarly at 06:19:31.625 on GLThread
+598. These failures invalidate any conclusion that the earlier short two-player
+sample established shared-Town/reconnect stability. ID handoff acceptance and
+longer lifecycle stability are separate observations. The acceptance JSON now
+records this later failure explicitly.
+
+V36 adds a stable RegisterNatives binding for nativeInit as well as nativeRender.
+The original installed classes.dex was inspected: nativeInit is static (II)V
+and nativeRender is static ()V. The bridge configures the pinned original init
+at RVA 0x152eb40, forwards current JNIEnv, class and both dimensions unchanged,
+and logs entry/return. Every original initialization still runs; no lifecycle
+call, stack check or fatal exception is suppressed. Existing renderer binding,
+credential-free numeric mapping and account/owner protections are retained.
+The hypothesis is that leaving initialization on the prior JNI lookup path
+contributed to the recreated-thread failure; the old x86 translated-code crash
+buffer does not establish that exact root cause by itself.
+
+The new bridge SHA-256 is
+5990d0476498e2d0c12ef0daceec54bf9d9498cd7c8d810671ee145fd12165c9.
+V36 signed ARM64 split SHA-256 is
+9a1307c018e692327f8943bc62ff231d0ca3b194e731c137deb6d7f384929bf2.
+Installed on 5595 only; its V35 base/classes3.dex and original account data are
+unchanged. 5555 was not updated to V36 by this task. Game library/asset hashes
+and the 13 legacy size adaptations are unchanged. A new bounded raw-wire roster
+summary records counts before self-aliasing, without player IDs or credentials.
+
+Validation: the compiled C bridge passed the four mapped-ID/arrival-order ARM64
+scenarios plus repeated original-init forwarding with distinct current JNI
+environments, class arguments and dimensions. 58 targeted Node checks passed,
+including exact init-pointer configuration and existing Scout ownership guards.
+Android signature/alignment and package-preservation checks passed.
+
+The capture records 5595 process 9867 binding both methods at 06:24:08.863,
+then entering nativeInit on a new GL thread 10458 at 06:25:05.418, returning at
+06:25:06.030 and rendering with the changed environment at 06:25:06.047. It
+records five successful Town join callbacks in the same process and six raw-wire
+two-player summaries with two distinct actors, zero zero-IDs and zero duplicate
+IDs. No native fatal was observed in that saved V36 process before capture
+ended. The earlier authenticated 41-owner/913-exclusion check also remains.
+These saved observations support this candidate but do not prove all future
+shared-Town failures are fixed. Remote profile/avatar exchange remains unverified.
+
+The automatic approval review failed with a usage-limit error when attempting
+to reopen the game after a background/resume test. The Home action completed;
+the resume command did not execute. No approval bypass was attempted. Later
+saved logs include the successful initialization/rejoins described above, then
+capture disconnects around 06:29. A fresh live-status check and controlled
+reconnect test remain pending; the user was asked to reopen 5595 manually.
+Evidence: SAOMD-v36-native-lifecycle-verification.json and
+SAOMD-v36-lifecycle-observations.json. Source changes are saved in the restoration
+branch working tree. No draw, reward grant, account/save reset or live game API
+redeployment was performed.
+
+## V37: current two-client lifecycle test, 18 October 2026
+
+The later controlled V36 test failed: 5595 process 4191 received SIGSEGV at
+12:06:57.523 on a newly created GL thread during the Town destination/Move
+interaction. Its earlier successful sample did not establish a complete fix.
+The previous automatic approval usage-limit failure has cleared; fresh device
+checks and authorized testing resumed normally.
+
+V37 additionally binds nativeOnPause, nativeOnResume and nativeOnSurfaceChanged
+through typed C JNI forwarders, alongside nativeInit and nativeRender. Every
+original callback still runs with its current JNI arguments. No native fatal,
+stack protector or original lifecycle callback is suppressed. This tests the
+hypothesis that callbacks queued before nativeInit also need the stable native
+registration path; the translated crash trace alone cannot establish causality.
+
+V37 is installed on both 5555 and 5595 with their separate app data preserved.
+The signed ARM64 split SHA-256 is
+4a0d1ca34f4a8c3beaac2e6b31c44abfd686be5dfe717303869c2427533f8f78.
+The bridge SHA-256 is
+ab80c01d97509e4f959d439c1fcb7f9bc517bbfb216d88c470943c567c710480.
+V35 base/classes3.dex, the static native ID bridge, all 13 compatibility size
+adaptations and account/owner protections remain unchanged.
+
+Fresh observed test results (Singapore time):
+- 5595 process 15793 joined Town 21815 at 12:12:04.915, then completed two
+  destination-field/Move reconnects at 12:13:36.566 and 12:15:59.516. Home/resume
+  also returned through the original pause, surface and resume callbacks.
+- 5555 process 5216 joined at 12:20:46.941. Its destination-field/Move test
+  rejoined successfully at 12:24:02.334 as actor 7, error 0. Although 21815 was
+  sent to Android's text input, the game used mode 0 (automatic destination),
+  so this is not evidence that typed destination entry worked.
+- 5555 Home/resume then rejoined at 12:24:59.907 as actor 8, error 0. Pause,
+  surface and resume callbacks all returned. 5595 remained actor 5.
+- Both clients again reported two raw-wire players, two distinct actors,
+  zero zero-IDs, zero duplicate IDs and one match for their own mapped ID.
+  Both process IDs remained unchanged throughout these controlled tests.
+- Screenshots show Town 21815. No native fatal was recorded in these V37
+  process samples. The current capture files have v36-resume in their names
+  but include these V37 events; older v32b files are historical.
+
+The successful V37 pause/resume tests retained their original GL threads. A
+recreated-GL-thread V37 test remains unverified. The result is a bounded test
+pass, not proof that all crashes or multiplayer features are restored. Remote
+avatar/profile exchange and movement remain unresolved; the 5595 screenshot
+shows its local avatar without a confirmed peer avatar. Co-op battle, rewards,
+first-name onboarding and full original asset delivery are not accepted here.
+
+Validation completed: 58 targeted Node checks, 13 Python checks and four compiled
+ARM64 mapped-ID/arrival-order scenarios, including exact native init, pause,
+resume and surface argument forwarding. Signature/alignment and package member
+preservation checks passed. No draw, reward grant, save reset, account identity
+reset or live game API deployment was performed.
+
+Evidence: SAOMD-v37-lifecycle-observations.json,
+SAOMD-v37-native-lifecycle-verification.json and SAOMD-v37-town-5555/5595.png.

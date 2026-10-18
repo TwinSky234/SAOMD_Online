@@ -291,12 +291,13 @@ function installP44869PrivatePhoton(config,env=globalThis){
             const bytes=end.sub(first).toInt32();
             if(bytes<0 || bytes>64*16 || bytes%16 || bytes && !pointerInfo(first,bytes).readable)
               throw Error('Invalid roster bounds');
-            const rows=[];
+            const rows=[],wireRows=[];
             const localActor=this.row.identity?this.row.owner.add(0x318).readU32():0;
             let aliases=0;
             for(let off=0;off<bytes;off+=16){
               const entry=first.add(off),actor=entry.add(8).readU32();
               let uid=entry.readU64().toString();
+              wireRows.push({uid,actor});
               if(this.row.identity && actor===localActor && uid===this.row.identity.native_user_id){
                 entry.writeU64(env.uint64(this.row.identity.local_native_user_id));
                 uid=this.row.identity.local_native_user_id;aliases++;
@@ -306,6 +307,9 @@ function installP44869PrivatePhoton(config,env=globalThis){
             if(aliases && !this.row.localAliasReported){this.row.localAliasReported=true;
               report('town-local-roster-identity-aliased',{aliases});}
             if(this.row.identity && staticIdentity){
+              const wireSummary=summarizeTownRoster(wireRows),summaryKey=JSON.stringify(wireSummary);
+              if(summaryKey!==this.row.rawWireSummary){this.row.rawWireSummary=summaryKey;
+                report('town-wire-roster-summary',wireSummary);}
               const wireKey=[localActor,aliases,rows.length].join(':');
               if(wireKey!==this.row.wireIdentityKey){this.row.wireIdentityKey=wireKey;
                 report('town-wire-roster-identity-readback',{localActor,wireLocalMatches:aliases,players:rows.length});}
