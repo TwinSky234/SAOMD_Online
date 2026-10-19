@@ -721,7 +721,13 @@ function installP44869PrivatePhoton(config,env=globalThis){
         if(row && row.ready && !row.requested && partyOwner(row.owner) &&
            this.returnAddress.equals(m.base.add(0x159f1b4))){
           row.requested=true;report('original-party-profile-update-requested');
-          if(tick)report(tick.request(row.owner)===1?'native-frame-request-accepted':'native-frame-request-rejected');
+          if(tick){
+            if(env.SAOMDQuestCoopDirectory && typeof env.SAOMDQuestCoopDirectory.deferPartyStart==='function'){
+              env.SAOMDQuestCoopDirectory.deferPartyStart(row.owner,
+                ()=>{tick.retire(row.owner);if(tick.track(row.owner,m.base.add(0x2278718))!==1)throw Error('Party tracking rejected');},
+                ()=>{report(tick.request(row.owner)===1?'native-frame-request-accepted':'native-frame-request-rejected');});
+            }else report(tick.request(row.owner)===1?'native-frame-request-accepted':'native-frame-request-rejected');
+          }
         }
       }
     });

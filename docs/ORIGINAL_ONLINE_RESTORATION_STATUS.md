@@ -1,5 +1,10 @@
 # Original online restoration — Town and free Shop confirmed; quest joining in progress
 
+V59 update: the user confirmed live search-list display, but V58 created a new
+room when joining. 5555 now has the guarded metadata/handoff correction; 5595
+retains its V58 host room. Real same-room joining remains pending verification.
+See [V59 evidence and correction](QUEST_COOP_JOIN_HANDOFF_V59.md).
+
 V58 update: both clients now have the isolated quest directory candidate. The
 authenticated app-to-directory search passed; native party-list/join and battle
 tests remain pending. See [V58 scope and evidence](QUEST_COOP_DIRECTORY_V58.md).
