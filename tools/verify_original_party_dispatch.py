@@ -32,5 +32,15 @@ for host in [0,1]:
  u.emu_start(0xc996f0,stop,count=10000)
  assert calls==(['create'] if host else ['join']),calls
  results.append({'nativeRole':host,'originalOperation':calls[0]})
-r={'gameSha256':hashlib.sha256(raw).hexdigest(),'originalDispatcher':hex(0xc996f0),'originalPredicate':hex(0xc8c7f0),'results':results,'syntheticStateOnly':True,'sdkConnectionTested':False}
+# Execute the original host's auto-slot scan with a valid 3-player room.
+# The network callback's slot preference is zero; the first empty slot wins.
+from unicorn.arm64_const import UC_ARM64_REG_X19,UC_ARM64_REG_W23
+u.reg_write(UC_ARM64_REG_X19,owner);write(owner+0x328,struct.pack('<I',3))
+slot_results=[]
+for occupied,expected in [([100000001,0,0],2),([100000001,100000000,0],3)]:
+ for index,uid in enumerate(occupied):write(owner+0x3b8+index*24,struct.pack('<Q',uid))
+ u.emu_start(0xca1054,0xca10ac,count=1000)
+ selected=u.reg_read(UC_ARM64_REG_W23);assert selected==expected
+ slot_results.append({'occupied':occupied,'originalSelectedSlot':selected})
+r={'gameSha256':hashlib.sha256(raw).hexdigest(),'originalDispatcher':hex(0xc996f0),'originalPredicate':hex(0xc8c7f0),'results':results,'originalAutoSlotCases':slot_results,'syntheticStateOnly':True,'sdkConnectionTested':False}
 a.report.write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r,indent=2))

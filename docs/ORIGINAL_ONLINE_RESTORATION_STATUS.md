@@ -1,11 +1,15 @@
 # Original online restoration — Town and free Shop confirmed; quest joining in progress
 
-V60 live result: 5595 created room 43463 as actor 1, and 5555 joined as actor 2
-with error 0. The user's screenshot confirms matching numbers and guest Ready
-controls, but both peer avatars are missing. V61 is installed on both clients
-with bounded roster diagnostics; both passed startup. Player identity, slots,
-profile loading and repeated crash stability remain under investigation. See
-[V60/V61 evidence](QUEST_COOP_ROLE_CORRECTION_V60.md).
+V62 update: V61 verified both actors were connected but both published game ID
+1, despite different authenticated mappings. The adapter also passed Party
+Number as slot preference. V62 translates only co-op identity property/roster/slot
+boundaries and uses the original automatic slot assignment. Both clients have
+V62 and passed startup; 38 targeted checks pass. Live peer rendering and battle
+remain unverified. See [V62 evidence](QUEST_COOP_IDENTITY_CORRECTION_V62.md).
+
+V60's same-room join remains verified (actor 2/error 0), but matching numbers do
+not establish a complete co-op roster. V61 diagnosed the duplicate IDs rather
+than a missing game-state transition. See [V60/V61 evidence](QUEST_COOP_ROLE_CORRECTION_V60.md).
 
 The following V59/V58 entries describe earlier checkpoints:
 
