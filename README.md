@@ -2,7 +2,9 @@
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 
-**Status:** the Supabase database and custom Edge API are live, and the restored build555 Android client is now substantially integrated beyond the original offline baseline. Scout/ownership/story work is documented in `docs/PROJECT_STATE.md`. The original Town **MULTI** button now opens the game's original multiplayer Quest Board; **Form Co-op Party** reaches original event and quest/difficulty selection. The current multiplayer blocker is at **Now Connecting**, before confirmed Photon room creation. Current verified device/runtime milestone remains **P4.48.60**. **P4.48.61 is now prepared as a read-only Menu + Town Shop mapping probe** before any activation patch. See `docs/P44861_MENU_SHOP_PROBE.md`; multiplayer/Photon work is temporarily paused.
+**Current checkpoint — 19 October 2026:** V62 is **rejected** after both BlueStacks clients repeatedly faulted inside the new shared Photon `Object::getData` hook, including during Town entry. Both test clients have been rolled back to V61 with app data preserved. Active client source and the candidate builder now use the V61 baseline; V62 source is retained under `client/experimental/` for investigation.
+
+Town peer display, numbered co-op room creation and a real same-room join have been observed, but quest-party avatars remain missing. V61 diagnostics proved that both actors publish offline ID `1` despite distinct authenticated mappings. No working co-op battle, rewards or complete original-online restoration is claimed. **[Read the latest handoff and exact limitations](docs/CURRENT_HANDOFF.md)** before building or testing. Older milestone documents below are historical checkpoints.
 
 ## What works
 

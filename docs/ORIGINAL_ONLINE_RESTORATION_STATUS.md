@@ -1,5 +1,10 @@
 # Original online restoration — Town and free Shop confirmed; quest joining in progress
 
+**Latest checkpoint: V62 rejected after repeated Town-entry illegal-instruction
+faults at 0x16ec130 on both clients. Both devices and active source are rolled back
+to V61. Read [CURRENT_HANDOFF.md](CURRENT_HANDOFF.md) first.** The following V62
+entry records implementation intent before the failed runtime test.
+
 V62 update: V61 verified both actors were connected but both published game ID
 1, despite different authenticated mappings. The adapter also passed Party
 Number as slot preference. V62 translates only co-op identity property/roster/slot

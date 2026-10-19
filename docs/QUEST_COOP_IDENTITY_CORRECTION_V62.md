@@ -1,5 +1,10 @@
 # V62 quest party identity and slot correction
 
+**REJECTED BY LIVE TEST.** Both clients repeatedly faulted at the shared getter
+hook (0x16ec130) during Town entry. V61 is restored on both devices and in active
+source; the V62 adapters are archived under client/experimental/. Tests below
+are fixture/static evidence only. See [current handoff](CURRENT_HANDOFF.md).
+
 19 October 2026, Singapore time. Branch restore/p44869-original-multiplayer.
 
 ## V61 runtime evidence

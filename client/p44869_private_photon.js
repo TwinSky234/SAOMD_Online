@@ -511,10 +511,8 @@ function installP44869PrivatePhoton(config,env=globalThis){
         onEnter(args){
           const row=clients.get(args[0].add(8).toString());
           this.row=row && row.kind==='town' && validOwner(row)?row:null;
-          this.party=row && row.kind==='party' && validOwner(row)?row:null;
         },
         onLeave(){
-          if(this.party && env.SAOMDQuestCoopDirectory){env.SAOMDQuestCoopDirectory.aliasPartyRoster(this.party.owner);return;}
           if(!this.row || !validOwner(this.row))return;
           try{
             const first=this.row.owner.add(0x2d0).readPointer(),end=this.row.owner.add(0x2d8).readPointer();

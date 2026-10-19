@@ -1,0 +1,129 @@
+# Current restoration handoff — 19 October 2026
+
+## Current result
+
+**V62 is rejected. Do not install or promote it.** User testing found repeated
+crashes during Town entry on both BlueStacks clients, before quest co-op. Both
+clients were rolled back to the signed V61 ARM split, preserving app data and
+existing bases. The active client source is restored byte-for-byte from commit
+cc928cb for the two affected adapters. The builder is restricted to V61 and the
+verified compiled bridge. The failed V62 implementation remains explicitly named
+under client/experimental/ and in commit 87a3151 for research only.
+
+Branch: restore/p44869-original-multiplayer. Main is not merged or deployed.
+This handoff supersedes optimistic wording in earlier milestone documents.
+
+## Exact crash evidence
+
+The new V62 hook attaches to shared Photon Object::getData at 0x16ec128.
+Its native leaf instructions are MOV x1,x0; LDR x0,[x0,#0x10]; CBZ x0,... .
+Both clients report an illegal-instruction exception at 0x16ec130 after the
+Town connection gate opens, even though the JavaScript alias callback filters
+for Party readers. Filtering callbacks does not make the shared native hook safe
+for other callers under BlueStacks/Houdini.
+
+Representative bounded diagnostics (no tokens or private account records):
+
+- 5595, PID 30228, 19:21:52.324: illegal-instruction, pcRva 0x16ec130.
+- 5595, PID 6417, 19:22:14.930: same fault after Town connection gate.
+- 5555, PID 16535, 19:22:36.374: same fault after Town connection gate.
+- 5555, PID 17067, 19:22:54.738: same fault after Town connection gate.
+
+Frames include 0x180997c, 0x180d018, 0x17f4bb0 and 0x17f77e8. Follow-up
+exceptions have PCs outside the game. This is strong evidence of a V62 hook /
+translation regression, not proof of a new database error. Post-rollback Town
+and co-op still require a live runtime check; rollback installation alone is
+not a demonstrated cure for every previous crash.
+
+Older GL-thread recreation null/+8 libhoudini crashes remain a separate known
+limitation. Growthbeat HTTP worker exceptions are also logged at startup while
+some processes continue rendering; do not conflate them with these native faults.
+
+## Confirmed progress before V62
+
+- Original 2.4.0 APK reconstructed and verified: 772,584,084 bytes; SHA-256
+  604fd7eef72410fe6d33d891571c19c93d3accb6e43e52645895948b03e743d8.
+  It is a reference. The tested derivative remains build555/version 3.0.2.
+- User confirmed mutual correct Town avatars and Town Number switching on V42.
+  Later diagnostic/lifecycle regressions mean this does not certify every newer
+  build as stable.
+- Scout opens after the rejected broad Shop hook was rolled back. Native Shop
+  and private free-pack claim were tested; one authorized +5 claim updated the
+  account from 95 to 100. No further credits or Scout draws are needed for co-op.
+- Authenticated quest directory search shows hosted parties. V60 fixed the
+  bridge's unconditional host flag: real room 43463 was created by actor 1 and
+  joined by actor 2 with error 0. Both screens showed the same number and the
+  guest Ready control. Peer avatars were absent. No successful co-op battle,
+  readiness synchronization, drops or rewards have been verified.
+
+## V61 diagnosed the missing players
+
+Room 95636, 19:08 on both clients:
+
+- SDK state 15 and game state 5: both native connections were ready.
+- Actor 1 and actor 2 both had wire uid 1.
+- Authenticated mapped IDs differed: 5555=100000000, 5595=100000001.
+- Only party slot 1 was populated; slots 2 and 3 were empty.
+- Guest selectedSlot was 95636. The adapter passed Party Number as the original
+  join callback's slot preference, rather than a valid/automatic slot choice.
+
+The existing static connection-ID patch is Town-only. Do not rewrite the shared
+GameApi account ID or character ownership to solve this. Native account ID 1 is
+still needed by local owned objects. Co-op needs explicit wire/local identity
+boundaries and valid slot assignment.
+
+V62 attempted outgoing uid/u1..u6 translation, local-actor roster aliasing,
+automatic slot preference 0, and incoming slot-read aliasing. The shared getData
+hook makes that candidate unusable. Neither distinct co-op wire IDs nor second
+slot / correct peer profiles were verified live in V62.
+
+## Installed / local artifacts
+
+Both 127.0.0.1:5555 and 127.0.0.1:5595 now use the rolled-back V61 ARM split;
+existing V58 bases and account data were retained. Never uninstall or clear data.
+
+Relative to the restoration workspace (parent of work/SAOMD_Online):
+
+- Rollback APK: work/quest-coop-v61/signed/v61-arm64-aligned-debugSigned.apk
+  SHA-256 c6c2e6dace39b42961e9754b21e42056ef4be22c0dd283d434151966f06e1f03.
+- Rejected V62 APK: work/quest-coop-v62/signed/v62-arm64-aligned-debugSigned.apk
+  SHA-256 b9c35491ac1684a346197b4499fad0290aa3bf500a4df2f2e61e24a698b02f9c.
+- Compiled V60/V61 bridge: work/native-party-tick/renderer-v60/libsaomd_party_tick.so
+  SHA-256 a37c442d480d2d5464ae7fafd0396268ee9284205bf4d2c74caed7304a7c2120.
+- Native mapped baseline: work/native-town-id-v34f.so (+ JSON profile).
+  SHA-256 482f1e6b243f4b732b76e3bbfdccabfe73f4d8a3b8e6250eb71d818dc09a0a58.
+- Raw local capture: outputs/SAOMD-v57-live-5555.log and
+  outputs/SAOMD-v61-live-5595.log. Filenames retain earlier versions and contain
+  multiple PIDs. Query actual PID/time; do not infer a build from the filename.
+  Capture streams can stop after ADB reconnect; read current tagged logcat too.
+
+Use Android SDK platform-tools/adb.exe. Do not switch to BlueStacks HD-Adb.
+Large APKs, raw logs, credentials and account snapshots are not uploaded here.
+
+## Validation limits and next work
+
+38 targeted Node checks passed for V62, including mocked interceptor isolation;
+those checks did not model Houdini relocation or actual native hooks. The
+experimental identity tests remain as fixtures and must not be called runtime
+validation. Unicorn confirmed the original host/guest dispatch and automatic
+slot scan (second slot, then third slot), with external services stubbed. The
+native game and V60 compiled bridge were unchanged in V62.
+
+Next: verify the V61 rollback's Town behavior; redesign incoming slot aliasing
+without hooking the tiny shared Object::getData leaf. Validate any native hook or
+compiled wrapper under the actual ARM/Houdini runtime before reconnecting Town.
+Then verify distinct raw co-op IDs, local ownership alias, host slot 2 assignment,
+correct peer profiles on both screens and repeated joins. Only after that test
+Ready/Depart and battle sync. Do not award quest rewards before server-side run
+validation and idempotent result handling exist.
+
+Keep working P4.48.69 originals untouched. Do not redeploy the stale repository's
+whole saomd-api source: last verified live version is v29. Isolated saomd-coop v2
+and saomd-shop v1 were deployed earlier; this checkpoint makes no backend,
+database, wallet, inventory, or account-identity changes. Quest directory leases
+are metadata, not a substitute for Photon membership or battle validation.
+
+See QUEST_COOP_ROLE_CORRECTION_V60.md, QUEST_COOP_IDENTITY_CORRECTION_V62.md,
+QUEST_COOP_DIRECTORY_V58.md and ORIGINAL_ONLINE_RESTORATION_STATUS.md for the
+historical details. No full original-online restoration or all-crashes-fixed
+claim is made.
