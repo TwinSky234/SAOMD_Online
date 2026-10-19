@@ -127,7 +127,7 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
    }
    return;
   }
-  binding.waiting=false;binding.resume();log(joinIntent?'quest-native-join-start-released':'quest-native-create-start-released');
+  binding.waiting=false;binding.resume(decision);log(joinIntent?'quest-native-join-start-released':'quest-native-create-start-released');
  }
  hooks.push(env.Interceptor.attach(B.add(0x15323f0),{onLeave(){frame++;pump();releaseStart();}}));
  function closeHost(){if(hostNumber){write('host.json',{open:false});hostNumber=null;}if(memberNumber){write('member.json',{open:false});memberNumber=null;}}

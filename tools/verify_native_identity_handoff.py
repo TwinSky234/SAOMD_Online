@@ -94,6 +94,31 @@ def verify(raw):
    assert bytes(uc.mem_read(owner,8))==owner_before
    assert bytes(uc.mem_read(row,0x70))==row_before
    passed.append({'numericBoundary':'min' if numeric==100000000 else 'max','order':order})
+ # Execute the complete compiled frame pump with explicit host/guest roles.
+ # A guest must receive setter(0) AND still connect/update; repeated frames
+ # must not reconnect. This catches the old unconditional setter(1) defect.
+ uc,write,call=machine();party=0x50000200;vt=0x50001000
+ targets=[fake+0x400+i*0x10 for i in range(4)];events=[]
+ for target in targets:write(target,bytes.fromhex('c0035fd6'))
+ write(party,struct.pack('<Q',vt));write(vt+31*8,struct.pack('<Q',targets[1]))
+ def frame_call(emu,address,size,context):
+  kind=targets.index(address);events.append((kind,emu.reg_read(UC_ARM64_REG_X0),emu.reg_read(UC_ARM64_REG_X0+1)))
+ uc.hook_add(UC_HOOK_CODE,frame_call,begin=targets[0],end=targets[-1])
+ assert call('st_configure',targets[0],targets[1],targets[2],targets[3],vt)==1
+ assert call('st_request_role',party,2)==0
+ for host in [0,1,0]:
+  call('st_retire',party);events.clear()
+  assert call('st_request_role',party,host)==1
+  call('st_frame',0x1234,0x5678)
+  setters=[event for event in events if event[0]==2]
+  assert len(setters)==1 and setters[0][1:]==(party,host)
+  assert sum(event[0]==3 for event in events)==1
+  assert sum(event[0]==1 for event in events)==1
+  call('st_frame',0x1234,0x5678)
+  assert sum(event[0]==2 for event in events)==1
+  assert sum(event[0]==3 for event in events)==1
+  assert sum(event[0]==1 for event in events)==2
+ passed.append({'compiledFrameRoles':[0,1,0],'guestConnectsAndUpdates':True,'repeatDoesNotReconnect':True})
  # Execute the actual compiled input wrappers, including AArch64's separate
  # float registers, untouched Java references and both JNI return types.
  input_checked=[]

@@ -77,6 +77,7 @@ static connect_fn connect_network;
 static uintptr_t expected_vtable;
 static _Atomic(uintptr_t) owner;
 static _Atomic(int) requested, pumping, configured, enabled;
+static _Atomic(int) start_as_host;
 static unsigned long frame, native_frames, original_seen;
 static unsigned long seen_frame;
 static int busy;
@@ -250,14 +251,17 @@ static int prepare_quest_context(uintptr_t current) {
   }
   return 1;
 }
-EXPORT int st_request(void *candidate) {
+EXPORT int st_request_role(void *candidate,int host) {
+  if(host!=0 && host!=1)return 0;
   if (!party_update || !atomic_load(&configured) || !candidate || ((uintptr_t)candidate&7) ||
       *(uintptr_t *)candidate!=expected_vtable ||
       ((uintptr_t *)expected_vtable)[31]!=(uintptr_t)party_update) return 0;
   if (atomic_load(&owner) && atomic_load(&owner)!=(uintptr_t)candidate) return 0;
   atomic_store(&owner,(uintptr_t)candidate);
-  atomic_store(&requested,1);event("co-op-request-accepted");return 1;
+  atomic_store(&start_as_host,host);
+  atomic_store(&requested,1);event(host?"co-op-host-request-accepted":"co-op-guest-request-accepted");return 1;
 }
+EXPORT int st_request(void *candidate) {return st_request_role(candidate,1);}
 EXPORT void st_retire(void *candidate) {
   for(unsigned i=0;i<4;i++)if(photon_clients[i].owner==(uintptr_t)candidate)
     photon_clients[i].owner=0;
@@ -300,7 +304,11 @@ EXPORT void st_frame(void *env, void *object) {
       if (!prepare_quest_context(current)) {
         atomic_store(&requested,0);event("room-quest-context-rejected");busy=0;return;
       }
-      enable_network((void *)current,1);atomic_store(&enabled,1);event("native-network-enabled");
+      /* +0x321 chooses host versus guest in original c8c7f0/c996f0.
+       * It does not control whether the update loop may run. */
+      int host=atomic_load(&start_as_host);
+      enable_network((void *)current,(unsigned char)host);atomic_store(&enabled,1);
+      event(host?"native-party-role-host":"native-party-role-guest");
       event("before-original-connect");connect_network((void *)current);event("after-original-connect");
     }
     // Existing engine work wins; the bridge never performs a second update.

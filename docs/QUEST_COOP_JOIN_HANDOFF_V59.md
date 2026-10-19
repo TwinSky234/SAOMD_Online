@@ -67,3 +67,12 @@ join callback. No successful V59 join, native metadata completion, peer-profile
 exchange or battle is claimed yet. Do not press Depart during this test. Search
 Number, native party wire-ID compatibility, avatar correctness, reconnect and
 battle/reward integration retain the V58 limitations.
+
+## Subsequent runtime result
+
+V59's handoff barrier passed for room 71856, but original SDK Create still ran
+and returned error 32766. Therefore its barrier alone does not prevent the SDK
+create path; the earlier wording describes intent, not observed success. The
+compiled bridge overwrote the original guest-role flag after the barrier. See
+QUEST_COOP_ROLE_CORRECTION_V60.md for the separately validated correction and
+remaining native crash limitations. Both instances now have V60.

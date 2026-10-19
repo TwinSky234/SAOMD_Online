@@ -16,6 +16,7 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
   const configureLifecycle=fn('st_configure_renderer_lifecycle','int',['pointer','pointer','pointer']);
   const configureInput=fn('st_configure_renderer_input','int',Array(8).fill('pointer'));
   const request=fn('st_request','int',['pointer']);
+  const requestRole=fn('st_request_role','int',['pointer','int']);
   const retire=fn('st_retire','void',['pointer']);
   const observe=fn('st_note_original_update','void',['pointer']);
   const configureRegion=fn('st_configure_photon_region','int',['pointer','pointer','pointer']);
@@ -73,7 +74,7 @@ function installNativePartyFrame(game,env=globalThis,passthrough=false,report=()
     // GL thread's initialization. Detach only after the original init returns.
     if(attempted)handle.detach();
   }});
-  return {request,retire,observe,configureRegion,track,module:mod,original,
+  return {request,requestRole,retire,observe,configureRegion,track,module:mod,original,
     traceStackFailure(slot,base){
       const range=env.Process.findRangeByAddress(slot);
       if(!range || !range.protection.includes('r'))throw Error('Stack failure import is unreadable');

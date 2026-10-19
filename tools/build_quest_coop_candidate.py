@@ -7,7 +7,7 @@ PINS={'5555':'9d0fcb7f4d2259a0cb90409796d65e2eebced485212939552f993c4acbf2b75f',
       '5595':'749f7f8bcee699c991c26edd0c3c520dff5e9308540ea71af0808bb49efa8a68'}
 SPLIT='61f50f51d476d6d5ce9ad38c6418b4fd31dd8b36c1e91c72536ae55830121429'
 def main():
- p=argparse.ArgumentParser();p.add_argument('--inputs',type=Path,required=True);p.add_argument('--split',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--version',choices=['v58','v59'],default='v58');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--inputs',type=Path,required=True);p.add_argument('--split',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--bridge',type=Path);p.add_argument('--version',choices=['v58','v59','v60'],default='v58');a=p.parse_args()
  sha=lambda b:hashlib.sha256(b).hexdigest()
  sources={port:a.inputs/(port+'-base.apk')for port in PINS}
  for port,source in sources.items():
@@ -32,9 +32,16 @@ def main():
  if boot.count(old)!=1:raise ValueError('Pinned native adapter source not unique')
  if boot.count(b'globalThis.SAOMDNativeCodec =')!=1:raise ValueError('Original native JSON codec absent')
  boot=boot.replace(old,new,1)
+ if a.version=='v60':
+  if not a.bridge:raise ValueError('V60 requires explicit-role compiled bridge')
+  installer=subprocess.check_output(['git','show','f3134dc:client/native_party_tick/install.js'],cwd=ROOT)
+  if boot.count(installer)!=1:raise ValueError('Pinned renderer installer not unique')
+  boot=boot.replace(installer,(ROOT/'client/native_party_tick/install.js').read_bytes(),1)
  script=(ROOT/'client/quest_coop_directory.js').read_bytes()
  trailer=b'\n;(function(){\n'+script+b'\nconst fn=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_QUEST_COOP");const report=(event,data={})=>fn(4,tag,Memory.allocUtf8String(JSON.stringify({event,...data})));try{globalThis.SAOMDQuestCoopDirectory=installQuestCoopDirectory(Process.getModuleByName("libcocos2dcpp.so"),globalThis,report);}catch(e){report("quest-directory-rejected",{reason:String(e.message)});}\n})();\n'
- result['split']=repack(a.split,a.output/(a.version+'-arm64-unsigned.apk'),{bootname:boot+trailer})
- report={'sha256':result,'sourceBases':PINS,'sourceSplit':SPLIT,'originalDex1And2Preserved':True,'nativeAndRendererUnchanged':True,'accountDataChanged':False,'identityDexSha256':sha(identity),'workerDexSha256':sha(worker)}
+ replacements={bootname:boot+trailer}
+ if a.bridge:replacements['lib/arm64-v8a/libsaomd_party_tick.so']=a.bridge.read_bytes()
+ result['split']=repack(a.split,a.output/(a.version+'-arm64-unsigned.apk'),replacements)
+ report={'sha256':result,'sourceBases':PINS,'sourceSplit':SPLIT,'originalDex1And2Preserved':True,'nativeGameUnchanged':True,'rendererBridgeChanged':bool(a.bridge),'accountDataChanged':False,'identityDexSha256':sha(identity),'workerDexSha256':sha(worker)}
  (a.output/'build.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

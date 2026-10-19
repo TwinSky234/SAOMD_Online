@@ -1,5 +1,13 @@
 # Original online restoration — Town and free Shop confirmed; quest joining in progress
 
+V60 update: both clients now have the explicit host/guest bridge correction.
+The previous V59 guest still invoked Create because the bridge overwrote the
+original guest flag. Compiled frame and original-dispatch execution tests pass;
+both clients passed startup. Same-room join, peer identities and crash stability
+remain pending runtime verification. See [V60 evidence](QUEST_COOP_ROLE_CORRECTION_V60.md).
+
+The following V59/V58 entries describe earlier checkpoints:
+
 V59 update: the user confirmed live search-list display, but V58 created a new
 room when joining. 5555 now has the guarded metadata/handoff correction; 5595
 retains its V58 host room. Real same-room joining remains pending verification.
