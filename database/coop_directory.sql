@@ -5,6 +5,7 @@ create table saomd.coop_rooms (
  session_id uuid not null,
  quest_id bigint not null references saomd.quests(id),
  difficulty smallint not null check (difficulty between 1 and 255),
+ native_difficulty smallint not null check (native_difficulty between 1 and 255),
  phase text not null default 'open' check (phase in ('open','closed')),
  expires_at timestamptz not null,
  updated_at timestamptz not null default now()

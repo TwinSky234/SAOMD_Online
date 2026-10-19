@@ -711,7 +711,9 @@ function installP44869PrivatePhoton(config,env=globalThis){
       }}
     });
     hook('sdkDtor',{
-      onEnter(args){const row=clients.get(args[0].toString());if(row){row.ready=false;if(tick)tick.retire(row.owner);}clients.delete(args[0].toString());}
+      onEnter(args){const row=clients.get(args[0].toString());if(row){
+        if(row.kind==='party' && env.SAOMDQuestCoopDirectory)env.SAOMDQuestCoopDirectory.partyRetire(row.owner);
+        row.ready=false;if(tick)tick.retire(row.owner);}clients.delete(args[0].toString());}
     });
     hook('setPlayerProperties',{
       onEnter(args){
@@ -786,6 +788,8 @@ function installP44869PrivatePhoton(config,env=globalThis){
       onEnter(args){this.row=clients.get(args[0].toString());},
       onLeave(){
         if(!this.row || !this.row.ready)return;
+        if(this.row.kind==='party' && env.SAOMDQuestCoopDirectory)
+          env.SAOMDQuestCoopDirectory.partyTick(this.row.owner);
         // getState is exactly LDR w0,[x0,#0x1b0]; RET in the pinned image.
         // Region selection executes through C on the renderer thread, outside
         // this Frida callback. Avoid translated native reentry on reconnect.

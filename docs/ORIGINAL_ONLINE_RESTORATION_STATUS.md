@@ -1,5 +1,9 @@
 # Original online restoration — Town and free Shop confirmed; quest joining in progress
 
+V58 update: both clients now have the isolated quest directory candidate. The
+authenticated app-to-directory search passed; native party-list/join and battle
+tests remain pending. See [V58 scope and evidence](QUEST_COOP_DIRECTORY_V58.md).
+
 19 October update: the user confirmed the account balance updated to 100 after
 the free Shop test. The isolated `saomd-shop` v1 is deployed; `saomd-api` v29 is
 preserved. 5595 now has V57 quest-entry diagnostics over V56 ARM payload, with

@@ -14,9 +14,10 @@ export async function freeQuest(sql,questId,difficulty){
  return validateFreeQuest(rows[0],rows[0].levels,rows[0].conditions,difficulty);
 }
 async function view(sql,number){
- const rows=await sql`select r.*,i.native_user_id,
+ const rows=await sql`select r.*,i.native_user_id,p.display_name,
   1+(select count(*)::int from saomd.coop_members m where m.room_number=r.room_number and m.expires_at>now()) as members
   from saomd.coop_rooms r join saomd.multiplayer_identities i on i.player_id=r.host_player_id
+  join saomd.players p on p.id=r.host_player_id
   where r.room_number=${number}`;
  if(rows.length!==1)throw Error('Party unavailable');
  return publicParty(rows[0]);
@@ -24,9 +25,10 @@ async function view(sql,number){
 export async function directoryAction(sql,playerId,request){
  const {action,room_number:number,session_id:session}=request;
  if(action==='search'){
-  const rows=await sql`select r.*,i.native_user_id,
+  const rows=await sql`select r.*,i.native_user_id,p.display_name,
    1+(select count(*)::int from saomd.coop_members m where m.room_number=r.room_number and m.expires_at>now()) as members
    from saomd.coop_rooms r join saomd.multiplayer_identities i on i.player_id=r.host_player_id
+   join saomd.players p on p.id=r.host_player_id
    where r.phase='open' and r.expires_at>now() and r.host_player_id<>${playerId}
    and (${request.quest_id}::bigint=0 or r.quest_id=${request.quest_id})
    order by r.updated_at desc limit 32`;
@@ -41,12 +43,12 @@ export async function directoryAction(sql,playerId,request){
   if(action==='publish'){
    const same=room&&room.host_player_id===playerId&&room.session_id===session;
    if(room&&new Date(room.expires_at).getTime()>now&&!same)throw Error('Party number already active');
-   if(same&&(room.quest_id!==request.quest_id||room.difficulty!==request.difficulty))throw Error('Party quest changed');
+   if(same&&(room.phase!=='open'||room.quest_id!==request.quest_id||room.difficulty!==request.difficulty||room.native_difficulty!==request.native_difficulty))throw Error('Party quest changed');
    if(room&&!same){await tx`delete from saomd.coop_members where room_number=${number}`;}
-   await tx`insert into saomd.coop_rooms(room_number,host_player_id,session_id,quest_id,difficulty,phase,expires_at)
-    values(${number},${playerId},${session},${request.quest_id},${request.difficulty},'open',now()+${ROOM_LEASE_SECONDS}*interval '1 second')
+   await tx`insert into saomd.coop_rooms(room_number,host_player_id,session_id,quest_id,difficulty,native_difficulty,phase,expires_at)
+    values(${number},${playerId},${session},${request.quest_id},${request.difficulty},${request.native_difficulty},'open',now()+${ROOM_LEASE_SECONDS}*interval '1 second')
     on conflict(room_number) do update set host_player_id=excluded.host_player_id,session_id=excluded.session_id,
-     quest_id=excluded.quest_id,difficulty=excluded.difficulty,phase='open',expires_at=excluded.expires_at,updated_at=now()`;
+     quest_id=excluded.quest_id,difficulty=excluded.difficulty,native_difficulty=excluded.native_difficulty,phase='open',expires_at=excluded.expires_at,updated_at=now()`;
    return {party:await view(tx,number),reservation:false};
   }
   if(!room||room.phase!=='open'||new Date(room.expires_at).getTime()<=now)throw Error('Party unavailable');

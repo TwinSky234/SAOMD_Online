@@ -9,7 +9,7 @@ export function parseCoopRequest(value){
  requireValue(value&&typeof value==='object'&&!Array.isArray(value),'Object required');
  requireValue(value.protocol===1&&value.client_build===555,'Unsupported client');
  const common=['protocol','client_build','action','session_id'];
- const fields={publish:['room_number','quest_id','difficulty'],search:['quest_id'],
+ const fields={publish:['room_number','quest_id','difficulty','native_difficulty'],search:['quest_id'],
   join:['room_number'],heartbeat:['room_number'],leave:['room_number'],close:['room_number']};
  requireValue(Object.hasOwn(fields,value.action),'Unknown action');
  const expected=[...common,...fields[value.action]];
@@ -19,6 +19,7 @@ export function parseCoopRequest(value){
  if(value.action==='publish'){
   requireValue(integer(value.quest_id,1,2147483647),'Invalid quest');
   requireValue(integer(value.difficulty,1,255),'Invalid difficulty');
+  requireValue(integer(value.native_difficulty,1,255),'Invalid native difficulty');
  }
  if(value.action==='search')requireValue(integer(value.quest_id,0,2147483647),'Invalid quest filter');
  return Object.freeze({...value});
@@ -35,12 +36,22 @@ export function publicParty(row,now=Date.now()){
  requireValue(typeof row.room_number==='string'&&/^[0-9]{5}$/.test(row.room_number),'Invalid advertised number');
  requireValue(integer(row.native_user_id,100000000,2147483647),'Mapped host identity missing');
  requireValue(integer(row.quest_id,1,2147483647)&&integer(row.difficulty,1,255),'Invalid advertised quest');
+ requireValue(integer(row.native_difficulty,1,255),'Invalid native difficulty');
  requireValue(integer(row.members,1,3),'Invalid player count');
  return Object.freeze({room_number:row.room_number,room_key:row.room_number,
   party_id:Number(row.room_number),host_user_id:String(row.native_user_id),
   quest_id:row.quest_id,difficulty:row.difficulty,members:row.members,max_players:3,
+  native_difficulty:row.native_difficulty,
+  host_name:typeof row.display_name==='string'?row.display_name.slice(0,64):'Player',
   namespace:NAMESPACE,region:'asia',expires_at:row.expires_at,
   battle_validated:false,rewards_enabled:false});
+}
+export function nativePartyModel(party){
+ requireValue(integer(party.native_difficulty,1,255),'Native difficulty missing');
+ return {id:party.party_id,user_id:Number(party.host_user_id),room_name:party.host_name,
+  room_key:party.room_key,status:1,quest_key:party.quest_id,quest_level:party.native_difficulty,
+  assets_version:'',user_slot1:Number(party.host_user_id),user_slot2:0,user_slot3:0,
+  user_slot1_lock:1,user_slot2_lock:0,user_slot3_lock:0,comment:''};
 }
 export function canReserve(room,members,playerId,sessionId,now){
  requireValue(room.phase==='open'&&new Date(room.expires_at).getTime()>now,'Party unavailable');

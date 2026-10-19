@@ -1,6 +1,6 @@
 // Isolated development directory. Does not replace saomd-api or saomd-multiplayer.
 import postgres from 'postgres';
-import {parseCoopRequest} from './contract.mjs';
+import {parseCoopRequest,nativePartyModel} from './contract.mjs';
 import {directoryAction} from './repository.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,
  types:{bigint:{to:20,from:[20],serialize:String,parse:(value:string)=>{const n=Number(value);if(!Number.isSafeInteger(n))throw Error('Integer overflow');return n;}}}});
@@ -24,8 +24,10 @@ Deno.serve(async(req:Request)=>{
    where p.token_sha256=${hash} and p.player_code is not null`;
   if(accounts.length!==1)return json({error:'Mapped registered account required'},401);
   let request;try{request=parseCoopRequest(await body(req));}catch{return json({error:'Invalid directory request'},422);}
-  try{return json({version:1,build:555,scope:'development-quest-party-directory',
-   battle_validated:false,rewards_enabled:false,...await directoryAction(sql,accounts[0].id,request)});}
+  try{const result=await directoryAction(sql,accounts[0].id,request);
+   return json({version:1,build:555,scope:'development-quest-party-directory',
+    battle_validated:false,rewards_enabled:false,...result,
+    ...(result.parties?{native_parties:result.parties.map(nativePartyModel)}:{})});}
   catch{return json({error:'Party unavailable or entry not supported'},409);}
  }catch{return json({error:'Service unavailable'},503);}
 });
