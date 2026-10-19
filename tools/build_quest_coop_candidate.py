@@ -7,7 +7,7 @@ PINS={'5555':'9d0fcb7f4d2259a0cb90409796d65e2eebced485212939552f993c4acbf2b75f',
       '5595':'749f7f8bcee699c991c26edd0c3c520dff5e9308540ea71af0808bb49efa8a68'}
 SPLIT='61f50f51d476d6d5ce9ad38c6418b4fd31dd8b36c1e91c72536ae55830121429'
 def main():
- p=argparse.ArgumentParser();p.add_argument('--inputs',type=Path,required=True);p.add_argument('--split',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--bridge',type=Path);p.add_argument('--version',choices=['v58','v59','v60'],default='v58');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--inputs',type=Path,required=True);p.add_argument('--split',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--bridge',type=Path);p.add_argument('--version',choices=['v58','v59','v60','v61'],default='v58');a=p.parse_args()
  sha=lambda b:hashlib.sha256(b).hexdigest()
  sources={port:a.inputs/(port+'-base.apk')for port in PINS}
  for port,source in sources.items():
@@ -32,7 +32,7 @@ def main():
  if boot.count(old)!=1:raise ValueError('Pinned native adapter source not unique')
  if boot.count(b'globalThis.SAOMDNativeCodec =')!=1:raise ValueError('Original native JSON codec absent')
  boot=boot.replace(old,new,1)
- if a.version=='v60':
+ if a.version in ['v60','v61']:
   if not a.bridge:raise ValueError('V60 requires explicit-role compiled bridge')
   installer=subprocess.check_output(['git','show','f3134dc:client/native_party_tick/install.js'],cwd=ROOT)
   if boot.count(installer)!=1:raise ValueError('Pinned renderer installer not unique')

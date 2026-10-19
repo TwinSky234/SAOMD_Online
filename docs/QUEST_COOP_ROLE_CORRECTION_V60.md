@@ -65,3 +65,28 @@ Do not Depart yet. Party-specific numeric wire identities/profile compatibility,
 metadata-fetch completion, repeated retry stability, battle sync and rewards
 remain unverified. Search Number remains unimplemented. Directory reservation
 or matching number text alone does not establish a working native co-op session.
+
+## V60 live result and V61 roster diagnostic
+
+At 18:51:48, 5595 created room 43463 as actor 1/error 0. At 18:51:57,
+5555 entered joinReturn as actor 2/error 0 and SDK state 15. The user screenshot
+confirms the same party number, host Depart and guest Ready controls, but neither
+screen displays the peer. The host/guest operation fix is therefore verified for
+this attempt; full co-op roster/profile rendering is not. No new native crash is
+recorded during this particular successful join.
+
+V61 adds only bounded public roster/slot diagnostics to the directory adapter,
+not an avatar fix. It records game/SDK state, actor and public numeric identities,
+three native party slots, selected local slot, and no tokens or property values.
+The V60 compiled bridge and native game are unchanged. Both clients received the
+V61 ARM split with app data preserved and passed frame 300 (5555 PID 24094,
+5595 PID 18308). A repeated create/join is requested to read the actual roster.
+
+V61 signed split SHA-256:
+c6c2e6dace39b42961e9754b21e42056ef4be22c0dd283d434151966f06e1f03
+
+Original 2.4.0 NetworkLogic RTTI/vtable was also inspected. Its direct join return
+posts the result without changing game state itself, just as build555 does.
+Build555's join event handler c8b630 updates the roster and then sets game state
+5. Therefore a missing state transition must not be inferred from joinReturn's
+body alone. The runtime diagnostic is needed before making that change.

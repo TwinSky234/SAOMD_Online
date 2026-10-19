@@ -1,10 +1,11 @@
 # Original online restoration — Town and free Shop confirmed; quest joining in progress
 
-V60 update: both clients now have the explicit host/guest bridge correction.
-The previous V59 guest still invoked Create because the bridge overwrote the
-original guest flag. Compiled frame and original-dispatch execution tests pass;
-both clients passed startup. Same-room join, peer identities and crash stability
-remain pending runtime verification. See [V60 evidence](QUEST_COOP_ROLE_CORRECTION_V60.md).
+V60 live result: 5595 created room 43463 as actor 1, and 5555 joined as actor 2
+with error 0. The user's screenshot confirms matching numbers and guest Ready
+controls, but both peer avatars are missing. V61 is installed on both clients
+with bounded roster diagnostics; both passed startup. Player identity, slots,
+profile loading and repeated crash stability remain under investigation. See
+[V60/V61 evidence](QUEST_COOP_ROLE_CORRECTION_V60.md).
 
 The following V59/V58 entries describe earlier checkpoints:
 

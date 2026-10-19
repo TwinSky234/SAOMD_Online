@@ -43,7 +43,7 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
  const selectedQuest=nf(0xb2c9d0,'uint',['pointer']);
  const getApi=nf(0xdce210,'pointer',[]),lookupLevel=nf(0xdd3c48,'pointer',['pointer','uint','uchar']);
  let sequence=0,pending=null,codec=null,lastPoll=0,lastHost=0,hostNumber=null,memberNumber=null,joinedNumber=null,logs=0;
- let binding=null,joinIntent=null,fetchParty=null,frame=0;
+ let binding=null,joinIntent=null,fetchParty=null,frame=0,rosterKey=null,lastRoster=0;
  const log=(event,data={})=>{if(logs++<150)report(event,data);};
  function alloc(n){const p=M.alloc(n);p.writeByteArray(new Uint8Array(n));return p;}
  function scalar(n){const p=alloc(8);p.writeU32(n);return p;}
@@ -131,8 +131,22 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
  }
  hooks.push(env.Interceptor.attach(B.add(0x15323f0),{onLeave(){frame++;pump();releaseStart();}}));
  function closeHost(){if(hostNumber){write('host.json',{open:false});hostNumber=null;}if(memberNumber){write('member.json',{open:false});memberNumber=null;}}
+ function rosterDiagnostic(owner){
+  if(Date.now()-lastRoster<500)return;lastRoster=Date.now();
+  function need(p,n){const r=env.Process.findRangeByAddress(p);if(p.isNull()||!r||!r.protection.includes('r')||p.compare(r.base)<0||p.add(n).compare(r.base.add(r.size))>0)throw Error('Roster outside readable memory');return p;}
+  const api=getApi(),local=need(api.add(0x80),8).readU64().toString();
+  const begin=owner.add(0x2d0).readPointer(),end=owner.add(0x2d8).readPointer(),bytes=end.sub(begin).toInt32();
+  if(bytes<0||bytes>16*8||bytes%16)throw Error('Party roster bounds');
+  const actors=[];if(bytes)need(begin,bytes);
+  for(let i=0;i<bytes;i+=16)actors.push({uid:begin.add(i).readU64().toString(),actor:begin.add(i+8).readU32()});
+  const slots=[];for(let i=1;i<=3;i++){const p=owner.add(0x3a0+i*24);slots.push({slot:i,uid:p.readU64().toString(),previous:p.add(8).readU64().toString(),locked:p.add(16).readU8(),ready:p.add(17).readU8()});}
+  let mapped=null;try{mapped=env.SAOMDMultiplayerIdentityProbe.mapping().native_user_id;}catch(_){}
+  const data={number:number(owner.add(0x2a0)),sdkState:owner.add(8+0x1b0).readU32(),gameState:owner.add(0x298).readU8(),host:owner.add(0x321).readU8(),localActor:owner.add(0x318).readU32(),localGameId:local,mappedId:mapped,selectedSlot:owner.add(0x380).readU32(),actors,slots};
+  const key=JSON.stringify(data);if(key!==rosterKey){rosterKey=key;log('quest-public-roster-diagnostic',data);}
+ }
  function partyTick(owner){
   try{if(!owner.readPointer().equals(B.add(0x2278718)))return;
+   rosterDiagnostic(owner);
    if(owner.add(0x298).readU8()!==5){closeHost();return;}
    if(Date.now()-lastHost<3000)return;lastHost=Date.now();
    if(owner.add(0x322).readU8()===0){const n=number(owner.add(0x2a0));if(n&&n===joinedNumber&&write('member.json',{open:true,room_number:n}))memberNumber=n;return;}
@@ -146,6 +160,6 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
   }catch(_){log('quest-host-context-unavailable');}
  }
  function deferPartyStart(owner,pause,resume){pause();binding={owner,pause,resume,waiting:true,after:frame};log('quest-native-start-deferred');}
- log('quest-directory-adapter-ready');return {partyTick,partyRetire(owner){closeHost();if(binding&&binding.owner.equals(owner)){binding=null;joinIntent=null;}},deferPartyStart,keep,hooks};
+ log('quest-directory-adapter-ready');return {partyTick,partyRetire(owner){closeHost();if(binding&&binding.owner.equals(owner)){binding=null;joinIntent=null;rosterKey=null;}},deferPartyStart,keep,hooks};
 }
 if(typeof module!=='undefined')module.exports={validateCoopDirectoryResult,installQuestCoopDirectory,coopStartDecision};
