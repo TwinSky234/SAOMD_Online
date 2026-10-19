@@ -1,4 +1,13 @@
-# Original online restoration — V42 Town confirmed; promotion and Shop work in progress
+# Original online restoration — Town and free Shop confirmed; quest joining in progress
+
+19 October update: the user confirmed the account balance updated to 100 after
+the free Shop test. The isolated `saomd-shop` v1 is deployed; `saomd-api` v29 is
+preserved. 5595 now has V57 quest-entry diagnostics over V56 ARM payload, with
+the existing V55 base and app data preserved. 5555 stays V42. Quest search and
+join currently reach empty offline driver handlers. No quest joining or battle
+success is claimed. See [current checkpoint](FREE_SHOP_AND_QUEST_JOIN_STATUS.md).
+
+The following is the earlier promotion/Shop rollback checkpoint:
 
 18 October 2026, Singapore time. Branch `restore/p44869-original-multiplayer`.
 The user confirmed both V42 clients show the correct peer avatars, remain open,
