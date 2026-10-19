@@ -197,6 +197,6 @@ public final class SaomdMultiplayerIdentity implements Runnable {
             }finally{connection.disconnect();}
         }catch(UnsatisfiedLinkError ignored){Log.w("SAOMD_MP_IDENTITY","native-identity-callback-unavailable; native-save-retained");}
         catch(Exception ignored){Log.w("SAOMD_MP_IDENTITY","mapping-unavailable; native-save-retained");}
-        finally{BUSY.set(false);startTownPreviewAsync();}
+        finally{BUSY.set(false);startTownPreviewAsync();try{Class.forName("org.cocos2dx.lib.SaomdFreeShop").getMethod("start",Context.class).invoke(null,app);}catch(Exception ignored){Log.w("SAOMD_MP_IDENTITY","free-shop-worker-unavailable");}}
     }
 }

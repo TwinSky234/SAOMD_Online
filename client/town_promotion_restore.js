@@ -95,7 +95,7 @@ function installTownPromotionRestore(game,env=globalThis,report=()=>{},readCache
     const entries=[[0xfdaf18,'shop-native-button'],[0xcfcbb4,'shop-native-layer'],[0x122f89c,'shop-native-ui']];
     for(const [rva] of entries)if(game.base.add(rva).readU32()!==0xa9be4ff4)throw Error('Shop observation prefix mismatch');
     for(const [rva,name] of entries)hooks.push(env.Interceptor.attach(game.base.add(rva),{
-      onEnter(){log(name+'-enter');},onLeave(){log(name+'-leave');}
+      onEnter(args){log(name+'-enter');if(name==='shop-native-ui'&&env.SAOMDFreeShopAdapter){try{env.SAOMDFreeShopAdapter.onShopExit(args[0]);}catch(_){log('free-shop-exit-unavailable');}}},onLeave(){log(name+'-leave');}
     }));
   }
   log('town-promotion-adapter-ready');return {hooks};
