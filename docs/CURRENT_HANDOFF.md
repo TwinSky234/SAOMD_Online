@@ -1,6 +1,6 @@
 # Current restoration handoff â€” 19 October 2026
 
-**Latest (20 October): V67 is installed on both clients and passed frame 300. V66 verified correct native leaders/backups in the same room; V67 preserves the original callback flag that enables backup display. Five original ARM64 flag/lookup cases pass; live portrait verification is pending. See [peer-profile evidence](QUEST_COOP_PEER_PROFILE_V65.md). Names, equipment, assists, recreated-render-thread stability, original Ready/Depart and shared battles remain incomplete or unverified. Original quest/player-count rules remain required.**
+**Latest (20 October): V72 is installed on 5595 and has passed startup; Town verification is pending. 5555 remains on V70. Depart acknowledgement is disabled. V69 reached loading, then crashed; subsequent Town crashes read missing formation 0. V70 was blocked by scene readiness; V71 rejected fallback 100 because saved formations are 1–5. V72 validates existing owned formation 1 before repairing the in-process selection. Shared battles remain unfinished. See [recovery evidence and limits](TOWN_FORMATION_RECOVERY_V70.md).**
 
 ## Historical V64 checkpoint
 

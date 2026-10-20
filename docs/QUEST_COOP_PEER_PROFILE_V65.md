@@ -75,8 +75,9 @@ and absent slot 4 returns null. This is not a live rendering/battle test.
 V67 is installed on both clients with bases/data preserved. Both reached frame
 300 (5555 PID 4533, 5595 PID 4508). Signed split SHA-256:
 `b1ffbb35133f079cb948ec81772cf0347e42db24f012e0ac6a506d726879e48d`.
-Live backup portrait verification is pending; Ready/Depart and shared battle
-remain unverified. Current diagnostic files are `outputs/SAOMD-v67-live-*.log`
+The user confirmed correct remote backup portraits and levels. Room 93095
+verified native flag=1 on both clients. Guest Ready propagated to the host;
+Depart then remained on the party screen. See QUEST_COOP_DEPARTURE_V69.md. Current diagnostic files are `outputs/SAOMD-v67-live-*.log`
 outside Git. No backend/account/reset/reward change is part of V67.
 
 ## Live V65 result and V66 diagnostics

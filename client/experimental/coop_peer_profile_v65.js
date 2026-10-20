@@ -20,13 +20,24 @@ function coopOnlineProfile(team){
  return {info:{id:Number(team.uid)},character:character(team.characters[0]),equipment:[],
   sub_character:team.characters.slice(1).flatMap((c,i)=>c?[{slot_id:i+2,character:character(c),equipment:[]}]:[])};
 }
+function chooseTownFormationRecovery(localId,currentId,formations,characters){
+ if(localId!=='1'||!Array.isArray(formations)||!Array.isArray(characters))return null;
+ for(const id of [...new Set([currentId,1])]){
+  if(!Number.isInteger(id)||id<1||id>4096)continue;
+  const matches=formations.filter(f=>f.id===id&&f.owner===localId);
+  if(matches.length!==1)continue;
+  const leader=matches[0].leader;
+  if(Number.isInteger(leader)&&leader>0&&characters.filter(c=>c.id===leader&&c.owner===localId).length===1)return id;
+ }
+ return null;
+}
 function installCoopPeerProfiles(game,env,coop,report=()=>{}){
  if(game.name!=='libcocos2dcpp.so'||game.size!==40330504||env.Process.arch!=='arm64')throw Error('Unverified co-op profile image');
  const B=game.base;
  // These functions are called, never intercepted. In particular Object::getData
  // remains untouched. The large offline driver is the sole new interceptor.
  const pins=[[0x12c0514,0xa9ba6ffc],[0x134973c,0xa9ba6ffc],[0x1596498,0xf9406ab4],
-  [0x15a44ec,0x9100a000],[0x16ec128,0xaa0003e1]];
+  [0x15a44ec,0x9100a000],[0x16ec128,0xaa0003e1],[0xe835a8,0xa9bd57f6]];
  for(const [r,w]of pins)if(B.add(r).readU32()!==w)throw Error('Co-op profile native guard '+r.toString(16));
  const nf=(r,t,a)=>new env.NativeFunction(B.add(r),t,a),M=env.Memory,keep=[];
  const readMaster=nf(0xb2c9d0,'uint',['pointer']),readLevel=nf(0xb2d224,'int',['pointer']);
@@ -160,7 +171,35 @@ function installCoopPeerProfiles(game,env,coop,report=()=>{}){
  return {publish,peer,requested,lookupPeer,inspectProfile,inspectCharacter,replacement,keep,enable(){
   if(enabled)throw Error('Co-op peer profile adapter already enabled');
   env.Interceptor.replace(B.add(0x12c0514),replacement);enabled=true;
+  // Original Town actor creation dereferences the selected formation at
+  // e835e8 without a null check. Recover only a missing selection from an
+  // existing owned current/first saved formation; never create inventory or save.
+  keep.push(env.Interceptor.attach(B.add(0xe835a8),{onEnter(){
+   try{
+    // Town's first actor is constructed before the scene-ready identity gate.
+    // This local ownership repair performs no network operation and must not
+    // depend on a readiness flag that requires this very constructor to finish.
+    const a=api(),local=a.add(0x80).readU64().toString();if(local!=='1')return;
+    const user=a.add(0x60).readPointer();if(!readable(user,0x94))return;
+    const wanted=user.add(0x90).readU32();if(!formation(a,wanted).isNull())return;
+    const formations=[],characters=[];
+    for(const offset of [0xf8,0x110,0xe0]){
+     const first=a.add(offset).readPointer(),end=a.add(offset+8).readPointer(),bytes=end.sub(first).toInt32();
+     if(bytes<0||bytes>4096*8||bytes%8||bytes&&!readable(first,bytes))throw Error('Town recovery vector bounds');
+     for(let i=0;i<bytes;i+=8){const p=first.add(i).readPointer();if(!readable(p,offset===0xe0?0x70:0x28))continue;
+      if(offset===0xe0)characters.push({id:p.add(0x10).readU32(),owner:p.add(0x68).readU64().toString()});
+      else formations.push({id:p.readU32(),owner:p.add(8).readU64().toString(),leader:p.add(0x10).readU32()});
+     }
+    }
+    const current=selectedFormation(context()),replacementId=chooseTownFormationRecovery(local,current,formations,characters);
+    report('town-missing-formation-selection',{requested:wanted,current,available:formations.map(f=>f.id),recovered:replacementId});
+    if(replacementId===null)return;
+    const f=formation(a,replacementId);if(!readable(f,0x28)||f.readU32()!==replacementId||f.add(8).readU64().toString()!==local)return;
+    user.add(0x90).writeU32(replacementId);
+    report('town-owned-formation-selection-recovered',{from:wanted,to:replacementId,backendWritten:false,nativeSaveApiInvoked:false});
+   }catch(error){report('town-formation-recovery-rejected',{reason:String(error.message).slice(0,100)});}
+  }}));
   report('quest-peer-profile-experiment-enabled',{nativeParser:'0x134973c',battleVerified:false});
  }};
 }
-if(typeof module!=='undefined')module.exports={validateCoopPeerTeam,coopOnlineProfile,installCoopPeerProfiles};
+if(typeof module!=='undefined')module.exports={validateCoopPeerTeam,coopOnlineProfile,installCoopPeerProfiles,chooseTownFormationRecovery};
