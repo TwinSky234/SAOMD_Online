@@ -310,6 +310,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
       }
       hook('otherUserLookup',{
         onEnter(args){
+          this.coopPeer=env.SAOMDCoopPeerProfiles?.lookupPeer(args[1]);
           this.peer=false;
           if(config.restoreTownPeerProfiles!==true && ![0xb99b08,0xb99d24,0xb9a390,0xe8451c,0xca4c54,0xca718c].some(r=>this.returnAddress.equals(m.base.add(r))))return;
           const row=Array.from(clients.values()).find(r=>r.kind==='town' && r.identity && validOwner(r));
@@ -320,6 +321,7 @@ function installP44869PrivatePhoton(config,env=globalThis){
           this.uidDecimal=args[1].toUInt32().toString();
         },
         onLeave(value){
+          if(this.coopPeer)env.SAOMDCoopPeerProfiles?.inspectProfile(this.coopPeer,value);
           if(!this.peer || value.isNull() || !pointerInfo(value,0x60).readable)return;
           if(config.restoreTownPeerProfiles===true && isRoomPeer(this.uidDecimal)){
             const expected=readyPeer(this.uidDecimal),character=value.add(8).readPointer(),user=value.readPointer();
@@ -343,8 +345,9 @@ function installP44869PrivatePhoton(config,env=globalThis){
       });
       let characterReports=0;
       hook('profileCharacterLookup',{
-        onEnter(args){this.peer=peerProfiles.has(args[0].toString());this.characterId=args[1].toInt32();},
+        onEnter(args){this.coopProfile=args[0];this.peer=peerProfiles.has(args[0].toString());this.characterId=args[1].toInt32();},
         onLeave(value){
+          env.SAOMDCoopPeerProfiles?.inspectCharacter(this.coopProfile,this.characterId,value);
           if(!this.peer || characterReports>=12)return;characterReports++;
           const data={requestedLocalId:this.characterId,found:!value.isNull()};
           if(pointerInfo(value,0x40).readable){data.returnedLocalId=value.add(0x10).readU32();data.returnedMasterId=readMaster(value.add(0x18));}
@@ -421,7 +424,12 @@ function installP44869PrivatePhoton(config,env=globalThis){
       hook('fetchOtherUsers',{
         onEnter(args){
           const originalTownCall=[0xe83bc4,0xe84580].some(r=>this.returnAddress.equals(m.base.add(r)));
-          if(!originalTownCall)return;
+          if(!originalTownCall){
+            // Co-op receives freshly published room-bound character metadata.
+            // Bypass the offline random-profile cache only for those peers.
+            if(env.SAOMDCoopPeerProfiles?.requested(args[1]))args[3]=env.ptr(0);
+            return;
+          }
           const vector=args[1];if(!pointerInfo(vector,16).readable)return;
           const count=vector.add(8).readPointer().sub(vector.readPointer()).toInt32()/8;
           if(!Number.isInteger(count) || count<0 || count>64)return;
@@ -511,8 +519,10 @@ function installP44869PrivatePhoton(config,env=globalThis){
         onEnter(args){
           const row=clients.get(args[0].add(8).toString());
           this.row=row && row.kind==='town' && validOwner(row)?row:null;
+          this.party=row && row.kind==='party' && validOwner(row)?row:null;
         },
         onLeave(){
+          if(this.party && env.SAOMDQuestCoopDirectory){env.SAOMDQuestCoopDirectory.aliasPartyRoster(this.party.owner);return;}
           if(!this.row || !validOwner(this.row))return;
           try{
             const first=this.row.owner.add(0x2d0).readPointer(),end=this.row.owner.add(0x2d8).readPointer();
@@ -782,12 +792,16 @@ function installP44869PrivatePhoton(config,env=globalThis){
     });
     hook('connect',{
       onEnter(args){
-        const row=clients.get(args[0].toString());if(!row || !row.ready)return;
+        const row=clients.get(args[0].toString());
+        report('private-connect-enter',{tracked:!!row,ready:!!row?.ready,
+          caller:this.returnAddress.sub(m.base).toString()});
+        if(!row || !row.ready)return;
         if(!row.auth){row.auth=alloc(512);authctor(row.auth);}
         // Never forward the game's historical authentication data or tokens.
         args[1]=row.auth;args[2]=row.kind==='town' && row.identity?string(row.identity.native_user_id):nickname;
         args[3]=server;args[4]=env.ptr(0);
         row.regionSelected=false;this.private=true;
+        report('private-connect-route-applied',{network:row.kind,nameServer:true,anonymous:true});
       },
       onLeave(value){if(this.private)report(value.toInt32()?'private-connect-request-accepted':'private-connect-request-rejected');}
     });

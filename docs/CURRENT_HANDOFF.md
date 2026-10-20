@@ -1,14 +1,28 @@
-# Current restoration handoff � 19 October 2026
+# Current restoration handoff â€” 19 October 2026
 
-## Current result
+**Latest (20 October): V67 is installed on both clients and passed frame 300. V66 verified correct native leaders/backups in the same room; V67 preserves the original callback flag that enables backup display. Five original ARM64 flag/lookup cases pass; live portrait verification is pending. See [peer-profile evidence](QUEST_COOP_PEER_PROFILE_V65.md). Names, equipment, assists, recreated-render-thread stability, original Ready/Depart and shared battles remain incomplete or unverified. Original quest/player-count rules remain required.**
 
-**V62 is rejected. Do not install or promote it.** User testing found repeated
-crashes during Town entry on both BlueStacks clients, before quest co-op. Both
-clients were rolled back to the signed V61 ARM split, preserving app data and
-existing bases. The active client source is restored byte-for-byte from commit
-cc928cb for the two affected adapters. The builder is restricted to V61 and the
-verified compiled bridge. The failed V62 implementation remains explicitly named
-under client/experimental/ and in commit 87a3151 for research only.
+## Historical V64 checkpoint
+
+**V64 is installed on 5555 and 5595; co-op avatars are still under test.**
+V63 replaced the rejected shared SDK getter hook with two Party-only native
+reader redirects. Its connection diagnostic subsequently proved the private
+route and a successful room join. The host saw a distinct second actor, but
+never assigned slot 2 because its original GameApi Party model was absent.
+
+V64 restores that model through the original parser before advertising the
+room. Live readback on 5555/room 12863 confirms model present/status 1.
+Both clients passed startup. The later two-client test verified slot 2 assignment; V65 then corrected leader profiles as recorded above.
+40 targeted JS checks, 32 native reader cases and four original admission-gate
+cases passed, with their documented synthetic/runtime limits.
+Read [V64 evidence](QUEST_COOP_HOST_RECORD_V64.md) and
+[V63 native-reader evidence](QUEST_COOP_NATIVE_READER_V63.md).
+
+Recreated-GL-thread null/+8 Houdini crashes still occurred in the V63 follow-up;
+they are not fixed or explained by the Party model correction. V62 remains
+rejected. The V61 rollback remains available. All test updates preserve bases
+and app data. No backend deployment, account reset, wallet grant, Scout draw,
+Ready/Depart or battle test was performed in this work.
 
 Branch: restore/p44869-original-multiplayer. Main is not merged or deployed.
 This handoff supersedes optimistic wording in earlier milestone documents.
@@ -79,7 +93,7 @@ slot / correct peer profiles were verified live in V62.
 
 ## Installed / local artifacts
 
-Both 127.0.0.1:5555 and 127.0.0.1:5595 now use the rolled-back V61 ARM split;
+Historical rollback checkpoint: both clients used the V61 ARM split; current V64 installation is documented above.
 existing V58 bases and account data were retained. Never uninstall or clear data.
 
 Relative to the restoration workspace (parent of work/SAOMD_Online):
@@ -109,9 +123,10 @@ validation. Unicorn confirmed the original host/guest dispatch and automatic
 slot scan (second slot, then third slot), with external services stubbed. The
 native game and V60 compiled bridge were unchanged in V62.
 
-Next: verify the V61 rollback's Town behavior; redesign incoming slot aliasing
-without hooking the tiny shared Object::getData leaf. Validate any native hook or
-compiled wrapper under the actual ARM/Houdini runtime before reconnecting Town.
+Next: verify V64 host admission and slot 2 assignment on both clients. The
+Party-only native reader replaces the rejected shared getter hook. Keep the
+GL-thread recreation fault as a separate unresolved issue.
+
 Then verify distinct raw co-op IDs, local ownership alias, host slot 2 assignment,
 correct peer profiles on both screens and repeated joins. Only after that test
 Ready/Depart and battle sync. Do not award quest rewards before server-side run

@@ -1,9 +1,14 @@
-# Original online restoration — Town and free Shop confirmed; quest joining in progress
+# Original online restoration â€” quest co-op integration remains experimental
 
-**Latest checkpoint: V62 rejected after repeated Town-entry illegal-instruction
-faults at 0x16ec130 on both clients. Both devices and active source are rolled back
-to V61. Read [CURRENT_HANDOFF.md](CURRENT_HANDOFF.md) first.** The following V62
-entry records implementation intent before the failed runtime test.
+**Latest (20 October): V67 is installed on both clients and passed frame 300. V66 verified correct native leaders/backups in the same room; V67 preserves the original callback flag that enables backup display. Five original ARM64 flag/lookup cases pass; live portrait verification is pending. See [peer-profile evidence](QUEST_COOP_PEER_PROFILE_V65.md). Names, equipment, assists, recreated-render-thread stability, original Ready/Depart and shared battles remain incomplete or unverified. Original quest/player-count rules remain required.**
+
+**Historical checkpoint: V64 restores the missing native host Party record through
+the original parser. Live model/status readback passed; both clients are updated.
+Two-client admission and avatars remain under test. Recreated-render-thread
+crashes remain unresolved. Read [CURRENT_HANDOFF.md](CURRENT_HANDOFF.md) and
+[V64 evidence](QUEST_COOP_HOST_RECORD_V64.md). V62 remains rejected.**
+
+The following entries are historical implementation checkpoints:
 
 V62 update: V61 verified both actors were connected but both published game ID
 1, despite different authenticated mappings. The adapter also passed Party

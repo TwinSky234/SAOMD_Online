@@ -1,10 +1,12 @@
 # SAOMD_Online
 
+**Latest (20 October): V67 is installed on both clients and passed frame 300. V66 verified correct native leaders/backups in the same room; V67 preserves the original callback flag that enables backup display. Five original ARM64 flag/lookup cases pass; live portrait verification is pending. See [peer-profile evidence](docs/QUEST_COOP_PEER_PROFILE_V65.md). Names, equipment, assists, recreated-render-thread stability, original Ready/Depart and shared battles remain incomplete or unverified. Original quest/player-count rules remain required.**
+
 Personal-use SAO Memory Defrag data recovery and backend work.
 
-**Current checkpoint � 19 October 2026:** V62 is **rejected** after both BlueStacks clients repeatedly faulted inside the new shared Photon `Object::getData` hook, including during Town entry. Both test clients have been rolled back to V61 with app data preserved. Active client source and the candidate builder now use the V61 baseline; V62 source is retained under `client/experimental/` for investigation.
+**Historical V64 checkpoint â€” 19 October 2026:** V64 is installed on both test clients. Logs proved that the host's original Party record was absent, blocking slot assignment despite distinct connected player IDs. V64 reconstructs that record with the game's original parser; live readback passed. A two-client join/avatar test remains pending. The recreated-render-thread crash remains unresolved; V62 is still rejected.
 
-Town peer display, numbered co-op room creation and a real same-room join have been observed, but quest-party avatars remain missing. V61 diagnostics proved that both actors publish offline ID `1` despite distinct authenticated mappings. No working co-op battle, rewards or complete original-online restoration is claimed. **[Read the latest handoff and exact limitations](docs/CURRENT_HANDOFF.md)** before building or testing. Older milestone documents below are historical checkpoints.
+**[Read the current handoff](docs/CURRENT_HANDOFF.md)** and [V64 evidence](docs/QUEST_COOP_HOST_RECORD_V64.md) before testing. Co-op avatars, battles and complete original-online restoration are not certified. Older milestone documents below are historical checkpoints.
 
 ## What works
 
@@ -76,7 +78,7 @@ See [deployment results](docs/DEPLOYMENT.md) and [Supabase operations](docs/SUPA
 
 Of 154 `.bin` files: 139 now decode (including the seven CCZp containers), 13 lack a matching schema, and two fail their supplied schema. The additional 290 preload records are verified locally; the live database remains at its previous 155,046-record import. See [docs/ASSET_REPORT.md](docs/ASSET_REPORT.md) and the machine-readable [conversion report](docs/conversion-report.json).
 
-Unknown schema fields are omitted from JSON and listed in each report entry. Original `.bin` files are retained. `fNNN` fields retain their original names; no meaning is invented. The supplied converter remains available for JSON→BIN, but schema gaps mean round-tripping arbitrary assets is not guaranteed lossless.
+Unknown schema fields are omitted from JSON and listed in each report entry. Original `.bin` files are retained. `fNNN` fields retain their original names; no meaning is invented. The supplied converter remains available for JSONÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢BIN, but schema gaps mean round-tripping arbitrary assets is not guaranteed lossless.
 
 ## Original app integration
 

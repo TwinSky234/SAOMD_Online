@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "sourceSha256": "dfb3bf429bceca1094c9b77889640bd125047bbfa46baff78d8a937266687471",
+  "patchedSha256": "0c64a87b3c3ac1db579145ed59e43f41a56b5f16b85e37124f28d6b5bf709676",
+  "wrapperRva": 35399952,
+  "wrapperHex": "fd7bbfa9fd03009104a6d497000200b4a925009029c113912a0140f91f2003d54b195b105f010beb210100542a0940f9ea0000b40b0040f95f010beb810000542a0540f94a0000b420210091fd7bc1a8c0035fd6",
+  "recordRva": 40330480,
+  "getterRva": 24035624,
+  "townVtableRva": 36146264,
+  "sites": [
+    {
+      "rva": 13214324,
+      "originalHex": "0fa4f397",
+      "patchedHex": "a7a15494"
+    },
+    {
+      "rva": 13221792,
+      "originalHex": "c49cf397",
+      "patchedHex": "5c9a5494"
+    }
+  ],
+  "sharedGetterUnchanged": true,
+  "moduleFileSizeUnchanged": true,
+  "originalLoaderTablePreserved": true,
+  "bssUnchanged": true,
+  "runtimeMemoryWrites": false
+}

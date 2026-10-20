@@ -1,11 +1,27 @@
 /* Authenticated development directory -> original GameApi search/join callbacks.
  * All native callbacks execute on the original render thread. No JNI or HTTP here. */
 'use strict';
+function coopTranslateIdentity(value,identity,direction){
+ if(!identity||!['out','in'].includes(direction))return value;
+ const local=identity.local_native_user_id,wire=identity.native_user_id;
+ if(typeof local!=='string'||!/^[1-9][0-9]{0,19}$/.test(local)||typeof wire!=='string'||!/^[1-9][0-9]{8,9}$/.test(wire)||Number(wire)<100000000||Number(wire)>2147483647)throw Error('Invalid co-op identity');
+ return value===(direction==='out'?local:wire)?(direction==='out'?wire:local):value;
+}
 function coopStartDecision(intent,nativeContext){
  if(!intent)return 'create';
  if(intent.failed)return 'cancel';
  if(!intent.ready)return 'wait';
  return nativeContext&&nativeContext.number===intent.number&&nativeContext.mode===0&&nativeContext.questId===intent.questId?'join':'wait';
+}
+function coopNativeHostModel(number,questId,nativeDifficulty,identity){
+ if(typeof number!=='string'||!/^[0-9]{5}$/.test(number)||!Number.isInteger(questId)||questId<1||questId>2147483647||
+    !Number.isInteger(nativeDifficulty)||nativeDifficulty<1||nativeDifficulty>255)throw Error('Invalid native host context');
+ coopTranslateIdentity(identity?.local_native_user_id,identity,'out');
+ const local=Number(identity?.local_native_user_id);
+ if(!Number.isSafeInteger(local)||local<1)throw Error('Invalid local host identity');
+ return {id:Number(number),user_id:local,room_name:'',room_key:number,status:1,quest_key:questId,
+  quest_level:nativeDifficulty,assets_version:'',user_slot1:local,user_slot2:0,user_slot3:0,
+  user_slot1_lock:0,user_slot2_lock:0,user_slot3_lock:0,comment:''};
 }
 function validateCoopDirectoryResult(v,nonce,action){
  if(!v||v.nonce!==nonce||v.action!==action||typeof v.ok!=='boolean')throw Error('Unmatched directory response');
@@ -28,10 +44,16 @@ function validateCoopDirectoryResult(v,nonce,action){
 function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
  if(game.name!=='libcocos2dcpp.so'||game.size!==40330504||env.Process.arch!=='arm64')throw Error('Unverified quest client');
  const B=game.base,M=env.Memory,ROOT='/sdcard/Android/data/com.bandainamcoent.saomdeu/files/quest-coop/';
+ const uidPatch=env.SAOMDQuestUidReadPatch;
+ if(!uidPatch||uidPatch.version!==1||uidPatch.patchedSha256!=='0c64a87b3c3ac1db579145ed59e43f41a56b5f16b85e37124f28d6b5bf709676'||uidPatch.wrapperRva!==0x21c2910||uidPatch.recordRva!==40330480||!Array.isArray(uidPatch.sites)||uidPatch.sites.length!==2)throw Error('Verified co-op native UID reader required');
+ const readHex=(at,n)=>Array.from(new Uint8Array(B.add(at).readByteArray(n)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(!/^[a-f0-9]{160,512}$/.test(uidPatch.wrapperHex)||readHex(uidPatch.wrapperRva,uidPatch.wrapperHex.length/2)!==uidPatch.wrapperHex)throw Error('Co-op native helper mismatch');
+ for(let i=0;i<2;i++){const site=uidPatch.sites[i];if(site.rva!==[0xc9a274,0xc9bfa0][i]||site.patchedHex!==['a7a15494','5c9a5494'][i]||readHex(site.rva,4)!==site.patchedHex)throw Error('Co-op UID callsite mismatch');}
  const pins=[[0xde7060,0xa9bc5ff8],[0xde74e4,0xa9bd57f6],[0xde7794,0xa9bd57f6],
   [0xe2f488,0xa9bb67fa],[0xe2ef58,0xa9bb67fa],[0x13463f8,0xa9ba6ffc],
   [0x15323f0,0xa9bf7bfd],[0xdd3c48,0xa9bc5ff8],[0xde584c,0xa9bb67fa],
-  [0x1346c14,0xa9bd57f6],[0xe30004,0xa9bd57f6],[0xd5e3b8,0xa9bd57f6]];
+  [0x1346c14,0xa9bd57f6],[0xe30004,0xa9bd57f6],[0xd5e3b8,0xa9bd57f6],[0xc8a854,0xa9bd57f6],
+  [0xc9becc,0xa9bd57f6],[0xc9a154,0xa9ba6ffc],[0x16ec128,0xaa0003e1],[0xdd8968,0xa9be4ff4]];
  for(const [r,w]of pins)if(B.add(r).readU32()!==w)throw Error('Quest directory guard mismatch '+r.toString(16));
  const nf=(r,t,a)=>new env.NativeFunction(B.add(r),t,a),keep=[],hooks=[];
  const searchResult=nf(0xe2f488,'void',['pointer','pointer','pointer']);
@@ -39,11 +61,13 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
  const joinResult=nf(0xe2ef58,'void',Array(7).fill('pointer'));
  const parseFetch=nf(0x1346c14,'void',['pointer','pointer','pointer']);
  const originalFetch=nf(0xde584c,'void',['pointer','pointer','pointer']);
+ const clearNativeParty=nf(0xdd8968,'void',['pointer']);
  const context=nf(0xd5c188,'pointer',[]),selectLevel=nf(0xd5e3b8,'void',['pointer','pointer']);
  const selectedQuest=nf(0xb2c9d0,'uint',['pointer']);
  const getApi=nf(0xdce210,'pointer',[]),lookupLevel=nf(0xdd3c48,'pointer',['pointer','uint','uchar']);
  let sequence=0,pending=null,codec=null,lastPoll=0,lastHost=0,hostNumber=null,memberNumber=null,joinedNumber=null,logs=0;
  let binding=null,joinIntent=null,fetchParty=null,frame=0,rosterKey=null,lastRoster=0;
+
  const log=(event,data={})=>{if(logs++<150)report(event,data);};
  function alloc(n){const p=M.alloc(n);p.writeByteArray(new Uint8Array(n));return p;}
  function scalar(n){const p=alloc(8);p.writeU32(n);return p;}
@@ -83,7 +107,7 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
    if(selectedQuest(context().add(0x1a0))!==p.quest_id)throw Error('Original quest selection failed');
   }
   fetchParty=p;
-  try{joinResult(self(api),holder,scalar(p?p.party_id:0),scalar(p?p.quest_id:0),scalar(p?p.native_difficulty:1),scalar(p?1:0),scalar(0));}
+  try{joinResult(self(api),holder,scalar(0),scalar(p?p.quest_id:0),scalar(p?p.native_difficulty:1),scalar(p?1:0),scalar(0));}
   finally{fetchParty=null;}
   if(joinIntent){joinIntent.ready=!!p;joinIntent.failed=!p;joinIntent.questId=p?p.quest_id:0;}
   log('quest-original-join-response-completed',{success:!!p,...(p?{number:p.room_number,questId:p.quest_id,nativeDifficulty:p.native_difficulty}:{})});
@@ -127,7 +151,50 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
    }
    return;
   }
+  try{const identity=env.SAOMDMultiplayerIdentityProbe.mapping();
+   if(getApi().add(0x80).readU64().toString()!==identity.local_native_user_id)throw Error('Native account drift');
+   coopTranslateIdentity(identity.local_native_user_id,identity,'out');
+   binding.identity=identity;
+   if(!binding.localAlias){binding.localAlias=alloc(8);binding.localAlias.writeU64(env.uint64(identity.local_native_user_id));}
+  }catch(_){if(!binding.identityError){binding.identityError=true;log('quest-authenticated-identity-not-ready');}return;}
   binding.waiting=false;binding.resume(decision);log(joinIntent?'quest-native-join-start-released':'quest-native-create-start-released');
+ }
+ function activeIdentity(owner){
+  if(!binding||!binding.identity||!binding.owner.equals(owner)||!owner.readPointer().equals(B.add(0x2278718)))return null;
+  return binding.identity;
+ }
+ // Translate only the original uint64 user-ID property writers. The original
+ // scalar, saved ID, owned character IDs and room number remain untouched.
+ hooks.push(env.Interceptor.attach(B.add(0xc8a854),{onEnter(args){
+  const caller=this.returnAddress.sub(B).toInt32();
+  const connect=caller===0xc8a370,create=caller===0xc9928c;
+  const slot=[0xc9bba4,0xc9bbc0,0xc9bbdc,0xc9bbf8,0xc9bc14,0xc9bc30].includes(caller);
+  if(!connect&&!create&&!slot)return;
+  const owner=slot?this.context.x21:this.context.x19,identity=activeIdentity(owner);if(!identity)return;
+  if(connect&&!args[1].readPointer().equals(B.add(0x1c074d9)))return;
+  if(create&&!args[1].equals(B.add(0x248e3e0)))return;
+  if(slot&&!Array.from({length:6},(_,i)=>B.add(0x248e3e0+i*8)).some(p=>p.equals(args[1])))return;
+  const value=args[2].readU64().toString(),wire=coopTranslateIdentity(value,identity,'out');
+  if(wire===value)return;
+  if(!binding.wireScalar){binding.wireScalar=alloc(8);binding.wireScalar.writeU64(env.uint64(wire));}
+  args[2]=binding.wireScalar;
+  if(connect&&env.SAOMDCoopPeerProfiles){
+   try{env.SAOMDCoopPeerProfiles.publish(args[0],identity);}
+   catch(error){log('quest-public-team-publish-rejected',{reason:String(error.message).slice(0,100)});}
+  }
+  if(!binding.published){binding.published=true;log('quest-player-wire-identity-published',{wireId:wire});}
+ }}));
+ // Incoming slot UID reads use two build-time BL redirects to a verified
+ // native helper. The shared Photon getter has no runtime interceptor.
+ function aliasPartyRoster(owner){
+  const identity=activeIdentity(owner);if(!identity)return;
+  const first=owner.add(0x2d0).readPointer(),end=owner.add(0x2d8).readPointer(),length=end.sub(first).toInt32();
+  if(length<0||length>16*8||length%16)return;
+  const range=env.Process.findRangeByAddress(first);if(length&&(!range||!range.protection.includes('w')||first.compare(range.base)<0||first.add(length).compare(range.base.add(range.size))>0))return;
+  const actor=owner.add(0x318).readU32();
+  for(let i=0;i<length;i+=16){const entry=first.add(i);if(entry.add(8).readU32()!==actor)continue;
+   const uid=entry.readU64().toString(),local=coopTranslateIdentity(uid,identity,'in');if(local!==uid)entry.writeU64(env.uint64(local));
+  }
  }
  hooks.push(env.Interceptor.attach(B.add(0x15323f0),{onLeave(){frame++;pump();releaseStart();}}));
  function closeHost(){if(hostNumber){write('host.json',{open:false});hostNumber=null;}if(memberNumber){write('member.json',{open:false});memberNumber=null;}}
@@ -141,7 +208,10 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
   for(let i=0;i<bytes;i+=16)actors.push({uid:begin.add(i).readU64().toString(),actor:begin.add(i+8).readU32()});
   const slots=[];for(let i=1;i<=3;i++){const p=owner.add(0x3a0+i*24);slots.push({slot:i,uid:p.readU64().toString(),previous:p.add(8).readU64().toString(),locked:p.add(16).readU8(),ready:p.add(17).readU8()});}
   let mapped=null;try{mapped=env.SAOMDMultiplayerIdentityProbe.mapping().native_user_id;}catch(_){}
-  const data={number:number(owner.add(0x2a0)),sdkState:owner.add(8+0x1b0).readU32(),gameState:owner.add(0x298).readU8(),host:owner.add(0x321).readU8(),localActor:owner.add(0x318).readU32(),localGameId:local,mappedId:mapped,selectedSlot:owner.add(0x380).readU32(),actors,slots};
+  const party=need(api.add(0xb8),8).readPointer();
+  let partyStatus=null;
+  if(!party.isNull())partyStatus=need(party,0x31).add(0x30).readU8();
+  const data={number:number(owner.add(0x2a0)),sdkState:owner.add(8+0x1b0).readU32(),gameState:owner.add(0x298).readU8(),host:owner.add(0x321).readU8(),localActor:owner.add(0x318).readU32(),localGameId:local,mappedId:mapped,selectedSlot:owner.add(0x380).readU32(),partyModelPresent:!party.isNull(),partyStatus,actors,slots};
   const key=JSON.stringify(data);if(key!==rosterKey){rosterKey=key;log('quest-public-roster-diagnostic',data);}
  }
  function partyTick(owner){
@@ -154,12 +224,50 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
    const n=number(owner.add(0x2a0)),quest=owner.add(0x334).readU32(),native=owner.add(0x338).readU8();
    if(!n||!quest||!native)return;const level=lookupLevel(getApi(),quest,native);if(level.isNull()||level.readU32()!==quest)return;
    const catalog=level.add(4).readU8();if(!catalog)return;
+   if(!prepareNativeHostRecord(owner,n,quest,native))return;
    if(write('host.json',{open:true,room_number:n,quest_id:quest,difficulty:catalog,native_difficulty:native})){
     if(hostNumber!==n)log('quest-host-advertisement-prepared',{number:n,questId:quest,catalogDifficulty:catalog,nativeDifficulty:native});hostNumber=n;
    }
   }catch(_){log('quest-host-context-unavailable');}
  }
+ function prepareNativeHostRecord(owner,n,quest,native){
+  const identity=activeIdentity(owner);if(!identity)return false;
+  const api=getApi(),slot=api.add(0xb8),existing=slot.readPointer();
+  if(!existing.isNull()){
+   const accepted=existing.add(0x20).readU32()===Number(n)&&existing.add(0x28).readU64().toString()===identity.local_native_user_id&&existing.add(0x30).readU8()===1;
+   if(!accepted&&!binding.modelConflict){binding.modelConflict=true;log('quest-host-party-record-conflict');}
+   return accepted;
+  }
+  if(binding.modelAttempted)return false;binding.modelAttempted=true;
+  if(!codec)codec=env.SAOMDNativeCodec.create(B);
+  let parsed=env.ptr(0);
+  const receive=new env.NativeCallback((unused,value,ok)=>{if(ok.readU8()===1)parsed=value.readPointer();},'void',['pointer','pointer','pointer']);
+  const callback=alloc(0x38),vt=alloc(56),closure=alloc(0x48);
+  vt.add(48).writePointer(receive);callback.writePointer(vt);closure.add(0x40).writePointer(callback);
+  // The original parser allocates and initializes a real Party model. Transfer
+  // ownership exactly as e3013c does, without replaying its UI success event.
+  try{
+   codec.withMap({data:coopNativeHostModel(n,quest,native,identity)},map=>parseFetch(closure,env.ptr(0),map));
+   if(parsed.isNull()||parsed.add(0x20).readU32()!==Number(n)||parsed.add(0x28).readU64().toString()!==identity.local_native_user_id||
+      parsed.add(0x30).readU8()!==1||parsed.add(0xa0).readU64().toString()!==identity.local_native_user_id||!slot.readPointer().isNull())throw Error('Original host Party parser readback mismatch');
+   slot.writePointer(parsed);parsed=env.ptr(0);
+   log('quest-host-native-party-record-restored',{number:n,status:1});return true;
+  }finally{
+   // Rejected parser results must use the game's original deletion path.
+   if(!parsed.isNull()){const temporary=alloc(0xc0);temporary.add(0xb8).writePointer(parsed);clearNativeParty(temporary);}
+   keep.push(receive);
+  }
+ }
  function deferPartyStart(owner,pause,resume){pause();binding={owner,pause,resume,waiting:true,after:frame};log('quest-native-start-deferred');}
- log('quest-directory-adapter-ready');return {partyTick,partyRetire(owner){closeHost();if(binding&&binding.owner.equals(owner)){binding=null;joinIntent=null;rosterKey=null;}},deferPartyStart,keep,hooks};
+ function profileOwnerForPeer(uid){
+  if(!binding?.identity||uid===binding.identity.native_user_id||uid===binding.identity.local_native_user_id||!/^[1-9][0-9]{8,9}$/.test(uid))return null;
+  const owner=binding.owner;if(owner.add(0x298).readU8()!==5||owner.add(8+0x1b0).readU32()!==15)return null;
+  const first=owner.add(0x2d0).readPointer(),end=owner.add(0x2d8).readPointer(),n=end.sub(first).toInt32();
+  if(n<16||n>3*16||n%16)return null;
+  const range=env.Process.findRangeByAddress(first);if(!range||!range.protection.includes('r')||first.compare(range.base)<0||first.add(n).compare(range.base.add(range.size))>0)return null;
+  for(let i=0;i<n;i+=16)if(first.add(i).readU64().toString()===uid&&first.add(i+8).readU32()!==owner.add(0x318).readU32())return owner;
+  return null;
+ }
+ log('quest-directory-adapter-ready',{nativePartyUidReader:true,sharedGetterHook:false});return {partyTick,aliasPartyRoster,profileOwnerForPeer,partyRetire(owner){closeHost();if(binding&&binding.owner.equals(owner)){binding=null;joinIntent=null;rosterKey=null;}},deferPartyStart,keep,hooks};
 }
-if(typeof module!=='undefined')module.exports={validateCoopDirectoryResult,installQuestCoopDirectory,coopStartDecision};
+if(typeof module!=='undefined')module.exports={validateCoopDirectoryResult,installQuestCoopDirectory,coopStartDecision,coopTranslateIdentity,coopNativeHostModel};
