@@ -1,6 +1,6 @@
 # Original online restoration â€” quest co-op integration remains experimental
 
-**Latest (20 October): V72 is installed on 5595 and has passed startup; Town verification is pending. 5555 remains on V70. Depart acknowledgement is disabled. V69 reached loading, then crashed; subsequent Town crashes read missing formation 0. V70 was blocked by scene readiness; V71 rejected fallback 100 because saved formations are 1–5. V72 validates existing owned formation 1 before repairing the in-process selection. Shared battles remain unfinished. See [recovery evidence and limits](TOWN_FORMATION_RECOVERY_V70.md).**
+**Latest (20 October): V72 is installed on both clients. The user confirmed Town reopened on 5595; PID 20274 logged formation 0→1 recovery at 12:03:43 and continued Town networking without a recorded native fatal in that process. 5555 startup passed; its Town check is pending. Depart acknowledgement is disabled. V69 reached loading, then crashed; subsequent Town crashes read missing formation 0. V70 was blocked by scene readiness; V71 rejected fallback 100 because saved formations are 1–5. V72 validates existing owned formation 1 before repairing the in-process selection. Shared battles remain unfinished. See [recovery evidence and limits](TOWN_FORMATION_RECOVERY_V70.md).**
 
 **Historical checkpoint: V64 restores the missing native host Party record through
 the original parser. Live model/status readback passed; both clients are updated.

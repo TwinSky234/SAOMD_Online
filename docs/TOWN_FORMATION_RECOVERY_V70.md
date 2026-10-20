@@ -2,10 +2,16 @@
 
 ## Current installation
 
-V72 is installed on 5595 with existing base/app data preserved. Signed split
+V72 is installed on both 5595 and 5555 with existing bases/app data preserved. Signed split
 SHA-256: `5159f5f557db11c40dd2c2f597c177594e4de9cfc1342d9b73b71e7cdc77cd72`.
 Alignment and v1/v2/v3 signatures passed. PID 20274 reached frame 300.
-Live Town recovery remains pending. 5555 remains on V70.
+The user confirmed Town opened on 5595. At 12:03:43 PID 20274 logged
+requested/current 0, available [1,2,3,4,5], recovered 1, followed by the
+owned-selection repair. The same process continued publishing correctly
+translated Town snapshots through 12:04:12; no native-fatal event is recorded
+for that PID in the captured log. This verifies this recovery attempt, not
+all future launches or multiplayer battles. 5555 startup passed; Town is pending.
+The current 48-check targeted JS suite passes.
 
 **The V69 local Depart acknowledgement is disabled by default in source and
 is not enabled in V70–V72. Do not repeat Depart tests yet.**
