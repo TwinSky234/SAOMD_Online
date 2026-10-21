@@ -1,6 +1,30 @@
 # Town recovery after the departure test - 20 October 2026
 
-## Current installation
+## V73 correction - 21 October 2026
+
+The user reported that V72 selected the wrong team and Member Selection crashed.
+They explicitly identified formation 2 as the intended party. Town entry in V72
+was a limited recovery, not acceptance of its formation 1 fallback or Member
+Selection stability. The fresh PID 4276 capture has no native-fatal record yet;
+the reported Member Selection fault remains unlocalized.
+
+V73 removes the implicit fallback 1. Recovery accepts a valid current selection
+or an explicitly configured user-confirmed formation, still requiring native
+ownership and an existing owned leader. Valid selections are left untouched.
+The builder option `--town-recovery-formation 2` is used for 5595 only. Without
+that option no arbitrary numbered fallback is chosen. This is an installation
+recovery option, not account synchronization or a general original-login fix.
+It does not overwrite any formation members, inventory or backend state.
+
+5595 V73 signed split SHA-256:
+`c31afb45626b3a86b5018c0221a17c6dd5339ed3d1be8bf8f25b3489470a8d3f`.
+Alignment and v1/v2/v3 signatures passed; PID 7504 reached frame 300.
+Ten relevant recovery/profile/identity JS tests pass. Live formation 2 and
+Member Selection verification are pending. 5555 remains on V72; do not install
+5595's formation-specific artifact there without confirming its intended team.
+Depart acknowledgement remains disabled.
+
+## Historical V72 installation
 
 V72 is installed on both 5595 and 5555 with existing bases/app data preserved. Signed split
 SHA-256: `5159f5f557db11c40dd2c2f597c177594e4de9cfc1342d9b73b71e7cdc77cd72`.

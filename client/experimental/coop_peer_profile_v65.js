@@ -20,9 +20,9 @@ function coopOnlineProfile(team){
  return {info:{id:Number(team.uid)},character:character(team.characters[0]),equipment:[],
   sub_character:team.characters.slice(1).flatMap((c,i)=>c?[{slot_id:i+2,character:character(c),equipment:[]}]:[])};
 }
-function chooseTownFormationRecovery(localId,currentId,formations,characters){
+function chooseTownFormationRecovery(localId,currentId,formations,characters,recoveryId=null){
  if(localId!=='1'||!Array.isArray(formations)||!Array.isArray(characters))return null;
- for(const id of [...new Set([currentId,1])]){
+ for(const id of [...new Set([currentId,recoveryId])]){
   if(!Number.isInteger(id)||id<1||id>4096)continue;
   const matches=formations.filter(f=>f.id===id&&f.owner===localId);
   if(matches.length!==1)continue;
@@ -173,7 +173,7 @@ function installCoopPeerProfiles(game,env,coop,report=()=>{}){
   env.Interceptor.replace(B.add(0x12c0514),replacement);enabled=true;
   // Original Town actor creation dereferences the selected formation at
   // e835e8 without a null check. Recover only a missing selection from an
-  // existing owned current/first saved formation; never create inventory or save.
+  // existing owned current/user-confirmed formation; never create inventory or save.
   keep.push(env.Interceptor.attach(B.add(0xe835a8),{onEnter(){
    try{
     // Town's first actor is constructed before the scene-ready identity gate.
@@ -191,7 +191,7 @@ function installCoopPeerProfiles(game,env,coop,report=()=>{}){
       else formations.push({id:p.readU32(),owner:p.add(8).readU64().toString(),leader:p.add(0x10).readU32()});
      }
     }
-    const current=selectedFormation(context()),replacementId=chooseTownFormationRecovery(local,current,formations,characters);
+    const current=selectedFormation(context()),replacementId=chooseTownFormationRecovery(local,current,formations,characters,env.SAOMDTownFormationRecoveryId);
     report('town-missing-formation-selection',{requested:wanted,current,available:formations.map(f=>f.id),recovered:replacementId});
     if(replacementId===null)return;
     const f=formation(a,replacementId);if(!readable(f,0x28)||f.readU32()!==replacementId||f.add(8).readU64().toString()!==local)return;

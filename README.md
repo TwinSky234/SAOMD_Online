@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (20 October): V72 is installed on both clients. The user confirmed Town reopened on 5595; PID 20274 logged formation 0→1 recovery at 12:03:43 and continued Town networking without a recorded native fatal in that process. 5555 startup passed; its Town check is pending. Depart acknowledgement is disabled. V69 reached loading, then crashed; subsequent Town crashes read missing formation 0. V70 was blocked by scene readiness; V71 rejected fallback 100 because saved formations are 1–5. V72 validates existing owned formation 1 before repairing the in-process selection. Shared battles remain unfinished. See [recovery evidence and limits](docs/TOWN_FORMATION_RECOVERY_V70.md).**
+**Latest (21 October): V73 is installed on 5595, using the user-confirmed formation 2 only to recover a missing selection. Startup reached frame 300; correct-team and Member Selection checks are pending. 5555 remains on V72. V72 reopened Town but selected formation 1, which the user reports is the wrong party; a Member Selection crash was also reported but has not yet been captured. Depart remains disabled; shared battles are unfinished. See [recovery evidence and limits](docs/TOWN_FORMATION_RECOVERY_V70.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 

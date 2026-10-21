@@ -7,7 +7,8 @@ PINS={'5555':'9d0fcb7f4d2259a0cb90409796d65e2eebced485212939552f993c4acbf2b75f',
       '5595':'749f7f8bcee699c991c26edd0c3c520dff5e9308540ea71af0808bb49efa8a68'}
 SPLIT='61f50f51d476d6d5ce9ad38c6418b4fd31dd8b36c1e91c72536ae55830121429'
 def main():
- p=argparse.ArgumentParser();p.add_argument('--inputs',type=Path,required=True);p.add_argument('--split',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--bridge',type=Path);p.add_argument('--native',type=Path);p.add_argument('--uid-profile',type=Path,required=True);p.add_argument('--version',choices=['v72'],default='v72');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--inputs',type=Path,required=True);p.add_argument('--split',type=Path,required=True);p.add_argument('--sdk',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--bridge',type=Path);p.add_argument('--native',type=Path);p.add_argument('--uid-profile',type=Path,required=True);p.add_argument('--version',choices=['v73'],default='v73');p.add_argument('--town-recovery-formation',type=int);a=p.parse_args()
+ if a.town_recovery_formation is not None and not 1<=a.town_recovery_formation<=4096:raise ValueError('User-confirmed recovery formation out of bounds')
  sha=lambda b:hashlib.sha256(b).hexdigest()
  sources={port:a.inputs/(port+'-base.apk')for port in PINS}
  for port,source in sources.items():
@@ -32,7 +33,7 @@ def main():
  if boot.count(old)!=1:raise ValueError('Pinned native adapter source not unique')
  if boot.count(b'globalThis.SAOMDNativeCodec =')!=1:raise ValueError('Original native JSON codec absent')
  boot=boot.replace(old,new,1)
- if a.version=='v72':
+ if a.version=='v73':
   if not a.bridge or sha(a.bridge.read_bytes())!='a37c442d480d2d5464ae7fafd0396268ee9284205bf4d2c74caed7304a7c2120':raise ValueError('Verified V60/V61 bridge required; V62 getter hook is rejected')
   installer=subprocess.check_output(['git','show','f3134dc:client/native_party_tick/install.js'],cwd=ROOT)
   if boot.count(installer)!=1:raise ValueError('Pinned renderer installer not unique')
@@ -61,10 +62,10 @@ def main():
  boot=boot.replace(old_sha,uid['patchedSha256'].encode())
  script=b'globalThis.SAOMDQuestUidReadPatch='+json.dumps(uid,separators=(',',':')).encode()+b';\n'+(ROOT/'client/quest_coop_directory.js').read_bytes()
  trailer=b'\n;(function(){\n'+script+b'\nconst fn=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_QUEST_COOP");const report=(event,data={})=>fn(4,tag,Memory.allocUtf8String(JSON.stringify({event,...data})));try{globalThis.SAOMDQuestCoopDirectory=installQuestCoopDirectory(Process.getModuleByName("libcocos2dcpp.so"),globalThis,report);}catch(e){report("quest-directory-rejected",{reason:String(e.message)});}\n})();\n'
- trailer+=b'\n;(function(){\n'+peer_source.encode()+b'\nconst fn=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_QUEST_COOP");const report=(event,data={})=>fn(4,tag,Memory.allocUtf8String(JSON.stringify({event,...data})));try{const candidate=installCoopPeerProfiles(Process.getModuleByName("libcocos2dcpp.so"),globalThis,globalThis.SAOMDQuestCoopDirectory,report);candidate.enable();globalThis.SAOMDCoopPeerProfiles=candidate;}catch(e){report("quest-peer-profile-experiment-rejected",{reason:String(e.message)}); }\n})();\n'
+ trailer+=b'\n;(function(){\n'+(b'globalThis.SAOMDTownFormationRecoveryId='+str(a.town_recovery_formation).encode()+b';\n' if a.town_recovery_formation is not None else b'')+peer_source.encode()+b'\nconst fn=new NativeFunction(Module.getGlobalExportByName("__android_log_write"),"int",["int","pointer","pointer"]);const tag=Memory.allocUtf8String("SAOMD_QUEST_COOP");const report=(event,data={})=>fn(4,tag,Memory.allocUtf8String(JSON.stringify({event,...data})));try{const candidate=installCoopPeerProfiles(Process.getModuleByName("libcocos2dcpp.so"),globalThis,globalThis.SAOMDQuestCoopDirectory,report);candidate.enable();globalThis.SAOMDCoopPeerProfiles=candidate;}catch(e){report("quest-peer-profile-experiment-rejected",{reason:String(e.message)}); }\n})();\n'
  replacements={bootname:boot+trailer,'lib/arm64-v8a/libcocos2dcpp.so':native}
  if a.bridge:replacements['lib/arm64-v8a/libsaomd_party_tick.so']=a.bridge.read_bytes()
  result['split']=repack(a.split,a.output/(a.version+'-arm64-unsigned.apk'),replacements)
- report={'sha256':result,'sourceBases':PINS,'sourceSplit':SPLIT,'originalDex1And2Preserved':True,'nativeGameUnchanged':False,'nativeChange':'two Party UID read BLs and empty RX padding; shared getter untouched','nativeSha256':uid['patchedSha256'],'rendererBridgeChanged':bool(a.bridge),'accountDataChanged':False,'identityDexSha256':sha(identity),'workerDexSha256':sha(worker)}
+ report={'townRecoveryFormation':a.town_recovery_formation,'sha256':result,'sourceBases':PINS,'sourceSplit':SPLIT,'originalDex1And2Preserved':True,'nativeGameUnchanged':False,'nativeChange':'two Party UID read BLs and empty RX padding; shared getter untouched','nativeSha256':uid['patchedSha256'],'rendererBridgeChanged':bool(a.bridge),'accountDataChanged':False,'identityDexSha256':sha(identity),'workerDexSha256':sha(worker)}
  (a.output/'build.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()
