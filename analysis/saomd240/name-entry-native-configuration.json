@@ -1,0 +1,82 @@
+{
+  "original": {
+    "elf_sha256": "dbbda2fdaf401fdf722347f2b6293ccfc7fd68604197b458c7c62bc3778c2b96",
+    "block": [
+      "0xb10d80",
+      "0xb10d98"
+    ],
+    "setters": [
+      "0xcfe544",
+      "0xcfe558",
+      "0xcfe588"
+    ],
+    "configured_maximum": 10,
+    "input_mode_raw": 6,
+    "maximum_object_offset": "0x3cc",
+    "limit_scope": "EditBox configuration; Unicode counting and server validation not certified",
+    "native_ui_rendered": false,
+    "account_state_changed": false
+  },
+  "offline": {
+    "elf_sha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+    "block": [
+      "0x13bdb44",
+      "0x13bdb6c"
+    ],
+    "setters": [
+      "0x16da0a4",
+      "0x16da0c4",
+      "0x16da10c"
+    ],
+    "configured_maximum": 10,
+    "input_mode_raw": 6,
+    "maximum_object_offset": "0x590",
+    "limit_scope": "Native UTF-8 codepoint count and <=10 branch verified; server filtering and full submit callback remain unverified",
+    "native_ui_rendered": false,
+    "account_state_changed": false,
+    "utf8_length_branch_cases": [
+      {
+        "utf8_bytes": 5,
+        "expected_codepoints": 5,
+        "count": 5,
+        "length_accepted": true
+      },
+      {
+        "utf8_bytes": 10,
+        "expected_codepoints": 10,
+        "count": 10,
+        "length_accepted": true
+      },
+      {
+        "utf8_bytes": 11,
+        "expected_codepoints": 11,
+        "count": 11,
+        "length_accepted": false
+      },
+      {
+        "utf8_bytes": 6,
+        "expected_codepoints": 2,
+        "count": 2,
+        "length_accepted": true
+      },
+      {
+        "utf8_bytes": 40,
+        "expected_codepoints": 10,
+        "count": 10,
+        "length_accepted": true
+      },
+      {
+        "utf8_bytes": 44,
+        "expected_codepoints": 11,
+        "count": 11,
+        "length_accepted": false
+      },
+      {
+        "utf8_bytes": 3,
+        "expected_codepoints": 2,
+        "count": 2,
+        "length_accepted": true
+      }
+    ]
+  }
+}

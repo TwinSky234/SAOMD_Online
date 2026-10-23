@@ -1,0 +1,895 @@
+{
+  "scope": "recovered-master-parsing-checks",
+  "schema_semantics_fully_verified": false,
+  "server_rules_verified": false,
+  "resources": [
+    {
+      "logical": "data/ability_board.bin",
+      "sha256": "5c9f5936ee2b8d729626f8b70eb916251697d5934705a9623fbc41c97c658e05",
+      "status": "decoded",
+      "vectors": {
+        "f000": 68
+      },
+      "omitted_fields": [],
+      "schema_sha256": "78bf8315330be019905b75e522f5b4ecb88ecfa3a9652b69c9e57858ab1ab2b1",
+      "unnamed_fields": 3,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/ability_board_limit_break_growth_node_item.bin",
+      "sha256": "94e1acda90be1af5b2cdafbb4bac14adb9719deb65f38b8669c7f2a00a357244",
+      "status": "decoded",
+      "vectors": {
+        "ability_board_limit_break_growth_node_items": 68
+      },
+      "omitted_fields": [],
+      "schema_sha256": "860e04d69f7c7f09b6523d0bf7330a28121489ddb39e5ae87b6a0a0120907674",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/ability_board_limit_break_item_amount_rate.bin",
+      "sha256": "6d3c9d9a9e8efefc1ead8322e944d576c4b84a6f431f5085fce5003951664f48",
+      "status": "decoded",
+      "vectors": {
+        "ability_board_limit_break_item_amount_rates": 6
+      },
+      "omitted_fields": [],
+      "schema_sha256": "353a36c5fac3e31c0bab9b8edbcc3f15e97690e7aa3a4fe2c2e269c7a613cc42",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/ability_board_node.bin",
+      "sha256": "e709de6b1bd543982ea6a4e47d359e471c6bfa295b586632f8681ff2cd25e243",
+      "status": "decoded",
+      "vectors": {
+        "ability_boards": 68
+      },
+      "omitted_fields": [],
+      "schema_sha256": "259f23f730557c918476c1ca1339fde19f1de46bcbf4ac3e92161980f2b4fc22",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/ability_board_release_level_necessary_item.bin",
+      "sha256": "e960fd1d17e603325d17423a7359510ba355cda037b9866b8af01d158f25017e",
+      "status": "decoded",
+      "vectors": {
+        "ability_board_release_level_necessary_items_2": 9
+      },
+      "omitted_fields": [],
+      "schema_sha256": "fbc58f61460aea776aa389aaa0c9d974184bc73b63149d717f49a3500f7f8d69",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/ability_board_release_level_necessary_item_2.bin",
+      "sha256": "3a6bb9082e503c3fdee0024d64603f534fdccdeeb6fb752768b7cbbd72158544",
+      "status": "decoded",
+      "vectors": {
+        "ability_boards": 71
+      },
+      "omitted_fields": [],
+      "schema_sha256": "3d84ac10f575c9918d5067c62b355ec4ca2315d3d2ec35e2ae3122da34fb82b1",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/adjust_token.bin",
+      "sha256": "664324b45fb8ccf374e7fccbe2e3b2bb1fefe2d8cd756ce8ce27b13d8fd95fe6",
+      "status": "decoded",
+      "vectors": {
+        "f000": 120
+      },
+      "omitted_fields": [],
+      "schema_sha256": "3d89b76559294826dd6e126d71b7dd5d4790b6d97f75bce169d1d881499d06d3",
+      "unnamed_fields": 3,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/adventure_story_effect.bin",
+      "sha256": "30f18bce4f23d5217e864192f6b0398db60f1d5fb2b05a93b0d72e78776bfcbd",
+      "status": "decoded",
+      "vectors": {
+        "story_effects": 31
+      },
+      "omitted_fields": [],
+      "schema_sha256": "757ede364c796b16601656e508bead408f71039359c64afa8cb9809636f6661c",
+      "unnamed_fields": 4,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/adventure_story_section.bin",
+      "sha256": "c15b9755ee4f0c1ea58d708b6020fb0f939b2b0a8d45d890fb08e2254294ec47",
+      "status": "decoded",
+      "vectors": {
+        "f000": 1
+      },
+      "omitted_fields": [],
+      "schema_sha256": "5983ea59d3253e2a68f4909de728c159d04158f994415c5829bcf1b4b07f0596",
+      "unnamed_fields": 9,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/area.bin",
+      "sha256": "7ef88590a75d6939d36e7122fcadfa07d3c1c9c30922332f4d892ecd385c6b50",
+      "status": "decoded",
+      "vectors": {
+        "f000": 5
+      },
+      "omitted_fields": [
+        "Table_1.f003",
+        "Table_1.f004"
+      ],
+      "schema_sha256": "68d5a72ccfe58883ee1807d7bf8ae1dabd63d3cbe4c79d009ffb2fe006762619",
+      "unnamed_fields": 7,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/arrival_skill.bin",
+      "sha256": "e4a8a3ff79f9f11695c87d1bf9b39357b7f90b19ce67d1dc20db6db562346fa7",
+      "status": "decoded",
+      "vectors": {
+        "items": 45
+      },
+      "omitted_fields": [
+        "Table_2.f002"
+      ],
+      "schema_sha256": "c9a0311c4bb721abc98f396f006713a9e48f3d565f657fac5c8de60e78487fc0",
+      "unnamed_fields": 13,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/assist_offset_position.bin",
+      "sha256": "6d97a69eba6333f7ea1791db8bf90d6cdc09e2f7b1a255b7eac844a855d89254",
+      "status": "decoded",
+      "vectors": {
+        "f000": 11
+      },
+      "omitted_fields": [
+        "f000.f002"
+      ],
+      "schema_sha256": "e354b979624f6a388b5e4fbd09b887d183c0192495f2f293c16c3c07dc7fc3c5",
+      "unnamed_fields": 5,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/battle_cutin.bin",
+      "sha256": "651eb75522cbfdd26c2eecfada97a4ad3f3d48154c7c88caf0109ff85bd79898",
+      "status": "decoded",
+      "vectors": {
+        "character_battle_cutins": 64
+      },
+      "omitted_fields": [
+        "battle_cutin.f000",
+        "battle_cutin_data.f001"
+      ],
+      "schema_sha256": "8818b80283cf1cba09749dc83057b68b3b3226859a8bf2e62d0c775129364a48",
+      "unnamed_fields": 7,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/battle_cutin_trigger.bin",
+      "sha256": "257a7f24caddec2579d62ebc87339754a8666f5577869d72334687c0bd142ec0",
+      "status": "decoded",
+      "vectors": {
+        "battle_cutin_triggers": 42
+      },
+      "omitted_fields": [],
+      "schema_sha256": "c03d663079e0aaeb07dfa8be19174c08dd939e6b181c5edcfbb0099c17dfc97e",
+      "unnamed_fields": 5,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/challenge_point_bonus.bin",
+      "sha256": "6bd9e0a0ff9299232481a45c3449cd5c3cf09ff608034a6b97ed20f94f2a4f79",
+      "status": "decoded",
+      "vectors": {
+        "f000": 41
+      },
+      "omitted_fields": [],
+      "schema_sha256": "3df43a61277b856f3a37e38a0f831926775f4af4346a99d2c198f8dc883c869c",
+      "unnamed_fields": 9,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/channel.bin",
+      "sha256": "893e9e3ee6131576f3f0487da80654abced1eccfbb972ab35fc6bcb62338b830",
+      "status": "decoded",
+      "vectors": {
+        "f000": 4
+      },
+      "omitted_fields": [],
+      "schema_sha256": "214e9bc39907e08a626786f426c4e445150d5662af3b2fdab5d196e6b3b36c31",
+      "unnamed_fields": 6,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/character_evolve_item.bin",
+      "sha256": "81a4446701459ecd7151a414a37eccab12088307ca60636955d6025fa607c8c5",
+      "status": "decoded",
+      "vectors": {
+        "f000": 55
+      },
+      "omitted_fields": [],
+      "schema_sha256": "631e2b7f393babe6beebdd068f0308f7d4eb500e48c4bd857cc554d7f16965fb",
+      "unnamed_fields": 3,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/character_job.bin",
+      "sha256": "7c6f097351caecaf80b10642d24f0144db7a45b5cfc0f55ae650ef842111a68a",
+      "status": "decoded",
+      "vectors": {
+        "character_jobs": 11
+      },
+      "omitted_fields": [
+        "job.f007",
+        "job.f009"
+      ],
+      "schema_sha256": "8df52e307ef7b71136b9f0160a3d962e272d97fb4330665d4289c9bc05b7ee63",
+      "unnamed_fields": 10,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/character_level.bin",
+      "sha256": "5f7deea39e019805edea7c8be55047e58b8602f38ad5e7dc767f3a2679f9eb43",
+      "status": "decoded",
+      "vectors": {
+        "character_levels": 100
+      },
+      "omitted_fields": [],
+      "schema_sha256": "06cee18cec6fe2eb8f8e01390a0ed2374a3b1b8433b4200284e1a4646dc2fd3f",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/character_max_level_rarity.bin",
+      "sha256": "5475db93491746144c314576081d8c5f1ba8e3a2b5631e13ae8ee7563a41f08c",
+      "status": "decoded",
+      "vectors": {
+        "character_max_level_rarity": 6
+      },
+      "omitted_fields": [],
+      "schema_sha256": "8f95f7f542128c6295c874f0ddeb21e278731541df346873c118d57e89affe6d",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/combo_buff_bonus.bin",
+      "sha256": "bfe82b3597f6312e2315c9285ef692b71e776ef99005ed0d51c03e2b9884e4de",
+      "status": "decoded",
+      "vectors": {
+        "f000": 8
+      },
+      "omitted_fields": [],
+      "schema_sha256": "886f3f622bd16730c386e58a542564d0148edcf21b026320a1c8b0d9349c01ae",
+      "unnamed_fields": 10,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/daily_mission.bin",
+      "sha256": "c3937990cee9bced4fc6819cbcaef173ff306fb4c5d8accae1d3702af8dfa03f",
+      "status": "decoded",
+      "vectors": {
+        "daily_missions": 15
+      },
+      "omitted_fields": [
+        "daily_mission.f004"
+      ],
+      "schema_sha256": "cc4e6b0326bf649c7ddde011d97866f143dad84ffa3b9dd44eaf86871cef52e4",
+      "unnamed_fields": 2,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/diamond_cost.bin",
+      "sha256": "4b1502668aed4a2fef8c5955f057996d7abfbe9e9822c1ead4019d12aed4f757",
+      "status": "decoded",
+      "vectors": {
+        "f000": 6
+      },
+      "omitted_fields": [
+        "f000.f002"
+      ],
+      "schema_sha256": "f0901aacba98a17080145939193b700131c898d1113233fa013e851b953e7648",
+      "unnamed_fields": 5,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/enemy_hidden_animation_part.bin",
+      "sha256": "bf96f62155ec50b9fc8f979b2d35429d80bcbf14c5f31e710800bf43bf8fddc0",
+      "status": "decoded",
+      "vectors": {
+        "f000": 8
+      },
+      "omitted_fields": [],
+      "schema_sha256": "19985208241609e554073793ccfae7ed9888b1cd39e227247750f426dcd9fd4e",
+      "unnamed_fields": 1,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/equipment_evolve_price.bin",
+      "sha256": "056305968390692db3593f7a252bcc40bdfb39bb40b197395ca3530a28688683",
+      "status": "decoded",
+      "vectors": {
+        "equipment_evolve_prices": 4
+      },
+      "omitted_fields": [],
+      "schema_sha256": "a30262e6cef87e41786f18735ba8a4170e304afb202afdd4bd6236f2befa5aea",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/equipment_max_level_rarity.bin",
+      "sha256": "89febc5d6b2e9b0a71b332773432593fff4b8e2b38d91d3f1492a2e194473c94",
+      "status": "decoded",
+      "vectors": {
+        "equipment_max_rarities": 5
+      },
+      "omitted_fields": [],
+      "schema_sha256": "1166e1eeeb9fbdf238c40e75d75b8d16de36534d1fb8287bb44f9883cb3c9cd2",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/equipment_strengthen_campaign.bin",
+      "sha256": "dd2999e60ff48620de9e1773544c334edb0d0f728b0f23f3d6397048a019ba4a",
+      "status": "decoded",
+      "vectors": {
+        "equipment_strengthen_campaigns": 1
+      },
+      "omitted_fields": [
+        "equipment_strengthen_campaign.f002",
+        "equipment_strengthen_campaign.f003"
+      ],
+      "schema_sha256": "2ae188e818b36cf2865027ad21660d6dea9acbdbfee05d1416058a9ca04bc94e",
+      "unnamed_fields": 2,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/equipment_strengthen_item.bin",
+      "sha256": "bf1d3b86822e6dd1250ba1a90780c99ee1f0d5b652c477a8464dc941f7dee4d3",
+      "status": "decoded",
+      "vectors": {
+        "equipment_strengthen_items": 35
+      },
+      "omitted_fields": [],
+      "schema_sha256": "e88ac782ff393a7cf61dfe17bd16d5cb95dab4901cf4f68b60251e5bf2ea4dbc",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/equipment_strengthen_price.bin",
+      "sha256": "67e3f9e9be17a80be059efe196eb9d0f94d155177fe1cbfc0cd907ebe91ebeb2",
+      "status": "decoded",
+      "vectors": {
+        "equipment_strengthen_prices": 5
+      },
+      "omitted_fields": [],
+      "schema_sha256": "cd42dd031ab5f7f998ed9c5f42245a38c3807fbc9938f479b57e3c7e8e73593a",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_enemy_break.bin",
+      "sha256": "9edf320c4fd5d9721b664b258697e92e4d05f3416a274d59db2ad54d6a68a3d6",
+      "status": "decoded",
+      "vectors": {
+        "event_enemy_breaks": 11
+      },
+      "omitted_fields": [],
+      "schema_sha256": "5d279dec67f5e65dc4b70acac1bb8ab2cd3f8b38838814256c4ca949fe94ea57",
+      "unnamed_fields": 8,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_floor_reward.bin",
+      "sha256": "67b2554bcee015473734e4f8eb56561c13a48e1d29861bd3e6d028e192d641a0",
+      "status": "decoded",
+      "vectors": {
+        "f000": 19
+      },
+      "omitted_fields": [],
+      "schema_sha256": "2e30970c18d4afef4f6661e4dc5bfe1383ecbf7d1dc07f711d1d5c0d22f58411",
+      "unnamed_fields": 3,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_guild_dungeon_final_rank_reward.bin",
+      "sha256": "744007aba08d56bcaaff55877de15d228f19adda14c16d5a5232eae61f88e1f9",
+      "status": "decoded",
+      "vectors": {
+        "event_guild_dungeon_final_rank_rewards": 2
+      },
+      "omitted_fields": [],
+      "schema_sha256": "e98f282507a0ffb4277ac3c4e38a3d87922ee051761934688cc3525603eaeab4",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_guild_dungeon_rank_condition.bin",
+      "sha256": "fa14e2fb3614c2f83064d866a0c31449084d5c8b17450f3d35f0d0280f3e322c",
+      "status": "decoded",
+      "vectors": {
+        "event_guild_dungeon_rank_conditions": 2
+      },
+      "omitted_fields": [],
+      "schema_sha256": "370bd80f49ae965b8b2ffea32cde0e7506ec08070e46c902fa3c06796e333aff",
+      "unnamed_fields": 3,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_intruder.bin",
+      "sha256": "10e0ad0920fdc61b3dc9762b42992ee77065a8de414bca2a00866a1c2d89c929",
+      "status": "decoded",
+      "vectors": {
+        "event_intruders": 9
+      },
+      "omitted_fields": [],
+      "schema_sha256": "4d189165047fc1fa04c9e7a56a8d47bf26a7c50059575c916c190ba15468866e",
+      "unnamed_fields": 4,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_item.bin",
+      "sha256": "d8926dea798e9a3e5a1246ebdc5f7287b77ae98b6cab175e2e1f00f507631e8e",
+      "status": "decoded",
+      "vectors": {
+        "items": 9
+      },
+      "omitted_fields": [],
+      "schema_sha256": "0ad592d214163ee3191f4c38428d245b65a9cf91df1de514c0bc363fb9318b67",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_pvp_rank_condition.bin",
+      "sha256": "d47f91b5f53178b2cf5c3dee1efd8080bd40be9a7e472482535ffeb704d5e30b",
+      "status": "decoded",
+      "vectors": {
+        "event_pvp_rank_conditions": 4
+      },
+      "omitted_fields": [],
+      "schema_sha256": "8ad149b2a9c7f749a7a870dcfcd77b6bd0bd0908c79b9756a106ec4f67749f8f",
+      "unnamed_fields": 7,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_pvp_rank_first_reach_reward.bin",
+      "sha256": "fbc50f78e4dacc8909023bbb4e090b7145928bdd19d11016d568eb2aa5e49fa9",
+      "status": "decoded",
+      "vectors": {
+        "event_pvp_rank_first_reach_rewards": 4
+      },
+      "omitted_fields": [],
+      "schema_sha256": "cca3d32d5c8f39c2f9a485faa6b12910e068e713090851f79458b42c65858646",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_quest_bonus.bin",
+      "sha256": "151c6582e56d4d54ce172f59ef64af17a667a0d6aecc72a8ab8d47ea8f7c75b7",
+      "status": "decoded",
+      "vectors": {
+        "event_quest_bonuses": 17
+      },
+      "omitted_fields": [],
+      "schema_sha256": "6f09b85428b83f325ba2deb4fc5184d47ac4651a2c43779eab8147baf2c11d8a",
+      "unnamed_fields": 2,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/event_quest_group.bin",
+      "sha256": "74dbc1d099176eb3f1b01b187f27ae64f31527fb7d2a0bb34e95c2bc60d6c4a9",
+      "status": "decoded",
+      "vectors": {
+        "f000": 19
+      },
+      "omitted_fields": [],
+      "schema_sha256": "7212aad20874e8e51ebad7f43ea9483542984de10c7e8528a35b88c4b5bc676a",
+      "unnamed_fields": 7,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/fairy_type.bin",
+      "sha256": "8d370885b1ef4a6a45f9749186a47e5962a45ee33607290b6340146ba6d4f017",
+      "status": "decoded",
+      "vectors": {
+        "type": 11
+      },
+      "omitted_fields": [],
+      "schema_sha256": "744d7b4590d6cc34a11e993724d91776d0143cb92807bffb52fb0b722d864ef3",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/fixed_message.bin",
+      "sha256": "8265fa203302467eb9f33e6c0ea4084ceea5acd113ace1d15ea41294c1c911e8",
+      "status": "decoded",
+      "vectors": {
+        "f000": 7
+      },
+      "omitted_fields": [],
+      "schema_sha256": "a628f8c83afeeeaf40c26da705771648d9c644622e6301b0cb5ade43b907fcaf",
+      "unnamed_fields": 9,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/guild_background.bin",
+      "sha256": "ecc3aefdc4c09729b2f2f14c9dad69b5c9de8b00da4d8dcec047526b6c47ef2b",
+      "status": "decoded",
+      "vectors": {
+        "f000": 10
+      },
+      "omitted_fields": [],
+      "schema_sha256": "94eea566dbfbb4472d2d215f579d44554bd8c49534164a4c465df9c9c6319c7d",
+      "unnamed_fields": 5,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/guild_icon.bin",
+      "sha256": "32a267bca8b43f01ed0882d3278123f64650ce36ffcbea991068f795a146c8a9",
+      "status": "decoded",
+      "vectors": {
+        "f000": 3
+      },
+      "omitted_fields": [],
+      "schema_sha256": "0bc7e79158102dfe4746bc1bf58abc7838cbdd398a934369bc44de4ef5beabca",
+      "unnamed_fields": 4,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/guild_landing.bin",
+      "sha256": "6358977fd1c1f7cd793e369345a5e9d5aca51a4c603b81ccb0c563863ff6dc6a",
+      "status": "decoded",
+      "vectors": {
+        "f000": 4
+      },
+      "omitted_fields": [],
+      "schema_sha256": "3221d7b1d7eb5f6bbccbe2421e7d9300c1dc50af8252d4ade871f0810446c766",
+      "unnamed_fields": 4,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/guild_level.bin",
+      "sha256": "6c5530de23839ecce45d08138831ed183fc5c3b703d3edef116ff7d273a0e810",
+      "status": "decoded",
+      "vectors": {
+        "f000": 1
+      },
+      "omitted_fields": [
+        "Table_0.f002"
+      ],
+      "schema_sha256": "74ff54616ebd729bbbf42ecc637f6487bc50b076bcbd1cf028ae3d5f478199a0",
+      "unnamed_fields": 7,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/guild_shop.bin",
+      "sha256": "6c62e34118d1452e7751587a34cd4fdf98a644c62ff426c4f5ce5654298a9aff",
+      "status": "decoded",
+      "vectors": {
+        "f000": 9
+      },
+      "omitted_fields": [],
+      "schema_sha256": "823cd1cc2d40ec240d718bf93499e1b966f17d8cd82edc6f48fea6cfedecdc26",
+      "unnamed_fields": 8,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/how_to_play.bin",
+      "sha256": "88ea958f021c91f250bcec51fe076867f1d00e61f7a80277d84dec89eaa414fc",
+      "status": "decoded",
+      "vectors": {
+        "f000": 17
+      },
+      "omitted_fields": [],
+      "schema_sha256": "e4ae1b3077e1403d8aa6d4a43ccf624b511d299669f13a4d3e5bb672c8bc2d3e",
+      "unnamed_fields": 9,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/item_type.bin",
+      "sha256": "897ccc22d037e37b542a3372c3c21415da74e8a4d744dd2b00ee60472029d8df",
+      "status": "decoded",
+      "vectors": {
+        "item_types": 29
+      },
+      "omitted_fields": [],
+      "schema_sha256": "8efabc8534f7561c574051478dc1936e0fd72eb1db650b2d1b4c557a62c1100e",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/localization_error.bin",
+      "sha256": "b5e447530847cf965e2321c2cbafb282fcd40e59183b046c0a573eae31634ad9",
+      "status": "decoded",
+      "vectors": {
+        "error": 231
+      },
+      "omitted_fields": [],
+      "schema_sha256": "e67db7f6429d4f54ab3c2df61774d9fc6f55f3897a12f99260155f8b470874bd",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/menu_other.bin",
+      "sha256": "ccda4412cb167c42824b57e8261e5a9cb573b73c29f4024530460c3dd2050fc3",
+      "status": "decoded",
+      "vectors": {
+        "f000": 14
+      },
+      "omitted_fields": [],
+      "schema_sha256": "c6ec514aee6e4967a401c3e272797cb3eefdfb1e10f83cbfabe1b2b5bb9d49ac",
+      "unnamed_fields": 2,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/obstacle.bin",
+      "sha256": "d34883dcc89933cd0ed99b872659c54da06aca7f964266c237410c1ef8fbf2e2",
+      "status": "decoded",
+      "vectors": {
+        "f000": 3
+      },
+      "omitted_fields": [
+        "animations.f001",
+        "frame_sets.f002"
+      ],
+      "schema_sha256": "17b7e1953c821e71e0094edea54212463a382ce2306d8b653d56ca337fc2c80f",
+      "unnamed_fields": 30,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/priority_table.bin",
+      "sha256": "bf03b29d956168872232d497688b4e83108cb5a753ff42253f4344e3a3300cb7",
+      "status": "decoded",
+      "vectors": {
+        "f000": 4
+      },
+      "omitted_fields": [],
+      "schema_sha256": "4860fa09e857d8b4d2c6cccd6ce459df5e7a2e524b61a304e29304338dd682b0",
+      "unnamed_fields": 6,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/quest_failed_condition.bin",
+      "sha256": "3c5bc620964caca7d1cdb1b395881f21f0e7b9efadd220b8f51c0c45135e8b67",
+      "status": "decoded",
+      "vectors": {
+        "f000": 23
+      },
+      "omitted_fields": [],
+      "schema_sha256": "ad26178bd0016b7a82d626ed155facf83f959170bb884d8a5365b42eaa16bd75",
+      "unnamed_fields": 7,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/reason.bin",
+      "sha256": "67af8b04c394bbbf8f18214f6e814408989eca2b9bf9b059c24f2ca489441d05",
+      "status": "decoded",
+      "vectors": {
+        "reasons": 143
+      },
+      "omitted_fields": [],
+      "schema_sha256": "ed95fd6f884da1b1e21e80c74724a90365cd60c54728ed86eee6f3b09516f288",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/se_map.bin",
+      "sha256": "c99691df7cedc7d3ce1ee18c44cece0380bc431a548d3bf398cc57c28cb2ce07",
+      "status": "decoded",
+      "vectors": {
+        "sounds_map": 19
+      },
+      "omitted_fields": [],
+      "schema_sha256": "599c5cbfd0d4b541140e5abbf452cfecad6b264abb7b6801d8cf5a8371cd800c",
+      "unnamed_fields": 2,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/special_skill.bin",
+      "sha256": "f68d7082abc9dd1b85b9fb3f72ebe5322e1e9a363000b036c6267a9771b258bd",
+      "status": "decoded",
+      "vectors": {
+        "f000": 6
+      },
+      "omitted_fields": [],
+      "schema_sha256": "68dffdd12a01ffab047f0a5bcdc227eb2a45d89b6d273a0556a37f1c80247b94",
+      "unnamed_fields": 7,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/stage_clear_condition.bin",
+      "sha256": "36542e777c0f60fa4a631abcc1a2dc5d8ac962298a1df8836627a5e07aa90d61",
+      "status": "decoded",
+      "vectors": {
+        "f000": 22
+      },
+      "omitted_fields": [],
+      "schema_sha256": "b4290eda5833076f66767f9194404f6c3401b828ce37fc73793ff6edd241bc52",
+      "unnamed_fields": 6,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/tips_blacksmith.bin",
+      "sha256": "14345c8e0c466ed0585e14a91637dad230837976ff0f23fbe2ccdf9de5dfe76d",
+      "status": "decoded",
+      "vectors": {
+        "f000": 3
+      },
+      "omitted_fields": [],
+      "schema_sha256": "b7020c677aadc3be93060464d0a8583f9b087f3eb83e30b7df486bf806cd2c91",
+      "unnamed_fields": 6,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/tips_character_lottery.bin",
+      "sha256": "f3962a97c4484da8c15d5949f59e331f7d50345cc28ac376b0ef63d796ff6ce4",
+      "status": "decoded",
+      "vectors": {
+        "f000": 2
+      },
+      "omitted_fields": [
+        "f000.f004",
+        "f000.f005"
+      ],
+      "schema_sha256": "54dd077eb911c2f517cfbfd552eeec1f51d0f859bd8cb5bf78aa80094b73009f",
+      "unnamed_fields": 8,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/tips_download.bin",
+      "sha256": "cd7858ccac37d96a8740e89c1b071735849e40a1c600017277d15bb1627b6e6a",
+      "status": "decoded",
+      "vectors": {
+        "download_tips": 8
+      },
+      "omitted_fields": [],
+      "schema_sha256": "18425c806f44b0ad587234b053302326cb24feb3a1e7e33da8e441b0eaa48596",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/tips_equipment_lottery.bin",
+      "sha256": "5376ad28854f65ca3d75c1aa269f89d25bbf93cff7ae2f992cc65b065e060a14",
+      "status": "decoded",
+      "vectors": {
+        "f000": 2
+      },
+      "omitted_fields": [
+        "f000.f004",
+        "f000.f005"
+      ],
+      "schema_sha256": "54dd077eb911c2f517cfbfd552eeec1f51d0f859bd8cb5bf78aa80094b73009f",
+      "unnamed_fields": 8,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/tips_loading.bin",
+      "sha256": "c49d0c516f47140217536d0fb93b6b39809e5b23f1ae1e344f4d6a66576d91e3",
+      "status": "decoded",
+      "vectors": {
+        "loading_tips": 1
+      },
+      "omitted_fields": [],
+      "schema_sha256": "474dc8bce562296c73335479743bcda13055adb1653db293e2bc110b09b23604",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/tips_quest.bin",
+      "sha256": "7f8a4d0701417d2d5d6fedffac1631fd350c02f5c1f0cc2832aea22ee2a2eac2",
+      "status": "decoded",
+      "vectors": {
+        "quest_tips": 19
+      },
+      "omitted_fields": [],
+      "schema_sha256": "b45ef9e3f9cab3add47c5040eefa60f019d497ccea4f28cb9cda961088f4d664",
+      "unnamed_fields": 3,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/title_mask_color.bin",
+      "sha256": "e2e0f79d6160ca1bc9ec4643e3d350ed83447392be77fa3557a9589ad2cc343e",
+      "status": "decoded",
+      "vectors": {
+        "title_mask_colors": 9
+      },
+      "omitted_fields": [],
+      "schema_sha256": "00d80c0da46c872a5214d0609e653f6ae7b27de6054498a44e97d85554e1d8b4",
+      "unnamed_fields": 1,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/town_object.bin",
+      "sha256": "fff3ba956f21d89331d12a0ad429ce5f3d4848cb9ed486a9ff1177964663690c",
+      "status": "decoded",
+      "vectors": {
+        "town_objects": 2
+      },
+      "omitted_fields": [],
+      "schema_sha256": "235cba03ff5e180acd34583ba1787d6af1e1c75c88d694051ddf577d381ea13d",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/town_object_button.bin",
+      "sha256": "52fe04cc521d3bd7190ff951ecb1abb206b3fb426640f76c7d959584167c9fc6",
+      "status": "decoded",
+      "vectors": {
+        "town_object_buttons": 8
+      },
+      "omitted_fields": [],
+      "schema_sha256": "5ae9facd34521500fb70aa8c117671de651af52657e239ecbaf5f013515932d3",
+      "unnamed_fields": 7,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/town_object_pattern.bin",
+      "sha256": "3021a7ad3b9e319242ea0859bb5ad073bcb63bd3623f4617d733de2e73f673d1",
+      "status": "decoded",
+      "vectors": {
+        "town_object_patterns": 2
+      },
+      "omitted_fields": [
+        "pattern_data.f006",
+        "pattern_data.f007"
+      ],
+      "schema_sha256": "de2e0711241f9099d909265682fb3241649f315bbb7d1a1afc89725ce3e32c16",
+      "unnamed_fields": 6,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/tutorial_battle_cutin.bin",
+      "sha256": "34875ef0dad56de5cf5f74cb8a787b211e1a45d0bae7012b9f4f253448b6867d",
+      "status": "decoded",
+      "vectors": {
+        "tutorial_battle_cutins": 12
+      },
+      "omitted_fields": [],
+      "schema_sha256": "6290d1c6ffde372d970d6f192de43bd4b778a5ec58315b5a03c1ee6d86da1be9",
+      "unnamed_fields": 2,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/tutorial_navigation.bin",
+      "sha256": "c944682ddf28e5bbf991e8d51c99107b81ff177e5fb5d59b513b2bb601074322",
+      "status": "decoded",
+      "vectors": {
+        "f000": 1
+      },
+      "omitted_fields": [],
+      "schema_sha256": "7459c711af8563e35684727fd67a0e77fba799fdee66a6c980a71ec7cb03073b",
+      "unnamed_fields": 2,
+      "empty_table_types": [
+        "Table_1"
+      ]
+    },
+    {
+      "logical": "data/tutorial_release.bin",
+      "sha256": "842f4b09ee5c3ce86240c2aa082b536db468f5956e95083eeaf09231d1715fa7",
+      "status": "decoded",
+      "vectors": {
+        "tutorial_releases": 18
+      },
+      "omitted_fields": [],
+      "schema_sha256": "b86c4e7c7f5fb35b119e4b71c5bb0d52028ef1ce0912b5a3a5a8cdae52fa4ae3",
+      "unnamed_fields": 1,
+      "empty_table_types": []
+    },
+    {
+      "logical": "data/world.bin",
+      "sha256": "475ab28dc5aceb4bde1fbb47e4e3490c7e81b6e1fef652d84714746812cdef6d",
+      "status": "decoded",
+      "vectors": {
+        "worlds": 5
+      },
+      "omitted_fields": [],
+      "schema_sha256": "a1b9643560720267ddde4b914645c42f47b631f661762c9fa0fbc811597f6383",
+      "unnamed_fields": 0,
+      "empty_table_types": []
+    }
+  ]
+}

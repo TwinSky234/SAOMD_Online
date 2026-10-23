@@ -1,5 +1,7 @@
 # SAOMD_Online
 
+**24 October recovery update:** 25,805 main and one preload resource records recovered against the original hashes; 1,339 main / 17 preload records remain unresolved. Original tutorial tables and loading-tip text are recovered, and 158 startup resources are staged separately. Native name-input configuration and local resumed downloads passed isolated tests. Existing accounts/formations and installed APKs are unchanged; the full first-login/tutorial flow is not enabled. [Evidence and remaining work](docs/ORIGINAL_STARTUP_RECOVERY_V99.md).
+
 **Original first-login audit (23 October):** Original name-entry factory, download UI and tutorial API surface are mapped. Hash checks verified 17,241 full-manifest payloads; 27,144 are absent, including tutorial/reward masters. Audit tooling and [evidence](docs/ORIGINAL_FIRST_LOGIN_AND_DOWNLOAD_AUDIT.md) are saved separately. No new APK or account changes were made.
 
 **Latest (23 October): V95 Java bases/V97 ARM splits are installed on both clients. Native item construction/readback passed per account (2003 ×25 on 5595, ×4 on 5555; five keys at zero), and a V96 completed co-op produced matching results on both clients. Formation 2 remains selected on 5595. Reward fields are still zero; their original decoder offsets are now verified. Only verified original rules are allowed, so new reward/key/progression writes remain disabled. A targeted analytics guard is installed; GLThread/Houdini crashes remain unresolved. See [current evidence and limits](docs/QUEST_RESULT_AND_STABILITY_V97.md).**

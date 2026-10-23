@@ -1,0 +1,43 @@
+{
+  "scope": "real-loopback-original-resource-transfers",
+  "account_state_changed": false,
+  "native_ui_rendered": false,
+  "native_startup_integrated": false,
+  "transfers": [
+    {
+      "manifest": "project.manifest",
+      "logical": "data/tutorial_release.bin",
+      "bytes": 210,
+      "sha256": "842f4b09ee5c3ce86240c2aa082b536db468f5956e95083eeaf09231d1715fa7",
+      "http_status": 200
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/tutorial_battle_cutin.bin",
+      "bytes": 911,
+      "sha256": "34875ef0dad56de5cf5f74cb8a787b211e1a45d0bae7012b9f4f253448b6867d",
+      "http_status": 200
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/tips_download.bin",
+      "bytes": 2175,
+      "sha256": "cd7858ccac37d96a8740e89c1b071735849e40a1c600017277d15bb1627b6e6a",
+      "http_status": 200
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/name_input/name_input_s.csb",
+      "bytes": 2223,
+      "sha256": "7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",
+      "http_status": 200
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/download/download_s.csb",
+      "bytes": 1736,
+      "sha256": "439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c",
+      "http_status": 200
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "scope": "exact-original-build510-resource-recovery",
+  "apk_sha256": "604fd7eef72410fe6d33d891571c19c93d3accb6e43e52645895948b03e743d8",
+  "account_state_changed": false,
+  "installed_clients_changed": false,
+  "summary": {
+    "project.manifest": {
+      "records": 44385,
+      "bundled": 17241,
+      "recovered": 25805,
+      "unresolved": 1339
+    },
+    "project_preload.manifest": {
+      "records": 162,
+      "bundled": 144,
+      "recovered": 1,
+      "unresolved": 17
+    }
+  },
+  "sources": [
+    {
+      "kind": "revalidated-discovery",
+      "label": "download"
+    },
+    {
+      "kind": "apks",
+      "label": "saomd8.apks"
+    },
+    {
+      "kind": "plaintext-master-directory",
+      "label": "assets"
+    },
+    {
+      "kind": "losslessly-repacked-asset-packs",
+      "label": "saomd8.apks"
+    }
+  ],
+  "date": "2026-10-24",
+  "recovered_unique_objects": 24408,
+  "recovered_unique_bytes": 2901773214,
+  "unresolved_by_kind": {
+    "packages": 197,
+    "data": 196,
+    "images": 923,
+    "reduce": 18,
+    "ss": 22
+  },
+  "critical_recovered": [
+    {
+      "manifest": "project.manifest",
+      "logical": "data/event_floor_reward.bin",
+      "size": 2268,
+      "md5": "ae9ff23971f5fac21693b24b886d9a12",
+      "sha256": "67b2554bcee015473734e4f8eb56561c13a48e1d29861bd3e6d028e192d641a0",
+      "object": "objects/67/67b2554bcee015473734e4f8eb56561c13a48e1d29861bd3e6d028e192d641a0",
+      "source": "download/1_1003/data/event_floor_reward.bin",
+      "category": 1,
+      "subcategory": 1003,
+      "store": "full"
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/event_guild_dungeon_final_rank_reward.bin",
+      "size": 240,
+      "md5": "ecdbdc80f1eddca429531cbc5a584a65",
+      "sha256": "744007aba08d56bcaaff55877de15d228f19adda14c16d5a5232eae61f88e1f9",
+      "object": "objects/74/744007aba08d56bcaaff55877de15d228f19adda14c16d5a5232eae61f88e1f9",
+      "source": "download/1_1003/data/event_guild_dungeon_final_rank_reward.bin",
+      "category": 1,
+      "subcategory": 1003,
+      "store": "full"
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/event_pvp_rank_first_reach_reward.bin",
+      "size": 648,
+      "md5": "ae28992c438557ccde157c5f937cc8c1",
+      "sha256": "fbc50f78e4dacc8909023bbb4e090b7145928bdd19d11016d568eb2aa5e49fa9",
+      "object": "objects/fb/fbc50f78e4dacc8909023bbb4e090b7145928bdd19d11016d568eb2aa5e49fa9",
+      "source": "assets/event_pvp_rank_first_reach_reward.bin!CCZp-zlib-7",
+      "category": 1,
+      "subcategory": 1003,
+      "store": "full"
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/tips_download.bin",
+      "size": 2175,
+      "md5": "42a28d96c361f0323cbc3869bc0f3f0f",
+      "sha256": "cd7858ccac37d96a8740e89c1b071735849e40a1c600017277d15bb1627b6e6a",
+      "object": "objects/cd/cd7858ccac37d96a8740e89c1b071735849e40a1c600017277d15bb1627b6e6a",
+      "source": "download/1_1003/data/tips_download.bin",
+      "category": 1,
+      "subcategory": 1003,
+      "store": "full"
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/tips_loading.bin",
+      "size": 7472,
+      "md5": "7b65c0e5b682232a972bdfb961016b20",
+      "sha256": "c49d0c516f47140217536d0fb93b6b39809e5b23f1ae1e344f4d6a66576d91e3",
+      "object": "objects/c4/c49d0c516f47140217536d0fb93b6b39809e5b23f1ae1e344f4d6a66576d91e3",
+      "source": "download/1_1003/data/tips_loading.bin",
+      "category": 1,
+      "subcategory": 1003,
+      "store": "full"
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/tutorial_battle_cutin.bin",
+      "size": 911,
+      "md5": "b5df8da5d89d5313d613fe08e4bcf4a7",
+      "sha256": "34875ef0dad56de5cf5f74cb8a787b211e1a45d0bae7012b9f4f253448b6867d",
+      "object": "objects/34/34875ef0dad56de5cf5f74cb8a787b211e1a45d0bae7012b9f4f253448b6867d",
+      "source": "download/1_1003/data/tutorial_battle_cutin.bin",
+      "category": 1,
+      "subcategory": 1003,
+      "store": "full"
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/tutorial_navigation.bin",
+      "size": 63,
+      "md5": "10c0231b5361c20be04d0ea185b36372",
+      "sha256": "c944682ddf28e5bbf991e8d51c99107b81ff177e5fb5d59b513b2bb601074322",
+      "object": "objects/c9/c944682ddf28e5bbf991e8d51c99107b81ff177e5fb5d59b513b2bb601074322",
+      "source": "download/1_1003/data/tutorial_navigation.bin",
+      "category": 1,
+      "subcategory": 1003,
+      "store": "full"
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/tutorial_release.bin",
+      "size": 210,
+      "md5": "587a07a626376b457948ece9f18b170d",
+      "sha256": "842f4b09ee5c3ce86240c2aa082b536db468f5956e95083eeaf09231d1715fa7",
+      "object": "objects/84/842f4b09ee5c3ce86240c2aa082b536db468f5956e95083eeaf09231d1715fa7",
+      "source": "assets/tutorial_release.bin!CCZp-zlib-7",
+      "category": 1,
+      "subcategory": 1003,
+      "store": "full"
+    }
+  ],
+  "critical_unresolved": [
+    {
+      "logical": "data/adventure_story_content.bin",
+      "size": 13328062,
+      "md5": "b39ce0cdc626a339c85404bb3a712a56"
+    },
+    {
+      "logical": "data/drop.bin",
+      "size": 269699,
+      "md5": "574bd7a6e05ed036a262df2201027f1e"
+    },
+    {
+      "logical": "data/quest.bin",
+      "size": 839915,
+      "md5": "13a922808f4fc8239faa3d443e36b431"
+    },
+    {
+      "logical": "data/reward_content.bin",
+      "size": 915069,
+      "md5": "f320d8414fcc3a9c305c2e8329b6bd4f"
+    },
+    {
+      "logical": "data/reward_group.bin",
+      "size": 67614,
+      "md5": "714aa949c97a40657179c0c9a164c319"
+    },
+    {
+      "logical": "data/stage.bin",
+      "size": 534889,
+      "md5": "af7572bf12edb1f57bcaa67d1dd98510"
+    },
+    {
+      "logical": "data/ui_file.bin",
+      "size": 25043,
+      "md5": "cbc253a5468150cb52314ba95221562d"
+    },
+    {
+      "logical": "data/ui_text.bin",
+      "size": 68397,
+      "md5": "f8a272ca730a344a12687b2b84c6a275"
+    }
+  ],
+  "startup_candidate": {
+    "resources": 158,
+    "missing": 17,
+    "metadata_sha256": "96dfed48be017c9c07fd886d770c0604a273c6804c6864c43cc345d429d1c142",
+    "native_startup_integrated": false,
+    "full_tutorial_restored": false
+  },
+  "decode_checks": {
+    "resources_parsed": 71,
+    "failures": 0,
+    "note": "Repository schemas remain incomplete; parsing does not certify unknown field semantics."
+  },
+  "preservation": {
+    "5595_selected_formation": 2,
+    "5555_selected_formation_file": "absent before and after; not seeded",
+    "no_api_database_calls": true,
+    "no_adb_writes": true,
+    "no_apk_installation": true
+  },
+  "recovery_indexes": [
+    {
+      "store": "full",
+      "sha256": "a8e0b68be6c2c0f5fecd01ac64a07ab2c105133ef84137cde9b1a982ed526d90",
+      "resource_records": 23415
+    },
+    {
+      "store": "repacked-packs",
+      "sha256": "e051dbee32f9884667bf46d1de1f9f2d43a14a9706ec77336d1004abdcf9519a",
+      "resource_records": 2391
+    }
+  ],
+  "stats_by_store": {
+    "full": {
+      "candidate_payloads": 38212
+    },
+    "repacked-packs": {
+      "candidate_payloads": 9522
+    }
+  },
+  "extra_archive_probe": {
+    "source": "SAO MD Assets Collection.rar",
+    "remaining_name_candidates": 22,
+    "exact_matches": 0,
+    "size_rejections": 8
+  },
+  "checks": {
+    "python_regressions": 21,
+    "native_configurations": 2,
+    "arm64_unicode_length_cases": 7,
+    "real_loopback_transfers": 5
+  }
+}

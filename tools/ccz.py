@@ -69,6 +69,32 @@ def decode(data: bytes, max_output: int = 128 * 1024 * 1024) -> bytes:
     return output
 
 
+def encode_for_recovery(data: bytes, level: int = 9) -> bytes:
+    """Recreate CCZp bytes for exact-manifest recovery, not guessed master data.
+
+    Callers MUST compare output size and MD5 with a pinned original manifest.
+    A round trip alone does not establish original content identity.
+    """
+    if not 0 <= level <= 9:
+        raise ValueError('zlib level must be between 0 and 9')
+    if len(data) > 128 * 1024 * 1024:
+        raise ValueError('recovery input exceeds limit')
+    output = bytearray(struct.pack('>4sHHII', b'CCZp', 0, 0, 0, len(data))
+                       + zlib.compress(data, level))
+    count = (len(output) - 12) // 4
+    checksum = 0
+    for i in range(min(count, 128)):
+        checksum ^= struct.unpack_from('<I', output, 12 + 4 * i)[0]
+    struct.pack_into('>I', output, 8, checksum)
+    indices = list(range(min(count, 512))) + list(range(512, count, 64))
+    key = _key()
+    for k, i in enumerate(indices):
+        offset = 12 + 4 * i
+        word = struct.unpack_from('<I', output, offset)[0]
+        struct.pack_into('<I', output, offset, word ^ key[k % 1024])
+    return bytes(output)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)

@@ -1,5 +1,7 @@
 # Original 2.4.0 first login and resource download evidence
 
+**24 October recovery update:** 25,805 main and one preload resource records recovered against the original hashes; 1,339 main / 17 preload records remain unresolved. Original tutorial tables and loading-tip text are recovered, and 158 startup resources are staged separately. Native name-input configuration and local resumed downloads passed isolated tests. Existing accounts/formations and installed APKs are unchanged; the full first-login/tutorial flow is not enabled. [Evidence and remaining work](ORIGINAL_STARTUP_RECOVERY_V99.md).
+
 23 October 2026. Static build510 analysis and content-recovery tooling only.
 Both installed clients remain on V95 Java bases / V97 ARM splits. No account,
 formation, APK, tutorial flag, wallet or progression was changed for this audit.
