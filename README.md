@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (23 October, 19:22): V87 is installed on both clients and passed startup. The free-event co-op path now uses the shipped catalog instead of one event ID: 4,935 type-3 event entries qualify, subject to original MULTI/admission and assets. 21 targeted checks and 9,878 ARM64 wrapper cases pass. A new-quest live test is pending. Conditional/special quests and persistent rewards remain unfinished. V86 formation/connection fixes are preserved. See [V87 scope and evidence](docs/COOP_CATALOG_EXTENSION_V87.md).**
+**Latest (23 October, 19:36): V87 is installed on both clients. The user reports the ALO Asuna equipment event (4233025) works well; logs confirm two-player Depart, host Town return with formation 2, and a new host party in the same process. Intermittent native crashes still occurred later; laptop causation is unverified. Guest cleanup with quest 0 remains unresolved. The 4,935 catalog entries are candidates, not individually live-verified. Conditional/special quests and persistent rewards remain unfinished. See [V87 evidence](docs/COOP_CATALOG_EXTENSION_V87.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 

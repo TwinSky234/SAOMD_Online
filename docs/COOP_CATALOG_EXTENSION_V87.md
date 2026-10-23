@@ -100,3 +100,35 @@ Next: verify another free event through both clients' loading, play, results and
 return; then test representative difficulty tiers and three actual clients.
 Conditional/special quests need additional work; do not describe this build as
 "all quests restored" or treat the catalog count as a live compatibility count.
+
+
+## Second-event live test: 4233025
+
+The user tested **Special Equipment Creation Event: ALO Asuna (Master +1)** and
+reports it is working well, with an intermittent crash on a device. Party 78242
+had 5595 host PID 4264 and 5555 guest PID 22286. Original lookup returned catalog
+difficulty 2 for native difficulty 1; this pair is in the approved catalog and has
+no entry condition rows.
+
+At 19:28:45.423 the admitted two-player host received the local departure
+acknowledgement. Both lifecycle captures ran, retaining formation 1 on 5555 and
+formation 2 on 5595. At 19:33:19.320 host 5595 returned through Town and recovered
+formation 2; at 19:33:25.997 it retired the ended session. A new request was
+released at 19:33:28.626, and **party 90571** was advertised at 19:33:31.341, still
+in PID 4264. This is a live second-event Depart/Town-return/repeat-host checkpoint.
+It does not independently prove the result screen, persistent drops or rewards.
+
+Guest 5555's Town return at 19:34:10.159 rejected its retained-formation proof
+because Context quest had become 0 (same account/API and owned team still matched).
+Do not weaken that same-session guard merely to claim complete guest cleanup.
+
+Later native null+8/Houdini crashes remain recorded: 5595 PID 4264 at
+19:35:37.029, TID 5202 named GLThread 292; and 5555's subsequent PID 23008 at
+19:35:41.440, TID 24992 named GLThread 498. Both were reopened and publishing
+Town snapshots as PIDs 5235/25016 at 19:36. The user's laptop-load explanation is
+unverified. No further hooks or game changes were made in response to this report.
+
+Keep V87's working selection/connection paths while preserving these failures as
+unresolved evidence. Other catalog entries are candidates, not individually
+verified. Conditional/special entry services and authoritative rewards remain
+unfinished.
