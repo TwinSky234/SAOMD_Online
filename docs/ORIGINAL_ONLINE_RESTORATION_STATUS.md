@@ -1,6 +1,6 @@
 # Original online restoration â€” quest co-op integration remains experimental
 
-**24 October recovery update:** 25,805 main and one preload resource records recovered against the original hashes; 1,339 main / 17 preload records remain unresolved. Original tutorial tables and loading-tip text are recovered, and 158 startup resources are staged separately. Native name-input configuration and local resumed downloads passed isolated tests. Existing accounts/formations and installed APKs are unchanged; the full first-login/tutorial flow is not enabled. [Evidence and remaining work](ORIGINAL_STARTUP_RECOVERY_V99.md).
+**24 October startup update:** 26,041 main and one preload resource records recovered; 1,103 main / 17 preload remain missing. Native startup callbacks are traced and a new-profile-only tutorial-check candidate is isolated and tested. It is not installed or connected to live onboarding. Existing accounts, formations and V95/V97 installations are unchanged. [Evidence and remaining integration](ORIGINAL_STARTUP_CALLBACKS_V100.md).
 
 **Original first-login audit (23 October):** Original name-entry factory, download UI and tutorial API surface are mapped. Hash checks verified 17,241 full-manifest payloads; 27,144 are absent, including tutorial/reward masters. Audit tooling and [evidence](ORIGINAL_FIRST_LOGIN_AND_DOWNLOAD_AUDIT.md) are saved separately. No new APK or account changes were made.
 

@@ -1,0 +1,424 @@
+{
+  "scope": "isolated-build555-native-startup-callbacks",
+  "elf_sha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+  "cases": {
+    "intro_step_0": {
+      "step": 0,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [
+        {
+          "kind": 23,
+          "payload": [
+            0,
+            0
+          ]
+        }
+      ],
+      "boundary_calls": [
+        "0xfc5758",
+        "0xd5c188",
+        "0xd5d4c8",
+        "0xb0f9f8"
+      ],
+      "preference_reads": []
+    },
+    "intro_dependencies_0": {
+      "step": 0,
+      "scene_state": 11,
+      "dependencies": [
+        1,
+        2,
+        3
+      ],
+      "result": 268972032,
+      "events": [],
+      "boundary_calls": [
+        "0x97aeb0"
+      ],
+      "preference_reads": []
+    },
+    "intro_step_1": {
+      "step": 1,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [
+        {
+          "kind": 23,
+          "payload": [
+            0,
+            0
+          ]
+        }
+      ],
+      "boundary_calls": [
+        "0xfc5758",
+        "0xd5c188",
+        "0xd5d4c8",
+        "0xb0f9f8"
+      ],
+      "preference_reads": []
+    },
+    "intro_dependencies_1": {
+      "step": 1,
+      "scene_state": 11,
+      "dependencies": [
+        1,
+        2,
+        3
+      ],
+      "result": 268972032,
+      "events": [],
+      "boundary_calls": [
+        "0x97aeb0"
+      ],
+      "preference_reads": []
+    },
+    "intro_step_2": {
+      "step": 2,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [
+        {
+          "kind": 14,
+          "payload": [
+            1,
+            0
+          ]
+        }
+      ],
+      "boundary_calls": [
+        "0xfc5758",
+        "0xb0f9f8"
+      ],
+      "preference_reads": []
+    },
+    "intro_dependencies_2": {
+      "step": 2,
+      "scene_state": 11,
+      "dependencies": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "result": 268972032,
+      "events": [],
+      "boundary_calls": [
+        "0x97aeb0"
+      ],
+      "preference_reads": []
+    },
+    "intro_step_3": {
+      "step": 3,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [
+        {
+          "kind": 23,
+          "payload": [
+            0,
+            0
+          ]
+        }
+      ],
+      "boundary_calls": [
+        "0xfc5758",
+        "0xd5c188",
+        "0xd5d4c8",
+        "0xb0f9f8"
+      ],
+      "preference_reads": []
+    },
+    "intro_dependencies_3": {
+      "step": 3,
+      "scene_state": 11,
+      "dependencies": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "result": 268972032,
+      "events": [],
+      "boundary_calls": [
+        "0x97aeb0"
+      ],
+      "preference_reads": []
+    },
+    "intro_step_4": {
+      "step": 4,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [
+        {
+          "kind": 14,
+          "payload": [
+            3,
+            0
+          ]
+        }
+      ],
+      "boundary_calls": [
+        "0xfc5758",
+        "0xb0f9f8"
+      ],
+      "preference_reads": []
+    },
+    "intro_dependencies_4": {
+      "step": 4,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 4,
+      "events": [],
+      "boundary_calls": [],
+      "preference_reads": []
+    },
+    "intro_step_5": {
+      "step": 5,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [
+        {
+          "kind": 15,
+          "payload": [
+            0,
+            0
+          ]
+        }
+      ],
+      "boundary_calls": [
+        "0xfc5758",
+        "0xb0f9f8"
+      ],
+      "preference_reads": []
+    },
+    "intro_dependencies_5": {
+      "step": 5,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 5,
+      "events": [],
+      "boundary_calls": [],
+      "preference_reads": []
+    },
+    "intro_step_6": {
+      "step": 6,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [
+        {
+          "kind": 14,
+          "payload": [
+            4,
+            0
+          ]
+        }
+      ],
+      "boundary_calls": [
+        "0xfc5758",
+        "0xb0f9f8"
+      ],
+      "preference_reads": []
+    },
+    "intro_dependencies_6": {
+      "step": 6,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 6,
+      "events": [],
+      "boundary_calls": [],
+      "preference_reads": []
+    },
+    "intro_step_7": {
+      "step": 7,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [],
+      "boundary_calls": [
+        "0xfc5758",
+        "0xe90374"
+      ],
+      "preference_reads": []
+    },
+    "intro_dependencies_7": {
+      "step": 7,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 7,
+      "events": [],
+      "boundary_calls": [],
+      "preference_reads": []
+    },
+    "name_success": {
+      "step": 4,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [
+        {
+          "kind": 14,
+          "payload": [
+            3,
+            0
+          ]
+        }
+      ],
+      "boundary_calls": [
+        "0xe8ea18",
+        "0xfc5758",
+        "0xfc5888",
+        "0xe8ea18",
+        "0xfc5758",
+        "0xb0f9f8"
+      ],
+      "preference_reads": []
+    },
+    "register_success": {
+      "step": 0,
+      "scene_state": 5,
+      "dependencies": [],
+      "result": 268959744,
+      "events": [],
+      "boundary_calls": [],
+      "preference_reads": []
+    },
+    "name_failure": {
+      "step": 3,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [],
+      "boundary_calls": [
+        "0xd0782c"
+      ],
+      "preference_reads": []
+    },
+    "register_failure": {
+      "step": 0,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [],
+      "boundary_calls": [
+        "0xbecc70"
+      ],
+      "preference_reads": []
+    },
+    "tutorial_clear_baseline_false": {
+      "step": 0,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 1,
+      "events": [],
+      "boundary_calls": [
+        "0xba2194"
+      ],
+      "preference_reads": []
+    },
+    "tutorial_clear_candidate_false": {
+      "step": 0,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [],
+      "boundary_calls": [
+        "0xba2194",
+        "0x180f85c",
+        "0xb2aaa4",
+        "0x10003000"
+      ],
+      "preference_reads": [
+        "tutorial_clear_state_1"
+      ]
+    },
+    "tutorial_clear_candidate_true": {
+      "step": 0,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 1,
+      "events": [],
+      "boundary_calls": [
+        "0xba2194",
+        "0x180f85c",
+        "0xb2aaa4",
+        "0x10003000"
+      ],
+      "preference_reads": [
+        "tutorial_clear_state_1"
+      ]
+    },
+    "fetch_tutorial_false": {
+      "step": 0,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [],
+      "boundary_calls": [
+        "0xe8ea18",
+        "0xfc5510",
+        "0xe901ac"
+      ],
+      "preference_reads": []
+    },
+    "fetch_tutorial_true": {
+      "step": 0,
+      "scene_state": 14,
+      "dependencies": [],
+      "result": 1,
+      "events": [],
+      "boundary_calls": [
+        "0xe8ea18",
+        "0xfc5510"
+      ],
+      "preference_reads": []
+    },
+    "start_tutorial_intro": {
+      "step": 0,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [],
+      "boundary_calls": [
+        "0xe8ea18",
+        "0xbed7ac"
+      ],
+      "preference_reads": []
+    },
+    "offline_driver_acknowledgement": {
+      "step": 0,
+      "scene_state": 11,
+      "dependencies": [],
+      "result": 0,
+      "events": [
+        {
+          "success": true,
+          "error": 0
+        }
+      ],
+      "boundary_calls": [
+        "0x10003000"
+      ],
+      "preference_reads": []
+    }
+  },
+  "live_game_executed": false,
+  "account_state_changed": false,
+  "boundary_note": "Real callback bodies; fixture event data, preferences, singleton and dispatch boundaries."
+}

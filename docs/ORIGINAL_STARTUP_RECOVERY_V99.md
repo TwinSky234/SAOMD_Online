@@ -84,6 +84,10 @@ an HTML imitation. The candidate explicitly reports
 `native_startup_integrated: false` and `full_tutorial_restored: false`.
 This is not a proof of a complete battle scene dependency closure.
 
+The later [V100 callback and public-recovery checkpoint](ORIGINAL_STARTUP_CALLBACKS_V100.md)
+adds 236 exact main-manifest matches and a separately tested new-profile-only
+tutorial-check candidate. The counts above describe the V99 checkpoint.
+
 ## Name entry and the existing-account constraint
 
 Build555 retains InputNameLayer (factory `0xbebe00`, vtable `0x22bff90`) and

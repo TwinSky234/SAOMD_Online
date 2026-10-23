@@ -7,8 +7,8 @@
     "project.manifest": {
       "records": 44385,
       "bundled": 17241,
-      "recovered": 25805,
-      "unresolved": 1339
+      "recovered": 26041,
+      "unresolved": 1103
     },
     "project_preload.manifest": {
       "records": 162,
@@ -33,15 +33,21 @@
     {
       "kind": "losslessly-repacked-asset-packs",
       "label": "saomd8.apks"
+    },
+    {
+      "kind": "pinned-public-resource-snapshot",
+      "repository": "Kitsunejasutin/SAOMD_assets",
+      "commit": "c89a3fcf0bc4669e44148665f101b0b96d3448ff",
+      "tree": "31d914a1ebc8664d888933569d72b25634cb2fea"
     }
   ],
   "date": "2026-10-24",
-  "recovered_unique_objects": 24408,
-  "recovered_unique_bytes": 2901773214,
+  "recovered_unique_objects": 24633,
+  "recovered_unique_bytes": 2904871823,
   "unresolved_by_kind": {
     "packages": 197,
-    "data": 196,
-    "images": 923,
+    "data": 190,
+    "images": 693,
     "reduce": 18,
     "ss": 22
   },
@@ -214,6 +220,11 @@
       "store": "repacked-packs",
       "sha256": "e051dbee32f9884667bf46d1de1f9f2d43a14a9706ec77336d1004abdcf9519a",
       "resource_records": 2391
+    },
+    {
+      "store": "public",
+      "sha256": "71679979cef5fa69ca878ac440db0bc0ac66dc730b7fd3aa7afb2ded62855a30",
+      "resource_records": 236
     }
   ],
   "stats_by_store": {
@@ -222,6 +233,9 @@
     },
     "repacked-packs": {
       "candidate_payloads": 9522
+    },
+    "public": {
+      "candidate_payloads": 739
     }
   },
   "extra_archive_probe": {
@@ -234,6 +248,18 @@
     "python_regressions": 21,
     "native_configurations": 2,
     "arm64_unicode_length_cases": 7,
-    "real_loopback_transfers": 5
+    "real_loopback_transfers": 5,
+    "javascript_first_login_regressions": 3,
+    "native_startup_cases": 27,
+    "native_startup_listener_bindings": 11,
+    "public_object_readbacks": 236
+  },
+  "public_source_check": {
+    "repository": "Kitsunejasutin/SAOMD_assets",
+    "commit": "c89a3fcf0bc4669e44148665f101b0b96d3448ff",
+    "tree": "31d914a1ebc8664d888933569d72b25634cb2fea",
+    "candidates": 437,
+    "recovered": 236,
+    "errors": []
   }
 }

@@ -1,0 +1,134 @@
+{
+  "scope": "isolated-build555-startup-listener-registration",
+  "elf_sha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+  "listeners": [
+    {
+      "event": "GameApiEvent::fetchLastQuestEventName",
+      "callback": "0xbe9524",
+      "closure_words": [
+        "0x21d9840",
+        "0xbe9524",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "GameApiEvent::endQuestEventName",
+      "callback": "0xbe9948",
+      "closure_words": [
+        "0x21d9840",
+        "0xbe9948",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "GameApiEvent::fetchReleasedIdsEventName",
+      "callback": "0xbe9b80",
+      "closure_words": [
+        "0x21d9840",
+        "0xbe9b80",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "TutorialEvent::successFetchTutorialEventName",
+      "callback": "0xbe9d94",
+      "closure_words": [
+        "0x21d9840",
+        "0xbe9d94",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "TutorialEvent::successStartTutorialEventName",
+      "callback": "0xbe9de8",
+      "closure_words": [
+        "0x21d9840",
+        "0xbe9de8",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "GameApiEvent::startQuestEventName",
+      "callback": "0xbe9ec0",
+      "closure_words": [
+        "0x21d9840",
+        "0xbe9ec0",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "GameApiEvent::fetchUserPartiesEventName",
+      "callback": "0xbea528",
+      "closure_words": [
+        "0x21d9840",
+        "0xbea528",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "GameApiEvent::fetchQuestListEventName",
+      "callback": "0xbea7ac",
+      "closure_words": [
+        "0x21d9840",
+        "0xbea7ac",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "GameApiEvent::editUserInformation",
+      "callback": "0xbea9cc",
+      "closure_words": [
+        "0x21d9840",
+        "0xbea9cc",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "GameApiEvent::registerUserEventName",
+      "callback": "0xbeab8c",
+      "closure_words": [
+        "0x21d9840",
+        "0xbeab8c",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    },
+    {
+      "event": "GameApiEvent::checkExistedTablesEventName",
+      "callback": "0xbead20",
+      "closure_words": [
+        "0x21d9840",
+        "0xbead20",
+        "0x0",
+        "0x10080000"
+      ],
+      "registration": "0xf958e8"
+    }
+  ],
+  "stubbed_other_calls": [
+    "0x97bf60",
+    "0xb21f68",
+    "0xbf061c"
+  ],
+  "actual_server_callbacks_executed": false,
+  "account_state_changed": false
+}
