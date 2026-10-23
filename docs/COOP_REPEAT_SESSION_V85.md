@@ -80,3 +80,10 @@ and the selection synchronization need live confirmation. Existing recreated
 render-thread crashes, authoritative rewards/save and other quest types are
 not established as fixed. No account reset, database deployment, Scout draw,
 wallet grant or formation-member replacement was performed.
+
+
+At 16:40:00.395, V85 5595 PID 7802 hit the prior recreated-GL-thread
+null+8 failure on GLThread 225 during Town connection, before repeat co-op.
+The user reopened it as PID 8373; V85 activated at 16:40:30.763 and it reached
+300 frames, joined Town and loaded the peer profile. This does not establish
+a startup-crash fix. 5555 remained PID 22910 in this observation.
