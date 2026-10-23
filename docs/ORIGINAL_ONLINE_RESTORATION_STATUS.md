@@ -1,6 +1,6 @@
 # Original online restoration â€” quest co-op integration remains experimental
 
-**Latest (23 October): V85 still reset 5595 to formation 1 and both clients crashed before result recovery on new GL threads. V86 is installed on both clients with account-scoped explicit formation persistence (5595 confirmed choice 2) and read-only Java renderer diagnostics. Both passed 300 render frames; 17 targeted checks pass. The user confirms formation 2 remains selected after reopening, and live Town restoration to 2 is logged. A result replay remains pending. The result crash and repeat-party flow are not yet fixed or validated. See [V86 evidence](PARTY_SELECTION_AND_RESULT_TRACE_V86.md).**
+**Latest (23 October, 19:05): V86 preserves formation 2 on 5595. After an initial guest result crash, a later role-reversed co-op run reached original result recovery on both clients, restoring formation 1 on 5555 and 2 on 5595; both remained alive. Same-process repeat entry is confirmed on 5595, and the user confirms joining no longer stalls. Keep V86 unchanged. The earlier intermittent native crash remains unexplained; full online/reward restoration is not claimed. See [V86 evidence](PARTY_SELECTION_AND_RESULT_TRACE_V86.md).**
 
 **Historical checkpoint: V64 restores the missing native host Party record through
 the original parser. Live model/status readback passed; both clients are updated.

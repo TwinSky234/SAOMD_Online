@@ -105,3 +105,41 @@ independently demonstrated by a changed PID.
 
 Next: replay the free-event result transition with Java/native thread diagnostics.
 Do not claim the result crash, repeat-party flow or persistent rewards are fixed.
+
+
+## Live completion and repeat-entry checkpoint, 19:05
+
+V86 remains installed unchanged. No speculative renderer/native-thread repair was
+added after the first failure.
+
+First run: party 20534, 5595 host PID 9735, 5555 guest PID 17708. At
+19:00:57.257 guest 5555 died with SIGSEGV/null+8 on TID 18322, named GLThread
+456. No Cocos Java renderer lifecycle event was logged on that thread before the
+fault. This does not prove it was a recreated Java render thread: native workers
+can inherit a parent thread's name. The prior wording "new GL thread" describes
+the reported name, not a proven surface lifecycle. Host 5595 reached original
+result recovery at 19:00:57.357 and restored formation 2.
+
+Host 5595 then retired its ended session, accepted the next frame request at
+19:01:44.012 and opened party 80715 at SDK joined state 15 without restarting.
+The user confirmed repeat entry no longer remained connecting.
+
+The guest was reopened as PID 18352. Roles were reversed for party **98338**:
+5555 hosted, and the still-running 5595 PID 9735 joined as actor 2, slot 2. Both
+clients' rosters contain the distinct mapped accounts. Depart captured formation
+1 on 5555 at 19:04:40.770 and formation 2 on 5595 at 19:04:41.171. Original result
+recovery then executed on **both** clients:
+
+- 5555 PID 18352, 19:05:22.745: missing selectors 0/0 restored to formation 1.
+- 5595 PID 9735, 19:05:22.918: missing selectors 0/0 restored to formation 2.
+
+Both PIDs remain alive after these callbacks. The user reports the later run did
+not crash and both can join without the earlier connection stall. This is live
+evidence of role reversal, same-process repeat entry on 5595, and both result
+callbacks completing in the later run. It is not proof of indefinitely repeated
+sessions on every client, authoritative reward persistence, all quest support, or
+the cause/fix of the earlier intermittent native crash. The user's suggestion
+that laptop load caused it remains an unverified hypothesis.
+
+Keep the working V86 formation/connection paths. Preserve the first crash evidence
+for a recurrence rather than adding a speculative hook or resetting account data.
