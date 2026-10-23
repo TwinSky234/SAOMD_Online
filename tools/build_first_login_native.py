@@ -1,0 +1,59 @@
+"""Stage a fresh-only tutorial mode gate in the pinned V97 ARM split. Never installs."""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import zipfile
+from elftools.elf.elffile import ELFFile
+from p44869_multiplayer_gate import is_signature
+from verify_first_login_mode import verify
+
+SOURCE_SHA='0cfebbafb9a0bfcf4260f97dd11f7845b7041ae2c5a0a9c532d0c42828e480ed'
+GAME_SHA='16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6'
+TICK_SHA='a37c442d480d2d5464ae7fafd0396268ee9284205bf4d2c74caed7304a7c2120'
+PREFIX='lib/arm64-v8a/'
+
+
+def exports(raw):
+    elf=ELFFile(io.BytesIO(raw))
+    return {s.name for s in elf.get_section_by_name('.dynsym').iter_symbols() if s['st_value']}
+
+
+def build(source,baseline,library,script,output):
+    if hashlib.sha256(source.read_bytes()).hexdigest()!=SOURCE_SHA:raise ValueError('wrong V97 split')
+    if output.exists():raise FileExistsError('candidate exists')
+    proof=verify(library)
+    if hashlib.sha256(baseline.read_bytes()).hexdigest()!=TICK_SHA:
+        raise ValueError('working bridge source was not reproduced exactly')
+    with zipfile.ZipFile(source) as archive:
+        game=archive.read(PREFIX+'libcocos2dcpp.so')
+        if hashlib.sha256(game).hexdigest()!=GAME_SHA:raise ValueError('game engine differs')
+        output.parent.mkdir(parents=True,exist_ok=True)
+        old_tick=archive.read(PREFIX+'libsaomd_party_tick.so')
+        if hashlib.sha256(old_tick).hexdigest()!=TICK_SHA:raise ValueError('working bridge differs')
+        if exports(library.read_bytes()) != exports(old_tick)|{
+            'sl_tutorial_mode','sl_configure_asset_paths','sl_create_name','sl_configure_name_factory',
+            'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishResourceRoot',
+            'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishEligibility'}:
+            raise ValueError('unexpected bridge export changes')
+        replacements={PREFIX+'libsaomd_party_tick.so':library.read_bytes(),
+            PREFIX+'libsaomd_boot.js.so':script.read_bytes()+b'\n'+archive.read(PREFIX+'libsaomd_boot.js.so')}
+        with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as out:
+            for info in archive.infolist():
+                if not is_signature(info.filename):out.writestr(info,replacements.get(info.filename,archive.read(info)))
+    with zipfile.ZipFile(source) as before,zipfile.ZipFile(output) as after:
+        changed=[n for n in before.namelist() if not is_signature(n) and before.read(n)!=after.read(n)]
+        if set(changed)!=set(replacements) or after.testzip():raise ValueError('unexpected native candidate changes')
+    report=dict(scope='fresh-only-tutorial-mode-candidate',source_sha256=SOURCE_SHA,
+        candidate_sha256=hashlib.sha256(output.read_bytes()).hexdigest(),game_sha256=GAME_SHA,
+        native_game_changed=False,changed_entries=changed,mode_gate=proof,
+        original_tick_reproduced_sha256=TICK_SHA,gadget_loader_changed=False,
+        existing_accounts_default_offline=True,account_state_changed=False)
+    output.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8');return report
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    for name in ['source','baseline','library','script','output']:p.add_argument('--'+name,type=Path,required=True)
+    a=p.parse_args();print(json.dumps(build(a.source,a.baseline,a.library,a.script,a.output),indent=2))

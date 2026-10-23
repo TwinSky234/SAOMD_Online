@@ -1,0 +1,266 @@
+{
+  "device": "127.0.0.1:16384",
+  "current_user": 0,
+  "stable": true,
+  "split_count": 7,
+  "base_sha256": "65fff035038a0aa3b0032e6b3452be5e7a1d56a7f63a88a32f53c7858933c5f9",
+  "arm64_sha256": "0cfebbafb9a0bfcf4260f97dd11f7845b7041ae2c5a0a9c532d0c42828e480ed",
+  "app_data_cleared": false,
+  "isolated_user_10_preserved": true,
+  "scope": "mumu-original-startup-isolated-test",
+  "installed_split_readbacks": [
+    {
+      "split": "base.apk",
+      "sha256": "65fff035038a0aa3b0032e6b3452be5e7a1d56a7f63a88a32f53c7858933c5f9",
+      "readback_verified": true
+    },
+    {
+      "split": "split_config.arm64_v8a.apk",
+      "sha256": "0cfebbafb9a0bfcf4260f97dd11f7845b7041ae2c5a0a9c532d0c42828e480ed",
+      "readback_verified": true
+    }
+  ],
+  "existing_clients_changed": false,
+  "existing_accounts_changed": false,
+  "new_mumu_accounts_created": 2,
+  "registration_cap_before": 3,
+  "temporary_registration_cap": 4,
+  "registration_cap_restored": 3,
+  "formation_checks": {
+    "127.0.0.1:5595": {
+      "sha256": "56835c90767cc23561d8d5276a1212576ae7c729aa09d0728c27567a93aa5cad",
+      "matches_preserved_formation_2": true
+    },
+    "127.0.0.1:5555": {
+      "selected_party_override_absent": true
+    }
+  },
+  "latest_candidate_base": {
+    "scope": "original-first-login-observer-candidate",
+    "base_sha256": "65fff035038a0aa3b0032e6b3452be5e7a1d56a7f63a88a32f53c7858933c5f9",
+    "candidate_sha256": "931ca350881e6285dec0c83c7a19f21047c129a885ddb129351cbcd38506d2eb",
+    "changed_entries": [
+      "classes.dex"
+    ],
+    "support_dex_sha256": "0bf334e7560df70fad3a4aec416cd04f7f292f4cf8dbc729ca05b28eba4ba663",
+    "support_classes": [
+      "Lorg/cocos2dx/lib/SaomdFirstLoginLedger$Store;",
+      "Lorg/cocos2dx/lib/SaomdFirstLoginLedger;",
+      "Lorg/cocos2dx/lib/SaomdOriginalFirstLogin$1;",
+      "Lorg/cocos2dx/lib/SaomdOriginalFirstLogin;"
+    ],
+    "added_entries": [
+      "classes5.dex"
+    ],
+    "native_startup_activation": false,
+    "native_libraries_changed": false,
+    "installed_clients_changed": false,
+    "account_state_changed": false,
+    "source_hooks": [
+      {
+        "file": "Cocos2dxActivity.smali",
+        "before": "b4fdfedc76f18da5c6ee85a541ca3fbe332cddd754c8a7c71c6e4419c9e98f94",
+        "after": "c070e2667fac7570ab521c9c9ab0a8f78f55f8a53afd8a1fa4d933da73692f9c"
+      },
+      {
+        "file": "SaomdStandaloneIdentity.smali",
+        "before": "7cffb8ad9d0a0f64fc984f3cdae067947a2bf85be3fc1b184f49d5595ee70732",
+        "after": "e843868ad2fa703427477dbc23f88223105b4112852a5c9f2547436d43fd08f2"
+      }
+    ]
+  },
+  "latest_candidate_arm64": {
+    "scope": "fresh-only-tutorial-mode-candidate",
+    "source_sha256": "0cfebbafb9a0bfcf4260f97dd11f7845b7041ae2c5a0a9c532d0c42828e480ed",
+    "candidate_sha256": "ee5cd40012d9ce8ccd3c4d999d91ba40b356b119b847ca4135b7b079f08f3958",
+    "game_sha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+    "native_game_changed": false,
+    "changed_entries": [
+      "lib/arm64-v8a/libsaomd_boot.js.so",
+      "lib/arm64-v8a/libsaomd_party_tick.so"
+    ],
+    "mode_gate": {
+      "scope": "isolated-compiled-first-login-mode",
+      "sha256": "175ace48ee0bb35ff41eb8079d7be306ccfe5b76d79b3c72dbfd4425a802d548",
+      "cases": [
+        {
+          "case": "default-existing-profile",
+          "mode": 1
+        },
+        {
+          "case": "identity-without-resource-root",
+          "mode": 1
+        },
+        {
+          "published": 1,
+          "mode": 0
+        },
+        {
+          "published": 0,
+          "mode": 1
+        },
+        {
+          "published": 2,
+          "mode": 1
+        }
+      ],
+      "game_state_accessed": false,
+      "account_state_changed": false
+    },
+    "original_tick_reproduced_sha256": "a37c442d480d2d5464ae7fafd0396268ee9284205bf4d2c74caed7304a7c2120",
+    "gadget_loader_changed": false,
+    "existing_accounts_default_offline": true,
+    "account_state_changed": false
+  },
+  "validation": {
+    "python_regressions": 27,
+    "js_regressions": 8,
+    "host_ledger_assertions": 28,
+    "android_probe_checks": 13,
+    "android_probe_passed": true
+  },
+  "live": {
+    "original_name_layer_rendered": true,
+    "name_submission_verified": false,
+    "download_screen_verified": false,
+    "tutorial_playthrough_verified": false,
+    "asset_error": "P100057:{0}",
+    "content_selector": "3.0.2",
+    "public_metadata_version_keys": [
+      "1/40",
+      "1/41",
+      "1/42",
+      "2/0",
+      "2/1",
+      "2/2",
+      "2/3",
+      "2/4",
+      "2/5",
+      "2/6"
+    ],
+    "metadata_compatibility_adapter_implemented": false,
+    "gameplay_candidate_rolled_back": true
+  },
+  "public_reference": {
+    "repository": "Kitsunejasutin/SAOMD_assets",
+    "commit": "c89a3fcf0bc4669e44148665f101b0b96d3448ff",
+    "version_manifest": "2.6.228",
+    "files": [
+      {
+        "name": "manifest_master.bin",
+        "size": 2368,
+        "git_blob": "b0da5a020b2179a71825215d5443ba994a6d3dfb",
+        "sha256": "9f15b5b69788bf47d4d8cf4f63c0dcef35892327e00f28c9bb9446a4297af9ad",
+        "original_240_hash_verified": false
+      },
+      {
+        "name": "adventure_story_content.bin",
+        "size": 26210368,
+        "git_blob": "538a66c30f0f69f3c00fff029d6cdda012369e2e",
+        "sha256": "75ca79b51ca8f8a24a289ebe5e2b490224a468d8398eba28e5f5a849f285cbc3",
+        "original_240_hash_verified": false
+      },
+      {
+        "name": "adventure_quest_story.bin",
+        "size": 395528,
+        "git_blob": "b78232af51cb7a936c78817b433275b49be74632",
+        "sha256": "cc9ba83c419a537e02545d10fb1f243d76a6bad99dd3487d6bf5783dd44b9e55",
+        "original_240_hash_verified": false
+      }
+    ]
+  },
+  "ui_staging": [
+    {
+      "logical": "fonts/DFP-KaKouGothic-W5.ttf",
+      "source_sha256": "8d602070b04d0361f60b4c98685da17122bfdbfd766d389cf36faa3d7b0fbd63",
+      "decoded_sha256": "dcfc2edd0aec4dcf22719d78d86622673eb50078b7758bb45f507d2416bc1908",
+      "source_size": 1312021,
+      "decoded_size": 2118528
+    },
+    {
+      "logical": "fonts/SAOFont-Regular_v1.ttf",
+      "source_sha256": "0a995357369cf43c596501dd60bffaeebf312a1eae8f6297215404c075773db1",
+      "decoded_sha256": "ec096d9e970ac283715d4104cd86892867ed7df16e469ad7c2099555bc1000fe",
+      "source_size": 5802,
+      "decoded_size": 10360
+    },
+    {
+      "logical": "fonts/progress_bar_number.fnt",
+      "source_sha256": "f2da1dda035bba6dd809b7b43352c2cae44505c729e0ec3bd0d39d11ea102071",
+      "decoded_sha256": "894f1ccb15a636bfad31d344b8dd72aa71fb46af87a451c683a2ca4c8c5f7305",
+      "source_size": 469,
+      "decoded_size": 1770
+    },
+    {
+      "logical": "fonts/progress_bar_number.png",
+      "source_sha256": "80ec26f237d915aaea5a62d74a4a1fd3a2fbcf5db5a4e29c92377f0c375a0970",
+      "decoded_sha256": "9b225bdb393d48f9aa6302355641e2a7a99798bc05f348849ada43b3913a998e",
+      "source_size": 2979,
+      "decoded_size": 3255
+    },
+    {
+      "logical": "ui/common_atlas_s/common_atlas_s.plist",
+      "source_sha256": "ecfba25e4d7791134e45e416f8a8ba92346dd064a6b1f793b7bf2cb19c8cb8d1",
+      "decoded_sha256": "ac4d767553174e94f73ef4096c1b4abf1deb8b15a40dcc6ed14ce9277a6efeda",
+      "source_size": 3212,
+      "decoded_size": 51435
+    },
+    {
+      "logical": "ui/common_atlas_s/common_atlas_s.png",
+      "source_sha256": "02b119ff195a61a04aa210dde65109b7f63fbdc6b16f4b3717edd95a145b6506",
+      "decoded_sha256": "f35bce1d06d5675c69333ecaba7de6cc0ce14d7454523ba447aed05235b433d7",
+      "source_size": 895061,
+      "decoded_size": 926922
+    },
+    {
+      "logical": "ui/download/download_bar_s.csb",
+      "source_sha256": "10514cc47251f9f57c3977f0dffcd6807a04b7fa063b18c2bbd7cccb6c97fc78",
+      "decoded_sha256": "d617d933d23164a0fe5b081dc7f7001308ecd3154977c96fd7fe806fba2f00e9",
+      "source_size": 1274,
+      "decoded_size": 3632
+    },
+    {
+      "logical": "ui/download/download_s.csb",
+      "source_sha256": "439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c",
+      "decoded_sha256": "7a9b4a503c27c4eb9146148bb1e6d7a5920d4904702f34a5f23d2fdafa77d6bc",
+      "source_size": 1736,
+      "decoded_size": 5536
+    },
+    {
+      "logical": "ui/download/download_s.plist",
+      "source_sha256": "e449ebddd4ba4b43af11d5b4d9f97b9c56d0ea1f915fa35e6b4ff004ec6b8667",
+      "decoded_sha256": "e43f9fc8ae6f94794847754d1cc670563cf14844d12701a682b5d9a7ddbd2c50",
+      "source_size": 583,
+      "decoded_size": 3091
+    },
+    {
+      "logical": "ui/download/download_s.png",
+      "source_sha256": "8f02acf03edc2aa8584e7cdff5fe4610cb7340a9895fc6c7d097a2a416a83f0b",
+      "decoded_sha256": "3751e6c13eb5c9375764fabf5a8ed783eba6eb5b101108941394b8bf3b265028",
+      "source_size": 22185,
+      "decoded_size": 22870
+    },
+    {
+      "logical": "ui/name_input/name_input_s.csb",
+      "source_sha256": "7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",
+      "decoded_sha256": "a41f227952aea514b0e98ff49708545f060be04ee716579f3da7003406774a68",
+      "source_size": 2223,
+      "decoded_size": 6660
+    },
+    {
+      "logical": "ui/name_input/name_input_s.plist",
+      "source_sha256": "7231745b28ca4f7072a733b86bc52a57419eb9c77bebf005427be11a7928717b",
+      "decoded_sha256": "20813a0af8ed9e486b3b8935398ffc1f93b2e9c8a864f8075eeb694cd0cf6793",
+      "source_size": 400,
+      "decoded_size": 912
+    },
+    {
+      "logical": "ui/name_input/name_input_s.png",
+      "source_sha256": "f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63",
+      "decoded_sha256": "df4336649bf22d5ce4876a8770e88268fe3a5ff5ef44fd5cc13b45b4c0299ca9",
+      "source_size": 4863,
+      "decoded_size": 5096
+    }
+  ],
+  "exact_original_recovery_counts_unchanged": true
+}

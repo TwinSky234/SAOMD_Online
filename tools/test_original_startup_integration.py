@@ -17,6 +17,7 @@ class HookTests(unittest.TestCase):
     const-string v7, "v0.4 installation-credential-created"
 .end method
 .method private static serverRegister(Landroid/content/Context;Ljava/lang/String;)V
+    goto/16 :goto_0
     const-string v5, "v0.4 enrollment-confirmed-existing"
     :cond_2
     new-instance v9, Lorg/json/JSONObject;
@@ -28,6 +29,7 @@ class HookTests(unittest.TestCase):
         activity,identity=hooks(*self.fixture())
         self.assertLess(activity.index(CLASS),activity.index('Ljava/lang/System;->loadLibrary'))
         self.assertEqual(identity.count(CLASS+'->registeredFromResponse'),2)
+        self.assertEqual(identity.count(CLASS+'->registrationFailed'),1)
         self.assertNotIn('https://',identity)
         with self.assertRaises(ValueError):hooks(activity,identity)
 

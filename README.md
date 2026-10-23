@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**24 October startup update:** 26,042 main resources recovered; 1,102 main / 17 preload remain missing. The 13 declared username/download UI dependencies pass original-URL full/resume delivery checks. A persisted new-install observer is compiled and staged against the installed identity implementation. Gameplay activation is disabled; the separate Android probe is unconfirmed after emulator disconnects. Existing SAOMD installations, account and formation remain unchanged. [Evidence and remaining integration](docs/ORIGINAL_STARTUP_INTEGRATION_V101.md).
+**24 October MuMu update:** SAOMD is installed on MuMu `127.0.0.1:16384` with all seven splits. The isolated new-player test rendered the original Name Entry layer, but asset initialization still reports `P100057`; submission, downloading and tutorial completion remain unverified. MuMu was returned to stable V95/V97 with data preserved. The Android guard passed 13 checks; BlueStacks installations and formations are unchanged. Exact resource recovery remains 26,042 main, with 1,102 main / 17 preload missing. [Current evidence and next steps](docs/MUMU_ORIGINAL_STARTUP_V109.md).
 
 **Original first-login audit (23 October):** Original name-entry factory, download UI and tutorial API surface are mapped. Hash checks verified 17,241 full-manifest payloads; 27,144 are absent, including tutorial/reward masters. Audit tooling and [evidence](docs/ORIGINAL_FIRST_LOGIN_AND_DOWNLOAD_AUDIT.md) are saved separately. No new APK or account changes were made.
 

@@ -2,7 +2,7 @@
 
 Preserves the installed v0.4 identity implementation. Decodes the pinned base
 and accepts a D8-built support DEX; replaces only classes.dex and
-adds classes5.dex. Native first-login UI activation remains disabled.
+adds classes5.dex. Activation requires the separate guarded native candidate.
 """
 import argparse
 import hashlib
@@ -69,7 +69,9 @@ def hooks(activity,identity):
     def registered(body):
         invoke='    invoke-static {p1, v6}, '+CLASS+'->registeredFromResponse(Ljava/lang/String;Lorg/json/JSONObject;)V\n\n'
         body=once(body,'    const-string v5, "v0.4 enrollment-confirmed-existing"',invoke)
-        return once(body,'    :cond_2\n',invoke,before=False)
+        body=once(body,'    :cond_2\n',invoke,before=False)
+        return once(body,'    goto/16 :goto_0\n',
+            '    invoke-static {v3}, '+CLASS+'->registrationFailed(Ljava/net/HttpURLConnection;)V\n\n')
     identity=patch_method(identity,'private static serverRegister(Landroid/content/Context;Ljava/lang/String;)V',registered)
     return activity,identity
 
