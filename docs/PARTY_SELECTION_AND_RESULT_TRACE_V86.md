@@ -1,0 +1,99 @@
+# V86: retain explicit formation selection; locate result-transition crash
+
+23 October 2026, Singapore time. Installed on both authorized test clients;
+startup passed, Town/reload confirmation and result replay are pending.
+
+## What V85 actually proved
+
+The user reports that 5595 returns to formation 1 despite selecting formation 2,
+and that results now crash. In party 17499, V85 captured formation **1 on both
+clients at Depart**, so a return-only capture cannot retain the user's earlier
+choice of 2. This is a login/reload persistence problem as well as a return problem.
+
+Both processes died before the original result recovery callback:
+
+| Client | PID | Time | Failing thread |
+| --- | --- | --- | --- |
+| 5595 | 8373 | 16:43:04.984 | GLThread 230, TID 8929 |
+| 5555 | 22910 | 16:43:05.062 | GLThread 414, TID 23496 |
+
+Both report SIGSEGV at address 0x8 inside Houdini on newly created GL threads.
+This does **not** identify a missing database field or establish which hook or
+JNI call caused the fault. Neither process reached the new V85 repeat-session
+path in this run; it remains unverified.
+
+The isolated native test was extended to call the same registered render method
+600 times across twelve sequential Java threads. Both clients returned
+`JNI_12_THREADS_600_FRAMES_RESULT=0` (5595 16:51:50.737;
+5555 16:51:51.306). This tests JNI registration/forwarding only. It does not run
+the game's GL surface, Frida interception, scenes, account, or Photon flow.
+
+## Selection change
+
+The original API at `0xddc688` sends `user/current-party`. Its sole direct native
+caller at `0xcd30d4` follows the formation UI's original protected-context setter
+at `0xcd30c4`. V86 intercepts the large API function and accepts a choice only
+from return address `0xcd30d8`, matching the already-selected owned formation.
+Login/default reconstruction cannot write the preference through this hook.
+
+The preference is scoped to the validated authenticated numeric mapping,
+`selected-party-<wire>.json`, under the app's existing external files directory.
+It contains only version, mapped numeric identity and formation ID. It contains
+no token. Before Town's first original local actor constructor (`0xe835a8`), the
+existing hook delegates restoration to this module. The native identity export
+is available before Town-ready publication, avoiding a circular scene gate.
+
+5595 alone has a one-time seed of formation 2, based on the user's explicit
+correction. 5555 has no guessed seed. Subsequent explicit UI selections replace
+the preference. A malformed or foreign-account file is preserved and rejected.
+The chosen formation and all nonzero member IDs must exist and belong to native
+inventory owner 1 before either selector is changed.
+
+Only UserInfo's selection at `+0x90` and the original protected selection setter
+are used. Formation members, character records, inventory identity, backend
+account data, wallet and rewards are untouched. This local persistence does not
+claim cross-device database synchronization.
+
+## Result-crash diagnostics
+
+Both port-specific base APKs retain all original contents except `classes.dex`.
+That DEX adds Java stack logging for renderer construction, surface attach/detach,
+surface initialization, pause/resume, and the first draw on each rendering thread.
+Original native declarations and superclass calls remain in place. This will
+distinguish Cocos surface recreation from other GL threads in the crash trace.
+It is diagnostic instrumentation, **not a result-crash fix**.
+
+The ARM split changes only the boot script. Native game and compiled JNI bridge
+images are unchanged. V85's bounded repeat-session implementation remains in
+place. The test update preserves all nine split names and app data.
+
+## Validation and installed artifacts
+
+17 targeted Node checks passed across V86 selection, V85 lifecycle and V63
+identity/directory tests. They cover reload persistence, later choices, account
+separation, invalid ownership, malformed files and preserving member records.
+Both packaged scripts pass Node syntax checking. Native opcode pins match the
+actual ELF. Both bases were decoded separately because their main DEX differs;
+neither client's Java gateway was copied over the other's.
+
+Both packages passed alignment and v1/v2/v3 signature verification with the
+existing certificate. Device hashes match local signed artifacts. Both clients
+registered the V86 module and passed 300 render frames:
+5555 PID 23891 at 17:12:03.963; 5595 PID 9735 at 17:12:03.956.
+
+| Client | Artifact | SHA-256 |
+| --- | --- | --- |
+| 5555 | V86 base | `96219add9a8a1d2fbe1f45385a2db813ead3d19e69911b0abee5ace09a62f6d2` |
+| 5555 | V86 ARM64 | `8419e789241c4ac753d562c1f0052e1912904ca2785428ed8a8663d94b880df6` |
+| 5595 | V86 base | `2853b25000d241c2459369d752c5466ebfadafe9fbc83d1120fff0e70c29e72c` |
+| 5595 | V86 ARM64 | `afc81b592b7e0b44e4da307df5930d67826a53e3eb7b628e93ddc56a45d9d8fd` |
+
+Game native SHA-256 remains
+`fdd3d57df6d6a0d09b30a3b35becb86f53a005c9a459205889aa6999acac89a0`.
+Install proof: workspace `outputs/SAOMD-v86-install-proof.json`.
+Live logs: workspace `outputs/SAOMD-v86-live-{5555,5595}.log`.
+Filter by current PID: buffers also contain earlier builds' events.
+
+Next: verify 5595 enters Town with formation 2 and retains it after reopening.
+Only then replay the free-event result transition and inspect Java/native thread
+boundaries. Do not claim full co-op restoration or persistent quest rewards.

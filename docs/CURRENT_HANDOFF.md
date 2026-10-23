@@ -1,6 +1,6 @@
 # Current restoration handoff â€” 19 October 2026
 
-**Latest (23 October): V83 restored playable co-op through results. V84 retired the ended room on both clients, but the user confirmed repeat entry still hangs; a valid profile formation 1 also conflicted with selected formation 2 on 5595. V85 is installed on both clients to resume from explicit Create/Join requests, distinguish old/new join intent, and synchronize the same captured selected team. 22 targeted tests pass; live repeat-party and formation-preservation confirmation are pending. See [V85 evidence](COOP_REPEAT_SESSION_V85.md).**
+**Latest (23 October): V85 still reset 5595 to formation 1 and both clients crashed before result recovery on new GL threads. V86 is installed on both clients with account-scoped explicit formation persistence (5595 confirmed choice 2) and read-only Java renderer diagnostics. Both passed 300 render frames; 17 targeted checks pass. Town/reload confirmation and a result replay remain pending. The result crash and repeat-party flow are not yet fixed or validated. See [V86 evidence](PARTY_SELECTION_AND_RESULT_TRACE_V86.md).**
 
 ## Historical V64 checkpoint
 
