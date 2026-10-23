@@ -1,6 +1,6 @@
 # Current restoration handoff â€” 19 October 2026
 
-**Latest (23 October): V78 is installed on both clients with app data preserved. It adds exact retained-formation repair at the Give Up/Town return initializer and read-only actor caller/type tracing. Local tests pass; runtime Give Up and shared battle remain unverified. V77 failed host battle entry and guest Give Up. V78 also recorded a separate recreated-render-thread crash on 5595 before the deferred co-op test. The user will test after their meeting. See [current evidence](SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
+**Latest (23 October): V79 is installed on both clients with app data preserved. V78 logs identified a remote battle update replacing the host's controllable actor under ID 1. V79 translates sender identity only at the authenticated battle-packet boundary; local tests pass, device battle proof is pending. Recreated-GL-thread null+8 crashes remain unresolved, including one V79 startup. Give Up recovery is not runtime-verified. See [current evidence](SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
 
 ## Historical V64 checkpoint
 

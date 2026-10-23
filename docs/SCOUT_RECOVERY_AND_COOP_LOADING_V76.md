@@ -199,3 +199,51 @@ report V78 runtime recovery or shared battle as passed.
 
 The broader [original-feature coverage checklist](ORIGINAL_FEATURE_COVERAGE_20261023.md)
 records remaining services and actual downloadable-content gaps.
+
+
+## V78 follow-up logs and V79 battle sender correction
+
+Fresh ADB collection was needed after another ADB server replaced the connection;
+old continuous files stopped at 14:03 and were not the current test evidence.
+Both authorized ports were reconnected. No game data was cleared.
+
+V78 host 5595 PID 17238, party 78761: at 15:10:09 the original d23a90 caller
+registered local vtable 22d56b0/type method f279d0 and peer 100000000 vtable
+22d3740/type method f120a8. At 15:10:11.145 caller d39fd0 replaced key 1 with
+the remote actor type. The original local getter then returned null repeatedly.
+At 15:10:11.663 the host faulted at d52e0c reading localActor+1914. The remote
+actor supports type 9 (f120a8), while the controllable actor supports type 8
+(f279d0). This identifies a remote-update identity collision, not a missing
+initial local actor or a database ownership failure.
+
+Guest 5555 PID 13621 faulted at 15:10:19.533 on recreated GLThread 317, null+8
+inside Houdini. An earlier PID 13064 had the same null+8 pattern at 15:09:09.
+These have no recovered native ARM caller; do not attribute them to the actor
+collision or call them fixed by the packet correction. Give Up recovery remains
+unverified because that return trace was not obtained in this run.
+
+V79 observes the existing large send routine c8c628. Only after an authenticated
+Depart capture, while the exact captured Party owner is SDK-joined and the same
+quest is in multiplayer, packet sender key 2 changes from local inventory ID 1
+to the captured authenticated wire ID. Other packet fields and peer IDs remain
+unchanged. The setter is the original c98680; readback uses original c951a4.
+Per-invocation scratch avoids new shared temporary buffers. Native inventory UID,
+formation members, globals, backend and rewards are not modified. Town's existing
+translation and all native/compiled bridge bytes are unchanged. V78 return repair
+and read-only actor tracing remain included. No null-return suppression is added.
+
+Two targeted JS tests include actual hook flow with mocked packet getters/setters,
+confirm mapping readback and native UID preservation, and reject other owners,
+non-battle, disconnected and peer-ID packets. Packaging verifies opcode pins and
+that only the boot script differs. Signatures v1/v2/v3 and alignment passed.
+Installed per-client signed split hashes:
+
+- 5555: `071a0dab22aa07953fa991a436eba5cbe6cb0964073b081ec75ad2579e88868f`.
+- 5595: `9a6586ec488b358365708069f2f0007c0f03bf9f9487ac120138416ab6f6b8d9`.
+
+Fresh pre/post checks verified the V78-to-V79 ARM64 hash, unchanged base hash and
+all nine split names. Each update inherited the other eight APKs; app data was
+preserved. Current captures: outputs/SAOMD-v79-live-{5555,5595}.log. Guest initial
+V79 PID 14390 also suffered the separate new-GL-thread null+8 at 15:16:40.623;
+subsequent process 14968 and host 18419 are running. Shared battle and Give Up
+must still be demonstrated; installation and local tests do not establish them.
