@@ -124,6 +124,7 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
   try{joinResult(self(api),holder,scalar(0),scalar(p?p.quest_id:0),scalar(p?p.native_difficulty:1),scalar(p?1:0),scalar(0));}
   finally{fetchParty=null;}
   if(joinIntent){joinIntent.ready=!!p;joinIntent.failed=!p;joinIntent.questId=p?p.quest_id:0;}
+  if(p)env.SAOMDCoopBattleLifecycle?.resumeRequestedSession?.(api,p.quest_id,0);
   log('quest-original-join-response-completed',{success:!!p,...(p?{number:p.room_number,questId:p.quest_id,nativeDifficulty:p.native_difficulty}:{})});
  }
  function finish(result){const row=pending;pending=null;if(!row)return;
@@ -275,7 +276,7 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
    keep.push(receive);
   }
  }
- function deferPartyStart(owner,pause,resume){pause();binding={owner,pause,resume,waiting:true,after:frame};log('quest-native-start-deferred');}
+ function deferPartyStart(owner,pause,resume){pause();binding={owner,pause,resume,waiting:true,after:frame,intent:joinIntent};log('quest-native-start-deferred');}
  function profileOwnerForPeer(uid){
   if(!binding?.identity||uid===binding.identity.native_user_id||uid===binding.identity.local_native_user_id||!/^[1-9][0-9]{8,9}$/.test(uid))return null;
   const owner=binding.owner;if(owner.add(0x298).readU8()!==5||owner.add(8+0x1b0).readU32()!==15)return null;
@@ -329,6 +330,6 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
    log('quest-party-update-original-response',{success:args[2].readU8(),result:args[3].readU32(),error:args[4].readU32()});
   }catch(_){log('quest-party-update-response-unreadable');}
  }}));
- log('quest-directory-adapter-ready',{nativePartyUidReader:true,sharedGetterHook:false});return {partyTick,aliasPartyRoster,profileOwnerForPeer,partyRetire(owner,options){closeHost();if(binding&&binding.owner.equals(owner)){binding=null;if(!options?.preserveJoinIntent)joinIntent=null;rosterKey=null;}},deferPartyStart,keep,hooks};
+ log('quest-directory-adapter-ready',{nativePartyUidReader:true,sharedGetterHook:false});return {partyTick,aliasPartyRoster,profileOwnerForPeer,partyRetire(owner,options){closeHost();if(binding&&binding.owner.equals(owner)){const keepNew=options?.preserveJoinIntent&&joinIntent!==binding.intent;binding=null;if(!keepNew)joinIntent=null;rosterKey=null;}},deferPartyStart,keep,hooks};
 }
 if(typeof module!=='undefined')module.exports={validateCoopDirectoryResult,installQuestCoopDirectory,coopStartDecision,coopTranslateIdentity,coopNativeHostModel,coopDepartureAckAllowed};

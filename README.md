@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (23 October): V83 restored playable co-op through results in party 67872, confirmed by the user on both clients. The next party attempt still hangs on Connecting. V84 is now installed on both clients to retire only the captured, fully disconnected session after Town has returned and rearm the existing adapter, preserving a new join intent. Local checks pass; V84 repeat-party runtime proof is pending. V82 remains rejected; Town/formation use the confirmed V80 baseline. See [current evidence](docs/COOP_LOADED_ACK_V83.md).**
+**Latest (23 October): V83 restored playable co-op through results. V84 retired the ended room on both clients, but the user confirmed repeat entry still hangs; a valid profile formation 1 also conflicted with selected formation 2 on 5595. V85 is installed on both clients to resume from explicit Create/Join requests, distinguish old/new join intent, and synchronize the same captured selected team. 22 targeted tests pass; live repeat-party and formation-preservation confirmation are pending. See [V85 evidence](docs/COOP_REPEAT_SESSION_V85.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 

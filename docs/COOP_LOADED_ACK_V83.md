@@ -137,3 +137,15 @@ PID/time. Repeat-party creation/join after completion is pending runtime
 verification. Existing recreated-render-thread crashes remain a separate
 unresolved issue. No database deployment, account reset, reward grant or
 Scout draw was performed as part of these candidates.
+
+## V84 live result: retirement ran, repeat entry still failed
+
+Party 07995 was played on V84. Guest 5555 retired the ended session at
+16:20:56.185, reset phase 3 to 0 and rearmed the request flag; host 5595 did
+so at 16:20:59.988 and cleared the exact ended host model. Both logged empty
+actors/slots, SDK 1/game 9, no Party model and phase 0 afterward. No subsequent
+profile-triggered request or private connection followed before the user
+reported Connecting forever. Thus model retirement/rearming alone does not
+repair re-entry. The user also asked that formation not change to 1.
+5595 had current selection 2 but UserInfo formation 1 on return. V85 addresses
+the next explicit request route and this mismatch; see COOP_REPEAT_SESSION_V85.md.

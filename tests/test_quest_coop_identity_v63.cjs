@@ -78,3 +78,13 @@ test('ended binding retirement preserves a pending new join rather than creating
  addon.deferPartyStart(owner,()=>{},v=>{resumed=v;});hooks.get(0x15323f0).onLeave();
  assert.equal(resumed,'create','ordinary retirement still clears old join state');
 });
+
+
+test('retirement drops the completed binding own join intent so a later host request is not blocked',()=>{
+ const {api,owner,addon,hooks,replacements}=fixture('100000000');
+ replacements.get(0xde74e4)(api,12345);
+ addon.deferPartyStart(owner,()=>{},()=>{});
+ addon.partyRetire(owner,{preserveJoinIntent:true});
+ let resumed;addon.deferPartyStart(owner,()=>{},v=>{resumed=v;});hooks.get(0x15323f0).onLeave();
+ assert.equal(resumed,'create','only a genuinely newer intent survives ended-session retirement');
+});
