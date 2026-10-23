@@ -116,14 +116,52 @@ private service-owned tables; no unrelated permission changes were made.
 Workspace evidence: `outputs/SAOMD-v88-loot-audit.json`,
 `outputs/SAOMD-v88-preflight-live-proof.json` and the public key fixture in tests.
 
-## Next decision
+## Access Key earning sources — follow-up
 
-The user was asked whether to use explicitly documented **private-server
-reconstruction** rules where original server behavior is unverified:
-host pays a positive listed key amount once at Depart; independent rolls out of
-10,000; zero-cost dynamic-key quests remain disabled. No reply has been applied
-yet. These would be reconstructed rules, not verified original behavior.
+The user correctly pointed out that rates are present in the drop tables and
+Access Keys can be earned. This is not approval to invent host-payer or
+independent-roll rules. Continue recovering those semantics rather than treating
+a preference question as a prerequisite to read-only investigation.
 
-Until resolved, only read-only preflight is live. Key consumption, random drops,
-reward delivery and event progression are not enabled in the game. Preserve the
-working V87 client and user formations while completing that integration.
+`tools/audit_access_key_sources_v88.py` now traces the bundled **build555** masters
+directly, without database/account/device writes. This does not certify an exact
+2.4.0 event schedule. Its source hashes for mission, event-point and reward-content
+match the hosted imported source hashes.
+
+- **20 distinct quests / 132 enemy-drop row references** lead to key rewards.
+  Repeated enemies and rows are retained, not misreported as 132 unique quests.
+  Reward groups 6510401/2/3 give items 50001/2/3 respectively, one key each.
+  Example: quest 4001121, "Once Per Day Only: Monday Defense", has all three key
+  links. Other sources include daily EX quests and watermelon event quests.
+- **77 distinct missions** award keys 50001–50004. Some mission reward bundles
+  contain several keys, producing 81 mission/key pairs in the database join.
+  Example: mission 903807 awards item 50004 x1 through group 940223. Its original
+  mission text requires smashing all watermelons three times in the specified
+  Hot as Hell quest; its type 65 and condition expression `2150043,3` are retained,
+  not converted into an unconditional grant.
+- **13 event-point milestones** award keys. Event 422601, for example, awards
+  item 50001 x1 at both 24,000 and 38,000 points. These are separate thresholds
+  sharing one reward group, so a future claim ledger must identify the milestone,
+  not deduplicate solely by reward-group ID. Event 703401 also has key milestones.
+- Item **50005** exists in reward groups, but this audit found no link from these
+  stage/enemy, mission or event-point tables. This is an unresolved acquisition
+  path, not proof the key was impossible to earn. Other source types remain to
+  inspect.
+
+Raw key drop rates include 33, 166, 200, 400, 800, 1600 and 10000. Keep those exact
+values, slot numbers, row indices and unresolved fields. Their presence proves a
+rate table exists; it does not establish denominator, grouped selection, spawn
+rules, individual/shared co-op loot, or a live reward-delivery implementation.
+Mission eligibility, historical availability and event-point accumulation also
+need integration before claims are enabled.
+
+Four actual-master regression tests pass: daily key linkage, distinct thresholds
+sharing a reward group, conditional mission reward linkage, and unresolved key
+50005 without guessed rolls/grants. Run:
+`python -m unittest discover -s tests -p test_access_key_sources_v88.py -v`.
+Full evidence is written by the audit to
+`outputs/SAOMD-v88-access-key-sources.json` in the parent workspace.
+
+Only read-only preflight is live. Key consumption, random drops, native reward
+delivery and event progression remain unfinished. V87 clients, selected
+formations and party members remain unchanged.
