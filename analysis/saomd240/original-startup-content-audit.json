@@ -1,0 +1,1766 @@
+{
+  "scope": "original-build510-static-startup-and-content-audit",
+  "apk_sha256": "604fd7eef72410fe6d33d891571c19c93d3accb6e43e52645895948b03e743d8",
+  "native_sha256": "dbbda2fdaf401fdf722347f2b6293ccfc7fd68604197b458c7c62bc3778c2b96",
+  "installed_clients_changed": false,
+  "account_state_changed": false,
+  "startup": {
+    "update_thumb": "0x62672d",
+    "state_byte_offset": "0x270",
+    "name_entry": {
+      "factory": "0x6270d0",
+      "constructor": "0x7ba9a8",
+      "initialize": "0x7ba9e4",
+      "vtable": "0x145c9c4",
+      "rtti": "N8l_client14InputNameLayerE",
+      "validation_limits_verified": false,
+      "submission_schema_verified": false
+    },
+    "jump_table": "0x62675c",
+    "states": [
+      {
+        "index": 0,
+        "name": "INITIALIZE",
+        "dispatch_target": null
+      },
+      {
+        "index": 1,
+        "name": "START_API_CALL",
+        "dispatch_target": "0x626796"
+      },
+      {
+        "index": 2,
+        "name": "START_API_CALLING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 3,
+        "name": "USER_REGISTER",
+        "dispatch_target": "0x6267b4"
+      },
+      {
+        "index": 4,
+        "name": "USER_REGISTERING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 5,
+        "name": "PUSH_INITIALIZE",
+        "dispatch_target": "0x6267d6"
+      },
+      {
+        "index": 6,
+        "name": "EXISTED_TABLES_CHECK",
+        "dispatch_target": "0x626872"
+      },
+      {
+        "index": 7,
+        "name": "EXISTED_TABLES_CHECKING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 8,
+        "name": "TUTORIAL_RELEASE_FETCH",
+        "dispatch_target": "0x62688a"
+      },
+      {
+        "index": 9,
+        "name": "TUTORIAL_RELEASE_FETCHING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 10,
+        "name": "TUTORIAL_CHECK",
+        "dispatch_target": "0x6268ae"
+      },
+      {
+        "index": 11,
+        "name": "TUTORIAL_CHECKING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 12,
+        "name": "DISPLAY_NAME_INPUT",
+        "dispatch_target": "0x6268d2"
+      },
+      {
+        "index": 13,
+        "name": "NAME_INPUTING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 14,
+        "name": "DIAMOND_UPDATE",
+        "dispatch_target": "0x6268ec"
+      },
+      {
+        "index": 15,
+        "name": "DIAMOND_UPDATING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 16,
+        "name": "BALANCE_FETCH",
+        "dispatch_target": "0x62693e"
+      },
+      {
+        "index": 17,
+        "name": "BALANCE_FETCHING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 18,
+        "name": "QUEST_CHECK",
+        "dispatch_target": "0x62695c"
+      },
+      {
+        "index": 19,
+        "name": "QUEST_CHECKING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 20,
+        "name": "ASSETS_DOWNLOAD",
+        "dispatch_target": "0x626982"
+      },
+      {
+        "index": 21,
+        "name": "ASSETS_DOWNLOADING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 22,
+        "name": "DATA_CHECK",
+        "dispatch_target": "0x6269c0"
+      },
+      {
+        "index": 23,
+        "name": "DATA_CHECKING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 24,
+        "name": "QUEST_TUTORIAL_CHECK",
+        "dispatch_target": "0x626a06"
+      },
+      {
+        "index": 25,
+        "name": "QUEST_TUTORIAL_CHECKING",
+        "dispatch_target": "0x626d08"
+      },
+      {
+        "index": 26,
+        "name": "INITIALIZED",
+        "dispatch_target": "0x626a1e"
+      }
+    ],
+    "unnamed_cases": [
+      {
+        "index": 27,
+        "target": "0x626d08"
+      },
+      {
+        "index": 28,
+        "target": "0x626b8c"
+      },
+      {
+        "index": 29,
+        "target": "0x626bb0"
+      }
+    ],
+    "caution": "State labels align with dispatch cases; callbacks and branch conditions are not all recovered."
+  },
+  "endpoint_strings": [
+    {
+      "path": "user/register",
+      "elf_file_offset": "0x11e5d78",
+      "schema_verified": false
+    },
+    {
+      "path": "tutorial/all",
+      "elf_file_offset": "0x11e5d6b",
+      "schema_verified": false
+    },
+    {
+      "path": "quest/start-tutorial",
+      "elf_file_offset": "0x11e5cb0",
+      "schema_verified": false
+    },
+    {
+      "path": "tutorial/start",
+      "elf_file_offset": "0x11e6612",
+      "schema_verified": false
+    },
+    {
+      "path": "tutorial/step",
+      "elf_file_offset": "0x11e6621",
+      "schema_verified": false
+    },
+    {
+      "path": "tutorial/clear",
+      "elf_file_offset": "0x11e662f",
+      "schema_verified": false
+    },
+    {
+      "path": "tutorial/clear-evaluation",
+      "elf_file_offset": "0x11e663e",
+      "schema_verified": false
+    },
+    {
+      "path": "tutorial/evaluation-enabled",
+      "elf_file_offset": "0x11e6658",
+      "schema_verified": false
+    },
+    {
+      "path": "tutorial/release",
+      "elf_file_offset": "0x11e66d2",
+      "schema_verified": false
+    },
+    {
+      "path": "lottery/tutorial-draw",
+      "elf_file_offset": "0x11e6504",
+      "schema_verified": false
+    },
+    {
+      "path": "lottery/tutorial-equipment-draw",
+      "elf_file_offset": "0x11e651a",
+      "schema_verified": false
+    },
+    {
+      "path": "equipment/tutorial-strengthen",
+      "elf_file_offset": "0x11e5eee",
+      "schema_verified": false
+    },
+    {
+      "path": "equipment/tutorial-evolve",
+      "elf_file_offset": "0x11e5fe4",
+      "schema_verified": false
+    },
+    {
+      "path": "ability-board/tutorial-unlock-node",
+      "elf_file_offset": "0x11e61bf",
+      "schema_verified": false
+    }
+  ],
+  "reference_assets": [
+    {
+      "path": "assets/images/tips/picture/image_frame_1.png",
+      "stored_sha256": "dfe13e66ffa2c2bbf84511887d0088ed611ec53c83828650ebfbcdbcbf29d4c0",
+      "decoded_sha256": "083a167a0408af42cb69ade76d48c28e10a67beccd556b07d26c89012e9320ca",
+      "decoded_size": 200890,
+      "widget_strings": []
+    },
+    {
+      "path": "assets/ui/download/download_s.csb",
+      "stored_sha256": "439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c",
+      "decoded_sha256": "7a9b4a503c27c4eb9146148bb1e6d7a5920d4904702f34a5f23d2fdafa77d6bc",
+      "decoded_size": 5536,
+      "widget_strings": [
+        "2.1.0.0",
+        "SingleNode",
+        "node_character_dummy",
+        "Panel",
+        "image_swipe",
+        "fonts/SAOFont-Regular_v1.ttf",
+        "text_tip_number",
+        "Button",
+        "ui/download_s/button_arrow_l_1.png",
+        "ui/download/download_s.plist",
+        "ui/download_s/button_arrow_l_2.png",
+        "ui/download/download_s.plist",
+        "ui/download_s/button_arrow_l_1.png",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "button_arrow_right",
+        "^9?vO",
+        "Button",
+        "ui/download_s/button_arrow_l_1.png",
+        "ui/download/download_s.plist",
+        "ui/download_s/button_arrow_l_2.png",
+        "ui/download/download_s.plist",
+        "ui/download_s/button_arrow_l_1.png",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "button_arrow_left",
+        "^9?vO",
+        "Panel",
+        "ScrollView",
+        "fonts/DFP-KaKouGothic-W5.ttf",
+        "introduction_text",
+        "p9Bq=[C",
+        "scroll_view",
+        "fonts/DFP-KaKouGothic-W5.ttf",
+        "(SAO)",
+        "text_character_name",
+        "image_picture",
+        "PageView",
+        "page_tips",
+        "Layer"
+      ]
+    },
+    {
+      "path": "assets/ui/download/download_bar_s.csb",
+      "stored_sha256": "10514cc47251f9f57c3977f0dffcd6807a04b7fa063b18c2bbd7cccb6c97fc78",
+      "decoded_sha256": "d617d933d23164a0fe5b081dc7f7001308ecd3154977c96fd7fe806fba2f00e9",
+      "decoded_size": 3632,
+      "widget_strings": [
+        "2.1.0.0",
+        "ImageView",
+        "ui/download_s/image_files.png",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "image_files",
+        "TextBMFont",
+        "fonts/progress_bar_number.fnt",
+        "9999/9999",
+        "downloading_percentage_sub",
+        ">2Up>",
+        "TextBMFont",
+        "fonts/progress_bar_number.fnt",
+        "9999/9999",
+        "downloading_percentage",
+        ">2Up>",
+        "LoadingBar",
+        "ui/download_s/progress_bar.png",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "attainment_gage",
+        "Sprite",
+        "ui/download_s/progress_bar_bg.png",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "C4BCC",
+        "attainment_gage_bg",
+        "Sprite",
+        "ui/download_s/image_initializing.png",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "initializing_image",
+        "Sprite",
+        "ui/download_s/image_updating.png",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "updating_image",
+        "Sprite",
+        "ui/download_s/downoading.png",
+        "ui/download/download_s.plist",
+        "ui/download/download_s.plist",
+        "downloading_image",
+        "Layer"
+      ]
+    },
+    {
+      "path": "assets/ui/name_input/name_input_s.csb",
+      "stored_sha256": "7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",
+      "decoded_sha256": "a41f227952aea514b0e98ff49708545f060be04ee716579f3da7003406774a68",
+      "decoded_size": 6660,
+      "widget_strings": [
+        "2.1.0.0",
+        "SingleNode",
+        "SingleNode",
+        "fonts/SAOFont-Regular_v1.ttf",
+        "Name Entry",
+        "tittle",
+        "Touch",
+        "tittle",
+        ">>y8?h",
+        "SingleNode",
+        "ImageView",
+        "TextField",
+        "tentative_name_field",
+        "?Qkj?",
+        "fonts/DFP-KaKouGothic-W5.ttf",
+        "text_info2",
+        "?Qkj?",
+        "ui/name_input/image_area.png",
+        "ui/name_input/name_input_s.plist",
+        "ui/name_input/name_input_s.plist",
+        "name_input_bg",
+        "tentative_name",
+        "SingleNode",
+        "fonts/DFP-KaKouGothic-W5.ttf",
+        "text_rule_content",
+        "$V?QkJ?",
+        "text_rule",
+        "Button",
+        "fonts/DFP-KaKouGothic-W5.ttf",
+        "text_button_decision",
+        "ui/common_atlas_s/button_important_ok_l_1.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/button_important_ok_l_2.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/button_important_ok_l_3.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "button_decision",
+        "ImageView",
+        "ImageView",
+        "ui/common_atlas_s/image_popup_footer.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "image_footer",
+        "ImageView",
+        "ui/common_atlas_s/image_popup_header.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "image_header",
+        "ui/common_atlas_s/image_popup_body.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "image_body",
+        "name_input"
+      ]
+    },
+    {
+      "path": "assets/ui/adventure_story/adventure_story_tutorial.csb",
+      "stored_sha256": "2c6fd8701bdfdc52a2165c94d975f589350b4ea4215e5b0ff7337cf0c22dbf4a",
+      "decoded_sha256": "0e98f4f5897af1cdbdd52d41e8676447eabbd696880d9e3e9438e72c17a93897",
+      "decoded_size": 4292,
+      "widget_strings": [
+        "2.1.0.0",
+        "ImageView",
+        "fonts/DFP-KaKouGothic-W5.ttf",
+        "C33!C",
+        "text_talk",
+        "?ff&?u",
+        "B33;Bff",
+        "BothEdge",
+        "BothEdge",
+        "Sprite",
+        "ui/adventure_story/icon_next.png",
+        "ui/adventure_story/adventure_story.plist",
+        "ui/adventure_story/adventure_story.plist",
+        "icon_next",
+        "!D33WB",
+        "BothEdge",
+        "BothEdge",
+        "ui/adventure_story/image_blooming_normal.png",
+        "background_massage_story_1",
+        "Sprite",
+        "ui/adventure_story/dummy_item.png",
+        "Sprite",
+        "ui/common_atlas_s/no_image.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "character_1",
+        "Sprite",
+        "ui/common_atlas_s/no_image.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "character_2",
+        "Sprite",
+        "ui/common_atlas_s/no_image.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "character_3",
+        "Sprite",
+        "ui/adventure_story/background_talk_top.png",
+        "ui/adventure_story/adventure_story.plist",
+        "ui/adventure_story/adventure_story.plist",
+        "background_talk_top",
+        "Sprite",
+        "ui/common_atlas_s/no_image.png",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "ui/common_atlas_s/common_atlas_s.plist",
+        "background",
+        "Scene"
+      ]
+    }
+  ],
+  "limits": [
+    "Original server response schemas and all tutorial branch conditions are not recovered.",
+    "No reward grants, key spending, progression writes or first-login reset are enabled.",
+    "Unavailable declared bytes is a record sum; package overlap is not deduplicated.",
+    "MD5 checks original content identity, not authenticity; source APK is pinned by SHA-256.",
+    "Build510 addresses must not be applied to build555 ARM64."
+  ],
+  "candidate_master_comparison": {
+    "scope": "Exact stored bytes only; does not infer decoded semantic equivalence.",
+    "files": [
+      {
+        "logical": "data/ability_board_limit_break_growth_node_item.bin",
+        "candidate_size": 37792,
+        "expected_size": 8692,
+        "candidate_md5": "dba1429db9c403cce9dfe511abfef784",
+        "expected_md5": "f61e57fde5bd3e2b011c800ae96a6e14",
+        "exact_match": false
+      },
+      {
+        "logical": "data/ability_board_necessary_item.bin",
+        "candidate_size": 305520,
+        "expected_size": 94513,
+        "candidate_md5": "8abd5728ca0e8b90f557d139a185c8be",
+        "expected_md5": "94fdc62eaabb9c554bf458467a375fe6",
+        "exact_match": false
+      },
+      {
+        "logical": "data/ability_board_node.bin",
+        "candidate_size": 169120,
+        "expected_size": 36442,
+        "candidate_md5": "5fd3c0286c564dc75cd05c41d981c536",
+        "expected_md5": "622207f681111cc4f4acd10cd831b2da",
+        "exact_match": false
+      },
+      {
+        "logical": "data/ability_board_normal_node.bin",
+        "candidate_size": 861256,
+        "expected_size": 218506,
+        "candidate_md5": "9b7273881b1943464a0f0fefe9e06e92",
+        "expected_md5": "a43e74ee35c49c14c7c0f82305e0e7ac",
+        "exact_match": false
+      },
+      {
+        "logical": "data/ability_board_release_level_necessary_item.bin",
+        "candidate_size": 252,
+        "expected_size": 164,
+        "candidate_md5": "9e450fc245f04536f0834ac772bb7be9",
+        "expected_md5": "7b2454087e31c661a79eaaf5898568f5",
+        "exact_match": false
+      },
+      {
+        "logical": "data/ability_board_release_level_necessary_item_2.bin",
+        "candidate_size": 20436,
+        "expected_size": 5057,
+        "candidate_md5": "5ea6ae7ed42d86e1fea641f6f3c073bc",
+        "expected_md5": "0711a3cc9af4b6d0b2c311befda17cfb",
+        "exact_match": false
+      },
+      {
+        "logical": "data/active_skill.bin",
+        "candidate_size": 716816,
+        "expected_size": 260922,
+        "candidate_md5": "15d89fe74eb85adcca92eb1d4fb30a27",
+        "expected_md5": "16419327c49ab7c5be605cb0761055ad",
+        "exact_match": false
+      },
+      {
+        "logical": "data/adjust_token.bin",
+        "candidate_size": 8344,
+        "expected_size": 5553,
+        "candidate_md5": "9fa37eb5700953d64573f7e47ac94d06",
+        "expected_md5": "da508aa338d3426f67ace7c14e0200dd",
+        "exact_match": false
+      },
+      {
+        "logical": "data/adventure_character_story.bin",
+        "candidate_size": 245768,
+        "expected_size": 114341,
+        "candidate_md5": "c16bc6a62d73d9adb00f1e7715209b83",
+        "expected_md5": "edf3491fb4bc29fe0d653c1441d39fbc",
+        "exact_match": false
+      },
+      {
+        "logical": "data/adventure_quest_story.bin",
+        "candidate_size": 396944,
+        "expected_size": 167544,
+        "candidate_md5": "1843f59f0f78bcf05c65f22766bf8fea",
+        "expected_md5": "1e77aea95bdac633974663aae64c4ded",
+        "exact_match": false
+      },
+      {
+        "logical": "data/adventure_story_character_image.bin",
+        "candidate_size": 2502096,
+        "expected_size": 220067,
+        "candidate_md5": "57f43adb39ecb701733f000aedf356e0",
+        "expected_md5": "1d8050b8cb20cdb7a32348ee2e01e370",
+        "exact_match": false
+      },
+      {
+        "logical": "data/adventure_story_effect.bin",
+        "candidate_size": 2016,
+        "expected_size": 1511,
+        "candidate_md5": "97794d3c9be171dfc7b56f5c535e12cd",
+        "expected_md5": "a3ca65deed0b0cad91dcfa7f32be6f6c",
+        "exact_match": false
+      },
+      {
+        "logical": "data/adventure_story_section.bin",
+        "candidate_size": 304,
+        "expected_size": 150,
+        "candidate_md5": "97bb5d1be7887e37db946a9336060f5b",
+        "expected_md5": "431eb1d312b98a86e2513bbe058d02f5",
+        "exact_match": false
+      },
+      {
+        "logical": "data/ai.bin",
+        "candidate_size": 2693280,
+        "expected_size": 449110,
+        "candidate_md5": "50b2e71e5b5a57ac410236c41561115b",
+        "expected_md5": "9b0ba39993741a2b22f7fdb26c5c5f5f",
+        "exact_match": false
+      },
+      {
+        "logical": "data/area_route.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/arrival_skill.bin",
+        "candidate_size": 15648,
+        "expected_size": 7344,
+        "candidate_md5": "70dff4424f1d05e3864baaf87d2e5854",
+        "expected_md5": "c0b1307e193f0e15135080d679f64e9d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/asset_hash.bin",
+        "candidate_size": 323980,
+        "expected_size": 843395,
+        "candidate_md5": "b3c83c6be3fd3efd2f9cd5a1f25ee979",
+        "expected_md5": "232fb0358b25a89274833718a4254e20",
+        "exact_match": false
+      },
+      {
+        "logical": "data/assist_offset_position.bin",
+        "candidate_size": 256,
+        "expected_size": 157,
+        "candidate_md5": "4b0831d3dae6c20d9363d34b20c3d153",
+        "expected_md5": "c43062a8c42555c7435fd196ddd6b372",
+        "exact_match": false
+      },
+      {
+        "logical": "data/assist_status_inheritance_skill.bin",
+        "candidate_size": 11892,
+        "expected_size": 2881,
+        "candidate_md5": "543124b7b9bec51f7fa740ac1304af40",
+        "expected_md5": "f4b3e3c428089ebcbba6cff48ff32461",
+        "exact_match": false
+      },
+      {
+        "logical": "data/attack.bin",
+        "candidate_size": 978892,
+        "expected_size": 168810,
+        "candidate_md5": "08e4c9bd8c7477fb9e464f3d22174d78",
+        "expected_md5": "33cfdf7fe8ecae24474f1661d3cb888e",
+        "exact_match": false
+      },
+      {
+        "logical": "data/attack_affect.bin",
+        "candidate_size": 164,
+        "expected_size": 88,
+        "candidate_md5": "4f082352cb56ecfb90332ea2e4fc355d",
+        "expected_md5": "d24c553984a9ffc056089bc6f7f16900",
+        "exact_match": false
+      },
+      {
+        "logical": "data/bank.bin",
+        "candidate_size": 9004,
+        "expected_size": 5675,
+        "candidate_md5": "32a7d4faee622cedf73a115a366f03f0",
+        "expected_md5": "e64e63b8de0a3b6db39d960ba60ff764",
+        "exact_match": false
+      },
+      {
+        "logical": "data/banner.bin",
+        "candidate_size": 320684,
+        "expected_size": 115804,
+        "candidate_md5": "5200d87a2ec3ad764c5c15b6431ddba0",
+        "expected_md5": "6458d0c0331f1d33a2f259418b5ae2ae",
+        "exact_match": false
+      },
+      {
+        "logical": "data/battle_cutin.bin",
+        "candidate_size": 140316,
+        "expected_size": 64955,
+        "candidate_md5": "9786a94f73158d4ddbc36b45ff016b05",
+        "expected_md5": "684601bfa8f1f1730db35e706be3f05d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/battle_cutin_trigger.bin",
+        "candidate_size": 1220,
+        "expected_size": 495,
+        "candidate_md5": "23bf214764a4b2f277c17ae94fc0817c",
+        "expected_md5": "07a2feaf586d1a65e65228dd961dbaa7",
+        "exact_match": false
+      },
+      {
+        "logical": "data/bgm.bin",
+        "candidate_size": 4292,
+        "expected_size": 2548,
+        "candidate_md5": "8585165eee7cf650243d6bc798bd55d0",
+        "expected_md5": "a927ed82257dbc7b6259c48f8726d003",
+        "exact_match": false
+      },
+      {
+        "logical": "data/bullet.bin",
+        "candidate_size": 7739328,
+        "expected_size": 1619886,
+        "candidate_md5": "fd004f1d2151868635d39231ee5330fc",
+        "expected_md5": "55a38f4605580e332e11b3f0efb1d98b",
+        "exact_match": false
+      },
+      {
+        "logical": "data/challenge_point_bonus.bin",
+        "candidate_size": 6336,
+        "expected_size": 1524,
+        "candidate_md5": "97f95cc66e5f4a26c3c5db8dec911945",
+        "expected_md5": "e2b285eb925fb442f48933dcb0e41434",
+        "exact_match": false
+      },
+      {
+        "logical": "data/channel.bin",
+        "candidate_size": 176,
+        "expected_size": 102,
+        "candidate_md5": "adb3b91d3dbb6762b07c8271b4459312",
+        "expected_md5": "bf89da9b29dbef0ed84d3b2af0823cca",
+        "exact_match": false
+      },
+      {
+        "logical": "data/chapter_story_content.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/chapter_story_effect.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/character.bin",
+        "candidate_size": 16772248,
+        "expected_size": 3712743,
+        "candidate_md5": "c9837dd8c988cbc2edfe425b4baa04da",
+        "expected_md5": "8082d4445f08abd763895b252a067601",
+        "exact_match": false
+      },
+      {
+        "logical": "data/character_color.bin",
+        "candidate_size": 2460,
+        "expected_size": 917,
+        "candidate_md5": "994aedf57f3fbbe1783af2c7bd157c01",
+        "expected_md5": "5a755caeabec6bad501414ecc7061877",
+        "exact_match": false
+      },
+      {
+        "logical": "data/character_combination_skill.bin",
+        "candidate_size": 29648,
+        "expected_size": 8607,
+        "candidate_md5": "95dad701404ff6997d66f8a35b2b2a86",
+        "expected_md5": "f593cc6c96879d9e1a4afb08cd5e1eeb",
+        "exact_match": false
+      },
+      {
+        "logical": "data/character_evolve_item.bin",
+        "candidate_size": 2464,
+        "expected_size": 1023,
+        "candidate_md5": "f2a3643402f33d3d11371edd3615525d",
+        "expected_md5": "b72a6e8846ff08929cab8e8e2b17a7f9",
+        "exact_match": false
+      },
+      {
+        "logical": "data/character_hidden_animation_part.bin",
+        "candidate_size": 696,
+        "expected_size": 272,
+        "candidate_md5": "c00ae0ecc41d9700203bba03372cb81c",
+        "expected_md5": "0f013e34e9c1406ef29cd35ba8cd146b",
+        "exact_match": false
+      },
+      {
+        "logical": "data/character_image_offset.bin",
+        "candidate_size": 10412,
+        "expected_size": 2909,
+        "candidate_md5": "7bc1645df383fc553f907d322afc215f",
+        "expected_md5": "c63613ebbdb6349089b26174f56db4b6",
+        "exact_match": false
+      },
+      {
+        "logical": "data/character_max_level_rarity.bin",
+        "candidate_size": 168,
+        "expected_size": 113,
+        "candidate_md5": "db90612f87141a5b4c7b43fecc72c080",
+        "expected_md5": "e4db092bf586625cbc4360423f8dc8dd",
+        "exact_match": false
+      },
+      {
+        "logical": "data/character_slot_skill.bin",
+        "candidate_size": 136684,
+        "expected_size": 39087,
+        "candidate_md5": "e1882d16d9764d0751c2a21d6a53860f",
+        "expected_md5": "f9e7698712238e69175fe0d19a49c053",
+        "exact_match": false
+      },
+      {
+        "logical": "data/character_type.bin",
+        "candidate_size": 3328,
+        "expected_size": 1929,
+        "candidate_md5": "70703d81821cd0ea59f97aa1c644d72a",
+        "expected_md5": "ab580d05824dd2c047a893c672208da3",
+        "exact_match": false
+      },
+      {
+        "logical": "data/charge_skill.bin",
+        "candidate_size": 3348,
+        "expected_size": 504,
+        "candidate_md5": "e90ca20c6835b6dc16107f2675d7c47a",
+        "expected_md5": "782065f1265e101f4aa9dc48e95836bc",
+        "exact_match": false
+      },
+      {
+        "logical": "data/combo_buff_bonus.bin",
+        "candidate_size": 12308,
+        "expected_size": 1767,
+        "candidate_md5": "ee39dcdad15982b82215243b86b3ae02",
+        "expected_md5": "963c7d53165cdf0dc13cfc148628c9e9",
+        "exact_match": false
+      },
+      {
+        "logical": "data/daily_bonus_campaign.bin",
+        "candidate_size": 118056,
+        "expected_size": 33797,
+        "candidate_md5": "3fe173f13da8cbb654de422da1920636",
+        "expected_md5": "53ba27dd2161852d4f77ddfd1da45644",
+        "exact_match": false
+      },
+      {
+        "logical": "data/daily_mission.bin",
+        "candidate_size": 1056,
+        "expected_size": 499,
+        "candidate_md5": "0e187922a2b275b1903748b52837b59b",
+        "expected_md5": "afb51e381c3c28f454667ed6904319c6",
+        "exact_match": false
+      },
+      {
+        "logical": "data/damage.bin",
+        "candidate_size": 20344,
+        "expected_size": 4954,
+        "candidate_md5": "f9493b2738289c6747ac4160234fa8e2",
+        "expected_md5": "bcffcac9df696368fe3e194d973b8eb6",
+        "exact_match": false
+      },
+      {
+        "logical": "data/define.bin",
+        "candidate_size": 2088,
+        "expected_size": 979,
+        "candidate_md5": "62b7615576ae1510e79bfbf2244a2391",
+        "expected_md5": "3e5439dec8ee7a4b593ab7bc4f3736cf",
+        "exact_match": false
+      },
+      {
+        "logical": "data/diamond_cost.bin",
+        "candidate_size": 156,
+        "expected_size": 113,
+        "candidate_md5": "6ee8d1d92042e30249725dae694ba5f1",
+        "expected_md5": "4817cabbd5f30aa1db129b37d50c685b",
+        "exact_match": false
+      },
+      {
+        "logical": "data/drop.bin",
+        "candidate_size": 1235196,
+        "expected_size": 269699,
+        "candidate_md5": "d4c8073f2689d1013311dce951e25fa0",
+        "expected_md5": "574bd7a6e05ed036a262df2201027f1e",
+        "exact_match": false
+      },
+      {
+        "logical": "data/effect.bin",
+        "candidate_size": 44512,
+        "expected_size": 16212,
+        "candidate_md5": "52c6ed589bed27db994ed7c2cbae1b59",
+        "expected_md5": "d5cb764848690152327dac5a3b289dda",
+        "exact_match": false
+      },
+      {
+        "logical": "data/enemy.bin",
+        "candidate_size": 2,
+        "expected_size": 1,
+        "candidate_md5": "81051bcc2cf1bedf378224b0a93e2877",
+        "expected_md5": "68b329da9893e34099c7d8ad5cb9c940",
+        "exact_match": false
+      },
+      {
+        "logical": "data/enemy_hidden_animation_part.bin",
+        "candidate_size": 356,
+        "expected_size": 189,
+        "candidate_md5": "c11598d377f9fdfbb8f8149d2fa84231",
+        "expected_md5": "f4c240368149dd9810bd3c961ca6366d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/equipment.bin",
+        "candidate_size": 588272,
+        "expected_size": 180602,
+        "candidate_md5": "272dc336e1956a4daad921ebbc2b93a1",
+        "expected_md5": "1c36db19c5b1144f8d3f96eedd7d4f56",
+        "exact_match": false
+      },
+      {
+        "logical": "data/equipment_evolve_price.bin",
+        "candidate_size": 96,
+        "expected_size": 87,
+        "candidate_md5": "2120f106432fb3d9c0537ee04ea07cfd",
+        "expected_md5": "f20778b8bc42cc6381e61c678338d3b9",
+        "exact_match": false
+      },
+      {
+        "logical": "data/equipment_max_level_rarity.bin",
+        "candidate_size": 148,
+        "expected_size": 107,
+        "candidate_md5": "0f099f36933ee9133ca07eb35e9b279f",
+        "expected_md5": "c7d74744f30251251cc06ab1f8c71063",
+        "exact_match": false
+      },
+      {
+        "logical": "data/equipment_strengthen_campaign.bin",
+        "candidate_size": 60,
+        "expected_size": 64,
+        "candidate_md5": "244a20bc58ca409340fc8cb0db4f3a2d",
+        "expected_md5": "0288478ea105c14737640a5b868960e6",
+        "exact_match": false
+      },
+      {
+        "logical": "data/equipment_strengthen_item.bin",
+        "candidate_size": 37752,
+        "expected_size": 9293,
+        "candidate_md5": "9d541bd34c281079769fd0d01202fb7c",
+        "expected_md5": "d25481d6a8054696a169c0d350c7f229",
+        "exact_match": false
+      },
+      {
+        "logical": "data/equipment_strengthen_price.bin",
+        "candidate_size": 3148,
+        "expected_size": 1318,
+        "candidate_md5": "884d7d1a8c7eb06c01e509cf3676e2ea",
+        "expected_md5": "e04af514e3e0c5697f993e6a9531cf04",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event.bin",
+        "candidate_size": 245424,
+        "expected_size": 83976,
+        "candidate_md5": "e0aa43610f0ad80217a4d6d200c4758f",
+        "expected_md5": "7ab6217d875adc8b404aa1d16c5f3ae3",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_enemy_break.bin",
+        "candidate_size": 38088,
+        "expected_size": 9085,
+        "candidate_md5": "a5f1a6c6c37b2568775d5c9cd69d5577",
+        "expected_md5": "0b36985aa2c95b945319c3834ea06b2f",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_floor_reward.bin",
+        "candidate_size": 9596,
+        "expected_size": 2268,
+        "candidate_md5": "567ed873362e276a2466707a9e2b7e1c",
+        "expected_md5": "ae9ff23971f5fac21693b24b886d9a12",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_guild_dungeon_final_rank_reward.bin",
+        "candidate_size": 444,
+        "expected_size": 240,
+        "candidate_md5": "2edaf8a8b6e36a7a02b4d5f9fea5b571",
+        "expected_md5": "ecdbdc80f1eddca429531cbc5a584a65",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_guild_dungeon_rank_condition.bin",
+        "candidate_size": 568,
+        "expected_size": 277,
+        "candidate_md5": "22fbb2c854beb4dfff3b3b04653b6b42",
+        "expected_md5": "7ea6fb0479ba8519b77d879321c08347",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_guild_score.bin",
+        "candidate_size": 952,
+        "expected_size": 299,
+        "candidate_md5": "723c4fcb7d46c22ca65d26f82bee18fd",
+        "expected_md5": "da004148c4df63033288195f4fce3b2a",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_intruder.bin",
+        "candidate_size": 1384,
+        "expected_size": 686,
+        "candidate_md5": "5bd8cfeca3517f3fd93285b4d91959f2",
+        "expected_md5": "6018beb8beb540b03f118c8a4953272b",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_item.bin",
+        "candidate_size": 996,
+        "expected_size": 369,
+        "candidate_md5": "776f61fe051e15821f42079249dc15cd",
+        "expected_md5": "1f65be229650b78bba7c298dc453f8a8",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_point_reward.bin",
+        "candidate_size": 414316,
+        "expected_size": 98118,
+        "candidate_md5": "c111fa820d2c6a3edb633b3e7af68939",
+        "expected_md5": "ac992899c972699a328437154927a4b0",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_pvp_rank_condition.bin",
+        "candidate_size": 1484,
+        "expected_size": 402,
+        "candidate_md5": "5783e8862df4d901e05bcde474e7836c",
+        "expected_md5": "30285808b8cabf5c7343ec4b706fa1ce",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_pvp_rank_first_reach_reward.bin",
+        "candidate_size": 1756,
+        "expected_size": 648,
+        "candidate_md5": "0ec0e8d7a2b5f64f9898574ce96e46a1",
+        "expected_md5": "ae28992c438557ccde157c5f937cc8c1",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_quest_2.bin",
+        "candidate_size": 157608,
+        "expected_size": 39990,
+        "candidate_md5": "02e6b1e4e7c4ca133e630a36c7985061",
+        "expected_md5": "a99ab078583e479e7c1f987f025ff052",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_quest_bonus.bin",
+        "candidate_size": 524,
+        "expected_size": 310,
+        "candidate_md5": "145e7e4b9d328f3c20f766955049a1e4",
+        "expected_md5": "ef05a6db374b4f37312c24bc0f4cdb86",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_quest_group.bin",
+        "candidate_size": 9788,
+        "expected_size": 1258,
+        "candidate_md5": "27e5b0c29ba2af09884c6874b8386bb6",
+        "expected_md5": "876c9e9f50bac2e3b927202fdfffd548",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_quest_intruder.bin",
+        "candidate_size": 1828,
+        "expected_size": 588,
+        "candidate_md5": "3f2a2be8190e2618398805cc5db03471",
+        "expected_md5": "48c0591b9cb7467480add1c775702481",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_quest_score.bin",
+        "candidate_size": 52520,
+        "expected_size": 9856,
+        "candidate_md5": "f36f22c0c270061d9f077bacf28af92e",
+        "expected_md5": "05d2fd1a4af7a479266278d0f4044fa0",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_ranking_reward.bin",
+        "candidate_size": 48728,
+        "expected_size": 12412,
+        "candidate_md5": "d232f5334cc4e70210723aa912337291",
+        "expected_md5": "65ea79f1f6412927fa7ff2791bf00a4c",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_score_reward.bin",
+        "candidate_size": 29180,
+        "expected_size": 6582,
+        "candidate_md5": "853b07e389457f841de7179fd02c122d",
+        "expected_md5": "84a26066c404c670883000825a756095",
+        "exact_match": false
+      },
+      {
+        "logical": "data/event_tab_text.bin",
+        "candidate_size": 51244,
+        "expected_size": 13751,
+        "candidate_md5": "d2a27f00643c46ac42bb3b7dd6477570",
+        "expected_md5": "98cc8bf7a2eaea2de595a6ba84a824d4",
+        "exact_match": false
+      },
+      {
+        "logical": "data/exchange_necessary_item.bin",
+        "candidate_size": 5572,
+        "expected_size": 2107,
+        "candidate_md5": "ddcf41d039a3e06cac894e68a9a52e9a",
+        "expected_md5": "a484a0d387a20213010c3ea82b0ea3e9",
+        "exact_match": false
+      },
+      {
+        "logical": "data/fairy_type.bin",
+        "candidate_size": 784,
+        "expected_size": 590,
+        "candidate_md5": "11171b83e21424762f707ecc4de47bc1",
+        "expected_md5": "b5f579abfaf762d108135a2805a75f07",
+        "exact_match": false
+      },
+      {
+        "logical": "data/fixed_message.bin",
+        "candidate_size": 6204,
+        "expected_size": 2044,
+        "candidate_md5": "027ec9cdb71cf59c8ca329241cbf2259",
+        "expected_md5": "13b49df0574dc18fed2f3f289fb9ac7d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/guild_background.bin",
+        "candidate_size": 2024,
+        "expected_size": 1347,
+        "candidate_md5": "50886bdcbc0e1127db1521d02e3c39cc",
+        "expected_md5": "c552764ca8cd1173533929d73d3e88a7",
+        "exact_match": false
+      },
+      {
+        "logical": "data/guild_icon.bin",
+        "candidate_size": 700,
+        "expected_size": 478,
+        "candidate_md5": "3666260f951361d1ca463d1e90bb9267",
+        "expected_md5": "cdc97192fdab80f6e7e080ba39ef9930",
+        "exact_match": false
+      },
+      {
+        "logical": "data/guild_item_effect.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/guild_landing.bin",
+        "candidate_size": 308,
+        "expected_size": 242,
+        "candidate_md5": "74055a4846ec4f6b5987a8346e5c21a6",
+        "expected_md5": "f116b04c4e359fb42728b1e4b37b7b6d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/guild_level.bin",
+        "candidate_size": 68,
+        "expected_size": 62,
+        "candidate_md5": "efabc875ca26ea452f3f95650191cc4c",
+        "expected_md5": "645307e45a679a1767d8556140f2fc95",
+        "exact_match": false
+      },
+      {
+        "logical": "data/guild_shop.bin",
+        "candidate_size": 784,
+        "expected_size": 544,
+        "candidate_md5": "a3350772620f2789aea72d8ba7ee95b1",
+        "expected_md5": "4cfe01997eb936ab53d73c23ee20bb0c",
+        "exact_match": false
+      },
+      {
+        "logical": "data/how_to_play.bin",
+        "candidate_size": 108716,
+        "expected_size": 106910,
+        "candidate_md5": "7d0fa3756b5610baa8e745e446aeacce",
+        "expected_md5": "e9bc5baa3284eed903f07fccfad9d13f",
+        "exact_match": false
+      },
+      {
+        "logical": "data/instant_item.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/item.bin",
+        "candidate_size": 116136,
+        "expected_size": 74439,
+        "candidate_md5": "cd114af58a063b8fc573a1b830b155a3",
+        "expected_md5": "83343c39ecade30e69f74dc65d7afaee",
+        "exact_match": false
+      },
+      {
+        "logical": "data/item_type.bin",
+        "candidate_size": 1288,
+        "expected_size": 945,
+        "candidate_md5": "31341ceb3361e78cc3ffc48c1002b83e",
+        "expected_md5": "cf66a3707a1de6025694227a357af51c",
+        "exact_match": false
+      },
+      {
+        "logical": "data/localization_error.bin",
+        "candidate_size": 17760,
+        "expected_size": 14957,
+        "candidate_md5": "64e2206539534061227762cd0fa7f737",
+        "expected_md5": "b7ba88cc63c1ff4c0e841aaa4ff64658",
+        "exact_match": false
+      },
+      {
+        "logical": "data/localization_info.bin",
+        "candidate_size": 60292,
+        "expected_size": 44339,
+        "candidate_md5": "5a8e7a9df3f32cb2ab2e06e306b7c19f",
+        "expected_md5": "f7f1f2a70570932c2327949db5a1835e",
+        "exact_match": false
+      },
+      {
+        "logical": "data/menu_other.bin",
+        "candidate_size": 244,
+        "expected_size": 491,
+        "candidate_md5": "fec827256b51f1aa3c8f1b7f85ffadad",
+        "expected_md5": "aeb24fe912f9a84099639f6e899e9740",
+        "exact_match": false
+      },
+      {
+        "logical": "data/mission.bin",
+        "candidate_size": 966544,
+        "expected_size": 603331,
+        "candidate_md5": "0d922fc03015e880b0e06c34652d0bc6",
+        "expected_md5": "bf30d7cc4e511ab72cefd42577453fdd",
+        "exact_match": false
+      },
+      {
+        "logical": "data/mission_category.bin",
+        "candidate_size": 12584,
+        "expected_size": 7497,
+        "candidate_md5": "1010d8fab89c9dd5c3fc7c3104010065",
+        "expected_md5": "bc8e218fe61dcdfdf9fee9c622d96254",
+        "exact_match": false
+      },
+      {
+        "logical": "data/obstacle.bin",
+        "candidate_size": 9076,
+        "expected_size": 3050,
+        "candidate_md5": "030bc23b0459bdb7b448905540ece758",
+        "expected_md5": "d8a091601c29300ac74285a07849844d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/passive_skill.bin",
+        "candidate_size": 457144,
+        "expected_size": 210719,
+        "candidate_md5": "2463958c0c0a430e63da2c16d80e9391",
+        "expected_md5": "b3f1103123ebdc0a6bbe62fb68bbd3a0",
+        "exact_match": false
+      },
+      {
+        "logical": "data/priority_table.bin",
+        "candidate_size": 168,
+        "expected_size": 111,
+        "candidate_md5": "49799acfcf361b1b211ef3ef389a94f0",
+        "expected_md5": "d78b85fc782517afb8b05cdafd8dcb9d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/quest.bin",
+        "candidate_size": 3904164,
+        "expected_size": 839915,
+        "candidate_md5": "126c8d6127e0cc3921b8eea57be48024",
+        "expected_md5": "13a922808f4fc8239faa3d443e36b431",
+        "exact_match": false
+      },
+      {
+        "logical": "data/quest_appearance.bin",
+        "candidate_size": 162304,
+        "expected_size": 46248,
+        "candidate_md5": "ce067e0fd0ec652b07eafe5cfd52fa99",
+        "expected_md5": "71ce0d1079068661703c6da9b3ecbe2a",
+        "exact_match": false
+      },
+      {
+        "logical": "data/quest_bonus_campaign.bin",
+        "candidate_size": 554212,
+        "expected_size": 71592,
+        "candidate_md5": "f297c1f7f334a33f509ac91765398061",
+        "expected_md5": "6c0e0c4530d77ca1d96187c45e2b818e",
+        "exact_match": false
+      },
+      {
+        "logical": "data/quest_condition.bin",
+        "candidate_size": 19116,
+        "expected_size": 4237,
+        "candidate_md5": "305f3b517067930452c3095a77d5bd42",
+        "expected_md5": "595a617199053b8564fa36860bebd108",
+        "exact_match": false
+      },
+      {
+        "logical": "data/quest_failed_condition.bin",
+        "candidate_size": 892,
+        "expected_size": 361,
+        "candidate_md5": "019c9182044110e41231e766778194d3",
+        "expected_md5": "6e55f35329e5f66261cb21f4781560cf",
+        "exact_match": false
+      },
+      {
+        "logical": "data/quest_level.bin",
+        "candidate_size": 731792,
+        "expected_size": 116292,
+        "candidate_md5": "2744dc36039c3aad9c3b157c156e1686",
+        "expected_md5": "e5fa4e46c0af8f11d1bfd8224dbc3c5a",
+        "exact_match": false
+      },
+      {
+        "logical": "data/raid_grade.bin",
+        "candidate_size": 776,
+        "expected_size": 322,
+        "candidate_md5": "a28d6e62e5f9aad57c75829c0d20b2a9",
+        "expected_md5": "520d57a3ddad6f903c60e1b4a01be60c",
+        "exact_match": false
+      },
+      {
+        "logical": "data/reason.bin",
+        "candidate_size": 10944,
+        "expected_size": 9191,
+        "candidate_md5": "683ef08033c2ff36e2f03aeb939cb698",
+        "expected_md5": "4a0b66b51c753d10999100a2136e4171",
+        "exact_match": false
+      },
+      {
+        "logical": "data/reward_box.bin",
+        "candidate_size": 5216,
+        "expected_size": 2680,
+        "candidate_md5": "d530e78c4d2febc5842522c2680674fc",
+        "expected_md5": "8a43f7377957682941973caba84ae0fe",
+        "exact_match": false
+      },
+      {
+        "logical": "data/reward_box_content.bin",
+        "candidate_size": 53084,
+        "expected_size": 16272,
+        "candidate_md5": "f2f395d1972b8b66069cd09a8e04cece",
+        "expected_md5": "55b2644851a886aff9569acf780b0312",
+        "exact_match": false
+      },
+      {
+        "logical": "data/reward_content.bin",
+        "candidate_size": 2733136,
+        "expected_size": 915069,
+        "candidate_md5": "5791059d1317768dcef55578ef3b103f",
+        "expected_md5": "f320d8414fcc3a9c305c2e8329b6bd4f",
+        "exact_match": false
+      },
+      {
+        "logical": "data/reward_group.bin",
+        "candidate_size": 187424,
+        "expected_size": 67614,
+        "candidate_md5": "5a2a975bfc405ab77c7a5a5512497cf8",
+        "expected_md5": "714aa949c97a40657179c0c9a164c319",
+        "exact_match": false
+      },
+      {
+        "logical": "data/se.bin",
+        "candidate_size": 69416,
+        "expected_size": 37874,
+        "candidate_md5": "51f29f7cc9549089120101df6b6cdf64",
+        "expected_md5": "e9d90e4fca76294cc2369ab35060327c",
+        "exact_match": false
+      },
+      {
+        "logical": "data/se_map.bin",
+        "candidate_size": 492,
+        "expected_size": 236,
+        "candidate_md5": "8cc0b79b9510eca4141c98e7c265cffc",
+        "expected_md5": "2ea131e57a7872a785e870c271744e6d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/sheet_table.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/slot_skill.bin",
+        "candidate_size": 827068,
+        "expected_size": 190045,
+        "candidate_md5": "9d29fedc3ea3bc238fa948cdb7bfc6ab",
+        "expected_md5": "7509ce39784f218237b4b1cdaa6e218e",
+        "exact_match": false
+      },
+      {
+        "logical": "data/special_attack.bin",
+        "candidate_size": 56284,
+        "expected_size": 10316,
+        "candidate_md5": "d40690379b4b1c8a78b7872c98a9eabd",
+        "expected_md5": "58b6a0465fd77eabbab43e6fdc090e52",
+        "exact_match": false
+      },
+      {
+        "logical": "data/special_skill.bin",
+        "candidate_size": 412,
+        "expected_size": 359,
+        "candidate_md5": "886356dfa87ee7359eb68d0f3d02f624",
+        "expected_md5": "359b7fca9eba1eecdb6074d43431f4e6",
+        "exact_match": false
+      },
+      {
+        "logical": "data/spread_sheet.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/stage.bin",
+        "candidate_size": 1910620,
+        "expected_size": 534889,
+        "candidate_md5": "a77f4f8b00d7b62d8ed13366891e15b4",
+        "expected_md5": "af7572bf12edb1f57bcaa67d1dd98510",
+        "exact_match": false
+      },
+      {
+        "logical": "data/stage_clear_condition.bin",
+        "candidate_size": 488,
+        "expected_size": 277,
+        "candidate_md5": "32f456c702ad534431fae7de39dea248",
+        "expected_md5": "85c555f051f5b7006a24bf47ee5871ca",
+        "exact_match": false
+      },
+      {
+        "logical": "data/stage_story.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/story.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tips_blacksmith.bin",
+        "candidate_size": 284,
+        "expected_size": 210,
+        "candidate_md5": "43639fd4186f809e19f3bd32116c21f9",
+        "expected_md5": "52cf305d03741abcb9568f8562fa5f49",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tips_character_lottery.bin",
+        "candidate_size": 176,
+        "expected_size": 157,
+        "candidate_md5": "5185cf2bf6aaee4b4d961e864db08afb",
+        "expected_md5": "ece23c40b5f879b49a487fea58e0692d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tips_download.bin",
+        "candidate_size": 2288,
+        "expected_size": 2175,
+        "candidate_md5": "dc9fa7eec092c4c66a3785d7b8fe8399",
+        "expected_md5": "42a28d96c361f0323cbc3869bc0f3f0f",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tips_equipment_lottery.bin",
+        "candidate_size": 204,
+        "expected_size": 187,
+        "candidate_md5": "d23a80bd5e293b219becf6193ea22c4b",
+        "expected_md5": "464b3e30695763452953985b0c2a3776",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tips_loading.bin",
+        "candidate_size": 9272,
+        "expected_size": 7472,
+        "candidate_md5": "ab95f8bb52f2398b8c11e9294fb88b48",
+        "expected_md5": "7b65c0e5b682232a972bdfb961016b20",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tips_quest.bin",
+        "candidate_size": 4016,
+        "expected_size": 3142,
+        "candidate_md5": "fb6d2b24f58fd7f1aff7ebfe277a3580",
+        "expected_md5": "10aa234a852ebbf69d4637ef3e15a1e3",
+        "exact_match": false
+      },
+      {
+        "logical": "data/title.bin",
+        "candidate_size": 283956,
+        "expected_size": 206820,
+        "candidate_md5": "f37b425424d276b33c34061664f7b498",
+        "expected_md5": "83cfc80c84ce53b60d1db0ccac5b2d53",
+        "exact_match": false
+      },
+      {
+        "logical": "data/title_mask_color.bin",
+        "candidate_size": 708,
+        "expected_size": 306,
+        "candidate_md5": "2eedabf71ce49db0290f2a31f26e5e0f",
+        "expected_md5": "aeb462c9678fe6c221bfba07bb240199",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tower.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tower_floor.bin",
+        "candidate_size": 24,
+        "expected_size": 38,
+        "candidate_md5": "1958bff73670543ab0abee77906a8930",
+        "expected_md5": "079a1d12951f21db18c0f0c3ef1bd747",
+        "exact_match": false
+      },
+      {
+        "logical": "data/town_background.bin",
+        "candidate_size": 1616,
+        "expected_size": 838,
+        "candidate_md5": "98ce923d2c3983666005bd7efb82c96c",
+        "expected_md5": "7a7e8e4f60e56a89e2eaa94c2a2f6828",
+        "exact_match": false
+      },
+      {
+        "logical": "data/town_object.bin",
+        "candidate_size": 116,
+        "expected_size": 96,
+        "candidate_md5": "7132a4358155243239c305d382e0bbc8",
+        "expected_md5": "45ba6261a774c7415541863aa56e05b0",
+        "exact_match": false
+      },
+      {
+        "logical": "data/town_object_button.bin",
+        "candidate_size": 1072,
+        "expected_size": 743,
+        "candidate_md5": "d36ddb7448e18d97ef79137e968c95f9",
+        "expected_md5": "2b7ef1be1c06a8d36ea1d339afc2f98b",
+        "exact_match": false
+      },
+      {
+        "logical": "data/town_object_pattern.bin",
+        "candidate_size": 160,
+        "expected_size": 116,
+        "candidate_md5": "0f1cdb9dcd3a6dac4db33fb2199e23fb",
+        "expected_md5": "9454957671d93fb376ab51241a25740e",
+        "exact_match": false
+      },
+      {
+        "logical": "data/town_opening.bin",
+        "candidate_size": 1304,
+        "expected_size": 753,
+        "candidate_md5": "ff774388a3006425804ee2270fffcd4b",
+        "expected_md5": "abbec87a7dfcd6a82a7e38c15f3c0d65",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tutorial_battle_cutin.bin",
+        "candidate_size": 1768,
+        "expected_size": 911,
+        "candidate_md5": "0183773df249bf6d88143acd00e40348",
+        "expected_md5": "b5df8da5d89d5313d613fe08e4bcf4a7",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tutorial_navigation.bin",
+        "candidate_size": 64,
+        "expected_size": 63,
+        "candidate_md5": "f8ca201a2496cd44cd7b74cbd55ced54",
+        "expected_md5": "10c0231b5361c20be04d0ea185b36372",
+        "exact_match": false
+      },
+      {
+        "logical": "data/tutorial_release.bin",
+        "candidate_size": 316,
+        "expected_size": 210,
+        "candidate_md5": "2227a74caec24ad338cd165aa8d7ce72",
+        "expected_md5": "587a07a626376b457948ece9f18b170d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/ui_file.bin",
+        "candidate_size": 31224,
+        "expected_size": 25043,
+        "candidate_md5": "5d225f805753e39886683de7cea4597d",
+        "expected_md5": "cbc253a5468150cb52314ba95221562d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/ui_text.bin",
+        "candidate_size": 135000,
+        "expected_size": 68397,
+        "candidate_md5": "2b16a4513ade95fe44b495041f2005b1",
+        "expected_md5": "f8a272ca730a344a12687b2b84c6a275",
+        "exact_match": false
+      },
+      {
+        "logical": "data/unit.bin",
+        "candidate_size": 67592,
+        "expected_size": 12089,
+        "candidate_md5": "7cfb80b74808c031255402bc8f35470f",
+        "expected_md5": "658bbbaab2dc8224c2f26d80c613d20d",
+        "exact_match": false
+      },
+      {
+        "logical": "data/unit_animation_name.bin",
+        "candidate_size": 212924,
+        "expected_size": 6800,
+        "candidate_md5": "efee5378b7068e4de8be2aa3d99de619",
+        "expected_md5": "40cfde0aa9d4fa5fc4fb84a37064a401",
+        "exact_match": false
+      },
+      {
+        "logical": "data/voice.bin",
+        "candidate_size": 546500,
+        "expected_size": 280863,
+        "candidate_md5": "a216666c5238c11b01c0d2697a1b9961",
+        "expected_md5": "6145b603664a59e4f921000837ad292c",
+        "exact_match": false
+      },
+      {
+        "logical": "data/world.bin",
+        "candidate_size": 548,
+        "expected_size": 298,
+        "candidate_md5": "3b39574c10e23ef8acf2b6f7534a30e1",
+        "expected_md5": "2d8648616285d27efa242e4bcf7f6a95",
+        "exact_match": false
+      },
+      {
+        "logical": "data/world_type.bin",
+        "candidate_size": 596,
+        "expected_size": 339,
+        "candidate_md5": "bb863c0626a2b0c74b048a6279d26d57",
+        "expected_md5": "839fe06f7a18832787b65ae2aebcdeeb",
+        "exact_match": false
+      }
+    ]
+  },
+  "manifests": {
+    "project.manifest": {
+      "sha256": "7bc2461add3d0720b1ee717d994b4e310804d00275a25f919e330d424c00c9bb",
+      "host": "https://assets-defrag-gl.gree.net/assets/en/",
+      "manifest_path": "4f5ab2ef33f630e93a8adf3f0631f035/",
+      "counts": {
+        "missing": 27144,
+        "verified": 17241
+      },
+      "records": 44385,
+      "unavailable_declared_bytes": 5282377498,
+      "startup_and_reward_tables": [
+        {
+          "logical": "data/quest.bin",
+          "expected_size": 839915,
+          "expected_md5": "13a922808f4fc8239faa3d443e36b431",
+          "status": "missing",
+          "source": null,
+          "source_sha256": null,
+          "candidates": [],
+          "compressed": false,
+          "remote_path": "4f5ab2ef33f630e93a8adf3f0631f035/190/data/b07082364cd66b5ae519e005323cde69.bin",
+          "category": 1,
+          "subcategory": 1003
+        },
+        {
+          "logical": "data/reward_content.bin",
+          "expected_size": 915069,
+          "expected_md5": "f320d8414fcc3a9c305c2e8329b6bd4f",
+          "status": "missing",
+          "source": null,
+          "source_sha256": null,
+          "candidates": [],
+          "compressed": false,
+          "remote_path": "4f5ab2ef33f630e93a8adf3f0631f035/190/data/c07e821443eae66bc779f47b7e2da7bf.bin",
+          "category": 1,
+          "subcategory": 1003
+        },
+        {
+          "logical": "data/reward_group.bin",
+          "expected_size": 67614,
+          "expected_md5": "714aa949c97a40657179c0c9a164c319",
+          "status": "missing",
+          "source": null,
+          "source_sha256": null,
+          "candidates": [],
+          "compressed": false,
+          "remote_path": "4f5ab2ef33f630e93a8adf3f0631f035/190/data/85b703ade8816eb9a714c8f7a0561598.bin",
+          "category": 1,
+          "subcategory": 1003
+        },
+        {
+          "logical": "data/stage.bin",
+          "expected_size": 534889,
+          "expected_md5": "af7572bf12edb1f57bcaa67d1dd98510",
+          "status": "missing",
+          "source": null,
+          "source_sha256": null,
+          "candidates": [],
+          "compressed": false,
+          "remote_path": "4f5ab2ef33f630e93a8adf3f0631f035/189/data/17b11fb87b0604a04a96afb32685cf8e.bin",
+          "category": 1,
+          "subcategory": 1003
+        },
+        {
+          "logical": "data/tutorial_battle_cutin.bin",
+          "expected_size": 911,
+          "expected_md5": "b5df8da5d89d5313d613fe08e4bcf4a7",
+          "status": "missing",
+          "source": null,
+          "source_sha256": null,
+          "candidates": [],
+          "compressed": false,
+          "remote_path": "4f5ab2ef33f630e93a8adf3f0631f035/1/data/3dde907629896310a868a28a41b1a098.bin",
+          "category": 1,
+          "subcategory": 1003
+        },
+        {
+          "logical": "data/tutorial_navigation.bin",
+          "expected_size": 63,
+          "expected_md5": "10c0231b5361c20be04d0ea185b36372",
+          "status": "missing",
+          "source": null,
+          "source_sha256": null,
+          "candidates": [],
+          "compressed": false,
+          "remote_path": "4f5ab2ef33f630e93a8adf3f0631f035/1/data/ddd820847ab78f85de98130e137fc5b3.bin",
+          "category": 1,
+          "subcategory": 1003
+        },
+        {
+          "logical": "data/tutorial_release.bin",
+          "expected_size": 210,
+          "expected_md5": "587a07a626376b457948ece9f18b170d",
+          "status": "missing",
+          "source": null,
+          "source_sha256": null,
+          "candidates": [],
+          "compressed": false,
+          "remote_path": "4f5ab2ef33f630e93a8adf3f0631f035/121/data/c5f299abe06f7237eb60e442d32101a1.bin",
+          "category": 1,
+          "subcategory": 1003
+        }
+      ]
+    },
+    "project_preload.manifest": {
+      "sha256": "d91b1a252afff84fdbe60422a159c735447a0429edf244701cd617deda76e0c3",
+      "host": "https://assets-defrag-gl.gree.net/assets/en/preload_package/",
+      "manifest_path": "4f5ab2ef33f630e93a8adf3f0631f035/",
+      "counts": {
+        "missing": 18,
+        "verified": 144
+      },
+      "records": 162,
+      "unavailable_declared_bytes": 39803934,
+      "startup_and_reward_tables": []
+    }
+  }
+}
