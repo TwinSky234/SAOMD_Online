@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.saomd.onboardingprobe.v101" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28" />
+  <application android:label="SAOMD Onboarding Guard Probe" android:allowBackup="false" />
+  <instrumentation android:name="com.saomd.onboardingprobe.v101.OnboardingProbe" android:targetPackage="com.saomd.onboardingprobe.v101" />
+</manifest>

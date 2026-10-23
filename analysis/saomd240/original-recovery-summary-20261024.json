@@ -7,8 +7,8 @@
     "project.manifest": {
       "records": 44385,
       "bundled": 17241,
-      "recovered": 26041,
-      "unresolved": 1103
+      "recovered": 26042,
+      "unresolved": 1102
     },
     "project_preload.manifest": {
       "records": 162,
@@ -39,14 +39,28 @@
       "repository": "Kitsunejasutin/SAOMD_assets",
       "commit": "c89a3fcf0bc4669e44148665f101b0b96d3448ff",
       "tree": "31d914a1ebc8664d888933569d72b25634cb2fea"
+    },
+    {
+      "archive": "gacha-archive-2",
+      "entry": {
+        "name": "Offline/Sword Art Online - Memory Defrag/com.bandainamcoent.saomdna-3.0.2.555.xapk",
+        "source": "original",
+        "mtime": "1771225155",
+        "size": "893516549",
+        "md5": "3ee774789564472c33684693ee8030b7",
+        "crc32": "a9a581e2",
+        "sha1": "a9cbf1b2f5c1bbfe6635168c5d8d85bc69ace018",
+        "format": "Unknown"
+      },
+      "verified": true
     }
   ],
   "date": "2026-10-24",
-  "recovered_unique_objects": 24633,
-  "recovered_unique_bytes": 2904871823,
+  "recovered_unique_objects": 24634,
+  "recovered_unique_bytes": 2904873963,
   "unresolved_by_kind": {
     "packages": 197,
-    "data": 190,
+    "data": 189,
     "images": 693,
     "reduce": 18,
     "ss": 22
@@ -147,6 +161,17 @@
       "category": 1,
       "subcategory": 1003,
       "store": "full"
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "data/bonus_mission.bin",
+      "size": 2140,
+      "md5": "9dad75bfa45558f1c7e213b68e72bb14",
+      "sha256": "132ad975fa371cb6362076b0b82c3213f7735584d2ad7943a2849266bb3683c6",
+      "object": "objects/13/132ad975fa371cb6362076b0b82c3213f7735584d2ad7943a2849266bb3683c6",
+      "source": "archive.org/gacha-archive-2/InstallTimeAssetPack.apk!assets/en/data/bonus_mission.bin",
+      "category": 1,
+      "subcategory": 1003
     }
   ],
   "critical_unresolved": [
@@ -225,6 +250,11 @@
       "store": "public",
       "sha256": "71679979cef5fa69ca878ac440db0bc0ac66dc730b7fd3aa7afb2ded62855a30",
       "resource_records": 236
+    },
+    {
+      "store": "archived-offline",
+      "sha256": "45ab799db6f5ae8dff3b5db99c11db2130d1e7d505398d98a5eb48cb7a070a86",
+      "resource_records": 1
     }
   ],
   "stats_by_store": {
@@ -236,6 +266,9 @@
     },
     "public": {
       "candidate_payloads": 739
+    },
+    "archived-offline": {
+      "candidate_payloads": 65
     }
   },
   "extra_archive_probe": {
@@ -245,14 +278,17 @@
     "size_rejections": 8
   },
   "checks": {
-    "python_regressions": 21,
+    "python_regressions": 27,
     "native_configurations": 2,
     "arm64_unicode_length_cases": 7,
     "real_loopback_transfers": 5,
     "javascript_first_login_regressions": 3,
     "native_startup_cases": 27,
     "native_startup_listener_bindings": 11,
-    "public_object_readbacks": 236
+    "public_object_readbacks": 236,
+    "java_ledger_assertions": 28,
+    "original_ui_cdn_full_and_resume_resources": 13,
+    "android_guard_probe": "unconfirmed-emulator-disconnected"
   },
   "public_source_check": {
     "repository": "Kitsunejasutin/SAOMD_assets",

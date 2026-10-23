@@ -1,6 +1,6 @@
 # Current restoration handoff â€” 19 October 2026
 
-**24 October startup update:** 26,041 main and one preload resource records recovered; 1,103 main / 17 preload remain missing. Native startup callbacks are traced and a new-profile-only tutorial-check candidate is isolated and tested. It is not installed or connected to live onboarding. Existing accounts, formations and V95/V97 installations are unchanged. [Evidence and remaining integration](ORIGINAL_STARTUP_CALLBACKS_V100.md).
+**24 October startup update:** 26,042 main resources recovered; 1,102 main / 17 preload remain missing. The 13 declared username/download UI dependencies pass original-URL full/resume delivery checks. A persisted new-install observer is compiled and staged against the installed identity implementation. Gameplay activation is disabled; the separate Android probe is unconfirmed after emulator disconnects. Existing SAOMD installations, account and formation remain unchanged. [Evidence and remaining integration](ORIGINAL_STARTUP_INTEGRATION_V101.md).
 
 **Original first-login audit (23 October):** Original name-entry factory, download UI and tutorial API surface are mapped. Hash checks verified 17,241 full-manifest payloads; 27,144 are absent, including tutorial/reward masters. Audit tooling and [evidence](ORIGINAL_FIRST_LOGIN_AND_DOWNLOAD_AUDIT.md) are saved separately. No new APK or account changes were made.
 

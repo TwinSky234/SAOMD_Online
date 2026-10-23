@@ -12,7 +12,7 @@ import zipfile
 
 from ccz import decode, encode_for_recovery
 from recover_original_resources import Recovery
-from original_resource_mirror import OriginalResources, make_handler
+from original_resource_mirror import OriginalResources, make_handler, remote_index
 from prepare_original_startup_bundle import prepare
 
 
@@ -114,6 +114,8 @@ class MirrorTests(unittest.TestCase):
         self.object.write_bytes(self.raw)
         self.resources = OriginalResources.__new__(OriginalResources)
         self.resources.rows = {('project.manifest', 'data/tutorial.bin'): target()}
+        self.resources.rows[('project.manifest', 'data/tutorial.bin')]['remote_path'] = 'revision/1/./data/tutorial.bin'
+        self.resources.remote = remote_index(self.resources.rows)
         self.resources.recovered = {('project.manifest', 'data/tutorial.bin'): (self.object, self.sha)}
         self.server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(self.resources))
         self.worker = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -142,6 +144,27 @@ class MirrorTests(unittest.TestCase):
             with self.assertRaises(HTTPError) as result:
                 urlopen(Request(self.url, headers={'Range': value}), timeout=3)
             self.assertEqual(result.exception.code, 416)
+
+    def test_original_cdn_route_uses_same_verified_bytes_and_resume(self):
+        url = 'http://127.0.0.1:%s/assets/en/revision/1/data/tutorial.bin' % self.server.server_port
+        with urlopen(Request(url, headers={'Range': 'bytes=3-'}), timeout=3) as response:
+            self.assertEqual(response.status, 206)
+            self.assertEqual(response.read(), self.raw[3:])
+            self.assertEqual(response.headers['X-Resource-SHA256'], self.sha)
+        for path in ['/assets/en/revision/1/data/missing.bin', '/assets/en/%2e%2e/object']:
+            with self.assertRaises(HTTPError) as result:
+                urlopen('http://127.0.0.1:%s%s' % (self.server.server_port, path), timeout=3)
+            self.assertEqual(result.exception.code, 404)
+
+    def test_preload_url_aliases_and_conflicting_digest_rejection(self):
+        rows = {('project_preload.manifest', 'data/tutorial.bin'): dict(target(), remote_path='preload_package/revision/1/./data/tutorial.bin')}
+        routes = remote_index(rows)
+        self.assertIn('/assets/en/preload_package/revision/1/data/tutorial.bin', routes)
+        self.assertIn('/assets/en/preload_package/preload_package/revision/1/data/tutorial.bin', routes)
+        rows[('project.manifest', 'data/other.bin')] = dict(target(), expected_md5='0'*32,
+            remote_path='preload_package/revision/1/data/tutorial.bin')
+        with self.assertRaises(ValueError):
+            remote_index(rows)
 
     def test_missing_original_resource_is_not_fake_success(self):
         with self.assertRaises(HTTPError) as result:

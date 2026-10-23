@@ -1,0 +1,201 @@
+{
+  "scope": "original-startup-declared-ui-dependencies",
+  "roots": [
+    "ui/name_input/name_input_s.csb",
+    "ui/download/download_s.csb",
+    "ui/download/download_bar_s.csb"
+  ],
+  "resources": [
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "fonts/DFP-KaKouGothic-W5.ttf",
+      "sha256": "8d602070b04d0361f60b4c98685da17122bfdbfd766d389cf36faa3d7b0fbd63",
+      "size": 1312021
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "fonts/SAOFont-Regular_v1.ttf",
+      "sha256": "0a995357369cf43c596501dd60bffaeebf312a1eae8f6297215404c075773db1",
+      "size": 5802
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "fonts/progress_bar_number.fnt",
+      "sha256": "f2da1dda035bba6dd809b7b43352c2cae44505c729e0ec3bd0d39d11ea102071",
+      "size": 469
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "fonts/progress_bar_number.png",
+      "sha256": "80ec26f237d915aaea5a62d74a4a1fd3a2fbcf5db5a4e29c92377f0c375a0970",
+      "size": 2979
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "ui/common_atlas_s/common_atlas_s.plist",
+      "sha256": "ecfba25e4d7791134e45e416f8a8ba92346dd064a6b1f793b7bf2cb19c8cb8d1",
+      "size": 3212
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "ui/common_atlas_s/common_atlas_s.png",
+      "sha256": "02b119ff195a61a04aa210dde65109b7f63fbdc6b16f4b3717edd95a145b6506",
+      "size": 895061
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/download/download_bar_s.csb",
+      "sha256": "10514cc47251f9f57c3977f0dffcd6807a04b7fa063b18c2bbd7cccb6c97fc78",
+      "size": 1274
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/download/download_s.csb",
+      "sha256": "439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c",
+      "size": 1736
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/download/download_s.plist",
+      "sha256": "e449ebddd4ba4b43af11d5b4d9f97b9c56d0ea1f915fa35e6b4ff004ec6b8667",
+      "size": 583
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/download/download_s.png",
+      "sha256": "8f02acf03edc2aa8584e7cdff5fe4610cb7340a9895fc6c7d097a2a416a83f0b",
+      "size": 22185
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/name_input/name_input_s.csb",
+      "sha256": "7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",
+      "size": 2223
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/name_input/name_input_s.plist",
+      "sha256": "7231745b28ca4f7072a733b86bc52a57419eb9c77bebf005427be11a7928717b",
+      "size": 400
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/name_input/name_input_s.png",
+      "sha256": "f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63",
+      "size": 4863
+    }
+  ],
+  "missing": [],
+  "atlas_frames": [
+    {
+      "csb": "ui/name_input/name_input_s.csb",
+      "frame": "ui/common_atlas_s/button_important_ok_l_1.png",
+      "atlases": [
+        "ui/common_atlas_s/common_atlas_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/name_input/name_input_s.csb",
+      "frame": "ui/common_atlas_s/button_important_ok_l_2.png",
+      "atlases": [
+        "ui/common_atlas_s/common_atlas_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/name_input/name_input_s.csb",
+      "frame": "ui/common_atlas_s/button_important_ok_l_3.png",
+      "atlases": [
+        "ui/common_atlas_s/common_atlas_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/name_input/name_input_s.csb",
+      "frame": "ui/common_atlas_s/image_popup_body.png",
+      "atlases": [
+        "ui/common_atlas_s/common_atlas_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/name_input/name_input_s.csb",
+      "frame": "ui/common_atlas_s/image_popup_footer.png",
+      "atlases": [
+        "ui/common_atlas_s/common_atlas_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/name_input/name_input_s.csb",
+      "frame": "ui/common_atlas_s/image_popup_header.png",
+      "atlases": [
+        "ui/common_atlas_s/common_atlas_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/name_input/name_input_s.csb",
+      "frame": "ui/name_input/image_area.png",
+      "atlases": [
+        "ui/name_input/name_input_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/download/download_s.csb",
+      "frame": "ui/download_s/button_arrow_l_1.png",
+      "atlases": [
+        "ui/download/download_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/download/download_s.csb",
+      "frame": "ui/download_s/button_arrow_l_2.png",
+      "atlases": [
+        "ui/download/download_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/download/download_bar_s.csb",
+      "frame": "ui/download_s/downoading.png",
+      "atlases": [
+        "ui/download/download_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/download/download_bar_s.csb",
+      "frame": "ui/download_s/image_files.png",
+      "atlases": [
+        "ui/download/download_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/download/download_bar_s.csb",
+      "frame": "ui/download_s/image_initializing.png",
+      "atlases": [
+        "ui/download/download_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/download/download_bar_s.csb",
+      "frame": "ui/download_s/image_updating.png",
+      "atlases": [
+        "ui/download/download_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/download/download_bar_s.csb",
+      "frame": "ui/download_s/progress_bar.png",
+      "atlases": [
+        "ui/download/download_s.plist"
+      ]
+    },
+    {
+      "csb": "ui/download/download_bar_s.csb",
+      "frame": "ui/download_s/progress_bar_bg.png",
+      "atlases": [
+        "ui/download/download_s.plist"
+      ]
+    }
+  ],
+  "declared_dependencies_available": true,
+  "dynamic_native_dependencies_verified": false,
+  "native_startup_integrated": false,
+  "account_state_changed": false,
+  "installed_clients_changed": false
+}

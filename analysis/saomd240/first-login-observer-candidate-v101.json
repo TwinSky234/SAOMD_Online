@@ -1,0 +1,48 @@
+{
+  "scope": "original-first-login-observer-candidate",
+  "base_sha256": "65fff035038a0aa3b0032e6b3452be5e7a1d56a7f63a88a32f53c7858933c5f9",
+  "candidate_sha256": "ac88dfe082aafa188ef60c38766e861321737b818c0119ffe82af8e234dc2ee5",
+  "changed_entries": [
+    "classes.dex"
+  ],
+  "support_dex_sha256": "c37d20d502f8340bb38e7c039a811cf622fbd4f19633028f0795564f4af6defa",
+  "support_classes": [
+    "Lorg/cocos2dx/lib/SaomdFirstLoginLedger$Store;",
+    "Lorg/cocos2dx/lib/SaomdFirstLoginLedger;",
+    "Lorg/cocos2dx/lib/SaomdOriginalFirstLogin$1;",
+    "Lorg/cocos2dx/lib/SaomdOriginalFirstLogin;"
+  ],
+  "added_entries": [
+    "classes5.dex"
+  ],
+  "native_startup_activation": false,
+  "native_libraries_changed": false,
+  "installed_clients_changed": false,
+  "account_state_changed": false,
+  "source_hooks": [
+    {
+      "file": "Cocos2dxActivity.smali",
+      "before": "b4fdfedc76f18da5c6ee85a541ca3fbe332cddd754c8a7c71c6e4419c9e98f94",
+      "after": "c070e2667fac7570ab521c9c9ab0a8f78f55f8a53afd8a1fa4d933da73692f9c"
+    },
+    {
+      "file": "SaomdStandaloneIdentity.smali",
+      "before": "7cffb8ad9d0a0f64fc984f3cdae067947a2bf85be3fc1b184f49d5595ee70732",
+      "after": "071c1fb10d9c39f11a3f23b86fea9dc6573380717c69e90fd32e7b692405c1fe"
+    }
+  ],
+  "host_java_ledger_assertions": 28,
+  "python_regressions": 27,
+  "javascript_regressions": 3,
+  "android_probe": {
+    "status": "unconfirmed",
+    "package": "com.saomd.onboardingprobe.v101",
+    "apk_sha256": "5934eb8fb48837de682201eb41d0a947951256d18ff8ed517bfefd108b697009",
+    "observed": "5595 went offline after probe installation; no instrumentation result obtained; no further installs attempted"
+  },
+  "formation_file_5595": {
+    "sha256_before": "56835c90767cc23561d8d5276a1212576ae7c729aa09d0728c27567a93aa5cad",
+    "sha256_after_first_reopen": "56835c90767cc23561d8d5276a1212576ae7c729aa09d0728c27567a93aa5cad",
+    "unchanged": true
+  }
+}

@@ -16,7 +16,8 @@ export function mayStartOriginalFirstLogin(observation, registration) {
     typeof observation.enrollmentId === 'string' && /^[a-f0-9]{32}$/.test(observation.enrollmentId) &&
     observation.enrollmentId === registration.enrollmentId &&
     registration.authenticated === true && registration.created === true &&
-    typeof registration.playerId === 'string' && /^[1-9][0-9]{0,18}$/.test(registration.playerId);
+    // This is the authenticated account UUID, not the separate Photon/game ID.
+    typeof registration.playerId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(registration.playerId);
 }
 
 /** memory.readHex/replaceChecked must run on the engine's serialized thread.

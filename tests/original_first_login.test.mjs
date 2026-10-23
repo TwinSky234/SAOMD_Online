@@ -7,7 +7,7 @@ const observation = {version: 1, observedBeforeNativeBoot: true, existingCredent
   existingPublicIdentity: false, nativeSavePresent: false, selectedPartyPresent: false,
   enrollmentId: 'a'.repeat(32)};
 const registration = {enrollmentId: observation.enrollmentId, authenticated: true,
-  created: true, playerId: '100000002'};
+  created: true, playerId: '11111111-2222-4333-8444-555555555555'};
 
 test('all existing-account and unknown observations refuse native changes', () => {
   assert.equal(mayStartOriginalFirstLogin(observation, registration), true);
@@ -16,7 +16,7 @@ test('all existing-account and unknown observations refuse native changes', () =
     const missing = {...observation}; delete missing[key];
     assert.equal(mayStartOriginalFirstLogin(missing, registration), false);
   }
-  for (const change of [{created: false}, {authenticated: false}, {enrollmentId: 'b'.repeat(32)}, {playerId: ''}])
+  for (const change of [{created: false}, {authenticated: false}, {enrollmentId: 'b'.repeat(32)}, {playerId: ''}, {playerId: '100000001'}])
     assert.equal(mayStartOriginalFirstLogin(observation, {...registration, ...change}), false);
   assert.equal(mayStartOriginalFirstLogin({...observation, observedBeforeNativeBoot: false}, registration), false);
 });

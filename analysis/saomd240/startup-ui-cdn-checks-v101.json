@@ -1,0 +1,112 @@
+{
+  "scope": "real-original-cdn-url-ui-transfers",
+  "resources": [
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "fonts/DFP-KaKouGothic-W5.ttf",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/02efca0e8c9907a76f8b25d5e483ce5a.ttf",
+      "size": 1312021,
+      "sha256": "8d602070b04d0361f60b4c98685da17122bfdbfd766d389cf36faa3d7b0fbd63",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "fonts/SAOFont-Regular_v1.ttf",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/1bb770060a4afb5ee8c7f303aa637a4f.ttf",
+      "size": 5802,
+      "sha256": "0a995357369cf43c596501dd60bffaeebf312a1eae8f6297215404c075773db1",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "fonts/progress_bar_number.fnt",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/25d017b1cfb01fa1e9b410d7b4d8df85.fnt",
+      "size": 469,
+      "sha256": "f2da1dda035bba6dd809b7b43352c2cae44505c729e0ec3bd0d39d11ea102071",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "fonts/progress_bar_number.png",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/d65d4d4ede014030f2f8b0e999709137.png",
+      "size": 2979,
+      "sha256": "80ec26f237d915aaea5a62d74a4a1fd3a2fbcf5db5a4e29c92377f0c375a0970",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "ui/common_atlas_s/common_atlas_s.plist",
+      "route": "/assets/en/4f5ab2ef33f630e93a8adf3f0631f035/21/ui/common_atlas_s/fc19232988a585d88b9ca3a33b8e8845.plist",
+      "size": 3212,
+      "sha256": "ecfba25e4d7791134e45e416f8a8ba92346dd064a6b1f793b7bf2cb19c8cb8d1",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project.manifest",
+      "logical": "ui/common_atlas_s/common_atlas_s.png",
+      "route": "/assets/en/4f5ab2ef33f630e93a8adf3f0631f035/21/ui/common_atlas_s/63288cee7ab4608a8494544c4acd9ff2.png",
+      "size": 895061,
+      "sha256": "02b119ff195a61a04aa210dde65109b7f63fbdc6b16f4b3717edd95a145b6506",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/download/download_bar_s.csb",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/b47823f8108709cdde883850b6f5fada.csb",
+      "size": 1274,
+      "sha256": "10514cc47251f9f57c3977f0dffcd6807a04b7fa063b18c2bbd7cccb6c97fc78",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/download/download_s.csb",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/0747a41a8621bef8f46e6b92de8d9602.csb",
+      "size": 1736,
+      "sha256": "439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/download/download_s.plist",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/8c1fc702542040fbb24330f6049e09f4.plist",
+      "size": 583,
+      "sha256": "e449ebddd4ba4b43af11d5b4d9f97b9c56d0ea1f915fa35e6b4ff004ec6b8667",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/download/download_s.png",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/8c69ce01110125bb370502ccee448816.png",
+      "size": 22185,
+      "sha256": "8f02acf03edc2aa8584e7cdff5fe4610cb7340a9895fc6c7d097a2a416a83f0b",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/name_input/name_input_s.csb",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/name_input/68103b454f5e459e19190eee21a64248.csb",
+      "size": 2223,
+      "sha256": "7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/name_input/name_input_s.plist",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/name_input/c36a8283e0512c55c93f2df6200e2f64.plist",
+      "size": 400,
+      "sha256": "7231745b28ca4f7072a733b86bc52a57419eb9c77bebf005427be11a7928717b",
+      "full_and_resume_passed": true
+    },
+    {
+      "manifest": "project_preload.manifest",
+      "logical": "ui/name_input/name_input_s.png",
+      "route": "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/name_input/87a65880c4c308475b8fa70243502013.png",
+      "size": 4863,
+      "sha256": "f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63",
+      "full_and_resume_passed": true
+    }
+  ],
+  "checked": 13,
+  "native_downloader_executed": false,
+  "account_state_changed": false
+}

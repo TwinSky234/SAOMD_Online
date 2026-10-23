@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import re
 import threading
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlsplit, unquote
 import zipfile
 
 from audit_original_startup import safe_logical
@@ -19,10 +19,35 @@ from recover_original_resources import load_targets
 from saomd240_archive import APK_SHA256
 
 
+def remote_index(rows):
+    """Index only original manifest URLs; never treat a URL as a disk path."""
+    result = {}
+    for key, row in rows.items():
+        remote = row.get('remote_path')
+        if not isinstance(remote, str):
+            continue
+        # Original package URLs contain /./; normalize that literal form only.
+        remote = '/'.join(part for part in remote.split('/') if part != '.')
+        safe_logical(remote)
+        paths = ['/assets/en/' + remote]
+        if key[0] == 'project_preload.manifest':
+            # Support both original base-host and preload-host joins. Both
+            # aliases resolve to the same pinned manifest record and digest.
+            paths.append('/assets/en/preload_package/' + remote)
+        for path in paths:
+            if path in result:
+                previous = rows[result[path]]
+                if (previous['expected_size'], previous['expected_md5']) != (row['expected_size'], row['expected_md5']):
+                    raise ValueError('conflicting original CDN resource identities')
+            result[path] = key
+    return result
+
+
 class OriginalResources:
     def __init__(self, apk, stores):
         self.apk = apk
         self.rows = {(r['manifest'], r['logical']): r for r in load_targets(apk)}
+        self.remote = remote_index(self.rows)
         self.recovered = {}
         for root in stores:
             report = json.loads((root / 'recovery.json').read_text(encoding='utf-8'))
@@ -99,12 +124,17 @@ def make_handler(resources):
                 if parsed.path == '/status':
                     return self.send(200, json.dumps(resources.status()).encode(),
                                      {'Content-Type': 'application/json'}, head)
-                if parsed.path != '/resource':
-                    raise KeyError('unknown resource route')
-                query = parse_qs(parsed.query, strict_parsing=True, max_num_fields=2)
-                if set(query) != {'manifest', 'path'} or any(len(v) != 1 for v in query.values()):
-                    raise ValueError('invalid resource request')
-                raw, sha = resources.get(query['manifest'][0], query['path'][0])
+                if parsed.path == '/resource':
+                    query = parse_qs(parsed.query, strict_parsing=True, max_num_fields=2)
+                    if set(query) != {'manifest', 'path'} or any(len(v) != 1 for v in query.values()):
+                        raise ValueError('invalid resource request')
+                    key = query['manifest'][0], query['path'][0]
+                else:
+                    if parsed.query:
+                        raise ValueError('unexpected CDN resource query')
+                    path = unquote(parsed.path, errors='strict')
+                    key = getattr(resources, 'remote', {})[path]
+                raw, sha = resources.get(*key)
                 headers = {'Content-Type': 'application/octet-stream', 'ETag': '"' + sha + '"',
                            'X-Resource-SHA256': sha, 'Accept-Ranges': 'bytes'}
                 range_value = self.headers.get('Range')

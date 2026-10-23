@@ -1,0 +1,159 @@
+{
+  "scope": "additional-original-resource-recovery",
+  "archive": {
+    "archive": "gacha-archive-2",
+    "entry": {
+      "name": "Offline/Sword Art Online - Memory Defrag/com.bandainamcoent.saomdna-3.0.2.555.xapk",
+      "source": "original",
+      "mtime": "1771225155",
+      "size": "893516549",
+      "md5": "3ee774789564472c33684693ee8030b7",
+      "crc32": "a9a581e2",
+      "sha1": "a9cbf1b2f5c1bbfe6635168c5d8d85bc69ace018",
+      "format": "Unknown"
+    },
+    "verified": true
+  },
+  "resources": [
+    {
+      "manifest": "project.manifest",
+      "logical": "data/bonus_mission.bin",
+      "size": 2140,
+      "md5": "9dad75bfa45558f1c7e213b68e72bb14",
+      "sha256": "132ad975fa371cb6362076b0b82c3213f7735584d2ad7943a2849266bb3683c6",
+      "object": "objects/13/132ad975fa371cb6362076b0b82c3213f7735584d2ad7943a2849266bb3683c6",
+      "source": "archive.org/gacha-archive-2/InstallTimeAssetPack.apk!assets/en/data/bonus_mission.bin",
+      "category": 1,
+      "subcategory": 1003
+    }
+  ],
+  "sources_probed": [
+    {
+      "repository": "RaenonX/SAOMD-Resources",
+      "tree": "48e4f4a589f0b802742a7394ddda3c21f772cef2",
+      "truncated": false,
+      "files": 4663,
+      "sample": [
+        ".gitattributes",
+        ".gitignore",
+        "APK Download/History/SAOMD v1.1.0.apk",
+        "APK Download/History/SAOMD v1.1.1.apk",
+        "APK Download/History/SAOMD v1.2.0.apk",
+        "APK Download/History/SAOMD v1.3.2.apk",
+        "APK Download/History/SAOMD v1.3.4.apk",
+        "APK Download/History/SAOMD v1.4.0.apk",
+        "APK Download/History/SAOMD v1.4.1.apk"
+      ],
+      "resource_paths": []
+    },
+    {
+      "repository": "Brysonoid/saomd",
+      "error": "HTTP Error 409: Conflict"
+    },
+    {
+      "repository": "Brysonoid/saomd1",
+      "error": "HTTP Error 409: Conflict"
+    },
+    {
+      "repository": "EdwardLenn/saomd1",
+      "tree": "93a15a7a465afd6ea12afc0f51102ddcaef95275",
+      "truncated": false,
+      "files": 34,
+      "sample": [
+        "css/commons/_core.scss",
+        "css/commons/_inputs.scss",
+        "css/components/_footer.scss",
+        "css/components/_header.scss",
+        "css/components/_landing.scss",
+        "css/components/_thanks.scss",
+        "css/styles.css",
+        "css/styles.css.map",
+        "css/styles.scss"
+      ],
+      "resource_paths": []
+    },
+    {
+      "repository": "EdwardLenn/saomd2",
+      "tree": "cbb4e776b3d277b042132d94f75767e7ccbfabde",
+      "truncated": false,
+      "files": 34,
+      "sample": [
+        "css/commons/_core.scss",
+        "css/commons/_inputs.scss",
+        "css/components/_footer.scss",
+        "css/components/_header.scss",
+        "css/components/_landing.scss",
+        "css/components/_thanks.scss",
+        "css/styles.css",
+        "css/styles.css.map",
+        "css/styles.scss"
+      ],
+      "resource_paths": []
+    },
+    {
+      "repository": "EdwardLenn/saomd3",
+      "tree": "f35470ed75ba29764ad763206d3f0fe390b47f02",
+      "truncated": false,
+      "files": 34,
+      "sample": [
+        "css/commons/_core.scss",
+        "css/commons/_inputs.scss",
+        "css/components/_footer.scss",
+        "css/components/_header.scss",
+        "css/components/_landing.scss",
+        "css/components/_thanks.scss",
+        "css/styles.css",
+        "css/styles.css.map",
+        "css/styles.scss"
+      ],
+      "resource_paths": []
+    },
+    {
+      "repository": "EdwardLenn/saomd4",
+      "tree": "7644019b22437c9038496acf6dae94c88c926911",
+      "truncated": false,
+      "files": 34,
+      "sample": [
+        "css/commons/_core.scss",
+        "css/commons/_inputs.scss",
+        "css/components/_footer.scss",
+        "css/components/_header.scss",
+        "css/components/_landing.scss",
+        "css/components/_thanks.scss",
+        "css/styles.css",
+        "css/styles.css.map",
+        "css/styles.scss"
+      ],
+      "resource_paths": []
+    },
+    {
+      "repository": "lvc94ae699/saomd",
+      "tree": "c39ee678dfc83babb8961d68eede739fd79547df",
+      "truncated": false,
+      "files": 100,
+      "sample": [
+        "00136-qkefj.md",
+        "00294-nmgwj.md",
+        "01061-uowkv.md",
+        "02735-dpdbo.md",
+        "02819-lpoyh.md",
+        "03090-ztapp.md",
+        "03687-entnd.md",
+        "05543-xlkec.md",
+        "06080-hxrlc.md"
+      ],
+      "resource_paths": []
+    },
+    {
+      "repository": "demmairo666/saomd",
+      "tree": "81e1d94074d9317a3686852ee86a1d67a8160b69",
+      "truncated": false,
+      "files": 1,
+      "sample": [
+        "saomd1.apk"
+      ],
+      "resource_paths": []
+    }
+  ],
+  "account_state_changed": false
+}
