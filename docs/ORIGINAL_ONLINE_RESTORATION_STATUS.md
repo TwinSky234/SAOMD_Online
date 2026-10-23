@@ -1,6 +1,6 @@
 # Original online restoration â€” quest co-op integration remains experimental
 
-**Latest (23 October): V89b is installed on 5555 and 5595. An authenticated earned-item snapshot service and original native item-loader adapter are integrated; both workers fetch saved balances, but Town/native delivery readback is still pending. Formation selection and members are preserved (5595 retains formation 2). Completion capture is added; new drop/reward/key-charge/progression writes remain disabled until actual result evidence is checked. 17 targeted JS/PostgreSQL-WASM checks pass. See [V89 evidence and limits](QUEST_ITEM_DELIVERY_V89.md).**
+**Latest (23 October): V92 ARM is installed on 5595; 5555 remains V89b. Live Town diagnostics found only native key object 50004, while the authenticated saved inventory requires item 2003 ×25. Delivery rejects before any write; a native construction/ownership fix remains necessary. Formation 2 remains selected. New reward/key-charge/progression writes remain disabled. 24 targeted checks pass. See [V92 evidence and limits](QUEST_ITEM_CACHE_V92.md).**
 
 **Historical checkpoint: V64 restores the missing native host Party record through
 the original parser. Live model/status readback passed; both clients are updated.
