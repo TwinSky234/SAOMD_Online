@@ -1,7 +1,8 @@
 # V86: retain explicit formation selection; locate result-transition crash
 
 23 October 2026, Singapore time. Installed on both authorized test clients;
-startup passed, Town/reload confirmation and result replay are pending.
+startup passed. The user confirms formation 2 remains selected after reopening;
+a result-transition replay is pending.
 
 ## What V85 actually proved
 
@@ -94,6 +95,13 @@ Install proof: workspace `outputs/SAOMD-v86-install-proof.json`.
 Live logs: workspace `outputs/SAOMD-v86-live-{5555,5595}.log`.
 Filter by current PID: buffers also contain earlier builds' events.
 
-Next: verify 5595 enters Town with formation 2 and retains it after reopening.
-Only then replay the free-event result transition and inspect Java/native thread
-boundaries. Do not claim full co-op restoration or persistent quest rewards.
+Follow-up: the user confirms 5595 retains formation 2 after reopening. The live
+trace at 18:56:23.836 seeds its account-scoped confirmed choice 2; at
+18:56:23.889 it restores both selectors from 0 to 2 without member changes.
+Town then connects successfully and publishes local character 20/master 226010.
+The captured process PID remains 9735, so this log proves scene initialization
+and live restoration; a fresh-process persistence result is user-reported, not
+independently demonstrated by a changed PID.
+
+Next: replay the free-event result transition with Java/native thread diagnostics.
+Do not claim the result crash, repeat-party flow or persistent rewards are fixed.

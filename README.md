@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (23 October): V85 still reset 5595 to formation 1 and both clients crashed before result recovery on new GL threads. V86 is installed on both clients with account-scoped explicit formation persistence (5595 confirmed choice 2) and read-only Java renderer diagnostics. Both passed 300 render frames; 17 targeted checks pass. Town/reload confirmation and a result replay remain pending. The result crash and repeat-party flow are not yet fixed or validated. See [V86 evidence](docs/PARTY_SELECTION_AND_RESULT_TRACE_V86.md).**
+**Latest (23 October): V85 still reset 5595 to formation 1 and both clients crashed before result recovery on new GL threads. V86 is installed on both clients with account-scoped explicit formation persistence (5595 confirmed choice 2) and read-only Java renderer diagnostics. Both passed 300 render frames; 17 targeted checks pass. The user confirms formation 2 remains selected after reopening, and live Town restoration to 2 is logged. A result replay remains pending. The result crash and repeat-party flow are not yet fixed or validated. See [V86 evidence](docs/PARTY_SELECTION_AND_RESULT_TRACE_V86.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 
