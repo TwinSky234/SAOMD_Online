@@ -247,3 +247,40 @@ preserved. Current captures: outputs/SAOMD-v79-live-{5555,5595}.log. Guest initi
 V79 PID 14390 also suffered the separate new-GL-thread null+8 at 15:16:40.623;
 subsequent process 14968 and host 18419 are running. Shared battle and Give Up
 must still be demonstrated; installation and local tests do not establish them.
+
+
+## V79 failed activation; V80 verified lifecycle installation
+
+V79 host 18419 repeated d52e0c at 15:18:08.379. Guest 14968 crashed on completion
+at 15:19:41.889, PC 12bc670/null+18, the same missing selected-formation result
+lookup seen in V76. Neither process emitted lifecycle capture/translation or
+recovery markers. A fresh reopened host also lacked lifecycle installation
+markers. V79 therefore did not demonstrate an active repair and must be rejected.
+
+V79 attempted to guard/attach c8c628 after the primary adapter already hooks that
+same send routine. V80 removes the second hook and its runtime original-instruction
+check at that modified site. Instead the existing primary send hook delegates to
+a late-bound translateBattleSender method, then retains its original Town logic.
+The lifecycle module still validates unmodified entrypoints; packaging validates
+the original send-site bytes against the pinned native ELF. A new start marker
+precedes installation. The precise reason the former rejection marker was absent
+was not recovered; the old missing logs are not proof of any one failure mechanism.
+
+V80 installation and candidate-installed markers are present on both clients:
+5555 PID 15682 at 15:22:55.474/.482 and 5595 PID 19740 at 15:22:58.806/.813.
+5555 later reopened as PID 16275 and both reached shared Town player exchange.
+This confirms activation, not successful battle entry or completion recovery.
+The recreated-render-thread failure remains separate and unresolved.
+
+Twelve relevant Node harness checks passed across primary adapter, lifecycle,
+co-op identity, profiles and departure gate. The primary adapter fixture also
+verifies Party packet delegation while preserving Town-only identity handling.
+No second send-hook is installed by V80. Signed per-client splits:
+
+- 5555: `80dbbca933d39ce4c1e0a66e36529a7908c96a83309348444b7bbca58b4c4a06`.
+- 5595: `4071b794f5e4d76bafd2ee25264df2dca00562150c7cd13424a74d03e0c04c3d`.
+
+Fresh installation proofs verify exact V79 input/V80 output hashes, unchanged
+base hashes and nine split names. App data was preserved; no backend, reward,
+inventory or formation-member writes. User was asked to test one shared free
+quest and completion with the now-active module. Runtime results are pending.

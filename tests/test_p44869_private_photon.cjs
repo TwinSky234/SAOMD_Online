@@ -401,6 +401,11 @@ peerLeave(0xdde154,peerEnter(0xdde154,[p.ptr(0),p.ptr(100000001)]),wrong);assert
 let publishedUid=null;packetUid='1';p.nativeImpl.set(0xc98680,(_d,_k,value)=>{publishedUid=value.readU64().toString();});
 peerEnter(0xc8c628,[pt,p.ptr(1),p.ptr(0x60000800)]);assert.equal(publishedUid,'100000000');
 publishedUid=null;p.memory.set(pt.value,p.ptr(p.base+0x2278718));peerEnter(0xc8c628,[pt,p.ptr(1),p.ptr(0x60000800)]);assert.equal(publishedUid,null);
+let battleDispatch=null;
+p.env.SAOMDCoopBattleLifecycle={translateBattleSender(owner,packet){battleDispatch={owner,packet};}};
+const battlePacket=p.ptr(0x60000800);peerEnter(0xc8c628,[pt,p.ptr(1),battlePacket]);
+assert.equal(battleDispatch.owner.value,pt.value);assert.equal(battleDispatch.packet.value,battlePacket.value);
+assert.equal(publishedUid,null,'delegation does not apply the Town identity path to Party');
 assert.equal(p.hooks.has(0xc6f510),false,'Preserve original ownership/Scout setter pins');
 console.log('PASS: public Town metadata is bounded, room-peer scoped and required before original remote profile construction; local ownership and Party traffic preserved');
 

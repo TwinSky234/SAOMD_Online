@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (23 October): V79 is installed on both clients with app data preserved. V78 logs identified a remote battle update replacing the host's controllable actor under ID 1. V79 translates sender identity only at the authenticated battle-packet boundary; local tests pass, device battle proof is pending. Recreated-GL-thread null+8 crashes remain unresolved, including one V79 startup. Give Up recovery is not runtime-verified. See [current evidence](docs/SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
+**Latest (23 October): V80 is installed with app data preserved, and lifecycle activation is confirmed on both clients. It reuses the existing send hook for authenticated battle sender translation and retains exact-team result/Give Up recovery. V79 failed activation and repeated the host actor-loss and guest completion-formation crashes. V80 battle/return validation is pending; recreated-render-thread crashes remain unresolved. See [current evidence](docs/SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 

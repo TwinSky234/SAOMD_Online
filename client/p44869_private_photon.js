@@ -264,6 +264,8 @@ function installP44869PrivatePhoton(config,env=globalThis){
         let uidReports=0;
         hook('sendTownMessage',{
           onEnter(args){
+            // Reuse this already validated large send hook for battle identity.
+            env.SAOMDCoopBattleLifecycle?.translateBattleSender?.(args[0],args[2]);
             const row=clients.get(args[0].add(8).toString());
             if(!row || row.kind!=='town' || !row.identity || !validOwner(row) || row.owner.add(0x298).readU8()!==5)return;
             messageView.writePointer(args[2]);
