@@ -329,6 +329,6 @@ function installQuestCoopDirectory(game,env=globalThis,report=()=>{}){
    log('quest-party-update-original-response',{success:args[2].readU8(),result:args[3].readU32(),error:args[4].readU32()});
   }catch(_){log('quest-party-update-response-unreadable');}
  }}));
- log('quest-directory-adapter-ready',{nativePartyUidReader:true,sharedGetterHook:false});return {partyTick,aliasPartyRoster,profileOwnerForPeer,partyRetire(owner){closeHost();if(binding&&binding.owner.equals(owner)){binding=null;joinIntent=null;rosterKey=null;}},deferPartyStart,keep,hooks};
+ log('quest-directory-adapter-ready',{nativePartyUidReader:true,sharedGetterHook:false});return {partyTick,aliasPartyRoster,profileOwnerForPeer,partyRetire(owner,options){closeHost();if(binding&&binding.owner.equals(owner)){binding=null;if(!options?.preserveJoinIntent)joinIntent=null;rosterKey=null;}},deferPartyStart,keep,hooks};
 }
 if(typeof module!=='undefined')module.exports={validateCoopDirectoryResult,installQuestCoopDirectory,coopStartDecision,coopTranslateIdentity,coopNativeHostModel,coopDepartureAckAllowed};

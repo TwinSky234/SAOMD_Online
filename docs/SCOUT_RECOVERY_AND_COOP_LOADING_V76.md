@@ -304,17 +304,17 @@ MULTI selection/party creation after playing once; do not call re-entry working.
 
 ## Original loaded-ack contract and V82 candidate
 
-The supplied original build510 ARMv7 handler at 699594 compares message 43,
+The supplied original build510 ARMv7 handler at 699594 compares message `0x43` (67),
 reads its 64-bit UID through 692ec4, indexes GameContext+324 through 5e70c8 and
 sets the returned byte to 1. Build555 ARM64's equivalent c9f704..c9f730 uses
 packet UID getter c951a4 and GameContext+550/map insertion b8ad6c. The reproducible
 verify_original_loaded_ack_contract.py verifies seven instructions per exact
 pinned library. This is static contract evidence, not measured ready-map contents.
 Original battle update d27764 checks every roster UID against that ready map
-before sending message 44; the barrier is retained.
+before sending message `0x44` (68); the barrier is retained.
 
 V81 was built/signed locally but never installed. V82 includes its bounded receive
-translation: only original incoming type 43, same captured Party owner, GameApi,
+translation: only original incoming type `0x43`, same captured Party owner, GameApi,
 wire account and multiplayer quest may alias its own mapped wire UID to native
 inventory UID 1. Other peers and packet types are preserved. The original c9f5e0
 handler still performs the insertion. A bounded post-handler report records
@@ -351,3 +351,26 @@ Current continuous capture names still contain v79; filter by current PID/time.
 A new free-event test was requested: wait for readiness, then completion and a
 second party creation. Those runtime results are pending. Separate GL-thread
 Houdini null+8 failures remain unresolved.
+
+## V82 rejected; V80 rollback confirmed; V83 narrowly scoped replacement
+
+The user reported incorrect formation/Town behavior after V82. Exact V80
+was restored on both clients with data, bases and nine split names preserved.
+The user then confirmed: "ok good is working again". No V82 loaded-ack or
+ended-session cleanup marker was observed before that regression report;
+the root cause of the regression has not been established. V82 is rejected,
+not a working multiplayer milestone. Its experimental code remains for audit.
+
+V83 subsequently replaces only the native library in each exact signed V80
+split. Its boot scripts are byte-identical to V80; the V82 receive interceptor,
+model deletion and reconnect rearming are absent. See COOP_LOADED_ACK_V83.md.
+Shared battle and repeat-party creation remain unverified.
+
+## V83 confirmed playable; V84 re-entry candidate installed
+
+The user confirmed that V83's two-client party 67872 was playable and reached
+results. Subsequent host and guest party creation both stalled. V84 retains
+that exact native library and uses the existing callbacks to retire the
+captured ended session and rearm the one-shot bridge, preserving a pending
+new join. App data is preserved; local tests pass. Re-entry runtime proof is
+pending. See COOP_LOADED_ACK_V83.md for the full limits and hashes.

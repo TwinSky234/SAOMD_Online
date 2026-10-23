@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {installQuestCoopDirectory,coopTranslateIdentity}=require('../client/quest_coop_directory.js');
 const PROFILE=require('../analysis/p44869-multiplayer/party-uid-reader-v63.json');
 function fixture(wire){
- const base=0x10000000,heap=0x50000000,buffer=Buffer.alloc(0x20000),hooks=new Map();let cursor=heap;
+ const base=0x10000000,heap=0x50000000,buffer=Buffer.alloc(0x20000),hooks=new Map(),replacements=new Map();let cursor=heap;
  const pins=new Map([[0xde7060,0xa9bc5ff8],[0xde74e4,0xa9bd57f6],[0xde7794,0xa9bd57f6],[0xe2f488,0xa9bb67fa],[0xe2ef58,0xa9bb67fa],[0x13463f8,0xa9ba6ffc],[0x15323f0,0xa9bf7bfd],[0xdd3c48,0xa9bc5ff8],[0xde584c,0xa9bb67fa],[0x1346c14,0xa9bd57f6],[0xe30004,0xa9bd57f6],[0xd5e3b8,0xa9bd57f6],[0xc8a854,0xa9bd57f6],[0xc9becc,0xa9bd57f6],[0xc9a154,0xa9ba6ffc],[0x16ec128,0xaa0003e1],[0xdd8968,0xa9be4ff4],[0xde69e4,0xa9bc5ff8],[0xe2fb70,0xa9bb67fa],[0x1347988,0xa9bd57f6]]);
  class P{
   constructor(n){this.n=n;}add(n){return new P(this.n+n);}sub(p){return new P(this.n-p.n);}toInt32(){return this.n|0;}
@@ -18,11 +18,12 @@ function fixture(wire){
  api.add(0x80).writeU64(1);owner.writePointer(new P(base+0x2278718));
  const env={SAOMDQuestUidReadPatch:PROFILE,Memory:{alloc},Process:{arch:'arm64',id:42,findRangeByAddress:p=>p.n>=heap&&p.n<heap+buffer.length?{base:new P(heap),size:buffer.length,protection:'rw-'}:null},
   NativeFunction:function(p){return ()=>p.n===base+0xdce210?api:undefined;},NativeCallback:function(f){return f;},
-  Interceptor:{replace(){},attach(p,c){hooks.set(p.n-base,c);return {detach(){}};}},
+  File:function(){this.write=()=>{};this.flush=()=>{};this.close=()=>{};},
+  Interceptor:{replace(p,c){replacements.set(p.n-base,c);},attach(p,c){hooks.set(p.n-base,c);return {detach(){}};}},
   SAOMDMultiplayerIdentityProbe:{mapping:()=>({native_user_id:wire,local_native_user_id:'1'})},uint64:BigInt,ptr:n=>new P(n)};
  const addon=installQuestCoopDirectory({name:'libcocos2dcpp.so',size:40330504,base:new P(base)},env);
  let resumed;addon.deferPartyStart(owner,()=>{},v=>{resumed=v;});hooks.get(0x15323f0).onLeave();assert.equal(resumed,'create');
- return {base,P,alloc,api,owner,env,hooks,addon};
+ return {base,P,alloc,api,owner,env,hooks,addon,replacements};
 }
 test('both accounts publish different co-op wire IDs without editing account or input scalars',()=>{
  for(const wire of ['100000000','100000001']){
@@ -63,4 +64,17 @@ test('profile requests are limited to distinct actors in the current joined Part
  assert.equal(addon.profileOwnerForPeer('100000002').equals(owner),true);
  for(const uid of ['1','100000000','100000003'])assert.equal(addon.profileOwnerForPeer(uid),null);
  owner.add(0x298).writeU8(6);assert.equal(addon.profileOwnerForPeer('100000001'),null);
+});
+
+
+test('ended binding retirement preserves a pending new join rather than creating another party',()=>{
+ const {api,owner,addon,hooks,replacements}=fixture('100000000');
+ replacements.get(0xde74e4)(api,12345);
+ addon.partyRetire(owner,{preserveJoinIntent:true});
+ let resumed;
+ addon.deferPartyStart(owner,()=>{},v=>{resumed=v;});hooks.get(0x15323f0).onLeave();
+ assert.equal(resumed,undefined,'pending join must keep waiting instead of becoming a create');
+ addon.partyRetire(owner);
+ addon.deferPartyStart(owner,()=>{},v=>{resumed=v;});hooks.get(0x15323f0).onLeave();
+ assert.equal(resumed,'create','ordinary retirement still clears old join state');
 });

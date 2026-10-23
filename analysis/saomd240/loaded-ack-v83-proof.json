@@ -1,0 +1,28 @@
+{
+  "profile": {
+    "sourceSha256": "bd6ab7ef045e728853af46eb9aff794d1d6fa513c736f4e92229146807ed31a6",
+    "patchedSha256": "fdd3d57df6d6a0d09b30a3b35becb86f53a005c9a459205889aa6999acac89a0",
+    "site": 13235984,
+    "entryHex": "fc8c5494",
+    "wrapperRva": 35400448,
+    "wrapperHex": "f37bbfa9a849ab97f30300aa9f65ae9708444b391f05007161010054a925009029c11391280540f91f0500f1c1000054280940f9880000b47f0208eb41000054330080d2e00313aaf37bc1a8c0035fd6",
+    "uidRva": 13193636,
+    "contextRva": 14008712,
+    "recordRva": 40330480,
+    "resumeRva": 13235988,
+    "gameDataWritten": false,
+    "packetWritten": false,
+    "barrierBypassed": false,
+    "deviceTested": false
+  },
+  "execution": {
+    "nativeSha256": "fdd3d57df6d6a0d09b30a3b35becb86f53a005c9a459205889aa6999acac89a0",
+    "actualArm64Cases": 324,
+    "calleeSavedAndStackPreserved": true,
+    "onlyStackWritten": true,
+    "peerIdsPreserved": true,
+    "barrierBypassed": false,
+    "getterAndContextStubbed": true,
+    "deviceTested": false
+  }
+}

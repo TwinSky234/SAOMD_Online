@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (23 October): V82 is installed and active on both clients, with app data preserved. V80 verified both quest scenes and preserved local actors, but both waited for peer loading; later MULTI re-entry also stalled. V82 preserves the original type-43 readiness handler with a self-ID alias and adds guarded ended-party cleanup/rearming. Original 2.4.0 handler comparison and local checks pass; live readiness/completion/re-entry proof is pending. See [current evidence](docs/SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
+**Latest (23 October): V83 restored playable co-op through results in party 67872, confirmed by the user on both clients. The next party attempt still hangs on Connecting. V84 is now installed on both clients to retire only the captured, fully disconnected session after Town has returned and rearm the existing adapter, preserving a new join intent. Local checks pass; V84 repeat-party runtime proof is pending. V82 remains rejected; Town/formation use the confirmed V80 baseline. See [current evidence](docs/COOP_LOADED_ACK_V83.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 
