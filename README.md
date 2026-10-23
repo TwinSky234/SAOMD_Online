@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (23 October): V87 clients and user formations remain unchanged. The V88 backend foundation adds a tested local run/key/reward/progress ledger and a deployed authenticated read-only preflight service. 16 targeted checks pass; no live key/reward/progress writes or new APK installs occurred. Stage/drop/reward links are recovered for audit, but original roll/key-payer rules remain unverified. The earning-source audit now confirms Access Key links in 20 quests, 77 missions and 13 event-point milestones; four additional master-data checks pass. The user has not approved guessed roll/key-payer rules. Key quests, native reward delivery and progression integration are still unfinished. See [V88 evidence and limits](docs/QUEST_RUN_LEDGER_V88.md).**
+**Latest (23 October): V89b is installed on 5555 and 5595. An authenticated earned-item snapshot service and original native item-loader adapter are integrated; both workers fetch saved balances, but Town/native delivery readback is still pending. Formation selection and members are preserved (5595 retains formation 2). Completion capture is added; new drop/reward/key-charge/progression writes remain disabled until actual result evidence is checked. 17 targeted JS/PostgreSQL-WASM checks pass. See [V89 evidence and limits](docs/QUEST_ITEM_DELIVERY_V89.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 

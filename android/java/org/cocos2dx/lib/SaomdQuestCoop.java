@@ -20,7 +20,7 @@ public final class SaomdQuestCoop implements Runnable {
  private long seen,lastHost;
  private String advertised,member;
  private SaomdQuestCoop(Context c){app=c.getApplicationContext();}
- public static void start(Context c){if(STARTED.compareAndSet(false,true))new Thread(new SaomdQuestCoop(c),"SAOMD-Quest-Coop").start();}
+ public static void start(Context c){if(STARTED.compareAndSet(false,true)){SaomdQuestRewards.start(c);new Thread(new SaomdQuestCoop(c),"SAOMD-Quest-Coop").start();}}
  private File file(String name)throws Exception{
   File root=app.getExternalFilesDir(null);if(root==null)throw new IOException();
   File folder=new File(root,"quest-coop");if(!folder.isDirectory()&&!folder.mkdirs())throw new IOException();return new File(folder,name);
