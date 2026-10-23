@@ -1,0 +1,71 @@
+{
+  "items": [],
+  "quest": {
+    "id": 4750001,
+    "payload": {
+      "no": 1,
+      "tag": "Quest 1",
+      "f001": 1,
+      "f005": 3,
+      "f012": 1,
+      "f013": 1,
+      "f014": 22,
+      "f016": 0,
+      "f018": 1,
+      "f020": 0,
+      "f022": 0,
+      "f024": "",
+      "name": "Illfang the Kobold Lord",
+      "type": "Quest",
+      "warning": "・Reach the Lv. 100 boss and get an alternate color outfit.\n・Use all our Access Keys at once and raise the boss's level.",
+      "quest_id": 4750001,
+      "world_id": 9001,
+      "thumbnail": "bg_thumbnail_8083",
+      "chapter_id": 4750,
+      "description": "",
+      "reward_group_id": 0,
+      "clear_conditions": "Defeat Boss"
+    }
+  },
+  "levels": [
+    {
+      "f007": 0,
+      "f008": 10010011,
+      "f012": 100,
+      "f014": 10000,
+      "f015": 1,
+      "f016": 0,
+      "f017": 1,
+      "quest_id": 4750001,
+      "clear_gold": 1908,
+      "difficulty": 2,
+      "supporters": [],
+      "enemy_level": 999,
+      "clear_rank_exp": 60,
+      "bonus_missions_id": 2,
+      "clear_a_rank_time": 150,
+      "clear_b_rank_time": 180,
+      "clear_s_rank_time": 120,
+      "clear_character_exp": 228
+    }
+  ],
+  "sources": {
+    "quest": "c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b",
+    "quest_level": "a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc",
+    "event_quest_2": "8dd51db8cc2c222992e270eb32485b1737a9623200e3cd6b3b4d17860c4b45c4",
+    "quest_condition": "184cc944401c825b98648190804634456c37bc99ef325a45b0fe34464f90b409"
+  },
+  "conditions": [
+    {
+      "f005": 0,
+      "f007": 5,
+      "quest_id": 4750001,
+      "stage_id": 475000101,
+      "condition": 50005,
+      "description": "Use Access Key",
+      "item_amount": 1,
+      "condition_type": 15,
+      "condition_scope": 5
+    }
+  ]
+}

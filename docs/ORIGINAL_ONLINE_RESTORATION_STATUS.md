@@ -1,6 +1,6 @@
 # Original online restoration â€” quest co-op integration remains experimental
 
-**Latest (23 October, 19:36): V87 is installed on both clients. The user reports the ALO Asuna equipment event (4233025) works well; logs confirm two-player Depart, host Town return with formation 2, and a new host party in the same process. Intermittent native crashes still occurred later; laptop causation is unverified. Guest cleanup with quest 0 remains unresolved. The 4,935 catalog entries are candidates, not individually live-verified. Conditional/special quests and persistent rewards remain unfinished. See [V87 evidence](COOP_CATALOG_EXTENSION_V87.md).**
+**Latest (23 October): V87 clients and user formations remain unchanged. The V88 backend foundation adds a tested local run/key/reward/progress ledger and a deployed authenticated read-only preflight service. 16 targeted checks pass; no live key/reward/progress writes or new APK installs occurred. Stage/drop/reward links are recovered for audit, but original roll/key-payer rules remain unverified. The user has been asked about explicit reconstruction rules before activation. Key quests, native reward delivery and progression integration are still unfinished. See [V88 evidence and limits](QUEST_RUN_LEDGER_V88.md).**
 
 **Historical checkpoint: V64 restores the missing native host Party record through
 the original parser. Live model/status readback passed; both clients are updated.
