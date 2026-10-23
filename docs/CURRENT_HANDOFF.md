@@ -1,6 +1,6 @@
 # Current restoration handoff â€” 19 October 2026
 
-**Latest (23 October): V94 ARM is installed on both clients. Native construction and owned-vector readback passed on 5595: item 2003 ×25 and all five Access Keys at zero match the authenticated saved inventory. Formation 2 remains selected; the new module has no formation/member writes. The user requires verified original rules only, so guessed drop/key policies remain disabled. Co-op completion evidence and new reward/progression integration remain pending. 30 targeted checks and eight actual ARM64 vector cases pass. See [V94 evidence and limits](QUEST_ITEM_CONSTRUCTION_V94.md).**
+**Latest (23 October): V95 Java bases/V97 ARM splits are installed on both clients. Native item construction/readback passed per account (2003 ×25 on 5595, ×4 on 5555; five keys at zero), and a V96 completed co-op produced matching results on both clients. Formation 2 remains selected on 5595. Reward fields are still zero; their original decoder offsets are now verified. Only verified original rules are allowed, so new reward/key/progression writes remain disabled. A targeted analytics guard is installed; GLThread/Houdini crashes remain unresolved. See [current evidence and limits](QUEST_RESULT_AND_STABILITY_V97.md).**
 
 ## Historical V64 checkpoint
 

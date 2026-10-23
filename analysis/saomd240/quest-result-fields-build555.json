@@ -1,0 +1,43 @@
+{
+  "scope": "verified-result-field-layout-not-grant-authorization",
+  "build": 555,
+  "game_sha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+  "fields": {
+    "clear_user_exp": {
+      "offset": "0x80",
+      "store_rva": "0x136a7b4",
+      "kind": "u32"
+    },
+    "clear_character_exp": {
+      "offset": "0x84",
+      "store_rva": "0x136a7fc",
+      "kind": "u32"
+    },
+    "total_gold": {
+      "offset": "0x88",
+      "store_rva": "0x136a840",
+      "kind": "u32"
+    }
+  },
+  "original_240_keys_present": true,
+  "original_240_native_sha256": "dbbda2fdaf401fdf722347f2b6293ccfc7fd68604197b458c7c62bc3778c2b96",
+  "observed_completion": {
+    "clients": 2,
+    "quest_id": 4202021,
+    "difficulty": 2,
+    "duration_seconds": 8.947697639465332,
+    "rank_raw": 1,
+    "clear_user_exp": 0,
+    "clear_character_exp": 0,
+    "total_gold": 0,
+    "clear_verified_by_protocol": false,
+    "user_confirmed_completed": true
+  },
+  "master_clear_bases": {
+    "rank_exp": 60,
+    "character_exp": 228,
+    "gold": 1908
+  },
+  "server_rolls_or_distribution_verified": false,
+  "new_grants_enabled": false
+}
