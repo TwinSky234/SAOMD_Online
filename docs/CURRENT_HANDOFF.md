@@ -1,6 +1,6 @@
 # Current restoration handoff â€” 19 October 2026
 
-**Latest (23 October, 19:05): V86 preserves formation 2 on 5595. After an initial guest result crash, a later role-reversed co-op run reached original result recovery on both clients, restoring formation 1 on 5555 and 2 on 5595; both remained alive. Same-process repeat entry is confirmed on 5595, and the user confirms joining no longer stalls. Keep V86 unchanged. The earlier intermittent native crash remains unexplained; full online/reward restoration is not claimed. See [V86 evidence](PARTY_SELECTION_AND_RESULT_TRACE_V86.md).**
+**Latest (23 October, 19:22): V87 is installed on both clients and passed startup. The free-event co-op path now uses the shipped catalog instead of one event ID: 4,935 type-3 event entries qualify, subject to original MULTI/admission and assets. 21 targeted checks and 9,878 ARM64 wrapper cases pass. A new-quest live test is pending. Conditional/special quests and persistent rewards remain unfinished. V86 formation/connection fixes are preserved. See [V87 scope and evidence](COOP_CATALOG_EXTENSION_V87.md).**
 
 ## Historical V64 checkpoint
 
