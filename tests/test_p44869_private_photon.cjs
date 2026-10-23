@@ -410,3 +410,14 @@ assert.equal(p.hooks.has(0xc6f510),false,'Preserve original ownership/Scout sett
 console.log('PASS: public Town metadata is bounded, room-peer scoped and required before original remote profile construction; local ownership and Party traffic preserved');
 
 }
+
+{
+ const r=fixture(),events=[];installP44869PrivatePhoton({...CONFIG,onEvent:e=>events.push(e.event)},r.env);
+ const own=r.ptr(0x60000000),cli=own.add(8);
+ const call=(at,args,ret=0)=>{const c={threadId:1,returnAddress:r.ptr(r.base+ret)};r.hooks.get(at).onEnter.call(c,args);return c;};
+ const leave=(at,c)=>r.hooks.get(at).onLeave?.call(c,r.ptr(1));
+ const pc=call(0xc9896c,[own]),sc=call(0x15959ac,[cli,own,r.ptr(20),r.ptr(30)],0xc8a148);leave(0x15959ac,sc);leave(0xc9896c,pc);r.memory.set(own.value,r.ptr(r.base+0x2278718));
+ call(0x159d9f0,[cli],0x159f1b4);
+ r.memory.set(own.value+0x1b8,15);r.memory.set(own.value+0x298,5);r.memory.set(own.value+0x483,3);call(0x159d9f0,[cli],0x159f1b4);assert.equal(events.includes('ended-party-request-rearmed'),false);
+ r.memory.set(own.value+0x1b8,1);r.memory.set(own.value+0x298,9);r.memory.set(own.value+0x483,0);call(0x159d9f0,[cli],0x159f1b4);assert.equal(events.includes('ended-party-request-rearmed'),true,JSON.stringify(events));
+}

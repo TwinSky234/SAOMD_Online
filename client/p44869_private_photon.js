@@ -730,6 +730,14 @@ function installP44869PrivatePhoton(config,env=globalThis){
     hook('setPlayerProperties',{
       onEnter(args){
         const row=clients.get(args[0].toString());
+        if(row && row.kind==='party'){
+          env.SAOMDCoopBattleLifecycle?.finishReturnedSession?.(row.owner);
+          if(row.requested && row.owner.add(0x1b8).readU32()===1 && row.owner.add(0x298).readU8()===9 && row.owner.add(0x483).readU8()===0){
+            if(tick){tick.retire(row.owner);if(tick.track(row.owner,m.base.add(0x2278718))!==1)throw Error('Party rearm tracking rejected');}
+            env.SAOMDQuestCoopDirectory?.partyRetire?.(row.owner);
+            row.requested=false;report('ended-party-request-rearmed');
+          }
+        }
         if(row && row.ready && !row.requested && partyOwner(row.owner) &&
            this.returnAddress.equals(m.base.add(0x159f1b4))){
           row.requested=true;report('original-party-profile-update-requested');

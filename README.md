@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (23 October): V80 is installed with app data preserved, and lifecycle activation is confirmed on both clients. It reuses the existing send hook for authenticated battle sender translation and retains exact-team result/Give Up recovery. V79 failed activation and repeated the host actor-loss and guest completion-formation crashes. V80 battle/return validation is pending; recreated-render-thread crashes remain unresolved. See [current evidence](docs/SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
+**Latest (23 October): V82 is installed and active on both clients, with app data preserved. V80 verified both quest scenes and preserved local actors, but both waited for peer loading; later MULTI re-entry also stalled. V82 preserves the original type-43 readiness handler with a self-ID alias and adds guarded ended-party cleanup/rearming. Original 2.4.0 handler comparison and local checks pass; live readiness/completion/re-entry proof is pending. See [current evidence](docs/SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 

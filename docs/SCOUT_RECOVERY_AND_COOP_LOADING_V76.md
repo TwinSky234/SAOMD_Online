@@ -284,3 +284,70 @@ Fresh installation proofs verify exact V79 input/V80 output hashes, unchanged
 base hashes and nine split names. App data was preserved; no backend, reward,
 inventory or formation-member writes. User was asked to test one shared free
 quest and completion with the now-active module. Runtime results are pending.
+
+
+## V80 live progress: both quest scenes, then original readiness barrier
+
+Party 33775, guest 5555 PID 16275 and host 5595 PID 19740, 15:24:20 onwards:
+Both capture the correct teams (1 and 2). Sender translation readbacks are true
+on both clients. Original d39fd0 remote registrations now use the peer's mapped
+ID; original localActorPresent stays true. The user supplied a screenshot of
+both quest scenes at 00:00, displaying Waiting for other players. This verifies
+past the earlier host actor-collision crash in this run, not battle playability.
+
+Host exit at 15:34:46 reached SDK 1/game 9, but retained Party model status 3 and
+startPhase 3. At 15:35:05.693 the result recovery restored selected formation 2
+from missing selection 0. At 15:35:25.298 Town initialized with valid selection.
+This is one live result-selection recovery, not authoritative rewards or complete
+completion validation. The user subsequently reported endless Connecting on
+MULTI selection/party creation after playing once; do not call re-entry working.
+
+## Original loaded-ack contract and V82 candidate
+
+The supplied original build510 ARMv7 handler at 699594 compares message 43,
+reads its 64-bit UID through 692ec4, indexes GameContext+324 through 5e70c8 and
+sets the returned byte to 1. Build555 ARM64's equivalent c9f704..c9f730 uses
+packet UID getter c951a4 and GameContext+550/map insertion b8ad6c. The reproducible
+verify_original_loaded_ack_contract.py verifies seven instructions per exact
+pinned library. This is static contract evidence, not measured ready-map contents.
+Original battle update d27764 checks every roster UID against that ready map
+before sending message 44; the barrier is retained.
+
+V81 was built/signed locally but never installed. V82 includes its bounded receive
+translation: only original incoming type 43, same captured Party owner, GameApi,
+wire account and multiplayer quest may alias its own mapped wire UID to native
+inventory UID 1. Other peers and packet types are preserved. The original c9f5e0
+handler still performs the insertion. A bounded post-handler report records
+ready IDs, expected roster IDs and missing IDs. No readiness bit is forced.
+Runtime ready-map evidence and barrier release remain pending.
+
+V82 also repairs ended-session cleanup. After original Town initialization and
+only SDK 1/game 9 with startPhase 3/0, a matching captured host Party model may
+be cleared via original dd8968 (same pointer, native owner 1, status 3 and same
+free quest). Replaced/foreign/active records are preserved. Original c9b2c4 sets
+ended start phase to zero; the directory's old binding/lease is retired. If
+network disconnection finishes later, the next original profile request can
+retry this cleanup. The primary adapter re-arms its requested flag only for a
+fully disconnected, phase-zero Party owner, retiring/retracking the compiled
+bridge without fabricating SDK state. No account, inventory, team or reward
+record is deleted. This is not a server reward/save implementation.
+
+Tests cover self loaded-ack alias, peer/start/non-network/foreign-owner isolation,
+retained formation, active-session preservation, replacement-model preservation,
+ended-model native cleanup, phase readback, member/inventory bytes unchanged and
+request rearming only after disconnect. The initial new primary test fixture
+failed because its owner vtable/event callback were missing; that fixture was
+corrected and the checks pass. Packaged code was unchanged by that test repair.
+
+V82 signed splits installed with exact V80 input/output/base hashes and nine
+split names checked, app data preserved:
+
+- 5555: `15ae9313e6c5d42f436d50f168af81bf5548e5f0a499cba4f96e5dd8534bcf20`.
+- 5595: `00fe49582270cd69b2c1a2d84939cc3ce3b89df664e560d24022bd42b75bf5a9`.
+
+Lifecycle installation confirmed at 15:46:47.786 (5555 PID 17409) and
+15:46:49.294 (5595 PID 20299). Native image and compiled bridge remain V80's.
+Current continuous capture names still contain v79; filter by current PID/time.
+A new free-event test was requested: wait for readiness, then completion and a
+second party creation. Those runtime results are pending. Separate GL-thread
+Houdini null+8 failures remain unresolved.
