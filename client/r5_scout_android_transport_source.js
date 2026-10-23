@@ -652,6 +652,10 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
    drawsEnabled:false,pilotMaxCount:0,
    banners:raw.catalog.banners.map(b=>({...b,drawsEnabled:false}))}};
  }
+ function catalogAfterScoutRecovery(raw,completed,proofEpoch){
+  if(completed!==true||!Number.isInteger(proofEpoch)||proofEpoch<=0)return null;
+  return {...raw,pendingDrawRequiresReconciliation:false};
+ }
  function selectedQuote(data){
   if(!current||!data)return null;
   const clientId=Number.isSafeInteger(data.clientId)?data.clientId:555001;
@@ -869,7 +873,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      m8diag('scout-r5-pending-recovery-detected');
      const recoveryPreview=validateInGameScoutPreview(
       {...rawCached,pendingDrawRequiresReconciliation:false},masters);
-     let recoveryPhase='journal';
+     let recoveryPhase='journal',recoveryCompleted=false;
      try{
      const rawRecovery=JSON.parse(jniPendingRecovery());
      recoveryPhase='envelope';
@@ -900,6 +904,7 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
      }
      recoveryPhase='native-hydration';
      beginNativeRecovery(plan,rawRecovery.authenticatedOwnedProofEpoch,data?.scoutApi||null);
+     recoveryCompleted=pendingNativeRecovery===null;
      m8diag('scout-r5-pending-recovery-ready-for-native-hydration');
      }catch(error){
       m8diag('scout-pending-recovery-blocked-at-'+recoveryPhase);
@@ -910,6 +915,12 @@ globalThis.SAOMDR5ScoutTransport=(()=>{
       for(const [message,category] of reasons)if(String(error?.message).includes(message))
        m8diag('scout-pending-recovery-reason-'+category);
       m8diag('scout-pending-journal-retained-catalog-readable');
+     }
+     const recovered=catalogAfterScoutRecovery(rawCached,recoveryCompleted,lastAuthenticatedOwnedProofEpoch);
+     if(recovered){
+      const visible=acceptPreview(recovered,lastAuthenticatedOwnedProofEpoch);
+      m8diag('scout-recovery-current-menu-ready');
+      done(null,visible);return id;
      }
      const visible=acceptPreview(pendingCatalogInput(rawCached),directAuthenticatedProofEpoch);
      m8diag('scout-pending-full-catalog-readonly');

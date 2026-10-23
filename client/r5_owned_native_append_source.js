@@ -587,7 +587,7 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
  function observeScoutApi(api){
   const p=published;
   if(disposed||busy||!active||partialNativeMutationRisk||!p||
-     p.source==='scout-recovery'||!stillCurrent(p)||
+     !stillCurrent(p)||
      !lastComplete||lastComplete.exactOriginalSourceShape!==true||
      lastComplete.starter!==1||!api||api.isNull())return false;
   const header=api.add(0xe0),key=header.toString();
@@ -687,8 +687,12 @@ globalThis.SAOMDR5OwnedNativeHydrator=(()=>{
   const header=api.add(0xe0),key=header.toString();
   // Reuse the existing guarded original constructor/readback on the same
   // observed game thread, before the active Scout result listener is lost.
-  if(!observedScoutHeaders.has(key)||
-     observedScoutHeaders.get(key)!==Process.getCurrentThreadId())return false;
+  // A restarted client can already contain the complete authenticated roster
+  // from boot without this Scout-specific header having passed the getter.
+  // Register it only after the existing full identity scan succeeds. This path
+  // cannot allocate missing characters or replace an observed thread binding.
+  if(!observedScoutHeaders.has(key)&&!observeScoutApi(api))return false;
+  if(observedScoutHeaders.get(key)!==Process.getCurrentThreadId())return false;
   log('scout-confirmed-callback-native-hydration-enter');
   sync(header,0xded2d8);
   const verified=verifiedByNativeVectorHeader.get(key);

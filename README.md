@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (21 October): V73 is installed on 5595, using the user-confirmed formation 2 only to recover a missing selection. Startup reached frame 300; correct-team and Member Selection checks are pending. 5555 remains on V72. V72 reopened Town but selected formation 1, which the user reports is the wrong party; a Member Selection crash was also reported but has not yet been captured. Depart remains disabled; shared battles are unfinished. See [recovery evidence and limits](docs/TOWN_FORMATION_RECOVERY_V70.md).**
+**Latest (23 October): V77 is installed on both clients. Scout’s old receipt cleared automatically and the user confirmed the menu ready. V76 passed the earlier quest-level barrier: 5555 rendered the quest, but 5595 crashed on a missing local actor; 5555 later crashed on a missing result formation. V77 tests UI readiness and exact retained-formation recovery. Shared battle entry/completion remain unverified. See [evidence and remaining work](docs/SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 

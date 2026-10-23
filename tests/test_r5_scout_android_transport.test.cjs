@@ -409,3 +409,16 @@ test('P4.19 routes same-process ACK canonical and restart ACK by proof epoch',()
  assert.ok(source.includes("scope:'original-authenticated-native-owned-readback'"));
  assert.ok(source.includes('originalV05aVerifierPassed:true,sameRegisteredAccount:true'));
 });
+
+
+test('current menu becomes ready only after successful recovery with authenticated proof',()=>{
+ const begin=source.indexOf(' function catalogAfterScoutRecovery('),end=source.indexOf(' function selectedQuote(',begin);
+ const context=vm.createContext({});vm.runInContext(source.slice(begin,end),context);
+ const raw={pendingDrawRequiresReconciliation:true,catalog:makeCatalog(),ownedProfile:profile(true,75)};
+ for(const [done,proof] of [[false,1],[undefined,1],[true,0],[true,-1],[true,1.2]])
+  assert.equal(context.catalogAfterScoutRecovery(raw,done,proof),null);
+ const ready=context.catalogAfterScoutRecovery(raw,true,3);
+ assert.equal(ready.pendingDrawRequiresReconciliation,false);
+ assert.equal(ready.catalog,raw.catalog);assert.equal(ready.ownedProfile,raw.ownedProfile);
+ assert.equal(raw.pendingDrawRequiresReconciliation,true);
+});

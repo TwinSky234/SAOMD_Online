@@ -582,3 +582,18 @@ test('duplicate-only restart recovery verifies the existing roster without appen
  assert.equal(m.readbacks.at(-1).nativeOwnedCount,2);
  assert.deepEqual(JSON.parse(JSON.stringify(m.readbacks.at(-1).nativeRows)).map(r=>r.masterId),[11001,12001]);
 });
+
+
+test('restart recovery verifies an already complete unobserved Scout roster without appending or replaying',()=>{
+ const m=model();m.bridge.publish(profile());m.visitOriginalGetter(0xe91590);
+ m.mirrorCurrentRosterToUnobservedScoutApi();
+ const plan={scope:'r5-original-native-scout-delivery-plan',requestKey:'scout_RESTART1234567890123456',
+  drawId:'restart-existing-draw',beforeOwnedCount:1,expectedNativeCount:2,newMasterIds:[12001],
+  expectedNativeRows:[{masterId:11001,localId:1,backendOwnedId:4,expectedBackendLevel:1},
+   {masterId:12001,localId:2,backendOwnedId:9,expectedBackendLevel:7}],items:[],balance:0};
+ m.addon.publishScoutRecovery(plan);const writes=m.writes;
+ assert.equal(m.addon.hydrateScoutRecovery(m.unobservedApi,plan.requestKey),true);
+ assert.equal(m.writes,writes);assert.equal(m.roster().length,2);
+ assert.equal(m.readbacks.at(-1).nativeOwnedCount,2);
+ m.setThread(999);assert.equal(m.addon.hydrateScoutRecovery(m.unobservedApi,plan.requestKey),false);
+});

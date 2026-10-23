@@ -1,6 +1,6 @@
 # Current restoration handoff â€” 19 October 2026
 
-**Latest (21 October): V73 is installed on 5595, using the user-confirmed formation 2 only to recover a missing selection. Startup reached frame 300; correct-team and Member Selection checks are pending. 5555 remains on V72. V72 reopened Town but selected formation 1, which the user reports is the wrong party; a Member Selection crash was also reported but has not yet been captured. Depart remains disabled; shared battles are unfinished. See [recovery evidence and limits](TOWN_FORMATION_RECOVERY_V70.md).**
+**Latest (23 October): V77 failed the two-client battle test. Host 5595 crashed at d28c74 after actor-map key 1 was replaced with an actor rejected by the original local-player type check. Guest 5555 entered the quest but Give Up crashed at f92868 because UserInfo's selected formation lookup returned null. V77's result-driver repair was not reached by Give Up. Scout recovery remains verified; shared battle entry, completion and Give Up remain broken. See [evidence and remaining work](SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
 
 ## Historical V64 checkpoint
 

@@ -1,0 +1,162 @@
+# Scout restart recovery and co-op loading candidate — 23 October 2026
+
+Branch: `restore/p44869-original-multiplayer`. No main merge or backend deployment.
+
+## Scout result
+
+The hosted SAOMD project is healthy. Both registered rollout entries remain enabled
+with maximum pull count 11. Current `/v1/scout/catalog` and `/v1/owned-profile`
+requests returned HTTP 200. An expired scheduled banner is excluded; two scheduled
+banners and the permanent default remain available. No banner dates were changed.
+
+5595 V73 still had a previously committed/claimed Scout journal. Opening Scout
+published its recovery plan but could not verify the Scout-specific GameApi vector
+header after restart. It returned a readable catalog with new draws disabled.
+
+V74 permits an unobserved Scout vector to be registered only after the existing
+full native identity scan matches the authenticated recovery plan. Wrong keys,
+incomplete rosters, stale plans and previously observed wrong-thread calls remain
+rejected. This complete-roster path makes no native allocations. At 13:22:00,
+PID 7035 verified all 57 owned characters with nativeCreated=0, preserved existing
+levels, and logged `scout-r5-jni-recovery-acknowledged`. Java independently checked
+the fresh authenticated profile and receipt before deleting the old journal.
+No draw POST, charge, inventory grant or animation replay was submitted by us.
+
+That first menu still used its earlier pending snapshot. V75 also promotes the
+current menu only after successful recovery and positive authenticated proof.
+Failed recovery remains read-only. The user then confirmed the menu ready; PID
+7545 logged `scout-r5-direct-jni-preview-draw-ready` at 13:26:15. A new charged
+draw, duplicate conversion and full result animation remain untested this session.
+The receipt check should be internal to the ordinary result flow, never a manual
+Member Selection requirement.
+
+## Co-op load adaptation
+
+The earlier V69 load crash at d24400 followed a null quest-level lookup. The
+shipped quest_level.bin has only difficulty 2 for quest 4202021. Executing original
+ARM64 comparator b2c908 on the actual table confirms 1 does not match, 2 matches,
+and 255 does not match. Original normal selection d5e3b8 copies native level-record
+byte +4 into Context+1c8 via ba999c. Original Party start c9b38c instead copies its
+Party byte +338, which was 1 in the observed test room.
+
+V76 redirects only BL c9b640 to an empty RX padding wrapper at 21c2a00. With a
+published private mapped identity, quest 4202021 and input difficulty 1, it passes
+2 to the unchanged original protected-byte setter ba999c. All other cases pass
+through. The original caller returns at c9b644. Party properties, original entry
+requirements, roster, readiness and reward data are untouched. This addresses the
+specific mismatch; a successful comparator test is not a successful battle test.
+
+The wrapper passed 14 ARM64 cases across two load bases, including absent mapping,
+other quests and other difficulties, preserving stack, callee-saved registers,
+Party data and mapping record. The earlier Party UID reader passed its 32 ARM64
+cases on this new native image. The original shared getter/setter bodies remain
+unchanged. 94 relevant Node checks passed. Native proofs stub the setter body;
+existing original setter implementation is reused on device.
+
+V76 explicitly enables the existing bounded private local Depart acknowledgement
+for this free-event test only, after original ready/admission/status checks. This
+is not persisted run authorization. Rewards and shared battle completion remain
+unimplemented/unverified. Other multiplayer quests are not newly enabled.
+
+## Historical V76 artifacts and runtime
+
+Both clients retain existing bases, asset packs and app data. 5595 retains its
+explicit formation-2 recovery; 5555 retains its own V72 formation policy.
+
+| Client | Signed split SHA-256 | Initial PID |
+|---|---|---|
+| 5555 | `8960849e93fe7fc54365b6b3b53cecd5dd39b7022a5ca6b52d81a16f927f7ed5` | 7402 |
+| 5595 | `34c9c9c0cd6cf3f7f49243688778bb349afbd0ac44c6bba6c2c1059ed5eabc90` | 9107 |
+
+Alignment and v1/v2/v3 signatures passed. Both reached frame 300 and continued
+Town snapshot publication with their respective current characters. The two-client test reached start phase 3 on both sides in room 67467.
+Guest 5555 PID 8015 reached the rendered quest/boss introduction. Host 5595
+PID 9107 crashed at 13:35:51, PC 1254b70, null+80: original local-actor getter
+b8517c returned null and the battle party UI immediately read actor+80. Guest
+then disconnected after the host disappeared. The user subsequently reported
+completion; guest crashed at 13:37:46, PC 12bc670, null+18: the offline result
+driver looked up selected formation d71a6c -> ddac2c and received null.
+This is not successful shared battle or completion validation. Native SHA-256 is
+`bc6b99a8deb457ae56bd271c0752291650ffd40eb504b0673507a6f554b40003`.
+
+Continuous captures: outputs/SAOMD-20261023-live-{5555,5595}.log, outside Git.
+Separate earlier GL-thread null/+8 Houdini and main-thread dead0000 crashes remain
+unresolved; later startup success does not establish a general lifecycle cure.
+
+## Remaining restoration
+
+Verify both clients load one shared quest, then movement, enemies, damage,
+character switching, disconnects, completion and authoritative rewards. Broaden
+quest support only with verified original entry/catalog semantics. Full equipment
+and assist profiles, original first-login naming flow, content-manifest/download
+screen integration and original online event progression remain separate work.
+Existing Java content sync code does not prove the original download UI is wired.
+Do not advertise this candidate as full restoration of the original online service.
+
+
+## Current V77 lifecycle candidate
+
+V77 retains V75 Scout recovery and V76 difficulty adaptation. Native UI entry
+125475c branches to RX padding 21c2a80. For private mapped multiplayer only,
+it queries the original engine/local-actor getter and returns before UI work
+if the local actor does not exist. Otherwise it replays the original floating
+register prologue and resumes at 1254760. Non-multiplayer/unmapped paths continue
+unchanged. It does not create a local actor or grant controls. Whether the null
+actor is caused by registration order or an ID mismatch remains unproven.
+The new large-function registration trace at b858e4 records bounded actor-map
+keys and whether the original local-actor lookup succeeds after registration.
+
+The JS lifecycle module captures the exact selected owned formation at original
+co-op start c9b38c (private mapping, SDK joined, phase 3, free event 4202021).
+Before the large offline result driver 12bb54c, a missing selection may recover
+only that captured formation, with unchanged six member IDs, same GameApi and
+mapped identity, same quest, existing owned characters and a bounded 15-minute
+lifetime. A valid selection is preserved; no default formation is substituted.
+It updates only in-process selection fields via the original protected setter
+and UserInfo+90, never members/inventory, save APIs or the backend. A different
+API/account, changed team, expired capture or missing ownership is rejected.
+This is a bounded experimental return repair, not an explanation of the reset.
+
+The UI wrapper passed 16 ARM64 cases with external engine/context queries stubbed;
+arguments, return address, callee-saved registers and the original resume prologue
+were checked. The UID reader's 32 and difficulty wrapper's 14 cases also pass on
+V77's native image. Two lifecycle JS tests include actual hook control flow with
+native-function mocks, missing-selection recovery, single-use capture, unchanged
+members and account mismatch rejection. Earlier 94 + 21 relevant JS checks passed.
+
+Current signed split SHA-256 values:
+
+- 5555: `fe7d7ebe1cac2ba682f67456e27897cfd1db5b99f8fba3abfb93afca11261566`.
+- 5595: `4f640ec6826e8e6da7a4ce9df7d434c58c61a9997a9fd0740dab8d44f9dd6b9d`.
+- Native: `bd6ab7ef045e728853af46eb9aff794d1d6fa513c736f4e92229146807ed31a6`.
+
+Both installed with data preserved, signature/alignment checks passed, lifecycle
+hooks installed. 5555 PID 8788 reached frame 300; 5595 PID 10597 reached frame 60
+at the initial snapshot. The subsequent runtime test failed as detailed below.
+Extra lifecycle capture files are outputs/SAOMD-v77-lifecycle-{5555,5595}.log.
+
+
+## V77 runtime failure: 23 October, party 50629
+
+Host 5595 PID 10597 crashed at 13:48:08.931, PC d28c74, dereferencing a null
+actor passed by d27960. The UI guard only moved the fault past the earlier UI
+entry; it did not repair actor lifecycle. At 13:48:06.100 actor registration
+left map keys 1 and 100000000 and a valid local actor. Registrations of ID 1
+from 13:48:08.252 left those keys present but the original getter b8517c returned
+null. That getter finds GameApi UID 1, then requires the actor's virtual type
+check (vtable+18, argument 8) to succeed. This evidence does not prove a missing
+map key or justify globally rewriting inventory UID 1. A new Town SDK appeared
+at 13:48:08.264; a Town/battle lifecycle overlap is a hypothesis, not a finding.
+
+Guest 5555 PID 8788 kept its local actor and entered the quest. Give Up crashed
+at 13:48:38.416, PC f92868, null+10. The return-screen initializer f9275c reads
+UserInfo+90, calls formation lookup ddac2c, then dereferences its leader without
+a null check. This path did not call result driver 12bb54c, so the V77 retained-
+formation repair never ran. Completion recovery itself remains unverified.
+The pre-Depart captures were formation 2 on 5595 and formation 1 on 5555;
+no formation members, inventory or database records were changed by the repair.
+
+Do not request another identical run or claim V77 stable. Trace actor source/type
+and restore the exact captured selection at the actual return transition before
+retesting. Full battle synchronization, rewards and original downloads remain
+unimplemented or unverified as listed above.
