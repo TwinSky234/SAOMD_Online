@@ -1,6 +1,6 @@
 # Original online restoration â€” quest co-op integration remains experimental
 
-**Latest (23 October): V92 ARM is installed on 5595; 5555 remains V89b. Live Town diagnostics found only native key object 50004, while the authenticated saved inventory requires item 2003 ×25. Delivery rejects before any write; a native construction/ownership fix remains necessary. Formation 2 remains selected. New reward/key-charge/progression writes remain disabled. 24 targeted checks pass. See [V92 evidence and limits](QUEST_ITEM_CACHE_V92.md).**
+**Latest (23 October): V94 ARM is installed on both clients. Native construction and owned-vector readback passed on 5595: item 2003 ×25 and all five Access Keys at zero match the authenticated saved inventory. Formation 2 remains selected; the new module has no formation/member writes. The user requires verified original rules only, so guessed drop/key policies remain disabled. Co-op completion evidence and new reward/progression integration remain pending. 30 targeted checks and eight actual ARM64 vector cases pass. See [V94 evidence and limits](QUEST_ITEM_CONSTRUCTION_V94.md).**
 
 **Historical checkpoint: V64 restores the missing native host Party record through
 the original parser. Live model/status readback passed; both clients are updated.
