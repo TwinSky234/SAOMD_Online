@@ -1,0 +1,1427 @@
+{
+  "scope": "original-build510-armv7-static-feature-surface",
+  "apkSha256": "604fd7eef72410fe6d33d891571c19c93d3accb6e43e52645895948b03e743d8",
+  "nativeSha256": "dbbda2fdaf401fdf722347f2b6293ccfc7fd68604197b458c7c62bc3778c2b96",
+  "requestStringCandidates": [
+    {
+      "text": "aoa/a",
+      "elfFileOffset": "0xa14af5",
+      "schemaVerified": false
+    },
+    {
+      "text": "aoa/a",
+      "elfFileOffset": "0xa96839",
+      "schemaVerified": false
+    },
+    {
+      "text": "aoa/a",
+      "elfFileOffset": "0xa9900d",
+      "schemaVerified": false
+    },
+    {
+      "text": "localization/",
+      "elfFileOffset": "0x11dfaea",
+      "schemaVerified": false
+    },
+    {
+      "text": "master/start",
+      "elfFileOffset": "0x11e0aa6",
+      "schemaVerified": false
+    },
+    {
+      "text": "reduce/",
+      "elfFileOffset": "0x11e0b02",
+      "schemaVerified": false
+    },
+    {
+      "text": "webview/",
+      "elfFileOffset": "0x11e3cb0",
+      "schemaVerified": false
+    },
+    {
+      "text": "composite/appear",
+      "elfFileOffset": "0x11e4116",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/last-quest",
+      "elfFileOffset": "0x11e5c0e",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/all-quests",
+      "elfFileOffset": "0x11e5c1e",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/all",
+      "elfFileOffset": "0x11e5c2e",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/world",
+      "elfFileOffset": "0x11e5c43",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/world",
+      "elfFileOffset": "0x11e5c55",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/area",
+      "elfFileOffset": "0x11e5c60",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/area",
+      "elfFileOffset": "0x11e5c71",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/quest",
+      "elfFileOffset": "0x11e5c87",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/quest",
+      "elfFileOffset": "0x11e5c99",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/start",
+      "elfFileOffset": "0x11e5ca4",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/start-tutorial",
+      "elfFileOffset": "0x11e5cb0",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/save",
+      "elfFileOffset": "0x11e5cc5",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/result",
+      "elfFileOffset": "0x11e5cd0",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/result-party",
+      "elfFileOffset": "0x11e5cdd",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/treasure-reward",
+      "elfFileOffset": "0x11e5cf0",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/played-direction",
+      "elfFileOffset": "0x11e5d06",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/treasure-reward/open",
+      "elfFileOffset": "0x11e5d23",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/detail",
+      "elfFileOffset": "0x11e5d3e",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/@me",
+      "elfFileOffset": "0x11e5d4b",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/{0}",
+      "elfFileOffset": "0x11e5d54",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/all",
+      "elfFileOffset": "0x11e5d5d",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/all",
+      "elfFileOffset": "0x11e5d6b",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/register",
+      "elfFileOffset": "0x11e5d78",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/comment",
+      "elfFileOffset": "0x11e5d8c",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/current-party",
+      "elfFileOffset": "0x11e5dba",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/character/{0}/illustration",
+      "elfFileOffset": "0x11e5dcd",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/character/active-skill-select",
+      "elfFileOffset": "0x11e5ded",
+      "schemaVerified": false
+    },
+    {
+      "text": "following/list/{0}",
+      "elfFileOffset": "0x11e5e10",
+      "schemaVerified": false
+    },
+    {
+      "text": "follower/list/{0}",
+      "elfFileOffset": "0x11e5e23",
+      "schemaVerified": false
+    },
+    {
+      "text": "following/",
+      "elfFileOffset": "0x11e5e47",
+      "schemaVerified": false
+    },
+    {
+      "text": "following/remove",
+      "elfFileOffset": "0x11e5e52",
+      "schemaVerified": false
+    },
+    {
+      "text": "follower/remove",
+      "elfFileOffset": "0x11e5e74",
+      "schemaVerified": false
+    },
+    {
+      "text": "following/recommend",
+      "elfFileOffset": "0x11e5e84",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/equipment",
+      "elfFileOffset": "0x11e5e98",
+      "schemaVerified": false
+    },
+    {
+      "text": "equipment/sell",
+      "elfFileOffset": "0x11e5ea7",
+      "schemaVerified": false
+    },
+    {
+      "text": "equipment/strengthen",
+      "elfFileOffset": "0x11e5ed9",
+      "schemaVerified": false
+    },
+    {
+      "text": "equipment/tutorial-strengthen",
+      "elfFileOffset": "0x11e5eee",
+      "schemaVerified": false
+    },
+    {
+      "text": "equipment/set-favorite/",
+      "elfFileOffset": "0x11e5f4f",
+      "schemaVerified": false
+    },
+    {
+      "text": "equipment/remove-favorite",
+      "elfFileOffset": "0x11e5f67",
+      "schemaVerified": false
+    },
+    {
+      "text": "equipment/evolve",
+      "elfFileOffset": "0x11e5fd3",
+      "schemaVerified": false
+    },
+    {
+      "text": "equipment/tutorial-evolve",
+      "elfFileOffset": "0x11e5fe4",
+      "schemaVerified": false
+    },
+    {
+      "text": "equipment/exchange",
+      "elfFileOffset": "0x11e6012",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/{0}/profile",
+      "elfFileOffset": "0x11e6025",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/{0}",
+      "elfFileOffset": "0x11e6058",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/leave",
+      "elfFileOffset": "0x11e6068",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/party/search",
+      "elfFileOffset": "0x11e607a",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/party/search?quest_key={0}",
+      "elfFileOffset": "0x11e6093",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/party/friend",
+      "elfFileOffset": "0x11e60ba",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/party/guild",
+      "elfFileOffset": "0x11e60d3",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/party/search?master_event_id={0}",
+      "elfFileOffset": "0x11e6126",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/join",
+      "elfFileOffset": "0x11e6153",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest-board/matching",
+      "elfFileOffset": "0x11e6164",
+      "schemaVerified": false
+    },
+    {
+      "text": "ability-board/{0}",
+      "elfFileOffset": "0x11e6179",
+      "schemaVerified": false
+    },
+    {
+      "text": "ability-board/unlock-node",
+      "elfFileOffset": "0x11e61a5",
+      "schemaVerified": false
+    },
+    {
+      "text": "ability-board/tutorial-unlock-node",
+      "elfFileOffset": "0x11e61bf",
+      "schemaVerified": false
+    },
+    {
+      "text": "ability-board/unlock-limit-break-node",
+      "elfFileOffset": "0x11e61fc",
+      "schemaVerified": false
+    },
+    {
+      "text": "ability-board/direction-limit-break",
+      "elfFileOffset": "0x11e6222",
+      "schemaVerified": false
+    },
+    {
+      "text": "ability-board/bulk-unlock",
+      "elfFileOffset": "0x11e6246",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/character/{0}/slot-skill/{1}/0",
+      "elfFileOffset": "0x11e6286",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/character/{0}/evolve",
+      "elfFileOffset": "0x11e62aa",
+      "schemaVerified": false
+    },
+    {
+      "text": "gifts/paging/{0}/{1}",
+      "elfFileOffset": "0x11e62c4",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/multi/start",
+      "elfFileOffset": "0x11e62d9",
+      "schemaVerified": false
+    },
+    {
+      "text": "item/consume/add-exp-character",
+      "elfFileOffset": "0x11e62f7",
+      "schemaVerified": false
+    },
+    {
+      "text": "item/consume/release-event-ticket",
+      "elfFileOffset": "0x11e6316",
+      "schemaVerified": false
+    },
+    {
+      "text": "item/sell",
+      "elfFileOffset": "0x11e6338",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/cleared-quests",
+      "elfFileOffset": "0x11e6342",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/multi/save",
+      "elfFileOffset": "0x11e6356",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/continue",
+      "elfFileOffset": "0x11e6367",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/playable/filter",
+      "elfFileOffset": "0x11e637f",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/playable/friend/filter",
+      "elfFileOffset": "0x11e6395",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/supporter",
+      "elfFileOffset": "0x11e63b2",
+      "schemaVerified": false
+    },
+    {
+      "text": "notification/read/{0}",
+      "elfFileOffset": "0x11e63cf",
+      "schemaVerified": false
+    },
+    {
+      "text": "following/count",
+      "elfFileOffset": "0x11e63e5",
+      "schemaVerified": false
+    },
+    {
+      "text": "follower/count",
+      "elfFileOffset": "0x11e63f5",
+      "schemaVerified": false
+    },
+    {
+      "text": "log/chat",
+      "elfFileOffset": "0x11e6443",
+      "schemaVerified": false
+    },
+    {
+      "text": "announcement/{0}",
+      "elfFileOffset": "0x11e644c",
+      "schemaVerified": false
+    },
+    {
+      "text": "announcement/detail/{0}",
+      "elfFileOffset": "0x11e645d",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/active-list",
+      "elfFileOffset": "0x11e64a2",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/character/detail/",
+      "elfFileOffset": "0x11e64b6",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/equipment/detail/",
+      "elfFileOffset": "0x11e64d0",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/tutorial-draw",
+      "elfFileOffset": "0x11e6504",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/tutorial-equipment-draw",
+      "elfFileOffset": "0x11e651a",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/bonus-draw",
+      "elfFileOffset": "0x11e653a",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/draw",
+      "elfFileOffset": "0x11e654d",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/medal-draw",
+      "elfFileOffset": "0x11e655a",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/event-draw",
+      "elfFileOffset": "0x11e656d",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/selection-character-draw",
+      "elfFileOffset": "0x11e6580",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/selection-equipment-draw",
+      "elfFileOffset": "0x11e65a1",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/{0}/",
+      "elfFileOffset": "0x11e65c2",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/{0}/high-score-ranking",
+      "elfFileOffset": "0x11e65cd",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/start",
+      "elfFileOffset": "0x11e6612",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/step",
+      "elfFileOffset": "0x11e6621",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/clear",
+      "elfFileOffset": "0x11e662f",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/clear-evaluation",
+      "elfFileOffset": "0x11e663e",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/evaluation-enabled",
+      "elfFileOffset": "0x11e6658",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/normal",
+      "elfFileOffset": "0x11e667c",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/daily",
+      "elfFileOffset": "0x11e668b",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/normal/all",
+      "elfFileOffset": "0x11e66ac",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/{0}/status",
+      "elfFileOffset": "0x11e66bf",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/release",
+      "elfFileOffset": "0x11e66d2",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/daily/all",
+      "elfFileOffset": "0x11e66ee",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/guild",
+      "elfFileOffset": "0x11e6700",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/guild/contribution/{0}",
+      "elfFileOffset": "0x11e670e",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/guild/bingo-reward/{0}",
+      "elfFileOffset": "0x11e672d",
+      "schemaVerified": false
+    },
+    {
+      "text": "banner/",
+      "elfFileOffset": "0x11e6763",
+      "schemaVerified": false
+    },
+    {
+      "text": "log/banner",
+      "elfFileOffset": "0x11e677c",
+      "schemaVerified": false
+    },
+    {
+      "text": "item/consume/expand-equipment-limit",
+      "elfFileOffset": "0x11e6787",
+      "schemaVerified": false
+    },
+    {
+      "text": "event-quest/{0}",
+      "elfFileOffset": "0x11e67be",
+      "schemaVerified": false
+    },
+    {
+      "text": "event-quest/{0}/detail",
+      "elfFileOffset": "0x11e67ce",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/dungeon/start",
+      "elfFileOffset": "0x11e67e5",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/dungeon/reset",
+      "elfFileOffset": "0x11e67f9",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/dungeon/continuation-reset",
+      "elfFileOffset": "0x11e680d",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/save-story",
+      "elfFileOffset": "0x11e682e",
+      "schemaVerified": false
+    },
+    {
+      "text": "ability-board/unlock-release-level",
+      "elfFileOffset": "0x11e6862",
+      "schemaVerified": false
+    },
+    {
+      "text": "user-announcement/paging/{0}",
+      "elfFileOffset": "0x11e6885",
+      "schemaVerified": false
+    },
+    {
+      "text": "user-announcement/detail/{0}",
+      "elfFileOffset": "0x11e68a2",
+      "schemaVerified": false
+    },
+    {
+      "text": "user-announcement/receive/{0}",
+      "elfFileOffset": "0x11e68bf",
+      "schemaVerified": false
+    },
+    {
+      "text": "push/send",
+      "elfFileOffset": "0x11e68e8",
+      "schemaVerified": false
+    },
+    {
+      "text": "item/exchange",
+      "elfFileOffset": "0x11e68f2",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/shop",
+      "elfFileOffset": "0x11e6938",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/shop/invest",
+      "elfFileOffset": "0x11e6954",
+      "schemaVerified": false
+    },
+    {
+      "text": "gifts/sell",
+      "elfFileOffset": "0x11e696f",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/dismiss",
+      "elfFileOffset": "0x11e6980",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/join/request",
+      "elfFileOffset": "0x11e698e",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/join/request/cancel",
+      "elfFileOffset": "0x11e69a1",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/leave",
+      "elfFileOffset": "0x11e69bb",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/kick",
+      "elfFileOffset": "0x11e69c7",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/join/request/approval",
+      "elfFileOffset": "0x11e69d2",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/member/role",
+      "elfFileOffset": "0x11e69ee",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/invite/request",
+      "elfFileOffset": "0x11e6a00",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/invite/request/cancel",
+      "elfFileOffset": "0x11e6a15",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/invite/request/approval",
+      "elfFileOffset": "0x11e6a31",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/",
+      "elfFileOffset": "0x11e6a4f",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/chat",
+      "elfFileOffset": "0x11e6a76",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/col",
+      "elfFileOffset": "0x11e6a81",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/request",
+      "elfFileOffset": "0x11e6a8b",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/recommends",
+      "elfFileOffset": "0x11e6aa2",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/board",
+      "elfFileOffset": "0x11e6ab3",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/item",
+      "elfFileOffset": "0x11e6abf",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/item/setting",
+      "elfFileOffset": "0x11e6aca",
+      "schemaVerified": false
+    },
+    {
+      "text": "notification/all",
+      "elfFileOffset": "0x11e6aeb",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/guild/join/request",
+      "elfFileOffset": "0x11e6afc",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/guild/request",
+      "elfFileOffset": "0x11e6b14",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/guild/invite/request",
+      "elfFileOffset": "0x11e6b27",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/{}/guild-high-score-ranking",
+      "elfFileOffset": "0x11e6b41",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/{}/multi-score",
+      "elfFileOffset": "0x11e6b63",
+      "schemaVerified": false
+    },
+    {
+      "text": "push/event/guild/invite",
+      "elfFileOffset": "0x11e6b78",
+      "schemaVerified": false
+    },
+    {
+      "text": "pvp-board/{0}",
+      "elfFileOffset": "0x11e6b9a",
+      "schemaVerified": false
+    },
+    {
+      "text": "pvp-board/cancel-matching",
+      "elfFileOffset": "0x11e6ba8",
+      "schemaVerified": false
+    },
+    {
+      "text": "pvp-board/npc",
+      "elfFileOffset": "0x11e6bc2",
+      "schemaVerified": false
+    },
+    {
+      "text": "pvp-board/available",
+      "elfFileOffset": "0x11e6bd0",
+      "schemaVerified": false
+    },
+    {
+      "text": "log/gpdata",
+      "elfFileOffset": "0x11e6bea",
+      "schemaVerified": false
+    },
+    {
+      "text": "system/check-existed-tables",
+      "elfFileOffset": "0x11e6c32",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/dungeon/multi/status",
+      "elfFileOffset": "0x11e6c4e",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/selection-item-list/{0}",
+      "elfFileOffset": "0x11e6c69",
+      "schemaVerified": false
+    },
+    {
+      "text": "lottery/reward/box/{0}",
+      "elfFileOffset": "0x11e6c89",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/reward",
+      "elfFileOffset": "0x11e6ca0",
+      "schemaVerified": false
+    },
+    {
+      "text": "quest/reward/open",
+      "elfFileOffset": "0x11e6cbe",
+      "schemaVerified": false
+    },
+    {
+      "text": "reward/box",
+      "elfFileOffset": "0x11e6cd0",
+      "schemaVerified": false
+    },
+    {
+      "text": "reward/box/reset",
+      "elfFileOffset": "0x11e6cdb",
+      "schemaVerified": false
+    },
+    {
+      "text": "reward/box/next",
+      "elfFileOffset": "0x11e6cec",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/background",
+      "elfFileOffset": "0x11e6cfc",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/background/setting",
+      "elfFileOffset": "0x11e6d0d",
+      "schemaVerified": false
+    },
+    {
+      "text": "guild/background/level-up",
+      "elfFileOffset": "0x11e6d26",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/character/{0}/color",
+      "elfFileOffset": "0x11e6d47",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/raid/retire",
+      "elfFileOffset": "0x11e6d60",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/raid/reward",
+      "elfFileOffset": "0x11e6d72",
+      "schemaVerified": false
+    },
+    {
+      "text": "event/sortie-status",
+      "elfFileOffset": "0x11e6d84",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/diamond-shop/filter",
+      "elfFileOffset": "0x11e6dae",
+      "schemaVerified": false
+    },
+    {
+      "text": "user/characters",
+      "elfFileOffset": "0x11e6e17",
+      "schemaVerified": false
+    },
+    {
+      "text": "reduce/ui",
+      "elfFileOffset": "0x11ecaa4",
+      "schemaVerified": false
+    },
+    {
+      "text": "targeting/disappear",
+      "elfFileOffset": "0x11f06f0",
+      "schemaVerified": false
+    },
+    {
+      "text": "targeting/appear",
+      "elfFileOffset": "0x11f0704",
+      "schemaVerified": false
+    },
+    {
+      "text": "targeting/wait",
+      "elfFileOffset": "0x11f0715",
+      "schemaVerified": false
+    },
+    {
+      "text": "gem/start",
+      "elfFileOffset": "0x11f74f2",
+      "schemaVerified": false
+    },
+    {
+      "text": "gem/next_1",
+      "elfFileOffset": "0x11f7549",
+      "schemaVerified": false
+    },
+    {
+      "text": "gem/next_2",
+      "elfFileOffset": "0x11f7554",
+      "schemaVerified": false
+    },
+    {
+      "text": "gem/result_{}",
+      "elfFileOffset": "0x11f755f",
+      "schemaVerified": false
+    }
+  ],
+  "candidateCountsByPrefix": {
+    "ability-board": 7,
+    "announcement": 2,
+    "aoa": 3,
+    "banner": 1,
+    "composite": 1,
+    "equipment": 8,
+    "event": 12,
+    "event-quest": 2,
+    "follower": 3,
+    "following": 5,
+    "gem": 4,
+    "gifts": 2,
+    "guild": 23,
+    "item": 5,
+    "localization": 1,
+    "log": 3,
+    "lottery": 13,
+    "master": 1,
+    "mission": 8,
+    "notification": 2,
+    "push": 2,
+    "pvp-board": 4,
+    "quest": 17,
+    "quest-board": 12,
+    "reduce": 2,
+    "reward": 3,
+    "system": 1,
+    "targeting": 3,
+    "tutorial": 7,
+    "user": 25,
+    "user-announcement": 3,
+    "webview": 1
+  },
+  "uiSceneAssets": [
+    "assets/ui/ability_board/ability_board_evolution_s.csb",
+    "assets/ui/ability_board/ability_board_node_s.csb",
+    "assets/ui/ability_board/ability_board_release_diamond_s.csb",
+    "assets/ui/ability_board/ability_board_release_s.csb",
+    "assets/ui/ability_board/ability_board_s.csb",
+    "assets/ui/ability_board/ability_board_select_status_s.csb",
+    "assets/ui/ability_board/ability_board_status_s.csb",
+    "assets/ui/adventure_story/adventure_story.csb",
+    "assets/ui/adventure_story/adventure_story_choice.csb",
+    "assets/ui/adventure_story/adventure_story_log.csb",
+    "assets/ui/adventure_story/adventure_story_summary.csb",
+    "assets/ui/adventure_story/adventure_story_tutorial.csb",
+    "assets/ui/appli_evaluation/appli_evaluation.csb",
+    "assets/ui/blacksmith/blacksmith_change_equipment.csb",
+    "assets/ui/blacksmith/blacksmith_evolution_confirm_s.csb",
+    "assets/ui/blacksmith/blacksmith_evolution_material_s.csb",
+    "assets/ui/blacksmith/blacksmith_evolution_s.csb",
+    "assets/ui/blacksmith/blacksmith_exchange_confirm_s.csb",
+    "assets/ui/blacksmith/blacksmith_exchange_material_s.csb",
+    "assets/ui/blacksmith/blacksmith_exchange_s.csb",
+    "assets/ui/blacksmith/blacksmith_popup_evolution_confirm_s.csb",
+    "assets/ui/blacksmith/blacksmith_popup_not_gold_confirm_s.csb",
+    "assets/ui/blacksmith/blacksmith_popup_sell_confirm_s.csb",
+    "assets/ui/blacksmith/blacksmith_result_evolution_s.csb",
+    "assets/ui/blacksmith/blacksmith_result_exchange_s.csb",
+    "assets/ui/blacksmith/blacksmith_result_success_s.csb",
+    "assets/ui/blacksmith/blacksmith_s.csb",
+    "assets/ui/blacksmith/blacksmith_sell_s.csb",
+    "assets/ui/blacksmith/blacksmith_strengthening_confirm_s.csb",
+    "assets/ui/blacksmith/blacksmith_strengthening_s.csb",
+    "assets/ui/common/common_accesskey_confirm.csb",
+    "assets/ui/common/common_accesskey_confirm_raid.csb",
+    "assets/ui/common/common_badge_widget_s.csb",
+    "assets/ui/common/common_banner_s.csb",
+    "assets/ui/common/common_boost_button_layer.csb",
+    "assets/ui/common/common_character_status_widget.csb",
+    "assets/ui/common/common_character_widget_s.csb",
+    "assets/ui/common/common_chat_select_form_s.csb",
+    "assets/ui/common/common_chat_window_large_s.csb",
+    "assets/ui/common/common_condition_widget.csb",
+    "assets/ui/common/common_cost_over.csb",
+    "assets/ui/common/common_diamond_confirm_s.csb",
+    "assets/ui/common/common_dungeon_bonus_time.csb",
+    "assets/ui/common/common_dungeon_data_s.csb",
+    "assets/ui/common/common_equipment_detail_widget_s.csb",
+    "assets/ui/common/common_equipment_widget_s.csb",
+    "assets/ui/common/common_evolution_message_s.csb",
+    "assets/ui/common/common_evolution_result_s.csb",
+    "assets/ui/common/common_expand_confirm.csb",
+    "assets/ui/common/common_footer_menu_s.csb",
+    "assets/ui/common/common_gem_widget.csb",
+    "assets/ui/common/common_guild_event_attention_message_s.csb",
+    "assets/ui/common/common_guild_secession_popup.csb",
+    "assets/ui/common/common_guild_subscription_popup.csb",
+    "assets/ui/common/common_home_user_status_s.csb",
+    "assets/ui/common/common_icon_widget_s.csb",
+    "assets/ui/common/common_item_confirm_s.csb",
+    "assets/ui/common/common_item_release_s.csb",
+    "assets/ui/common/common_item_round_widget.csb",
+    "assets/ui/common/common_language_setting_s.csb",
+    "assets/ui/common/common_list_condition.csb",
+    "assets/ui/common/common_list_dungeon_mission.csb",
+    "assets/ui/common/common_list_dungeon_score_bonus.csb",
+    "assets/ui/common/common_list_dungeon_score_reward.csb",
+    "assets/ui/common/common_list_ep_market.csb",
+    "assets/ui/common/common_list_middle_s.csb",
+    "assets/ui/common/common_list_mission_s.csb",
+    "assets/ui/common/common_list_pvp_reward.csb",
+    "assets/ui/common/common_list_ranking_guild_s.csb",
+    "assets/ui/common/common_list_ranking_reward.csb",
+    "assets/ui/common/common_list_ranking_reward_guild.csb",
+    "assets/ui/common/common_list_ranking_s.csb",
+    "assets/ui/common/common_list_sell_s.csb",
+    "assets/ui/common/common_list_small_s.csb",
+    "assets/ui/common/common_list_town_history.csb",
+    "assets/ui/common/common_list_weapon.csb",
+    "assets/ui/common/common_login_bonus_list_item_s.csb",
+    "assets/ui/common/common_lottery_character_information.csb",
+    "assets/ui/common/common_maintenance_s.csb",
+    "assets/ui/common/common_menu_other_s.csb",
+    "assets/ui/common/common_menu_widget.csb",
+    "assets/ui/common/common_notification_s.csb",
+    "assets/ui/common/common_pager_s.csb",
+    "assets/ui/common/common_participation_widget.csb",
+    "assets/ui/common/common_party_character_status_s.csb",
+    "assets/ui/common/common_party_widget.csb",
+    "assets/ui/common/common_passive_checkbox_widget.csb",
+    "assets/ui/common/common_passive_list_combination_widget_s.csb",
+    "assets/ui/common/common_passive_list_crossing_widget_s.csb",
+    "assets/ui/common/common_passive_list_s.csb",
+    "assets/ui/common/common_passive_list_widget_s.csb",
+    "assets/ui/common/common_picker_s.csb",
+    "assets/ui/common/common_popup_character_info.csb",
+    "assets/ui/common/common_popup_condition.csb",
+    "assets/ui/common/common_popup_departure_confirm_s.csb",
+    "assets/ui/common/common_popup_ep_market.csb",
+    "assets/ui/common/common_popup_exchange_confirm.csb",
+    "assets/ui/common/common_popup_lock.csb",
+    "assets/ui/common/common_popup_message_s.csb",
+    "assets/ui/common/common_popup_middle_s.csb",
+    "assets/ui/common/common_popup_reward_s.csb",
+    "assets/ui/common/common_popup_s.csb",
+    "assets/ui/common/common_popup_small_s.csb",
+    "assets/ui/common/common_popup_sort_s.csb",
+    "assets/ui/common/common_popup_webview.csb",
+    "assets/ui/common/common_pvp_rank_reward_s.csb",
+    "assets/ui/common/common_quest_description_widget.csb",
+    "assets/ui/common/common_quest_party.csb",
+    "assets/ui/common/common_quest_pvp_window_widget.csb",
+    "assets/ui/common/common_rank_gauge_widget.csb",
+    "assets/ui/common/common_ranking_guild_s.csb",
+    "assets/ui/common/common_ranking_result.csb",
+    "assets/ui/common/common_ranking_result_guild.csb",
+    "assets/ui/common/common_ranking_s.csb",
+    "assets/ui/common/common_ranking_slider.csb",
+    "assets/ui/common/common_rarity_widget_s.csb",
+    "assets/ui/common/common_select_box.csb",
+    "assets/ui/common/common_setting2_s.csb",
+    "assets/ui/common/common_setting_s.csb",
+    "assets/ui/common/common_simple_message_s.csb",
+    "assets/ui/common/common_skip_widget_s.csb",
+    "assets/ui/common/common_special_login_bonus.csb",
+    "assets/ui/common/common_special_login_bonus_widget.csb",
+    "assets/ui/common/common_status_profile_s.csb",
+    "assets/ui/common/common_status_user_information_edit_new_s.csb",
+    "assets/ui/common/common_town_history_s.csb",
+    "assets/ui/common/common_use_item_widget_medium_s.csb",
+    "assets/ui/common/common_use_item_widget_small_s.csb",
+    "assets/ui/confirm_popup/confirm_popup.csb",
+    "assets/ui/daily_mission/daily_mission_s.csb",
+    "assets/ui/daily_mission/mission_list_title.csb",
+    "assets/ui/diamond_shop/diamond_shop_age_confirm_s.csb",
+    "assets/ui/diamond_shop/diamond_shop_birthday_input_s.csb",
+    "assets/ui/diamond_shop/diamond_shop_confirm_s.csb",
+    "assets/ui/diamond_shop/diamond_shop_history_detail_s.csb",
+    "assets/ui/diamond_shop/diamond_shop_item_pack.csb",
+    "assets/ui/diamond_shop/diamond_shop_list_s.csb",
+    "assets/ui/diamond_shop/diamond_shop_use_history_s.csb",
+    "assets/ui/download/download_bar_s.csb",
+    "assets/ui/download/download_s.csb",
+    "assets/ui/dungeon/dungeon_continue.csb",
+    "assets/ui/dungeon/dungeon_detail_popup.csb",
+    "assets/ui/dungeon/dungeon_floor_reward_widget.csb",
+    "assets/ui/dungeon/dungeon_floor_widget.csb",
+    "assets/ui/dungeon/dungeon_guild_member_status_widget.csb",
+    "assets/ui/dungeon/dungeon_mission_widget.csb",
+    "assets/ui/dungeon/dungeon_quest_info_popup.csb",
+    "assets/ui/dungeon/dungeon_quest_info_widget.csb",
+    "assets/ui/dungeon/dungeon_reset_popup.csb",
+    "assets/ui/dungeon/dungeon_result.csb",
+    "assets/ui/dungeon/dungeon_status_icon.csb",
+    "assets/ui/dungeon/dungeon_status_map.csb",
+    "assets/ui/dungeon/dungeon_status_widget.csb",
+    "assets/ui/dungeon/dungeon_used_character_popup.csb",
+    "assets/ui/equip/equip_category_widget_s.csb",
+    "assets/ui/equip/equip_list_s.csb",
+    "assets/ui/equip/equip_select_s.csb",
+    "assets/ui/exchange_shop/exchange_plate.csb",
+    "assets/ui/exchange_shop/exchange_shop.csb",
+    "assets/ui/exchange_shop_1/exchange_plate.csb",
+    "assets/ui/exchange_shop_1/exchange_shop.csb",
+    "assets/ui/friend/friend_filter.csb",
+    "assets/ui/friend/friend_follow.csb",
+    "assets/ui/friend/friend_follower.csb",
+    "assets/ui/friend/friend_friend_search.csb",
+    "assets/ui/friend/friend_tab.csb",
+    "assets/ui/game/Scene.csb",
+    "assets/ui/game/game_arrival_skill_icon.csb",
+    "assets/ui/game/game_battle_cutin.csb",
+    "assets/ui/game/game_battle_cutin_ggo.csb",
+    "assets/ui/game/game_boost_confirm_popup.csb",
+    "assets/ui/game/game_boss_description.csb",
+    "assets/ui/game/game_boss_description_sore.csb",
+    "assets/ui/game/game_boss_warning.csb",
+    "assets/ui/game/game_character_select_widget.csb",
+    "assets/ui/game/game_character_status_s.csb",
+    "assets/ui/game/game_character_status_s_ggo.csb",
+    "assets/ui/game/game_chat_select_form_s.csb",
+    "assets/ui/game/game_combo_damage_number_s.csb",
+    "assets/ui/game/game_combo_number_s.csb",
+    "assets/ui/game/game_combo_number_s_ggo.csb",
+    "assets/ui/game/game_continue_popup_s.csb",
+    "assets/ui/game/game_enemy_hp.csb",
+    "assets/ui/game/game_enemy_hp_ggo.csb",
+    "assets/ui/game/game_enemy_quantity_left.csb",
+    "assets/ui/game/game_enemy_quantity_right.csb",
+    "assets/ui/game/game_event_floor.csb",
+    "assets/ui/game/game_event_score.csb",
+    "assets/ui/game/game_guard_gauge.csb",
+    "assets/ui/game/game_guard_gauge_ggo.csb",
+    "assets/ui/game/game_menu_s.csb",
+    "assets/ui/game/game_menu_s_ggo.csb",
+    "assets/ui/game/game_menuwindow_s.csb",
+    "assets/ui/game/game_popup_announce_multiline.csb",
+    "assets/ui/game/game_popup_announce_s.csb",
+    "assets/ui/game/game_popup_continue_s.csb",
+    "assets/ui/game/game_practice_area.csb",
+    "assets/ui/game/game_pvp_score_widget.csb",
+    "assets/ui/game/game_skill_L_s.csb",
+    "assets/ui/game/game_skill_L_s_ggo.csb",
+    "assets/ui/game/game_skill_R_s.csb",
+    "assets/ui/game/game_skill_R_s_ggo.csb",
+    "assets/ui/game/game_test_play.csb",
+    "assets/ui/gift_box/gift_box_popup_s.csb",
+    "assets/ui/gift_box/gift_box_s.csb",
+    "assets/ui/gift_box/gift_box_sell_item_s.csb",
+    "assets/ui/guild/guild_announcement.csb",
+    "assets/ui/guild/guild_announcement_edit.csb",
+    "assets/ui/guild/guild_announcement_widget.csb",
+    "assets/ui/guild/guild_bingo_panel.csb",
+    "assets/ui/guild/guild_data.csb",
+    "assets/ui/guild/guild_data_outside.csb",
+    "assets/ui/guild/guild_data_widget.csb",
+    "assets/ui/guild/guild_donation.csb",
+    "assets/ui/guild/guild_edit.csb",
+    "assets/ui/guild/guild_effect.csb",
+    "assets/ui/guild/guild_establish.csb",
+    "assets/ui/guild/guild_home_s.csb",
+    "assets/ui/guild/guild_home_status.csb",
+    "assets/ui/guild/guild_investment_shop.csb",
+    "assets/ui/guild/guild_investment_shop_plate.csb",
+    "assets/ui/guild/guild_landing.csb",
+    "assets/ui/guild/guild_list_background.csb",
+    "assets/ui/guild/guild_list_contribution.csb",
+    "assets/ui/guild/guild_list_home_bg.csb",
+    "assets/ui/guild/guild_list_home_object.csb",
+    "assets/ui/guild/guild_list_member.csb",
+    "assets/ui/guild/guild_list_member_data.csb",
+    "assets/ui/guild/guild_list_mission.csb",
+    "assets/ui/guild/guild_list_ranking.csb",
+    "assets/ui/guild/guild_list_search.csb",
+    "assets/ui/guild/guild_mark_widget.csb",
+    "assets/ui/guild/guild_member.csb",
+    "assets/ui/guild/guild_menu_main_button.csb",
+    "assets/ui/guild/guild_menu_sub_button.csb",
+    "assets/ui/guild/guild_mission.csb",
+    "assets/ui/guild/guild_mission_detail_popup.csb",
+    "assets/ui/guild/guild_popup_attention_home.csb",
+    "assets/ui/guild/guild_popup_background_confirm.csb",
+    "assets/ui/guild/guild_popup_background_data.csb",
+    "assets/ui/guild/guild_popup_background_upgrade.csb",
+    "assets/ui/guild/guild_popup_contribution.csb",
+    "assets/ui/guild/guild_popup_investment_shop.csb",
+    "assets/ui/guild/guild_popup_recored.csb",
+    "assets/ui/guild/guild_popup_select_mark.csb",
+    "assets/ui/guild/guild_popup_shop_purchase.csb",
+    "assets/ui/guild/guild_ranking.csb",
+    "assets/ui/guild/guild_recored_widget.csb",
+    "assets/ui/guild/guild_search.csb",
+    "assets/ui/guild/guild_select_box.csb",
+    "assets/ui/guild/guild_shop.csb",
+    "assets/ui/guild/guild_shop_item_detail.csb",
+    "assets/ui/guild/guild_type_widget.csb",
+    "assets/ui/how_to_play/how_to_play_detail_s.csb",
+    "assets/ui/how_to_play/how_to_play_s.csb",
+    "assets/ui/intruder/intruder_boost_button_layer.csb",
+    "assets/ui/intruder/intruder_event_quest_s.csb",
+    "assets/ui/intruder/intruder_event_story_button.csb",
+    "assets/ui/intruder/intruder_event_top_s.csb",
+    "assets/ui/intruder/intruder_list_result_score.csb",
+    "assets/ui/intruder/intruder_list_storage.csb",
+    "assets/ui/intruder/intruder_lottery_result_storage.csb",
+    "assets/ui/intruder/intruder_map_001_debug.csb",
+    "assets/ui/intruder/intruder_map_4401.csb",
+    "assets/ui/intruder/intruder_map_4402.csb",
+    "assets/ui/intruder/intruder_map_4403.csb",
+    "assets/ui/intruder/intruder_map_4404.csb",
+    "assets/ui/intruder/intruder_map_4405.csb",
+    "assets/ui/intruder/intruder_map_4406.csb",
+    "assets/ui/intruder/intruder_map_4407.csb",
+    "assets/ui/intruder/intruder_popup_middle_s.csb",
+    "assets/ui/intruder/intruder_popup_multi_select_s.csb",
+    "assets/ui/intruder/intruder_popup_receive_list_s.csb",
+    "assets/ui/intruder/intruder_popup_storage.csb",
+    "assets/ui/intruder/intruder_popup_storage_bonus_help.csb",
+    "assets/ui/intruder/intruder_popup_storage_data.csb",
+    "assets/ui/intruder/intruder_popup_unlock.csb",
+    "assets/ui/intruder/intruder_result.csb",
+    "assets/ui/intruder/intruder_result_storage.csb",
+    "assets/ui/intruder/intruder_result_storage_widget_s.csb",
+    "assets/ui/intruder/intruder_storage_data_widget_s.csb",
+    "assets/ui/item_list/item_list_character_select_s.csb",
+    "assets/ui/item_list/item_list_consume_item_confirmation_s.csb",
+    "assets/ui/item_list/item_list_item_widget_s.csb",
+    "assets/ui/item_list/item_list_popup_choice_confirmation_s.csb",
+    "assets/ui/item_list/item_list_popup_confirmation_s.csb",
+    "assets/ui/item_list/item_list_popup_notsell_confirmation_s.csb",
+    "assets/ui/item_list/item_list_popup_sale_confirm_s.csb",
+    "assets/ui/item_list/item_list_s.csb",
+    "assets/ui/item_list/item_list_sort_popup_s.csb",
+    "assets/ui/lottery/character_lottery_result_item_s.csb",
+    "assets/ui/lottery/character_lottery_result_once_s.csb",
+    "assets/ui/lottery/character_lottery_result_s.csb",
+    "assets/ui/lottery/character_lottery_s.csb",
+    "assets/ui/lottery/equipment_lottery_result_once_s.csb",
+    "assets/ui/lottery/equipment_lottery_result_s.csb",
+    "assets/ui/lottery/lottery_popup_crystal_consumption_s.csb",
+    "assets/ui/lottery/lottery_popup_crystal_reward_s.csb",
+    "assets/ui/lottery/lottery_popup_item_reward_s.csb",
+    "assets/ui/lottery/lottery_select_list_s.csb",
+    "assets/ui/name_input/name_input_s.csb",
+    "assets/ui/notification/notification_list_data_line_3.csb",
+    "assets/ui/notification/notification_list_data_line_4.csb",
+    "assets/ui/notification/notification_tab.csb",
+    "assets/ui/party/character_list_s.csb",
+    "assets/ui/party/party_edit_character_s.csb",
+    "assets/ui/party/party_select_character_widget_s.csb",
+    "assets/ui/party/party_select_s.csb",
+    "assets/ui/policy/policy_announce_confirm_s.csb",
+    "assets/ui/policy/policy_confirm_s.csb",
+    "assets/ui/policy/policy_confirm_s_global.csb",
+    "assets/ui/policy/policy_f2p_confirm_s.csb",
+    "assets/ui/policy/policy_f2p_confirm_s_global.csb",
+    "assets/ui/policy/policy_gdpr_confirm.csb",
+    "assets/ui/policy/policy_list_s.csb",
+    "assets/ui/policy/policy_update_confirm_s.csb",
+    "assets/ui/quest/quest_chapter_select.csb",
+    "assets/ui/quest/quest_chapter_select_widget_s.csb",
+    "assets/ui/quest/quest_character_status_widget_s.csb",
+    "assets/ui/quest/quest_dungeon_party_confirmation_s.csb",
+    "assets/ui/quest/quest_event_detail_s.csb",
+    "assets/ui/quest/quest_event_list_select_s.csb",
+    "assets/ui/quest/quest_event_list_widget_s.csb",
+    "assets/ui/quest/quest_event_map_s.csb",
+    "assets/ui/quest/quest_event_story_button.csb",
+    "assets/ui/quest/quest_event_top_s.csb",
+    "assets/ui/quest/quest_list_boss_lv_reward.csb",
+    "assets/ui/quest/quest_list_select_s.csb",
+    "assets/ui/quest/quest_list_victory_reward.csb",
+    "assets/ui/quest/quest_multi_select_s.csb",
+    "assets/ui/quest/quest_party_confirmation_s.csb",
+    "assets/ui/quest/quest_pvp_matching.csb",
+    "assets/ui/quest/quest_pvp_party_widget.csb",
+    "assets/ui/quest/quest_pvp_top.csb",
+    "assets/ui/quest/quest_quest_detail_s.csb",
+    "assets/ui/quest/quest_raid_battle_confirmation.csb",
+    "assets/ui/quest/quest_raid_party_confirmation_s.csb",
+    "assets/ui/quest/quest_select_button_s.csb",
+    "assets/ui/quest/quest_storage_list_button.csb",
+    "assets/ui/quest/quest_supporter_select_s.csb",
+    "assets/ui/quest/quest_supporter_widget.csb",
+    "assets/ui/quest/quest_user_multi_widget.csb",
+    "assets/ui/quest/quest_world_select.csb",
+    "assets/ui/quest_board/quest_board_collaboration_party_list_s.csb",
+    "assets/ui/quest_board/quest_board_invitation_candidate_list_s.csb",
+    "assets/ui/quest_board/quest_board_party_info_s.csb",
+    "assets/ui/quest_board/quest_board_party_number_s.csb",
+    "assets/ui/quest_board/quest_board_raid_party_info_s.csb",
+    "assets/ui/quest_board/quest_board_sort.csb",
+    "assets/ui/quest_board/quest_board_top_s.csb",
+    "assets/ui/quest_board/quest_board_top_s_2.csb",
+    "assets/ui/quest_board/quest_board_top_s_3.csb",
+    "assets/ui/quest_board/quest_board_user_multi_widget_s.csb",
+    "assets/ui/result/result_character_status_s.csb",
+    "assets/ui/result/result_clear_background_1_s.csb",
+    "assets/ui/result/result_clear_background_2_s.csb",
+    "assets/ui/result/result_clear_background_3_s.csb",
+    "assets/ui/result/result_clear_pvp_1.csb",
+    "assets/ui/result/result_clear_pvp_2.csb",
+    "assets/ui/result/result_clear_pvp_3.csb",
+    "assets/ui/result/result_confirm_boost.csb",
+    "assets/ui/result/result_confirm_report.csb",
+    "assets/ui/result/result_enemy_confirmation.csb",
+    "assets/ui/result/result_ep_exchange_s.csb",
+    "assets/ui/result/result_event_point_s.csb",
+    "assets/ui/result/result_event_story_point_s.csb",
+    "assets/ui/result/result_first_clear_bonus_popup.csb",
+    "assets/ui/result/result_first_matching_s.csb",
+    "assets/ui/result/result_follow_s.csb",
+    "assets/ui/result/result_item_details_popup.csb",
+    "assets/ui/result/result_list_player_ranking.csb",
+    "assets/ui/result/result_list_reward.csb",
+    "assets/ui/result/result_party_confirmation.csb",
+    "assets/ui/result/result_player_ranking.csb",
+    "assets/ui/result/result_popup_reward_list.csb",
+    "assets/ui/result/result_story_release.csb",
+    "assets/ui/result/result_user_rank_s.csb",
+    "assets/ui/slot_skill/slot_skill.csb",
+    "assets/ui/slot_skill/slot_skill_icon.csb",
+    "assets/ui/slot_skill/slot_skill_item_select_frame.csb",
+    "assets/ui/slot_skill/slot_skill_item_select_popup.csb",
+    "assets/ui/slot_skill/slot_skill_item_use_confirm_popup.csb",
+    "assets/ui/slot_skill/slot_skill_list.csb",
+    "assets/ui/slot_skill/slot_skill_release_popup.csb",
+    "assets/ui/slot_skill/slot_skill_upgrade.csb",
+    "assets/ui/slot_skill/slot_skill_widget.csb",
+    "assets/ui/story_archive/story_archive_button_select_widget.csb",
+    "assets/ui/story_archive/story_archive_s.csb",
+    "assets/ui/support/apple_login_s.csb",
+    "assets/ui/support/apple_unlink_s.csb",
+    "assets/ui/support/data_inheriting_complete_s.csb",
+    "assets/ui/support/data_inheriting_confirm_s.csb",
+    "assets/ui/support/data_inheriting_detail_s.csb",
+    "assets/ui/support/data_inheriting_input_s.csb",
+    "assets/ui/support/data_inheriting_password_s.csb",
+    "assets/ui/support/data_inheriting_select_apple_s.csb",
+    "assets/ui/support/data_inheriting_select_s.csb",
+    "assets/ui/support/data_repair_s.csb",
+    "assets/ui/support/facebook_login_s.csb",
+    "assets/ui/support/facebook_unlink_s.csb",
+    "assets/ui/support/support_select_s.csb",
+    "assets/ui/tips/tips_middle_s.csb",
+    "assets/ui/tips/tips_small_s.csb",
+    "assets/ui/title/title.csb",
+    "assets/ui/user_title/user_title_item_list_widget.csb",
+    "assets/ui/user_title/user_title_list.csb",
+    "assets/ui/user_title/user_title_widget.csb"
+  ],
+  "uiSceneCountsByDirectory": {
+    "ability_board": 7,
+    "adventure_story": 5,
+    "appli_evaluation": 1,
+    "blacksmith": 17,
+    "common": 98,
+    "confirm_popup": 1,
+    "daily_mission": 2,
+    "diamond_shop": 7,
+    "download": 2,
+    "dungeon": 14,
+    "equip": 3,
+    "exchange_shop": 2,
+    "exchange_shop_1": 2,
+    "friend": 5,
+    "game": 37,
+    "gift_box": 3,
+    "guild": 47,
+    "how_to_play": 2,
+    "intruder": 26,
+    "item_list": 9,
+    "lottery": 10,
+    "name_input": 1,
+    "notification": 3,
+    "party": 4,
+    "policy": 8,
+    "quest": 27,
+    "quest_board": 10,
+    "result": 24,
+    "slot_skill": 9,
+    "story_archive": 2,
+    "support": 13,
+    "tips": 2,
+    "title": 1,
+    "user_title": 3
+  },
+  "downloadManifestRecords": 44385,
+  "limitations": [
+    "All candidates need caller and response-parser tracing before implementation.",
+    "Semantic prefix filtering can omit unknown request families; this is not complete behavioral coverage.",
+    "Client assets do not contain the original server implementation.",
+    "Build510 ARMv7 addresses are incompatible with build555 ARM64 hooks.",
+    "Manifest entries do not establish availability of the corresponding bytes."
+  ],
+  "networkRequests": 0,
+  "deviceWrites": 0,
+  "backendWrites": 0
+}

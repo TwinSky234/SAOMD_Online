@@ -1,6 +1,6 @@
 # Current restoration handoff â€” 19 October 2026
 
-**Latest (23 October): V77 failed the two-client battle test. Host 5595 crashed at d28c74 after actor-map key 1 was replaced with an actor rejected by the original local-player type check. Guest 5555 entered the quest but Give Up crashed at f92868 because UserInfo's selected formation lookup returned null. V77's result-driver repair was not reached by Give Up. Scout recovery remains verified; shared battle entry, completion and Give Up remain broken. See [evidence and remaining work](SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
+**Latest (23 October): V78 is installed on both clients with app data preserved. It adds exact retained-formation repair at the Give Up/Town return initializer and read-only actor caller/type tracing. Local tests pass; runtime Give Up and shared battle remain unverified. V77 failed host battle entry and guest Give Up. V78 also recorded a separate recreated-render-thread crash on 5595 before the deferred co-op test. The user will test after their meeting. See [current evidence](SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
 
 ## Historical V64 checkpoint
 

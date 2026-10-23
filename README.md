@@ -1,6 +1,6 @@
 # SAOMD_Online
 
-**Latest (23 October): V77 is installed on both clients. Scout’s old receipt cleared automatically and the user confirmed the menu ready. V76 passed the earlier quest-level barrier: 5555 rendered the quest, but 5595 crashed on a missing local actor; 5555 later crashed on a missing result formation. V77 tests UI readiness and exact retained-formation recovery. Shared battle entry/completion remain unverified. See [evidence and remaining work](docs/SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
+**Latest (23 October): V78 is installed on both clients with app data preserved. It adds exact retained-formation repair at the Give Up/Town return initializer and read-only actor caller/type tracing. Local tests pass; runtime Give Up and shared battle remain unverified. V77 failed host battle entry and guest Give Up. V78 also recorded a separate recreated-render-thread crash on 5595 before the deferred co-op test. The user will test after their meeting. See [current evidence](docs/SCOUT_RECOVERY_AND_COOP_LOADING_V76.md).**
 
 Personal-use SAO Memory Defrag data recovery and backend work.
 

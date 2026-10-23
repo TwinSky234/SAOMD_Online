@@ -160,3 +160,42 @@ Do not request another identical run or claim V77 stable. Trace actor source/typ
 and restore the exact captured selection at the actual return transition before
 retesting. Full battle synchronization, rewards and original downloads remain
 unimplemented or unverified as listed above.
+
+
+## V78: separate Give Up return recovery and actor source tracing
+
+V78 changes only the boot script in each V77 per-client ARM64 split. The native
+library, compiled bridge, Scout code, preserved base and other eight installed
+APKs are unchanged. Native hashes and opcode guards are checked before packaging.
+The new hook at original initializer f9275c validates both protected current
+selection and raw UserInfo+90, because Give Up reads the latter directly.
+Only invalid selections may recover the exact captured existing owned team;
+a different valid selection, foreign identity, changed team, expired capture or
+wrong quest remains rejected. Capture survives result processing until Town
+initialization. No formation member, inventory, reward or database write occurs.
+
+The existing large actor-registration observer now records original caller,
+incoming/local actor vtable and type-method RVAs, bounded to 48 registrations
+only after a validated Depart capture. It does not mutate the actor map, invoke
+new virtual methods, or prevent the known host failure. This is necessary to
+identify its source rather than add null guards to every downstream consumer.
+
+Two targeted JS tests cover retained ownership/session rejection, completion
+then Town, direct Give Up with valid protected selection but invalid raw ID,
+single-use capture and read-only caller/type diagnostics. Signature v1/v2/v3
+and alignment passed. Per-client installed signed splits:
+
+- 5555: `97de16924df9d21a6d9789c3f4c91f7017c6cd07929dc07b68d07bc8fbdaf1f5`.
+- 5595: `6d5aaffc084760d5191845aa4ef000f68e2d03f4cfbf486c0f81a5eceeb6a2a3`.
+
+Read-only pre/post SHA-256 checks verified the exact old and new ARM64 split
+and all eight inherited APKs on each instance. App data was not cleared.
+5555 PID 9646 reached frame 300; 5595 PID 11485 passed startup but later crashed
+at 14:03:56.108 on recreated GLThread 253, null+8 inside Houdini. Town join had
+returned error 32760 shortly beforehand. This is not a new co-op test result
+and its cause remains unresolved. No native ARM callback trace captured that
+fault. User deferred co-op/Give Up testing until after their meeting. Do not
+report V78 runtime recovery or shared battle as passed.
+
+The broader [original-feature coverage checklist](ORIGINAL_FEATURE_COVERAGE_20261023.md)
+records remaining services and actual downloadable-content gaps.
