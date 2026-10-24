@@ -24,6 +24,7 @@
   [0xd6bfe0,'9d912a94e803693968000036e02b45f9'],
   [0xd6dd50,'e103002ae00316aa508a2a94e8035439'],
   [0xdd4778,'f44fbea9fd7b01a9fd430091ff8301d1'],
+  [0xdd3c48,'f85fbca9f65701a9f44f02a9fd7b03a9'],
   [0xdd38e8,'f44fbea9fd7b01a9fd430091ff8301d1'],
   [0xdd2e40,'f44fbea9fd7b01a9fd430091ff4300d1'],
   [0xb386c8,'f85fbca9f65701a9f44f02a9fd7b03a9'],
@@ -114,6 +115,22 @@
    node=node.readPointer();
   }
   return false;
+ }
+ function projectQuestRecord(quest,progress,knownQuests,identity=null){
+  if(!quest||quest.isNull()||!progress)return false;
+  const qid=quest.readU32(),difficulty=quest.add(4).readU8();
+  if(!knownQuests.has(qid)||![1,2].includes(difficulty))return false;
+  if(identity&&(qid!==identity.questId||(identity.difficulty!==0&&difficulty!==identity.difficulty)))return false;
+  const playable=progress.stages.includes(qid*10+difficulty);
+  const cleared=progress.battleStages.includes(qid*100+difficulty);
+  // A verified clear proves at least one play and one clear. Preserve any
+  // higher original counters; never manufacture bonus-objective records.
+  if(cleared){
+   quest.add(8).writeU32(Math.max(1,quest.add(8).readU32()));
+   quest.add(0xc).writeU32(Math.max(1,quest.add(0xc).readU32()));
+  }
+  quest.add(5).writeU8(playable?1:0);
+  return cleared;
  }
  function verify(base){
   const mismatches=[];
@@ -440,6 +457,24 @@
     }
     projectionState.set(cacheKey,{signature,root:api.add(0x658).readPointer().toString(),size:api.add(0x660).readU32()});
    }
+   // The list getter above and this single-record getter use separate
+   // caches. QuestSelectButton actually renders the record returned here.
+   const recordDiagnostics=new Set();
+   attach(base,0xdd3c48,{
+    onEnter(args){this.identity={questId:args[1].toUInt32(),difficulty:args[2].toUInt32()};},
+    onLeave(result){
+     if(!questChapter.has(this.identity.questId)||result.isNull())return;
+     const progress=snapshot(0,false);if(!progress)return;
+     try{
+      const cleared=projectQuestRecord(result,progress,questChapter,this.identity);
+      if(!cleared)return;
+      const detail={questId:result.readU32(),difficulty:result.add(4).readU8(),
+       playCount:result.add(8).readU32(),clearCount:result.add(0xc).readU32()};
+      const key=JSON.stringify(detail);
+      if(!recordDiagnostics.has(key)){recordDiagnostics.add(key);log('displayed-quest-clear-projected',detail);}
+     }catch(e){log('displayed-quest-projection-failed',{reason:String(e)});}
+    }
+   });
    attach(base,0xdd38e8,{
     onEnter(args){this.world=args[1].toUInt32();},
     onLeave(result){
@@ -451,12 +486,7 @@
       let matched=0;
       for(let off=0;off<bytes;off+=8){
        const quest=begin.add(off).readPointer();if(quest.isNull())throw Error('null quest');
-       const qid=quest.readU32(),difficulty=quest.add(4).readU8();
-       if(!questChapter.has(qid)||![1,2].includes(difficulty))continue;
-       quest.add(5).writeU8(progress.stages.includes(qid*10+difficulty)?1:0);
-       if(progress.battleStages.includes(qid*100+difficulty)){
-        quest.add(0xc).writeU32(Math.max(1,quest.add(0xc).readU32()));matched++;
-       }
+       if(projectQuestRecord(quest,progress,questChapter))matched++;
       }
       // No bonus-objective flags or trophy totals are inferred from a clear.
       if(matched)log('quest-clear-count-projected',{matched,world:this.world});

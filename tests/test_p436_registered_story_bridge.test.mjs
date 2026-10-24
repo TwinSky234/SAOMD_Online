@@ -148,7 +148,7 @@ test('native projection replaces story clears idempotently and retains unrelated
  };
  let appendCalls=0;
  const append=(v,value)=>{appendCalls++;const end=v.add(8).readPointer();end.writeU32(value.readU32());v.add(8).writePointer(end.add(4));};
- const begin=src.indexOf('   function projectNativeClears('),end=src.indexOf('   attach(base,0xdd38e8',begin);
+ const begin=src.indexOf('   function projectNativeClears('),end=src.indexOf('   const recordDiagnostics=',begin);
  const project=vm.runInNewContext(src.slice(begin,end)+';projectNativeClears',{
   Memory:{alloc},projectionState:new Map(),questChapter:chapterMap,MAIN_CHAPTERS:catalogue,nativeChapterVector,nativeAppendClear:append
  });
@@ -183,4 +183,27 @@ test('saved clears never manufacture a different difficulty or bonus objectives'
   assert.throws(()=>parse(envelope({...progress,clearedBattleStageIds:stages})),/saved battle stages/);
  assert.doesNotMatch(src,/add\(0x1a\)\.write/);
  assert.match(src,/if\(!end.equals\(cap\)\)/);
+});
+
+
+test('single displayed quest receives matched saved counters and leaves bonuses and other difficulties unchanged',()=>{
+ const begin=src.indexOf(' function projectQuestRecord('),end=src.indexOf(' function verify(',begin);
+ const project=vm.runInNewContext(src.slice(begin,end)+';projectQuestRecord');
+ const bytes=Buffer.alloc(0x60,0xa5);
+ class P{
+  constructor(off=0){this.off=off;}isNull(){return false;}add(n){return new P(this.off+n);}
+  readU32(){return bytes.readUInt32LE(this.off);}readU8(){return bytes[this.off];}
+  writeU32(n){bytes.writeUInt32LE(n,this.off);}writeU8(n){bytes[this.off]=n;}
+ }
+ const progress={stages:[10010011,10010012,10020011],battleStages:[100100101]},known=new Set([1001001,1002001]);
+ const reset=(qid=1001001,difficulty=1)=>{bytes.fill(0xa5);bytes.writeUInt32LE(qid);bytes[4]=difficulty;bytes[5]=1;bytes.writeUInt32LE(0,8);bytes.writeUInt32LE(0,12);};
+ reset();assert.equal(project(new P(),progress,known,{questId:1001001,difficulty:1}),true);
+ assert.equal(bytes.readUInt32LE(8),1);assert.equal(bytes.readUInt32LE(12),1);
+ assert.equal(bytes[5],1);assert.ok(bytes.subarray(0x10).every(x=>x===0xa5));
+ bytes.writeUInt32LE(8,8);bytes.writeUInt32LE(4,12);project(new P(),progress,known);
+ assert.equal(bytes.readUInt32LE(8),8);assert.equal(bytes.readUInt32LE(12),4);
+ reset(1001001,2);assert.equal(project(new P(),progress,known),false);assert.equal(bytes.readUInt32LE(12),0);
+ reset();const previous=Buffer.from(bytes);assert.equal(project(new P(),progress,known,{questId:1002001,difficulty:1}),false);assert.deepEqual(bytes,previous);
+ reset(4202021,1);const event=Buffer.from(bytes);assert.equal(project(new P(),progress,known),false);assert.deepEqual(bytes,event);
+ assert.match(src,/attach\(base,0xdd3c48/);
 });

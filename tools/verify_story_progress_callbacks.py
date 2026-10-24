@@ -38,6 +38,10 @@ def verify(engine):
  instruction(0x129bc00,'bl','#0xc65644')
  instruction(0x129be10,'cmp','w24, w25')
  instruction(0x129be14,'cset','w1, eq')
+ instruction(0x12a4a38,'bl','#0xdd3c48')
+ instruction(0x12a5994,'ldr','w8, [x27, #8]')
+ instruction(0x12a599c,'ldr','w20, [x27, #0xc]')
+ instruction(0xdd3dcc,'mov','x0, x22')
  source=(ROOT/'client/p436_registered_story_bridge.js').read_text()
  for off,want in re.findall(r"\[(0x[0-9a-f]+),'([0-9a-f]+)'\]",source[:source.index(' const hooks=')]):
   assert read(int(off,16),len(want)//2).hex()==want,off
@@ -59,7 +63,7 @@ def verify(engine):
   'chapter_enabled_byte':5,'offline_override_boundary':'0xdb34a8',
   'original_clear_map_helper':'0xb386c8','original_clear_vector_append':'0xb2c308',
   'pinned_story_quests':sum(map(len,catalogue.values())),'pinned_story_chapters':len(catalogue),
-  'verified_appearance_identity_rows':498,'quest_play_count_offset':'0x8','quest_clear_count_offset':'0xc','chapter_complete_compares':'cleared bonus objectives against total bonus objectives','all_hook_entry_fingerprints_verified':True,'device_writes':0,'database_writes':0,
+  'verified_appearance_identity_rows':498,'displayed_quest_getter':'0xdd3c48','quest_row_getter_call':'0x12a4a38','quest_play_count_offset':'0x8','quest_clear_count_offset':'0xc','chapter_complete_compares':'cleared bonus objectives against total bonus objectives','all_hook_entry_fingerprints_verified':True,'device_writes':0,'database_writes':0,
   'limits':['ABI and catalogue agreement do not prove live persistence or UI completion.','Trophy counts and rewards require separately verified result/bonus fields.']}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--engine',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();v=verify(a.engine);a.output.write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))
