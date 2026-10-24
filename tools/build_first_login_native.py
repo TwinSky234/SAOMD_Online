@@ -38,6 +38,15 @@ def restore_original_tutorial_scout(boot):
         "          diag('scout-original-tutorial-type4-forwarded');\n"
         "          originalTutorialList(api, requestType);\n          return;\n        }")
     patched = module.replace(anchor, replacement)
+    draw_anchor = '      replace(0xded2d8, new NativeCallback((api, masterLotteryId, countType, route, step, other, numbers) => {'
+    if patched.count(draw_anchor) != 1:
+        raise ValueError('original Scout draw callback anchor differs')
+    draw_replacement = ("      const originalTutorialDraw = new NativeFunction(base.add(0xded2d8), 'void', ['pointer', 'int', 'int', 'int', 'int', 'int', 'pointer']);\n"
+        + draw_anchor + "\n        if (route === 4) {\n"
+        "          diag('scout-original-tutorial-draw-forwarded');\n"
+        "          originalTutorialDraw(api, masterLotteryId, countType, route, step, other, numbers);\n"
+        "          return;\n        }")
+    patched = patched.replace(draw_anchor, draw_replacement)
     return (source[:match.start()] + json.dumps(patched, ensure_ascii=False)
             + source[match.end():]).encode('utf-8')
 

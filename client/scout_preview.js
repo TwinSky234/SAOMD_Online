@@ -16,7 +16,7 @@ globalThis.SAOMDScoutPreview = (() => {
     const resultPreview = live || (globalThis.SAOMDScoutResultPreview ? SAOMDScoutResultPreview.create(base) : null);
     const banner = {
       info: {id: 555001, type: 2, name: live ? 'Dream Stage Collaboration' : 'Personal Scout preview',
-        description: live ? 'SAOMD × IDOLM@STER Dream Stage Collaboration. Permanent Personal Scout.' : 'Connection preview only. Draws are not enabled yet.',
+        description: live ? 'SAOMD Ã— IDOLM@STER Dream Stage Collaboration. Permanent Personal Scout.' : 'Connection preview only. Draws are not enabled yet.',
         button_image_path: '', opened_at: 0, closed_at: 2147483647,
         step: 0, step_type: [], label_image: []},
       item: [], price_list: [
@@ -165,7 +165,13 @@ globalThis.SAOMDScoutPreview = (() => {
         }
       }, 'void', ['pointer', 'int']));
       // Backend draws require explicit live mode; preview uses its local fixture.
+      const originalTutorialDraw = new NativeFunction(base.add(0xded2d8), 'void', ['pointer', 'int', 'int', 'int', 'int', 'int', 'pointer']);
       replace(0xded2d8, new NativeCallback((api, masterLotteryId, countType, route, step, other, numbers) => {
+        if (route === 4) {
+          diag('scout-original-tutorial-draw-forwarded');
+          originalTutorialDraw(api, masterLotteryId, countType, route, step, other, numbers);
+          return;
+        }
         let numbersCount = null;
         try {
           if (!numbers.isNull()) {

@@ -36,7 +36,7 @@ class LabReleaseTests(unittest.TestCase):
         self.assertEqual(seen,set(expected))
 
     def test_embedded_scout_patch_preserves_other_modules(self):
-        module = "prefix\n      replace(0xdecce0, new NativeCallback((api, requestType) => {\nscout-list-hook-enter\nsuffix"
+        module = "prefix\n      replace(0xdecce0, new NativeCallback((api, requestType) => {\nscout-list-hook-enter\n      replace(0xded2d8, new NativeCallback((api, masterLotteryId, countType, route, step, other, numbers) => {\nsuffix"
         boot = ('before('+json.dumps('unrelated')+','+json.dumps(module)+');after').encode()
         changed = restore_original_tutorial_scout(boot).decode()
         self.assertTrue(changed.startswith('before('+json.dumps('unrelated')+','))
@@ -45,7 +45,9 @@ class LabReleaseTests(unittest.TestCase):
         self.assertEqual(patched.count('requestType === 4'),1)
         self.assertIn('originalTutorialList(api, requestType);',patched)
         self.assertTrue(patched.startswith('prefix\n'))
-        self.assertTrue(patched.endswith('scout-list-hook-enter\nsuffix'))
+        self.assertTrue(patched.endswith('suffix'))
+        self.assertEqual(patched.count('route === 4'),1)
+        self.assertIn('originalTutorialDraw(api, masterLotteryId, countType, route, step, other, numbers);',patched)
         with self.assertRaises(ValueError):restore_original_tutorial_scout(b'"no Scout module"')
         with self.assertRaises(ValueError):restore_original_tutorial_scout(('['+json.dumps(module)+','+json.dumps(module)+']').encode())
 

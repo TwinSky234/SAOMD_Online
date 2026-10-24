@@ -10,6 +10,14 @@
 - A reproducible tutorial transition crash at engine RVA `0xe386ec` was traced to the original `fetchUserParties` callback reading a null secondary vector. The dummy driver supplies a primary party vector and a null secondary vector. V115 normalizes only that absent secondary vector to a valid empty vector for the eligible fresh profile. It does not replace the primary list, select formation 1, copy party members, or rewrite account state. V115 continued through the story to the tutorial Scout screen.
 - MuMu's original HTTPS downloader requested the hosted normal `version.manifest` and selected hashed project manifest. All seven lab metadata routes were verified against their exact local response bodies. A complete native resource-byte download with percentage/progress UI is **not yet verified**.
 
+## V117 follow-up: blank tutorial Scout confirmed
+
+The user completed the V116 tutorial navigation. The live MuMu capture shows a black content area with Back/Menu, and logs record `scout-original-tutorial-type4-forwarded` twice (13:21:16 and 13:21:33 on 24 October). No replacement list delivery followed those calls in the captured log. Together with the verified immediate-return dummy slot, this identifies an absent response path; routing to the original function alone is insufficient. This is not evidence of a database capacity error, a charged draw, or missing all banner artwork.
+
+`tools/audit_tutorial_scout.py` now hash-checks both route-4 caller instructions, the empty list/draw driver slots, and exact original tutorial artwork against the APK's manifest. [Saved static audit](../analysis/saomd240/tutorial-scout-blank-v117.json). Original `image_lottery_tutorial_4005_s.png` exists and decodes successfully; its banner says Beginners Support Campaign / five-star character guaranteed. The image does **not** specify the complete server banner object, starter pool, weights, character delivery or tutorial completion receipt.
+
+V117 also forwards draw route 4 to its original function before the regular paid-draw handler. This is staged and tested (two route fixtures; ordinary request types/routes continue), but **not installed**, because it would restart the tutorial without supplying the missing list/draw response. MuMu remains on V116 at the blank tutorial Scout screen. No charge, draw, grant, database write, account reset or formation change was made. A compatible tutorial list and free-draw response is still required; no unverified original reward rule has been invented.
+
 ## Tutorial Scout type 4
 
 The native tutorial layer at `0xc44200` explicitly calls `GameApi::fetchLotteryActiveList` (`0xdecce0`) with request type **4**. The regular Scout adapter previously ignored that argument and injected the ordinary authenticated paid-banner list into the tutorial.
