@@ -21,7 +21,7 @@ int main() {
     std::array<unsigned char,128> capture{}; capture[127]=42;
     Reply callback=[&,capture](saomd::GiftVector *items,std::int32_t total,bool ok,const std::string &message,std::int32_t response) {
       require(!called && capture[127]==42); called=true;
-      require(ok && total==103 && message.empty() && response==0);
+      require(ok && total==103 && message.empty() && response==200);
       require(items && items->size()==2);
       auto a=(*items)[0]; auto b=(*items)[1];
       require(a->id==41 && a->type==3 && a->reason_id==201 && a->amount==5 && a->expires==-1);
@@ -40,7 +40,7 @@ int main() {
   require(duplicate); delivery->fail();
   unsigned failures=0;
   Reply callback=[&](saomd::GiftVector *items,std::int32_t total,bool ok,const std::string &message,std::int32_t response) {
-    require(!items && !total && !ok && message.empty() && response==0); ++failures;
+    require(!items && !total && !ok && message.empty() && response==-1); ++failures;
   };
   saomd::GiftDelivery invalid(&callback,vtable(callback));
   bool rejected=false;

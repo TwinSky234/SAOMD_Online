@@ -39,7 +39,7 @@ public:
     if (consumed_) return;
     consumed_ = true;
     const std::string message;
-    callback_.invoke<GiftVector *,std::int32_t,bool,const std::string &,std::int32_t>(nullptr,0,false,message,0);
+    callback_.invoke<GiftVector *,std::int32_t,bool,const std::string &,std::int32_t>(nullptr,0,false,message,-1);
   }
   void deliver(const std::vector<GiftRow> &rows, std::int32_t total) {
     if (consumed_) throw std::runtime_error("Gift callback already consumed");
@@ -59,7 +59,7 @@ public:
     }
     const std::string message;
     consumed_=true;
-    callback_.invoke<GiftVector *,std::int32_t,bool,const std::string &,std::int32_t>(&pointers,total,true,message,0);
+    callback_.invoke<GiftVector *,std::int32_t,bool,const std::string &,std::int32_t>(&pointers,total,true,message,200);
     // The original non-count-only GameApi callback copies pointers into its
     // owned vector. Its clear function destroys the string and each64B record.
     for (auto &gift : ownership) gift.release();

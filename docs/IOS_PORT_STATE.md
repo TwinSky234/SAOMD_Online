@@ -1,5 +1,59 @@
 # iOS hook build state — 25 October 2026 (SGT)
 
+## Current batch-port status
+
+The owner installed Probe2 and supplied the successful physical-phone report
+retained in `ios-probe2-user-validation.json`: startup_attach=0, town_attach=0,
+startup_calls=1 and town_calls=1. The installed app still reports
+backend_connected=false. Both signed observation hooks are confirmed on the
+phone; online gameplay is not enabled or verified by that result.
+
+The owner requested a substantial Android-feature port before another large IPA
+installation. No further IPA has been packaged or requested for this batch.
+Internal native build releases are libraries/test evidence, not phone updates.
+
+Implemented but not activated in the game's driver dispatch:
+
+- Keychain account transport, explicit-only registration, fixed HTTPS origin,
+  response ownership checks, bounded HTTP and main-thread completions.
+- Persistent claim journals for Mission/Gift, free Shop and tutorial Scout.
+  Retries retain request identity; a separate wallet read avoids stale totals.
+  Journals contain no bearer credentials and require native acknowledgement.
+- Main-story clear transport matching the existing registered backend contract,
+  including `story_` receipt keys and restart recovery after a lost response.
+  Replies must contain the saved quest and consistent Mission unlock flag;
+  this transport does not create trophy witnesses or grant rewards itself.
+- Exact claim request schemas reject extra fields, unsupported products, invalid
+  numeric types, duplicate IDs and unsupported mission operations.
+- Original Mission-list callback adapter, pinned72B Mission records, original
+  master setter and asynchronous callable ownership.
+- Original Gift-list callback adapter, pinned64B UserReward records and transfer
+  into the original GameApi owned vector. Count-only callbacks are declined for
+  now rather than accidentally leaking/retaining their records.
+- Read-only mapping of199 driver slots (183 unambiguous names) and589 named
+  callback tables. `ios/native/bindings609.json` remains disabled: static mapping
+  is not runtime validation of every feature.
+
+Native build run40135539467 passed quest/claim contract and lost-reply/restart
+checks. Run40135736706 passed the first Gift adapter host checks and ARM64
+compilation; the subsequent response-code correction needs its own build run.
+Native callback/container and Mission/Gift ownership tests run with ASan/UBSan.
+`tools/verify_ios_gift_callback.py` also executes the pinned original ARM64
+GameApi callback, vector copy and cleanup: normal success transfers records and
+frees old records/strings, failure retains the old list, and count-only success
+updates count without consuming the list. Allocation/free/memcpy and event
+construction/dispatch are modeled. `ios-gift-native-regression.json` is CPU
+fixture evidence, not a phone/network test.
+
+Still outstanding before a full-feature phone candidate: account startup and
+native609 compatibility gating, owned profile/inventory/formation synchronization,
+Scout delivery, Mission/Gift claim application and Receive popup, quest trophy
+witnesses and reward delivery, original startup/download/tutorial flow, Shop and
+Notice UI, and Town/co-op networking/quest lifecycle. Shared backend reads or
+static callback mappings do not make these gameplay integrations complete.
+Unverified historical key-payer/drop-roll rules remain unresolved on Android too;
+the iOS port must not claim invented rules are original behavior.
+
 ## Probe2 correction: Windows/iOS graft ABI mismatch
 
 The owner installed probe1 through iloader and reports the game opens/plays.
@@ -39,13 +93,12 @@ Final IPA SHA256:
 File `SAOMD-iOS-hook-probe-2-unsigned.ipa`, 2,787,673,157 bytes, is retained in
 the owner's Downloads with its JSON manifest. All ZIP entry checksums passed;
 45,983 original entries retain their CRC/size and the Downloads copy hash matches.
-Install as an update to SAOMD Hook Test using the same iloader signing identity,
-enter Town, then inspect the new candidate2 JSON. Attach results0 and actual
-callback counts remain expected outcomes to verify on the phone, not claims.
+The owner installed this update and supplied attach results0 and positive
+startup/Town call counts, retained in the physical-phone report above.
 
 Both diagnostic candidates are based on the owner's unchanged `SAO MD v8.ipa`.
 Probe1 was installed and played on the physical phone, but its hook attachments
-failed as described above. Probe2 still needs phone validation. Neither is the
+failed as described above. Probe2 hooks are now phone-validated. Neither is the
 full online restoration. Target: stock iPhone 17 Pro Max, reported iOS27,
 iloader on Windows.
 
@@ -82,9 +135,8 @@ requests and does not write original game save objects.
 Look in Files → On My iPhone → SAOMD Hook Test for
 `SAOMD-iOS-Diagnostics.json`. Attach result0 means GUM_ATTACH_OK. A positive
 startup/town call count is also needed to demonstrate actual callback execution.
-Probe1 installation/launch are user-confirmed. Successful attachment and observed
-callbacks still require probe2 phone validation. No CPU fixture or simulator
-result is presented as physical-device verification.
+Probe1 installation/launch and Probe2 hook execution are user-confirmed.
+No CPU fixture or simulator result is presented as physical-device verification.
 
 ## Remaining online work
 
