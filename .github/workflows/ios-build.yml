@@ -1,0 +1,51 @@
+name: SAOMD iOS hook toolchain
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths: ['ios/**', '.github/workflows/ios-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-grafter:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Download and verify official Windows Gum devkit
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force vendor/gum, artifacts/windows-grafter | Out-Null
+          Invoke-WebRequest https://github.com/frida/frida/releases/download/17.24.3/frida-gum-devkit-17.24.3-windows-x86_64.tar.xz -OutFile vendor/gum/devkit.tar.xz
+          if ((Get-FileHash vendor/gum/devkit.tar.xz -Algorithm SHA256).Hash.ToLowerInvariant() -ne '772e192de02b25713ce98649813e5512f7ccb8f388a700bd904976923d2aa6c8') { throw 'Devkit hash mismatch' }
+          tar -xf vendor/gum/devkit.tar.xz -C vendor/gum
+      - name: Compile Windows native Mach-O preparation tool
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'MSVC toolchain unavailable' }
+          $vc = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
+          $compile = 'cl /nologo /MT /O2 /std:c11 /DGUM_STATIC /Ivendor/gum ios/graft_windows.c vendor/gum/frida-gum.lib /Fe:artifacts/windows-grafter/saomd-graft.exe /link /LIBPATH:vendor/gum /OPT:REF /INCREMENTAL:NO'
+          cmd /c "`"$vc`" && $compile"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows grafter compilation failed' }
+          & artifacts/windows-grafter/saomd-graft.exe --help
+          if ($LASTEXITCODE -ne 0) { throw 'Grafter launch failed' }
+          $hash = (Get-FileHash artifacts/windows-grafter/saomd-graft.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          @{sha256=$hash; frida_version='17.24.3'; game_binary_tested=$false} | ConvertTo-Json | Set-Content artifacts/windows-grafter/build-manifest.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: SAOMD-Windows-grafter
+          path: artifacts/windows-grafter/
+          retention-days: 7
+  iphone-bridge:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Compile ARM64 device bridge without Apple credentials
+        run: bash ios/build-bridge.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: SAOMD-iOS-native-bridge
+          path: artifacts/ios-bridge/
+          retention-days: 7
