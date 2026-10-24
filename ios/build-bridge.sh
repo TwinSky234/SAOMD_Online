@@ -22,13 +22,18 @@ artifacts/ios-bridge/native-callback-tests | tee artifacts/ios-bridge/native-cal
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/MissionDeliveryTests.cpp \
   -o artifacts/ios-bridge/mission-delivery-tests
 artifacts/ios-bridge/mission-delivery-tests | tee artifacts/ios-bridge/mission-delivery-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/GiftDeliveryTests.cpp \
+  -o artifacts/ios-bridge/gift-delivery-tests
+artifacts/ios-bridge/gift-delivery-tests | tee artifacts/ios-bridge/gift-delivery-tests.txt
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -O2 \
   -c ios/native/NativeCallback.cpp -o vendor/ios-gum/native-callback.o
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
   -c ios/native/MissionService.mm -o vendor/ios-gum/mission-service.o
+xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
+  -c ios/native/GiftService.mm -o vendor/ios-gum/gift-service.o
 xcrun clang -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 \
   -dynamiclib -fobjc-arc -fblocks -O2 -DGUM_STATIC \
-  -Ivendor/ios-gum ios/bridge.m ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m vendor/ios-gum/native-callback.o vendor/ios-gum/mission-service.o vendor/ios-gum/libfrida-gum.a \
+  -Ivendor/ios-gum ios/bridge.m ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m vendor/ios-gum/native-callback.o vendor/ios-gum/mission-service.o vendor/ios-gum/gift-service.o vendor/ios-gum/libfrida-gum.a \
   -framework Foundation -framework Security -lc++ -lresolv -ldl -lm -liconv -lpthread \
   -Wl,-install_name,@executable_path/Frameworks/SaomdBridge.dylib \
   -o artifacts/ios-bridge/SaomdBridge.dylib
