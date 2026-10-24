@@ -23,6 +23,8 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 // Explicit action only. Never invoked by constructors or scene observers.
 - (void)registerFreshPlayerWithCompletion:(SAOReply)completion;
 - (void)readPath:(NSString *)path completion:(SAOReply)completion;
+- (void)readMissionListWithCompletion:(SAOReply)completion;
+- (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion;
 // Calls only allowlisted registered operations. Party/formation merge is blocked.
 - (void)mutatePath:(NSString *)path body:(NSDictionary *)body
           expectedScope:(nullable NSString *)scope completion:(SAOReply)completion;

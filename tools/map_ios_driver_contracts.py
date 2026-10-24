@@ -59,6 +59,11 @@ def recover(path):
             methods.append(words[point + len(methods) * 8])
         drivers[name] = (point, methods)
     assert len(drivers['RealDriver'][1]) == len(drivers['DummyDriver'][1]) == 199
+    parents = {name: words[words[point - 8] + 16] for name, (point, _) in drivers.items()}
+    assert parents['RealDriver'] == parents['DummyDriver'], 'Drivers do not share an original base class'
+    parent_name_at = off(words[parents['RealDriver'] + 8])
+    parent_name = raw[parent_name_at:parent_name_at + 128].split(b'\0', 1)[0].decode('ascii')
+    assert parent_name == 'N8l_client6DriverE', parent_name
     functions = next(c for c in module.commands if isinstance(c, lief.MachO.FunctionStarts)).functions
     starts = [base + n for n in functions]
     cs = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
@@ -95,7 +100,7 @@ def recover(path):
     for point, name in tables.items():
         if '__function' not in name:
             continue
-        owner = 'GameApi' if 'GameApi' in name else 'RealDriver'
+        owner = 'GameApi' if 'l_client7GameApi' in name else 'RealDriver'
         match = re.search(owner + r'(\d+)', name)
         if not match:
             continue
@@ -106,6 +111,7 @@ def recover(path):
                               vtable=hex(point - base), clone=hex(methods[0] - base),
                               destroy=hex(methods[1] - base), invoke=hex(methods[2] - base), rtti=name))
     return dict(native_sha256=hashlib.sha256(raw).hexdigest(), native_build=609,
+                shared_driver_base_rtti=parent_name,
                 rows=rows, resolved_slots=sum(bool(r['evidence']) for r in rows),
                 total_slots=len(rows), callbacks=callbacks, runtime_validated=False)
 

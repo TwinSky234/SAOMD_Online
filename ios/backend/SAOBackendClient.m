@@ -289,6 +289,29 @@ static BOOL validOwner(NSDictionary *r) {
     }];
   });
 }
+- (void)readMissionListWithCompletion:(SAOReply)completion {
+  [self readMissionOperation:@"list" page:0 completion:completion];
+}
+- (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion {
+  if (page < 0 || page > 100000) { [self finish:completion reply:nil error:failure(126)]; return; }
+  [self readMissionOperation:@"gifts" page:page completion:completion];
+}
+- (void)readMissionOperation:(NSString *)operation page:(NSInteger)page completion:(SAOReply)completion {
+  dispatch_async(_queue, ^{
+    NSError *error = nil; NSDictionary *owner = [self->_vault load:&error];
+    if (error || !validOwner(owner)) { [self finish:completion reply:nil error:error ?: failure(115)]; return; }
+    NSMutableDictionary *request = [@{@"version":@1, @"build":@(ContractBuild), @"operation":operation} mutableCopy];
+    if ([operation isEqual:@"gifts"]) request[@"page"] = @(page);
+    [self sendPath:@"/saomd-missions/action" method:@"POST" body:request credential:owner[@"credential"] completion:^(NSDictionary *reply, NSError *requestError) {
+      if (requestError || ![reply[@"scope"] isEqual:@"registered-mission-gift-reply"] || ![reply[@"operation"] isEqual:operation] ||
+          [reply[@"version"] integerValue] != 1 || [reply[@"build"] integerValue] != ContractBuild ||
+          ![reply[@"player_id"] isEqual:owner[@"player_id"]] || ![reply[@"formation_changes"] isEqual:@NO]) {
+        [self finish:completion reply:nil error:requestError ?: failure(127)]; return;
+      }
+      [self finish:completion reply:reply error:nil];
+    }];
+  });
+}
 - (NSURL *)journalForPath:(NSString *)path {
   NSData *data = [path dataUsingEncoding:NSUTF8StringEncoding]; uint8_t digest[CC_SHA256_DIGEST_LENGTH];
   CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
