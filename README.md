@@ -1,5 +1,7 @@
 # SAOMD_Online
 
+**24 October asset-host update (V110):** Supabase now hosts 13 exact original startup UI resources (2,252,808 bytes), all verified by full/range downloads. Import access is disabled. A fresh-profile-only native URL adapter passed compiled CPU/thunk checks and is staged, not installed. P100057 still has a missing `3/0` release-metadata row before downloader creation; tutorial resources and end-to-end startup remain incomplete. Accounts and formations were not modified. [Evidence and next steps](docs/ORIGINAL_ASSET_HOSTING_V110.md).
+
 **24 October MuMu update:** SAOMD is installed on MuMu `127.0.0.1:16384` with all seven splits. The isolated new-player test rendered the original Name Entry layer, but asset initialization still reports `P100057`; submission, downloading and tutorial completion remain unverified. MuMu was returned to stable V95/V97 with data preserved. The Android guard passed 13 checks; BlueStacks installations and formations are unchanged. Exact resource recovery remains 26,042 main, with 1,102 main / 17 preload missing. [Current evidence and next steps](docs/MUMU_ORIGINAL_STARTUP_V109.md).
 
 **Original first-login audit (23 October):** Original name-entry factory, download UI and tutorial API surface are mapped. Hash checks verified 17,241 full-manifest payloads; 27,144 are absent, including tutorial/reward masters. Audit tooling and [evidence](docs/ORIGINAL_FIRST_LOGIN_AND_DOWNLOAD_AUDIT.md) are saved separately. No new APK or account changes were made.

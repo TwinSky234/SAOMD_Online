@@ -1,0 +1,277 @@
+{
+  "scope": "static-native-asset-initialization-audit",
+  "engine_sha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+  "reference_master_sha256": "9f15b5b69788bf47d4d8cf4f63c0dcef35892327e00f28c9bb9446a4297af9ad",
+  "observed_selector_from_v109": "3.0.2",
+  "lookup_key": "3/0",
+  "available_keys": [
+    "1/40",
+    "1/41",
+    "1/42",
+    "2/0",
+    "2/1",
+    "2/2",
+    "2/3",
+    "2/4",
+    "2/5",
+    "2/6"
+  ],
+  "row_present": false,
+  "retired_base": "https://assets-defrag-gl.gree.net/assets/",
+  "evidence": {
+    "split_on_dot": [
+      {
+        "address": "0x1053e40",
+        "mnemonic": "add",
+        "operands": "x8, sp, #0x158"
+      },
+      {
+        "address": "0x1053e44",
+        "mnemonic": "add",
+        "operands": "x0, sp, #0x140"
+      },
+      {
+        "address": "0x1053e48",
+        "mnemonic": "mov",
+        "operands": "w1, #0x2e"
+      },
+      {
+        "address": "0x1053e4c",
+        "mnemonic": "bl",
+        "operands": "#0xc6241c"
+      }
+    ],
+    "join_first_two_with_slash": [
+      {
+        "address": "0x1053e60",
+        "mnemonic": "ldr",
+        "operands": "x0, [sp, #0x158]"
+      },
+      {
+        "address": "0x1053e64",
+        "mnemonic": "adrp",
+        "operands": "x1, #0x1cf8000"
+      },
+      {
+        "address": "0x1053e68",
+        "mnemonic": "add",
+        "operands": "x1, x1, #0x9e3"
+      },
+      {
+        "address": "0x1053e6c",
+        "mnemonic": "add",
+        "operands": "x8, sp, #0x128"
+      },
+      {
+        "address": "0x1053e70",
+        "mnemonic": "bl",
+        "operands": "#0xb291bc"
+      },
+      {
+        "address": "0x1053e74",
+        "mnemonic": "ldr",
+        "operands": "x8, [sp, #0x158]"
+      },
+      {
+        "address": "0x1053e78",
+        "mnemonic": "mov",
+        "operands": "x10, x8"
+      },
+      {
+        "address": "0x1053e7c",
+        "mnemonic": "ldrb",
+        "operands": "w9, [x10, #0x18]!"
+      },
+      {
+        "address": "0x1053e80",
+        "mnemonic": "tbz",
+        "operands": "w9, #0, #0x1053e8c"
+      },
+      {
+        "address": "0x1053e84",
+        "mnemonic": "ldp",
+        "operands": "x2, x1, [x8, #0x20]"
+      },
+      {
+        "address": "0x1053e88",
+        "mnemonic": "b",
+        "operands": "#0x1053e94"
+      },
+      {
+        "address": "0x1053e8c",
+        "mnemonic": "add",
+        "operands": "x1, x10, #1"
+      },
+      {
+        "address": "0x1053e90",
+        "mnemonic": "lsr",
+        "operands": "x2, x9, #1"
+      },
+      {
+        "address": "0x1053e94",
+        "mnemonic": "add",
+        "operands": "x0, sp, #0x128"
+      },
+      {
+        "address": "0x1053e98",
+        "mnemonic": "bl",
+        "operands": "#0xb2ade8"
+      }
+    ],
+    "lookup_and_null_failure": [
+      {
+        "address": "0x1053ffc",
+        "mnemonic": "add",
+        "operands": "x1, sp, #0x110"
+      },
+      {
+        "address": "0x1054000",
+        "mnemonic": "mov",
+        "operands": "x0, x20"
+      },
+      {
+        "address": "0x1054004",
+        "mnemonic": "bl",
+        "operands": "#0x1054dc4"
+      },
+      {
+        "address": "0x1054008",
+        "mnemonic": "mov",
+        "operands": "x21, x0"
+      },
+      {
+        "address": "0x105400c",
+        "mnemonic": "ldrb",
+        "operands": "w8, [sp, #0x110]"
+      },
+      {
+        "address": "0x1054010",
+        "mnemonic": "tbz",
+        "operands": "w8, #0, #0x105401c"
+      },
+      {
+        "address": "0x1054014",
+        "mnemonic": "ldr",
+        "operands": "x0, [sp, #0x120]"
+      },
+      {
+        "address": "0x1054018",
+        "mnemonic": "bl",
+        "operands": "#0x97bf60"
+      },
+      {
+        "address": "0x105401c",
+        "mnemonic": "cbz",
+        "operands": "x21, #0x1054068"
+      }
+    ],
+    "null_exit": [
+      {
+        "address": "0x1054068",
+        "mnemonic": "mov",
+        "operands": "w20, wzr"
+      },
+      {
+        "address": "0x105406c",
+        "mnemonic": "b",
+        "operands": "#0x105473c"
+      }
+    ],
+    "bsearch": [
+      {
+        "address": "0x1054e50",
+        "mnemonic": "ldr",
+        "operands": "w2, [x1], #4"
+      },
+      {
+        "address": "0x1054e54",
+        "mnemonic": "adrp",
+        "operands": "x4, #0x1056000"
+      },
+      {
+        "address": "0x1054e58",
+        "mnemonic": "add",
+        "operands": "x4, x4, #0xf60"
+      },
+      {
+        "address": "0x1054e5c",
+        "mnemonic": "mov",
+        "operands": "x0, sp"
+      },
+      {
+        "address": "0x1054e60",
+        "mnemonic": "mov",
+        "operands": "w3, #4"
+      },
+      {
+        "address": "0x1054e64",
+        "mnemonic": "bl",
+        "operands": "#0x9802a0"
+      },
+      {
+        "address": "0x1054e68",
+        "mnemonic": "cbz",
+        "operands": "x0, #0x1054e78"
+      },
+      {
+        "address": "0x1054e6c",
+        "mnemonic": "ldr",
+        "operands": "w8, [x0]"
+      },
+      {
+        "address": "0x1054e70",
+        "mnemonic": "add",
+        "operands": "x0, x0, x8"
+      },
+      {
+        "address": "0x1054e74",
+        "mnemonic": "b",
+        "operands": "#0x1054e7c"
+      },
+      {
+        "address": "0x1054e78",
+        "mnemonic": "mov",
+        "operands": "x0, xzr"
+      }
+    ],
+    "p100057_on_init_false": [
+      {
+        "address": "0x1053a9c",
+        "mnemonic": "b",
+        "operands": "#0xb0fb08"
+      },
+      {
+        "address": "0x1053aa0",
+        "mnemonic": "mov",
+        "operands": "w1, #0x10000"
+      },
+      {
+        "address": "0x1053aa4",
+        "mnemonic": "movk",
+        "operands": "w1, #0x86d9"
+      },
+      {
+        "address": "0x1053aa8",
+        "mnemonic": "mov",
+        "operands": "x0, x19"
+      },
+      {
+        "address": "0x1053aac",
+        "mnemonic": "ldp",
+        "operands": "x29, x30, [sp, #0x10]"
+      },
+      {
+        "address": "0x1053ab0",
+        "mnemonic": "ldp",
+        "operands": "x20, x19, [sp], #0x20"
+      },
+      {
+        "address": "0x1053ab4",
+        "mnemonic": "b",
+        "operands": "#0x1054958"
+      }
+    ]
+  },
+  "no_version_rows_fabricated": true,
+  "native_downloader_verified": false
+}

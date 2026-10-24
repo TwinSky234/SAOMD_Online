@@ -1,4 +1,4 @@
-/* Only the pinned tutorial-clear and manifest-loader callsites use this getter.
+/* Pinned startup callsites select tutorial, manifest and asset URL behavior.
  * Default behavior is the original constant offline=true. Java publishes true
  * only after its persisted fresh-install/account proof has been verified.
  * No player IDs, saves, formations or rendering callbacks are changed.
@@ -19,6 +19,15 @@ static files_fn get_files;
 static search_fn add_search;
 static unsigned int path_added;
 static files_fn name_factory;
+/* Public resource URL only. No account token is sent to asset storage. The
+ * caller supplies the original URL for every existing/ineligible profile. */
+EXPORT const char *sl_asset_base(const char *original) {
+    static const char cloud[]="https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-original-assets/assets/";
+    if(atomic_load_explicit(&fresh_eligible,memory_order_acquire) &&
+       atomic_load_explicit(&root_ready,memory_order_acquire) && get_files && add_search)
+        return cloud;
+    return original;
+}
 EXPORT int sl_configure_name_factory(files_fn factory) {
     if(!factory || name_factory)return 0;
     name_factory=factory;return 1;

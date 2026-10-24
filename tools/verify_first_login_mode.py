@@ -6,7 +6,7 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE
 import struct
-from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_LR,UC_ARM64_REG_PC,UC_ARM64_REG_SP
+from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X20,UC_ARM64_REG_X29,UC_ARM64_REG_LR,UC_ARM64_REG_PC,UC_ARM64_REG_SP
 
 
 def verify(path):
@@ -69,20 +69,44 @@ def verify(path):
         if u.reg_read(UC_ARM64_REG_PC)!=sentinel:raise ValueError('native mode gate did not return')
         return u.reg_read(UC_ARM64_REG_X0)
     setter='Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishEligibility'
+    original=sentinel+0x1900
+    u.mem_write(original,b'https://assets-defrag-gl.gree.net/assets/\0')
+    assert call('sl_asset_base',x0=original)==original
     cases=[dict(case='default-existing-profile',mode=call('sl_tutorial_mode'))]
     call(setter,1);cases.append(dict(case='identity-without-resource-root',mode=call('sl_tutorial_mode')))
+    assert call('sl_asset_base',x0=original)==original
     assert call('sl_configure_asset_paths',x0=sentinel+0x100,x1=sentinel+0x110)==1
     call('Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishResourceRoot',1,x0=env)
     for value in [1,0,2]:
         call(setter,value);cases.append(dict(published=value,mode=call('sl_tutorial_mode')))
+        selected=call('sl_asset_base',x0=original)
+        if value==1:
+            assert bytes(u.mem_read(selected,128)).split(b'\0')[0]==b'https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-original-assets/assets/'
+        else:assert selected==original
     if [x['mode'] for x in cases]!=[1,1,0,1,1] or searches!=[root.decode()]:raise ValueError('native gate behavior mismatch')
     assert call('sl_create_name')==0
     assert call('sl_configure_name_factory',x0=sentinel+0x180)==1
     assert call('sl_create_name')==sentinel+0x780 and len(searches)==1
     call(setter,1)
     assert call('sl_create_name')==sentinel+0x780 and len(searches)==2
+    # Execute the URL-callsite thunk with the real compiled selector. The game
+    # used MOV, so the thunk must preserve LR/SP while returning x0 and x20.
+    thunk=sentinel+0x1a00
+    words=[0xa9bf7bfd,0xaa1403e0,0x580000d0,0xd63f0200,
+           0xaa0003f4,0xa8c17bfd,0xd65f03c0,0xd503201f]
+    u.mem_write(thunk,struct.pack('<8IQ',*words,symbols['sl_asset_base']))
+    for eligible in [0,1]:
+        call(setter,eligible)
+        u.reg_write(UC_ARM64_REG_X20,original);u.reg_write(UC_ARM64_REG_X29,0x1234)
+        u.reg_write(UC_ARM64_REG_LR,sentinel);u.reg_write(UC_ARM64_REG_SP,sentinel+4096)
+        u.emu_start(thunk,sentinel,count=500)
+        assert u.reg_read(UC_ARM64_REG_PC)==sentinel
+        assert u.reg_read(UC_ARM64_REG_SP)==sentinel+4096 and u.reg_read(UC_ARM64_REG_X29)==0x1234
+        assert u.reg_read(UC_ARM64_REG_X0)==u.reg_read(UC_ARM64_REG_X20)
+        assert (u.reg_read(UC_ARM64_REG_X0)==original)==(eligible==0)
     return dict(scope='isolated-compiled-first-login-mode',sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                cases=cases,game_state_accessed=False,account_state_changed=False)
+                cases=cases,asset_url_selection_and_thunk_verified=True,
+                game_state_accessed=False,account_state_changed=False)
 
 
 if __name__=='__main__':

@@ -1,0 +1,88 @@
+{
+  "endpoint": "https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-original-assets",
+  "files": [
+    {
+      "logical_path": "fonts/DFP-KaKouGothic-W5.ttf",
+      "sha256": "8d602070b04d0361f60b4c98685da17122bfdbfd766d389cf36faa3d7b0fbd63",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "fonts/SAOFont-Regular_v1.ttf",
+      "sha256": "0a995357369cf43c596501dd60bffaeebf312a1eae8f6297215404c075773db1",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "fonts/progress_bar_number.fnt",
+      "sha256": "f2da1dda035bba6dd809b7b43352c2cae44505c729e0ec3bd0d39d11ea102071",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "fonts/progress_bar_number.png",
+      "sha256": "80ec26f237d915aaea5a62d74a4a1fd3a2fbcf5db5a4e29c92377f0c375a0970",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "ui/common_atlas_s/common_atlas_s.plist",
+      "sha256": "ecfba25e4d7791134e45e416f8a8ba92346dd064a6b1f793b7bf2cb19c8cb8d1",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "ui/common_atlas_s/common_atlas_s.png",
+      "sha256": "02b119ff195a61a04aa210dde65109b7f63fbdc6b16f4b3717edd95a145b6506",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "ui/download/download_bar_s.csb",
+      "sha256": "10514cc47251f9f57c3977f0dffcd6807a04b7fa063b18c2bbd7cccb6c97fc78",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "ui/download/download_s.csb",
+      "sha256": "439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "ui/download/download_s.plist",
+      "sha256": "e449ebddd4ba4b43af11d5b4d9f97b9c56d0ea1f915fa35e6b4ff004ec6b8667",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "ui/download/download_s.png",
+      "sha256": "8f02acf03edc2aa8584e7cdff5fe4610cb7340a9895fc6c7d097a2a416a83f0b",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "ui/name_input/name_input_s.csb",
+      "sha256": "7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "ui/name_input/name_input_s.plist",
+      "sha256": "7231745b28ca4f7072a733b86bc52a57419eb9c77bebf005427be11a7928717b",
+      "full_download": true,
+      "range_download": true
+    },
+    {
+      "logical_path": "ui/name_input/name_input_s.png",
+      "sha256": "f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63",
+      "full_download": true,
+      "range_download": true
+    }
+  ],
+  "total_bytes": 2252808,
+  "missing_returns_404": true,
+  "unauthorized_upload_returns_401": true,
+  "complete_native_release": false,
+  "native_startup_integrated": false
+}

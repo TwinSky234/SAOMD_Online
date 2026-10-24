@@ -14,7 +14,8 @@
     const mode=bridge.getExportByName('sl_tutorial_mode');
     const sites=[{at:game.base.add(0xfc553c),original:0x97ef7a88,slot:0},
       {at:game.base.add(0x10532c4),original:0x97ed4326,slot:0},
-      {at:game.base.add(0xe8e280),original:0x97ffffc5,slot:64}];
+      {at:game.base.add(0xe8e280),original:0x97ffffc5,slot:64},
+      {at:game.base.add(0x1053b74),original:0xaa1403e0,slot:128}];
     for(const site of sites)if(site.at.readU32()!==site.original)throw Error('startup callsite mismatch');
     const configure=new NativeFunction(bridge.getExportByName('sl_configure_asset_paths'),'int',['pointer','pointer']);
     if(configure(game.base.add(0x152d564),game.base.add(0x17dfc90))!==1)
@@ -32,6 +33,20 @@
       const writer=new Arm64Writer(code,{pc:thunk.add(64)});
       writer.putLdrRegAddress('x16',name);writer.putBrReg('x16');writer.flush();
     });
+    // Original MOV x0,x20 is replaced by a checked BL. Preserve the enclosing
+    // function's LR, select the public URL natively, and update both registers
+    // used by the following strlen/copy. No GOT or global URL is overwritten.
+    const assetBase=bridge.getExportByName('sl_asset_base');
+    Memory.patchCode(thunk.add(128),64,code=>{
+      const writer=new Arm64Writer(code,{pc:thunk.add(128)});
+      writer.putInstruction(0xa9bf7bfd); // STP x29,x30,[sp,#-16]!
+      writer.putInstruction(0xaa1403e0); // MOV x0,x20
+      writer.putLdrRegAddress('x16',assetBase);writer.putBlrReg('x16');
+      writer.putInstruction(0xaa0003f4); // MOV x20,x0
+      writer.putInstruction(0xa8c17bfd); // LDP x29,x30,[sp],#16
+      writer.putInstruction(0xd65f03c0); // RET
+      writer.flush();
+    });
     if(!Memory.protect(thunk,Process.pageSize,'r-x'))throw Error('thunk protection failed');
     for(const site of sites){
       const target=thunk.add(site.slot),delta=target.sub(site.at).toInt32();
@@ -45,7 +60,7 @@
       if(site.at.readU32()!==site.instruction)throw Error('startup redirect readback failed');
     }
     globalThis.SAOMDOriginalFirstLoginNative={thunk,callsites:sites.map(x=>x.at)};
-    log(4,tag,Memory.allocUtf8String('tutorial and manifest mode redirects installed; default inactive'));
+    log(4,tag,Memory.allocUtf8String('tutorial/manifest and public asset URL redirects installed; default inactive'));
     // Read-only diagnostic of the content selector used by AssetsManager.
     // This timer never publishes identity, mutates a model or advances a scene.
     if(typeof setTimeout==='function')setTimeout(()=>{

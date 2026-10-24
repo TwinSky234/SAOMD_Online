@@ -33,7 +33,7 @@ def build(source,baseline,library,script,output):
         old_tick=archive.read(PREFIX+'libsaomd_party_tick.so')
         if hashlib.sha256(old_tick).hexdigest()!=TICK_SHA:raise ValueError('working bridge differs')
         if exports(library.read_bytes()) != exports(old_tick)|{
-            'sl_tutorial_mode','sl_configure_asset_paths','sl_create_name','sl_configure_name_factory',
+            'sl_tutorial_mode','sl_configure_asset_paths','sl_create_name','sl_configure_name_factory','sl_asset_base',
             'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishResourceRoot',
             'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishEligibility'}:
             raise ValueError('unexpected bridge export changes')

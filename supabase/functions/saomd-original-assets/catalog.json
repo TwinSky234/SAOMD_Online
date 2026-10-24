@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "scope": "exact-original-startup-ui-subset",
+  "apk_sha256": "604fd7eef72410fe6d33d891571c19c93d3accb6e43e52645895948b03e743d8",
+  "complete_native_release": false,
+  "native_startup_integrated": false,
+  "files": [
+    {
+      "logical_path": "fonts/DFP-KaKouGothic-W5.ttf",
+      "manifest": "project_preload.manifest",
+      "sha256": "8d602070b04d0361f60b4c98685da17122bfdbfd766d389cf36faa3d7b0fbd63",
+      "md5": "5735486dd8ce7575f48509113116c500",
+      "byte_size": 1312021,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/02efca0e8c9907a76f8b25d5e483ce5a.ttf",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/02efca0e8c9907a76f8b25d5e483ce5a.ttf"
+      ],
+      "storage_key": "build510-startup-v1/8d602070b04d0361f60b4c98685da17122bfdbfd766d389cf36faa3d7b0fbd63"
+    },
+    {
+      "logical_path": "fonts/SAOFont-Regular_v1.ttf",
+      "manifest": "project_preload.manifest",
+      "sha256": "0a995357369cf43c596501dd60bffaeebf312a1eae8f6297215404c075773db1",
+      "md5": "5ae1898984e2d39015635e6b83798c45",
+      "byte_size": 5802,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/1bb770060a4afb5ee8c7f303aa637a4f.ttf",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/1bb770060a4afb5ee8c7f303aa637a4f.ttf"
+      ],
+      "storage_key": "build510-startup-v1/0a995357369cf43c596501dd60bffaeebf312a1eae8f6297215404c075773db1"
+    },
+    {
+      "logical_path": "fonts/progress_bar_number.fnt",
+      "manifest": "project_preload.manifest",
+      "sha256": "f2da1dda035bba6dd809b7b43352c2cae44505c729e0ec3bd0d39d11ea102071",
+      "md5": "1e4399a9e2555e842976d09c50ad9464",
+      "byte_size": 469,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/25d017b1cfb01fa1e9b410d7b4d8df85.fnt",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/25d017b1cfb01fa1e9b410d7b4d8df85.fnt"
+      ],
+      "storage_key": "build510-startup-v1/f2da1dda035bba6dd809b7b43352c2cae44505c729e0ec3bd0d39d11ea102071"
+    },
+    {
+      "logical_path": "fonts/progress_bar_number.png",
+      "manifest": "project_preload.manifest",
+      "sha256": "80ec26f237d915aaea5a62d74a4a1fd3a2fbcf5db5a4e29c92377f0c375a0970",
+      "md5": "132a2a4b6929bc8a383e40f9fef8fbc8",
+      "byte_size": 2979,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/d65d4d4ede014030f2f8b0e999709137.png",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/fonts/d65d4d4ede014030f2f8b0e999709137.png"
+      ],
+      "storage_key": "build510-startup-v1/80ec26f237d915aaea5a62d74a4a1fd3a2fbcf5db5a4e29c92377f0c375a0970"
+    },
+    {
+      "logical_path": "ui/common_atlas_s/common_atlas_s.plist",
+      "manifest": "project.manifest",
+      "sha256": "ecfba25e4d7791134e45e416f8a8ba92346dd064a6b1f793b7bf2cb19c8cb8d1",
+      "md5": "3bed3d767c08e0e07bab821c143f3fe2",
+      "byte_size": 3212,
+      "aliases": [
+        "/assets/en/4f5ab2ef33f630e93a8adf3f0631f035/21/ui/common_atlas_s/fc19232988a585d88b9ca3a33b8e8845.plist"
+      ],
+      "storage_key": "build510-startup-v1/ecfba25e4d7791134e45e416f8a8ba92346dd064a6b1f793b7bf2cb19c8cb8d1"
+    },
+    {
+      "logical_path": "ui/common_atlas_s/common_atlas_s.png",
+      "manifest": "project.manifest",
+      "sha256": "02b119ff195a61a04aa210dde65109b7f63fbdc6b16f4b3717edd95a145b6506",
+      "md5": "58febf283e7ee2460e5f2c88456bf11d",
+      "byte_size": 895061,
+      "aliases": [
+        "/assets/en/4f5ab2ef33f630e93a8adf3f0631f035/21/ui/common_atlas_s/63288cee7ab4608a8494544c4acd9ff2.png"
+      ],
+      "storage_key": "build510-startup-v1/02b119ff195a61a04aa210dde65109b7f63fbdc6b16f4b3717edd95a145b6506"
+    },
+    {
+      "logical_path": "ui/download/download_bar_s.csb",
+      "manifest": "project_preload.manifest",
+      "sha256": "10514cc47251f9f57c3977f0dffcd6807a04b7fa063b18c2bbd7cccb6c97fc78",
+      "md5": "2e02b4f5abc08e3a2ff232685148e460",
+      "byte_size": 1274,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/b47823f8108709cdde883850b6f5fada.csb",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/b47823f8108709cdde883850b6f5fada.csb"
+      ],
+      "storage_key": "build510-startup-v1/10514cc47251f9f57c3977f0dffcd6807a04b7fa063b18c2bbd7cccb6c97fc78"
+    },
+    {
+      "logical_path": "ui/download/download_s.csb",
+      "manifest": "project_preload.manifest",
+      "sha256": "439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c",
+      "md5": "cb5d2937af62253c99d6cba3a0dbbcdb",
+      "byte_size": 1736,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/0747a41a8621bef8f46e6b92de8d9602.csb",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/0747a41a8621bef8f46e6b92de8d9602.csb"
+      ],
+      "storage_key": "build510-startup-v1/439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c"
+    },
+    {
+      "logical_path": "ui/download/download_s.plist",
+      "manifest": "project_preload.manifest",
+      "sha256": "e449ebddd4ba4b43af11d5b4d9f97b9c56d0ea1f915fa35e6b4ff004ec6b8667",
+      "md5": "0feb3c7f0d238b45a5022010079bb9b8",
+      "byte_size": 583,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/8c1fc702542040fbb24330f6049e09f4.plist",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/8c1fc702542040fbb24330f6049e09f4.plist"
+      ],
+      "storage_key": "build510-startup-v1/e449ebddd4ba4b43af11d5b4d9f97b9c56d0ea1f915fa35e6b4ff004ec6b8667"
+    },
+    {
+      "logical_path": "ui/download/download_s.png",
+      "manifest": "project_preload.manifest",
+      "sha256": "8f02acf03edc2aa8584e7cdff5fe4610cb7340a9895fc6c7d097a2a416a83f0b",
+      "md5": "d4b568b89df42c1e421239e41d34c01b",
+      "byte_size": 22185,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/8c69ce01110125bb370502ccee448816.png",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/download/8c69ce01110125bb370502ccee448816.png"
+      ],
+      "storage_key": "build510-startup-v1/8f02acf03edc2aa8584e7cdff5fe4610cb7340a9895fc6c7d097a2a416a83f0b"
+    },
+    {
+      "logical_path": "ui/name_input/name_input_s.csb",
+      "manifest": "project_preload.manifest",
+      "sha256": "7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",
+      "md5": "72aeea6b57cd9bf082961bcd519a1cd5",
+      "byte_size": 2223,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/name_input/68103b454f5e459e19190eee21a64248.csb",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/name_input/68103b454f5e459e19190eee21a64248.csb"
+      ],
+      "storage_key": "build510-startup-v1/7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca"
+    },
+    {
+      "logical_path": "ui/name_input/name_input_s.plist",
+      "manifest": "project_preload.manifest",
+      "sha256": "7231745b28ca4f7072a733b86bc52a57419eb9c77bebf005427be11a7928717b",
+      "md5": "b731739b670b87cd67cce65a54d41f4f",
+      "byte_size": 400,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/name_input/c36a8283e0512c55c93f2df6200e2f64.plist",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/name_input/c36a8283e0512c55c93f2df6200e2f64.plist"
+      ],
+      "storage_key": "build510-startup-v1/7231745b28ca4f7072a733b86bc52a57419eb9c77bebf005427be11a7928717b"
+    },
+    {
+      "logical_path": "ui/name_input/name_input_s.png",
+      "manifest": "project_preload.manifest",
+      "sha256": "f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63",
+      "md5": "b81e0ea993355f8c54f137b47aa14bc8",
+      "byte_size": 4863,
+      "aliases": [
+        "/assets/en/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/name_input/87a65880c4c308475b8fa70243502013.png",
+        "/assets/en/preload_package/preload_package/4f5ab2ef33f630e93a8adf3f0631f035/1/ui/name_input/87a65880c4c308475b8fa70243502013.png"
+      ],
+      "storage_key": "build510-startup-v1/f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63"
+    }
+  ],
+  "total_bytes": 2252808
+}
