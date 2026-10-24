@@ -1,5 +1,30 @@
 # iOS hook build state — 25 October 2026 (SGT)
 
+## Probe2 correction: Windows/iOS graft ABI mismatch
+
+The owner installed probe1 through iloader and reports the game opens/plays.
+Its diagnostic JSON reported startup_attach=-4, town_attach=-4 and zero callback
+counts. Thus loading/signing works; native hook execution was NOT successful.
+
+Root cause verified from emitted bytes and the compiled ARM64 reader: the
+Windows Gum devkit writes 24-byte GumGraftedHook records with user_data at16;
+the iOS devkit searches packed 20-byte records and writes user_data at12.
+Both native searches fail for the original table, explaining policy violation.
+The initial branch-target validation missed this cross-platform layout issue.
+
+`tools/normalize_ios_graft.py` converts only pinned ABI1 explicit-hook tables,
+compacts records and rewrites all three per-hook literal references to the
+new flag/context locations. It rejects active tables, imports, unexpected
+templates and mismatched offsets instead of guessing.
+
+`tools/verify_ios_graft_reader.py` executes the actual compiled iOS lookup routine
+under Unicorn (only its external libc bsearch is modeled). Both lookups fail
+before conversion and succeed after it; the correct context pointer is written.
+Four additional native trampoline executions verify entry and exit context
+delivery for both hooks. These are CPU fixtures, not physical-device proof.
+Probe2 adds runtime table ABI/count/offset diagnostics. All account/formation
+preservation constraints remain in force; the probe stays offline.
+
 The first diagnostic IPA has been packaged locally from the owner's unchanged
 `SAO MD v8.ipa`. It is not the full online restoration and has not been tested
 on a physical phone. Target: stock iPhone 17 Pro Max, reported iOS27, iloader

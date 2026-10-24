@@ -1,5 +1,13 @@
 # Stock iOS bootstrap — AI-assisted implementation
 
+**Probe1 phone result:** the game opens/plays, but both hooks returned -4 and
+never ran. Windows Gum's 24-byte graft records do not match iOS Gum's packed
+20-byte reader. The packager now normalizes both table records and trampoline
+literal references using `tools/normalize_ios_graft.py`. A bare invocation of
+the Windows executable alone is insufficient for iPhone-compatible output.
+See `docs/IOS_PORT_STATE.md` for the actual ARM64 regression evidence.
+Probe2 is the replacement candidate and still requires phone validation.
+
 The `SAOMD iOS hook toolchain` workflow compiles two pieces without receiving
 the original IPA, game binaries, Apple credentials, backend tokens or account data:
 

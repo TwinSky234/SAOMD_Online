@@ -1,6 +1,7 @@
 // AI-assisted stock-iOS hook bootstrap. Diagnostic only; no network or save writes.
 #import <Foundation/Foundation.h>
 #import <mach-o/dyld.h>
+#import <mach-o/loader.h>
 #include "frida-gum.h"
 #include <stdatomic.h>
 
@@ -8,18 +9,52 @@ static _Atomic unsigned long hits[2];
 static int attach_results[2] = {-999, -999};
 static GumInterceptor *interceptor;
 static GumInvocationListener *listeners[2];
+static NSArray *graft_summary;
+
+static NSArray *inspect_grafts(const struct mach_header_64 *mh) {
+  NSMutableArray *summary = [NSMutableArray array];
+  const uint8_t *command = (const uint8_t *)(mh + 1);
+  intptr_t slide = 0;
+  for (uint32_t i = 0; i < mh->ncmds; ++i) {
+    const struct load_command *lc = (const struct load_command *)command;
+    if (lc->cmd == LC_SEGMENT_64) {
+      const struct segment_command_64 *segment = (const struct segment_command_64 *)command;
+      if (strncmp(segment->segname, "__TEXT", 16) == 0)
+        slide = (intptr_t)mh - segment->vmaddr;
+      else if (strncmp(segment->segname, "__FRIDA_DATA", 12) == 0) {
+        const uint8_t *header = (const uint8_t *)(segment->vmaddr + slide);
+        uint32_t abi, count;
+        memcpy(&abi, header, 4);
+        memcpy(&count, header + 4, 4);
+        NSMutableArray *offsets = [NSMutableArray array];
+        if (abi == 1 && count <= 256 && 32 + count * 20 <= segment->vmsize) {
+          for (uint32_t j = 0; j < count; ++j) {
+            uint32_t offset;
+            memcpy(&offset, header + 32 + j * 20, 4);
+            [offsets addObject:[NSString stringWithFormat:@"0x%x", offset]];
+          }
+        }
+        [summary addObject:@{@"abi": @(abi), @"hook_count": @(count),
+                            @"ios_record_size": @20, @"hook_offsets": offsets}];
+      }
+    }
+    command += lc->cmdsize;
+  }
+  return summary;
+}
 
 static void record_status(void) {
   @autoreleasepool {
     NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     NSDictionary *status = @{
-      @"candidate": @"SAOMD-iOS-hook-probe-1",
+      @"candidate": @"SAOMD-iOS-hook-probe-2",
       @"mode": @"diagnostic-only-no-online-account",
       @"code_signing": @"required",
       @"startup_attach": @(attach_results[0]),
       @"town_attach": @(attach_results[1]),
       @"startup_calls": @(atomic_load(&hits[0])),
       @"town_calls": @(atomic_load(&hits[1])),
+      @"graft_tables": graft_summary ?: @[],
       @"backend_connected": @NO,
       @"account_or_formation_changed_by_bridge": @NO
     };
@@ -42,6 +77,7 @@ __attribute__((constructor)) static void start_bridge(void) {
     gum_init_embedded();
     interceptor = gum_interceptor_obtain();
     uintptr_t base = (uintptr_t)_dyld_get_image_header(0);
+    graft_summary = inspect_grafts((const struct mach_header_64 *)base);
     // Build609 RTTI-proven virtual slot98. Observation only: arguments, return
     // values, account identity, formations and original execution are untouched.
     const uintptr_t offsets[] = {0x32a320, 0x140858};

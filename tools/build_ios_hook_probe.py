@@ -14,6 +14,7 @@ import plistlib
 import struct
 import subprocess
 import zipfile
+from normalize_ios_graft import normalize
 
 ARM64_SHA = '30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 FAT_SHA = '3073798751e1d3e66a7797e3c41318f2f76dc7bab037bec4bcfca6208df89b6d'
@@ -71,7 +72,8 @@ def main():
             if key in old_sections:
                 assert (s.virtual_address, bytes(s.content)) == old_sections[key], key
         subprocess.run([str(args.grafter.resolve()), str(working.resolve()), *map(hex, HOOKS)], check=True)
-        patched = working.read_bytes()
+        patched, normalization = normalize(working.read_bytes(), HOOKS)
+        working.write_bytes(patched)
         result = lief.MachO.parse(str(working)).at(0)
         assert any(x.name == DEPENDENCY for x in result.libraries)
         grafted_segments = [s for s in result.segments if s.name.startswith('__FRIDA')]
@@ -90,15 +92,16 @@ def main():
                        for s in grafted_segments), 'Hook branch does not reach a grafted trampoline'
         info = plistlib.loads(source.read(PREFIX + 'Info.plist'))
         info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Hook Test',
-                    CFBundleVersion='60901', MinimumOSVersion='15.0',
+                    CFBundleVersion='60902', MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)
-        manifest = dict(candidate='SAOMD-iOS-hook-probe-1', mode='diagnostic-only',
+        manifest = dict(candidate='SAOMD-iOS-hook-probe-2', mode='diagnostic-only',
                         original_arm64_sha256=ARM64_SHA, executable_sha256=hashlib.sha256(patched).hexdigest(),
                         bridge_sha256=bridge_manifest['sha256'], bundle=IDENTIFIER,
                         hook_offsets=[hex(x) for x in HOOKS], signed=False,
                         device_verified=False, online_features_enabled=False,
                         account_created=False, resource_files_preserved=0)
+        manifest['graft_abi_normalization'] = normalization
         replacements = {'QAGL': patched, 'Info.plist': plistlib.dumps(info),
                         'Frameworks/SaomdBridge.dylib': bridge,
                         'FRIDA-LICENSE.txt': (Path(__file__).resolve().parents[1] / 'ios/FRIDA-LICENSE.txt').read_bytes()}

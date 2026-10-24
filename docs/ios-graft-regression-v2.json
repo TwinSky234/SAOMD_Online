@@ -1,0 +1,65 @@
+{
+  "verification": "actual-compiled-iOS-reader",
+  "cases": [
+    {
+      "layout": "windows24",
+      "offset": "0x140858",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x32a320",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x140858",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x32a320",
+      "reader_stride": 20,
+      "found": true
+    }
+  ],
+  "trampoline_cases": [
+    {
+      "offset": "0x140858",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x140858",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x32a320",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x32a320",
+      "phase": "leave",
+      "context_delivered": true
+    }
+  ],
+  "normalization": [
+    {
+      "segment": "__FRIDA_DATA0",
+      "abi": 1,
+      "count": 2,
+      "host_stride": 24,
+      "ios_stride": 20,
+      "offsets": [
+        "0x140858",
+        "0x32a320"
+      ]
+    }
+  ],
+  "device_verified": false
+}
