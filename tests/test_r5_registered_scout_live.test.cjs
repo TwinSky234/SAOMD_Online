@@ -26,8 +26,8 @@ function fixture(replayed=false){
   }],remain_resource:975}}
  };
 }
-function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncFail=false,ackFail=false}={}){
- const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[],queue=[],recoveryPlans=[],preResultOwners=[];
+function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncFail=false,ackFail=false,initialBalance=null,drawsEnabled=true}={}){
+ const memory=new Map(),sent=[],transportCalls=[],nativeEvents=[],arts=[],queue=[],recoveryPlans=[],preResultOwners=[],walletUpdates=[];
  let next=10000,released=0;
  let currentCatalogPrice=25,currentCatalogName='Default Character Scout',
   currentCatalogDigest='a'.repeat(64),currentPoolCount=896;
@@ -47,7 +47,7 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
   transportCalls.push({action,detail});
   if(action==='init')return {scope:'registered-scout-readonly-preview',
    bannerId:'personal-client555',offlineRosterMerged:false,drawSubmitted:false,
-   drawsEnabled:true,pilotMaxCount:1,
+   drawsEnabled,pilotMaxCount:drawsEnabled?1:0,
    singleCost:currentCatalogPrice,elevenCost:currentCatalogPrice*11,
    catalogDigest:currentCatalogDigest,
    bannerEntries:[{clientId:555001,backendBannerId:'personal-client555',
@@ -57,7 +57,7 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
     prices:[{count:1,cost:currentCatalogPrice},{count:11,cost:currentCatalogPrice*11}],
     poolCount:currentPoolCount,totalWeight:currentPoolCount}],
    registeredOwnedCount:replayed?2:1,
-   availableMasterCount:currentPoolCount,balance:replayed?975:1000};
+   availableMasterCount:currentPoolCount,balance:initialBalance??(replayed?975:1000)};
   if(action==='draw'){
    assert.equal(detail.source,'original-native-character-scout-confirmed');
    assert.equal(detail.catalogDigest,'a'.repeat(64));
@@ -120,6 +120,10 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
   Memory:{alloc(n){let n0=next;next+=n+32;return new P(n0);},
    allocUtf8String:s=>new P(next+=s.length+8)},
   NativeFunction:function(address){
+   if(address.n===0xde0810)return (api,value)=>{
+    assert.equal(live.walletGate(new P(0x117c9f0)),true,'every verified wallet event must bypass the offline placeholder');
+    memory.set(api.n+0x620,value);walletUpdates.push(value);
+   };
    assert.equal(address.n,0xdd8f04);
    return (_unused,_name,response,success)=>nativeEvents.push({
     success,balance:memory.get(response.n+0x20),
@@ -150,7 +154,7 @@ function env({replayed=false,bad=false,deliveryClaim=null,asyncMode=false,asyncF
  vm.createContext(context);
  vm.runInContext(pure+'\n'+source,context);
  const live=context.SAOMDScoutLive.create(new P(0),null,transport),api=new P(1000);
- return {live,api,memory,sent,transportCalls,nativeEvents,arts,recoveryPlans,preResultOwners,
+ return {live,api,memory,sent,transportCalls,nativeEvents,arts,recoveryPlans,preResultOwners,walletUpdates,
   flush(){const task=queue.shift();assert.ok(task,'expected queued original GL completion');task();},
   rearmPresentation(plan){
    return context.SAOMDR5ScoutRecoveryPresentationArm(plan);
@@ -403,4 +407,28 @@ test('P4.14 async and synchronous fresh draws never require Scout GameApi header
   assert.equal(m.live.status().pendingPresentation,false);
   assert.ok(m.sent.some(x=>x.event==='scout-r514-precharge-authenticated-proof-only'));
  }
+});
+
+
+test('zero-balance preview publishes the original wallet update without a draw',()=>{
+ const m=env({asyncMode:true,initialBalance:0});
+ m.live.refreshAsync(m.api,()=>{});m.flush();
+ assert.deepEqual(m.walletUpdates,[0]);
+ assert.equal(m.memory.get(m.api.n+0x620),0);
+ assert.equal(m.nativeEvents.length,0);
+ assert.equal(m.transportCalls.filter(x=>x.action.includes('draw')).length,0);
+});
+
+test('verified wallet remains accurate when paid draws are disabled',()=>{
+ const m=env({asyncMode:true,initialBalance:0,drawsEnabled:false});
+ assert.equal(m.live.walletGate(m.api.add(0x117c9f0-1000)),false);
+ m.live.refreshAsync(m.api,()=>{});m.flush();
+ assert.equal(m.live.walletGate(m.api.add(0x117c9f0-1000)),true);
+ assert.equal(m.live.walletGate(m.api.add(123)),false);
+ assert.equal(m.live.canDraw(555001),false);
+ assert.deepEqual(m.walletUpdates,[0]);
+ assert.throws(()=>m.live.run(m.api,555001,1,2,0,0,0));
+ assert.equal(m.transportCalls.length,1);
+ m.live.dispose();
+ assert.equal(m.live.walletGate(m.api.add(0x117c9f0-1000)),false);
 });

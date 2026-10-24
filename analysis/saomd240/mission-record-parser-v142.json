@@ -1,0 +1,45 @@
+{
+  "scope": "original-mission-decoder-cpu-fixture",
+  "engineSha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+  "decoder": "0xc629bc",
+  "allocationBytes": 72,
+  "fieldOffsets": {
+    "id": 0,
+    "status": 4,
+    "progress": 8,
+    "expire_date": 60,
+    "target_value": 56,
+    "current_value": 52,
+    "is_guild": 64
+  },
+  "cases": [
+    {
+      "daily": false,
+      "supplied_fields": false,
+      "passed": true
+    },
+    {
+      "daily": false,
+      "supplied_fields": true,
+      "passed": true
+    },
+    {
+      "daily": true,
+      "supplied_fields": false,
+      "passed": true
+    },
+    {
+      "daily": true,
+      "supplied_fields": true,
+      "passed": true
+    }
+  ],
+  "masterIdSetter": "0xc62c98",
+  "masterIdSetterExecuted": false,
+  "limits": [
+    "Field readers and master ID setter are fixture boundaries.",
+    "No UI list, database claim, reward grant or daily reset is implemented by this audit."
+  ],
+  "deviceWrites": 0,
+  "databaseWrites": 0
+}

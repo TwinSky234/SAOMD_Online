@@ -88,6 +88,25 @@ def restore_original_tutorial_scout(boot):
     return (source[:formation_match.start()]+json.dumps(formation_module,ensure_ascii=False)+source[formation_match.end():]).encode('utf-8')
 
 
+def restore_registered_scout_wallet(boot):
+    """Use the verified original setter so existing Scout labels refresh too."""
+    source=boot.decode('utf-8')
+    matches=[m for m in re.finditer(r'"(?:[^"\\]|\\.)*"',source)
+             if 'Registered Scout readonly preview failed' in m.group()]
+    if len(matches)!=1:raise ValueError('expected one registered Scout module')
+    match=matches[0];module=json.loads(match.group())
+    old='api.add(0x620).writeS32(value);'
+    anchor='  function balance(api,value){'
+    if module.count(old)!=1 or module.count(anchor)!=1:
+        raise ValueError('registered Scout balance boundary differs')
+    module=module.replace(anchor,"  let walletVerified=false;\n  const setDiamondBalance=new NativeFunction(base.add(0xde0810),'void',['pointer','int']);\n"+anchor)
+    module=module.replace(old,'walletVerified=true;setDiamondBalance(api,value);')
+    gate='return ready&&wallets.has(returnAddress.sub(base).toInt32());'
+    if module.count(gate)!=1:raise ValueError('registered Scout wallet gate differs')
+    module=module.replace(gate,'return !disposed&&walletVerified&&wallets.has(returnAddress.sub(base).toInt32());')
+    return (source[:match.start()]+json.dumps(module,ensure_ascii=False)+source[match.end():]).encode('utf-8')
+
+
 def build(source,baseline,library,script,output):
     if hashlib.sha256(source.read_bytes()).hexdigest()!=SOURCE_SHA:raise ValueError('wrong V97 split')
     if output.exists():raise FileExistsError('candidate exists')
@@ -112,7 +131,7 @@ def build(source,baseline,library,script,output):
             'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishEligibility'}:
             raise ValueError('unexpected bridge export changes')
         replacements={PREFIX+'libsaomd_party_tick.so':library.read_bytes(),
-            PREFIX+'libsaomd_boot.js.so':script.read_bytes()+b'\n'+Path('client/experimental/tutorial_scout.js').read_bytes()+b'\n'+restore_story_completion_bridge(restore_original_tutorial_scout(archive.read(PREFIX+'libsaomd_boot.js.so')))}
+            PREFIX+'libsaomd_boot.js.so':script.read_bytes()+b'\n'+Path('client/experimental/tutorial_scout.js').read_bytes()+b'\n'+restore_registered_scout_wallet(restore_story_completion_bridge(restore_original_tutorial_scout(archive.read(PREFIX+'libsaomd_boot.js.so'))))}
         with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as out:
             for info in archive.infolist():
                 if not is_signature(info.filename):out.writestr(info,replacements.get(info.filename,archive.read(info)))

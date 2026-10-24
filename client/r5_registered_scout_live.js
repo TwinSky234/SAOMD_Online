@@ -31,8 +31,10 @@ globalThis.SAOMDScoutLive=(()=>{
   const nativeResult=SAOMDNativeScoutResult.create(base,codec);
   const nativeEvent=new NativeFunction(base.add(0xdd8f04),'void',
    ['pointer','pointer','pointer','int','int','pointer','int']);
+  const setDiamondBalance=new NativeFunction(base.add(0xde0810),'void',['pointer','int']);
   const art=globalThis.SAOMDScoutArtFix?SAOMDScoutArtFix.install(base):null;
   let ready=false,busy=false,preview=null,lastPrepared=null,disposed=false;
+  let walletVerified=false;
   let nativePersistenceVerified=false,ackInFlight=false,ackAttempted=false;
   let pendingPresentation=null,presentationAttempted=false,lastPresentationApi=null;
   const wallets=new Set([0xb1a974,0x117bb1c,0x117c9f0,0xcfe1bc,
@@ -46,7 +48,10 @@ globalThis.SAOMDScoutLive=(()=>{
   }
   function balance(api,value){
    if(!valid(value))throw Error('Invalid backend-owned diamond balance');
-   api.add(0x620).writeS32(value);
+   // The original setter also publishes the wallet-changed event. A raw store
+   // leaves already-created Scout labels showing the offline 1000 placeholder.
+   walletVerified=true;
+   setDiamondBalance(api,value);
   }
   function acceptPreview(api,result){
    if(result.scope!=='registered-scout-readonly-preview'||result.bannerId!==BANNER||
@@ -506,7 +511,9 @@ globalThis.SAOMDScoutLive=(()=>{
    canDraw(id){return ready&&quoteFor(id)!==null;},
    decorateHistorical(){return [];},
    walletGate(returnAddress){
-    return ready&&wallets.has(returnAddress.sub(base).toInt32());
+    // Authenticated wallet display is independent of permission to submit a
+    // draw, and survives clearing the consumed quote after a draw response.
+    return !disposed&&walletVerified&&wallets.has(returnAddress.sub(base).toInt32());
    },
    status(){return {ready,busy,registeredMode:true,
     pendingRequestKey:lastPrepared?lastPrepared.requestKey:null,

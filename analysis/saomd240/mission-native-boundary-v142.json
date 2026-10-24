@@ -1,0 +1,68 @@
+{
+  "scope": "read-only-mission-native-boundary",
+  "build": 555,
+  "normalGetter": "0xdf0780 -> API+0x390",
+  "dailyGetter": "0xdf0788 -> API+0x3a8",
+  "townDataSuccessConsumer": "0xe39864",
+  "listCleanup": "0xdd7600",
+  "pointerVectorCopy": "0xe234bc",
+  "fetchMissionSuccessConsumer": "0xe2308c",
+  "verifiedCallbacks": [
+    {
+      "vptr": "0x21e8e48",
+      "method": "GameApi13fetchTownData",
+      "invoke": "0xe39864"
+    },
+    {
+      "vptr": "0x21e70b8",
+      "method": "GameApi12fetchMission",
+      "invoke": "0xe2308c"
+    },
+    {
+      "vptr": "0x220b360",
+      "method": "RealDriver13fetchTownData",
+      "invoke": "0x1357660"
+    },
+    {
+      "vptr": "0x2207ec8",
+      "method": "RealDriver12fetchMission",
+      "invoke": "0x132f26c"
+    },
+    {
+      "vptr": "0x2207e18",
+      "method": "RealDriver20receiveMissionReward",
+      "invoke": "0x132e054"
+    }
+  ],
+  "recordConstruction": {
+    "allocationBytes": 72,
+    "allocator": "0x96eb50",
+    "decoder": "0xc629bc",
+    "masterIdSetter": "0xc62c98",
+    "dailyFlagOffset": "0x30",
+    "normalMasterLookup": "0xba0774",
+    "dailyMasterLookup": "0xc62f0c"
+  },
+  "missionRecordKnownFields": {
+    "id": "0",
+    "status": "4",
+    "ownedString": "0x10 (heap pointer 0x20)"
+  },
+  "offlineDriverRetStubs": [
+    "0x12c8500",
+    "0x12c8504",
+    "0x12c8508",
+    "0x12c850c",
+    "0x12c8510",
+    "0x12c8514",
+    "0x12c8518"
+  ],
+  "recordConstructionInstructionsVerified": true,
+  "claimSchemaVerified": false,
+  "deviceWrites": 0,
+  "databaseWrites": 0,
+  "limits": [
+    "Record construction is statically verified; live ownership and UI delivery remain untested.",
+    "Empty stubs must not be represented as restored Mission claim behavior."
+  ]
+}

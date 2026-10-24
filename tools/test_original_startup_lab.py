@@ -1,5 +1,5 @@
 import hashlib,json,re,unittest
-from build_first_login_native import restore_original_tutorial_scout
+from build_first_login_native import restore_original_tutorial_scout,restore_registered_scout_wallet
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -57,6 +57,19 @@ class LabReleaseTests(unittest.TestCase):
         self.assertIn('originalTutorialDraw(api, masterLotteryId, countType, route, step, other, numbers);',patched)
         with self.assertRaises(ValueError):restore_original_tutorial_scout(b'"no Scout module"')
         with self.assertRaises(ValueError):restore_original_tutorial_scout(('['+json.dumps(module)+','+json.dumps(module)+']').encode())
+
+    def test_wallet_patch_preserves_unrelated_modules_and_rejects_ambiguous_sources(self):
+        module="Registered Scout readonly preview failed\n  function balance(api,value){\napi.add(0x620).writeS32(value);\n}\nreturn ready&&wallets.has(returnAddress.sub(base).toInt32());"
+        boot=('before('+json.dumps(module)+','+json.dumps('unrelated-wallet')+');after').encode()
+        patched=restore_registered_scout_wallet(boot).decode()
+        parts=json.loads('['+patched[len('before('):-len(');after')]+']')
+        self.assertEqual(parts[1],'unrelated-wallet')
+        self.assertIn('setDiamondBalance(api,value);',parts[0])
+        self.assertNotIn('writeS32(value)',parts[0])
+        self.assertIn('return !disposed&&walletVerified&&wallets.has',parts[0])
+        self.assertIn('walletVerified=true;setDiamondBalance(api,value);',parts[0])
+        with self.assertRaises(ValueError):restore_registered_scout_wallet(b'"missing"')
+        with self.assertRaises(ValueError):restore_registered_scout_wallet(('['+json.dumps(module)+','+json.dumps(module)+']').encode())
 
     def test_selected_master_names_and_observed_fallbacks_are_served(self):
         prefix='/assets/en/4f5ab2ef33f630e93a8adf3f0631f035/'
