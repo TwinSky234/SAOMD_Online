@@ -1,0 +1,34 @@
+{
+  "scope": "pinned-quest-save-clear-field-cpu-fixture",
+  "engine_sha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+  "json_key": "quest_clear",
+  "store_rva": "0xd6bfe0",
+  "old_unrelated_field": {
+    "key": "clear_state",
+    "store_rva": "0xd636ec"
+  },
+  "cases": [
+    {
+      "serialized_input": 0,
+      "value_passed_to_original_scalar_setter": 0
+    },
+    {
+      "serialized_input": 1,
+      "value_passed_to_original_scalar_setter": 1
+    },
+    {
+      "serialized_input": 2,
+      "value_passed_to_original_scalar_setter": 2
+    },
+    {
+      "serialized_input": 257,
+      "value_passed_to_original_scalar_setter": 1
+    }
+  ],
+  "limits": [
+    "Protected-value decoding and full serialization are outside this small fixture.",
+    "Live positive quest_clear plus save and matching successful result must still be observed."
+  ],
+  "device_writes": 0,
+  "backend_writes": 0
+}

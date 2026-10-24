@@ -22,6 +22,21 @@ def exports(raw):
     return {s.name for s in elf.get_section_by_name('.dynsym').iter_symbols() if s['st_value']}
 
 
+def restore_story_completion_bridge(boot):
+    source=boot.decode('utf-8')
+    begin='/* === SAOMD P4.36 REGISTERED MAIN STORY BEGIN === */'
+    end='/* === SAOMD P4.36 REGISTERED MAIN STORY END === */'
+    if source.count(begin)!=1 or source.count(end)!=1:raise ValueError('expected one story completion bridge')
+    start=source.index(begin);stop=source.index(end,start)
+    module=source[start:stop]
+    marker=begin+'\n'
+    original=module[len(marker):].strip()
+    if hashlib.sha256(original.encode()).hexdigest()!='f8f450e4b617a1ad0b88dcead0b72c322a2e2f212f485084dd6c0f15b80b8acd':
+        raise ValueError('pinned story bridge source differs')
+    replacement=Path('client/p436_registered_story_bridge.js').read_text(encoding='utf-8').replace('\r\n','\n')
+    return (source[:start]+marker+replacement+'\n'+source[stop:]).encode('utf-8')
+
+
 def restore_original_tutorial_scout(boot):
     """Patch only the embedded Scout module in the pinned input, preserving other modules."""
     source = boot.decode('utf-8')
@@ -97,7 +112,7 @@ def build(source,baseline,library,script,output):
             'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishEligibility'}:
             raise ValueError('unexpected bridge export changes')
         replacements={PREFIX+'libsaomd_party_tick.so':library.read_bytes(),
-            PREFIX+'libsaomd_boot.js.so':script.read_bytes()+b'\n'+Path('client/experimental/tutorial_scout.js').read_bytes()+b'\n'+restore_original_tutorial_scout(archive.read(PREFIX+'libsaomd_boot.js.so'))}
+            PREFIX+'libsaomd_boot.js.so':script.read_bytes()+b'\n'+Path('client/experimental/tutorial_scout.js').read_bytes()+b'\n'+restore_story_completion_bridge(restore_original_tutorial_scout(archive.read(PREFIX+'libsaomd_boot.js.so')))}
         with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as out:
             for info in archive.infolist():
                 if not is_signature(info.filename):out.writestr(info,replacements.get(info.filename,archive.read(info)))

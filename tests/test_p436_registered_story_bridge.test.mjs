@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 
-const src=fs.readFileSync(new URL('../client/p436_registered_story_bridge.js',import.meta.url),'utf8');
+const src=fs.readFileSync(new URL('../client/p436_registered_story_bridge.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
 
 test('P4.36 is database-authoritative and main-story scoped',()=>{
  assert.match(src,/registered-main-story-progress/);
@@ -22,8 +23,45 @@ test('P4.36 supports battle and Story completion through Java durable journal',(
  assert.match(src,/submitStoryBattleClearFromNative/);
  assert.match(src,/submitStoryReadClearFromNative/);
  assert.match(src,/attach\(base,0xdf3174/);
- assert.match(src,/Math\.floor\(s\.lastStageId\/100\)/);
- assert.match(src,/s\.saveSeen&&s\.postSaveClear1/);
+ assert.match(src,/Math\.floor\(stage\/100\)/);
+ assert.match(src,/s\.serializedQuestClear===1/);
+ assert.match(src,/matchingResultObject\(base,args\[1\]\.readPointer\(\),info\)/);
+});
+
+test('completed serialized quest is accepted without the unrelated post-save flag',()=>{
+ const begin=src.indexOf(' function battleClearEvidence('),end=src.indexOf(' function matchingNativeResult(',begin);
+ const evidence=vm.runInNewContext('const MAX_SUCCESS_WINDOW_MS=30000;'+src.slice(begin,end)+';battleClearEvidence');
+ const saved={lastStageId:100100101,saveSeen:true,saveAt:1000,serializedQuestClear:1,postSaveClear1:false};
+ assert.equal(evidence(saved,1666).valid,true);
+ assert.equal(evidence(saved,1666).questId,1001001);
+ for(const bad of [
+  {...saved,serializedQuestClear:0,postSaveClear1:true},
+  {...saved,serializedQuestClear:2},
+  {...saved,saveSeen:false},
+  {...saved,lastStageId:null},
+  {...saved,lastStageId:NaN},
+ ])assert.equal(evidence(bad,1666).valid,false);
+ assert.equal(evidence(saved,999).valid,false);
+ assert.equal(evidence(saved,31001).valid,false);
+});
+
+test('result proof requires the saved quest, difficulty, positive time and successful rank',()=>{
+ const begin=src.indexOf(' function matchingResultObject('),end=src.indexOf(' function verify(',begin);
+ const matching=vm.runInNewContext(src.slice(begin,end)+';matchingNativeResult');
+ const values=new Map();
+ class P{
+  constructor(n){this.n=n;}add(n){return new P(this.n+n);}isNull(){return this.n===0;}
+  equals(p){return this.n===p.n;}toString(){return String(this.n);}
+  readPointer(){return new P(values.get(this.n)??0);}
+  readU32(){return values.get(this.n)??0;}readU8(){return this.readU32();}readFloat(){return this.readU32();}
+ }
+ const base=new P(5000),api=new P(1000),info={questId:1002001,nativeStageId:100200101};
+ const reset=()=>{values.clear();for(const [k,v] of [[1080,2000],[2032,0],[2040,3000],[3000,5000+0x21dca48],[3000+0x68,1002001],[3000+0x6c,1],[3000+0x70,1.6],[3000+0x78,1]])values.set(k,v);};
+ reset();assert.equal(matching(base,api,info),true);
+ for(const [offset,value] of [[0x68,1001001],[0x6c,2],[0x70,0],[0x70,NaN],[0x78,0],[0x78,5],[0,123]]){
+  reset();values.set(3000+offset,value);assert.equal(matching(base,api,info),false);
+ }
+ reset();values.set(2032,1);values.set(2000,2000);assert.equal(matching(base,api,info),false);
 });
 
 test('P4.36 keeps startup free of custom Java and direct LocalStorage access',()=>{
@@ -64,4 +102,61 @@ test('P4.36 resolves gateway through app ClassLoader when raw FindClass cannot',
  assert.match(src,/org\.cocos2dx\.lib\.SaomdStandaloneScoutGateway/);
  assert.match(src,/jniFn\(jni,167,'pointer'/);
  assert.match(src,/callObjectA\(env,loader,loadClass,callArgs\)/);
+});
+
+
+test('asynchronous clear waits for both original acknowledgements, regardless of order',()=>{
+ const begin=src.indexOf(' function battleClearEvidence('),end=src.indexOf(' function journalAcknowledged(',begin);
+ const ready=vm.runInNewContext('const MAX_SUCCESS_WINDOW_MS=30000;'+src.slice(begin,end)+';acknowledgedClear');
+ const p={lastStageId:100200102,saveSeen:true,saveAt:1000,serializedQuestClear:1};
+ assert.equal(ready(p,2000),false);
+ assert.equal(ready({...p,saveAcknowledged:true},2000),false);
+ assert.equal(ready({...p,resultMatched:true},2000),false);
+ assert.equal(ready({...p,resultMatched:true,saveAcknowledged:true},2000),true);
+ assert.equal(ready({...p,resultMatched:true,saveAcknowledged:true},31001),false);
+ assert.match(src,/pendingByApi.get\(this.key\)!==this.pending/);
+ assert.match(src,/attach\(base,0xe3cb60/);
+ assert.match(src,/attach\(base,0xe3c86c/);
+});
+
+
+test('chapter catalogue covers all 249 original story quests without mixing event worlds',()=>{
+ const catalogue=JSON.parse(src.match(/const MAIN_CHAPTERS=Object.freeze\((\{[^;]+\})\);/)[1]);
+ const ids=Object.values(catalogue).flat();
+ assert.equal(ids.length,249);assert.equal(new Set(ids).size,249);
+ assert.deepEqual(catalogue['1001'],[1001001]);
+ assert.ok(catalogue['1002'].includes(1002001));
+ assert.ok(!ids.includes(3001001));
+ assert.match(src,/attach\(base,0xdb34a8/);
+ assert.doesNotMatch(src,/attach\(base,0xba3f5c/);
+});
+
+test('native projection replaces story clears idempotently and retains unrelated event vectors',()=>{
+ const catalogue=JSON.parse(src.match(/const MAIN_CHAPTERS=Object.freeze\((\{[^;]+\})\);/)[1]);
+ const chapterMap=new Map();for(const [c,qs] of Object.entries(catalogue))for(const q of qs)chapterMap.set(q,Number(c));
+ const mem=new Map(),vectors=new Map();let next=10000;
+ class P{
+  constructor(n){this.n=n;}add(x){return new P(this.n+x);}sub(p){return {toUInt32:()=>this.n-p.n};}
+  readPointer(){return new P(mem.get(this.n)??0);}writePointer(p){mem.set(this.n,p.n);}
+  readU32(){return mem.get(this.n)??0;}writeU32(n){mem.set(this.n,n);}
+ }
+ const alloc=n=>{const p=new P(next);next+=Math.max(32,n);return p;};
+ const nativeChapterVector=(_api,key)=>{
+  const c=key.readU32();if(!vectors.has(c)){
+   const v=alloc(24),data=alloc(4096);v.writePointer(data);v.add(8).writePointer(data);v.add(16).writePointer(data.add(4096));vectors.set(c,v);
+  }return vectors.get(c);
+ };
+ const append=(v,value)=>{const end=v.add(8).readPointer();end.writeU32(value.readU32());v.add(8).writePointer(end.add(4));};
+ const begin=src.indexOf('   function projectNativeClears('),end=src.indexOf('   attach(base,0xdd2e40',begin);
+ const project=vm.runInNewContext(src.slice(begin,end)+';projectNativeClears',{
+  Memory:{alloc},questChapter:chapterMap,MAIN_CHAPTERS:catalogue,nativeChapterVector,nativeAppendClear:append
+ });
+ const key=alloc(4),value=alloc(4);key.writeU32(9001);value.writeU32(4202021);append(nativeChapterVector(null,key),value);
+ const contents=c=>{const v=vectors.get(c),start=v.readPointer().n,end=v.add(8).readPointer().n;return Array.from({length:(end-start)/4},(_,i)=>mem.get(start+i*4));};
+ project(new P(1000),{cleared:[1001001,1002001]});
+ assert.deepEqual(contents(1001),[1001001]);assert.deepEqual(contents(1002),[1002001]);
+ project(new P(1000),{cleared:[1001001,1002001]});
+ assert.deepEqual(contents(1002),[1002001]);assert.deepEqual(contents(9001),[4202021]);
+ assert.throws(()=>project(new P(1000),{cleared:[4202021]}),/outside pinned/);
+ assert.deepEqual(contents(1001),[1001001]);
 });

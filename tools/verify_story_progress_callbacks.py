@@ -1,0 +1,51 @@
+"""Read-only proof of pinned async result ABI and chapter projection boundaries."""
+import argparse,hashlib,io,json,re,sys
+from pathlib import Path
+from elftools.elf.elffile import ELFFile
+from capstone import Cs,CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from flatbuffer import Decoder
+SHA='16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6'
+def verify(engine):
+ raw=engine.read_bytes()
+ if hashlib.sha256(raw).hexdigest()!=SHA:raise ValueError('pinned build555 engine required')
+ elf=ELFFile(io.BytesIO(raw));md=Cs(CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN)
+ def read(a,n):
+  seg=next(x for x in elf.iter_segments() if x['p_type']=='PT_LOAD' and x['p_vaddr']<=a and a+n<=x['p_vaddr']+x['p_filesz'])
+  o=a-seg['p_vaddr']+seg['p_offset'];return raw[o:o+n]
+ def instruction(a,m,operands):
+  actual=next(md.disasm(read(a,4),a));assert (actual.mnemonic,actual.op_str)==(m,operands),(hex(a),actual.op_str)
+ instruction(0xe3cb90,'ldrb','w27, [x1]')
+ instruction(0xe3cb98,'ldr','x26, [x0, #8]')
+ instruction(0xe3c89c,'ldr','x20, [x1]')
+ instruction(0xe3c8a0,'ldrb','w26, [x2]')
+ instruction(0xe3c8a8,'ldr','x8, [x0, #8]')
+ instruction(0xdb3274,'bl','#0x129a950')
+ instruction(0xdb326c,'ldrb','w1, [x26, #5]')
+ instruction(0xdb34a4,'bl','#0xba3f5c')
+ instruction(0xdb34a8,'tbz','w0, #0, #0xdb34b8')
+ instruction(0xdb34ac,'mov','w1, #1')
+ instruction(0xdb34b4,'bl','#0x129a950')
+ instruction(0xe286d8,'bl','#0xb386c8')
+ instruction(0xe28700,'bl','#0xb2c308')
+ source=(ROOT/'client/p436_registered_story_bridge.js').read_text()
+ for off,want in re.findall(r"\[(0x[0-9a-f]+),'([0-9a-f]+)'\]",source[:source.index(' const hooks=')]):
+  assert read(int(off,16),len(want)//2).hex()==want,off
+ catalogue=json.loads(re.search(r'const MAIN_CHAPTERS=Object.freeze\((\{[^;]+\})\);',source)[1])
+ master=(ROOT/'split_InstallTimeAssetPack/assets/quest.bin').read_bytes()
+ assert hashlib.sha256(master).hexdigest()=='c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b'
+ quests=Decoder(master,json.loads((ROOT/'fb/quest.schema').read_text())).decode()['items'];expected={}
+ for q in quests:
+  if q['world_id'] in (1001,1002,1003):expected.setdefault(str(q['chapter_id']),[]).append(q['quest_id'])
+ assert catalogue==expected
+ return {'scope':'pinned-story-async-callback-and-chapter-boundary-audit','engine_sha256':SHA,
+  'save_response':{'rva':'0xe3cb60','api':'[x0+8]','success':'byte[x1]'},
+  'result_response':{'rva':'0xe3c86c','api':'[x0+8]','result':'pointer[x1]','success':'byte[x2]'},
+  'chapter_enabled_byte':5,'offline_override_boundary':'0xdb34a8',
+  'original_clear_map_helper':'0xb386c8','original_clear_vector_append':'0xb2c308',
+  'pinned_story_quests':sum(map(len,catalogue.values())),'pinned_story_chapters':len(catalogue),
+  'all_hook_entry_fingerprints_verified':True,'device_writes':0,'database_writes':0,
+  'limits':['ABI and catalogue agreement do not prove live persistence or UI completion.','Trophy counts and rewards require separately verified result/bonus fields.']}
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('--engine',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();v=verify(a.engine);a.output.write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

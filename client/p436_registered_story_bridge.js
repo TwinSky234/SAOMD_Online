@@ -17,17 +17,26 @@
  const GATEWAY='org/cocos2dx/lib/SaomdStandaloneScoutGateway';
  const MAIN_MIN=1001001,MAIN_MAX=1044004,MAX_MAIN_QUESTS=300;
  const MAX_SUCCESS_WINDOW_MS=30000;
+ // Generated from pinned build555 quest.bin, SHA-256 c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b.
+ const MAIN_CHAPTERS=Object.freeze({"1001":[1001001],"1002":[1002001,1002002,1002003,1002004,1002005,1002006,1002007,1002008],"1003":[1003001,1003002,1003003,1003004,1003005,1003006,1003007,1003008,1003009,1003010],"1004":[1004001,1004002,1004003,1004004,1004005,1004006,1004007,1004008,1004009,1004010],"1005":[1005001,1005002,1005003,1005004,1005005,1005006,1005007,1005008,1005009],"1006":[1006001,1006002,1006003,1006004,1006005,1006006],"1007":[1007001,1007002,1007003,1007004,1007005,1007006,1007007,1007008,1007009,1007010],"1008":[1008001,1008002,1008003,1008004,1008005,1008006,1008007,1008008],"1009":[1009001,1009002,1009003,1009004,1009005,1009006],"1010":[1010001,1010002,1010003,1010004,1010005,1010006,1010007,1010008,1010009],"1011":[1011001,1011002,1011003,1011004,1011005,1011006,1011007,1011008],"1012":[1012001,1012002,1012003,1012004,1012005,1012006],"1013":[1013001,1013002,1013003,1013004,1013005,1013006,1013007,1013008,1013009,1013010],"1014":[1014001,1014002,1014003],"1015":[1015001],"1016":[1016001,1016002],"1017":[1017001,1017002,1017003,1017004,1017005,1017006,1017007,1017008],"1018":[1018001,1018002,1018003,1018004,1018005,1018006,1018007,1018008,1018009],"1019":[1019001,1019002,1019003,1019004,1019005,1019006,1019007,1019008,1019009],"1020":[1020001,1020002,1020003,1020004,1020005,1020006,1020007,1020008],"1021":[1021001,1021002,1021003,1021004,1021005,1021006,1021007,1021008],"1022":[1022001,1022002,1022003,1022004,1022005,1022006],"1023":[1023001,1023002,1023003,1023004,1023005,1023006],"1024":[1024001,1024002,1024003,1024004,1024005,1024006],"1025":[1025001,1025002],"1031":[1031001,1031002],"1032":[1032001,1032002,1032003,1032004,1032005,1032006,1032007,1032008,1032009,1032010],"1033":[1033001,1033002,1033003,1033004,1033005,1033006],"1034":[1034001,1034002,1034003],"1035":[1035001,1035002,1035003,1035004],"1036":[1036001,1036002,1036003,1036004,1036005,1036006,1036007,1036008,1036009],"1037":[1037001,1037002,1037003,1037004,1037005,1037006],"1038":[1038001,1038002,1038003,1038004,1038005],"1039":[1039001,1039002,1039003,1039004,1039005,1039006],"1040":[1040001,1040002,1040003,1040004,1040005,1040006,1040007],"1041":[1041001,1041002,1041003,1041004],"1042":[1042001,1042002,1042003,1042004,1042005,1042006],"1043":[1043001,1043002,1043003,1043004,1043005,1043006,1043007,1043008],"1044":[1044001,1044002,1044003,1044004]});
  const EXPECTED=Object.freeze([
   [0xd6bdc8,'fc6fbaa9fa6701a9f85f02a9f65703a9'],
-  [0xd636ec,'dab32a94e803583968000036e00b43f9'],
+  [0xd6bfe0,'9d912a94e803693968000036e02b45f9'],
   [0xd6dd50,'e103002ae00316aa508a2a94e8035439'],
   [0xdd4778,'f44fbea9fd7b01a9fd430091ff8301d1'],
+  [0xdd2e40,'f44fbea9fd7b01a9fd430091ff4300d1'],
+  [0xb386c8,'f85fbca9f65701a9f44f02a9fd7b03a9'],
+  [0xb2c308,'f85fbca9f65701a9f44f02a9fd7b03a9'],
+  [0xdb34a8,'80000036e1030032e00319aa279d1394'],
+  [0xdb34a4,'aec2f79780000036e1030032e00319aa'],
+  [0xe3cb60,'fc6fbaa9fa6701a9f85f02a9f65703a9'],
+  [0xe3c86c,'fa67bba9f85f01a9f65702a9f44f03a9'],
   [0xdd48a4,'f657bda9f44f01a9fd7b02a9fd830091'],
   [0xdeffb4,'f44fbea9fd7b01a9fd430091f303012a'],
   [0xe28630,'fa67bba9f85f01a9f65702a9f44f03a9'],
   [0xdf3174,'fc6fbba9f85f01a9f65702a9f44f03a9']
  ]);
- const hooks=[],threadState=new Map();
+ const hooks=[],threadState=new Map(),pendingByApi=new Map();
  let logger=null,installed=false;
  let snapshotCache=null,snapshotAt=0;
 
@@ -57,13 +66,53 @@
  function stateFor(t){
   let s=threadState.get(t);
   if(!s){
-   s={seq:0,lastStageId:null,saveSeen:false,saveAt:0,postSaveClear1:false};
+   s={seq:0,lastStageId:null,saveSeen:false,saveAt:0,serializedQuestClear:null};
    threadState.set(t,s);
   }
   return s;
  }
  function reset(s){
-  s.seq++;s.lastStageId=null;s.saveSeen=false;s.saveAt=0;s.postSaveClear1=false;
+  s.seq++;s.lastStageId=null;s.saveSeen=false;s.saveAt=0;s.serializedQuestClear=null;
+ }
+ function battleClearEvidence(s,now){
+  const stage=s.lastStageId;
+  const age=s.saveAt?now-s.saveAt:null;
+  const valid=Number.isSafeInteger(stage)&&stage>0&&s.saveSeen===true&&
+   s.serializedQuestClear===1&&age!==null&&age>=0&&age<=MAX_SUCCESS_WINDOW_MS;
+  return {questId:valid?Math.floor(stage/100):0,nativeStageId:stage,age,valid};
+ }
+ function matchingResultObject(base,result,info){
+  if(!result||result.isNull()||!result.readPointer().equals(base.add(0x21dca48)))return false;
+  const duration=result.add(0x70).readFloat(),rank=result.add(0x78).readU8();
+  return result.add(0x68).readU32()===info.questId&&
+   result.add(0x6c).readU8()===info.nativeStageId%100&&
+   Number.isFinite(duration)&&duration>0&&duration<=86400&&rank>=1&&rank<=4;
+ }
+ function acknowledgedClear(pending,now){
+  return !!pending&&pending.saveAcknowledged===true&&pending.resultMatched===true&&
+   battleClearEvidence(pending,now).valid;
+ }
+ function journalAcknowledged(apiKey,pending){
+  if(pendingByApi.get(apiKey)!==pending||!acknowledgedClear(pending,Date.now()))return;
+  const info=battleClearEvidence(pending,Date.now()),progress=snapshot(0,false);
+  if(!allowedNewClear(progress,info.questId))return;
+  if(submitBattle(info.questId,info.nativeStageId)){
+   pendingByApi.delete(apiKey);snapshotCache=null;snapshotAt=0;
+   log('battle-clear-journaled',{questId:info.questId,nativeStageId:info.nativeStageId,
+    saveAcknowledged:true,resultMatched:true});
+  }
+ }
+ function matchingNativeResult(base,api,info){
+  if(!api||api.isNull())return false;
+  let node=api.add(0x50).readPointer();const seen=new Set();
+  for(let n=0;!node.isNull()&&n<128;n++){
+   const key=node.toString();if(seen.has(key))return false;seen.add(key);
+   if(node.add(0x20).readU32()===0){
+    return matchingResultObject(base,node.add(0x28).readPointer(),info);
+   }
+   node=node.readPointer();
+  }
+  return false;
  }
  function verify(base){
   const mismatches=[];
@@ -354,6 +403,61 @@
   try{
    if(!verify(base))return;
 
+   const nativeChapterVector=new NativeFunction(base.add(0xb386c8),'pointer',['pointer','pointer']);
+   const nativeAppendClear=new NativeFunction(base.add(0xb2c308),'void',['pointer','pointer']);
+   const questChapter=new Map();
+   for(const [chapter,quests] of Object.entries(MAIN_CHAPTERS))for(const q of quests)questChapter.set(q,Number(chapter));
+   function projectNativeClears(api,progress){
+    for(const q of progress.cleared)if(!questChapter.has(q))throw Error('clear outside pinned chapter catalogue');
+    const key=Memory.alloc(4),value=Memory.alloc(4),vectors=new Map();
+    // Use the same map/vector helpers as the original cleared-quest callback.
+    // Only main-story chapter vectors are replaced; other worlds are retained.
+    for(const chapter of Object.keys(MAIN_CHAPTERS)){
+     key.writeU32(Number(chapter));
+     const vector=nativeChapterVector(api.add(0x650),key);
+     const begin=vector.readPointer(),end=vector.add(8).readPointer(),cap=vector.add(16).readPointer();
+     const length=end.sub(begin).toUInt32(),capacity=cap.sub(begin).toUInt32();
+     if((length&3)||(capacity&3)||length>capacity||capacity>80000)throw Error('native cleared vector layout');
+     vectors.set(Number(chapter),vector);
+    }
+    for(const vector of vectors.values())vector.add(8).writePointer(vector.readPointer());
+    for(const q of progress.cleared){
+     const chapter=questChapter.get(q);if(chapter===undefined)throw Error('clear outside pinned chapter catalogue');
+     value.writeU32(q);nativeAppendClear(vectors.get(chapter),value);
+    }
+   }
+   attach(base,0xdd2e40,{
+    onEnter(args){
+     this.world=args[1].toUInt32();this.progress=null;
+     if(![1001,1002,1003].includes(this.world))return;
+     this.progress=snapshot(1200,true);
+     if(!this.progress)return;
+     try{projectNativeClears(args[0],this.progress);}
+     catch(e){log('native-clear-projection-failed',{reason:String(e)});}
+    },
+    onLeave(result){
+     if(!this.progress||result.isNull())return;
+     try{
+      const begin=result.readPointer(),end=result.add(8).readPointer(),bytes=end.sub(begin).toUInt32();
+      if((bytes&7)||bytes>512*8)throw Error('chapter vector layout');
+      const edits=[];
+      for(let off=0;off<bytes;off+=8){
+       const row=begin.add(off).readPointer();if(row.isNull())throw Error('null chapter row');
+       const chapter=row.readU32(),quests=MAIN_CHAPTERS[String(chapter)];
+       if(!quests)throw Error('chapter absent from pinned catalogue');
+       edits.push([row,quests.some(q=>this.progress.unlocked.includes(q))]);
+      }
+      for(const [row,open] of edits)row.add(5).writeU8(open?1:0);
+      log('chapter-availability-projected',{world:this.world,count:edits.length,
+       open:edits.filter(x=>x[1]).length,cleared:this.progress.cleared.length});
+     }catch(e){log('chapter-projection-failed',{reason:String(e)});}
+    }
+   });
+   // Suppress only the chapter widget's unconditional offline enable call.
+   attach(base,0xdb34a8,{
+    onEnter(){if(snapshot(0,false))this.context.x0=ptr(0);}
+   });
+
    // GameApi's original callback for user/cleared-quests. The callback itself
    // continues to populate the game's own quest-clear cache and original UI.
    attach(base,0xe28630,{
@@ -392,41 +496,73 @@
    });
 
    // Proven genuine battle-clear sequence.
-   attach(base,0xd6bdc8,{onEnter(){reset(stateFor(tid()));}});
+   attach(base,0xd6bdc8,{onEnter(){reset(stateFor(tid()));log('battle-clear-trace-reset');}});
    attach(base,0xd6dd50,{
     onEnter(){
      const s=stateFor(tid());s.lastStageId=this.context.x0.toUInt32();
     }
    });
    attach(base,0xdd4778,{
-    onEnter(){
+    onEnter(args){
      const s=stateFor(tid());s.saveSeen=true;s.saveAt=Date.now();
+     const now=Date.now();
+     for(const [key,pending] of pendingByApi)if(now-pending.saveAt>MAX_SUCCESS_WINDOW_MS)pendingByApi.delete(key);
+     pendingByApi.set(args[0].toString(),{...s,saveAcknowledged:false,resultMatched:false});
+     log('battle-save-trace',{nativeStageId:s.lastStageId});
     }
    });
-   attach(base,0xd636ec,{
+   // The actual quest/save serializer writes quest_clear here. The old
+   // 0xd636ec site belongs to a different serializer's clear_state field.
+   attach(base,0xd6bfe0,{
     onEnter(){
-     const s=stateFor(tid());
-     if(s.saveSeen&&this.context.x1.toUInt32()===1)s.postSaveClear1=true;
+     const s=stateFor(tid());s.serializedQuestClear=this.context.x1.toUInt32();
+     log('battle-serialized-clear-trace',{value:s.serializedQuestClear});
     }
    });
    attach(base,0xdd48a4,{
-    onEnter(){
+    onEnter(args){
      const s=stateFor(tid());
-     const age=s.saveAt?Math.max(0,Date.now()-s.saveAt):null;
-     const questId=s.lastStageId===null?0:Math.floor(s.lastStageId/100);
+     const evidence=battleClearEvidence(s,Date.now());
+     const {questId,age}=evidence;
      const progress=snapshot(0,false);
-     this.info={questId,nativeStageId:s.lastStageId,age};
-     this.eligible=Number.isSafeInteger(questId)&&
-      s.lastStageId!==null&&s.saveSeen&&s.postSaveClear1&&
-      age!==null&&age<=MAX_SUCCESS_WINDOW_MS&&allowedNewClear(progress,questId);
+     this.api=args[0];this.info={questId,nativeStageId:s.lastStageId,age};
+     this.eligible=evidence.valid&&allowedNewClear(progress,questId);
+     log('battle-result-eligibility-trace',{...this.info,saveSeen:s.saveSeen,
+      serializedQuestClear:s.serializedQuestClear,progressReady:!!progress,
+      unlocked:!!(progress&&progress.unlocked.includes(questId)),eligible:this.eligible});
+    }
+   });
+   // These are the original asynchronous response consumers. The request's
+   // return is not an acknowledgement and may precede result construction.
+   attach(base,0xe3cb60,{
+    onEnter(args){
+     this.key=args[0].add(8).readPointer().toString();
+     this.pending=pendingByApi.get(this.key);
+     this.success=args[1].readU8()===1;
     },
     onLeave(){
-     if(!this.eligible)return;
-     const queued=submitBattle(this.info.questId,this.info.nativeStageId);
-     if(queued){
-      snapshotCache=null;snapshotAt=0;
-      log('battle-clear-journaled',{questId:this.info.questId,nativeStageId:this.info.nativeStageId});
-     }
+     if(!this.pending||pendingByApi.get(this.key)!==this.pending)return;
+     if(!this.success){pendingByApi.delete(this.key);log('battle-save-response-rejected');return;}
+     this.pending.saveAcknowledged=true;
+     log('battle-save-acknowledged');journalAcknowledged(this.key,this.pending);
+    }
+   });
+   attach(base,0xe3c86c,{
+    onEnter(args){
+     this.key=args[0].add(8).readPointer().toString();
+     this.pending=pendingByApi.get(this.key);this.matched=false;
+     try{
+      if(this.pending&&args[2].readU8()===1){
+       const info=battleClearEvidence(this.pending,Date.now());
+       this.matched=info.valid&&matchingResultObject(base,args[1].readPointer(),info);
+      }
+     }catch(_){log('battle-result-proof-unreadable');}
+    },
+    onLeave(){
+     if(!this.pending||pendingByApi.get(this.key)!==this.pending)return;
+     this.pending.resultMatched=this.matched;
+     log('battle-result-response-proof',{matched:this.matched});
+     journalAcknowledged(this.key,this.pending);
     }
    });
 
