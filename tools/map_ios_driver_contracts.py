@@ -63,7 +63,7 @@ def recover(path):
     assert parents['RealDriver'] == parents['DummyDriver'], 'Drivers do not share an original base class'
     parent_name_at = off(words[parents['RealDriver'] + 8])
     parent_name = raw[parent_name_at:parent_name_at + 128].split(b'\0', 1)[0].decode('ascii')
-    assert parent_name == 'N8l_client6DriverE', parent_name
+    assert parent_name == 'N8l_client10BaseDriverE', parent_name
     functions = next(c for c in module.commands if isinstance(c, lief.MachO.FunctionStarts)).functions
     starts = [base + n for n in functions]
     cs = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
