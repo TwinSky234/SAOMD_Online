@@ -1,0 +1,62 @@
+{
+  "scope": "private-reconstruction-tutorial-roster-v1",
+  "status": "draft-not-active",
+  "official_pool_verified": false,
+  "user_authorized_approximate_roster": true,
+  "selection_basis": "Seven familiar main characters represented by existing local five-star entries. Membership is an approximation, not recovered historical banner membership.",
+  "source_catalog": "catalog/step_up_pilot/promised_sword_21181_personal_v2.json",
+  "source_catalog_is_personal_test_pilot": true,
+  "character_ids_checked_against": "client/client555_roster.json",
+  "pool": [
+    {
+      "master_character_id": 35001,
+      "name": "[The Will -transcending the system] Kirito",
+      "rarity": 5,
+      "native_attribute": 1
+    },
+    {
+      "master_character_id": 65001,
+      "name": "[The Will - changing the fate] Asuna",
+      "rarity": 5,
+      "native_attribute": 1
+    },
+    {
+      "master_character_id": 25001,
+      "name": "[The Blade - facing the feelings] Leafa",
+      "rarity": 5,
+      "native_attribute": 4
+    },
+    {
+      "master_character_id": 25002,
+      "name": "[Wish Granter] Yuuki",
+      "rarity": 5,
+      "native_attribute": 6
+    },
+    {
+      "master_character_id": 85001,
+      "name": "[Ingenuous Guardian] Silica",
+      "rarity": 5,
+      "native_attribute": 1
+    },
+    {
+      "master_character_id": 145001,
+      "name": "[The Archer - overcoming the past] Sinon",
+      "rarity": 5,
+      "native_attribute": 3
+    },
+    {
+      "master_character_id": 105003,
+      "name": "[Harmony Keeper] Lisbeth",
+      "rarity": 5,
+      "native_attribute": 1
+    }
+  ],
+  "draw_weights": null,
+  "delivery_enabled": false,
+  "account_state_modified": false,
+  "limitations": [
+    "No historical rates are inferred from the pilot weights.",
+    "A roster alone does not repair the native tutorial list, free-draw delivery or completion callbacks.",
+    "No claim that these exact variants match the recovered tutorial artwork or historical period."
+  ]
+}
