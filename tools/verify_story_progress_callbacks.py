@@ -57,8 +57,12 @@ def verify(engine):
  instruction(0xf0d1c0,'bl','#0x1810654')
  assert read(0x1b82a46,12)==b'elapsed_time'
  assert read(0x1b6da92,10)==b'dead_count'
- instruction(0xf9cfe8,'add','x0, x0, #8')
- instruction(0xf9cfec,'b','#0xf9c7a8')
+ # Forensic preference ABI only: the bridge now uses a separate local file.
+ instruction(0xf9ce18,'add','x0, x0, #8')
+ instruction(0xf9ce1c,'and','w2, w2, #1')
+ instruction(0xf9ce20,'b','#0xf9dd08')
+ instruction(0xf9ddfc,'and','w0, w19, #1')
+ instruction(0xf9ddec,'b','#0x18118ac')
  instruction(0xf9cff0,'add','x0, x0, #8')
  instruction(0xf9cff4,'and','w2, w2, #1')
  instruction(0xc64f3c,'ldrb','w10, [x9, #0x1a]')
@@ -97,7 +101,7 @@ def verify(engine):
   'chapter_enabled_byte':5,'offline_override_boundary':'0xdb34a8',
   'original_clear_map_helper':'0xb386c8','original_clear_vector_append':'0xb2c308',
   'pinned_story_quests':sum(map(len,catalogue.values())),'pinned_story_chapters':len(catalogue),
-  'verified_appearance_identity_rows':498,'displayed_quest_getter':'0xdd3c48','quest_row_getter_call':'0x12a4a38','quest_play_count_offset':'0x8','quest_clear_count_offset':'0xc','chapter_complete_compares':'cleared bonus objectives against total bonus objectives','all_hook_entry_fingerprints_verified':True,'device_writes':0,'database_writes':0,
+  'verified_appearance_identity_rows':498,'displayed_quest_getter':'0xdd3c48','quest_row_getter_call':'0x12a4a38','quest_play_count_offset':'0x8','quest_clear_count_offset':'0xc','chapter_complete_compares':'cleared bonus objectives against total bonus objectives','all_hook_entry_fingerprints_verified':True,'supported_objective_rule':{'questId':1001001,'difficulty':1,'s_seconds':60,'normal_spawns':spawns},'objective_storage':'separate account-bound local file; no native preference calls','device_writes':0,'database_writes':0,
   'limits':['ABI and catalogue agreement do not prove live persistence or UI completion.','Trophy counts and rewards require separately verified result/bonus fields.']}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--engine',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();v=verify(a.engine);a.output.write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

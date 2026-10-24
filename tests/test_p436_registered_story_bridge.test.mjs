@@ -245,28 +245,29 @@ test('bonus projection validates the whole existing tree before changing only ea
 });
 
 
-test('local objective preferences use integer ABI values, isolate accounts and flush only newly earned slots',()=>{
- const begin=src.indexOf('   const getPreferenceBool='),end=src.indexOf('   const nativeChapterVector=',begin);
- const values=new Map();let flushes=0;
- const pointer=n=>({n,add(v){return pointer(n+v);},isNull(){return n===0;},equals(v){return n===v.n;},readPointer(){
-  const targets=new Map([[0x266c1a8,1000],[1000,2000],[2000+0x28,0xf9cfe8],[2000+0x30,0xf9cff0],[2000+0x90,0xf9e0dc]]);
-  assert.ok(targets.has(n));return pointer(targets.get(n));
- }});
- function NativeFunction(address,ret,args){
-  if(address.n===0xf9cfe8)return (_obj,key,flag)=>{assert.equal(typeof flag,'number');assert.ok(flag===0||flag===1);return values.get(key)??flag;};
-  if(address.n===0xf9cff0)return (_obj,key,flag)=>{assert.equal(typeof flag,'number');assert.ok(flag===0||flag===1);values.set(key,flag);};
-  if(address.n===0xf9e0dc)return ()=>{flushes++;};
-  assert.fail('unexpected native call');
+test('local objective files survive a fresh cache, isolate accounts and retain the old ledger on rename failure',()=>{
+ const begin=src.indexOf('   const objectiveCache='),end=src.indexOf('   function projectLocalObjectives(',begin);
+ const rulesBegin=src.indexOf(' function verifiedHorunkaSlots('),rulesEnd=src.indexOf(' function projectBonusSlots(',rulesBegin);
+ const files=new Map();let renames=0,failRename=false;
+ class File{
+  constructor(path,mode){this.path=path;this.mode=mode;if(mode==='r'&&!files.has(path))throw Error('missing');if(mode==='w')files.set(path,'');}
+  readText(n){return files.get(this.path).slice(0,n);}write(v){files.set(this.path,files.get(this.path)+v);}flush(){}close(){}
  }
- const accountBegin=src.indexOf(' function objectiveAccount('),accountEnd=src.indexOf(' function projectBonusSlots(',accountBegin);
- const rulesBegin=src.indexOf(' function verifiedHorunkaSlots(');
- const api=vm.runInNewContext(src.slice(rulesBegin,accountEnd)+';let localObjectives=null;'+src.slice(begin,end)+';({save:localObjectives.save,read:savedObjectiveSlots})',{
-  base:pointer(0),NativeFunction,Memory:{allocUtf8String:x=>x},log:()=>{}
+ function NativeFunction(address){assert.equal(address,'rename');return (oldPath,newPath)=>{
+  if(failRename)return -1;assert.ok(files.has(oldPath));files.set(newPath,files.get(oldPath));files.delete(oldPath);renames++;return 0;
+ };}
+ const load=()=>vm.runInNewContext(src.slice(rulesBegin,rulesEnd)+';let localObjectives=null;'+src.slice(begin,end)+';({save:localObjectives.save,read:savedObjectiveSlots,path:objectivePath})',{
+  NativeFunction,File,Module:{getGlobalExportByName:n=>n},Memory:{allocUtf8String:x=>x},log:()=>{}
  });
- const a={playerId:'00000000-0000-0000-0000-000000000001',unlocked:[1001001]},b={...a,playerId:'00000000-0000-0000-0000-000000000002'};
- const info={questId:1001001,nativeStageId:100100101},run={elapsed:2.2479562759399414,deaths:0,stages:[100100101],enemies:[{stage:100100101,id:1,hp:0}]};
- assert.equal(api.save(a,info,run),true);assert.equal(flushes,1);assert.equal(values.size,3);
- assert.deepEqual(Array.from(api.read(a)),[1,2,3]);assert.deepEqual(Array.from(api.read(b)),[]);
- assert.equal(api.save(a,info,run),true);assert.equal(flushes,1);assert.equal(values.size,3);
- assert.equal(api.save({...a,playerId:'invalid'},info,run),false);assert.equal(flushes,1);
+ let api=load();const a={playerId:'00000000-0000-0000-0000-000000000001',unlocked:[1001001]},b={...a,playerId:'00000000-0000-0000-0000-000000000002'};
+ const info={questId:1001001,nativeStageId:100100101},run={elapsed:61,deaths:0,stages:[100100101],enemies:[{stage:100100101,id:1,hp:0}]};
+ assert.equal(api.save(a,info,run),true);assert.equal(renames,1);assert.deepEqual(Array.from(api.read(a)),[2,3]);
+ api=load();assert.deepEqual(Array.from(api.read(a)),[2,3]);assert.deepEqual(Array.from(api.read(b)),[]);
+ const old=files.get(api.path(a.playerId));failRename=true;
+ assert.throws(()=>api.save(a,info,{...run,elapsed:2.2479562759399414}),/atomic rename/);assert.equal(files.get(api.path(a.playerId)),old);
+ failRename=false;assert.equal(api.save(a,info,{...run,elapsed:2.2479562759399414}),true);assert.equal(renames,2);
+ api=load();assert.deepEqual(Array.from(api.read(a)),[1,2,3]);assert.equal(api.save(a,info,run),true);assert.equal(renames,2);
+ assert.equal(api.save({...a,playerId:'invalid'},info,run),false);assert.equal(renames,2);
+ files.set(api.path(b.playerId),files.get(api.path(a.playerId)));assert.throws(()=>load().read(b),/contract rejected/);
+ assert.doesNotMatch(src,/getPreferenceBool|setPreferenceBool|flushPreferences|table\.add\(0x90\)/);
 });

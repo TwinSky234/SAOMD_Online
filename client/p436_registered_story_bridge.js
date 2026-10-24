@@ -32,9 +32,6 @@
   [0xf0d124,'e00315aa4b0d2494a803543828050036'],
   [0xf0d164,'e00315aa3b0d2494e883423928030036'],
   [0xf0d1bc,'e00316aa250d2494e8e3423968000036'],
-  [0xf9cfe8,'00200091effdff170020009142000012'],
-  [0xf9cff0,'002000914200001201000014fa67bba9'],
-  [0xf9e0dc,'fc6fbaa9fa6701a9f85f02a9f65703a9'],
   [0xd6dd50,'e103002ae00316aa508a2a94e8035439'],
   [0xdd4778,'f44fbea9fd7b01a9fd430091ff8301d1'],
   [0xdd3c48,'f85fbca9f65701a9f44f02a9fd7b03a9'],
@@ -501,27 +498,23 @@
   const base=mod.base;
   try{
    if(!verify(base))return;
-   const getPreferenceBool=new NativeFunction(base.add(0xf9cfe8),'uint8',['pointer','pointer','uint8']);
-   const setPreferenceBool=new NativeFunction(base.add(0xf9cff0),'void',['pointer','pointer','uint8']);
-   const flushPreferences=new NativeFunction(base.add(0xf9e0dc),'void',['pointer']);
    const objectiveCache=new Map();
-   function preferences(){
-    const object=base.add(0x266c1a8).readPointer();
-    if(object.isNull())throw Error('AppDefault not ready');
-    const table=object.readPointer();
-    if(!table.add(0x28).readPointer().equals(base.add(0xf9cfe8))||
-       !table.add(0x30).readPointer().equals(base.add(0xf9cff0))||
-       !table.add(0x90).readPointer().equals(base.add(0xf9e0dc)))throw Error('AppDefault ABI mismatch');
-    return object;
+   const renameObjectiveFile=new NativeFunction(Module.getGlobalExportByName('rename'),'int',['pointer','pointer']);
+   function objectivePath(account){return '/sdcard/Android/data/com.bandainamcoent.saomdeu/files/verified-objectives-v1-'+account+'.json';}
+   function readObjectiveFile(account){
+    let file;try{file=new File(objectivePath(account),'r');}catch(_){return [];}
+    let raw;try{raw=file.readText(4097);}finally{file.close();}
+    if(raw.length>4096)throw Error('objective ledger too large');
+    const v=JSON.parse(raw);
+    if(v.version!==1||v.scope!=='verified-local-quest-objectives'||v.build!==555||
+       v.account!==account||v.questId!==1001001||v.difficulty!==1||
+       !Array.isArray(v.slots)||v.slots.length>3||v.slots.some((x,i)=>![1,2,3].includes(x)||(i>0&&x<=v.slots[i-1])))
+     throw Error('objective ledger contract rejected');
+    return v.slots.slice();
    }
-   function preferenceKey(account,slot){return Memory.allocUtf8String('saomd_verified_bonus_v1_'+account+'_1001001_1_'+slot);}
    function savedObjectiveSlots(progress){
     const account=objectiveAccount(progress);if(!account)return [];
-    if(!objectiveCache.has(account)){
-     const object=preferences(),slots=[];
-     for(const slot of [1,2,3])if(getPreferenceBool(object,preferenceKey(account,slot),0)===1)slots.push(slot);
-     objectiveCache.set(account,slots);
-    }
+    if(!objectiveCache.has(account))objectiveCache.set(account,readObjectiveFile(account));
     return objectiveCache.get(account).slice();
    }
    localObjectives={save(progress,info,observation){
@@ -529,12 +522,14 @@
     if(!account||!progress.unlocked.includes(1001001)||!slots.length)return false;
     const old=savedObjectiveSlots(progress),fresh=slots.filter(slot=>!old.includes(slot));
     if(!fresh.length)return true;
-    const object=preferences();
-    for(const slot of fresh)setPreferenceBool(object,preferenceKey(account,slot),1);
-    flushPreferences(object);objectiveCache.delete(account);
+    const merged=[...new Set([...old,...slots])].sort((a,b)=>a-b),path=objectivePath(account),temp=path+'.tmp';
+    const value={version:1,scope:'verified-local-quest-objectives',build:555,account,questId:1001001,difficulty:1,slots:merged};
+    let file;try{file=new File(temp,'w');file.write(JSON.stringify(value));file.flush();}finally{if(file)file.close();}
+    if(renameObjectiveFile(Memory.allocUtf8String(temp),Memory.allocUtf8String(path))!==0)throw Error('objective ledger atomic rename failed');
+    objectiveCache.delete(account);
     const saved=savedObjectiveSlots(progress);
-    if(!slots.every(slot=>saved.includes(slot)))throw Error('objective preference readback failed');
-    log('verified-objectives-saved-locally',{questId:1001001,difficulty:1,slots:saved,rewardsGranted:false});
+    if(!merged.every(slot=>saved.includes(slot)))throw Error('objective ledger readback failed');
+    log('verified-objectives-saved-locally',{questId:1001001,difficulty:1,slots:saved,rewardsGranted:false,backendAuthoritative:false,localOnly:true});
     return true;
    }};
    function projectLocalObjectives(quest,progress){

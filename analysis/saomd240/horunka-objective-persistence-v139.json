@@ -1,0 +1,50 @@
+{
+  "scope": "horunka-local-objective-live-verification",
+  "build": 555,
+  "androidUser": 10,
+  "questId": 1001001,
+  "difficulty": 1,
+  "v138": {
+    "originalRowThreeGoldTrophies": true,
+    "originalChapterComplete": true,
+    "originalChapterTrophies": [
+      3,
+      3
+    ],
+    "localFileReadback": [
+      1,
+      2,
+      3
+    ],
+    "accountFilenameMatched": true,
+    "userConfirmed": true
+  },
+  "v139": {
+    "privateRecoveryDataEmbedded": false,
+    "freshProcess": true,
+    "originalChapterComplete": true,
+    "originalChapterTrophies": [
+      3,
+      3
+    ],
+    "nativePlayCount": 1,
+    "nativeClearCount": 1,
+    "nativeObjectiveFlags": {
+      "1": 1,
+      "2": 1,
+      "3": 1
+    },
+    "recoveryEventCount": 0,
+    "projectionFailureCount": 0,
+    "signedArmSha256": "e5ccb96921a48424fb7b4f3042bb3f8057a3cd577b63bc67468f5e8419a4c338"
+  },
+  "databaseWritesThisRepair": 0,
+  "rewardsGranted": false,
+  "formationModified": false,
+  "limits": [
+    "Local objective persistence only; no database trophy/reward ledger.",
+    "Only verified Horunka Normal objective rule is supported.",
+    "Original build510 quest_level payload remains unrecovered; rules checked against pinned runtime build555.",
+    "No power-loss fsync durability claim."
+  ]
+}
