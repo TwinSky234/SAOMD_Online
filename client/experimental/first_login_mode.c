@@ -11,6 +11,27 @@
 #define EXPORT __attribute__((visibility("default")))
 static _Atomic unsigned int fresh_eligible;
 static _Atomic unsigned int root_ready;
+typedef void (*tutorial_snapshot_fn)(void *);
+static tutorial_snapshot_fn restore_tutorial_snapshot;
+EXPORT int sl_configure_tutorial_snapshot(tutorial_snapshot_fn original) {
+    if(!original || restore_tutorial_snapshot)return 0;
+    restore_tutorial_snapshot=original;return 1;
+}
+EXPORT void sl_restore_tutorial_snapshot(void *manager) {
+    if(!restore_tutorial_snapshot)return;
+    /* Town's offline user/all response contains no tutorial rows. It is not
+     * authoritative over the original callbacks' locally completed guides.
+     * The original consumer clears all flags before reading those empty rows.
+     * Ignore only this empty snapshot for the authenticated fresh profile. */
+    if(manager && atomic_load_explicit(&fresh_eligible,memory_order_acquire) &&
+       atomic_load_explicit(&root_ready,memory_order_acquire) &&
+       *(const uintptr_t *)((const char *)manager+0x28)==(uintptr_t)manager+0x30){
+        __android_log_write(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN",
+            "empty offline tutorial snapshot ignored; original callback state retained");
+        return;
+    }
+    restore_tutorial_snapshot(manager);
+}
 /* DummyDriver fetchTutorialAll initializes its response vector inside the
  * per-type loop. With tutorials enabled this discards every earlier row.
  * Preserve the accumulator after iteration 1 for authenticated fresh players;

@@ -20,13 +20,17 @@
       {at:game.base.add(0x10546fc),original:0x941a7c12,slot:256},
       {at:game.base.add(0x16fdca0),original:0x97ffcf37,slot:320},
       {at:game.base.add(0xe386ec),original:0xa9400aa1,slot:384},
-      {at:game.base.add(0x12c7f7c),original:0xa907ffff,slot:512}];
+      {at:game.base.add(0x12c7f7c),original:0xa907ffff,slot:512},
+      {at:game.base.add(0xe39600),original:0x94015aae,slot:768},
+      {at:game.base.add(0xe8f3cc),original:0x9400033b,slot:768}];
     const vectorTail=game.base.add(0x12c7f80);
     if(vectorTail.readU32()!==0xf9003bff)throw Error('tutorial vector tail mismatch');
     for(const site of sites)if(site.at.readU32()!==site.original)throw Error('startup callsite mismatch');
     const configure=new NativeFunction(bridge.getExportByName('sl_configure_asset_paths'),'int',['pointer','pointer']);
     if(configure(game.base.add(0x152d564),game.base.add(0x17dfc90))!==1)
       throw Error('asset path configuration rejected');
+    const configureSnapshot=new NativeFunction(bridge.getExportByName('sl_configure_tutorial_snapshot'),'int',['pointer']);
+    if(configureSnapshot(game.base.add(0xe900b8))!==1)throw Error('tutorial snapshot configuration rejected');
     const configureName=new NativeFunction(bridge.getExportByName('sl_configure_name_factory'),'int',['pointer']);
     if(configureName(game.base.add(0xe8e194))!==1)throw Error('name factory configuration rejected');
     const diagnostics=new NativeFunction(bridge.getExportByName('sl_configure_asset_diagnostics'),'int',['pointer','pointer','pointer']);
@@ -89,6 +93,11 @@
       writer.putInstruction(0xa8c17bf2); // LDP x18,x30,[sp],#16
       for(let r=16;r>=0;r-=2)writer.putInstruction((0xa8c10000|((r+1)<<10)|(31<<5)|r)>>>0);
       writer.putInstruction(0xd65f03c0);writer.flush();
+    });
+    Memory.patchCode(thunk.add(768),32,code=>{
+      const writer=new Arm64Writer(code,{pc:thunk.add(768)});
+      writer.putLdrRegAddress('x16',bridge.getExportByName('sl_restore_tutorial_snapshot'));
+      writer.putBrReg('x16');writer.flush();
     });
     if(!Memory.protect(thunk,Process.pageSize,'r-x'))throw Error('thunk protection failed');
     const tailSite={at:vectorTail,original:0xf9003bff};patched.push(tailSite);

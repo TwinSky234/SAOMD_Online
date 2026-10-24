@@ -53,7 +53,39 @@ def verify(path):
   if iteration in (3,7):rows.append(iteration);baseline.append(iteration)
   header_value=(0x10009000,0x10009000+16*len(rows),0x10009100) if rows else (0,0,0)
  assert baseline==[] and rows==[3,7]
- return {'scope':'compiled-fresh-tutorial-vector-cpu-fixture','library_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'gate_cases':12,'all_integer_registers_sp_lr_nzcv_preserved':True,'original_final_rows':baseline,'repaired_final_rows':rows,'native_tutorial_flags_written':False,'append_boundary':'fixture; original container constructor and delivery are not executed'}
+ snapshot_cases=0
+ if 'sl_restore_tutorial_snapshot' in symbols:
+  calls=[]
+  def boundary(cpu,at,size,user):
+   if at in (stop+0x300,stop+0x400):
+    calls.append('original' if at==stop+0x300 else 'diagnostic')
+    cpu.reg_write(UC_ARM64_REG_PC,cpu.reg_read(UC_ARM64_REG_LR))
+  u.hook_add(UC_HOOK_CODE,boundary)
+  with path.open('rb') as f:
+   e=ELFFile(f)
+   for section in e.iter_sections():
+    if section['sh_type']!='SHT_RELA':continue
+    names=e.get_section(section['sh_link'])
+    for row in section.iter_relocations():
+     if row['r_info_sym'] and names.get_symbol(row['r_info_sym']).name=='__android_log_write':
+      u.mem_write(row['r_offset'],struct.pack('<Q',stop+0x400))
+  def call(name,x0):
+   u.reg_write(UC_ARM64_REG_X0,x0);u.reg_write(UC_ARM64_REG_LR,stop);u.reg_write(UC_ARM64_REG_SP,stack)
+   u.emu_start(symbols[name][0],stop,count=300)
+   assert u.reg_read(UC_ARM64_REG_PC)==stop
+   return u.reg_read(UC_ARM64_REG_X0)
+  assert call('sl_configure_tutorial_snapshot',stop+0x300)==1
+  assert call('sl_configure_tutorial_snapshot',stop+0x300)==0
+  manager=stop+0x5000
+  for fresh,ready in ((0,0),(1,0),(0,1),(1,1)):
+   for empty in (True,False):
+    u.mem_write(symbols['fresh_eligible'][0],struct.pack('<I',fresh));u.mem_write(symbols['root_ready'][0],struct.pack('<I',ready))
+    image=bytearray(0x60);struct.pack_into('<Q',image,0x28,manager+0x30 if empty else manager+0x100)
+    u.mem_write(manager,bytes(image));calls.clear();call('sl_restore_tutorial_snapshot',manager)
+    assert calls==(['diagnostic'] if fresh and ready and empty else ['original'])
+    assert bytes(u.mem_read(manager,len(image)))==bytes(image)
+    snapshot_cases+=1
+ return {'scope':'compiled-fresh-tutorial-vector-cpu-fixture','library_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'gate_cases':12,'empty_snapshot_gate_cases':snapshot_cases,'all_integer_registers_sp_lr_nzcv_preserved':True,'original_final_rows':baseline,'repaired_final_rows':rows,'native_tutorial_flags_written':False,'append_boundary':'fixture; original container constructor and delivery are not executed'}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--library',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();r=verify(a.library);a.output.write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))
 
