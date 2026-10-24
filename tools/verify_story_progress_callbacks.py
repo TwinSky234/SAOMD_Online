@@ -42,6 +42,40 @@ def verify(engine):
  instruction(0x12a5994,'ldr','w8, [x27, #8]')
  instruction(0x12a599c,'ldr','w20, [x27, #0xc]')
  instruction(0xdd3dcc,'mov','x0, x22')
+ # Objective observations read the original serialized values, not the
+ # DummyDriver's hard-coded three bonus flags.
+ instruction(0xd6c340,'bl','#0x1810764')
+ instruction(0xd6c384,'bl','#0x1810764')
+ instruction(0x1810794,'str','w8, [x19, #8]')
+ instruction(0x1810798,'str','s8, [x19]')
+ instruction(0xd6c434,'bl','#0x1810654')
+ instruction(0xb8f06c,'stur','w25, [x29, #-0x94]')
+ instruction(0xb8f760,'bl','#0xf0d048')
+ instruction(0xf0d0d8,'bl','#0x1810698')
+ instruction(0xf0d128,'bl','#0x1810654')
+ instruction(0xf0d168,'bl','#0x1810654')
+ instruction(0xf0d1c0,'bl','#0x1810654')
+ assert read(0x1b82a46,12)==b'elapsed_time'
+ assert read(0x1b6da92,10)==b'dead_count'
+ instruction(0xf9cfe8,'add','x0, x0, #8')
+ instruction(0xf9cfec,'b','#0xf9c7a8')
+ instruction(0xf9cff0,'add','x0, x0, #8')
+ instruction(0xf9cff4,'and','w2, w2, #1')
+ instruction(0xc64f3c,'ldrb','w10, [x9, #0x1a]')
+ # Independently prove the supported local objective rule against the actual
+ # runtime masters. Do not decode unrelated unknown stage route structures.
+ level_schema=json.loads((ROOT/'fb/quest_level.schema').read_text())
+ level=Decoder((ROOT/'split_InstallTimeAssetPack/assets/quest_level.bin').read_bytes(),level_schema).decode()
+ normal=next(l for q in level['items'] if q['quest_id']==1001001 for l in q['levels'] if l['difficulty']==1)
+ assert normal['clear_s_rank_time']==60 and normal['bonus_missions_id']==1
+ stage_schema=json.loads((ROOT/'fb/stage.schema').read_text())
+ for t in stage_schema['types']:
+  if t['name']=='root':t['fields']=t['fields'][:2]
+  if t['name']=='stage':t['fields']=t['fields'][:10]
+ stage=Decoder((ROOT/'split_InstallTimeAssetPack/assets/stage.bin').read_bytes(),stage_schema).decode()
+ horunka=next(q for q in stage['items'] if q['quest_id']==1001001)
+ spawns=[(s['id'],e['local_enemy_id'],e['enemy_id']) for s in horunka['stages'] for e in s['f009'] if e['difficulty']==1]
+ assert spawns==[(100100101,1,1020099)]
  source=(ROOT/'client/p436_registered_story_bridge.js').read_text()
  for off,want in re.findall(r"\[(0x[0-9a-f]+),'([0-9a-f]+)'\]",source[:source.index(' const hooks=')]):
   assert read(int(off,16),len(want)//2).hex()==want,off

@@ -22,6 +22,19 @@
  const EXPECTED=Object.freeze([
   [0xd6bdc8,'fc6fbaa9fa6701a9f85f02a9f65703a9'],
   [0xd6bfe0,'9d912a94e803693968000036e02b45f9'],
+  [0xd6c344,'e863663988020036e0d744f911000014'],
+  [0xd6c388,'e803663968000036e0cb44f9f33ef097'],
+  [0xd6c434,'88902a94e843653968000036e0b344f9'],
+  [0xb8f06c,'b9c316b8884241f9881400b4092140b9'],
+  [0xb8f748,'000340f9600500b4e8830091e103152a'],
+  [0xb8f764,'e0430091e1830091b801329460a240a9'],
+  [0xf0d0d4,'e00318aa700d2494a883553868000036'],
+  [0xf0d124,'e00315aa4b0d2494a803543828050036'],
+  [0xf0d164,'e00315aa3b0d2494e883423928030036'],
+  [0xf0d1bc,'e00316aa250d2494e8e3423968000036'],
+  [0xf9cfe8,'00200091effdff170020009142000012'],
+  [0xf9cff0,'002000914200001201000014fa67bba9'],
+  [0xf9e0dc,'fc6fbaa9fa6701a9f85f02a9f65703a9'],
   [0xd6dd50,'e103002ae00316aa508a2a94e8035439'],
   [0xdd4778,'f44fbea9fd7b01a9fd430091ff8301d1'],
   [0xdd3c48,'f85fbca9f65701a9f44f02a9fd7b03a9'],
@@ -39,6 +52,7 @@
   [0xdf3174,'fc6fbba9f85f01a9f65702a9f44f03a9']
  ]);
  const hooks=[],threadState=new Map(),pendingByApi=new Map();
+ let localObjectives=null;
  let logger=null,installed=false;
  let snapshotCache=null,snapshotAt=0;
 
@@ -75,6 +89,60 @@
  }
  function reset(s){
   s.seq++;s.lastStageId=null;s.saveSeen=false;s.saveAt=0;s.serializedQuestClear=null;
+  s.objectiveObservation={startedAt:Date.now(),elapsed:null,deaths:null,stages:[],enemies:[],currentEnemy:null,currentStage:null,rejected:false};
+ }
+ function observing(s){
+  const o=s.objectiveObservation;
+  const age=o?Date.now()-o.startedAt:-1;
+  return o&&!o.rejected&&!s.saveSeen&&age>=0&&age<=MAX_SUCCESS_WINDOW_MS?o:null;
+ }
+ function objectiveObservationSummary(o){
+  if(!o||o.rejected)return {usable:false};
+  const valid=Number.isFinite(o.elapsed)&&o.elapsed>0&&o.elapsed<=86400&&
+   Number.isSafeInteger(o.deaths)&&o.deaths>=0&&o.deaths<=100000&&
+   o.stages.length>0&&o.stages.length<=256&&o.enemies.length>0&&o.enemies.length<=4096&&
+   o.enemies.every(e=>Number.isSafeInteger(e.id)&&e.id>0&&
+    Number.isSafeInteger(e.hp)&&e.hp>=0&&o.stages.includes(e.stage));
+  return {usable:valid,elapsed:o.elapsed,deaths:o.deaths,stages:o.stages.slice(),
+   enemyCount:o.enemies.length,unreadableEnemies:o.enemies.filter(e=>e.id===null||e.hp===null).length,
+   serializedLivingEnemies:o.enemies.filter(e=>Number.isSafeInteger(e.hp)&&e.hp>0).length,
+   serializedZeroHpEnemies:o.enemies.filter(e=>e.hp===0).length,
+   enemyRows:o.enemies.length<=32?o.enemies.map(e=>({...e})):undefined,
+   grantsApplied:false,masterSpawnCoverageVerified:false};
+ }
+ // Only this original fixed-spawn quest has complete observation coverage.
+ // Other quests and difficulties must not inherit these objective rules.
+ function verifiedHorunkaSlots(info,o){
+  if(!info||info.questId!==1001001||info.nativeStageId!==100100101||!o||o.rejected||
+     !Number.isFinite(o.elapsed)||o.elapsed<=0||o.elapsed>86400||
+     !Number.isSafeInteger(o.deaths)||o.deaths<0||o.deaths>100000||
+     !Array.isArray(o.stages)||o.stages.length!==1||o.stages[0]!==100100101||
+     !Array.isArray(o.enemies)||o.enemies.length!==1)return [];
+  const enemy=o.enemies[0];
+  if(enemy.stage!==100100101||enemy.id!==1||!Number.isSafeInteger(enemy.hp)||enemy.hp<0)return [];
+  return [o.elapsed<=60?1:0,o.deaths===0?2:0,enemy.hp===0?3:0].filter(Boolean);
+ }
+ function objectiveAccount(progress){
+  return progress&&typeof progress.playerId==='string'&&
+   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(progress.playerId)
+   ?progress.playerId.toLowerCase():null;
+ }
+ function projectBonusSlots(quest,earned){
+  if(quest.readU32()!==1001001||quest.add(4).readU8()!==1||quest.add(0x30).readU32()!==3)return false;
+  const nodes=new Map(),seen=new Set(),todo=[quest.add(0x28).readPointer()];
+  while(todo.length){
+   const node=todo.pop();if(node.isNull())continue;
+   const address=node.toString();if(seen.has(address)||seen.size>=3)return false;seen.add(address);
+   const slot=node.add(0x19).readU8(),clear=node.add(0x1a).readU8();
+   if(![1,2,3].includes(slot)||nodes.has(slot)||clear>1)return false;
+   nodes.set(slot,node);todo.push(node.readPointer(),node.add(8).readPointer());
+  }
+  if(nodes.size!==3)return false;
+  for(const slot of earned){if(!nodes.has(slot))return false;}
+  // Validate the complete existing tree before touching any value; no allocation
+  // and no changes to keys, links, colors, counters or unearned objectives.
+  for(const slot of earned)nodes.get(slot).add(0x1a).writeU8(1);
+  return true;
  }
  function battleClearEvidence(s,now){
   const stage=s.lastStageId;
@@ -97,6 +165,15 @@
  function journalAcknowledged(apiKey,pending){
   if(pendingByApi.get(apiKey)!==pending||!acknowledgedClear(pending,Date.now()))return;
   const info=battleClearEvidence(pending,Date.now()),progress=snapshot(0,false);
+  if(!pending.objectiveObservationLogged){
+   pending.objectiveObservationLogged=true;
+   log('battle-objective-observation',{questId:info.questId,nativeStageId:info.nativeStageId,
+    ...objectiveObservationSummary(pending.objectiveObservation)});
+  }
+  if(localObjectives&&progress){
+   try{localObjectives.save(progress,info,pending.objectiveObservation);}
+   catch(e){log('local-objective-save-failed',{reason:String(e)});}
+  }
   if(!allowedNewClear(progress,info.questId))return;
   if(submitBattle(info.questId,info.nativeStageId)){
    pendingByApi.delete(apiKey);snapshotCache=null;snapshotAt=0;
@@ -348,7 +425,7 @@
   if(!Array.isArray(stages)||stages.length>MAX_MAIN_QUESTS*2||stages.some((x,i)=>!Number.isSafeInteger(x)||x<MAIN_MIN*10||x>MAIN_MAX*10+2||(i>0&&x<=stages[i-1])))throw Error('invalid unlocked stage identities');
   const battleStages=p.clearedBattleStageIds||[];
   if(!Array.isArray(battleStages)||battleStages.length>MAX_MAIN_QUESTS||battleStages.some((x,i)=>!Number.isSafeInteger(x)||![1,2].includes(x%100)||!cleared.includes(Math.floor(x/100))||(i>0&&x<=battleStages[i-1])))throw Error('invalid saved battle stages');
-  return Object.freeze({cleared,unlocked,locked,mission,stages,battleStages});
+  return Object.freeze({cleared,unlocked,locked,mission,stages,battleStages,playerId:p.playerId});
  }
  function snapshot(waitMs=0,force=false){
   const now=Date.now();
@@ -424,6 +501,55 @@
   const base=mod.base;
   try{
    if(!verify(base))return;
+   const getPreferenceBool=new NativeFunction(base.add(0xf9cfe8),'bool',['pointer','pointer','bool']);
+   const setPreferenceBool=new NativeFunction(base.add(0xf9cff0),'void',['pointer','pointer','bool']);
+   const flushPreferences=new NativeFunction(base.add(0xf9e0dc),'void',['pointer']);
+   const objectiveCache=new Map();
+   function preferences(){
+    const object=base.add(0x266c1a8).readPointer();
+    if(object.isNull())throw Error('AppDefault not ready');
+    const table=object.readPointer();
+    if(!table.add(0x28).readPointer().equals(base.add(0xf9cfe8))||
+       !table.add(0x30).readPointer().equals(base.add(0xf9cff0))||
+       !table.add(0x90).readPointer().equals(base.add(0xf9e0dc)))throw Error('AppDefault ABI mismatch');
+    return object;
+   }
+   function preferenceKey(account,slot){return Memory.allocUtf8String('saomd_verified_bonus_v1_'+account+'_1001001_1_'+slot);}
+   function savedObjectiveSlots(progress){
+    const account=objectiveAccount(progress);if(!account)return [];
+    if(!objectiveCache.has(account)){
+     const object=preferences(),slots=[];
+     for(const slot of [1,2,3])if(getPreferenceBool(object,preferenceKey(account,slot),false))slots.push(slot);
+     objectiveCache.set(account,slots);
+    }
+    return objectiveCache.get(account).slice();
+   }
+   localObjectives={save(progress,info,observation){
+    const account=objectiveAccount(progress),slots=verifiedHorunkaSlots(info,observation);
+    if(!account||!progress.unlocked.includes(1001001)||!slots.length)return false;
+    const old=savedObjectiveSlots(progress),fresh=slots.filter(slot=>!old.includes(slot));
+    if(!fresh.length)return true;
+    const object=preferences();
+    for(const slot of fresh)setPreferenceBool(object,preferenceKey(account,slot),true);
+    flushPreferences(object);objectiveCache.delete(account);
+    const saved=savedObjectiveSlots(progress);
+    if(!slots.every(slot=>saved.includes(slot)))throw Error('objective preference readback failed');
+    log('verified-objectives-saved-locally',{questId:1001001,difficulty:1,slots:saved,rewardsGranted:false});
+    return true;
+   }};
+   function projectLocalObjectives(quest,progress){
+    if(quest.readU32()!==1001001||quest.add(4).readU8()!==1||!progress.battleStages.includes(100100101))return;
+    const recovery=globalThis.SAOMDObservedHorunkaRecovery;
+    if(recovery&&recovery.kind==='observed-v134-matched-save-result'&&
+       objectiveAccount(progress)===recovery.playerId&&recovery.saveAcknowledged===true&&recovery.resultMatched===true){
+     if(localObjectives.save(progress,recovery.info,recovery.observation)){
+      delete globalThis.SAOMDObservedHorunkaRecovery;
+      log('observed-Horunka-objectives-recovered',{questId:1001001,rewardsGranted:false});
+     }
+    }
+    const slots=savedObjectiveSlots(progress);if(!slots.length)return;
+    if(!projectBonusSlots(quest,slots))throw Error('original bonus tree layout rejected');
+   }
 
    const nativeChapterVector=new NativeFunction(base.add(0xb386c8),'pointer',['pointer','pointer']);
    const nativeAppendClear=new NativeFunction(base.add(0xb2c308),'void',['pointer','pointer']);
@@ -467,6 +593,7 @@
      const progress=snapshot(0,false);if(!progress)return;
      try{
       const cleared=projectQuestRecord(result,progress,questChapter,this.identity);
+      projectLocalObjectives(result,progress);
       if(!cleared)return;
       const detail={questId:result.readU32(),difficulty:result.add(4).readU8(),
        playCount:result.add(8).readU32(),clearCount:result.add(0xc).readU32()};
@@ -487,6 +614,7 @@
       for(let off=0;off<bytes;off+=8){
        const quest=begin.add(off).readPointer();if(quest.isNull())throw Error('null quest');
        if(projectQuestRecord(quest,progress,questChapter))matched++;
+       projectLocalObjectives(quest,progress);
       }
       // No bonus-objective flags or trophy totals are inferred from a clear.
       if(matched)log('quest-clear-count-projected',{matched,world:this.world});
@@ -565,6 +693,40 @@
 
    // Proven genuine battle-clear sequence.
    attach(base,0xd6bdc8,{onEnter(){reset(stateFor(tid()));log('battle-clear-trace-reset');}});
+   // Observe the original scalar serializers, before any DummyDriver result
+   // supplies its placeholder bonus flags. These probes do not grant anything.
+   for(const off of [0xd6c344,0xd6c388])attach(base,off,{onEnter(){
+    const o=observing(stateFor(tid()));if(!o)return;
+    try{
+     const value=this.context.x0;
+     if(value.add(8).readU32()!==6){o.rejected=true;return;}
+     o.elapsed=value.readFloat();
+    }catch(_){o.rejected=true;}
+   }});
+   attach(base,0xd6c434,{onEnter(){
+    const o=observing(stateFor(tid()));if(o)o.deaths=this.context.x1.toInt32();
+   }});
+   attach(base,0xb8f06c,{onEnter(){
+    const o=observing(stateFor(tid()));if(!o)return;
+    const id=this.context.x25.toUInt32();
+    if(id===0||o.stages.length>=256){o.rejected=true;return;}
+    o.currentStage=id;if(!o.stages.includes(id))o.stages.push(id);
+   }});
+   attach(base,0xb8f748,{onEnter(){
+    const o=observing(stateFor(tid()));if(!o)return;
+    if(o.currentEnemy||o.enemies.length>=4096){o.rejected=true;return;}
+    o.currentEnemy={stage:o.currentStage,id:null,hp:null};
+   }});
+   attach(base,0xf0d0d4,{onEnter(){
+    const o=observing(stateFor(tid()));if(o&&o.currentEnemy)o.currentEnemy.id=this.context.x1.toUInt32();
+   }});
+   for(const off of [0xf0d124,0xf0d164,0xf0d1bc])attach(base,off,{onEnter(){
+    const o=observing(stateFor(tid()));if(o&&o.currentEnemy)o.currentEnemy.hp=this.context.x1.toInt32();
+   }});
+   attach(base,0xb8f764,{onEnter(){
+    const o=observing(stateFor(tid()));if(!o||!o.currentEnemy)return;
+    o.enemies.push(o.currentEnemy);o.currentEnemy=null;
+   }});
    attach(base,0xd6dd50,{
     onEnter(){
      const s=stateFor(tid());s.lastStageId=this.context.x0.toUInt32();

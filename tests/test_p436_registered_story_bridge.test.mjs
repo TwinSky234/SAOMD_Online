@@ -181,7 +181,7 @@ test('saved clears never manufacture a different difficulty or bonus objectives'
  assert.ok(!p.battleStages.includes(100100102));
  for(const stages of [[100200101],[100100103],[100100101,100100101]])
   assert.throws(()=>parse(envelope({...progress,clearedBattleStageIds:stages})),/saved battle stages/);
- assert.doesNotMatch(src,/add\(0x1a\)\.write/);
+ assert.doesNotMatch(src.slice(src.indexOf(' function projectQuestRecord('),src.indexOf(' function verify(')),/add\(0x1a\)\.write/);
  assert.match(src,/if\(!end.equals\(cap\)\)/);
 });
 
@@ -206,4 +206,40 @@ test('single displayed quest receives matched saved counters and leaves bonuses 
  reset();const previous=Buffer.from(bytes);assert.equal(project(new P(),progress,known,{questId:1002001,difficulty:1}),false);assert.deepEqual(bytes,previous);
  reset(4202021,1);const event=Buffer.from(bytes);assert.equal(project(new P(),progress,known),false);assert.deepEqual(bytes,event);
  assert.match(src,/attach\(base,0xdd3c48/);
+});
+
+
+test('observed Horunka objectives require exact fixed spawn coverage and retain individual failures',()=>{
+ const begin=src.indexOf(' function verifiedHorunkaSlots('),end=src.indexOf(' function objectiveAccount(',begin);
+ const slots=vm.runInNewContext(src.slice(begin,end)+';verifiedHorunkaSlots');
+ const info={questId:1001001,nativeStageId:100100101},run={elapsed:2.2479562759399414,deaths:0,stages:[100100101],enemies:[{stage:100100101,id:1,hp:0}]};
+ const plain=(i,o)=>Array.from(slots(i,o));
+ assert.deepEqual(plain(info,run),[1,2,3]);
+ assert.deepEqual(plain(info,{...run,elapsed:61}),[2,3]);
+ assert.deepEqual(plain(info,{...run,deaths:1}),[1,3]);
+ assert.deepEqual(plain(info,{...run,enemies:[{stage:100100101,id:1,hp:1}]}),[1,2]);
+ for(const bad of [{...run,elapsed:NaN},{...run,deaths:null},{...run,enemies:[]},{...run,enemies:[...run.enemies,...run.enemies]},{...run,stages:[100100101,100100102]},{...run,enemies:[{stage:100100101,id:1001,hp:0}]}])assert.deepEqual(plain(info,bad),[]);
+ assert.deepEqual(plain({...info,nativeStageId:100100102},run),[]);
+ assert.deepEqual(plain({...info,questId:1002001},run),[]);
+});
+
+test('bonus projection validates the whole existing tree before changing only earned boolean values',()=>{
+ const begin=src.indexOf(' function projectBonusSlots('),end=src.indexOf(' function battleClearEvidence(',begin);
+ const project=vm.runInNewContext(src.slice(begin,end)+';projectBonusSlots');
+ let bytes;
+ class P{
+  constructor(off=0){this.off=off;}isNull(){return this.off===0;}add(n){return new P(this.off+n);}toString(){return String(this.off);}
+  readPointer(){return new P(Number(bytes.readBigUInt64LE(this.off)));}readU32(){return bytes.readUInt32LE(this.off);}readU8(){return bytes[this.off];}writeU8(n){bytes[this.off]=n;}
+ }
+ function reset(){
+  bytes=Buffer.alloc(2048);bytes.writeUInt32LE(1001001,100);bytes[104]=1;bytes.writeUInt32LE(3,100+0x30);bytes.writeBigUInt64LE(500n,100+0x28);
+  bytes.writeBigUInt64LE(600n,500);bytes.writeBigUInt64LE(700n,508);
+  for(const [node,slot] of [[500,2],[600,1],[700,3]])bytes[node+0x19]=slot;
+ }
+ reset();let before=Buffer.from(bytes);assert.equal(project(new P(100),[1,3]),true);
+ assert.equal(bytes[600+0x1a],1);assert.equal(bytes[700+0x1a],1);assert.equal(bytes[500+0x1a],0);
+ before[600+0x1a]=1;before[700+0x1a]=1;assert.deepEqual(bytes,before);assert.equal(project(new P(100),[1,3]),true);assert.deepEqual(bytes,before);
+ for(const mutate of [()=>{bytes[104]=2;},()=>bytes.writeUInt32LE(1002001,100),()=>{bytes[700+0x19]=2;},()=>bytes.writeBigUInt64LE(500n,600),()=>{bytes[700+0x1a]=2;}]){
+  reset();mutate();before=Buffer.from(bytes);assert.equal(project(new P(100),[1,2,3]),false);assert.deepEqual(bytes,before);
+ }
 });

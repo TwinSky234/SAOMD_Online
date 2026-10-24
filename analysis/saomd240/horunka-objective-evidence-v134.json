@@ -1,0 +1,37 @@
+{
+  "scope": "observed-Horunka-Normal-objective-recovery",
+  "source": "V134 live battle-objective-observation returned by the tool during this task; the PID-specific entry was absent from a later log query",
+  "quest_id": 1001001,
+  "native_stage_id": 100100101,
+  "observation": {
+    "elapsed": 2.2479562759399414,
+    "deaths": 0,
+    "stages": [
+      100100101
+    ],
+    "enemies": [
+      {
+        "stage": 100100101,
+        "id": 1,
+        "hp": 0
+      }
+    ]
+  },
+  "save_acknowledged": true,
+  "result_matched": true,
+  "expected_normal_spawns": [
+    {
+      "stage": 100100101,
+      "local_enemy_id": 1,
+      "enemy_id": 1020099
+    }
+  ],
+  "normal_s_rank_seconds": 60,
+  "stage_master_sha256": "afa80380e46061d10eb3c3fcad5ae46fe407ba582fd6b416fb7e773e43fcd22d",
+  "quest_level_master_sha256": "a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc",
+  "limits": [
+    "Threshold/spawn masters are verified build555 runtime masters; build510 quest_level payload is still unrecovered.",
+    "No wallet or reward grant is authorized by this record.",
+    "Recovery is bound to the authenticated app player privately; no account identifier is committed."
+  ]
+}
