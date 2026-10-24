@@ -5,7 +5,7 @@ on:
     paths: ['ios/**', '.github/workflows/ios-build.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   windows-grafter:
     runs-on: windows-latest
@@ -25,18 +25,24 @@ jobs:
           $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           if (!$vs) { throw 'MSVC toolchain unavailable' }
           $vc = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
-          $compile = 'cl /nologo /MT /O2 /std:c11 /DGUM_STATIC /Ivendor/gum ios/graft_windows.c vendor/gum/frida-gum.lib /Fe:artifacts/windows-grafter/saomd-graft.exe /link /LIBPATH:vendor/gum /OPT:REF /INCREMENTAL:NO'
+          $compile = 'cl /nologo /MT /O2 /std:c11 /DGUM_STATIC /Ivendor/gum ios/graft_windows.c vendor/gum/frida-gum.lib /Fe:artifacts/windows-grafter/saomd-graft.exe /link /LIBPATH:vendor/gum advapi32.lib ole32.lib shell32.lib user32.lib /OPT:REF /INCREMENTAL:NO'
           cmd /c "`"$vc`" && $compile"
           if ($LASTEXITCODE -ne 0) { throw 'Windows grafter compilation failed' }
           & artifacts/windows-grafter/saomd-graft.exe --help
           if ($LASTEXITCODE -ne 0) { throw 'Grafter launch failed' }
           $hash = (Get-FileHash artifacts/windows-grafter/saomd-graft.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           @{sha256=$hash; frida_version='17.24.3'; game_binary_tested=$false} | ConvertTo-Json | Set-Content artifacts/windows-grafter/build-manifest.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: SAOMD-Windows-grafter
-          path: artifacts/windows-grafter/
-          retention-days: 7
+      - name: Retain tool in private SAOMD Release storage
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Invoke-WebRequest https://raw.githubusercontent.com/frida/frida-gum/17.24.3/COPYING -OutFile artifacts/windows-grafter/FRIDA-LICENSE.txt
+          $tag = "ios-windows-tool-$env:GITHUB_RUN_ID"
+          gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --prerelease --title "Windows iOS preparation tool $env:GITHUB_RUN_ID" --notes 'AI-assisted Windows wrapper around Frida Gum 17.24.3. Diagnostic toolchain only. No game binaries, credentials or account data included.'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create build release' }
+          gh release upload $tag artifacts/windows-grafter/* --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) { throw 'Could not retain Windows tool' }
   iphone-bridge:
     runs-on: xcode-27
     timeout-minutes: 15
@@ -44,8 +50,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Compile ARM64 device bridge without Apple credentials
         run: bash ios/build-bridge.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: SAOMD-iOS-native-bridge
-          path: artifacts/ios-bridge/
-          retention-days: 7
+      - name: Retain native bridge in private SAOMD Release storage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --location --silent --show-error https://raw.githubusercontent.com/frida/frida-gum/17.24.3/COPYING -o artifacts/ios-bridge/FRIDA-LICENSE.txt
+          tag="ios-native-bridge-$GITHUB_RUN_ID"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "iOS native bridge $GITHUB_RUN_ID" --notes 'AI-assisted observation-only stock-iOS bootstrap. No online features, game binaries or account credentials included. Device validation pending.'
+          gh release upload "$tag" artifacts/ios-bridge/* --repo "$GITHUB_REPOSITORY"
