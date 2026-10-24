@@ -457,8 +457,8 @@
     }
     projectionState.set(cacheKey,{signature,root:api.add(0x658).readPointer().toString(),size:api.add(0x660).readU32()});
    }
-   // The list getter above and this single-record getter use separate
-   // caches. QuestSelectButton actually renders the record returned here.
+   // QuestSelectButton renders this single-record getter. It checks the
+   // special cache first, then falls back to the main list at 0xdd3d80.
    const recordDiagnostics=new Set();
    attach(base,0xdd3c48,{
     onEnter(args){this.identity={questId:args[1].toUInt32(),difficulty:args[2].toUInt32()};},

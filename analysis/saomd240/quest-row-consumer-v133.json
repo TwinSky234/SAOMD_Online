@@ -1,0 +1,75 @@
+{
+  "scope": "read-only-live-Horunka-row-consumer-trace",
+  "candidate": "V133",
+  "engine_build": 555,
+  "android_user": 10,
+  "observations": [
+    {
+      "event": "probe-ready",
+      "readOnly": true
+    },
+    {
+      "event": "row-record-read",
+      "readOnly": true,
+      "questId": 1001001,
+      "difficulty": 1,
+      "playable": 1,
+      "playCount": 1,
+      "clearCount": 1,
+      "bonusTotal": 3
+    },
+    {
+      "event": "row-badge-state",
+      "readOnly": true,
+      "questId": 1001001,
+      "difficulty": 1,
+      "playable": 1,
+      "playCount": 1,
+      "clearCount": 1,
+      "bonusTotal": 3,
+      "clear": {
+        "exists": true,
+        "visible": true
+      },
+      "complete": {
+        "exists": true,
+        "visible": false
+      },
+      "newBadge": {
+        "exists": true,
+        "visible": false
+      }
+    },
+    {
+      "event": "row-texture-selected",
+      "readOnly": true,
+      "questId": 1001001,
+      "difficulty": 1,
+      "playable": 1,
+      "playCount": 1,
+      "clearCount": 1,
+      "bonusTotal": 3,
+      "asset": "ui/quest/quest_selection_s/image_list_type_2.png",
+      "caller": "0x12a87c8"
+    },
+    {
+      "event": "row-texture-selected",
+      "readOnly": true,
+      "questId": 1001001,
+      "difficulty": 1,
+      "playable": 1,
+      "playCount": 1,
+      "clearCount": 1,
+      "bonusTotal": 3,
+      "asset": "ui/quest/quest_selection_s/image_list_plate_quest_1.png",
+      "caller": "0x12a8964"
+    }
+  ],
+  "remaining": [
+    "Clear count reaches renderer but original texture selection still chooses uncleared plate.",
+    "Bonus-objective persistence and COMPLETE/reward delivery are unfinished."
+  ],
+  "account_mutations": 0,
+  "formation_mutations": 0,
+  "startup_limit": "One GLThread Gadget SIGSEGV occurred after Link Start; reopening reached Town and quest list. Stability is not established."
+}
