@@ -9,6 +9,7 @@ import zipfile
 from elftools.elf.elffile import ELFFile
 from p44869_multiplayer_gate import is_signature
 from verify_first_login_mode import verify
+from verify_tutorial_vector_accumulator import verify as verify_vector
 
 SOURCE_SHA='0cfebbafb9a0bfcf4260f97dd11f7845b7041ae2c5a0a9c532d0c42828e480ed'
 GAME_SHA='16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6'
@@ -76,6 +77,7 @@ def build(source,baseline,library,script,output):
     if hashlib.sha256(source.read_bytes()).hexdigest()!=SOURCE_SHA:raise ValueError('wrong V97 split')
     if output.exists():raise FileExistsError('candidate exists')
     proof=verify(library)
+    vector_proof=verify_vector(library)
     if hashlib.sha256(baseline.read_bytes()).hexdigest()!=TICK_SHA:
         raise ValueError('working bridge source was not reproduced exactly')
     with zipfile.ZipFile(source) as archive:
@@ -85,7 +87,7 @@ def build(source,baseline,library,script,output):
         old_tick=archive.read(PREFIX+'libsaomd_party_tick.so')
         if hashlib.sha256(old_tick).hexdigest()!=TICK_SHA:raise ValueError('working bridge differs')
         if exports(library.read_bytes()) != exports(old_tick)|{
-            'sl_tutorial_mode','sl_configure_asset_paths','sl_create_name','sl_configure_name_factory','sl_asset_base',
+            'sl_tutorial_mode','sl_init_tutorial_vector','sl_configure_asset_paths','sl_create_name','sl_configure_name_factory','sl_asset_base',
             'sl_configure_asset_diagnostics','sl_lookup_master','sl_manifest_loaded','sl_load_manifest',
             'sl_secondary_party_vector','sl_configure_tutorial_response','sl_request_tutorial','sl_tutorial_resource_root',
             'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativeTutorialBind',
@@ -103,7 +105,7 @@ def build(source,baseline,library,script,output):
         if set(changed)!=set(replacements) or after.testzip():raise ValueError('unexpected native candidate changes')
     report=dict(scope='fresh-only-tutorial-mode-candidate',source_sha256=SOURCE_SHA,
         candidate_sha256=hashlib.sha256(output.read_bytes()).hexdigest(),game_sha256=GAME_SHA,
-        native_game_changed=False,changed_entries=changed,mode_gate=proof,
+        native_game_changed=False,changed_entries=changed,mode_gate=proof,tutorial_vector=vector_proof,
         original_tick_reproduced_sha256=TICK_SHA,gadget_loader_changed=False,
         existing_accounts_default_offline=True,account_state_changed=False)
     output.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8');return report

@@ -1,0 +1,13 @@
+{
+  "scope": "compiled-fresh-tutorial-vector-cpu-fixture",
+  "library_sha256": "cda8fc1c3c1c23a0a34f7508c7e38b8cf9c690bab1d069a267d704a5bbd38747",
+  "gate_cases": 12,
+  "all_integer_registers_sp_lr_nzcv_preserved": true,
+  "original_final_rows": [],
+  "repaired_final_rows": [
+    3,
+    7
+  ],
+  "native_tutorial_flags_written": false,
+  "append_boundary": "fixture; original container constructor and delivery are not executed"
+}

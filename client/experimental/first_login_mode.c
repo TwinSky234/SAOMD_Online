@@ -11,6 +11,16 @@
 #define EXPORT __attribute__((visibility("default")))
 static _Atomic unsigned int fresh_eligible;
 static _Atomic unsigned int root_ready;
+/* DummyDriver fetchTutorialAll initializes its response vector inside the
+ * per-type loop. With tutorials enabled this discards every earlier row.
+ * Preserve the accumulator after iteration 1 for authenticated fresh players;
+ * never synthesize a clear flag or change an existing profile's behavior. */
+EXPORT void sl_init_tutorial_vector(uintptr_t *header,unsigned int iteration) {
+    if(iteration<=1 || !atomic_load_explicit(&fresh_eligible,memory_order_acquire) ||
+       !atomic_load_explicit(&root_ready,memory_order_acquire)){
+        header[0]=0;header[1]=0;header[2]=0;
+    }
+}
 static char resource_root[512];
 static struct {uintptr_t capacity,length;const char *text;} root_string;
 typedef void *(*files_fn)(void);

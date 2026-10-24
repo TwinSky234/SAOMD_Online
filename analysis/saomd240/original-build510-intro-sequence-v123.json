@@ -1,0 +1,125 @@
+{
+  "scope": "original-build510-intro-dispatch-cpu-fixture",
+  "original_apk_sha256": "604fd7eef72410fe6d33d891571c19c93d3accb6e43e52645895948b03e743d8",
+  "original_armv7_sha256": "dbbda2fdaf401fdf722347f2b6293ccfc7fd68604197b458c7c62bc3778c2b96",
+  "dispatcher_rva": "0x7bc414",
+  "steps": [
+    {
+      "step": 0,
+      "events": [
+        {
+          "kind": 23,
+          "payload": [
+            0,
+            0
+          ]
+        }
+      ],
+      "selected_stage_ids": [
+        300100101
+      ],
+      "requests_tutorial_clear": false
+    },
+    {
+      "step": 1,
+      "events": [
+        {
+          "kind": 23,
+          "payload": [
+            0,
+            0
+          ]
+        }
+      ],
+      "selected_stage_ids": [
+        300100101
+      ],
+      "requests_tutorial_clear": false
+    },
+    {
+      "step": 2,
+      "events": [
+        {
+          "kind": 14,
+          "payload": [
+            1,
+            0
+          ]
+        }
+      ],
+      "selected_stage_ids": [],
+      "requests_tutorial_clear": false
+    },
+    {
+      "step": 3,
+      "events": [
+        {
+          "kind": 23,
+          "payload": [
+            0,
+            0
+          ]
+        }
+      ],
+      "selected_stage_ids": [
+        300100102
+      ],
+      "requests_tutorial_clear": false
+    },
+    {
+      "step": 4,
+      "events": [
+        {
+          "kind": 14,
+          "payload": [
+            3,
+            0
+          ]
+        }
+      ],
+      "selected_stage_ids": [],
+      "requests_tutorial_clear": false
+    },
+    {
+      "step": 5,
+      "events": [
+        {
+          "kind": 15,
+          "payload": [
+            0,
+            0
+          ]
+        }
+      ],
+      "selected_stage_ids": [],
+      "requests_tutorial_clear": false
+    },
+    {
+      "step": 6,
+      "events": [
+        {
+          "kind": 14,
+          "payload": [
+            4,
+            0
+          ]
+        }
+      ],
+      "selected_stage_ids": [],
+      "requests_tutorial_clear": false
+    },
+    {
+      "step": 7,
+      "events": [],
+      "selected_stage_ids": [],
+      "requests_tutorial_clear": true
+    }
+  ],
+  "limits": [
+    "Event consumers and server clear response are outside this fixture.",
+    "Menu target numbers are not screen names until their consumer is traced.",
+    "This does not execute a live tutorial or mark a main-story quest complete."
+  ],
+  "device_writes": 0,
+  "account_writes": 0
+}

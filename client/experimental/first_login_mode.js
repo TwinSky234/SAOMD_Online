@@ -19,7 +19,10 @@
       {at:game.base.add(0x1054004),original:0x94000370,slot:192},
       {at:game.base.add(0x10546fc),original:0x941a7c12,slot:256},
       {at:game.base.add(0x16fdca0),original:0x97ffcf37,slot:320},
-      {at:game.base.add(0xe386ec),original:0xa9400aa1,slot:384}];
+      {at:game.base.add(0xe386ec),original:0xa9400aa1,slot:384},
+      {at:game.base.add(0x12c7f7c),original:0xa907ffff,slot:512}];
+    const vectorTail=game.base.add(0x12c7f80);
+    if(vectorTail.readU32()!==0xf9003bff)throw Error('tutorial vector tail mismatch');
     for(const site of sites)if(site.at.readU32()!==site.original)throw Error('startup callsite mismatch');
     const configure=new NativeFunction(bridge.getExportByName('sl_configure_asset_paths'),'int',['pointer','pointer']);
     if(configure(game.base.add(0x152d564),game.base.add(0x17dfc90))!==1)
@@ -69,7 +72,27 @@
       writer.putInstruction(0xa8c17be0); // LDP x0,x30,[sp],#16
       writer.putInstruction(0xd65f03c0);writer.flush();
     });
+    Memory.patchCode(thunk.add(512),192,code=>{
+      const writer=new Arm64Writer(code,{pc:thunk.add(512)});
+      // Original instructions clobber no registers. Save x0..x18/LR and NZCV;
+      // the verified integer-only helper uses no SIMD instructions.
+      for(let r=0;r<18;r+=2)writer.putInstruction((0xa9bf0000|((r+1)<<10)|(31<<5)|r)>>>0);
+      writer.putInstruction(0xa9bf7bf2); // STP x18,x30,[sp,#-16]!
+      writer.putInstruction(0xd53b4210); // MRS x16,NZCV
+      writer.putInstruction(0xa9bf7ff0); // STP x16,xzr,[sp,#-16]!
+      writer.putInstruction(0x910483e0); // ADD x0,sp,#0x120 (original sp+0x70)
+      writer.putInstruction(0x2a1403e1); // MOV w1,w20 (tutorial type iteration)
+      writer.putLdrRegAddress('x16',bridge.getExportByName('sl_init_tutorial_vector'));
+      writer.putBlrReg('x16');
+      writer.putInstruction(0xa8c17ff0); // LDP x16,xzr,[sp],#16
+      writer.putInstruction(0xd51b4210); // MSR NZCV,x16
+      writer.putInstruction(0xa8c17bf2); // LDP x18,x30,[sp],#16
+      for(let r=16;r>=0;r-=2)writer.putInstruction((0xa8c10000|((r+1)<<10)|(31<<5)|r)>>>0);
+      writer.putInstruction(0xd65f03c0);writer.flush();
+    });
     if(!Memory.protect(thunk,Process.pageSize,'r-x'))throw Error('thunk protection failed');
+    const tailSite={at:vectorTail,original:0xf9003bff};patched.push(tailSite);
+    Memory.patchCode(vectorTail,4,code=>code.writeU32(0xd503201f));
     for(const site of sites){
       const target=thunk.add(site.slot),delta=target.sub(site.at).toInt32();
       if(delta%4!==0 || Math.abs(delta)>=0x08000000 || !site.at.add(delta).equals(target))
