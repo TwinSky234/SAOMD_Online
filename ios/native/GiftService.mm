@@ -9,8 +9,8 @@ static long long giftNumber(NSDictionary *row, NSString *key, long long low, lon
   return [v longLongValue];
 }
 // Inactive until account/thread/driver activation is verified for the bulk IPA.
-// Only the original list callback is supported. Its captured bool at+0x14
-// requests count-only mode when set; that mode must never take record ownership.
+// Its captured bool at+0x14 requests count-only mode when set. The original
+// callback then updates the badge count without consuming any list records.
 extern "C" bool sao_request_original_gift_page(SAOBackendClient *client, const void *container,
                                                std::uintptr_t image, std::int32_t page) noexcept {
   if (!client || !container || !image || !NSThread.isMainThread || page<0 || page>100000) return false;
@@ -18,13 +18,15 @@ extern "C" bool sao_request_original_gift_page(SAOBackendClient *client, const v
     void *original=nullptr;
     std::memcpy(&original,static_cast<const unsigned char *>(container)+24,8);
     if (!original || *static_cast<void **>(original)!=reinterpret_cast<void *>(image+0x11ba448)) return false;
-    // Explicitly decline the separately behaving count-only callback for now.
-    if (*(static_cast<const unsigned char *>(original)+0x14)) return false;
+    auto mode=*(static_cast<const unsigned char *>(original)+0x14);
+    if(mode>1)return false;
+    bool countOnly=mode==1;
     auto callback=std::make_shared<saomd::GiftDelivery>(container,reinterpret_cast<void *>(image+0x11ba448));
     [client readGiftPage:page completion:^(NSDictionary *reply, NSError *error) {
       try {
         if (error || ![reply[@"data"] isKindOfClass:NSArray.class] || [reply[@"data"] count]>100) { callback->fail(); return; }
         auto total=static_cast<std::int32_t>(giftNumber(reply,@"count",0,INT32_MAX));
+        if(countOnly){callback->deliver({},total);return;}
         std::vector<saomd::GiftRow> rows;
         for (id r in reply[@"data"]) {
           if (![r isKindOfClass:NSDictionary.class]) throw std::invalid_argument("Invalid Gift record");
