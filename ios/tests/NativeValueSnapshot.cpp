@@ -1,0 +1,41 @@
+// Emits only synthetic object bytes/pointers for offline original-CPU ABI checks.
+#include "../native/NativeValue.hpp"
+#include <cstdio>
+#include <set>
+using V=saomd::NativeValue;
+static bool first=true;
+static std::set<const void *> emitted;
+static void region(const void *p,std::size_t n) {
+  if(!p||!n||!emitted.insert(p).second)return;
+  std::printf("%s{\"address\":%llu,\"hex\":\"",first?"":",",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(p)));first=false;
+  auto bytes=static_cast<const unsigned char *>(p);
+  for(std::size_t i=0;i<n;++i)std::printf("%02x",bytes[i]);
+  std::printf("\"}");
+}
+static void string(const std::string &s){region(&s,24);if(s.size()>22)region(s.data(),s.size()+1);}
+static void value(const V &v);
+static void map(const saomd::NativeValueMap &m) {
+  region(&m,sizeof(m));
+  void *buckets=nullptr;std::memcpy(&buckets,&m,8);region(buckets,m.bucket_count()*8);
+  for(const auto &pair:m) {
+    region(reinterpret_cast<const unsigned char *>(&pair)-16,56);
+    string(pair.first);value(pair.second);
+  }
+}
+static void value(const V &v) {
+  if(v.tag()==9)string(*static_cast<const std::string *>(v.data()));
+  else if(v.tag()==10){const auto &a=v.asVector();region(&a,24);region(a.data(),a.size()*16);for(const auto &x:a)value(x);}
+  else if(v.tag()==11)map(v.asMap());
+}
+int main() {
+  saomd::NativeValueMap m;
+  m.emplace("diamond",V::signedInteger(14));m.emplace("amount",V::signedInteger(5));
+  m.emplace("type",V::unsignedInteger(3));m.emplace("acknowledged",V::boolean(true));
+  m.emplace("a_deliberately_long_key_for_original_string_hash",V::string("long values require a separately owned native string allocation"));
+  m.emplace("data",V::vector({V::signedInteger(11),V::signedInteger(22)}));
+  saomd::NativeValueMap inner;inner.emplace("level",V::signedInteger(90));m.emplace("current",V::map(std::move(inner)));
+  std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
+  std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
+  for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));
+  std::printf("],\"regions\":[");map(m);for(const auto &q:queries)string(q);std::printf("]}\n");
+}
