@@ -1,0 +1,54 @@
+{
+  "native_build": 609,
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "snapshot_sha256": "27c7897769397c1065ff24324e9a67fd845f0c78e57338000a512899936fd9dc",
+  "original_lookup": "0x2f7f4",
+  "original_integer_helper": "0x6769a8",
+  "hash_and_string_equality_executed": true,
+  "modeled_external_calls": [
+    "memcmp"
+  ],
+  "physical_device_test": false,
+  "cases": [
+    {
+      "key": "diamond",
+      "found": true,
+      "native_tag": 2
+    },
+    {
+      "key": "amount",
+      "found": true,
+      "native_tag": 2
+    },
+    {
+      "key": "type",
+      "found": true,
+      "native_tag": 3
+    },
+    {
+      "key": "acknowledged",
+      "found": true,
+      "native_tag": 8
+    },
+    {
+      "key": "a_deliberately_long_key_for_original_string_hash",
+      "found": true,
+      "native_tag": 9
+    },
+    {
+      "key": "data",
+      "found": true,
+      "native_tag": 10
+    },
+    {
+      "key": "current",
+      "found": true,
+      "native_tag": 11
+    },
+    {
+      "key": "missing-key",
+      "found": false,
+      "native_tag": null
+    }
+  ]
+}

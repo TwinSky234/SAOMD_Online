@@ -34,6 +34,13 @@ int main() {
   m.emplace("a_deliberately_long_key_for_original_string_hash",V::string("long values require a separately owned native string allocation"));
   m.emplace("data",V::vector({V::signedInteger(11),V::signedInteger(22)}));
   saomd::NativeValueMap inner;inner.emplace("level",V::signedInteger(90));m.emplace("current",V::map(std::move(inner)));
+  saomd::NativeValueMap current;current.emplace("diamond",V::signedInteger(19));
+  current.emplace("item",V::vector({}));current.emplace("title",V::vector({}));
+  saomd::NativeValueMap normal;normal.emplace("id",V::signedInteger(1001));normal.emplace("ids",V::vector({V::signedInteger(1001)}));
+  normal.emplace("rank_point",V::map({}));normal.emplace("received_rewards",V::map(current));normal.emplace("new_added_gift_count",V::signedInteger(0));
+  m.emplace("normal_claim",V::map(std::move(normal)));
+  current.emplace("received_gift_count",V::signedInteger(1));current.emplace("cannot_receive_gifts",V::vector({}));
+  m.emplace("gift_claim",V::map(std::move(current)));
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));
