@@ -28,6 +28,9 @@ artifacts/ios-bridge/gift-delivery-tests | tee artifacts/ios-bridge/gift-deliver
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeValueTests.cpp \
   -o artifacts/ios-bridge/native-value-tests
 artifacts/ios-bridge/native-value-tests | tee artifacts/ios-bridge/native-value-tests.txt
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/NativeJSON.mm ios/tests/NativeJSONTests.mm \
+  -framework Foundation -o artifacts/ios-bridge/native-json-tests
+artifacts/ios-bridge/native-json-tests | tee artifacts/ios-bridge/native-json-tests.txt
 xcrun clang++ -std=c++17 -O2 ios/tests/NativeValueSnapshot.cpp -o vendor/ios-gum/native-value-snapshot
 vendor/ios-gum/native-value-snapshot > artifacts/ios-bridge/native-value-snapshot.json
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -O2 \
