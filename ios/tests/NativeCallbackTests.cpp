@@ -10,9 +10,9 @@
 static unsigned assertions;
 static void require(bool value) { if (!value) std::abort(); ++assertions; }
 template<class F> const void *vtable(const F &f) {
-  static_assert(sizeof(F) == 48);
+  static_assert(sizeof(F) == 32);
   void *callable;
-  std::memcpy(&callable, reinterpret_cast<const unsigned char *>(&f) + 32, 8);
+  std::memcpy(&callable, reinterpret_cast<const unsigned char *>(&f) + 24, 8);
   require(callable != nullptr);
   return *static_cast<void **>(callable);
 }

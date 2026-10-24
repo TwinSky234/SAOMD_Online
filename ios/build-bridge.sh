@@ -16,6 +16,9 @@ artifacts/ios-bridge/backend-tests | tee artifacts/ios-bridge/backend-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/NativeCallbackTests.cpp \
   -o artifacts/ios-bridge/native-callback-tests
 artifacts/ios-bridge/native-callback-tests | tee artifacts/ios-bridge/native-callback-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/MissionDeliveryTests.cpp \
+  -o artifacts/ios-bridge/mission-delivery-tests
+artifacts/ios-bridge/mission-delivery-tests | tee artifacts/ios-bridge/mission-delivery-tests.txt
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -O2 \
   -c ios/native/NativeCallback.cpp -o vendor/ios-gum/native-callback.o
 xcrun clang -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 \

@@ -13,8 +13,9 @@ public:
   NativeCallback(const void *container, const void *expected_vtable) {
     if (!container || !expected_vtable) throw std::invalid_argument("Missing native callback identity");
     void *original = nullptr;
-    // Darwin build609's aligned 32-byte inline buffer precedes its base pointer.
-    std::memcpy(&original, static_cast<const unsigned char *>(container) + 32, 8);
+    // Darwin build609 uses a 24-byte inline buffer and a pointer at+0x18.
+    // Android's 48-byte container/pointer at+0x20 must never be reused here.
+    std::memcpy(&original, static_cast<const unsigned char *>(container) + 24, 8);
     if (!original || *static_cast<void **>(original) != expected_vtable)
       throw std::invalid_argument("Unexpected native callback type");
     auto table = *static_cast<void ***>(original);
