@@ -43,7 +43,25 @@ export function normalizeClearedIds(ids,knownQuestIds){
  return out;
 }
 
-export function computeStoryProgress(rows,clearedIds=[]){
+export function savedBattleStageIds(clearedIds,details=[]){
+ if(!Array.isArray(details))stop('clear details missing');
+ const known=new Set(clearedIds),stages=new Set(),quests=new Set();
+ for(const row of details){
+  const q=Number(row.quest_id);
+  if(!known.has(q)||quests.has(q))stop('clear detail identity mismatch');
+  quests.add(q);
+  if(row.clear_kind==='story'){
+   if(row.native_stage_id!==null)stop('story detail has battle stage');
+   continue;
+  }
+  const stage=Number(row.native_stage_id);
+  if(row.clear_kind!=='battle'||!positive(stage)||Math.floor(stage/100)!==q||![1,2].includes(stage%100))stop('invalid saved battle stage');
+  stages.add(stage);
+ }
+ return Object.freeze([...stages].sort((a,b)=>a-b));
+}
+
+export function computeStoryProgress(rows,clearedIds=[],clearDetails=[]){
  const normalized=normalizeAppearanceRows(rows);
  const cleared=normalizeClearedIds(clearedIds,normalized.questIds);
 
@@ -72,6 +90,7 @@ export function computeStoryProgress(rows,clearedIds=[]){
   unlockedQuestIds:Object.freeze(unlockedQuestIds),
   lockedQuestIds:Object.freeze(lockedQuestIds),
   unlockedStageIds:Object.freeze(unlockedStages.map(x=>x.stageId).sort((a,b)=>a-b)),
+  clearedBattleStageIds:savedBattleStageIds([...cleared],clearDetails),
   missionUnlockQuestId:MISSION_UNLOCK_QUEST_ID,
   missionUnlocked:cleared.has(MISSION_UNLOCK_QUEST_ID)
  });

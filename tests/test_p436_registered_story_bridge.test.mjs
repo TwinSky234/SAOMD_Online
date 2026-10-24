@@ -136,7 +136,7 @@ test('native projection replaces story clears idempotently and retains unrelated
  const chapterMap=new Map();for(const [c,qs] of Object.entries(catalogue))for(const q of qs)chapterMap.set(q,Number(c));
  const mem=new Map(),vectors=new Map();let next=10000;
  class P{
-  constructor(n){this.n=n;}add(x){return new P(this.n+x);}sub(p){return {toUInt32:()=>this.n-p.n};}
+  constructor(n){this.n=n;}equals(p){return this.n===p.n;}toString(){return String(this.n);}add(x){return new P(this.n+x);}sub(p){return {toUInt32:()=>this.n-p.n};}
   readPointer(){return new P(mem.get(this.n)??0);}writePointer(p){mem.set(this.n,p.n);}
   readU32(){return mem.get(this.n)??0;}writeU32(n){mem.set(this.n,n);}
  }
@@ -146,10 +146,11 @@ test('native projection replaces story clears idempotently and retains unrelated
    const v=alloc(24),data=alloc(4096);v.writePointer(data);v.add(8).writePointer(data);v.add(16).writePointer(data.add(4096));vectors.set(c,v);
   }return vectors.get(c);
  };
- const append=(v,value)=>{const end=v.add(8).readPointer();end.writeU32(value.readU32());v.add(8).writePointer(end.add(4));};
- const begin=src.indexOf('   function projectNativeClears('),end=src.indexOf('   attach(base,0xdd2e40',begin);
+ let appendCalls=0;
+ const append=(v,value)=>{appendCalls++;const end=v.add(8).readPointer();end.writeU32(value.readU32());v.add(8).writePointer(end.add(4));};
+ const begin=src.indexOf('   function projectNativeClears('),end=src.indexOf('   attach(base,0xdd38e8',begin);
  const project=vm.runInNewContext(src.slice(begin,end)+';projectNativeClears',{
-  Memory:{alloc},questChapter:chapterMap,MAIN_CHAPTERS:catalogue,nativeChapterVector,nativeAppendClear:append
+  Memory:{alloc},projectionState:new Map(),questChapter:chapterMap,MAIN_CHAPTERS:catalogue,nativeChapterVector,nativeAppendClear:append
  });
  const key=alloc(4),value=alloc(4);key.writeU32(9001);value.writeU32(4202021);append(nativeChapterVector(null,key),value);
  const contents=c=>{const v=vectors.get(c),start=v.readPointer().n,end=v.add(8).readPointer().n;return Array.from({length:(end-start)/4},(_,i)=>mem.get(start+i*4));};
@@ -157,6 +158,29 @@ test('native projection replaces story clears idempotently and retains unrelated
  assert.deepEqual(contents(1001),[1001001]);assert.deepEqual(contents(1002),[1002001]);
  project(new P(1000),{cleared:[1001001,1002001]});
  assert.deepEqual(contents(1002),[1002001]);assert.deepEqual(contents(9001),[4202021]);
+ project(new P(1000),{cleared:[1001001]});
+ project(new P(1000),{cleared:[1001001,1002001]});
+ assert.equal(appendCalls,1,'spare native capacity must not use the reallocation-only helper');
  assert.throws(()=>project(new P(1000),{cleared:[4202021]}),/outside pinned/);
  assert.deepEqual(contents(1001),[1001001]);
+});
+
+
+test('saved clears never manufacture a different difficulty or bonus objectives',()=>{
+ const begin=src.indexOf(' function parseEnvelope('),end=src.indexOf(' function snapshot(',begin);
+ const parse=vm.runInNewContext(src.slice(begin,end)+';parseEnvelope',{
+  MAX_MAIN_QUESTS:300,MAIN_MIN:1001001,MAIN_MAX:1044004,
+  validateIds:x=>x
+ });
+ const progress={version:1,scope:'registered-main-story-progress',build:555,complete:true,
+  worldIds:[1001,1002,1003],missionUnlockQuestId:1002001,missionUnlocked:false,
+  clearedQuestIds:[1001001],unlockedQuestIds:[1001001,1002001],lockedQuestIds:[],
+  unlockedStageIds:[10010011,10010012,10020011],clearedBattleStageIds:[100100101]};
+ const envelope=p=>JSON.stringify({cached:true,progress:p});
+ const p=parse(envelope(progress));assert.equal(p.battleStages[0],100100101);
+ assert.ok(!p.battleStages.includes(100100102));
+ for(const stages of [[100200101],[100100103],[100100101,100100101]])
+  assert.throws(()=>parse(envelope({...progress,clearedBattleStageIds:stages})),/saved battle stages/);
+ assert.doesNotMatch(src,/add\(0x1a\)\.write/);
+ assert.match(src,/if\(!end.equals\(cap\)\)/);
 });

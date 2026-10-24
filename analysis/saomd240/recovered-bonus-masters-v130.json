@@ -1,0 +1,157 @@
+{
+  "scope": "verified-recovered-original-bonus-master-audit",
+  "resources": [
+    {
+      "logical": "data/bonus_mission.bin",
+      "source_size": 2140,
+      "md5": "9dad75bfa45558f1c7e213b68e72bb14",
+      "sha256": "132ad975fa371cb6362076b0b82c3213f7735584d2ad7943a2849266bb3683c6",
+      "decoded_sha256": "665d2f71a449e4d61b08fc8d3ef1361d172965e0856f4f10823c2ea0f890f571"
+    },
+    {
+      "logical": "data/bonus_mission_contents.bin",
+      "source_size": 2338,
+      "md5": "4cbd099f4d1fd1d0adab1a01dd77fce9",
+      "sha256": "77f164ef329e09440941d8b5753e0160c2beb37b1935539a0feb735430d419ff",
+      "decoded_sha256": "91c3e5dc927e7e4181f143dc9e67cc409a63493cf57d6085a6503ef7a3215eb8"
+    }
+  ],
+  "bonus_groups": 78,
+  "objective_definitions": 70,
+  "story_level_rows": 498,
+  "story_group_ids_absent_from_recovered_table": [],
+  "unresolved_objective_content_ids": [],
+  "early_quests": [
+    {
+      "quest_id": 1001001,
+      "difficulty": 1,
+      "group": 1,
+      "objectives": [
+        {
+          "slot": 1,
+          "reward_group_id": 920101,
+          "mission_contents_id": 2,
+          "bonus_mission_type": 1,
+          "condition": 1,
+          "description": "Achieve rank S or higher"
+        },
+        {
+          "slot": 2,
+          "reward_group_id": 920101,
+          "mission_contents_id": 5,
+          "bonus_mission_type": 4,
+          "condition": 0,
+          "description": "No deaths"
+        },
+        {
+          "slot": 3,
+          "reward_group_id": 920101,
+          "mission_contents_id": 12,
+          "bonus_mission_type": 10,
+          "condition": 0,
+          "description": "Defeat all enemies"
+        }
+      ]
+    },
+    {
+      "quest_id": 1001001,
+      "difficulty": 2,
+      "group": 1,
+      "objectives": [
+        {
+          "slot": 1,
+          "reward_group_id": 920101,
+          "mission_contents_id": 2,
+          "bonus_mission_type": 1,
+          "condition": 1,
+          "description": "Achieve rank S or higher"
+        },
+        {
+          "slot": 2,
+          "reward_group_id": 920101,
+          "mission_contents_id": 5,
+          "bonus_mission_type": 4,
+          "condition": 0,
+          "description": "No deaths"
+        },
+        {
+          "slot": 3,
+          "reward_group_id": 920101,
+          "mission_contents_id": 12,
+          "bonus_mission_type": 10,
+          "condition": 0,
+          "description": "Defeat all enemies"
+        }
+      ]
+    },
+    {
+      "quest_id": 1002001,
+      "difficulty": 1,
+      "group": 1,
+      "objectives": [
+        {
+          "slot": 1,
+          "reward_group_id": 920101,
+          "mission_contents_id": 2,
+          "bonus_mission_type": 1,
+          "condition": 1,
+          "description": "Achieve rank S or higher"
+        },
+        {
+          "slot": 2,
+          "reward_group_id": 920101,
+          "mission_contents_id": 5,
+          "bonus_mission_type": 4,
+          "condition": 0,
+          "description": "No deaths"
+        },
+        {
+          "slot": 3,
+          "reward_group_id": 920101,
+          "mission_contents_id": 12,
+          "bonus_mission_type": 10,
+          "condition": 0,
+          "description": "Defeat all enemies"
+        }
+      ]
+    },
+    {
+      "quest_id": 1002001,
+      "difficulty": 2,
+      "group": 1,
+      "objectives": [
+        {
+          "slot": 1,
+          "reward_group_id": 920101,
+          "mission_contents_id": 2,
+          "bonus_mission_type": 1,
+          "condition": 1,
+          "description": "Achieve rank S or higher"
+        },
+        {
+          "slot": 2,
+          "reward_group_id": 920101,
+          "mission_contents_id": 5,
+          "bonus_mission_type": 4,
+          "condition": 0,
+          "description": "No deaths"
+        },
+        {
+          "slot": 3,
+          "reward_group_id": 920101,
+          "mission_contents_id": 12,
+          "bonus_mission_type": 10,
+          "condition": 0,
+          "description": "Defeat all enemies"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "These files were already recovered; previous missing-master handoff text was incorrect.",
+    "A win does not prove every objective; completion flags need genuine objective observations.",
+    "No reward or trophy is granted by this audit."
+  ],
+  "device_writes": 0,
+  "database_writes": 0
+}

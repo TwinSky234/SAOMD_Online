@@ -209,10 +209,10 @@ Deno.serve(async req=>{
      where m.source_name='quest_appearance' and m.collection='items'
        and q.source_name='quest' and q.world_id in (1001,1002,1003)
      order by (m.payload->>'stage_id')::bigint`;
-   const cleared=await sql`select quest_id from saomd.story_quest_clears
+   const cleared=await sql`select quest_id,native_stage_id,clear_kind from saomd.story_quest_clears
      where player_id=${user} order by quest_id`;
    let progress;
-   try{progress=computeStoryProgress(appearance,cleared.map((x:any)=>Number(x.quest_id)));}
+   try{progress=computeStoryProgress(appearance,cleared.map((x:any)=>Number(x.quest_id)),cleared);}
    catch{return fail(409,"Registered main-story progression is inconsistent");}
    return response({...progress,playerId:user});
   }
@@ -237,7 +237,7 @@ Deno.serve(async req=>{
       where m.source_name='quest_appearance' and m.collection='items'
         and q.source_name='quest' and q.world_id in (1001,1002,1003)
       order by (m.payload->>'stage_id')::bigint`;
-    const before=await tx`select quest_id from saomd.story_quest_clears
+    const before=await tx`select quest_id,native_stage_id,clear_kind from saomd.story_quest_clears
       where player_id=${user} order by quest_id`;
     const beforeIds=before.map((x:any)=>Number(x.quest_id));
 
@@ -282,7 +282,7 @@ Deno.serve(async req=>{
         String(receipt[0].clear_kind)!==clearRequest.clearKind||!sameNative)
       fail(409,"Story request key already used with different parameters");
      let progress;
-     try{progress=computeStoryProgress(appearance,beforeIds);}
+     try{progress=computeStoryProgress(appearance,beforeIds,before);}
      catch{return fail(409,"Registered main-story progression is inconsistent");}
      return {...progress,playerId:user,acknowledged:true,idempotentReplay:true,
        stateChanged:false,clearedQuestId:clearRequest.questId,
@@ -300,7 +300,7 @@ Deno.serve(async req=>{
        values(${user},${clearRequest.requestKey},${clearRequest.questId},
          ${clearRequest.nativeStageId},${clearRequest.clearKind})`;
      let progress;
-     try{progress=computeStoryProgress(appearance,beforeIds);}
+     try{progress=computeStoryProgress(appearance,beforeIds,before);}
      catch{return fail(409,"Registered main-story progression is inconsistent");}
      return {...progress,playerId:user,acknowledged:true,idempotentReplay:false,
        alreadyCleared:true,stateChanged:false,
@@ -331,7 +331,7 @@ Deno.serve(async req=>{
         ${clearRequest.nativeStageId},${clearRequest.clearKind})`;
 
     let progress;
-    try{progress=computeStoryProgress(appearance,[...beforeIds,clearRequest.questId]);}
+    try{progress=computeStoryProgress(appearance,[...beforeIds,clearRequest.questId],[...before,{quest_id:clearRequest.questId,native_stage_id:clearRequest.nativeStageId,clear_kind:clearRequest.clearKind}]);}
     catch{return fail(409,"Registered main-story progression is inconsistent after clear");}
     return {...progress,playerId:user,acknowledged:true,idempotentReplay:false,
       alreadyCleared:false,stateChanged:true,

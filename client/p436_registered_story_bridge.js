@@ -24,6 +24,7 @@
   [0xd6bfe0,'9d912a94e803693968000036e02b45f9'],
   [0xd6dd50,'e103002ae00316aa508a2a94e8035439'],
   [0xdd4778,'f44fbea9fd7b01a9fd430091ff8301d1'],
+  [0xdd38e8,'f44fbea9fd7b01a9fd430091ff8301d1'],
   [0xdd2e40,'f44fbea9fd7b01a9fd430091ff4300d1'],
   [0xb386c8,'f85fbca9f65701a9f44f02a9fd7b03a9'],
   [0xb2c308,'f85fbca9f65701a9f44f02a9fd7b03a9'],
@@ -326,7 +327,11 @@
   const locked=validateIds(p.lockedQuestIds,'locked');
   const mission=Boolean(p.missionUnlocked);
   if(mission!==cleared.includes(1002001))throw Error('Mission state inconsistent');
-  return Object.freeze({cleared,unlocked,locked,mission});
+  const stages=p.unlockedStageIds;
+  if(!Array.isArray(stages)||stages.length>MAX_MAIN_QUESTS*2||stages.some((x,i)=>!Number.isSafeInteger(x)||x<MAIN_MIN*10||x>MAIN_MAX*10+2||(i>0&&x<=stages[i-1])))throw Error('invalid unlocked stage identities');
+  const battleStages=p.clearedBattleStageIds||[];
+  if(!Array.isArray(battleStages)||battleStages.length>MAX_MAIN_QUESTS||battleStages.some((x,i)=>!Number.isSafeInteger(x)||![1,2].includes(x%100)||!cleared.includes(Math.floor(x/100))||(i>0&&x<=battleStages[i-1])))throw Error('invalid saved battle stages');
+  return Object.freeze({cleared,unlocked,locked,mission,stages,battleStages});
  }
  function snapshot(waitMs=0,force=false){
   const now=Date.now();
@@ -405,10 +410,15 @@
 
    const nativeChapterVector=new NativeFunction(base.add(0xb386c8),'pointer',['pointer','pointer']);
    const nativeAppendClear=new NativeFunction(base.add(0xb2c308),'void',['pointer','pointer']);
+   const projectionState=new Map();
    const questChapter=new Map();
    for(const [chapter,quests] of Object.entries(MAIN_CHAPTERS))for(const q of quests)questChapter.set(q,Number(chapter));
    function projectNativeClears(api,progress){
     for(const q of progress.cleared)if(!questChapter.has(q))throw Error('clear outside pinned chapter catalogue');
+    const cacheKey=api.toString(),signature=progress.cleared.join(',');
+    const root=api.add(0x658).readPointer().toString(),size=api.add(0x660).readU32();
+    const previous=projectionState.get(cacheKey);
+    if(previous&&previous.signature===signature&&previous.root===root&&previous.size===size)return;
     const key=Memory.alloc(4),value=Memory.alloc(4),vectors=new Map();
     // Use the same map/vector helpers as the original cleared-quest callback.
     // Only main-story chapter vectors are replaced; other worlds are retained.
@@ -423,14 +433,42 @@
     for(const vector of vectors.values())vector.add(8).writePointer(vector.readPointer());
     for(const q of progress.cleared){
      const chapter=questChapter.get(q);if(chapter===undefined)throw Error('clear outside pinned chapter catalogue');
-     value.writeU32(q);nativeAppendClear(vectors.get(chapter),value);
+     const vector=vectors.get(chapter),end=vector.add(8).readPointer(),cap=vector.add(16).readPointer();
+     if(!end.equals(cap)){
+      end.writeU32(q);vector.add(8).writePointer(end.add(4));
+     }else{value.writeU32(q);nativeAppendClear(vector,value);}
     }
+    projectionState.set(cacheKey,{signature,root:api.add(0x658).readPointer().toString(),size:api.add(0x660).readU32()});
    }
+   attach(base,0xdd38e8,{
+    onEnter(args){this.world=args[1].toUInt32();},
+    onLeave(result){
+     if(![1001,1002,1003].includes(this.world)||result.isNull())return;
+     const progress=snapshot(0,false);if(!progress)return;
+     try{
+      const begin=result.readPointer(),end=result.add(8).readPointer(),bytes=end.sub(begin).toUInt32();
+      if((bytes&7)||bytes>MAX_MAIN_QUESTS*16)throw Error('quest vector layout');
+      let matched=0;
+      for(let off=0;off<bytes;off+=8){
+       const quest=begin.add(off).readPointer();if(quest.isNull())throw Error('null quest');
+       const qid=quest.readU32(),difficulty=quest.add(4).readU8();
+       if(!questChapter.has(qid)||![1,2].includes(difficulty))continue;
+       quest.add(5).writeU8(progress.stages.includes(qid*10+difficulty)?1:0);
+       if(progress.battleStages.includes(qid*100+difficulty)){
+        quest.add(0xc).writeU32(Math.max(1,quest.add(0xc).readU32()));matched++;
+       }
+      }
+      // No bonus-objective flags or trophy totals are inferred from a clear.
+      if(matched)log('quest-clear-count-projected',{matched,world:this.world});
+     }catch(e){log('quest-status-projection-failed',{reason:String(e)});}
+    }
+   });
    attach(base,0xdd2e40,{
     onEnter(args){
      this.world=args[1].toUInt32();this.progress=null;
      if(![1001,1002,1003].includes(this.world))return;
-     this.progress=snapshot(1200,true);
+     this.progress=snapshot(0,false);
+     if(!this.progress)this.progress=snapshot(1200,true);
      if(!this.progress)return;
      try{projectNativeClears(args[0],this.progress);}
      catch(e){log('native-clear-projection-failed',{reason:String(e)});}

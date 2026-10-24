@@ -29,6 +29,15 @@ def verify(engine):
  instruction(0xdb34b4,'bl','#0x129a950')
  instruction(0xe286d8,'bl','#0xb386c8')
  instruction(0xe28700,'bl','#0xb2c308')
+ instruction(0xe286e4,'b.eq','#0xe286fc')
+ instruction(0x135fa88,'str','w0, [x24, #8]')
+ instruction(0x135fad4,'str','w0, [x24, #0xc]')
+ assert read(0x1c2850f,11)==b'play_count\0'
+ assert read(0x1c2851a,12)==b'clear_count\0'
+ instruction(0x129bbf4,'bl','#0xc655e8')
+ instruction(0x129bc00,'bl','#0xc65644')
+ instruction(0x129be10,'cmp','w24, w25')
+ instruction(0x129be14,'cset','w1, eq')
  source=(ROOT/'client/p436_registered_story_bridge.js').read_text()
  for off,want in re.findall(r"\[(0x[0-9a-f]+),'([0-9a-f]+)'\]",source[:source.index(' const hooks=')]):
   assert read(int(off,16),len(want)//2).hex()==want,off
@@ -39,13 +48,18 @@ def verify(engine):
  for q in quests:
   if q['world_id'] in (1001,1002,1003):expected.setdefault(str(q['chapter_id']),[]).append(q['quest_id'])
  assert catalogue==expected
+ appearance=Decoder((ROOT/'split_InstallTimeAssetPack/assets/quest_appearance.bin').read_bytes(),json.loads((ROOT/'fb/quest_appearance.schema').read_text())).decode()['items']
+ known={q for qs in catalogue.values() for q in qs}
+ appearance=[x for x in appearance if x['quest_id'] in known]
+ assert len(appearance)==498
+ assert all(x['stage_id']//10==x['quest_id'] and x['stage_id']%10 in (1,2) for x in appearance)
  return {'scope':'pinned-story-async-callback-and-chapter-boundary-audit','engine_sha256':SHA,
   'save_response':{'rva':'0xe3cb60','api':'[x0+8]','success':'byte[x1]'},
   'result_response':{'rva':'0xe3c86c','api':'[x0+8]','result':'pointer[x1]','success':'byte[x2]'},
   'chapter_enabled_byte':5,'offline_override_boundary':'0xdb34a8',
   'original_clear_map_helper':'0xb386c8','original_clear_vector_append':'0xb2c308',
   'pinned_story_quests':sum(map(len,catalogue.values())),'pinned_story_chapters':len(catalogue),
-  'all_hook_entry_fingerprints_verified':True,'device_writes':0,'database_writes':0,
+  'verified_appearance_identity_rows':498,'quest_play_count_offset':'0x8','quest_clear_count_offset':'0xc','chapter_complete_compares':'cleared bonus objectives against total bonus objectives','all_hook_entry_fingerprints_verified':True,'device_writes':0,'database_writes':0,
   'limits':['ABI and catalogue agreement do not prove live persistence or UI completion.','Trophy counts and rewards require separately verified result/bonus fields.']}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--engine',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();v=verify(a.engine);a.output.write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

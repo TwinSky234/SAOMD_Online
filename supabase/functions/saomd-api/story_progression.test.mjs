@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
  STORY_WORLD_IDS,MISSION_UNLOCK_QUEST_ID,
- computeStoryProgress,validateStoryClearRequest,validateMainStoryClear,
+ savedBattleStageIds,computeStoryProgress,validateStoryClearRequest,validateMainStoryClear,
  firstUnlockAppearance
 } from './story_progression.mjs';
 
@@ -137,4 +137,18 @@ test('clear request is strict and fail closed',()=>{
   quest_id:1001001,native_stage_id:100100102,clear_kind:'battle',
   request_key:'story_1234567890abcdefGHIJ',force:true
  }),/unknown request field/);
+});
+
+
+test('saved battle stages preserve recorded difficulty and reject fabricated detail identities',()=>{
+ const detail={quest_id:1001001,native_stage_id:100100101,clear_kind:'battle'};
+ const p=computeStoryProgress(rows,[1001001],[detail]);
+ assert.deepEqual(p.clearedBattleStageIds,[100100101]);
+ assert.ok(!p.clearedBattleStageIds.includes(100100102));
+ assert.deepEqual(savedBattleStageIds([1001001],[{...detail,clear_kind:'story',native_stage_id:null}]),[]);
+ for(const bad of [
+  {...detail,native_stage_id:100200101},{...detail,native_stage_id:100100103},
+  {...detail,quest_id:1002001},{...detail,clear_kind:'story'},
+ ])assert.throws(()=>savedBattleStageIds([1001001],[bad]));
+ assert.throws(()=>savedBattleStageIds([1001001],[detail,detail]),/identity mismatch/);
 });
