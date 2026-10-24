@@ -1,5 +1,6 @@
 import catalog from './catalog.json' with { type: 'json' };
 import importAuth from './import-auth.json' with { type: 'json' };
+import lab from './lab-release.json' with { type: 'json' };
 import { BUCKET, indexCatalog, sha256, authorized } from './contract.mjs';
 
 const {aliases,objects}=indexCatalog(catalog);
@@ -17,6 +18,13 @@ Deno.serve(async(req)=>{
     const at=url.pathname.indexOf(prefix);
     const path=at<0?url.pathname:url.pathname.slice(at+prefix.length);
     if (req.method==='GET' && path==='/catalog') return json(catalog);
+    // Immutable lab manifest names only. No bootstrap/stable release is changed.
+    if ((req.method==='GET'||req.method==='HEAD') && Object.hasOwn(lab.routes,path)) {
+      const body=(lab.routes as Record<string,string>)[path];
+      return new Response(req.method==='HEAD'?null:body,{headers:{
+        'Content-Type':'application/json','Cache-Control':/\/[a-f0-9]{32}\.manifest$/.test(path)?'public, max-age=31536000, immutable':'public, max-age=60',
+        'X-SAOMD-Release-Scope':lab.scope,'X-Content-Type-Options':'nosniff'}});
+    }
     if ((req.method==='GET'||req.method==='HEAD') && aliases.has(path)) {
       const file=aliases.get(path);
       const headers=new Headers();

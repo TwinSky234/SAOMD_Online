@@ -19,6 +19,69 @@ static files_fn get_files;
 static search_fn add_search;
 static unsigned int path_added;
 static files_fn name_factory;
+EXPORT const void *sl_secondary_party_vector(const void *vector) {
+    static const uintptr_t empty[3]={0,0,0};
+    if(!vector && atomic_load_explicit(&fresh_eligible,memory_order_acquire) &&
+       atomic_load_explicit(&root_ready,memory_order_acquire)){
+        __android_log_print(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN","fresh party response: absent secondary vector represented as empty");
+        return empty;
+    }
+    return vector;
+}
+typedef void *(*lookup_fn)(void *,const void *);
+typedef unsigned char (*loaded_fn)(void *);
+typedef void (*load_manifest_fn)(void *,const void *);
+static lookup_fn lookup_master;
+static loaded_fn manifest_loaded;
+static load_manifest_fn load_manifest;
+EXPORT int sl_configure_asset_diagnostics(lookup_fn lookup,loaded_fn loaded,load_manifest_fn load) {
+    if(!lookup || !loaded || !load || lookup_master)return 0;
+    lookup_master=lookup;manifest_loaded=loaded;load_manifest=load;return 1;
+}
+EXPORT void sl_load_manifest(void *manifest,const void *filename) {
+    if(!load_manifest)return;
+    if(atomic_load_explicit(&fresh_eligible,memory_order_acquire) &&
+       atomic_load_explicit(&root_ready,memory_order_acquire) && get_files){
+        const uintptr_t *words=(const uintptr_t *)filename;
+        unsigned int first=*(const unsigned char *)filename;
+        uintptr_t n=first&1?words[1]:first>>1;
+        const char *text=first&1?(const char *)words[2]:(const char *)filename+1;
+        void *files=get_files();
+        if(!files){load_manifest(manifest,filename);return;}
+        typedef unsigned char (*exists_fn)(void *,const void *);
+        exists_fn exists=(exists_fn)((uintptr_t **)files)[0][0xe8/sizeof(uintptr_t)];
+        unsigned char present=exists(files,filename);
+        if(n<=180)__android_log_print(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN","local manifest request=%.*s exists=%u",(int)n,text,(unsigned int)present);
+        if(!present && ((n==16 && !memcmp(text,"project.manifest",16)) ||
+                       (n==19 && !memcmp(text,"en/project.manifest",19)))){
+            static const char suffix[]="/project.manifest";
+            char absolute[sizeof(resource_root)+sizeof(suffix)];
+            memcpy(absolute,resource_root,root_string.length);
+            memcpy(absolute+root_string.length,suffix,sizeof(suffix));
+            struct {uintptr_t capacity,length;const char *text;} path={sizeof(absolute)|1u,root_string.length+sizeof(suffix)-1,absolute};
+            if(exists(files,&path)){
+                load_manifest(manifest,&path);
+                __android_log_print(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN","original manifest reader used private fallback");
+                return;
+            }
+        }
+    }
+    load_manifest(manifest,filename);
+}
+EXPORT void *sl_lookup_master(void *manager,const void *key) {
+    if(!lookup_master)return 0;
+    void *row=lookup_master(manager,key);
+    if(atomic_load_explicit(&fresh_eligible,memory_order_acquire))
+        __android_log_print(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN","asset master row found=%u",row!=0);
+    return row;
+}
+EXPORT unsigned char sl_manifest_loaded(void *manifest) {
+    if(!manifest_loaded)return 0;
+    unsigned char loaded=manifest_loaded(manifest);
+    if(atomic_load_explicit(&fresh_eligible,memory_order_acquire))
+        __android_log_print(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN","original local manifest loaded=%u",(unsigned int)loaded);
+    return loaded;
+}
 /* Public resource URL only. No account token is sent to asset storage. The
  * caller supplies the original URL for every existing/ineligible profile. */
 EXPORT const char *sl_asset_base(const char *original) {

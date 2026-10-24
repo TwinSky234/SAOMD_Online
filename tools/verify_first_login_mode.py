@@ -6,7 +6,7 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE
 import struct
-from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X20,UC_ARM64_REG_X29,UC_ARM64_REG_LR,UC_ARM64_REG_PC,UC_ARM64_REG_SP
+from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X20,UC_ARM64_REG_X21,UC_ARM64_REG_X29,UC_ARM64_REG_LR,UC_ARM64_REG_PC,UC_ARM64_REG_SP
 
 
 def verify(path):
@@ -29,9 +29,14 @@ def verify(path):
     u.mem_write(sentinel+0x1600+0xe8,struct.pack('<Q',sentinel+0x160))
     for index,offset in [(168,0x120),(169,0x130),(170,0x140)]:
         u.mem_write(table+index*8,struct.pack('<Q',sentinel+offset))
-    searches=[]
+    searches=[];manifest_requests=[]
+    def cpp_string(address):
+        raw=bytes(u.mem_read(address,24));first=raw[0]
+        if first&1:
+            _,size,pointer=struct.unpack('<QQQ',raw);return bytes(u.mem_read(pointer,size)).decode()
+        return raw[1:1+(first>>1)].decode()
     def boundary(uc,at,size,user):
-        if at not in [sentinel+x for x in (0x100,0x110,0x120,0x130,0x140,0x160,0x170,0x180)]:return
+        if at not in [sentinel+x for x in (0x100,0x110,0x120,0x130,0x140,0x160,0x170,0x180,0x1b0,0x1c0,0x1d0)]:return
         if at==sentinel+0x100:value=sentinel+0x700
         elif at==sentinel+0x110:
             obj=uc.reg_read(UC_ARM64_REG_X1);cap,n,p=struct.unpack('<QQQ',bytes(uc.mem_read(obj,24)))
@@ -40,8 +45,12 @@ def verify(path):
             searches.append(root.decode());value=0
         elif at==sentinel+0x120:value=len(root)
         elif at==sentinel+0x130:value=text
-        elif at==sentinel+0x160:value=1
+        elif at==sentinel+0x160:value=int(cpp_string(uc.reg_read(UC_ARM64_REG_X1))!='project.manifest')
         elif at==sentinel+0x180:value=sentinel+0x780
+        elif at==sentinel+0x1b0:value=sentinel+0x780
+        elif at==sentinel+0x1c0:value=1
+        elif at==sentinel+0x1d0:
+            manifest_requests.append(cpp_string(uc.reg_read(UC_ARM64_REG_X1)));value=0
         else:value=0
         uc.reg_write(UC_ARM64_REG_X0,value);uc.reg_write(UC_ARM64_REG_PC,uc.reg_read(UC_ARM64_REG_LR))
     u.hook_add(UC_HOOK_CODE,boundary)
@@ -52,6 +61,8 @@ def verify(path):
             if section['sh_type']!='SHT_RELA':continue
             names=elf.get_section(section['sh_link'])
             for row in section.iter_relocations():
+                if row['r_info_type']==1027: # R_AARCH64_RELATIVE at base zero
+                    u.mem_write(row['r_offset'],struct.pack('<Q',row['r_addend']))
                 if row['r_info_sym'] and names.get_symbol(row['r_info_sym']).name in ('memcpy','__android_log_print'):
                     # Root is ASCII and fixed-length for this fixture; use native
                     # libc boundaries only, not a replacement game implementation.
@@ -72,8 +83,10 @@ def verify(path):
     original=sentinel+0x1900
     u.mem_write(original,b'https://assets-defrag-gl.gree.net/assets/\0')
     assert call('sl_asset_base',x0=original)==original
+    assert call('sl_secondary_party_vector')==0
     cases=[dict(case='default-existing-profile',mode=call('sl_tutorial_mode'))]
     call(setter,1);cases.append(dict(case='identity-without-resource-root',mode=call('sl_tutorial_mode')))
+    assert call('sl_secondary_party_vector')==0
     assert call('sl_asset_base',x0=original)==original
     assert call('sl_configure_asset_paths',x0=sentinel+0x100,x1=sentinel+0x110)==1
     call('Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishResourceRoot',1,x0=env)
@@ -89,6 +102,15 @@ def verify(path):
     assert call('sl_create_name')==sentinel+0x780 and len(searches)==1
     call(setter,1)
     assert call('sl_create_name')==sentinel+0x780 and len(searches)==2
+    assert bytes(u.mem_read(call('sl_secondary_party_vector'),24))==bytes(24)
+    assert call('sl_secondary_party_vector',x0=original)==original
+    assert call('sl_configure_asset_diagnostics',sentinel+0x1d0,x0=sentinel+0x1b0,x1=sentinel+0x1c0)==1
+    assert call('sl_lookup_master',x0=original,x1=original)==sentinel+0x780
+    assert call('sl_manifest_loaded',x0=original)==1
+    filename=sentinel+0x1e00;u.mem_write(filename,b'\x20project.manifest\0'+bytes(7))
+    call(setter,0);call('sl_load_manifest',x0=original,x1=filename)
+    call(setter,1);call('sl_load_manifest',x0=original,x1=filename)
+    assert manifest_requests==['project.manifest',root.decode()+'/project.manifest']
     # Execute the URL-callsite thunk with the real compiled selector. The game
     # used MOV, so the thunk must preserve LR/SP while returning x0 and x20.
     thunk=sentinel+0x1a00
@@ -104,8 +126,24 @@ def verify(path):
         assert u.reg_read(UC_ARM64_REG_SP)==sentinel+4096 and u.reg_read(UC_ARM64_REG_X29)==0x1234
         assert u.reg_read(UC_ARM64_REG_X0)==u.reg_read(UC_ARM64_REG_X20)
         assert (u.reg_read(UC_ARM64_REG_X0)==original)==(eligible==0)
+    # Null secondary list is represented by an empty vector only in the fresh
+    # profile. Existing pointers and the original copy destination are retained.
+    party_thunk=sentinel+0x1b80
+    words=[0xa9bf7be0,0xaa1503e0,0x580000d0,0xd63f0200,
+           0xa9400801,0xa8c17be0,0xd65f03c0,0xd503201f]
+    u.mem_write(party_thunk,struct.pack('<8IQ',*words,symbols['sl_secondary_party_vector']))
+    vector=sentinel+0x1f00;u.mem_write(vector,struct.pack('<QQQ',12,34,56));call(setter,1)
+    for source,expected in [(0,(0,0)),(vector,(12,34))]:
+        u.reg_write(UC_ARM64_REG_X0,original);u.reg_write(UC_ARM64_REG_X21,source)
+        u.reg_write(UC_ARM64_REG_LR,sentinel);u.reg_write(UC_ARM64_REG_SP,sentinel+4096)
+        u.emu_start(party_thunk,sentinel,count=500)
+        assert u.reg_read(UC_ARM64_REG_PC)==sentinel and u.reg_read(UC_ARM64_REG_SP)==sentinel+4096
+        assert u.reg_read(UC_ARM64_REG_X0)==original and u.reg_read(UC_ARM64_REG_X21)==source
+        assert (u.reg_read(UC_ARM64_REG_X1),u.reg_read(UC_ARM64_REG_X2))==expected
+    call(setter,0);assert call('sl_secondary_party_vector')==0
     return dict(scope='isolated-compiled-first-login-mode',sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                 cases=cases,asset_url_selection_and_thunk_verified=True,
+                private_manifest_fallback_verified=True,fresh_empty_secondary_party_thunk_verified=True,
                 game_state_accessed=False,account_state_changed=False)
 
 

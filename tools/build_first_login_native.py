@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 import zipfile
 from elftools.elf.elffile import ELFFile
@@ -20,6 +21,27 @@ def exports(raw):
     return {s.name for s in elf.get_section_by_name('.dynsym').iter_symbols() if s['st_value']}
 
 
+def restore_original_tutorial_scout(boot):
+    """Patch only the embedded Scout module in the pinned input, preserving other modules."""
+    source = boot.decode('utf-8')
+    matches = [m for m in re.finditer(r'"(?:[^"\\]|\\.)*"', source)
+               if 'scout-list-hook-enter' in m.group()]
+    if len(matches) != 1:
+        raise ValueError('expected one embedded Scout module')
+    match = matches[0]
+    module = json.loads(match.group())
+    anchor = '      replace(0xdecce0, new NativeCallback((api, requestType) => {'
+    if module.count(anchor) != 1:
+        raise ValueError('original Scout callback anchor differs')
+    replacement = ("      const originalTutorialList = new NativeFunction(base.add(0xdecce0), 'void', ['pointer', 'int']);\n"
+        + anchor + "\n        if (requestType === 4) {\n"
+        "          diag('scout-original-tutorial-type4-forwarded');\n"
+        "          originalTutorialList(api, requestType);\n          return;\n        }")
+    patched = module.replace(anchor, replacement)
+    return (source[:match.start()] + json.dumps(patched, ensure_ascii=False)
+            + source[match.end():]).encode('utf-8')
+
+
 def build(source,baseline,library,script,output):
     if hashlib.sha256(source.read_bytes()).hexdigest()!=SOURCE_SHA:raise ValueError('wrong V97 split')
     if output.exists():raise FileExistsError('candidate exists')
@@ -34,11 +56,13 @@ def build(source,baseline,library,script,output):
         if hashlib.sha256(old_tick).hexdigest()!=TICK_SHA:raise ValueError('working bridge differs')
         if exports(library.read_bytes()) != exports(old_tick)|{
             'sl_tutorial_mode','sl_configure_asset_paths','sl_create_name','sl_configure_name_factory','sl_asset_base',
+            'sl_configure_asset_diagnostics','sl_lookup_master','sl_manifest_loaded','sl_load_manifest',
+            'sl_secondary_party_vector',
             'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishResourceRoot',
             'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishEligibility'}:
             raise ValueError('unexpected bridge export changes')
         replacements={PREFIX+'libsaomd_party_tick.so':library.read_bytes(),
-            PREFIX+'libsaomd_boot.js.so':script.read_bytes()+b'\n'+archive.read(PREFIX+'libsaomd_boot.js.so')}
+            PREFIX+'libsaomd_boot.js.so':script.read_bytes()+b'\n'+restore_original_tutorial_scout(archive.read(PREFIX+'libsaomd_boot.js.so'))}
         with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as out:
             for info in archive.infolist():
                 if not is_signature(info.filename):out.writestr(info,replacements.get(info.filename,archive.read(info)))

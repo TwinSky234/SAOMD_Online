@@ -65,7 +65,13 @@ globalThis.SAOMDScoutPreview = (() => {
       shopEvents.clear();
     }
     try {
+      const originalTutorialList = new NativeFunction(base.add(0xdecce0), 'void', ['pointer', 'int']);
       replace(0xdecce0, new NativeCallback((api, requestType) => {
+        if (requestType === 4) {
+          diag('scout-original-tutorial-type4-forwarded');
+          originalTutorialList(api, requestType);
+          return;
+        }
         if (playerState && !stateAttempted) {
           stateAttempted = true;
           try { send(playerState.capture(api)); }

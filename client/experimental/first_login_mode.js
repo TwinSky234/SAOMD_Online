@@ -15,13 +15,20 @@
     const sites=[{at:game.base.add(0xfc553c),original:0x97ef7a88,slot:0},
       {at:game.base.add(0x10532c4),original:0x97ed4326,slot:0},
       {at:game.base.add(0xe8e280),original:0x97ffffc5,slot:64},
-      {at:game.base.add(0x1053b74),original:0xaa1403e0,slot:128}];
+      {at:game.base.add(0x1053b74),original:0xaa1403e0,slot:128},
+      {at:game.base.add(0x1054004),original:0x94000370,slot:192},
+      {at:game.base.add(0x10546fc),original:0x941a7c12,slot:256},
+      {at:game.base.add(0x16fdca0),original:0x97ffcf37,slot:320},
+      {at:game.base.add(0xe386ec),original:0xa9400aa1,slot:384}];
     for(const site of sites)if(site.at.readU32()!==site.original)throw Error('startup callsite mismatch');
     const configure=new NativeFunction(bridge.getExportByName('sl_configure_asset_paths'),'int',['pointer','pointer']);
     if(configure(game.base.add(0x152d564),game.base.add(0x17dfc90))!==1)
       throw Error('asset path configuration rejected');
     const configureName=new NativeFunction(bridge.getExportByName('sl_configure_name_factory'),'int',['pointer']);
     if(configureName(game.base.add(0xe8e194))!==1)throw Error('name factory configuration rejected');
+    const diagnostics=new NativeFunction(bridge.getExportByName('sl_configure_asset_diagnostics'),'int',['pointer','pointer','pointer']);
+    if(diagnostics(game.base.add(0x1054dc4),game.base.add(0x16f3744),game.base.add(0x16f197c))!==1)
+      throw Error('asset diagnostics configuration rejected');
     const at=sites[0].at;
     const thunk=Memory.alloc(Process.pageSize,{near:at,maxDistance:0x07fff000});
     Memory.patchCode(thunk,32,code=>{
@@ -46,6 +53,21 @@
       writer.putInstruction(0xa8c17bfd); // LDP x29,x30,[sp],#16
       writer.putInstruction(0xd65f03c0); // RET
       writer.flush();
+    });
+    for(const [slot,symbol] of [[192,'sl_lookup_master'],[256,'sl_manifest_loaded'],[320,'sl_load_manifest']]){
+      Memory.patchCode(thunk.add(slot),32,code=>{
+        const writer=new Arm64Writer(code,{pc:thunk.add(slot)});
+        writer.putLdrRegAddress('x16',bridge.getExportByName(symbol));writer.putBrReg('x16');writer.flush();
+      });
+    }
+    Memory.patchCode(thunk.add(384),64,code=>{
+      const writer=new Arm64Writer(code,{pc:thunk.add(384)});
+      writer.putInstruction(0xa9bf7be0); // STP x0,x30,[sp,#-16]!
+      writer.putInstruction(0xaa1503e0); // MOV x0,x21
+      writer.putLdrRegAddress('x16',bridge.getExportByName('sl_secondary_party_vector'));writer.putBlrReg('x16');
+      writer.putInstruction(0xa9400801); // LDP x1,x2,[x0]
+      writer.putInstruction(0xa8c17be0); // LDP x0,x30,[sp],#16
+      writer.putInstruction(0xd65f03c0);writer.flush();
     });
     if(!Memory.protect(thunk,Process.pageSize,'r-x'))throw Error('thunk protection failed');
     for(const site of sites){
