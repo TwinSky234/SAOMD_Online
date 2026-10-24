@@ -4,6 +4,7 @@ The only modeled external call is libc bsearch; its stride comes from the real
 compiled reader, not this fixture. Reproduces the Windows24/iOS20 lookup failure.
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -100,7 +101,11 @@ def check(bridge_path, graft_path):
             u.emu_start(start, 0x60000000, count=20)
             assert u.reg_read(UC_ARM64_REG_X17) == marker, (offset, phase)
             trampolines.append(dict(offset=hex(offset), phase=phase, context_delivered=True))
-    return dict(verification='actual-compiled-iOS-reader', cases=results, trampoline_cases=trampolines, normalization=reports,
+    return dict(verification='actual-compiled-iOS-reader',
+                bridge_sha256=hashlib.sha256(Path(bridge_path).read_bytes()).hexdigest(),
+                original_graft_sha256=hashlib.sha256(original).hexdigest(),
+                normalized_graft_sha256=hashlib.sha256(fixed).hexdigest(),
+                cases=results, trampoline_cases=trampolines, normalization=reports,
                 device_verified=False)
 
 

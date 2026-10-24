@@ -40,7 +40,8 @@ iPhone dylib SHA256:
 The Windows executable has now successfully grafted the actual pinned ARM64
 game working copy on Windows. Both branches were checked independently to land
 inside `__FRIDA_TEXT0`; the original text/data sections remained identical before
-grafting when adding the dylib loader command. No phone test has occurred yet.
+grafting when adding the dylib loader command. That check established branch
+placement only; the later probe1 phone test exposed the record-layout mismatch.
 
 `tools/build_ios_hook_probe.py` packages the original local IPA with the compiled
 bridge and Windows tool. It checks source hashes, section preservation, graft

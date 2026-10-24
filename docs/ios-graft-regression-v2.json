@@ -1,5 +1,8 @@
 {
   "verification": "actual-compiled-iOS-reader",
+  "bridge_sha256": "8239ac94684e5c6fd1766a60e67e7bed1188ec0deb10233588b3f0e5ab3039f7",
+  "original_graft_sha256": "ef5192299ddd76640bfa9340b2bc847ff91b2212b27b05b47397e7313277d383",
+  "normalized_graft_sha256": "a2b0faf0f657ba41896e1360d7ac15331dd726f16e71c6bbd559f53559c99b9d",
   "cases": [
     {
       "layout": "windows24",

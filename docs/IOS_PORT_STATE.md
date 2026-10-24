@@ -25,10 +25,29 @@ delivery for both hooks. These are CPU fixtures, not physical-device proof.
 Probe2 adds runtime table ABI/count/offset diagnostics. All account/formation
 preservation constraints remain in force; the probe stays offline.
 
-The first diagnostic IPA has been packaged locally from the owner's unchanged
-`SAO MD v8.ipa`. It is not the full online restoration and has not been tested
-on a physical phone. Target: stock iPhone 17 Pro Max, reported iOS27, iloader
-on Windows.
+Replacement bridge build: hosted run40130279648, source `e28a0c4`, both jobs
+successful. New dylib SHA256:
+`8239ac94684e5c6fd1766a60e67e7bed1188ec0deb10233588b3f0e5ab3039f7`.
+The same native reader/trampoline fixtures passed against this new compiled
+dylib; six additional fail-closed checks rejected unsupported/active/duplicate
+normalization inputs. Normalization changes only21 bytes in the grafted areas.
+
+Final probe2 executable SHA256:
+`a2b0faf0f657ba41896e1360d7ac15331dd726f16e71c6bbd559f53559c99b9d`.
+Final IPA SHA256:
+`719c5e0fd99d8c62f681c559fb17389e07610189f8c1332174547efb2382f407`.
+File `SAOMD-iOS-hook-probe-2-unsigned.ipa`, 2,787,673,157 bytes, is retained in
+the owner's Downloads with its JSON manifest. All ZIP entry checksums passed;
+45,983 original entries retain their CRC/size and the Downloads copy hash matches.
+Install as an update to SAOMD Hook Test using the same iloader signing identity,
+enter Town, then inspect the new candidate2 JSON. Attach results0 and actual
+callback counts remain expected outcomes to verify on the phone, not claims.
+
+Both diagnostic candidates are based on the owner's unchanged `SAO MD v8.ipa`.
+Probe1 was installed and played on the physical phone, but its hook attachments
+failed as described above. Probe2 still needs phone validation. Neither is the
+full online restoration. Target: stock iPhone 17 Pro Max, reported iOS27,
+iloader on Windows.
 
 ## Completed and checked
 
@@ -63,8 +82,9 @@ requests and does not write original game save objects.
 Look in Files → On My iPhone → SAOMD Hook Test for
 `SAOMD-iOS-Diagnostics.json`. Attach result0 means GUM_ATTACH_OK. A positive
 startup/town call count is also needed to demonstrate actual callback execution.
-Installing, launching and observing both callbacks on the real phone are still
-unverified. No simulator result is presented as device verification.
+Probe1 installation/launch are user-confirmed. Successful attachment and observed
+callbacks still require probe2 phone validation. No CPU fixture or simulator
+result is presented as physical-device verification.
 
 ## Remaining online work
 
