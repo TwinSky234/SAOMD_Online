@@ -133,7 +133,43 @@ int main(void) {
     [reopened acknowledgePath:@"/saomd-shop/claim" requestKey:firstKey completion:complete]; waitFor(^BOOL{ return finished; });
     require(failure != nil, @"missing acknowledgement journal returns an error without a crash");
     require([claimVault.record isEqual:owner()], @"claim/replay did not alter account or formation state");
-    [claims close]; [reopened close];
+    __block NSUInteger storyRequests=0, storyCommits=0;
+    __block BOOL loseFirstReply=YES;
+    __block NSString *storyKey;
+    __block NSDictionary *savedStory;
+    SAOSend storySender=^(NSURLRequest *request, void (^done)(NSInteger, NSData *, NSError *)) {
+      ++storyRequests;
+      require([request.URL.path hasSuffix:@"/saomd-api/v1/story/clear"] && [request.HTTPMethod isEqual:@"POST"], @"story clear uses verified route without wallet/formation writes");
+      NSDictionary *b=[NSJSONSerialization JSONObjectWithData:request.HTTPBody options:0 error:nil];
+      require(b.count==4 && [b[@"quest_id"] isEqual:@1002001] && [b[@"native_stage_id"] isEqual:@100200101] && [b[@"clear_kind"] isEqual:@"battle"], @"story clear uses native identity and server-owned progression");
+      if (!storyKey) {
+        storyKey=b[@"request_key"]; ++storyCommits;
+        savedStory=@{@"version":@1,@"build":@555,@"scope":@"registered-main-story-progress",@"playerId":owner()[@"player_id"],
+          @"complete":@YES,@"acknowledged":@YES,@"clearedQuestId":@1002001,@"clearKind":@"battle",
+          @"worldIds":@[@1001,@1002,@1003],@"prerequisiteSource":@"quest_appearance.required_cleared_quest",
+          @"missionUnlockQuestId":@1002001,@"missionUnlocked":@YES,@"clearedQuestIds":@[@1001001,@1002001],
+          @"unlockedQuestIds":@[@1001001,@1002001,@1002002],@"lockedQuestIds":@[@1002003],@"unlockedStageIds":@[@100100101,@100200101,@100200201]};
+      }
+      require([storyKey isEqual:b[@"request_key"]] && [storyKey hasPrefix:@"story_"], @"story retry retains original server-compatible receipt key");
+      if (loseFirstReply) { loseFirstReply=NO; done(0,nil,[NSError errorWithDomain:@"fixture-timeout-after-commit" code:1 userInfo:nil]); }
+      else done(200,[NSJSONSerialization dataWithJSONObject:savedStory options:0 error:nil],nil);
+    };
+    NSDictionary *clear=@{@"quest_id":@1002001,@"native_stage_id":@100200101,@"clear_kind":@"battle"};
+    SAOBackendClient *story=[[SAOBackendClient alloc] initWithVault:claimVault sender:storySender journalDirectory:journalRoot];
+    finished=NO; failure=nil;
+    [story mutatePath:@"/saomd-api/v1/story/clear" body:clear expectedScope:@"registered-main-story-progress" completion:complete]; waitFor(^BOOL{ return finished; });
+    require(failure && storyCommits==1, @"lost story reply preserves committed request for retry");
+    [story close]; story=nil;
+    story=[[SAOBackendClient alloc] initWithVault:claimVault sender:storySender journalDirectory:journalRoot];
+    finished=NO; failure=nil;
+    [story mutatePath:@"/saomd-api/v1/story/clear" body:clear expectedScope:@"registered-main-story-progress" completion:complete]; waitFor(^BOOL{ return finished; });
+    require(!failure && storyCommits==1 && storyRequests==2 && [result[@"missionUnlocked"] boolValue], @"restart delivers acknowledged clear and Mission unlock without recommit");
+    require([result[@"ios_request_key"] isEqual:storyKey] && !result[@"ios_authoritative_diamonds"], @"story saves never manufacture reward totals");
+    finished=NO; failure=nil;
+    [story acknowledgePath:@"/saomd-api/v1/story/clear" requestKey:storyKey completion:complete]; waitFor(^BOOL{ return finished; });
+    require(!failure, @"original story consumer can acknowledge persisted clear");
+    require([claimVault.record isEqual:owner()], @"story retries preserve account and formation");
+    [story close]; [claims close]; [reopened close];
     require([journalRoot.path hasPrefix:NSTemporaryDirectory()] && [journalRoot.lastPathComponent hasPrefix:@"saomd-native-tests-"], @"fixture cleanup stays inside its own temporary directory");
     [NSFileManager.defaultManager removeItemAtURL:journalRoot error:nil];
     [client close]; [broken close];

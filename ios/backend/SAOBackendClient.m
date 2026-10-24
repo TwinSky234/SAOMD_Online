@@ -1,4 +1,5 @@
 #import "SAOBackendClient.h"
+#import "SAORequestContract.h"
 #import <Security/Security.h>
 #import <CommonCrypto/CommonDigest.h>
 #import <TargetConditionals.h>
@@ -227,14 +228,15 @@ static BOOL validOwner(NSDictionary *r) {
 - (void)mutatePath:(NSString *)path body:(NSDictionary *)body expectedScope:(NSString *)scope completion:(SAOReply)completion {
   NSDictionary *scopes = @{@"/saomd-missions/action":@"registered-mission-gift-reply",
                            @"/saomd-shop/claim":@"registered-free-diamond-claim",
-                           @"/saomd-tutorial-scout/claim":@"reconstructed-free-tutorial-scout"};
+                           @"/saomd-tutorial-scout/claim":@"reconstructed-free-tutorial-scout",
+                           @"/saomd-api/v1/story/clear":@"registered-main-story-progress"};
   // Only the verified idempotent routes are enabled here. Formation writes,
   // arbitrary action endpoints and unverified quest reward routes stay blocked.
   if (!scope || ![scope isEqual:scopes[path]] || ![body isKindOfClass:NSDictionary.class] ||
       body[@"credential"] || body[@"player_id"] || body[@"playerId"] || body[@"request_key"]) {
     [self finish:completion reply:nil error:failure(117)]; return;
   }
-  if (![NSJSONSerialization isValidJSONObject:body]) { [self finish:completion reply:nil error:failure(107)]; return; }
+  if (!SAOValidMutation(path, body) || ![NSJSONSerialization isValidJSONObject:body]) { [self finish:completion reply:nil error:failure(107)]; return; }
   NSData *selection = [NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];
   if (selection.length > 4000) { [self finish:completion reply:nil error:failure(107)]; return; }
   body = [NSJSONSerialization JSONObjectWithData:selection options:0 error:nil];
@@ -252,18 +254,29 @@ static BOOL validOwner(NSDictionary *r) {
       if (!error && saved.length >= 2 && saved.length <= 8192) pending = [NSJSONSerialization JSONObjectWithData:saved options:0 error:&error];
       if (error || ![pending isKindOfClass:NSDictionary.class] ||
           ![pending[@"player_id"] isEqual:owner[@"player_id"]] || ![pending[@"path"] isEqual:path] ||
-          ![pending[@"selection"] isEqual:body] || !matches(pending[@"request_key"], @"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}")) {
+          ![pending[@"selection"] isEqual:body] || !SAOValidRequestKey(path, pending[@"request_key"]) || ![pending[@"schema"] isEqual:@1]) {
         [self finish:completion reply:nil error:failure(120)]; return;
       }
     } else {
+      NSString *key = NSUUID.UUID.UUIDString.lowercaseString;
+      if ([path isEqual:@"/saomd-api/v1/story/clear"]) key = [@"story_" stringByAppendingString:key];
       pending = @{@"schema":@1, @"player_id":owner[@"player_id"], @"path":path,
-                  @"selection":body, @"request_key":NSUUID.UUID.UUIDString.lowercaseString};
+                  @"selection":body, @"request_key":key};
       if (![self persistJournal:pending at:file error:&error]) { [self finish:completion reply:nil error:error ?: failure(121)]; return; }
     }
     NSMutableDictionary *request = [body mutableCopy];
     if (![path isEqual:@"/saomd-tutorial-scout/claim"]) request[@"request_key"] = pending[@"request_key"];
     [self->_activeMutations addObject:path];
     [self sendPath:path method:@"POST" body:request credential:owner[@"credential"] completion:^(NSDictionary *reply, NSError *requestError) {
+      if ([path isEqual:@"/saomd-api/v1/story/clear"]) {
+        [self->_activeMutations removeObject:path];
+        if (requestError || !SAOValidStoryReply(reply, body, owner[@"player_id"])) {
+          [self finish:completion reply:nil error:requestError ?: failure(128)]; return;
+        }
+        NSMutableDictionary *delivery = [reply mutableCopy];
+        delivery[@"ios_request_key"] = pending[@"request_key"];
+        [self finish:completion reply:delivery error:nil]; return;
+      }
       if (requestError || ![reply[@"scope"] isEqual:scope] || ![reply[@"player_id"] isEqual:owner[@"player_id"]] ||
           (reply[@"request_key"] && ![reply[@"request_key"] isEqual:pending[@"request_key"]]) ||
           (reply[@"formation_changes"] && (![reply[@"formation_changes"] isKindOfClass:NSNumber.class] || [reply[@"formation_changes"] boolValue]))) {
@@ -333,7 +346,7 @@ static BOOL validOwner(NSDictionary *r) {
   return YES;
 }
 - (void)acknowledgePath:(NSString *)path requestKey:(NSString *)key completion:(SAOReply)completion {
-  if (![@[@"/saomd-missions/action", @"/saomd-shop/claim", @"/saomd-tutorial-scout/claim"] containsObject:path]) {
+  if (![@[@"/saomd-missions/action", @"/saomd-shop/claim", @"/saomd-tutorial-scout/claim", @"/saomd-api/v1/story/clear"] containsObject:path]) {
     [self finish:completion reply:nil error:failure(124)]; return;
   }
   dispatch_async(_queue, ^{
@@ -343,6 +356,7 @@ static BOOL validOwner(NSDictionary *r) {
     NSDictionary *pending = data.length >= 2 && data.length <= 8192 ? [NSJSONSerialization JSONObjectWithData:data options:0 error:&error] : nil;
     if (error || !validOwner(owner) || ![pending isKindOfClass:NSDictionary.class] ||
         ![pending[@"player_id"] isEqual:owner[@"player_id"]] || ![pending[@"request_key"] isEqual:key] ||
+        ![pending[@"path"] isEqual:path] || !SAOValidRequestKey(path, key) || ![pending[@"schema"] isEqual:@1] ||
         [self->_activeMutations containsObject:path]) { [self finish:completion reply:nil error:failure(125)]; return; }
     if (![NSFileManager.defaultManager removeItemAtURL:file error:&error]) { [self finish:completion reply:nil error:error]; return; }
     [self finish:completion reply:@{@"acknowledged":@YES} error:nil];

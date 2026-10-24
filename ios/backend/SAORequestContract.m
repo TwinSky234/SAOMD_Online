@@ -1,0 +1,81 @@
+#import "SAORequestContract.h"
+#import <CoreFoundation/CoreFoundation.h>
+
+static BOOL integer(id value, long long low, long long high) {
+  return [value isKindOfClass:NSNumber.class] &&
+    CFGetTypeID((__bridge CFTypeRef)value) != CFBooleanGetTypeID() &&
+    [value doubleValue] >= low && [value doubleValue] <= high &&
+    [value doubleValue] == [value longLongValue];
+}
+static BOOL keys(NSDictionary *body, NSArray *expected) {
+  return body.count == expected.count && [[NSSet setWithArray:body.allKeys] isEqual:[NSSet setWithArray:expected]];
+}
+static BOOL boolean(id value, BOOL expected) {
+  return [value isKindOfClass:NSNumber.class] &&
+    CFGetTypeID((__bridge CFTypeRef)value) == CFBooleanGetTypeID() && [value boolValue] == expected;
+}
+static BOOL ids(id array, NSUInteger maximum) {
+  if (![array isKindOfClass:NSArray.class] || [array count] > maximum) return NO;
+  NSMutableSet *seen = [NSMutableSet set];
+  for (id n in array) {
+    if (!integer(n, 1, UINT32_MAX) || [seen containsObject:n]) return NO;
+    [seen addObject:n];
+  }
+  return YES;
+}
+BOOL SAOValidRequestKey(NSString *path, id key) {
+  if (![key isKindOfClass:NSString.class]) return NO;
+  NSString *pattern = [path isEqual:@"/saomd-api/v1/story/clear"] ?
+    @"^story_[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$" :
+    @"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$";
+  return [key rangeOfString:pattern options:NSRegularExpressionSearch].location != NSNotFound;
+}
+BOOL SAOValidMutation(NSString *path, NSDictionary *body) {
+  if (![body isKindOfClass:NSDictionary.class]) return NO;
+  if ([path isEqual:@"/saomd-api/v1/story/clear"]) {
+    if (!keys(body,@[@"quest_id",@"native_stage_id",@"clear_kind"]) || !integer(body[@"quest_id"],1,INT32_MAX)) return NO;
+    long long quest = [body[@"quest_id"] longLongValue];
+    // Native stage identity checked here; master-world, prerequisite and
+    // original allowed-difficulty checks remain authoritative on the server.
+    if ([body[@"clear_kind"] isEqual:@"story"]) return body[@"native_stage_id"] == NSNull.null;
+    if (![body[@"clear_kind"] isEqual:@"battle"] || !integer(body[@"native_stage_id"],1,INT32_MAX)) return NO;
+    long long stage = [body[@"native_stage_id"] longLongValue];
+    return stage / 100 == quest && stage % 100 > 0;
+  }
+  if ([path isEqual:@"/saomd-shop/claim"]) {
+    return keys(body,@[@"protocol",@"client_build",@"product_id"]) && integer(body[@"protocol"],1,1) &&
+      integer(body[@"client_build"],555,555) &&
+      [@[@"md-5",@"md-25",@"md-50",@"md-125",@"md-250",@"md-360",@"md-700"] containsObject:body[@"product_id"]];
+  }
+  if ([path isEqual:@"/saomd-tutorial-scout/claim"]) {
+    return keys(body,@[@"protocol",@"build",@"revision"]) && integer(body[@"protocol"],1,1) &&
+      integer(body[@"build"],555,555) && [body[@"revision"] isEqual:@"approximate-seven-v1"];
+  }
+  if ([path isEqual:@"/saomd-missions/action"]) {
+    return keys(body,@[@"version",@"build",@"operation",@"kind",@"ids"]) && integer(body[@"version"],1,1) &&
+      integer(body[@"build"],555,555) && [body[@"operation"] isEqual:@"claim"] &&
+      [@[@"normal",@"daily",@"gifts"] containsObject:body[@"kind"]] && ids(body[@"ids"],100);
+  }
+  return NO;
+}
+BOOL SAOValidStoryReply(NSDictionary *reply, NSDictionary *selection, NSString *owner) {
+  if (![reply isKindOfClass:NSDictionary.class] || ![reply[@"playerId"] isEqual:owner] ||
+      ![reply[@"scope"] isEqual:@"registered-main-story-progress"] || !integer(reply[@"version"],1,1) ||
+      !integer(reply[@"build"],555,555) || !boolean(reply[@"complete"],YES) ||
+      !boolean(reply[@"acknowledged"],YES) || !integer(reply[@"clearedQuestId"],1,INT32_MAX) ||
+      ![reply[@"clearedQuestId"] isEqual:selection[@"quest_id"]] ||
+      ![reply[@"worldIds"] isEqual:@[@1001,@1002,@1003]] ||
+      ![reply[@"prerequisiteSource"] isEqual:@"quest_appearance.required_cleared_quest"] ||
+      !integer(reply[@"missionUnlockQuestId"],1002001,1002001) ||
+      !ids(reply[@"clearedQuestIds"],10000) || !ids(reply[@"unlockedQuestIds"],10000) ||
+      !ids(reply[@"lockedQuestIds"],10000) || !ids(reply[@"unlockedStageIds"],20000)) return NO;
+  NSArray *cleared = reply[@"clearedQuestIds"];
+  NSSet *unlocked = [NSSet setWithArray:reply[@"unlockedQuestIds"]];
+  if (![cleared containsObject:selection[@"quest_id"]] ||
+      [unlocked intersectsSet:[NSSet setWithArray:reply[@"lockedQuestIds"]]]) return NO;
+  // The already-cleared reply intentionally preserves the FIRST clear's
+  // native difficulty, so do not require it to echo the latest replay's stage.
+  if (![reply[@"clearKind"] isEqual:selection[@"clear_kind"]]) return NO;
+  BOOL mission = [cleared containsObject:@1002001];
+  return boolean(reply[@"missionUnlocked"],mission);
+}
