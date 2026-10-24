@@ -501,8 +501,8 @@
   const base=mod.base;
   try{
    if(!verify(base))return;
-   const getPreferenceBool=new NativeFunction(base.add(0xf9cfe8),'bool',['pointer','pointer','bool']);
-   const setPreferenceBool=new NativeFunction(base.add(0xf9cff0),'void',['pointer','pointer','bool']);
+   const getPreferenceBool=new NativeFunction(base.add(0xf9cfe8),'uint8',['pointer','pointer','uint8']);
+   const setPreferenceBool=new NativeFunction(base.add(0xf9cff0),'void',['pointer','pointer','uint8']);
    const flushPreferences=new NativeFunction(base.add(0xf9e0dc),'void',['pointer']);
    const objectiveCache=new Map();
    function preferences(){
@@ -519,7 +519,7 @@
     const account=objectiveAccount(progress);if(!account)return [];
     if(!objectiveCache.has(account)){
      const object=preferences(),slots=[];
-     for(const slot of [1,2,3])if(getPreferenceBool(object,preferenceKey(account,slot),false))slots.push(slot);
+     for(const slot of [1,2,3])if(getPreferenceBool(object,preferenceKey(account,slot),0)===1)slots.push(slot);
      objectiveCache.set(account,slots);
     }
     return objectiveCache.get(account).slice();
@@ -530,7 +530,7 @@
     const old=savedObjectiveSlots(progress),fresh=slots.filter(slot=>!old.includes(slot));
     if(!fresh.length)return true;
     const object=preferences();
-    for(const slot of fresh)setPreferenceBool(object,preferenceKey(account,slot),true);
+    for(const slot of fresh)setPreferenceBool(object,preferenceKey(account,slot),1);
     flushPreferences(object);objectiveCache.delete(account);
     const saved=savedObjectiveSlots(progress);
     if(!slots.every(slot=>saved.includes(slot)))throw Error('objective preference readback failed');

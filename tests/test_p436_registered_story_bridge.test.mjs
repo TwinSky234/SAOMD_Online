@@ -243,3 +243,30 @@ test('bonus projection validates the whole existing tree before changing only ea
   reset();mutate();before=Buffer.from(bytes);assert.equal(project(new P(100),[1,2,3]),false);assert.deepEqual(bytes,before);
  }
 });
+
+
+test('local objective preferences use integer ABI values, isolate accounts and flush only newly earned slots',()=>{
+ const begin=src.indexOf('   const getPreferenceBool='),end=src.indexOf('   const nativeChapterVector=',begin);
+ const values=new Map();let flushes=0;
+ const pointer=n=>({n,add(v){return pointer(n+v);},isNull(){return n===0;},equals(v){return n===v.n;},readPointer(){
+  const targets=new Map([[0x266c1a8,1000],[1000,2000],[2000+0x28,0xf9cfe8],[2000+0x30,0xf9cff0],[2000+0x90,0xf9e0dc]]);
+  assert.ok(targets.has(n));return pointer(targets.get(n));
+ }});
+ function NativeFunction(address,ret,args){
+  if(address.n===0xf9cfe8)return (_obj,key,flag)=>{assert.equal(typeof flag,'number');assert.ok(flag===0||flag===1);return values.get(key)??flag;};
+  if(address.n===0xf9cff0)return (_obj,key,flag)=>{assert.equal(typeof flag,'number');assert.ok(flag===0||flag===1);values.set(key,flag);};
+  if(address.n===0xf9e0dc)return ()=>{flushes++;};
+  assert.fail('unexpected native call');
+ }
+ const accountBegin=src.indexOf(' function objectiveAccount('),accountEnd=src.indexOf(' function projectBonusSlots(',accountBegin);
+ const rulesBegin=src.indexOf(' function verifiedHorunkaSlots(');
+ const api=vm.runInNewContext(src.slice(rulesBegin,accountEnd)+';let localObjectives=null;'+src.slice(begin,end)+';({save:localObjectives.save,read:savedObjectiveSlots})',{
+  base:pointer(0),NativeFunction,Memory:{allocUtf8String:x=>x},log:()=>{}
+ });
+ const a={playerId:'00000000-0000-0000-0000-000000000001',unlocked:[1001001]},b={...a,playerId:'00000000-0000-0000-0000-000000000002'};
+ const info={questId:1001001,nativeStageId:100100101},run={elapsed:2.2479562759399414,deaths:0,stages:[100100101],enemies:[{stage:100100101,id:1,hp:0}]};
+ assert.equal(api.save(a,info,run),true);assert.equal(flushes,1);assert.equal(values.size,3);
+ assert.deepEqual(Array.from(api.read(a)),[1,2,3]);assert.deepEqual(Array.from(api.read(b)),[]);
+ assert.equal(api.save(a,info,run),true);assert.equal(flushes,1);assert.equal(values.size,3);
+ assert.equal(api.save({...a,playerId:'invalid'},info,run),false);assert.equal(flushes,1);
+});
