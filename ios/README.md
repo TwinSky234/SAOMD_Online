@@ -21,6 +21,33 @@ setup and checked on the real phone before any online account is created.
 `Documents/SAOMD-iOS-Diagnostics.json` records attach results and first calls.
 A successful compile does not verify installation, runtime hooking or online play.
 
+The first successful hosted build is run `40126124966`, commit `0074073`.
+Actions artifact storage was full, so the workflow retains the small tools as
+prerelease assets in this private SAOMD repository. No old artifacts were deleted.
+Windows executable SHA256:
+`a65241bbeaff88a03b56c52837033ca7517e9378384b0f15d1d294cd40a5fe3e`.
+iPhone dylib SHA256:
+`cb315a419c6d7c7d24a18ff8ad39e68603a03737bdbe5b1e4582dc1a6c7f5cf5`.
+
+The Windows executable has now successfully grafted the actual pinned ARM64
+game working copy on Windows. Both branches were checked independently to land
+inside `__FRIDA_TEXT0`; the original text/data sections remained identical before
+grafting when adding the dylib loader command. No phone test has occurred yet.
+
+`tools/build_ios_hook_probe.py` packages the original local IPA with the compiled
+bridge and Windows tool. It checks source hashes, section preservation, graft
+branches, bundle identity isolation, all copied resource CRCs/sizes and native
+payload hashes. It preserves the source archive, strips stale signatures, sets
+the test bundle ID to `org.saomd.revival.hookprobe`, and emits an unsigned IPA
+plus a manifest. iloader must sign that IPA; no Apple credentials are embedded.
+
+On the iPhone, launch **SAOMD Hook Test**. In Files → On My iPhone → SAOMD Hook
+Test, `SAOMD-iOS-Diagnostics.json` should report `startup_attach: 0` and
+`town_attach: 0` (GUM_ATTACH_OK). A positive `startup_calls` or `town_calls` also
+proves an observed original callback actually ran. An attach success without
+observed calls is not sufficient to claim the whole runtime path works. This
+probe remains offline and cannot test multiplayer, missions or Scout delivery.
+
 The workflow is in the SAOMD repository on `codex/personal-backend`. Its hosted
 Mac build approach follows the owner's existing iOS workflow; EstateVision code
 and its installed app are not changed.
