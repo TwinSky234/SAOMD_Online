@@ -1,0 +1,31 @@
+{
+  "scope": "read-only-mission-native-boundary",
+  "build": 555,
+  "normalGetter": "0xdf0780 -> API+0x390",
+  "dailyGetter": "0xdf0788 -> API+0x3a8",
+  "successConsumer": "0xe39864",
+  "listCleanup": "0xdd7600",
+  "pointerVectorCopy": "0xe234bc",
+  "missionRecordKnownFields": {
+    "id": "0",
+    "status": "4",
+    "ownedString": "0x10 (heap pointer 0x20)"
+  },
+  "offlineDriverRetStubs": [
+    "0x12c8500",
+    "0x12c8504",
+    "0x12c8508",
+    "0x12c850c",
+    "0x12c8510",
+    "0x12c8514",
+    "0x12c8518"
+  ],
+  "recordConstructorVerified": false,
+  "claimSchemaVerified": false,
+  "deviceWrites": 0,
+  "databaseWrites": 0,
+  "limits": [
+    "Known prefix fields do not establish record size or construction ABI.",
+    "Empty stubs must not be represented as restored Mission claim behavior."
+  ]
+}
