@@ -5,6 +5,9 @@ import vm from 'node:vm';
 
 const src=fs.readFileSync(new URL('../client/p436_registered_story_bridge.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
 
+const catalog=JSON.parse(fs.readFileSync(new URL('../generated/story_objective_catalog.json',import.meta.url),'utf8')).levels;
+const evaluateVM=(code,context={})=>vm.runInNewContext(code,{STORY_OBJECTIVES:catalog,...context});
+
 test('P4.36 is database-authoritative and main-story scoped',()=>{
  assert.match(src,/registered-main-story-progress/);
  assert.match(src,/1001,1002,1003/);
@@ -25,12 +28,12 @@ test('P4.36 supports battle and Story completion through Java durable journal',(
  assert.match(src,/attach\(base,0xdf3174/);
  assert.match(src,/Math\.floor\(stage\/100\)/);
  assert.match(src,/s\.serializedQuestClear===1/);
- assert.match(src,/matchingResultObject\(base,args\[1\]\.readPointer\(\),info\)/);
+ assert.match(src,/matchingResultObject\(base,result,info\)/);
 });
 
 test('completed serialized quest is accepted without the unrelated post-save flag',()=>{
  const begin=src.indexOf(' function battleClearEvidence('),end=src.indexOf(' function matchingNativeResult(',begin);
- const evidence=vm.runInNewContext('const MAX_SUCCESS_WINDOW_MS=30000;'+src.slice(begin,end)+';battleClearEvidence');
+ const evidence=evaluateVM('const MAX_SUCCESS_WINDOW_MS=30000;'+src.slice(begin,end)+';battleClearEvidence');
  const saved={lastStageId:100100101,saveSeen:true,saveAt:1000,serializedQuestClear:1,postSaveClear1:false};
  assert.equal(evidence(saved,1666).valid,true);
  assert.equal(evidence(saved,1666).questId,1001001);
@@ -47,7 +50,7 @@ test('completed serialized quest is accepted without the unrelated post-save fla
 
 test('result proof requires the saved quest, difficulty, positive time and successful rank',()=>{
  const begin=src.indexOf(' function matchingResultObject('),end=src.indexOf(' function verify(',begin);
- const matching=vm.runInNewContext(src.slice(begin,end)+';matchingNativeResult');
+ const matching=evaluateVM(src.slice(begin,end)+';matchingNativeResult');
  const values=new Map();
  class P{
   constructor(n){this.n=n;}add(n){return new P(this.n+n);}isNull(){return this.n===0;}
@@ -58,7 +61,9 @@ test('result proof requires the saved quest, difficulty, positive time and succe
  const base=new P(5000),api=new P(1000),info={questId:1002001,nativeStageId:100200101};
  const reset=()=>{values.clear();for(const [k,v] of [[1080,2000],[2032,0],[2040,3000],[3000,5000+0x21dca48],[3000+0x68,1002001],[3000+0x6c,1],[3000+0x70,1.6],[3000+0x78,1]])values.set(k,v);};
  reset();assert.equal(matching(base,api,info),true);
- for(const [offset,value] of [[0x68,1001001],[0x6c,2],[0x70,0],[0x70,NaN],[0x78,0],[0x78,5],[0,123]]){
+ // The final scene phase can end in 02 while the result is Normal difficulty.
+ assert.equal(matching(base,api,{...info,nativeStageId:100200102}),true);
+ for(const [offset,value] of [[0x68,1001001],[0x6c,3],[0x70,0],[0x70,NaN],[0x78,0],[0x78,5],[0,123]]){
   reset();values.set(3000+offset,value);assert.equal(matching(base,api,info),false);
  }
  reset();values.set(2032,1);values.set(2000,2000);assert.equal(matching(base,api,info),false);
@@ -107,7 +112,7 @@ test('P4.36 resolves gateway through app ClassLoader when raw FindClass cannot',
 
 test('asynchronous clear waits for both original acknowledgements, regardless of order',()=>{
  const begin=src.indexOf(' function battleClearEvidence('),end=src.indexOf(' function journalAcknowledged(',begin);
- const ready=vm.runInNewContext('const MAX_SUCCESS_WINDOW_MS=30000;'+src.slice(begin,end)+';acknowledgedClear');
+ const ready=evaluateVM('const MAX_SUCCESS_WINDOW_MS=30000;'+src.slice(begin,end)+';acknowledgedClear');
  const p={lastStageId:100200102,saveSeen:true,saveAt:1000,serializedQuestClear:1};
  assert.equal(ready(p,2000),false);
  assert.equal(ready({...p,saveAcknowledged:true},2000),false);
@@ -149,7 +154,7 @@ test('native projection replaces story clears idempotently and retains unrelated
  let appendCalls=0;
  const append=(v,value)=>{appendCalls++;const end=v.add(8).readPointer();end.writeU32(value.readU32());v.add(8).writePointer(end.add(4));};
  const begin=src.indexOf('   function projectNativeClears('),end=src.indexOf('   const recordDiagnostics=',begin);
- const project=vm.runInNewContext(src.slice(begin,end)+';projectNativeClears',{
+ const project=evaluateVM(src.slice(begin,end)+';projectNativeClears',{
   Memory:{alloc},projectionState:new Map(),questChapter:chapterMap,MAIN_CHAPTERS:catalogue,nativeChapterVector,nativeAppendClear:append
  });
  const key=alloc(4),value=alloc(4);key.writeU32(9001);value.writeU32(4202021);append(nativeChapterVector(null,key),value);
@@ -168,7 +173,7 @@ test('native projection replaces story clears idempotently and retains unrelated
 
 test('saved clears never manufacture a different difficulty or bonus objectives',()=>{
  const begin=src.indexOf(' function parseEnvelope('),end=src.indexOf(' function snapshot(',begin);
- const parse=vm.runInNewContext(src.slice(begin,end)+';parseEnvelope',{
+ const parse=evaluateVM(src.slice(begin,end)+';parseEnvelope',{
   MAX_MAIN_QUESTS:300,MAIN_MIN:1001001,MAIN_MAX:1044004,
   validateIds:x=>x
  });
@@ -188,7 +193,7 @@ test('saved clears never manufacture a different difficulty or bonus objectives'
 
 test('single displayed quest receives matched saved counters and leaves bonuses and other difficulties unchanged',()=>{
  const begin=src.indexOf(' function projectQuestRecord('),end=src.indexOf(' function verify(',begin);
- const project=vm.runInNewContext(src.slice(begin,end)+';projectQuestRecord');
+ const project=evaluateVM(src.slice(begin,end)+';projectQuestRecord');
  const bytes=Buffer.alloc(0x60,0xa5);
  class P{
   constructor(off=0){this.off=off;}isNull(){return false;}add(n){return new P(this.off+n);}
@@ -211,7 +216,7 @@ test('single displayed quest receives matched saved counters and leaves bonuses 
 
 test('observed Horunka objectives require exact fixed spawn coverage and retain individual failures',()=>{
  const begin=src.indexOf(' function verifiedHorunkaSlots('),end=src.indexOf(' function objectiveAccount(',begin);
- const slots=vm.runInNewContext(src.slice(begin,end)+';verifiedHorunkaSlots');
+ const slots=evaluateVM(src.slice(begin,end)+';verifiedHorunkaSlots');
  const info={questId:1001001,nativeStageId:100100101},run={elapsed:2.2479562759399414,deaths:0,stages:[100100101],enemies:[{stage:100100101,id:1,hp:0}]};
  const plain=(i,o)=>Array.from(slots(i,o));
  assert.deepEqual(plain(info,run),[1,2,3]);
@@ -225,7 +230,7 @@ test('observed Horunka objectives require exact fixed spawn coverage and retain 
 
 test('bonus projection validates the whole existing tree before changing only earned boolean values',()=>{
  const begin=src.indexOf(' function projectBonusSlots('),end=src.indexOf(' function battleClearEvidence(',begin);
- const project=vm.runInNewContext(src.slice(begin,end)+';projectBonusSlots');
+ const project=evaluateVM(src.slice(begin,end)+';projectBonusSlots');
  let bytes;
  class P{
   constructor(off=0){this.off=off;}isNull(){return this.off===0;}add(n){return new P(this.off+n);}toString(){return String(this.off);}
@@ -239,7 +244,7 @@ test('bonus projection validates the whole existing tree before changing only ea
  reset();let before=Buffer.from(bytes);assert.equal(project(new P(100),[1,3]),true);
  assert.equal(bytes[600+0x1a],1);assert.equal(bytes[700+0x1a],1);assert.equal(bytes[500+0x1a],0);
  before[600+0x1a]=1;before[700+0x1a]=1;assert.deepEqual(bytes,before);assert.equal(project(new P(100),[1,3]),true);assert.deepEqual(bytes,before);
- for(const mutate of [()=>{bytes[104]=2;},()=>bytes.writeUInt32LE(1002001,100),()=>{bytes[700+0x19]=2;},()=>bytes.writeBigUInt64LE(500n,600),()=>{bytes[700+0x1a]=2;}]){
+ for(const mutate of [()=>{bytes[104]=3;},()=>bytes.writeUInt32LE(4202021,100),()=>{bytes[700+0x19]=2;},()=>bytes.writeBigUInt64LE(500n,600),()=>{bytes[700+0x1a]=2;}]){
   reset();mutate();before=Buffer.from(bytes);assert.equal(project(new P(100),[1,2,3]),false);assert.deepEqual(bytes,before);
  }
 });
@@ -256,11 +261,11 @@ test('local objective files survive a fresh cache, isolate accounts and retain t
  function NativeFunction(address){assert.equal(address,'rename');return (oldPath,newPath)=>{
   if(failRename)return -1;assert.ok(files.has(oldPath));files.set(newPath,files.get(oldPath));files.delete(oldPath);renames++;return 0;
  };}
- const load=()=>vm.runInNewContext(src.slice(rulesBegin,rulesEnd)+';let localObjectives=null;'+src.slice(begin,end)+';({save:localObjectives.save,read:savedObjectiveSlots,path:objectivePath})',{
+ const load=()=>evaluateVM(src.slice(rulesBegin,rulesEnd)+';let localObjectives=null;'+src.slice(begin,end)+';({save:localObjectives.save,read:savedObjectiveSlots,path:objectivePath})',{
   NativeFunction,File,Module:{getGlobalExportByName:n=>n},Memory:{allocUtf8String:x=>x},log:()=>{}
  });
  let api=load();const a={playerId:'00000000-0000-0000-0000-000000000001',unlocked:[1001001]},b={...a,playerId:'00000000-0000-0000-0000-000000000002'};
- const info={questId:1001001,nativeStageId:100100101},run={elapsed:61,deaths:0,stages:[100100101],enemies:[{stage:100100101,id:1,hp:0}]};
+ const info={questId:1001001,nativeStageId:100100101},run={elapsed:61,deaths:0,stages:[100100101],enemies:[{stage:100100101,id:1,hp:0,actualHp:0}]};
  assert.equal(api.save(a,info,run),true);assert.equal(renames,1);assert.deepEqual(Array.from(api.read(a)),[2,3]);
  api=load();assert.deepEqual(Array.from(api.read(a)),[2,3]);assert.deepEqual(Array.from(api.read(b)),[]);
  const old=files.get(api.path(a.playerId));failRename=true;
@@ -268,6 +273,44 @@ test('local objective files survive a fresh cache, isolate accounts and retain t
  failRename=false;assert.equal(api.save(a,info,{...run,elapsed:2.2479562759399414}),true);assert.equal(renames,2);
  api=load();assert.deepEqual(Array.from(api.read(a)),[1,2,3]);assert.equal(api.save(a,info,run),true);assert.equal(renames,2);
  assert.equal(api.save({...a,playerId:'invalid'},info,run),false);assert.equal(renames,2);
+ const other={questId:1002001,nativeStageId:100200101};
+ const otherRun={elapsed:80,deaths:0,stages:[100200101,100200102],enemies:[{stage:100200101,id:1,actualHp:0},{stage:100200102,id:10,actualHp:0},{stage:100200102,id:11,actualHp:0}]};
+ const unlocked={...a,unlocked:[1001001,1002001]};
+ assert.equal(api.save(unlocked,other,otherRun),true);
+ assert.deepEqual(Array.from(load().read(a,100200101)),[1,2,3]);
+ assert.deepEqual(Array.from(load().read(a,100200102)),[]);
+ assert.deepEqual(Array.from(load().read(a,100100101)),[1,2,3]);
+ assert.equal(api.save(a,other,otherRun),false);
  files.set(api.path(b.playerId),files.get(api.path(a.playerId)));assert.throws(()=>load().read(b),/contract rejected/);
  assert.doesNotMatch(src,/getPreferenceBool|setPreferenceBool|flushPreferences|table\.add\(0x90\)/);
+});
+
+
+test('catalogue objectives use each difficulty threshold and exact live enemy coverage',()=>{
+ const begin=src.indexOf(' function verifiedStorySlots('),end=src.indexOf(' function objectiveAccount(',begin);
+ const slots=evaluateVM(src.slice(begin,end)+';verifiedStorySlots');
+ const info={questId:1002001,nativeStageId:100200101};
+ const observation={elapsed:80,deaths:0,stages:[100200101,100200102],enemies:[
+  {stage:100200101,id:1,hp:0,actualHp:0},
+  {stage:100200102,id:10,hp:0,actualHp:0},{stage:100200102,id:11,hp:0,actualHp:0}]};
+ const plain=(i,o)=>Array.from(slots(i,o));
+ assert.deepEqual(plain(info,observation),[1,2,3]);
+ assert.deepEqual(plain(info,{...observation,elapsed:100}),[2,3]);
+ assert.deepEqual(plain(info,{...observation,deaths:1}),[1,3]);
+ assert.deepEqual(plain(info,{...observation,enemies:observation.enemies.slice(1)}),[1,2]);
+ assert.deepEqual(plain(info,{...observation,enemies:[...observation.enemies.slice(0,2),{...observation.enemies[2],hp:0,actualHp:10}]}),[1,2]);
+ assert.deepEqual(plain(info,{...observation,enemies:[...observation.enemies.slice(0,2),observation.enemies[1]]}),[1,2]);
+ assert.deepEqual(plain({...info,nativeStageId:100200102},observation),[1,2]);
+ assert.deepEqual(plain({...info,nativeStageId:420202101},observation),[]);
+ assert.equal(Object.keys(catalog).length,274);
+ assert.ok(Object.values(catalog).every(r=>r.objectives.length===3));
+});
+
+test('battle identity normalizes final phase using matched result difficulty',()=>{
+ const begin=src.indexOf(' function battleClearEvidence('),end=src.indexOf(' function matchingResultObject(',begin);
+ const evidence=evaluateVM('const MAX_SUCCESS_WINDOW_MS=30000;'+src.slice(begin,end)+';battleClearEvidence');
+ const p={lastStageId:100200102,resultDifficulty:1,saveSeen:true,saveAt:1000,serializedQuestClear:1};
+ assert.equal(evidence(p,2000).nativeStageId,100200101);
+ assert.equal(evidence(p,2000).serializedStageId,100200102);
+ assert.equal(evidence({...p,resultDifficulty:2},2000).nativeStageId,100200102);
 });

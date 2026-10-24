@@ -81,6 +81,17 @@ def verify(engine):
  spawns=[(s['id'],e['local_enemy_id'],e['enemy_id']) for s in horunka['stages'] for e in s['f009'] if e['difficulty']==1]
  assert spawns==[(100100101,1,1020099)]
  source=(ROOT/'client/p436_registered_story_bridge.js').read_text()
+ objective_catalog=json.loads((ROOT/'generated/story_objective_catalog.json').read_text())
+ assert len(objective_catalog['levels'])==274
+ embedded=json.loads(re.search(r'const STORY_OBJECTIVES=Object.freeze\((\{[^;]+\})\);',source)[1])
+ assert embedded==objective_catalog['levels']
+ assert sum(len(x['objectives']) for x in embedded.values())==822
+ instruction(0xf0d118,'add','x0, x20, #0x3f0')
+ instruction(0xf0d11c,'bl','#0xb2d224')
+ instruction(0xf0d158,'add','x0, x20, #0x3f0')
+ instruction(0xf0d15c,'bl','#0xb2d224')
+ instruction(0xf0d1b0,'add','x0, x20, #0x3f0')
+ instruction(0xf0d1b4,'bl','#0xb2d224')
  for off,want in re.findall(r"\[(0x[0-9a-f]+),'([0-9a-f]+)'\]",source[:source.index(' const hooks=')]):
   assert read(int(off,16),len(want)//2).hex()==want,off
  catalogue=json.loads(re.search(r'const MAIN_CHAPTERS=Object.freeze\((\{[^;]+\})\);',source)[1])
@@ -101,7 +112,7 @@ def verify(engine):
   'chapter_enabled_byte':5,'offline_override_boundary':'0xdb34a8',
   'original_clear_map_helper':'0xb386c8','original_clear_vector_append':'0xb2c308',
   'pinned_story_quests':sum(map(len,catalogue.values())),'pinned_story_chapters':len(catalogue),
-  'verified_appearance_identity_rows':498,'displayed_quest_getter':'0xdd3c48','quest_row_getter_call':'0x12a4a38','quest_play_count_offset':'0x8','quest_clear_count_offset':'0xc','chapter_complete_compares':'cleared bonus objectives against total bonus objectives','all_hook_entry_fingerprints_verified':True,'supported_objective_rule':{'questId':1001001,'difficulty':1,'s_seconds':60,'normal_spawns':spawns},'objective_storage':'separate account-bound local file; no native preference calls','device_writes':0,'database_writes':0,
+  'verified_appearance_identity_rows':498,'displayed_quest_getter':'0xdd3c48','quest_row_getter_call':'0x12a4a38','quest_play_count_offset':'0x8','quest_clear_count_offset':'0xc','chapter_complete_compares':'cleared bonus objectives against total bonus objectives','all_hook_entry_fingerprints_verified':True,'supported_objective_levels':274,'supported_objectives':822,'objective_types':[1,4,10],'live_enemy_hp_getter':'0xb2d224(actor+0x3f0)','objective_storage':'separate account-bound local file; no native preference calls','device_writes':0,'database_writes':0,
   'limits':['ABI and catalogue agreement do not prove live persistence or UI completion.','Trophy counts and rewards require separately verified result/bonus fields.']}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--engine',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();v=verify(a.engine);a.output.write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

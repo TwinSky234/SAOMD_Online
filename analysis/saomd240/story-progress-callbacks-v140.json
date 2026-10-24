@@ -1,0 +1,43 @@
+{
+  "scope": "pinned-story-async-callback-and-chapter-boundary-audit",
+  "engine_sha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+  "save_response": {
+    "rva": "0xe3cb60",
+    "api": "[x0+8]",
+    "success": "byte[x1]"
+  },
+  "result_response": {
+    "rva": "0xe3c86c",
+    "api": "[x0+8]",
+    "result": "pointer[x1]",
+    "success": "byte[x2]"
+  },
+  "chapter_enabled_byte": 5,
+  "offline_override_boundary": "0xdb34a8",
+  "original_clear_map_helper": "0xb386c8",
+  "original_clear_vector_append": "0xb2c308",
+  "pinned_story_quests": 249,
+  "pinned_story_chapters": 39,
+  "verified_appearance_identity_rows": 498,
+  "displayed_quest_getter": "0xdd3c48",
+  "quest_row_getter_call": "0x12a4a38",
+  "quest_play_count_offset": "0x8",
+  "quest_clear_count_offset": "0xc",
+  "chapter_complete_compares": "cleared bonus objectives against total bonus objectives",
+  "all_hook_entry_fingerprints_verified": true,
+  "supported_objective_levels": 274,
+  "supported_objectives": 822,
+  "objective_types": [
+    1,
+    4,
+    10
+  ],
+  "live_enemy_hp_getter": "0xb2d224(actor+0x3f0)",
+  "objective_storage": "separate account-bound local file; no native preference calls",
+  "device_writes": 0,
+  "database_writes": 0,
+  "limits": [
+    "ABI and catalogue agreement do not prove live persistence or UI completion.",
+    "Trophy counts and rewards require separately verified result/bonus fields."
+  ]
+}

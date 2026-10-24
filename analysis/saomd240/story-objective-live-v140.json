@@ -1,0 +1,56 @@
+{
+  "scope": "v140-live-main-story-objective-and-progression-check",
+  "build": 555,
+  "androidUser": 10,
+  "questId": 1002001,
+  "difficulty": 1,
+  "serializedLastStage": 100200102,
+  "normalizedCompletionIdentity": 100200101,
+  "successfulOriginalSaveAcknowledgement": true,
+  "matchedOriginalResult": true,
+  "elapsed": 4.083086013793945,
+  "deaths": 0,
+  "observedStages": [
+    100200101,
+    100200102
+  ],
+  "observedEnemies": [
+    {
+      "stage": 100200101,
+      "id": 1,
+      "serializedHp": 0,
+      "actualHp": 0
+    },
+    {
+      "stage": 100200102,
+      "id": 10,
+      "serializedHp": 0,
+      "actualHp": 0
+    },
+    {
+      "stage": 100200102,
+      "id": 11,
+      "serializedHp": 0,
+      "actualHp": 0
+    }
+  ],
+  "savedLocalObjectives": [
+    1,
+    2,
+    3
+  ],
+  "databaseClearConfirmed": true,
+  "unlockedNextQuest": 1002002,
+  "missionUnlockedInAuthenticatedCache": true,
+  "userConfirmedMissionOpens": true,
+  "missionListEmpty": true,
+  "rewardGrantsEnabled": false,
+  "formationWrites": false,
+  "signedArmSha256": "614845ed47c3b6e0198647f101588ebf4cf8b2a9679cc5e2dff5e8e33409ba16",
+  "limits": [
+    "274 story battle/difficulty rows implemented; only Horunka and Quest 2-1 verified live.",
+    "Event objectives and reward delivery remain unimplemented.",
+    "Scout menu ready diagnostics do not establish a working draw; user reports Scout not working.",
+    "One GLThread Gadget SIGSEGV captured after the menu inspections; candidate is not certified stable."
+  ]
+}
