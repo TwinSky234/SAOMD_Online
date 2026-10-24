@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 static unsigned checks;
-static void require(bool value){if(!value)std::abort();++checks;}
+static void require(bool value){if(!value){std::fprintf(stderr,"FAIL: native JSON assertion %u\n",checks+1);std::abort();}++checks;}
 int main(){@autoreleasepool{
   auto receipt=saomd::nativeJSONMap(@{@"diamond":@14,@"acknowledged":@YES,@"ids":@[@41,@42],
     @"description":@"Yuuki — ユウキ",@"current":@{@"title":@[@{@"id":@1001,@"slot_id":@0}]},
@@ -16,9 +16,11 @@ int main(){@autoreleasepool{
   require(receipt.asMap().at("nullable").tag()==0);
   require(receipt.asMap().at("unsigned").tag()==3);
   require(receipt.asMap().at("elapsed").tag()==7);
+  const unichar nulKey[]={'b',0,'k'};
+  NSString *embeddedNUL=[NSString stringWithCharacters:nulKey length:3];
   for(id bad in @[@{@"id":@4294967296ULL},@{@"string":[@"x" stringByPaddingToLength:65537 withString:@"x" startingAtIndex:0]},
                   @{@"number":@(NAN)},@{@"object":[NSData data]},@{@1:@"non-string key"},
-                  @{[NSString stringWithFormat:@"bad%ckey",0]:@1}]){
+                  @{embeddedNUL:@1}]){
     bool stopped=false;try{saomd::nativeJSONMap(bad);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
   }
   id nested=@1;for(int i=0;i<34;++i)nested=@[nested];
