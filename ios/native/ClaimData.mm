@@ -27,6 +27,16 @@ NSDictionary *SAOClaimNativeData(NSDictionary *reply,NSString *kind,NSArray *sel
   NSNumber *wallet=reply[@"ios_authoritative_diamonds"];number(wallet,0,INT32_MAX);
   number(reply[@"received_diamonds"],0,INT32_MAX);
   NSMutableDictionary *current=[@{@"diamond":wallet} mutableCopy];
+  id freshItems=reply[@"ios_authoritative_items"];
+  if(![freshItems isKindOfClass:NSArray.class] || [freshItems count]>512)
+    throw std::invalid_argument("Missing authoritative item quantities");
+  NSMutableDictionary *quantities=[NSMutableDictionary dictionary];
+  for(id r in freshItems){
+    if(![r isKindOfClass:NSDictionary.class])throw std::invalid_argument("Invalid refreshed item");
+    number(r[@"master_item_id"],1,INT32_MAX);number(r[@"amount"],0,INT32_MAX);
+    if(quantities[r[@"master_item_id"]])throw std::invalid_argument("Duplicate refreshed item");
+    quantities[r[@"master_item_id"]]=r[@"amount"];
+  }
   for(NSString *key in @[@"item",@"title"]) {
     id rows=source[key];
     if(![rows isKindOfClass:NSArray.class] || [rows count]>512)throw std::invalid_argument("Invalid claimed item/title list");
@@ -37,7 +47,9 @@ NSDictionary *SAOClaimNativeData(NSDictionary *reply,NSString *kind,NSArray *sel
       if([seen containsObject:recordID])throw std::invalid_argument("Duplicate claimed record");[seen addObject:recordID];
       if([key isEqual:@"item"]) {
         number(row[@"master_item_id"],1,INT32_MAX);number(row[@"amount"],0,INT32_MAX);
-        [output addObject:@{@"id":recordID,@"master_item_id":row[@"master_item_id"],@"amount":row[@"amount"]}];
+        NSNumber *fresh=quantities[row[@"master_item_id"]];
+        if(!fresh)throw std::invalid_argument("Missing refreshed item quantity");
+        [output addObject:@{@"id":recordID,@"master_item_id":row[@"master_item_id"],@"amount":fresh}];
       }else {
         number(row[@"master_title_id"],1,INT32_MAX);
         [output addObject:@{@"id":recordID,@"master_title_id":row[@"master_title_id"],@"slot_id":@0}];
@@ -45,6 +57,7 @@ NSDictionary *SAOClaimNativeData(NSDictionary *reply,NSString *kind,NSArray *sel
     }
     current[key]=output;
   }
+  if([current[@"item"] count]!=quantities.count)throw std::invalid_argument("Unrequested refreshed item");
   if([kind isEqual:@"gifts"]) {
     number(reply[@"received_gift_count"],0,100);NSArray *failed=IDs(reply[@"cannot_receive_gifts"]);
     if([reply[@"received_gift_count"] unsignedIntegerValue]!=received.count)throw std::invalid_argument("Gift receipt count mismatch");

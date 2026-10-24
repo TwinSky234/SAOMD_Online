@@ -1,0 +1,98 @@
+"""Execute original build609 reward parsers on current-SDK synthetic ValueMaps.
+
+Original decoders and their callback forwarding execute. Models libc allocation,
+copy/comparison, logging and the singleton/master pointer (no live account).
+The callback is observed, not a real GameApi claim consumer or popup test.
+"""
+import argparse,hashlib,json,struct
+from pathlib import Path
+import lief
+from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE
+from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3,UC_ARM64_REG_X30,UC_ARM64_REG_SP,UC_ARM64_REG_PC
+
+def check(binary,snapshot):
+    raw=binary.read_bytes();digest=hashlib.sha256(raw).hexdigest()
+    assert digest=='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
+    data=json.loads(snapshot.read_text());m=lief.MachO.parse(str(binary)).at(0);base=m.imagebase
+    reports=[]
+    for kind,offset in [('normal_claim',0x5cb484),('normal_claim',0x5cc3b4),('gift_claim',0x5b549c)]:
+        u=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
+        end=max(s.virtual_address+s.virtual_size for s in m.segments)
+        u.mem_map(base,(end-base+4095)&~4095)
+        for s in m.segments:
+            if s.file_size:u.mem_write(s.virtual_address,raw[s.file_offset:s.file_offset+s.file_size])
+        pages=set()
+        for r in data['regions']:
+            n=len(bytes.fromhex(r['hex']));pages.update(range(r['address']&~4095,(r['address']+n+4095)&~4095,4096))
+        for page in sorted(pages):u.mem_map(page,4096)
+        for r in data['regions']:u.mem_write(r['address'],bytes.fromhex(r['hex']))
+        heap,stack=0x6000000000,0x7000000000;u.mem_map(heap,0x1000000);u.mem_map(stack,0x10000)
+        stop,trap=stack+0x100,stack+0x200;cursor=heap+0x10000
+        allocations,frees,callbacks,modeled=[],[],[],set();last=[]
+        def put(p,f,*v):u.mem_write(p,struct.pack(f,*v))
+        def read(p,f):return struct.unpack(f,u.mem_read(p,struct.calcsize(f)))
+        def alloc(n):
+            nonlocal cursor
+            assert 0<=n<0x100000
+            p=cursor;cursor+=(max(n,1)+15)&~15;allocations.append((p,n));return p
+        def native_string(p,raw_string):
+            if len(raw_string)<=22:u.mem_write(p,raw_string+bytes(23-len(raw_string))+bytes([len(raw_string)]))
+            else:
+                backing=alloc(len(raw_string)+1);u.mem_write(backing,raw_string+b'\0');put(p,'<QQQ',backing,len(raw_string),0x8000000000000000|(len(raw_string)+1))
+        singleton=heap+0x1000;put(singleton+0x60,'<Q',heap+0x2000);put(heap+0x2000,'<Q',heap+0x3000)
+        carrier,functor,vtable,response,query=heap+0x4000,heap+0x4100,heap+0x4200,heap+0x4300,heap+0x4400
+        put(carrier+0x28,'<Q',functor);put(functor,'<Q',vtable);put(vtable+48,'<Q',trap);put(response,'<i',200)
+        native_string(query,kind.encode())
+        def external(machine,address,size,_):
+            last.append(hex(address-base));last[:]=last[-12:]
+            x0,x1,x2=[machine.reg_read(r) for r in [UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2]]
+            off=address-base
+            if address==trap:
+                reward=read(x1,'<Q')[0];ok=read(x2,'<B')[0];code=read(machine.reg_read(UC_ARM64_REG_X3),'<i')[0]
+                assert reward and ok==1 and code==200
+                received=reward if kind=='gift_claim' else read(reward+0x98,'<Q')[0]
+                assert read(received+12,'<i')==(19,)
+                if kind=='normal_claim':
+                    start,finish,_=read(reward+8,'<QQQ');assert finish-start==4 and read(start,'<I')==(1001,)
+                callbacks.append(dict(code=code,diamond=19,payload=reward));
+            elif off in [0xdaf400,0xdaf40c]:machine.reg_write(UC_ARM64_REG_X0,alloc(x0));modeled.add('allocation')
+            elif off==0xdaf3d0:
+                assert heap<=x0<heap+0x1000000,'Original decoder tried to free borrowed snapshot data'
+                assert x0 not in frees,'Double free';frees.append(x0);modeled.add('free')
+            elif off==0xdb0360:
+                a,b=bytes(machine.mem_read(x0,x2)),bytes(machine.mem_read(x1,x2));machine.reg_write(UC_ARM64_REG_X0,((a>b)-(a<b))&0xffffffffffffffff);modeled.add('memcmp')
+            elif off==0xdb036c:machine.mem_write(x0,bytes(machine.mem_read(x1,x2)));modeled.add('memcpy')
+            elif off==0x5740c0:
+                text=bytearray()
+                while len(text)<65536:
+                    byte=machine.mem_read(x1+len(text),1)[0]
+                    if not byte:break
+                    text.append(byte)
+                native_string(x0,bytes(text));modeled.add('string_constructor')
+            elif off==0x89150:modeled.add('request_log')
+            elif off==0x3fbe0c:machine.reg_write(UC_ARM64_REG_X0,singleton);modeled.add('singleton_master_pointer')
+            else:return
+            machine.reg_write(UC_ARM64_REG_PC,machine.reg_read(UC_ARM64_REG_X30))
+        u.hook_add(UC_HOOK_CODE,external)
+        def call(address,*args):
+            for r,v in zip([UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3],args):u.reg_write(r,v)
+            u.reg_write(UC_ARM64_REG_SP,stack+0xf000);u.reg_write(UC_ARM64_REG_X30,stop)
+            try:u.emu_start(base+address,stop,count=500000)
+            except Exception as e:raise AssertionError((hex(address),last,str(e))) from e
+            assert u.reg_read(UC_ARM64_REG_PC)==stop,(hex(address),'did not return',last)
+            return u.reg_read(UC_ARM64_REG_X0)
+        node=call(0x2f7f4,data['map'],query);assert node,kind
+        native_map=call(0x9c0ea4,node+40)
+        call(offset,carrier,0,native_map,response)
+        assert len(callbacks)==1
+        payload=callbacks[0].pop("payload")
+        assert (payload in frees)==(kind=="gift_claim"), "Gift/mission output lifetime differs"
+        reports.append(dict(kind=kind,parser=hex(offset),callbacks=callbacks,modeled=sorted(modeled),borrowed_data_not_freed=True))
+    return dict(native_sha256=digest,snapshot_sha256=hashlib.sha256(snapshot.read_bytes()).hexdigest(),
+      physical_device_test=False,real_claim_consumer_test=False,cases=reports)
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path)
+    a=p.parse_args();text=json.dumps(check(a.binary,a.snapshot),indent=2)+'\n'
+    if a.out:a.out.write_text(text)
+    print(text)

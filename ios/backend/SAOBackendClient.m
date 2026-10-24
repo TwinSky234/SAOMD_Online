@@ -169,6 +169,11 @@ static BOOL validOwner(NSDictionary *r) {
     dispatch_async(self->_queue, ^{
       if (error || status != 200 || data.length < 2 || data.length > 524288) { completion(nil, failure(108)); return; }
       id reply = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+      // The original item-inventory endpoint returns a bare paginated array.
+      // Accept it only for this internally generated fixed route, never as a
+      // generic relaxation of the owner-scoped dictionary contracts.
+      if ([reply isKindOfClass:NSArray.class] && matches(path,@"/saomd-api/v1/item-inventory\\?limit=200&offset=[0-9]{1,5}"))
+        reply=@{@"ios_item_rows":reply};
       if (![reply isKindOfClass:NSDictionary.class]) { completion(nil, failure(109)); return; }
       completion(reply, nil);
     });
@@ -287,20 +292,71 @@ static BOOL validOwner(NSDictionary *r) {
       // this separate authoritative wallet read for totals; credited amounts in
       // the original receipt are retained solely for its popup presentation.
       [self sendPath:@"/saomd-api/v1/me" method:@"GET" body:nil credential:owner[@"credential"] completion:^(NSDictionary *wallet, NSError *walletError) {
-        [self->_activeMutations removeObject:path];
         NSNumber *diamonds = wallet[@"diamonds"];
         if (walletError || ![wallet[@"id"] isEqual:owner[@"player_id"]] || ![diamonds isKindOfClass:NSNumber.class] ||
             CFGetTypeID((__bridge CFTypeRef)diamonds) == CFBooleanGetTypeID() ||
             diamonds.longLongValue < 0 || diamonds.longLongValue > INT32_MAX || diamonds.doubleValue != diamonds.longLongValue) {
+          [self->_activeMutations removeObject:path];
           [self finish:completion reply:nil error:walletError ?: failure(123)]; return;
         }
         NSMutableDictionary *delivery = [reply mutableCopy];
         delivery[@"ios_request_key"] = pending[@"request_key"];
         delivery[@"ios_authoritative_diamonds"] = diamonds;
-        [self finish:completion reply:delivery error:nil];
+        if ([path isEqual:@"/saomd-missions/action"]) {
+          [self refreshClaimItems:reply owner:owner offset:0 quantities:[NSMutableDictionary dictionary] lastID:0
+            completion:^(NSDictionary *items,NSError *itemError){
+              [self->_activeMutations removeObject:path];
+              if(itemError){[self finish:completion reply:nil error:itemError];return;}
+              delivery[@"ios_authoritative_items"]=items[@"items"];
+              [self finish:completion reply:delivery error:nil];
+            }];
+        } else {
+          [self->_activeMutations removeObject:path];
+          [self finish:completion reply:delivery error:nil];
+        }
       }];
     }];
   });
+}
+- (void)refreshClaimItems:(NSDictionary *)receipt owner:(NSDictionary *)owner offset:(NSInteger)offset
+              quantities:(NSMutableDictionary *)quantities lastID:(long long)lastID completion:(SAOReply)completion {
+  id current=receipt[@"current"];
+  id items=[current isKindOfClass:NSDictionary.class]?current[@"item"]:nil;
+  if(![items isKindOfClass:NSArray.class] || [items count]>512){completion(nil,failure(129));return;}
+  NSMutableSet *wanted=[NSMutableSet set];
+  for(id row in items){
+    id item=[row isKindOfClass:NSDictionary.class]?row[@"master_item_id"]:nil;
+    if(![item isKindOfClass:NSNumber.class] || CFGetTypeID((__bridge CFTypeRef)item)==CFBooleanGetTypeID() ||
+       [item doubleValue]<1 || [item doubleValue]>INT32_MAX || [item doubleValue]!=[item longLongValue] ||
+       [wanted containsObject:item]){completion(nil,failure(129));return;}
+    [wanted addObject:item];
+  }
+  if(!wanted.count){completion(@{@"items":@[]},nil);return;}
+  if(offset>=10000){completion(nil,failure(130));return;}
+  NSString *path=[NSString stringWithFormat:@"/saomd-api/v1/item-inventory?limit=200&offset=%ld",(long)offset];
+  [self sendPath:path method:@"GET" body:nil credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *error){
+    id rows=reply[@"ios_item_rows"];
+    if(error || ![rows isKindOfClass:NSArray.class] || [rows count]>200){completion(nil,error?:failure(130));return;}
+    long long previous=lastID;
+    for(id row in rows){
+      id item=[row isKindOfClass:NSDictionary.class]?row[@"item_id"]:nil;
+      id amount=[row isKindOfClass:NSDictionary.class]?row[@"amount"]:nil;
+      for(id n in @[item?:NSNull.null,amount?:NSNull.null]){
+        if(![n isKindOfClass:NSNumber.class] || CFGetTypeID((__bridge CFTypeRef)n)==CFBooleanGetTypeID() ||
+           [n doubleValue]<0 || [n doubleValue]>INT32_MAX || [n doubleValue]!=[n longLongValue]){completion(nil,failure(130));return;}
+      }
+      if([item longLongValue]<=previous){completion(nil,failure(130));return;}previous=[item longLongValue];
+      if([wanted containsObject:item])quantities[item]=amount;
+    }
+    if(quantities.count==wanted.count){
+      NSMutableArray *fresh=[NSMutableArray array];
+      for(id item in [[wanted allObjects] sortedArrayUsingSelector:@selector(compare:)])
+        [fresh addObject:@{@"id":item,@"master_item_id":item,@"amount":quantities[item]}];
+      completion(@{@"items":fresh},nil);return;
+    }
+    if([rows count]<200){completion(nil,failure(130));return;}
+    [self refreshClaimItems:receipt owner:owner offset:offset+200 quantities:quantities lastID:previous completion:completion];
+  }];
 }
 - (void)readMissionListWithCompletion:(SAOReply)completion {
   [self readMissionOperation:@"list" page:0 completion:completion];

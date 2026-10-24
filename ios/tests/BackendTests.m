@@ -169,6 +169,43 @@ int main(void) {
     [story acknowledgePath:@"/saomd-api/v1/story/clear" requestKey:storyKey completion:complete]; waitFor(^BOOL{ return finished; });
     require(!failure, @"original story consumer can acknowledge persisted clear");
     require([claimVault.record isEqual:owner()], @"story retries preserve account and formation");
+    __block NSInteger liveMaterial=17; __block NSUInteger inventoryPages=0;
+    __block NSString *missionKey;
+    SAOSend materialSender=^(NSURLRequest *request,void (^done)(NSInteger,NSData *,NSError *)){
+      id value;
+      if([request.HTTPMethod isEqual:@"POST"]){
+        NSDictionary *b=[NSJSONSerialization JSONObjectWithData:request.HTTPBody options:0 error:nil];
+        require([request.URL.path hasSuffix:@"/saomd-missions/action"] && [b[@"kind"] isEqual:@"normal"],@"material receipt uses original Mission route");
+        if(!missionKey)missionKey=b[@"request_key"];
+        require([missionKey isEqual:b[@"request_key"]],@"material refresh retries reuse the same claim key");
+        value=@{@"scope":@"registered-mission-gift-reply",@"player_id":owner()[@"player_id"],@"request_key":missionKey,
+          @"formation_changes":@NO,@"operation":@"claim",@"kind":@"normal",@"ids":@[@1001],@"received_diamonds":@6,
+          @"current":@{@"diamond":@19,@"item":@[@{@"id":@501,@"master_item_id":@501,@"amount":@10}],@"title":@[]}};
+      }else if([request.URL.path hasSuffix:@"/item-inventory"]){
+        ++inventoryPages;
+        require([[request valueForHTTPHeaderField:@"Authorization"] isEqual:[@"Bearer " stringByAppendingString:owner()[@"credential"]]],@"item pages remain bound to existing owner credential");
+        if([request.URL.query isEqual:@"limit=200&offset=0"]){
+          NSMutableArray *rows=[NSMutableArray array];for(int i=1;i<=200;++i)[rows addObject:@{@"item_id":@(i),@"amount":@1}];value=rows;
+        }else{
+          require([request.URL.query isEqual:@"limit=200&offset=200"],@"only fixed bounded item pagination is generated");
+          value=@[@{@"item_id":@501,@"amount":@(liveMaterial)}];
+        }
+      }else value=@{@"id":owner()[@"player_id"],@"diamonds":@29};
+      done(200,[NSJSONSerialization dataWithJSONObject:value options:0 error:nil],nil);
+    };
+    SAOBackendClient *materials=[[SAOBackendClient alloc] initWithVault:claimVault sender:materialSender journalDirectory:journalRoot];
+    NSDictionary *mission=@{@"version":@1,@"build":@555,@"operation":@"claim",@"kind":@"normal",@"ids":@[@1001]};
+    finished=NO;failure=nil;
+    [materials mutatePath:@"/saomd-missions/action" body:mission expectedScope:@"registered-mission-gift-reply" completion:complete];waitFor(^BOOL{return finished;});
+    require(!failure && inventoryPages==2 && [result[@"ios_authoritative_items"][0][@"amount"] isEqual:@17],@"claimed item refresh finds authoritative amount on second page");
+    liveMaterial=23;finished=NO;failure=nil;
+    [materials mutatePath:@"/saomd-missions/action" body:mission expectedScope:@"registered-mission-gift-reply" completion:complete];waitFor(^BOOL{return finished;});
+    require(!failure && inventoryPages==4 && [result[@"ios_authoritative_items"][0][@"amount"] isEqual:@23] &&
+      [result[@"current"][@"item"][0][@"amount"] isEqual:@10],@"stale replay item receipt cannot replace newer authoritative material amount");
+    finished=NO;failure=nil;
+    [materials acknowledgePath:@"/saomd-missions/action" requestKey:missionKey completion:complete];waitFor(^BOOL{return finished;});
+    require(!failure && [claimVault.record isEqual:owner()],@"material acknowledgement preserves account and formation");
+    [materials close];
     [story close]; [claims close]; [reopened close];
     require([journalRoot.path hasPrefix:NSTemporaryDirectory()] && [journalRoot.lastPathComponent hasPrefix:@"saomd-native-tests-"], @"fixture cleanup stays inside its own temporary directory");
     [NSFileManager.defaultManager removeItemAtURL:journalRoot error:nil];

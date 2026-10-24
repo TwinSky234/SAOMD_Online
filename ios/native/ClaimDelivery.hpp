@@ -32,8 +32,9 @@ public:
       if(++calls!=1 || consumed_)throw std::runtime_error("Repeated native claim delivery");
       if(!reward || !success || response!=200){fail();return;}
       consumed_=true;
-      // Native decoder creates the original reward object. The GameApi callback
-      // owns it after invocation; bridge never substitutes an Android struct.
+      // Native decoder creates the original reward object. Mission ownership
+      // transfers to GameApi; Gift output is temporary and destroyed by its
+      // parser after this synchronous callback. Never retain/free it here.
       callback_.invoke<void *,bool,std::int32_t>(reward,true,response);
       applied=true;
     };
