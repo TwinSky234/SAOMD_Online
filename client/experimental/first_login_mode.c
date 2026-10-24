@@ -155,3 +155,52 @@ EXPORT unsigned int sl_tutorial_mode(void *unused) {
     }
     return 0;
 }
+
+/* Request/response handoff only. Credentials remain inside Java; callbacks run
+ * on the original Cocos GL thread, never a polling/render JavaScript loop. */
+static JavaVM *tutorial_vm;
+static jclass tutorial_class;
+static jmethodID tutorial_request;
+typedef void (*tutorial_response_fn)(unsigned int,const char *);
+static tutorial_response_fn tutorial_response;
+EXPORT int sl_configure_tutorial_response(tutorial_response_fn callback) {
+    if(!callback || tutorial_response)return 0;
+    tutorial_response=callback;return 1;
+}
+JNIEXPORT jboolean JNICALL Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativeTutorialBind(JNIEnv *env,jclass type) {
+    if(!atomic_load_explicit(&fresh_eligible,memory_order_acquire))return JNI_FALSE;
+    if(tutorial_class)return JNI_TRUE;
+    JavaVM *vm=0;if((*env)->GetJavaVM(env,&vm)!=JNI_OK)return JNI_FALSE;
+    jmethodID request=(*env)->GetStaticMethodID(env,type,"requestTutorialFromNative","(I)Z");
+    if((*env)->ExceptionCheck(env)){(*env)->ExceptionClear(env);return JNI_FALSE;}
+    if(!request)return JNI_FALSE;
+    tutorial_class=(jclass)(*env)->NewGlobalRef(env,type);
+    if(!tutorial_class)return JNI_FALSE;
+    tutorial_vm=vm;tutorial_request=request;
+    __android_log_write(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN","tutorial Java request method bound");return JNI_TRUE;
+}
+EXPORT int sl_request_tutorial(unsigned int operation) {
+    if(!tutorial_vm || !tutorial_class || !tutorial_response || (operation!=1&&operation!=2) ||
+       !atomic_load_explicit(&fresh_eligible,memory_order_acquire))return 0;
+    __android_log_write(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN","tutorial request acquiring current JNI environment");
+    JNIEnv *env=0;if((*tutorial_vm)->GetEnv(tutorial_vm,(void **)&env,JNI_VERSION_1_6)!=JNI_OK)return 0;
+    __android_log_write(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN","tutorial request calling Java worker scheduler");
+    jvalue argument;argument.i=(jint)operation;
+    jboolean accepted=(*env)->CallStaticBooleanMethodA(env,tutorial_class,tutorial_request,&argument);
+    if((*env)->ExceptionCheck(env)){(*env)->ExceptionClear(env);return 0;}
+    __android_log_write(ANDROID_LOG_INFO,"SAOMD_FIRST_LOGIN","tutorial request Java scheduler returned");
+    return accepted==JNI_TRUE;
+}
+JNIEXPORT void JNICALL Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativeTutorialResponse(JNIEnv *env,jclass type,jint operation,jstring payload) {
+    (void)type;
+    if(!payload || !tutorial_response || !atomic_load_explicit(&fresh_eligible,memory_order_acquire))return;
+    jsize size=(*env)->GetStringUTFLength(env,payload);if(size<1 || size>65536)return;
+    const char *text=(*env)->GetStringUTFChars(env,payload,0);if(!text)return;
+    tutorial_response((unsigned int)operation,text);
+    (*env)->ReleaseStringUTFChars(env,payload,text);
+}
+
+EXPORT const char *sl_tutorial_resource_root(void) {
+    if(!atomic_load_explicit(&fresh_eligible,memory_order_acquire)||!atomic_load_explicit(&root_ready,memory_order_acquire))return 0;
+    return resource_root;
+}

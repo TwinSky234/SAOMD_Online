@@ -68,6 +68,7 @@ globalThis.SAOMDScoutPreview = (() => {
       const originalTutorialList = new NativeFunction(base.add(0xdecce0), 'void', ['pointer', 'int']);
       replace(0xdecce0, new NativeCallback((api, requestType) => {
         if (requestType === 4) {
+          if (globalThis.SAOMDTutorialScout && SAOMDTutorialScout.list(api, adapter, bannerImages)) return;
           diag('scout-original-tutorial-type4-forwarded');
           originalTutorialList(api, requestType);
           return;
@@ -168,6 +169,7 @@ globalThis.SAOMDScoutPreview = (() => {
       const originalTutorialDraw = new NativeFunction(base.add(0xded2d8), 'void', ['pointer', 'int', 'int', 'int', 'int', 'int', 'pointer']);
       replace(0xded2d8, new NativeCallback((api, masterLotteryId, countType, route, step, other, numbers) => {
         if (route === 4) {
+          if (globalThis.SAOMDTutorialScout && SAOMDTutorialScout.draw(api, masterLotteryId, countType, route, step, other)) return;
           diag('scout-original-tutorial-draw-forwarded');
           originalTutorialDraw(api, masterLotteryId, countType, route, step, other, numbers);
           return;

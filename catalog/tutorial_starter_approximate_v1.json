@@ -1,6 +1,6 @@
 {
   "scope": "private-reconstruction-tutorial-roster-v1",
-  "status": "draft-not-active",
+  "status": "integrated-private-reconstruction-live-validation-pending",
   "official_pool_verified": false,
   "user_authorized_approximate_roster": true,
   "selection_basis": "Seven familiar main characters represented by existing local five-star entries. Membership is an approximation, not recovered historical banner membership.",
@@ -51,12 +51,28 @@
       "native_attribute": 1
     }
   ],
-  "draw_weights": null,
-  "delivery_enabled": false,
+  "draw_weights": {
+    "35001": 1,
+    "65001": 1,
+    "25001": 1,
+    "25002": 1,
+    "85001": 1,
+    "145001": 1,
+    "105003": 1
+  },
+  "delivery_enabled": true,
   "account_state_modified": false,
   "limitations": [
     "No historical rates are inferred from the pilot weights.",
     "A roster alone does not repair the native tutorial list, free-draw delivery or completion callbacks.",
     "No claim that these exact variants match the recovered tutorial artwork or historical period."
-  ]
+  ],
+  "claim_policy": {
+    "once_per_registered_new_player": true,
+    "cost": 0,
+    "count": 1,
+    "guaranteed_rarity": 5,
+    "retries_return_same_character": true,
+    "party_slots_modified": false
+  }
 }

@@ -1,0 +1,44 @@
+[
+  {
+    "master_character_id": 35001,
+    "name": "[The Will -transcending the system] Kirito",
+    "rarity": 5,
+    "native_attribute": 1
+  },
+  {
+    "master_character_id": 65001,
+    "name": "[The Will - changing the fate] Asuna",
+    "rarity": 5,
+    "native_attribute": 1
+  },
+  {
+    "master_character_id": 25001,
+    "name": "[The Blade - facing the feelings] Leafa",
+    "rarity": 5,
+    "native_attribute": 4
+  },
+  {
+    "master_character_id": 25002,
+    "name": "[Wish Granter] Yuuki",
+    "rarity": 5,
+    "native_attribute": 6
+  },
+  {
+    "master_character_id": 85001,
+    "name": "[Ingenuous Guardian] Silica",
+    "rarity": 5,
+    "native_attribute": 1
+  },
+  {
+    "master_character_id": 145001,
+    "name": "[The Archer - overcoming the past] Sinon",
+    "rarity": 5,
+    "native_attribute": 3
+  },
+  {
+    "master_character_id": 105003,
+    "name": "[Harmony Keeper] Lisbeth",
+    "rarity": 5,
+    "native_attribute": 1
+  }
+]

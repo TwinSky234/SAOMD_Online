@@ -109,6 +109,9 @@ globalThis.SAOMDR5CompactFormationBridge=(()=>{
   return changes;
  }
  function normalizeGameApi(gameApi,source){
+  // Only the account-bound tutorial handler can provide this proof. It owns
+  // no formation fields and may only revalidate its already delivered roster.
+  if(globalThis.SAOMDTutorialScout)SAOMDTutorialScout.ensureOwners(gameApi);
   if(!gameApi||gameApi.isNull()||!registry())return 0;
   let total=0;
   try{total+=normalizeVector(gameApi.add(0xf8),source+'-f8');}catch(_){}

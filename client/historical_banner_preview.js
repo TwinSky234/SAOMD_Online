@@ -124,7 +124,7 @@ globalThis.SAOMDHistoricalBannerImages = (() => {
     return {
       setDynamic(clientId,path){
         if(!Number.isSafeInteger(clientId)||clientId<=0||
-           typeof path!=='string'||!path.startsWith('/sdcard/Android/data/com.bandainamcoent.saomdeu/files/'))
+           typeof path!=='string'||(!path.startsWith('/sdcard/Android/data/com.bandainamcoent.saomdeu/files/') && !(globalThis.SAOMDTutorialScoutEnabled === true && clientId === 4005 && /^\/data\/user\/[0-9]+\/com\.bandainamcoent\.saomdeu\/files\/download\/images\/lottery\/image_lottery_tutorial_4005_s\.png$/.test(path))))
           throw Error('Invalid dynamic Scout banner image');
         paths.set(clientId,path);
       },

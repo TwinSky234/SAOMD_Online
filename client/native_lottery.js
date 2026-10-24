@@ -9,7 +9,7 @@ globalThis.SAOMDNativeLottery = (() => {
     const info = entry.info;
     if (!Number.isInteger(info.id) || info.id <= 0 || info.id > 0xffffffff) throw Error('invalid banner id');
     // Type 1 is filtered by the offline equipment-release gate. Do not silently leak it.
-    if (info.type !== 2) throw Error('only explicit normal character-banner type 2 is supported');
+    if (info.type !== 2 && !(globalThis.SAOMDTutorialScoutEnabled === true && info.type === 4 && info.id === 4005 && entry.price_list.length === 1 && entry.price_list[0].price === 0)) throw Error('only explicit normal character-banner type 2 is supported');
     if (typeof info.name !== 'string' || typeof info.description !== 'string') throw Error('banner text required');
     if (entry.price_list.length < 1 || entry.price_list.length > 2) throw Error('one or two explicit prices required');
     const counts = new Set();

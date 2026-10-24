@@ -35,6 +35,7 @@ def restore_original_tutorial_scout(boot):
         raise ValueError('original Scout callback anchor differs')
     replacement = ("      const originalTutorialList = new NativeFunction(base.add(0xdecce0), 'void', ['pointer', 'int']);\n"
         + anchor + "\n        if (requestType === 4) {\n"
+        "          if (globalThis.SAOMDTutorialScout && SAOMDTutorialScout.list(api, adapter, bannerImages)) return;\n"
         "          diag('scout-original-tutorial-type4-forwarded');\n"
         "          originalTutorialList(api, requestType);\n          return;\n        }")
     patched = module.replace(anchor, replacement)
@@ -43,12 +44,32 @@ def restore_original_tutorial_scout(boot):
         raise ValueError('original Scout draw callback anchor differs')
     draw_replacement = ("      const originalTutorialDraw = new NativeFunction(base.add(0xded2d8), 'void', ['pointer', 'int', 'int', 'int', 'int', 'int', 'pointer']);\n"
         + draw_anchor + "\n        if (route === 4) {\n"
+        "          if (globalThis.SAOMDTutorialScout && SAOMDTutorialScout.draw(api, masterLotteryId, countType, route, step, other)) return;\n"
         "          diag('scout-original-tutorial-draw-forwarded');\n"
         "          originalTutorialDraw(api, masterLotteryId, countType, route, step, other, numbers);\n"
         "          return;\n        }")
     patched = patched.replace(draw_anchor, draw_replacement)
-    return (source[:match.start()] + json.dumps(patched, ensure_ascii=False)
-            + source[match.end():]).encode('utf-8')
+    source = source[:match.start()] + json.dumps(patched, ensure_ascii=False) + source[match.end():]
+    old = "if (info.type !== 2) throw Error('only explicit normal character-banner type 2 is supported');"
+    new = "if (info.type !== 2 && !(globalThis.SAOMDTutorialScoutEnabled === true && info.type === 4 && info.id === 4005 && entry.price_list.length === 1 && entry.price_list[0].price === 0)) throw Error('only explicit normal character-banner type 2 is supported');"
+    # JSON strings in the pinned boot have no double quotes inside this anchor.
+    if source.count(old) != 1: raise ValueError('expected one native banner type guard')
+    source=source.replace(old,new)
+    image_matches=[m for m in re.finditer(r'"(?:[^"\\]|\\.)*"',source) if 'Invalid dynamic Scout banner image' in m.group()]
+    if len(image_matches)!=1:raise ValueError('expected one image routing module')
+    image_match=image_matches[0];image_module=json.loads(image_match.group())
+    old_path="!path.startsWith('/sdcard/Android/data/com.bandainamcoent.saomdeu/files/')"
+    new_path=r"(!path.startsWith('/sdcard/Android/data/com.bandainamcoent.saomdeu/files/') && !(globalThis.SAOMDTutorialScoutEnabled === true && clientId === 4005 && /^\/data\/user\/[0-9]+\/com\.bandainamcoent\.saomdeu\/files\/download\/images\/lottery\/image_lottery_tutorial_4005_s\.png$/.test(path)))"
+    if image_module.count(old_path)!=1:raise ValueError('image path guard differs')
+    image_module=image_module.replace(old_path,new_path)
+    source=source[:image_match.start()]+json.dumps(image_module,ensure_ascii=False)+source[image_match.end():]
+    formation_matches=[m for m in re.finditer(r'"(?:[^"\\]|\\.)*"',source) if 'function normalizeGameApi(gameApi,source)' in m.group()]
+    if len(formation_matches)!=1:raise ValueError('expected one formation normalization module')
+    formation_match=formation_matches[0];formation_module=json.loads(formation_match.group())
+    anchor=' function normalizeGameApi(gameApi,source){'
+    if formation_module.count(anchor)!=1:raise ValueError('formation normalization anchor differs')
+    formation_module=formation_module.replace(anchor,anchor+'\n  if(globalThis.SAOMDTutorialScout)SAOMDTutorialScout.ensureOwners(gameApi);')
+    return (source[:formation_match.start()]+json.dumps(formation_module,ensure_ascii=False)+source[formation_match.end():]).encode('utf-8')
 
 
 def build(source,baseline,library,script,output):
@@ -66,12 +87,14 @@ def build(source,baseline,library,script,output):
         if exports(library.read_bytes()) != exports(old_tick)|{
             'sl_tutorial_mode','sl_configure_asset_paths','sl_create_name','sl_configure_name_factory','sl_asset_base',
             'sl_configure_asset_diagnostics','sl_lookup_master','sl_manifest_loaded','sl_load_manifest',
-            'sl_secondary_party_vector',
+            'sl_secondary_party_vector','sl_configure_tutorial_response','sl_request_tutorial','sl_tutorial_resource_root',
+            'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativeTutorialBind',
+            'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativeTutorialResponse',
             'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishResourceRoot',
             'Java_org_cocos2dx_lib_SaomdOriginalFirstLogin_nativePublishEligibility'}:
             raise ValueError('unexpected bridge export changes')
         replacements={PREFIX+'libsaomd_party_tick.so':library.read_bytes(),
-            PREFIX+'libsaomd_boot.js.so':script.read_bytes()+b'\n'+restore_original_tutorial_scout(archive.read(PREFIX+'libsaomd_boot.js.so'))}
+            PREFIX+'libsaomd_boot.js.so':script.read_bytes()+b'\n'+Path('client/experimental/tutorial_scout.js').read_bytes()+b'\n'+restore_original_tutorial_scout(archive.read(PREFIX+'libsaomd_boot.js.so'))}
         with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as out:
             for info in archive.infolist():
                 if not is_signature(info.filename):out.writestr(info,replacements.get(info.filename,archive.read(info)))

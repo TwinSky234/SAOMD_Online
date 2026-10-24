@@ -35,3 +35,18 @@ test('tutorial draw route 4 forwards original with exact arguments and never ent
   callback(api,4005,1,0,0,0,numbers);assert.deepEqual(paid,[0]);
   assert.deepEqual(events,['scout-original-tutorial-draw-forwarded']);
 });
+
+test('enabled reconstruction handles tutorial list and draw without touching original or paid paths',()=>{
+ for(const which of ['List','Draw']){
+  const start=source.indexOf('      const originalTutorial'+which+' =');
+  const marker='          return;\n        }',stop=source.indexOf(marker,start)+marker.length;
+  const paid=[],original=[],handled=[];let cb;
+  const context={base:{add:x=>x},adapter:{},bannerImages:{},
+   SAOMDTutorialScout:{list:(...args)=>{handled.push(args);return true;},draw:(...args)=>{handled.push(args);return true;}},
+   NativeFunction:function(){return (...args)=>original.push(args);},NativeCallback:function(fn){return fn;},
+   replace:(_at,fn)=>{cb=fn;},diag:()=>{},paid};
+  vm.runInNewContext(source.slice(start,stop)+" paid.push(1); },'void',[]));",context);
+  if(which==='List')cb({},4);else cb({},4005,1,4,0,0,{});
+  assert.equal(handled.length,1);assert.deepEqual(original,[]);assert.deepEqual(paid,[]);
+ }
+});

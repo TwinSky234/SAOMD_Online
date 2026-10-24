@@ -1,0 +1,307 @@
+{
+  "scope": "read-only-tutorial-progress-and-initial-missions",
+  "original_build510_apk_sha256": "604fd7eef72410fe6d33d891571c19c93d3accb6e43e52645895948b03e743d8",
+  "runtime_build555_engine_sha256": "16a644657ea2f563145cc84427fdef892720b61f034413e02d61ed23e03de3c6",
+  "runtime_master_sha256": {
+    "mission": "0b9757215e94723f1fcec980bccee5dc4ee5b913f3e27b7a4305f6e93802281a",
+    "reward_content": "16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf"
+  },
+  "tutorial_clear_path_build555": {
+    "intro_terminal_branch": "0xe90cc4",
+    "request": "0xdeea58",
+    "endpoint": "tutorial/clear",
+    "listener": "0xe8f7e8",
+    "success_flag_setter_call": "0xe8faa0",
+    "analytics_token_format": "clear_tutorial_{}_eu",
+    "server_progression_transition_verified": false
+  },
+  "early_main_story_appearance_build555": [
+    {
+      "stage_id": 10010011,
+      "quest_id": 1001001,
+      "required_cleared_quest": 0
+    },
+    {
+      "stage_id": 10010012,
+      "quest_id": 1001001,
+      "required_cleared_quest": 1001001
+    },
+    {
+      "stage_id": 10020011,
+      "quest_id": 1002001,
+      "required_cleared_quest": 1001001
+    },
+    {
+      "stage_id": 10020012,
+      "quest_id": 1002001,
+      "required_cleared_quest": 1002001
+    }
+  ],
+  "mission_unlock_quest_id_build555": 1002001,
+  "initial_mission_rewards_build555": [
+    {
+      "mission": {
+        "master_mission_id": 101,
+        "name": "Log in once.",
+        "f002": 9999,
+        "mission_type": 1,
+        "clear_conditions": "1",
+        "required_mission": 0,
+        "reward_id": 940105,
+        "category": 1002,
+        "is_challenge": 0
+      },
+      "reward": {
+        "content_id": 94010501,
+        "group": 940105,
+        "reward_type": 3,
+        "reward_id": 0,
+        "description": "Memory Diamond x5",
+        "f005": 0,
+        "amount": 5,
+        "f007": 2
+      }
+    },
+    {
+      "mission": {
+        "master_mission_id": 801,
+        "name": "Scout 1 character.",
+        "f002": 3000,
+        "mission_type": 8,
+        "clear_conditions": "1",
+        "required_mission": 0,
+        "reward_id": 940101,
+        "category": 1002,
+        "is_challenge": 0
+      },
+      "reward": {
+        "content_id": 94010101,
+        "group": 940101,
+        "reward_type": 3,
+        "reward_id": 0,
+        "description": "Memory Diamond x1",
+        "f005": 0,
+        "amount": 1,
+        "f007": 2
+      }
+    },
+    {
+      "mission": {
+        "master_mission_id": 1001,
+        "name": "Complete chapter 1.",
+        "f002": 9000,
+        "mission_type": 10,
+        "clear_conditions": "1001",
+        "required_mission": 0,
+        "reward_id": 9402101,
+        "category": 1002,
+        "is_challenge": 0
+      },
+      "reward": {
+        "content_id": 940210101,
+        "group": 9402101,
+        "reward_type": 101,
+        "reward_id": 101,
+        "description": "The World of Swords",
+        "f005": 0,
+        "amount": 1,
+        "f007": 2
+      }
+    }
+  ],
+  "original_build510_town_button_sha256": "52fe04cc521d3bd7190ff951ecb1abb206b3fb426640f76c7d959584167c9fc6",
+  "original_build510_town_buttons": [
+    {
+      "town_object_button_id": 1,
+      "location": "\u30af\u30a8\u30b9\u30c8",
+      "description": "Go on a quest?",
+      "button_text": "Depart",
+      "button_position_x": 220.0,
+      "button_position_h": 370.0,
+      "button_position_y": 920.0,
+      "f006": 1
+    },
+    {
+      "town_object_button_id": 2,
+      "location": "\u5354\u529b\u30af\u30a8\u30b9\u30c8",
+      "description": "View the Quest Board?",
+      "button_text": "View",
+      "button_position_x": 220.0,
+      "button_position_h": 1040.0,
+      "button_position_y": 920.0,
+      "f006": 2
+    },
+    {
+      "town_object_button_id": 3,
+      "location": "\u30b9\u30ab\u30a6\u30c8",
+      "description": "Obtain ally info from the info broker?",
+      "button_text": "Enter",
+      "button_position_x": 220.0,
+      "button_position_h": 2110.0,
+      "button_position_y": 920.0,
+      "f006": 3
+    },
+    {
+      "town_object_button_id": 4,
+      "location": "\u62e0\u70b9",
+      "description": "View party members at the base?",
+      "button_text": "Enter",
+      "button_position_x": 220.0,
+      "button_position_h": 3810.0,
+      "button_position_y": 920.0,
+      "f006": 4
+    },
+    {
+      "town_object_button_id": 5,
+      "location": "\u8a13\u7df4\u6240",
+      "description": "Depart for the training grounds?",
+      "button_text": "Depart",
+      "button_position_x": 220.0,
+      "button_position_h": 5570.0,
+      "button_position_y": 920.0,
+      "f006": 5
+    },
+    {
+      "town_object_button_id": 6,
+      "location": "\u30c0\u30a4\u30e4\u30b7\u30e7\u30c3\u30d7",
+      "description": "Enter the Diamond Shop?",
+      "button_text": "Enter",
+      "button_position_x": 220.0,
+      "button_position_h": 8241.0,
+      "button_position_y": 920.0,
+      "f006": 6
+    },
+    {
+      "town_object_button_id": 7,
+      "location": "\u935b\u51b6\u5c4b",
+      "description": "Upgrade equipment at the blacksmith?",
+      "button_text": "Enter",
+      "button_position_x": 220.0,
+      "button_position_h": 9305.0,
+      "button_position_y": 920.0,
+      "f006": 7
+    },
+    {
+      "town_object_button_id": 8,
+      "location": "\u6b66\u5668\u5c4b",
+      "description": "Enter the Weapon Shop?",
+      "button_text": "Enter",
+      "button_position_x": 220.0,
+      "button_position_h": 4190.0,
+      "button_position_y": 920.0,
+      "f006": 8
+    }
+  ],
+  "original_build510_request_candidates": [
+    {
+      "text": "tutorial/all",
+      "elfFileOffset": "0x11e5d6b",
+      "schemaVerified": false
+    },
+    {
+      "text": "gifts/paging/{0}/{1}",
+      "elfFileOffset": "0x11e62c4",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/start",
+      "elfFileOffset": "0x11e6612",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/step",
+      "elfFileOffset": "0x11e6621",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/clear",
+      "elfFileOffset": "0x11e662f",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/clear-evaluation",
+      "elfFileOffset": "0x11e663e",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/evaluation-enabled",
+      "elfFileOffset": "0x11e6658",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/normal",
+      "elfFileOffset": "0x11e667c",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/daily",
+      "elfFileOffset": "0x11e668b",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/normal/all",
+      "elfFileOffset": "0x11e66ac",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/{0}/status",
+      "elfFileOffset": "0x11e66bf",
+      "schemaVerified": false
+    },
+    {
+      "text": "tutorial/release",
+      "elfFileOffset": "0x11e66d2",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/daily/all",
+      "elfFileOffset": "0x11e66ee",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/guild",
+      "elfFileOffset": "0x11e6700",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/guild/contribution/{0}",
+      "elfFileOffset": "0x11e670e",
+      "schemaVerified": false
+    },
+    {
+      "text": "mission/guild/bingo-reward/{0}",
+      "elfFileOffset": "0x11e672d",
+      "schemaVerified": false
+    },
+    {
+      "text": "gifts/sell",
+      "elfFileOffset": "0x11e696f",
+      "schemaVerified": false
+    }
+  ],
+  "original_build510_ui_candidates": [
+    "assets/ui/common/common_list_dungeon_mission.csb",
+    "assets/ui/common/common_list_mission_s.csb",
+    "assets/ui/common/common_list_town_history.csb",
+    "assets/ui/common/common_town_history_s.csb",
+    "assets/ui/daily_mission/daily_mission_s.csb",
+    "assets/ui/daily_mission/mission_list_title.csb",
+    "assets/ui/dungeon/dungeon_mission_widget.csb",
+    "assets/ui/gift_box/gift_box_popup_s.csb",
+    "assets/ui/gift_box/gift_box_s.csb",
+    "assets/ui/gift_box/gift_box_sell_item_s.csb",
+    "assets/ui/guild/guild_list_mission.csb",
+    "assets/ui/guild/guild_mission.csb",
+    "assets/ui/guild/guild_mission_detail_popup.csb",
+    "assets/ui/intruder/intruder_popup_receive_list_s.csb"
+  ],
+  "limits": [
+    "Strings and UI files do not establish response schemas or server implementation.",
+    "Runtime build555 RVAs must never be applied to original build510 ARMv7.",
+    "Reference screenshots require completed Chapter 1, Chapter 2 and later Mission access; no unobserved battle clear may be fabricated.",
+    "Claim All receipt, Gift Box expiry/claim flow and all three Town shortcuts still require integration and live validation."
+  ],
+  "account_writes": 0,
+  "device_writes": 0,
+  "reward_grants": 0
+}

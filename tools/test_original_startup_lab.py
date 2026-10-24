@@ -37,11 +37,18 @@ class LabReleaseTests(unittest.TestCase):
 
     def test_embedded_scout_patch_preserves_other_modules(self):
         module = "prefix\n      replace(0xdecce0, new NativeCallback((api, requestType) => {\nscout-list-hook-enter\n      replace(0xded2d8, new NativeCallback((api, masterLotteryId, countType, route, step, other, numbers) => {\nsuffix"
-        boot = ('before('+json.dumps('unrelated')+','+json.dumps(module)+');after').encode()
+        guard="if (info.type !== 2) throw Error('only explicit normal character-banner type 2 is supported');"
+        image="if(!path.startsWith('/sdcard/Android/data/com.bandainamcoent.saomdeu/files/')) throw Error('Invalid dynamic Scout banner image');"
+        formation=' function normalizeGameApi(gameApi,source){\noriginalBody();\n }'
+        boot = ('before('+json.dumps(guard)+','+json.dumps(module)+','+json.dumps(image)+','+json.dumps(formation)+');after').encode()
         changed = restore_original_tutorial_scout(boot).decode()
-        self.assertTrue(changed.startswith('before('+json.dumps('unrelated')+','))
+        self.assertTrue(changed.startswith('before('))
+        self.assertIn('SAOMDTutorialScoutEnabled',changed)
         self.assertTrue(changed.endswith(');after'))
-        patched=json.loads(changed[len('before('+json.dumps('unrelated')+','):-len(');after')])
+        parts=json.loads('['+changed[len('before('):-len(');after')]+']');patched=parts[1]
+        self.assertIn('clientId === 4005',parts[2])
+        self.assertIn('SAOMDTutorialScout.ensureOwners(gameApi);',parts[3])
+        self.assertIn('originalBody();',parts[3])
         self.assertEqual(patched.count('requestType === 4'),1)
         self.assertIn('originalTutorialList(api, requestType);',patched)
         self.assertTrue(patched.startswith('prefix\n'))

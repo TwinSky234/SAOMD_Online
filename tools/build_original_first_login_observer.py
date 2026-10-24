@@ -33,7 +33,7 @@ def support_classes(raw):
         return raw[at:raw.index(0,at)].decode('ascii')
     names={string(word(word(68)+word(word(100)+i*32)*4)) for i in range(word(96))}
     expected={'Lorg/cocos2dx/lib/'+name+';' for name in
-              ['SaomdFirstLoginLedger','SaomdFirstLoginLedger$Store','SaomdOriginalFirstLogin','SaomdOriginalFirstLogin$1']}
+              ['SaomdFirstLoginLedger','SaomdFirstLoginLedger$Store','SaomdOriginalFirstLogin','SaomdOriginalFirstLogin$1','SaomdOriginalFirstLogin$TutorialRequest','SaomdOriginalFirstLogin$TutorialResponse']}
     if names!=expected:raise ValueError('unexpected support DEX classes')
     return sorted(names)
 
@@ -74,6 +74,22 @@ def hooks(activity,identity):
             '    invoke-static {v3}, '+CLASS+'->registrationFailed(Ljava/net/HttpURLConnection;)V\n\n')
     identity=patch_method(identity,'private static serverRegister(Landroid/content/Context;Ljava/lang/String;)V',registered)
     return activity,identity
+
+
+def update_support(base,support_dex,output):
+    if hashlib.sha256(base.read_bytes()).hexdigest()!='bc4c1a361604e0019371a302d77632438aa2f2982857bcd185446a4725c2dfa0':
+        raise ValueError('wrong V106 observer base')
+    if output.exists():raise FileExistsError(output)
+    support=support_dex.read_bytes();classes=support_classes(support)
+    with zipfile.ZipFile(base) as before,zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as after:
+        if 'classes5.dex' not in before.namelist():raise ValueError('support slot absent')
+        for info in before.infolist():
+            if not is_signature(info.filename):after.writestr(info,support if info.filename=='classes5.dex' else before.read(info))
+    with zipfile.ZipFile(base) as before,zipfile.ZipFile(output) as after:
+        changed=[n for n in before.namelist() if not is_signature(n) and before.read(n)!=after.read(n)]
+        if changed!=['classes5.dex'] or after.testzip():raise ValueError('unexpected base changes')
+    report={'scope':'isolated-tutorial-scout-support','changed_entries':changed,'support_classes':classes,'candidate_sha256':hashlib.sha256(output.read_bytes()).hexdigest()}
+    output.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n');return report
 
 
 def build(base,support_dex,apktool,output):

@@ -83,6 +83,9 @@ def verify(path):
     original=sentinel+0x1900
     u.mem_write(original,b'https://assets-defrag-gl.gree.net/assets/\0')
     assert call('sl_asset_base',x0=original)==original
+    assert call('sl_request_tutorial',x0=1)==0
+    assert call('sl_request_tutorial',x0=2)==0
+    assert call('sl_tutorial_resource_root')==0
     assert call('sl_secondary_party_vector')==0
     cases=[dict(case='default-existing-profile',mode=call('sl_tutorial_mode'))]
     call(setter,1);cases.append(dict(case='identity-without-resource-root',mode=call('sl_tutorial_mode')))
