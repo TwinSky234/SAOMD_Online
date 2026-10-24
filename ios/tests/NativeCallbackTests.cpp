@@ -1,0 +1,68 @@
+#include "../native/NativeCallback.hpp"
+#include <array>
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+#include <cstdio>
+#include <cstdlib>
+
+static unsigned assertions;
+static void require(bool value) { if (!value) std::abort(); ++assertions; }
+template<class F> const void *vtable(const F &f) {
+  static_assert(sizeof(F) == 48);
+  void *callable;
+  std::memcpy(&callable, reinterpret_cast<const unsigned char *>(&f) + 32, 8);
+  require(callable != nullptr);
+  return *static_cast<void **>(callable);
+}
+int main() {
+  // Preserve a small inline lambda after its original std::function is gone.
+  int output = 0;
+  std::unique_ptr<saomd::NativeCallback> small;
+  {
+    std::function<void(int)> original = [&output](int n) { output = n; };
+    small = std::make_unique<saomd::NativeCallback>(&original, vtable(original));
+  }
+  small->invoke<int>(7);
+  require(output == 7);
+  small.reset();
+
+  // Deep copy a heap capture including vector/string ownership across delay.
+  std::weak_ptr<int> weak;
+  std::unique_ptr<saomd::NativeCallback> heap;
+  {
+    auto lifetime = std::make_shared<int>(19); weak = lifetime;
+    std::array<int, 32> capture{}; capture[31] = 4;
+    std::vector<std::string> words{"saved", "receipt"};
+    std::function<void(const std::vector<void *> &, bool)> original =
+      [lifetime, capture, words, &output](const std::vector<void *> &rows, bool ok) {
+        output = *lifetime + capture[31] + static_cast<int>(rows.size()) + (ok ? static_cast<int>(words.size()) : 0);
+      };
+    heap = std::make_unique<saomd::NativeCallback>(&original, vtable(original));
+    require(!weak.expired());
+  }
+  require(!weak.expired());
+  std::vector<void *> rows{nullptr, nullptr, nullptr};
+  heap->invoke<const std::vector<void *> &, bool>(rows, true);
+  require(output == 28);
+  auto moved = std::make_unique<saomd::NativeCallback>(std::move(*heap));
+  heap.reset();
+  moved->invoke<const std::vector<void *> &, bool>(rows, false);
+  require(output == 26);
+  moved.reset();
+  require(weak.expired());
+
+  // A fingerprint mismatch must never invoke or destroy an unrelated callable.
+  std::function<void()> original = [&output] { ++output; };
+  bool rejected = false;
+  try { saomd::NativeCallback bad(&original, reinterpret_cast<void *>(1)); }
+  catch (const std::invalid_argument &) { rejected = true; }
+  require(rejected && output == 26);
+  std::function<void()> empty;
+  rejected = false;
+  try { saomd::NativeCallback bad(&empty, reinterpret_cast<void *>(1)); }
+  catch (const std::invalid_argument &) { rejected = true; }
+  require(rejected);
+  std::printf("PASS: %u native callback lifetime/ABI assertions.\n", assertions);
+}

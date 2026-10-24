@@ -33,7 +33,7 @@ def recover(path):
     names = {}
     for m in re.finditer(rb'[ -~]{8,}', raw):
         value = m.group().decode('ascii')
-        if 'RealDriver' in value or value == 'N8l_client11DummyDriverE':
+        if 'RealDriver' in value or 'GameApi' in value or value == 'N8l_client11DummyDriverE':
             names[va(m.start())] = value
     words = {}
     references = {}
@@ -91,9 +91,23 @@ def recover(path):
                          dummy_driver=hex(drivers['DummyDriver'][1][slot] - base),
                          methods=methods, evidence=evidence,
                          confidence='named-closure-reference' if len(methods) == 1 else 'ambiguous' if evidence else 'unresolved'))
+    callbacks = []
+    for point, name in tables.items():
+        if '__function' not in name:
+            continue
+        owner = 'GameApi' if 'GameApi' in name else 'RealDriver'
+        match = re.search(owner + r'(\d+)', name)
+        if not match:
+            continue
+        methods = [words.get(point + index * 8, 0) for index in [2, 5, 6]]
+        if not all(text.virtual_address <= addr < text.virtual_address + text.size for addr in methods):
+            continue
+        callbacks.append(dict(owner=owner, method=name[match.end():match.end() + int(match.group(1))],
+                              vtable=hex(point - base), clone=hex(methods[0] - base),
+                              destroy=hex(methods[1] - base), invoke=hex(methods[2] - base), rtti=name))
     return dict(native_sha256=hashlib.sha256(raw).hexdigest(), native_build=609,
                 rows=rows, resolved_slots=sum(bool(r['evidence']) for r in rows),
-                total_slots=len(rows), runtime_validated=False)
+                total_slots=len(rows), callbacks=callbacks, runtime_validated=False)
 
 
 if __name__ == '__main__':

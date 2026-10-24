@@ -13,10 +13,15 @@ sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOBackendClient.m ios/tests/BackendTests.m \
   -framework Foundation -framework Security -o artifacts/ios-bridge/backend-tests
 artifacts/ios-bridge/backend-tests | tee artifacts/ios-bridge/backend-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/NativeCallbackTests.cpp \
+  -o artifacts/ios-bridge/native-callback-tests
+artifacts/ios-bridge/native-callback-tests | tee artifacts/ios-bridge/native-callback-tests.txt
+xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -O2 \
+  -c ios/native/NativeCallback.cpp -o vendor/ios-gum/native-callback.o
 xcrun clang -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 \
   -dynamiclib -fobjc-arc -fblocks -O2 -DGUM_STATIC \
-  -Ivendor/ios-gum ios/bridge.m ios/backend/SAOBackendClient.m vendor/ios-gum/libfrida-gum.a \
-  -framework Foundation -framework Security -lresolv -ldl -lm -liconv -lpthread \
+  -Ivendor/ios-gum ios/bridge.m ios/backend/SAOBackendClient.m vendor/ios-gum/native-callback.o vendor/ios-gum/libfrida-gum.a \
+  -framework Foundation -framework Security -lc++ -lresolv -ldl -lm -liconv -lpthread \
   -Wl,-install_name,@executable_path/Frameworks/SaomdBridge.dylib \
   -o artifacts/ios-bridge/SaomdBridge.dylib
 codesign --remove-signature artifacts/ios-bridge/SaomdBridge.dylib
