@@ -34,9 +34,11 @@ Implemented but not activated in the game's driver dispatch:
   callback tables. `ios/native/bindings609.json` remains disabled: static mapping
   is not runtime validation of every feature.
 
-Native build run40135539467 passed quest/claim contract and lost-reply/restart
-checks. Run40135736706 passed the first Gift adapter host checks and ARM64
-compilation; the subsequent response-code correction needs its own build run.
+Final native build [40135912564](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40135912564), source `938a057`, passed both hosted jobs,
+including ARM64 compilation,65 backend assertions,41 quest/claim wire assertions,
+10 callback ABI/lifetime assertions, Mission ownership checks and11 Gift
+ownership/lifetime assertions. Lost-reply/restart and response-code corrections
+are covered. These tests use synthetic HTTP and no real account mutations.
 Native callback/container and Mission/Gift ownership tests run with ASan/UBSan.
 `tools/verify_ios_gift_callback.py` also executes the pinned original ARM64
 GameApi callback, vector copy and cleanup: normal success transfers records and
