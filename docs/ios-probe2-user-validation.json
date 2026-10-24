@@ -1,0 +1,23 @@
+{
+  "verification_source": "user-provided physical-phone diagnostic JSON",
+  "date_sgt": "2026-10-25",
+  "device_reported": "iPhone 17 Pro Max / iOS 27 / stock / iloader",
+  "agent_direct_device_access": false,
+  "diagnostics": {
+    "startup_calls": 1,
+    "account_or_formation_changed_by_bridge": false,
+    "town_attach": 0,
+    "mode": "diagnostic-only-no-online-account",
+    "code_signing": "required",
+    "town_calls": 1,
+    "backend_connected": false,
+    "graft_tables": [{
+      "abi": 1,
+      "ios_record_size": 20,
+      "hook_offsets": ["0x140858", "0x32a320"],
+      "hook_count": 2
+    }],
+    "candidate": "SAOMD-iOS-hook-probe-2",
+    "startup_attach": 0
+  }
+}

@@ -2,7 +2,7 @@
 #import "../backend/SAOBackendClient.h"
 
 @interface MemoryVault : NSObject <SAOAccountVault>
-@property NSDictionary *record;
+@property(nonatomic, strong) NSDictionary *record;
 @property BOOL broken;
 @end
 @implementation MemoryVault
@@ -78,6 +78,64 @@ int main(void) {
     before=sent; finished=NO; failure=nil;
     [broken registerFreshPlayerWithCompletion:complete]; waitFor(^BOOL{ return finished; });
     require(failure && sent == before && !corrupt.record, @"vault failure never replaces identity");
+
+    NSURL *journalRoot = [[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES] URLByAppendingPathComponent:[@"saomd-native-tests-" stringByAppendingString:NSUUID.UUID.UUIDString] isDirectory:YES];
+    MemoryVault *claimVault = [MemoryVault new]; claimVault.record=owner();
+    __block NSUInteger credits=0, claimRequests=0; __block NSInteger balance=14;
+    __block NSString *firstKey;
+    NSMutableSet *seen = [NSMutableSet set];
+    SAOSend claimSender = ^(NSURLRequest *request, void (^done)(NSInteger, NSData *, NSError *)) {
+      NSDictionary *value;
+      if ([request.HTTPMethod isEqual:@"GET"]) value=@{@"id":owner()[@"player_id"], @"diamonds":@(balance)};
+      else {
+        ++claimRequests;
+        NSDictionary *b=[NSJSONSerialization JSONObjectWithData:request.HTTPBody options:0 error:nil];
+        require([request.URL.path hasSuffix:@"/saomd-shop/claim"], @"claim uses the verified Shop route");
+        require(b.count==4 && [b[@"protocol"] integerValue]==1 && [b[@"client_build"] integerValue]==555 && [b[@"product_id"] isEqual:@"md-5"], @"original Shop request shape retained");
+        NSString *key=b[@"request_key"];
+        if (!firstKey) firstKey=key;
+        if (![seen containsObject:key]) { [seen addObject:key]; ++credits; balance+=5; }
+        value=@{@"version":@1, @"scope":@"registered-free-diamond-claim", @"player_id":owner()[@"player_id"],
+                @"request_key":key, @"credited":@5, @"diamonds":@19};
+      }
+      done(200,[NSJSONSerialization dataWithJSONObject:value options:0 error:nil],nil);
+    };
+    NSDictionary *pack=@{@"protocol":@1,@"client_build":@555,@"product_id":@"md-5"};
+    SAOBackendClient *claims=[[SAOBackendClient alloc] initWithVault:claimVault sender:claimSender journalDirectory:journalRoot];
+    finished=NO; failure=nil;
+    [claims mutatePath:@"/saomd-shop/claim" body:pack expectedScope:@"registered-free-diamond-claim" completion:complete]; waitFor(^BOOL{ return finished; });
+    require(!failure && credits==1 && balance==19, @"claim granted once in synthetic ledger");
+    require([result[@"ios_request_key"] isEqual:firstKey], @"native acknowledgement key returned");
+    NSArray<NSURL *> *files=[NSFileManager.defaultManager contentsOfDirectoryAtURL:journalRoot includingPropertiesForKeys:nil options:0 error:nil];
+    require(files.count==1, @"one persistent pending acknowledgement");
+    NSString *journal=[NSString stringWithContentsOfURL:files.firstObject encoding:NSUTF8StringEncoding error:nil];
+    require([journal rangeOfString:owner()[@"credential"]].location==NSNotFound, @"bearer credential never enters the journal");
+
+    balance+=10; // Independent wallet change; saved receipt still says19.
+    SAOBackendClient *reopened=[[SAOBackendClient alloc] initWithVault:claimVault sender:claimSender journalDirectory:journalRoot];
+    finished=NO; failure=nil;
+    [reopened mutatePath:@"/saomd-shop/claim" body:pack expectedScope:@"registered-free-diamond-claim" completion:complete]; waitFor(^BOOL{ return finished; });
+    require(!failure && credits==1 && claimRequests==2, @"restart replays the same claim without another credit");
+    require([result[@"request_key"] isEqual:firstKey], @"request key survives restart");
+    require([result[@"diamonds"] integerValue]==19 && [result[@"ios_authoritative_diamonds"] integerValue]==29, @"stale receipt cannot replace current wallet total");
+
+    NSUInteger oldRequests=claimRequests;
+    finished=NO; failure=nil;
+    [reopened mutatePath:@"/saomd-shop/claim" body:@{@"protocol":@1,@"client_build":@555,@"product_id":@"md-25"} expectedScope:@"registered-free-diamond-claim" completion:complete]; waitFor(^BOOL{ return finished; });
+    require(failure && claimRequests==oldRequests, @"different selection blocked while acknowledgement is pending");
+    finished=NO; failure=nil;
+    [reopened acknowledgePath:@"/saomd-shop/claim" requestKey:@"wrong-key" completion:complete]; waitFor(^BOOL{ return finished; });
+    require(failure && [NSFileManager.defaultManager fileExistsAtPath:files.firstObject.path], @"wrong acknowledgement cannot clear pending request");
+    finished=NO; failure=nil;
+    [reopened acknowledgePath:@"/saomd-shop/claim" requestKey:firstKey completion:complete]; waitFor(^BOOL{ return finished; });
+    require(!failure && ![NSFileManager.defaultManager fileExistsAtPath:files.firstObject.path], @"matching native acknowledgement clears only its journal");
+    finished=NO; failure=nil;
+    [reopened acknowledgePath:@"/saomd-shop/claim" requestKey:firstKey completion:complete]; waitFor(^BOOL{ return finished; });
+    require(failure != nil, @"missing acknowledgement journal returns an error without a crash");
+    require([claimVault.record isEqual:owner()], @"claim/replay did not alter account or formation state");
+    [claims close]; [reopened close];
+    require([journalRoot.path hasPrefix:NSTemporaryDirectory()] && [journalRoot.lastPathComponent hasPrefix:@"saomd-native-tests-"], @"fixture cleanup stays inside its own temporary directory");
+    [NSFileManager.defaultManager removeItemAtURL:journalRoot error:nil];
     [client close]; [broken close];
     printf("PASS: %lu native backend assertions; no real HTTP or account mutation.\n", (unsigned long)assertions);
   }

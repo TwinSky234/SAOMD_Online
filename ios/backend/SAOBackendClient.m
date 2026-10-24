@@ -1,5 +1,7 @@
 #import "SAOBackendClient.h"
 #import <Security/Security.h>
+#import <CommonCrypto/CommonDigest.h>
+#import <TargetConditionals.h>
 
 static NSString * const Origin = @"https://dwttylsjxqgpukszxayf.supabase.co/functions/v1";
 // This is the existing backend wire-contract version, NOT the native IPA build.
@@ -67,10 +69,10 @@ static BOOL validOwner(NSDictionary *r) {
 // Per-request bounded buffering prevents an untrusted response from growing
 // without bound. No cookie jar, credential storage, redirects or trust overrides.
 @interface SAOBoundedSession : NSObject <NSURLSessionDataDelegate>
-@property NSURLSession *session;
-@property NSMutableDictionary<NSNumber *, NSMutableData *> *buffers;
-@property NSMutableDictionary<NSNumber *, id> *callbacks;
-@property NSMutableDictionary<NSNumber *, NSNumber *> *statuses;
+@property(nonatomic, strong) NSURLSession *session;
+@property(nonatomic, strong) NSMutableDictionary<NSNumber *, NSMutableData *> *buffers;
+@property(nonatomic, strong) NSMutableDictionary<NSNumber *, id> *callbacks;
+@property(nonatomic, strong) NSMutableDictionary<NSNumber *, NSNumber *> *statuses;
 - (void)send:(NSURLRequest *)request complete:(void (^)(NSInteger, NSData *, NSError *))complete;
 @end
 @implementation SAOBoundedSession
@@ -120,10 +122,17 @@ static BOOL validOwner(NSDictionary *r) {
   SAOBoundedSession *_http;
   dispatch_queue_t _queue;
   BOOL _registering;
+  NSURL *_journalDirectory;
+  NSMutableSet<NSString *> *_activeMutations;
 }
 - (instancetype)initWithVault:(id<SAOAccountVault>)vault sender:(SAOSend)sender {
+  NSURL *directory = [[[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask] firstObject] URLByAppendingPathComponent:@"SAOMDOnline/registered-requests-v1" isDirectory:YES];
+  return [self initWithVault:vault sender:sender journalDirectory:directory];
+}
+- (instancetype)initWithVault:(id<SAOAccountVault>)vault sender:(SAOSend)sender journalDirectory:(NSURL *)directory {
   if ((self = [super init])) {
     _vault = vault; _queue = dispatch_queue_create("org.saomd.backend.serial", DISPATCH_QUEUE_SERIAL);
+    _journalDirectory = [directory copy]; _activeMutations = [NSMutableSet set];
     if (sender) _sender = [sender copy];
     else { _http = [SAOBoundedSession new]; SAOBoundedSession *http = _http;
       _sender = ^(NSURLRequest *request, void (^complete)(NSInteger, NSData *, NSError *)) { [http send:request complete:complete]; };
@@ -169,7 +178,10 @@ static BOOL validOwner(NSDictionary *r) {
     if (self->_registering) { [self finish:completion reply:nil error:failure(110)]; return; }
     NSError *error = nil; NSDictionary *saved = [self->_vault load:&error];
     if (error) { [self finish:completion reply:nil error:error]; return; }
-    if (validOwner(saved)) { [self finish:completion reply:[self existingPublicOwner:&error] error:error]; return; }
+    if (validOwner(saved)) {
+      NSDictionary *receipt = [self existingPublicOwner:&error];
+      [self finish:completion reply:receipt error:error]; return;
+    }
     if (saved && (!validCredential(saved[@"credential"]) || saved[@"player_id"] || saved[@"player_code"])) {
       [self finish:completion reply:nil error:failure(111)]; return;
     }
@@ -191,7 +203,8 @@ static BOOL validOwner(NSDictionary *r) {
       }
       NSError *saveError = nil;
       if (![self->_vault store:bound error:&saveError]) { [self finish:completion reply:nil error:saveError]; return; }
-      [self finish:completion reply:[self existingPublicOwner:&saveError] error:saveError];
+      NSDictionary *receipt = [self existingPublicOwner:&saveError];
+      [self finish:completion reply:receipt error:saveError];
     }];
   });
 }
@@ -212,9 +225,104 @@ static BOOL validOwner(NSDictionary *r) {
   });
 }
 - (void)mutatePath:(NSString *)path body:(NSDictionary *)body expectedScope:(NSString *)scope completion:(SAOReply)completion {
-  // Durable request-key journals and native acknowledgement wiring are required
-  // before this transport may commit mutations. Fail closed until integrated.
-  (void)path; (void)body; (void)scope;
-  [self finish:completion reply:nil error:failure(117)];
+  NSDictionary *scopes = @{@"/saomd-missions/action":@"registered-mission-gift-reply",
+                           @"/saomd-shop/claim":@"registered-free-diamond-claim",
+                           @"/saomd-tutorial-scout/claim":@"reconstructed-free-tutorial-scout"};
+  // Only the verified idempotent routes are enabled here. Formation writes,
+  // arbitrary action endpoints and unverified quest reward routes stay blocked.
+  if (!scope || ![scope isEqual:scopes[path]] || ![body isKindOfClass:NSDictionary.class] ||
+      body[@"credential"] || body[@"player_id"] || body[@"playerId"] || body[@"request_key"]) {
+    [self finish:completion reply:nil error:failure(117)]; return;
+  }
+  if (![NSJSONSerialization isValidJSONObject:body]) { [self finish:completion reply:nil error:failure(107)]; return; }
+  NSData *selection = [NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];
+  if (selection.length > 4000) { [self finish:completion reply:nil error:failure(107)]; return; }
+  body = [NSJSONSerialization JSONObjectWithData:selection options:0 error:nil];
+  if ([path isEqual:@"/saomd-missions/action"] && ![body[@"operation"] isEqual:@"claim"]) {
+    [self finish:completion reply:nil error:failure(118)]; return;
+  }
+  dispatch_async(_queue, ^{
+    NSError *error = nil; NSDictionary *owner = [self->_vault load:&error];
+    if (error || !validOwner(owner)) { [self finish:completion reply:nil error:error ?: failure(115)]; return; }
+    if ([self->_activeMutations containsObject:path]) { [self finish:completion reply:nil error:failure(119)]; return; }
+    NSURL *file = [self journalForPath:path];
+    NSDictionary *pending = nil;
+    if ([NSFileManager.defaultManager fileExistsAtPath:file.path]) {
+      NSData *saved = [NSData dataWithContentsOfURL:file options:0 error:&error];
+      if (!error && saved.length >= 2 && saved.length <= 8192) pending = [NSJSONSerialization JSONObjectWithData:saved options:0 error:&error];
+      if (error || ![pending isKindOfClass:NSDictionary.class] ||
+          ![pending[@"player_id"] isEqual:owner[@"player_id"]] || ![pending[@"path"] isEqual:path] ||
+          ![pending[@"selection"] isEqual:body] || !matches(pending[@"request_key"], @"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}")) {
+        [self finish:completion reply:nil error:failure(120)]; return;
+      }
+    } else {
+      pending = @{@"schema":@1, @"player_id":owner[@"player_id"], @"path":path,
+                  @"selection":body, @"request_key":NSUUID.UUID.UUIDString.lowercaseString};
+      if (![self persistJournal:pending at:file error:&error]) { [self finish:completion reply:nil error:error ?: failure(121)]; return; }
+    }
+    NSMutableDictionary *request = [body mutableCopy];
+    if (![path isEqual:@"/saomd-tutorial-scout/claim"]) request[@"request_key"] = pending[@"request_key"];
+    [self->_activeMutations addObject:path];
+    [self sendPath:path method:@"POST" body:request credential:owner[@"credential"] completion:^(NSDictionary *reply, NSError *requestError) {
+      if (requestError || ![reply[@"scope"] isEqual:scope] || ![reply[@"player_id"] isEqual:owner[@"player_id"]] ||
+          (reply[@"request_key"] && ![reply[@"request_key"] isEqual:pending[@"request_key"]]) ||
+          (reply[@"formation_changes"] && (![reply[@"formation_changes"] isKindOfClass:NSNumber.class] || [reply[@"formation_changes"] boolValue]))) {
+        [self->_activeMutations removeObject:path];
+        [self finish:completion reply:nil error:requestError ?: failure(122)]; return;
+      }
+      // Replays may carry an old receipt balance. The native adapter must use
+      // this separate authoritative wallet read for totals; credited amounts in
+      // the original receipt are retained solely for its popup presentation.
+      [self sendPath:@"/saomd-api/v1/me" method:@"GET" body:nil credential:owner[@"credential"] completion:^(NSDictionary *wallet, NSError *walletError) {
+        [self->_activeMutations removeObject:path];
+        NSNumber *diamonds = wallet[@"diamonds"];
+        if (walletError || ![wallet[@"id"] isEqual:owner[@"player_id"]] || ![diamonds isKindOfClass:NSNumber.class] ||
+            CFGetTypeID((__bridge CFTypeRef)diamonds) == CFBooleanGetTypeID() ||
+            diamonds.longLongValue < 0 || diamonds.longLongValue > INT32_MAX || diamonds.doubleValue != diamonds.longLongValue) {
+          [self finish:completion reply:nil error:walletError ?: failure(123)]; return;
+        }
+        NSMutableDictionary *delivery = [reply mutableCopy];
+        delivery[@"ios_request_key"] = pending[@"request_key"];
+        delivery[@"ios_authoritative_diamonds"] = diamonds;
+        [self finish:completion reply:delivery error:nil];
+      }];
+    }];
+  });
+}
+- (NSURL *)journalForPath:(NSString *)path {
+  NSData *data = [path dataUsingEncoding:NSUTF8StringEncoding]; uint8_t digest[CC_SHA256_DIGEST_LENGTH];
+  CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
+  NSMutableString *name = [NSMutableString string];
+  for (NSUInteger i = 0; i < sizeof(digest); ++i) [name appendFormat:@"%02x", digest[i]];
+  return [_journalDirectory URLByAppendingPathComponent:[name stringByAppendingString:@".json"]];
+}
+- (BOOL)persistJournal:(NSDictionary *)record at:(NSURL *)file error:(NSError **)error {
+  NSData *data = [NSJSONSerialization dataWithJSONObject:record options:NSJSONWritingSortedKeys error:error];
+  if (!data || data.length > 8192) return NO;
+  if (![NSFileManager.defaultManager createDirectoryAtURL:_journalDirectory withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:error]) return NO;
+  NSDataWritingOptions options = NSDataWritingAtomic;
+#if TARGET_OS_IOS
+  options |= NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication;
+#endif
+  if (![data writeToURL:file options:options error:error]) return NO;
+  if (![NSFileManager.defaultManager setAttributes:@{NSFilePosixPermissions:@0600} ofItemAtPath:file.path error:error]) return NO;
+  [file setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];
+  return YES;
+}
+- (void)acknowledgePath:(NSString *)path requestKey:(NSString *)key completion:(SAOReply)completion {
+  if (![@[@"/saomd-missions/action", @"/saomd-shop/claim", @"/saomd-tutorial-scout/claim"] containsObject:path]) {
+    [self finish:completion reply:nil error:failure(124)]; return;
+  }
+  dispatch_async(_queue, ^{
+    NSError *error = nil; NSDictionary *owner = [self->_vault load:&error];
+    NSURL *file = [self journalForPath:path];
+    NSData *data = [NSData dataWithContentsOfURL:file options:0 error:&error];
+    NSDictionary *pending = data.length >= 2 && data.length <= 8192 ? [NSJSONSerialization JSONObjectWithData:data options:0 error:&error] : nil;
+    if (error || !validOwner(owner) || ![pending isKindOfClass:NSDictionary.class] ||
+        ![pending[@"player_id"] isEqual:owner[@"player_id"]] || ![pending[@"request_key"] isEqual:key] ||
+        [self->_activeMutations containsObject:path]) { [self finish:completion reply:nil error:failure(125)]; return; }
+    if (![NSFileManager.defaultManager removeItemAtURL:file error:&error]) { [self finish:completion reply:nil error:error]; return; }
+    [self finish:completion reply:@{@"acknowledged":@YES} error:nil];
+  });
 }
 @end

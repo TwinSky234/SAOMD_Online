@@ -17,6 +17,8 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 @interface SAOBackendClient : NSObject
 // A nil sender selects ephemeral URLSession with redirects/cookies disabled.
 - (instancetype)initWithVault:(id<SAOAccountVault>)vault sender:(nullable SAOSend)sender;
+- (instancetype)initWithVault:(id<SAOAccountVault>)vault sender:(nullable SAOSend)sender
+              journalDirectory:(NSURL *)directory;
 - (nullable NSDictionary *)existingPublicOwner:(NSError **)error;
 // Explicit action only. Never invoked by constructors or scene observers.
 - (void)registerFreshPlayerWithCompletion:(SAOReply)completion;
@@ -24,6 +26,8 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 // Calls only allowlisted registered operations. Party/formation merge is blocked.
 - (void)mutatePath:(NSString *)path body:(NSDictionary *)body
           expectedScope:(nullable NSString *)scope completion:(SAOReply)completion;
+// Clear a saved request only after the original native consumer acknowledged it.
+- (void)acknowledgePath:(NSString *)path requestKey:(NSString *)key completion:(SAOReply)completion;
 - (void)close;
 @end
 NS_ASSUME_NONNULL_END
