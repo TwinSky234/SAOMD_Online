@@ -1,0 +1,40 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "callback_vtable": "0x11b8ab8",
+  "callback_invoke": "0x427d48",
+  "driver_update_slot": 27,
+  "dummy_method": "0x1d8850",
+  "dummy_method_is_ret": true,
+  "callback_writes_name_even_on_failure": true,
+  "physical_device_test": false,
+  "modeled": [
+    "libcxx_string_assignment",
+    "Cocos_event_construction_and_dispatch"
+  ],
+  "cases": [
+    {
+      "success_argument": true,
+      "name_written": true,
+      "comment_unchanged": true,
+      "api_unchanged": true,
+      "events": [
+        {
+          "ok": true,
+          "code": 200
+        }
+      ]
+    },
+    {
+      "success_argument": false,
+      "name_written": true,
+      "comment_unchanged": true,
+      "api_unchanged": true,
+      "events": [
+        {
+          "ok": false,
+          "code": 4294967295
+        }
+      ]
+    }
+  ]
+}
