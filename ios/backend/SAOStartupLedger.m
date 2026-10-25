@@ -1,0 +1,88 @@
+#import "SAOStartupLedger.h"
+#import <TargetConditionals.h>
+static BOOL match(id s,NSString *pattern){return [s isKindOfClass:NSString.class] && [s rangeOfString:pattern options:NSRegularExpressionSearch].location!=NSNotFound;}
+static BOOL uuid(id s){return match(s,@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$");}
+static BOOL digest(id s){return match(s,@"^[a-f0-9]{64}$");}
+static NSError *invalid(void){return [NSError errorWithDomain:@"org.saomd.startup" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Startup metadata unavailable; existing game data preserved"}];}
+static BOOL tutorialID(id n){return [n isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID() &&
+  [n doubleValue]>=1 && [n doubleValue]<=UINT32_MAX && [n doubleValue]==[n longLongValue];}
+@implementation SAOStartupLedger { NSURL *_file;NSDictionary *_state; }
+- (instancetype)initWithURL:(NSURL *)file error:(NSError **)error {
+  if((self=[super init])){
+    _file=[file copy];if(!file.isFileURL){if(error)*error=invalid();return nil;}
+    if(![NSFileManager.defaultManager fileExistsAtPath:file.path])return self;
+    NSDictionary *attrs=[NSFileManager.defaultManager attributesOfItemAtPath:file.path error:error];
+    if(!attrs || [attrs fileSize]>16384){if(error)*error=invalid();return nil;}
+    NSData *data=[NSData dataWithContentsOfURL:file options:0 error:error];if(!data)return nil;
+    id s=[NSJSONSerialization JSONObjectWithData:data options:0 error:error];
+    if(![s isKindOfClass:NSDictionary.class] || ![s[@"schema"] isEqual:@1] || !uuid(s[@"enrollment"]) ||
+       ![@[@"OBSERVED",@"CREDENTIAL_WRITTEN",@"ACCOUNT_BOUND",@"COMPLETE"] containsObject:s[@"phase"]]){if(error)*error=invalid();return nil;}
+    if(![s[@"phase"] isEqual:@"OBSERVED"] && !digest(s[@"fingerprint"])){if(error)*error=invalid();return nil;}
+    if(([@[@"ACCOUNT_BOUND",@"COMPLETE"] containsObject:s[@"phase"]]) && !uuid(s[@"owner"])){if(error)*error=invalid();return nil;}
+    id ids=s[@"tutorial_ids"];
+    if(![ids isKindOfClass:NSArray.class] || [ids count]>512 || [NSSet setWithArray:ids].count!=[ids count] ||
+       (s[@"resource_manifest"] && !digest(s[@"resource_manifest"]))){if(error)*error=invalid();return nil;}
+    for(id n in ids)if(!tutorialID(n)){if(error)*error=invalid();return nil;}
+    _state=s;
+  }return self;
+}
+- (BOOL)commit:(NSDictionary *)next error:(NSError **)error {
+  NSData *data=[NSJSONSerialization dataWithJSONObject:next options:NSJSONWritingSortedKeys error:error];
+  if(!data || data.length>16384)return NO;
+  NSURL *parent=[_file URLByDeletingLastPathComponent];
+  if(![NSFileManager.defaultManager createDirectoryAtURL:parent withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:error])return NO;
+  NSDataWritingOptions options=NSDataWritingAtomic;
+#if TARGET_OS_IOS
+  options|=NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication;
+#endif
+  if(![data writeToURL:_file options:options error:error])return NO;
+  [NSFileManager.defaultManager setAttributes:@{NSFilePosixPermissions:@0600} ofItemAtPath:_file.path error:nil];
+  [_file setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];_state=[next copy];return YES;
+}
+- (BOOL)observeBeforeStartup:(BOOL)before credentialExists:(BOOL)credential gameDataExists:(BOOL)data formationExists:(BOOL)formation error:(NSError **)error {
+  @synchronized(self){
+    if(!before || credential || data || formation)return NO;
+    if(_state)return YES;
+    return [self commit:@{@"schema":@1,@"enrollment":NSUUID.UUID.UUIDString.lowercaseString,@"phase":@"OBSERVED",@"tutorial_ids":@[]} error:error];
+  }
+}
+- (BOOL)credentialWritten:(NSString *)fingerprint error:(NSError **)error {
+  @synchronized(self){
+    if(!_state || !digest(fingerprint))return NO;
+    if(![_state[@"phase"] isEqual:@"OBSERVED"])return [_state[@"fingerprint"] isEqual:fingerprint];
+    NSMutableDictionary *next=[_state mutableCopy];next[@"phase"]=@"CREDENTIAL_WRITTEN";next[@"fingerprint"]=fingerprint;return [self commit:next error:error];
+  }
+}
+- (BOOL)bindOwner:(NSString *)owner fingerprint:(NSString *)fingerprint created:(BOOL)created error:(NSError **)error {
+  @synchronized(self){
+    if(!_state || !uuid(owner) || ![_state[@"fingerprint"] isEqual:fingerprint])return NO;
+    if([_state[@"phase"] isEqual:@"ACCOUNT_BOUND"])return [_state[@"owner"] isEqual:owner];
+    // A retry after an ambiguous lost creation response cannot promote an
+    // existing account into the tutorial enrollment path.
+    if(!created || ![_state[@"phase"] isEqual:@"CREDENTIAL_WRITTEN"])return NO;
+    NSMutableDictionary *next=[_state mutableCopy];next[@"phase"]=@"ACCOUNT_BOUND";next[@"owner"]=owner;return [self commit:next error:error];
+  }
+}
+- (NSDictionary *)snapshotForOwner:(NSString *)owner {
+  @synchronized(self){if(!uuid(owner) || ![_state[@"owner"] isEqual:owner] ||
+      ![@[@"ACCOUNT_BOUND",@"COMPLETE"] containsObject:_state[@"phase"]])return nil;return [_state copy];}
+}
+- (BOOL)recordOriginalTutorial:(NSNumber *)tutorial owner:(NSString *)owner verifiedMasterIDs:(NSSet *)masterIDs error:(NSError **)error {
+  @synchronized(self){
+    if(![self snapshotForOwner:owner] || !tutorialID(tutorial) || ![masterIDs containsObject:tutorial])return NO;
+    if([_state[@"tutorial_ids"] containsObject:tutorial])return YES;
+    if([_state[@"phase"] isEqual:@"COMPLETE"] || [_state[@"tutorial_ids"] count]>=512)return NO;
+    NSMutableArray *ids=[_state[@"tutorial_ids"] mutableCopy];[ids addObject:tutorial];[ids sortUsingSelector:@selector(compare:)];
+    NSMutableDictionary *next=[_state mutableCopy];next[@"tutorial_ids"]=ids;return [self commit:next error:error];
+  }
+}
+- (BOOL)recordVerifiedResources:(NSString *)manifestDigest owner:(NSString *)owner error:(NSError **)error {
+  @synchronized(self){if(![self snapshotForOwner:owner] || !digest(manifestDigest))return NO;
+    NSMutableDictionary *next=[_state mutableCopy];next[@"resource_manifest"]=manifestDigest;return [self commit:next error:error];}
+}
+- (BOOL)completeOriginalTutorialForOwner:(NSString *)owner error:(NSError **)error {
+  @synchronized(self){if(![self snapshotForOwner:owner])return NO;
+    if([_state[@"phase"] isEqual:@"COMPLETE"])return YES;
+    NSMutableDictionary *next=[_state mutableCopy];next[@"phase"]=@"COMPLETE";return [self commit:next error:error];}
+}
+@end

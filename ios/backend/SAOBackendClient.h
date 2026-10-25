@@ -25,6 +25,10 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 - (void)readPath:(NSString *)path completion:(SAOReply)completion;
 - (void)readMissionListWithCompletion:(SAOReply)completion;
 - (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion;
+// Existing registered owner only; allocates a numeric multiplayer mapping, not
+// a new player/account. Directory reservations never imply Photon connection.
+- (void)ensureMultiplayerIdentityWithCompletion:(SAOReply)completion;
+- (void)requestCoopDirectory:(NSDictionary *)request completion:(SAOReply)completion;
 // Calls only allowlisted registered operations. Party/formation merge is blocked.
 - (void)mutatePath:(NSString *)path body:(NSDictionary *)body
           expectedScope:(nullable NSString *)scope completion:(SAOReply)completion;

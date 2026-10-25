@@ -205,6 +205,26 @@ int main(void) {
     finished=NO;failure=nil;
     [materials acknowledgePath:@"/saomd-missions/action" requestKey:missionKey completion:complete];waitFor(^BOOL{return finished;});
     require(!failure && [claimVault.record isEqual:owner()],@"material acknowledgement preserves account and formation");
+    __block NSUInteger coopRequests=0;
+    SAOSend coopSender=^(NSURLRequest *request,void (^done)(NSInteger,NSData *,NSError *)){
+      ++coopRequests;NSDictionary *b=[NSJSONSerialization JSONObjectWithData:request.HTTPBody options:0 error:nil];
+      require([request.HTTPMethod isEqual:@"POST"],@"co-op transport uses verified POST contract");
+      NSDictionary *value;
+      if([request.URL.path hasSuffix:@"/saomd-multiplayer/identity"]){
+        require(b.count==2 && [b[@"protocol"] isEqual:@1] && [b[@"client_build"] isEqual:@555],@"identity request cannot register or change profile");
+        value=@{@"version":@1,@"build":@555,@"scope":@"registered-multiplayer-identity",@"complete":@YES,@"player_id":owner()[@"player_id"],@"player_code":owner()[@"player_code"],@"native_user_id":@"100000001"};
+      }else{
+        require([request.URL.path hasSuffix:@"/saomd-coop/directory"] && [b[@"action"] isEqual:@"search"],@"co-op search reaches only the isolated directory");
+        value=@{@"version":@1,@"build":@555,@"scope":@"development-quest-party-directory",@"battle_validated":@NO,@"rewards_enabled":@NO,@"parties":@[],@"reservation":@NO};
+      }done(200,[NSJSONSerialization dataWithJSONObject:value options:0 error:nil],nil);
+    };
+    MemoryVault *empty=[MemoryVault new];SAOBackendClient *coop=[[SAOBackendClient alloc]initWithVault:empty sender:coopSender journalDirectory:journalRoot];
+    finished=NO;failure=nil;[coop ensureMultiplayerIdentityWithCompletion:complete];waitFor(^BOOL{return finished;});require(failure && coopRequests==0 && !empty.record,@"unregistered co-op never creates an account");
+    [coop close];coop=[[SAOBackendClient alloc]initWithVault:claimVault sender:coopSender journalDirectory:journalRoot];
+    finished=NO;failure=nil;[coop ensureMultiplayerIdentityWithCompletion:complete];waitFor(^BOOL{return finished;});require(!failure && [result[@"native_user_id"] isEqual:@"100000001"],@"existing account mapping delivered");
+    finished=NO;failure=nil;[coop requestCoopDirectory:@{@"protocol":@1,@"client_build":@555,@"action":@"search",@"session_id":@"11111111-1111-4111-8111-111111111111",@"quest_id":@0} completion:complete];
+    waitFor(^BOOL{return finished;});require(!failure && coopRequests==2 && ![result[@"battle_validated"] boolValue],@"directory reply does not falsely confirm a Photon connection");
+    require([claimVault.record isEqual:owner()],@"co-op transport preserves account and formation");[coop close];
     [materials close];
     [story close]; [claims close]; [reopened close];
     require([journalRoot.path hasPrefix:NSTemporaryDirectory()] && [journalRoot.lastPathComponent hasPrefix:@"saomd-native-tests-"], @"fixture cleanup stays inside its own temporary directory");

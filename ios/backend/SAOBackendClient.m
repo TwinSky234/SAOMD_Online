@@ -1,5 +1,6 @@
 #import "SAOBackendClient.h"
 #import "SAORequestContract.h"
+#import "SAOCoopContract.h"
 #import <Security/Security.h>
 #import <CommonCrypto/CommonDigest.h>
 #import <TargetConditionals.h>
@@ -360,6 +361,31 @@ static BOOL validOwner(NSDictionary *r) {
 }
 - (void)readMissionListWithCompletion:(SAOReply)completion {
   [self readMissionOperation:@"list" page:0 completion:completion];
+}
+- (void)ensureMultiplayerIdentityWithCompletion:(SAOReply)completion {
+  dispatch_async(_queue,^{
+    NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+    if(error || !validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+    [self sendPath:@"/saomd-multiplayer/identity" method:@"POST" body:@{@"protocol":@1,@"client_build":@(ContractBuild)} credential:owner[@"credential"]
+      completion:^(NSDictionary *reply,NSError *requestError){
+        BOOL ok=!requestError && SAOValidMultiplayerIdentity(reply,owner);
+        [self finish:completion reply:ok?reply:nil error:ok?nil:(requestError?:failure(131))];
+      }];
+  });
+}
+- (void)requestCoopDirectory:(NSDictionary *)request completion:(SAOReply)completion {
+  if(!SAOValidCoopRequest(request)){[self finish:completion reply:nil error:failure(132)];return;}
+  NSData *data=[NSJSONSerialization dataWithJSONObject:request options:0 error:nil];
+  if(!data || data.length>1024){[self finish:completion reply:nil error:failure(132)];return;}
+  request=[NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+  dispatch_async(_queue,^{
+    NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+    if(error || !validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+    [self sendPath:@"/saomd-coop/directory" method:@"POST" body:request credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *requestError){
+      BOOL ok=!requestError && SAOValidCoopReply(reply,request);
+      [self finish:completion reply:ok?reply:nil error:ok?nil:(requestError?:failure(133))];
+    }];
+  });
 }
 - (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion {
   if (page < 0 || page > 100000) { [self finish:completion reply:nil error:failure(126)]; return; }
