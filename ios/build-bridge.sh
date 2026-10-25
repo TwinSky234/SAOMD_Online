@@ -71,6 +71,8 @@ xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOTutorialState.m ios/tests/Tut
 artifacts/ios-bridge/tutorial-state-tests | tee artifacts/ios-bridge/tutorial-state-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOStartupLedger.m ios/backend/SAOStartupResources.m ios/tests/StartupResourcesTests.m -framework Foundation -o artifacts/ios-bridge/startup-resource-tests
 artifacts/ios-bridge/startup-resource-tests | tee artifacts/ios-bridge/startup-resource-tests.txt
+xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOStartupLedger.m ios/backend/SAOStartupFileMap.m ios/tests/StartupFileMapTests.m -framework Foundation -o artifacts/ios-bridge/startup-file-tests
+artifacts/ios-bridge/startup-file-tests | tee artifacts/ios-bridge/startup-file-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOCoopContract.m ios/tests/CoopContractTests.m -framework Foundation -o artifacts/ios-bridge/coop-contract-tests
 artifacts/ios-bridge/coop-contract-tests | tee artifacts/ios-bridge/coop-contract-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CoopSessionTests.cpp -o artifacts/ios-bridge/coop-session-tests
@@ -89,7 +91,7 @@ xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++1
   -c ios/native/MissionService.mm -o vendor/ios-gum/mission-service.o
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
   -c ios/native/GiftService.mm -o vendor/ios-gum/gift-service.o
-for source in ClaimService ClaimData NativeJSON ScoutCatalog ScoutService ScoutDrawData ScoutDrawService ScoutNativeCoordinator TutorialService StartupService NameService PhotonRouteService DownloadScreenService; do
+for source in ClaimService ClaimData NativeJSON ScoutCatalog ScoutService ScoutDrawData ScoutDrawService ScoutNativeCoordinator TutorialService StartupService NameService PhotonRouteService DownloadScreenService StartupFileService; do
   xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
     -c "ios/native/$source.mm" -o "vendor/ios-gum/$source.o"
 done
@@ -99,8 +101,8 @@ xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++1
   -c ios/backend/SAOScoutNativeJournal.mm -o vendor/ios-gum/scout-native-journal.o
 xcrun clang -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 \
   -dynamiclib -fobjc-arc -fblocks -O2 -DGUM_STATIC \
-  -Ivendor/ios-gum ios/bridge.m ios/backend/SAOStartupLedger.m ios/backend/SAOTutorialState.m ios/backend/SAOStartupResources.m ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m vendor/ios-gum/native-callback.o vendor/ios-gum/mission-service.o vendor/ios-gum/gift-service.o vendor/ios-gum/ClaimService.o vendor/ios-gum/ClaimData.o vendor/ios-gum/NativeJSON.o vendor/ios-gum/ScoutCatalog.o vendor/ios-gum/ScoutService.o vendor/ios-gum/TutorialService.o vendor/ios-gum/libfrida-gum.a \
-  vendor/ios-gum/ScoutDrawData.o vendor/ios-gum/ScoutDrawService.o vendor/ios-gum/ScoutNativeCoordinator.o vendor/ios-gum/StartupService.o vendor/ios-gum/NameService.o vendor/ios-gum/PhotonRouteService.o vendor/ios-gum/DownloadScreenService.o vendor/ios-gum/scout-journal.o vendor/ios-gum/scout-native-journal.o -framework Foundation -framework Security -lc++ -lresolv -ldl -lm -liconv -lpthread \
+  -Ivendor/ios-gum ios/bridge.m ios/backend/SAOStartupLedger.m ios/backend/SAOTutorialState.m ios/backend/SAOStartupResources.m ios/backend/SAOStartupFileMap.m ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m vendor/ios-gum/native-callback.o vendor/ios-gum/mission-service.o vendor/ios-gum/gift-service.o vendor/ios-gum/ClaimService.o vendor/ios-gum/ClaimData.o vendor/ios-gum/NativeJSON.o vendor/ios-gum/ScoutCatalog.o vendor/ios-gum/ScoutService.o vendor/ios-gum/TutorialService.o vendor/ios-gum/libfrida-gum.a \
+  vendor/ios-gum/ScoutDrawData.o vendor/ios-gum/ScoutDrawService.o vendor/ios-gum/ScoutNativeCoordinator.o vendor/ios-gum/StartupService.o vendor/ios-gum/NameService.o vendor/ios-gum/PhotonRouteService.o vendor/ios-gum/DownloadScreenService.o vendor/ios-gum/StartupFileService.o vendor/ios-gum/scout-journal.o vendor/ios-gum/scout-native-journal.o -framework Foundation -framework Security -lc++ -lresolv -ldl -lm -liconv -lpthread \
   -Wl,-install_name,@executable_path/Frameworks/SaomdBridge.dylib \
   -o artifacts/ios-bridge/SaomdBridge.dylib
 codesign --remove-signature artifacts/ios-bridge/SaomdBridge.dylib
