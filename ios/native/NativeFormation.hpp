@@ -1,0 +1,39 @@
+#pragma once
+#include "ScoutRoster.hpp"
+#include <array>
+#include <algorithm>
+namespace saomd {
+struct NativeFormationRow {std::uint32_t id;std::array<std::uint32_t,3> characters,assists;};
+struct NativeFormationState {std::uint64_t owner;std::uint32_t selected;std::vector<NativeFormationRow> formations;};
+// Read-only build609 layouts: GameApi fetchUserParties callback4277f8 writes
+// its normal party vector at+f8; UserInfo's selected ID is+90. DummyDriver
+// loads it from OfflinePartyId. Original UserParty setters139df8/13a224 use
+// three uint32 character IDs at+10 and three assist IDs at+1c, respectively.
+inline NativeFormationState readNativeFormations(const void *api,const std::vector<ScoutRosterRow> &roster){
+  if(!api||roster.empty())throw std::invalid_argument("Native party context unavailable");
+  auto user=scoutRead<const void *>(api,0x60);if(!user)throw std::invalid_argument("Native user unavailable");
+  NativeFormationState state{scoutRead<std::uint64_t>(api,0x80),scoutRead<std::uint32_t>(user,0x90),{}};
+  if(!state.selected||scoutRead<std::uint64_t>(user,0)!=state.owner)throw std::invalid_argument("Native selected formation unavailable");
+  std::unordered_set<std::uint32_t> owned;
+  for(const auto &row:roster)if(row.owner!=state.owner||!row.id||!owned.insert(row.id).second)throw std::invalid_argument("Native roster owner mismatch");
+  auto begin=scoutRead<std::uintptr_t>(api,0xf8),end=scoutRead<std::uintptr_t>(api,0x100),capacity=scoutRead<std::uintptr_t>(api,0x108);
+  if(!begin||end<=begin||capacity<end||begin%8||end%8||capacity%8||(end-begin)/8>128)throw std::invalid_argument("Native formation vector unavailable");
+  std::unordered_set<std::uint32_t> ids;bool selected=false;
+  for(auto at=begin;at<end;at+=8){
+    auto p=scoutRead<const void *>(reinterpret_cast<void *>(at),0);
+    if(!p||reinterpret_cast<std::uintptr_t>(p)%8||scoutRead<std::uint64_t>(p,8)!=state.owner)throw std::invalid_argument("Native formation owner mismatch");
+    NativeFormationRow row{scoutRead<std::uint32_t>(p,0),{}, {}};
+    if(!row.id||row.id>INT32_MAX||!ids.insert(row.id).second)throw std::invalid_argument("Duplicate native formation");
+    std::unordered_set<std::uint32_t> main,assist;
+    for(std::size_t i=0;i<3;++i){
+      row.characters[i]=scoutRead<std::uint32_t>(p,0x10+i*4);row.assists[i]=scoutRead<std::uint32_t>(p,0x1c+i*4);
+      if(row.characters[i]&&(!owned.count(row.characters[i])||!main.insert(row.characters[i]).second))throw std::invalid_argument("Unowned/duplicate native party member");
+      if(row.assists[i]&&(!owned.count(row.assists[i])||!assist.insert(row.assists[i]).second))throw std::invalid_argument("Unowned/duplicate native party assist");
+    }
+    if(row.id==state.selected){if(!row.characters[0])throw std::invalid_argument("Selected native formation has no leader");selected=true;}
+    state.formations.push_back(row);
+  }
+  if(!selected)throw std::invalid_argument("Selected formation is absent; never substitute formation1");
+  std::sort(state.formations.begin(),state.formations.end(),[](const auto &a,const auto &b){return a.id<b.id;});return state;
+}
+}
