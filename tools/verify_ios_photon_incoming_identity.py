@@ -11,6 +11,11 @@ from verify_ios_character_hydration import Machine,NATIVE_SHA
 
 def check(binary,snapshot):
     m=Machine(binary,snapshot,None)
+    for call,target in [(0x10d9c8,0x1b177c),(0x10d9f8,0x1b178c)]:
+        word=m.rva_read(call,'<I')[0];assert word&0xfc000000==0x94000000
+        delta=word&0x3ffffff
+        if delta&(1<<25):delta-=1<<26
+        assert call+delta*4==target
     def sdk(u,address,size,_):
         off=address-m.base;x0=u.reg_read(UC_ARM64_REG_X0)
         if off==0x772a78:u.reg_write(UC_ARM64_REG_X0,m.allocate(x0));m.modeled.add('SDK_allocation')
@@ -51,6 +56,7 @@ def check(binary,snapshot):
     assert set(m.allocations)==m.frees,dict(allocations=len(m.allocations),frees=len(m.frees))
     return dict(native_sha256=NATIVE_SHA,original_table_copy='0x772f1c',original_table_destroy='0x772e7c',original_sender_getter='0x1b7030',
         original_message_constructor='0x1b177c',original_message_destructor='0x1b178c',
+        constructor_return='0x10d9cc',destructor_return='0x10d9fc',native_message_bytes=24,SDK_table_bytes=72,
         cases=reports,all_owned_buffers_freed=True,modeled=sorted(m.modeled),physical_device_test=False,network_attempted=False,account_or_formation_accessed=False)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()

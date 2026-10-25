@@ -12,7 +12,77 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
-### Original startup filenames and co-op join consumers (latest)
+### Startup completion, incoming messages and existing iPhone formations (latest)
+
+The owner explicitly chose to **keep the current iPhone save as its own separate
+account**, not link an Android account. Its existing formations, selection,
+roster/equipment, inventory, wallet and progress must survive enrollment. This
+is NOT permission to register an empty replacement player, merge the iPhone into
+an Android player, reset its tutorial or select formation1. Existing-save import
+is not implemented yet. The current fresh-only startup ledger correctly refuses
+to promote a save with existing game/formation data into fresh enrollment.
+
+Source `b31bf66` passed both hosted jobs in
+[40200465717](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40200465717).
+New/expanded suites pass17 startup completion checks,63 packet identity checks,
+21 incoming message lifetime checks,13 native formation checks and7 formation
+serialization checks. All prior suites pass. Original ARM64 execution separately
+verifies the native completion callbacks, SDK table copying and message views.
+No phone installation, real account HTTP, enrollment, wallet/formation mutation
+or live Photon connection was performed.
+
+- `StartupCompletionGate` captures the original bound callback before the dialog
+  factory's stack argument expires. It waits for BOTH the original native finish
+  signal and verified recovered UI files, in either order, then calls the
+  original consumer once. Cancellation, stale scene generations and reentrancy
+  suppress late callbacks. It does not create a download event or mark the
+  startup release/tutorial complete based on the13-file subset.
+- `StartupCompletionService` pins the original dialog factory callers, bound
+  callback type/method and StartScene phase18/20. Original metadata callback
+  0x32d36c advances18→19; original asset callback0x32d338 advances20→21. CPU
+  tests execute original dispatcher0x32ff24 and both native consumers, observing
+  only the expected scene byte and overlay flag changes. Original event names
+  distinguish `finishManifestMasterDownloadEventName` from
+  `finishDownloadEventName`. Global offline predicate0x665198 stays untouched.
+  Evidence: `ios-startup-completion-native-regression.json`.
+- Incoming aliases now map only this authenticated client's private wire UID
+  back to its original local UID. A foreign actor cannot obtain the local alias
+  merely by placing the account's wire UID in its packet. Local/private-ID
+  namespace collisions block instead of identifying another player as self.
+  Foreign packets pass without a deep copy; required own-packet aliases use an
+  independent original-SDK Hashtable copy, leaving the SDK's payload unchanged.
+- Original NetworkLogic event method0x10d930 constructs a24-byte borrowed
+  MessageView at0x10d9c8 (return0x10d9cc), using the table and an independently
+  resolved actor UID. Its destructor runs at0x10d9f8 (return0x10d9fc). The table
+  must survive that entire interval, beyond the constructor's return. New
+  `PhotonMessageScopes`/`PhotonMessageService` retain it by view address AND
+  generation, supporting nested messages and rejecting stale address reuse.
+  Registry release refuses while messages still borrow buffers. Original CPU
+  tests confirm64-bit local IDs, unchanged source/unrelated fields, independent
+  copies, borrowed-view destruction and all original buffer cleanup. Evidence:
+  `ios-photon-incoming-native-regression.json`.
+- `readNativeFormations` reads the normal UserParty vector at GameApi+0xf8 and
+  actual selected formation from UserInfo+0x90 (`OfflinePartyId`). It preserves
+  all three main and assist slots, including empty nonselected formations, and
+  validates native ownership/roster references. A missing selected formation
+  fails instead of substituting formation1. The fields are pinned by the
+  original fetchUserParties callback and UserParty setters; no setter is called.
+- `NativeFormationData` exposes a read-only canonical witness/digest including
+  the64-bit local owner, selected ID and all normal party slots. Native Scout
+  witnesses now compare their supplied digest with this live read; delivery
+  checks it before and after the original reward consumer. A saved constant can
+  no longer stand in for the current party selection. This is a formation
+  witness, not a complete account export: equipment and other save fields still
+  need the separate-account import path.
+
+Still required before the requested install: complete existing-iPhone save
+import/binding, original release metadata/bootstrap and feature-dispatch
+activation, native peer profile/room-slot authority, and live quest/return
+synchronization. These services compile but `bridge.m` still installs only the
+two observation hooks. The original native callbacks/SDK fixtures are not an
+end-to-end online test. Probe2 remains unchanged and no new IPA is ready yet.
+
+### Original startup filenames and co-op join consumers
 
 Source `d8dcec3` passed both hosted jobs in
 [40197542999](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40197542999).

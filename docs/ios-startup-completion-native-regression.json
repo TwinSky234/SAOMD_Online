@@ -2,6 +2,10 @@
   "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
   "bound_callback_vtable": "0x1174470",
   "bound_invoke": "0x32ff24",
+  "native_event_names": {
+    "metadata": "DownloadEvent::finishManifestMasterDownloadEventName",
+    "assets": "DownloadEvent::finishDownloadEventName"
+  },
   "cases": [
     {
       "method": "0x32d36c",

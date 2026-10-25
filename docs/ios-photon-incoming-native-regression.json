@@ -5,6 +5,10 @@
   "original_sender_getter": "0x1b7030",
   "original_message_constructor": "0x1b177c",
   "original_message_destructor": "0x1b178c",
+  "constructor_return": "0x10d9cc",
+  "destructor_return": "0x10d9fc",
+  "native_message_bytes": 24,
+  "SDK_table_bytes": 72,
   "cases": [
     {
       "wire": 123456789,
