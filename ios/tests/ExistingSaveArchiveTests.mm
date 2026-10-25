@@ -61,6 +61,9 @@ int main(){@autoreleasepool{
  require(![archive preserveEnrollment:eid domain:@"org.saomd.revival.hookprobe" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return changedCharacter;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
  require([[NSData dataWithContentsOfURL:file]isEqual:original]);
  NSDictionary *originalTutorial=tutorial;
+ NSMutableDictionary *invalidTutorial=[tutorial mutableCopy];invalidTutorial[@"records"]=@[@{@"tutorial_type":@3,@"tutorial_version":@1,@"step":@4,@"clear_state":@1}];
+ tutorial=invalidTutorial;require(!save(other));tutorial=originalTutorial;
+
  tutorial=SAONativeTutorialWitness(UINT64_MAX,{{3,1,4,true},{7,2,8,true}});require(!save(eid));
  require([[NSData dataWithContentsOfURL:file]isEqual:original]);tutorial=originalTutorial;
  tutorial=SAONativeTutorialWitness(77,{});require(!save(other));tutorial=originalTutorial;

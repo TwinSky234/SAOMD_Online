@@ -101,7 +101,7 @@ static BOOL validTutorial(NSDictionary *t,NSDictionary *formation){
   if(![body isKindOfClass:NSDictionary.class]||[body count]!=13||![body[@"schema"]isEqual:@4]||
      ![body[@"enrollment"]isEqual:enrollment]||![body[@"scope"]isEqual:@"local-build609-save-preservation"]||
      ![body[@"complete_account_export"]isEqual:@NO]||![body[@"domain"]isKindOfClass:NSString.class]||
-     ![body[@"preferences"]isKindOfClass:NSDictionary.class]||![body[@"legacy_xml"]isKindOfClass:NSData.class]||!validTutorial(body[@"tutorial"],body[@"formation"])||!validFormation(body[@"formation"])||!validEquipment(body[@"equipment"],body[@"formation"])||!validUserInfo(body[@"user_info"],body[@"formation"])||!SAOExistingOwnedSaveValid(body[@"characters"],body[@"inventory"],body[@"formation"],body[@"equipment"])){
+     ![body[@"preferences"]isKindOfClass:NSDictionary.class]||![body[@"legacy_xml"]isKindOfClass:NSData.class]||!validFormation(body[@"formation"])||!validTutorial(body[@"tutorial"],body[@"formation"])||!validEquipment(body[@"equipment"],body[@"formation"])||!validUserInfo(body[@"user_info"],body[@"formation"])||!SAOExistingOwnedSaveValid(body[@"characters"],body[@"inventory"],body[@"formation"],body[@"equipment"])){
     if(error)*error=failure();return nil;
   }
   return body;

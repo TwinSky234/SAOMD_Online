@@ -12,6 +12,33 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Original tutorial progress preservation
+
+Source `e884d67` passed both hosted jobs in
+[40207488528](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40207488528):
+15 native tutorial-tree checks,44 archive checks and17 owned-data serialization
+checks, alongside the prior suites and ARM64 device-library compilation.
+
+- Original TutorialManager getter554060 reads image+139d758. A CPU fixture
+  executes that getter against an existing synthetic manager and confirms no
+  allocation/init. The new runtime reader observes that pointer directly.
+- Original decoder5565d0 stores type/version/step/clear_state in16-byte records
+  behind its manager+28 tree. The reader preserves incomplete records and empty
+  trees; absent manager is unavailable, never automatically complete.
+- Tree count/order/parent/key/record/boolean checks reject inconsistent caches.
+  Record type/version/step retain the full original uint32 range. No tutorial
+  decoder, clearer, setter or fresh-player ledger is invoked by preservation.
+- Local archive body schema4 adds an owner-bound, hashed tutorial-cache witness;
+  it remains `complete_progress_export:false`. Source changes block replacing
+  the enrollment's existing archive. No real phone archive was created, no
+  account enrolled, no live native state written, and no IPA requested.
+- Quest parser59a82c is now distinguished from tutorial storage: world `areas`
+  decode into20-byte records, `chapters` into8-byte records, `quest_levels` into
+ 96-byte UserQuestLevel records. Clear-count is at+c; play-count at+8; key at0;
+  level at4; playable at5; clear-rank at+19. Three independently named fields
+  `clear_bonus_mission1/2/3` populate its nested tree. This is source analysis,
+  not yet a verified runnable quest snapshot or permission to grant rewards.
+
 ### Character, skill, material and wallet archive integration (latest)
 
 Source `8ca7107` passed both hosted jobs in
