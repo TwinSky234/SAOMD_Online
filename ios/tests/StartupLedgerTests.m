@@ -1,4 +1,5 @@
 #import "../backend/SAOStartupLedger.h"
+#import "../backend/SAOStartupCallbacks.h"
 #include <stdio.h>
 #include <stdlib.h>
 static unsigned checks;static void require(BOOL n){if(!n)abort();++checks;}
@@ -15,6 +16,12 @@ int main(){@autoreleasepool{
   require([ledger credentialWritten:hash error:&error]);
   require(![ledger bindOwner:owner fingerprint:hash created:NO error:&error]);
   require([ledger bindOwner:owner fingerprint:hash created:YES error:&error]);
+  NSDictionary *registration=@{@"player_id":owner,@"player_code":@"SAO-AAAAAAAAAAAAAAAAAAAA",@"created":@YES};
+  require([ledger recordOriginalRegistration:registration owner:owner error:&error]);
+  ledger=[[SAOStartupLedger alloc]initWithURL:file error:&error];require(ledger&&!error);
+  require([[ledger snapshotForOwner:owner][@"original_registration"][@"player_code"] isEqual:@"SAO-AAAAAAAAAAAAAAAAAAAA"]);
+  require([ledger recordOriginalRegistration:@{@"player_id":owner,@"player_code":@"SAO-AAAAAAAAAAAAAAAAAAAA",@"created":@NO} owner:owner error:&error]);
+  require(![ledger recordOriginalRegistration:@{@"player_id":owner,@"player_code":@"SAO-BBBBBBBBBBBBBBBBBBBB",@"created":@YES} owner:owner error:&error]);
   NSDictionary *versions=@{@3:@1,@7:@2};
   NSDictionary *started=@{@"tutorial_type":@3,@"tutorial_version":@1,@"step":@0,@"clear_state":@0};
   require([ledger recordOriginalProgress:started owner:owner verifiedVersions:versions error:&error]);

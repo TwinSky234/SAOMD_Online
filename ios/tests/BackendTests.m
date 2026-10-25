@@ -79,6 +79,22 @@ int main(void) {
     [broken registerFreshPlayerWithCompletion:complete]; waitFor(^BOOL{ return finished; });
     require(failure && sent == before && !corrupt.record, @"vault failure never replaces identity");
 
+    MemoryVault *fresh=[MemoryVault new];__block NSUInteger registrations=0;
+    SAOSend registerSender=^(NSURLRequest *request,void(^done)(NSInteger,NSData *,NSError *)){
+      ++registrations;require([request.URL.path hasSuffix:@"/saomd-bootstrap/register"]&&[request.HTTPMethod isEqual:@"POST"],@"fresh registration uses exact route");
+      require(![request valueForHTTPHeaderField:@"Authorization"],@"registration does not forward another account credential");
+      NSDictionary *body=[NSJSONSerialization JSONObjectWithData:request.HTTPBody options:0 error:nil];
+      require(body.count==3&&[fresh.record[@"credential"] isEqual:body[@"credential"]],@"credential is persisted before the registration request");
+      done(201,[NSJSONSerialization dataWithJSONObject:@{@"protocol":@1,@"client_build":@555,@"created":@YES,@"player_id":owner()[@"player_id"],@"player_code":owner()[@"player_code"]} options:0 error:nil],nil);
+    };
+    SAOBackendClient *enroll=[[SAOBackendClient alloc]initWithVault:fresh sender:registerSender];
+    finished=NO;[enroll registerFreshPlayerWithCompletion:complete];waitFor(^BOOL{return finished;});
+    require(!failure&&[result[@"created"] isEqual:@YES]&&registrations==1,@"HTTP201 retains original new-player evidence");
+    NSDictionary *boundFresh=[fresh.record copy];finished=NO;
+    [enroll registerFreshPlayerWithCompletion:complete];waitFor(^BOOL{return finished;});
+    require(!failure&&[result[@"created"] isEqual:@NO]&&registrations==1&&[fresh.record isEqual:boundFresh],@"existing account cannot re-enter enrollment or register again");
+    [enroll close];
+
     NSURL *journalRoot = [[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES] URLByAppendingPathComponent:[@"saomd-native-tests-" stringByAppendingString:NSUUID.UUID.UUIDString] isDirectory:YES];
     MemoryVault *claimVault = [MemoryVault new]; claimVault.record=owner();
     __block NSUInteger credits=0, claimRequests=0; __block NSInteger balance=14;

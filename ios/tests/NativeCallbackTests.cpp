@@ -1,4 +1,5 @@
 #include "../native/NativeCallback.hpp"
+#include "../native/StartupDelivery.hpp"
 #include <array>
 #include <functional>
 #include <memory>
@@ -64,5 +65,12 @@ int main() {
   try { saomd::NativeCallback bad(&empty, reinterpret_cast<void *>(1)); }
   catch (const std::invalid_argument &) { rejected = true; }
   require(rejected);
+  std::unique_ptr<saomd::RegistrationDelivery> registration;unsigned registered=0;
+  {
+    std::function<void(bool,std::string,int)> callback=[&](bool ok,std::string message,int code){require(ok&&message.empty()&&code==200);++registered;};
+    registration=std::make_unique<saomd::RegistrationDelivery>(&callback,vtable(callback));
+  }
+  registration->complete(true);require(registered==1);rejected=false;
+  try{registration->complete(true);}catch(const std::runtime_error&){rejected=true;}require(rejected&&registered==1);
   std::printf("PASS: %u native callback lifetime/ABI assertions.\n", assertions);
 }

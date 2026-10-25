@@ -171,7 +171,8 @@ static BOOL validOwner(NSDictionary *r) {
   }
   _sender(request, ^(NSInteger status, NSData *data, NSError *error) {
     dispatch_async(self->_queue, ^{
-      if (error || status != 200 || data.length < 2 || data.length > 524288) { completion(nil, failure(108)); return; }
+      BOOL createdRegistration=status==201&&[path isEqual:@"/saomd-bootstrap/register"]&&[method isEqual:@"POST"];
+      if (error || (status != 200&&!createdRegistration) || data.length < 2 || data.length > 524288) { completion(nil, failure(108)); return; }
       id reply = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
       // The original item-inventory endpoint returns a bare paginated array.
       // Accept it only for this internally generated fixed route, never as a
@@ -189,7 +190,7 @@ static BOOL validOwner(NSDictionary *r) {
     NSError *error = nil; NSDictionary *saved = [self->_vault load:&error];
     if (error) { [self finish:completion reply:nil error:error]; return; }
     if (validOwner(saved)) {
-      NSDictionary *receipt = [self existingPublicOwner:&error];
+      NSMutableDictionary *receipt = [[self existingPublicOwner:&error] mutableCopy];receipt[@"created"]=@NO;
       [self finish:completion reply:receipt error:error]; return;
     }
     if (saved && (!validCredential(saved[@"credential"]) || saved[@"player_id"] || saved[@"player_code"])) {
@@ -208,12 +209,13 @@ static BOOL validOwner(NSDictionary *r) {
     [self sendPath:@"/saomd-bootstrap/register" method:@"POST" body:@{@"credential":credential, @"protocol":@1, @"client_build":@(ContractBuild)} credential:nil completion:^(NSDictionary *reply, NSError *requestError) {
       self->_registering = NO;
       NSMutableDictionary *bound = [reply mutableCopy]; bound[@"credential"] = credential;
-      if (requestError || !validOwner(bound) || [reply[@"protocol"] integerValue] != 1 || [reply[@"client_build"] integerValue] != ContractBuild) {
+      if (requestError || !validOwner(bound) || [reply[@"protocol"] integerValue] != 1 || [reply[@"client_build"] integerValue] != ContractBuild ||
+          ![reply[@"created"] isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)reply[@"created"])!=CFBooleanGetTypeID()) {
         [self finish:completion reply:nil error:requestError ?: failure(113)]; return;
       }
       NSError *saveError = nil;
       if (![self->_vault store:bound error:&saveError]) { [self finish:completion reply:nil error:saveError]; return; }
-      NSDictionary *receipt = [self existingPublicOwner:&saveError];
+      NSMutableDictionary *receipt = [[self existingPublicOwner:&saveError] mutableCopy];receipt[@"created"]=reply[@"created"];
       [self finish:completion reply:receipt error:saveError];
     }];
   });

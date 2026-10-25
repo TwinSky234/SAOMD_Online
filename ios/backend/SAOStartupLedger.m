@@ -1,4 +1,5 @@
 #import "SAOStartupLedger.h"
+#import "SAOStartupCallbacks.h"
 #import <TargetConditionals.h>
 static BOOL match(id s,NSString *pattern){return [s isKindOfClass:NSString.class] && [s rangeOfString:pattern options:NSRegularExpressionSearch].location!=NSNotFound;}
 static BOOL uuid(id s){return match(s,@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$");}
@@ -33,6 +34,9 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
     if(![progress isKindOfClass:NSArray.class]||[progress count]>128){if(error)*error=invalid();return nil;}
     for(id p in progress){if(!progressRecord(p)||[types containsObject:p[@"tutorial_type"]]||
       ([p[@"clear_state"] intValue]&&![ids containsObject:p[@"tutorial_type"]])){if(error)*error=invalid();return nil;}[types addObject:p[@"tutorial_type"]];}
+    id registration=s[@"original_registration"];
+    if(registration&&(![registration isKindOfClass:NSDictionary.class]||[registration count]!=2||
+       ![registration[@"player_id"] isEqual:s[@"owner"]]||!match(registration[@"player_code"],@"^SAO-[A-F0-9]{20}$"))){if(error)*error=invalid();return nil;}
     NSMutableDictionary *normalized=[s mutableCopy];normalized[@"tutorial_progress"]=progress;_state=normalized;
   }return self;
 }
@@ -113,6 +117,20 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
 - (BOOL)recordVerifiedResources:(NSString *)manifestDigest owner:(NSString *)owner error:(NSError **)error {
   @synchronized(self){if(![self snapshotForOwner:owner] || !digest(manifestDigest))return NO;
     NSMutableDictionary *next=[_state mutableCopy];next[@"resource_manifest"]=manifestDigest;return [self commit:next error:error];}
+}
+- (BOOL)recordOriginalRegistration:(NSDictionary *)receipt owner:(NSString *)owner error:(NSError **)error {
+  @synchronized(self){
+    // An ACCOUNT_BOUND ledger can only be produced from this enrollment's
+    // saved fingerprint and an actual created=true registration response.
+    // A later transport retry may correctly return created=false.
+    if(![self snapshotForOwner:owner]||![receipt isKindOfClass:NSDictionary.class]||
+      ![receipt[@"player_id"] isEqual:owner]||!match(receipt[@"player_code"],@"^SAO-[A-F0-9]{20}$")||
+      ![receipt[@"created"] isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)receipt[@"created"])!=CFBooleanGetTypeID())return NO;
+    NSDictionary *identity=@{@"player_id":owner,@"player_code":receipt[@"player_code"]};
+    if(_state[@"original_registration"])return [_state[@"original_registration"] isEqual:identity];
+    if(![_state[@"phase"] isEqual:@"ACCOUNT_BOUND"])return NO;
+    NSMutableDictionary *next=[_state mutableCopy];next[@"original_registration"]=identity;return [self commit:next error:error];
+  }
 }
 - (BOOL)completeOriginalTutorialForOwner:(NSString *)owner error:(NSError **)error {
   @synchronized(self){if(![self snapshotForOwner:owner])return NO;

@@ -1,4 +1,5 @@
 #import "../backend/SAOStartupLedger.h"
+#import "../backend/SAOStartupCallbacks.h"
 #include "NativeCallback.hpp"
 #include "NativeJSON.hpp"
 #include <functional>
