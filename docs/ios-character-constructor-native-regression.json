@@ -1,0 +1,35 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "constructor": "0x2b0a4",
+  "allocation_bytes": 2096,
+  "original_constructor_executed": true,
+  "original_protected_setters_executed": true,
+  "original_stat_initialization_executed": true,
+  "protected_roundtrip": {
+    "master_id": 35001,
+    "level": 80
+  },
+  "initial_stats": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "object_bounds_preserved": true,
+  "modeled": [
+    "RNG_singleton",
+    "allocation",
+    "bounded_RNG",
+    "free"
+  ],
+  "allocations": 49,
+  "frees": 3,
+  "full_master_hydration_executed": false,
+  "physical_device_test": false
+}
