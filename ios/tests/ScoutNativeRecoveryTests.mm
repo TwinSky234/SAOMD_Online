@@ -35,6 +35,9 @@ int main(){@autoreleasepool{
       @"selection":@{@"owner":owner,@"client_id":@555001,@"catalog_digest":digest,@"cost":@25,@"count":@1,@"pool":@[@{@"characterId":@35001,@"rarity":@5}]},
       @"before":before,@"native_before":oldNative,@"receipt":receipt};
     NSDictionary *nativeBefore=observed(NO,duplicate,digest),*nativeComplete=observed(YES,duplicate,digest);NSError *error=nil;
+    NSMutableDictionary *unscoped=[transaction mutableCopy];unscoped[@"credential"]=@"not-allowed-in-native-intent";
+    require(![journal prepareTransaction:unscoped profile:after nativeMapping:nativeAfter observed:nativeBefore error:&error]&&error);
+    error=nil;
     NSDictionary *saved=[journal prepareTransaction:transaction profile:after nativeMapping:nativeAfter observed:nativeBefore error:&error];
     require(saved&&!error&&[saved[@"phase"] isEqual:@"INTENT"]&&[saved[@"expected"] isEqual:nativeComplete]);
     NSURL *file=[root URLByAppendingPathComponent:@"scout-native-application-v1.json"];

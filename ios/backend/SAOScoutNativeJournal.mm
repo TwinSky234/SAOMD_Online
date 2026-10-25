@@ -8,6 +8,13 @@ bool pattern(id s,NSString *p){return [s isKindOfClass:NSString.class]&&[s range
 long long number(id n,long long low,long long high){need([n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&
   [n doubleValue]>=low&&[n doubleValue]<=high&&[n doubleValue]==[n longLongValue]);return [n longLongValue];}
 void keys(id d,NSArray *allowed){need([d isKindOfClass:NSDictionary.class]&&[d count]==allowed.count);for(id k in d)need([allowed containsObject:k]);}
+void allowed(id d,NSArray *fields){need([d isKindOfClass:NSDictionary.class]);for(id k in d)need([fields containsObject:k]);}
+void profileFields(NSDictionary *profile){
+  allowed(profile,@[@"version",@"build",@"scope",@"complete",@"player",@"formation_revision",@"inventory",@"party",@"favorite_character_id",@"id_namespace"]);
+  allowed(profile[@"player"],@[@"id",@"player_code",@"display_name",@"rank",@"rank_exp",@"diamonds"]);
+  for(id row in profile[@"inventory"])allowed(row,@[@"character_id",@"backend_owned_id",@"level",@"copies",@"rarity",@"name",@"sprite_image"]);
+  for(id row in profile[@"party"])keys(row,@[@"slot",@"character_id",@"backend_owned_id"]);
+}
 NSArray *sorted(NSArray *rows,NSString *key){return [rows sortedArrayUsingDescriptors:@[[NSSortDescriptor sortDescriptorWithKey:key ascending:YES]]];}
 NSDictionary *witness(NSDictionary *s){
   keys(s,@[@"native_owner",@"formation_digest",@"wallet",@"roster",@"items"]);
@@ -31,6 +38,7 @@ NSArray *roster(NSDictionary *profile,NSArray *mapping){
   return sorted(out,@"native_user_id");
 }
 NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *mapping,NSDictionary *before){
+  keys(transaction,@[@"schema",@"owner",@"request_key",@"phase",@"selection",@"before",@"native_before",@"formation_digest",@"receipt"]);
   need([transaction isKindOfClass:NSDictionary.class]&&[transaction[@"phase"] isEqual:@"RECEIPT"]&&
     [transaction[@"selection"] isKindOfClass:NSDictionary.class]&&
     pattern(transaction[@"request_key"],@"^scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&
@@ -39,6 +47,13 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
   // Validate receipt, backend owner, costs, sequential copies, stable old IDs,
   // levels and unchanged backend party BEFORE computing any native intent.
   NSDictionary *body=SAOScoutDrawData(transaction[@"receipt"],transaction[@"selection"],transaction[@"before"],after,transaction[@"native_before"],mapping);
+  number(transaction[@"schema"],1,1);profileFields(transaction[@"before"]);profileFields(after);
+  keys(transaction[@"selection"],@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"]);
+  for(id row in transaction[@"selection"][@"pool"])keys(row,@[@"characterId",@"rarity"]);
+  for(id row in transaction[@"native_before"])keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
+  for(id row in mapping)keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
+  allowed(transaction[@"receipt"],@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results"]);
+  for(id row in transaction[@"receipt"][@"results"])allowed(row,@[@"character_id",@"name",@"rarity",@"attribute",@"copies",@"is_new",@"replace_item_id",@"replace_item_amount"]);
   need([before[@"roster"] isEqual:roster(transaction[@"before"],transaction[@"native_before"])]);
   NSMutableDictionary *amounts=[NSMutableDictionary dictionary];
   for(NSDictionary *row in before[@"items"])amounts[row[@"master_item_id"]]=row[@"amount"];
