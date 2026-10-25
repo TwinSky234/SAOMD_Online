@@ -51,7 +51,9 @@ int main() {
   saomd::NativeValueMap banner;banner.emplace("info",V::map(std::move(info)));banner.emplace("item",V::vector({}));banner.emplace("price_list",V::vector({V::map(std::move(price))}));
   saomd::NativeValueMap scout;scout.emplace("lottery_list",V::vector({V::map(std::move(banner))}));scout.emplace("function_lock",V::vector({}));
   m.emplace("scout_list",V::map(std::move(scout)));
-  saomd::NativeValueMap tutorial;tutorial.emplace("tutorial",V::vector({V::signedInteger(3),V::signedInteger(7)}));
+  saomd::NativeValueMap tutorial;tutorial.emplace("tutorial",V::vector({
+    V::map({{"tutorial_type",V::signedInteger(3)},{"tutorial_version",V::signedInteger(1)},{"step",V::signedInteger(4)},{"clear_state",V::signedInteger(1)}}),
+    V::map({{"tutorial_type",V::signedInteger(7)},{"tutorial_version",V::signedInteger(2)},{"step",V::signedInteger(8)},{"clear_state",V::signedInteger(1)}})}));
   tutorial.emplace("released_function",V::vector({}));tutorial.emplace("follow_count",V::signedInteger(0));tutorial.emplace("is_evaluation_enabled",V::boolean(false));
   m.emplace("tutorial_state",V::map(std::move(tutorial)));
   saomd::NativeValueMap drawItem;

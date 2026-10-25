@@ -1,5 +1,6 @@
 #import "../backend/SAOStartupLedger.h"
 #import "../backend/SAOStartupCallbacks.h"
+#import "../backend/SAOTutorialState.h"
 #include "NativeCallback.hpp"
 #include "NativeJSON.hpp"
 #include <functional>
@@ -52,8 +53,9 @@ extern "C" bool sao_deliver_original_tutorial_snapshot(SAOStartupLedger *ledger,
   if(!ledger||!container||!image||!NSThread.isMainThread)return false;
   try{
     NSDictionary *snapshot=[ledger snapshotForOwner:owner];if(!snapshot)return false;
+    NSArray *records=SAOOriginalTutorialRows(snapshot);if(!records)return false;
     saomd::NativeCallback callback(container,reinterpret_cast<void *>(image+0x11b8788));
-    auto data=saomd::nativeJSONMap(@{@"tutorial":snapshot[@"tutorial_ids"],@"released_function":@[],@"follow_count":@0,@"is_evaluation_enabled":@NO});
+    auto data=saomd::nativeJSONMap(@{@"tutorial":records,@"released_function":@[],@"follow_count":@0,@"is_evaluation_enabled":@NO});
     TutorialHTTPClosure closure;bool called=false;
     closure.completion=[&](const TutorialAllData &state,bool ok,const std::string &message){
       if(called)throw std::runtime_error("Duplicate tutorial snapshot callback");called=true;
