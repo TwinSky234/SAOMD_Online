@@ -1,0 +1,41 @@
+#include "../native/ScoutCatalog.hpp"
+#include "../native/ScoutListDelivery.hpp"
+#include <cstdio>
+#include <cstdlib>
+static unsigned checks;
+static void require(bool value){if(!value)std::abort();++checks;}
+template<class F>const void *table(const F &f){void *p=nullptr;std::memcpy(&p,reinterpret_cast<const unsigned char *>(&f)+24,8);return *static_cast<void **>(p);}
+int main(){@autoreleasepool{
+  NSString *digest=[@"a" stringByPaddingToLength:64 withString:@"a" startingAtIndex:0];
+  NSDictionary *banner=@{@"clientId":@555001,@"catalogDigest":digest,@"backendBannerId":@"personal-client555",@"displayOrder":@0,@"isDefault":@YES,
+    @"mode":@"normal",@"drawsEnabled":@NO,@"name":@"Default Scout",@"description":@"Registered character Scout",
+    @"art":@{@"kind":@"bundled-default",@"key":@"dream_stage_default.jpg"},@"poolCount":@1,@"totalWeight":@100,
+    @"pool":@[@{@"characterId":@35001,@"weight":@100,@"rarity":@5}],@"prices":@[@{@"count":@1,@"cost":@25},@{@"count":@11,@"cost":@250}]};
+  NSDictionary *catalog=@{@"scope":@"registered-live-scout-catalog",@"version":@1,@"build":@555,@"defaultBannerId":@"personal-client555",@"defaultClientId":@555001,
+    @"refresh":@"on-every-scout-open",@"catalogDigest":digest,@"drawsEnabled":@NO,@"pilotMaxCount":@0,@"banners":@[banner]};
+  NSDictionary *images=@{@"dream_stage_default.jpg":@"/private/verified/banners/default.jpg"};
+  NSDictionary *native=SAOScoutCatalogData(catalog,images);
+  require([native[@"lottery_list"] count]==1);require([native[@"lottery_list"][0][@"info"][@"type"] isEqual:@2]);
+  require([native[@"lottery_list"][0][@"price_list"][1][@"price"] isEqual:@250]);
+  require([native[@"function_lock"] count]==0);
+  for(NSDictionary *change in @[@{@"build":@609},@{@"catalogDigest":@"bad"},@{@"pilotMaxCount":@11},@{@"banners":@[]}]){
+    NSMutableDictionary *bad=[catalog mutableCopy];[bad addEntriesFromDictionary:change];bool stopped=false;
+    try{SAOScoutCatalogData(bad,images);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  }
+  for(NSDictionary *change in @[@{@"totalWeight":@101},@{@"pool":@[@{@"characterId":@35001,@"weight":@YES,@"rarity":@5}]},@{@"prices":@[]},@{@"displayOrder":@1}]){
+    NSMutableDictionary *bad=[banner mutableCopy];[bad addEntriesFromDictionary:change];NSMutableDictionary *root=[catalog mutableCopy];root[@"banners"]=@[bad];bool stopped=false;
+    try{SAOScoutCatalogData(root,images);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  }
+  bool stopped=false;try{SAOScoutCatalogData(catalog,@{@"dream_stage_default.jpg":@"https://untrusted.invalid/banner.png"});}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  unsigned calls=0;
+  std::function<void(const saomd::LotteryPointers &,bool,const saomd::ScoutLocks &)> callback=[&](const auto &rows,bool ok,const auto &locks){
+    require(ok && rows.size()==1 && locks.empty());delete static_cast<int *>(rows[0]);++calls;
+  };
+  saomd::ScoutListDelivery delivery(&callback,table(callback));saomd::NativeValueMap map;
+  auto parser=[](void *p,void *http,const saomd::NativeValueMap *,const std::int32_t *response){
+    require(!http && *response==200);static_cast<saomd::ScoutHTTPClosure *>(p)->completion({new int(555001)},true,{});
+  };
+  require(delivery.deliver(map,parser));delivery.fail();require(calls==1);
+  stopped=false;try{delivery.deliver(map,parser);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  std::printf("PASS: %u Scout catalogue, local-image and callback ownership assertions; no draw.\n",checks);
+}return 0;}

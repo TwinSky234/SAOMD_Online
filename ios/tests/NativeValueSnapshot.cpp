@@ -41,6 +41,15 @@ int main() {
   m.emplace("normal_claim",V::map(std::move(normal)));
   current.emplace("received_gift_count",V::signedInteger(1));current.emplace("cannot_receive_gifts",V::vector({}));
   m.emplace("gift_claim",V::map(std::move(current)));
+  saomd::NativeValueMap info;info.emplace("id",V::signedInteger(555001));info.emplace("type",V::signedInteger(2));
+  info.emplace("name",V::string("Scout"));info.emplace("description",V::string("Registered Scout"));info.emplace("button_image_path",V::string(""));
+  info.emplace("opened_at",V::signedInteger(0));info.emplace("closed_at",V::signedInteger(2147483647));info.emplace("step",V::signedInteger(0));
+  info.emplace("step_type",V::vector({}));info.emplace("label_image",V::vector({}));info.emplace("preview_image_path",V::string("/private/verified/banner.png"));
+  saomd::NativeValueMap price;price.emplace("consume_type",V::signedInteger(1));price.emplace("consume_master_item_id",V::signedInteger(0));
+  price.emplace("remain_limit_count",V::signedInteger(0));price.emplace("count_type",V::signedInteger(1));price.emplace("price",V::signedInteger(25));price.emplace("bonus_item_id",V::signedInteger(0));
+  saomd::NativeValueMap banner;banner.emplace("info",V::map(std::move(info)));banner.emplace("item",V::vector({}));banner.emplace("price_list",V::vector({V::map(std::move(price))}));
+  saomd::NativeValueMap scout;scout.emplace("lottery_list",V::vector({V::map(std::move(banner))}));scout.emplace("function_lock",V::vector({}));
+  m.emplace("scout_list",V::map(std::move(scout)));
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));

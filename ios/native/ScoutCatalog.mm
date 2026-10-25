@@ -1,0 +1,52 @@
+#include "ScoutCatalog.hpp"
+#include <stdexcept>
+static void require(bool value){if(!value)throw std::invalid_argument("Invalid registered Scout catalogue");}
+static long long integer(id n,long long low,long long high){
+  require([n isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID() &&
+    [n doubleValue]>=low && [n doubleValue]<=high && [n doubleValue]==[n longLongValue]);return [n longLongValue];
+}
+static bool digest(id value){return [value isKindOfClass:NSString.class] && [value rangeOfString:@"^[a-f0-9]{64}$" options:NSRegularExpressionSearch].location!=NSNotFound;}
+NSDictionary *SAOScoutCatalogData(NSDictionary *c,NSDictionary *images){
+  require([c isKindOfClass:NSDictionary.class] && [images isKindOfClass:NSDictionary.class]);
+  require([c[@"scope"] isEqual:@"registered-live-scout-catalog"] && [c[@"defaultBannerId"] isEqual:@"personal-client555"] &&
+    [c[@"refresh"] isEqual:@"on-every-scout-open"] && digest(c[@"catalogDigest"]));
+  integer(c[@"version"],1,1);integer(c[@"build"],555,555);integer(c[@"defaultClientId"],555001,555001);
+  id enabled=c[@"drawsEnabled"];
+  require([enabled isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)enabled)==CFBooleanGetTypeID());
+  auto maximum=integer(c[@"pilotMaxCount"],0,11);require([enabled boolValue]?(maximum==1||maximum==11):maximum==0);
+  id banners=c[@"banners"];require([banners isKindOfClass:NSArray.class] && [banners count]>0 && [banners count]<=128);
+  NSMutableSet *ids=[NSMutableSet set],*digests=[NSMutableSet set];NSMutableArray *list=[NSMutableArray array];
+  NSUInteger order=0;
+  for(id b in banners){
+    require([b isKindOfClass:NSDictionary.class]);NSNumber *client=b[@"clientId"];integer(client,1,INT32_MAX);
+    require(![ids containsObject:client]);[ids addObject:client];
+    require(digest(b[@"catalogDigest"]) && ![digests containsObject:b[@"catalogDigest"]]);[digests addObject:b[@"catalogDigest"]];
+    require([b[@"backendBannerId"] isEqual:@"personal-client555"] && [b[@"mode"] isEqual:@"normal"] &&
+      [b[@"drawsEnabled"] isEqual:enabled] && [b[@"isDefault"] isEqual:@(order==0)]);
+    integer(b[@"displayOrder"],order,order);if(!order)integer(client,555001,555001);else require(![client isEqual:@555001]);
+    for(NSString *field in @[@"name",@"description"])require([b[field] isKindOfClass:NSString.class] && [b[field] length] <= ([field isEqual:@"name"]?96:255));
+    require([b[@"name"] length]>0);
+    id art=b[@"art"];require([art isKindOfClass:NSDictionary.class]);id key=art[@"key"];
+    bool bundled=[art[@"kind"] isEqual:@"bundled-default"] && [key isEqual:@"dream_stage_default.jpg"];
+    bool scheduled=[art[@"kind"] isEqual:@"scheduled-original"] && [key isKindOfClass:NSString.class] &&
+      [key rangeOfString:@"^[A-Za-z0-9_.-]+\\.png$" options:NSRegularExpressionSearch].location!=NSNotFound;
+    require(bundled||scheduled);NSString *image=images[key];
+    require([image isKindOfClass:NSString.class] && image.isAbsolutePath && image.length<=4096 &&
+      [image isEqual:image.stringByStandardizingPath] && [image rangeOfString:@"://"].location==NSNotFound);
+    id pool=b[@"pool"]?:([banners count]==1?c[@"pool"]:nil);require([pool isKindOfClass:NSArray.class] && [pool count]>0 && [pool count]<=4096);
+    NSMutableSet *masters=[NSMutableSet set];long long weight=0;
+    for(id row in pool){require([row isKindOfClass:NSDictionary.class]);integer(row[@"characterId"],1,INT32_MAX);
+      require(![masters containsObject:row[@"characterId"]]);[masters addObject:row[@"characterId"]];
+      integer(row[@"rarity"],1,6);weight+=integer(row[@"weight"],1,INT32_MAX);require(weight<=INT32_MAX);}
+    integer(b[@"poolCount"],[pool count],[pool count]);integer(b[@"totalWeight"],weight,weight);
+    id prices=b[@"prices"];require([prices isKindOfClass:NSArray.class] && [prices count]==2);
+    NSMutableArray *nativePrices=[NSMutableArray array];NSUInteger i=0;
+    for(id option in prices){require([option isKindOfClass:NSDictionary.class]);integer(option[@"count"],i?11:1,i?11:1);integer(option[@"cost"],1,INT32_MAX);
+      [nativePrices addObject:@{@"consume_type":@1,@"consume_master_item_id":@0,@"remain_limit_count":@0,
+        @"count_type":@(i?2:1),@"price":option[@"cost"],@"bonus_item_id":@0}];++i;}
+    [list addObject:@{@"info":@{@"id":client,@"type":@2,@"name":b[@"name"],@"description":b[@"description"],
+      @"button_image_path":@"",@"opened_at":@0,@"closed_at":@2147483647,@"step":@0,@"step_type":@[],@"label_image":@[],@"preview_image_path":image},
+      @"item":@[],@"price_list":nativePrices}];++order;
+  }
+  return @{@"lottery_list":list,@"function_lock":@[]};
+}

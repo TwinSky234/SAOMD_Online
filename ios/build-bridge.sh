@@ -37,6 +37,9 @@ artifacts/ios-bridge/claim-delivery-tests | tee artifacts/ios-bridge/claim-deliv
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/ClaimData.mm ios/native/NativeJSON.mm ios/tests/ClaimDataTests.mm \
   -framework Foundation -o artifacts/ios-bridge/claim-data-tests
 artifacts/ios-bridge/claim-data-tests | tee artifacts/ios-bridge/claim-data-tests.txt
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -fno-sanitize=function ios/native/ScoutCatalog.mm ios/tests/ScoutTests.mm \
+  -framework Foundation -o artifacts/ios-bridge/scout-tests
+artifacts/ios-bridge/scout-tests | tee artifacts/ios-bridge/scout-tests.txt
 xcrun clang++ -std=c++17 -O2 ios/tests/NativeValueSnapshot.cpp -o vendor/ios-gum/native-value-snapshot
 vendor/ios-gum/native-value-snapshot > artifacts/ios-bridge/native-value-snapshot.json
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -O2 \
@@ -45,13 +48,13 @@ xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++1
   -c ios/native/MissionService.mm -o vendor/ios-gum/mission-service.o
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
   -c ios/native/GiftService.mm -o vendor/ios-gum/gift-service.o
-for source in ClaimService ClaimData NativeJSON; do
+for source in ClaimService ClaimData NativeJSON ScoutCatalog ScoutService; do
   xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
     -c "ios/native/$source.mm" -o "vendor/ios-gum/$source.o"
 done
 xcrun clang -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 \
   -dynamiclib -fobjc-arc -fblocks -O2 -DGUM_STATIC \
-  -Ivendor/ios-gum ios/bridge.m ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m vendor/ios-gum/native-callback.o vendor/ios-gum/mission-service.o vendor/ios-gum/gift-service.o vendor/ios-gum/ClaimService.o vendor/ios-gum/ClaimData.o vendor/ios-gum/NativeJSON.o vendor/ios-gum/libfrida-gum.a \
+  -Ivendor/ios-gum ios/bridge.m ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m vendor/ios-gum/native-callback.o vendor/ios-gum/mission-service.o vendor/ios-gum/gift-service.o vendor/ios-gum/ClaimService.o vendor/ios-gum/ClaimData.o vendor/ios-gum/NativeJSON.o vendor/ios-gum/ScoutCatalog.o vendor/ios-gum/ScoutService.o vendor/ios-gum/libfrida-gum.a \
   -framework Foundation -framework Security -lc++ -lresolv -ldl -lm -liconv -lpthread \
   -Wl,-install_name,@executable_path/Frameworks/SaomdBridge.dylib \
   -o artifacts/ios-bridge/SaomdBridge.dylib
