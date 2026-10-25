@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Validate isolated profile-name and formation contracts
+        run: node --test tests/profile_name_contract.test.mjs tests/formation_contract.test.mjs tests/owned_profile_contract.test.mjs
       - name: Download and verify official Windows Gum devkit
         shell: pwsh
         run: |

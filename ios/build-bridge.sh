@@ -72,6 +72,8 @@ xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CoopSessionT
 artifacts/ios-bridge/coop-session-tests | tee artifacts/ios-bridge/coop-session-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonRouteTests.cpp -o artifacts/ios-bridge/photon-route-tests
 artifacts/ios-bridge/photon-route-tests | tee artifacts/ios-bridge/photon-route-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonPacketIdentityTests.cpp -o artifacts/ios-bridge/photon-packet-tests
+artifacts/ios-bridge/photon-packet-tests | tee artifacts/ios-bridge/photon-packet-tests.txt
 xcrun clang++ -std=c++17 -O2 ios/tests/NativeValueSnapshot.cpp -o vendor/ios-gum/native-value-snapshot
 vendor/ios-gum/native-value-snapshot > artifacts/ios-bridge/native-value-snapshot.json
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -O2 \

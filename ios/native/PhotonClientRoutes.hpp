@@ -11,7 +11,8 @@ public:
   enum class Phase {Constructing,Constructed,Connecting,Connected,Disconnected,Failed,Destroying};
   struct Token {void *client=nullptr;std::uint64_t generation=0;};
 private:
-  struct Entry {std::unique_ptr<PhotonRoute> route;std::uint64_t generation;Phase phase=Phase::Constructing;};
+  struct Entry {std::unique_ptr<PhotonRoute> route;std::uint64_t generation;Phase phase=Phase::Constructing;
+    std::uint32_t wire=0;const void *nativeApi=nullptr;std::uint64_t local=0;};
   PhotonFunctions functions_;std::uintptr_t image_;std::uint64_t generation_=0;
   std::unordered_map<void *,Entry> clients_;
   Entry *find(Token token){auto at=clients_.find(token.client);return at!=clients_.end()&&at->second.generation==token.generation?&at->second:nullptr;}
@@ -28,7 +29,14 @@ public:
        returnAddress!=image_+0x10c798||clients_.count(client)||generation_==UINT64_MAX)
       throw std::invalid_argument("Photon client activation context unavailable");
     auto route=std::make_unique<PhotonRoute>(functions_,kind,id);auto generation=++generation_;
-    clients_.emplace(client,Entry{std::move(route),generation,Phase::Constructing});return {client,generation};
+    clients_.emplace(client,Entry{std::move(route),generation,Phase::Constructing,id});return {client,generation};
+  }
+  bool bindNativeIdentity(Token token,const void *api,std::uint64_t local){
+    auto *entry=find(token);if(!entry||entry->phase!=Phase::Constructing||!api||entry->nativeApi)return false;
+    entry->nativeApi=api;entry->local=local;return true;
+  }
+  bool ownsNativeIdentity(Token token,const void *api,std::uint64_t local,std::uint32_t wire){
+    auto *entry=find(token);return entry&&entry->phase==Phase::Connected&&entry->nativeApi&&entry->nativeApi==api&&entry->local==local&&entry->wire==wire;
   }
   Decision constructor(Token token,std::uintptr_t returnAddress,void *&app,void *&version){
     auto *entry=find(token);if(!entry||returnAddress!=image_+0x10c798)return Decision::PassThrough;

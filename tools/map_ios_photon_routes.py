@@ -12,6 +12,8 @@ FUNCTIONS={
  'network_frame_dispatch':0x10d0f0,'sdk_peer_dispatch_wrapper':0x790f94,
  'connect_return':0x10dab0,'disconnect_return':0x10db98,
  'client_common_destructor':0x790a34,'client_destructor':0x790d60,'client_deleting_destructor':0x790d6c,
+ 'packet_uid_getter':0x1b7030,'packet_byte_field_lookup':0x1b1844,'packet_object_constructor':0x7738a0,
+ 'packet_object_destructor':0x773a40,'packet_hashtable_put':0x773214,'packet_object_type':0x7739e4,'packet_object_dimensions':0x773a04,
 }
 def recover(path):
     raw=path.read_bytes();digest=hashlib.sha256(raw).hexdigest()

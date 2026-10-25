@@ -1,6 +1,7 @@
 #import "../backend/SAOCoopContract.h"
 #include "PhotonRoute.hpp"
 #include "PhotonClientRouteService.hpp"
+#include "PhotonPacketIdentity.hpp"
 #include <cstring>
 // INACTIVE: no graft listener dispatches this factory or calls the SDK yet.
 // The caller must hold the result through its original constructor/connect
@@ -50,8 +51,18 @@ extern "C" bool sao_release_private_photon_clients(void *registry) noexcept {
 extern "C" std::uint64_t sao_bind_private_photon_client(void *registry,void *client,void *listener,std::uintptr_t caller,
     NSDictionary *identity,NSDictionary *owner,bool town,bool wireIdentity,bool driver) noexcept {
   if(!registry||!NSThread.isMainThread||!SAOValidMultiplayerIdentity(identity,owner))return 0;
-  try{return static_cast<saomd::PhotonClientRoutes *>(registry)->bind(client,listener,caller,
-    town?saomd::PhotonRoute::Kind::Town:saomd::PhotonRoute::Kind::Party,[identity[@"native_user_id"] unsignedIntValue],wireIdentity,driver).generation;}catch(...){return 0;}
+  try{
+    auto routes=static_cast<saomd::PhotonClientRoutes *>(registry);
+    auto token=routes->bind(client,listener,caller,town?saomd::PhotonRoute::Kind::Town:saomd::PhotonRoute::Kind::Party,
+      [identity[@"native_user_id"] unsignedIntValue],wireIdentity,driver);
+    // The image follows from the only permitted constructor return address.
+    auto image=caller-0x10c798;auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();std::uint64_t local=0;
+    if(api)std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
+    if(!routes->bindNativeIdentity(token,api,local)){
+      auto retiring=routes->originalDestructorEntered(client);routes->originalDestructorReturned(retiring);return 0;
+    }
+    return token.generation;
+  }catch(...){return 0;}
 }
 extern "C" int sao_route_photon_constructor(void *registry,void *client,std::uint64_t generation,std::uintptr_t caller,void **app,void **version) noexcept {
   if(!registry||!app||!version||!NSThread.isMainThread)return -1;
@@ -89,4 +100,25 @@ extern "C" std::uint64_t sao_observe_photon_client_destructing(void *registry,vo
   // entry those bytes may contain the graft, so compare the pinned address.
   if(!routes->isCommonDestructor(originalFunction))return 0;
   return routes->originalDestructorEntered(client).generation;
+}
+extern "C" int sao_translate_photon_owned_sender(void *registry,void *client,std::uint64_t generation,
+    NSDictionary *identity,NSDictionary *owner,void *packet,std::uintptr_t image) noexcept {
+  if(!registry||!client||!packet||!image||!NSThread.isMainThread||!SAOValidMultiplayerIdentity(identity,owner))return -1;
+  try{
+    auto routes=static_cast<saomd::PhotonClientRoutes *>(registry);
+    if(!routes->isCommonDestructor(image+0x790a34))return -1; // same registered native image
+    auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return -1;
+    std::uint64_t local=0;std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
+    auto wire=[identity[@"native_user_id"] unsignedIntValue];
+    if(!routes->ownsNativeIdentity({client,generation},api,local,wire))return -1;
+    const auto *network=static_cast<const unsigned char *>(client)-8;
+    if(network[0x298]!=5)return -1; // actual original game room state
+    saomd::PhotonPacketFunctions f{
+      reinterpret_cast<void *(*)(void *,const void *,std::uint8_t,std::uint8_t,unsigned,const int *,bool)>(image+0x7738a0),
+      reinterpret_cast<void (*)(void *)>(image+0x773a40),reinterpret_cast<void (*)(void *,const void *,const void *)>(image+0x773214),
+      reinterpret_cast<const void *(*)(const void *,const std::uint8_t *)>(image+0x1b1844),
+      reinterpret_cast<unsigned (*)(const void *)>(image+0x7739e4),reinterpret_cast<unsigned (*)(const void *)>(image+0x773a04),
+      reinterpret_cast<std::uint64_t (*)(const void *)>(image+0x1b7030)};
+    return static_cast<int>(saomd::PhotonPacketIdentity(f).translateOwnedSender(packet,local,wire));
+  }catch(...){return -1;}
 }
