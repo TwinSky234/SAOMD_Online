@@ -1,4 +1,5 @@
 #include "NativeOwnedSaveData.hpp"
+#include "NativeFormationData.hpp"
 #import <CommonCrypto/CommonDigest.h>
 static NSString *ownerText(std::uint64_t owner){return [NSString stringWithFormat:@"%llu",static_cast<unsigned long long>(owner)];}
 static NSDictionary *digest(NSMutableDictionary *body,NSString *key){
@@ -92,4 +93,25 @@ NSDictionary *SAONativeQuestWitness(const saomd::NativeQuestProgress &state){
 extern "C" NSDictionary *sao_read_original_quest_witness(std::uintptr_t image) noexcept{
  if(!image||!NSThread.isMainThread)return nil;
  try{auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();return SAONativeQuestWitness(saomd::readNativeQuestProgress(api));}catch(...){return nil;}
+}
+
+NSDictionary *SAONativeTitleWitness(std::uint64_t owner,const std::vector<saomd::NativeTitleRow> &titles){
+ NSMutableArray *rows=[NSMutableArray array];for(const auto &t:titles){NSMutableArray *parties=[NSMutableArray array];for(auto id:t.parties)[parties addObject:@(id)];
+  [rows addObject:@{@"id":@(t.id),@"master_title_id":@(t.master),@"slot_id":@(t.slot),@"received_time":@(t.received),@"party_ids":parties}];}
+ return digest([@{@"schema":@1,@"scope":@"build609-native-title-witness",@"native_owner":ownerText(owner),@"records":rows}mutableCopy],@"title_digest");
+}
+extern "C" NSDictionary *sao_read_original_claim_witness(std::uintptr_t image) noexcept {
+ if(!image||!NSThread.isMainThread)return nil;
+ try{auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return nil;
+  auto inventory=sao_read_original_inventory_witness(image),formation=sao_read_original_formation_witness(image);
+  if(!inventory||!formation||![inventory[@"native_owner"]isEqual:formation[@"native_owner"]])return nil;
+  auto titles=saomd::readNativeTitles(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c));
+  auto normal=saomd::readNativeMissionStatuses(api,false),daily=saomd::readNativeMissionStatuses(api,true);
+  NSMutableArray *normalRows=[NSMutableArray array],*dailyRows=[NSMutableArray array];
+  for(auto r:normal)[normalRows addObject:@{@"id":@(r.id),@"status":@(r.status)}];for(auto r:daily)[dailyRows addObject:@{@"id":@(r.id),@"status":@(r.status)}];
+  auto owner=saomd::scoutRead<std::uint64_t>(api,0x80);auto giftCount=saomd::scoutRead<std::int32_t>(api,0x624);
+  if(giftCount<0||![ownerText(owner)isEqual:inventory[@"native_owner"]])return nil;
+  return @{@"native_owner":inventory[@"native_owner"],@"formation_digest":formation[@"formation_digest"],@"wallet":inventory[@"diamonds"],@"items":inventory[@"items"],
+   @"titles":SAONativeTitleWitness(owner,titles)[@"records"],@"normal_missions":normalRows,@"daily_missions":dailyRows,@"gift_count":@(giftCount)};
+ }catch(...){return nil;}
 }

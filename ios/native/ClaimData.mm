@@ -62,10 +62,58 @@ NSDictionary *SAOClaimNativeData(NSDictionary *reply,NSString *kind,NSArray *sel
     number(reply[@"received_gift_count"],0,100);NSArray *failed=IDs(reply[@"cannot_receive_gifts"]);
     if([reply[@"received_gift_count"] unsignedIntegerValue]!=received.count)throw std::invalid_argument("Gift receipt count mismatch");
     for(id n in failed)if(![selection containsObject:n] || [received containsObject:n])throw std::invalid_argument("Invalid failed Gift IDs");
+    // Original42d06c subtracts requested IDs minus failed IDs, rather than
+    // trusting received_gift_count. Require the same complete partition.
+    if(selection.count!=received.count+failed.count)throw std::invalid_argument("Gift receipt omits selected IDs");
+    for(id n in selection)if(![received containsObject:n]&&![failed containsObject:n])throw std::invalid_argument("Gift receipt partition mismatch");
     current[@"received_gift_count"]=reply[@"received_gift_count"];current[@"cannot_receive_gifts"]=failed;
     return current;
   }
   number(reply[@"unreceived_gift_count"],0,INT32_MAX);
   return @{@"id":received.firstObject?:@0,@"ids":received,@"rank_point":@{},@"received_rewards":current,
     @"new_added_gift_count":reply[@"unreceived_gift_count"]};
+}
+
+static void claimNeed(bool value){if(!value)throw std::invalid_argument("Native claim requires reconciliation");}
+static void claimKeys(id value,NSArray *keys){claimNeed([value isKindOfClass:NSDictionary.class]&&[value count]==keys.count);for(id key in value)claimNeed([keys containsObject:key]);}
+static NSArray *claimSorted(NSArray *rows,NSString *key){return [rows sortedArrayUsingDescriptors:@[[NSSortDescriptor sortDescriptorWithKey:key ascending:YES]]];}
+NSDictionary *SAOClaimWitness(NSDictionary *s){
+ claimKeys(s,@[@"native_owner",@"formation_digest",@"wallet",@"items",@"titles",@"normal_missions",@"daily_missions",@"gift_count"]);
+ NSString *owner=s[@"native_owner"],*formation=s[@"formation_digest"];
+ claimNeed([owner isKindOfClass:NSString.class]&&[owner rangeOfString:@"^(0|[1-9][0-9]{0,19})$" options:NSRegularExpressionSearch].location!=NSNotFound);
+ claimNeed(owner.length<20||[owner compare:@"18446744073709551615"]!=NSOrderedDescending);
+ claimNeed([formation isKindOfClass:NSString.class]&&[formation rangeOfString:@"^[a-f0-9]{64}$" options:NSRegularExpressionSearch].location!=NSNotFound);
+ number(s[@"wallet"],0,INT32_MAX);number(s[@"gift_count"],0,INT32_MAX);
+ NSMutableDictionary *out=[@{@"native_owner":[owner copy],@"formation_digest":[formation copy],@"wallet":s[@"wallet"],@"gift_count":s[@"gift_count"]}mutableCopy];
+ for(NSString *group in @[@"items",@"titles",@"normal_missions",@"daily_missions"]){
+  NSArray *rows=s[group];claimNeed([rows isKindOfClass:NSArray.class]&&rows.count<=10000);NSMutableArray *copy=[NSMutableArray array];NSMutableSet *seen=[NSMutableSet set];
+  NSString *idKey=[group isEqual:@"items"]?@"master_item_id":@"id";
+  for(NSDictionary *row in rows){claimNeed([row isKindOfClass:NSDictionary.class]);number(row[idKey],1,UINT32_MAX);claimNeed(![seen containsObject:row[idKey]]);[seen addObject:row[idKey]];
+   if([group isEqual:@"items"]){claimKeys(row,@[@"master_item_id",@"amount"]);number(row[@"amount"],0,INT32_MAX);[copy addObject:@{@"master_item_id":row[idKey],@"amount":row[@"amount"]}];}
+   else if([group isEqual:@"titles"]){claimKeys(row,@[@"id",@"master_title_id",@"slot_id",@"received_time",@"party_ids"]);
+    number(row[@"master_title_id"],1,UINT32_MAX);number(row[@"slot_id"],0,UINT32_MAX);number(row[@"received_time"],INT32_MIN,INT32_MAX);
+    NSArray *parties=row[@"party_ids"];claimNeed([parties isKindOfClass:NSArray.class]&&parties.count<=128);for(id n in parties)number(n,0,UINT32_MAX);
+    [copy addObject:@{@"id":row[idKey],@"master_title_id":row[@"master_title_id"],@"slot_id":row[@"slot_id"],@"received_time":row[@"received_time"],@"party_ids":[parties copy]}];
+   }else{claimKeys(row,@[@"id",@"status"]);number(row[@"status"],0,UINT32_MAX);[copy addObject:@{@"id":row[idKey],@"status":row[@"status"]}];}
+  }
+  out[group]=claimSorted(copy,idKey);
+ }
+ return [out copy];
+}
+NSDictionary *SAOClaimExpectedWitness(NSDictionary *reply,NSString *kind,NSArray *selection,BOOL all,NSDictionary *source){
+ NSDictionary *before=SAOClaimWitness(source),*native=SAOClaimNativeData(reply,kind,selection,all);
+ NSDictionary *rewards=[kind isEqual:@"gifts"]?native:native[@"received_rewards"];
+ NSMutableDictionary *after=[before mutableCopy];after[@"wallet"]=rewards[@"diamond"];
+ NSMutableDictionary *items=[NSMutableDictionary dictionary];for(NSDictionary *row in before[@"items"])items[row[@"master_item_id"]]=row;
+ for(NSDictionary *row in rewards[@"item"])items[row[@"master_item_id"]]=@{@"master_item_id":row[@"master_item_id"],@"amount":row[@"amount"]};
+ after[@"items"]=items.allValues;
+ NSMutableDictionary *titles=[NSMutableDictionary dictionary];for(NSDictionary *row in before[@"titles"])titles[row[@"id"]]=row;
+ for(NSDictionary *row in rewards[@"title"]){claimNeed(!titles[row[@"id"]]);titles[row[@"id"]]=@{@"id":row[@"id"],@"master_title_id":row[@"master_title_id"],@"slot_id":@0,@"received_time":@0,@"party_ids":@[]};}
+ after[@"titles"]=titles.allValues;
+ NSArray *received=IDs(reply[@"ids"]);
+ if([kind isEqual:@"gifts"]){auto remaining=[before[@"gift_count"]longLongValue]-(long long)received.count;claimNeed(remaining>=0);after[@"gift_count"]=@(remaining);}
+ else{NSString *group=[kind isEqual:@"daily"]?@"daily_missions":@"normal_missions";NSMutableArray *rows=[NSMutableArray array];
+  NSArray *targets=all?received:selection;
+  for(NSDictionary *row in before[group])[rows addObject:[targets containsObject:row[@"id"]]?@{@"id":row[@"id"],@"status":@2}:row];after[group]=rows;}
+ return SAOClaimWitness(after);
 }

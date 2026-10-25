@@ -12,6 +12,52 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Material/title claim delivery and restart intent (latest)
+
+The original CPU regression now passes five consumers: normal/daily single
+Mission Claim, normal/daily Claim All and Gift Box. Every case decodes and
+applies wallet14 to19, material1001 quantity50 and title native777/master101,
+while preserving synthetic owner77 and formation2. Title101 resolves through
+original MasterData against pinned `data/title.bin` SHA
+516a7ee75949aef540d1b2932ce195463b6f6ed9b15fd67548895cce3889e223.
+Original title records remain owned by GameApi after the claim receipt is
+released. Their actual deleting destructor and the original item-buffer cleanup
+are exercised during synthetic-owner teardown; all owned allocations are freed.
+Only synthetic captured map fields are adapted; no executable is patched.
+Evidence: `ios-claim-resource-consumer-validation.json`. Popup scene listeners,
+HTTP, a phone account and live resource delivery are not executed in this proof.
+
+- `NativeTitles` observes the title pointer vector at GameApi+1a8. Native ID
+  (+10) and master ID (+38) use protected getter900c; received_time(+60),
+  slot_id(+64) and the party-reference vector(+68) are preserved. No title
+  setter, selected-title/formation change or fake unlock occurs.14 local Windows
+  UBSan assertions pass for the read-only title and Mission-status readers.
+- The combined claim witness includes wallet/materials, all title metadata,
+  normal Mission statuses(+390), daily statuses(+3a8), Gift count(+624), native
+  owner and the full formation digest. This distinguishes zero-currency claims
+  and partial native application from a completed claim.
+- The expected witness follows the actual consumers: a single Mission marks its
+  captured selected ID; Claim All marks returned IDs. Gift count is reduced by
+  requested IDs minus failed IDs. Receipt validation now requires the complete
+  received/failed Gift partition, and the request is checked against the IDs in
+  the captured native functor before HTTP. This prevents decrementing the wrong
+  Gift count or marking a different Mission after a mismatched callback.
+- `SAOClaimNativeJournal` source persists an immutable, hashed, private per-owner/
+  request intent before native reward application, then rereads it. Exact before
+  state permits one application; exact expected state permits confirmation;
+  partial/foreign/changed-formation states block. Old intents are not replaced by
+  a new receipt or current snapshot after restart. Corrupt/symlinked files and
+  path-escape keys are rejected. New Foundation restart/corruption tests are
+  added but **not run** because the hosted Actions budget remains unavailable.
+- ClaimService uses that intent and checks the original title master exists
+  before applying the receipt. ACK requires the entire expected witness, rather
+  than only wallet/material amounts. Recovered claims never replay the resource
+  consumer just to show a popup. They require a separately verified UI-only
+  continuation; that continuation remains unimplemented and claims stay inactive.
+- Updated Foundation/native-service sources still await Apple compilation and
+  tests. No phone install, real account/DB operation, reward grant, save reset or
+  formation change occurred. Remaining live co-op/account/startup work is unchanged.
+
 ### Party room identity and native claim consumers (26 October)
 
 `PhotonRoomProperties` adds the missing self-ID path in PartyNetwork room

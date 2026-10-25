@@ -1,0 +1,221 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "cases": [
+    {
+      "kind": "normal_claim",
+      "original_parser": "0x5cb484",
+      "original_consumer": "0x435e34",
+      "wallet_before": 14,
+      "wallet_after": 19,
+      "receive_delta": 5,
+      "success_event_dispatched": true,
+      "original_payload_lifetime_preserved": true,
+      "title": {
+        "pointer": "0x60000105e0",
+        "id": 777,
+        "master": 101,
+        "slot": 0,
+        "received_time": 0,
+        "party_bytes": 0
+      },
+      "item": {
+        "master": 1001,
+        "amount": 50
+      },
+      "formation_2_preserved": true,
+      "account_77_preserved": true,
+      "modeled": [
+        "RNG_singleton",
+        "allocation",
+        "bounded_RNG",
+        "empty_game_api_singleton",
+        "event_name_string",
+        "free",
+        "libcxx_next_prime",
+        "libcxx_string_constructor",
+        "libcxx_string_copy_or_assign",
+        "master_singleton",
+        "memcpy",
+        "observe_UI_event_dispatch",
+        "original_IPA_file_IO",
+        "profile_refresh_event_boundary",
+        "response_logging",
+        "wallet_change_notification"
+      ]
+    },
+    {
+      "kind": "normal_claim",
+      "original_parser": "0x5cc3b4",
+      "original_consumer": "0x436284",
+      "wallet_before": 14,
+      "wallet_after": 19,
+      "receive_delta": 5,
+      "success_event_dispatched": true,
+      "original_payload_lifetime_preserved": true,
+      "title": {
+        "pointer": "0x60000105e0",
+        "id": 777,
+        "master": 101,
+        "slot": 0,
+        "received_time": 0,
+        "party_bytes": 0
+      },
+      "item": {
+        "master": 1001,
+        "amount": 50
+      },
+      "formation_2_preserved": true,
+      "account_77_preserved": true,
+      "modeled": [
+        "RNG_singleton",
+        "allocation",
+        "bounded_RNG",
+        "empty_game_api_singleton",
+        "event_name_string",
+        "free",
+        "libcxx_next_prime",
+        "libcxx_string_constructor",
+        "libcxx_string_copy_or_assign",
+        "master_singleton",
+        "memcpy",
+        "observe_UI_event_dispatch",
+        "original_IPA_file_IO",
+        "profile_refresh_event_boundary",
+        "response_logging",
+        "wallet_change_notification"
+      ]
+    },
+    {
+      "kind": "daily_claim",
+      "original_parser": "0x5cb484",
+      "original_consumer": "0x43605c",
+      "wallet_before": 14,
+      "wallet_after": 19,
+      "receive_delta": 5,
+      "success_event_dispatched": true,
+      "original_payload_lifetime_preserved": true,
+      "title": {
+        "pointer": "0x60000105e0",
+        "id": 777,
+        "master": 101,
+        "slot": 0,
+        "received_time": 0,
+        "party_bytes": 0
+      },
+      "item": {
+        "master": 1001,
+        "amount": 50
+      },
+      "formation_2_preserved": true,
+      "account_77_preserved": true,
+      "modeled": [
+        "RNG_singleton",
+        "allocation",
+        "bounded_RNG",
+        "empty_game_api_singleton",
+        "event_name_string",
+        "free",
+        "libcxx_next_prime",
+        "libcxx_string_constructor",
+        "libcxx_string_copy_or_assign",
+        "master_singleton",
+        "memcpy",
+        "observe_UI_event_dispatch",
+        "original_IPA_file_IO",
+        "profile_refresh_event_boundary",
+        "response_logging",
+        "wallet_change_notification"
+      ]
+    },
+    {
+      "kind": "daily_claim",
+      "original_parser": "0x5cc3b4",
+      "original_consumer": "0x436b68",
+      "wallet_before": 14,
+      "wallet_after": 19,
+      "receive_delta": 5,
+      "success_event_dispatched": true,
+      "original_payload_lifetime_preserved": true,
+      "title": {
+        "pointer": "0x60000105e0",
+        "id": 777,
+        "master": 101,
+        "slot": 0,
+        "received_time": 0,
+        "party_bytes": 0
+      },
+      "item": {
+        "master": 1001,
+        "amount": 50
+      },
+      "formation_2_preserved": true,
+      "account_77_preserved": true,
+      "modeled": [
+        "RNG_singleton",
+        "allocation",
+        "bounded_RNG",
+        "empty_game_api_singleton",
+        "event_name_string",
+        "free",
+        "libcxx_next_prime",
+        "libcxx_string_constructor",
+        "libcxx_string_copy_or_assign",
+        "master_singleton",
+        "memcpy",
+        "observe_UI_event_dispatch",
+        "original_IPA_file_IO",
+        "profile_refresh_event_boundary",
+        "response_logging",
+        "wallet_change_notification"
+      ]
+    },
+    {
+      "kind": "gift_claim",
+      "original_parser": "0x5b549c",
+      "original_consumer": "0x42d06c",
+      "wallet_before": 14,
+      "wallet_after": 19,
+      "receive_delta": 5,
+      "success_event_dispatched": true,
+      "original_payload_lifetime_preserved": true,
+      "title": {
+        "pointer": "0x6000010490",
+        "id": 777,
+        "master": 101,
+        "slot": 0,
+        "received_time": 0,
+        "party_bytes": 0
+      },
+      "item": {
+        "master": 1001,
+        "amount": 50
+      },
+      "formation_2_preserved": true,
+      "account_77_preserved": true,
+      "modeled": [
+        "RNG_singleton",
+        "allocation",
+        "bounded_RNG",
+        "empty_game_api_singleton",
+        "event_name_string",
+        "free",
+        "libcxx_next_prime",
+        "libcxx_string_copy_or_assign",
+        "master_singleton",
+        "memcpy",
+        "observe_UI_event_dispatch",
+        "original_IPA_file_IO",
+        "profile_refresh_event_boundary",
+        "response_logging",
+        "wallet_change_notification"
+      ]
+    }
+  ],
+  "physical_device_test": false,
+  "network_attempted": false,
+  "real_account_accessed": false,
+  "popup_scene_tested": false,
+  "synthetic_title_fixture": true,
+  "synthetic_material_fixture": true,
+  "title_master_sha256": "516a7ee75949aef540d1b2932ce195463b6f6ed9b15fd67548895cce3889e223"
+}
