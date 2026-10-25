@@ -1,4 +1,5 @@
 #include "../native/PhotonRoute.hpp"
+#include "../native/PhotonClientRoutes.hpp"
 #include <cstring>
 #include <cstdio>
 #include <cstdlib>
@@ -30,6 +31,43 @@ int main(){saomd::PhotonFunctions f{construct,destroy,constructAuth,destroyAuth,
     require(text(auth+16).empty()&&text(auth+96).empty());require(text(auth+72)==U"123456789");
     require(static_cast<String *>(connect.nickname)->text!=reinterpret_cast<String *>(auth+72)->text);
     require(strings==8&&auths==1);
+  }
+  require(strings==0&&auths==0);
+  {
+    using Routes=saomd::PhotonClientRoutes;using D=Routes::Decision;using P=Routes::Phase;
+    const std::uintptr_t image=0x100000000;
+    alignas(8) unsigned char town[4096]{},party[4096]{};
+    Routes routes(f,image);require(routes.empty());
+    for(auto proof:{0,1}){bool stopped=false;
+      try{routes.bind(town+8,town,image+0x10c798,saomd::PhotonRoute::Kind::Town,123456789,proof==1,false);}catch(const std::invalid_argument&){stopped=true;}
+      require(stopped&&strings==0&&auths==0);
+    }
+    auto townToken=routes.bind(town+8,town,image+0x10c798,saomd::PhotonRoute::Kind::Town,123456789,true,true);
+    auto partyToken=routes.bind(party+8,party,image+0x10c798,saomd::PhotonRoute::Kind::Party,123456790,true,true);
+    require(strings==16&&auths==2&&!routes.empty());
+    void *app=nullptr,*version=nullptr;
+    require(routes.constructor(townToken,image+0x10c798,app,version)==D::Rewrite&&text(version)==U"saomd-p44869-private-town-dev-v4");
+    require(routes.constructor(partyToken,image+0x10c798,app,version)==D::Rewrite&&text(version)==U"saomd-p44869-private-dev-v1");
+    require(routes.constructorReturned(townToken)&&routes.constructorReturned(partyToken));
+    require(!routes.constructorReturned(townToken));
+    saomd::PhotonRoute::ConnectArguments args{nullptr,nullptr,nullptr,99};
+    require(routes.connect(town+8,image+1,args)==D::PassThrough&&args.serverType==99);
+    require(routes.connect(town+8,image+0x10ca38,args)==D::Rewrite&&args.serverType==0&&text(args.nickname)==U"123456789");
+    require(routes.phase(townToken)==P::Connecting);
+    require(routes.connect(town+8,image+0x10ca38,args)==D::Block);
+    require(routes.connectReturned(townToken,true)&&routes.phase(townToken)==P::Connecting);
+    require(routes.observedConnectReturn(townToken,0)&&routes.phase(townToken)==P::Connected);
+    require(!routes.observedConnectReturn(townToken,0));
+    void *region=nullptr;require(routes.region(town+8,image+0x10ce04,region)==D::Rewrite&&text(region)==U"asia");
+    require(routes.observedDisconnectReturn(townToken)&&routes.phase(townToken)==P::Disconnected);
+    require(routes.connect(town+8,image+0x10caf4,args)==D::Rewrite);
+    require(routes.connectReturned(townToken,false)&&routes.phase(townToken)==P::Failed);
+    require(routes.connect(party+8,image+0x10caf4,args)==D::Rewrite&&text(args.nickname)==U"123456790");
+    require(routes.originalDestructorReturned(townToken)&&strings==8&&auths==1);
+    auto next=routes.bind(town+8,town,image+0x10c798,saomd::PhotonRoute::Kind::Town,123456789,true,true);
+    require(next.generation!=townToken.generation&&!routes.originalDestructorReturned(townToken));
+    require(!routes.observedDisconnectReturn(townToken));
+    require(routes.originalDestructorReturned(next)&&routes.originalDestructorReturned(partyToken)&&routes.empty());
   }
   require(strings==0&&auths==0);
   {saomd::PhotonRoute route(f,saomd::PhotonRoute::Kind::Party,2147483647);

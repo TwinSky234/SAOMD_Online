@@ -1,14 +1,12 @@
 #import "../backend/SAOCoopContract.h"
 #include "PhotonRoute.hpp"
+#include "PhotonClientRouteService.hpp"
 #include <cstring>
 // INACTIVE: no graft listener dispatches this factory or calls the SDK yet.
 // The caller must hold the result through its original constructor/connect
 // calls and release it only after the original client retires.
-extern "C" void *sao_prepare_private_photon_route(NSDictionary *identity,NSDictionary *owner,
-    std::uintptr_t image,bool town) noexcept {
-  if(!image||!NSThread.isMainThread||![identity isKindOfClass:NSDictionary.class]||
-    ![owner isKindOfClass:NSDictionary.class]||!SAOValidMultiplayerIdentity(identity,owner))return nullptr;
-  try{
+namespace {
+saomd::PhotonFunctions photonFunctions(std::uintptr_t image){
     // Runtime prefixes supplement the whole-image build609 check at activation.
     struct Pin {std::uintptr_t offset;unsigned char bytes[8];};
     const Pin pins[]={
@@ -17,18 +15,68 @@ extern "C" void *sao_prepare_private_photon_route(NSDictionary *identity,NSDicti
       {0x7a08b4,{0xf6,0x57,0xbd,0xa9,0xf4,0x4f,0x01,0xa9}},
       {0x7a0e74,{0xf4,0x4f,0xbe,0xa9,0xfd,0x7b,0x01,0xa9}},
       {0x7a0a68,{0xf4,0x4f,0xbe,0xa9,0xfd,0x7b,0x01,0xa9}}};
-    for(const auto &pin:pins)if(std::memcmp(reinterpret_cast<void *>(image+pin.offset),pin.bytes,8))return nullptr;
+    for(const auto &pin:pins)if(std::memcmp(reinterpret_cast<void *>(image+pin.offset),pin.bytes,8))throw std::invalid_argument("Original Photon function changed");
     saomd::PhotonFunctions functions{
       reinterpret_cast<void *(*)(void *,const char32_t *)>(image+0x77b67c),
       reinterpret_cast<void(*)(void *)>(image+0x77b7e4),
       reinterpret_cast<void *(*)(void *)>(image+0x7a08b4),
       reinterpret_cast<void(*)(void *)>(image+0x7a0e74),
       reinterpret_cast<void *(*)(void *,const void *)>(image+0x7a0a68)};
-    return new saomd::PhotonRoute(functions,town?saomd::PhotonRoute::Kind::Town:saomd::PhotonRoute::Kind::Party,
+    return functions;
+}
+}
+extern "C" void *sao_prepare_private_photon_route(NSDictionary *identity,NSDictionary *owner,
+    std::uintptr_t image,bool town) noexcept {
+  if(!image||!NSThread.isMainThread||![identity isKindOfClass:NSDictionary.class]||
+    ![owner isKindOfClass:NSDictionary.class]||!SAOValidMultiplayerIdentity(identity,owner))return nullptr;
+  try{
+    return new saomd::PhotonRoute(photonFunctions(image),town?saomd::PhotonRoute::Kind::Town:saomd::PhotonRoute::Kind::Party,
       [identity[@"native_user_id"] unsignedIntValue]);
   }catch(...){return nullptr;}
 }
 extern "C" void sao_release_private_photon_route(void *handle) noexcept {
   // Destruction, like original SDK access, stays on the render/main thread.
   if(handle&&NSThread.isMainThread)delete static_cast<saomd::PhotonRoute *>(handle);
+}
+extern "C" void *sao_create_private_photon_clients(std::uintptr_t image) noexcept {
+  if(!image||!NSThread.isMainThread)return nullptr;
+  try{return new saomd::PhotonClientRoutes(photonFunctions(image),image);}catch(...){return nullptr;}
+}
+extern "C" bool sao_release_private_photon_clients(void *registry) noexcept {
+  if(!registry||!NSThread.isMainThread)return false;
+  auto *routes=static_cast<saomd::PhotonClientRoutes *>(registry);if(!routes->empty())return false;
+  delete routes;return true;
+}
+extern "C" std::uint64_t sao_bind_private_photon_client(void *registry,void *client,void *listener,std::uintptr_t caller,
+    NSDictionary *identity,NSDictionary *owner,bool town,bool wireIdentity,bool driver) noexcept {
+  if(!registry||!NSThread.isMainThread||!SAOValidMultiplayerIdentity(identity,owner))return 0;
+  try{return static_cast<saomd::PhotonClientRoutes *>(registry)->bind(client,listener,caller,
+    town?saomd::PhotonRoute::Kind::Town:saomd::PhotonRoute::Kind::Party,[identity[@"native_user_id"] unsignedIntValue],wireIdentity,driver).generation;}catch(...){return 0;}
+}
+extern "C" int sao_route_photon_constructor(void *registry,void *client,std::uint64_t generation,std::uintptr_t caller,void **app,void **version) noexcept {
+  if(!registry||!app||!version||!NSThread.isMainThread)return -1;
+  try{return static_cast<int>(static_cast<saomd::PhotonClientRoutes *>(registry)->constructor({client,generation},caller,*app,*version));}catch(...){return -1;}
+}
+extern "C" bool sao_observe_photon_constructor_return(void *registry,void *client,std::uint64_t generation) noexcept {
+  if(!registry||!NSThread.isMainThread)return false;
+  return static_cast<saomd::PhotonClientRoutes *>(registry)->constructorReturned({client,generation});
+}
+extern "C" int sao_route_photon_connect(void *registry,void *client,std::uintptr_t caller,saomd::PhotonRoute::ConnectArguments *args) noexcept {
+  if(!registry||!args||!NSThread.isMainThread)return -1;
+  try{return static_cast<int>(static_cast<saomd::PhotonClientRoutes *>(registry)->connect(client,caller,*args));}catch(...){return -1;}
+}
+extern "C" int sao_route_photon_region(void *registry,void *client,std::uintptr_t caller,void **region) noexcept {
+  if(!registry||!region||!NSThread.isMainThread)return -1;
+  try{return static_cast<int>(static_cast<saomd::PhotonClientRoutes *>(registry)->region(client,caller,*region));}catch(...){return -1;}
+}
+extern "C" bool sao_observe_photon_client_return(void *registry,void *client,std::uint64_t generation,int kind,std::int32_t result) noexcept {
+  if(!registry||!NSThread.isMainThread)return false;auto *routes=static_cast<saomd::PhotonClientRoutes *>(registry);saomd::PhotonClientRoutes::Token token{client,generation};
+  if(kind==0)return routes->connectReturned(token,result!=0); // actual SDK bool return
+  if(kind==1)return routes->observedConnectReturn(token,result); // actual listener error code
+  if(kind==2)return routes->observedDisconnectReturn(token);
+  return false;
+}
+extern "C" bool sao_observe_photon_client_destructed(void *registry,void *client,std::uint64_t generation) noexcept {
+  if(!registry||!NSThread.isMainThread)return false;
+  return static_cast<saomd::PhotonClientRoutes *>(registry)->originalDestructorReturned({client,generation});
 }

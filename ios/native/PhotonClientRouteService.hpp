@@ -1,0 +1,14 @@
+#pragma once
+#import <Foundation/Foundation.h>
+#include "PhotonClientRoutes.hpp"
+// All functions are render/main-thread only. No observer hook activates them.
+extern "C" void *sao_create_private_photon_clients(std::uintptr_t image) noexcept;
+extern "C" bool sao_release_private_photon_clients(void *registry) noexcept;
+extern "C" std::uint64_t sao_bind_private_photon_client(void *registry,void *client,void *listener,std::uintptr_t caller,
+    NSDictionary *identity,NSDictionary *owner,bool town,bool wireIdentityVerified,bool driverVerified) noexcept;
+extern "C" int sao_route_photon_constructor(void *registry,void *client,std::uint64_t generation,std::uintptr_t caller,void **app,void **version) noexcept;
+extern "C" bool sao_observe_photon_constructor_return(void *registry,void *client,std::uint64_t generation) noexcept;
+extern "C" int sao_route_photon_connect(void *registry,void *client,std::uintptr_t caller,saomd::PhotonRoute::ConnectArguments *args) noexcept;
+extern "C" int sao_route_photon_region(void *registry,void *client,std::uintptr_t caller,void **region) noexcept;
+extern "C" bool sao_observe_photon_client_return(void *registry,void *client,std::uint64_t generation,int kind,std::int32_t result) noexcept;
+extern "C" bool sao_observe_photon_client_destructed(void *registry,void *client,std::uint64_t generation) noexcept;
