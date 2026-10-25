@@ -27,6 +27,14 @@ artifacts/ios-bridge/scout-recovery-tests | tee artifacts/ios-bridge/scout-recov
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/ScoutDrawData.mm ios/native/ScoutNativeCoordinator.mm ios/backend/SAOScoutNativeJournal.mm ios/tests/ScoutNativeRecoveryTests.mm \
   -framework Foundation -o artifacts/ios-bridge/scout-native-recovery-tests
 artifacts/ios-bridge/scout-native-recovery-tests | tee artifacts/ios-bridge/scout-native-recovery-tests.txt
+for source in SAOBackendClient SAORequestContract SAOCoopContract; do
+  xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -c "ios/backend/$source.m" -o "vendor/ios-gum/host-action-$source.o"
+done
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined \
+  vendor/ios-gum/host-action-SAOBackendClient.o vendor/ios-gum/host-action-SAORequestContract.o vendor/ios-gum/host-action-SAOCoopContract.o \
+  ios/backend/SAOScoutJournal.mm ios/backend/SAOScoutNativeJournal.mm ios/native/ScoutDrawData.mm ios/native/ScoutNativeCoordinator.mm ios/tests/ScoutActionTests.mm \
+  -framework Foundation -framework Security -o artifacts/ios-bridge/scout-action-tests
+artifacts/ios-bridge/scout-action-tests | tee artifacts/ios-bridge/scout-action-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAORequestContract.m ios/tests/RequestContractTests.m \
   -framework Foundation -o artifacts/ios-bridge/request-contract-tests
 artifacts/ios-bridge/request-contract-tests | tee artifacts/ios-bridge/request-contract-tests.txt
@@ -61,6 +69,8 @@ xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -f
 artifacts/ios-bridge/scout-draw-tests | tee artifacts/ios-bridge/scout-draw-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/ScoutRosterTests.cpp -o artifacts/ios-bridge/scout-roster-tests
 artifacts/ios-bridge/scout-roster-tests | tee artifacts/ios-bridge/scout-roster-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/ScoutStableIDTests.cpp -o artifacts/ios-bridge/scout-stable-id-tests
+artifacts/ios-bridge/scout-stable-id-tests | tee artifacts/ios-bridge/scout-stable-id-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeTitleTests.cpp -o artifacts/ios-bridge/native-title-tests
 artifacts/ios-bridge/native-title-tests | tee artifacts/ios-bridge/native-title-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonRoomPropertyTests.cpp -o artifacts/ios-bridge/photon-room-property-tests

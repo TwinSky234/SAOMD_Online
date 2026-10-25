@@ -5,6 +5,7 @@
 #include "ScoutDrawService.hpp"
 #include "CharacterHydrationState.hpp"
 #include "NativeFormationData.hpp"
+#include "ScoutCatalog.hpp"
 #include <memory>
 namespace {
 bool matches(const std::vector<saomd::ScoutRosterRow> &rows,NSArray *mapping,NSDictionary *profile){
@@ -32,17 +33,23 @@ bool matches(const std::vector<saomd::ScoutRosterRow> &rows,NSArray *mapping,NSD
 class CapturedDraw final {
   saomd::ScoutDrawDelivery reply;
 public:
-  std::uintptr_t image;void *api=nullptr;std::uint32_t banner=0;
+  std::uintptr_t image;void *api=nullptr;std::uint32_t banner=0,count=0;std::uint64_t uid=0;const void *user=nullptr;
   CapturedDraw(const void *container,std::uintptr_t image):reply(container,reinterpret_cast<void *>(image+0x11bad78)),image(image){
     void *original=nullptr;
     std::memcpy(&original,static_cast<const unsigned char *>(container)+24,8);
     std::memcpy(&api,static_cast<const unsigned char *>(original)+8,8);
     std::memcpy(&banner,static_cast<const unsigned char *>(original)+0x14,4);
     if(!api||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api)throw std::invalid_argument("Scout API owner changed");
+    auto type=saomd::scoutRead<std::uint32_t>(original,0x10),countType=saomd::scoutRead<std::uint32_t>(original,0x18);
+    if(type!=2||(countType!=1&&countType!=2))throw std::invalid_argument("Unsupported Scout selection");
+    count=countType==1?1:11;uid=saomd::scoutRead<std::uint64_t>(api,0x80);user=saomd::scoutRead<const void *>(api,0x60);
+    if(!uid||!user)throw std::invalid_argument("Scout native owner unavailable");
   }
+  bool live()const{return reinterpret_cast<void *(*)()>(image+0x3fbe0c)()==api&&
+    saomd::scoutRead<std::uint64_t>(api,0x80)==uid&&saomd::scoutRead<const void *>(api,0x60)==user;}
+  NSString *formation()const{return live()?sao_read_original_formation_witness(image)[@"formation_digest"]:nil;}
   bool deliver(NSDictionary *receipt,NSDictionary *selection,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
-    if(!api||![selection[@"client_id"] isEqual:@(banner)]||
-       reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api)return false;
+    if(!live()||![selection[@"client_id"] isEqual:@(banner)]||![selection[@"count"] isEqual:@(count)])return false;
     // The real GameApi consumer dereferences the selected catalogue entry.
     // Delivering before its list has loaded would crash even with valid JSON.
     std::uintptr_t begin=0,end=0;
@@ -104,7 +111,7 @@ extern "C" NSDictionary *sao_read_captured_scout_witness(void *handle,NSString *
     [formation rangeOfString:@"^[a-f0-9]{64}$" options:NSRegularExpressionSearch].location==NSNotFound)return nil;
   try{
     auto &draw=*static_cast<CapturedDraw *>(handle);auto api=draw.api;
-    if(reinterpret_cast<void *(*)()>(draw.image+0x3fbe0c)()!=api)return nil;
+    if(!draw.live())return nil;
     auto rows=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(draw.image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(draw.image+0xcc74));
     NSDictionary *actualFormation=SAONativeFormationWitness(saomd::readNativeFormations(api,rows));
     if(![actualFormation[@"formation_digest"] isEqual:formation])return nil;
@@ -142,4 +149,59 @@ extern "C" void sao_resume_captured_scout_draw(void *handle,SAOBackendClient *cl
   } apply:^BOOL(NSDictionary *transaction,NSDictionary *profile,NSArray *native){
     return sao_deliver_captured_scout_draw(hold.get(),transaction[@"receipt"],transaction[@"selection"],transaction[@"before"],profile,transaction[@"native_before"],native);
   } completion:completion];
+}
+extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScoutNativeJournal *journal,
+    const void *container,std::uintptr_t image,NSDictionary *images,NSArray *nativeBefore,
+    BOOL(^current)(void),BOOL(^resourcesReady)(NSDictionary *selection),SAOReply completion) noexcept {
+  if(!NSThread.isMainThread||!client||!journal||!container||!image||!current||!resourcesReady||!completion)return false;
+  try{
+    if(![images isKindOfClass:NSDictionary.class]||![nativeBefore isKindOfClass:NSArray.class]||
+       ![NSJSONSerialization isValidJSONObject:@[images,nativeBefore]])return false;
+    NSData *bytes=[NSJSONSerialization dataWithJSONObject:@[images,nativeBefore] options:0 error:nil];
+    if(!bytes||bytes.length>2097152)return false;
+    NSArray *inputs=[NSJSONSerialization JSONObjectWithData:bytes options:0 error:nil];
+    NSDictionary *owner=[[client existingPublicOwner:nil] copy];if(!owner||!current())return false;
+    auto draw=std::shared_ptr<CapturedDraw>(new CapturedDraw(container,image),[](CapturedDraw *p){
+      if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
+    });
+    NSString *formation=[draw->formation() copy];if(!formation)return false;
+    BOOL(^live)(void)=^BOOL{return NSThread.isMainThread&&current()&&draw->live()&&
+      [[client existingPublicOwner:nil] isEqual:owner]&&[draw->formation() isEqual:formation];};
+    NSError *(^unavailable)(void)=^NSError *{return [NSError errorWithDomain:@"org.saomd.scout-action" code:1
+      userInfo:@{NSLocalizedDescriptionKey:@"Scout delivery unavailable or pending"}];};
+    // No POST before both reads and native/resource preflight. The backend
+    // compares the saved catalogue digest again inside the draw transaction.
+    [client readPath:@"/saomd-api/v1/scout/catalog" completion:^(NSDictionary *catalog,NSError *catalogError){
+      if(catalogError||!live()){completion(nil,catalogError?:unavailable());return;}
+      NSDictionary *selection=nil;
+      try{selection=SAOScoutSelectionData(catalog,inputs[0],owner[@"player_id"],draw->banner,draw->count);
+        if(!resourcesReady(selection)||!live())throw std::invalid_argument("Scout resources unavailable");
+      }catch(...){completion(nil,unavailable());return;}
+      [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *before,NSError *profileError){
+        if(profileError||!live()){completion(nil,profileError?:unavailable());return;}
+        try{
+          auto rows=saomd::readScoutRoster(draw->api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+          if(![before[@"player"][@"id"] isEqual:owner[@"player_id"]]||!matches(rows,inputs[1],before)||
+             [before[@"player"][@"diamonds"] longLongValue]!=saomd::scoutRead<std::int32_t>(draw->api,0x620))
+            throw std::invalid_argument("Scout native profile mismatch");
+        }catch(...){completion(nil,unavailable());return;}
+        [client prepareScoutSelection:selection before:before nativeRoster:inputs[1] formationDigest:formation completion:^(NSDictionary *prepared,NSError *prepareError){
+          if(prepareError||!live()){completion(nil,prepareError?:unavailable());return;}
+          NSString *requestKey=prepared[@"request_key"];
+          if(!requestKey){completion(nil,unavailable());return;}
+          SAOScoutNativeCoordinator *coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:journal];
+          [coordinator finishWithClient:client mappingForTransaction:^NSArray *(NSDictionary *transaction,NSDictionary *profile){
+            if(!live()||![transaction[@"request_key"] isEqual:requestKey]||![transaction[@"owner"] isEqual:owner[@"player_id"]]||
+               ![transaction[@"selection"] isEqual:selection])return nil;
+            return SAOScoutNativeMapping(transaction[@"native_before"],profile);
+          } readWitness:^NSDictionary *{
+            return live()?sao_read_captured_scout_witness(draw.get(),formation):nil;
+          } apply:^BOOL(NSDictionary *transaction,NSDictionary *profile,NSArray *mapping){
+            return live()&&resourcesReady(selection)&&live()&&draw->deliver(transaction[@"receipt"],selection,
+              transaction[@"before"],profile,transaction[@"native_before"],mapping);
+          } completion:completion];
+        }];
+      }];
+    }];return true;
+  }catch(...){return false;}
 }

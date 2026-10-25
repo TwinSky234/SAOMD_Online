@@ -12,6 +12,40 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Explicit Scout action and outbound party slot integration (26 October)
+
+The native Scout action service now connects capture, authenticated catalogue and
+owned-profile reads, resource preflight, durable request preparation and the
+existing submit/recovery/native-delivery coordinator. It derives the banner and
+single/eleven option from the actual captured GameApi functor, validates current
+owner/API/UserInfo/formation, and checks native roster and wallet before request
+preparation. Catalogue conversion selects that banner's digest, price and pool;
+a disabled or limited draw cannot be submitted through this entry.
+
+New character IDs are proposed from the saved transaction's original mapping,
+not the current roster. Existing IDs and ownership remain unchanged. Missing IDs
+are allocated deterministically after sorting new masters; repeated HTTP row
+order produces the same mapping.32 local Windows UBSan assertions pass. The
+native-application journal still persists the mapping before delivery. Foundation
+catalogue/mapping tests and an end-to-end synthetic prepare/request/delivery
+restart suite are added to the macOS build but have not run yet. The native driver
+hook and new-account/profile setup must still call this action service; the
+installed Scout button remains unchanged.
+
+The party-property service also accepts the original host slot-publication path:
+SDK Room::setCustomProperties at79ad3c, only caller3869b8, with current registered
+client generation and exact current SDK room. A private table converts this
+account's local ID to its online ID; native slots and peer IDs remain unchanged.
+Original CPU execution now reaches that SDK boundary through386878, verifies
+both self and foreign-peer publications, resumes the original cleanup and frees
+all owned buffers. Evidence: ios-photon-slot-publish-validation.json.68 existing
+portable property checks also pass. No socket or real account is used.
+
+These new Objective-C++ services await Apple compilation. No live co-op or phone
+Scout success is claimed. The owner has requested trying another GitHub account
+for compilation; authentication/build-host availability is being checked before
+any build dispatch. Canonical source updates stay in this SAOMD repository.
+
 ### Revised account scope and next phone test (26 October)
 
 The owner now authorizes a brand-new, separate iPhone online account instead of

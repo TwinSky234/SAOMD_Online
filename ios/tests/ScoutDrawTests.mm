@@ -19,6 +19,10 @@ int main(){@autoreleasepool{
   NSDictionary *receipt=@{@"draw_id":@"22222222-2222-4222-8222-222222222222",@"banner_id":@"personal-client555",@"expected_catalog_digest":digest,
     @"cost":@25,@"balance":@75,@"results":@[newResult]};
   NSArray *nativeBefore=@[mapping(1001,700,41)],*nativeAfter=@[mapping(1001,700,41),mapping(35001,900,96)];
+  NSArray *allocated=SAOScoutNativeMapping(nativeBefore,after);
+  require([allocated isEqual:@[mapping(1001,700,41),mapping(35001,900,1)]]);
+  require([SAOScoutNativeMapping(allocated,after) isEqual:allocated]);
+  bool mappingRejected=false;try{SAOScoutNativeMapping(@[mapping(1001,701,41)],after);}catch(const std::invalid_argument&){mappingRejected=true;}require(mappingRejected);
   auto convert=[&](NSDictionary *r,NSDictionary *s,NSDictionary *a,NSArray *n){return SAOScoutDrawData(r,s,before,a,nativeBefore,n);};
   NSDictionary *data=convert(receipt,selection,after,nativeAfter);
   require([data[@"data"][@"remain_resource"] isEqual:@82]);require([data[@"data"][@"items"][0][@"user_data_id"] isEqual:@96]);

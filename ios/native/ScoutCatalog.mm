@@ -50,3 +50,16 @@ NSDictionary *SAOScoutCatalogData(NSDictionary *c,NSDictionary *images){
   }
   return @{@"lottery_list":list,@"function_lock":@[]};
 }
+NSDictionary *SAOScoutSelectionData(NSDictionary *catalog,NSDictionary *images,NSString *owner,std::uint32_t client,std::uint32_t count){
+  SAOScoutCatalogData(catalog,images); // Validate the entire current catalogue.
+  require([owner isKindOfClass:NSString.class]&&[owner rangeOfString:@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$" options:NSRegularExpressionSearch].location!=NSNotFound);
+  require((count==1||count==11)&&[catalog[@"drawsEnabled"] boolValue]&&count<=[catalog[@"pilotMaxCount"] unsignedIntValue]);
+  NSDictionary *chosen=nil;
+  for(NSDictionary *banner in catalog[@"banners"])if([banner[@"clientId"] unsignedIntValue]==client){require(!chosen);chosen=banner;}
+  require(chosen!=nil);
+  NSNumber *cost=nil;for(NSDictionary *price in chosen[@"prices"])if([price[@"count"] unsignedIntValue]==count)cost=price[@"cost"];
+  require(cost!=nil);NSMutableArray *pool=[NSMutableArray array];
+  NSArray *rows=chosen[@"pool"]?:catalog[@"pool"];
+  for(NSDictionary *row in rows)[pool addObject:@{@"characterId":row[@"characterId"],@"rarity":row[@"rarity"]}];
+  return @{@"owner":owner,@"client_id":@(client),@"catalog_digest":chosen[@"catalogDigest"],@"count":@(count),@"cost":cost,@"pool":pool};
+}

@@ -8,7 +8,7 @@ from unicorn.arm64_const import *
 from verify_ios_character_hydration import Machine,NATIVE_SHA
 
 def check(binary,snapshot):
- m=Machine(binary,snapshot,None);slots=[];cf={};cfSerial=0
+ m=Machine(binary,snapshot,None);slots=[];cf={};cfSerial=0;host=False;capturePublish=False;published=[]
  m.put(m.base+0x1090768,'<Q',m.heap+0x9000);m.put(m.heap+0x9000,'<Q',0x13579bdf2468ace0)
  def sdk(u,address,size,_):
   nonlocal cfSerial
@@ -57,7 +57,13 @@ def check(binary,snapshot):
     if a!=b or not a:break
     n+=1;assert n<4096
    u.reg_write(UC_ARM64_REG_X0,((a>b)-(a<b))&((1<<64)-1));m.modeled.add('wcscmp')
-  elif off==0x10e464:u.reg_write(UC_ARM64_REG_X0,0);m.modeled.add('synthetic_guest_role')
+  elif off==0x10e464:u.reg_write(UC_ARM64_REG_X0,int(host));m.modeled.add('synthetic_network_role')
+  elif off==0x7904e0:
+   assert x0==network+8;u.reg_write(UC_ARM64_REG_X0,m.heap+0xe000);m.modeled.add('synthetic_current_SDK_room')
+  elif off==0x79ad3c:
+   assert x0==m.heap+0xe000 and u.reg_read(UC_ARM64_REG_X30)==m.base+0x3869b8
+   if capturePublish:u.emu_stop();return
+   published.append(u.reg_read(UC_ARM64_REG_X1));u.reg_write(UC_ARM64_REG_X0,1);m.modeled.add('SDK_publish_boundary_no_socket')
   elif off==0x38b1fc:slots.append(u.reg_read(UC_ARM64_REG_X1));m.modeled.add('observe_local_slot_property_publish')
   elif off==0x10e120:m.modeled.add('room_property_notification_boundary')
   else:return
@@ -89,11 +95,35 @@ def check(binary,snapshot):
  assert m.read(network+0x3b8,'<Q')[0]==987654321 and m.read(network+0x3d0,'<Q')[0]==1
  assert m.read(m.api+0x80,'<Q')[0]==1
  m.call(0x772e7c,copy);m.call(0x772e7c,table)
+ # Execute the ORIGINAL host slot publisher up to its SDK call. While paused,
+ # keep its stack/table alive, translate a private copy on a disjoint stack,
+ # then resume the original call with that copy. No nested emulator invocation
+ # occurs inside a Unicorn hook and no expired SDK table is dereferenced.
+ host=True;hostPublications=[];outgoing=m.heap+0xf000
+ for slot,id in [(1,1),(2,987654321)]:
+  capturePublish=True
+  for r,v in [(UC_ARM64_REG_X0,network),(UC_ARM64_REG_X1,slot),(UC_ARM64_REG_X2,id),
+              (UC_ARM64_REG_SP,m.stack+0x1f000),(UC_ARM64_REG_X30,m.stop)]:m.u.reg_write(r,v)
+  m.u.emu_start(m.base+0x386878,m.stop,count=1000000)
+  assert m.u.reg_read(UC_ARM64_REG_PC)==m.base+0x79ad3c,m.last
+  source=m.u.reg_read(UC_ARM64_REG_X1);context=m.u.context_save();savedStack=m.stack;m.stack-=0x10000
+  originalBytes=bytes(m.u.mem_read(source,72));key='u'+str(slot)
+  assert get(source,key)==id
+  m.call(0x772f1c,outgoing,source)
+  if id==1:put(outgoing,key,123456789)
+  wire=get(outgoing,key);assert wire==(123456789 if id==1 else id)
+  assert get(source,key)==id and bytes(m.u.mem_read(source,72))==originalBytes
+  m.stack=savedStack;m.u.context_restore(context);m.u.reg_write(UC_ARM64_REG_X1,outgoing);capturePublish=False
+  m.u.emu_start(m.base+0x79ad3c,m.stop,count=1000000)
+  assert m.u.reg_read(UC_ARM64_REG_PC)==m.stop,m.last
+  assert published[-1]==outgoing and m.read(network+0x3a0+slot*24,'<Q')[0]==id
+  hostPublications.append(dict(slot=slot,native_id=id,wire_id=wire,original_publisher='0x386878',SDK_caller='0x3869b8',native_slot_unchanged=True))
+  m.call(0x772e7c,outgoing)
  assert not cf
  assert set(m.allocations)==m.frees,dict(allocated=len(m.allocations),freed=len(m.frees))
  return dict(native_sha256=NATIVE_SHA,string_key_constructor='0x7766f8',room_property_lookup='0x385608',scalar_long_getter='0x10d630',
   original_room_properties_callback='0x38545c',wire=123456789,local=1,untranslated_native_slot=0,actual_native_slot=2,peer_preserved=987654321,
-  SDK_source_unchanged=True,native_account_ID_unchanged=True,all_buffers_freed=True,modeled=sorted(m.modeled),network_attempted=False,physical_device_test=False,account_or_formation_accessed=False)
+  host_publications=hostPublications,SDK_source_unchanged=True,native_account_ID_unchanged=True,all_buffers_freed=True,modeled=sorted(m.modeled),network_attempted=False,physical_device_test=False,account_or_formation_accessed=False)
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()
  text=json.dumps(check(a.binary,a.snapshot),indent=2)+'\n'

@@ -7,3 +7,5 @@
 // only when it verifies the original roster after invoking the native consumer.
 NSDictionary *SAOScoutDrawData(NSDictionary *receipt,NSDictionary *selection,
     NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter);
+// Stable proposal only; the native application journal persists it before use.
+NSArray *SAOScoutNativeMapping(NSArray *before,NSDictionary *profile);

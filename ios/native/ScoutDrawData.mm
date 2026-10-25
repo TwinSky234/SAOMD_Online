@@ -1,4 +1,5 @@
 #include "ScoutDrawData.hpp"
+#include "ScoutStableIDs.hpp"
 #include <stdexcept>
 static void require(bool b){if(!b)throw std::invalid_argument("Scout receipt/owned roster mismatch");}
 static long long number(id n,long long low,long long high){
@@ -31,6 +32,20 @@ static NSDictionary *nativeIDs(NSArray *rows,NSDictionary *owned){
     NSDictionary *own=owned[r[@"character_id"]];require(own&&[own[@"backend_owned_id"] isEqual:r[@"backend_owned_id"]]&&
       !out[r[@"character_id"]]&&![ids containsObject:r[@"native_user_id"]]);out[r[@"character_id"]]=r[@"native_user_id"];[ids addObject:r[@"native_user_id"]];}
   return out;
+}
+NSArray *SAOScoutNativeMapping(NSArray *before,NSDictionary *profile){
+  NSDictionary *owned=inventory(profile);
+  require([before isKindOfClass:NSArray.class]&&before.count<=10000);
+  std::vector<saomd::ScoutNativeID> previous;std::vector<saomd::ScoutOwnedID> refreshed;
+  for(id row in before){require([row isKindOfClass:NSDictionary.class]&&[row count]==3);
+    previous.push_back({static_cast<std::uint32_t>(number(row[@"character_id"],1,INT32_MAX)),
+      static_cast<std::uint32_t>(number(row[@"backend_owned_id"],1,INT32_MAX)),
+      static_cast<std::uint32_t>(number(row[@"native_user_id"],1,INT32_MAX))});}
+  for(NSNumber *master in owned)refreshed.push_back({master.unsignedIntValue,[owned[master][@"backend_owned_id"] unsignedIntValue]});
+  NSMutableArray *result=[NSMutableArray array];
+  for(auto row:saomd::scoutStableIDs(previous,std::move(refreshed)))
+    [result addObject:@{@"character_id":@(row.master),@"backend_owned_id":@(row.backend),@"native_user_id":@(row.native)}];
+  return result;
 }
 NSDictionary *SAOScoutDrawData(NSDictionary *r,NSDictionary *s,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
   require([r isKindOfClass:NSDictionary.class]&&[s isKindOfClass:NSDictionary.class]);

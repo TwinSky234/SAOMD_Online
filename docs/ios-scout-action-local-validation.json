@@ -1,0 +1,18 @@
+{
+  "compiler": "Zig 0.14.1 clang++",
+  "target": "x86_64-windows-gnu",
+  "language": "C++17",
+  "undefined_behavior_sanitizer": true,
+  "scout_stable_ID_assertions_passed": 32,
+  "room_property_assertions_passed": 68,
+  "Foundation_tests_run": false,
+  "ARM64_device_compiled": false,
+  "phone_updated": false,
+  "real_draw_or_network_attempted": false,
+  "accounts_or_formations_changed": false,
+  "sources": {
+    "ios\\native\\ScoutStableIDs.hpp": "869efc8d52ec2b9acbdd089b6bda8a30c6962d05c08c086dd28b963741f2b32a",
+    "ios\\tests\\ScoutStableIDTests.cpp": "2d79bd2ecf7a2189d7e74d8c5de34d3319ce9efa705b3eefa2efb1cc49e073db",
+    "ios\\native\\PhotonRoomProperties.hpp": "e0f8f48e1308183652c7591a89a32dc13d6aed4aad663def8ad98b9a5804873b"
+  }
+}

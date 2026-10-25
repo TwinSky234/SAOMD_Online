@@ -30,3 +30,9 @@ extern "C" int sao_prepare_private_party_properties(void *registry,void *client,
     NSDictionary *identity,NSDictionary *owner,const void *properties,std::uintptr_t image,std::uintptr_t originalFunction,
     BOOL(^current)(void),const void **translated,void **handle,unsigned *ownSlot) noexcept;
 extern "C" void sao_release_private_party_properties(void *handle) noexcept;
+// At SDK Room::setCustomProperties, only caller3869b8 (native slot publisher).
+// The original SDK room must equal Client::getCurrentlyJoinedRoom. Keep the
+// private table alive through the actual synchronous SDK call's return.
+extern "C" int sao_prepare_private_party_publish(void *registry,void *client,std::uint64_t generation,
+    NSDictionary *identity,NSDictionary *owner,const void *sdkRoom,const void *properties,std::uintptr_t image,std::uintptr_t returnAddress,
+    BOOL(^current)(void),const void **translated,void **handle,unsigned *ownSlot) noexcept;

@@ -15,3 +15,9 @@ extern "C" bool sao_deliver_captured_scout_draw(void *handle,NSDictionary *recei
 // observation hook calls this entry; driver activation remains separately gated.
 extern "C" void sao_resume_captured_scout_draw(void *handle,SAOBackendClient *client,SAOScoutNativeJournal *journal,
     NSArray *mapping,NSString *(^formationRead)(void),SAOReply completion) noexcept;
+// Explicit native draw action: capture first, fetch authenticated catalogue and
+// profile, preflight all pool resources, persist request, then submit/recover and
+// deliver. current must identify the same native scene/request generation.
+extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScoutNativeJournal *journal,
+    const void *container,std::uintptr_t image,NSDictionary *images,NSArray *nativeBefore,
+    BOOL(^current)(void),BOOL(^resourcesReady)(NSDictionary *selection),SAOReply completion) noexcept;

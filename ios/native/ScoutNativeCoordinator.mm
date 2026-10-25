@@ -33,10 +33,23 @@ NSDictionary *receiptTransaction(NSDictionary *transaction){
   NSData *data=[NSJSONSerialization dataWithJSONObject:mapping options:0 error:nil];
   if(!data||data.length>1048576){completion(nil,pending());return;}
   NSArray *frozen=[NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+  [self finishWithClient:client mappingForTransaction:^NSArray *(NSDictionary *transaction,NSDictionary *profile){return frozen;}
+    readWitness:read apply:apply completion:completion];
+}
+- (void)finishWithClient:(SAOBackendClient *)client mappingForTransaction:(SAOScoutMapping)mapping readWitness:(SAOReadScoutWitness)read apply:(SAOApplyScoutReceipt)apply completion:(SAOReply)completion {
+  if(!NSThread.isMainThread||!client||!mapping||!read||!apply||!completion){if(completion)completion(nil,pending());return;}
   [client recoverScoutWithCompletion:^(NSDictionary *reply,NSError *error){
     if(error){completion(nil,error);return;}
     if([reply[@"pending"] isEqual:@NO]||[reply[@"delivered"] isEqual:@YES]){completion(reply,nil);return;}
     NSDictionary *transaction=reply[@"transaction"],*profile=reply[@"current_profile"];
+    NSArray *frozen=nil;
+    try{
+      NSArray *proposed=mapping(transaction,profile);
+      if(![proposed isKindOfClass:NSArray.class]||![NSJSONSerialization isValidJSONObject:proposed])throw std::invalid_argument("Scout mapping unavailable");
+      NSData *bytes=[NSJSONSerialization dataWithJSONObject:proposed options:0 error:nil];
+      if(!bytes||bytes.length>1048576)throw std::invalid_argument("Scout mapping bounds");
+      frozen=[NSJSONSerialization JSONObjectWithData:bytes options:0 error:nil];
+    }catch(...){completion(nil,pending());return;}
     NSError *nativeError=nil;NSDictionary *result=[self applySavedTransaction:transaction profile:profile mapping:frozen readWitness:read apply:apply error:&nativeError];
     if(!result){completion(nil,nativeError?:pending());return;}
     [client recordScoutNativeProfile:profile nativeRoster:frozen formationDigest:result[@"formation_digest"] requestKey:result[@"request_key"] completion:^(NSDictionary *recorded,NSError *saveError){
