@@ -9,6 +9,7 @@
       "original_consumer": "0x434230",
       "character_id": 96,
       "master_id": 35001,
+      "replacement_item_balance_after": null,
       "original_companion_unchanged": true,
       "existing_target_pointer_preserved": false,
       "api_write_ranges": [
@@ -56,6 +57,7 @@
       "original_consumer": "0x434230",
       "character_id": 96,
       "master_id": 35001,
+      "replacement_item_balance_after": null,
       "original_companion_unchanged": true,
       "existing_target_pointer_preserved": true,
       "api_write_ranges": [
@@ -78,6 +80,40 @@
         "full_UserCharacter_ValueMap_hydrator",
         "initial_level_setter",
         "master_setter",
+        "singleton",
+        "wallet_changed_event"
+      ]
+    },
+    {
+      "case": "duplicate_replacement_item",
+      "original_consumer": "0x434230",
+      "character_id": 96,
+      "master_id": 35001,
+      "replacement_item_balance_after": 60,
+      "original_companion_unchanged": true,
+      "existing_target_pointer_preserved": true,
+      "api_write_ranges": [
+        [
+          "0x620",
+          4
+        ],
+        [
+          "0x624",
+          4
+        ],
+        [
+          "0x61d",
+          1
+        ]
+      ],
+      "modeled": [
+        "event_dispatch",
+        "event_string_constructor",
+        "full_UserCharacter_ValueMap_hydrator",
+        "initial_level_setter",
+        "master_setter",
+        "protected_item_quantity_getter",
+        "protected_item_quantity_setter",
         "singleton",
         "wallet_changed_event"
       ]

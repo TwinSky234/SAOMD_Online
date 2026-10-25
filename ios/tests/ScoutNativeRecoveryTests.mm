@@ -1,4 +1,5 @@
 #include "../backend/SAOScoutNativeJournal.h"
+#include "../native/ScoutNativeCoordinator.h"
 #include <cstdio>
 #include <cstdlib>
 static unsigned checks;
@@ -72,6 +73,22 @@ int main(){@autoreleasepool{
     NSMutableDictionary *changed=[after mutableCopy];changed[@"formation_revision"]=@1;error=nil;
     require(![journal prepareTransaction:transaction profile:changed nativeMapping:nativeAfter observed:nativeBefore error:&error]&&error);
     require([before[@"formation_revision"] isEqual:@2]&&[before[@"party"] isEqual:after[@"party"]]);
+    NSURL *coordRoot=[root URLByAppendingPathComponent:@"coordinator"];
+    SAOScoutNativeCoordinator *coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:[[SAOScoutNativeJournal alloc]initWithDirectory:coordRoot]];
+    __block NSDictionary *live=nativeBefore;__block unsigned applications=0;
+    SAOReadScoutWitness read=^NSDictionary *{return live;};
+    SAOApplyScoutReceipt apply=^BOOL(NSDictionary *t,NSDictionary *p,NSArray *m){
+      require([NSFileManager.defaultManager fileExistsAtPath:[coordRoot URLByAppendingPathComponent:@"scout-native-application-v1.json"].path]);
+      require([t[@"request_key"] isEqual:key]&&[p isEqual:after]&&[m isEqual:nativeAfter]);++applications;live=nativeComplete;
+      return NO; // Simulate native state applied, but callback never acknowledged.
+    };
+    error=nil;require(![coordinator applySavedTransaction:transaction profile:after mapping:nativeAfter readWitness:read apply:apply error:&error]&&error&&applications==1);
+    coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:[[SAOScoutNativeJournal alloc]initWithDirectory:coordRoot]];
+    error=nil;NSDictionary *resumed=[coordinator applySavedTransaction:transaction profile:after mapping:nativeAfter readWitness:read apply:apply error:&error];
+    require(resumed&&!error&&[resumed[@"recovered_without_callback"] isEqual:@YES]&&applications==1);
+    // Backend HYDRATED restart normalizes to the same immutable native intent.
+    NSMutableDictionary *hydrated=[transaction mutableCopy];hydrated[@"phase"]=@"HYDRATED";hydrated[@"after"]=after;hydrated[@"native_after"]=nativeAfter;
+    error=nil;require([coordinator applySavedTransaction:hydrated profile:after mapping:nativeAfter readWitness:read apply:apply error:&error]&&!error&&applications==1);
     [@"corrupt" writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil];error=nil;
     require(![journal decisionForOwner:owner requestKey:key observed:nativeComplete error:&error]&&error);
     require([root.path hasPrefix:NSTemporaryDirectory()]&&[root.lastPathComponent hasPrefix:@"saomd-native-scout-"]);

@@ -15,7 +15,7 @@ SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 def check(binary):
     raw=binary.read_bytes();assert hashlib.sha256(raw).hexdigest()==SHA
     macho=lief.MachO.parse(str(binary)).at(0);base=macho.imagebase;reports=[]
-    for existing in [False,True]:
+    for existing,replacement in [(False,False),(True,False),(True,True)]:
         u=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
         end=max(s.virtual_address+s.virtual_size for s in macho.segments)
         u.mem_map(base,(end-base+4095)&~4095)
@@ -27,6 +27,7 @@ def check(binary):
         api,functor,result,response,message=heap+0x1000,heap+0x3000,heap+0x4000,heap+0x4100,heap+0x4200
         lottery,lotteries,items,roster=heap+0x5000,heap+0x5200,heap+0x6000,heap+0x7000
         companion,target,table=heap+0x8000,heap+0x9000,heap+0xa000
+        item,item_pointers=heap+0xb000,heap+0xc000
         cursor=heap+0x10000;modeled=set();hydrated=[];events=[];writes=[];frees=[];last=[]
         def put(p,fmt,*v):u.mem_write(p,struct.pack(fmt,*v))
         def read(p,fmt):return struct.unpack(fmt,u.mem_read(p,struct.calcsize(fmt)))
@@ -39,7 +40,7 @@ def check(binary):
         put(lottery+0x30,'<II',555001,2)
         put(functor+8,'<Q',api);put(functor+0x10,'<III',2,555001,1)
         put(result,'<QQQ',items,items+88,items+88);put(result+32,'<i',82)
-        put(items,'<8i',35001,96,0,1,1,2 if existing else 1,5,0)
+        put(items,'<8i',35001,96,2003 if replacement else 0,1,1,2 if existing else 1,5,50 if replacement else 0)
         put(items+32,'<BB',not existing,0)
         put(response,'<i',200);put(heap+0x4300,'<B',1)
         put(table+16,'<Q',setter)
@@ -48,6 +49,9 @@ def check(binary):
             put(obj,'<Q',table);put(obj+0x10,'<I',owned);put(obj+0x18,'<I',master)
             put(obj+0x68,'<Q',123456789);put(obj+0x70,'<I',lv)
         put(roster,'<QQ',companion,target)
+        if replacement:
+            put(api+0xc8,'<QQQ',item_pointers,item_pointers+8,item_pointers+8)
+            put(item_pointers,'<Q',item);put(item,'<I',2003);put(item+8,'<i',10)
         # New-character case forces the ORIGINAL vector growth/copy/free path.
         count=2 if existing else 1
         put(api+0xe0,'<QQQ',roster,roster+count*8,roster+count*8)
@@ -73,6 +77,10 @@ def check(binary):
                 machine.mem_write(x0,bytes(0x830));put(x0,'<Q',table);modeled.add('UserCharacter_constructor')
             elif off==0x230b04:
                 assert x1==1;put(x0+0x70,'<I',1);modeled.add('initial_level_setter')
+            elif replacement and off==0xcc74:
+                assert x0==item+8;machine.reg_write(UC_ARM64_REG_X0,read(x0,'<I')[0]);modeled.add('protected_item_quantity_getter')
+            elif replacement and off==0x28680:
+                assert x0==item+8 and x1==60;put(x0,'<I',x1);modeled.add('protected_item_quantity_setter')
             elif off==0x23216c:
                 # Check the REAL consumer has already seeded identity/owner and
                 # passed the retained result map; don't guess a hydrator ABI.
@@ -107,8 +115,10 @@ def check(binary):
         current=bytes(u.mem_read(api,0x1000))
         assert all(a==b for i,(a,b) in enumerate(zip(api_before,current)) if i not in allowed)
         assert len(frees)==(0 if existing else 1)
-        reports.append(dict(case='existing_character' if existing else 'new_character',
+        if replacement:assert read(item,'<I')==(2003,) and read(item+8,'<I')==(60,)
+        reports.append(dict(case='duplicate_replacement_item' if replacement else ('existing_character' if existing else 'new_character'),
             original_consumer='0x434230',character_id=96,master_id=35001,
+            replacement_item_balance_after=60 if replacement else None,
             original_companion_unchanged=True,existing_target_pointer_preserved=existing,
             api_write_ranges=[[hex(o),n] for o,n in writes],modeled=sorted(modeled)))
     return dict(native_sha256=SHA,physical_device_test=False,full_hydrator_executed=False,
