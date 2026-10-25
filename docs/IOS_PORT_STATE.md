@@ -12,6 +12,51 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Scoped Scout consumer and username acknowledgement batch
+
+Source `b6a2c61` passed both hosted jobs in
+[40182985507](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40182985507).
+This adds15 read-only roster assertions and6 saved-name callback lifetime/failure
+suppression assertions to the previous passing suites, and links the adapters
+into the ARM64 library. All account/HTTP tests remain synthetic; no IPA was made.
+
+- The ORIGINAL Scout GameApi callback0x434230 already finds or constructs the
+  drawn UserCharacter, appends it to its roster, seeds its native ID and owner,
+  sets its master, and calls ValueMap hydration0x23216c. A full-roster fetch is
+  unnecessary for this delivery path. `verify_ios_scout_consumer.py` now runs
+  the original consumer for a new and an existing character. It verifies vector
+  growth/free, preserved companion bytes, existing target pointer reuse and
+  bounded GameApi writes. Constructor/master setter/full hydration are explicitly
+  MODELED in this fixture; it does not prove final stats, equipment or gameplay.
+- `ScoutRoster.hpp` reads the actual GameApi roster and protected master/level
+  getters, checks unique IDs/masters/objects and native owner consistency, and
+  verifies existing objects retain address, identity and level. The original
+  getters themselves execute in `verify_ios_roster_getters.py`, including their
+  checksum/XOR decoding and tamper-abort path; synthetic storage is unchanged.
+- `ScoutDrawService` now checks the captured API is the singleton, validates the
+  actual before-roster, invokes the original result consumer and verifies its
+  after-roster against the expected stable-ID map. The supplied after-map alone
+  no longer counts as native delivery proof. These reads do not write a party.
+  The journal-to-consumer coordinator and interrupted native application remain
+  unfinished. In particular, duplicate-only results require an independent
+  native item-delivery witness: stable character IDs/levels cannot establish
+  whether replacement items were already applied. The adapter is still inactive.
+- Original DummyDriver updateUserInfo slot27 is just RET0x1d8850. Its GameApi
+  acknowledgement is vtable0x11b8ab8/invoke0x427d48. Original CPU execution shows
+  it writes the captured name BEFORE reporting status, even when status=false.
+  `NameDelivery` therefore never invokes that callback to signal failure.
+  `NameService` requires a fresh ACCOUNT_BOUND ledger, saved registration,
+  authenticated profile owner/name matching the captured requested name, the
+  same GameApi singleton and unchanged comment before acknowledging success;
+  it then reads back the native name. No existing account is enrolled or edited.
+  This is an inactive success adapter, not a username-saving endpoint. The
+  backend still needs a verified name-save contract and the startup coordinator.
+
+Evidence is retained in `ios-scout-consumer-native-regression.json`,
+`ios-roster-getters-native-regression.json` and
+`ios-name-callback-native-regression.json`. No original game binary/resources,
+bearer token or account data were uploaded with these reports.
+
 ### Durable Scout recovery and registration callback batch
 
 Source `2e6701f` passed both hosted jobs in
@@ -52,12 +97,12 @@ and temporary files, never a real player, draw, account slot or native save.
   claim the complete error callback returned. Evidence:
   `ios-photon-callback-native-regression.json`. The route map now pins14 functions.
 
-The main remaining native Scout work is scoped character hydration/readback and
+The main remaining native Scout work is full hydration verification and
 connecting the durable transaction to the actual result consumer. Inspection of
 the original full-roster fetch found an equipment/character combined callback;
 feeding a Scout delta to that path would be unsafe for existing equipment and
 party state. Original UserCharacter allocation0x830, constructor0x2b0a4 and
-ValueMap decoder0x23216c were located for a narrower implementation; their full
+ValueMap decoder0x23216c are used by the narrow consumer path above; their full
 hydration/ownership behavior has NOT been validated or activated.
 
 Startup still needs the complete username/download/scene dispatch integration.

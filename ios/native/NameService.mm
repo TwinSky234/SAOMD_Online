@@ -14,6 +14,7 @@ extern "C" bool sao_ack_original_saved_name(SAOStartupLedger *ledger,NSString *o
     if(![fresh[@"phase"] isEqual:@"ACCOUNT_BOUND"]||
        ![fresh[@"original_registration"][@"player_id"] isEqual:owner]||
        ![ownedProfile isKindOfClass:NSDictionary.class]||
+       ![ownedProfile[@"player"] isKindOfClass:NSDictionary.class]||
        ![ownedProfile[@"scope"] isEqual:@"registered-owned-profile"]||
        ![ownedProfile[@"player"][@"id"] isEqual:owner])return false;
     saomd::NameDelivery reply(container,reinterpret_cast<void *>(image+0x11b8ab8));
