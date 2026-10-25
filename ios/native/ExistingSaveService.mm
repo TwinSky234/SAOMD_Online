@@ -2,6 +2,7 @@
 #include "NativeFormationData.hpp"
 #include "NativeEquipmentData.hpp"
 #include "NativeUserInfoData.hpp"
+#include "NativeOwnedSaveData.hpp"
 #import "../backend/SAOExistingSaveArchive.h"
 extern "C" NSDictionary *sao_preserve_existing_save(std::uintptr_t image,NSString *enrollment,NSError **error) noexcept{
   if(!image||!NSThread.isMainThread)return nil;
@@ -33,7 +34,9 @@ extern "C" NSDictionary *sao_preserve_existing_save(std::uintptr_t image,NSStrin
       preferences:^NSDictionary *{return [NSUserDefaults.standardUserDefaults persistentDomainForName:domain]?:@{};}
       legacyXML:xml formation:^NSDictionary *{return sao_read_original_formation_witness(image);}
       equipment:^NSDictionary *{return sao_read_original_equipment_witness(image);}
-      userInfo:^NSDictionary *{return sao_read_original_user_info_witness(image);} error:error];
+      userInfo:^NSDictionary *{return sao_read_original_user_info_witness(image);}
+      characters:^NSDictionary *{return sao_read_original_character_save_witness(image);}
+      inventory:^NSDictionary *{return sao_read_original_inventory_witness(image);} error:error];
     return sourceOK?saved:nil;
   }catch(...){return nil;}}@catch(NSException *exception){return nil;}
 }

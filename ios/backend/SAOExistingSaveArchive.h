@@ -11,6 +11,8 @@ NS_ASSUME_NONNULL_BEGIN
                                    formation:(NSDictionary *_Nullable(^)(void))formation
                                    equipment:(NSDictionary *_Nullable(^)(void))equipment
                                     userInfo:(NSDictionary *_Nullable(^)(void))userInfo
+                                  characters:(NSDictionary *_Nullable(^)(void))characters
+                                   inventory:(NSDictionary *_Nullable(^)(void))inventory
                                        error:(NSError **)error;
 - (nullable NSDictionary *)readEnrollment:(NSString *)enrollment error:(NSError **)error;
 @end

@@ -1,4 +1,5 @@
 #import "SAOExistingSaveArchive.h"
+#import "SAOExistingOwnedSaveValidation.h"
 #import <CommonCrypto/CommonDigest.h>
 #import <TargetConditionals.h>
 static const NSUInteger limit=32*1024*1024;
@@ -83,27 +84,29 @@ static BOOL validUserInfo(NSDictionary *u,NSDictionary *formation){
   if(![envelope isKindOfClass:NSDictionary.class]||[envelope count]!=3||![envelope[@"schema"]isEqual:@1]||
      ![envelope[@"payload"]isKindOfClass:NSData.class]||![sha(envelope[@"payload"])isEqual:envelope[@"sha256"]]){if(error)*error=failure();return nil;}
   id body=decode(envelope[@"payload"]);
-  if(![body isKindOfClass:NSDictionary.class]||[body count]!=10||![body[@"schema"]isEqual:@2]||
+  if(![body isKindOfClass:NSDictionary.class]||[body count]!=12||![body[@"schema"]isEqual:@3]||
      ![body[@"enrollment"]isEqual:enrollment]||![body[@"scope"]isEqual:@"local-build609-save-preservation"]||
      ![body[@"complete_account_export"]isEqual:@NO]||![body[@"domain"]isKindOfClass:NSString.class]||
-     ![body[@"preferences"]isKindOfClass:NSDictionary.class]||![body[@"legacy_xml"]isKindOfClass:NSData.class]||!validFormation(body[@"formation"])||!validEquipment(body[@"equipment"],body[@"formation"])||!validUserInfo(body[@"user_info"],body[@"formation"])){
+     ![body[@"preferences"]isKindOfClass:NSDictionary.class]||![body[@"legacy_xml"]isKindOfClass:NSData.class]||!validFormation(body[@"formation"])||!validEquipment(body[@"equipment"],body[@"formation"])||!validUserInfo(body[@"user_info"],body[@"formation"])||!SAOExistingOwnedSaveValid(body[@"characters"],body[@"inventory"],body[@"formation"],body[@"equipment"])){
     if(error)*error=failure();return nil;
   }
   return body;
 }
 - (NSDictionary *)preserveEnrollment:(NSString *)enrollment domain:(NSString *)domain
                         preferences:(NSDictionary *(^)(void))preferences legacyXML:(NSData *(^)(void))legacyXML
-                          formation:(NSDictionary *(^)(void))formation equipment:(NSDictionary *(^)(void))equipment userInfo:(NSDictionary *(^)(void))userInfo error:(NSError **)error{
+                          formation:(NSDictionary *(^)(void))formation equipment:(NSDictionary *(^)(void))equipment userInfo:(NSDictionary *(^)(void))userInfo
+                         characters:(NSDictionary *(^)(void))characters inventory:(NSDictionary *(^)(void))inventory error:(NSError **)error{
   @synchronized(self){
-    if(!NSThread.isMainThread||!enrollmentID(enrollment)||!match(domain,@"^[A-Za-z0-9][A-Za-z0-9.-]{0,199}$")||!preferences||!legacyXML||!formation||!equipment||!userInfo){if(error)*error=failure();return nil;}
+    if(!NSThread.isMainThread||!enrollmentID(enrollment)||!match(domain,@"^[A-Za-z0-9][A-Za-z0-9.-]{0,199}$")||!preferences||!legacyXML||!formation||!equipment||!userInfo||!characters||!inventory){if(error)*error=failure();return nil;}
     // Serialize immediately: shallow mutable dictionaries cannot serve as a
     // stable before/after witness. No global/registration defaults are read.
     NSDictionary *prefs=decode(encode(preferences()));NSDictionary *party=decode(encode(formation()));NSData *xml=[legacyXML() copy]?:[NSData data];
     NSDictionary *gear=decode(encode(equipment()));
     NSDictionary *profile=decode(encode(userInfo()));
-    if(![prefs isKindOfClass:NSDictionary.class]||!validFormation(party)||!validEquipment(gear,party)||!validUserInfo(profile,party)||xml.length>limit){if(error)*error=failure();return nil;}
-    NSDictionary *body=@{@"schema":@2,@"scope":@"local-build609-save-preservation",@"complete_account_export":@NO,
-      @"enrollment":enrollment,@"domain":domain,@"preferences":prefs,@"legacy_xml":xml,@"formation":party,@"equipment":gear,@"user_info":profile};
+    NSDictionary *roster=decode(encode(characters())),*balances=decode(encode(inventory()));
+    if(![prefs isKindOfClass:NSDictionary.class]||!validFormation(party)||!validEquipment(gear,party)||!validUserInfo(profile,party)||!SAOExistingOwnedSaveValid(roster,balances,party,gear)||xml.length>limit){if(error)*error=failure();return nil;}
+    NSDictionary *body=@{@"schema":@3,@"scope":@"local-build609-save-preservation",@"complete_account_export":@NO,
+      @"enrollment":enrollment,@"domain":domain,@"preferences":prefs,@"legacy_xml":xml,@"formation":party,@"equipment":gear,@"user_info":profile,@"characters":roster,@"inventory":balances};
     NSData *payload=encode(body);if(!payload||payload.length>limit/2){if(error)*error=failure();return nil;}
     if(![self directorySafe:error]){if(error)*error=failure();return nil;}
     NSURL *file=[self file:enrollment];NSFileManager *fm=NSFileManager.defaultManager;
@@ -122,7 +125,7 @@ static BOOL validUserInfo(NSDictionary *u,NSDictionary *formation){
       if(!written){[fm removeItemAtURL:temporary error:nil];return nil;}
     }
     NSDictionary *saved=[self readEnrollment:enrollment error:error];
-    if(![saved isEqual:body]||![prefs isEqual:preferences()]||![party isEqual:formation()]||![gear isEqual:equipment()]||![profile isEqual:userInfo()]||![xml isEqual:(legacyXML()?:[NSData data])]){if(error)*error=failure();return nil;}
+    if(![saved isEqual:body]||![prefs isEqual:preferences()]||![party isEqual:formation()]||![gear isEqual:equipment()]||![profile isEqual:userInfo()]||![roster isEqual:characters()]||![balances isEqual:inventory()]||![xml isEqual:(legacyXML()?:[NSData data])]){if(error)*error=failure();return nil;}
     return saved;
   }
 }
