@@ -12,7 +12,30 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
-### Material/title claim delivery and restart intent (latest)
+### Revised account scope and next phone test (26 October)
+
+The owner now authorizes a brand-new, separate iPhone online account instead of
+importing the existing iPhone offline save. Existing-save import is no longer a
+prerequisite for this candidate. This does not authorize linking, resetting or
+editing any Android account, inventory or party formation. Reuse the same newly
+enrolled iPhone identity on restart; do not register another account per launch.
+No fresh account has been registered as part of this scope change.
+
+The next phone candidate must allow Scout testing: show the registered owner's
+actual balance and catalogue, deliver a draw through the original native
+consumer, and recover that same transaction after restart without a second
+charge or grant. The installed Probe2 cannot perform this test: its bridge still
+attaches only two observation listeners and enables no online driver dispatcher.
+
+Working Android behavior is the protocol and lifecycle reference for co-op,
+not evidence that the iOS implementation is complete. Native host admission,
+peer-character hydration, outbound room properties and Ready/Depart/battle/return
+dispatch remain unwired on iOS. Existing-save import must not delay those tasks.
+Apple compilation/tests of the latest services remain pending because the last
+hosted jobs were denied startup by the Actions budget. No new IPA or successful
+phone Scout/co-op test is implied by the source-level checks below.
+
+### Material/title claim delivery and restart intent
 
 The original CPU regression now passes five consumers: normal/daily single
 Mission Claim, normal/daily Claim All and Gift Box. Every case decodes and
