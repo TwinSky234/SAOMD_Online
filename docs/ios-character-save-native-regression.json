@@ -45,6 +45,23 @@
     4294967295,
     0
   ],
+  "skill_master_ids": {
+    "active": [
+      312011,
+      322011,
+      341011
+    ],
+    "passive": [
+      2101015,
+      32305,
+      50000302
+    ]
+  },
+  "skill_master_helpers": {
+    "active": "0x230f74",
+    "passive": "0x231608"
+  },
+  "disable_acceleration_skill": 1,
   "metadata": {
     "groups": "0b0000000c000000",
     "slots": "01000000000000000400000006000000",
@@ -74,7 +91,7 @@
     "original_IPA_file_IO",
     "strlen"
   ],
-  "complete_passive_master_mapping_verified": false,
+  "original_skill_master_order_verified": true,
   "actual_account_save_or_network_accessed": false,
   "physical_device_test": false
 }

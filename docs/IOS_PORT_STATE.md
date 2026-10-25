@@ -12,7 +12,63 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
-### Original equipment metadata and native profile preservation (latest)
+### Character, skill, material and wallet archive integration (latest)
+
+Source `8ca7107` passed both hosted jobs in
+[40205537538](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40205537538).
+The suites pass90 native character-save checks,11 owned-save serialization
+checks,40 archive checks and20 original roster/item checks, alongside all prior
+tests. Original ARM64 fixtures separately verify character decoding, checked
+getters, skill-master resolution and the Scout consumer's actual wallet write.
+No phone installation, real account HTTP/import or native save mutation occurred.
+
+- `NativeCharacterSave` captures original native IDs/owner, master and level,
+  experience, limit breaks, ability release, illustration/colour selection,
+  restricted-item use, evolution ID, both condition masks, ten ability values,
+  active levels and passive status words. Existing slot, evolution-group,
+  selectable-colour, dungeon-use and quest-sortie metadata is included too.
+  The reader does not invoke a decoder or setter on the current character.
+- Protected values use the actual distinct native getters: signed0xcc74,
+  unsigned0x900c, restricted-item boolean0x9494 and passive status0x36148. The
+  original full decoder23216c and checked getters execute against real IPA
+  master files in `ios-character-save-native-regression.json`. Readback leaves
+  the synthetic original character bytes unchanged; buffers around it survive.
+- Original helpers0x230f74 and0x231608 resolve active/passive master IDs in native
+  order, including slot-skill replacements. Both return temporary24-byte Darwin
+  vectors of uint32 IDs through hidden argumentx8. The CPU proof executes those
+  helpers and frees the returned original allocations. For the fixture's35001
+  master, the returned active IDs are312011/322011/341011 and passive IDs are
+  2101015/32305/50000302. No historical pool/skill association is guessed.
+  The original `disable_acceleration_skill` byte at+0x2d0 is preserved as well.
+- Character witness schema2 retains both native status/level arrays AND their
+  master-ID arrays. It remains marked `complete_character_export:false` while
+  full account enrollment/progression import is unfinished; the arrays are not
+  blindly sent as an original server response or used to rehydrate the owner.
+- `NativeOwnedSaveData` also captures actual material amounts and diamonds.
+  Preservation explicitly retains zero-quantity item objects instead of
+  silently omitting their IDs. Existing Scout balance comparisons retain their
+  old zero-elision behavior. Original consumer434230 is now explicitly checked
+  to write the82-diamond fixture result at GameApi+0x620 in new-character,
+  duplicate-character and replacement-item cases. Its constructor/full character
+  hydration remain modeled in that particular consumer fixture; separate
+  character-hydration fixtures execute the actual decoder.
+- Local archive body schema3 now includes the character and item/wallet witnesses.
+  Validation requires one native owner across them, the profile and formation;
+  an exact match between character IDs and the gear-assignment roster; unique
+  native/master IDs; bounded typed metadata; and matching content digests.
+  Missing characters, duplicate masters, another owner, changed experience or
+  balances block instead of overwriting the enrollment's earlier before-state.
+  All sources are re-read after preservation. The service remains inactive in
+  `bridge.m`; no backup of the owner's actual iPhone save has been created yet.
+
+Remaining before the requested IPA: original quest-clear/objective and tutorial
+progress snapshot/import semantics, authenticated new-account-only enrollment
+and binding for the separate iPhone save, original startup/release dispatch,
+native peer/slot admission and live co-op quest/return synchronization. The
+installed Probe2 remains observation-only and offline. Do not treat these local
+archive tests as live online feature validation or request a partial new install.
+
+### Original equipment metadata and native profile preservation
 
 Source `074ad1a` passed both hosted jobs in
 [40203379185](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40203379185).
