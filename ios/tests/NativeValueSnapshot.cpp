@@ -50,6 +50,9 @@ int main() {
   saomd::NativeValueMap banner;banner.emplace("info",V::map(std::move(info)));banner.emplace("item",V::vector({}));banner.emplace("price_list",V::vector({V::map(std::move(price))}));
   saomd::NativeValueMap scout;scout.emplace("lottery_list",V::vector({V::map(std::move(banner))}));scout.emplace("function_lock",V::vector({}));
   m.emplace("scout_list",V::map(std::move(scout)));
+  saomd::NativeValueMap tutorial;tutorial.emplace("tutorial",V::vector({V::signedInteger(3),V::signedInteger(7)}));
+  tutorial.emplace("released_function",V::vector({}));tutorial.emplace("follow_count",V::signedInteger(0));tutorial.emplace("is_evaluation_enabled",V::boolean(false));
+  m.emplace("tutorial_state",V::map(std::move(tutorial)));
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));

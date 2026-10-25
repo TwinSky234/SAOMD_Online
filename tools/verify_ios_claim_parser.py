@@ -15,7 +15,7 @@ def check(binary,snapshot):
     assert digest=='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
     data=json.loads(snapshot.read_text());m=lief.MachO.parse(str(binary)).at(0);base=m.imagebase
     reports=[]
-    for kind,offset in [('normal_claim',0x5cb484),('normal_claim',0x5cc3b4),('gift_claim',0x5b549c)]:
+    for kind,offset in [('normal_claim',0x5cb484),('normal_claim',0x5cc3b4),('gift_claim',0x5b549c),('scout_list',0x5c2c40),('tutorial_state',0x5a9268)]:
         u=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
         end=max(s.virtual_address+s.virtual_size for s in m.segments)
         u.mem_map(base,(end-base+4095)&~4095)
@@ -48,6 +48,18 @@ def check(binary,snapshot):
             x0,x1,x2=[machine.reg_read(r) for r in [UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2]]
             off=address-base
             if address==trap:
+                if kind=='tutorial_state':
+                    start,finish,_=read(x1,'<QQQ');assert read(x2,'<B')==(1,) and finish-start==32
+                    assert read(start,'<i')==(3,) and read(start+16,'<i')==(7,)
+                    assert read(x1+48,'<iB')==(0,0)
+                    callbacks.append(dict(tutorial_ids=[3,7],payload=0))
+                    machine.reg_write(UC_ARM64_REG_PC,machine.reg_read(UC_ARM64_REG_X30));return
+                if kind=='scout_list':
+                    ok=read(x2,'<B')[0];start,finish,_=read(x1,'<QQQ');assert ok==1 and finish-start==8
+                    lottery=read(start,'<Q')[0];assert read(lottery+0x30,'<II')==(555001,2)
+                    prices,prices_end,_=read(lottery+0x18,'<QQQ');assert prices_end-prices==48 and read(prices+8,'<i')==(25,)
+                    callbacks.append(dict(client_id=555001,type=2,price=25,payload=lottery))
+                    machine.reg_write(UC_ARM64_REG_PC,machine.reg_read(UC_ARM64_REG_X30));return
                 reward=read(x1,'<Q')[0];ok=read(x2,'<B')[0];code=read(machine.reg_read(UC_ARM64_REG_X3),'<i')[0]
                 assert reward and ok==1 and code==200
                 received=reward if kind=='gift_claim' else read(reward+0x98,'<Q')[0]
@@ -69,6 +81,19 @@ def check(binary,snapshot):
                     if not byte:break
                     text.append(byte)
                 native_string(x0,bytes(text));modeled.add('string_constructor')
+            elif off in [0xdaf088,0xdaf0ac]:
+                inline=bytes(machine.mem_read(x1,24));length=inline[23]
+                if length&0x80:
+                    backing,length,_=read(x1,'<QQQ');text=bytes(machine.mem_read(backing,length))
+                else:text=inline[:length]
+                if off==0xdaf0ac and machine.mem_read(x0+23,1)[0]&0x80:
+                    old=read(x0,'<Q')[0];assert heap<=old<heap+0x1000000 and old not in frees;frees.append(old)
+                native_string(x0,text);modeled.add('darwin_string_copy_or_assign')
+            elif off==0xdb0c0c:
+                n=0
+                while machine.mem_read(x0+n,1)[0]:
+                    n+=1;assert n<65536
+                machine.reg_write(UC_ARM64_REG_X0,n);modeled.add('strlen')
             elif off==0x89150:modeled.add('request_log')
             elif off==0x3fbe0c:machine.reg_write(UC_ARM64_REG_X0,singleton);modeled.add('singleton_master_pointer')
             else:return
