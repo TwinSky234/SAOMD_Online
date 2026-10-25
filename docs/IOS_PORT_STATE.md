@@ -12,6 +12,61 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Durable Scout recovery and registration callback batch
+
+Source `2e6701f` passed both hosted jobs in
+[40181634179](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40181634179).
+The dylib compiles/links for ARM64. Tests now pass101 backend,73 Scout recovery,
+41 startup persistence and14 callback lifetime assertions, alongside all prior
+Mission/Gift/Scout/Value/JSON/co-op suites. Tests use synthetic credentials/HTTP
+and temporary files, never a real player, draw, account slot or native save.
+
+- `SAOScoutJournal` and typed backend Scout methods now persist REQUESTED,
+  RECEIPT, HYDRATED and DELIVERED stages. The original selection, owner, roster
+  mapping, formation digest and `scout_` key are saved atomically before a draw
+  request. Recovery reuses that key; a saved receipt triggers only a fresh
+  authenticated owned-profile read, and a delivered operation never draws again.
+- Recovery covers loss of the response after the synthetic server committed,
+  mismatched/failing profile refresh, restart at the saved-receipt stage,
+  changed native IDs/formation digest, stale acknowledgement, another owner,
+  and corrupted metadata. The lost-response test makes two POST attempts with
+  one server-side charge; later receipt recovery makes no further draw POST.
+  Journals contain no bearer credential and reject unknown transaction fields.
+  Native result acknowledgement requires reconciled ownership and formation
+  readback; it does not write or restore a formation itself.
+- Fixed a concrete enrollment mismatch: the actual bootstrap contract returns
+  HTTP201 when a player is created. The iOS transport previously rejected201.
+  It now accepts201 only on the exact registration POST and retains the verified
+  boolean `created` field. Calling registration for an existing saved owner
+  performs no HTTP and returns created=false without editing its identity.
+- Added the exact original registration callback adapter: the message is an
+  empty `std::string` passed BY VALUE. The original GameApi moves from it.
+  Fresh-only ledger registration acknowledgement is saved before the callback;
+  restart/retry cannot replace its bound owner/player code or enroll an existing
+  native account. These adapters are still not installed into driver dispatch.
+- `verify_ios_photon_callbacks.py` executes the original connect-return success
+  and disconnect handlers, plus the error state prefix up to its UI/broker
+  dependency. It observes the original Cocos state event and checks the only
+  object write is NetworkLogic's state byte0x298. No native account/formation
+  object is installed or accessed. The error-prefix case explicitly does not
+  claim the complete error callback returned. Evidence:
+  `ios-photon-callback-native-regression.json`. The route map now pins14 functions.
+
+The main remaining native Scout work is scoped character hydration/readback and
+connecting the durable transaction to the actual result consumer. Inspection of
+the original full-roster fetch found an equipment/character combined callback;
+feeding a Scout delta to that path would be unsafe for existing equipment and
+party state. Original UserCharacter allocation0x830, constructor0x2b0a4 and
+ValueMap decoder0x23216c were located for a narrower implementation; their full
+hydration/ownership behavior has NOT been validated or activated.
+
+Startup still needs the complete username/download/scene dispatch integration.
+Photon route arguments and native state callbacks are verified in offline CPU
+fixtures, but live native scheduling, identity/packet translation, room roster,
+avatar/battle flow and repeated-session cleanup remain unconnected. The installed
+Probe2 still has only its two observation hooks. This is not a completed online
+IPA; no installation was requested and no account/formation was changed.
+
 ### Scout delivery, startup progress and Photon argument batch
 
 Source `43eee13` passed both hosted jobs in

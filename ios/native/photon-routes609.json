@@ -4,7 +4,7 @@
   "enabled": false,
   "network_attempted": false,
   "physical_device_validated": false,
-  "callbacks_emulated": false,
+  "callbacks_fabricated": false,
   "functions": {
     "client_constructor": {
       "rva": "0x790650",

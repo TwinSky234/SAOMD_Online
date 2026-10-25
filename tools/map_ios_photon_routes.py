@@ -31,7 +31,7 @@ def recover(path):
     assert read(0x7a0a78,4)==bytes.fromhex('60220191') # add x0,x19,#0x48
     assert read(0x7a08d8,8)==bytes.fromhex('e81f003268220039') # auth type255
     return dict(native_build=609,native_sha256=digest,enabled=False,network_attempted=False,
-      physical_device_validated=False,callbacks_emulated=False,
+      physical_device_validated=False,callbacks_fabricated=False,
       functions={name:dict(rva=hex(offset),prefix16=read(offset,16).hex()) for name,offset in FUNCTIONS.items()},
       original_call_sites=calls,authentication_size=120,sdk_string_size=24,
       user_id_setter_field=72,default_auth_type=255,
