@@ -55,6 +55,8 @@ xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/ScoutRosterT
 artifacts/ios-bridge/scout-roster-tests | tee artifacts/ios-bridge/scout-roster-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CharacterHydrationStateTests.cpp -o artifacts/ios-bridge/character-hydration-state-tests
 artifacts/ios-bridge/character-hydration-state-tests | tee artifacts/ios-bridge/character-hydration-state-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/DownloadScreenTests.cpp -o artifacts/ios-bridge/download-screen-tests
+artifacts/ios-bridge/download-screen-tests | tee artifacts/ios-bridge/download-screen-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/NameDeliveryTests.cpp -o artifacts/ios-bridge/name-delivery-tests
 artifacts/ios-bridge/name-delivery-tests | tee artifacts/ios-bridge/name-delivery-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOStartupLedger.m ios/tests/StartupLedgerTests.m -framework Foundation -o artifacts/ios-bridge/startup-tests
@@ -75,7 +77,7 @@ xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++1
   -c ios/native/MissionService.mm -o vendor/ios-gum/mission-service.o
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
   -c ios/native/GiftService.mm -o vendor/ios-gum/gift-service.o
-for source in ClaimService ClaimData NativeJSON ScoutCatalog ScoutService ScoutDrawData ScoutDrawService ScoutNativeCoordinator TutorialService StartupService NameService PhotonRouteService; do
+for source in ClaimService ClaimData NativeJSON ScoutCatalog ScoutService ScoutDrawData ScoutDrawService ScoutNativeCoordinator TutorialService StartupService NameService PhotonRouteService DownloadScreenService; do
   xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
     -c "ios/native/$source.mm" -o "vendor/ios-gum/$source.o"
 done
@@ -86,7 +88,7 @@ xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++1
 xcrun clang -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 \
   -dynamiclib -fobjc-arc -fblocks -O2 -DGUM_STATIC \
   -Ivendor/ios-gum ios/bridge.m ios/backend/SAOStartupLedger.m ios/backend/SAOStartupResources.m ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m vendor/ios-gum/native-callback.o vendor/ios-gum/mission-service.o vendor/ios-gum/gift-service.o vendor/ios-gum/ClaimService.o vendor/ios-gum/ClaimData.o vendor/ios-gum/NativeJSON.o vendor/ios-gum/ScoutCatalog.o vendor/ios-gum/ScoutService.o vendor/ios-gum/TutorialService.o vendor/ios-gum/libfrida-gum.a \
-  vendor/ios-gum/ScoutDrawData.o vendor/ios-gum/ScoutDrawService.o vendor/ios-gum/ScoutNativeCoordinator.o vendor/ios-gum/StartupService.o vendor/ios-gum/NameService.o vendor/ios-gum/PhotonRouteService.o vendor/ios-gum/scout-journal.o vendor/ios-gum/scout-native-journal.o -framework Foundation -framework Security -lc++ -lresolv -ldl -lm -liconv -lpthread \
+  vendor/ios-gum/ScoutDrawData.o vendor/ios-gum/ScoutDrawService.o vendor/ios-gum/ScoutNativeCoordinator.o vendor/ios-gum/StartupService.o vendor/ios-gum/NameService.o vendor/ios-gum/PhotonRouteService.o vendor/ios-gum/DownloadScreenService.o vendor/ios-gum/scout-journal.o vendor/ios-gum/scout-native-journal.o -framework Foundation -framework Security -lc++ -lresolv -ldl -lm -liconv -lpthread \
   -Wl,-install_name,@executable_path/Frameworks/SaomdBridge.dylib \
   -o artifacts/ios-bridge/SaomdBridge.dylib
 codesign --remove-signature artifacts/ios-bridge/SaomdBridge.dylib

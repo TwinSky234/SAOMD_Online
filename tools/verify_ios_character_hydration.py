@@ -106,7 +106,7 @@ class Machine:
             n=max(x0,2);assert n<100000
             while any(n%d==0 for d in range(2,int(n**0.5)+1)):n+=1
             machine.reg_write(UC_ARM64_REG_X0,n);self.modeled.add('libcxx_next_prime')
-        elif off==0xdb036c:machine.mem_write(x0,bytes(machine.mem_read(x1,x2)));self.modeled.add('memcpy')
+        elif off in [0xdb036c,0xdb0378]:machine.mem_write(x0,bytes(machine.mem_read(x1,x2)));self.modeled.add('memcpy' if off==0xdb036c else 'memmove')
         elif off==0xdb0360:
             a,b=bytes(machine.mem_read(x0,x2)),bytes(machine.mem_read(x1,x2));machine.reg_write(UC_ARM64_REG_X0,((a>b)-(a<b))&((1<<64)-1));self.modeled.add('memcmp')
         elif off==0x5740c0:
@@ -157,7 +157,29 @@ def check(binary,snapshot,ipa):
     stats=[m.call(0xcc74,obj+0x438+i*0x28) for i in range(10)]
     assert any(stats) and all(0<=n<1000000 for n in stats),stats
     assert bytes(m.u.mem_read(obj-16,16))==b'G'*16 and bytes(m.u.mem_read(obj+0x830,16))==b'H'*16
+    overlay=m.map(m.lookup(m.snapshot['map'],'hydration_overlay'))
+    def metadata():
+        out={}
+        for name,offset,stride in [('groups',0x798,4),('slots',0x778,16),('sorties',0x818,16)]:
+            begin,end,capacity=m.read(obj+offset,'<QQQ');assert begin<=end<=capacity and (end-begin)%stride==0
+            out[name]=bytes(m.u.mem_read(begin,end-begin)).hex() if begin else ''
+        begin,end,_=m.read(obj+0x7b0,'<QQQ');assert (end-begin)%16==0
+        out['colors']=[m.call(0x900c,m.read(p,'<Q')[0]+0x10) for p in range(begin,end,16)]
+        out['dungeon']=m.read(obj+0x2bc,'<Iiii')
+        return out
+    m.call(0x23216c,obj,overlay);rich=metadata()
+    assert rich['groups']==struct.pack('<II',11,12).hex() and rich['colors']==[0],rich
+    assert rich['slots']==struct.pack('<IIii',1,0,4,6).hex(),rich
+    assert rich['sorties']==struct.pack('<Iiii',7,2,1,600).hex() and rich['dungeon']==(123,4,1,900),rich
+    m.call(0x23216c,obj,native_map);cleared=metadata()
+    assert cleared!=rich and not cleared['groups'] and not cleared['slots'] and not cleared['colors'],cleared
+    m.call(0x23216c,obj,overlay)
+    m.call(0x23216c,obj,overlay);assert metadata()==rich
+    assert m.call(0x900c,obj+0x18)==35001 and m.call(0xcc74,obj+0x70)==1
+    assert m.read(obj+0x10,'<I')==(96,) and m.read(obj+0x68,'<Q')==(123456789,)
+    assert bytes(m.u.mem_read(obj-16,16))==b'G'*16 and bytes(m.u.mem_read(obj+0x830,16))==b'H'*16
     return dict(native_sha256=NATIVE_SHA,original_constructor_executed=True,original_full_hydrator_executed=True,
+        duplicate_metadata=rich,missing_metadata_regression_reproduced=True,owned_overlay_repeat_preserved=True,
         master_id=35001,native_id=96,level=1,owner=123456789,stats=stats,master_files=list(m.loaded.values()),
         modeled=sorted(m.modeled),hydrator_fields=m.field_reads,physical_device_test=False,account_or_formation_accessed=False)
 if __name__=='__main__':
