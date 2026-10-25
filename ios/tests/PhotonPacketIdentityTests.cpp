@@ -1,4 +1,5 @@
 #include "../native/PhotonPacketIdentity.hpp"
+#include "../native/PhotonIncomingPacket.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -23,6 +24,9 @@ static const void *find(const void *p,const std::uint8_t *key){auto packet=stati
 static unsigned type(const void *o){return static_cast<const Object *>(o)->type;}
 static unsigned dimensions(const void *o){return static_cast<const Object *>(o)->dimensions;}
 static std::uint64_t sender(const void *view){return (*static_cast<Packet *const *>(view))->sender;}
+static unsigned tables;
+static void *copyTable(void *at,const void *original){static_assert(sizeof(Packet)<=72);++tables;return new(at)Packet(*static_cast<const Packet *>(original));}
+static void destroyTable(void *at){require(tables>0);--tables;static_cast<Packet *>(at)->~Packet();}
 int main(){using Identity=saomd::PhotonPacketIdentity;using D=Identity::Decision;
   Identity identity({construct,destroy,put,find,type,dimensions,sender});Packet packet;packet.field.type=0x6c;
   require(identity.translateOwnedSender(&packet,1,123456789)==D::Translated&&packet.sender==123456789&&packet.other==77&&live==0&&constructs==2);
@@ -36,5 +40,21 @@ int main(){using Identity=saomd::PhotonPacketIdentity;using D=Identity::Decision
   packet.sender=4294967297ULL;require(identity.translateOwnedSender(&packet,4294967297ULL,123456789)==D::Translated&&live==0);
   packet.sender=1;dropWrite=true;require(identity.translateOwnedSender(&packet,1,123456789)==D::Block&&packet.sender==1&&live==0);
   require(identity.translateOwnedSender(nullptr,1,123456789)==D::Block);
+  dropWrite=false;packet.sender=123456789;
+  {
+    saomd::PhotonIncomingPacket incoming({copyTable,destroyTable},{construct,destroy,put,find,type,dimensions,sender},&packet,0,123456789);
+    auto copy=static_cast<const Packet *>(incoming.data());
+    require(incoming.decision()==D::Translated&&copy->sender==0&&copy->other==77&&packet.sender==123456789&&tables==1&&live==0);
+    packet.sender=123456790;require(copy->sender==0); // SDK may change its own payload later.
+  }
+  require(tables==0);
+  packet.sender=123456790;require(identity.translateIncomingSender(&packet,1,123456789)==D::PassThrough&&packet.sender==123456790);
+  packet.sender=123456789;require(identity.translateIncomingSender(&packet,4294967297ULL,123456789)==D::Translated&&packet.sender==4294967297ULL&&live==0);
+  require(identity.translateIncomingSender(&packet,4294967297ULL,123456789)==D::AlreadyTranslated);
+  packet.sender=123456789;require(identity.translateIncomingSender(&packet,123456790,123456789)==D::Block&&packet.sender==123456789);
+  packet.field.dimensions=1;require(identity.translateIncomingSender(&packet,0,123456789)==D::Block);packet.field.dimensions=0;
+  packet.present=false;require(identity.translateIncomingSender(&packet,0,123456789)==D::Block);packet.present=true;
+  for(auto wire:{0u,99999999u,2147483648u})require(identity.translateIncomingSender(&packet,1,wire)==D::Block);
+  require(tables==0&&live==0);
   std::printf("PASS: %u scoped Photon scalar sender, foreign packet, zero-ID, readback and object ownership checks; no network.\n",checks);
 }

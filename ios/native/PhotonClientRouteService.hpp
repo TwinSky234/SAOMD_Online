@@ -16,3 +16,8 @@ extern "C" bool sao_observe_photon_client_destructed(void *registry,void *client
 extern "C" std::uint64_t sao_observe_photon_client_destructing(void *registry,void *client,std::uintptr_t originalFunction) noexcept;
 extern "C" int sao_translate_photon_owned_sender(void *registry,void *client,std::uint64_t generation,
     NSDictionary *identity,NSDictionary *owner,void *packet,std::uintptr_t image) noexcept;
+// Call only for the original mapped sender-bearing game event, not arbitrary
+// SDK payloads. Keep handle until the ORIGINAL game event consumer returns.
+extern "C" int sao_prepare_photon_incoming_packet(void *registry,void *client,std::uint64_t generation,
+    NSDictionary *identity,NSDictionary *owner,const void *packet,std::uintptr_t image,const void **translated,void **handle) noexcept;
+extern "C" void sao_release_photon_incoming_packet(void *handle) noexcept;

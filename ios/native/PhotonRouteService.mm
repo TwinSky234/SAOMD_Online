@@ -2,6 +2,8 @@
 #include "PhotonRoute.hpp"
 #include "PhotonClientRouteService.hpp"
 #include "PhotonPacketIdentity.hpp"
+#include "PhotonIncomingPacket.hpp"
+#include <memory>
 #include <cstring>
 // INACTIVE: no graft listener dispatches this factory or calls the SDK yet.
 // The caller must hold the result through its original constructor/connect
@@ -24,6 +26,14 @@ saomd::PhotonFunctions photonFunctions(std::uintptr_t image){
       reinterpret_cast<void(*)(void *)>(image+0x7a0e74),
       reinterpret_cast<void *(*)(void *,const void *)>(image+0x7a0a68)};
     return functions;
+}
+saomd::PhotonPacketFunctions packetFunctions(std::uintptr_t image){
+  return {
+    reinterpret_cast<void *(*)(void *,const void *,std::uint8_t,std::uint8_t,unsigned,const int *,bool)>(image+0x7738a0),
+    reinterpret_cast<void (*)(void *)>(image+0x773a40),reinterpret_cast<void (*)(void *,const void *,const void *)>(image+0x773214),
+    reinterpret_cast<const void *(*)(const void *,const std::uint8_t *)>(image+0x1b1844),
+    reinterpret_cast<unsigned (*)(const void *)>(image+0x7739e4),reinterpret_cast<unsigned (*)(const void *)>(image+0x773a04),
+    reinterpret_cast<std::uint64_t (*)(const void *)>(image+0x1b7030)};
 }
 }
 extern "C" void *sao_prepare_private_photon_route(NSDictionary *identity,NSDictionary *owner,
@@ -113,12 +123,29 @@ extern "C" int sao_translate_photon_owned_sender(void *registry,void *client,std
     if(!routes->ownsNativeIdentity({client,generation},api,local,wire))return -1;
     const auto *network=static_cast<const unsigned char *>(client)-8;
     if(network[0x298]!=5)return -1; // actual original game room state
-    saomd::PhotonPacketFunctions f{
-      reinterpret_cast<void *(*)(void *,const void *,std::uint8_t,std::uint8_t,unsigned,const int *,bool)>(image+0x7738a0),
-      reinterpret_cast<void (*)(void *)>(image+0x773a40),reinterpret_cast<void (*)(void *,const void *,const void *)>(image+0x773214),
-      reinterpret_cast<const void *(*)(const void *,const std::uint8_t *)>(image+0x1b1844),
-      reinterpret_cast<unsigned (*)(const void *)>(image+0x7739e4),reinterpret_cast<unsigned (*)(const void *)>(image+0x773a04),
-      reinterpret_cast<std::uint64_t (*)(const void *)>(image+0x1b7030)};
-    return static_cast<int>(saomd::PhotonPacketIdentity(f).translateOwnedSender(packet,local,wire));
+    return static_cast<int>(saomd::PhotonPacketIdentity(packetFunctions(image)).translateOwnedSender(packet,local,wire));
   }catch(...){return -1;}
+}
+extern "C" int sao_prepare_photon_incoming_packet(void *registry,void *client,std::uint64_t generation,
+    NSDictionary *identity,NSDictionary *owner,const void *packet,std::uintptr_t image,const void **translated,void **handle) noexcept {
+  if(translated)*translated=nullptr;if(handle)*handle=nullptr;
+  if(!translated||!handle||!registry||!client||!packet||!image||!NSThread.isMainThread||!SAOValidMultiplayerIdentity(identity,owner))return -1;
+  try{
+    auto routes=static_cast<saomd::PhotonClientRoutes *>(registry);
+    if(!routes->isCommonDestructor(image+0x790a34))return -1;
+    auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return -1;
+    std::uint64_t local=0;std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
+    auto wire=[identity[@"native_user_id"] unsignedIntValue];
+    if(!routes->ownsNativeIdentity({client,generation},api,local,wire)||*(static_cast<const unsigned char *>(client)-8+0x298)!=5)return -1;
+    saomd::PhotonTableFunctions tables{
+      reinterpret_cast<void *(*)(void *,const void *)>(image+0x772f1c),reinterpret_cast<void (*)(void *)>(image+0x772e7c)};
+    auto copy=std::make_unique<saomd::PhotonIncomingPacket>(tables,packetFunctions(image),packet,local,wire);
+    auto decision=copy->decision();
+    if(decision==saomd::PhotonPacketIdentity::Decision::Block)return -1;
+    if(decision!=saomd::PhotonPacketIdentity::Decision::Translated){*translated=packet;return 0;}
+    *translated=copy->data();*handle=copy.release();return 1;
+  }catch(...){return -1;}
+}
+extern "C" void sao_release_photon_incoming_packet(void *handle) noexcept {
+  if(handle&&NSThread.isMainThread)delete static_cast<saomd::PhotonIncomingPacket *>(handle);
 }
