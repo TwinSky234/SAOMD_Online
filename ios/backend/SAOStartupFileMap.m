@@ -26,7 +26,7 @@
    if(![name isKindOfClass:NSString.class]||![sha isKindOfClass:NSString.class]||![path isKindOfClass:NSString.class]||byName[name]||
      ![name isEqual:name.stringByStandardizingPath]||[name.pathComponents containsObject:@".."]||[name hasPrefix:@"/"])return nil;
    NSString *bundled=[[bundle URLByAppendingPathComponent:name] URLByStandardizingPath].path;
-   NSString *cached=[[cache URLByAppendingPathComponent:sha] URLByStandardizingPath].path;
+   NSString *cached=[[[cache URLByAppendingPathComponent:@"original-ui-v1"] URLByAppendingPathComponent:name] URLByStandardizingPath].path;
    // The producer already verified these files. Pin the exact allowed location
    // as well, and verify again at lookup; callers cannot map a game save here.
    if(![path isEqual:bundled]&&![path isEqual:cached])return nil;

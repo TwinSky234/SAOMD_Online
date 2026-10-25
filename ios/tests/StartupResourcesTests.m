@@ -35,11 +35,16 @@ int main(){@autoreleasepool{
   [store prepareForFreshOwner:owner ledger:ledger ownerIsCurrent:^BOOL{return current;} progress:report completion:complete];waitFor(^BOOL{return finished;});
   require(!failure&&[reply[@"resources_ready"] isEqual:@YES]&&[reply[@"complete_native_release"] isEqual:@NO]&&sends==1);
   require([reply[@"downloaded_files"] isEqual:@1]&&[reply[@"downloaded_bytes"] unsignedIntegerValue]==layout.length&&[reply[@"resolved_paths"] count]==2);
+  NSString *named=[[[cache URLByAppendingPathComponent:@"original-ui-v1"]URLByAppendingPathComponent:@"ui/name/test.csb"]path];
+  require([reply[@"resolved_paths"][@"ui/name/test.csb"]isEqual:named]&&[[NSData dataWithContentsOfFile:named]isEqual:layout]);
   require(progress.count==2&&[progress[0][@"downloaded_files"] isEqual:@0]&&[progress[1][@"downloaded_files"] isEqual:@1]);
   require([[NSData dataWithContentsOfURL:fontFile] isEqual:font]);
   // Reopening uses verified cache, makes no request and reports zero downloads.
   finished=NO;[store prepareForFreshOwner:owner ledger:ledger ownerIsCurrent:^BOOL{return current;} progress:report completion:complete];waitFor(^BOOL{return finished;});
   require(!failure&&sends==1&&[reply[@"downloaded_files"] isEqual:@0]);
+  [@"bad named copy" writeToFile:named atomically:YES encoding:NSUTF8StringEncoding error:nil];finished=NO;
+  [store prepareForFreshOwner:owner ledger:ledger ownerIsCurrent:^BOOL{return current;} progress:report completion:complete];waitFor(^BOOL{return finished;});
+  require(!failure&&sends==1&&[[NSData dataWithContentsOfFile:named]isEqual:layout]);
   NSURL *object=[cache URLByAppendingPathComponent:hash(layout)];
   [@"corrupt" writeToURL:object atomically:YES encoding:NSUTF8StringEncoding error:nil];wrongBytes=YES;finished=NO;
   [store prepareForFreshOwner:owner ledger:ledger ownerIsCurrent:^BOOL{return current;} progress:report completion:complete];waitFor(^BOOL{return finished;});

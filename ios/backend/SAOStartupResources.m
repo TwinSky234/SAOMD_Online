@@ -83,10 +83,37 @@ static NSString *hash(NSData *data){unsigned char digest[CC_SHA256_DIGEST_LENGTH
   if(![a[NSFileType] isEqual:NSFileTypeRegular]||[a fileSize]!=[pin[@"bytes"] unsignedIntegerValue])return NO;
   NSData *data=[NSData dataWithContentsOfURL:url options:0 error:nil];return data&&[hash(data) isEqual:pin[@"sha256"]];
 }
+- (NSDictionary *)originalPaths {
+  NSMutableDictionary *result=[_paths mutableCopy];NSFileManager *files=NSFileManager.defaultManager;
+  for(NSDictionary *pin in _pins){
+    NSString *name=pin[@"path"];NSURL *source=[NSURL fileURLWithPath:_paths[name]];
+    if([source.path isEqual:[[_bundle URLByAppendingPathComponent:name] URLByStandardizingPath].path])continue;
+    if(![self verify:source pin:pin])return nil;
+    // Plist/CSB dependencies can resolve a texture relative to the returned
+    // absolute filename. A SHA-only filename would lose that directory/name.
+    // Keep the content-addressed object, and expose a verified named UI tree.
+    NSURL *target=[[_cache URLByAppendingPathComponent:@"original-ui-v1"] URLByAppendingPathComponent:name];
+    NSString *root=_cache.URLByResolvingSymlinksInPath.path;
+    if(![target.URLByResolvingSymlinksInPath.path hasPrefix:[root stringByAppendingString:@"/"]])return nil;
+    NSDictionary *existing=[files attributesOfItemAtPath:target.path error:nil];
+    if(existing&&![existing[NSFileType] isEqual:NSFileTypeRegular])return nil;
+    if(![self verify:target pin:pin]){
+      if(![files createDirectoryAtURL:target.URLByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:nil])return nil;
+      NSData *bytes=[NSData dataWithContentsOfURL:source options:0 error:nil];
+      if(!bytes||![bytes writeToURL:target options:NSDataWritingAtomic error:nil]||![self verify:target pin:pin])return nil;
+      [files setAttributes:@{NSFilePosixPermissions:@0600} ofItemAtPath:target.path error:nil];[target setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];
+    }
+    result[name]=target.path;
+  }
+  return [result copy];
+}
 - (void)next {
   if(![self fresh]||!_current()){[self finish:nil error:resourceError(4)];return;}
-  if(_index==_missing.count){[self finish:@{@"scope":@"exact-original-startup-ui-subset",@"complete_native_release":@NO,@"resources_ready":@YES,
-    @"resolved_paths":[_paths copy],@"downloaded_files":@(_index),@"downloaded_bytes":@(_bytes)} error:nil];return;}
+  if(_index==_missing.count){
+    NSDictionary *paths=[self originalPaths];
+    if(!paths||![self fresh]||!_current()){[self finish:nil error:resourceError(6)];return;}
+    [self finish:@{@"scope":@"exact-original-startup-ui-subset",@"complete_native_release":@NO,@"resources_ready":@YES,
+      @"resolved_paths":paths,@"downloaded_files":@(_index),@"downloaded_bytes":@(_bytes)} error:nil];return;}
   NSDictionary *pin=_missing[_index];NSString *sha=pin[@"sha256"];
   NSString *generation=_generation;NSUInteger ticket=++_ticket;
   NSURL *url=[NSURL URLWithString:[@"https://dwttylsjxqgpukszxayf.supabase.co/storage/v1/object/public/saomd-original-startup/build510-startup-v1/" stringByAppendingString:sha]];

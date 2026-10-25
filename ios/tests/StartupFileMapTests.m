@@ -10,7 +10,9 @@ int main(){@autoreleasepool{
  NSURL *bundle=[root URLByAppendingPathComponent:@"bundle"],*cache=[root URLByAppendingPathComponent:@"cache"];
  [NSFileManager.defaultManager createDirectoryAtURL:cache withIntermediateDirectories:YES attributes:nil error:nil];
  NSString *sha=@"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",*name=@"ui/name_entry/name.plist",*owner=@"11111111-1111-4111-8111-111111111111";
- NSURL *file=[cache URLByAppendingPathComponent:sha];require([[@"abc" dataUsingEncoding:NSUTF8StringEncoding]writeToURL:file atomically:YES]);
+ NSURL *file=[[cache URLByAppendingPathComponent:@"original-ui-v1"]URLByAppendingPathComponent:name];
+ [NSFileManager.defaultManager createDirectoryAtURL:file.URLByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+ require([[@"abc" dataUsingEncoding:NSUTF8StringEncoding]writeToURL:file atomically:YES]);
  NSURL *ledgerFile=[root URLByAppendingPathComponent:@"metadata/ledger.json"];
  SAOStartupLedger *ledger=[[SAOStartupLedger alloc]initWithURL:ledgerFile error:nil];
  require([ledger observeBeforeStartup:YES credentialExists:NO gameDataExists:NO formationExists:NO error:nil]);
