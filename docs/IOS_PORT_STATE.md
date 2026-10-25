@@ -83,6 +83,70 @@ static callback mappings do not make these gameplay integrations complete.
 Unverified historical key-payer/drop-roll rules remain unresolved on Android too;
 the iOS port must not claim invented rules are original behavior.
 
+## Scout, startup and multiplayer integration batch
+
+Latest compiled source: `f0e0de8`, hosted run
+[40176624232](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40176624232).
+Both jobs passed. In addition to the previous suites, the run passes92 backend,
+18 Scout,22 startup-ledger,19 co-op contract and30 co-op session assertions.
+All HTTP and player identities in those tests are synthetic. No real players,
+account slots, currency, selected formation or inventory were changed.
+
+Implemented, still behind the inactive driver/account activation gate:
+
+- Scout catalog converts authenticated backend entries into original iOS
+  `lottery_list` maps, validates pool/weight/price metadata and accepts only
+  verified local image paths. The original list decoder0x5c2c40 receives a
+  lifetime-owned callback, and original wallet setter0x407734 publishes the
+  current balance. This path NEVER submits or charges a draw.
+- Fresh-only startup enrollment records are atomic and owner/fingerprint-bound.
+  Existing credentials, native files or a saved formation bypass enrollment.
+  Reopening restores completed original tutorial IDs; an empty refresh cannot
+  erase the saved set. Unknown/unverified master IDs and a different owner are
+  rejected. Corrupt metadata is never silently replaced with a fresh account.
+- Original fetchTutorialAll decoder0x5a9268 receives that saved tutorial snapshot
+  through its actual56B response shape and exact GameApi callback fingerprint.
+  Completion is recorded only by the separate original-completion path; no
+  guide/quest is automatically marked complete by constructing the ledger.
+- Multiplayer identity and directory transport use the existing registered
+  owner. Numeric mapping allocation is not player registration. Requests and
+  replies have strict action/session/room checks; directory reservations are
+  explicitly NOT Photon connection or battle readiness.
+- Co-op session state tracks original native room/roster/loading/quest/leave
+  observations. Each new party has a new generation; stale previous-party
+  callbacks are rejected. End/leave clears ready/roster/session metadata and a
+  timed-out return requires an observed native peer reset. This bookkeeping
+  does not manufacture SDK events, edit characters or change party formation.
+
+`ios-scout-tutorial-parser-regression.json` records original ARM64 decoder
+execution on current SDK synthetic allocations: the Scout list emits the correct
+client ID/type/price, tutorial state emits IDs3/7, and prior claim checks still
+pass. Modeled boundaries include libc/string allocation and request logging;
+this is not a real menu, tutorial battle, Scout acquisition or Photon test.
+
+Resource recovery: `ios-startup-resource-audit.json` checks all13 declared
+original startup UI dependencies against the owner's IPA. Ten font/download UI
+resources are byte-identical. Exactly three Name Entry files were missing and
+have been recovered from hash-pinned local original resources (7,486 bytes).
+The untouched input executable fingerprint is verified before staging. The local
+overlay is at `outputs/ios-startup-resource-overlay-v1` relative to the task root;
+only its audit metadata is committed, not game assets. The tool writes a separate
+new directory and rejects path traversal/differing native resources. No IPA was
+modified or packaged. Actual Name Entry callbacks/download progress remain to
+be integrated and exercised before claiming the startup flow works.
+
+`ios/native/network-bindings609.json` maps original NetworkLogic/TownNetwork/
+PartyNetwork and Photon client/peer RTTI vtables with method byte fingerprints.
+Method semantics remain unverified and every binding remains disabled. This
+mapping must not be treated as a connected multiplayer implementation.
+
+Still required before the requested broad IPA: Scout confirm/draw journaling,
+native owned-character hydration and result readback; original username/save and
+downloader callbacks; bootstrap/resource activation on a proven fresh owner;
+and the original Photon SDK connection, avatar/slot, Ready/Depart, battle and
+return callbacks wired to the new session guards. The existing phone build is
+still Probe2 with backend_connected=false. No reinstall is requested.
+
 ## Probe2 correction: Windows/iOS graft ABI mismatch
 
 The owner installed probe1 through iloader and reports the game opens/plays.
