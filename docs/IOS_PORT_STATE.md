@@ -14,8 +14,8 @@ Internal native build releases are libraries/test evidence, not phone updates.
 
 ### Scoped Scout consumer and username acknowledgement batch
 
-Source `b6a2c61` passed both hosted jobs in
-[40182985507](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40182985507).
+Source `2fdeadd` passed both hosted jobs in
+[40183214360](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40183214360).
 This adds15 read-only roster assertions and6 saved-name callback lifetime/failure
 suppression assertions to the previous passing suites, and links the adapters
 into the ARM64 library. All account/HTTP tests remain synthetic; no IPA was made.
