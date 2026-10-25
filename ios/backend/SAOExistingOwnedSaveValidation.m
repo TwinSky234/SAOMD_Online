@@ -3,7 +3,7 @@
 static BOOL integer(id n,long long low,unsigned long long high){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&
   [n doubleValue]>=(double)low&&[n doubleValue]<=(double)high&&[n doubleValue]==[n longLongValue];}
 static BOOL signed32(id n){return integer(n,INT32_MIN,INT32_MAX);}
-static BOOL uint32(id n){return integer(n,0,UINT32_MAX);}
+static BOOL ownedUnsigned32(id n){return integer(n,0,UINT32_MAX);}
 static BOOL array(id a,NSUInteger max){return [a isKindOfClass:NSArray.class]&&[a count]<=max;}
 static BOOL hashMatches(NSDictionary *body,NSString *key){
   if(![body[key]isKindOfClass:NSString.class]||[body[key]length]!=64)return NO;NSMutableDictionary *plain=[body mutableCopy];[plain removeObjectForKey:key];
@@ -13,7 +13,7 @@ static BOOL hashMatches(NSDictionary *body,NSString *key){
 }
 static BOOL sortie(id row,BOOL dungeon){
   if(![row isKindOfClass:NSDictionary.class]||[row count]!=4)return NO;
-  return uint32(row[dungeon?@"master_event_id":@"quest_key"])&&signed32(row[@"used_count"])&&signed32(row[@"dead_count"])&&signed32(row[dungeon?@"limit_sortie_time":@"limit"]);
+  return ownedUnsigned32(row[dungeon?@"master_event_id":@"quest_key"])&&signed32(row[@"used_count"])&&signed32(row[@"dead_count"])&&signed32(row[dungeon?@"limit_sortie_time":@"limit"]);
 }
 BOOL SAOExistingOwnedSaveValid(NSDictionary *characters,NSDictionary *inventory,NSDictionary *formation,NSDictionary *equipment){
   if(![formation isKindOfClass:NSDictionary.class]||![formation[@"native_owner"]isKindOfClass:NSString.class]||
@@ -29,15 +29,15 @@ BOOL SAOExistingOwnedSaveValid(NSDictionary *characters,NSDictionary *inventory,
     for(NSString *key in @[@"exp",@"max_exp",@"unlocked_limit_break_node_count",@"unlocked_ability_release_level",@"selected_illustration_number",@"selected_color_number"])
       if(!integer(row[key],0,INT32_MAX))return NO;
     for(NSString *key in @[@"evolution_master_character_id",@"condition_status_main",@"condition_status_assist"])
-      if(!uint32(row[key]))return NO;
+      if(!ownedUnsigned32(row[key]))return NO;
     if(![row[@"is_used_restricted_item"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)row[@"is_used_restricted_item"])!=CFBooleanGetTypeID())return NO;
     for(NSString *key in @[@"native_active_skill_levels",@"native_passive_skill_status",@"native_ability_values"]){
       id values=row[key];NSUInteger expected=[key isEqual:@"native_ability_values"]?10:3;if(!array(values,expected)||[values count]!=expected)return NO;
-      for(id n in values)if([key isEqual:@"native_ability_values"]?!signed32(n):!uint32(n))return NO;
+      for(id n in values)if([key isEqual:@"native_ability_values"]?!signed32(n):!ownedUnsigned32(n))return NO;
     }
-    for(NSString *key in @[@"master_character_evolve_item_group_id",@"selectable_color_number"]){if(!array(row[key],4096))return NO;for(id n in row[key])if(!uint32(n))return NO;}
+    for(NSString *key in @[@"master_character_evolve_item_group_id",@"selectable_color_number"]){if(!array(row[key],4096))return NO;for(id n in row[key])if(!ownedUnsigned32(n))return NO;}
     if(!array(row[@"slot_skill"],4096)||!array(row[@"sortie_status"],4096)||!sortie(row[@"dungeon_status"],YES))return NO;
-    for(id s in row[@"slot_skill"])if(![s isKindOfClass:NSDictionary.class]||[s count]!=4||!uint32(s[@"slot"])||!uint32(s[@"master_slot_skill_id"])||!signed32(s[@"level"])||!signed32(s[@"max_level"]))return NO;
+    for(id s in row[@"slot_skill"])if(![s isKindOfClass:NSDictionary.class]||[s count]!=4||!ownedUnsigned32(s[@"slot"])||!ownedUnsigned32(s[@"master_slot_skill_id"])||!signed32(s[@"level"])||!signed32(s[@"max_level"]))return NO;
     for(id s in row[@"sortie_status"])if(!sortie(s,NO))return NO;
   }
   NSMutableSet *equippedCharacters=[NSMutableSet set];for(id row in equipment[@"assignments"]){
