@@ -12,6 +12,11 @@ extern "C" NSDictionary *sao_preserve_existing_save(std::uintptr_t image,NSStrin
     NSString *cache=NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject;
     NSString *support=NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask,YES).firstObject;
     if(!cache||!support)return nil;
+    // iOS may spell the sandbox through /var -> /private/var. Canonicalize
+    // trusted system directory roots before appending our exact leaf names;
+    // continue rejecting links at the save/archive paths themselves.
+    cache=[NSURL fileURLWithPath:cache isDirectory:YES].URLByResolvingSymlinksInPath.path;
+    support=[NSURL fileURLWithPath:support isDirectory:YES].URLByResolvingSymlinksInPath.path;
     NSURL *legacy=[NSURL fileURLWithPath:[cache stringByAppendingPathComponent:@"UserDefault.xml"]];
     __block BOOL sourceOK=YES;
     NSData *(^xml)(void)=^NSData *{
