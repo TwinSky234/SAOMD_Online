@@ -87,6 +87,24 @@ int main() {
       {"bond_point",33},{"main_title_id",101},{"sub_title_id",202},{"max_follower_count",300},{"guild_id",0},{"dungeon_challenge_point",10}})
     userInfo.emplace(p.first,V::signedInteger(p.second));
   m.emplace("user_info_hydration",V::map(std::move(userInfo)));
+  // Synthetic server-shaped quest records for execution by the unchanged
+  // build609 RealDriver parser. Counts/objectives deliberately differ.
+  auto level=[](int key,int difficulty,int plays,int clears,bool one,bool two,bool three){return V::map({
+    {"area_id",V::signedInteger(1)},{"master_chapter_id",V::signedInteger(1)},
+    {"quest_key",V::signedInteger(key)},{"level",V::signedInteger(difficulty)},
+    {"playable",V::boolean(true)},{"play_count",V::signedInteger(plays)},
+    {"clear_count",V::signedInteger(clears)},{"clear_rank",V::signedInteger(2)},
+    {"clear_bonus_mission1",V::boolean(one)},{"clear_bonus_mission2",V::boolean(two)},
+    {"clear_bonus_mission3",V::boolean(three)},{"bonus_campaign",V::map({})},
+    {"play_count_in_day",V::signedInteger(1)}});};
+  m.emplace("quest_progress",V::map({{"data",V::vector({V::map({{"id",V::signedInteger(1)},
+    {"areas",V::vector({V::map({{"id",V::signedInteger(1)},{"master_chapter_id",V::signedInteger(1)},
+      {"area_id",V::signedInteger(1)},{"new",V::boolean(false)},{"clear",V::boolean(true)},
+      {"complete",V::boolean(false)},{"unknown",V::boolean(false)},{"playable",V::boolean(true)},
+      {"can_play_hard",V::boolean(false)}})})},
+    {"chapters",V::vector({V::map({{"master_chapter_id",V::signedInteger(1)},{"playable",V::boolean(true)}})})},
+    {"quest_levels",V::vector({level(7,1,3,2,true,false,true),level(8,2,1,0,false,false,false)})},
+    {"quests",V::vector({})}})})}}));
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));
