@@ -49,6 +49,7 @@ int main(){
   put(api.data(),0xd0,reinterpret_cast<std::uintptr_t>(itemPointers.data()+1));put(api.data(),0xd8,reinterpret_cast<std::uintptr_t>(itemPointers.data()+1));
   auto balances=saomd::readScoutItems(api.data(),level);require(balances.size()==1&&balances[0].master==2003&&balances[0].amount==50);
   put(item.data(),8,std::int32_t(0));require(saomd::readScoutItems(api.data(),level).empty());
+  auto zeros=saomd::readScoutItems(api.data(),level,true);require(zeros.size()==1&&zeros[0].master==2003&&zeros[0].amount==0);
   put(item.data(),8,std::int32_t(-1));stopped=false;try{saomd::readScoutItems(api.data(),level);}catch(const std::invalid_argument&){stopped=true;}
   require(stopped);
   std::printf("PASS: %u read-only original roster and preserved identity assertions.\n",checks);

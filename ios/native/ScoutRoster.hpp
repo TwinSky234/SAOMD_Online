@@ -20,7 +20,7 @@ template<class T> inline T scoutRead(const void *p,std::size_t offset){
 }
 // Original Scout consumer uses GameApi's item vector at0xc8. Each UserItem has
 // its master ID at0 and a protected signed quantity at8, read through cc74.
-inline std::vector<ScoutItemRow> readScoutItems(const void *api,ScoutLevelGetter amount){
+inline std::vector<ScoutItemRow> readScoutItems(const void *api,ScoutLevelGetter amount,bool keepZero=false){
   if(!api||!amount)throw std::invalid_argument("Item reader unavailable");
   auto begin=scoutRead<std::uintptr_t>(api,0xc8),end=scoutRead<std::uintptr_t>(api,0xd0),capacity=scoutRead<std::uintptr_t>(api,0xd8);
   if(!begin&&!end&&!capacity)return {};
@@ -33,7 +33,7 @@ inline std::vector<ScoutItemRow> readScoutItems(const void *api,ScoutLevelGetter
     auto id=scoutRead<std::uint32_t>(object,0);auto quantity=amount(static_cast<const unsigned char *>(object)+8);
     if(!id||id>INT32_MAX||quantity<0||!seen.insert(id).second)throw std::invalid_argument("Invalid item identity/quantity");
     // Missing and zero-quantity objects represent the same reward balance.
-    if(quantity)out.push_back({id,static_cast<std::uint32_t>(quantity)});
+    if(quantity||keepZero)out.push_back({id,static_cast<std::uint32_t>(quantity)});
   }
   return out;
 }

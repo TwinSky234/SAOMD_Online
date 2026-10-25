@@ -69,6 +69,14 @@ int main() {
   hydration.evolutionGroups={11,12};hydration.colors={0};hydration.slots={{1,0,4,6}};
   hydration.dungeon={123,4,1,900};hydration.sorties={{7,2,1,600}};
   m.emplace("hydration_overlay",V::map(saomd::characterHydrationOverlay(hydration)));
+  auto characterSave=saomd::characterHydrationOverlay(hydration);
+  for(const auto &p:std::vector<std::pair<std::string,int>>{{"exp",1234},{"max_exp",5000},{"unlocked_limit_break_node_count",2},
+      {"unlocked_ability_release_level",3},{"selected_illustration_number",1},{"selected_color_number",0},{"condition_status_main",258},{"condition_status_assist",516},
+      {"ability_hp",101},{"ability_mp",102},{"ability_defense",103},{"ability_mental",104},{"ability_critical_chance",105},
+      {"ability_movement_speed",106},{"ability_attack",107},{"ability_attack_speed",108}})characterSave.emplace(p.first,V::signedInteger(p.second));
+  characterSave.emplace("is_used_restricted_item",V::boolean(true));
+  characterSave.emplace("active_skill",V::vector({V::map({{"master_active_skill_id",V::unsignedInteger(1)},{"level",V::signedInteger(6)}})}));
+  m.emplace("character_save_overlay",V::map(std::move(characterSave)));
   m.emplace("equipment_hydration",V::map({{"id",V::signedInteger(777)},
     {"master_equipment_id",V::signedInteger(1100011)},{"level",V::signedInteger(1)},{"favorite",V::signedInteger(1)}}));
   m.emplace("equipment_overlay",V::map({{"level",V::signedInteger(20)},{"favorite",V::signedInteger(0)}}));

@@ -1,0 +1,46 @@
+#include "NativeOwnedSaveData.hpp"
+#import <CommonCrypto/CommonDigest.h>
+static NSString *ownerText(std::uint64_t owner){return [NSString stringWithFormat:@"%llu",static_cast<unsigned long long>(owner)];}
+static NSDictionary *digest(NSMutableDictionary *body,NSString *key){
+  NSData *bytes=[NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];if(!bytes)return nil;
+  unsigned char out[CC_SHA256_DIGEST_LENGTH];CC_SHA256(bytes.bytes,(CC_LONG)bytes.length,out);NSMutableString *sha=[NSMutableString string];
+  for(unsigned i=0;i<sizeof(out);++i)[sha appendFormat:@"%02x",out[i]];body[key]=sha;return [body copy];
+}
+NSDictionary *SAONativeCharacterSaveWitness(const saomd::NativeCharacterSaveState &state){
+  NSMutableArray *records=[NSMutableArray array];
+  for(const auto &r:state.records){
+    NSMutableArray *abilities=[NSMutableArray array],*active=[NSMutableArray array],*passive=[NSMutableArray array],*groups=[NSMutableArray array],*colors=[NSMutableArray array],*slots=[NSMutableArray array],*sorties=[NSMutableArray array];
+    for(auto n:r.abilities)[abilities addObject:@(n)];for(auto n:r.activeLevels)[active addObject:@(n)];for(auto n:r.passiveStatus)[passive addObject:@(n)];
+    for(auto n:r.metadata.evolutionGroups)[groups addObject:@(n)];for(auto n:r.metadata.colors)[colors addObject:@(n)];
+    for(const auto &s:r.metadata.slots)[slots addObject:@{@"slot":@(s.slot),@"master_slot_skill_id":@(s.master),@"level":@(s.level),@"max_level":@(s.maxLevel)}];
+    for(const auto &s:r.metadata.sorties)[sorties addObject:@{@"quest_key":@(s.quest),@"used_count":@(s.used),@"dead_count":@(s.dead),@"limit":@(s.limit)}];
+    const auto &d=r.metadata.dungeon;
+    [records addObject:@{@"id":@(r.id),@"master_character_id":@(r.master),@"level":@(r.level),@"exp":@(r.exp),@"max_exp":@(r.maxExp),
+      @"unlocked_limit_break_node_count":@(r.limitBreak),@"unlocked_ability_release_level":@(r.abilityRelease),@"selected_illustration_number":@(r.illustration),
+      @"is_used_restricted_item":@(r.restrictedItem),@"evolution_master_character_id":@(r.evolution),@"selected_color_number":@(r.color),
+      @"condition_status_main":@(r.conditionMain),@"condition_status_assist":@(r.conditionAssist),@"native_active_skill_levels":active,@"native_passive_skill_status":passive,
+      @"native_ability_values":abilities,@"master_character_evolve_item_group_id":groups,@"selectable_color_number":colors,@"slot_skill":slots,
+      @"dungeon_status":@{@"master_event_id":@(d.quest),@"used_count":@(d.used),@"dead_count":@(d.dead),@"limit_sortie_time":@(d.limit)},@"sortie_status":sorties}];
+  }
+  return digest([@{@"schema":@1,@"scope":@"build609-native-character-save-witness",@"complete_character_export":@NO,@"native_owner":ownerText(state.owner),@"records":records}mutableCopy],@"character_digest");
+}
+NSDictionary *SAONativeInventoryWitness(std::uint64_t owner,std::int32_t diamonds,const std::vector<saomd::ScoutItemRow> &items){
+  if(diamonds<0)return nil;auto ordered=items;std::sort(ordered.begin(),ordered.end(),[](const auto &a,const auto &b){return a.master<b.master;});
+  NSMutableArray *rows=[NSMutableArray array];std::uint32_t last=0;
+  for(const auto &item:ordered){if(!item.master||item.master>INT32_MAX||item.amount>INT32_MAX||item.master==last)return nil;last=item.master;
+    [rows addObject:@{@"master_item_id":@(item.master),@"amount":@(item.amount)}];}
+  return digest([@{@"schema":@1,@"scope":@"build609-native-item-wallet-witness",@"native_owner":ownerText(owner),@"diamonds":@(diamonds),@"items":rows}mutableCopy],@"inventory_digest");
+}
+extern "C" NSDictionary *sao_read_original_character_save_witness(std::uintptr_t image) noexcept{
+  if(!image||!NSThread.isMainThread)return nil;
+  try{auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();return SAONativeCharacterSaveWitness(saomd::readNativeCharacterSave(api,
+    reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74),
+    reinterpret_cast<saomd::ScoutMasterGetter>(image+0x36148),reinterpret_cast<saomd::NativeFlagGetter>(image+0x9494)));}catch(...){return nil;}
+}
+extern "C" NSDictionary *sao_read_original_inventory_witness(std::uintptr_t image) noexcept{
+  if(!image||!NSThread.isMainThread)return nil;
+  try{auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return nil;
+    auto items=saomd::readScoutItems(api,reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74),true);
+    return SAONativeInventoryWitness(saomd::scoutRead<std::uint64_t>(api,0x80),saomd::scoutRead<std::int32_t>(api,0x620),items);
+  }catch(...){return nil;}
+}
