@@ -141,9 +141,15 @@ extern "C" int sao_prepare_photon_incoming_packet(void *registry,void *client,st
     if(!routes->ownsNativeIdentity({client,generation},api,local,wire)||*(static_cast<const unsigned char *>(client)-8+0x298)!=5)return -1;
     auto objects=packetFunctions(image);const void *view=packet;const std::uint8_t key=2;auto field=objects.find(packet,&key);
     if(!field||objects.type(field)!=0x6c||objects.dimensions(field)!=0)return -1;
+    if(local!=wire&&local>=100000000&&local<=INT32_MAX)return -1;
     // The network actor mapping is independent of sender data in the packet.
     // A foreign actor must not obtain this account's local alias by naming it.
-    if(objects.sender(&view)==wire&&actorUserID!=wire)return -1;
+    auto sender=objects.sender(&view);if(sender==wire&&actorUserID!=wire)return -1;
+    if(sender!=wire||local==wire){
+      // Foreign packets are the common case in battle. Their SDK buffer stays
+      // borrowed as-is; do not deep-copy it merely to discover it needs no alias.
+      if(actorUserID==wire)*translatedActorUserID=local;*translated=packet;return 0;
+    }
     saomd::PhotonTableFunctions tables{
       reinterpret_cast<void *(*)(void *,const void *)>(image+0x772f1c),reinterpret_cast<void (*)(void *)>(image+0x772e7c)};
     auto copy=std::make_unique<saomd::PhotonIncomingPacket>(tables,objects,packet,local,wire);
