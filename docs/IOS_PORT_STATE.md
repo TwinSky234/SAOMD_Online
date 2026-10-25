@@ -14,9 +14,9 @@ Internal native build releases are libraries/test evidence, not phone updates.
 
 ### Original tutorial progress preservation
 
-Source `e884d67` passed both hosted jobs in
-[40207488528](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40207488528):
-15 native tutorial-tree checks,44 archive checks and17 owned-data serialization
+Source `e5c29c7` passed both hosted jobs in
+[40207672480](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40207672480):
+15 native tutorial-tree checks,45 archive checks and17 owned-data serialization
 checks, alongside the prior suites and ARM64 device-library compilation.
 
 - Original TutorialManager getter554060 reads image+139d758. A CPU fixture
