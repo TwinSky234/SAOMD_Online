@@ -29,6 +29,17 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 // a new player/account. Directory reservations never imply Photon connection.
 - (void)ensureMultiplayerIdentityWithCompletion:(SAOReply)completion;
 - (void)requestCoopDirectory:(NSDictionary *)request completion:(SAOReply)completion;
+// Called only by an explicit native Scout action after verified roster/resource
+// preflight. Preparing saves the operation BEFORE any HTTP draw is submitted.
+- (void)prepareScoutSelection:(NSDictionary *)selection before:(NSDictionary *)profile nativeRoster:(NSArray *)native
+             formationDigest:(NSString *)formation completion:(SAOReply)completion;
+// REQUESTED reuses its persisted key. RECEIPT/HYDRATED only refresh ownership;
+// DELIVERED never submits another draw. No generic mutation route can draw.
+- (void)recoverScoutWithCompletion:(SAOReply)completion;
+- (void)recordScoutNativeProfile:(NSDictionary *)profile nativeRoster:(NSArray *)native formationDigest:(NSString *)formation
+                     requestKey:(NSString *)key completion:(SAOReply)completion;
+- (void)acknowledgeScoutDraw:(NSString *)drawID nativeRoster:(NSArray *)native formationDigest:(NSString *)formation
+                requestKey:(NSString *)key completion:(SAOReply)completion;
 // Calls only allowlisted registered operations. Party/formation merge is blocked.
 - (void)mutatePath:(NSString *)path body:(NSDictionary *)body
           expectedScope:(nullable NSString *)scope completion:(SAOReply)completion;

@@ -1,0 +1,15 @@
+#import <Foundation/Foundation.h>
+NS_ASSUME_NONNULL_BEGIN
+@interface SAOScoutJournal : NSObject
+// Own metadata only. Constructors never charge, register or touch game saves.
+- (instancetype)initWithDirectory:(NSURL *)directory;
+- (nullable NSDictionary *)snapshotForOwner:(NSString *)owner error:(NSError **)error;
+- (nullable NSDictionary *)prepareSelection:(NSDictionary *)selection before:(NSDictionary *)before
+    nativeRoster:(NSArray *)native formationDigest:(NSString *)formation error:(NSError **)error;
+- (BOOL)recordReceipt:(NSDictionary *)receipt owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error;
+- (BOOL)recordHydratedProfile:(NSDictionary *)after nativeRoster:(NSArray *)native formationDigest:(NSString *)formation
+    owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error;
+- (BOOL)acknowledgeNativeReceipt:(NSString *)drawID nativeRoster:(NSArray *)native formationDigest:(NSString *)formation
+    owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error;
+@end
+NS_ASSUME_NONNULL_END
