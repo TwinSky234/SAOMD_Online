@@ -14,6 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
                                   characters:(NSDictionary *_Nullable(^)(void))characters
                                    inventory:(NSDictionary *_Nullable(^)(void))inventory
                                    tutorial:(NSDictionary *_Nullable(^)(void))tutorial
+                                     quests:(NSDictionary *_Nullable(^)(void))quests
                                        error:(NSError **)error;
 - (nullable NSDictionary *)readEnrollment:(NSString *)enrollment error:(NSError **)error;
 @end

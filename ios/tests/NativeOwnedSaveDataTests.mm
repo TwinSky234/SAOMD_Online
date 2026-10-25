@@ -24,5 +24,15 @@ int main(){@autoreleasepool{
  require(!SAONativeTutorialWitness(77,{{3,0,0,false},{3,1,1,true}}));
  require([SAONativeTutorialWitness(77,{{UINT32_MAX,UINT32_MAX,UINT32_MAX,false}})[@"records"][0][@"step"]unsignedLongLongValue]==UINT32_MAX);
  require(![tutorials[@"tutorial_digest"]isEqual:SAONativeTutorialWitness(UINT64_MAX,{{3,1,4,true},{7,2,8,true}})[@"tutorial_digest"]]);
+ saomd::NativeQuestRecord quest{};quest.key=7;quest.level=1;quest.playable=true;quest.plays=3;quest.clears=2;quest.objectives={{1,true},{2,false},{3,true}};
+ quest.opened=INT64_MIN;quest.closed=INT64_MAX;saomd::NativeQuestProgress progress{UINT64_MAX,{{"1_1_1",{quest}}}};
+ auto quests=SAONativeQuestWitness(progress);NSDictionary *savedQuest=quests[@"groups"][0][@"records"][0];
+ require([quests[@"native_owner"]isEqual:@"18446744073709551615"]&&[quests[@"complete_progress_export"]isEqual:@NO]);
+ require([savedQuest[@"objectives"][1][@"cleared"]isEqual:@NO]&&[savedQuest[@"clear_count"]isEqual:@2]);
+ require([savedQuest[@"opened_at"]isEqual:@"-9223372036854775808"]&&[savedQuest[@"closed_at"]isEqual:@"9223372036854775807"]);
+ progress.groups[0].records[0].clears++;require(![quests[@"quest_digest"]isEqual:SAONativeQuestWitness(progress)[@"quest_digest"]]);
+ progress.groups[0].key="bad";require(!SAONativeQuestWitness(progress));progress.groups[0].key="1_1_1";
+ progress.groups[0].records.push_back(quest);require(!SAONativeQuestWitness(progress));progress.groups[0].records.pop_back();
+ progress.groups[0].records[0].objectives={{1,true},{1,false}};require(!SAONativeQuestWitness(progress));
  printf("PASS: %u native character metadata serialization, 64-bit ownership, wallet and zero-item preservation assertions.\n",checks);
 }return 0;}

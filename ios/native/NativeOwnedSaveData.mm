@@ -68,3 +68,28 @@ extern "C" NSDictionary *sao_read_original_tutorial_witness(std::uintptr_t image
   return SAONativeTutorialWitness(owner,rows);
  }catch(...){return nil;}
 }
+
+NSDictionary *SAONativeQuestWitness(const saomd::NativeQuestProgress &state){
+ if(state.groups.size()>4096)return nil;NSMutableArray *groups=[NSMutableArray array];std::string previous;std::size_t total=0;
+ for(const auto &g:state.groups){
+  if(!saomd::nativeQuestCacheKey(g.key)||(!previous.empty()&&g.key<=previous))return nil;previous=g.key;
+  NSMutableArray *records=[NSMutableArray array];std::unordered_set<std::uint64_t> ids;
+  for(const auto &r:g.records){
+   if(++total>50000||!r.key||!ids.insert((std::uint64_t(r.key)<<8)|r.level).second||r.objectives.size()>256)return nil;
+   int last=-1;for(auto o:r.objectives){if(o.id<=last)return nil;last=o.id;}
+   NSMutableArray *objectives=[NSMutableArray array];
+   for(auto o:r.objectives)[objectives addObject:@{@"id":@(o.id),@"cleared":@(o.cleared)}];
+   [records addObject:@{@"quest_key":@(r.key),@"level":@(r.level),@"clear_rank":@(r.rank),@"playable":@(r.playable),
+    @"play_count":@(r.plays),@"clear_count":@(r.clears),@"play_count_in_day":@(r.dailyPlays),@"campaign_id":@(r.campaign),
+    @"remaining_time":@(r.remaining),@"opened_at":[NSString stringWithFormat:@"%lld",static_cast<long long>(r.opened)],
+    @"closed_at":[NSString stringWithFormat:@"%lld",static_cast<long long>(r.closed)],@"objectives":objectives}];
+  }
+  [groups addObject:@{@"cache_key":[NSString stringWithUTF8String:g.key.c_str()],@"records":records}];
+ }
+ return digest([@{@"schema":@1,@"scope":@"build609-native-quest-cache-witness",@"complete_progress_export":@NO,
+  @"native_owner":ownerText(state.owner),@"groups":groups}mutableCopy],@"quest_digest");
+}
+extern "C" NSDictionary *sao_read_original_quest_witness(std::uintptr_t image) noexcept{
+ if(!image||!NSThread.isMainThread)return nil;
+ try{auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();return SAONativeQuestWitness(saomd::readNativeQuestProgress(api));}catch(...){return nil;}
+}

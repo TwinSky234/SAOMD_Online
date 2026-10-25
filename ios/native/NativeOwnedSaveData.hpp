@@ -1,6 +1,7 @@
 #pragma once
 #include "NativeCharacterSave.hpp"
 #include "NativeTutorialProgress.hpp"
+#include "NativeQuestProgress.hpp"
 #import <Foundation/Foundation.h>
 NSDictionary *SAONativeCharacterSaveWitness(const saomd::NativeCharacterSaveState &state);
 NSDictionary *SAONativeInventoryWitness(std::uint64_t owner,std::int32_t diamonds,const std::vector<saomd::ScoutItemRow> &items);
@@ -9,3 +10,6 @@ extern "C" NSDictionary *sao_read_original_inventory_witness(std::uintptr_t imag
 
 NSDictionary *SAONativeTutorialWitness(std::uint64_t owner,const std::vector<saomd::NativeTutorialRow> &rows);
 extern "C" NSDictionary *sao_read_original_tutorial_witness(std::uintptr_t image) noexcept;
+
+NSDictionary *SAONativeQuestWitness(const saomd::NativeQuestProgress &state);
+extern "C" NSDictionary *sao_read_original_quest_witness(std::uintptr_t image) noexcept;

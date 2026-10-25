@@ -12,6 +12,42 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Original quest cache preservation (device build pending)
+
+The unchanged ARM64 RealDriver parser59a82c now executes against a synthetic
+quest response in `ios-quest-progress-cpu-validation.json`. It decodes a cleared
+quest with objectives1/3 earned and2 unearned, and an independently playable
+uncleared quest with no trophies. Original master lookup runs against pinned
+`quest.bin` SHA c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b.
+Only unused response logging and the three-integer string formatter are modeled
+in addition to the shared host allocation/libc/file bindings. Capture stops
+before the original success callback: this is parser validation, not live save
+or reward delivery. The older host fixture's `id` key is upgraded to the actual
+`world_id` spelling inside synthetic memory using the original string hash;
+executable bytes are unchanged. Corrected fixture source is committed too.
+
+- `NativeQuestProgress` observes GameApi's +250 map of string-keyed quest-level
+  pointer vectors. It preserves difficulty, clear rank, play/clear/daily counts,
+  all stored objective booleans and bonus-campaign counters/timestamps. Empty
+  objective maps are not filled with guessed trophies. Ordering, duplicate
+  identities, cycles, parent links, counts and boolean values are checked.
+- Local Zig0.14.1 Windows GNU C++17 checks pass25 quest-reader assertions with
+  undefined-behavior sanitizer and15 tutorial-reader assertions. These are host
+  tests; they do not establish iPhone ABI or physical-device compatibility.
+- Archive integration source now uses body schema5 with an owner-bound hashed
+  quest witness. It explicitly marks `complete_progress_export:false` because
+  native caches may contain only fetched quests. All sources are compared again
+  after preservation. No completion/mission reward is inferred from playability.
+  New Foundation serialization/archive tests are added but **not run yet**.
+- Run [40208666692](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40208666692)
+  started neither job. GitHub's annotation says: "The job was not started because
+  an Actions budget is preventing further use." Consequently the new native
+  quest/Objective-C archive sources have not passed ARM64 compilation. Further
+  source commits skip unavailable CI; rerun the workflow once budget is restored.
+- Existing save service and online services remain inactive in `bridge.m`.
+  No actual account, native formation, inventory, currency or progress was edited;
+  no real iPhone backup/import, reward grant, IPA packaging or install occurred.
+
 ### Original tutorial progress preservation
 
 Source `e5c29c7` passed both hosted jobs in

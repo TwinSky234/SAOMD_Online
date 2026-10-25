@@ -59,6 +59,8 @@ xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -f
 artifacts/ios-bridge/scout-draw-tests | tee artifacts/ios-bridge/scout-draw-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/ScoutRosterTests.cpp -o artifacts/ios-bridge/scout-roster-tests
 artifacts/ios-bridge/scout-roster-tests | tee artifacts/ios-bridge/scout-roster-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeQuestProgressTests.cpp -o artifacts/ios-bridge/native-quest-progress-tests
+artifacts/ios-bridge/native-quest-progress-tests | tee artifacts/ios-bridge/native-quest-progress-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeTutorialProgressTests.cpp -o artifacts/ios-bridge/native-tutorial-progress-tests
 artifacts/ios-bridge/native-tutorial-progress-tests | tee artifacts/ios-bridge/native-tutorial-progress-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeFormationTests.cpp -o artifacts/ios-bridge/native-formation-tests

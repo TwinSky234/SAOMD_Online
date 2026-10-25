@@ -80,6 +80,35 @@ static BOOL validTutorial(NSDictionary *t,NSDictionary *formation){
  NSMutableDictionary *body=[t mutableCopy];[body removeObjectForKey:@"tutorial_digest"];
  NSData *bytes=[NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];return bytes&&[sha(bytes)isEqual:t[@"tutorial_digest"]];
 }
+static BOOL questNumber(id n,long long low,unsigned long long high){
+ return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]>=low&&[n doubleValue]<=high&&[n doubleValue]==[n longLongValue];
+}
+static BOOL questTime(id value){
+ if(!match(value,@"^(0|[1-9][0-9]*|-[1-9][0-9]*)$"))return NO;
+ NSString *text=value;BOOL negative=[text hasPrefix:@"-"];NSString *digits=negative?[text substringFromIndex:1]:text;
+ NSString *bound=negative?@"9223372036854775808":@"9223372036854775807";
+ return digits.length<19||(digits.length==19&&[digits compare:bound]!=NSOrderedDescending);
+}
+static BOOL validQuests(NSDictionary *q,NSDictionary *formation){
+ if(![q isKindOfClass:NSDictionary.class]||q.count!=6||![q[@"schema"]isEqual:@1]||![q[@"scope"]isEqual:@"build609-native-quest-cache-witness"]||
+  ![q[@"complete_progress_export"]isEqual:@NO]||![q[@"native_owner"]isEqual:formation[@"native_owner"]]||![q[@"groups"]isKindOfClass:NSArray.class]||[q[@"groups"]count]>4096)return NO;
+ NSString *previous=nil;NSUInteger total=0;
+ for(id g in q[@"groups"]){if(![g isKindOfClass:NSDictionary.class]||[g count]!=2||!match(g[@"cache_key"],@"^(0|[1-9][0-9]{0,9})_(0|[1-9][0-9]{0,9})_(0|[1-9][0-9]{0,9})$")||![g[@"records"]isKindOfClass:NSArray.class])return NO;
+  NSString *key=g[@"cache_key"];for(NSString *part in [key componentsSeparatedByString:@"_"])if(part.longLongValue>UINT32_MAX)return NO;
+  if(previous&&[previous compare:key]!=NSOrderedAscending)return NO;previous=key;
+  NSMutableSet *ids=[NSMutableSet set];
+  for(id r in g[@"records"]){if(++total>50000||![r isKindOfClass:NSDictionary.class]||[r count]!=12||!questNumber(r[@"quest_key"],1,UINT32_MAX)||
+    !questNumber(r[@"level"],0,255)||!questNumber(r[@"clear_rank"],0,255)||![r[@"playable"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)r[@"playable"])!=CFBooleanGetTypeID()||
+    !questTime(r[@"opened_at"])||!questTime(r[@"closed_at"])||![r[@"objectives"]isKindOfClass:NSArray.class]||[r[@"objectives"]count]>256)return NO;
+   for(NSString *field in @[@"play_count",@"clear_count",@"play_count_in_day",@"campaign_id",@"remaining_time"])if(!questNumber(r[field],INT32_MIN,INT32_MAX))return NO;
+   NSString *identity=[NSString stringWithFormat:@"%@_%@",r[@"quest_key"],r[@"level"]];if([ids containsObject:identity])return NO;[ids addObject:identity];
+   NSInteger last=-1;for(id o in r[@"objectives"]){if(![o isKindOfClass:NSDictionary.class]||[o count]!=2||!questNumber(o[@"id"],0,255)||[o[@"id"]integerValue]<=last||
+     ![o[@"cleared"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)o[@"cleared"])!=CFBooleanGetTypeID())return NO;last=[o[@"id"]integerValue];}
+  }
+ }
+ NSMutableDictionary *body=[q mutableCopy];[body removeObjectForKey:@"quest_digest"];
+ NSData *bytes=[NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];return bytes&&[sha(bytes)isEqual:q[@"quest_digest"]];
+}
 @implementation SAOExistingSaveArchive { NSURL *_directory; }
 - (instancetype)initWithDirectory:(NSURL *)directory{if((self=[super init])){if(!directory.isFileURL)return nil;_directory=[directory copy];}return self;}
 - (NSURL *)file:(NSString *)enrollment{return [_directory URLByAppendingPathComponent:[enrollment stringByAppendingString:@".plist"]];}
@@ -98,10 +127,10 @@ static BOOL validTutorial(NSDictionary *t,NSDictionary *formation){
   if(![envelope isKindOfClass:NSDictionary.class]||[envelope count]!=3||![envelope[@"schema"]isEqual:@1]||
      ![envelope[@"payload"]isKindOfClass:NSData.class]||![sha(envelope[@"payload"])isEqual:envelope[@"sha256"]]){if(error)*error=failure();return nil;}
   id body=decode(envelope[@"payload"]);
-  if(![body isKindOfClass:NSDictionary.class]||[body count]!=13||![body[@"schema"]isEqual:@4]||
+  if(![body isKindOfClass:NSDictionary.class]||[body count]!=14||![body[@"schema"]isEqual:@5]||
      ![body[@"enrollment"]isEqual:enrollment]||![body[@"scope"]isEqual:@"local-build609-save-preservation"]||
      ![body[@"complete_account_export"]isEqual:@NO]||![body[@"domain"]isKindOfClass:NSString.class]||
-     ![body[@"preferences"]isKindOfClass:NSDictionary.class]||![body[@"legacy_xml"]isKindOfClass:NSData.class]||!validFormation(body[@"formation"])||!validTutorial(body[@"tutorial"],body[@"formation"])||!validEquipment(body[@"equipment"],body[@"formation"])||!validUserInfo(body[@"user_info"],body[@"formation"])||!SAOExistingOwnedSaveValid(body[@"characters"],body[@"inventory"],body[@"formation"],body[@"equipment"])){
+     ![body[@"preferences"]isKindOfClass:NSDictionary.class]||![body[@"legacy_xml"]isKindOfClass:NSData.class]||!validFormation(body[@"formation"])||!validTutorial(body[@"tutorial"],body[@"formation"])||!validQuests(body[@"quests"],body[@"formation"])||!validEquipment(body[@"equipment"],body[@"formation"])||!validUserInfo(body[@"user_info"],body[@"formation"])||!SAOExistingOwnedSaveValid(body[@"characters"],body[@"inventory"],body[@"formation"],body[@"equipment"])){
     if(error)*error=failure();return nil;
   }
   return body;
@@ -109,18 +138,18 @@ static BOOL validTutorial(NSDictionary *t,NSDictionary *formation){
 - (NSDictionary *)preserveEnrollment:(NSString *)enrollment domain:(NSString *)domain
                         preferences:(NSDictionary *(^)(void))preferences legacyXML:(NSData *(^)(void))legacyXML
                           formation:(NSDictionary *(^)(void))formation equipment:(NSDictionary *(^)(void))equipment userInfo:(NSDictionary *(^)(void))userInfo
-                         characters:(NSDictionary *(^)(void))characters inventory:(NSDictionary *(^)(void))inventory tutorial:(NSDictionary *(^)(void))tutorial error:(NSError **)error{
+                         characters:(NSDictionary *(^)(void))characters inventory:(NSDictionary *(^)(void))inventory tutorial:(NSDictionary *(^)(void))tutorial quests:(NSDictionary *(^)(void))quests error:(NSError **)error{
   @synchronized(self){
-    if(!NSThread.isMainThread||!enrollmentID(enrollment)||!match(domain,@"^[A-Za-z0-9][A-Za-z0-9.-]{0,199}$")||!preferences||!legacyXML||!formation||!equipment||!userInfo||!characters||!inventory||!tutorial){if(error)*error=failure();return nil;}
+    if(!NSThread.isMainThread||!enrollmentID(enrollment)||!match(domain,@"^[A-Za-z0-9][A-Za-z0-9.-]{0,199}$")||!preferences||!legacyXML||!formation||!equipment||!userInfo||!characters||!inventory||!tutorial||!quests){if(error)*error=failure();return nil;}
     // Serialize immediately: shallow mutable dictionaries cannot serve as a
     // stable before/after witness. No global/registration defaults are read.
     NSDictionary *prefs=decode(encode(preferences()));NSDictionary *party=decode(encode(formation()));NSData *xml=[legacyXML() copy]?:[NSData data];
     NSDictionary *gear=decode(encode(equipment()));
     NSDictionary *profile=decode(encode(userInfo()));
-    NSDictionary *roster=decode(encode(characters())),*balances=decode(encode(inventory())),*progress=decode(encode(tutorial()));
-    if(![prefs isKindOfClass:NSDictionary.class]||!validFormation(party)||!validEquipment(gear,party)||!validUserInfo(profile,party)||!SAOExistingOwnedSaveValid(roster,balances,party,gear)||!validTutorial(progress,party)||xml.length>limit){if(error)*error=failure();return nil;}
-    NSDictionary *body=@{@"schema":@4,@"scope":@"local-build609-save-preservation",@"complete_account_export":@NO,
-      @"enrollment":enrollment,@"domain":domain,@"preferences":prefs,@"legacy_xml":xml,@"formation":party,@"equipment":gear,@"user_info":profile,@"characters":roster,@"inventory":balances,@"tutorial":progress};
+    NSDictionary *roster=decode(encode(characters())),*balances=decode(encode(inventory())),*progress=decode(encode(tutorial())),*questProgress=decode(encode(quests()));
+    if(![prefs isKindOfClass:NSDictionary.class]||!validFormation(party)||!validEquipment(gear,party)||!validUserInfo(profile,party)||!SAOExistingOwnedSaveValid(roster,balances,party,gear)||!validTutorial(progress,party)||!validQuests(questProgress,party)||xml.length>limit){if(error)*error=failure();return nil;}
+    NSDictionary *body=@{@"schema":@5,@"scope":@"local-build609-save-preservation",@"complete_account_export":@NO,
+      @"enrollment":enrollment,@"domain":domain,@"preferences":prefs,@"legacy_xml":xml,@"formation":party,@"equipment":gear,@"user_info":profile,@"characters":roster,@"inventory":balances,@"tutorial":progress,@"quests":questProgress};
     NSData *payload=encode(body);if(!payload||payload.length>limit/2){if(error)*error=failure();return nil;}
     if(![self directorySafe:error]){if(error)*error=failure();return nil;}
     NSURL *file=[self file:enrollment];NSFileManager *fm=NSFileManager.defaultManager;
@@ -139,7 +168,7 @@ static BOOL validTutorial(NSDictionary *t,NSDictionary *formation){
       if(!written){[fm removeItemAtURL:temporary error:nil];return nil;}
     }
     NSDictionary *saved=[self readEnrollment:enrollment error:error];
-    if(![saved isEqual:body]||![prefs isEqual:preferences()]||![party isEqual:formation()]||![gear isEqual:equipment()]||![profile isEqual:userInfo()]||![roster isEqual:characters()]||![balances isEqual:inventory()]||![progress isEqual:tutorial()]||![xml isEqual:(legacyXML()?:[NSData data])]){if(error)*error=failure();return nil;}
+    if(![saved isEqual:body]||![prefs isEqual:preferences()]||![party isEqual:formation()]||![gear isEqual:equipment()]||![profile isEqual:userInfo()]||![roster isEqual:characters()]||![balances isEqual:inventory()]||![progress isEqual:tutorial()]||![questProgress isEqual:quests()]||![xml isEqual:(legacyXML()?:[NSData data])]){if(error)*error=failure();return nil;}
     return saved;
   }
 }

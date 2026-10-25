@@ -20,11 +20,14 @@ int main(){@autoreleasepool{
  saomd::NativeCharacterSaveState charState{UINT64_MAX,{}};
  for(unsigned i=0;i<3;++i){saomd::NativeCharacterSaveRecord row;row.id=7+i;row.master=35001+i;row.level=80;charState.records.push_back(row);}
  NSDictionary *characters=SAONativeCharacterSaveWitness(charState);
+ saomd::NativeQuestRecord quest{};quest.key=7;quest.level=1;quest.playable=true;quest.plays=3;quest.clears=2;quest.objectives={{1,true},{2,false},{3,true}};quest.opened=INT64_MIN;quest.closed=INT64_MAX;
+ saomd::NativeQuestProgress questState{UINT64_MAX,{{"1_1_1",{quest}}}};
+ __block NSDictionary *quests=SAONativeQuestWitness(questState);
  __block NSDictionary *tutorial=SAONativeTutorialWitness(UINT64_MAX,{{3,1,4,true},{7,2,8,false}});
  NSDictionary *inventory=SAONativeInventoryWitness(UINT64_MAX,17,{{2003,0},{1001,50}});
  __block NSDictionary *prefs=@{@"OfflinePartyId":@2,@"ExampleCharacterEquipment":@[@17,@3],@"Tutorial":@YES,@"OpaqueBytes":[NSData dataWithBytes:"\0abc" length:4]};
  __block NSData *xml=[@"<userDefault><OfflinePartyId>2</OfflinePartyId></userDefault>" dataUsingEncoding:NSUTF8StringEncoding];
- NSDictionary *(^save)(NSString *)=^NSDictionary *(NSString *idValue){return [archive preserveEnrollment:idValue domain:@"org.saomd.revival.hookprobe" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil];};
+ NSDictionary *(^save)(NSString *)=^NSDictionary *(NSString *idValue){return [archive preserveEnrollment:idValue domain:@"org.saomd.revival.hookprobe" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil];};
  NSDictionary *saved=save(eid);require(saved&&[saved[@"preferences"]isEqual:prefs]);
  require([saved[@"equipment"]isEqual:gear]);
  require([saved[@"tutorial"]isEqual:tutorial]&&[saved[@"tutorial"][@"records"][1][@"clear_state"]isEqual:@NO]);
@@ -38,18 +41,18 @@ int main(){@autoreleasepool{
  prefs=@{@"OfflinePartyId":@1};require(!save(eid));require([[NSData dataWithContentsOfURL:file]isEqual:original]);
  prefs=saved[@"preferences"];xml=nil;require(!save(eid));xml=saved[@"legacy_xml"];
  require(!save(@"../escape"));
- require(![archive preserveEnrollment:other domain:@"bad/domain" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![archive preserveEnrollment:other domain:@"bad/domain" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  NSMutableDictionary *bad=[party mutableCopy];bad[@"selected_formation"]=@1;
- require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return bad;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
- require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return (NSDictionary *)nil;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return bad;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
+ require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return (NSDictionary *)nil;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  equipment.owner=77;NSDictionary *foreign=SAONativeEquipmentWitness(equipment);equipment.owner=UINT64_MAX;
- require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return foreign;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return foreign;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  equipment.assignments.pop_back();NSDictionary *missing=SAONativeEquipmentWitness(equipment);equipment.assignments.push_back({9,{0,0,0}});
- require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return missing;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return missing;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  user.currentParty=1;NSDictionary *wrongParty=SAONativeUserInfoWitness(user);user.currentParty=2;
- require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return wrongParty;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return wrongParty;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  user.gold++;NSDictionary *changedGold=SAONativeUserInfoWitness(user);user.gold--;
- require(![archive preserveEnrollment:eid domain:@"org.saomd.revival.hookprobe" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return changedGold;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![archive preserveEnrollment:eid domain:@"org.saomd.revival.hookprobe" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return changedGold;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  require([[NSData dataWithContentsOfURL:file]isEqual:original]);
  user.name=std::string(1,'\xff');require(!SAONativeUserInfoWitness(user));user.name="iPhone Hero";
  require(SAOExistingOwnedSaveValid(characters,inventory,party,gear));
@@ -58,8 +61,14 @@ int main(){@autoreleasepool{
  auto last=charState.records.back();charState.records.pop_back();require(!SAOExistingOwnedSaveValid(SAONativeCharacterSaveWitness(charState),inventory,party,gear));charState.records.push_back(last);
  charState.records[1].master=35001;require(!SAOExistingOwnedSaveValid(SAONativeCharacterSaveWitness(charState),inventory,party,gear));charState.records[1].master=35002;
  charState.records[0].exp=123;NSDictionary *changedCharacter=SAONativeCharacterSaveWitness(charState);charState.records[0].exp=0;
- require(![archive preserveEnrollment:eid domain:@"org.saomd.revival.hookprobe" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return changedCharacter;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![archive preserveEnrollment:eid domain:@"org.saomd.revival.hookprobe" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return changedCharacter;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  require([[NSData dataWithContentsOfURL:file]isEqual:original]);
+ NSDictionary *originalQuests=quests;
+ questState.groups[0].records[0].clears++;quests=SAONativeQuestWitness(questState);require(!save(eid));
+ require([[NSData dataWithContentsOfURL:file]isEqual:original]);questState.groups[0].records[0].clears--;quests=originalQuests;
+ require([saved[@"quests"][@"groups"][0][@"records"][0][@"opened_at"]isEqual:@"-9223372036854775808"]);
+ quests=SAONativeQuestWitness({77,{}});require(!save(other));quests=originalQuests;
+ require([saved[@"quests"]isEqual:quests]&&[saved[@"quests"][@"complete_progress_export"]isEqual:@NO]);
  NSDictionary *originalTutorial=tutorial;
  NSMutableDictionary *invalidTutorial=[tutorial mutableCopy];invalidTutorial[@"records"]=@[@{@"tutorial_type":@3,@"tutorial_version":@1,@"step":@4,@"clear_state":@1}];
  tutorial=invalidTutorial;require(!save(other));tutorial=originalTutorial;
@@ -69,9 +78,9 @@ int main(){@autoreleasepool{
  tutorial=SAONativeTutorialWitness(77,{});require(!save(other));tutorial=originalTutorial;
  // A concurrent native preference change never produces a usable witness.
  __block unsigned reads=0;
- require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return ++reads==1?prefs:@{@"OfflinePartyId":@1};} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return ++reads==1?prefs:@{@"OfflinePartyId":@1};} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  require([archive readEnrollment:other error:nil]!=nil); // First stable before-state stays available for recovery, not replaced.
- require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return @{@"OfflinePartyId":@1};} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![archive preserveEnrollment:other domain:@"org.test" preferences:^{return @{@"OfflinePartyId":@1};} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  NSMutableData *broken=[original mutableCopy];((unsigned char *)broken.mutableBytes)[broken.length/2]^=1;[broken writeToURL:file atomically:YES];
  require(![archive readEnrollment:eid error:nil]);require(!save(eid));require([[NSData dataWithContentsOfURL:file]isEqual:broken]);
  [original writeToURL:file atomically:YES];require([[archive readEnrollment:eid error:nil]isEqual:saved]);
@@ -79,7 +88,7 @@ int main(){@autoreleasepool{
  NSURL *link=[root.URLByDeletingLastPathComponent URLByAppendingPathComponent:[@"link-" stringByAppendingString:NSUUID.UUID.UUIDString]];
  require([NSFileManager.defaultManager createSymbolicLinkAtPath:link.path withDestinationPath:root.path error:nil]);
  auto linked=[[SAOExistingSaveArchive alloc]initWithDirectory:link];require(![linked readEnrollment:eid error:nil]);
- require(![linked preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} error:nil]);
+ require(![linked preserveEnrollment:other domain:@"org.test" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} equipment:^{return gear;} userInfo:^{return profile;} characters:^{return characters;} inventory:^{return inventory;} tutorial:^{return tutorial;} quests:^{return quests;} error:nil]);
  [NSFileManager.defaultManager removeItemAtURL:link error:nil];[NSFileManager.defaultManager removeItemAtURL:root error:nil];
  printf("PASS: %u existing-save local backup, restart, drift, corruption and selected-formation preservation assertions.\n",checks);
 }return 0;}
