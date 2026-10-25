@@ -97,8 +97,8 @@ int main() {
     {"clear_bonus_mission1",V::boolean(one)},{"clear_bonus_mission2",V::boolean(two)},
     {"clear_bonus_mission3",V::boolean(three)},{"bonus_campaign",V::map({})},
     {"play_count_in_day",V::signedInteger(1)}});};
-  m.emplace("quest_progress",V::map({{"data",V::vector({V::map({{"id",V::signedInteger(1)},
-    {"areas",V::vector({V::map({{"id",V::signedInteger(1)},{"master_chapter_id",V::signedInteger(1)},
+  m.emplace("quest_progress",V::map({{"data",V::vector({V::map({{"world_id",V::signedInteger(1)},
+    {"areas",V::vector({V::map({{"world_id",V::signedInteger(1)},{"master_chapter_id",V::signedInteger(1)},
       {"area_id",V::signedInteger(1)},{"new",V::boolean(false)},{"clear",V::boolean(true)},
       {"complete",V::boolean(false)},{"unknown",V::boolean(false)},{"playable",V::boolean(true)},
       {"can_play_hard",V::boolean(false)}})})},
