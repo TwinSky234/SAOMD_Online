@@ -12,6 +12,81 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Native application recovery, startup retrieval and scoped Photon clients
+
+Source `9c795d9` passed both hosted jobs in
+[40185640873](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40185640873).
+The ARM64 library links the new native-application journal/coordinator, captured
+Scout service, startup resource retriever and Photon client routing exports.
+The suites pass60 native-application recovery checks,19 roster/item reader
+checks,47 startup resource checks and42 Photon argument/lifetime checks, in
+addition to the previous backend/claim/startup/Scout/co-op suites. HTTP tests
+remain synthetic. There was no native account, formation or emulator access.
+
+- `SAOScoutNativeJournal` saves an atomic INTENT before the original reward
+  consumer can run. Its before/expected witnesses include native owner, stable
+  roster IDs/master IDs/levels, item balances, wallet and formation fingerprint.
+  The expected replacement-item totals are computed from the validated receipt,
+  including repeated master results. A restart with the exact before-state may
+  apply; exact after-state confirms without replay; partial/foreign/stale states
+  block callback replay. It never "repairs" a formation. Confirmed APPLIED state
+  cannot fall back to replaying an old before-state. Own metadata uses private
+  file permissions and contains only explicitly allowed fields, no bearer token.
+- `ScoutNativeCoordinator` now joins the authenticated backend receipt, native
+  intent, original result application, native readback and existing backend
+  hydration/ack methods. Tests simulate native state applied but callback ack
+  lost; restart confirms without a second reward consumer call. HYDRATED backend
+  recovery normalizes to the same saved RECEIPT intent. A partial native state
+  deliberately remains pending; automatic absolute-state reconciliation is not
+  implemented. Exact matching also blocks concurrent wallet/item/formation edits.
+- `ScoutDrawService` can capture/clone the native callback at DRIVER ENTRY,
+  before asynchronous HTTP. Its handle owns the callback through receipt recovery
+  and releases on the main thread. It now exposes real native item/wallet/roster
+  witnesses and a coordinator entry. Caller-provided formation fingerprints must
+  come from a verified current native formation reader; that reader and the
+  stable new-ID reservation/driver-dispatch path are still unfinished. A recovered
+  result reports `ui_resume_required`; replaying rewards for animation is blocked.
+- Original CPU execution now covers the UserCharacter constructor0x2b0a4, all
+  ten initialized protected core stat slots and protected master/level setter
+  roundtrips. Only allocation/RNG are modeled in that fixture. This validates
+  object initialization and bounds, NOT final master-derived stats or full
+  ValueMap hydration. Evidence: `ios-character-constructor-native-regression.json`.
+  The separate original consumer fixture now also verifies the replacement-item
+  increment path (10 + 50 = 60); its domain hydrator remains modeled.
+- `SAOStartupResources` pins13 exact original startup dependencies, checks the
+  native bundle first, reuses hash-verified cache and anonymously retrieves only
+  missing/corrupted cache objects. Wrong native bundle files remain untouched.
+  Transfers are bounded, size/SHA-256 verified, atomically cached and report
+  completed transfer counts/bytes. Redirects, cookies and credential storage are
+  disabled. The service requires a fresh ACCOUNT_BOUND ledger and a current-owner
+  predicate; completed/existing accounts are rejected. Constructor makes no HTTP.
+  It returns resolved logical paths and explicitly marks the release incomplete.
+  Native file-path registration and ORIGINAL DownloadLayer progress/completion
+  callbacks still need integration; a verified subset is not a full asset release.
+- Anonymous read-only verification of the three missing Name Entry resources
+  succeeded against existing public Storage: HTTP200, exact lengths2223/400/4863
+  and matching original hashes. No files, buckets, schema, users or policies were
+  changed. Evidence: `ios-name-entry-storage-verification.json`. Original private
+  cache/resource bytes remain local; Git contains metadata only. Storage access
+  follows the [official public asset URL contract](https://supabase.com/docs/guides/storage/serving/downloads).
+- `PhotonClientRoutes` and native service exports now tie private app/version,
+  clean auth, user ID, name server and Asia region arguments to each original
+  client and its verified caller sites. Town and Party retain separate routes;
+  queued connect acceptance does not imply a successful listener callback. Actual
+  returns are observed, not fabricated. Generation tokens reject stale callbacks
+  when client addresses are reused, and SDK argument objects live until the
+  original client destructor returns. Unknown clients/callers pass through.
+  Native driver and wire-identity proof gates are required before binding.
+  Those gates remain FALSE in the observation bridge. No sockets, live rooms,
+  avatar/battle packets or repeated-session network behavior were tested.
+
+Remaining before an online IPA: full original character hydration/resource
+verification; stable new-ID reservation, native formation fingerprint and Scout
+driver/UI continuation; original filename/download/startup scene callbacks and
+verified username save; Photon native packet identity/dispatch, destructor hooks,
+room/player/avatar/battle and return-session integration. Probe2 is unchanged,
+backend_connected=false, with only its two previously verified observation hooks.
+
 ### Scoped Scout consumer and username acknowledgement batch
 
 Source `2fdeadd` passed both hosted jobs in
