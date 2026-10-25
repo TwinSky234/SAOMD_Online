@@ -1,0 +1,103 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_frame": "0x10d0f0",
+  "cases": [
+    {
+      "kind": 1,
+      "phase": 2,
+      "original_calls": [
+        "0x10d138",
+        "0x10d234",
+        "0x790f94"
+      ],
+      "observed_sinks": [
+        "game_virtual_tick",
+        "peer_dispatch_enabled"
+      ],
+      "peer_this_adjustment": 16,
+      "packet_queue_empty": true
+    },
+    {
+      "kind": 1,
+      "phase": 4,
+      "original_calls": [
+        "0x10d138",
+        "0x10d234",
+        "0x790f94"
+      ],
+      "observed_sinks": [
+        "game_virtual_tick",
+        "peer_dispatch_enabled"
+      ],
+      "peer_this_adjustment": 16,
+      "packet_queue_empty": true
+    },
+    {
+      "kind": 1,
+      "phase": 8,
+      "original_calls": [
+        "0x10d138",
+        "0x10d234",
+        "0x790f94"
+      ],
+      "observed_sinks": [
+        "game_virtual_tick",
+        "peer_dispatch_enabled"
+      ],
+      "peer_this_adjustment": 16,
+      "packet_queue_empty": true
+    },
+    {
+      "kind": 2,
+      "phase": 2,
+      "original_calls": [
+        "0x10d138",
+        "0x10d234",
+        "0x790f94"
+      ],
+      "observed_sinks": [
+        "game_virtual_tick",
+        "peer_dispatch_enabled"
+      ],
+      "peer_this_adjustment": 16,
+      "packet_queue_empty": true
+    },
+    {
+      "kind": 2,
+      "phase": 4,
+      "original_calls": [
+        "0x10d138",
+        "0x10d234",
+        "0x790f94"
+      ],
+      "observed_sinks": [
+        "game_virtual_tick",
+        "peer_dispatch_enabled"
+      ],
+      "peer_this_adjustment": 16,
+      "packet_queue_empty": true
+    },
+    {
+      "kind": 2,
+      "phase": 8,
+      "original_calls": [
+        "0x10d138",
+        "0x10d234",
+        "0x790f94"
+      ],
+      "observed_sinks": [
+        "game_virtual_tick",
+        "peer_dispatch_enabled"
+      ],
+      "peer_this_adjustment": 16,
+      "packet_queue_empty": true
+    }
+  ],
+  "modeled": [
+    "observe game virtual tick",
+    "observe peer dispatch virtual sink"
+  ],
+  "network_attempted": false,
+  "physical_device_test": false,
+  "account_or_formation_accessed": false
+}

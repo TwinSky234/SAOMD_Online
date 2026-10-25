@@ -12,6 +12,61 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Original character hydration and download-screen progress batch
+
+Source `9b277ae` passed both hosted jobs in
+[40187954475](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40187954475).
+The ARM64 library now links the Download screen/resource adapter. Suites pass
+15 character metadata checks,39 download-screen lifetime/progress checks and50
+Photon route/lifetime checks, together with all previous suites. These hosted
+tests use synthetic data and no live account or socket.
+
+- `verify_ios_character_hydration.py` executes the original constructor and
+  FULL0x23216c hydrator against original IPA master files. Master lookup,
+  comparators, protected values and stat calculations execute unchanged.
+  Level1 and level80 stats are verified for master35001. Host models supply
+  allocation, RNG, read-only file IO and libc/libm primitives. This is native
+  CPU execution, not a physical-phone/gameplay test or exhaustive character pool.
+- The fixture reproduces an actual duplicate regression: absent evolution
+  groups, slot skills, selectable colours, dungeon status and sortie records
+  are cleared by the original full hydrator. `CharacterHydrationState` captures
+  these existing native-only fields and supplies an owning overlay in original
+  result maps. Repeated full native hydration preserves all five collections,
+  native ID, owner and level, including level80. `ScoutDrawService` uses that
+  same overlay and verifies metadata readback for old roster objects. Evidence:
+  `ios-character-hydration-native-regression.json`. No existing game was read
+  or modified by this fixture; its owner/IDs are synthetic.
+- `DownloadScreenService` joins verified fresh-owner resource transfers to
+  original UI methods0x93c94/0x939e8. It checks the current original manager's
+  callback vtable, bound member, layer and UI, rather than retaining a callable
+  with a dangling raw scene pointer. Enter/exit generations block delayed
+  callbacks after closure/re-entry; changed registrations and backwards/invalid
+  progress are rejected. The original visibility flag is respected. Zero
+  missing files produce no fabricated100% event. Native enter/exit hooks still
+  need installation together with startup dispatch.
+- `verify_ios_download_progress.py` executes original DownloadLayer callback
+  0x86538 and observes the actual UI sink arguments: event-code filtering,
+  completed/total integers, float percentage and visibility. Synthetic events
+  exist only in this CPU fixture; the device adapter does not invent an
+  `EventAssetsManagerEx` or an original download-complete event. Only13 startup
+  dependencies are pinned: full-release completion remains explicitly false.
+- The Photon common destructor0x790a34 and both wrapper boundaries are now
+  pinned. A per-client Destroying phase blocks reconnect/region routing and
+  nested listener state changes during native cleanup; its original SDK argument
+  objects remain alive until the matching destructor returns. Old generations
+  cannot retire a replacement client at the same address.
+- `verify_ios_photon_frame.py` executes original frame0x10d0f0, state/queue
+  handling and SDK dispatch wrapper0x790f94. Six synthetic cases confirm virtual
+  tick/peer dispatch order and the peer's correct this-pointer adjustment with
+  empty outgoing queues. It does not connect or claim live multiplayer.
+
+Still required: native Scout driver dispatch, stable new-ID reservation/current
+formation fingerprint and UI recovery; full release/file resolver and startup
+completion/verified username save; Photon wire identity, installed lifecycle
+hooks, room/player/avatar/battle and repeated-session network integration.
+The online activation gates remain off. No new IPA/install is requested and no
+account, formation, member, equipment or existing player data has been changed.
+
 ### Native application recovery, startup retrieval and scoped Photon clients
 
 Source `9c795d9` passed both hosted jobs in
@@ -49,8 +104,9 @@ remain synthetic. There was no native account, formation or emulator access.
 - Original CPU execution now covers the UserCharacter constructor0x2b0a4, all
   ten initialized protected core stat slots and protected master/level setter
   roundtrips. Only allocation/RNG are modeled in that fixture. This validates
-  object initialization and bounds, NOT final master-derived stats or full
-  ValueMap hydration. Evidence: `ios-character-constructor-native-regression.json`.
+  object initialization and bounds. That earlier fixture does not cover final
+  master-derived stats; the newer full-hydrator fixture above now does.
+  Evidence: `ios-character-constructor-native-regression.json`.
   The separate original consumer fixture now also verifies the replacement-item
   increment path (10 + 50 = 60); its domain hydrator remains modeled.
 - `SAOStartupResources` pins13 exact original startup dependencies, checks the
@@ -61,8 +117,9 @@ remain synthetic. There was no native account, formation or emulator access.
   disabled. The service requires a fresh ACCOUNT_BOUND ledger and a current-owner
   predicate; completed/existing accounts are rejected. Constructor makes no HTTP.
   It returns resolved logical paths and explicitly marks the release incomplete.
-  Native file-path registration and ORIGINAL DownloadLayer progress/completion
-  callbacks still need integration; a verified subset is not a full asset release.
+  Native file-path registration and original completion callbacks still need
+  integration; the progress adapter is described above. A verified subset is not
+  a full asset release.
 - Anonymous read-only verification of the three missing Name Entry resources
   succeeded against existing public Storage: HTTP200, exact lengths2223/400/4863
   and matching original hashes. No files, buckets, schema, users or policies were
@@ -80,8 +137,8 @@ remain synthetic. There was no native account, formation or emulator access.
   Those gates remain FALSE in the observation bridge. No sockets, live rooms,
   avatar/battle packets or repeated-session network behavior were tested.
 
-Remaining before an online IPA: full original character hydration/resource
-verification; stable new-ID reservation, native formation fingerprint and Scout
+Remaining before an online IPA: broader character/resource verification;
+stable new-ID reservation, native formation fingerprint and Scout
 driver/UI continuation; original filename/download/startup scene callbacks and
 verified username save; Photon native packet identity/dispatch, destructor hooks,
 room/player/avatar/battle and return-session integration. Probe2 is unchanged,
