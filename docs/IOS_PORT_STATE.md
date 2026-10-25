@@ -28,28 +28,55 @@ Implemented but not activated in the game's driver dispatch:
 - Original Mission-list callback adapter, pinned72B Mission records, original
   master setter and asynchronous callable ownership.
 - Original Gift-list callback adapter, pinned64B UserReward records and transfer
-  into the original GameApi owned vector. Count-only callbacks are declined for
-  now rather than accidentally leaking/retaining their records.
+  into the original GameApi owned vector. Count-only mode updates the badge
+  without allocating/transferring records or replacing the existing list.
+- Shared bounded JSON-to-native ValueMap conversion, with original ARM64 string
+  hashing, map lookup, tag/accessor and missing-key behavior checked against
+  synthetic allocations compiled with the current Darwin SDK. All allocations
+  remain borrowed during original decoder calls; no Android libc++ layout is used.
+- Mission normal/daily single and Claim All plus Gift claim service adapters.
+  They invoke the original iOS RealDriver reward parsers and exact GameApi
+  callback fingerprints, then acknowledge the persistent request only after
+  native consumption. These adapters remain INACTIVE in driver dispatch.
+- Reward-only payloads cannot include profile/party snapshots. Wallet and claimed
+  item quantities are refreshed before delivery; an old receipt cannot overwrite
+  a newer wallet/material balance. Item refresh uses bounded authenticated pages.
+  Title records carry slot_id0 as required by the original decoder.
 - Read-only mapping of199 driver slots (183 unambiguous names) and589 named
   callback tables. `ios/native/bindings609.json` remains disabled: static mapping
   is not runtime validation of every feature.
 
-Final native build [40135912564](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40135912564), source `938a057`, passed both hosted jobs,
-including ARM64 compilation,65 backend assertions,41 quest/claim wire assertions,
-10 callback ABI/lifetime assertions, Mission ownership checks and11 Gift
-ownership/lifetime assertions. Lost-reply/restart and response-code corrections
-are covered. These tests use synthetic HTTP and no real account mutations.
-Native callback/container and Mission/Gift ownership tests run with ASan/UBSan.
-`tools/verify_ios_gift_callback.py` also executes the pinned original ARM64
-GameApi callback, vector copy and cleanup: normal success transfers records and
-frees old records/strings, failure retains the old list, and count-only success
-updates count without consuming the list. Allocation/free/memcpy and event
-construction/dispatch are modeled. `ios-gift-native-regression.json` is CPU
-fixture evidence, not a phone/network test.
+Latest native build [40142083974](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40142083974), source `4142be2`, passed both hosted jobs and ARM64
+compilation. Tests passed81 backend,41 quest/claim contract,10 callback lifetime,
+11 Gift ownership,107 recursive Value ownership,15 bounded JSON conversion,
+9 claim-carrier delivery and12 claim/formation isolation assertions, plus the
+Mission layout/ownership suite. ASan/UBSan cover the native lifetime tests.
+All HTTP is synthetic; no existing account or database player was touched.
+
+`tools/verify_ios_value_snapshot.py` executes original build609 hashing/equality,
+Value accessors and JsonHelper reads on current SDK objects. It covers short and
+long keys/strings, numbers, bools, vectors, maps and absent keys. Only libc memcmp
+is modeled. Evidence: `ios-value-native-regression.json`.
+
+`tools/verify_ios_claim_parser.py` executes the original single-Mission parser
+0x5cb484, all-Mission parser0x5cc3b4 and Gift parser0x5b549c against the compiled
+synthetic receipt maps. Each emits one successful callback with the expected
+wallet and Mission ID. It also verifies the Gift output is destroyed AFTER its
+callback, whereas Mission output ownership transfers to GameApi. No borrowed
+snapshot allocation is freed. Models include allocation/free, string construction,
+request logging and the singleton/master pointer. The real GameApi claim
+consumer and Receive popup are NOT exercised by this fixture. Evidence:
+`ios-claim-parser-regression.json`.
+
+`tools/verify_ios_gift_callback.py` executes the original list callback, vector
+copy and cleanup: list success frees old records/strings, failure retains them,
+and count-only success preserves the list. Its modeled allocation/memcpy/event
+boundaries are documented in the tool. Evidence: `ios-gift-native-regression.json`.
+All three are CPU fixtures, not physical-device/network validation.
 
 Still outstanding before a full-feature phone candidate: account startup and
 native609 compatibility gating, owned profile/inventory/formation synchronization,
-Scout delivery, Mission/Gift claim application and Receive popup, quest trophy
+Scout delivery, activation/consumer validation of Mission/Gift claims and Receive popup, quest trophy
 witnesses and reward delivery, original startup/download/tutorial flow, Shop and
 Notice UI, and Town/co-op networking/quest lifecycle. Shared backend reads or
 static callback mappings do not make these gameplay integrations complete.
