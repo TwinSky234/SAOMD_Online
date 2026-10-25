@@ -1,0 +1,62 @@
+#include "../native/ScoutDrawData.hpp"
+#include "../native/ScoutDrawDelivery.hpp"
+#include <cstdio>
+#include <cstdlib>
+static unsigned checks;
+static void require(bool b){if(!b)std::abort();++checks;}
+template<class F>const void *table(const F &f){void *p=nullptr;std::memcpy(&p,reinterpret_cast<const unsigned char *>(&f)+24,8);return *static_cast<void **>(p);}
+static NSDictionary *row(int master,int backend,int level,int copies){return @{@"character_id":@(master),@"backend_owned_id":@(backend),@"level":@(level),@"copies":@(copies),@"rarity":@5};}
+static NSDictionary *mapping(int master,int backend,int native){return @{@"character_id":@(master),@"backend_owned_id":@(backend),@"native_user_id":@(native)};}
+int main(){@autoreleasepool{
+  NSString *owner=@"11111111-1111-4111-8111-111111111111",*digest=[@"a" stringByPaddingToLength:64 withString:@"a" startingAtIndex:0];
+  NSDictionary *before=@{@"version":@1,@"build":@555,@"scope":@"registered-owned-profile",@"complete":@YES,
+    @"player":@{@"id":owner,@"diamonds":@100},@"formation_revision":@2,@"favorite_character_id":NSNull.null,
+    @"party":@[@{@"slot":@1,@"character_id":@1001,@"backend_owned_id":@700}],@"inventory":@[row(1001,700,80,1)]};
+  NSMutableDictionary *after=[before mutableCopy];after[@"player"]=@{@"id":owner,@"diamonds":@82}; // newer wallet, not the cached receipt's 75
+  after[@"inventory"]=@[row(1001,700,80,1),row(35001,900,1,1)];
+  NSDictionary *selection=@{@"owner":owner,@"client_id":@555001,@"catalog_digest":digest,@"cost":@25,@"count":@1,@"pool":@[@{@"characterId":@35001,@"rarity":@5}]};
+  NSDictionary *newResult=@{@"character_id":@35001,@"rarity":@5,@"copies":@1,@"is_new":@YES,@"replace_item_id":@0,@"replace_item_amount":@0};
+  NSDictionary *receipt=@{@"draw_id":@"22222222-2222-4222-8222-222222222222",@"banner_id":@"personal-client555",@"expected_catalog_digest":digest,
+    @"cost":@25,@"balance":@75,@"results":@[newResult]};
+  NSArray *nativeBefore=@[mapping(1001,700,41)],*nativeAfter=@[mapping(1001,700,41),mapping(35001,900,96)];
+  auto convert=[&](NSDictionary *r,NSDictionary *s,NSDictionary *a,NSArray *n){return SAOScoutDrawData(r,s,before,a,nativeBefore,n);};
+  NSDictionary *data=convert(receipt,selection,after,nativeAfter);
+  require([data[@"data"][@"remain_resource"] isEqual:@82]);require([data[@"data"][@"items"][0][@"user_data_id"] isEqual:@96]);
+  require([data[@"data"][@"items"][0][@"master_data_id"] isEqual:@35001]);require([data[@"data"] count]==2);
+  require([before[@"formation_revision"] isEqual:@2]&&[after[@"formation_revision"] isEqual:@2]);
+  for(NSDictionary *change in @[@{@"expected_catalog_digest":@"bad"},@{@"cost":@0},@{@"balance":@100},@{@"results":@[]},
+    @{@"results":@[@{@"character_id":@35001,@"rarity":@5,@"copies":@1,@"is_new":@NO,@"replace_item_id":@0,@"replace_item_amount":@0}]}]){
+    NSMutableDictionary *bad=[receipt mutableCopy];[bad addEntriesFromDictionary:change];bool stopped=false;
+    try{convert(bad,selection,after,nativeAfter);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  }
+  for(NSDictionary *change in @[@{@"formation_revision":@1},@{@"party":@[@{@"slot":@1,@"character_id":@35001,@"backend_owned_id":@900}]},
+    @{@"player":@{@"id":@"33333333-3333-4333-8333-333333333333",@"diamonds":@82}},
+    @{@"inventory":@[row(1001,700,1,1),row(35001,900,1,1)]},@{@"inventory":@[row(1001,700,80,2),row(35001,900,1,1)]},
+    @{@"inventory":@[row(1001,700,80,1),row(35001,900,2,1)]}]){
+    NSMutableDictionary *bad=[after mutableCopy];[bad addEntriesFromDictionary:change];bool stopped=false;
+    try{convert(receipt,selection,bad,nativeAfter);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  }
+  for(NSArray *bad in @[@[mapping(1001,700,1),mapping(35001,900,96)],@[mapping(1001,700,41)],@[mapping(1001,700,41),mapping(35001,900,41)]]){
+    bool stopped=false;try{convert(receipt,selection,after,bad);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  }
+  // A duplicate uses the existing native ID; it cannot replace the leader.
+  NSMutableDictionary *duplicate=[receipt mutableCopy];duplicate[@"results"]=@[@{@"character_id":@1001,@"rarity":@5,@"copies":@2,@"is_new":@NO,@"replace_item_id":@2003,@"replace_item_amount":@50}];
+  NSMutableDictionary *duplicateSelection=[selection mutableCopy];duplicateSelection[@"pool"]=@[@{@"characterId":@1001,@"rarity":@5}];
+  NSMutableDictionary *duplicateAfter=[before mutableCopy];duplicateAfter[@"player"]=@{@"id":owner,@"diamonds":@75};duplicateAfter[@"inventory"]=@[row(1001,700,80,2)];
+  NSDictionary *dup=convert(duplicate,duplicateSelection,duplicateAfter,nativeBefore);
+  require([dup[@"data"][@"items"][0][@"user_data_id"] isEqual:@41]);require([dup[@"data"][@"items"][0][@"character_replace_item_id"] isEqual:@2003]);
+  require([dup[@"data"][@"items"][0][@"level"] isEqual:@80]);
+  unsigned calls=0;alignas(8) unsigned char borrowed[112]{};auto *pointer=reinterpret_cast<saomd::OriginalLotteryResult *>(borrowed);
+  std::function<void(saomd::OriginalLotteryResult &,bool,std::int32_t,const std::string &)> callback=[&](auto &value,bool ok,int code,const std::string &message){
+    require(&value==pointer&&ok&&code==200&&message.empty());++calls;};
+  saomd::ScoutDrawDelivery delivery(&callback,table(callback));
+  saomd::NativeValueMap map;map.emplace("test",saomd::NativeValue::unsignedInteger(static_cast<unsigned int>(reinterpret_cast<std::uintptr_t>(pointer)&0xffffffff)));
+  // Separate fake parser proves reference forwarding and borrowed lifetime;
+  // the original ARM64 decoder is exercised by verify_ios_claim_parser.py.
+  static saomd::OriginalLotteryResult *result;result=pointer;
+  auto parser=[](void *p,void *http,const saomd::NativeValueMap *,const std::int32_t *code){require(!http&&*code==200);
+    static_cast<saomd::ScoutDrawHTTPClosure *>(p)->completion(*result,true,200,"");};
+  require(delivery.deliver(map,parser));require(calls==1);
+  bool stopped=false;try{delivery.deliver(map,parser);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  std::printf("PASS: %u Scout receipt, stable native IDs, formation isolation and result callback assertions; no draw.\n",checks);
+}return 0;}

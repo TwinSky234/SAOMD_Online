@@ -1,0 +1,70 @@
+#include "ScoutDrawData.hpp"
+#include <stdexcept>
+static void require(bool b){if(!b)throw std::invalid_argument("Scout receipt/owned roster mismatch");}
+static long long number(id n,long long low,long long high){
+  require([n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&
+    [n doubleValue]>=low&&[n doubleValue]<=high&&[n doubleValue]==[n longLongValue]);return [n longLongValue];
+}
+static bool pattern(id s,NSString *p){return [s isKindOfClass:NSString.class]&&[s rangeOfString:p options:NSRegularExpressionSearch].location!=NSNotFound;}
+static NSMutableDictionary *inventory(NSDictionary *p){
+  require([p isKindOfClass:NSDictionary.class]&&[p[@"scope"] isEqual:@"registered-owned-profile"]&&[p[@"complete"] isEqual:@YES]);
+  number(p[@"version"],1,1);number(p[@"build"],555,555);number(p[@"formation_revision"],1,INT32_MAX);
+  require([p[@"player"] isKindOfClass:NSDictionary.class]&&pattern(p[@"player"][@"id"],@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$"));
+  number(p[@"player"][@"diamonds"],0,INT32_MAX);
+  NSArray *rows=p[@"inventory"];require([rows isKindOfClass:NSArray.class]&&rows.count>0&&rows.count<=10000);
+  NSMutableDictionary *out=[NSMutableDictionary dictionary];NSMutableSet *owned=[NSMutableSet set];
+  for(id r in rows){require([r isKindOfClass:NSDictionary.class]);number(r[@"character_id"],1,INT32_MAX);number(r[@"backend_owned_id"],1,INT32_MAX);
+    number(r[@"copies"],1,INT32_MAX);number(r[@"level"],1,INT32_MAX);number(r[@"rarity"],1,6);
+    require(!out[r[@"character_id"]]&&![owned containsObject:r[@"backend_owned_id"]]);out[r[@"character_id"]]=r;[owned addObject:r[@"backend_owned_id"]];}
+  NSArray *party=p[@"party"];require([party isKindOfClass:NSArray.class]&&party.count>0&&party.count<=3);
+  NSMutableSet *slots=[NSMutableSet set],*members=[NSMutableSet set];
+  for(id r in party){require([r isKindOfClass:NSDictionary.class]);number(r[@"slot"],1,3);NSDictionary *own=out[r[@"character_id"]];
+    require(own&&[own[@"backend_owned_id"] isEqual:r[@"backend_owned_id"]]&&![slots containsObject:r[@"slot"]]&&![members containsObject:r[@"character_id"]]);
+    [slots addObject:r[@"slot"]];[members addObject:r[@"character_id"]];}
+  require([slots containsObject:@1]);
+  id favorite=p[@"favorite_character_id"];require(favorite&&([favorite isEqual:NSNull.null]||out[favorite]!=nil));return out;
+}
+static NSDictionary *nativeIDs(NSArray *rows,NSDictionary *owned){
+  require([rows isKindOfClass:NSArray.class]&&rows.count==owned.count);NSMutableDictionary *out=[NSMutableDictionary dictionary];NSMutableSet *ids=[NSMutableSet set];
+  for(id r in rows){require([r isKindOfClass:NSDictionary.class]);number(r[@"native_user_id"],1,INT32_MAX);number(r[@"character_id"],1,INT32_MAX);
+    NSDictionary *own=owned[r[@"character_id"]];require(own&&[own[@"backend_owned_id"] isEqual:r[@"backend_owned_id"]]&&
+      !out[r[@"character_id"]]&&![ids containsObject:r[@"native_user_id"]]);out[r[@"character_id"]]=r[@"native_user_id"];[ids addObject:r[@"native_user_id"]];}
+  return out;
+}
+NSDictionary *SAOScoutDrawData(NSDictionary *r,NSDictionary *s,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
+  require([r isKindOfClass:NSDictionary.class]&&[s isKindOfClass:NSDictionary.class]);
+  require(pattern(r[@"draw_id"],@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&[r[@"banner_id"] isEqual:@"personal-client555"]);
+  require(pattern(s[@"catalog_digest"],@"^[a-f0-9]{64}$")&&[s[@"catalog_digest"] isEqual:r[@"expected_catalog_digest"]]);
+  long long count=number(s[@"count"],1,11);require(count==1||count==11);number(s[@"client_id"],1,INT32_MAX);
+  number(s[@"cost"],1,INT32_MAX);require([r[@"cost"] isEqual:s[@"cost"]]);number(r[@"balance"],0,INT32_MAX);
+  NSArray *pool=s[@"pool"];require([pool isKindOfClass:NSArray.class]&&pool.count>0&&pool.count<=4096);
+  NSMutableDictionary *rarities=[NSMutableDictionary dictionary];
+  for(id entry in pool){require([entry isKindOfClass:NSDictionary.class]);number(entry[@"characterId"],1,INT32_MAX);number(entry[@"rarity"],1,6);
+    require(!rarities[entry[@"characterId"]]);rarities[entry[@"characterId"]]=entry[@"rarity"];}
+  NSDictionary *old=inventory(before),*now=inventory(after),*oldIDs=nativeIDs(nativeBefore,old),*nowIDs=nativeIDs(nativeAfter,now);
+  require([before[@"player"][@"diamonds"] longLongValue]-[s[@"cost"] longLongValue]==[r[@"balance"] longLongValue]);
+  require([before[@"player"][@"id"] isEqual:after[@"player"][@"id"]]&&[s[@"owner"] isEqual:after[@"player"][@"id"]]);
+  // Refreshes may change the wallet. They must not replace formation/members.
+  require([before[@"formation_revision"] isEqual:after[@"formation_revision"]]&&[before[@"party"] isEqual:after[@"party"]]&&
+    [before[@"favorite_character_id"] isEqual:after[@"favorite_character_id"]]);
+  for(NSNumber *master in old)require(now[master]&&[old[master][@"backend_owned_id"] isEqual:now[master][@"backend_owned_id"]]&&
+    [old[master][@"level"] isEqual:now[master][@"level"]]&&[oldIDs[master] isEqual:nowIDs[master]]);
+  NSArray *results=r[@"results"];require([results isKindOfClass:NSArray.class]&&results.count==count);
+  NSMutableDictionary *copies=[NSMutableDictionary dictionary];for(NSNumber *master in old)copies[master]=old[master][@"copies"];
+  NSMutableArray *items=[NSMutableArray array];
+  for(id result in results){require([result isKindOfClass:NSDictionary.class]);NSNumber *master=result[@"character_id"];number(master,1,INT32_MAX);
+    NSDictionary *own=now[master];require(own&&[rarities[master] isEqual:result[@"rarity"]]&&[own[@"rarity"] isEqual:result[@"rarity"]]);
+    long long previous=[copies[master] longLongValue];number(result[@"copies"],previous+1,previous+1);
+    require([result[@"is_new"] isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)result[@"is_new"])==CFBooleanGetTypeID()&&[result[@"is_new"] boolValue]==(previous==0));
+    long long replace=number(result[@"replace_item_id"],0,INT32_MAX),amount=number(result[@"replace_item_amount"],0,INT32_MAX);
+    require((replace==0)==(amount==0)&&(!previous?replace==0:true));
+    if(!old[master])number(own[@"level"],1,1);
+    copies[master]=result[@"copies"];
+    [items addObject:@{@"master_data_id":master,@"master_character_id":master,@"user_data_id":nowIDs[master],@"id":nowIDs[master],
+      @"character_replace_item_id":@(replace),@"replace_item_amount":@(amount),@"item_type":@1,@"amount":@1,@"total":result[@"copies"],
+      @"animation_rarity":result[@"rarity"],@"level":own[@"level"],@"is_new":result[@"is_new"],@"is_evolution":@NO}];
+  }
+  require(copies.count==now.count);for(NSNumber *master in now)require([copies[master] isEqual:now[master][@"copies"]]);
+  // Only original LotteryResult fields; never any profile/formation payload.
+  return @{@"data":@{@"items":items,@"remain_resource":after[@"player"][@"diamonds"]}};
+}

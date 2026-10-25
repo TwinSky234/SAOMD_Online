@@ -15,12 +15,28 @@ int main(){@autoreleasepool{
   require([ledger credentialWritten:hash error:&error]);
   require(![ledger bindOwner:owner fingerprint:hash created:NO error:&error]);
   require([ledger bindOwner:owner fingerprint:hash created:YES error:&error]);
+  NSDictionary *versions=@{@3:@1,@7:@2};
+  NSDictionary *started=@{@"tutorial_type":@3,@"tutorial_version":@1,@"step":@0,@"clear_state":@0};
+  require([ledger recordOriginalProgress:started owner:owner verifiedVersions:versions error:&error]);
+  ledger=[[SAOStartupLedger alloc]initWithURL:file error:&error];require(ledger&&!error);
+  require([[ledger snapshotForOwner:owner][@"tutorial_progress"] isEqual:@[started]]);
+  NSMutableDictionary *stepped=[started mutableCopy];stepped[@"step"]=@4;
+  require([ledger recordOriginalProgress:stepped owner:owner verifiedVersions:versions error:&error]);
+  for(NSDictionary *change in @[@{@"tutorial_version":@2},@{@"step":@YES},@{@"step":@-1},@{@"clear_state":@2},@{@"formation":@1}]){
+    NSMutableDictionary *bad=[stepped mutableCopy];[bad addEntriesFromDictionary:change];
+    require(![ledger recordOriginalProgress:bad owner:owner verifiedVersions:versions error:&error]);}
+  NSMutableDictionary *cleared=[stepped mutableCopy];cleared[@"clear_state"]=@1;
+  require([ledger recordOriginalProgress:cleared owner:owner verifiedVersions:versions error:&error]);
+  require([ledger recordOriginalProgress:cleared owner:owner verifiedVersions:versions error:&error]);
+  require(![ledger recordOriginalProgress:started owner:owner verifiedVersions:versions error:&error]);
+  require(![ledger recordOriginalProgress:started owner:@"22222222-2222-4222-8222-222222222222" verifiedVersions:versions error:&error]);
   NSSet *masters=[NSSet setWithArray:@[@3,@7]];
   require(![ledger recordOriginalTutorial:@9 owner:owner verifiedMasterIDs:masters error:&error]);
   require([ledger recordOriginalTutorial:@3 owner:owner verifiedMasterIDs:masters error:&error]);
   require([ledger recordOriginalTutorial:@7 owner:owner verifiedMasterIDs:masters error:&error]);
   ledger=[[SAOStartupLedger alloc]initWithURL:file error:&error];require(ledger&&!error);
   require([[ledger snapshotForOwner:owner][@"tutorial_ids"] isEqual:@[@3,@7]]);
+  require([[ledger snapshotForOwner:owner][@"tutorial_progress"] isEqual:@[cleared]]);
   require([ledger recordOriginalTutorial:@3 owner:owner verifiedMasterIDs:masters error:&error]);
   require(![ledger snapshotForOwner:@"22222222-2222-4222-8222-222222222222"]);
   require([ledger recordVerifiedResources:hash owner:owner error:&error]);

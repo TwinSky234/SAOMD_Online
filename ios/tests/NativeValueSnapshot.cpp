@@ -53,6 +53,13 @@ int main() {
   saomd::NativeValueMap tutorial;tutorial.emplace("tutorial",V::vector({V::signedInteger(3),V::signedInteger(7)}));
   tutorial.emplace("released_function",V::vector({}));tutorial.emplace("follow_count",V::signedInteger(0));tutorial.emplace("is_evaluation_enabled",V::boolean(false));
   m.emplace("tutorial_state",V::map(std::move(tutorial)));
+  saomd::NativeValueMap drawItem;
+  for(const auto &p:std::vector<std::pair<std::string,int>>{{"master_data_id",35001},{"master_character_id",35001},{"user_data_id",96},{"id",96},
+      {"character_replace_item_id",0},{"replace_item_amount",0},{"item_type",1},{"amount",1},{"total",1},{"animation_rarity",5},{"level",1}})
+    drawItem.emplace(p.first,V::signedInteger(p.second));
+  drawItem.emplace("is_new",V::boolean(true));drawItem.emplace("is_evolution",V::boolean(false));
+  saomd::NativeValueMap draw;draw.emplace("items",V::vector({V::map(std::move(drawItem))}));draw.emplace("remain_resource",V::signedInteger(82));
+  saomd::NativeValueMap drawRoot;drawRoot.emplace("data",V::map(std::move(draw)));m.emplace("scout_draw",V::map(std::move(drawRoot)));
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));

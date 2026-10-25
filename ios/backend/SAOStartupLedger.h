@@ -9,6 +9,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)bindOwner:(NSString *)owner fingerprint:(NSString *)fingerprint created:(BOOL)created error:(NSError **)error;
 - (nullable NSDictionary *)snapshotForOwner:(NSString *)owner;
 - (BOOL)recordOriginalTutorial:(NSNumber *)tutorial owner:(NSString *)owner verifiedMasterIDs:(NSSet *)masterIDs error:(NSError **)error;
+// Original GameApi stores these four fields; version is not a tutorial step.
+// `versions` comes from verified original masters, not a network response.
+- (BOOL)recordOriginalProgress:(NSDictionary *)progress owner:(NSString *)owner verifiedVersions:(NSDictionary *)versions error:(NSError **)error;
 - (BOOL)recordVerifiedResources:(NSString *)manifestDigest owner:(NSString *)owner error:(NSError **)error;
 - (BOOL)completeOriginalTutorialForOwner:(NSString *)owner error:(NSError **)error;
 @end

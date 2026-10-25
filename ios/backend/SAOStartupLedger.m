@@ -6,6 +6,10 @@ static BOOL digest(id s){return match(s,@"^[a-f0-9]{64}$");}
 static NSError *invalid(void){return [NSError errorWithDomain:@"org.saomd.startup" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Startup metadata unavailable; existing game data preserved"}];}
 static BOOL tutorialID(id n){return [n isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID() &&
   [n doubleValue]>=1 && [n doubleValue]<=UINT32_MAX && [n doubleValue]==[n longLongValue];}
+static BOOL nonnegative(id n){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&
+  [n doubleValue]>=0&&[n doubleValue]<=INT32_MAX&&[n doubleValue]==[n longLongValue];}
+static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p count]==4&&tutorialID(p[@"tutorial_type"])&&
+  nonnegative(p[@"tutorial_version"])&&nonnegative(p[@"step"])&&nonnegative(p[@"clear_state"])&&[p[@"clear_state"] intValue]<=1;}
 @implementation SAOStartupLedger { NSURL *_file;NSDictionary *_state; }
 - (instancetype)initWithURL:(NSURL *)file error:(NSError **)error {
   if((self=[super init])){
@@ -23,7 +27,13 @@ static BOOL tutorialID(id n){return [n isKindOfClass:NSNumber.class] && CFGetTyp
     if(![ids isKindOfClass:NSArray.class] || [ids count]>512 || [NSSet setWithArray:ids].count!=[ids count] ||
        (s[@"resource_manifest"] && !digest(s[@"resource_manifest"]))){if(error)*error=invalid();return nil;}
     for(id n in ids)if(!tutorialID(n)){if(error)*error=invalid();return nil;}
-    _state=s;
+    // Schema1 ledgers from earlier batches had only completed tutorial IDs.
+    // Preserve them and add an empty progress list in memory without rewriting.
+    id progress=s[@"tutorial_progress"]?:@[];NSMutableSet *types=[NSMutableSet set];
+    if(![progress isKindOfClass:NSArray.class]||[progress count]>128){if(error)*error=invalid();return nil;}
+    for(id p in progress){if(!progressRecord(p)||[types containsObject:p[@"tutorial_type"]]||
+      ([p[@"clear_state"] intValue]&&![ids containsObject:p[@"tutorial_type"]])){if(error)*error=invalid();return nil;}[types addObject:p[@"tutorial_type"]];}
+    NSMutableDictionary *normalized=[s mutableCopy];normalized[@"tutorial_progress"]=progress;_state=normalized;
   }return self;
 }
 - (BOOL)commit:(NSDictionary *)next error:(NSError **)error {
@@ -43,7 +53,7 @@ static BOOL tutorialID(id n){return [n isKindOfClass:NSNumber.class] && CFGetTyp
   @synchronized(self){
     if(!before || credential || data || formation)return NO;
     if(_state)return YES;
-    return [self commit:@{@"schema":@1,@"enrollment":NSUUID.UUID.UUIDString.lowercaseString,@"phase":@"OBSERVED",@"tutorial_ids":@[]} error:error];
+    return [self commit:@{@"schema":@1,@"enrollment":NSUUID.UUID.UUIDString.lowercaseString,@"phase":@"OBSERVED",@"tutorial_ids":@[],@"tutorial_progress":@[]} error:error];
   }
 }
 - (BOOL)credentialWritten:(NSString *)fingerprint error:(NSError **)error {
@@ -73,7 +83,31 @@ static BOOL tutorialID(id n){return [n isKindOfClass:NSNumber.class] && CFGetTyp
     if([_state[@"tutorial_ids"] containsObject:tutorial])return YES;
     if([_state[@"phase"] isEqual:@"COMPLETE"] || [_state[@"tutorial_ids"] count]>=512)return NO;
     NSMutableArray *ids=[_state[@"tutorial_ids"] mutableCopy];[ids addObject:tutorial];[ids sortUsingSelector:@selector(compare:)];
-    NSMutableDictionary *next=[_state mutableCopy];next[@"tutorial_ids"]=ids;return [self commit:next error:error];
+    NSMutableDictionary *next=[_state mutableCopy];next[@"tutorial_ids"]=ids;
+    NSMutableArray *progress=[(_state[@"tutorial_progress"]?:@[]) mutableCopy];
+    for(NSUInteger i=0;i<progress.count;++i)if([progress[i][@"tutorial_type"] isEqual:tutorial]){
+      NSMutableDictionary *p=[progress[i] mutableCopy];p[@"clear_state"]=@1;progress[i]=p;}
+    next[@"tutorial_progress"]=progress;return [self commit:next error:error];
+  }
+}
+- (BOOL)recordOriginalProgress:(NSDictionary *)progress owner:(NSString *)owner verifiedVersions:(NSDictionary *)versions error:(NSError **)error {
+  @synchronized(self){
+    if(![self snapshotForOwner:owner]||!progressRecord(progress)||![versions isKindOfClass:NSDictionary.class]||
+       ![versions[progress[@"tutorial_type"]] isEqual:progress[@"tutorial_version"]])return NO;
+    NSMutableArray *rows=[(_state[@"tutorial_progress"]?:@[]) mutableCopy];NSUInteger index=NSNotFound;
+    for(NSUInteger i=0;i<rows.count;++i)if([rows[i][@"tutorial_type"] isEqual:progress[@"tutorial_type"]]){index=i;break;}
+    if(index!=NSNotFound&&[rows[index] isEqual:progress])return YES;
+    // A delayed start/step must never erase an already-completed guide. A new
+    // version needs a separately verified migration, not silent re-enrollment.
+    if([_state[@"phase"] isEqual:@"COMPLETE"]||[_state[@"tutorial_ids"] containsObject:progress[@"tutorial_type"]]||
+       (index!=NSNotFound&&![rows[index][@"tutorial_version"] isEqual:progress[@"tutorial_version"]]))return NO;
+    if(index==NSNotFound){if(rows.count>=128)return NO;[rows addObject:[progress copy]];}else rows[index]=[progress copy];
+    [rows sortUsingComparator:^NSComparisonResult(NSDictionary *a,NSDictionary *b){return [a[@"tutorial_type"] compare:b[@"tutorial_type"]];}];
+    NSMutableDictionary *next=[_state mutableCopy];next[@"tutorial_progress"]=rows;
+    if([progress[@"clear_state"] intValue]){NSMutableArray *ids=[_state[@"tutorial_ids"] mutableCopy];if(ids.count>=512)return NO;
+      [ids addObject:progress[@"tutorial_type"]];[ids sortUsingSelector:@selector(compare:)];next[@"tutorial_ids"]=ids;}
+    // Durable write precedes the native success acknowledgement.
+    return [self commit:next error:error];
   }
 }
 - (BOOL)recordVerifiedResources:(NSString *)manifestDigest owner:(NSString *)owner error:(NSError **)error {
