@@ -18,6 +18,9 @@ artifacts/ios-bridge/backend-tests | tee artifacts/ios-bridge/backend-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m ios/tests/ScoutRecoveryTests.m \
   vendor/ios-gum/host-scout-data.o vendor/ios-gum/host-scout-journal.o -lc++ -framework Foundation -framework Security -o artifacts/ios-bridge/scout-recovery-tests
 artifacts/ios-bridge/scout-recovery-tests | tee artifacts/ios-bridge/scout-recovery-tests.txt
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/ScoutDrawData.mm ios/backend/SAOScoutNativeJournal.mm ios/tests/ScoutNativeRecoveryTests.mm \
+  -framework Foundation -o artifacts/ios-bridge/scout-native-recovery-tests
+artifacts/ios-bridge/scout-native-recovery-tests | tee artifacts/ios-bridge/scout-native-recovery-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAORequestContract.m ios/tests/RequestContractTests.m \
   -framework Foundation -o artifacts/ios-bridge/request-contract-tests
 artifacts/ios-bridge/request-contract-tests | tee artifacts/ios-bridge/request-contract-tests.txt
@@ -74,10 +77,12 @@ for source in ClaimService ClaimData NativeJSON ScoutCatalog ScoutService ScoutD
 done
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
   -c ios/backend/SAOScoutJournal.mm -o vendor/ios-gum/scout-journal.o
+xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
+  -c ios/backend/SAOScoutNativeJournal.mm -o vendor/ios-gum/scout-native-journal.o
 xcrun clang -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 \
   -dynamiclib -fobjc-arc -fblocks -O2 -DGUM_STATIC \
   -Ivendor/ios-gum ios/bridge.m ios/backend/SAOStartupLedger.m ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m vendor/ios-gum/native-callback.o vendor/ios-gum/mission-service.o vendor/ios-gum/gift-service.o vendor/ios-gum/ClaimService.o vendor/ios-gum/ClaimData.o vendor/ios-gum/NativeJSON.o vendor/ios-gum/ScoutCatalog.o vendor/ios-gum/ScoutService.o vendor/ios-gum/TutorialService.o vendor/ios-gum/libfrida-gum.a \
-  vendor/ios-gum/ScoutDrawData.o vendor/ios-gum/ScoutDrawService.o vendor/ios-gum/StartupService.o vendor/ios-gum/NameService.o vendor/ios-gum/PhotonRouteService.o vendor/ios-gum/scout-journal.o -framework Foundation -framework Security -lc++ -lresolv -ldl -lm -liconv -lpthread \
+  vendor/ios-gum/ScoutDrawData.o vendor/ios-gum/ScoutDrawService.o vendor/ios-gum/StartupService.o vendor/ios-gum/NameService.o vendor/ios-gum/PhotonRouteService.o vendor/ios-gum/scout-journal.o vendor/ios-gum/scout-native-journal.o -framework Foundation -framework Security -lc++ -lresolv -ldl -lm -liconv -lpthread \
   -Wl,-install_name,@executable_path/Frameworks/SaomdBridge.dylib \
   -o artifacts/ios-bridge/SaomdBridge.dylib
 codesign --remove-signature artifacts/ios-bridge/SaomdBridge.dylib

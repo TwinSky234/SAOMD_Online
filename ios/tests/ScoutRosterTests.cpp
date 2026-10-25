@@ -42,5 +42,14 @@ int main(){
   auto saved=api;put(api.data(),0xe8,reinterpret_cast<std::uintptr_t>(pointers.data()+3)+1);
   bool stopped=false;try{saomd::readScoutRoster(api.data(),master,level);}catch(const std::invalid_argument&){stopped=true;}
   require(stopped);api=saved;
+  require(saomd::readScoutItems(api.data(),level).empty());
+  alignas(8) std::array<unsigned char,48> item{};
+  std::array<void *,1> itemPointers{item.data()};put(item.data(),0,std::uint32_t(2003));put(item.data(),8,std::int32_t(50));
+  put(api.data(),0xc8,reinterpret_cast<std::uintptr_t>(itemPointers.data()));
+  put(api.data(),0xd0,reinterpret_cast<std::uintptr_t>(itemPointers.data()+1));put(api.data(),0xd8,reinterpret_cast<std::uintptr_t>(itemPointers.data()+1));
+  auto balances=saomd::readScoutItems(api.data(),level);require(balances.size()==1&&balances[0].master==2003&&balances[0].amount==50);
+  put(item.data(),8,std::int32_t(0));require(saomd::readScoutItems(api.data(),level).empty());
+  put(item.data(),8,std::int32_t(-1));stopped=false;try{saomd::readScoutItems(api.data(),level);}catch(const std::invalid_argument&){stopped=true;}
+  require(stopped);
   std::printf("PASS: %u read-only original roster and preserved identity assertions.\n",checks);
 }

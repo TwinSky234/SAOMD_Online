@@ -12,10 +12,30 @@ struct ScoutRosterRow {
   std::uint32_t id,master,level;
   std::uint64_t owner;
 };
+struct ScoutItemRow {std::uint32_t master,amount;};
 using ScoutMasterGetter=std::uint32_t(*)(const void *);
 using ScoutLevelGetter=std::int32_t(*)(const void *);
 template<class T> inline T scoutRead(const void *p,std::size_t offset){
   T v;std::memcpy(&v,static_cast<const unsigned char *>(p)+offset,sizeof(v));return v;
+}
+// Original Scout consumer uses GameApi's item vector at0xc8. Each UserItem has
+// its master ID at0 and a protected signed quantity at8, read through cc74.
+inline std::vector<ScoutItemRow> readScoutItems(const void *api,ScoutLevelGetter amount){
+  if(!api||!amount)throw std::invalid_argument("Item reader unavailable");
+  auto begin=scoutRead<std::uintptr_t>(api,0xc8),end=scoutRead<std::uintptr_t>(api,0xd0),capacity=scoutRead<std::uintptr_t>(api,0xd8);
+  if(!begin&&!end&&!capacity)return {};
+  if(!begin||end<begin||capacity<end||begin%8||end%8||capacity%8||(end-begin)/8>10000)
+    throw std::invalid_argument("Item vector unavailable");
+  std::unordered_set<std::uint32_t> seen;std::vector<ScoutItemRow> out;
+  for(auto at=begin;at<end;at+=8){
+    auto object=scoutRead<const void *>(reinterpret_cast<void *>(at),0);
+    if(!object||reinterpret_cast<std::uintptr_t>(object)%8)throw std::invalid_argument("Invalid item object");
+    auto id=scoutRead<std::uint32_t>(object,0);auto quantity=amount(static_cast<const unsigned char *>(object)+8);
+    if(!id||id>INT32_MAX||quantity<0||!seen.insert(id).second)throw std::invalid_argument("Invalid item identity/quantity");
+    // Missing and zero-quantity objects represent the same reward balance.
+    if(quantity)out.push_back({id,static_cast<std::uint32_t>(quantity)});
+  }
+  return out;
 }
 inline std::vector<ScoutRosterRow> readScoutRoster(const void *api,
     ScoutMasterGetter master,ScoutLevelGetter level){
