@@ -1,0 +1,55 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_constructor_executed": true,
+  "original_full_hydrator_executed": true,
+  "master_id": 35001,
+  "native_id": 96,
+  "level": 1,
+  "owner": 123456789,
+  "stats": [
+    1788,
+    92,
+    357,
+    0,
+    524,
+    100,
+    696,
+    110,
+    10000,
+    0
+  ],
+  "master_files": [
+    {
+      "address": 551097991168,
+      "bytes": 16772248,
+      "name": "data/character.bin",
+      "sha256": "9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf"
+    },
+    {
+      "address": 577404665856,
+      "bytes": 168,
+      "name": "data/character_max_level_rarity.bin",
+      "sha256": "1493e33581d9783541adb0b01900d95027fecfe111a37f655ce4726dff867c7b"
+    },
+    {
+      "address": 578478407680,
+      "bytes": 2088,
+      "name": "data/define.bin",
+      "sha256": "783959461ff504b4cf38a2f4ff090da72a23dbe648b5596f2e6fddcce62e4157"
+    }
+  ],
+  "modeled": [
+    "RNG_singleton",
+    "allocation",
+    "bounded_RNG",
+    "free",
+    "libc_bsearch_with_original_comparator",
+    "libm_powf",
+    "master_singleton",
+    "memcpy",
+    "original_IPA_file_IO",
+    "strlen"
+  ],
+  "physical_device_test": false,
+  "account_or_formation_accessed": false
+}

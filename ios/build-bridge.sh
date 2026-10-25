@@ -53,6 +53,8 @@ xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -f
 artifacts/ios-bridge/scout-draw-tests | tee artifacts/ios-bridge/scout-draw-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/ScoutRosterTests.cpp -o artifacts/ios-bridge/scout-roster-tests
 artifacts/ios-bridge/scout-roster-tests | tee artifacts/ios-bridge/scout-roster-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CharacterHydrationStateTests.cpp -o artifacts/ios-bridge/character-hydration-state-tests
+artifacts/ios-bridge/character-hydration-state-tests | tee artifacts/ios-bridge/character-hydration-state-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/NameDeliveryTests.cpp -o artifacts/ios-bridge/name-delivery-tests
 artifacts/ios-bridge/name-delivery-tests | tee artifacts/ios-bridge/name-delivery-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOStartupLedger.m ios/tests/StartupLedgerTests.m -framework Foundation -o artifacts/ios-bridge/startup-tests

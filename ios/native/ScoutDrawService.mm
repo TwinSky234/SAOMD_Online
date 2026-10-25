@@ -3,6 +3,7 @@
 #include "NativeJSON.hpp"
 #include "ScoutRoster.hpp"
 #include "ScoutDrawService.hpp"
+#include "CharacterHydrationState.hpp"
 #include <memory>
 namespace {
 bool matches(const std::vector<saomd::ScoutRosterRow> &rows,NSArray *mapping,NSDictionary *profile){
@@ -57,10 +58,28 @@ public:
     auto level=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74);
     auto oldRoster=saomd::readScoutRoster(api,master,level);
     if(!matches(oldRoster,nativeBefore,before))return false;
+    std::unordered_map<std::uint32_t,saomd::CharacterHydrationState> preserved;
+    for(const auto &row:oldRoster)preserved.emplace(row.id,saomd::readCharacterHydrationState(row.object,master));
     auto native=saomd::nativeJSONMap(body);
-    if(!reply.deliver(native.asMap(),reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c)))return false;
+    // Original result items retain their full ValueMap. Preserve native-only
+    // collections for existing characters; the backend's compact owned profile
+    // has no authoritative replacement for these upgrade/color/quest records.
+    saomd::NativeValueMap root=native.asMap(),data=root.at("data").asMap();
+    saomd::NativeValueVector items=data.at("items").asVector();
+    for(std::size_t i=0;i<items.size();++i){
+      auto id=[body[@"data"][@"items"][i][@"user_data_id"] unsignedIntValue];auto found=preserved.find(id);
+      if(found!=preserved.end()){
+        auto map=items[i].asMap();for(auto &entry:saomd::characterHydrationOverlay(found->second))map.insert_or_assign(entry.first,std::move(entry.second));
+        items[i]=saomd::NativeValue::map(std::move(map));
+      }
+    }
+    data.insert_or_assign("items",saomd::NativeValue::vector(std::move(items)));root.insert_or_assign("data",saomd::NativeValue::map(std::move(data)));
+    if(!reply.deliver(root,reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c)))return false;
     auto newRoster=saomd::readScoutRoster(api,master,level);
-    return saomd::scoutRosterPreserved(oldRoster,newRoster)&&matches(newRoster,nativeAfter,after);
+    if(!saomd::scoutRosterPreserved(oldRoster,newRoster)||!matches(newRoster,nativeAfter,after))return false;
+    for(const auto &row:newRoster){auto found=preserved.find(row.id);
+      if(found!=preserved.end()&&!(saomd::readCharacterHydrationState(row.object,master)==found->second))return false;}
+    return true;
   }
 };
 }

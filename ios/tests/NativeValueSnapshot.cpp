@@ -1,5 +1,6 @@
 // Emits only synthetic object bytes/pointers for offline original-CPU ABI checks.
 #include "../native/NativeValue.hpp"
+#include "../native/CharacterHydrationState.hpp"
 #include <cstdio>
 #include <set>
 using V=saomd::NativeValue;
@@ -60,6 +61,10 @@ int main() {
   drawItem.emplace("is_new",V::boolean(true));drawItem.emplace("is_evolution",V::boolean(false));
   saomd::NativeValueMap draw;draw.emplace("items",V::vector({V::map(std::move(drawItem))}));draw.emplace("remain_resource",V::signedInteger(82));
   saomd::NativeValueMap drawRoot;drawRoot.emplace("data",V::map(std::move(draw)));m.emplace("scout_draw",V::map(std::move(drawRoot)));
+  saomd::CharacterHydrationState hydration;
+  hydration.evolutionGroups={11,12};hydration.colors={0};hydration.slots={{1,0,4,6}};
+  hydration.dungeon={123,4,1,900};hydration.sorties={{7,2,1,600}};
+  m.emplace("hydration_overlay",V::map(saomd::characterHydrationOverlay(hydration)));
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));
