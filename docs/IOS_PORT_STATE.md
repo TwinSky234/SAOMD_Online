@@ -12,7 +12,57 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
-### Startup completion, incoming messages and existing iPhone formations (latest)
+### Existing iPhone save preservation and equipment (latest)
+
+Source `048d3fb` passed both hosted jobs in
+[40202253232](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40202253232).
+The expanded suites pass26 existing-save archive checks and15 native equipment
+checks, alongside all previous suites. No new IPA was packaged or installed;
+the preservation service is compiled but inactive. No actual phone backup,
+backend registration/import, account HTTP or formation/equipment change occurred.
+
+- Original getter0xbba954 executes `standardUserDefaults`, `objectForKey:` and
+  `intValue`; CPU fixtures return the stored formation2/7 and use the supplied
+  fallback only if the preference is absent. Original legacy path setup0xbbb474
+  requests directory13 (Caches), appending `/UserDefault.xml`. These are verified
+  sources, rather than an assumed Documents save path. Evidence:
+  `ios-existing-save-preferences-native-regression.json`.
+- `SAOExistingSaveArchive` preserves ONLY the app's own persistent preference
+  domain, optional legacy XML, native selected/all formation witness and native
+  equipment-assignment witness in a private local binary plist. It never calls
+  setters, synchronizes defaults, sends HTTP, restores preferences or registers
+  a player. Data is deep-copied, bounded, hashed and read back. A retry must match
+  the original enrollment/domain/owner/data; drift and corruption block rather
+  than replace that enrollment's archive. Before/after source checks include
+  equipment, preferences, legacy bytes and formations. Tests use temporary
+  synthetic data only, including an opaque byte value and owner UINT64_MAX.
+- `ExistingSaveService` supplies the current bundle domain and original native
+  witnesses on the main thread. It reads only the exact legacy filename and
+  keeps its archive under Application Support. Trusted system directory roots
+  are canonicalized for iOS `/var` aliases; links at the source/archive paths
+  are rejected. Archive files are private, with iOS file protection enabled.
+- `NativeEquipment` reads GameApi's equipment registry at+0x188, native item ID
+  at UserEquipment+8, and each owned character's three equipment IDs at+0x300
+  plus corresponding pointers at+0x318. IDs must resolve to the same original
+  registry objects; missing, duplicate or foreign-character records block.
+  Empty slots and unequipped owned items survive. `NativeEquipmentData` returns
+  a canonical digest without replacing native gear or selecting another party.
+- Original ARM64 setter0x230dec and lookup0x406910 execute in synthetic memory
+  for all three slots, clearing and replacement. Only the singleton and
+  downstream stat recomputation are modeled. Other slots and registry/account
+  bytes stay unchanged. Evidence: `ios-equipment-assignment-native-regression.json`.
+  The real service never invokes that setter.
+
+This is still NOT a complete account import. Archives explicitly report
+`complete_account_export:false`; gear witnesses report
+`complete_equipment_export:false`. Equipment master/level/upgrade fields and
+other native-only character/wallet/progression data still need a complete
+snapshot and authenticated new-account-only import contract. Do not pass this
+archive to fresh registration, treat a successful backup as online enrollment,
+or weaken the existing Android roster-merge guard. The original installed
+Probe2 remains offline; live startup/co-op activation is still required.
+
+### Startup completion, incoming messages and existing iPhone formations
 
 The owner explicitly chose to **keep the current iPhone save as its own separate
 account**, not link an Android account. Its existing formations, selection,
