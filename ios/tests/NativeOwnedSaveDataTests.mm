@@ -17,5 +17,12 @@ int main(){@autoreleasepool{
  require([inventory[@"diamonds"]isEqual:@17]&&[inventory[@"items"][0][@"master_item_id"]isEqual:@1001]&&[inventory[@"items"][1][@"amount"]isEqual:@0]);
  require(!SAONativeInventoryWitness(77,-1,{}));require(!SAONativeInventoryWitness(77,0,{{2003,0},{2003,1}}));
  require(!SAONativeInventoryWitness(77,0,{{0,1}}));require(![SAONativeInventoryWitness(UINT64_MAX,18,{{2003,0},{1001,50}})[@"inventory_digest"]isEqual:inventory[@"inventory_digest"]]);
+ auto tutorials=SAONativeTutorialWitness(UINT64_MAX,{{3,1,4,true},{7,2,8,false}});
+ require([tutorials[@"native_owner"]isEqual:@"18446744073709551615"]&&[tutorials[@"records"][1][@"clear_state"]isEqual:@NO]);
+ require([SAONativeTutorialWitness(77,{})[@"records"]count]==0);
+ require(!SAONativeTutorialWitness(77,{{7,0,0,false},{3,0,0,true}}));
+ require(!SAONativeTutorialWitness(77,{{3,0,0,false},{3,1,1,true}}));
+ require([SAONativeTutorialWitness(77,{{UINT32_MAX,UINT32_MAX,UINT32_MAX,false}})[@"records"][0][@"step"]unsignedLongLongValue]==UINT32_MAX);
+ require(![tutorials[@"tutorial_digest"]isEqual:SAONativeTutorialWitness(UINT64_MAX,{{3,1,4,true},{7,2,8,true}})[@"tutorial_digest"]]);
  printf("PASS: %u native character metadata serialization, 64-bit ownership, wallet and zero-item preservation assertions.\n",checks);
 }return 0;}

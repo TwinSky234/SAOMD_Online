@@ -49,3 +49,22 @@ extern "C" NSDictionary *sao_read_original_inventory_witness(std::uintptr_t imag
     return SAONativeInventoryWitness(owner,saomd::scoutRead<std::int32_t>(api,0x620),items);
   }catch(...){return nil;}
 }
+
+NSDictionary *SAONativeTutorialWitness(std::uint64_t owner,const std::vector<saomd::NativeTutorialRow> &records){
+ if(records.size()>4096)return nil;NSMutableArray *rows=[NSMutableArray array];std::uint64_t previous=0;bool first=true;
+ for(const auto &r:records){if(!first&&r.type<=previous)return nil;first=false;previous=r.type;
+  [rows addObject:@{@"tutorial_type":@(r.type),@"tutorial_version":@(r.version),@"step":@(r.step),@"clear_state":@(r.cleared)}];}
+ return digest([@{@"schema":@1,@"scope":@"build609-native-tutorial-cache-witness",@"complete_progress_export":@NO,@"native_owner":ownerText(owner),@"records":rows}mutableCopy],@"tutorial_digest");
+}
+extern "C" NSDictionary *sao_read_original_tutorial_witness(std::uintptr_t image) noexcept{
+ if(!image||!NSThread.isMainThread)return nil;
+ try{
+  // Observe the existing singleton directly; never instantiate/clear tutorial state.
+  auto manager=saomd::scoutRead<const void *>(reinterpret_cast<void *>(image),0x139d758);
+  if(!manager)return nil;
+  auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return nil;
+  auto owner=saomd::scoutRead<std::uint64_t>(api,0x80);auto rows=saomd::readNativeTutorialProgress(manager);
+  if(manager!=saomd::scoutRead<const void *>(reinterpret_cast<void *>(image),0x139d758)||owner!=saomd::scoutRead<std::uint64_t>(api,0x80))return nil;
+  return SAONativeTutorialWitness(owner,rows);
+ }catch(...){return nil;}
+}

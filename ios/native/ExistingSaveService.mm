@@ -36,7 +36,8 @@ extern "C" NSDictionary *sao_preserve_existing_save(std::uintptr_t image,NSStrin
       equipment:^NSDictionary *{return sao_read_original_equipment_witness(image);}
       userInfo:^NSDictionary *{return sao_read_original_user_info_witness(image);}
       characters:^NSDictionary *{return sao_read_original_character_save_witness(image);}
-      inventory:^NSDictionary *{return sao_read_original_inventory_witness(image);} error:error];
+      inventory:^NSDictionary *{return sao_read_original_inventory_witness(image);}
+      tutorial:^NSDictionary *{return sao_read_original_tutorial_witness(image);} error:error];
     return sourceOK?saved:nil;
   }catch(...){return nil;}}@catch(NSException *exception){return nil;}
 }
