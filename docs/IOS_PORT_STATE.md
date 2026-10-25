@@ -12,6 +12,62 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Original startup filenames and co-op join consumers (latest)
+
+Source `d8dcec3` passed both hosted jobs in
+[40197542999](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40197542999).
+The ARM64 library now compiles the original filename-call adapter and original
+co-op join consumer adapter. The host suites pass121 co-op transport checks,
+15 join delivery checks,25 filename-map checks and52 startup resource checks,
+alongside all previous suites. No IPA was built or installed, no real account
+HTTP was sent, and no account, inventory, wallet or formation was changed.
+
+- `SAOStartupFileMap` accepts only the13 pinned startup UI assets from a fresh
+  enrollment's completed resource preparation. It maps exact logical filenames
+  (with an optional original `en/` search prefix) to verified bundle/cache files.
+  It rejects unrelated files, traversal, extra mappings, owner drift and changed
+  file bytes. It performs no account or native-save writes.
+- `StartupFileService` supplies a per-invocation owned Darwin string to original
+  FileUtils `fullPathForFilename` at0xa05e24. It checks the existing FileUtils
+  singleton and original vtable slot7, and does not modify global search roots
+  or filename caches. CPU execution of the original absolute-path branch proves
+  its result copies the replacement string before its call returns.
+- Recovered blobs also get verified copies under the private cache's
+  `original-ui-v1/<logical path>`. Preserving actual directories and filenames
+  is necessary for plist/CSB sibling textures; handing the original loader a
+  SHA-only filename would lose those relative paths. Original helper0xa063d4
+  resolves `name_input_s.png` beside `name_input_s.plist` in the CPU fixture.
+  Named copies can be rebuilt from verified blobs without another download.
+  Evidence: `ios-startup-file-native-regression.json`.
+- Co-op identity/directory transport rejects responses after credential/owner
+  changes or client retirement and delivers each transport completion once.
+  It checks ownership again on the main delivery thread, beyond the HTTP queue.
+  Tests inject12 identity/directory scenarios without any live network or vault
+  writes, including duplicate completion, closure and owner/credential changes.
+- The original join parser0x5b7c7c reads `room_name`, **`slot_no`**, `quest_key`
+  and the one-byte `quest_level`. A slot is not a party number. `CoopJoinDelivery`
+  captures the original callback before HTTP, validates all fields against an
+  independently supplied admission, and borrows the original parser's stack
+  string only during its synchronous callback. Missing fields and substitutions
+  such as party43463 for slot2 are rejected before entering the native parser.
+- `CoopJoinService` connects that parser to the original by-ID/by-room-key
+  GameApi callbacks. It requires the same owned account, native API/UID, current
+  request generation predicate and unchanged pre-join room context. CPU tests
+  execute both native consumers and confirm only room/slot/quest/difficulty
+  fields change in a synthetic GameApi. The fixture models an absent quest
+  lookup and UI dispatch; it does NOT test the later quest-asset fetch branch,
+  room admission, sockets or battle synchronization. Evidence:
+  `ios-coop-join-native-regression.json`.
+
+Remaining activation work: original release metadata and startup scene completion,
+installing the native driver/file/scene dispatchers together, incoming Photon
+identity/actor/profile integration, actual room-slot authority and repeated live
+quest synchronization. The directory currently returns a reservation and member
+count, but no assigned `slot_no`; neither may be converted into native admission.
+No hook currently calls the new adapters: `bridge.m` retains the two observation
+hooks. Installed Probe2 still has no backend connection. Full startup/live co-op
+are not finished or device-verified, and no new installation is requested.
+
 ### Fresh username, original tutorial records and scoped packet identities
 
 Source `4f1b7ea` passed both hosted jobs in

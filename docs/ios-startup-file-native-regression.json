@@ -18,8 +18,13 @@
       "search_paths_and_cache_unchanged": true
     }
   ],
+  "original_relative_file_helper": "0xa063d4",
+  "original_relative_texture_resolution_verified": true,
   "modeled": [
-    "libcxx_string_copy_or_assign"
+    "libcxx_string_append",
+    "libcxx_string_copy_or_assign",
+    "libcxx_string_rfind",
+    "libcxx_substring_constructor"
   ],
   "physical_device_test": false,
   "network_attempted": false,
