@@ -12,6 +12,12 @@ from unicorn.arm64_const import *
 from ios_snapshot_memory import relocate_snapshot
 
 NATIVE_SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
+MASTER_SHA={
+ 'data/character.bin':'9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf',
+ 'data/character_max_level_rarity.bin':'1493e33581d9783541adb0b01900d95027fecfe111a37f655ce4726dff867c7b',
+ 'data/define.bin':'783959461ff504b4cf38a2f4ff090da72a23dbe648b5596f2e6fddcce62e4157',
+ 'data/character_color.bin':'eefd4fc1ec41654f0058970df20ae9d16f80efbf72aa136129d3c1e68cdb50df',
+ 'data/slot_skill.bin':'e9c9eb30607d4d0762aa248cfa65b1c8993653fa66be38d1e00b728a425a2b39'}
 class Machine:
     def __init__(self,binary,snapshot,ipa):
         self.raw=binary.read_bytes();assert hashlib.sha256(self.raw).hexdigest()==NATIVE_SHA
@@ -63,6 +69,7 @@ class Machine:
         if i not in self.loaded:
             data=self.archive.read('Payload/QAGL.app/en/'+name)
             assert 0<len(data)<0x10000000
+            if name in MASTER_SHA:assert hashlib.sha256(data).hexdigest()==MASTER_SHA[name],name
             address=0x8000000000+i*0x10000000;self.u.mem_map(address,(len(data)+4095)&~4095);self.u.mem_write(address,data)
             self.loaded[i]=dict(address=address,bytes=len(data),name=name,sha256=hashlib.sha256(data).hexdigest())
         return self.loaded[i]['address']
@@ -178,8 +185,17 @@ def check(binary,snapshot,ipa):
     assert m.call(0x900c,obj+0x18)==35001 and m.call(0xcc74,obj+0x70)==1
     assert m.read(obj+0x10,'<I')==(96,) and m.read(obj+0x68,'<Q')==(123456789,)
     assert bytes(m.u.mem_read(obj-16,16))==b'G'*16 and bytes(m.u.mem_read(obj+0x830,16))==b'H'*16
+    level_value=m.lookup(native_map,'level');assert m.read(level_value+8,'<i')==(2,)
+    m.put(level_value,'<i',80);m.call(0x23216c,obj,native_map)
+    high_stats=[m.call(0xcc74,obj+0x438+i*0x28) for i in range(10)]
+    assert high_stats[0]>stats[0] and high_stats[2]>stats[2],high_stats
+    m.call(0x23216c,obj,overlay);m.call(0x23216c,obj,overlay)
+    assert m.call(0xcc74,obj+0x70)==80 and metadata()==rich
+    assert m.read(obj+0x10,'<I')==(96,) and m.read(obj+0x68,'<Q')==(123456789,)
+    assert bytes(m.u.mem_read(obj-16,16))==b'G'*16 and bytes(m.u.mem_read(obj+0x830,16))==b'H'*16
     return dict(native_sha256=NATIVE_SHA,original_constructor_executed=True,original_full_hydrator_executed=True,
         duplicate_metadata=rich,missing_metadata_regression_reproduced=True,owned_overlay_repeat_preserved=True,
+        level80_master_stats=high_stats,level80_duplicate_preserved=True,
         master_id=35001,native_id=96,level=1,owner=123456789,stats=stats,master_files=list(m.loaded.values()),
         modeled=sorted(m.modeled),hydrator_fields=m.field_reads,physical_device_test=False,account_or_formation_accessed=False)
 if __name__=='__main__':

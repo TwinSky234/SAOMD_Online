@@ -9,6 +9,7 @@ class DownloadScreenProgress final {
 public:
   struct Registration {
     void *callable=nullptr,*layer=nullptr,*ui=nullptr;
+    bool visible=true;
     bool operator==(const Registration &b)const{return callable==b.callable&&layer==b.layer&&ui==b.ui;}
     explicit operator bool()const{return callable&&layer&&ui;}
   };
@@ -31,14 +32,15 @@ public:
   // Called BEFORE original onExit/destruction. Reused addresses get new tokens.
   bool leaving(void *layer){if(active.layer!=layer)return false;active={};initialized=false;return true;}
   bool progress(std::uint64_t token,std::uint64_t completed,std::uint64_t count,std::uint64_t received,std::uint64_t size){
-    if(!token||token!=serial||!active||!(read()==active))return false;
+    if(!token||token!=serial||!active)return false;
+    auto current=read();if(!(current==active))return false;
     if(!count||count>std::uint64_t(std::numeric_limits<std::int32_t>::max())||completed>count||!size||received>size)return false;
     if((completed==count)!=(received==size))return false;
     if(initialized&&(count!=totalFiles||size!=totalBytes||completed<files||received<bytes))return false;
     files=completed;bytes=received;totalFiles=count;totalBytes=size;initialized=true;
     // This is the same original UI pair called by DownloadLayer::progress
     // (0x86538), without inventing an EventAssetsManagerEx object or event code.
-    show(active.ui,true);
+    show(active.ui,current.visible);
     update(active.ui,static_cast<std::int32_t>(completed),static_cast<std::int32_t>(count),
       static_cast<float>(100.0*static_cast<double>(received)/static_cast<double>(size)));
     return true;
