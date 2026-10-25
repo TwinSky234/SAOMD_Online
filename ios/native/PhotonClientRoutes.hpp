@@ -8,7 +8,7 @@ namespace saomd {
 class PhotonClientRoutes final {
 public:
   enum class Decision {PassThrough=0,Rewrite=1,Block=-1};
-  enum class Phase {Constructing,Constructed,Connecting,Connected,Disconnected,Failed};
+  enum class Phase {Constructing,Constructed,Connecting,Connected,Disconnected,Failed,Destroying};
   struct Token {void *client=nullptr;std::uint64_t generation=0;};
 private:
   struct Entry {std::unique_ptr<PhotonRoute> route;std::uint64_t generation;Phase phase=Phase::Constructing;};
@@ -17,6 +17,7 @@ private:
   Entry *find(Token token){auto at=clients_.find(token.client);return at!=clients_.end()&&at->second.generation==token.generation?&at->second:nullptr;}
 public:
   PhotonClientRoutes(PhotonFunctions f,std::uintptr_t image):functions_(f),image_(image){if(!f.valid()||!image)throw std::invalid_argument("Original SDK unavailable");}
+  bool isCommonDestructor(std::uintptr_t function)const{return function==image_+0x790a34;}
   Token bind(void *client,void *listener,std::uintptr_t returnAddress,PhotonRoute::Kind kind,std::uint32_t id,
       bool nativeWireIdentityVerified,bool nativeDriverVerified){
     // These proof gates stay false in the observation-only bridge. A valid
@@ -46,16 +47,20 @@ public:
   bool connectReturned(Token token,bool accepted){auto *entry=find(token);if(!entry||entry->phase!=Phase::Connecting)return false;if(!accepted)entry->phase=Phase::Failed;return true;}
   bool observedConnectReturn(Token token,std::int32_t error){auto *entry=find(token);if(!entry||entry->phase!=Phase::Connecting)return false;
     entry->phase=error==0?Phase::Connected:Phase::Failed;return true;}
-  bool observedDisconnectReturn(Token token){auto *entry=find(token);if(!entry||entry->phase==Phase::Constructing)return false;entry->phase=Phase::Disconnected;return true;}
+  bool observedDisconnectReturn(Token token){auto *entry=find(token);if(!entry||entry->phase==Phase::Constructing||entry->phase==Phase::Destroying)return false;entry->phase=Phase::Disconnected;return true;}
   Decision region(void *client,std::uintptr_t returnAddress,void *&region){
     auto at=clients_.find(client);if(at==clients_.end()||returnAddress!=image_+0x10ce04)return Decision::PassThrough;
-    if(at->second.phase==Phase::Constructing)return Decision::Block;
+    if(at->second.phase==Phase::Constructing||at->second.phase==Phase::Destroying)return Decision::Block;
     region=at->second.route->region();return Decision::Rewrite;
   }
   // Must be called AFTER the real SDK client's destructor, never merely after
   // a leave-room request or a directory response. Old generations cannot retire
   // a newly created client that reuses the same address.
-  bool originalDestructorReturned(Token token){auto *entry=find(token);if(!entry)return false;clients_.erase(token.client);return true;}
+  Token originalDestructorEntered(void *client){
+    auto at=clients_.find(client);if(at==clients_.end()||at->second.phase==Phase::Destroying)return {};
+    at->second.phase=Phase::Destroying;return {client,at->second.generation};
+  }
+  bool originalDestructorReturned(Token token){auto *entry=find(token);if(!entry||entry->phase!=Phase::Destroying)return false;clients_.erase(token.client);return true;}
   Phase phase(Token token){auto *entry=find(token);if(!entry)throw std::invalid_argument("Stale Photon client");return entry->phase;}
   bool empty()const{return clients_.empty();}
 };

@@ -61,6 +61,18 @@
     "disconnect_return": {
       "rva": "0x10db98",
       "prefix16": "ff8300d1fd7b01a9fd43009108604a39"
+    },
+    "client_common_destructor": {
+      "rva": "0x790a34",
+      "prefix16": "f657bda9f44f01a9fd7b02a9fd830091"
+    },
+    "client_destructor": {
+      "rva": "0x790d60",
+      "prefix16": "e15700b02140199133ffff17f44fbea9"
+    },
+    "client_deleting_destructor": {
+      "rva": "0x790d6c",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
     }
   },
   "original_call_sites": [

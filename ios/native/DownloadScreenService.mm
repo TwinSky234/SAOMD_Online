@@ -24,7 +24,7 @@ extern "C" void *sao_create_download_screen(std::uintptr_t image) noexcept {
 }
 extern "C" void sao_destroy_download_screen(void *screen) noexcept {
   if(!screen||!NSThread.isMainThread)return;
-  auto DownloadScreenHandle=static_cast<DownloadScreenHandle *>(screen);DownloadScreenHandle->state->entered(nullptr);delete DownloadScreenHandle;
+  auto handle=static_cast<DownloadScreenHandle *>(screen);handle->state->entered(nullptr);delete handle;
 }
 extern "C" std::uint64_t sao_download_screen_entered(void *screen,void *layer) noexcept {
   if(!screen||!layer||!NSThread.isMainThread)return 0;

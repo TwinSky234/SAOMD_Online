@@ -63,10 +63,18 @@ int main(){saomd::PhotonFunctions f{construct,destroy,constructAuth,destroyAuth,
     require(routes.connect(town+8,image+0x10caf4,args)==D::Rewrite);
     require(routes.connectReturned(townToken,false)&&routes.phase(townToken)==P::Failed);
     require(routes.connect(party+8,image+0x10caf4,args)==D::Rewrite&&text(args.nickname)==U"123456790");
-    require(routes.originalDestructorReturned(townToken)&&strings==8&&auths==1);
+    require(!routes.originalDestructorReturned(townToken));
+    auto retiring=routes.originalDestructorEntered(town+8);require(retiring.generation==townToken.generation&&strings==16&&auths==2);
+    require(routes.phase(retiring)==P::Destroying&&routes.originalDestructorEntered(town+8).generation==0);
+    require(routes.connect(town+8,image+0x10ca38,args)==D::Block);
+    require(routes.region(town+8,image+0x10ce04,region)==D::Block);
+    require(!routes.observedDisconnectReturn(retiring)&&!routes.observedConnectReturn(retiring,0));
+    require(routes.originalDestructorReturned(retiring)&&strings==8&&auths==1);
     auto next=routes.bind(town+8,town,image+0x10c798,saomd::PhotonRoute::Kind::Town,123456789,true,true);
     require(next.generation!=townToken.generation&&!routes.originalDestructorReturned(townToken));
     require(!routes.observedDisconnectReturn(townToken));
+    require(routes.originalDestructorEntered(town+8).generation==next.generation);
+    require(routes.originalDestructorEntered(party+8).generation==partyToken.generation);
     require(routes.originalDestructorReturned(next)&&routes.originalDestructorReturned(partyToken)&&routes.empty());
   }
   require(strings==0&&auths==0);

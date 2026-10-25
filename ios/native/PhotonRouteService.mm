@@ -80,3 +80,13 @@ extern "C" bool sao_observe_photon_client_destructed(void *registry,void *client
   if(!registry||!NSThread.isMainThread)return false;
   return static_cast<saomd::PhotonClientRoutes *>(registry)->originalDestructorReturned({client,generation});
 }
+extern "C" std::uint64_t sao_observe_photon_client_destructing(void *registry,void *client,std::uintptr_t originalFunction) noexcept {
+  if(!registry||!client||!NSThread.isMainThread)return 0;
+  // Pin the COMMON destructor, reached by both native non-deleting and
+  // deleting destructor wrappers. A disconnect/leave callback is not a death.
+  auto routes=static_cast<saomd::PhotonClientRoutes *>(registry);
+  // Hook installation validates original bytes before grafting. At callback
+  // entry those bytes may contain the graft, so compare the pinned address.
+  if(!routes->isCommonDestructor(originalFunction))return 0;
+  return routes->originalDestructorEntered(client).generation;
+}

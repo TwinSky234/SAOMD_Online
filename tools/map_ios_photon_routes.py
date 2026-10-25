@@ -11,6 +11,7 @@ FUNCTIONS={
  'select_region':0x7925d8,'network_connect_wrapper':0x10c8e4,
  'network_frame_dispatch':0x10d0f0,'sdk_peer_dispatch_wrapper':0x790f94,
  'connect_return':0x10dab0,'disconnect_return':0x10db98,
+ 'client_common_destructor':0x790a34,'client_destructor':0x790d60,'client_deleting_destructor':0x790d6c,
 }
 def recover(path):
     raw=path.read_bytes();digest=hashlib.sha256(raw).hexdigest()
