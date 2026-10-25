@@ -1,0 +1,57 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_getter": "0xbba954",
+  "legacy_path_setup": "0xbbb474",
+  "legacy_filename": "/fixture/Library/Caches/UserDefault.xml",
+  "path_selectors": [
+    "CachesDirectory=13",
+    "objectAtIndex:",
+    "UTF8String"
+  ],
+  "cases": [
+    {
+      "stored": true,
+      "stored_value": 2,
+      "fallback": 1,
+      "returned": 2,
+      "selectors": [
+        "standardUserDefaults",
+        "stringWithUTF8String:",
+        "objectForKey:",
+        "intValue"
+      ]
+    },
+    {
+      "stored": true,
+      "stored_value": 7,
+      "fallback": 1,
+      "returned": 7,
+      "selectors": [
+        "standardUserDefaults",
+        "stringWithUTF8String:",
+        "objectForKey:",
+        "intValue"
+      ]
+    },
+    {
+      "stored": false,
+      "stored_value": 0,
+      "fallback": 3,
+      "returned": 3,
+      "selectors": [
+        "standardUserDefaults",
+        "stringWithUTF8String:",
+        "objectForKey:"
+      ]
+    }
+  ],
+  "modeled": [
+    "NSSearchPathForDirectoriesInDomains",
+    "Objective_C_preferences_and_path_IO",
+    "legacy_XML_absent",
+    "libcxx_string_construct_append"
+  ],
+  "physical_device_test": false,
+  "actual_preferences_or_save_accessed": false,
+  "complete_account_export": false
+}

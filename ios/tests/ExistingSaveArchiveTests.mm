@@ -11,7 +11,7 @@ int main(){@autoreleasepool{
  NSDictionary *party=SAONativeFormationWitness(state);
  __block NSDictionary *prefs=@{@"OfflinePartyId":@2,@"ExampleCharacterEquipment":@[@17,@3],@"Tutorial":@YES,@"OpaqueBytes":[NSData dataWithBytes:"\0abc" length:4]};
  __block NSData *xml=[@"<userDefault><OfflinePartyId>2</OfflinePartyId></userDefault>" dataUsingEncoding:NSUTF8StringEncoding];
- auto save=[&](NSString *idValue){return [archive preserveEnrollment:idValue domain:@"org.saomd.revival.hookprobe" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} error:nil];};
+ NSDictionary *(^save)(NSString *)=^NSDictionary *(NSString *idValue){return [archive preserveEnrollment:idValue domain:@"org.saomd.revival.hookprobe" preferences:^{return prefs;} legacyXML:^{return xml;} formation:^{return party;} error:nil];};
  NSDictionary *saved=save(eid);require(saved&&[saved[@"preferences"]isEqual:prefs]);
  require([saved[@"formation"]isEqual:party]&&[saved[@"legacy_xml"]isEqual:xml]&&[saved[@"complete_account_export"]isEqual:@NO]);
  require([[archive readEnrollment:eid error:nil]isEqual:saved]);require([save(eid)isEqual:saved]);
