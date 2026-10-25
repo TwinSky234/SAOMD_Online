@@ -12,7 +12,56 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
-### Existing iPhone save preservation and equipment (latest)
+### Original equipment metadata and native profile preservation (latest)
+
+Source `074ad1a` passed both hosted jobs in
+[40203379185](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40203379185).
+The suites pass31 existing-save archive checks,19 equipment checks and33 native
+user-info checks, alongside all prior tests. Original ARM64 CPU fixtures also
+execute equipment hydration/stat calculation and UserInfo construction/decoding.
+No phone install, real account HTTP, backup of the owner's actual phone data,
+registration/import or formation/equipment mutation occurred.
+
+- Equipment snapshots now include the original persistent fields: `id` at+8,
+  `level` at+0xc, `master_equipment_id` at+0x10 and `favorite` at+0x1a8. The
+  metadata fields are plain; only derived stat fields starting+0x18 are protected.
+  Equipment witness schema2 includes a complete registry of those four fields
+  as well as the original native ID/object slot assignments. Archives require
+  the record IDs to match their owned registry and reject missing or duplicate
+  records. The export remains marked incomplete for whole-account enrollment.
+- Original decoder0x6d9db0, stats constructor0x6f8700 and stat calculation0x6f8704
+  execute with the IPA's actual `equipment.bin` and equipment rarity/level table.
+  Original master1100011 has zero stats; the proof preserves those zeros rather
+  than inventing positive stats. Master1100021 produces nonzero original stats.
+  A later partial level/favorite response retains ID/master and its cached
+  original master pointer. Evidence: `ios-equipment-hydration-native-regression.json`.
+- `NativeUserInfo` reads owner, name/comment, rank/experience counters, gold,
+  party/equipment capacities, selected formation, title IDs, follow limits,
+  guild ID and dungeon points. Six protected counters use original getter0xcc74.
+  Owner/guild IDs serialize as decimal strings to preserve all64 bits. Long
+  Darwin strings are bounded, and serialization rejects invalid UTF-8.
+- Original UserInfo decoder0x4bdf58 was executed after constructor0x2ad7c in a
+  synthetic CPU fixture. All14 numeric field offsets and both string offsets
+  match readback. The decoder ALSO calls the UserDefault setter for
+  `OfflinePartyId`; this side effect is recorded with simulated preferences I/O.
+  The new read-only runtime reader never calls that decoder or any setter.
+  Evidence: `ios-user-info-native-regression.json`.
+- Local archive body schema2 includes that user-info witness and rechecks it
+  after writing alongside preferences, legacy bytes, equipment and formations.
+  Its `current_party_id` MUST equal the selected formation witness. Changed gold,
+  a mismatched selected party, corrupt metadata or a missing equipment record
+  blocks enrollment instead of replacing the archived before-state. The archive
+  is still compiled/inactive, not a claim that the installed Probe2 has backed up
+  or connected its save.
+
+Remaining import data includes full character metadata/progression, material
+balances and wallet, plus an authenticated new-account-only import/binding path.
+Current partial snapshots explicitly retain `complete_account_export:false`.
+Original startup/release bootstrap and live peer/quest dispatch activation remain
+unfinished. Do not use the fresh-registration route for the owner's existing
+iPhone save, link it to Android, or request another partial diagnostic IPA install.
+
+### Existing iPhone save preservation and equipment
 
 Source `048d3fb` passed both hosted jobs in
 [40202253232](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40202253232).
