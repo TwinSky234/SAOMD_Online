@@ -1,0 +1,25 @@
+{
+  "scope": "anonymous-read-only-original-name-entry-resource-check",
+  "account_requests": 0,
+  "storage_changes": 0,
+  "resources": [
+    {
+      "logical_path": "ui/name_input/name_input_s.csb",
+      "status": 200,
+      "bytes": 2223,
+      "sha256_match": true
+    },
+    {
+      "logical_path": "ui/name_input/name_input_s.plist",
+      "status": 200,
+      "bytes": 400,
+      "sha256_match": true
+    },
+    {
+      "logical_path": "ui/name_input/name_input_s.png",
+      "status": 200,
+      "bytes": 4863,
+      "sha256_match": true
+    }
+  ]
+}

@@ -64,7 +64,7 @@ static NSString *hash(NSData *data){unsigned char digest[CC_SHA256_DIGEST_LENGTH
     }
     NSData *frozen=[NSJSONSerialization dataWithJSONObject:pins options:0 error:nil];_pins=[NSJSONSerialization JSONObjectWithData:frozen options:0 error:nil];
     _queue=dispatch_queue_create("org.saomd.startup-resources",DISPATCH_QUEUE_SERIAL);
-    _send=sender?[sender copy]:^(NSURL *url,NSUInteger limit,void (^done)(NSInteger,NSData *,NSError *)){
+    if(sender)_send=[sender copy];else _send=^(NSURL *url,NSUInteger limit,void (^done)(NSInteger,NSData *,NSError *)){
       SAOStartupResourceDownload *download=[SAOStartupResourceDownload new];[download send:url limit:limit complete:done];
     };
   }return self;

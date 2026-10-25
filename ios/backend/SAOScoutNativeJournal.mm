@@ -32,6 +32,7 @@ NSArray *roster(NSDictionary *profile,NSArray *mapping){
 }
 NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *mapping,NSDictionary *before){
   need([transaction isKindOfClass:NSDictionary.class]&&[transaction[@"phase"] isEqual:@"RECEIPT"]&&
+    [transaction[@"selection"] isKindOfClass:NSDictionary.class]&&
     pattern(transaction[@"request_key"],@"^scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&
     [transaction[@"owner"] isEqual:transaction[@"selection"][@"owner"]]&&
     [transaction[@"formation_digest"] isEqual:before[@"formation_digest"]]);
@@ -48,7 +49,7 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
 }
 void validate(NSDictionary *r){
   keys(r,@[@"schema",@"owner",@"request_key",@"phase",@"transaction",@"profile",@"mapping",@"before",@"expected"]);number(r[@"schema"],1,1);
-  need([@[@"INTENT",@"APPLIED"] containsObject:r[@"phase"]]&&[r[@"owner"] isEqual:r[@"transaction"][@"owner"]]&&[r[@"request_key"] isEqual:r[@"transaction"][@"request_key"]]);
+  need([r[@"transaction"] isKindOfClass:NSDictionary.class]&&[@[@"INTENT",@"APPLIED"] containsObject:r[@"phase"]]&&[r[@"owner"] isEqual:r[@"transaction"][@"owner"]]&&[r[@"request_key"] isEqual:r[@"transaction"][@"request_key"]]);
   auto before=witness(r[@"before"]),after=witness(r[@"expected"]);
   need([before isEqual:r[@"before"]]&&[after isEqual:r[@"expected"]]&&![before isEqual:after]&&
     [after isEqual:expected(r[@"transaction"],r[@"profile"],r[@"mapping"],before)]);
@@ -75,6 +76,7 @@ NSError *failure(){return [NSError errorWithDomain:@"org.saomd.scout-native-reco
 }
 - (NSDictionary *)prepareTransaction:(NSDictionary *)transaction profile:(NSDictionary *)after nativeMapping:(NSArray *)mapping observed:(NSDictionary *)observed error:(NSError **)error {
   @synchronized(SAOScoutNativeJournal.class){try{
+    need([transaction isKindOfClass:NSDictionary.class]);
     NSError *readError=nil;NSDictionary *old=[self read:&readError];need(!readError);
     if(old){need([old[@"owner"] isEqual:transaction[@"owner"]]);
       if([old[@"request_key"] isEqual:transaction[@"request_key"]]){
