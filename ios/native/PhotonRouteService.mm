@@ -6,7 +6,8 @@
 // calls and release it only after the original client retires.
 extern "C" void *sao_prepare_private_photon_route(NSDictionary *identity,NSDictionary *owner,
     std::uintptr_t image,bool town) noexcept {
-  if(!image||!NSThread.isMainThread||!SAOValidMultiplayerIdentity(identity,owner))return nullptr;
+  if(!image||!NSThread.isMainThread||![identity isKindOfClass:NSDictionary.class]||
+    ![owner isKindOfClass:NSDictionary.class]||!SAOValidMultiplayerIdentity(identity,owner))return nullptr;
   try{
     // Runtime prefixes supplement the whole-image build609 check at activation.
     struct Pin {std::uintptr_t offset;unsigned char bytes[8];};
