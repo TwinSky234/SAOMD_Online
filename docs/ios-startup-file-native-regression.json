@@ -1,0 +1,27 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_fullPathForFilename": "0xa05e24",
+  "original_isAbsolutePath": "0xa0711c",
+  "vtable": "0x12c0928",
+  "full_path_slot": 7,
+  "cases": [
+    {
+      "bytes": 2,
+      "result_equals_input": true,
+      "filename_input_unchanged": true,
+      "search_paths_and_cache_unchanged": true
+    },
+    {
+      "bytes": 115,
+      "result_equals_input": true,
+      "filename_input_unchanged": true,
+      "search_paths_and_cache_unchanged": true
+    }
+  ],
+  "modeled": [
+    "libcxx_string_copy_or_assign"
+  ],
+  "physical_device_test": false,
+  "network_attempted": false,
+  "real_files_or_accounts_accessed": false
+}
