@@ -72,6 +72,13 @@ int main() {
   m.emplace("equipment_hydration",V::map({{"id",V::signedInteger(777)},
     {"master_equipment_id",V::signedInteger(1100011)},{"level",V::signedInteger(1)},{"favorite",V::signedInteger(1)}}));
   m.emplace("equipment_overlay",V::map({{"level",V::signedInteger(20)},{"favorite",V::signedInteger(0)}}));
+  saomd::NativeValueMap userInfo;
+  userInfo.emplace("name",V::string("iPhone Hero"));userInfo.emplace("comment",V::string("Original saved comment on the iPhone"));
+  for(const auto &p:std::vector<std::pair<std::string,int>>{{"rank_point",12345},{"rank",9},{"max_following_count",100},{"party_capacity",5},
+      {"current_party_id",2},{"gold",54321},{"max_equipment_count",300},{"level_rank_point",1111},{"necessary_rank_point",2222},
+      {"bond_point",33},{"main_title_id",101},{"sub_title_id",202},{"max_follower_count",300},{"guild_id",0},{"dungeon_challenge_point",10}})
+    userInfo.emplace(p.first,V::signedInteger(p.second));
+  m.emplace("user_info_hydration",V::map(std::move(userInfo)));
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));
