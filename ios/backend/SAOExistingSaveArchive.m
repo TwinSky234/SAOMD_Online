@@ -29,6 +29,23 @@ static BOOL validFormation(NSDictionary *f){
   NSData *data=[NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];
   return data&&[sha(data)isEqual:f[@"formation_digest"]];
 }
+static BOOL validEquipment(NSDictionary *e,NSDictionary *formation){
+  if(![e isKindOfClass:NSDictionary.class]||e.count!=7||![e[@"schema"]isEqual:@1]||
+     ![e[@"scope"]isEqual:@"build609-native-equipment-assignment-witness"]||![e[@"complete_equipment_export"]isEqual:@NO]||
+     ![e[@"native_owner"]isEqual:formation[@"native_owner"]]||!match(e[@"equipment_digest"],@"^[a-f0-9]{64}$")||
+     ![e[@"owned_equipment_ids"]isKindOfClass:NSArray.class]||! [e[@"assignments"]isKindOfClass:NSArray.class])return NO;
+  NSArray *owned=e[@"owned_equipment_ids"],*rows=e[@"assignments"];if(owned.count>10000||!rows.count||rows.count>10000)return NO;
+  NSMutableSet *ids=[NSMutableSet set],*characters=[NSMutableSet set];
+  for(id n in owned){if(!identifier(n,NO)||[ids containsObject:n])return NO;[ids addObject:n];}
+  for(id row in rows){if(![row isKindOfClass:NSDictionary.class]||[row count]!=2||!identifier(row[@"character"],NO)||
+      [characters containsObject:row[@"character"]]||![row[@"equipment"]isKindOfClass:NSArray.class]||[row[@"equipment"]count]!=3)return NO;
+    [characters addObject:row[@"character"]];for(id n in row[@"equipment"])if(!identifier(n,YES)||([n longLongValue]&&![ids containsObject:n]))return NO;
+  }
+  for(id row in formation[@"formations"])for(NSString *key in @[@"characters",@"assists"])for(id n in row[key])
+    if([n longLongValue]&&![characters containsObject:n])return NO;
+  NSMutableDictionary *body=[e mutableCopy];[body removeObjectForKey:@"equipment_digest"];
+  NSData *bytes=[NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];return bytes&&[sha(bytes)isEqual:e[@"equipment_digest"]];
+}
 @implementation SAOExistingSaveArchive { NSURL *_directory; }
 - (instancetype)initWithDirectory:(NSURL *)directory{if((self=[super init])){if(!directory.isFileURL)return nil;_directory=[directory copy];}return self;}
 - (NSURL *)file:(NSString *)enrollment{return [_directory URLByAppendingPathComponent:[enrollment stringByAppendingString:@".plist"]];}
@@ -47,25 +64,26 @@ static BOOL validFormation(NSDictionary *f){
   if(![envelope isKindOfClass:NSDictionary.class]||[envelope count]!=3||![envelope[@"schema"]isEqual:@1]||
      ![envelope[@"payload"]isKindOfClass:NSData.class]||![sha(envelope[@"payload"])isEqual:envelope[@"sha256"]]){if(error)*error=failure();return nil;}
   id body=decode(envelope[@"payload"]);
-  if(![body isKindOfClass:NSDictionary.class]||[body count]!=8||![body[@"schema"]isEqual:@1]||
+  if(![body isKindOfClass:NSDictionary.class]||[body count]!=9||![body[@"schema"]isEqual:@1]||
      ![body[@"enrollment"]isEqual:enrollment]||![body[@"scope"]isEqual:@"local-native-preferences-and-formations"]||
      ![body[@"complete_account_export"]isEqual:@NO]||![body[@"domain"]isKindOfClass:NSString.class]||
-     ![body[@"preferences"]isKindOfClass:NSDictionary.class]||![body[@"legacy_xml"]isKindOfClass:NSData.class]||!validFormation(body[@"formation"])){
+     ![body[@"preferences"]isKindOfClass:NSDictionary.class]||![body[@"legacy_xml"]isKindOfClass:NSData.class]||!validFormation(body[@"formation"])||!validEquipment(body[@"equipment"],body[@"formation"])){
     if(error)*error=failure();return nil;
   }
   return body;
 }
 - (NSDictionary *)preserveEnrollment:(NSString *)enrollment domain:(NSString *)domain
                         preferences:(NSDictionary *(^)(void))preferences legacyXML:(NSData *(^)(void))legacyXML
-                          formation:(NSDictionary *(^)(void))formation error:(NSError **)error{
+                          formation:(NSDictionary *(^)(void))formation equipment:(NSDictionary *(^)(void))equipment error:(NSError **)error{
   @synchronized(self){
-    if(!NSThread.isMainThread||!enrollmentID(enrollment)||!match(domain,@"^[A-Za-z0-9][A-Za-z0-9.-]{0,199}$")||!preferences||!legacyXML||!formation){if(error)*error=failure();return nil;}
+    if(!NSThread.isMainThread||!enrollmentID(enrollment)||!match(domain,@"^[A-Za-z0-9][A-Za-z0-9.-]{0,199}$")||!preferences||!legacyXML||!formation||!equipment){if(error)*error=failure();return nil;}
     // Serialize immediately: shallow mutable dictionaries cannot serve as a
     // stable before/after witness. No global/registration defaults are read.
     NSDictionary *prefs=decode(encode(preferences()));NSDictionary *party=decode(encode(formation()));NSData *xml=[legacyXML() copy]?:[NSData data];
-    if(![prefs isKindOfClass:NSDictionary.class]||!validFormation(party)||xml.length>limit){if(error)*error=failure();return nil;}
+    NSDictionary *gear=decode(encode(equipment()));
+    if(![prefs isKindOfClass:NSDictionary.class]||!validFormation(party)||!validEquipment(gear,party)||xml.length>limit){if(error)*error=failure();return nil;}
     NSDictionary *body=@{@"schema":@1,@"scope":@"local-native-preferences-and-formations",@"complete_account_export":@NO,
-      @"enrollment":enrollment,@"domain":domain,@"preferences":prefs,@"legacy_xml":xml,@"formation":party};
+      @"enrollment":enrollment,@"domain":domain,@"preferences":prefs,@"legacy_xml":xml,@"formation":party,@"equipment":gear};
     NSData *payload=encode(body);if(!payload||payload.length>limit/2){if(error)*error=failure();return nil;}
     if(![self directorySafe:error]){if(error)*error=failure();return nil;}
     NSURL *file=[self file:enrollment];NSFileManager *fm=NSFileManager.defaultManager;
@@ -84,7 +102,7 @@ static BOOL validFormation(NSDictionary *f){
       if(!written){[fm removeItemAtURL:temporary error:nil];return nil;}
     }
     NSDictionary *saved=[self readEnrollment:enrollment error:error];
-    if(![saved isEqual:body]||![prefs isEqual:preferences()]||![party isEqual:formation()]||![xml isEqual:(legacyXML()?:[NSData data])]){if(error)*error=failure();return nil;}
+    if(![saved isEqual:body]||![prefs isEqual:preferences()]||![party isEqual:formation()]||![gear isEqual:equipment()]||![xml isEqual:(legacyXML()?:[NSData data])]){if(error)*error=failure();return nil;}
     return saved;
   }
 }

@@ -63,7 +63,7 @@ xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeFormat
 artifacts/ios-bridge/native-formation-tests | tee artifacts/ios-bridge/native-formation-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/NativeFormationData.mm ios/tests/NativeFormationDataTests.mm -framework Foundation -o artifacts/ios-bridge/native-formation-data-tests
 artifacts/ios-bridge/native-formation-data-tests | tee artifacts/ios-bridge/native-formation-data-tests.txt
-xcrun clang++ -x objective-c++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOExistingSaveArchive.m ios/native/NativeFormationData.mm ios/tests/ExistingSaveArchiveTests.mm -framework Foundation -o artifacts/ios-bridge/existing-save-archive-tests
+xcrun clang++ -x objective-c++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOExistingSaveArchive.m ios/native/NativeFormationData.mm ios/native/NativeEquipmentData.mm ios/tests/ExistingSaveArchiveTests.mm -framework Foundation -o artifacts/ios-bridge/existing-save-archive-tests
 artifacts/ios-bridge/existing-save-archive-tests | tee artifacts/ios-bridge/existing-save-archive-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeEquipmentTests.cpp -o artifacts/ios-bridge/native-equipment-tests
 artifacts/ios-bridge/native-equipment-tests | tee artifacts/ios-bridge/native-equipment-tests.txt

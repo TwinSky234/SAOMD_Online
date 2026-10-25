@@ -9,6 +9,7 @@ NS_ASSUME_NONNULL_BEGIN
                                  preferences:(NSDictionary *(^)(void))preferences
                                    legacyXML:(NSData *_Nullable(^)(void))legacyXML
                                    formation:(NSDictionary *_Nullable(^)(void))formation
+                                   equipment:(NSDictionary *_Nullable(^)(void))equipment
                                        error:(NSError **)error;
 - (nullable NSDictionary *)readEnrollment:(NSString *)enrollment error:(NSError **)error;
 @end

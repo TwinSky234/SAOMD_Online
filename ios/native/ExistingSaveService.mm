@@ -1,5 +1,6 @@
 #include "ExistingSaveService.hpp"
 #include "NativeFormationData.hpp"
+#include "NativeEquipmentData.hpp"
 #import "../backend/SAOExistingSaveArchive.h"
 extern "C" NSDictionary *sao_preserve_existing_save(std::uintptr_t image,NSString *enrollment,NSError **error) noexcept{
   if(!image||!NSThread.isMainThread)return nil;
@@ -16,7 +17,7 @@ extern "C" NSDictionary *sao_preserve_existing_save(std::uintptr_t image,NSStrin
     NSData *(^xml)(void)=^NSData *{
       NSFileManager *fm=NSFileManager.defaultManager;NSError *readError=nil;
       NSDictionary *attrs=[fm attributesOfItemAtPath:legacy.path error:&readError];
-      if(!attrs){if(![readError.domain isEqual:NSCocoaErrorDomain]||readError.code!=NSFileNoSuchFileError)sourceOK=NO;return nil;}
+      if(!attrs){if(![readError.domain isEqual:NSCocoaErrorDomain]||(readError.code!=NSFileNoSuchFileError&&readError.code!=NSFileReadNoSuchFileError))sourceOK=NO;return nil;}
       if(![attrs[NSFileType]isEqual:NSFileTypeRegular]||[attrs fileSize]>16*1024*1024||
          ![legacy.URLByResolvingSymlinksInPath.path isEqual:legacy.URLByStandardizingPath.path]){sourceOK=NO;return nil;}
       NSData *bytes=[NSData dataWithContentsOfURL:legacy options:0 error:nil];if(!bytes)sourceOK=NO;return bytes;
@@ -24,7 +25,8 @@ extern "C" NSDictionary *sao_preserve_existing_save(std::uintptr_t image,NSStrin
     auto archive=[[SAOExistingSaveArchive alloc]initWithDirectory:[NSURL fileURLWithPath:[support stringByAppendingPathComponent:@"SAOMDExistingSaveArchives"] isDirectory:YES]];
     NSDictionary *saved=[archive preserveEnrollment:enrollment domain:domain
       preferences:^NSDictionary *{return [NSUserDefaults.standardUserDefaults persistentDomainForName:domain]?:@{};}
-      legacyXML:xml formation:^NSDictionary *{return sao_read_original_formation_witness(image);} error:error];
+      legacyXML:xml formation:^NSDictionary *{return sao_read_original_formation_witness(image);}
+      equipment:^NSDictionary *{return sao_read_original_equipment_witness(image);} error:error];
     return sourceOK?saved:nil;
   }catch(...){return nil;}}@catch(NSException *exception){return nil;}
 }

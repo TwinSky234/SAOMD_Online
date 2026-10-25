@@ -1,0 +1,48 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_setter": "0x230dec",
+  "original_lookup": "0x406910",
+  "api_registry_offset": "0x188",
+  "equipment_id_offset": "0x8",
+  "character_ids_offset": "0x300",
+  "character_pointers_offset": "0x318",
+  "cases": [
+    {
+      "slot": 1,
+      "equipment_id": 17,
+      "registry_object_resolved": true,
+      "other_slots_unchanged": true
+    },
+    {
+      "slot": 2,
+      "equipment_id": 19,
+      "registry_object_resolved": true,
+      "other_slots_unchanged": true
+    },
+    {
+      "slot": 3,
+      "equipment_id": 20,
+      "registry_object_resolved": true,
+      "other_slots_unchanged": true
+    },
+    {
+      "slot": 3,
+      "equipment_id": 0,
+      "registry_object_resolved": false,
+      "other_slots_unchanged": true
+    },
+    {
+      "slot": 1,
+      "equipment_id": 20,
+      "registry_object_resolved": true,
+      "other_slots_unchanged": true
+    }
+  ],
+  "modeled": [
+    "downstream_character_stat_recomputation",
+    "empty_game_api_singleton"
+  ],
+  "actual_save_or_account_accessed": false,
+  "physical_device_test": false,
+  "complete_equipment_export": false
+}
