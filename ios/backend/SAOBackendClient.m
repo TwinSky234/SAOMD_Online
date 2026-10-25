@@ -129,6 +129,7 @@ static BOOL validOwner(NSDictionary *r) {
   NSURL *_journalDirectory;
   NSMutableSet<NSString *> *_activeMutations;
   SAOScoutJournal *_scoutJournal;
+  BOOL _coopClosed;
 }
 - (instancetype)initWithVault:(id<SAOAccountVault>)vault sender:(SAOSend)sender {
   NSURL *directory = [[[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask] firstObject] URLByAppendingPathComponent:@"SAOMDOnline/registered-requests-v1" isDirectory:YES];
@@ -146,7 +147,7 @@ static BOOL validOwner(NSDictionary *r) {
   }
   return self;
 }
-- (void)close { [_http.session invalidateAndCancel]; }
+- (void)close { @synchronized(self){_coopClosed=YES;} [_http.session invalidateAndCancel]; }
 - (NSDictionary *)existingPublicOwner:(NSError **)error {
   NSDictionary *record = [_vault load:error];
   if (!record) return nil;
@@ -415,14 +416,28 @@ static BOOL validOwner(NSDictionary *r) {
 - (void)readMissionListWithCompletion:(SAOReply)completion {
   [self readMissionOperation:@"list" page:0 completion:completion];
 }
+// A directory reservation is not a native room admission. In particular its
+// response must never reach a replacement account or a retired client. Check
+// again on the delivery thread: the vault may change after HTTP has finished.
+- (void)finishCoop:(SAOReply)completion owner:(NSDictionary *)owner reply:(NSDictionary *)reply error:(NSError *)error {
+  dispatch_async(dispatch_get_main_queue(),^{
+    BOOL closed;@synchronized(self){closed=self->_coopClosed;}
+    NSError *vaultError=nil;NSDictionary *current=[self->_vault load:&vaultError];
+    BOOL same=!closed&&!vaultError&&validOwner(current)&&[current isEqual:owner];
+    completion(same?reply:nil,same?error:failure(131));
+  });
+}
 - (void)ensureMultiplayerIdentityWithCompletion:(SAOReply)completion {
   dispatch_async(_queue,^{
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
-    if(error || !validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+    BOOL closed;@synchronized(self){closed=self->_coopClosed;}
+    if(error || !validOwner(owner)||closed){[self finish:completion reply:nil error:error?:failure(115)];return;}
+    owner=[owner copy];__block BOOL completed=NO;
     [self sendPath:@"/saomd-multiplayer/identity" method:@"POST" body:@{@"protocol":@1,@"client_build":@(ContractBuild)} credential:owner[@"credential"]
       completion:^(NSDictionary *reply,NSError *requestError){
+        if(completed)return;completed=YES; // sendPath serializes transport replies.
         BOOL ok=!requestError && SAOValidMultiplayerIdentity(reply,owner);
-        [self finish:completion reply:ok?reply:nil error:ok?nil:(requestError?:failure(131))];
+        [self finishCoop:completion owner:owner reply:ok?reply:nil error:ok?nil:(requestError?:failure(131))];
       }];
   });
 }
@@ -433,10 +448,13 @@ static BOOL validOwner(NSDictionary *r) {
   request=[NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
   dispatch_async(_queue,^{
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
-    if(error || !validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+    BOOL closed;@synchronized(self){closed=self->_coopClosed;}
+    if(error || !validOwner(owner)||closed){[self finish:completion reply:nil error:error?:failure(115)];return;}
+    owner=[owner copy];__block BOOL completed=NO;
     [self sendPath:@"/saomd-coop/directory" method:@"POST" body:request credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *requestError){
+      if(completed)return;completed=YES;
       BOOL ok=!requestError && SAOValidCoopReply(reply,request);
-      [self finish:completion reply:ok?reply:nil error:ok?nil:(requestError?:failure(133))];
+      [self finishCoop:completion owner:owner reply:ok?reply:nil error:ok?nil:(requestError?:failure(133))];
     }];
   });
 }

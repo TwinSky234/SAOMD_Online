@@ -56,6 +56,8 @@ int main() {
     V::map({{"tutorial_type",V::signedInteger(7)},{"tutorial_version",V::signedInteger(2)},{"step",V::signedInteger(8)},{"clear_state",V::signedInteger(1)}})}));
   tutorial.emplace("released_function",V::vector({}));tutorial.emplace("follow_count",V::signedInteger(0));tutorial.emplace("is_evaluation_enabled",V::boolean(false));
   m.emplace("tutorial_state",V::map(std::move(tutorial)));
+  m.emplace("coop_join",V::map({{"data",V::map({{"room_name",V::string("43463")},
+    {"slot_no",V::signedInteger(2)},{"quest_key",V::unsignedInteger(1002001)},{"quest_level",V::signedInteger(3)}})}}));
   saomd::NativeValueMap drawItem;
   for(const auto &p:std::vector<std::pair<std::string,int>>{{"master_data_id",35001},{"master_character_id",35001},{"user_data_id",96},{"id",96},
       {"character_replace_item_id",0},{"replace_item_amount",0},{"item_type",1},{"amount",1},{"total",1},{"animation_rarity",5},{"level",1}})
