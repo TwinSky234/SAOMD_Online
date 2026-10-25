@@ -1,0 +1,122 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "snapshot_sha256": "ece45a006d168187f2b956c57874a3fe634e272b5fff152f208554020a46a6a1",
+  "physical_device_test": false,
+  "real_claim_consumer_test": false,
+  "cases": [
+    {
+      "kind": "normal_claim",
+      "parser": "0x5cb484",
+      "callbacks": [
+        {
+          "code": 200,
+          "diamond": 19
+        }
+      ],
+      "modeled": [
+        "allocation",
+        "free",
+        "request_log",
+        "singleton_master_pointer",
+        "string_constructor"
+      ],
+      "borrowed_data_not_freed": true
+    },
+    {
+      "kind": "normal_claim",
+      "parser": "0x5cc3b4",
+      "callbacks": [
+        {
+          "code": 200,
+          "diamond": 19
+        }
+      ],
+      "modeled": [
+        "allocation",
+        "free",
+        "request_log",
+        "singleton_master_pointer",
+        "string_constructor"
+      ],
+      "borrowed_data_not_freed": true
+    },
+    {
+      "kind": "gift_claim",
+      "parser": "0x5b549c",
+      "callbacks": [
+        {
+          "code": 200,
+          "diamond": 19
+        }
+      ],
+      "modeled": [
+        "allocation",
+        "free",
+        "request_log",
+        "singleton_master_pointer"
+      ],
+      "borrowed_data_not_freed": true
+    },
+    {
+      "kind": "scout_list",
+      "parser": "0x5c2c40",
+      "callbacks": [
+        {
+          "client_id": 555001,
+          "type": 2,
+          "price": 25
+        }
+      ],
+      "modeled": [
+        "allocation",
+        "darwin_string_copy_or_assign",
+        "free",
+        "memcpy",
+        "request_log",
+        "string_constructor",
+        "strlen"
+      ],
+      "borrowed_data_not_freed": true
+    },
+    {
+      "kind": "tutorial_state",
+      "parser": "0x5a9268",
+      "callbacks": [
+        {
+          "tutorial_ids": [
+            3,
+            7
+          ]
+        }
+      ],
+      "modeled": [
+        "allocation",
+        "free",
+        "string_constructor"
+      ],
+      "borrowed_data_not_freed": true
+    },
+    {
+      "kind": "scout_draw",
+      "parser": "0x5c453c",
+      "callbacks": [
+        {
+          "master_id": 35001,
+          "native_id": 96,
+          "wallet": 82,
+          "level": 1
+        }
+      ],
+      "modeled": [
+        "allocation",
+        "darwin_string_copy_or_assign",
+        "free",
+        "libcxx_next_prime",
+        "memcmp",
+        "request_log",
+        "string_constructor"
+      ],
+      "borrowed_data_not_freed": true
+    }
+  ]
+}

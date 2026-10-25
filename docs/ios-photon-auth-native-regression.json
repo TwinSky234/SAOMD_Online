@@ -1,0 +1,21 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "physical_device_validated": false,
+  "network_attempted": false,
+  "cases": [
+    "original_wide_string_constructor_and_destructor",
+    "original_default_auth_no_historical_tokens",
+    "original_user_id_setter_deep_copy",
+    "original_connect_auth_copy_survives_input_destruction",
+    "original_destructors_free_all_owned_buffers",
+    "120_byte_auth_object_bounds"
+  ],
+  "modeled": [
+    "allocation",
+    "bzero",
+    "free",
+    "wcscpy",
+    "wcslen"
+  ],
+  "allocations": 10
+}

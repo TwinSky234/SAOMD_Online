@@ -46,6 +46,18 @@ int main(){@autoreleasepool{
   NSDictionary *dup=convert(duplicate,duplicateSelection,duplicateAfter,nativeBefore);
   require([dup[@"data"][@"items"][0][@"user_data_id"] isEqual:@41]);require([dup[@"data"][@"items"][0][@"character_replace_item_id"] isEqual:@2003]);
   require([dup[@"data"][@"items"][0][@"level"] isEqual:@80]);
+  // Eleven results can repeat a master. Check each intermediate copy count,
+  // then reconcile the final roster once; existing local IDs stay stable.
+  NSMutableDictionary *batchBefore=[before mutableCopy];batchBefore[@"player"]=@{@"id":owner,@"diamonds":@1000};
+  NSMutableDictionary *batchAfter=[before mutableCopy];batchAfter[@"player"]=@{@"id":owner,@"diamonds":@800};batchAfter[@"inventory"]=@[row(1001,700,80,12)];
+  NSMutableDictionary *batchSelection=[duplicateSelection mutableCopy];batchSelection[@"cost"]=@250;batchSelection[@"count"]=@11;
+  NSMutableArray *batchResults=[NSMutableArray array];for(int i=0;i<11;++i){NSMutableDictionary *entry=[duplicate[@"results"][0] mutableCopy];entry[@"copies"]=@(i+2);[batchResults addObject:entry];}
+  NSMutableDictionary *batchReceipt=[duplicate mutableCopy];batchReceipt[@"cost"]=@250;batchReceipt[@"balance"]=@750;batchReceipt[@"results"]=batchResults;
+  NSDictionary *batch=SAOScoutDrawData(batchReceipt,batchSelection,batchBefore,batchAfter,nativeBefore,nativeBefore);
+  require([batch[@"data"][@"items"] count]==11);require([batch[@"data"][@"items"][10][@"total"] isEqual:@12]);
+  require([batch[@"data"][@"items"][10][@"user_data_id"] isEqual:@41]);
+  NSMutableDictionary *wrongCopies=[batchResults[5] mutableCopy];wrongCopies[@"copies"]=@99;batchResults[5]=wrongCopies;bool batchStopped=false;
+  try{SAOScoutDrawData(batchReceipt,batchSelection,batchBefore,batchAfter,nativeBefore,nativeBefore);}catch(const std::invalid_argument&){batchStopped=true;}require(batchStopped);
   unsigned calls=0;alignas(8) unsigned char borrowed[112]{};auto *pointer=reinterpret_cast<saomd::OriginalLotteryResult *>(borrowed);
   std::function<void(saomd::OriginalLotteryResult &,bool,std::int32_t,const std::string &)> callback=[&](auto &value,bool ok,int code,const std::string &message){
     require(&value==pointer&&ok&&code==200&&message.empty());++calls;};

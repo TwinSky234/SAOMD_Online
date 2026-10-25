@@ -7,7 +7,8 @@ static long long number(id n,long long low,long long high){
 }
 static bool pattern(id s,NSString *p){return [s isKindOfClass:NSString.class]&&[s rangeOfString:p options:NSRegularExpressionSearch].location!=NSNotFound;}
 static NSMutableDictionary *inventory(NSDictionary *p){
-  require([p isKindOfClass:NSDictionary.class]&&[p[@"scope"] isEqual:@"registered-owned-profile"]&&[p[@"complete"] isEqual:@YES]);
+  require([p isKindOfClass:NSDictionary.class]&&[p[@"scope"] isEqual:@"registered-owned-profile"]&&[p[@"complete"] isKindOfClass:NSNumber.class]&&
+    CFGetTypeID((__bridge CFTypeRef)p[@"complete"])==CFBooleanGetTypeID()&&[p[@"complete"] boolValue]);
   number(p[@"version"],1,1);number(p[@"build"],555,555);number(p[@"formation_revision"],1,INT32_MAX);
   require([p[@"player"] isKindOfClass:NSDictionary.class]&&pattern(p[@"player"][@"id"],@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$"));
   number(p[@"player"][@"diamonds"],0,INT32_MAX);
@@ -18,7 +19,7 @@ static NSMutableDictionary *inventory(NSDictionary *p){
     require(!out[r[@"character_id"]]&&![owned containsObject:r[@"backend_owned_id"]]);out[r[@"character_id"]]=r;[owned addObject:r[@"backend_owned_id"]];}
   NSArray *party=p[@"party"];require([party isKindOfClass:NSArray.class]&&party.count>0&&party.count<=3);
   NSMutableSet *slots=[NSMutableSet set],*members=[NSMutableSet set];
-  for(id r in party){require([r isKindOfClass:NSDictionary.class]);number(r[@"slot"],1,3);NSDictionary *own=out[r[@"character_id"]];
+  for(id r in party){require([r isKindOfClass:NSDictionary.class]);number(r[@"slot"],1,3);number(r[@"character_id"],1,INT32_MAX);number(r[@"backend_owned_id"],1,INT32_MAX);NSDictionary *own=out[r[@"character_id"]];
     require(own&&[own[@"backend_owned_id"] isEqual:r[@"backend_owned_id"]]&&![slots containsObject:r[@"slot"]]&&![members containsObject:r[@"character_id"]]);
     [slots addObject:r[@"slot"]];[members addObject:r[@"character_id"]];}
   require([slots containsObject:@1]);
@@ -36,7 +37,7 @@ NSDictionary *SAOScoutDrawData(NSDictionary *r,NSDictionary *s,NSDictionary *bef
   require(pattern(r[@"draw_id"],@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&[r[@"banner_id"] isEqual:@"personal-client555"]);
   require(pattern(s[@"catalog_digest"],@"^[a-f0-9]{64}$")&&[s[@"catalog_digest"] isEqual:r[@"expected_catalog_digest"]]);
   long long count=number(s[@"count"],1,11);require(count==1||count==11);number(s[@"client_id"],1,INT32_MAX);
-  number(s[@"cost"],1,INT32_MAX);require([r[@"cost"] isEqual:s[@"cost"]]);number(r[@"balance"],0,INT32_MAX);
+  number(s[@"cost"],1,INT32_MAX);number(r[@"cost"],1,INT32_MAX);require([r[@"cost"] isEqual:s[@"cost"]]);number(r[@"balance"],0,INT32_MAX);
   NSArray *pool=s[@"pool"];require([pool isKindOfClass:NSArray.class]&&pool.count>0&&pool.count<=4096);
   NSMutableDictionary *rarities=[NSMutableDictionary dictionary];
   for(id entry in pool){require([entry isKindOfClass:NSDictionary.class]);number(entry[@"characterId"],1,INT32_MAX);number(entry[@"rarity"],1,6);
@@ -53,7 +54,7 @@ NSDictionary *SAOScoutDrawData(NSDictionary *r,NSDictionary *s,NSDictionary *bef
   NSMutableDictionary *copies=[NSMutableDictionary dictionary];for(NSNumber *master in old)copies[master]=old[master][@"copies"];
   NSMutableArray *items=[NSMutableArray array];
   for(id result in results){require([result isKindOfClass:NSDictionary.class]);NSNumber *master=result[@"character_id"];number(master,1,INT32_MAX);
-    NSDictionary *own=now[master];require(own&&[rarities[master] isEqual:result[@"rarity"]]&&[own[@"rarity"] isEqual:result[@"rarity"]]);
+    number(result[@"rarity"],1,6);NSDictionary *own=now[master];require(own&&[rarities[master] isEqual:result[@"rarity"]]&&[own[@"rarity"] isEqual:result[@"rarity"]]);
     long long previous=[copies[master] longLongValue];number(result[@"copies"],previous+1,previous+1);
     require([result[@"is_new"] isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)result[@"is_new"])==CFBooleanGetTypeID()&&[result[@"is_new"] boolValue]==(previous==0));
     long long replace=number(result[@"replace_item_id"],0,INT32_MAX),amount=number(result[@"replace_item_amount"],0,INT32_MAX);

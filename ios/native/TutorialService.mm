@@ -33,7 +33,7 @@ extern "C" bool sao_ack_original_tutorial_transition(SAOStartupLedger *ledger,NS
   if(!ledger||!container||!image||!NSThread.isMainThread)return false;
   try{
     saomd::NativeCallback callback(container,reinterpret_cast<void *>(image+(clearing?0x11bb028:0x11bafa8)));
-    if(![progress[@"clear_state"] isEqual:clearing?@1:@0])return false;
+    if(![progress[@"clear_state"] isEqual:(clearing?@1:@0)])return false;
     if(!clearing){void *original=nullptr;std::uint32_t type=0,version=0;
       std::memcpy(&original,static_cast<const unsigned char *>(container)+24,8);
       std::memcpy(&type,static_cast<const unsigned char *>(original)+0x10,4);
