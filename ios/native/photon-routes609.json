@@ -1,0 +1,86 @@
+{
+  "native_build": 609,
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "enabled": false,
+  "network_attempted": false,
+  "physical_device_validated": false,
+  "callbacks_emulated": false,
+  "functions": {
+    "client_constructor": {
+      "rva": "0x790650",
+      "prefix16": "fc6fbaa9fa6701a9f85f02a9f65703a9"
+    },
+    "client_connect": {
+      "rva": "0x790dac",
+      "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "sdk_string_from_wide": {
+      "rva": "0x77b67c",
+      "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "sdk_string_destructor": {
+      "rva": "0x77b7e4",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "authentication_constructor": {
+      "rva": "0x7a08b4",
+      "prefix16": "f657bda9f44f01a9fd7b02a9fd830091"
+    },
+    "authentication_user_id_setter": {
+      "rva": "0x7a0a68",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "authentication_destructor": {
+      "rva": "0x7a0e74",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "authentication_copy": {
+      "rva": "0x10e608",
+      "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "select_region": {
+      "rva": "0x7925d8",
+      "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "network_connect_wrapper": {
+      "rva": "0x10c8e4",
+      "prefix16": "fc6fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "network_frame_dispatch": {
+      "rva": "0x10d0f0",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "sdk_peer_dispatch_wrapper": {
+      "rva": "0x790f94",
+      "prefix16": "088c40f8021140f940001fd6088c40f8"
+    }
+  },
+  "original_call_sites": [
+    {
+      "site": "0x10c794",
+      "target": "0x790650",
+      "return_address": "0x10c798"
+    },
+    {
+      "site": "0x10ca34",
+      "target": "0x790dac",
+      "return_address": "0x10ca38"
+    },
+    {
+      "site": "0x10caf0",
+      "target": "0x790dac",
+      "return_address": "0x10caf4"
+    },
+    {
+      "site": "0x10ce00",
+      "target": "0x7925d8",
+      "return_address": "0x10ce04"
+    }
+  ],
+  "authentication_size": 120,
+  "sdk_string_size": 24,
+  "user_id_setter_field": 72,
+  "default_auth_type": 255,
+  "original_custom_auth_server": "xgmsbrez.room-defrag-us.wrightflyer.net",
+  "limitation": "Argument/ownership boundaries only. Native scheduling, callbacks, room roster and battle protocol remain unconnected."
+}

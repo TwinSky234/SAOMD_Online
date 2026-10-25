@@ -12,6 +12,64 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Scout delivery, startup progress and Photon argument batch
+
+Source `43eee13` passed both hosted jobs in
+[40179240387](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40179240387).
+The ARM64 dylib links all new adapters. The new suites pass31 Scout receipt/
+delivery assertions,36 fresh-only startup persistence assertions and17 Photon
+route/object-lifetime assertions; all earlier suites also pass. HTTP remains
+synthetic. No account, balance, inventory, formation or emulator was changed.
+
+- `ScoutDrawData` converts an authenticated, journal-bound receipt and before/
+  after owned profiles into the original iOS result fields. It requires verified
+  native roster readbacks; it never assigns or compacts native IDs. A changed
+  formation revision, party, existing character level, backend-owned ID or local
+  ID rejects delivery. New characters, duplicates and eleven-result copy counts
+  are tested. Delivery uses the refreshed wallet, not a replayed receipt balance.
+- `ScoutDrawDelivery` forwards the exact `LotteryResult&,bool,ResponseValue,
+  const string&` signature. The result remains opaque and borrowed during the
+  callback; Android's different result layout is not allocated or retained.
+  `ScoutDrawService` also checks the selected character banner is already in
+  the original GameApi catalogue before invoking its consumer.
+- `verify_ios_claim_parser.py` now runs the original draw decoder0x5c453c on
+  current-SDK synthetic allocations. It verifies master35001, native ID96,
+  level1, wallet82, one callback, copied per-character data, and result-vector
+  destruction after the callback. Existing claim/catalogue/tutorial fixtures
+  still pass. Evidence: `ios-scout-draw-native-regression.json`.
+  Test allocations are relocated to avoid hosted-Mac ASLR collisions with the
+  original executable. The decoder itself is not replaced.
+- Startup metadata now persists the original `tutorial_type`,
+  `tutorial_version`, `step` and `clear_state` records atomically. Original
+  GameApi disassembly distinguishes version from step; they are not conflated.
+  A completed guide cannot be reverted by a delayed start. Restart, invalid
+  version, malformed progress and cross-owner rejection are tested. The
+  fetch-progress adapter restores these records; start/clear adapters save
+  before acknowledging the original callback. Unidentified step callers are
+  still rejected. Existing-account enrollment bypass remains intact.
+- `PhotonRoute` prepares the private app/namespace, name server, Asia region
+  and registered numeric identity using original SDK JString/auth constructors.
+  The authentication object is created fresh; historical auth parameters and
+  tokens are never forwarded. `verify_ios_photon_auth.py` executes original
+  constructors, user-ID setter, connection-auth copy and destructors, checking
+  deep copies, input destruction, object bounds and complete buffer cleanup.
+  Evidence: `ios-photon-auth-native-regression.json`.
+- `photon-routes609.json` pins12 original SDK/network function boundaries and
+  four original call sites, including both connect branches. It records the
+  historical custom-auth route rather than assuming an app-ID edit is enough.
+  API concepts were cross-checked with the
+  [official Photon authentication documentation](https://doc.photonengine.com/realtime/v5/connection-and-authentication/authentication/custom-authentication);
+  native layouts/offsets come from the pinned build609 executable and CPU tests.
+
+**Still inactive/incomplete:** charged Scout transport/journal and native owned-
+character hydration/readback must be joined to result delivery and verified in
+the actual consumer. Username submission, resource-download callbacks and the
+complete startup scene chain remain unconnected. Photon argument preparation is
+not an SDK connection: graft dispatch, original scheduling/callback handling,
+room roster/avatars, Ready/Depart, battle and repeat-session teardown still need
+integration. No live Photon connection has been attempted or reported as passed.
+No IPA or installation request was made for this batch.
+
 Implemented but not activated in the game's driver dispatch:
 
 - Keychain account transport, explicit-only registration, fixed HTTPS origin,
