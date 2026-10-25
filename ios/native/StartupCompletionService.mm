@@ -1,6 +1,7 @@
 #import "../backend/SAOStartupLedger.h"
 #import "../backend/SAOStartupFileMap.h"
 #include "StartupCompletionGate.hpp"
+#include "StartupCompletionService.hpp"
 #include <memory>
 namespace {
 template<class T>T read(const void *p,std::size_t n){T v;std::memcpy(&v,static_cast<const unsigned char *>(p)+n,sizeof(v));return v;}
