@@ -2,6 +2,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
+#include <new>
 static unsigned checks,live,constructs;static bool dropWrite;
 static void require(bool v){if(!v)std::abort();++checks;}
 struct Object {std::uint64_t magic;void *data;unsigned type,dimensions;unsigned char pad[24];};
