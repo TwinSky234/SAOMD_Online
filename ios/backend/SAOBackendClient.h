@@ -4,6 +4,7 @@
 NS_ASSUME_NONNULL_BEGIN
 typedef void (^SAOReply)(NSDictionary * _Nullable reply, NSError * _Nullable error);
 typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status, NSData * _Nullable data, NSError * _Nullable error));
+@class SAOStartupLedger;
 
 @protocol SAOAccountVault <NSObject>
 - (nullable NSDictionary *)load:(NSError **)error;
@@ -22,6 +23,9 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 - (nullable NSDictionary *)existingPublicOwner:(NSError **)error;
 // Explicit action only. Never invoked by constructors or scene observers.
 - (void)registerFreshPlayerWithCompletion:(SAOReply)completion;
+// Fresh enrollment only: freeze expected/name before HTTP; confirm through a
+// subsequent owned-profile read. No generic rename or formation merge path.
+- (void)saveFreshStartupName:(NSString *)name owner:(NSString *)owner ledger:(SAOStartupLedger *)ledger completion:(SAOReply)completion;
 - (void)readPath:(NSString *)path completion:(SAOReply)completion;
 - (void)readMissionListWithCompletion:(SAOReply)completion;
 - (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion;

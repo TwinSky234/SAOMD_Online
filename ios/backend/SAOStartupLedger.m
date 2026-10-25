@@ -4,6 +4,13 @@
 static BOOL match(id s,NSString *pattern){return [s isKindOfClass:NSString.class] && [s rangeOfString:pattern options:NSRegularExpressionSearch].location!=NSNotFound;}
 static BOOL uuid(id s){return match(s,@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$");}
 static BOOL digest(id s){return match(s,@"^[a-f0-9]{64}$");}
+static BOOL nameText(id value){
+  if(![value isKindOfClass:NSString.class]||![value dataUsingEncoding:NSUTF8StringEncoding allowLossyConversion:NO]||
+    ![[value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] length]||
+    [value lengthOfBytesUsingEncoding:NSUTF8StringEncoding]>128)return NO;
+  for(NSUInteger i=0;i<[value length];++i){unichar c=[value characterAtIndex:i];if(c<32||(c>=127&&c<=159))return NO;}
+  return YES;
+}
 static NSError *invalid(void){return [NSError errorWithDomain:@"org.saomd.startup" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Startup metadata unavailable; existing game data preserved"}];}
 static BOOL tutorialID(id n){return [n isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID() &&
   [n doubleValue]>=1 && [n doubleValue]<=UINT32_MAX && [n doubleValue]==[n longLongValue];}
@@ -37,6 +44,10 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
     id registration=s[@"original_registration"];
     if(registration&&(![registration isKindOfClass:NSDictionary.class]||[registration count]!=2||
        ![registration[@"player_id"] isEqual:s[@"owner"]]||!match(registration[@"player_code"],@"^SAO-[A-F0-9]{20}$"))){if(error)*error=invalid();return nil;}
+    id name=s[@"name_intent"];
+    if(name&&(![name isKindOfClass:NSDictionary.class]||[name count]!=2||!nameText(name[@"display_name"])||!nameText(name[@"expected_name"])||!registration)){
+      if(error)*error=invalid();return nil;}
+    if(s[@"verified_name"]&&(!name||![s[@"verified_name"] isEqual:name[@"display_name"]])){if(error)*error=invalid();return nil;}
     NSMutableDictionary *normalized=[s mutableCopy];normalized[@"tutorial_progress"]=progress;_state=normalized;
   }return self;
 }
@@ -136,5 +147,21 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
   @synchronized(self){if(![self snapshotForOwner:owner])return NO;
     if([_state[@"phase"] isEqual:@"COMPLETE"])return YES;
     NSMutableDictionary *next=[_state mutableCopy];next[@"phase"]=@"COMPLETE";return [self commit:next error:error];}
+}
+- (BOOL)recordNameIntent:(NSString *)name expectedName:(NSString *)expected owner:(NSString *)owner error:(NSError **)error {
+  @synchronized(self){
+    if(![self snapshotForOwner:owner]||![_state[@"phase"] isEqual:@"ACCOUNT_BOUND"]||!_state[@"original_registration"]||!nameText(name)||!nameText(expected))return NO;
+    NSDictionary *intent=@{@"display_name":name,@"expected_name":expected};
+    if(_state[@"name_intent"])return [_state[@"name_intent"] isEqual:intent];
+    NSMutableDictionary *next=[_state mutableCopy];next[@"name_intent"]=intent;return [self commit:next error:error];
+  }
+}
+- (BOOL)recordVerifiedName:(NSString *)name owner:(NSString *)owner error:(NSError **)error {
+  @synchronized(self){
+    if(![self snapshotForOwner:owner]||![_state[@"name_intent"][@"display_name"] isEqual:name])return NO;
+    if(_state[@"verified_name"])return [_state[@"verified_name"] isEqual:name];
+    if(![_state[@"phase"] isEqual:@"ACCOUNT_BOUND"])return NO;
+    NSMutableDictionary *next=[_state mutableCopy];next[@"verified_name"]=name;return [self commit:next error:error];
+  }
 }
 @end

@@ -15,6 +15,9 @@ xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -c ios/backend/SAOScoutJournal.
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m ios/tests/BackendTests.m \
   vendor/ios-gum/host-scout-data.o vendor/ios-gum/host-scout-journal.o -lc++ -framework Foundation -framework Security -o artifacts/ios-bridge/backend-tests
 artifacts/ios-bridge/backend-tests | tee artifacts/ios-bridge/backend-tests.txt
+xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m ios/backend/SAOStartupLedger.m ios/tests/StartupNameTests.m \
+  vendor/ios-gum/host-scout-data.o vendor/ios-gum/host-scout-journal.o -lc++ -framework Foundation -framework Security -o artifacts/ios-bridge/startup-name-tests
+artifacts/ios-bridge/startup-name-tests | tee artifacts/ios-bridge/startup-name-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m ios/tests/ScoutRecoveryTests.m \
   vendor/ios-gum/host-scout-data.o vendor/ios-gum/host-scout-journal.o -lc++ -framework Foundation -framework Security -o artifacts/ios-bridge/scout-recovery-tests
 artifacts/ios-bridge/scout-recovery-tests | tee artifacts/ios-bridge/scout-recovery-tests.txt

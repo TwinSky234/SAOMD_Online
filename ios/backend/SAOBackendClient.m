@@ -2,6 +2,7 @@
 #import "SAORequestContract.h"
 #import "SAOCoopContract.h"
 #import "SAOScoutJournal.h"
+#import "SAOStartupCallbacks.h"
 #import <Security/Security.h>
 #import <CommonCrypto/CommonDigest.h>
 #import <TargetConditionals.h>
@@ -235,6 +236,51 @@ static BOOL validOwner(NSDictionary *r) {
       BOOL ownerRequired = [@[@"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-tutorial-scout/catalog"] containsObject:path];
       if ((responseOwner || ownerRequired) && ![responseOwner isEqual:owner[@"player_id"]]) requestError = failure(116);
       [self finish:completion reply:requestError ? nil : reply error:requestError];
+    }];
+  });
+}
+- (void)saveFreshStartupName:(NSString *)name owner:(NSString *)player ledger:(SAOStartupLedger *)ledger completion:(SAOReply)completion {
+  dispatch_async(_queue, ^{
+    NSDictionary *owner=[self->_vault load:nil];
+    BOOL (^current)(void)=^BOOL{
+      NSDictionary *fresh=[ledger snapshotForOwner:player];
+      return validOwner(owner)&&[owner[@"player_id"] isEqual:player]&&[[self->_vault load:nil] isEqual:owner]&&
+        [fresh[@"phase"] isEqual:@"ACCOUNT_BOUND"]&&[fresh[@"original_registration"][@"player_id"] isEqual:player];
+    };
+    if(!ledger||!current()||[self->_activeMutations containsObject:@"startup-name"]){[self finish:completion reply:nil error:failure(160)];return;}
+    [self->_activeMutations addObject:@"startup-name"];
+    void (^finish)(NSDictionary *,NSError *)=^(NSDictionary *reply,NSError *error){
+      [self->_activeMutations removeObject:@"startup-name"];[self finish:completion reply:reply error:error];
+    };
+    __block BOOL receivedBefore=NO;
+    [self sendPath:@"/saomd-api/v1/owned-profile" method:@"GET" body:nil credential:owner[@"credential"] completion:^(NSDictionary *before,NSError *error){
+      if(receivedBefore)return;receivedBefore=YES;
+      if(error||!current()||![before[@"scope"] isEqual:@"registered-owned-profile"]||![before[@"complete"] isEqual:@YES]||
+        ![before[@"player"][@"id"] isEqual:player]){finish(nil,error?:failure(161));return;}
+      NSDictionary *intent=[ledger snapshotForOwner:player][@"name_intent"];
+      NSError *saveError=nil;
+      if(!intent){
+        if(![ledger recordNameIntent:name expectedName:before[@"player"][@"display_name"] owner:player error:&saveError]){finish(nil,saveError?:failure(162));return;}
+        intent=[ledger snapshotForOwner:player][@"name_intent"];
+      }
+      if(![intent[@"display_name"] isEqual:name]){finish(nil,failure(163));return;}
+      NSDictionary *body=@{@"protocol":@1,@"build":@(ContractBuild),@"display_name":name,@"expected_name":intent[@"expected_name"]};
+      __block BOOL receivedPost=NO;
+      [self sendPath:@"/saomd-api/v1/profile/name" method:@"POST" body:body credential:owner[@"credential"] completion:^(NSDictionary *receipt,NSError *postError){
+        if(receivedPost)return;receivedPost=YES;
+        if(postError||!current()||![receipt[@"scope"] isEqual:@"registered-profile-name"]||![receipt[@"player_id"] isEqual:player]||
+          ![receipt[@"display_name"] isEqual:name]||![receipt[@"confirmed"] isEqual:@YES]||![receipt[@"version"] isEqual:@1]||![receipt[@"build"] isEqual:@(ContractBuild)]){
+          finish(nil,postError?:failure(164));return;}
+        __block BOOL receivedAfter=NO;
+        [self sendPath:@"/saomd-api/v1/owned-profile" method:@"GET" body:nil credential:owner[@"credential"] completion:^(NSDictionary *after,NSError *afterError){
+          if(receivedAfter)return;receivedAfter=YES;
+          NSMutableDictionary *expected=[before mutableCopy],*p=[before[@"player"] mutableCopy];p[@"display_name"]=name;expected[@"player"]=p;
+          if(afterError||!current()||![after isEqual:expected]){finish(nil,afterError?:failure(165));return;}
+          NSError *verifyError=nil;
+          if(![ledger recordVerifiedName:name owner:player error:&verifyError]){finish(nil,verifyError?:failure(166));return;}
+          finish(after,nil);
+        }];
+      }];
     }];
   });
 }
