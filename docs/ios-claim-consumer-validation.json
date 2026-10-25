@@ -1,0 +1,77 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "cases": [
+    {
+      "kind": "normal_claim",
+      "original_parser": "0x5cb484",
+      "original_consumer": "0x435e34",
+      "wallet_before": 14,
+      "wallet_after": 19,
+      "receive_delta": 5,
+      "success_event_dispatched": true,
+      "original_payload_lifetime_preserved": true,
+      "formation_2_preserved": true,
+      "account_77_preserved": true,
+      "modeled": [
+        "allocation",
+        "empty_game_api_singleton",
+        "event_name_string",
+        "free",
+        "libcxx_string_constructor",
+        "observe_UI_event_dispatch",
+        "profile_refresh_event_boundary",
+        "response_logging",
+        "wallet_change_notification"
+      ]
+    },
+    {
+      "kind": "normal_claim",
+      "original_parser": "0x5cc3b4",
+      "original_consumer": "0x436284",
+      "wallet_before": 14,
+      "wallet_after": 19,
+      "receive_delta": 5,
+      "success_event_dispatched": true,
+      "original_payload_lifetime_preserved": true,
+      "formation_2_preserved": true,
+      "account_77_preserved": true,
+      "modeled": [
+        "allocation",
+        "empty_game_api_singleton",
+        "event_name_string",
+        "free",
+        "libcxx_string_constructor",
+        "observe_UI_event_dispatch",
+        "profile_refresh_event_boundary",
+        "response_logging",
+        "wallet_change_notification"
+      ]
+    },
+    {
+      "kind": "gift_claim",
+      "original_parser": "0x5b549c",
+      "original_consumer": "0x42d06c",
+      "wallet_before": 14,
+      "wallet_after": 19,
+      "receive_delta": 5,
+      "success_event_dispatched": true,
+      "original_payload_lifetime_preserved": true,
+      "formation_2_preserved": true,
+      "account_77_preserved": true,
+      "modeled": [
+        "allocation",
+        "empty_game_api_singleton",
+        "event_name_string",
+        "free",
+        "observe_UI_event_dispatch",
+        "profile_refresh_event_boundary",
+        "response_logging",
+        "wallet_change_notification"
+      ]
+    }
+  ],
+  "physical_device_test": false,
+  "network_attempted": false,
+  "real_account_accessed": false,
+  "popup_scene_tested": false
+}

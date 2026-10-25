@@ -1,0 +1,10 @@
+{
+  "date_sgt": "2026-10-26",
+  "compiler": "Zig 0.14.1 Clang C++17",
+  "target": "x86_64-windows-gnu",
+  "undefined_behavior_sanitizer": true,
+  "assertions": 68,
+  "new_device_services_compiled": false,
+  "live_photon_test": false,
+  "real_accounts_or_formations_changed": false
+}

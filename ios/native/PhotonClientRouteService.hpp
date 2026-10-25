@@ -23,3 +23,10 @@ extern "C" int sao_prepare_photon_incoming_packet(void *registry,void *client,st
     NSDictionary *identity,NSDictionary *owner,const void *packet,std::uintptr_t image,std::uintptr_t returnAddress,
     std::uint64_t actorUserID,std::uint64_t *translatedActorUserID,const void **translated,void **handle) noexcept;
 extern "C" void sao_release_photon_incoming_packet(void *handle) noexcept;
+
+// At actual PartyNetwork callback38545c only. This reads room property authority;
+// it never turns an HTTP directory reservation into a native admission.
+extern "C" int sao_prepare_private_party_properties(void *registry,void *client,std::uint64_t generation,
+    NSDictionary *identity,NSDictionary *owner,const void *properties,std::uintptr_t image,std::uintptr_t originalFunction,
+    BOOL(^current)(void),const void **translated,void **handle,unsigned *ownSlot) noexcept;
+extern "C" void sao_release_private_party_properties(void *handle) noexcept;

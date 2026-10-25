@@ -1,4 +1,4 @@
-# iOS hook build state — 25 October 2026 (SGT)
+# iOS hook build state — 26 October 2026 (SGT)
 
 ## Current batch-port status
 
@@ -11,6 +11,49 @@ phone; online gameplay is not enabled or verified by that result.
 The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
+
+### Party room identity and native claim consumers (26 October)
+
+`PhotonRoomProperties` adds the missing self-ID path in PartyNetwork room
+properties, distinct from gameplay packet sender translation. The original
+SDK fields `u1`..`u6` are string-keyed scalar64-bit IDs. Original property
+callback38545c compares them to the current native GameApi ID and writes the
+matched own slot at network+380. Source analysis and original CPU execution
+show the unadapted fixture staying at slot0; adapting only self wire123456789
+to local1 makes the unchanged callback select slot2. Peer987654321 and the
+SDK-owned source table remain unchanged. Original SDK string-key creation,
+copy/insertion/lookup and cleanup all execute; CoreFoundation text conversion,
+allocation/libc, synthetic guest role and event boundaries are modeled.
+Evidence: `ios-photon-room-property-validation.json`.
+
+- A private table owns the incoming/outgoing alias, never the SDK's room cache.
+  Vacancies remain zero. Duplicate/conflicting self IDs, malformed scalar fields,
+  ambiguous allocated-ID aliases, native local0 and failed readback are blocked.
+  Host-assigned `u1`..`u6` fields are observed; no slot is invented from an HTTP
+  party number or member count.68 Windows C++ assertions pass with UBSan.
+- `PhotonRoomPropertyService` is included in the ARM64 build sources and guarded
+  by registered owner, private-client generation, actual PartyNetwork vtable,
+  original room-state5 and a current-request block. It currently targets the
+  original38545c callback only. Its copy must survive until that callback returns.
+  The hooks remain inactive: outbound property call sites, initial room admission,
+  peer roster hydration and Ready/Depart/battle/return dispatch remain unfinished.
+- `verify_ios_claim_consumers.py` executes original single Mission Claim,
+  Mission Claim All and Gift Box parsers through their actual GameApi consumers,
+  including409d80 wallet application. Each fixture moves wallet14 to19, preserves
+  formation2/owner77, and posts the original success event. Mission statuses become
+  received, retained Mission reward cleanup succeeds, and the temporary Gift
+  receipt is freed by its parser. Every owned allocation is released. This does
+  not run a popup scene, live server transaction, item/title grant or daily claim.
+  Evidence: `ios-claim-consumer-validation.json`.
+- Claim dispatch now requires a current scene/request block and rechecks backend
+  owner, GameApi/user pointers, native UID and selected formation before applying
+  a response. ACK additionally requires native wallet and claimed material amounts
+  to match the authoritative receipt. Title receipts remain pending because
+  title readback/restart reconciliation is not proven. No claim hook is activated.
+- New room/Claim Objective-C++ services have not passed a device build: the last
+  hosted attempt was blocked by the Actions budget, as documented below. No IPA
+  is packaged/requested and no real account, save, party, currency or formation is
+  changed. Live Photon socket/quest synchronization remains unverified.
 
 ### Original quest cache preservation (device build pending)
 
