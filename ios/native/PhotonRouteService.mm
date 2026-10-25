@@ -127,9 +127,11 @@ extern "C" int sao_translate_photon_owned_sender(void *registry,void *client,std
   }catch(...){return -1;}
 }
 extern "C" int sao_prepare_photon_incoming_packet(void *registry,void *client,std::uint64_t generation,
-    NSDictionary *identity,NSDictionary *owner,const void *packet,std::uintptr_t image,const void **translated,void **handle) noexcept {
+    NSDictionary *identity,NSDictionary *owner,const void *packet,std::uintptr_t image,std::uintptr_t returnAddress,
+    std::uint64_t actorUserID,std::uint64_t *translatedActorUserID,const void **translated,void **handle) noexcept {
   if(translated)*translated=nullptr;if(handle)*handle=nullptr;
-  if(!translated||!handle||!registry||!client||!packet||!image||!NSThread.isMainThread||!SAOValidMultiplayerIdentity(identity,owner))return -1;
+  if(translatedActorUserID)*translatedActorUserID=actorUserID;
+  if(!translated||!handle||!translatedActorUserID||!registry||!client||!packet||!image||returnAddress!=image+0x10d9cc||!NSThread.isMainThread||!SAOValidMultiplayerIdentity(identity,owner))return -1;
   try{
     auto routes=static_cast<saomd::PhotonClientRoutes *>(registry);
     if(!routes->isCommonDestructor(image+0x790a34))return -1;
@@ -137,11 +139,17 @@ extern "C" int sao_prepare_photon_incoming_packet(void *registry,void *client,st
     std::uint64_t local=0;std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
     auto wire=[identity[@"native_user_id"] unsignedIntValue];
     if(!routes->ownsNativeIdentity({client,generation},api,local,wire)||*(static_cast<const unsigned char *>(client)-8+0x298)!=5)return -1;
+    auto objects=packetFunctions(image);const void *view=packet;const std::uint8_t key=2;auto field=objects.find(packet,&key);
+    if(!field||objects.type(field)!=0x6c||objects.dimensions(field)!=0)return -1;
+    // The network actor mapping is independent of sender data in the packet.
+    // A foreign actor must not obtain this account's local alias by naming it.
+    if(objects.sender(&view)==wire&&actorUserID!=wire)return -1;
     saomd::PhotonTableFunctions tables{
       reinterpret_cast<void *(*)(void *,const void *)>(image+0x772f1c),reinterpret_cast<void (*)(void *)>(image+0x772e7c)};
-    auto copy=std::make_unique<saomd::PhotonIncomingPacket>(tables,packetFunctions(image),packet,local,wire);
+    auto copy=std::make_unique<saomd::PhotonIncomingPacket>(tables,objects,packet,local,wire);
     auto decision=copy->decision();
     if(decision==saomd::PhotonPacketIdentity::Decision::Block)return -1;
+    if(actorUserID==wire)*translatedActorUserID=local;
     if(decision!=saomd::PhotonPacketIdentity::Decision::Translated){*translated=packet;return 0;}
     *translated=copy->data();*handle=copy.release();return 1;
   }catch(...){return -1;}
