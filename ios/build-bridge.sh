@@ -30,6 +30,8 @@ artifacts/ios-bridge/scout-native-recovery-tests | tee artifacts/ios-bridge/scou
 for source in SAOBackendClient SAORequestContract SAOCoopContract; do
   xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -c "ios/backend/$source.m" -o "vendor/ios-gum/host-action-$source.o"
 done
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 ios/tests/RequestContractLinkageTests.mm vendor/ios-gum/host-action-SAORequestContract.o -fsanitize=address,undefined -framework Foundation -o artifacts/ios-bridge/request-contract-linkage-tests
+artifacts/ios-bridge/request-contract-linkage-tests | tee artifacts/ios-bridge/request-contract-linkage-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined \
   vendor/ios-gum/host-action-SAOBackendClient.o vendor/ios-gum/host-action-SAORequestContract.o vendor/ios-gum/host-action-SAOCoopContract.o \
   ios/backend/SAOScoutJournal.mm ios/backend/SAOScoutNativeJournal.mm ios/native/ScoutDrawData.mm ios/native/ScoutNativeCoordinator.mm ios/tests/ScoutActionTests.mm \
