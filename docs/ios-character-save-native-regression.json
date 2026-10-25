@@ -1,0 +1,80 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_constructor": "0x2b0a4",
+  "original_decoder": "0x23216c",
+  "original_checked_getters": {
+    "integer": "0xcc74",
+    "unsigned": "0x900c",
+    "boolean": "0x9494",
+    "passive_status": "0x36148"
+  },
+  "fields": {
+    "id": 96,
+    "master_character_id": 35001,
+    "level": 1,
+    "exp": 1234,
+    "max_exp": 5000,
+    "unlocked_limit_break_node_count": 2,
+    "unlocked_ability_release_level": 3,
+    "selected_illustration_number": 1,
+    "is_used_restricted_item": 1,
+    "evolution_master_character_id": 0,
+    "selected_color_number": 0,
+    "condition_status_main": 258,
+    "condition_status_assist": 516
+  },
+  "base_ability_values": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    0,
+    0
+  ],
+  "active_skill_levels": [
+    6,
+    6,
+    6
+  ],
+  "passive_skill_status": [
+    7,
+    4294967295,
+    0
+  ],
+  "metadata": {
+    "groups": "0b0000000c000000",
+    "slots": "01000000000000000400000006000000",
+    "sorties": "07000000020000000100000058020000",
+    "colors": [
+      0
+    ],
+    "dungeon": [
+      123,
+      4,
+      1,
+      900
+    ]
+  },
+  "object_guards_preserved": true,
+  "readback_changed_native_object": false,
+  "modeled": [
+    "RNG_singleton",
+    "allocation",
+    "bounded_RNG",
+    "free",
+    "libc_bsearch_with_original_comparator",
+    "libm_powf",
+    "master_singleton",
+    "memcmp",
+    "memcpy",
+    "original_IPA_file_IO",
+    "strlen"
+  ],
+  "complete_passive_master_mapping_verified": false,
+  "actual_account_save_or_network_accessed": false,
+  "physical_device_test": false
+}

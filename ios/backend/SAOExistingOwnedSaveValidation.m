@@ -18,12 +18,12 @@ static BOOL sortie(id row,BOOL dungeon){
 BOOL SAOExistingOwnedSaveValid(NSDictionary *characters,NSDictionary *inventory,NSDictionary *formation,NSDictionary *equipment){
   if(![formation isKindOfClass:NSDictionary.class]||![formation[@"native_owner"]isKindOfClass:NSString.class]||
      ![equipment isKindOfClass:NSDictionary.class]||!array(equipment[@"assignments"],10000))return NO;
-  if(![characters isKindOfClass:NSDictionary.class]||characters.count!=6||![characters[@"schema"]isEqual:@1]||
+  if(![characters isKindOfClass:NSDictionary.class]||characters.count!=6||![characters[@"schema"]isEqual:@2]||
      ![characters[@"scope"]isEqual:@"build609-native-character-save-witness"]||![characters[@"complete_character_export"]isEqual:@NO]||
      ![characters[@"native_owner"]isEqual:formation[@"native_owner"]]||!array(characters[@"records"],10000)||![characters[@"records"]count])return NO;
   NSMutableSet *ids=[NSMutableSet set],*masters=[NSMutableSet set];
   for(id row in characters[@"records"]){
-    if(![row isKindOfClass:NSDictionary.class]||[row count]!=21||!integer(row[@"id"],1,INT32_MAX)||!integer(row[@"master_character_id"],1,INT32_MAX)||
+    if(![row isKindOfClass:NSDictionary.class]||[row count]!=24||!integer(row[@"id"],1,INT32_MAX)||!integer(row[@"master_character_id"],1,INT32_MAX)||
        !integer(row[@"level"],1,1000)||[ids containsObject:row[@"id"]]||[masters containsObject:row[@"master_character_id"]])return NO;
     [ids addObject:row[@"id"]];[masters addObject:row[@"master_character_id"]];
     for(NSString *key in @[@"exp",@"max_exp",@"unlocked_limit_break_node_count",@"unlocked_ability_release_level",@"selected_illustration_number",@"selected_color_number"])
@@ -31,6 +31,8 @@ BOOL SAOExistingOwnedSaveValid(NSDictionary *characters,NSDictionary *inventory,
     for(NSString *key in @[@"evolution_master_character_id",@"condition_status_main",@"condition_status_assist"])
       if(!ownedUnsigned32(row[key]))return NO;
     if(![row[@"is_used_restricted_item"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)row[@"is_used_restricted_item"])!=CFBooleanGetTypeID())return NO;
+    if(![row[@"disable_acceleration_skill"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)row[@"disable_acceleration_skill"])!=CFBooleanGetTypeID())return NO;
+    for(NSString *key in @[@"native_active_skill_master_ids",@"native_passive_skill_master_ids"]){if(!array(row[key],3))return NO;for(id n in row[key])if(!ownedUnsigned32(n))return NO;}
     for(NSString *key in @[@"native_active_skill_levels",@"native_passive_skill_status",@"native_ability_values"]){
       id values=row[key];NSUInteger expected=[key isEqual:@"native_ability_values"]?10:3;if(!array(values,expected)||[values count]!=expected)return NO;
       for(id n in values)if([key isEqual:@"native_ability_values"]?!signed32(n):!ownedUnsigned32(n))return NO;

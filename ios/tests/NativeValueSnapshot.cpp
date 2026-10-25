@@ -75,7 +75,7 @@ int main() {
       {"ability_hp",101},{"ability_mp",102},{"ability_defense",103},{"ability_mental",104},{"ability_critical_chance",105},
       {"ability_movement_speed",106},{"ability_attack",107},{"ability_attack_speed",108}})characterSave.emplace(p.first,V::signedInteger(p.second));
   characterSave.emplace("is_used_restricted_item",V::boolean(true));
-  characterSave.emplace("active_skill",V::vector({V::map({{"master_active_skill_id",V::unsignedInteger(1)},{"level",V::signedInteger(6)}})}));
+  characterSave.emplace("active_skill",V::vector({V::map({{"master_active_skill_id",V::unsignedInteger(1)},{"level",V::signedInteger(6)},{"disable_acceleration_skill",V::boolean(true)}})}));
   m.emplace("character_save_overlay",V::map(std::move(characterSave)));
   m.emplace("equipment_hydration",V::map({{"id",V::signedInteger(777)},
     {"master_equipment_id",V::signedInteger(1100011)},{"level",V::signedInteger(1)},{"favorite",V::signedInteger(1)}}));

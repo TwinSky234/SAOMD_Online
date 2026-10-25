@@ -32,7 +32,8 @@ inline std::vector<ScoutItemRow> readScoutItems(const void *api,ScoutLevelGetter
     if(!object||reinterpret_cast<std::uintptr_t>(object)%8)throw std::invalid_argument("Invalid item object");
     auto id=scoutRead<std::uint32_t>(object,0);auto quantity=amount(static_cast<const unsigned char *>(object)+8);
     if(!id||id>INT32_MAX||quantity<0||!seen.insert(id).second)throw std::invalid_argument("Invalid item identity/quantity");
-    // Missing and zero-quantity objects represent the same reward balance.
+    // Missing and zero-quantity objects represent the same reward balance;
+    // preservation explicitly retains zero objects rather than dropping IDs.
     if(quantity||keepZero)out.push_back({id,static_cast<std::uint32_t>(quantity)});
   }
   return out;

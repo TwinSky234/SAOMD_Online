@@ -10,6 +10,8 @@
       "character_id": 96,
       "master_id": 35001,
       "replacement_item_balance_after": null,
+      "diamond_balance_after": 82,
+      "diamond_offset": "0x620",
       "original_companion_unchanged": true,
       "existing_target_pointer_preserved": false,
       "api_write_ranges": [
@@ -58,6 +60,8 @@
       "character_id": 96,
       "master_id": 35001,
       "replacement_item_balance_after": null,
+      "diamond_balance_after": 82,
+      "diamond_offset": "0x620",
       "original_companion_unchanged": true,
       "existing_target_pointer_preserved": true,
       "api_write_ranges": [
@@ -90,6 +94,8 @@
       "character_id": 96,
       "master_id": 35001,
       "replacement_item_balance_after": 60,
+      "diamond_balance_after": 82,
+      "diamond_offset": "0x620",
       "original_companion_unchanged": true,
       "existing_target_pointer_preserved": true,
       "api_write_ranges": [

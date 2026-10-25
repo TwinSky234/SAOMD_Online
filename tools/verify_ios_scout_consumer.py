@@ -108,6 +108,7 @@ def check(binary):
         assert read(begin,'<QQ')==(companion,hydrated[0])
         assert bytes(u.mem_read(companion,0x830))==companion_before
         assert (hydrated[0]==target)==existing
+        assert read(api+0x620,'<i')==(82,) # Actual consumer stores remain_resource here.
         # All original GameApi writes must stay in the observed roster-vector,
         # roster-dirty byte, wallet and result counter. No arbitrary API writes.
         allowed=set(range(0xe0,0xf8))|{0x61d}|set(range(0x620,0x628))
@@ -119,6 +120,7 @@ def check(binary):
         reports.append(dict(case='duplicate_replacement_item' if replacement else ('existing_character' if existing else 'new_character'),
             original_consumer='0x434230',character_id=96,master_id=35001,
             replacement_item_balance_after=60 if replacement else None,
+            diamond_balance_after=82,diamond_offset='0x620',
             original_companion_unchanged=True,existing_target_pointer_preserved=existing,
             api_write_ranges=[[hex(o),n] for o,n in writes],modeled=sorted(modeled)))
     return dict(native_sha256=SHA,physical_device_test=False,full_hydrator_executed=False,
