@@ -1,13 +1,14 @@
 #include "NativeEquipmentData.hpp"
 #import <CommonCrypto/CommonDigest.h>
 NSDictionary *SAONativeEquipmentWitness(const saomd::NativeEquipmentState &state){
-  NSMutableArray *owned=[NSMutableArray array],*assignments=[NSMutableArray array];
+  NSMutableArray *owned=[NSMutableArray array],*assignments=[NSMutableArray array],*records=[NSMutableArray array];
   for(auto id:state.owned)[owned addObject:@(id)];
   for(const auto &row:state.assignments)[assignments addObject:@{@"character":@(row.character),
     @"equipment":@[@(row.equipment[0]),@(row.equipment[1]),@(row.equipment[2])]}];
-  NSMutableDictionary *body=[@{@"scope":@"build609-native-equipment-assignment-witness",@"schema":@1,
+  for(const auto &row:state.records)[records addObject:@{@"id":@(row.id),@"master_equipment_id":@(row.master),@"level":@(row.level),@"favorite":@(row.favorite)}];
+  NSMutableDictionary *body=[@{@"scope":@"build609-native-equipment-assignment-witness",@"schema":@2,
     @"complete_equipment_export":@NO,@"native_owner":[NSString stringWithFormat:@"%llu",static_cast<unsigned long long>(state.owner)],
-    @"owned_equipment_ids":owned,@"assignments":assignments} mutableCopy];
+    @"owned_equipment_ids":owned,@"assignments":assignments,@"records":records} mutableCopy];
   NSData *bytes=[NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];if(!bytes)return nil;
   unsigned char digest[CC_SHA256_DIGEST_LENGTH];CC_SHA256(bytes.bytes,(CC_LONG)bytes.length,digest);NSMutableString *sha=[NSMutableString string];
   for(unsigned i=0;i<sizeof(digest);++i)[sha appendFormat:@"%02x",digest[i]];body[@"equipment_digest"]=sha;return [body copy];

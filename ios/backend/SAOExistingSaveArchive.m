@@ -30,13 +30,18 @@ static BOOL validFormation(NSDictionary *f){
   return data&&[sha(data)isEqual:f[@"formation_digest"]];
 }
 static BOOL validEquipment(NSDictionary *e,NSDictionary *formation){
-  if(![e isKindOfClass:NSDictionary.class]||e.count!=7||![e[@"schema"]isEqual:@1]||
+  if(![e isKindOfClass:NSDictionary.class]||e.count!=8||![e[@"schema"]isEqual:@2]||
      ![e[@"scope"]isEqual:@"build609-native-equipment-assignment-witness"]||![e[@"complete_equipment_export"]isEqual:@NO]||
      ![e[@"native_owner"]isEqual:formation[@"native_owner"]]||!match(e[@"equipment_digest"],@"^[a-f0-9]{64}$")||
-     ![e[@"owned_equipment_ids"]isKindOfClass:NSArray.class]||! [e[@"assignments"]isKindOfClass:NSArray.class])return NO;
+     ![e[@"owned_equipment_ids"]isKindOfClass:NSArray.class]||! [e[@"assignments"]isKindOfClass:NSArray.class]||![e[@"records"]isKindOfClass:NSArray.class])return NO;
   NSArray *owned=e[@"owned_equipment_ids"],*rows=e[@"assignments"];if(owned.count>10000||!rows.count||rows.count>10000)return NO;
   NSMutableSet *ids=[NSMutableSet set],*characters=[NSMutableSet set];
   for(id n in owned){if(!identifier(n,NO)||[ids containsObject:n])return NO;[ids addObject:n];}
+  NSArray *records=e[@"records"];if(records.count!=owned.count)return NO;NSMutableSet *recordIDs=[NSMutableSet set];
+  for(id row in records){if(![row isKindOfClass:NSDictionary.class]||[row count]!=4||!identifier(row[@"id"],NO)||!identifier(row[@"master_equipment_id"],NO)||
+      !identifier(row[@"level"],NO)||[row[@"level"]longLongValue]>1000||![ids containsObject:row[@"id"]]||[recordIDs containsObject:row[@"id"]]||
+      ![row[@"favorite"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)row[@"favorite"])!=CFBooleanGetTypeID())return NO;
+    [recordIDs addObject:row[@"id"]];}
   for(id row in rows){if(![row isKindOfClass:NSDictionary.class]||[row count]!=2||!identifier(row[@"character"],NO)||
       [characters containsObject:row[@"character"]]||![row[@"equipment"]isKindOfClass:NSArray.class]||[row[@"equipment"]count]!=3)return NO;
     [characters addObject:row[@"character"]];for(id n in row[@"equipment"])if(!identifier(n,YES)||([n longLongValue]&&![ids containsObject:n]))return NO;

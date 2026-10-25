@@ -69,6 +69,9 @@ int main() {
   hydration.evolutionGroups={11,12};hydration.colors={0};hydration.slots={{1,0,4,6}};
   hydration.dungeon={123,4,1,900};hydration.sorties={{7,2,1,600}};
   m.emplace("hydration_overlay",V::map(saomd::characterHydrationOverlay(hydration)));
+  m.emplace("equipment_hydration",V::map({{"id",V::signedInteger(777)},
+    {"master_equipment_id",V::signedInteger(1100011)},{"level",V::signedInteger(1)},{"favorite",V::signedInteger(1)}}));
+  m.emplace("equipment_overlay",V::map({{"level",V::signedInteger(20)},{"favorite",V::signedInteger(0)}}));
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));

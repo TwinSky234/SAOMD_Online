@@ -5,7 +5,8 @@
 #include <unordered_map>
 namespace saomd {
 struct NativeEquipmentAssignment {std::uint32_t character;std::array<std::uint32_t,3> equipment;};
-struct NativeEquipmentState {std::uint64_t owner;std::vector<std::uint32_t> owned;std::vector<NativeEquipmentAssignment> assignments;};
+struct NativeEquipmentRecord {std::uint32_t id,master,level;bool favorite;};
+struct NativeEquipmentState {std::uint64_t owner;std::vector<std::uint32_t> owned;std::vector<NativeEquipmentAssignment> assignments;std::vector<NativeEquipmentRecord> records;};
 // Read-only build609 layout. Original lookup406910 scans GameApi+188 and
 // compares UserEquipment+8. Setter230dec writes character+300's uint32 IDs and
 // character+318's matching object pointers. Neither setter is called here.
@@ -25,7 +26,13 @@ inline NativeEquipmentState readNativeEquipment(const void *api,const std::vecto
     if(!object||reinterpret_cast<std::uintptr_t>(object)%8||!objects.insert(object).second)throw std::invalid_argument("Invalid equipment object");
     auto id=scoutRead<std::uint32_t>(object,8);
     if(!id||id>INT32_MAX||!owned.emplace(id,object).second)throw std::invalid_argument("Duplicate native equipment identity");
+    // Original ValueMap decoder6d9db0 reads all four persistent server fields.
+    // These metadata fields are plain; only derived stats at+18 are protected.
+    auto master=scoutRead<std::uint32_t>(object,0x10);auto level=scoutRead<std::int32_t>(object,0xc);
+    auto favorite=scoutRead<std::uint8_t>(object,0x1a8);
+    if(!master||master>INT32_MAX||level<1||level>1000||favorite>1)throw std::invalid_argument("Invalid native equipment metadata");
     state.owned.push_back(id);
+    state.records.push_back({id,master,static_cast<std::uint32_t>(level),favorite!=0});
   }
   std::unordered_set<std::uint32_t> characters;
   for(const auto &row:roster){
@@ -44,6 +51,7 @@ inline NativeEquipmentState readNativeEquipment(const void *api,const std::vecto
     state.assignments.push_back(assignment);
   }
   std::sort(state.owned.begin(),state.owned.end());
+  std::sort(state.records.begin(),state.records.end(),[](const auto &a,const auto &b){return a.id<b.id;});
   std::sort(state.assignments.begin(),state.assignments.end(),[](const auto &a,const auto &b){return a.character<b.character;});return state;
 }
 }

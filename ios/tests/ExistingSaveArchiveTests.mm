@@ -10,7 +10,7 @@ int main(){@autoreleasepool{
  NSString *eid=@"24c548aa-4ab9-4656-9adf-106c8dd3221f",*other=@"24c548aa-4ab9-4656-9adf-106c8dd32220";
  saomd::NativeFormationState state{UINT64_MAX,2,{{1,{7,0,0},{0,0,0}},{2,{8,7,0},{9,0,0}}}};
  NSDictionary *party=SAONativeFormationWitness(state);
- saomd::NativeEquipmentState equipment{UINT64_MAX,{17,19},{{7,{17,0,0}},{8,{0,19,0}},{9,{0,0,0}}}};
+ saomd::NativeEquipmentState equipment{UINT64_MAX,{17,19},{{7,{17,0,0}},{8,{0,19,0}},{9,{0,0,0}}},{{17,1100011,50,false},{19,1100021,20,true}}};
  NSDictionary *gear=SAONativeEquipmentWitness(equipment);
  __block NSDictionary *prefs=@{@"OfflinePartyId":@2,@"ExampleCharacterEquipment":@[@17,@3],@"Tutorial":@YES,@"OpaqueBytes":[NSData dataWithBytes:"\0abc" length:4]};
  __block NSData *xml=[@"<userDefault><OfflinePartyId>2</OfflinePartyId></userDefault>" dataUsingEncoding:NSUTF8StringEncoding];
