@@ -209,7 +209,9 @@ static BOOL validOwner(NSDictionary *r) {
     [self sendPath:@"/saomd-bootstrap/register" method:@"POST" body:@{@"credential":credential, @"protocol":@1, @"client_build":@(ContractBuild)} credential:nil completion:^(NSDictionary *reply, NSError *requestError) {
       self->_registering = NO;
       NSMutableDictionary *bound = [reply mutableCopy]; bound[@"credential"] = credential;
-      if (requestError || !validOwner(bound) || [reply[@"protocol"] integerValue] != 1 || [reply[@"client_build"] integerValue] != ContractBuild ||
+      if (requestError || !validOwner(bound) || ![reply[@"protocol"] isKindOfClass:NSNumber.class]||
+          CFGetTypeID((__bridge CFTypeRef)reply[@"protocol"])==CFBooleanGetTypeID()||![reply[@"protocol"] isEqual:@1]||
+          ![reply[@"client_build"] isKindOfClass:NSNumber.class]||![reply[@"client_build"] isEqual:@(ContractBuild)]||
           ![reply[@"created"] isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)reply[@"created"])!=CFBooleanGetTypeID()) {
         [self finish:completion reply:nil error:requestError ?: failure(113)]; return;
       }
@@ -408,7 +410,7 @@ static BOOL validOwner(NSDictionary *r) {
     ![frozen[1] isKindOfClass:NSDictionary.class]||![frozen[2] isKindOfClass:NSArray.class]||![frozen[3] isKindOfClass:NSString.class]){[self finish:completion reply:nil error:failure(134)];return;}
   dispatch_async(_queue,^{
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
-    if(error||!validOwner(owner)||![frozen[0][@"owner"] isEqual:owner[@"player_id"]]||[self->_activeMutations containsObject:@"scout-transaction"]){[self finish:completion reply:nil error:error?:failure(134)];return;}
+    if(error||!validOwner(owner)||!self->_scoutJournal||![frozen[0][@"owner"] isEqual:owner[@"player_id"]]||[self->_activeMutations containsObject:@"scout-transaction"]){[self finish:completion reply:nil error:error?:failure(134)];return;}
     NSDictionary *record=[self->_scoutJournal prepareSelection:frozen[0] before:frozen[1] nativeRoster:frozen[2] formationDigest:frozen[3] error:&error];
     [self finish:completion reply:record error:error];
   });
@@ -430,7 +432,7 @@ static BOOL validOwner(NSDictionary *r) {
 - (void)recoverScoutWithCompletion:(SAOReply)completion {
   dispatch_async(_queue,^{
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
-    if(error||!validOwner(owner)||[self->_activeMutations containsObject:@"scout-transaction"]){[self finish:completion reply:nil error:error?:failure(136)];return;}
+    if(error||!validOwner(owner)||!self->_scoutJournal||[self->_activeMutations containsObject:@"scout-transaction"]){[self finish:completion reply:nil error:error?:failure(136)];return;}
     NSDictionary *record=[self->_scoutJournal snapshotForOwner:owner[@"player_id"] error:&error];
     if(error){[self finish:completion reply:nil error:error];return;}
     if(!record){[self finish:completion reply:@{@"pending":@NO} error:nil];return;}

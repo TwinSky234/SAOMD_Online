@@ -26,7 +26,7 @@ int main(){@autoreleasepool{
   NSDictionary *receipt=@{@"draw_id":@"22222222-2222-4222-8222-222222222222",@"banner_id":@"personal-client555",@"expected_catalog_digest":catalog,@"cost":@25,@"balance":@75,
     @"results":@[@{@"character_id":@35001,@"rarity":@5,@"copies":@1,@"is_new":@YES,@"replace_item_id":@0,@"replace_item_amount":@0}]};
   NSURL *root=[[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES] URLByAppendingPathComponent:[@"saomd-scout-recovery-" stringByAppendingString:NSUUID.UUID.UUIDString] isDirectory:YES];
-  __block unsigned posts=0,gets=0,charges=0;__block BOOL drop=YES;__block NSString *savedKey=nil;NSMutableSet *keys=[NSMutableSet set];
+  __block unsigned posts=0,gets=0,charges=0;__block BOOL drop=YES,wrongProfile=YES;__block NSString *savedKey=nil;NSMutableSet *keys=[NSMutableSet set];
   SAOSend send=^(NSURLRequest *request,void(^done)(NSInteger,NSData *,NSError *)){
     require([request.URL.host isEqual:@"dwttylsjxqgpukszxayf.supabase.co"]&&[request.URL.scheme isEqual:@"https"]);
     require([[request valueForHTTPHeaderField:@"Authorization"] isEqual:[@"Bearer " stringByAppendingString:vault.record[@"credential"]]]);
@@ -38,7 +38,8 @@ int main(){@autoreleasepool{
       if(drop){drop=NO;done(0,nil,[NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorTimedOut userInfo:nil]);return;}
       done(200,[NSJSONSerialization dataWithJSONObject:receipt options:0 error:nil],nil);
     }else{++gets;require([request.HTTPMethod isEqual:@"GET"]&&[request.URL.path hasSuffix:@"/saomd-api/v1/owned-profile"]);
-      done(200,[NSJSONSerialization dataWithJSONObject:after options:0 error:nil],nil);}
+      NSMutableDictionary *profile=[after mutableCopy];if(wrongProfile)profile[@"player"]=@{@"id":@"33333333-3333-4333-8333-333333333333",@"diamonds":@92};
+      done(200,[NSJSONSerialization dataWithJSONObject:profile options:0 error:nil],nil);}
   };
   __block BOOL finished=NO;__block NSDictionary *reply=nil;__block NSError *error=nil;
   SAOReply complete=^(NSDictionary *r,NSError *e){require(NSThread.isMainThread);reply=r;error=e;finished=YES;};
@@ -51,21 +52,26 @@ int main(){@autoreleasepool{
   finished=NO;[client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(error&&posts==1&&charges==1&&gets==0);
   // Simulate process death after server commit but before receipt delivery.
   client=[[SAOBackendClient alloc]initWithVault:vault sender:send journalDirectory:root];finished=NO;
-  [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(!error&&posts==2&&charges==1&&gets==1);
+  [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(error&&posts==2&&charges==1&&gets==1);
+  // Even a failed/mismatched profile refresh must retain the committed receipt.
+  wrongProfile=NO;client=[[SAOBackendClient alloc]initWithVault:vault sender:send journalDirectory:root];finished=NO;
+  [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(!error&&posts==2&&charges==1&&gets==2);
   require([reply[@"transaction"][@"phase"] isEqual:@"RECEIPT"]&&[reply[@"transaction"][@"receipt"][@"balance"] isEqual:@75]&&[reply[@"current_profile"][@"player"][@"diamonds"] isEqual:@92]);
   client=[[SAOBackendClient alloc]initWithVault:vault sender:send journalDirectory:root];finished=NO;
-  [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(!error&&posts==2&&charges==1&&gets==2);
+  [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(!error&&posts==2&&charges==1&&gets==3);
   finished=NO;[client acknowledgeScoutDraw:receipt[@"draw_id"] nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error);
   finished=NO;[client recordScoutNativeProfile:after nativeRoster:newNative formationDigest:catalog requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error);
   finished=NO;[client recordScoutNativeProfile:after nativeRoster:@[native(1001,700,1),native(35001,900,96)] formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error);
   finished=NO;[client recordScoutNativeProfile:after nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(!error);
   finished=NO;[client acknowledgeScoutDraw:receipt[@"draw_id"] nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(!error&&[reply[@"acknowledged"] boolValue]);
   client=[[SAOBackendClient alloc]initWithVault:vault sender:send journalDirectory:root];finished=NO;
-  [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(!error&&[reply[@"delivered"] boolValue]&&posts==2&&gets==2&&charges==1);
+  [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(!error&&[reply[@"delivered"] boolValue]&&posts==2&&gets==3&&charges==1);
   // A new draw is possible only via a new explicit prepare after delivery.
   finished=NO;[client prepareScoutSelection:selection before:after nativeRoster:newNative formationDigest:formation completion:complete];waitFor(^BOOL{return finished;});require(!error&&![reply[@"request_key"] isEqual:key]&&posts==2);
   finished=NO;[client acknowledgeScoutDraw:receipt[@"draw_id"] nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error);
   SAOScoutJournal *journal=[[SAOScoutJournal alloc]initWithDirectory:root];NSError *wrong=nil;require(![journal snapshotForOwner:@"33333333-3333-4333-8333-333333333333" error:&wrong]&&wrong);
+  NSDictionary *originalOwner=[vault.record copy];vault.record=@{@"player_id":@"33333333-3333-4333-8333-333333333333",@"player_code":@"SAO-BBBBBBBBBBBBBBBBBBBB",@"credential":originalOwner[@"credential"]};
+  finished=NO;[client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(error&&posts==2&&gets==3);vault.record=originalOwner;
   [@"corrupted" writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil];finished=NO;
   [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(error&&posts==2&&charges==1);
   require([before[@"formation_revision"] isEqual:@2]&&[after[@"formation_revision"] isEqual:@2]&&[before[@"party"] isEqual:after[@"party"]]);

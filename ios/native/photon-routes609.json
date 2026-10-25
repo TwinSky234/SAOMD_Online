@@ -53,6 +53,14 @@
     "sdk_peer_dispatch_wrapper": {
       "rva": "0x790f94",
       "prefix16": "088c40f8021140f940001fd6088c40f8"
+    },
+    "connect_return": {
+      "rva": "0x10dab0",
+      "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091"
+    },
+    "disconnect_return": {
+      "rva": "0x10db98",
+      "prefix16": "ff8300d1fd7b01a9fd43009108604a39"
     }
   },
   "original_call_sites": [

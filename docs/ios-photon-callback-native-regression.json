@@ -1,0 +1,82 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "physical_device_test": false,
+  "network_attempted": false,
+  "modeled": [
+    "observe_cocos_custom_event_dispatch"
+  ],
+  "cases": [
+    {
+      "name": "connect_success",
+      "function": "0x10dab0",
+      "native_event": [
+        2,
+        2,
+        3
+      ],
+      "writes": [
+        {
+          "offset": "0x298",
+          "bytes": 1,
+          "value": 3
+        }
+      ],
+      "account_and_formation_objects_not_accessed": true,
+      "full_callback_return": true
+    },
+    {
+      "name": "connect_error_state_prefix",
+      "function": "0x10dab0",
+      "native_event": [
+        2,
+        2,
+        9
+      ],
+      "writes": [
+        {
+          "offset": "0x298",
+          "bytes": 1,
+          "value": 9
+        }
+      ],
+      "account_and_formation_objects_not_accessed": true,
+      "full_callback_return": false
+    },
+    {
+      "name": "disconnect_after_connect",
+      "function": "0x10db98",
+      "native_event": [
+        2,
+        3,
+        9
+      ],
+      "writes": [
+        {
+          "offset": "0x298",
+          "bytes": 1,
+          "value": 9
+        }
+      ],
+      "account_and_formation_objects_not_accessed": true,
+      "full_callback_return": true
+    },
+    {
+      "name": "disconnect_after_room",
+      "function": "0x10db98",
+      "native_event": [
+        2,
+        5,
+        9
+      ],
+      "writes": [
+        {
+          "offset": "0x298",
+          "bytes": 1,
+          "value": 9
+        }
+      ],
+      "account_and_formation_objects_not_accessed": true,
+      "full_callback_return": true
+    }
+  ]
+}

@@ -68,6 +68,8 @@ int main(void) {
     reply = @{@"id":owner()[@"player_id"], @"diamonds":@14}; status=302; finished=NO; failure=nil;
     [client readPath:@"/saomd-api/v1/me" completion:complete]; waitFor(^BOOL{ return finished; });
     require(failure && !result, @"redirect response rejected"); status=200;
+    status=201;finished=NO;failure=nil;[client readPath:@"/saomd-api/v1/me" completion:complete];waitFor(^BOOL{return finished;});
+    require(failure&&!result,@"HTTP201 is accepted only for fresh registration");status=200;
 
     before=sent; finished=NO; failure=nil;
     [client mutatePath:@"/saomd-api/v1/party" body:@{@"formation_id":@1} expectedScope:nil completion:complete]; waitFor(^BOOL{ return finished; });
