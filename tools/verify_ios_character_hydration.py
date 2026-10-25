@@ -37,7 +37,7 @@ class Machine:
         self.stop,self.search_return=self.stack+0x100,self.stack+0x200
         self.cursor=self.heap+0x10000;self.allocations={};self.frees=set();self.rng=0;self.last=[];self.modeled=set();self.searches=[]
         self.master=self.heap+0x2000;self.api=self.heap+0x6000;self.field_reads=[]
-        self.archive=zipfile.ZipFile(ipa);self.files={};self.loaded={}
+        self.archive=zipfile.ZipFile(ipa) if ipa else None;self.files={};self.loaded={}
         for i in range(500):
             p=self.rva_read(0x123cbc0+i*8,'<Q')[0]-self.base
             if not 0<=p<0x1090000:break

@@ -1,0 +1,27 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_row_decoder": "0x5565d0",
+  "original_manager_clear": "0x5540c8",
+  "stored_records": [
+    {
+      "tutorial_type": 3,
+      "tutorial_version": 1,
+      "step": 4,
+      "clear_state": 1
+    },
+    {
+      "tutorial_type": 7,
+      "tutorial_version": 2,
+      "step": 8,
+      "clear_state": 1
+    }
+  ],
+  "repeated_snapshot_preserved": true,
+  "original_container_cleanup_verified": true,
+  "modeled": [
+    "allocation",
+    "free"
+  ],
+  "physical_device_test": false,
+  "account_or_formation_accessed": false
+}

@@ -12,6 +12,64 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Fresh username, original tutorial records and scoped packet identities
+
+Source `4f1b7ea` passed both hosted jobs in
+[40190986064](https://github.com/TwinSky234/SAOMD_Online/actions/runs/40190986064).
+This adds107 fresh-name transport checks,14 tutorial record checks,37 packet
+identity checks and extends Photon routing to56 checks. The20 isolated Node
+profile-name/formation/ownership tests also pass. All previous native suites
+pass. No phone IPA, account, wallet, inventory or formation was changed.
+
+- Added an authenticated compare-and-set `/v1/profile/name` operation in source.
+  It locks the authenticated player row and changes ONLY `display_name` when
+  the expected old name matches; the same saved name confirms a lost response,
+  while a conflicting rename rejects replay. No account ID is accepted in the
+  body and no formation, inventory, starter, equipment or currency is written.
+  The endpoint is NOT deployed or verified against a live database. Existing
+  Android/backend deployment was deliberately left unchanged. UTF-8 limits are
+  documented reconstruction transport limits, not verified historical rules.
+- `saveFreshStartupName` requires this fresh enrollment's saved registration,
+  freezes name/expected-name in the private startup ledger before POST, then
+  reads the authenticated owned profile again. Every other field must match the
+  before profile. Owner drift, unrelated formation changes, malformed responses
+  and duplicate transport completions suppress acknowledgement. Tests cover
+  restart after an applied name with its HTTP acknowledgement lost. A new native
+  name entry adapter captures the original callback BEFORE HTTP and releases it
+  on the main thread. It preserves the old native name/comment until server
+  confirmation, then invokes the original success consumer and checks readback.
+- Fixed the original tutorial snapshot shape: fetchTutorialAll consumes full
+  MAP records, not scalar completed IDs. `SAOOriginalTutorialRows` supplies the
+  saved type/version/step/clear-state records, including active guides, and
+  verifies their cleared set matches the ledger's completed IDs. ID-only legacy
+  state fails closed instead of inventing versions or resetting guides.
+  `verify_ios_tutorial_records.py` executes original decoder0x5565d0 and native
+  tree storage/cleanup using those maps. Types3/7 retain their saved versions,
+  steps and clear states after repeated loading. Only allocation/free are
+  modeled in that fixture; no singleton/preferences, account or save is used.
+- Native CPU execution verifies original Photon Hashtable construction,
+  scalar Object construction, UID lookup, insertion, deep copying and cleanup.
+  A tempting iOS template setter is the ARRAY overload and is rejected by the
+  original scalar getter; it is not reused from Android. The adapter instead
+  constructs original scalar byte/64-bit Objects (dimension0, size pointer1).
+  Tests preserve an unrelated field, verify64-bit boundaries and independent
+  packet copies, and account for every original allocation/free. Evidence:
+  `ios-photon-packet-native-regression.json`.
+- `sao_translate_photon_owned_sender` now connects that adapter to each bound
+  private client. It requires the current generation, authenticated wire ID,
+  same native GameApi/local UID, connected client and actual room state5.
+  Only the owned outgoing sender field2 is translated. Missing/array/wrongly
+  typed senders block; foreign senders pass unchanged. An absent field cannot
+  become a fabricated UID0. Temporary SDK objects are per invocation and the
+  original native account UID/character ownership is never changed.
+
+Still incomplete: original startup/download manifest, file resolver and scene
+completion wiring; installed native driver hooks; incoming identity/actor/profile
+integration, room admission and quest synchronization/repeated-session handling.
+The packet work is NOT a successful live Photon connection or playable co-op
+test. Activation gates stay off until those pieces are connected; Probe2 stays
+unchanged and another installation has not been requested.
+
 ### Original character hydration and download-screen progress batch
 
 Source `9b277ae` passed both hosted jobs in
