@@ -2,6 +2,8 @@
 #import <Foundation/Foundation.h>
 // Pure receipt conversion. Both profiles and the receipt must already belong
 // to the same authenticated, journaled operation. This function makes no draw.
-// Native maps are readbacks of the original roster, never IDs invented here.
+// Conversion validates stable IDs but does not prove native delivery. The
+// journal requires readbacks; the delivery adapter may use a proposed after-map
+// only when it verifies the original roster after invoking the native consumer.
 NSDictionary *SAOScoutDrawData(NSDictionary *receipt,NSDictionary *selection,
     NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter);

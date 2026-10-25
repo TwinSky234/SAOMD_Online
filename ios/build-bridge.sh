@@ -48,6 +48,8 @@ artifacts/ios-bridge/scout-tests | tee artifacts/ios-bridge/scout-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -fno-sanitize=function ios/native/ScoutDrawData.mm ios/tests/ScoutDrawTests.mm \
   -framework Foundation -o artifacts/ios-bridge/scout-draw-tests
 artifacts/ios-bridge/scout-draw-tests | tee artifacts/ios-bridge/scout-draw-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/ScoutRosterTests.cpp -o artifacts/ios-bridge/scout-roster-tests
+artifacts/ios-bridge/scout-roster-tests | tee artifacts/ios-bridge/scout-roster-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOStartupLedger.m ios/tests/StartupLedgerTests.m -framework Foundation -o artifacts/ios-bridge/startup-tests
 artifacts/ios-bridge/startup-tests | tee artifacts/ios-bridge/startup-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOCoopContract.m ios/tests/CoopContractTests.m -framework Foundation -o artifacts/ios-bridge/coop-contract-tests
