@@ -15,7 +15,8 @@ struct NativeQuestProgress {std::uint64_t owner;std::vector<NativeQuestGroup> gr
 // bounded depth/count before yielding nodes. No allocation in the game occurs.
 inline std::vector<const void *> nativeQuestTree(const void *tree,std::size_t limit){
  auto base=reinterpret_cast<std::uintptr_t>(tree),sentinel=base+8;
- auto begin=scoutRead<std::uintptr_t>(tree,0),root=scoutRead<std::uintptr_t>(tree,8),count=scoutRead<std::uint64_t>(tree,16);
+ auto begin=scoutRead<std::uintptr_t>(tree,0),root=scoutRead<std::uintptr_t>(tree,8);
+ auto count=scoutRead<std::uint64_t>(tree,16);
  if(count>limit||(!count&&(root||begin!=sentinel)))throw std::invalid_argument("Invalid quest tree");
  std::vector<const void *> nodes;std::unordered_set<std::uintptr_t> seen;
  std::function<void(std::uintptr_t,std::uintptr_t,unsigned)> visit=[&](auto p,auto parent,unsigned depth){
