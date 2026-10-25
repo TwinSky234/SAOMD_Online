@@ -1,0 +1,91 @@
+#import "SAOExistingSaveArchive.h"
+#import <CommonCrypto/CommonDigest.h>
+#import <TargetConditionals.h>
+static const NSUInteger limit=32*1024*1024;
+static BOOL match(id s,NSString *p){return [s isKindOfClass:NSString.class]&&[s rangeOfString:p options:NSRegularExpressionSearch].location!=NSNotFound;}
+static BOOL enrollmentID(id s){return match(s,@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$");}
+static NSString *sha(NSData *data){unsigned char out[CC_SHA256_DIGEST_LENGTH];CC_SHA256(data.bytes,(CC_LONG)data.length,out);NSMutableString *s=[NSMutableString string];for(unsigned i=0;i<sizeof(out);++i)[s appendFormat:@"%02x",out[i]];return s;}
+static NSError *failure(void){return [NSError errorWithDomain:@"org.saomd.existing-save" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Existing save archive unavailable or changed; enrollment remains disabled"}];}
+static NSData *encode(id value){if(!value||![NSPropertyListSerialization propertyList:value isValidForFormat:NSPropertyListBinaryFormat_v1_0])return nil;return [NSPropertyListSerialization dataWithPropertyList:value format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil];}
+static id decode(NSData *data){return data?[NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable format:nil error:nil]:nil;}
+static BOOL identifier(id n,BOOL zero){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]>=(zero?0:1)&&[n doubleValue]<=INT32_MAX&&[n doubleValue]==[n longLongValue];}
+static BOOL validFormation(NSDictionary *f){
+  if(![f isKindOfClass:NSDictionary.class]||f.count!=6||![f[@"schema"]isEqual:@1]||
+     ![f[@"scope"]isEqual:@"build609-native-formation-witness"]||
+     !match(f[@"native_owner"],@"^(0|[1-9][0-9]{0,19})$")||!match(f[@"formation_digest"],@"^[a-f0-9]{64}$")||
+     ![f[@"formations"]isKindOfClass:NSArray.class]||!identifier(f[@"selected_formation"],NO))return NO;
+  NSString *owner=f[@"native_owner"];if(owner.length==20&&[owner compare:@"18446744073709551615"]==NSOrderedDescending)return NO;
+  NSArray *rows=f[@"formations"];if(!rows.count||rows.count>128)return NO;
+  NSMutableSet *ids=[NSMutableSet set];BOOL selected=NO;
+  for(id row in rows){
+    if(![row isKindOfClass:NSDictionary.class]||[row count]!=3||!identifier(row[@"id"],NO)||[ids containsObject:row[@"id"]])return NO;
+    [ids addObject:row[@"id"]];
+    for(NSString *key in @[@"characters",@"assists"]){id slots=row[key];if(![slots isKindOfClass:NSArray.class]||[slots count]!=3)return NO;
+      NSMutableSet *members=[NSMutableSet set];for(id n in slots){if(!identifier(n,YES)||([n longLongValue]&&[members containsObject:n]))return NO;if([n longLongValue])[members addObject:n];}}
+    if([row[@"id"]isEqual:f[@"selected_formation"]]){if(![row[@"characters"][0]longLongValue])return NO;selected=YES;}
+  }
+  if(!selected)return NO;
+  NSMutableDictionary *body=[f mutableCopy];[body removeObjectForKey:@"formation_digest"];
+  NSData *data=[NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];
+  return data&&[sha(data)isEqual:f[@"formation_digest"]];
+}
+@implementation SAOExistingSaveArchive { NSURL *_directory; }
+- (instancetype)initWithDirectory:(NSURL *)directory{if((self=[super init])){if(!directory.isFileURL)return nil;_directory=[directory copy];}return self;}
+- (NSURL *)file:(NSString *)enrollment{return [_directory URLByAppendingPathComponent:[enrollment stringByAppendingString:@".plist"]];}
+- (BOOL)directorySafe:(NSError **)error{
+  NSFileManager *fm=NSFileManager.defaultManager;
+  if(![fm createDirectoryAtURL:_directory withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:error])return NO;
+  // An archive directory must not redirect preservation writes through a link.
+  if(![[_directory URLByResolvingSymlinksInPath].path isEqual:_directory.URLByStandardizingPath.path])return NO;
+  return YES;
+}
+- (NSDictionary *)readEnrollment:(NSString *)enrollment error:(NSError **)error{
+  if(!enrollmentID(enrollment)||!_directory||![_directory.URLByResolvingSymlinksInPath.path isEqual:_directory.URLByStandardizingPath.path]){if(error)*error=failure();return nil;}
+  NSURL *file=[self file:enrollment];NSDictionary *attrs=[NSFileManager.defaultManager attributesOfItemAtPath:file.path error:error];
+  if(![attrs[NSFileType]isEqual:NSFileTypeRegular]||[attrs fileSize]>limit){if(error)*error=failure();return nil;}
+  NSData *bytes=[NSData dataWithContentsOfURL:file options:0 error:error];id envelope=bytes?decode(bytes):nil;
+  if(![envelope isKindOfClass:NSDictionary.class]||[envelope count]!=3||![envelope[@"schema"]isEqual:@1]||
+     ![envelope[@"payload"]isKindOfClass:NSData.class]||![sha(envelope[@"payload"])isEqual:envelope[@"sha256"]]){if(error)*error=failure();return nil;}
+  id body=decode(envelope[@"payload"]);
+  if(![body isKindOfClass:NSDictionary.class]||[body count]!=8||![body[@"schema"]isEqual:@1]||
+     ![body[@"enrollment"]isEqual:enrollment]||![body[@"scope"]isEqual:@"local-native-preferences-and-formations"]||
+     ![body[@"complete_account_export"]isEqual:@NO]||![body[@"domain"]isKindOfClass:NSString.class]||
+     ![body[@"preferences"]isKindOfClass:NSDictionary.class]||![body[@"legacy_xml"]isKindOfClass:NSData.class]||!validFormation(body[@"formation"])){
+    if(error)*error=failure();return nil;
+  }
+  return body;
+}
+- (NSDictionary *)preserveEnrollment:(NSString *)enrollment domain:(NSString *)domain
+                        preferences:(NSDictionary *(^)(void))preferences legacyXML:(NSData *(^)(void))legacyXML
+                          formation:(NSDictionary *(^)(void))formation error:(NSError **)error{
+  @synchronized(self){
+    if(!NSThread.isMainThread||!enrollmentID(enrollment)||!match(domain,@"^[A-Za-z0-9][A-Za-z0-9.-]{0,199}$")||!preferences||!legacyXML||!formation){if(error)*error=failure();return nil;}
+    // Serialize immediately: shallow mutable dictionaries cannot serve as a
+    // stable before/after witness. No global/registration defaults are read.
+    NSDictionary *prefs=decode(encode(preferences()));NSDictionary *party=decode(encode(formation()));NSData *xml=[legacyXML() copy]?:[NSData data];
+    if(![prefs isKindOfClass:NSDictionary.class]||!validFormation(party)||xml.length>limit){if(error)*error=failure();return nil;}
+    NSDictionary *body=@{@"schema":@1,@"scope":@"local-native-preferences-and-formations",@"complete_account_export":@NO,
+      @"enrollment":enrollment,@"domain":domain,@"preferences":prefs,@"legacy_xml":xml,@"formation":party};
+    NSData *payload=encode(body);if(!payload||payload.length>limit/2){if(error)*error=failure();return nil;}
+    if(![self directorySafe:error]){if(error)*error=failure();return nil;}
+    NSURL *file=[self file:enrollment];NSFileManager *fm=NSFileManager.defaultManager;
+    if([fm fileExistsAtPath:file.path]){
+      NSDictionary *old=[self readEnrollment:enrollment error:error];
+      if(![old isEqual:body]){if(error)*error=failure();return nil;}
+    }else{
+      NSData *bytes=encode(@{@"schema":@1,@"sha256":sha(payload),@"payload":payload});
+      NSURL *temporary=[_directory URLByAppendingPathComponent:[@"pending-" stringByAppendingString:NSUUID.UUID.UUIDString]];
+      BOOL written=[bytes writeToURL:temporary options:NSDataWritingWithoutOverwriting error:error];
+      if(written)written=[fm setAttributes:@{NSFilePosixPermissions:@0600} ofItemAtPath:temporary.path error:error];
+#if TARGET_OS_IPHONE
+      if(written)written=[fm setAttributes:@{NSFileProtectionKey:NSFileProtectionCompleteUntilFirstUserAuthentication} ofItemAtPath:temporary.path error:error];
+#endif
+      if(written)written=[fm moveItemAtURL:temporary toURL:file error:error]; // No replacement, including another instance's concurrent archive.
+      if(!written){[fm removeItemAtURL:temporary error:nil];return nil;}
+    }
+    NSDictionary *saved=[self readEnrollment:enrollment error:error];
+    if(![saved isEqual:body]||![prefs isEqual:preferences()]||![party isEqual:formation()]||![xml isEqual:(legacyXML()?:[NSData data])]){if(error)*error=failure();return nil;}
+    return saved;
+  }
+}
+@end
