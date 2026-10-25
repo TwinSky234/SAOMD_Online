@@ -5,10 +5,12 @@ static unsigned checks;static void require(bool b){if(!b)std::abort();++checks;}
 int main(){@autoreleasepool{
  saomd::NativeCharacterSaveRecord row;row.id=41;row.master=35001;row.level=80;row.exp=1234;row.maxExp=5000;row.limitBreak=2;row.abilityRelease=3;
  row.passiveStatus[0]=UINT32_MAX;row.metadata.colors={0};row.metadata.slots={{1,70001,4,6}};row.metadata.evolutionGroups={11,12};row.metadata.dungeon={123,4,1,900};
+ row.activeMasters={312011,322011,341011};row.passiveMasters={2101015,32305,50000302};row.disableAcceleration=true;
  saomd::NativeCharacterSaveState state{UINT64_MAX,{row}};auto witness=SAONativeCharacterSaveWitness(state);NSDictionary *record=witness[@"records"][0];
  require([witness[@"native_owner"]isEqual:@"18446744073709551615"]&&[record[@"exp"]isEqual:@1234]&&[record[@"unlocked_limit_break_node_count"]isEqual:@2]);
  require([record[@"native_passive_skill_status"][0]unsignedLongLongValue]==UINT32_MAX&&[record[@"slot_skill"][0][@"max_level"]isEqual:@6]);
  require([record[@"selectable_color_number"]isEqual:@[@0]]&&[record[@"dungeon_status"][@"limit_sortie_time"]isEqual:@900]);
+ require([record[@"native_active_skill_master_ids"]isEqual:@[@312011,@322011,@341011]]&&[record[@"native_passive_skill_master_ids"][2]isEqual:@50000302]&&[record[@"disable_acceleration_skill"]isEqual:@YES]);
  require([SAONativeCharacterSaveWitness(state)[@"character_digest"]isEqual:witness[@"character_digest"]]);state.records[0].exp++;
  require(![SAONativeCharacterSaveWitness(state)[@"character_digest"]isEqual:witness[@"character_digest"]]);
  auto inventory=SAONativeInventoryWitness(UINT64_MAX,17,{{2003,0},{1001,50}});
