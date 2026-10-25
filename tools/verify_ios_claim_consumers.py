@@ -15,6 +15,7 @@ def fixture_row(m,row,aliases):
  for node in nodes:
   name=m.string_bytes(node+16)
   if name in aliases:new,value=aliases[name];m.string(node+16,new);m.put(node+40,'<i',value)
+ assert len({m.string_bytes(node+16) for node in nodes})==size,'Synthetic alias introduced duplicate map keys'
  groups={}
  for node in nodes:
   h=m.call(0x2cb28,row+24,node+16);m.put(node+8,'<Q',h);groups.setdefault(h%count,[]).append(node)
@@ -34,7 +35,9 @@ def resource_fixture(m,root,gift,title,materials):
   fixture_row(m,row,{b'master_equipment_id':(b'master_title_id',101),b'level':(b'slot_id',0)});install('title',row,0xe000)
  if materials:
   draw=m.map(m.lookup(m.snapshot['map'],'scout_draw'));data=m.map(m.lookup(draw,'data'));vector=m.read(m.lookup(data,'items'),'<Q')[0];start=m.read(vector,'<Q')[0];row=m.map(start)
-  fixture_row(m,row,{b'master_character_id':(b'master_item_id',1001),b'level':(b'amount',50)});install('item',row,0xe100)
+  # Scout rows already contain amount. Renaming level to amount produced two
+  # identical keys and made lookup depend on the host map's iteration order.
+  fixture_row(m,row,{b'master_character_id':(b'master_item_id',1001),b'amount':(b'amount',50)});install('item',row,0xe100)
 
 def check(binary,snapshot,ipa=None,with_title=False,with_materials=False):
  reports=[]

@@ -12,6 +12,43 @@ The owner requested a substantial Android-feature port before another large IPA
 installation. No further IPA has been packaged or requested for this batch.
 Internal native build releases are libraries/test evidence, not phone updates.
 
+### Successful macOS/ARM64 build on the alternate account (26 October)
+
+The owner authenticated `beatercafe` and authorized compilation through that
+account. A private build-only host, `beatercafe/saomd-ios-build`, now compiles
+exported committed iOS sources. Canonical changes remain in this SAOMD branch;
+no original IPA, game executable/assets, player save or credential was uploaded.
+See `IOS_BUILD_HOST.md` for reproducible export and dispatch instructions.
+
+[Run40218529176](https://github.com/beatercafe/saomd-ios-build/actions/runs/40218529176)
+completed successfully for canonical source `7eab87f`. All host tests ran and the
+ARM64 iPhone library linked. The downloaded library matches its SHA256 manifest:
+`8114de1f0205e934070fb75ad321c86f2f92346cce1a53d3b27dc59892d0a3ec`,
+10,665,224 bytes. Test evidence and library are retained in that build host's
+private release. This supersedes earlier pending-Apple-compilation notes below.
+
+The newly added Scout action/restart suite passed49 checks, native claim journal
+suite26, catalogue27 and Scout receipt/mapping suite34. The prior startup,
+progress/save, callback, co-op transport/session and Photon suites also passed.
+Build fixes separated Darwin pointer/count `auto` declarations and gave the
+Objective-C request helpers C linkage for their Objective-C++ callers. A new
+cross-language link test guards the exact latter issue. Windows ZIP export now
+forces LF shell line endings; default `git archive` had applied autocrlf.
+
+The new compiler's native Value snapshot passes8 original-game lookup cases,
+the original quest parser (with the correct world_id fixture, no compatibility
+rename), and all5 original Mission/Gift material/title consumers. The claim test
+fixture previously renamed level to an already-present amount key, creating an
+invalid duplicate-key map whose result depended on host iteration order. It now
+updates the existing amount field and explicitly rejects duplicate fixture keys.
+This correction changes synthetic validation only, not the device library.
+Evidence: `ios-build-40218529176-validation.json` and companion CPU reports.
+
+No replacement IPA was packaged. The compiled bridge still installs observation
+listeners only; live startup/account/Scout/co-op dispatcher activation, Receive
+UI recovery and physical-phone tests remain. No current account or formation was
+changed. Successful compilation is not a claim of finished online restoration.
+
 ### Explicit Scout action and outbound party slot integration (26 October)
 
 The native Scout action service now connects capture, authenticated catalogue and
