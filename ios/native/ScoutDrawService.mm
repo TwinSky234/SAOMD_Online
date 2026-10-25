@@ -4,6 +4,7 @@
 #include "ScoutRoster.hpp"
 #include "ScoutDrawService.hpp"
 #include "CharacterHydrationState.hpp"
+#include "NativeFormationData.hpp"
 #include <memory>
 namespace {
 bool matches(const std::vector<saomd::ScoutRosterRow> &rows,NSArray *mapping,NSDictionary *profile){
@@ -58,6 +59,8 @@ public:
     auto level=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74);
     auto oldRoster=saomd::readScoutRoster(api,master,level);
     if(!matches(oldRoster,nativeBefore,before))return false;
+    NSString *formationBefore=SAONativeFormationWitness(saomd::readNativeFormations(api,oldRoster))[@"formation_digest"];
+    if(!formationBefore)return false;
     std::unordered_map<std::uint32_t,saomd::CharacterHydrationState> preserved;
     for(const auto &row:oldRoster)preserved.emplace(row.id,saomd::readCharacterHydrationState(row.object,master));
     auto native=saomd::nativeJSONMap(body);
@@ -77,6 +80,7 @@ public:
     if(!reply.deliver(root,reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c)))return false;
     auto newRoster=saomd::readScoutRoster(api,master,level);
     if(!saomd::scoutRosterPreserved(oldRoster,newRoster)||!matches(newRoster,nativeAfter,after))return false;
+    if(![SAONativeFormationWitness(saomd::readNativeFormations(api,newRoster))[@"formation_digest"] isEqual:formationBefore])return false;
     for(const auto &row:newRoster){auto found=preserved.find(row.id);
       if(found!=preserved.end()&&!(saomd::readCharacterHydrationState(row.object,master)==found->second))return false;}
     return true;
@@ -102,6 +106,8 @@ extern "C" NSDictionary *sao_read_captured_scout_witness(void *handle,NSString *
     auto &draw=*static_cast<CapturedDraw *>(handle);auto api=draw.api;
     if(reinterpret_cast<void *(*)()>(draw.image+0x3fbe0c)()!=api)return nil;
     auto rows=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(draw.image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(draw.image+0xcc74));
+    NSDictionary *actualFormation=SAONativeFormationWitness(saomd::readNativeFormations(api,rows));
+    if(![actualFormation[@"formation_digest"] isEqual:formation])return nil;
     auto items=saomd::readScoutItems(api,reinterpret_cast<saomd::ScoutLevelGetter>(draw.image+0xcc74));
     auto wallet=saomd::scoutRead<std::int32_t>(api,0x620);if(wallet<0)return nil;
     NSMutableArray *roster=[NSMutableArray array],*balances=[NSMutableArray array];
