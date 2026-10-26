@@ -38,5 +38,13 @@ public:
   if(!active()||pending_||room!=active_.room||!belongsTo(client,nativeGeneration))return {};
   auto old=std::move(active_);active_={};nativeClient_=nativeGeneration_=0;++generation_;return old;
  }
+ // Original SDK destruction is a second terminal observation. There may be no
+ // frame left to witness native phase9. The caller must verify original dtor
+ // return for the exact previously joined pointer/generation before calling.
+ // No SDK/native Party state is read or written through the destroyed pointer.
+ CoopDirectoryEnd originalClientDestroyed(std::uintptr_t client,std::uint64_t nativeGeneration){
+  if(!active()||pending_||!belongsTo(client,nativeGeneration))return {};
+  auto old=std::move(active_);active_={};nativeClient_=nativeGeneration_=0;++generation_;return old;
+ }
 };
 }

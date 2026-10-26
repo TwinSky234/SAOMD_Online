@@ -19,3 +19,14 @@ bool SAOPhotonOwnedRoster(NSDictionary *profile,NSArray *mapping,NSDictionary *o
     return true;
   }catch(...){return false;}
 }
+bool SAORefreshPhotonOwnedRoster(NSDictionary *profile,NSArray *mapping,NSDictionary *owner,
+    std::uint64_t nativeOwner,std::uint32_t wireOwner,const std::vector<saomd::ScoutRosterRow> &roster,
+    std::unordered_map<std::uint32_t,std::uint32_t> &current) noexcept {
+  try{
+    if(current.empty()||!SAOPhotonOwnedRoster(profile,mapping,owner,nativeOwner,wireOwner,roster))return false;
+    std::unordered_map<std::uint32_t,std::uint32_t> next;
+    for(const auto &row:roster)next.emplace(row.master,row.id);
+    for(const auto &old:current){auto at=next.find(old.first);if(at==next.end()||at->second!=old.second)return false;}
+    current.swap(next);return true;
+  }catch(...){return false;}
+}

@@ -32,6 +32,15 @@ int main(){
  require(cleanup.session==first&&session.pending());require(session.finish(two,true));
  require(session.observeNativeLobby(two,88,2));require(session.originalRoomEnded("43463",77,1).session.empty());
  require(session.originalRoomEnded("43463",88,1).session.empty());require(session.originalRoomEnded("43463",88,2).session==second&&!session.active());
+ auto third=session.begin("43463",first,true);
+ require(session.originalClientDestroyed(88,2).session.empty());
+ require(session.finish(third,true));require(session.originalClientDestroyed(88,3).session.empty());
+ require(session.observeNativeLobby(third,88,3));require(session.originalClientDestroyed(88,2).session.empty());
+ auto destroyed=session.originalClientDestroyed(88,3);require(destroyed.host&&destroyed.session==first&&!session.active());
+ auto fourth=session.begin("43463",second,false);require(session.finish(fourth,true)&&session.observeNativeLobby(fourth,88,4));
+ require(session.originalClientDestroyed(88,3).session.empty()&&session.active());
+ require(session.originalClientDestroyed(88,4).session==second&&!session.active());
+ require(session.originalClientDestroyed(88,4).session.empty());
  reject([&]{session.begin("abcde",first,true);});reject([&]{session.begin("43463","bad",true);});
  printf("PASS: %u original create/join field, difficulty, generation and repeat-room cleanup assertions.\n",checks);
 }

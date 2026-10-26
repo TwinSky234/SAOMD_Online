@@ -31,5 +31,22 @@ int main(){@autoreleasepool{
   require(!valid(profile,@[],roster));require(!valid(profile,@[mapping[1],mapping[0]],roster));
   auto after=[NSJSONSerialization dataWithJSONObject:profile options:NSJSONWritingSortedKeys error:nil];require([before isEqual:after]);
   require(roster[0].id==8&&roster[1].master==35001&&roster[0].owner==123456789);
+  std::unordered_map<std::uint32_t,std::uint32_t> ids{{11001,8},{35001,7}};
+  const auto originalIDs=ids;
+  require(SAORefreshPhotonOwnedRoster(profile,mapping,owner,123456789,123456789,roster,ids)&&ids==originalIDs);
+  NSMutableDictionary *expanded=[profile mutableCopy];NSMutableArray *inventory=[profile[@"inventory"]mutableCopy];
+  [inventory addObject:@{@"character_id":@45001,@"backend_owned_id":@113,@"copies":@1,@"level":@1,@"rarity":@4}];expanded[@"inventory"]=inventory;
+  NSArray *expandedMap=[mapping arrayByAddingObject:@{@"character_id":@45001,@"backend_owned_id":@113,@"native_user_id":@9}];
+  auto grown=roster;grown.push_back({nullptr,9,45001,1,123456789});
+  require(!SAORefreshPhotonOwnedRoster(expanded,expandedMap,owner,123456789,123456789,roster,ids)&&ids==originalIDs);
+  require(SAORefreshPhotonOwnedRoster(expanded,expandedMap,owner,123456789,123456789,grown,ids)&&ids.at(45001)==9&&ids.at(35001)==7);
+  const auto expandedIDs=ids;
+  require(!SAORefreshPhotonOwnedRoster(profile,mapping,owner,123456789,123456789,roster,ids)&&ids==expandedIDs);
+  auto foreign=grown;foreign.back().owner=999999999;
+  require(!SAORefreshPhotonOwnedRoster(expanded,expandedMap,owner,123456789,123456789,foreign,ids)&&ids==expandedIDs);
+  auto changed=grown;changed[0].id=10;
+  NSArray *changedMap=@[@{@"character_id":@11001,@"backend_owned_id":@112,@"native_user_id":@10},mapping[1],expandedMap[2]];
+  require(!SAORefreshPhotonOwnedRoster(expanded,changedMap,owner,123456789,123456789,changed,ids)&&ids==expandedIDs);
+  require([before isEqual:[NSJSONSerialization dataWithJSONObject:profile options:NSJSONWritingSortedKeys error:nil]]);
   printf("PASS: %u Photon activation ownership, native/wire ID, offline-extra, level and mapping preservation assertions.\n",checks);
 }return 0;}

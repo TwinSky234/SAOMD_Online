@@ -16,6 +16,9 @@ extern "C" {
 void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SAOBackendClient *client,
     SAOStartupLedger *ledger,NSDictionary *identity,NSDictionary *ownedProfile,NSArray *characterMapping,BOOL(^ready)(void));
 BOOL sao_uninstall_photon_runtime(void *runtime);
+// Same-owner authenticated refresh after completed native Scout/profile
+// hydration, outside a co-op room. Never writes native characters/formations.
+BOOL sao_refresh_photon_runtime_profile(void *runtime,NSDictionary *ownedProfile,NSArray *characterMapping);
 NSDictionary *sao_photon_runtime_status(void *runtime);
 #ifdef __cplusplus
 }

@@ -81,7 +81,11 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
       // The private identity is revalidated against the actual adopted API.
       // Never keep the old alias1 in Photon readiness after owned hydration.
       NSDictionary *previous=r->ownedBinding;r->ownedBinding=[reply copy];
-      if(!r->photon)r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],
+      if(r->photon){
+        if(!sao_refresh_photon_runtime_profile(r->photon,reply[@"owned_profile"],reply[@"native_mapping"])){
+          r->ownedBinding=previous;++r->failures;return NO;
+        }
+      }else r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],
         ^BOOL{return r->context(driver,wire)&&r->ownedBinding!=nil&&
           SAOMultiplayerWireUserID(r->ownedBinding[@"identity"],[r->client existingPublicOwner:nil])==wire;});
       if(!r->photon){r->ownedBinding=previous;++r->failures;return NO;}

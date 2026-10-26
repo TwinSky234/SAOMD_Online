@@ -61,7 +61,7 @@ struct Runtime {
   bool heartbeatPending=false;CFAbsoluteTime heartbeatAt=0;unsigned heartbeats=0;
   std::array<GumInvocationListener *,7> listeners{};std::array<Tag,7> tags{};
   std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0;
-  bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0;
+  bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
   saomd::CoopPeerFetch originalPeerProfiles=nullptr;
@@ -135,11 +135,11 @@ struct Runtime {
   }
   std::uint64_t token(void *c){auto at=clients.find(c);return at==clients.end()?0:at->second;}
   void retire(void *c,std::uint64_t n){if(token(c)==n){clients.erase(c);departureAcknowledged.erase(c);endedClients.erase(c);connectionsSeen.erase(c);}denied.erase(c);}
-  void originalRoomEnded(const void *network,void *sdk,std::uint64_t generation){
-    if(!controller.active()||controller.pending()||!controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),generation)||
-       saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||!saomd::originalCoopReturnClean(network,api,local)||!ready())return;
-    auto ended=controller.originalRoomEnded(*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(network)+0x2a0),reinterpret_cast<std::uintptr_t>(sdk),generation);
+  void closeDirectorySession(const saomd::CoopDirectoryEnd &ended){
     if(ended.session.empty())return;
+    // Retire local state even on owner drift, but never send an old room's
+    // cleanup using a replacement account's credential.
+    if(![[client existingPublicOwner:nil]isEqual:owner]){++cleanupFailures;return;}
     NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":ended.host?@"close":@"leave",
       @"session_id":@(ended.session.c_str()),@"room_number":@(ended.room.c_str())};
     // Retired synchronously, before HTTP. The next native create/join can run;
@@ -148,6 +148,11 @@ struct Runtime {
     [client requestCoopDirectory:request completion:^(NSDictionary *reply,NSError *error){
       if(!error&&SAOValidCoopReply(reply,request))++closedRooms;else ++cleanupFailures;--pendingHTTP;
     }];
+  }
+  void originalRoomEnded(const void *network,void *sdk,std::uint64_t generation){
+    if(!controller.active()||controller.pending()||!controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),generation)||
+       saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||!saomd::originalCoopReturnClean(network,api,local)||!ready())return;
+    closeDirectorySession(controller.originalRoomEnded(*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(network)+0x2a0),reinterpret_cast<std::uintptr_t>(sdk),generation));
   }
   void directoryHeartbeat(const void *network){
     auto now=CFAbsoluteTimeGetCurrent();
@@ -487,9 +492,10 @@ void left(GumInvocationContext *ctx,gpointer data){
   }else if(tag->kind==Listen::BaseConstructor&&invocation->generation){
     if(!r->parents.empty()&&r->parents.back().network==invocation->object)r->parents.pop_back();
   }else if(tag->kind==Listen::Destructor){
-    if(invocation->generation&&sao_observe_photon_client_destructed(r->routes,invocation->object,invocation->generation))
+    if(invocation->generation&&sao_observe_photon_client_destructed(r->routes,invocation->object,invocation->generation)){
+      r->closeDirectorySession(r->controller.originalClientDestroyed(reinterpret_cast<std::uintptr_t>(invocation->object),invocation->generation));
       r->retire(invocation->object,invocation->generation);
-    else r->denied.erase(invocation->object);
+    }else r->denied.erase(invocation->object);
   }
   --r->depth;
 }
@@ -543,6 +549,20 @@ extern "C" BOOL sao_uninstall_photon_runtime(void *runtime){
   if(!r||r!=installed||!NSThread.isMainThread||r->depth.load()||r->pendingHTTP||r->controller.active()||!r->parents.empty()||!r->clients.empty()||!r->denied.empty()||!sao_photon_message_scopes_empty(r->messages))return NO;
   r->rollback();if(!gum_interceptor_flush(r->gum))return NO;installed=nullptr;delete r;return YES;
 }
+extern "C" BOOL sao_refresh_photon_runtime_profile(void *runtime,NSDictionary *profile,NSArray *mapping){
+  auto r=static_cast<Runtime *>(runtime);
+  if(!r||r!=installed||!NSThread.isMainThread||!r->active||r->depth.load()||r->controller.active()||r->pendingHTTP)return NO;
+  try{
+    NSDictionary *state=[r->ledger snapshotForOwner:r->owner[@"player_id"]];
+    if(!r->proof()||![[r->client existingPublicOwner:nil]isEqual:r->owner]||![state[@"enrollment"]isEqual:r->enrollment]||
+       ![@[@"ACCOUNT_BOUND",@"COMPLETE"]containsObject:state[@"phase"]]||
+       reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()!=r->api||saomd::scoutRead<std::uint64_t>(r->api,0x80)!=r->local||
+       !sao_read_original_formation_witness(r->image))return NO;
+    auto rows=saomd::readScoutRoster(r->api,reinterpret_cast<saomd::ScoutMasterGetter>(r->image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(r->image+0xcc74));
+    if(!SAORefreshPhotonOwnedRoster(profile,mapping,r->owner,r->local,SAOMultiplayerWireUserID(r->identity,r->owner),rows,r->ownedIDs))return NO;
+    ++r->ownedRosterRefreshes;return YES;
+  }catch(...){return NO;}
+}
 extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
@@ -550,6 +570,7 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
     @"create_join_hooks_installed":@(r->active),@"created_rooms":@(r->createdRooms),@"joined_rooms":@(r->joinedRooms),
     @"closed_directory_rooms":@(r->closedRooms),@"directory_cleanup_failures":@(r->cleanupFailures),@"pending_directory_requests":@(r->pendingHTTP),
     @"directory_heartbeats":@(r->heartbeats),
+    @"owned_roster_refreshes":@(r->ownedRosterRefreshes),
     @"native_connect_successes":@(r->connected),@"rejected_calls":@(r->rejected),
     @"peer_team_publications":@(r->peerTeamsPublished),@"peer_profile_consumer_installed":@(r->active),@"peer_profiles_loaded":@(r->peerProfilesLoaded),
     @"original_ready_hook_installed":@(r->active),
