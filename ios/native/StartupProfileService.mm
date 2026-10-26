@@ -3,6 +3,8 @@
 #include "NativeUserInfoData.hpp"
 #include "NativeFormationData.hpp"
 #include "NativeJSON.hpp"
+#import "StartupOwnedBinding.h"
+#import "../backend/SAOCoopContract.h"
 #include <memory>
 #include <atomic>
 namespace {
@@ -45,7 +47,8 @@ public:
     return !formation_||[sao_read_original_formation_witness(image_)isEqual:formation_];
   }
   void fail(){try{callback_.fail(current());}catch(...){}}
-  bool load(NSDictionary *profile,SAOReply completion){
+  bool load(NSDictionary *profile,NSDictionary *identity,SAOReply completion){
+    if(identity&&(!SAOValidMultiplayerIdentity(identity,owner_)||[identity[@"native_user_id"]unsignedLongLongValue]!=uid_))return false;
     if(![profile isKindOfClass:NSDictionary.class]||![profile[@"player"]isKindOfClass:NSDictionary.class])return false;
     NSDictionary *player=profile[@"player"];
     NSString *name=player[@"display_name"];
@@ -59,7 +62,7 @@ public:
       [name rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location!=NSNotFound)return false;
     auto overlay=std::make_shared<saomd::NativeValue>(saomd::nativeJSONMap(@{@"name":name,@"rank":player[@"rank"],@"rank_point":player[@"rank_exp"]}));
     auto self=shared_from_this();auto completed=std::make_shared<std::atomic<bool>>(false);
-    saomd::StartupUserAllReply reply=[self,overlay,completed,profile,player,name,completion](const saomd::StartupUserAllView &data,bool ok,const std::string &message){
+    saomd::StartupUserAllReply reply=[self,overlay,completed,profile,player,name,identity,completion](const saomd::StartupUserAllView &data,bool ok,const std::string &message){
       if(completed->exchange(true))return;
       if(!NSThread.isMainThread){
         // Never carry the borrowed native payload onto another thread. Only
@@ -90,6 +93,20 @@ public:
       });}catch(...){accepted=false;}
       NSDictionary *result=accepted?@{@"scope":@"native-startup-user-info-overlay",@"player_id":player[@"id"],
         @"user_info_loaded":@YES,@"native_ownership_bound":@NO,@"numeric_uid_bound":@NO}:nil;
+      // Incoming UserInfo may have been freed by the original consumer. Read
+      // only the actual GameApi now, and never promote an offline alias/roster.
+      if(accepted&&identity&&self->current_()&&[[self->client_ existingPublicOwner:nil]isEqual:self->owner_])try{
+        auto rows=saomd::readScoutRoster(self->api_,reinterpret_cast<saomd::ScoutMasterGetter>(self->image_+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(self->image_+0xcc74));
+        NSMutableArray *observed=[NSMutableArray array];
+        for(const auto &row:rows)[observed addObject:@{@"id":@(row.id),@"master":@(row.master),@"level":@(row.level),@"owner":[NSString stringWithFormat:@"%llu",(unsigned long long)row.owner]}];
+        NSDictionary *formation=sao_read_original_formation_witness(self->image_);
+        if(formation&&(!self->formation_||[formation isEqual:self->formation_])){
+          NSURL *support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject.URLByResolvingSymlinksInPath;
+          auto journal=[[SAOStartupOwnedBinding alloc]initWithURL:[support URLByAppendingPathComponent:@"SAOMDOnline/startup-owned-binding-v1.json"]];
+          NSDictionary *binding=[journal confirmProfile:profile identity:identity owner:self->owner_ enrollment:self->enrollment_ nativeRoster:observed formation:formation error:nil];
+          if(binding)result=binding;
+        }
+      }catch(...){/* Keep the original successful profile; do not assert ownership. */}
       completion(result,accepted?nil:[NSError errorWithDomain:@"org.saomd.startup.profile" code:1 userInfo:nil]);
     };
     // Only the original delegate creates the complete payload. The wrapper
@@ -110,8 +127,15 @@ extern "C" bool sao_request_original_startup_profile(SAOBackendClient *client,SA
       if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
     });
     [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){
-      bool started=false;if(!error)try{started=action->load(profile,completion);}catch(...){started=false;}
-      if(!started){action->fail();completion(nil,error?:[NSError errorWithDomain:@"org.saomd.startup.profile" code:1 userInfo:nil]);}
+      if(error){action->fail();completion(nil,error);return;}
+      if(uid<100000000||uid>INT32_MAX){
+        bool started=false;try{started=action->load(profile,nil,completion);}catch(...){started=false;}
+        if(!started){action->fail();completion(nil,[NSError errorWithDomain:@"org.saomd.startup.profile" code:1 userInfo:nil]);}return;
+      }
+      [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *failure){
+        bool started=false;if(!failure)try{started=action->load(profile,identity,completion);}catch(...){started=false;}
+        if(!started){action->fail();completion(nil,failure?:[NSError errorWithDomain:@"org.saomd.startup.profile" code:1 userInfo:nil]);}
+      }];
     }];return true;
   }catch(...){return false;}
 }

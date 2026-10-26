@@ -4,6 +4,7 @@
 #include "NameService.hpp"
 #include "NativeValue.hpp"
 #include "ScoutRoster.hpp"
+#include "PhotonRuntime.h"
 #import "../backend/SAOFreshEnrollment.h"
 #include "frida-gum.h"
 #include <atomic>
@@ -20,6 +21,7 @@ struct StartupRuntime {
   EditName originalName=nullptr;
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
   std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false;
+  void *photon=nullptr;NSDictionary *__strong ownedBinding;
   bool context(void *driver,std::uint64_t uid){
     if(!active||!NSThread.isMainThread||!driver||!uid)return false;
     NSDictionary *state=[ledger freshRegistrationState];if(![state[@"enrollment"]isEqual:enrollment])return false;
@@ -59,7 +61,15 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
   auto generation=++r->generation;++r->pending;
   bool started=sao_request_original_startup_profile(r->client,r->ledger,&callback,r->image,driver,&prefix,&key,uid,r->originalProfile,
     ^BOOL{return r->context(driver,uid)&&r->generation==generation;},^(NSDictionary *reply,NSError *error){
-      if(error)++r->failures;else ++r->profileReplies;--r->pending;
+      if(error)++r->failures;else{
+        ++r->profileReplies;
+        if([reply[@"scope"]isEqual:@"native-owned-startup-activation"]&&[reply[@"native_ownership_bound"]boolValue]&&[reply[@"numeric_uid_bound"]boolValue]){
+          r->ownedBinding=[reply copy];
+          if(!r->photon)r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],
+            ^BOOL{return r->context(driver,uid)&&r->ownedBinding!=nil;});
+          if(!r->photon)++r->failures;
+        }
+      }--r->pending;
     });
   if(!started){--r->pending;++r->failures;saomd::StartupUserAllView empty;callback(empty,false,std::string());}
 }
@@ -108,10 +118,12 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
 }
 extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread||r->pending||r->depth.load())return NO;
+  if(r->photon){if(!sao_uninstall_photon_runtime(r->photon))return NO;r->photon=nullptr;}
   r->revoke();if(!gum_interceptor_flush(r->gum))return NO;installed=nullptr;g_object_unref(r->gum);delete r;return YES;
 }
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
-    @"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@NO,@"numeric_uid_bound":@NO};
+    @"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
+    @"photon_runtime_active":@(r->photon!=nullptr)};
 }
