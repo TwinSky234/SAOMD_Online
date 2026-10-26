@@ -2,6 +2,36 @@
 
 ## Current batch-port status
 
+
+### iloader signed-identifier repair and Private Test 2 (26 October)
+
+The phone export from Private Test1 contained all27 grafts, but startup was
+blocked with wrong-namespace. Upstream nab138/isideload source at065e852b,
+isideload/src/sideload/sideloader.rs:111, appends .<teamID> to the original
+bundle ID before signing. The exact-only private policy rejected this result.
+
+Sourcee824bd1 accepts only the two explicit private pilot IDs, optionally
+followed by one ten-character uppercase alphanumeric team suffix. Other apps,
+diagnostic bundles, malformed suffixes, extra components and missing grafts
+remain refused. Diagnostics now include the actual installed bundle identifier
+and label a blocked private candidate separately from the old diagnostic probe.
+
+Private Test2 uses org.saomd.revival.private.signfix1 (display name SAOMD Online
+Test2) so offline saves created by the blocked first pilot are not converted,
+deleted or mistaken for fresh enrollment. Its Keychain service uses the matching
+canonical pilot namespace. Existing native-save/formation and owner admission
+checks are unchanged. Existing apps and accounts were not accessed by this build.
+
+macOS run40307567339, job121520360776, passed all66 suites and the device ARM64
+link, including67 private bootstrap assertions. Downloaded bridge SHA256 was
+locally verified. The actual compiled Gum reader passed all27 hooks and54
+entry/return contexts under emulation. See ios-build-40307567339-validation.json.
+The unsigned local IPA passed full ZIP integrity and preserved45983 original
+resource/file records. See ios-private-test-2-packaging.json. No game binaries
+or player data were uploaded; the build mirror received source and synthetic
+tests only. Physical startup/co-op validation is still pending; full cold resume
+and other previously documented feature gaps remain unfinished.
+
 ### Automatic private startup and co-op hook activation (26 October)
 
 Source34984da passed all66 host suites and the ARM64 bridge link in macOS
