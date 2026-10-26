@@ -22,6 +22,12 @@ int main(){
  put(two,0x14,std::uint32_t(8));reject([&]{read();});put(two,0x14,std::uint32_t(7));
  put(two,0x1c,std::uint32_t(10));reject([&]{read();});put(two,0x1c,std::uint32_t(9));
  put(two,8,std::uint64_t(78));reject([&]{read();});put(two,8,std::uint64_t(77));
+ put(two,8,std::uint64_t(0));put(one,8,std::uint64_t(0));
+ auto online=read();require(online.selected==2&&online.owner==77&&online.formations[1].characters[0]==8);
+ require(saomd::scoutRead<std::uint64_t>(one,8)==0&&saomd::scoutRead<std::uint64_t>(two,8)==0);
+ put(two,0x14,std::uint32_t(10));reject([&]{read();});put(two,0x14,std::uint32_t(7));
+ put(two,8,std::uint64_t(78));reject([&]{read();});put(two,8,std::uint64_t(0));
+ roster[0].owner=78;reject([&]{read();});roster[0].owner=77;
  put(one,0,std::uint32_t(2));reject([&]{read();});put(one,0,std::uint32_t(1));
  put(user,0,std::uint64_t(78));reject([&]{read();});put(user,0,std::uint64_t(77));
  roster[0].owner=78;reject([&]{read();});roster[0].owner=77;

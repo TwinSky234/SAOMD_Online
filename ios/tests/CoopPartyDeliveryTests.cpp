@@ -13,7 +13,7 @@ int main(){
   bool success=true,throwing=false;std::unique_ptr<CoopPartyDelivery> first,rejected,stale,failed,broken;
   {
     std::function<void(void *,bool,std::int32_t)> callback=[&](void *value,bool ok,int code){
-      ++calls;require(ok==success&&code==(success?200:-1)&&value==(success?&party:nullptr));
+      ++calls;require(ok==success&&code==(success?0:-1)&&value==(success?&party:nullptr));
       if(throwing)throw std::runtime_error("Synthetic scene throw after ownership transfer");
     };
     void *target=nullptr;std::memcpy(&target,reinterpret_cast<unsigned char *>(&callback)+24,8);auto table=*static_cast<void **>(target);
@@ -28,12 +28,12 @@ int main(){
   require(first->deliver(response(),parser,accept,destroy)&&parses==1&&calls==1&&destroyed==0);
   require(!first->fail(true)&&calls==1);
   bad=false;try{first->deliver(response(),parser,accept,destroy);}catch(...){bad=true;}require(bad&&parses==1);
-  require(!rejected->deliver(response(),parser,[](const void *){return false;},destroy)&&calls==1&&destroyed==1);
-  require(!rejected->fail(true)&&calls==1);
-  require(!stale->fail(false)&&!stale->fail(true)&&calls==1);
-  success=false;require(failed->fail(true)&&calls==2);require(!failed->fail(true)&&calls==2);
+  success=false;require(!rejected->deliver(response(),parser,[](const void *){return false;},destroy)&&calls==2&&destroyed==1);
+  require(!rejected->fail(true)&&calls==2);
+  require(!stale->fail(false)&&!stale->fail(true)&&calls==2);
+  success=false;require(failed->fail(true)&&calls==3);require(!failed->fail(true)&&calls==3);
   success=true;throwing=true;bad=false;
   try{broken->deliver(response(),parser,accept,destroy);}catch(...){bad=true;}
-  require(bad&&calls==3&&destroyed==1&&!broken->fail(true));
+  require(bad&&calls==4&&destroyed==1&&!broken->fail(true)&&broken->transferred());
   printf("PASS: %u original Party callback ownership, stale action, error delivery and rejection cleanup assertions.\n",checks);
 }

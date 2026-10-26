@@ -42,9 +42,9 @@ def check(binary,snapshot,slot=2):
             events.append(dict(success=bool(u.reg_read(UC_ARM64_REG_X3)),code=u.reg_read(UC_ARM64_REG_X6)&0xffffffff))
             m.modeled.add('observe_UI_event_dispatch');m.finish_host()
     m.u.hook_add(UC_HOOK_CODE,hook)
-    closure=m.heap+0xa000;response=m.heap+0xa100;m.put(response,'<i',200)
+    closure=m.heap+0xa000;response=m.heap+0xa100;m.put(response,'<i',0)
     m.call(0x5b7c7c,closure,0,root,response)
-    expected=dict(room='43463',slot=slot,quest=1002001,difficulty=3,ok=True,code=200)
+    expected=dict(room='43463',slot=slot,quest=1002001,difficulty=3,ok=True,code=0)
     assert captured==[expected],captured
     consumers=[]
     for vtable,invoke in [(0x11b9d58,0x42e20c),(0x11b9e68,0x42e644)]:
@@ -52,7 +52,7 @@ def check(binary,snapshot,slot=2):
         m.u.mem_write(m.api,bytes(0x1000));before=bytes(m.u.mem_read(m.api,0x1000))
         functor=m.heap+0xb000;args=m.heap+0xb100;room=m.heap+0xb200
         m.put(functor+8,'<Q',m.api);m.string(room,b'43463')
-        m.put(args,'<QiIBBi',room,slot,1002001,3,1,200)
+        m.put(args,'<QiIBBi',room,slot,1002001,3,1,0)
         # Signature pointer-by-value passes std::string**. Scalar arguments are
         # forwarded by reference; DifficultyLevel and bool each occupy one byte.
         regs=[UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3,UC_ARM64_REG_X4,UC_ARM64_REG_X5,UC_ARM64_REG_X6]
@@ -66,8 +66,18 @@ def check(binary,snapshot,slot=2):
         after=bytes(m.u.mem_read(m.api,0x1000))
         assert all(a==b for i,(a,b) in enumerate(zip(before,after)) if not 0x5d0<=i<0x5f1)
         consumers.append(dict(vtable=hex(vtable),invoke=hex(invoke),room='43463',slot=slot,quest=1002001,difficulty=3,other_GameApi_bytes_unchanged=True))
-    assert events==[dict(success=True,code=200)]*2,events
-    return dict(native_sha256=NATIVE_SHA,original_parser='0x5b7c7c',parser_result=captured[0],consumers=consumers,
+    failure_consumers=[]
+    for vtable,invoke in [(0x11b9d58,0x42e20c),(0x11b9e68,0x42e644)]:
+        before=bytes(m.u.mem_read(m.api,0x1000))
+        m.string(room,b'');m.put(args,'<QiIBBi',room,0,0,0,0,-1)
+        for r,v in zip(regs,[functor,args,args+8,args+12,args+16,args+17,args+18]):m.u.reg_write(r,v)
+        m.u.reg_write(UC_ARM64_REG_SP,m.stack+0x1f000);m.u.reg_write(UC_ARM64_REG_X30,m.stop)
+        m.u.emu_start(m.base+invoke,m.stop,count=100000)
+        assert m.u.reg_read(UC_ARM64_REG_PC)==m.stop
+        assert before==bytes(m.u.mem_read(m.api,0x1000))
+        failure_consumers.append(dict(invoke=hex(invoke),GameApi_unchanged=True))
+    assert events==[dict(success=True,code=0)]*2+[dict(success=False,code=4294967295)]*2,events
+    return dict(native_sha256=NATIVE_SHA,original_parser='0x5b7c7c',parser_result=captured[0],consumers=consumers,failure_consumers=failure_consumers,
         modeled=sorted(m.modeled),pending_slot=(slot==0),native_admission_observed=False,
         physical_device_test=False,network_attempted=False,account_or_formation_accessed=False)
 if __name__=='__main__':

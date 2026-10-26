@@ -1,4 +1,5 @@
 #import "../backend/SAOCoopContract.h"
+#import "../backend/SAOCoopAbandon.h"
 #include <stdio.h>
 #include <stdlib.h>
 static unsigned checks;static void require(BOOL n){if(!n)abort();++checks;}
@@ -24,5 +25,21 @@ int main(){@autoreleasepool{
   require(SAOValidMultiplayerIdentity(identity,owner));
   NSMutableDictionary *bad=[identity mutableCopy];bad[@"native_user_id"]=@"0";require(!SAOValidMultiplayerIdentity(bad,owner));
   bad=[identity mutableCopy];bad[@"player_id"]=@"22222222-2222-4222-8222-222222222222";require(!SAOValidMultiplayerIdentity(bad,owner));
+  publish[@"room_number"]=@"43463";
+  NSDictionary *close=SAOCoopAbandonRequest(publish,published,identity,owner,owner);
+  require(SAOValidCoopRequest(close)&&[close[@"action"]isEqual:@"close"]&&[close[@"session_id"]isEqual:session]&&[close[@"room_number"]isEqual:@"43463"]);
+  require(!SAOCoopAbandonRequest(publish,published,identity,owner,@{@"player_id":@"other"}));
+  require(!SAOCoopAbandonRequest(publish,published,bad,owner,owner));
+  NSMutableDictionary *foreign=[party mutableCopy];foreign[@"host_user_id"]=@"100000002";
+  NSMutableDictionary *foreignReply=[published mutableCopy];foreignReply[@"party"]=foreign;
+  require(!SAOCoopAbandonRequest(publish,foreignReply,identity,owner,owner));
+  NSDictionary *join=@{@"protocol":@1,@"client_build":@555,@"action":@"join",@"session_id":session,@"room_number":@"43463"};
+  NSMutableDictionary *reserved=[published mutableCopy];reserved[@"reservation"]=@YES;
+  NSDictionary *leave=SAOCoopAbandonRequest(join,reserved,identity,owner,owner);
+  require(SAOValidCoopRequest(leave)&&[leave[@"action"]isEqual:@"leave"]&&[leave[@"session_id"]isEqual:session]);
+  require(!SAOCoopAbandonRequest(join,published,identity,owner,owner));
+  require(!SAOCoopAbandonRequest(search,reply,identity,owner,owner));
+  NSMutableDictionary *different=[join mutableCopy];different[@"room_number"]=@"43464";
+  require(!SAOCoopAbandonRequest(different,reserved,identity,owner,owner));
   printf("PASS: %u registered co-op identity, exact-route and room-isolation assertions.\n",checks);
 }return 0;}

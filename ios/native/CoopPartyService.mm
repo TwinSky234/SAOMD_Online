@@ -4,6 +4,7 @@
 #include "NativeFormationData.hpp"
 #include "ScoutRoster.hpp"
 #import "../backend/SAOCoopContract.h"
+#import "../backend/SAOCoopAbandon.h"
 #include <memory>
 namespace {
 class HostAction final {
@@ -31,6 +32,11 @@ public:
       !saomd::scoutRead<const void *>(api_,0xb8)&&[sao_read_original_formation_witness(image_)isEqual:formation_];
   }
   void fail(){try{callback_.fail(current());}catch(...){/* No callback replay. */}}
+  void abandon(NSDictionary *reply,NSDictionary *request,NSDictionary *identity){
+    if(callback_.transferred())return; // A throwing scene may already own Party.
+    NSDictionary *cleanup=SAOCoopAbandonRequest(request,reply,identity,owner_,[client_ existingPublicOwner:nil]);
+    if(cleanup)[client_ requestCoopDirectory:cleanup completion:^(NSDictionary *,NSError *){}];
+  }
   bool deliver(NSDictionary *reply,NSDictionary *request,NSDictionary *identity){
     if(!current()||!SAOValidMultiplayerIdentity(identity,owner_)||!SAOValidCoopReply(reply,request))return false;
     NSDictionary *party=reply[@"party"];
@@ -79,7 +85,7 @@ extern "C" bool sao_request_original_host_party(SAOBackendClient *client,const v
       if(error||!action->current()){action->fail();completion(nil,error?:[NSError errorWithDomain:@"org.saomd.coop.host" code:1 userInfo:nil]);return;}
       [client requestCoopDirectory:request completion:^(NSDictionary *reply,NSError *failure){
         BOOL applied=NO;if(!failure)try{applied=action->deliver(reply,request,identity);}catch(...){applied=NO;}
-        if(!applied)action->fail();
+        if(!applied){action->fail();action->abandon(reply,request,identity);}
         completion(applied?reply:nil,failure?:(!applied?[NSError errorWithDomain:@"org.saomd.coop.host" code:2 userInfo:nil]:nil));
       }];
     }];return true;

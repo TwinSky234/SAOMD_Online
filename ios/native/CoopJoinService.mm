@@ -4,6 +4,7 @@
 #include "NativeFormationData.hpp"
 #include "CoopJoinService.hpp"
 #import "../backend/SAOCoopContract.h"
+#import "../backend/SAOCoopAbandon.h"
 #include <memory>
 namespace {
 template<class T>T read(const void *p,std::size_t offset){T v;std::memcpy(&v,static_cast<const unsigned char *>(p)+offset,sizeof(v));return v;}
@@ -33,6 +34,12 @@ public:
        previous_==*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(api_)+0x5d0)&&
        previousSlot_==read<std::uint32_t>(api_,0x5e8)&&previousQuest_==read<std::uint32_t>(api_,0x5ec)&&previousDifficulty_==read<std::uint8_t>(api_,0x5f0)&&
        read<const void *>(api_,0xb8)==previousParty_&&[sao_read_original_formation_witness(image_)isEqual:formation_];
+  }
+  void fail(){try{reply_.fail(current());}catch(...){}}
+  void abandon(NSDictionary *reply,NSDictionary *request,NSDictionary *identity){
+    if(reply_.accepted())return;
+    NSDictionary *cleanup=SAOCoopAbandonRequest(request,reply,identity,owner_,[client_ existingPublicOwner:nil]);
+    if(cleanup)[client_ requestCoopDirectory:cleanup completion:^(NSDictionary *,NSError *){}];
   }
   bool deliver(NSDictionary *response,const saomd::CoopJoinAdmission &admission){
     if(!current()||admission.room!=room_||admission.quest!=quest_||static_cast<std::uint8_t>(admission.difficulty)!=difficulty_)return false;
@@ -71,7 +78,7 @@ extern "C" bool sao_request_original_coop_join(SAOBackendClient *client,const vo
    if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
   });
   [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){
-   if(identityError||!pending->current()){completion(nil,identityError?:[NSError errorWithDomain:@"org.saomd.coop.join" code:1 userInfo:nil]);return;}
+   if(identityError||!pending->current()){pending->fail();completion(nil,identityError?:[NSError errorWithDomain:@"org.saomd.coop.join" code:1 userInfo:nil]);return;}
    [client requestCoopDirectory:request completion:^(NSDictionary *reply,NSError *error){
     BOOL applied=NO;
     if(!error&&SAOValidCoopReply(reply,request))try{
@@ -82,6 +89,7 @@ extern "C" bool sao_request_original_coop_join(SAOBackendClient *client,const vo
       applied=pending->deliver(response,selection);
      }
     }catch(...){applied=NO;}
+    if(!applied){pending->fail();pending->abandon(reply,request,identity);}
     completion(applied?reply:nil,error?:(!applied?[NSError errorWithDomain:@"org.saomd.coop.join" code:2 userInfo:nil]:nil));
    }];
   }];return true;

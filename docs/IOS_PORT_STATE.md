@@ -2,6 +2,45 @@
 
 ## Current batch-port status
 
+
+### Full-profile layout and controller failure cleanup (26 October, current batch)
+
+The original full-profile parser5a5d14 and GameApi consumer426350 now execute
+in an isolated CPU proof, including a second refresh of the same synthetic user.
+UserAllData is176 bytes: character vector+50, equipment+68, items+80 and feature
+locks+98. The production borrowed view now represents the full carrier. The
+consumer keeps its existing UserInfo, frees the incoming replacement UserInfo,
+replaces the old character objects and retains selected formation2. The original
+online party decoder leaves its+8 owner field zero even after consumption.
+Read-only formation validation now accepts this original layout while requiring
+matching API/UserInfo/character ownership and every party/assist reference to be
+owned. Explicit foreign nonzero owners remain rejected; no fields are written.
+Evidence: `ios-owned-profile-import-validation.json`.
+
+Create/join delivery now uses native ResponseValue success0, rather than HTTP200.
+Rejected/null/no-callback parser results and join transport/identity failures
+complete the original current controller with failure exactly once. Stale
+requests remain retired. Original join-by-ID and join-by-key failure consumers
+were CPU-tested: both emit failure without altering any synthetic GameApi byte.
+Evidence: `ios-coop-create-response-value-validation.json` and
+`ios-coop-join-response-value-validation.json`.
+
+When a validated publication/reservation cannot reach its native consumer,
+compensation closes/leaves only that request's exact room and session, provided
+the registered account is unchanged. A host must match the authenticated wire
+identity. Accepted native ownership is latched before invoking the scene, so a
+subsequent scene exception cannot close an already accepted room or free its
+Party again. This is failed-request cleanup; normal result/leave dispatch and
+lifecycle heartbeat are still separate integration work.
+
+Remaining activation blockers are explicit: StartupProfileService still uses
+the original local profile with a name/rank overlay, not this owned-only CPU
+fixture. There is no automatic numeric UID bootstrap, durable startup mapping,
+coordinator activation or installed create/search/join controller hook yet.
+The diagnostic bridge constructor is unchanged. No current account, formation,
+app installation, backend deployment or phone was accessed by this batch.
+No new IPA or physical live co-op verification is claimed.
+
 ### Peer, Ready/Depart and original packet/return dispatch (26 October)
 
 The explicit Photon runtime factory now installs18 signed sites. New live

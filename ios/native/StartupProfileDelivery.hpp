@@ -4,10 +4,19 @@
 #include <functional>
 #include <string>
 namespace saomd {
-// Only this verified prefix is viewed. The full original UserAllData remains
-// owned by DummyDriver; it is forwarded BY REFERENCE, never copied here.
-struct StartupUserAllView {void *user=nullptr;std::uintptr_t titles[3]{},parties[3]{};};
+// Original RealDriver5a5d14 / GameApi426350 UserAllData. Payloads are borrowed
+// during their synchronous callback; the GameApi consumer adopts the objects.
+// In particular, characters are +50, not +68 (which is equipment).
+struct StartupUserAllView {
+ void *user=nullptr;
+ std::uintptr_t titles[3]{},parties[3]{},extraParties[3]{},characters[3]{},equipment[3]{},items[3]{},functionLocks[3]{};
+};
 static_assert(offsetof(StartupUserAllView,parties)==0x20);
+static_assert(offsetof(StartupUserAllView,characters)==0x50);
+static_assert(offsetof(StartupUserAllView,equipment)==0x68);
+static_assert(offsetof(StartupUserAllView,items)==0x80);
+static_assert(offsetof(StartupUserAllView,functionLocks)==0x98);
+static_assert(sizeof(StartupUserAllView)==0xb0);
 using StartupUserAllReply=std::function<void(const StartupUserAllView &,bool,const std::string &)>;
 using StartupProfileDelegate=void(*)(void *,const std::string &,const std::string &,std::uint64_t,StartupUserAllReply);
 class StartupProfileDelivery final {

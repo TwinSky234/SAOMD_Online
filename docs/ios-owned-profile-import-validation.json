@@ -1,0 +1,90 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_parser": "0x5a5d14",
+  "original_consumer": "0x426350",
+  "full_payload_bytes": 176,
+  "character_vector_offset": "0x50",
+  "equipment_vector_offset": "0x68",
+  "original_profile_refreshes": 2,
+  "original_success_events": 2,
+  "native_uid": 123456789,
+  "selected_formation": 2,
+  "party_owner_field_zero": true,
+  "members": [
+    1,
+    0,
+    0
+  ],
+  "assists": [
+    0,
+    0,
+    0
+  ],
+  "roster": [
+    {
+      "id": 1,
+      "master": 35001,
+      "level": 1,
+      "owner": 123456789
+    }
+  ],
+  "existing_user_retained": true,
+  "incoming_refresh_user_destroyed": true,
+  "old_character_destroyed": true,
+  "preference_writes": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "modeled": [
+    "RNG_singleton",
+    "allocation",
+    "bounded_RNG",
+    "empty_game_api_singleton",
+    "free",
+    "function_lock_preference_boundary",
+    "libc_bsearch_with_original_comparator",
+    "libcxx_string_constructor",
+    "libcxx_string_copy_or_assign",
+    "libm_powf",
+    "master_singleton",
+    "memcpy",
+    "memmove",
+    "original_IPA_file_IO",
+    "progress_end_boundary",
+    "strlen"
+  ],
+  "master_files": [
+    {
+      "address": 551097991168,
+      "bytes": 16772248,
+      "name": "data/character.bin",
+      "sha256": "9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf"
+    },
+    {
+      "address": 577404665856,
+      "bytes": 168,
+      "name": "data/character_max_level_rarity.bin",
+      "sha256": "1493e33581d9783541adb0b01900d95027fecfe111a37f655ce4726dff867c7b"
+    },
+    {
+      "address": 578478407680,
+      "bytes": 2088,
+      "name": "data/define.bin",
+      "sha256": "783959461ff504b4cf38a2f4ff090da72a23dbe648b5596f2e6fddcce62e4157"
+    },
+    {
+      "address": 568814731264,
+      "bytes": 316,
+      "name": "data/tutorial_release.bin",
+      "sha256": "354a545fd8a4e731e78b08c7e83aa070d0f66f4ca7f71338e8e657ec497a3439"
+    }
+  ],
+  "actual_account_or_formation_access": false,
+  "actual_runtime_activated": false,
+  "physical_device_test": false
+}

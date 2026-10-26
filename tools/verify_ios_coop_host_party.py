@@ -80,7 +80,7 @@ def check(binary, snapshot, ipa):
     m.put(carrier + 0x28, '<Q', functor)
     m.put(functor, '<QQ', table, m.api)
     m.put(table + 48, '<Q', trap)
-    m.put(response, '<i', 200)
+    m.put(response, '<i', 0)
     before = bytes(m.u.mem_read(m.api, 0x700))
     events, parsed, published = [], [], []
     actor, host, requested_slot = 1, True, 0
@@ -134,7 +134,7 @@ def check(binary, snapshot, ipa):
         quest=m.read(party + 0x80, '<I')[0], difficulty=m.read(party + 0x84, '<B')[0],
         slots=list(m.read(party + 0xa0, '<QQQ')))
     assert native == dict(id=43463, owner=1, status=1, key='43463', quest=1002001, difficulty=3, slots=[1, 0, 0]), native
-    assert len(events) == 1 and events[0]['success'] and events[0]['code'] == 200, events
+    assert len(events) == 1 and events[0]['success'] and events[0]['code'] == 0, events
     after = bytes(m.u.mem_read(m.api, 0x700))
     assert all(a == b for i, (a, b) in enumerate(zip(before, after)) if not 0xb8 <= i < 0xc0)
     assert m.read(user + 0x90, '<I')[0] == 2

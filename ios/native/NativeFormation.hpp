@@ -21,7 +21,13 @@ inline NativeFormationState readNativeFormations(const void *api,const std::vect
   std::unordered_set<std::uint32_t> ids;bool selected=false;
   for(auto at=begin;at<end;at+=8){
     auto p=scoutRead<const void *>(reinterpret_cast<void *>(at),0);
-    if(!p||reinterpret_cast<std::uintptr_t>(p)%8||scoutRead<std::uint64_t>(p,8)!=state.owner)throw std::invalid_argument("Native formation owner mismatch");
+    if(!p||reinterpret_cast<std::uintptr_t>(p)%8)throw std::invalid_argument("Native formation pointer unavailable");
+    // RealDriver's original full-profile parser leaves +8 zero, including
+    // after GameApi426350 adopts it. DummyDriver may populate this field.
+    // Zero is not an ownership grant: API/UserInfo must agree above and every
+    // nonempty main/assist reference must belong to that exact roster below.
+    auto partyOwner=scoutRead<std::uint64_t>(p,8);
+    if(partyOwner&&partyOwner!=state.owner)throw std::invalid_argument("Native formation owner mismatch");
     NativeFormationRow row{scoutRead<std::uint32_t>(p,0),{}, {}};
     if(!row.id||row.id>INT32_MAX||!ids.insert(row.id).second)throw std::invalid_argument("Duplicate native formation");
     std::unordered_set<std::uint32_t> main,assist;
