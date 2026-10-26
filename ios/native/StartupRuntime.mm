@@ -73,11 +73,9 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
     }
     r->originalProfile(driver,prefix,key,uid,std::move(callback));return;
   }
-  NSDictionary *owner=[r->client existingPublicOwner:nil];
-  if(!owner){
-    // No successful native profile may hide a missing durable registration.
-    saomd::StartupUserAllView empty;callback(empty,false,std::string());++r->failures;return;
-  }
+  // The empty fresh-profile service also covers offline startup paths that
+  // skip the registration driver. It captures this callback first, then saves
+  // the enrollment/credential and completes registration before profile HTTP.
   auto generation=++r->generation;++r->pending;
   bool started=sao_request_original_startup_profile(r->client,r->ledger,&callback,r->image,driver,&prefix,&key,uid,r->originalProfile,
     ^BOOL{return r->context(driver,uid)&&r->generation==generation;},
@@ -162,5 +160,5 @@ extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
     @"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
-    @"photon_runtime_active":@(r->photon!=nullptr)};
+    @"photon_runtime_active":@(r->photon!=nullptr),@"photon":r->photon?(sao_photon_runtime_status(r->photon)?:@{}):@{}};
 }

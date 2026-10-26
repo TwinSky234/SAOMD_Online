@@ -1,0 +1,61 @@
+#import "SAOPrivateOnlineBootstrap.h"
+#import "SAOFreshEnrollment.h"
+#import <CommonCrypto/CommonDigest.h>
+static BOOL flag(id value){return [value isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)value)==CFBooleanGetTypeID();}
+static BOOL number(id value,NSInteger expected){return [value isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)value)!=CFBooleanGetTypeID()&&[value doubleValue]==expected;}
+static NSString *fingerprint(id credential){
+ if(![credential isKindOfClass:NSString.class]||[credential rangeOfString:@"^[A-Za-z0-9_-]{43}$" options:NSRegularExpressionSearch].location==NSNotFound)return nil;
+ NSData *data=[credential dataUsingEncoding:NSUTF8StringEncoding];unsigned char bytes[CC_SHA256_DIGEST_LENGTH];CC_SHA256(data.bytes,(CC_LONG)data.length,bytes);
+ NSMutableString *hex=[NSMutableString string];for(unsigned i=0;i<sizeof(bytes);++i)[hex appendFormat:@"%02x",bytes[i]];return hex;
+}
+NSArray<NSString *> *SAORequiredPrivateOnlineHooks(void){return @[@"0x10c6e8",@"0x10d0f0",@"0x10d538",@"0x10d8c8",@"0x10dab0",@"0x10db98",@"0x140858",@"0x1b177c",@"0x1b178c",@"0x1d6490",@"0x1d6780",@"0x1d7274",@"0x1d92cc",@"0x1dcb58",@"0x1dcb5c",@"0x1dcb68",@"0x1dcb6c",@"0x32a320",@"0x38545c",@"0x38b17c",@"0x3fe04c",@"0x665198",@"0x790650",@"0x790a34",@"0x790dac",@"0x7925d8",@"0x79ad3c"];}
+NSString *SAOPrivateOnlinePolicy(id config,NSString *bundle,NSArray *grafts,BOOL mainThread,BOOL imageMatches){
+ if(!config)return @"disabled";
+ if(![config isKindOfClass:NSDictionary.class]||!number(config[@"schema"],1)||!flag(config[@"enabled"])||
+  !number(config[@"native_build"],609)||![config[@"original_arm64_sha256"]isEqual:@"30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e"])return @"invalid-opt-in";
+ if(![config[@"enabled"]boolValue])return @"disabled";
+ if(![bundle isEqual:@"org.saomd.revival.private"])return @"wrong-namespace";
+ if(!mainThread)return @"late-or-foreign-thread";
+ if(!imageMatches)return @"wrong-native-image";
+ if(![grafts isKindOfClass:NSArray.class]||grafts.count==0)return @"missing-signed-hooks";
+ NSMutableSet *offsets=[NSMutableSet set];
+ for(id table in grafts){
+  if(![table isKindOfClass:NSDictionary.class]||!number(table[@"abi"],1)||!number(table[@"ios_record_size"],20)||
+   ![table[@"hook_offsets"]isKindOfClass:NSArray.class]||[table[@"hook_offsets"]count]>256||!number(table[@"hook_count"],[table[@"hook_offsets"]count]))return @"invalid-signed-hooks";
+  for(id offset in table[@"hook_offsets"]){
+   if(![offset isKindOfClass:NSString.class]||[offset rangeOfString:@"^0x[0-9a-f]+$" options:NSRegularExpressionSearch].location==NSNotFound||[offsets containsObject:offset])return @"invalid-signed-hooks";
+   [offsets addObject:offset];
+  }
+ }
+ return [[NSSet setWithArray:SAORequiredPrivateOnlineHooks()]isSubsetOfSet:offsets]?@"ready":@"missing-signed-hooks";
+}
+static NSDictionary *status(NSString *reason,BOOL installed,BOOL observed){return @{@"reason":reason,@"startup_hooks_active":@(installed),@"fresh_namespace_observed":@(observed),@"registration_started_by_bootstrap":@NO,@"native_save_modified_by_bootstrap":@NO};}
+NSDictionary *SAOBootstrapPrivateOnline(NSDictionary *config,NSString *bundle,NSArray *grafts,BOOL imageMatches,
+ id<SAOAccountVault> vault,NSURL *directory,NSDictionary *facts,SAOSend sender,BOOL(^install)(SAOBackendClient *,SAOStartupLedger *)){
+ NSString *decision=SAOPrivateOnlinePolicy(config,bundle,grafts,NSThread.isMainThread,imageMatches);
+ if(![decision isEqual:@"ready"])return status(decision,NO,NO);
+ if(!vault||!directory.isFileURL||!install||![facts isKindOfClass:NSDictionary.class])return status(@"unavailable-startup-context",NO,NO);
+ for(NSString *key in @[@"before_startup",@"game_data_exists",@"formation_exists"])if(!flag(facts[key]))return status(@"unverified-startup-context",NO,NO);
+ if(![facts[@"before_startup"]boolValue])return status(@"late-or-foreign-thread",NO,NO);
+ if(![[directory.URLByResolvingSymlinksInPath.path stringByStandardizingPath]isEqual:[directory.URLByStandardizingPath.path stringByStandardizingPath]])return status(@"unsafe-state-directory",NO,NO);
+ NSError *error=nil;
+ SAOStartupLedger *ledger=[[SAOStartupLedger alloc]initWithURL:[directory URLByAppendingPathComponent:@"startup-ledger-v1.json"] error:&error];
+ if(!ledger||error)return status(@"invalid-enrollment-ledger",NO,NO);
+ NSDictionary *credential=[vault load:&error];if(error||(credential&&![credential isKindOfClass:NSDictionary.class]))return status(@"credential-unavailable",NO,NO);
+ NSDictionary *state=[ledger freshRegistrationState];BOOL observed=NO;
+ if(!state){
+  if(![ledger observeBeforeStartup:YES credentialExists:credential!=nil gameDataExists:[facts[@"game_data_exists"]boolValue] formationExists:[facts[@"formation_exists"]boolValue] error:&error])return status(@"existing-or-unknown-save",NO,NO);
+  observed=YES;state=[ledger freshRegistrationState];
+ }
+ NSString *phase=state[@"phase"],*enrollment=state[@"enrollment"];
+ if([phase isEqual:@"OBSERVED"]&&credential)return status(@"credential-enrollment-mismatch",NO,observed);
+ if(![phase isEqual:@"OBSERVED"]&&(!credential||![credential[@"ios_enrollment"]isEqual:enrollment]))return status(@"credential-enrollment-mismatch",NO,observed);
+ if(![phase isEqual:@"OBSERVED"]&&![fingerprint(credential[@"credential"])isEqual:state[@"fingerprint"]])return status(@"credential-fingerprint-mismatch",NO,observed);
+ SAOBackendClient *client=[[SAOBackendClient alloc]initWithVault:vault sender:sender journalDirectory:[directory URLByAppendingPathComponent:@"requests" isDirectory:YES]];
+ if([@[@"ACCOUNT_BOUND",@"COMPLETE"]containsObject:phase]){
+  NSDictionary *owner=[client existingPublicOwner:&error];
+  if(!owner||error||![state[@"owner"]isEqual:owner[@"player_id"]]){[client close];return status(@"owner-enrollment-mismatch",NO,observed);}
+ }
+ if(!install(client,ledger)){[client close];return status(@"signed-hook-installation-failed",NO,observed);}
+ return status(@"startup-hooks-installed",YES,observed);
+}

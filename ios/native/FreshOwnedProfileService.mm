@@ -11,6 +11,7 @@
 #import "../backend/SAOFreshEnrollment.h"
 #import "../backend/SAOFreshOwnedImportJournal.h"
 #import "../backend/SAOCoopContract.h"
+#import "../backend/SAOFreshProfileOwner.h"
 #include <memory>
 namespace {
 NSError *failure(){return [NSError errorWithDomain:@"org.saomd.fresh-owned-profile" code:1 userInfo:nil];}
@@ -29,8 +30,11 @@ class FreshAction final {
   [state[@"original_registration"][@"player_id"]isEqual:owner_[@"player_id"]]&&
   [state[@"original_registration"][@"player_code"]isEqual:owner_[@"player_code"]];}
  bool empty(){
+  auto state=[ledger_ freshRegistrationState];
   id selected=[NSUserDefaults.standardUserDefaults objectForKey:@"OfflinePartyId"];
-  return sameOwner()&&before_()&&reinterpret_cast<void *(*)()>(image_+0x3fbe0c)()==api_&&
+  return NSThread.isMainThread&&[state[@"enrollment"]isEqual:enrollment_]&&
+   [@[@"OBSERVED",@"CREDENTIAL_WRITTEN",@"ACCOUNT_BOUND"]containsObject:state[@"phase"]]&&
+   (!owner_||[[client_ existingPublicOwner:nil]isEqual:owner_])&&before_()&&reinterpret_cast<void *(*)()>(image_+0x3fbe0c)()==api_&&
    saomd::scoutRead<void *>(api_,0x10)==driver_&&saomd::scoutRead<std::uint64_t>(api_,0x80)==initial_&&saomd::emptyStartupProfile(api_)&&
    (!selected||([selected isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)selected)!=CFBooleanGetTypeID()&&[selected doubleValue]==1));
  }
@@ -50,16 +54,21 @@ public:
   callback_(container,reinterpret_cast<void *>(image+0x11b8668),callbackAPI(container,image)),
   client_(client),ledger_(ledger),before_([before copy]),adopted_([adopted copy]),image_(image),driver_(driver),initial_(initial){
   api_=callbackAPI(container,image);owner_=[[client existingPublicOwner:nil]copy];
-  enrollment_=[[ledger snapshotForOwner:owner_[@"player_id"]][@"enrollment"]copy];
+  enrollment_=[[ledger freshRegistrationState][@"enrollment"]copy];
   auto table=saomd::scoutRead<const std::uintptr_t *>(driver_,0);
-  if(initial>1||!owner_||!enrollment_||!table||table[-1]!=image+0x112b578||!empty())throw std::invalid_argument("Not an empty fresh enrollment");
+  if(initial>1||!enrollment_||!table||table[-1]!=image+0x112b578||!empty())throw std::invalid_argument("Not an empty fresh enrollment");
   NSURL *support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject.URLByResolvingSymlinksInPath;
   journal_=[[SAOFreshOwnedImportJournal alloc]initWithURL:[support URLByAppendingPathComponent:@"SAOMDOnline/fresh-owned-import-v1.json"] error:nil];
   if(!journal_||(journal_.phase&&![journal_.phase isEqual:@"PREPARED"]))throw std::invalid_argument("First import consumed; complete resume required");
  }
  void fail(){try{callback_.fail(empty());}catch(...){}}
+ bool current(){return empty();}
+ bool acceptOwner(NSDictionary *owner){
+  if(!empty()||![owner isEqual:[client_ existingPublicOwner:nil]]||(owner_&&![owner_ isEqual:owner]))return false;
+  owner_=[owner copy];return sameOwner();
+ }
  NSDictionary *load(NSDictionary *profile,NSDictionary *identity,BOOL(^activate)(NSDictionary *)){
-  if(!empty())return nil;
+  if(!empty()||!sameOwner())return nil;
   NSDictionary *payload=SAOFreshOwnedProfileData(profile,identity,owner_);NSArray *mapping=SAOScoutNativeMapping(@[],profile);
   auto wire=SAOMultiplayerWireUserID(identity,owner_);callback_.bindWireID(wire);
   auto value=saomd::nativeJSONMap(payload);
@@ -95,12 +104,15 @@ extern "C" bool sao_request_fresh_owned_profile(SAOBackendClient *client,SAOStar
  if(!client||!ledger||!container||!image||!driver||!before||!adopted||!activate||!completion||!NSThread.isMainThread)return false;
  try{
   auto action=std::shared_ptr<FreshAction>(new FreshAction(client,ledger,container,image,driver,initial,before,adopted),[](FreshAction *p){if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});});
-  [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){
+  SAOEnsureFreshProfileOwner(client,ledger,^BOOL{return action->current();},^(NSDictionary *owner,NSError *registrationError){
+   if(registrationError||!action->acceptOwner(owner)){action->fail();completion(nil,registrationError?:failure());return;}
+   [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){
    if(error){action->fail();completion(nil,error);return;}
    [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){
     NSDictionary *reply=nil;if(!identityError)try{reply=action->load(profile,identity,activate);}catch(...){reply=nil;}
     if(!reply)action->fail();completion(reply,reply?nil:(identityError?:failure()));
    }];
-  }];return true;
+   }];
+  });return true;
  }catch(...){return false;}
 }
