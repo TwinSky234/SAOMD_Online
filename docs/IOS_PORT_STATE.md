@@ -2,6 +2,63 @@
 
 ## Current batch-port status
 
+### Automatic private startup and co-op hook activation (26 October)
+
+Source34984da passed all66 host suites and the ARM64 bridge link in macOS
+run40299552821, job121493783039. Evidence:
+`ios-build-40299552821-validation.json`. New checks include40 private admission,
+save drift, same-owner continuity, zero constructor HTTP and profile-driven
+registration assertions, and14 loaded-image fingerprint/bounds assertions.
+The source-only build and synthetic transports accessed no production player.
+
+The bridge constructor now calls PrivateOnlineBootstrap BEFORE original startup.
+The dedicated bundleorg.saomd.revival.private automatically selects the private
+policy without a manual switch. Existing diagnostic/other bundles stay disabled.
+An explicit Info override can disable the private pilot; PrivateOnlineInfo.plist
+is an optional configuration fragment, not a manual requirement. Activation
+requires the full27-site Darwin20 graft set, a main-thread constructor and six
+unchanged original ARM64 entry fingerprints within validated Mach-O TEXT bounds.
+Packaging must still SHA-check the complete original image; these runtime word
+checks do not replace that packaging check or a physical-device hook test.
+
+Before any game startup, the coordinator reads only its separate Keychain
+service and local enrollment metadata, inspects preferences/legacy/cache/save
+presence, and either observes a genuinely empty namespace or validates the
+same enrollment, credential fingerprint and bound owner. An OBSERVED intent
+cannot authorize a save/formation that appeared before registration. Invalid,
+orphaned or unknown data is left untouched. Startup installation is transactional;
+bootstrap itself sends no registration HTTP and never replaces a native save.
+
+If offline startup skips its original registration driver, the ACTUAL native
+profile request now captures its callback, finishes the same fresh enrollment,
+saves the original registration receipt, then requests the owned profile. It
+does not create another account on a retry. Already registered native driver
+flows use the same saved owner. Initial UID0 is accepted only with an empty
+native API; a populated profile cannot use that exception. The pristine native
+materializer and pre-scene proof then automatically install all21 Photon hooks.
+Thus automatic constructor-to-startup-to-owned-profile-to-Photon wiring is now
+present in production source, rather than an uncalled factory.
+
+Diagnostics include admission reason, actual startup/Photon hook state, native
+client/frame/message counters and the evidence for a verified backend profile.
+The dedicated private build refreshes its local diagnostic file every5 seconds;
+the existing diagnostic app does not start this private timer or backend path.
+backend_connected means a verified owned-profile response was loaded; native
+Photon connection success counters are separate and do not prove a full battle.
+
+No new IPA was packaged or installed. The existing phone app is still the old
+diagnostic candidate. A private feature package needs the new compiled bridge,
+all27 prepared sites and the separate private bundle ID. The old
+build_ios_hook_probe.py still deliberately packages a two-observer diagnostic
+app and MUST NOT be used to present these features as installed.
+
+Complete cold resume after later account/party changes remains unfinished:
+IMPORTING/DELIVERED first-import markers still cannot be replayed as party1.
+The original resource/downloading/tutorial completion coordinator is also not
+connected by this narrower hook bootstrap. Live two-device co-op remains
+unverified. Do not confuse the new automatic hook entry with a completed full
+startup restoration, restart recovery or an installed/playable feature IPA.
+
 ### First pristine owned profile materializer (26 October)
 
 Source2715f7e passed all64 host suites and the ARM64 link in macOS run40294936516,
