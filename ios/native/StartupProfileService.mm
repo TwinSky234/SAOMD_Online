@@ -1,0 +1,116 @@
+#include "StartupProfileService.hpp"
+#include "StartupProfileDelivery.hpp"
+#include "NativeUserInfoData.hpp"
+#include "NativeFormationData.hpp"
+#include "NativeJSON.hpp"
+#include <memory>
+#include <atomic>
+namespace {
+BOOL number(id n,long long low,long long high){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&
+  [n doubleValue]>=(double)low&&[n doubleValue]<=(double)high&&[n doubleValue]==[n longLongValue];}
+class ProfileAction final:public std::enable_shared_from_this<ProfileAction> {
+  saomd::StartupProfileDelivery callback_;SAOBackendClient *__strong client_;SAOStartupLedger *__strong ledger_;
+  NSDictionary *__strong owner_;NSDictionary *__strong formation_;NSDictionary *__strong info_;NSString *__strong enrollment_;
+  BOOL(^__strong current_)(void);std::uintptr_t image_;void *driver_;const void *api_,*user_;
+  std::uint64_t uid_;std::uint32_t selected_;std::string prefix_,key_;
+public:
+  ProfileAction(SAOBackendClient *client,SAOStartupLedger *ledger,const void *container,std::uintptr_t image,void *driver,
+      const std::string &prefix,const std::string &key,std::uint64_t uid,BOOL(^current)(void)):
+    callback_(container,reinterpret_cast<void *>(image+0x11b8668)),client_(client),ledger_(ledger),current_([current copy]),
+    image_(image),driver_(driver),uid_(uid),prefix_(prefix),key_(key){
+    owner_=[[client existingPublicOwner:nil]copy];
+    if(!owner_||!current_()||!uid||prefix.size()>4096||key.size()>1024||prefix.find('\0')!=std::string::npos||key.find('\0')!=std::string::npos)
+      throw std::invalid_argument("Startup profile context unavailable");
+    NSDictionary *state=[ledger snapshotForOwner:owner_[@"player_id"]];enrollment_=[state[@"enrollment"]copy];
+    if(!enrollment_||![state[@"original_registration"][@"player_id"]isEqual:owner_[@"player_id"]])
+      throw std::invalid_argument("Fresh startup owner unavailable");
+    auto original=saomd::scoutRead<const void *>(container,24);api_=saomd::scoutRead<const void *>(original,8);
+    if(!api_||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api_||saomd::scoutRead<void *>(api_,0x10)!=driver||saomd::scoutRead<std::uint64_t>(api_,0x80)!=uid)
+      throw std::invalid_argument("Startup driver binding changed");
+    auto table=saomd::scoutRead<const std::uintptr_t *>(driver,0);
+    if(!table||table[-1]!=image+0x112b578)throw std::invalid_argument("Original local profile delegate unavailable");
+    user_=saomd::scoutRead<const void *>(api_,0x60);selected_=user_?saomd::scoutRead<std::uint32_t>(user_,0x90):0;
+    if(user_){info_=[sao_read_original_user_info_witness(image)copy];if(!info_)throw std::invalid_argument("Existing native profile not readable");}
+    formation_=[sao_read_original_formation_witness(image)copy];
+  }
+  bool current(){
+    NSDictionary *s=[ledger_ snapshotForOwner:owner_[@"player_id"]];
+    if(!NSThread.isMainThread||!current_()||![[client_ existingPublicOwner:nil]isEqual:owner_]||
+      ![s[@"enrollment"]isEqual:enrollment_]||![@[@"ACCOUNT_BOUND",@"COMPLETE"]containsObject:s[@"phase"]]||
+      reinterpret_cast<void *(*)()>(image_+0x3fbe0c)()!=api_||saomd::scoutRead<void *>(api_,0x10)!=driver_||
+      saomd::scoutRead<std::uint64_t>(api_,0x80)!=uid_||saomd::scoutRead<const void *>(api_,0x60)!=user_)return false;
+    if(user_&&saomd::scoutRead<std::uint32_t>(user_,0x90)!=selected_)return false;
+    if(info_&&![sao_read_original_user_info_witness(image_)isEqual:info_])return false;
+    return !formation_||[sao_read_original_formation_witness(image_)isEqual:formation_];
+  }
+  void fail(){try{callback_.fail(current());}catch(...){}}
+  bool load(NSDictionary *profile,SAOReply completion){
+    if(![profile isKindOfClass:NSDictionary.class]||![profile[@"player"]isKindOfClass:NSDictionary.class])return false;
+    NSDictionary *player=profile[@"player"];
+    NSString *name=player[@"display_name"];
+    if(!current()||![profile[@"scope"]isEqual:@"registered-owned-profile"]||!number(profile[@"version"],1,1)||!number(profile[@"build"],555,555)||
+      ![profile[@"complete"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)profile[@"complete"])!=CFBooleanGetTypeID()||![profile[@"complete"]boolValue]||
+      ![player[@"id"]isEqual:owner_[@"player_id"]]||![player[@"player_code"]isEqual:owner_[@"player_code"]]||
+      ![name isKindOfClass:NSString.class]||!name.length||[name lengthOfBytesUsingEncoding:NSUTF8StringEncoding]>128||
+      !number(player[@"rank"],1,255)||!number(player[@"rank_exp"],0,INT32_MAX))return false;
+    if(![name dataUsingEncoding:NSUTF8StringEncoding allowLossyConversion:NO]||
+      ![name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length||
+      [name rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location!=NSNotFound)return false;
+    auto overlay=std::make_shared<saomd::NativeValue>(saomd::nativeJSONMap(@{@"name":name,@"rank":player[@"rank"],@"rank_point":player[@"rank_exp"]}));
+    auto self=shared_from_this();auto completed=std::make_shared<std::atomic<bool>>(false);
+    saomd::StartupUserAllReply reply=[self,overlay,completed,profile,player,name,completion](const saomd::StartupUserAllView &data,bool ok,const std::string &message){
+      if(completed->exchange(true))return;
+      if(!NSThread.isMainThread){
+        // Never carry the borrowed native payload onto another thread. Only
+        // retire/report this request on main; no raw pointer escapes here.
+        dispatch_async(dispatch_get_main_queue(),^{self->fail();completion(nil,[NSError errorWithDomain:@"org.saomd.startup.profile" code:2 userInfo:nil]);});return;
+      }
+      bool accepted=false;
+      try{accepted=self->callback_.complete(data,ok,message,self->current(),[&](void *incoming){
+        if(!self->current()||saomd::scoutRead<std::uint64_t>(incoming,0)!=self->uid_)return false;
+        // Read the full incoming native UserInfo with its real protected getters.
+        // Its selected formation and all other fields are decoder fallbacks.
+        if(self->user_&&saomd::scoutRead<std::uint32_t>(incoming,0x90)!=self->selected_)return false;
+        alignas(8) unsigned char view[0x110]{};std::memcpy(view+0x60,&incoming,8);std::memcpy(view+0x80,&self->uid_,8);
+        if(self->formation_){
+          std::memcpy(view+0xf8,data.parties,24);
+          auto rows=saomd::readScoutRoster(self->api_,reinterpret_cast<saomd::ScoutMasterGetter>(self->image_+0x900c),
+            reinterpret_cast<saomd::ScoutLevelGetter>(self->image_+0xcc74));
+          if(![SAONativeFormationWitness(saomd::readNativeFormations(view,rows))isEqual:self->formation_])return false;
+        }
+        auto getter=reinterpret_cast<saomd::ScoutLevelGetter>(self->image_+0xcc74);
+        auto before=SAONativeUserInfoWitness(saomd::readNativeUserInfo(view,getter));if(!before)return false;
+        reinterpret_cast<void (*)(void *,const saomd::NativeValueMap *)>(self->image_+0x4bdf58)(incoming,&overlay->asMap());
+        auto after=SAONativeUserInfoWitness(saomd::readNativeUserInfo(view,getter));if(!after)return false;
+        if(![after[@"name"]isEqual:name]||![after[@"rank"]isEqual:player[@"rank"]]||![after[@"rank_point"]isEqual:player[@"rank_exp"]])return false;
+        NSMutableDictionary *old=[before mutableCopy],*now=[after mutableCopy];
+        for(NSString *field in @[@"name",@"rank",@"rank_point",@"user_info_digest"]){[old removeObjectForKey:field];[now removeObjectForKey:field];}
+        return [old isEqual:now];
+      });}catch(...){accepted=false;}
+      NSDictionary *result=accepted?@{@"scope":@"native-startup-user-info-overlay",@"player_id":player[@"id"],
+        @"user_info_loaded":@YES,@"native_ownership_bound":@NO,@"numeric_uid_bound":@NO}:nil;
+      completion(result,accepted?nil:[NSError errorWithDomain:@"org.saomd.startup.profile" code:1 userInfo:nil]);
+    };
+    // Only the original delegate creates the complete payload. The wrapper
+    // owns its inputs even if invocation is delayed; borrowed payload pointers
+    // remain confined to the synchronous continuation itself.
+    try{reinterpret_cast<saomd::StartupProfileDelegate>(image_+0x1d6780)(driver_,prefix_,key_,uid_,std::move(reply));}
+    catch(...){if(!completed->exchange(true)){fail();completion(nil,[NSError errorWithDomain:@"org.saomd.startup.profile" code:3 userInfo:nil]);}}
+    return true;
+  }
+};
+}
+extern "C" bool sao_request_original_startup_profile(SAOBackendClient *client,SAOStartupLedger *ledger,
+    const void *container,std::uintptr_t image,void *driver,const std::string *prefix,
+    const std::string *userKey,std::uint64_t uid,BOOL(^current)(void),SAOReply completion) noexcept {
+  if(!client||!ledger||!container||!image||!driver||!prefix||!userKey||!current||!completion||!NSThread.isMainThread)return false;
+  try{
+    auto action=std::shared_ptr<ProfileAction>(new ProfileAction(client,ledger,container,image,driver,*prefix,*userKey,uid,current),[](ProfileAction *p){
+      if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
+    });
+    [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){
+      bool started=false;if(!error)try{started=action->load(profile,completion);}catch(...){started=false;}
+      if(!started){action->fail();completion(nil,error?:[NSError errorWithDomain:@"org.saomd.startup.profile" code:1 userInfo:nil]);}
+    }];return true;
+  }catch(...){return false;}
+}
