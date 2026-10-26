@@ -13,5 +13,13 @@ public:
     // ownership; do not put UUIDs, bearer tokens or usernames in this message.
     callback_.invoke<bool,std::string,std::int32_t>(saved,std::string(),saved?200:-1);
   }
+  // A response belongs to exactly one original scene generation. Expired
+  // responses are retired, rather than becoming deliverable on a later scene.
+  // Marking used before invocation also suppresses a reentrant/doubled reply.
+  bool settle(bool saved,bool current){
+    if(used_)return false;
+    if(!current){used_=true;return false;}
+    complete(saved);return true;
+  }
 };
 }

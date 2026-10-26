@@ -72,5 +72,23 @@ int main() {
   }
   registration->complete(true);require(registered==1);rejected=false;
   try{registration->complete(true);}catch(const std::runtime_error&){rejected=true;}require(rejected&&registered==1);
+  unsigned failures=0;
+  std::function<void(bool,std::string,int)> failed=[&](bool ok,std::string message,int code){require(!ok&&message.empty()&&code==-1);++failures;};
+  saomd::RegistrationDelivery failure(&failed,vtable(failed));
+  require(failure.settle(false,true)&&failures==1);
+  require(!failure.settle(false,true)&&!failure.settle(true,true)&&failures==1);
+  saomd::RegistrationDelivery stale(&failed,vtable(failed));
+  require(!stale.settle(false,false)&&failures==1);
+  require(!stale.settle(false,true)&&failures==1); // A new scene cannot revive it.
+  std::unique_ptr<saomd::RegistrationDelivery> reentrantRegistration;
+  std::function<void(bool,std::string,int)> reentrantCallback=[&](bool ok,std::string message,int code){
+    require(ok&&message.empty()&&code==200);++registered;
+    require(!reentrantRegistration->settle(false,true));
+    throw std::runtime_error("Synthetic original callback failure");
+  };
+  reentrantRegistration=std::make_unique<saomd::RegistrationDelivery>(&reentrantCallback,vtable(reentrantCallback));
+  rejected=false;
+  try{reentrantRegistration->settle(true,true);}catch(const std::runtime_error&){rejected=true;}
+  require(rejected&&registered==2&&!reentrantRegistration->settle(false,true));
   std::printf("PASS: %u native callback lifetime/ABI assertions.\n", assertions);
 }

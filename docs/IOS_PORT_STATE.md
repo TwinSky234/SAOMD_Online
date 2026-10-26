@@ -14,6 +14,26 @@ Internal native build releases are libraries/test evidence, not phone updates.
 
 ### Successful macOS/ARM64 build on the alternate account (26 October)
 
+Latest enrollment build: [Run40254795979](https://github.com/beatercafe/saomd-ios-build/actions/runs/40254795979)
+passed for canonical `a09a617b29d253ba6b20ef686fe77ef739664a62`.
+Its additional fresh-registration suite passed157 assertions: no unobserved
+enrollment, credential saved before HTTP, lost creation response recovered with
+the same credential, Keychain write failures retried, and foreign/replaced vaults
+preserved. All preceding host suites and ARM64 linking also passed. HTTP and
+vaults in these tests are synthetic; this did not register a real player.
+
+The follow-up original-machine-code check in
+`ios-registration-callback-validation.json` executes callback42732c, its original
+clone and destructor. Success writes `register_user=1`, flushes, then emits
+`GameApiEvent::registerUserEventName`; failure emits its error without any flag
+write. By-value long-string ownership and profile/formation preservation pass.
+UserDefaults and event listeners are modeled boundaries; the original success/
+failure branch, clone, move and destruction execute unmodified. This exposed a
+missing service error delivery: registration now settles the original failure
+callback for a live scene, retires stale replies, and suppresses reentrant or
+throwing callback replays. That follow-up is separately compiled below when
+its source build completes; the prior successful run does not include it.
+
 The owner authenticated `beatercafe` and authorized compilation through that
 account. A private build-only host, `beatercafe/saomd-ios-build`, now compiles
 exported committed iOS sources. Canonical changes remain in this SAOMD branch;

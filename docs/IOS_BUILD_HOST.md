@@ -17,7 +17,11 @@ python tools/export_ios_build_input.py --revision COMMIT --out NEW_DIRECTORY
 
 Upload the resulting two files into the build host. Dispatch `ios-build.yml`
 with the manifest's exact `source_commit` and `archive_sha256` inputs. The job
-checks both before extraction. Windows `core.autocrlf` must be disabled during
+also supports a push updating `saomd-ios-source.zip` on main. For that route,
+update the workflow's default/fallback commit and hash in the same atomic
+commit as the ZIP and manifest. Use a conditional branch update against the
+previous head; preserve unrelated tree entries. The job checks both pins
+before extraction. Windows `core.autocrlf` must be disabled during
 export; a default Windows `git archive` converted the shell script to CRLF even
 though its committed blob used LF. The export tool rejects CRLF shell inputs.
 

@@ -34,9 +34,14 @@ extern "C" bool sao_register_original_fresh_player(SAOBackendClient *client,SAOS
       if(!failure&&live&&[[client existingPublicOwner:nil][@"player_id"] isEqual:owner]&&
          [ledger recordOriginalRegistration:registered owner:owner error:&failure]){
         BOOL delivered=NO;
-        try{reply->complete(true);delivered=YES;}catch(...){/* Retain the saved account on callback failure. */}
+        try{delivered=reply->settle(true,true);}catch(...){/* Retain the saved account on callback failure. */}
         if(delivered){completion(registered,nil);return;}
       }
+      // A real transport/persistence failure must release the original loading
+      // UI through its failure branch. That branch emits the native error
+      // event without setting register_user. No backend text/token is passed.
+      // If success already entered the callback and threw, settle is a no-op.
+      try{reply->settle(false,live);}catch(...){/* Never replay a throwing callback. */}
       completion(nil,failure?:[NSError errorWithDomain:@"org.saomd.startup.registration" code:1 userInfo:nil]);
     }];return true;
   }catch(...){return false;}
