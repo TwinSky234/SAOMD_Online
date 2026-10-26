@@ -3,6 +3,43 @@
 ## Current batch-port status
 
 
+### Native startup save detection repair / Private Test 3 (26 October)
+
+Physical Test2 accepted iloader's signed identifier and all27 grafts, but stopped
+with existing-or-unknown-save. Read-only House Arrest inspection of that test
+app found iOS dyld/URL/GPU caches, SmartBeat/Adjust initialization files and five
+SDK-only preference keys. The old predicate counted every cache/support entry
+and every preference as game data. No bridge registration or native save write
+occurred in that blocked run.
+
+Further read-only inspection found encrypted native files under Application
+Support/memories/json/app_data/user_default and release_direction, written
+AFTER the blocked startup. They are actual native save state, not merely asset
+cache, and must not be ignored or cleared. The old test app remains untouched.
+
+SAOStartupSaveInspection now classifies exact observed SDK/system names and
+expected file/directory types, counts unknown entries per area, and preserves
+strict refusal of encrypted app_data, legacy UserDefault.xml, game/unknown
+preference keys, unknown files, unreadable paths and symbolic links. It never
+exports preference values or edits a save. Diagnostic save_inspection contains
+only counts/flags. Facts use explicit CFBoolean boxing as required by admission.
+Existing enrollment, owner, credential and formation checks remain unchanged.
+
+Private Test3 uses a fresh org.saomd.revival.private.startup3 namespace (normal
+iloader team suffix accepted), preserving Test2's native save and all older apps.
+Source7f6670d compiled in macOS run40314249649/job121542744093: all67 suites passed,
+including66 startup save-inspection and71 private bootstrap assertions. The
+actual downloaded ARM64 Gum reader passed all27 hooks and54 entry/return
+contexts under emulation. See ios-build-40314249649-validation.json.
+
+Unsigned local IPA SHA256:
+e24c273f147dcf1c224b514e72f6bee2174e48a9f4c0e3ebb7fff007eca184b6.
+All45983 preserved file/resource CRCs/sizes and full ZIP integrity passed.
+See ios-private-test-3-packaging.json. Physical Test3 startup/profile activation
+is PENDING, not established by host tests. Full cold resume, original download/
+tutorial scene completion, live co-op and feature parity limitations remain.
+
+
 ### iloader signed-identifier repair and Private Test 2 (26 October)
 
 The phone export from Private Test1 contained all27 grafts, but startup was

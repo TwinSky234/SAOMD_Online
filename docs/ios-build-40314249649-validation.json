@@ -1,0 +1,17 @@
+{
+  "source_commit": "7f6670dda22edaf78708b7fc96b33822ebcdc664",
+  "source_archive_sha256": "7e43197b9047f40513d0fb52999a1192bd658582a4554b323a0b546ea1a22359",
+  "mirror_commit": "3ca8a34d7983abd5295287620c0d58009ad163d6",
+  "run": 40314249649,
+  "job": 121542744093,
+  "conclusion": "success",
+  "pass_suites": 67,
+  "save_inspection_checks": 66,
+  "private_bootstrap_checks": 71,
+  "bridge_sha256": "ec052e74e49ca6299d82dc78ae46baab2b73d8ba0f121eb7c5b7a0b1705ef7f0",
+  "compiled_reader_contexts": 54,
+  "device_verified": false,
+  "live_coop_verified": false,
+  "existing_accounts_or_formations_modified": false,
+  "physical_test_app_inspected_read_only": true
+}
