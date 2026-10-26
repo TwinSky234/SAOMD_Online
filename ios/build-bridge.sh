@@ -152,7 +152,8 @@ xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonActorI
 artifacts/ios-bridge/photon-actor-tests | tee artifacts/ios-bridge/photon-actor-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/PhotonOwnership.mm ios/native/ScoutDrawData.mm ios/tests/PhotonOwnershipTests.mm -framework Foundation -o artifacts/ios-bridge/photon-ownership-tests
 artifacts/ios-bridge/photon-ownership-tests | tee artifacts/ios-bridge/photon-ownership-tests.txt
-xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/StartupOwnedBinding.mm ios/native/PhotonOwnership.mm ios/native/ScoutDrawData.mm ios/backend/SAOCoopContract.m ios/tests/StartupOwnedBindingTests.mm -framework Foundation -o artifacts/ios-bridge/startup-owned-binding-tests
+xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -c ios/backend/SAOCoopContract.m -o vendor/ios-gum/host-startup-coop-contract.o
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/StartupOwnedBinding.mm ios/native/PhotonOwnership.mm ios/native/ScoutDrawData.mm vendor/ios-gum/host-startup-coop-contract.o ios/tests/StartupOwnedBindingTests.mm -framework Foundation -o artifacts/ios-bridge/startup-owned-binding-tests
 artifacts/ios-bridge/startup-owned-binding-tests | tee artifacts/ios-bridge/startup-owned-binding-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonMessageScopeTests.cpp -o artifacts/ios-bridge/photon-message-tests
 artifacts/ios-bridge/photon-message-tests | tee artifacts/ios-bridge/photon-message-tests.txt
