@@ -126,6 +126,8 @@ xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonRouteT
 artifacts/ios-bridge/photon-route-tests | tee artifacts/ios-bridge/photon-route-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonPacketIdentityTests.cpp -o artifacts/ios-bridge/photon-packet-tests
 artifacts/ios-bridge/photon-packet-tests | tee artifacts/ios-bridge/photon-packet-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonActorIdentityTests.cpp -o artifacts/ios-bridge/photon-actor-tests
+artifacts/ios-bridge/photon-actor-tests | tee artifacts/ios-bridge/photon-actor-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonMessageScopeTests.cpp -o artifacts/ios-bridge/photon-message-tests
 artifacts/ios-bridge/photon-message-tests | tee artifacts/ios-bridge/photon-message-tests.txt
 xcrun clang++ -std=c++17 -O2 ios/tests/NativeValueSnapshot.cpp -o vendor/ios-gum/native-value-snapshot

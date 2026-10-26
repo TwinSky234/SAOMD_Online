@@ -11,13 +11,16 @@ from unicorn import UC_HOOK_CODE
 from unicorn.arm64_const import *
 from verify_ios_character_hydration import Machine,NATIVE_SHA
 
-def check(binary,snapshot):
+def check(binary,snapshot,slot=2):
     m=Machine(binary,snapshot,None)
     # dyld normally binds __stack_chk_guard. Supply only that imported cell;
     # keep the original prologue/epilogue canary comparison executing.
     m.put(m.base+0x1090768,'<Q',m.heap+0x9000);m.put(m.heap+0x9000,'<Q',0x13579bdf2468ace0)
     m.modeled.add('dyld_stack_guard_binding')
     root=m.map(m.lookup(m.snapshot['map'],'coop_join'))
+    assert slot in (0,2)
+    if slot==0:
+        data=m.map(m.lookup(root,'data'));m.put(m.lookup(data,'slot_no'),'<i',0)
     captured=[];events=[]
     def hook(u,address,size,_):
         off=address-m.base
@@ -41,7 +44,7 @@ def check(binary,snapshot):
     m.u.hook_add(UC_HOOK_CODE,hook)
     closure=m.heap+0xa000;response=m.heap+0xa100;m.put(response,'<i',200)
     m.call(0x5b7c7c,closure,0,root,response)
-    expected=dict(room='43463',slot=2,quest=1002001,difficulty=3,ok=True,code=200)
+    expected=dict(room='43463',slot=slot,quest=1002001,difficulty=3,ok=True,code=200)
     assert captured==[expected],captured
     consumers=[]
     for vtable,invoke in [(0x11b9d58,0x42e20c),(0x11b9e68,0x42e644)]:
@@ -49,7 +52,7 @@ def check(binary,snapshot):
         m.u.mem_write(m.api,bytes(0x1000));before=bytes(m.u.mem_read(m.api,0x1000))
         functor=m.heap+0xb000;args=m.heap+0xb100;room=m.heap+0xb200
         m.put(functor+8,'<Q',m.api);m.string(room,b'43463')
-        m.put(args,'<QiIBBi',room,2,1002001,3,1,200)
+        m.put(args,'<QiIBBi',room,slot,1002001,3,1,200)
         # Signature pointer-by-value passes std::string**. Scalar arguments are
         # forwarded by reference; DifficultyLevel and bool each occupy one byte.
         regs=[UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3,UC_ARM64_REG_X4,UC_ARM64_REG_X5,UC_ARM64_REG_X6]
@@ -59,15 +62,16 @@ def check(binary,snapshot):
         except Exception as error:raise AssertionError((hex(invoke),m.last,str(error))) from error
         assert m.u.reg_read(UC_ARM64_REG_PC)==m.stop
         assert m.string_bytes(m.api+0x5d0)==b'43463'
-        assert m.read(m.api+0x5e8,'<IIB')==(2,1002001,3)
+        assert m.read(m.api+0x5e8,'<IIB')==(slot,1002001,3)
         after=bytes(m.u.mem_read(m.api,0x1000))
         assert all(a==b for i,(a,b) in enumerate(zip(before,after)) if not 0x5d0<=i<0x5f1)
-        consumers.append(dict(vtable=hex(vtable),invoke=hex(invoke),room='43463',slot=2,quest=1002001,difficulty=3,other_GameApi_bytes_unchanged=True))
+        consumers.append(dict(vtable=hex(vtable),invoke=hex(invoke),room='43463',slot=slot,quest=1002001,difficulty=3,other_GameApi_bytes_unchanged=True))
     assert events==[dict(success=True,code=200)]*2,events
     return dict(native_sha256=NATIVE_SHA,original_parser='0x5b7c7c',parser_result=captured[0],consumers=consumers,
-        modeled=sorted(m.modeled),physical_device_test=False,network_attempted=False,account_or_formation_accessed=False)
+        modeled=sorted(m.modeled),pending_slot=(slot==0),native_admission_observed=False,
+        physical_device_test=False,network_attempted=False,account_or_formation_accessed=False)
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()
-    text=json.dumps(check(a.binary,a.snapshot),indent=2)+'\n'
+    p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);p.add_argument('--pending-slot',action='store_true');a=p.parse_args()
+    text=json.dumps(check(a.binary,a.snapshot,0 if a.pending_slot else 2),indent=2)+'\n'
     if a.out:a.out.write_text(text)
     print(text)

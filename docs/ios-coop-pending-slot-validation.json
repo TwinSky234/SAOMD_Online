@@ -1,0 +1,47 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_parser": "0x5b7c7c",
+  "parser_result": {
+    "room": "43463",
+    "slot": 0,
+    "quest": 1002001,
+    "difficulty": 3,
+    "ok": true,
+    "code": 200
+  },
+  "consumers": [
+    {
+      "vtable": "0x11b9d58",
+      "invoke": "0x42e20c",
+      "room": "43463",
+      "slot": 0,
+      "quest": 1002001,
+      "difficulty": 3,
+      "other_GameApi_bytes_unchanged": true
+    },
+    {
+      "vtable": "0x11b9e68",
+      "invoke": "0x42e644",
+      "room": "43463",
+      "slot": 0,
+      "quest": 1002001,
+      "difficulty": 3,
+      "other_GameApi_bytes_unchanged": true
+    }
+  ],
+  "modeled": [
+    "UI_event_string",
+    "absent_fixture_quest_lookup",
+    "dyld_stack_guard_binding",
+    "libcxx_string_constructor",
+    "libcxx_string_copy_or_assign",
+    "logging",
+    "observe_UI_event_dispatch",
+    "observe_join_callback_boundary"
+  ],
+  "pending_slot": true,
+  "native_admission_observed": false,
+  "physical_device_test": false,
+  "network_attempted": false,
+  "account_or_formation_accessed": false
+}

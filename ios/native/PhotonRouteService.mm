@@ -3,6 +3,7 @@
 #include "PhotonClientRouteService.hpp"
 #include "PhotonPacketIdentity.hpp"
 #include "PhotonIncomingPacket.hpp"
+#include "PhotonActorIdentity.hpp"
 #include <memory>
 #include <cstring>
 // INACTIVE: no graft listener dispatches this factory or calls the SDK yet.
@@ -124,6 +125,24 @@ extern "C" int sao_translate_photon_owned_sender(void *registry,void *client,std
     const auto *network=static_cast<const unsigned char *>(client)-8;
     if(network[0x298]!=5)return -1; // actual original game room state
     return static_cast<int>(saomd::PhotonPacketIdentity(packetFunctions(image)).translateOwnedSender(packet,local,wire));
+  }catch(...){return -1;}
+}
+extern "C" int sao_translate_private_party_actor(void *registry,void *client,std::uint64_t generation,
+    NSDictionary *identity,NSDictionary *owner,std::uintptr_t image,std::uintptr_t function,
+    std::uintptr_t caller,std::uint64_t observed,std::uint64_t *translated) noexcept {
+  if(translated)*translated=observed;
+  if(!translated||!registry||!client||!image||function!=image+0x10d8c8||caller!=image+0x38a9b0||
+     !NSThread.isMainThread||!SAOValidMultiplayerIdentity(identity,owner))return -1;
+  try{
+    auto routes=static_cast<saomd::PhotonClientRoutes *>(registry);
+    if(!routes->isCommonDestructor(image+0x790a34))return -1;
+    auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return -1;
+    std::uint64_t local=0;std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
+    auto wire=[identity[@"native_user_id"]unsignedIntValue];
+    if(!routes->ownsNativeIdentity({client,generation},api,local,wire))return -1;
+    auto network=static_cast<const unsigned char *>(client)-8;std::uintptr_t table=0;std::memcpy(&table,network,8);
+    if(table!=image+0x1193bf8||network[0x298]!=5)return -1;
+    return static_cast<int>(saomd::PhotonActorIdentity::translate(local,wire,observed,*translated));
   }catch(...){return -1;}
 }
 extern "C" int sao_prepare_photon_incoming_packet(void *registry,void *client,std::uint64_t generation,

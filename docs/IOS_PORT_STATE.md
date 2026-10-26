@@ -2,6 +2,43 @@
 
 ## Current batch-port status
 
+### Co-op host record and pending join actions (26 October)
+
+`CoopPartyService` now connects an explicit original create action to owned
+multiplayer identity, authenticated directory publication, the unchanged
+build609 create-Party parser5b5af4 and ownership consumer42d53c. It captures the
+original callback before HTTP and rejects owner, API, formation, room or quest
+drift. The reconstructed open-host record follows the existing working Android
+adapter; its status1 also matches the original iOS Party constructor. It does
+not assign a guest slot, report a Photon join or bypass Ready/Depart rules.
+Rejected objects use original clear402528 against a private holder. No selected
+formation or member is written by this service. Failed/stale requests cannot
+replay a transferred native callback.
+
+Original-machine-code evidence `ios-coop-host-party-validation.json` executes
+the Party constructor/decoder, actual quest masters, original ownership callback
+and deletion path. It then executes host admission38a97c up to the slot publisher
+boundary: missing/closed Party records block admission; an open host proposes
+self slot1 and guest slots2/3. SDK role/actor/property tables and post-admission
+UI are explicit modeled boundaries; this is not a live lobby or battle test.
+
+The original join parser and both ID/key consumers also accept pending slot0
+without changing unrelated GameApi bytes (`ios-coop-pending-slot-validation.json`).
+`CoopJoinService` uses that pending acknowledgement after an authenticated room
+reservation, so it need not pretend a directory reservation already assigned a
+Photon slot. Positive slots remain host-authoritative. New join guards reject
+an in-flight change of Party pointer or formation. The actor-ID return adapter
+is restricted to NetworkLogic lookup10d8c8 called from38a9b0 in original Party
+admission; it maps only owned wire ID to local alias and rejects collisions.
+Its14 portable checks pass. No shared ID getter/global offline flag is patched.
+
+The first Apple source build11c7ae0 passed the host callback tests but found an
+Objective-C++ pointer declaration compile error; it was corrected before the
+next build. These services still require activation by the scoped driver and
+Photon hook dispatcher, fresh native startup/profile hydration, remote avatars,
+Ready/Depart/battle/return integration and physical-phone verification. No IPA,
+backend deployment, existing account/formation change or real draw occurred.
+
 The owner installed Probe2 and supplied the successful physical-phone report
 retained in `ios-probe2-user-validation.json`: startup_attach=0, town_attach=0,
 startup_calls=1 and town_calls=1. The installed app still reports

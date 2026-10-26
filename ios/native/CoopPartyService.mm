@@ -8,7 +8,7 @@
 namespace {
 class HostAction final {
   saomd::CoopPartyDelivery callback_;SAOBackendClient *__strong client_;
-  NSDictionary *__strong owner_,formation_;BOOL(^__strong current_)(void);
+  NSDictionary *__strong owner_;NSDictionary *__strong formation_;BOOL(^__strong current_)(void);
   std::uintptr_t image_;const void *api_;std::uint64_t local_;
   NSString *__strong room_;std::uint32_t quest_;std::uint8_t difficulty_,nativeDifficulty_;
 public:

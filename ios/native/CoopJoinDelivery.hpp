@@ -16,8 +16,9 @@ struct CoopJoinAdmission {
   std::string room;std::int32_t slot;std::uint32_t quest;CoopDifficulty difficulty;
 };
 // Captured at the original join DRIVER entry, not after asynchronous transport.
-// Admission must come from the room authority. A directory reservation supplies
-// neither slot_no nor evidence that Photon admitted the member.
+// Positive slots must come from room authority. Slot0 is the original native
+// pending state: it acknowledges the selected room so the SDK can join it, but
+// does NOT admit a member or assign a slot. The host still assigns slots1..3.
 class CoopJoinDelivery final {
   NativeCallback callback_;bool consumed_=false;
 public:
@@ -25,7 +26,7 @@ public:
   bool deliver(const NativeValueMap &map,const CoopJoinAdmission &admission,CoopJoinParser parser){
     if(consumed_||!parser)throw std::invalid_argument("Co-op join callback unavailable");
     if(admission.room.size()!=5||admission.room.find_first_not_of("0123456789")!=std::string::npos||
-       !admission.quest||!static_cast<std::uint8_t>(admission.difficulty))
+       admission.slot<0||admission.slot>3||!admission.quest||!static_cast<std::uint8_t>(admission.difficulty))
       throw std::invalid_argument("Co-op admission identity unavailable");
     // Validate before entering the original parser: missing data asserts there.
     const auto &data=map.at("data").asMap();

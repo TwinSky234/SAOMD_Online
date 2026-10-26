@@ -16,6 +16,11 @@ extern "C" bool sao_observe_photon_client_destructed(void *registry,void *client
 extern "C" std::uint64_t sao_observe_photon_client_destructing(void *registry,void *client,std::uintptr_t originalFunction) noexcept;
 extern "C" int sao_translate_photon_owned_sender(void *registry,void *client,std::uint64_t generation,
     NSDictionary *identity,NSDictionary *owner,void *packet,std::uintptr_t image) noexcept;
+// On ORIGINAL NetworkLogic::userIDForActor return, ONLY caller38a9b0 inside
+// PartyNetwork::joinRoomEventAction. Never rewrite a shared ID getter globally.
+extern "C" int sao_translate_private_party_actor(void *registry,void *client,std::uint64_t generation,
+    NSDictionary *identity,NSDictionary *owner,std::uintptr_t image,std::uintptr_t function,
+    std::uintptr_t caller,std::uint64_t observed,std::uint64_t *translated) noexcept;
 // At MessageView constructor1b177c called from10d9c8 ONLY (return10d9cc).
 // Its table is borrowed until original MessageView destructor1b178c RETURNS
 // at10d9fc, not merely until constructor return. Keep/release handle accordingly.

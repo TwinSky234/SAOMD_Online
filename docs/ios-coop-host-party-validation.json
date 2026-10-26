@@ -1,0 +1,97 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "parser": "0x5b5af4",
+  "consumer": "0x42d53c",
+  "admission_callback": "0x38a97c",
+  "native_party": {
+    "id": 43463,
+    "owner": 1,
+    "status": 1,
+    "key": "43463",
+    "quest": 1002001,
+    "difficulty": 3,
+    "slots": [
+      1,
+      0,
+      0
+    ]
+  },
+  "admission_cases": [
+    {
+      "case": "missing_party",
+      "native_proposed_slots": []
+    },
+    {
+      "case": "closed_party",
+      "native_proposed_slots": []
+    },
+    {
+      "case": "self",
+      "native_proposed_slots": [
+        {
+          "slot": 1,
+          "user": 1
+        }
+      ]
+    },
+    {
+      "case": "second_player",
+      "native_proposed_slots": [
+        {
+          "slot": 2,
+          "user": 123456789
+        }
+      ]
+    },
+    {
+      "case": "third_player",
+      "native_proposed_slots": [
+        {
+          "slot": 3,
+          "user": 987654321
+        }
+      ]
+    }
+  ],
+  "original_deletion_passed": true,
+  "formation_unchanged": true,
+  "modeled": [
+    "C_string_constructor",
+    "SDK_actor_identity_boundary",
+    "SDK_host_role_boundary",
+    "SDK_player_property_table_boundary",
+    "SDK_requested_slot_property_boundary",
+    "SDK_room_join_boundary",
+    "allocation",
+    "empty_game_api_singleton",
+    "free",
+    "libc_bsearch_with_original_comparator",
+    "libcxx_string_constructor",
+    "libcxx_string_copy_or_assign",
+    "master_singleton",
+    "memcpy",
+    "observe_native_slot_publisher_boundary",
+    "observe_original_UI_event_boundary",
+    "original_IPA_file_IO",
+    "post_admission_roster_UI_boundary",
+    "strlen"
+  ],
+  "quest_master_files": {
+    "8": {
+      "address": 551903297536,
+      "bytes": 3904164,
+      "name": "data/quest.bin",
+      "sha256": "c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b"
+    },
+    "101": {
+      "address": 576867794944,
+      "bytes": 157608,
+      "name": "data/event_quest_2.bin",
+      "sha256": "8dd51db8cc2c222992e270eb32485b1737a9623200e3cd6b3b4d17860c4b45c4"
+    }
+  },
+  "native_slot_publish_executed": false,
+  "actual_network": false,
+  "actual_save_writes": false,
+  "physical_device_test": false
+}
