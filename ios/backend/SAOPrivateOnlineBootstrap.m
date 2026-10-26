@@ -10,7 +10,7 @@ static NSString *fingerprint(id credential){
 }
 NSString *SAOPrivateOnlineNamespace(NSString *bundle){
  if(![bundle isKindOfClass:NSString.class])return nil;
- for(NSString *base in @[@"org.saomd.revival.private",@"org.saomd.revival.private.signfix1"]){
+ for(NSString *base in @[@"org.saomd.revival.private",@"org.saomd.revival.private.signfix1",@"org.saomd.revival.private.startup3"]){
   if([bundle isEqual:base])return base;
   NSString *prefix=[base stringByAppendingString:@"."];
   if(![bundle hasPrefix:prefix])continue;

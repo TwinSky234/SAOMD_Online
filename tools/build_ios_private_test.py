@@ -22,7 +22,7 @@ FAT_SHA = '3073798751e1d3e66a7797e3c41318f2f76dc7bab037bec4bcfca6208df89b6d'
 PREFIX = 'Payload/QAGL.app/'
 HOOKS = sorted(PRIVATE_HOOKS.values())
 DEPENDENCY = '@executable_path/Frameworks/SaomdBridge.dylib'
-IDENTIFIER = 'org.saomd.revival.private.signfix1'
+IDENTIFIER = 'org.saomd.revival.private.startup3'
 
 
 def thin_arm64(raw):
@@ -107,11 +107,11 @@ def main():
             assert actual == expected_section, key
         info = plistlib.loads(source.read(PREFIX + 'Info.plist'))
         info.update(plistlib.loads(fragment.read_bytes()))
-        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 2',
-                    CFBundleVersion='60904', MinimumOSVersion='15.0',
+        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 3',
+                    CFBundleVersion='60905', MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)
-        manifest = dict(candidate='SAOMD-iOS-private-test-2', mode='private-first-launch-test',
+        manifest = dict(candidate='SAOMD-iOS-private-test-3', mode='private-first-launch-test',
                         original_arm64_sha256=ARM64_SHA, executable_sha256=hashlib.sha256(patched).hexdigest(),
                         bridge_sha256=bridge_manifest['sha256'], bundle=IDENTIFIER,
                         hook_offsets=[hex(x) for x in HOOKS], signed=False,

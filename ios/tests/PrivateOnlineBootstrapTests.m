@@ -26,7 +26,7 @@ int main(){@autoreleasepool{
  require(SAOPrivateOnlineConfiguration(@{},@"org.saomd.revival.hookprobe")==nil);
  require([SAOPrivateOnlinePolicy(SAOPrivateOnlineConfiguration(@{},bundle),bundle,grafts,YES,YES)isEqual:@"ready"]);
  // iloader signs as <original bundle>.<team ID>; keep exact pilot boundaries.
- for(NSString *base in @[@"org.saomd.revival.private",@"org.saomd.revival.private.signfix1"]){
+ for(NSString *base in @[@"org.saomd.revival.private",@"org.saomd.revival.private.signfix1",@"org.saomd.revival.private.startup3"]){
   for(NSString *candidate in @[base,[base stringByAppendingString:@".AB12CD34EF"]]){
    require([SAOPrivateOnlineNamespace(candidate)isEqual:base]);
    require([SAOPrivateOnlinePolicy(SAOPrivateOnlineConfiguration(@{},candidate),candidate,grafts,YES,YES)isEqual:@"ready"]);

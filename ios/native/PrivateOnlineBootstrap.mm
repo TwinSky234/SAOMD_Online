@@ -2,17 +2,14 @@
 #include "PrivateOnlineImage.hpp"
 #include "StartupRuntime.h"
 #import "../backend/SAOPrivateOnlineBootstrap.h"
+#import "../backend/SAOStartupSaveInspection.h"
 namespace {
 NSDictionary *__strong status;
 SAOBackendClient *__strong client;
 SAOStartupLedger *__strong ledger;
 void *runtime=nullptr;
 bool attempted=false;
-bool contents(NSURL *directory,NSSet *ignored,bool &valid){
- NSError *error=nil;NSArray *names=[NSFileManager.defaultManager contentsOfDirectoryAtPath:directory.path error:&error];
- if(!names){if([error.domain isEqual:NSCocoaErrorDomain]&&(error.code==NSFileNoSuchFileError||error.code==NSFileReadNoSuchFileError))return false;valid=false;return true;}
- for(NSString *name in names)if(![ignored containsObject:name])return true;return false;
-}
+NSDictionary *__strong inspection;
 }
 extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,NSArray *grafts){
  @autoreleasepool {
@@ -31,13 +28,9 @@ extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,N
    NSURL *cache=[fm URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject.URLByResolvingSymlinksInPath;
    if(!support||!documents||!cache){status=@{@"reason":@"unavailable-directories",@"startup_hooks_active":@NO};return;}
    NSDictionary *preferences=[NSUserDefaults.standardUserDefaults persistentDomainForName:bundle]?:@{};
-   bool readable=true;
-   bool files=contents(documents,[NSSet setWithObject:@"SAOMD-iOS-Diagnostics.json"],readable);
-   files=contents(support,[NSSet setWithObject:@"SAOMDOnline"],readable)||files;
-   files=contents([support URLByAppendingPathComponent:@"SAOMDOnline" isDirectory:YES],[NSSet setWithObject:@"startup-ledger-v1.json"],readable)||files;
-   files=contents(cache,[NSSet set],readable)||files;
-   NSDictionary *facts=@{@"before_startup":@YES,@"game_data_exists":@(files||preferences.count!=0||!readable),
-    @"formation_exists":@(preferences[@"OfflinePartyId"]!=nil)};
+   NSMutableDictionary *facts=[SAOInspectStartupSave(documents,support,cache,preferences,bundle) mutableCopy];
+   inspection=facts[@"save_inspection"];[facts removeObjectForKey:@"save_inspection"];
+   facts[@"before_startup"]=@YES;
    auto vault=[[SAOKeychainVault alloc]initWithService:[SAOPrivateOnlineNamespace(bundle) stringByAppendingString:@".registered-owner-v1"]];
    status=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,vault,[support URLByAppendingPathComponent:@"SAOMDOnline" isDirectory:YES],facts,nil,
     ^BOOL(SAOBackendClient *candidate,SAOStartupLedger *candidateLedger){
@@ -51,6 +44,7 @@ extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,N
 extern "C" NSDictionary *sao_private_online_bootstrap_status(void){
  if(!NSThread.isMainThread)return @{};
  NSMutableDictionary *result=[(status?:@{@"reason":@"not-attempted",@"startup_hooks_active":@NO})mutableCopy];
+ if(inspection)result[@"save_inspection"]=inspection;
  if(runtime)result[@"runtime"]=sao_startup_runtime_status(runtime)?:@{};
  return result;
 }
