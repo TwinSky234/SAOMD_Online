@@ -1,5 +1,6 @@
 #import "SAOStartupLedger.h"
 #import "SAOStartupCallbacks.h"
+#import "SAOFreshEnrollment.h"
 #import <TargetConditionals.h>
 static BOOL match(id s,NSString *pattern){return [s isKindOfClass:NSString.class] && [s rangeOfString:pattern options:NSRegularExpressionSearch].location!=NSNotFound;}
 static BOOL uuid(id s){return match(s,@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$");}
@@ -30,6 +31,10 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
     if(![s isKindOfClass:NSDictionary.class] || ![s[@"schema"] isEqual:@1] || !uuid(s[@"enrollment"]) ||
        ![@[@"OBSERVED",@"CREDENTIAL_WRITTEN",@"ACCOUNT_BOUND",@"COMPLETE"] containsObject:s[@"phase"]]){if(error)*error=invalid();return nil;}
     if(![s[@"phase"] isEqual:@"OBSERVED"] && !digest(s[@"fingerprint"])){if(error)*error=invalid();return nil;}
+    if(s[@"registration_requested"]&&
+       (![s[@"registration_requested"] isKindOfClass:NSNumber.class]||
+        CFGetTypeID((__bridge CFTypeRef)s[@"registration_requested"])!=CFBooleanGetTypeID()||
+        ![s[@"registration_requested"] boolValue]||[s[@"phase"] isEqual:@"OBSERVED"])){if(error)*error=invalid();return nil;}
     if(([@[@"ACCOUNT_BOUND",@"COMPLETE"] containsObject:s[@"phase"]]) && !uuid(s[@"owner"])){if(error)*error=invalid();return nil;}
     id ids=s[@"tutorial_ids"];
     if(![ids isKindOfClass:NSArray.class] || [ids count]>512 || [NSSet setWithArray:ids].count!=[ids count] ||
@@ -78,13 +83,27 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
     NSMutableDictionary *next=[_state mutableCopy];next[@"phase"]=@"CREDENTIAL_WRITTEN";next[@"fingerprint"]=fingerprint;return [self commit:next error:error];
   }
 }
+- (NSDictionary *)freshRegistrationState {
+  @synchronized(self){return [_state copy];}
+}
+- (BOOL)recordRegistrationRequest:(NSString *)fingerprint enrollment:(NSString *)enrollment error:(NSError **)error {
+  @synchronized(self){
+    if(!_state||!digest(fingerprint)||![_state[@"enrollment"] isEqual:enrollment])return NO;
+    if(![_state[@"phase"] isEqual:@"OBSERVED"])
+      return [_state[@"fingerprint"] isEqual:fingerprint]&&[_state[@"registration_requested"] isEqual:@YES];
+    NSMutableDictionary *next=[_state mutableCopy];next[@"phase"]=@"CREDENTIAL_WRITTEN";
+    next[@"fingerprint"]=[fingerprint copy];next[@"registration_requested"]=@YES;
+    return [self commit:next error:error];
+  }
+}
 - (BOOL)bindOwner:(NSString *)owner fingerprint:(NSString *)fingerprint created:(BOOL)created error:(NSError **)error {
   @synchronized(self){
     if(!_state || !uuid(owner) || ![_state[@"fingerprint"] isEqual:fingerprint])return NO;
     if([_state[@"phase"] isEqual:@"ACCOUNT_BOUND"])return [_state[@"owner"] isEqual:owner];
-    // A retry after an ambiguous lost creation response cannot promote an
-    // existing account into the tutorial enrollment path.
-    if(!created || ![_state[@"phase"] isEqual:@"CREDENTIAL_WRITTEN"])return NO;
+    // Generic/legacy credentials cannot promote an existing account. A fresh
+    // request saved BEFORE HTTP can recover its own lost creation response.
+    if((!created&&![_state[@"registration_requested"] isEqual:@YES])||
+       ![_state[@"phase"] isEqual:@"CREDENTIAL_WRITTEN"])return NO;
     NSMutableDictionary *next=[_state mutableCopy];next[@"phase"]=@"ACCOUNT_BOUND";next[@"owner"]=owner;return [self commit:next error:error];
   }
 }

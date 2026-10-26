@@ -3,6 +3,7 @@
 #import "SAOCoopContract.h"
 #import "SAOScoutJournal.h"
 #import "SAOStartupCallbacks.h"
+#import "SAOFreshEnrollment.h"
 #import <Security/Security.h>
 #import <CommonCrypto/CommonDigest.h>
 #import <TargetConditionals.h>
@@ -20,6 +21,11 @@ static BOOL matches(NSString *value, NSString *pattern) {
   return r.location == 0 && r.length == value.length;
 }
 static BOOL validCredential(id value) { return matches(value, @"[A-Za-z0-9_-]{43}"); }
+static NSString *credentialFingerprint(NSString *credential) {
+  NSData *data=[credential dataUsingEncoding:NSUTF8StringEncoding];uint8_t bytes[CC_SHA256_DIGEST_LENGTH];
+  CC_SHA256(data.bytes,(CC_LONG)data.length,bytes);NSMutableString *hex=[NSMutableString string];
+  for(unsigned i=0;i<sizeof(bytes);++i)[hex appendFormat:@"%02x",bytes[i]];return hex;
+}
 static BOOL validOwner(NSDictionary *r) {
   return [r isKindOfClass:NSDictionary.class] && validCredential(r[@"credential"]) &&
     matches(r[@"player_id"], @"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}") &&
@@ -120,6 +126,9 @@ static BOOL validOwner(NSDictionary *r) {
 }
 @end
 
+@interface SAOBackendClient ()
+- (void)registerWithEnrollment:(SAOStartupLedger * _Nullable)ledger completion:(SAOReply)completion;
+@end
 @implementation SAOBackendClient {
   id<SAOAccountVault> _vault;
   SAOSend _sender;
@@ -187,11 +196,30 @@ static BOOL validOwner(NSDictionary *r) {
   });
 }
 - (void)registerFreshPlayerWithCompletion:(SAOReply)completion {
+  [self registerWithEnrollment:nil completion:completion];
+}
+- (void)registerFreshPlayerWithLedger:(SAOStartupLedger *)ledger completion:(SAOReply)completion {
+  if(!ledger){[self finish:completion reply:nil error:failure(140)];return;}
+  [self registerWithEnrollment:ledger completion:completion];
+}
+- (void)registerWithEnrollment:(SAOStartupLedger *)ledger completion:(SAOReply)completion {
   dispatch_async(_queue, ^{
     if (self->_registering) { [self finish:completion reply:nil error:failure(110)]; return; }
     NSError *error = nil; NSDictionary *saved = [self->_vault load:&error];
     if (error) { [self finish:completion reply:nil error:error]; return; }
+    NSDictionary *fresh=[ledger freshRegistrationState];NSString *enrollment=fresh[@"enrollment"];
+    if(ledger&&(!enrollment||(saved&&![saved[@"ios_enrollment"] isEqual:enrollment]))){
+      [self finish:completion reply:nil error:failure(140)];return;
+    }
     if (validOwner(saved)) {
+      if(ledger){
+        NSString *fingerprint=credentialFingerprint(saved[@"credential"]);
+        NSDictionary *bound=[ledger snapshotForOwner:saved[@"player_id"]];
+        BOOL complete=[bound[@"phase"] isEqual:@"COMPLETE"]&&[bound[@"fingerprint"] isEqual:fingerprint];
+        if(!complete&&![ledger bindOwner:saved[@"player_id"] fingerprint:fingerprint created:NO error:&error]){
+          [self finish:completion reply:nil error:error?:failure(140)];return;
+        }
+      }
       NSMutableDictionary *receipt = [[self existingPublicOwner:&error] mutableCopy];receipt[@"created"]=@NO;
       [self finish:completion reply:receipt error:error]; return;
     }
@@ -204,13 +232,18 @@ static BOOL validOwner(NSDictionary *r) {
       NSString *credential = [[[NSData dataWithBytes:bytes length:sizeof(bytes)] base64EncodedStringWithOptions:0] stringByReplacingOccurrencesOfString:@"=" withString:@""];
       credential = [[credential stringByReplacingOccurrencesOfString:@"+" withString:@"-"] stringByReplacingOccurrencesOfString:@"/" withString:@"_"];
       saved = @{@"credential":credential};
+      if(ledger)saved=@{@"credential":credential,@"ios_enrollment":enrollment};
       if (![self->_vault store:saved error:&error]) { [self finish:completion reply:nil error:error]; return; }
+    }
+    if(ledger&&![ledger recordRegistrationRequest:credentialFingerprint(saved[@"credential"]) enrollment:enrollment error:&error]){
+      [self finish:completion reply:nil error:error?:failure(140)];return;
     }
     self->_registering = YES;
     NSString *credential = saved[@"credential"];
     [self sendPath:@"/saomd-bootstrap/register" method:@"POST" body:@{@"credential":credential, @"protocol":@1, @"client_build":@(ContractBuild)} credential:nil completion:^(NSDictionary *reply, NSError *requestError) {
       self->_registering = NO;
       NSMutableDictionary *bound = [reply mutableCopy]; bound[@"credential"] = credential;
+      if(ledger)bound[@"ios_enrollment"]=enrollment;
       if (requestError || !validOwner(bound) || ![reply[@"protocol"] isKindOfClass:NSNumber.class]||
           CFGetTypeID((__bridge CFTypeRef)reply[@"protocol"])==CFBooleanGetTypeID()||![reply[@"protocol"] isEqual:@1]||
           ![reply[@"client_build"] isKindOfClass:NSNumber.class]||![reply[@"client_build"] isEqual:@(ContractBuild)]||
@@ -218,7 +251,18 @@ static BOOL validOwner(NSDictionary *r) {
         [self finish:completion reply:nil error:requestError ?: failure(113)]; return;
       }
       NSError *saveError = nil;
+      NSDictionary *current=[self->_vault load:&saveError];
+      if(saveError||![current[@"credential"] isEqual:credential]||
+         (ledger&&(![current[@"ios_enrollment"] isEqual:enrollment]||
+           ![[ledger freshRegistrationState][@"enrollment"] isEqual:enrollment]))||
+         (current[@"player_id"]&&(![current[@"player_id"] isEqual:bound[@"player_id"]]||
+           ![current[@"player_code"] isEqual:bound[@"player_code"]]))){
+        [self finish:completion reply:nil error:saveError?:failure(140)];return;
+      }
       if (![self->_vault store:bound error:&saveError]) { [self finish:completion reply:nil error:saveError]; return; }
+      if(ledger&&![ledger bindOwner:bound[@"player_id"] fingerprint:credentialFingerprint(credential) created:[reply[@"created"] boolValue] error:&saveError]){
+        [self finish:completion reply:nil error:saveError?:failure(140)];return;
+      }
       NSMutableDictionary *receipt = [[self existingPublicOwner:&saveError] mutableCopy];receipt[@"created"]=reply[@"created"];
       [self finish:completion reply:receipt error:saveError];
     }];

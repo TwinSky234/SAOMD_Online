@@ -23,6 +23,9 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 - (nullable NSDictionary *)existingPublicOwner:(NSError **)error;
 // Explicit action only. Never invoked by constructors or scene observers.
 - (void)registerFreshPlayerWithCompletion:(SAOReply)completion;
+// Original new-player registration: requires an independently observed empty
+// app namespace and a durable enrollment/credential request before HTTP.
+- (void)registerFreshPlayerWithLedger:(SAOStartupLedger *)ledger completion:(SAOReply)completion;
 // Fresh enrollment only: freeze expected/name before HTTP; confirm through a
 // subsequent owned-profile read. No generic rename or formation merge path.
 - (void)saveFreshStartupName:(NSString *)name owner:(NSString *)owner ledger:(SAOStartupLedger *)ledger completion:(SAOReply)completion;
