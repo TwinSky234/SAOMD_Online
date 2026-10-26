@@ -20,6 +20,15 @@ inline std::vector<std::uint64_t> photonPeerRequest(const std::string &uri){
  }
  return result;
 }
+// Scope classification only, not admission. A mixed Town/party bulk request
+// belongs to the existing Town path rather than becoming a failed co-op load.
+inline bool photonPeerRequestBelongsToRoom(const void *network,const std::vector<std::uint64_t> &ids){
+ if(!network||ids.empty()||ids.size()>5)return false;std::unordered_set<std::uint64_t> seen;
+ for(auto id:ids){if(id<100000000||id>INT32_MAX||!seen.insert(id).second)return false;bool found=false;
+  for(unsigned i=1;i<=6;++i)if(scoutRead<std::uint64_t>(network,0x3a0+i*24)==id)found=true;
+  if(!found)return false;
+ }return true;
+}
 // Snapshot the game's own current actor vector before calling SDK getters.
 // Admission additionally requires the UID in a host-assigned u1..u6 slot.
 inline std::uint32_t admittedPhotonActor(const void *network,std::uint64_t peer,std::uint64_t local){

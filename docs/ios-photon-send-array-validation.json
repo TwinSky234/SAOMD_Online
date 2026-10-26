@@ -1,0 +1,19 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_send_wrapper": "0x10d538",
+  "original_sdk_wrapper": "0x10ea2c",
+  "SDK_this_adjustment": 8,
+  "array_type": 104,
+  "array_dimensions": 1,
+  "packet_table_bytes": 72,
+  "packet_count": 1,
+  "original_sender": 123456789,
+  "unrelated_field": 987654321,
+  "source_table_preserved": true,
+  "original_cleanup_all_buffers_freed": true,
+  "modeled": [
+    "SDK_send_boundary_allocation_or_libc_only"
+  ],
+  "actual_socket_or_account_or_formation_access": false,
+  "physical_device_test": false
+}

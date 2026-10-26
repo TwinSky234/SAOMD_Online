@@ -11,7 +11,9 @@ using CoopUpdateParser=void(*)(void *,void *,const NativeValueMap *,const std::i
 inline void deliverOriginalCoopDeparture(CoopUpdateReply callback,CoopUpdateParser parser){
  if(!callback||!parser)throw std::invalid_argument("Original departure acknowledgement unavailable");
  CoopUpdateHTTPClosure closure;closure.completion=std::move(callback);
- NativeValueMap map{{"code",NativeValue::signedInteger(0)}};const std::int32_t http=200;
- parser(&closure,nullptr,&map,&http);
+ // ResponseValue is the game's enum, not an HTTP status. Match the working
+ // Android original-parser departure acknowledgement (success value0).
+ NativeValueMap map{{"code",NativeValue::signedInteger(0)}};const std::int32_t responseValue=0;
+ parser(&closure,nullptr,&map,&responseValue);
 }
 }

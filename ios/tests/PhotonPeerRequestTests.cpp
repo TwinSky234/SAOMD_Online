@@ -13,6 +13,8 @@ int main(){using namespace saomd;
  put(network,0x298,std::uint8_t(5));put(network,0x380,std::uint32_t(1));put(network,0x3b8,std::uint64_t(123456789));put(network,0x3d0,std::uint64_t(987654321));
  put(network,0x2d0,reinterpret_cast<std::uintptr_t>(entries));put(network,0x2d8,reinterpret_cast<std::uintptr_t>(entries+6));put(network,0x2e0,reinterpret_cast<std::uintptr_t>(entries+6));
  require(admittedPhotonActor(network,987654321,123456789)==2);require(!admittedPhotonActor(network,111111111,123456789));require(!admittedPhotonActor(network,123456789,123456789));
+ require(photonPeerRequestBelongsToRoom(network,{987654321}));require(!photonPeerRequestBelongsToRoom(network,{987654321,111111111}));
+ put(network,0x3e8,std::uint64_t(111111111));require(photonPeerRequestBelongsToRoom(network,{987654321,111111111}));put(network,0x3e8,std::uint64_t(0));
  put(network,0x3e8,std::uint64_t(987654321));require(!admittedPhotonActor(network,987654321,123456789));put(network,0x3e8,std::uint64_t(0));
  put(network,0x3b8,std::uint64_t(777777777));require(!admittedPhotonActor(network,987654321,123456789));put(network,0x3b8,std::uint64_t(123456789));
  entries[5]=2;require(!admittedPhotonActor(network,987654321,123456789));entries[5]=3;

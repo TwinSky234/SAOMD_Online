@@ -47,8 +47,28 @@ Evidence: `ios-photon-peer-lookup-validation.json`,
 `ios-coop-runtime-hook-preparation.json` and
 `ios-coop-runtime-graft-reader-validation.json`.
 
-This source batch requires its macOS host tests/ARM64 link. It is not physical
-co-op verification. The diagnostic constructor still does not activate these
+The corrected batch passed macOS host tests/ARM64 linking in
+[run40269016832](https://github.com/beatercafe/saomd-ios-build/actions/runs/40269016832)
+for sourcef17c8ae, including18 peer callback,22 Depart,5 acknowledgement and14
+return checks. The10,854,224-byte library has GitHub-reported SHA256
+`07ee9859c7c08af82ae2eb868ba7902174da2997de38c7d5d521d56ed0e54b9f`.
+No library was downloaded/hash-verified locally or packaged. The following
+scope/ResponseValue correction requires its own final source build.
+
+The shared peer dispatcher now requires EVERY requested UID in the current
+room; a mixed Town/party request remains on the original Town path (27 local
+request checks). Original queue-send10d538 execution confirms the SDK this+8
+adjustment, Hashtable array type104/dimension1,72-byte stride, sender and other
+fields and full original cleanup. Original frame checks also cover ended
+phase9 for both client kinds without adding a second tick. Evidence:
+`ios-photon-send-array-validation.json` and
+`ios-coop-ended-frame-validation.json`. RTTI identifies the parser's final
+argument as game ResponseValue, not an HTTP status; the new peer carrier passes
+that fourth argument explicitly and Depart uses success0, matching the working
+Android original-parser acknowledgement. The original status callback accepts
+it and still rejects changed/missing Party without editing game objects.
+
+This is not physical co-op verification. The diagnostic constructor still does not activate these
 factories. Fresh owned-profile/numeric-ID bootstrap and create/search/join
 controller activation, backend directory lifecycle, result/reward delivery and
 end-to-end repeat-quest gameplay remain required before a feature IPA. No new

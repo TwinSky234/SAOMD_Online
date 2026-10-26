@@ -38,7 +38,8 @@ def check(binary,snapshot,ipa):
     def character(id,level):return dict(id=U32(id),user_id=U32(987654321),master_character_id=U32(35001),level=U32(level))
     row=dict(info=dict(id=U32(987654321)),character=character(3,1),equipment=[],sub_character=[
         dict(slot_id=2,character=character(2,80),equipment=[]),dict(slot_id=3,character=character(1,90),equipment=[])])
-    closure,functor,vtable=m.heap+0xc000,m.heap+0xc100,m.heap+0xc200
+    closure,functor,vtable,response=m.heap+0xc000,m.heap+0xc100,m.heap+0xc200,m.heap+0xc300
+    m.put(response,'<i',0)
     m.put(closure+0x28,'<Q',functor);m.put(functor,'<Q',vtable);m.put(vtable+48,'<Q',trap)
     def inspect(p):
         def character(p):
@@ -54,7 +55,7 @@ def check(binary,snapshot,ipa):
     for selected,flag in [(None,1),(2,1),(2,0)]:
         if selected is not None:row['info']['current_party_id']=U32(selected)
         m.put(closure+0x30,'<BB',flag,0)
-        m.call(0x5b329c,closure,0,native_map(m,dict(profile=[row])))
+        m.call(0x5b329c,closure,0,native_map(m,dict(profile=[row])),response)
         assert callbacks[-1]['success'] and len(callbacks[-1]['profiles'])==1
         result=inspect(callbacks[-1]['profiles'][0]);results.append(result)
         assert result['owner']==987654321 and result['leader']==dict(id=3,master=35001,level=1,owner=987654321)

@@ -253,9 +253,7 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
     network=candidate;sdk=entry.first;
   }
   if(!network){original();return;}
-  bool inRoom=false;
-  for(auto id:ids)for(unsigned i=1;i<=6;++i)if(saomd::scoutRead<std::uint64_t>(network,0x3a0+i*24)==id)inRoom=true;
-  if(!inRoom){original();return;} // Shared driver also serves unrelated Town profiles.
+  if(!saomd::photonPeerRequestBelongsToRoom(network,ids)){original();return;}
   bool called=false;
   try{
     if(!callback||!r->ready()||uid!=r->local||saomd::scoutRead<void *>(r->api,0x10)!=driver||

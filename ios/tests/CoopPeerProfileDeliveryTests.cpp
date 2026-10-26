@@ -4,9 +4,10 @@
 static unsigned checks,starts,ends;static bool wantedProgress,wantedBackups;
 static void require(bool n){if(!n)std::abort();++checks;}
 static void begin(){++starts;}
-static void parse(void *object,void *unused,const saomd::NativeValueMap *map){
+static void parse(void *object,void *unused,const saomd::NativeValueMap *map,const std::int32_t *responseValue){
  auto closure=static_cast<saomd::CoopPeerHTTPClosure *>(object);require(!unused&&closure->progress==wantedProgress&&closure->renderBackups==wantedBackups);
  require(map->at("profile").asVector().size()==1);if(closure->progress)++ends;
+ require(responseValue&&*responseValue==0);
  std::vector<void *> profiles{reinterpret_cast<void *>(0x1234)};const std::string message;
  closure->completion(&profiles,true,message);require(profiles.size()==1);
 }

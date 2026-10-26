@@ -14,7 +14,7 @@ def check(binary):
     raw=binary.read_bytes();assert hashlib.sha256(raw).hexdigest()==SHA
     image=lief.MachO.parse(str(binary)).at(0);base=image.imagebase;cases=[]
     for kind in [1,2]:
-      for phase in [2,4,8]:
+      for phase in [2,4,8,9]:
         u=Uc(UC_ARCH_ARM64,UC_MODE_ARM);end=max(s.virtual_address+s.virtual_size for s in image.segments)
         u.mem_map(base,(end-base+4095)&~4095)
         for s in image.segments:
