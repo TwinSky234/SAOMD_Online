@@ -34,7 +34,16 @@ Its14 portable checks pass. No shared ID getter/global offline flag is patched.
 
 The first Apple source build11c7ae0 passed the host callback tests but found an
 Objective-C++ pointer declaration compile error; it was corrected before the
-next build. These services still require activation by the scoped driver and
+next build. [Run40257332321](https://github.com/beatercafe/saomd-ios-build/actions/runs/40257332321)
+then passed for canonical `d91d7abba05b18555d4543da31e74a2e728fe7bd`: all host
+suites ran, including14 Party ownership checks,19 join checks and14 actor-ID
+checks; ARM64 linking succeeded. The release retains a10,701,608-byte library
+with GitHub-reported SHA256
+`78f7f591f2548003dbee587a51472078b3e06a6122db89905c459cd60f2faaaf`.
+The binary has not been downloaded/hash-verified locally or packaged. Evidence:
+`ios-build-40257332321-validation.json`.
+
+These services still require activation by the scoped driver and
 Photon hook dispatcher, fresh native startup/profile hydration, remote avatars,
 Ready/Depart/battle/return integration and physical-phone verification. No IPA,
 backend deployment, existing account/formation change or real draw occurred.
