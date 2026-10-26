@@ -1,0 +1,39 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "parser": "0x5b6110",
+  "native_consumer": "0x42daec",
+  "cases": [
+    {
+      "case": "depart_requested",
+      "event": {
+        "name": "GameApiEvent::updateCooperativePartyEventName",
+        "ok": true,
+        "code": 0,
+        "http": 200
+      }
+    },
+    {
+      "case": "changed_status",
+      "event": {
+        "name": "GameApiEvent::updateCooperativePartyEventName",
+        "ok": false,
+        "code": null,
+        "http": 200
+      }
+    },
+    {
+      "case": "party_gone",
+      "event": {
+        "name": "GameApiEvent::updateCooperativePartyEventName",
+        "ok": false,
+        "code": null,
+        "http": 200
+      }
+    }
+  ],
+  "original_party_and_GameApi_bytes_unchanged": true,
+  "live_ready_or_depart_hook_enabled": false,
+  "actual_network": false,
+  "actual_account_or_formation_access": false,
+  "physical_device_test": false
+}

@@ -35,11 +35,29 @@ Build [40265063343](https://github.com/beatercafe/saomd-ios-build/actions/runs/4
 passed the93 peer-team assertions and all existing suites and linked ARM64 for
 publisher source29f553d. Its library is10,774,032 bytes, GitHub-reported SHA256
 `104e82f19ab9201eda49ced27381c596598685be537dba80986454a2264f3b4e`;
-it has not been downloaded or packaged. The following payload helper and
-pre-connect rejection/retry correction require their own updated source build.
+it has not been downloaded or packaged.
+
+The updated payload helper and pre-connect rejection/retry correction passed
+[run40265806985](https://github.com/beatercafe/saomd-ios-build/actions/runs/40265806985)
+for sourcee8291ad:93 peer-team,20 original-payload and58 route checks, all
+existing host suites and ARM64 linking passed. The10,774,032-byte library has
+GitHub-reported SHA256
+`3c90e150ec3a3821a708b111799112ece8a2833d40606f1ad63f643c3d9f1afe`.
+It is retained on the build host and has not been downloaded/hash-verified or
+packaged. Evidence: `ios-build-40265806985-validation.json`.
+
+Original Depart/update-Party parser5b6110 and GameApi consumer42daec now have
+a separate CPU regression. A `{code:0}` response emits the native success event
+only when the existing Party still has the originally requested status3;
+changed or missing Party produces failure. Neither parser nor callback edits
+the Party status or GameApi bytes. This identifies the original acknowledgement
+boundary; it does not establish SDK readiness, authorize a key cost, start a
+quest or enable a live hook. Evidence: `ios-coop-depart-ack-validation.json`.
 
 Ready/Depart, battle/return and the previously documented native startup
 ownership/bootstrap integration remain unfinished. No feature IPA is ready.
+The team publication is currently a connection-time snapshot; formation changes
+inside a lobby also require a verified refresh before Ready/Depart is enabled.
 
 ### Signed runtime dispatch and preserved startup profile (26 October)
 
