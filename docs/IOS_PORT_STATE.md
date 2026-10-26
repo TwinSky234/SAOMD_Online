@@ -2,6 +2,51 @@
 
 ## Current batch-port status
 
+### First pristine owned profile materializer (26 October)
+
+Source2715f7e passed all64 host suites and the ARM64 link in macOS run40294936516,
+job121478589630. Evidence: `ios-build-40294936516-validation.json`. This adds32
+pristine-starter/journal assertions and increases import carrier checks to45.
+
+The profile driver now routes an empty native API with its initial alias0/1 to
+FreshOwnedProfileService. The original callback is cloned BEFORE HTTP; its wire
+UID is bound only after the authenticated identity arrives. The service requires
+the independently observed fresh ledger, matching original registration, same
+owner/enrollment/driver/request, no existing native model sections, and absent
+or default1 OfflinePartyId. A populated save or selected formation2 cannot enter
+this branch. The old alias cannot fall through to DummyDriver after ownership
+has been bound in this namespace.
+
+The builder accepts only the exact pristine registration starter contract:
+master11001, one copy, level1, rarity1, rank1/exp0/diamonds0, favourite11001,
+one backend slot and revision1. It refuses any Scout, level, currency, party or
+revision change. It constructs one native characterID1 and fresh formationID1;
+other native UserInfo/character values come from original constructors, not
+guessed historical server account defaults. This is NOT an existing-save import.
+No other account's party is selected or modified by this code.
+
+The original5a5d14 parser and426350 consumer executed on that11001 payload in
+the CPU fixture, including the signed integer tags emitted by NativeJSON. The
+owned numeric UID, native character, first formation and pre-scene event were
+verified, followed by original refresh/destruction checks. Evidence:
+`ios-fresh-owned-starter-native-validation.json`. No native renderer, phone,
+backend account or physical save was exercised by this fixture.
+
+The local first-import journal saves PREPARED before parsing and IMPORTING
+before changing the native UID or transferring objects. The success-event scope
+confirms the adopted roster/formation, saves the stable ownership binding,
+sets the pristine wallet to its confirmed zero using the original setter, and
+activates Photon before the original scene can construct its SDK. Failed native
+payloads are disposed; a scene that throws after transfer cannot cause replay.
+
+IMPORTANT: IMPORTING/DELIVERED is a consumed first-import intent, NOT a complete
+save snapshot. Cold startup refuses to replay it as an initial party. This
+deliberately prevents the old formation1 reset, but full same-owner resume after
+later changes is still unfinished. Automatic before-startup enrollment/resource
+coordinator activation is also unfinished; bridge.m remains diagnostic observers
+only. No online-enabled IPA was packaged/installed and live co-op remains
+unverified. Do not claim this successful build makes co-op run on the phone.
+
 ### Live co-op activation ordering and native room teardown (26 October)
 
 The production startup service now arms a synchronous owned-profile activation
