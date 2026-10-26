@@ -3,6 +3,77 @@
 ## Current batch-port status
 
 
+### Original create/join dispatch, native session cleanup and owned activation (26 October)
+
+Final source `c54e3fd479ccd4677f83969b783cde60213c05a8` passed all host suites
+and ARM64 iPhone linking in macOS run40282061002, job121437331492. This includes
+37 original controller/generation checks,32 identity/directory contract checks,
+15 durable owned-startup binding checks, and the existing battle/profile/route
+suites. A separate portable sanitizer run passed16 native SDK-address reuse and
+stale cleanup checks. Evidence: `ios-build-40282061002-validation.json`.
+The final frame dispatcher runs full ownership scans only at lobby binding,
+actual end cleanup or a due heartbeat, rather than every inactive network frame.
+No existing save/backend/account was read or changed, and no install was made.
+
+The explicit Photon runtime now installs20 signed sites, including original
+DummyDriver create1dcb58 and join1dcb6c. Create is scoped to GameApi's actual
+return40ac74 and callback11b9998. Join-by-ID and join-by-room-key require their
+distinct original returns40c264/40c464 and callbacks11b9d58/11b9e68. Every action
+checks the same registered owner, native UID, DRIVER, API and request generation.
+The exact original fields are read; missing, malformed and unsupported-condition
+quests receive native failure instead of falling into the offline no-op.
+
+Create preserves the three slot locks, comment, assets version and event field.
+The directory's master difficulty comes from the original pinned quest-level
+master, separately from the native one-based level. All4935 allowed entries in
+this original snapshot have one native level;4202021 level1 has difficulty2.
+Join requests contain no quest/level, so the validated selected room supplies
+those fields; they must also match that catalog before the original parser runs.
+Each original action gets a fresh directory session and failure compensation
+retains its exact room/session. No Photon admission is inferred from a reservation.
+
+A room lease is heartbeated only while the observed original Party SDK is joined.
+After the original native lobby has bound its SDK pointer and connection
+generation, cleanup accepts only that same connection, matching room, SDK state1,
+original game state9, empty actors and a removed API Party. It retires controller
+bookkeeping before HTTP close/leave; old HTTP responses cannot clear a new room.
+Tests cover the same room number and the same SDK address reused by another
+connection generation. This does not fabricate native result success or force
+native cleanup phases. Actual result/Give Up callback restoration remains below.
+
+Signed preparation now covers25 sites, and the previously compiled pinned Gum
+reader verifies50 enter/leave paths. Original sections are preserved except those
+25 branch words. Prepared image SHA256:
+`eeb4b2b0f45c5692e527d31f1f08cd62f5829ea864374273b67f9764b2944cbd`.
+Evidence: `ios-create-join-hook-preparation.json`,
+`ios-create-join-reader-validation.json`. No IPA was packaged or installed.
+
+StartupProfileService can now promote an ALREADY hydrated native owned profile
+to a durable startup binding after its original consumer returns. It requires
+an exact authenticated inventory, native character IDs/levels/owners, the same
+formation witness, and matching numeric native/wire UID. The separate binding
+journal preserves canonical native ID mappings across restarts; it stores no
+formation to restore and refuses foreign/corrupt data. StartupRuntime then invokes
+the Photon runtime factory with that proof. Native alias1, offline unlocked extras
+and user-info overlays do not activate it. The diagnostic constructor is unchanged.
+
+The new startup tests exposed NSString wire IDs being read with NSNumber-only
+unsigned selectors. A shared validated decimal-string decoder now supplies the
+wire ID throughout startup, create/join, packet routes and room property paths.
+Mapping rows still use their documented numeric character IDs. Failed intermediate
+builds are retained as evidence; only successful runs below establish compilation.
+
+Remaining full-profile gap: initial fresh owned-character hydration/numeric UID
+bootstrap is not yet connected to the startup scene, and the original downloading/
+tutorial coordinator is not auto-installed by the diagnostic constructor. Existing
+native accounts/UIDs are not rewritten to get past that gap. Original build609
+DummyDriver fetchQuestResultParty1dd668 is a literal return; its RealDriver5bdb74
+continuation forwards raw result metadata to GameApi425038. It must not be fixed
+by inventing an empty successful reward/result response. Normal native quest result,
+Give Up and first-profile resume still need their complete original data paths
+before a full feature IPA is offered.
+
+
 ### Full-profile layout and controller failure cleanup (26 October, current batch)
 
 Canonical source `c7ec07c8579957be6d99e00a33fb3e3f8ecd42d2` passed all host
