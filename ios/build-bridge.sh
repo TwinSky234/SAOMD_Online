@@ -138,6 +138,8 @@ xcrun clang -fobjc-arc -fblocks -O2 ios/backend/SAOCoopContract.m ios/tests/Coop
 artifacts/ios-bridge/coop-contract-tests | tee artifacts/ios-bridge/coop-contract-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CoopSessionTests.cpp -o artifacts/ios-bridge/coop-session-tests
 artifacts/ios-bridge/coop-session-tests | tee artifacts/ios-bridge/coop-session-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CoopControllerTests.cpp -o artifacts/ios-bridge/coop-controller-tests
+artifacts/ios-bridge/coop-controller-tests | tee artifacts/ios-bridge/coop-controller-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/CoopJoinDeliveryTests.cpp -o artifacts/ios-bridge/coop-join-tests
 artifacts/ios-bridge/coop-join-tests | tee artifacts/ios-bridge/coop-join-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/CoopPartyDeliveryTests.cpp -o artifacts/ios-bridge/coop-party-tests

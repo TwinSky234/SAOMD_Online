@@ -3,6 +3,7 @@
 #include "NativeJSON.hpp"
 #include "NativeFormationData.hpp"
 #include "CoopJoinService.hpp"
+#include "CoopFreeCatalog.hpp"
 #import "../backend/SAOCoopContract.h"
 #import "../backend/SAOCoopAbandon.h"
 #include <memory>
@@ -18,11 +19,12 @@ public:
       const std::string &room,std::uint32_t quest,std::uint8_t difficulty,BOOL(^current)(void)):
     reply_(container,reinterpret_cast<void *>(image+(byKey?0x11b9e68:0x11b9d58))),image_(image),room_(room),quest_(quest),difficulty_(difficulty),client_(client),current_([current copy]){
     owner_=[[client existingPublicOwner:nil] copy];
-    if(!owner_||!current_||!current_()||room.size()!=5||room.find_first_not_of("0123456789")!=std::string::npos||!quest||!difficulty)
+    if(!owner_||!current_||!current_()||room.size()!=5||room.find_first_not_of("0123456789")!=std::string::npos||bool(quest)!=bool(difficulty))
       throw std::invalid_argument("Co-op join owner/selection unavailable");
     auto original=read<const void *>(container,24);api_=read<const void *>(original,8);
     if(!api_||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api_)throw std::invalid_argument("Co-op join API unavailable");
     uid_=read<std::uint64_t>(api_,0x80);
+    if(uid_<100000000||uid_>INT32_MAX)throw std::invalid_argument("Join native owner not hydrated");
     previous_=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(api_)+0x5d0);
     previousSlot_=read<std::uint32_t>(api_,0x5e8);previousQuest_=read<std::uint32_t>(api_,0x5ec);previousDifficulty_=read<std::uint8_t>(api_,0x5f0);
     previousParty_=read<const void *>(api_,0xb8);formation_=[sao_read_original_formation_witness(image) copy];
@@ -36,13 +38,16 @@ public:
        read<const void *>(api_,0xb8)==previousParty_&&[sao_read_original_formation_witness(image_)isEqual:formation_];
   }
   void fail(){try{reply_.fail(current());}catch(...){}}
+  bool accepted()const{return reply_.accepted();}
+  bool identityMatches(NSDictionary *identity){return SAOValidMultiplayerIdentity(identity,owner_)&&[identity[@"native_user_id"]unsignedLongLongValue]==uid_;}
   void abandon(NSDictionary *reply,NSDictionary *request,NSDictionary *identity){
     if(reply_.accepted())return;
     NSDictionary *cleanup=SAOCoopAbandonRequest(request,reply,identity,owner_,[client_ existingPublicOwner:nil]);
     if(cleanup)[client_ requestCoopDirectory:cleanup completion:^(NSDictionary *,NSError *){}];
   }
   bool deliver(NSDictionary *response,const saomd::CoopJoinAdmission &admission){
-    if(!current()||admission.room!=room_||admission.quest!=quest_||static_cast<std::uint8_t>(admission.difficulty)!=difficulty_)return false;
+    if(!current()||admission.room!=room_||(quest_&&admission.quest!=quest_)||(difficulty_&&static_cast<std::uint8_t>(admission.difficulty)!=difficulty_)||
+       !saomd::conditionFreeCoopQuest(admission.quest,static_cast<std::uint8_t>(admission.difficulty)))return false;
     auto value=saomd::nativeJSONMap(response);
     // Runs the original RealDriver parser and original GameApi consumer. This
     // acknowledgement does NOT synthesize a Photon room-joined/ready event.
@@ -78,17 +83,19 @@ extern "C" bool sao_request_original_coop_join(SAOBackendClient *client,const vo
    if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
   });
   [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){
-   if(identityError||!pending->current()){pending->fail();completion(nil,identityError?:[NSError errorWithDomain:@"org.saomd.coop.join" code:1 userInfo:nil]);return;}
+   if(identityError||!pending->current()||!pending->identityMatches(identity)){pending->fail();completion(nil,identityError?:[NSError errorWithDomain:@"org.saomd.coop.join" code:1 userInfo:nil]);return;}
    [client requestCoopDirectory:request completion:^(NSDictionary *reply,NSError *error){
     BOOL applied=NO;
     if(!error&&SAOValidCoopReply(reply,request))try{
      NSDictionary *party=reply[@"party"];
-     if([party[@"quest_id"]unsignedIntValue]==quest&&[party[@"native_difficulty"]unsignedIntValue]==nativeDifficulty){
-      NSDictionary *response=@{@"data":@{@"room_name":room,@"slot_no":@0,@"quest_key":@(quest),@"quest_level":@(nativeDifficulty)}};
-      saomd::CoopJoinAdmission selection{selectedRoom,0,quest,saomd::CoopDifficulty(nativeDifficulty)};
+     auto selectedQuest=[party[@"quest_id"]unsignedIntValue];auto selectedLevel=[party[@"native_difficulty"]unsignedIntValue];
+     if((!quest||selectedQuest==quest)&&(!nativeDifficulty||selectedLevel==nativeDifficulty)&&
+        saomd::conditionFreeCoopDifficulty(selectedQuest,selectedLevel)==[party[@"difficulty"]unsignedIntValue]){
+      NSDictionary *response=@{@"data":@{@"room_name":room,@"slot_no":@0,@"quest_key":@(selectedQuest),@"quest_level":@(selectedLevel)}};
+      saomd::CoopJoinAdmission selection{selectedRoom,0,selectedQuest,saomd::CoopDifficulty(selectedLevel)};
       applied=pending->deliver(response,selection);
      }
-    }catch(...){applied=NO;}
+    }catch(...){applied=pending->accepted();}
     if(!applied){pending->fail();pending->abandon(reply,request,identity);}
     completion(applied?reply:nil,error?:(!applied?[NSError errorWithDomain:@"org.saomd.coop.join" code:2 userInfo:nil]:nil));
    }];

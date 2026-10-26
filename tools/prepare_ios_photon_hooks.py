@@ -22,6 +22,7 @@ HOOKS={
     'scoped_network_connect_offline_read':0x665198,
     'party_ready_player_property':0x38b17c,
     'coop_departure_update_driver':0x1dcb5c,
+    'coop_create_driver':0x1dcb58,'coop_join_driver':0x1dcb6c,
     'native_outgoing_packet_array':0x10d538,
     'native_incoming_message_constructor':0x1b177c,'native_incoming_message_destructor':0x1b178c,
     'original_network_frame_observer':0x10d0f0,

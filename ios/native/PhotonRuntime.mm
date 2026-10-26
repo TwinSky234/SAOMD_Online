@@ -10,6 +10,10 @@
 #include "PhotonMessageService.hpp"
 #include "CoopReturn.hpp"
 #include "NativeFormationData.hpp"
+#include "CoopPartyService.hpp"
+#include "CoopJoinService.hpp"
+#include "CoopJoinDelivery.hpp"
+#include "CoopControllerSession.hpp"
 #import "../backend/SAOCoopContract.h"
 #include "frida-gum.h"
 #include <array>
@@ -34,6 +38,10 @@ using Actor=std::uint64_t (*)(void *,std::int32_t);
 using Offline=bool(*)(const void *);
 using Ready=void(*)(void *,bool);
 using Send=bool(*)(void *,std::uint8_t,const void *,std::int16_t,bool,const void *);
+using CreateReply=std::function<void(void *,bool,std::int32_t)>;
+using CreateDriver=void(*)(void *,const std::string &,const std::string &,std::uint64_t,const saomd::NativeValueMap &,CreateReply);
+using JoinReply=std::function<void(std::string *,std::int32_t,std::uint32_t,saomd::CoopDifficulty,bool,std::int32_t)>;
+using JoinDriver=void(*)(void *,const std::string &,const std::string &,std::uint64_t,const saomd::NativeValueMap &,JoinReply);
 struct Runtime {
   struct Parent {void *network;bool town;};
   GumInterceptor *gum;std::uintptr_t image;void *routes=nullptr,*messages=nullptr;
@@ -46,6 +54,9 @@ struct Runtime {
   std::unordered_map<void *,const void *> departureAcknowledged;
   std::unordered_set<void *> endedClients;
   std::unordered_set<void *> connectionsSeen;
+  saomd::CoopControllerSession controller;CreateDriver originalCreate=nullptr;JoinDriver originalJoin=nullptr;
+  unsigned pendingHTTP=0,createdRooms=0,joinedRooms=0,closedRooms=0,cleanupFailures=0;
+  bool heartbeatPending=false;CFAbsoluteTime heartbeatAt=0;unsigned heartbeats=0;
   std::array<GumInvocationListener *,7> listeners{};std::array<Tag,7> tags{};
   std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0;
   bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0;
@@ -122,6 +133,31 @@ struct Runtime {
   }
   std::uint64_t token(void *c){auto at=clients.find(c);return at==clients.end()?0:at->second;}
   void retire(void *c,std::uint64_t n){if(token(c)==n){clients.erase(c);departureAcknowledged.erase(c);endedClients.erase(c);connectionsSeen.erase(c);}denied.erase(c);}
+  void originalRoomEnded(const void *network){
+    if(!ready()||saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||!saomd::originalCoopReturnClean(network,api,local))return;
+    auto ended=controller.originalRoomEnded(*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(network)+0x2a0));
+    if(ended.session.empty())return;
+    NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":ended.host?@"close":@"leave",
+      @"session_id":@(ended.session.c_str()),@"room_number":@(ended.room.c_str())};
+    // Retired synchronously, before HTTP. The next native create/join can run;
+    // delayed old cleanup carries its own exact session and cannot clear it.
+    ++pendingHTTP;
+    [client requestCoopDirectory:request completion:^(NSDictionary *reply,NSError *error){
+      if(!error&&SAOValidCoopReply(reply,request))++closedRooms;else ++cleanupFailures;--pendingHTTP;
+    }];
+  }
+  void directoryHeartbeat(const void *network){
+    auto now=CFAbsoluteTimeGetCurrent();
+    if(!ready()||!controller.active()||controller.pending()||heartbeatPending||now-heartbeatAt<30||
+       saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||saomd::scoutRead<std::uint32_t>(network,8+0x1b0)!=15)return;
+    const auto &room=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(network)+0x2a0);
+    auto selected=controller.room();if(selected.room!=room)return;
+    NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":@"heartbeat",@"session_id":@(selected.session.c_str()),@"room_number":@(room.c_str())};
+    heartbeatPending=true;heartbeatAt=now;++pendingHTTP;
+    [client requestCoopDirectory:request completion:^(NSDictionary *reply,NSError *error){
+      if(!error&&SAOValidCoopReply(reply,request))++heartbeats;else ++cleanupFailures;heartbeatPending=false;--pendingHTTP;
+    }];
+  }
   void rollback(){
     active=false;gum_interceptor_begin_transaction(gum);
     for(auto offset:replacements)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+offset));
@@ -292,6 +328,44 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
     if(!called)throw std::runtime_error("Missing original peer callback");++r->peerProfilesLoaded;
   }catch(...){++r->rejected;if(!called&&callback)callback(nullptr,false,std::string());}
 }
+void createParty(void *driver,const std::string &uri,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,CreateReply callback){
+  auto r=replacement();Depth depth(r);auto callable=saomd::scoutRead<const void *>(&callback,24);
+  if(!NSThread.isMainThread||!callable||saomd::scoutRead<std::uintptr_t>(callable,0)!=r->image+0x11b9998){r->originalCreate(driver,uri,key,uid,body,std::move(callback));return;}
+  std::uint64_t generation=0;bool counted=false;
+  try{
+    if(caller()!=r->image+0x40ac74||uri!="quest-board"||!r->ready()||uid!=r->local||
+       saomd::scoutRead<const void *>(callable,8)!=r->api||saomd::scoutRead<void *>(r->api,0x10)!=driver)throw std::invalid_argument("Create controller changed");
+    auto selection=saomd::originalCoopCreateSelection(body);
+    NSString *session=NSUUID.UUID.UUIDString.lowercaseString,*room=[NSString stringWithFormat:@"%05u",10000+arc4random_uniform(90000)];
+    generation=r->controller.begin(room.UTF8String,session.UTF8String,true);++r->pendingHTTP;counted=true;
+    bool started=sao_request_original_host_party(r->client,&callback,r->image,session,room,selection.quest,selection.difficulty,selection.level,&selection,
+      ^BOOL{return r->ready()&&r->controller.matches(generation)&&saomd::scoutRead<void *>(r->api,0x10)==driver;},
+      ^(NSDictionary *,NSError *error){if(r->controller.finish(generation,!error)&&!error)++r->createdRooms;--r->pendingHTTP;});
+    if(started)return;
+  }catch(...){++r->rejected;}
+  if(counted){r->controller.finish(generation,false);--r->pendingHTTP;}
+  if(callback)callback(nullptr,false,-1);
+}
+void joinParty(void *driver,const std::string &uri,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,JoinReply callback){
+  auto r=replacement();Depth depth(r);auto callable=saomd::scoutRead<const void *>(&callback,24);
+  auto table=callable?saomd::scoutRead<std::uintptr_t>(callable,0):0;bool byKey=table==r->image+0x11b9e68;
+  if(!NSThread.isMainThread||!callable||(!byKey&&table!=r->image+0x11b9d58)){r->originalJoin(driver,uri,key,uid,body,std::move(callback));return;}
+  std::uint64_t generation=0;bool counted=false;
+  try{
+    if(caller()!=r->image+(byKey?0x40c464:0x40c264)||uri!="quest-board/join"||!r->ready()||uid!=r->local||
+       saomd::scoutRead<const void *>(callable,8)!=r->api||saomd::scoutRead<void *>(r->api,0x10)!=driver)throw std::invalid_argument("Join controller changed");
+    auto selected=saomd::originalCoopJoinRoom(body,byKey);NSString *room=@(selected.c_str()),*session=NSUUID.UUID.UUIDString.lowercaseString;
+    generation=r->controller.begin(selected,session.UTF8String,false);++r->pendingHTTP;counted=true;
+    // Original buttons send no quest/level. Zero/zero explicitly requests that
+    // metadata from the validated room reply, never from the currently shown event.
+    bool started=sao_request_original_coop_join(r->client,&callback,r->image,byKey,session,room,0,0,
+      ^BOOL{return r->ready()&&r->controller.matches(generation)&&saomd::scoutRead<void *>(r->api,0x10)==driver;},
+      ^(NSDictionary *,NSError *error){if(r->controller.finish(generation,!error)&&!error)++r->joinedRooms;--r->pendingHTTP;});
+    if(started)return;
+  }catch(...){++r->rejected;}
+  if(counted){r->controller.finish(generation,false);--r->pendingHTTP;}
+  if(callback){std::string empty;callback(&empty,0,0,saomd::CoopDifficulty(0),false,-1);}
+}
 void updateParty(void *driver,const std::string &uri,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,saomd::CoopUpdateReply callback){
   auto r=replacement();Depth depth(r);
   auto callable=saomd::scoutRead<const void *>(&callback,24);
@@ -380,6 +454,8 @@ void left(GumInvocationContext *ctx,gpointer data){
     // Original frame already ran (including its state machine and peer dispatch).
     // Repair bookkeeping only AFTER actual SDK disconnect/native cleanup. Never
     // force state9, erase native actors/Party or overwrite a selected formation.
+    r->originalRoomEnded(network);
+    r->directoryHeartbeat(network);
     if(r->connectionsSeen.count(sdk)&&reinterpret_cast<void*(*)()>(r->image+0x3fbe0c)()==r->api&&
        saomd::originalCoopReturnClean(network,r->api,r->local)&&!r->endedClients.count(sdk)){
       if(sao_observe_photon_client_return(r->routes,sdk,invocation->generation,2,0)){
@@ -421,6 +497,7 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
       replace(r,0x665198,offline,r->originalOffline);
       replace(r,0x38b17c,setReady,r->originalReady);
       replace(r,0x1dcb5c,updateParty,r->originalUpdate);
+      replace(r,0x1dcb58,createParty,r->originalCreate);replace(r,0x1dcb6c,joinParty,r->originalJoin);
       replace(r,0x10d538,send,r->originalSend);
       const std::uintptr_t offsets[]={0x10c6e8,0x10dab0,0x10db98,0x790a34,0x1b177c,0x1b178c,0x10d0f0};
       for(unsigned i=0;i<7;++i){
@@ -440,12 +517,15 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
 }
 extern "C" BOOL sao_uninstall_photon_runtime(void *runtime){
   auto r=static_cast<Runtime *>(runtime);
-  if(!r||r!=installed||!NSThread.isMainThread||r->depth.load()||!r->parents.empty()||!r->clients.empty()||!r->denied.empty()||!sao_photon_message_scopes_empty(r->messages))return NO;
+  if(!r||r!=installed||!NSThread.isMainThread||r->depth.load()||r->pendingHTTP||r->controller.active()||!r->parents.empty()||!r->clients.empty()||!r->denied.empty()||!sao_photon_message_scopes_empty(r->messages))return NO;
   r->rollback();if(!gum_interceptor_flush(r->gum))return NO;installed=nullptr;delete r;return YES;
 }
 extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
-  return @{@"hooks_installed":@(r->active),@"hook_count":@18,@"native_clients":@(r->clients.size()),
+  return @{@"hooks_installed":@(r->active),@"hook_count":@20,@"native_clients":@(r->clients.size()),
+    @"create_join_hooks_installed":@(r->active),@"created_rooms":@(r->createdRooms),@"joined_rooms":@(r->joinedRooms),
+    @"closed_directory_rooms":@(r->closedRooms),@"directory_cleanup_failures":@(r->cleanupFailures),@"pending_directory_requests":@(r->pendingHTTP),
+    @"directory_heartbeats":@(r->heartbeats),
     @"native_connect_successes":@(r->connected),@"rejected_calls":@(r->rejected),
     @"peer_team_publications":@(r->peerTeamsPublished),@"peer_profile_consumer_installed":@(r->active),@"peer_profiles_loaded":@(r->peerProfilesLoaded),
     @"original_ready_hook_installed":@(r->active),

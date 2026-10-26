@@ -1,0 +1,33 @@
+#include "../native/CoopControllerRequest.hpp"
+#include "../native/CoopControllerSession.hpp"
+#include <cstdlib>
+#include <cstdio>
+using namespace saomd;
+static unsigned checks;static void require(bool ok){if(!ok)std::abort();++checks;}
+template<class F>void reject(F f){bool failed=false;try{f();}catch(const std::exception&){failed=true;}require(failed);}
+int main(){
+ NativeValueMap create{{"quest_key",NativeValue::signedInteger(4202021)},{"level",NativeValue::signedInteger(1)},
+  {"user_slot1_lock",NativeValue::signedInteger(0)},{"user_slot2_lock",NativeValue::signedInteger(1)},{"user_slot3_lock",NativeValue::signedInteger(0)},
+  {"comment",NativeValue::string("Let's play")},{"assets_version",NativeValue::string("actual-version")},{"master_event_id",NativeValue::signedInteger(0)}};
+ auto selection=originalCoopCreateSelection(create);
+ require(selection.quest==4202021&&selection.level==1&&selection.difficulty==2&&selection.locks[1]==1&&selection.comment=="Let's play"&&selection.assets=="actual-version");
+ for(const char *key:{"quest_key","level","user_slot1_lock","user_slot2_lock","user_slot3_lock","comment","assets_version","master_event_id"}){
+  auto bad=create;bad.erase(key);reject([&]{originalCoopCreateSelection(bad);});}
+ for(auto entry:std::vector<std::pair<std::string,NativeValue>>{{"quest_key",NativeValue::signedInteger(1)},{"level",NativeValue::signedInteger(2)},
+  {"level",NativeValue::boolean(true)},{"user_slot2_lock",NativeValue::signedInteger(2)},{"master_event_id",NativeValue::signedInteger(-1)},
+  {"comment",NativeValue::string(std::string("a\0b",3))}}){auto bad=create;bad[entry.first]=entry.second;reject([&]{originalCoopCreateSelection(bad);});}
+ NativeValueMap join{{"id",NativeValue::signedInteger(43463)},{"assets_version",NativeValue::string("actual-version")}};
+ require(originalCoopJoinRoom(join,false)=="43463");reject([&]{originalCoopJoinRoom(join,true);});
+ join.erase("id");join["room_key"]=NativeValue::string("43463");require(originalCoopJoinRoom(join,true)=="43463");
+ join["room_key"]=NativeValue::string("1x345");reject([&]{originalCoopJoinRoom(join,true);});
+ CoopControllerSession session;std::string first="11111111-1111-4111-8111-111111111111",second="22222222-2222-4222-8222-222222222222";
+ auto one=session.begin("43463",first,true);require(session.matches(one)&&session.pending());
+ reject([&]{session.begin("43464",second,false);});require(session.originalRoomEnded("43463").session.empty());
+ require(!session.finish(one+1,true)&&session.finish(one,true)&&!session.pending());require(!session.finish(one,true));
+ require(session.originalRoomEnded("43464").session.empty());auto cleanup=session.originalRoomEnded("43463");
+ require(cleanup.room=="43463"&&cleanup.session==first&&cleanup.host&&!session.active());
+ auto two=session.begin("43463",second,false);require(two!=one&&!session.matches(one)&&!session.finish(one,false));
+ require(cleanup.session==first&&session.pending());require(session.finish(two,false)&&!session.active());
+ reject([&]{session.begin("abcde",first,true);});reject([&]{session.begin("43463","bad",true);});
+ printf("PASS: %u original create/join field, difficulty, generation and repeat-room cleanup assertions.\n",checks);
+}
