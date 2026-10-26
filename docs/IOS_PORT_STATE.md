@@ -31,8 +31,16 @@ UserDefaults and event listeners are modeled boundaries; the original success/
 failure branch, clone, move and destruction execute unmodified. This exposed a
 missing service error delivery: registration now settles the original failure
 callback for a live scene, retires stale replies, and suppresses reentrant or
-throwing callback replays. That follow-up is separately compiled below when
-its source build completes; the prior successful run does not include it.
+throwing callback replays.
+
+The follow-up [Run40255426874](https://github.com/beatercafe/saomd-ios-build/actions/runs/40255426874)
+passed for canonical `267e87a3895dd7924f32a607acbe9c323584d6cc`, including all157
+fresh-enrollment checks and25 native callback checks (failure, stale-scene,
+duplicate and reentrant/throwing cases). ARM64 linking succeeded and published
+a10,668,312-byte library. Evidence: `ios-build-40255426874-validation.json`.
+The release is retained on the build host; this library has not yet been
+downloaded/hash-verified locally or packaged into an IPA. Feature hook activation
+and fresh native starter-profile hydration remain outstanding.
 
 The owner authenticated `beatercafe` and authorized compilation through that
 account. A private build-only host, `beatercafe/saomd-ios-build`, now compiles
