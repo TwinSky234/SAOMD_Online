@@ -25,6 +25,13 @@ aliased objects before any destructor. Portable sanitizer assertions and the
 original CPU rejected-payload run passed, preserving the actual synthetic API
 and selected formation2. Evidence: `ios-owned-profile-import-validation.json`.
 
+MacOS run40289828582 passed all61 host suites (including39 import assertions
+and the rejected-payload test) and the ARM64 link for source16b17e7. Evidence:
+`ios-build-40289828582-validation.json`. The production dylib digest is unchanged
+from the previous Find Party build because these new primitives are still only
+instantiated by tests, not production services. Do not present the new successful
+build as a newly activated runtime or installable feature IPA.
+
 The ordinary QuestResult constructor1e0d58, consumer424d9c and cleanup400a04
 now have an executable original-code proof. Success caches the result under
 key0, a same-pointer retry retains one entry, a null failure emits failure while
