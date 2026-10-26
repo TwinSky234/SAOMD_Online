@@ -52,10 +52,12 @@ static void record_status(void) {
     NSDictionary *bootstrap=sao_private_online_bootstrap_status();
     NSDictionary *runtime=bootstrap[@"runtime"]?:@{};
     BOOL active=[bootstrap[@"startup_hooks_active"]boolValue];
+    BOOL privateCandidate=NSBundle.mainBundle.infoDictionary[@"SAOMDPrivateOnline"]!=nil;
     BOOL loaded=[runtime[@"native_ownership_bound"]boolValue]&&[runtime[@"user_info_replies"]unsignedIntegerValue]>0;
     NSDictionary *status = @{
-      @"candidate": active?@"SAOMD-iOS-private-autostart-1":@"SAOMD-iOS-hook-probe-2",
-      @"mode": active?@"private-online-startup-hooks":@"diagnostic-only-no-online-account",
+      @"candidate": (active||privateCandidate)?@"SAOMD-iOS-private-signfix-2":@"SAOMD-iOS-hook-probe-2",
+      @"bundle_identifier": NSBundle.mainBundle.bundleIdentifier?:@"",
+      @"mode": active?@"private-online-startup-hooks":(privateCandidate?@"private-online-blocked":@"diagnostic-only-no-online-account"),
       @"code_signing": @"required",
       @"startup_attach": @(attach_results[0]),
       @"town_attach": @(attach_results[1]),

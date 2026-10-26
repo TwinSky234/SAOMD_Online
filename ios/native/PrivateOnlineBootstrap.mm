@@ -38,7 +38,7 @@ extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,N
    files=contents(cache,[NSSet set],readable)||files;
    NSDictionary *facts=@{@"before_startup":@YES,@"game_data_exists":@(files||preferences.count!=0||!readable),
     @"formation_exists":@(preferences[@"OfflinePartyId"]!=nil)};
-   auto vault=[[SAOKeychainVault alloc]initWithService:@"org.saomd.revival.private.registered-owner-v1"];
+   auto vault=[[SAOKeychainVault alloc]initWithService:[SAOPrivateOnlineNamespace(bundle) stringByAppendingString:@".registered-owner-v1"]];
    status=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,vault,[support URLByAppendingPathComponent:@"SAOMDOnline" isDirectory:YES],facts,nil,
     ^BOOL(SAOBackendClient *candidate,SAOStartupLedger *candidateLedger){
      runtime=sao_install_startup_runtime(interceptor,image,candidate,candidateLedger);

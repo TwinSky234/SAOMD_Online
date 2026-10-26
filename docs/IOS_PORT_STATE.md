@@ -46,11 +46,17 @@ the existing diagnostic app does not start this private timer or backend path.
 backend_connected means a verified owned-profile response was loaded; native
 Photon connection success counters are separate and do not prove a full battle.
 
-No new IPA was packaged or installed. The existing phone app is still the old
-diagnostic candidate. A private feature package needs the new compiled bridge,
-all27 prepared sites and the separate private bundle ID. The old
-build_ios_hook_probe.py still deliberately packages a two-observer diagnostic
-app and MUST NOT be used to present these features as installed.
+Private Test 1 has now been packaged locally at the user's request, using
+build_ios_private_test.py, the verified compiled bridge from run40299552821,
+all27 Darwin20 sites and bundle org.saomd.revival.private. Packaging evidence:
+ios-private-test-1-packaging.json. The unsigned IPA is2,788,104,158 bytes,
+SHA256 c9f8a6d8c5dee0dcd656654606883ff5c0e90b96e817aeb2d2ac6419c8eb90a8.
+ZIP integrity and all preserved resource CRCs/sizes passed. The actual compiled
+reader accepted all27 normalized hooks and delivered54 entry/return contexts
+under emulation. No physical-device, live battle or cold-resume claim is made.
+The IPA remains local and requires signing by the user's iloader setup. It was
+not installed by the agent. Existing apps/accounts/formations were not accessed.
+The old build_ios_hook_probe.py remains a two-observer diagnostic packager.
 
 Complete cold resume after later account/party changes remains unfinished:
 IMPORTING/DELIVERED first-import markers still cannot be replayed as party1.

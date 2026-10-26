@@ -5,6 +5,8 @@ NS_ASSUME_NONNULL_BEGIN
 extern "C" {
 #endif
 NSArray<NSString *> *SAORequiredPrivateOnlineHooks(void);
+// Exact private pilot IDs, optionally followed by iloader's ten-character team suffix.
+NSString * _Nullable SAOPrivateOnlineNamespace(NSString *bundle);
 // The dedicated private app auto-enables by bundle identity; the diagnostic app
 // remains disabled. An explicit Info override can disable a private pilot.
 id _Nullable SAOPrivateOnlineConfiguration(NSDictionary *info,NSString *bundle);

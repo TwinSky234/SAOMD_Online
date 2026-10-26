@@ -25,6 +25,18 @@ int main(){@autoreleasepool{
  require(hooks.count==27);require([SAOPrivateOnlinePolicy(config,bundle,grafts,YES,YES)isEqual:@"ready"]);
  require(SAOPrivateOnlineConfiguration(@{},@"org.saomd.revival.hookprobe")==nil);
  require([SAOPrivateOnlinePolicy(SAOPrivateOnlineConfiguration(@{},bundle),bundle,grafts,YES,YES)isEqual:@"ready"]);
+ // iloader signs as <original bundle>.<team ID>; keep exact pilot boundaries.
+ for(NSString *base in @[@"org.saomd.revival.private",@"org.saomd.revival.private.signfix1"]){
+  for(NSString *candidate in @[base,[base stringByAppendingString:@".AB12CD34EF"]]){
+   require([SAOPrivateOnlineNamespace(candidate)isEqual:base]);
+   require([SAOPrivateOnlinePolicy(SAOPrivateOnlineConfiguration(@{},candidate),candidate,grafts,YES,YES)isEqual:@"ready"]);
+  }
+ }
+ for(NSString *candidate in @[@"org.saomd.revival.hookprobe.AB12CD34EF",@"org.saomd.revival.private2.AB12CD34EF",@"org.saomd.revival.private.",@"org.saomd.revival.private.ab12cd34ef",@"org.saomd.revival.private.AB12CD34E",@"org.saomd.revival.private.AB12CD34EF0",@"org.saomd.revival.private.AB12CD34EF.extra",@"org.saomd.revival.private.AB12-D34EF",@"org.saomd.revival.private.signfix1.AB12CD34EF.extra"]){
+  require(SAOPrivateOnlineNamespace(candidate)==nil);
+  require([SAOPrivateOnlinePolicy(config,candidate,grafts,YES,YES)isEqual:@"wrong-namespace"]);
+ }
+ require([SAOPrivateOnlinePolicy(config,@"org.saomd.revival.private.AB12CD34EF",@[],YES,YES)isEqual:@"missing-signed-hooks"]);
  NSMutableDictionary *off=[config mutableCopy];off[@"enabled"]=@NO;
  require([SAOPrivateOnlinePolicy(SAOPrivateOnlineConfiguration(@{@"SAOMDPrivateOnline":off},bundle),bundle,grafts,YES,YES)isEqual:@"disabled"]);
  require([SAOPrivateOnlinePolicy(nil,bundle,grafts,YES,YES)isEqual:@"disabled"]);
