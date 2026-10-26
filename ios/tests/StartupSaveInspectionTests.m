@@ -20,7 +20,7 @@ int main(){@autoreleasepool{
  put(cache,[bundle stringByAppendingString:@"/com.apple.metal"],YES);
  put(cache,[bundle stringByAppendingString:@"/Cache.db"],NO);
  NSDictionary *sdk=@{@"SKPurchaseIntentUpdatesLastChecked":@123,@"adj_adservices_tracked":@YES,@"adj_install_tracked":@YES,@"com.facebook.sdk.kits.bitmask":@3,@"com.facebook.sdk:FBSDKSettingsBitmask":@3};
- NSDictionary *result=inspect(sdk);require(![result[@"game_data_exists"]boolValue]);require([result[@"save_inspection"][@"readable"]boolValue]);
+ NSDictionary *result=inspect(sdk);require(CFGetTypeID((__bridge CFTypeRef)result[@"game_data_exists"])==CFBooleanGetTypeID());require(CFGetTypeID((__bridge CFTypeRef)result[@"formation_exists"])==CFBooleanGetTypeID());require(![result[@"game_data_exists"]boolValue]);require([result[@"save_inspection"][@"readable"]boolValue]);
  require([result[@"save_inspection"][@"recognized_initialization_entries"]unsignedIntegerValue]>=15);
  NSURL *sentinel=[support URLByAppendingPathComponent:@"payment_log.db"];NSData *before=[NSData dataWithContentsOfURL:sentinel];
  require([before isEqual:[NSData dataWithContentsOfURL:sentinel]]);

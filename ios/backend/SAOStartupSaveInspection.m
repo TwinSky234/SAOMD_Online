@@ -68,6 +68,6 @@ NSDictionary *SAOInspectStartupSave(NSURL *documents,NSURL *support,NSURL *cache
   else bad(@"cache");
  }
  NSUInteger total=0;for(NSNumber *count in unknown.allValues)total+=count.unsignedIntegerValue;
- return @{@"game_data_exists":@(!readable||total!=0),@"formation_exists":@(preferences[@"OfflinePartyId"]!=nil),
+ return @{@"game_data_exists":@((BOOL)(!readable||total!=0)),@"formation_exists":@((BOOL)(preferences[@"OfflinePartyId"]!=nil)),
   @"save_inspection":@{@"schema":@1,@"readable":@(readable),@"unknown_entry_counts":unknown,@"recognized_initialization_entries":@(recognized),@"legacy_xml_present":@(legacy),@"native_app_data_present":@(native)}};
 }
