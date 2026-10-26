@@ -134,7 +134,8 @@ struct Runtime {
   std::uint64_t token(void *c){auto at=clients.find(c);return at==clients.end()?0:at->second;}
   void retire(void *c,std::uint64_t n){if(token(c)==n){clients.erase(c);departureAcknowledged.erase(c);endedClients.erase(c);connectionsSeen.erase(c);}denied.erase(c);}
   void originalRoomEnded(const void *network,void *sdk,std::uint64_t generation){
-    if(!ready()||saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||!saomd::originalCoopReturnClean(network,api,local))return;
+    if(!controller.active()||controller.pending()||!controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),generation)||
+       saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||!saomd::originalCoopReturnClean(network,api,local)||!ready())return;
     auto ended=controller.originalRoomEnded(*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(network)+0x2a0),reinterpret_cast<std::uintptr_t>(sdk),generation);
     if(ended.session.empty())return;
     NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":ended.host?@"close":@"leave",
@@ -148,8 +149,8 @@ struct Runtime {
   }
   void directoryHeartbeat(const void *network){
     auto now=CFAbsoluteTimeGetCurrent();
-    if(!ready()||!controller.active()||controller.pending()||heartbeatPending||now-heartbeatAt<30||
-       saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||saomd::scoutRead<std::uint32_t>(network,8+0x1b0)!=15)return;
+    if(!controller.active()||controller.pending()||heartbeatPending||now-heartbeatAt<30||
+       saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||saomd::scoutRead<std::uint32_t>(network,8+0x1b0)!=15||!ready())return;
     const auto &room=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(network)+0x2a0);
     auto selected=controller.room();if(selected.room!=room)return;
     NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":@"heartbeat",@"session_id":@(selected.session.c_str()),@"room_number":@(room.c_str())};
@@ -454,9 +455,9 @@ void left(GumInvocationContext *ctx,gpointer data){
     // Original frame already ran (including its state machine and peer dispatch).
     // Repair bookkeeping only AFTER actual SDK disconnect/native cleanup. Never
     // force state9, erase native actors/Party or overwrite a selected formation.
-    if(r->ready()&&r->connectionsSeen.count(sdk)&&saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8&&
+    if(r->controller.active()&&!r->controller.pending()&&!r->controller.nativeLobbyBound()&&r->connectionsSeen.count(sdk)&&saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8&&
        saomd::scoutRead<std::uint8_t>(network,0x298)==5&&saomd::scoutRead<std::uint32_t>(sdk,0x1b0)==15&&
-       *reinterpret_cast<const std::string *>(network+0x2a0)==r->controller.room().room)
+       *reinterpret_cast<const std::string *>(network+0x2a0)==r->controller.room().room&&r->ready())
       r->controller.observeNativeLobby(r->controller.generation(),reinterpret_cast<std::uintptr_t>(sdk),invocation->generation);
     r->originalRoomEnded(network,sdk,invocation->generation);
     r->directoryHeartbeat(network);

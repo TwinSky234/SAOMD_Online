@@ -14,6 +14,8 @@ public:
  const CoopDirectoryEnd &room()const{return active_;}
  bool matches(std::uint64_t n)const{return n==generation_&&active();}
  std::uint64_t generation()const{return generation_;}
+ bool nativeLobbyBound()const{return nativeClient_!=0;}
+ bool belongsTo(std::uintptr_t client,std::uint64_t generation)const{return nativeClient_&&nativeClient_==client&&nativeGeneration_==generation;}
  bool observeNativeLobby(std::uint64_t generation,std::uintptr_t client,std::uint64_t nativeGeneration){
   if(!matches(generation)||pending_||!client||!nativeGeneration)return false;
   if(nativeClient_)return nativeClient_==client&&nativeGeneration_==nativeGeneration;
@@ -33,7 +35,7 @@ public:
  // native Party and unchanged owner/selected formation. A server reply alone
  // cannot retire a room. Return a COPY so old cleanup never targets a new room.
  CoopDirectoryEnd originalRoomEnded(const std::string &room,std::uintptr_t client,std::uint64_t nativeGeneration){
-  if(!active()||pending_||room!=active_.room||!nativeClient_||client!=nativeClient_||nativeGeneration!=nativeGeneration_)return {};
+  if(!active()||pending_||room!=active_.room||!belongsTo(client,nativeGeneration))return {};
   auto old=std::move(active_);active_={};nativeClient_=nativeGeneration_=0;++generation_;return old;
  }
 };
