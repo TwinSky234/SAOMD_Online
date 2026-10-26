@@ -2,6 +2,62 @@
 
 ## Current batch-port status
 
+### Live co-op activation ordering and native room teardown (26 October)
+
+The production startup service now arms a synchronous owned-profile activation
+scope around the original GameApi consumer. A fourth startup listener at3fe04c
+accepts only successful events from426544 for that same GameApi/thread. This
+point is after native roster/UserInfo adoption but BEFORE original scene event
+dispatch, which can synchronously create/connect the Town SDK. Late activation
+after the consumer returned missed that constructor. Original-code execution
+now confirms the adopted owner, formation2, character ownership, event caller
+and bool argument at this point. The readiness block captures the validated
+wire UID rather than the previous offline alias. Failed installation restores
+the previous activation proof; it never changes a formation to make proof pass.
+
+Source063532c passed macOS run40291093898 with18 activation ordering, expired
+scene, wrong API/caller, nested notification, thread isolation and reentrancy
+assertions. Signed preparation covers27 sites:21 Photon,4 startup,2 observers.
+`ios-profile-activation-hook-preparation.json` and
+`ios-profile-activation-graft-reader-validation.json` check every graft and54
+enter/leave contexts. The reader proof uses the previously downloaded pinned
+Gum binary; it is not a physical phone test of the new bridge.
+
+Source0804aef passed macOS run40291695474. Native SDK destruction now retires
+only its bound party/session/generation, so result-to-Town transitions do not
+depend on a final frame running. Local retirement precedes directory HTTP and
+never submits cleanup using a replacement owner's credential. A verified
+owned-profile refresh may extend native character authorization outside co-op,
+without deleting or renumbering existing characters or touching formations.
+
+Source24ddbfb passed macOS run40292147378. The actual SDK connect attempt is
+associated with the directory action separately from successful room admission.
+Failed connects can therefore be retired on original SDK destruction. If that
+destruction occurs synchronously inside the original create/join success
+callback, it is remembered until the directory action settles, then drained
+once. SDK address reuse, old generations and stale callbacks cannot retire a
+newer action. No joined/Ready state, actors, phase9 or positive slot is invented.
+
+Source919451e adds incoming roster checks BEFORE the original consumer can
+replace owned models. An offline unlocked list, changed native IDs, removed
+members, changed owners or reset levels is rejected. Current selected formation
+and all normal parties are compared against incoming owned references. Rejected
+transient objects are released through original destructors only if none are
+already owned by the live API. The ownership carrier marks transfer BEFORE
+invocation so a throwing scene cannot cause double deletion. MacOS run40292801719
+passed all63 host suites and the ARM64 link for this source, including25
+pre-scene activation/preservation,23 early-destructor,47 controller,24 ownership
+and22 payload-ownership assertions. Evidence:
+`ios-build-40292801719-validation.json`. The production bridge changed, but has
+not been downloaded locally, packaged or installed.
+
+This wires the co-op activation and teardown paths for a VERIFIED native owned
+profile. It does NOT create that first owned profile. The fresh account's full
+native import/resume and automatic startup/resource coordinator are still not
+integrated, and the bridge constructor remains diagnostic observers only.
+Neither an online-enabled IPA nor a live two-device co-op session exists yet.
+Existing accounts, saves and selected formations were not accessed or edited.
+
 ### Guarded first-profile import and original result-cache proof (26 October)
 
 The user could not locate an original online iOS IPA or network capture. Continue

@@ -9,8 +9,12 @@
 // on its transient UserInfo. Its complete party/inventory/title payload is
 // forwarded unchanged; no incomplete backend snapshot replaces those records.
 // Does not change a numeric UID or synthesize backend character ownership.
-// An already hydrated, exact owned roster can instead produce a durable binding
-// after the original consumer returns; only that proof may activate Photon.
+// The incoming roster is checked BEFORE adoption. An already hydrated, exact
+// owned roster can produce a durable binding at the original consumer's success
+// event, before its scene callback constructs the Town SDK. activateCoop must
+// install/refresh the private runtime at that point; later completion is status
+// only. Rejected transient pointees are released only after excluding live API
+// ownership; a throwing scene does not transfer them back to the adapter.
 // Success reports native-startup-user-info-overlay, with ownership/UID binding
 // false unless the original consumer readback proves full native ownership;
 // the backend profile's complete flag is never native proof.
