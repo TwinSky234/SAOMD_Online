@@ -48,5 +48,12 @@ int main(){
  reset();std::uintptr_t oldItems[1]={42};put(api,0xc8,reinterpret_cast<std::uintptr_t>(oldItems));put(api,0xd0,reinterpret_cast<std::uintptr_t>(oldItems+1));put(api,0xd8,reinterpret_cast<std::uintptr_t>(oldItems+1));reject([&]{make();});
  reset();auto throwing=make();sceneThrows=true;reject([&]{throwing->deliver(root,parser,begin,authorize,source,accept,intent,dispose);});
  require(throwing->transferred()&&calls==2&&intents==2&&disposed==3&&failures==3&&scoutRead<std::uint64_t>(api,0x80)==123456789&&scoutRead<void *>(api,0x60)==user);
+ reset();sceneThrows=false;
+ StartupUserAllReply deferredCallback=[api=static_cast<void *>(api)](const StartupUserAllView &data,bool ok,const std::string &){require(ok&&data.user==user);put(api,0x60,data.user);};
+ auto deferredTarget=scoutRead<void *>(&deferredCallback,24);
+ StartupProfileImport deferred(&deferredCallback,*static_cast<void **>(deferredTarget),api);
+ reject([&]{deferred.deliver(root,parser,begin,authorize,source,accept,intent,dispose);});
+ deferred.bindWireID(123456789);reject([&]{deferred.bindWireID(123456789);});
+ require(deferred.deliver(root,parser,begin,authorize,source,accept,intent,dispose)&&deferred.transferred());
  printf("PASS: %u original full-profile carrier, first UID binding, durable-intent ordering and existing-profile preservation assertions.\n",checks);
 }

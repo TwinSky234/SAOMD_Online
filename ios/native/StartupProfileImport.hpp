@@ -27,19 +27,28 @@ class StartupProfileImport final {
  NativeCallback callback_;void *api_;std::uint64_t old_,wire_;bool used_=false,transferred_=false;
  bool unchanged()const{return emptyStartupProfile(api_)&&scoutRead<std::uint64_t>(api_,0x80)==old_;}
 public:
- StartupProfileImport(const void *container,const void *table,void *api,std::uint64_t wire):callback_(container,table),api_(api),wire_(wire){
+ StartupProfileImport(const void *container,const void *table,void *api,std::uint64_t wire=0):callback_(container,table),api_(api),wire_(wire){
   auto callable=scoutRead<const void *>(container,24);
-  if(!api||scoutRead<const void *>(callable,8)!=api||wire<100000000||wire>INT32_MAX)throw std::invalid_argument("Fresh profile callback identity unavailable");
+  if(!api||scoutRead<const void *>(callable,8)!=api||(wire&&(wire<100000000||wire>INT32_MAX)))throw std::invalid_argument("Fresh profile callback identity unavailable");
   old_=scoutRead<std::uint64_t>(api,0x80);
   if((old_!=0&&old_!=1&&old_!=wire_)||!unchanged())throw std::invalid_argument("Existing native profile must not be replaced");
  }
+ void bindWireID(std::uint64_t wire){
+  if(used_||wire_||wire<100000000||wire>INT32_MAX||!unchanged())throw std::invalid_argument("Fresh profile wire binding unavailable");
+  wire_=wire;
+ }
  bool transferred()const{return transferred_;}
+ bool fail(bool current){
+  if(used_)return false;used_=true;
+  if(current){StartupUserAllView empty;std::string error;callback_.invoke<const StartupUserAllView &,bool,const std::string &>(empty,false,error);}
+  return current;
+ }
  bool deliver(const NativeValueMap &map,StartupProfileParser parser,void(*beginProgress)(),
    const std::function<bool()> &authorize,const std::function<bool(const NativeValueMap &)> &preflight,
    const std::function<bool(const StartupUserAllView &)> &accept,
    const std::function<bool(const StartupUserAllView &)> &persistIntent,
    const std::function<void(const StartupUserAllView &)> &disposeRejected){
-  if(used_||!parser||!beginProgress||!authorize||!preflight||!accept||!persistIntent||!disposeRejected)throw std::invalid_argument("Fresh profile import unavailable");
+  if(used_||wire_<100000000||wire_>INT32_MAX||!parser||!beginProgress||!authorize||!preflight||!accept||!persistIntent||!disposeRejected)throw std::invalid_argument("Fresh profile import unavailable");
   // All sections are mandatory; an absent native section must not silently
   // become an empty inventory. The caller additionally validates every master,
   // owned ID, selected party and complete resume field before original code.

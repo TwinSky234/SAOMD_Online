@@ -8,6 +8,8 @@
 #include "NativeJSON.hpp"
 #include "PhotonOwnership.hpp"
 #include "ScoutDrawData.hpp"
+#include "FreshOwnedProfileService.hpp"
+#include "StartupProfileImport.hpp"
 #import "StartupOwnedBinding.h"
 #import "../backend/SAOCoopContract.h"
 #include <memory>
@@ -161,9 +163,14 @@ public:
 }
 extern "C" bool sao_request_original_startup_profile(SAOBackendClient *client,SAOStartupLedger *ledger,
     const void *container,std::uintptr_t image,void *driver,const std::string *prefix,
-    const std::string *userKey,std::uint64_t uid,saomd::StartupProfileDelegate delegate,BOOL(^current)(void),BOOL(^activateCoop)(NSDictionary *),SAOReply completion) noexcept {
-  if(!client||!ledger||!container||!image||!driver||!prefix||!userKey||!delegate||!current||!completion||!NSThread.isMainThread)return false;
+    const std::string *userKey,std::uint64_t uid,saomd::StartupProfileDelegate delegate,BOOL(^current)(void),BOOL(^adoptedCurrent)(std::uint64_t),BOOL(^activateCoop)(NSDictionary *),SAOReply completion) noexcept {
+  if(!client||!ledger||!container||!image||!driver||!prefix||!userKey||!delegate||!current||!adoptedCurrent||!activateCoop||!completion||!NSThread.isMainThread)return false;
   try{
+    auto target=saomd::scoutRead<void *>(container,24);
+    if(!target||saomd::scoutRead<std::uintptr_t>(target,0)!=image+0x11b8668)return false;
+    auto api=saomd::scoutRead<void *>(target,8);
+    if(uid<=1&&saomd::emptyStartupProfile(api))
+      return sao_request_fresh_owned_profile(client,ledger,container,image,driver,uid,current,adoptedCurrent,activateCoop,completion);
     auto action=std::shared_ptr<ProfileAction>(new ProfileAction(client,ledger,container,image,driver,*prefix,*userKey,uid,delegate,current),[](ProfileAction *p){
       if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
     });

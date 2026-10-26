@@ -64,7 +64,15 @@ void registration(void *driver,const std::string &prefix,const std::string &key,
 }
 void profile(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::StartupUserAllReply callback){
   auto r=current();Depth depth(r);
-  if(!r->context(driver,uid)){r->originalProfile(driver,prefix,key,uid,std::move(callback));return;}
+  if(!r->context(driver,uid)){
+    // Once this fresh namespace owns an account, an old alias must not bypass
+    // the owned loader and silently reinstall DummyDriver's unlocked roster.
+    auto api=NSThread.isMainThread?reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)():nullptr;
+    if(r->active&&api&&saomd::scoutRead<void *>(api,0x10)==driver&&[r->client existingPublicOwner:nil]){
+      saomd::StartupUserAllView empty;callback(empty,false,std::string());++r->failures;return;
+    }
+    r->originalProfile(driver,prefix,key,uid,std::move(callback));return;
+  }
   NSDictionary *owner=[r->client existingPublicOwner:nil];
   if(!owner){
     // No successful native profile may hide a missing durable registration.
@@ -72,7 +80,8 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
   }
   auto generation=++r->generation;++r->pending;
   bool started=sao_request_original_startup_profile(r->client,r->ledger,&callback,r->image,driver,&prefix,&key,uid,r->originalProfile,
-    ^BOOL{return r->context(driver,uid)&&r->generation==generation;},^BOOL(NSDictionary *reply){
+    ^BOOL{return r->context(driver,uid)&&r->generation==generation;},
+    ^BOOL(std::uint64_t wire){return wire>=100000000&&wire<=INT32_MAX&&r->context(driver,wire)&&r->generation==generation;},^BOOL(NSDictionary *reply){
       NSDictionary *boundOwner=[r->client existingPublicOwner:nil];
       auto wire=SAOMultiplayerWireUserID(reply[@"identity"],boundOwner);
       if(r->generation!=generation||![reply[@"scope"]isEqual:@"native-owned-startup-activation"]||
