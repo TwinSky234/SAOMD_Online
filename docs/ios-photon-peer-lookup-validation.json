@@ -5,6 +5,7 @@
   "player_lookup": "0x79b328",
   "player_property_getter": "0x79fa38",
   "uid_key": "uid",
+  "three_player_lookup_verified": true,
   "missing_actor_rejected": true,
   "ended_room_actor_lookup_returns_zero": true,
   "original_lookup_objects_unchanged": true,
