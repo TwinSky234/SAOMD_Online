@@ -192,7 +192,7 @@ bool region(void *self,const void *name){
   if(sao_route_photon_region(r->routes,self,caller(),&selected)!=1){++r->rejected;return false;}
   return r->originalRegion(self,selected);
 }
-void ready(void *network,bool value){
+void setReady(void *network,bool value){
   auto r=replacement();Depth depth(r);auto sdk=static_cast<unsigned char *>(network)+8;
   if(!NSThread.isMainThread||!r->token(sdk)){r->originalReady(network,value);return;}
   if(!r->ready()||saomd::scoutRead<std::uintptr_t>(network,0)!=r->image+0x1193bf8||
@@ -266,7 +266,7 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
     if(!callable||saomd::scoutRead<std::uintptr_t>(callable,0)!=r->image+0x11b9888||saomd::scoutRead<const void *>(callable,8)!=r->api)
       throw std::invalid_argument("Unexpected peer profile continuation");
     auto localUser=saomd::scoutRead<const void *>(r->api,0x60);auto selected=saomd::scoutRead<std::uint32_t>(localUser,0x90);
-    auto formation=[sao_read_original_formation_witness(r->image)copy];
+    NSDictionary *formation=[sao_read_original_formation_witness(r->image)copy];
     auto room=reinterpret_cast<const void *(*)(const void *)>(r->image+0x7904e0)(sdk);if(!room||!formation)throw std::invalid_argument("Peer room unavailable");
     saomd::PhotonRoomFunctions f{reinterpret_cast<saomd::PhotonRoomKey(*)(const char *)>(r->image+0x7766f8),reinterpret_cast<void (*)(void *)>(r->image+0x773ccc),
       reinterpret_cast<void *(*)(void *,const void *,std::uint8_t,std::uint8_t,unsigned,const int *,bool)>(r->image+0x7738a0),reinterpret_cast<void (*)(void *)>(r->image+0x773a40),
@@ -421,7 +421,7 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
       replace(r,0x79ad3c,publish,r->originalPublish);replace(r,0x10d8c8,actor,r->originalActor);
       replace(r,0x1d92cc,peerProfiles,r->originalPeerProfiles);
       replace(r,0x665198,offline,r->originalOffline);
-      replace(r,0x38b17c,ready,r->originalReady);
+      replace(r,0x38b17c,setReady,r->originalReady);
       replace(r,0x1dcb5c,updateParty,r->originalUpdate);
       replace(r,0x10d538,send,r->originalSend);
       const std::uintptr_t offsets[]={0x10c6e8,0x10dab0,0x10db98,0x790a34,0x1b177c,0x1b178c,0x10d0f0};
