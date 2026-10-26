@@ -1,4 +1,4 @@
-# iOS hook build state — 26 October 2026 (SGT)
+# iOS hook build state — 27 October 2026 (SGT)
 
 ## Current batch-port status
 
@@ -34,11 +34,32 @@ report the failed resume stage without exporting credential or profile values.
 Original-code emulation verifies formation2/multiple formations, guild64 tags,
 equipment assignment/favorite, titles, zero-item constructor recovery, all10
 base cells, distinct active/passive skill levels and event-only model retention.
-See tools/verify_ios_profile_resume.py. macOS compilation and physical resume
-verification are pending for this candidate. This is a roster resume contract;
+See tools/verify_ios_profile_resume.py. Source b32a9e3 compiled successfully on
+macOS15 in run40382203610/job121781102688: all69 suites passed, including25 resume,
+15 retained-profile and18 native-JSON assertions. The actual compiled Gum reader
+passed all27 normalized hooks and54 entry/return contexts. The original minimal
+UserInfo defaults also pass the checkpoint's nonnegative-field preservation check.
+Physical resume verification is pending. This is a roster resume contract;
 it is not a claim that all quest/mission/Scout receipts or co-op are verified.
 Private Test4 updates the SAME startup3 bundle; existing apps/accounts must not
 be deleted. No actual phone saves, credentials or IPA are uploaded to builds.
+
+Unsigned local IPA SHA256:
+`aa9b501aab74bf14e1802fb6f649778e2a947cb95c2f7ca752f1fb63d1ef3cb0`
+(2,788,146,990 bytes). All45,983 resource file CRCs/sizes and the full output ZIP
+were verified. Version60906/display Test4 retains the startup3 bundle and normal
+iloader team suffix. See ios-private-test-4-packaging.json and
+[current build](https://github.com/beatercafe/saomd-ios-build/actions/runs/40382203610).
+The superseded macos-latest run40380313692 was canceled after11 minutes queued;
+its source was not packaged. The supported macos-15 runner completed normally.
+
+Read-only app-specific USB backup and database checks confirm the current iPhone
+owner still has its existing pristine11001/level1/copy1 starter, revision1 and
+zero diamonds. All5 registered accounts remain present (plus1 legacy unregistered
+row); no account, wallet or formation was edited. Current iPhone selected1 and
+legacy alias match the bounded Test3 migration; Android formation2 is untouched.
+The private local backup includes original encrypted settings, release_direction
+and existing bridge records. Its contents are not committed or uploaded.
 
 ### Native startup save detection repair / Private Test 3 (26 October)
 

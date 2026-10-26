@@ -63,6 +63,8 @@ def check(binary,snapshot,ipa):
     assert m.read(title+0x60,'<iI')==(1700000000,1)
     first,last,cap=m.read(title+0x68,'<QQQ');assert last-first==4 and m.read(first,'<I')[0]==2
     assert len(characters)==2 and len(gear)==1 and len(p['sections'][1])==2
+    missing_defaults=[m.call(0xcc74,user+o)for o in (0x68,0xc0,0x98,0xf0,0x130)]+[m.read(user+o,'<i')[0]for o in (0x64,0xe8,0xec,0x118,0x11c,0x120)]
+    assert all(v>=0 for v in missing_defaults),missing_defaults
     assert m.read(user+0x90,'<I')[0]==2 and m.read(user+0x128,'<Q')[0]==0x123456789abcdef
     assert [m.read(c+0x10,'<I')[0]for c in characters]==[1,2]
     char=characters[0]
