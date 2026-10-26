@@ -20,6 +20,9 @@ int main(){@autoreleasepool{
   require(wide.asMap().at("signed").tag()==4&&wide.asMap().at("unsigned").tag()==5);
   auto roundtrip=saomd::nativeJSONDictionary(wide.asMap());require([roundtrip[@"signed"]longLongValue]==-9223372036854775807LL&&[roundtrip[@"unsigned"]unsignedLongLongValue]==UINT64_MAX);
   require([saomd::nativeJSONDictionary(receipt.asMap())[@"ids"]isEqual:@[@41,@42]]);
+  auto nativeBool=saomd::NativeValue::boolean(true);reinterpret_cast<unsigned char *>(&nativeBool)[7]=0xa5;
+  saomd::NativeValueMap borrowed;borrowed.emplace("flag",nativeBool);
+  require([saomd::nativeJSONDictionary(borrowed)[@"flag"]isEqual:@YES]);
   const unichar nulKey[]={'b',0,'k'};
   NSString *embeddedNUL=[NSString stringWithCharacters:nulKey length:3];
   for(id bad in @[@{@"string":[@"x" stringByPaddingToLength:65537 withString:@"x" startingAtIndex:0]},

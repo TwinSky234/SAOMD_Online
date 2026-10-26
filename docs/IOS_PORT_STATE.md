@@ -27,6 +27,10 @@ unlocked offline delegate. Both paths now have separate owned-profile handling:
   baseline and native changes merge only when nonconflicting. Unsupported
   extra-party layouts and missing draw materialization are refused, not reset.
 
+Wallet/name/rank refresh uses the same three-way merge before updating native
+values, preserving unrelated UserInfo and the selected formation. Diagnostics
+report the failed resume stage without exporting credential or profile values.
+
 Original-code emulation verifies formation2/multiple formations, guild64 tags,
 equipment assignment/favorite, titles, zero-item constructor recovery, all10
 base cells, distinct active/passive skill levels and event-only model retention.

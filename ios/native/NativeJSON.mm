@@ -68,7 +68,7 @@ id decode(const NativeValue &v,Budget &budget,unsigned depth){
   case 5:return @(bits);
   case 6:{float f;std::memcpy(&f,&bits,4);if(!std::isfinite(f))throw std::invalid_argument("Native nonfinite float");return @(f);}
   case 7:{double d;std::memcpy(&d,&bits,8);if(!std::isfinite(d))throw std::invalid_argument("Native nonfinite double");return @(d);}
-  case 8:if(bits>1)throw std::invalid_argument("Native invalid boolean");return @((BOOL)bits);
+  case 8:if((bits&255)>1)throw std::invalid_argument("Native invalid boolean");return @((BOOL)(bits&255));
   case 9:{auto str=static_cast<const std::string *>(v.data());if(!str||str->size()>65536||str->size()>4194304-budget.bytes)throw std::invalid_argument("Native string limit");budget.bytes+=str->size();
     NSString *text=[[NSString alloc]initWithBytes:str->data() length:str->size() encoding:NSUTF8StringEncoding];if(!text||str->find('\0')!=std::string::npos)throw std::invalid_argument("Native string encoding");return text;}
   case 10:{const auto &a=v.asVector();if(a.size()>10000)throw std::invalid_argument("Native vector limit");NSMutableArray *out=[NSMutableArray array];for(const auto &e:a)[out addObject:decode(e,budget,depth+1)];return out;}

@@ -51,8 +51,8 @@ NSDictionary *SAONativeProfileSnapshot(std::uintptr_t image,const void *api,NSDi
  for(const auto &row:saomd::readNativeTitles(api,unsignedNumber)){NSMutableArray *ids=[NSMutableArray array];for(auto id:row.parties)[ids addObject:@(id)];
   [titles addObject:@{@"id":@(row.id),@"master_title_id":@(row.master),@"received_time":@(row.received),@"slot_id":@(row.slot),@"party_ids":ids}];}
  for(NSString *key in preferences)if([key hasPrefix:@"function_lock_"]&&[preferences[key]boolValue]){
-  NSString *suffix=[key substringFromIndex:14];NSScanner *scanner=[NSScanner scannerWithString:suffix];unsigned long long id=0;
-  require([scanner scanUnsignedLongLong:&id]&&scanner.isAtEnd&&id>0&&id<=UINT32_MAX);[locks addObject:@(id)];}
+  NSString *suffix=[key substringFromIndex:14];NSScanner *scanner=[NSScanner scannerWithString:suffix];long long id=0;
+  require([scanner scanLongLong:&id]&&scanner.isAtEnd&&id>0&&id<=UINT32_MAX);[locks addObject:@(id)];}
  [locks sortUsingSelector:@selector(compare:)];
  auto wallet=saomd::scoutRead<std::int32_t>(api,0x620);require(wallet>=0);
  return @{@"payload":@{@"user":@{@"info":info,@"data":@{}},@"character":rows,@"party":parties,@"extra_party":@[],@"equipment":equipment,@"item":items,@"title":titles,@"function_lock":locks},

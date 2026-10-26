@@ -16,6 +16,7 @@
 #include "NativeAppDefaults.hpp"
 #import "StartupOwnedBinding.h"
 #import "../backend/SAOFreshOwnedImportJournal.h"
+#import "../backend/SAOProfileResumeCheckpoint.h"
 #import "../backend/SAOCoopContract.h"
 #include <memory>
 #include <atomic>
@@ -97,9 +98,24 @@ public:
       NSDictionary *__strong binding=nil;
       bool delivered=false;
       try{delivered=retained_.deliver([&]{return current();},[&]{
-        auto snapshot=SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_));
-        auto runtimeProfile=SAORuntimeOwnedProfile(profile,snapshot);if(!runtimeProfile)return false;
+        auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
+        auto saved=[journal readOwner:owner_ enrollment:enrollment_ error:nil];if(!saved)return false;
+        auto snapshot=[SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_))mutableCopy];
+        snapshot[@"backend_profile"]=saved[@"backend_profile"];snapshot[@"mapping"]=saved[@"mapping"];snapshot[@"identity"]=identity;
+        auto merged=SAOMergeProfileResume(snapshot,profile,identity,owner_);if(!merged)return false;
+        auto runtimeProfile=merged[@"runtime_profile"];
         binding=confirmBinding(runtimeProfile,identity);if(!binding)return false;
+        // Apply only nonconflicting authenticated profile fields. The original
+        // decoder preserves every other UserInfo field/selected formation.
+        NSDictionary *nextInfo=merged[@"payload"][@"user"][@"info"];
+        auto overlay=saomd::nativeJSONMap(@{@"name":nextInfo[@"name"],@"rank":nextInfo[@"rank"],@"rank_point":nextInfo[@"rank_point"]});
+        reinterpret_cast<void(*)(const void *,const saomd::NativeValueMap *)>(image_+0x4bdf58)(user_,&overlay.asMap());
+        NSDictionary *updated=sao_read_original_user_info_witness(image_);if(!updated)return false;
+        NSMutableDictionary *previous=[info_ mutableCopy],*now=[updated mutableCopy];
+        for(NSString *field in @[@"name",@"rank",@"rank_point",@"user_info_digest"]){[previous removeObjectForKey:field];[now removeObjectForKey:field];}
+        if(![previous isEqual:now]||![updated[@"name"]isEqual:nextInfo[@"name"]]||![updated[@"rank"]isEqual:nextInfo[@"rank"]]||![updated[@"rank_point"]isEqual:nextInfo[@"rank_point"]])return false;
+        info_=[updated copy];
+        if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[merged[@"wallet"]intValue])reinterpret_cast<void(*)(const void *,std::int32_t)>(image_+0x407734)(api_,[merged[@"wallet"]intValue]);
         auto next=[binding mutableCopy];next[@"backend_profile"]=profile;next[@"profile_load_path"]=@"retained-native-profile";binding=next;
         return SAOBindNativeRegisteredUID(image_,uid_)&&SAOSaveLiveProfileCheckpoint(image_,binding,owner_,enrollment_);
       },[&]{return activateCoop&&activateCoop(binding);},[&]{
