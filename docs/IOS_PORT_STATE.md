@@ -47,13 +47,23 @@ Evidence: `ios-photon-peer-lookup-validation.json`,
 `ios-coop-runtime-hook-preparation.json` and
 `ios-coop-runtime-graft-reader-validation.json`.
 
-The corrected batch passed macOS host tests/ARM64 linking in
+Final batch [40270429685](https://github.com/beatercafe/saomd-ios-build/actions/runs/40270429685)
+passed all host suites and ARM64 linking for canonical
+`5ee7d6eafba666529a1219a7777d5ca8f3ffa74c`:27 peer request,22 peer callback,
+26 Depart (including all three players and an unready third guest),5 original
+acknowledgement and14 return checks. The10,854,376-byte library is retained on
+the build host with GitHub-reported SHA256
+`3861773b415097a9b5a6cc2bcd3e0d27954c36509456f1acfcf68b1b4f0b1b64`.
+No local download/hash verification, feature activation, IPA packaging or phone
+update occurred. Evidence: `ios-build-40270429685-validation.json`.
+
+The earlier corrected batch passed macOS host tests/ARM64 linking in
 [run40269016832](https://github.com/beatercafe/saomd-ios-build/actions/runs/40269016832)
 for sourcef17c8ae, including18 peer callback,22 Depart,5 acknowledgement and14
 return checks. The10,854,224-byte library has GitHub-reported SHA256
 `07ee9859c7c08af82ae2eb868ba7902174da2997de38c7d5d521d56ed0e54b9f`.
-No library was downloaded/hash-verified locally or packaged. The following
-scope/ResponseValue correction requires its own final source build.
+No library was downloaded/hash-verified locally or packaged. Its later
+scope/ResponseValue correction is included in final run40270429685 above.
 
 The shared peer dispatcher now requires EVERY requested UID in the current
 room; a mixed Town/party request remains on the original Town path (27 local
@@ -73,6 +83,17 @@ factories. Fresh owned-profile/numeric-ID bootstrap and create/search/join
 controller activation, backend directory lifecycle, result/reward delivery and
 end-to-end repeat-quest gameplay remain required before a feature IPA. No new
 IPA, account, deployment or formation edit was performed.
+
+Activation dependencies must not be bypassed to make diagnostics appear online:
+the startup profile action still reports a partial user-info overlay, not owned
+character/numeric-ID hydration. Original full-profile parser5a5d14 (RealDriver
+fetchUserAll, callback GameApi426350) is a separate import path to finish. The
+original leave-Party GameApi continuation42dcc8 is literally ret; merely sending
+it success does not clear a native Party. Original PartyNetwork cleanup38b4e8
+reaches402528. The new return checkpoint waits for that actual native cleanup;
+it does not implement backend directory closure or result delivery. Legacy
+adapter ResponseValue200 constants also need auditing before global activation;
+the new co-op acknowledgement uses game enum0 rather than an HTTP status.
 
 ### Cross-platform co-op team publication (26 October)
 
