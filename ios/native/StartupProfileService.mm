@@ -10,7 +10,12 @@
 #include "ScoutDrawData.hpp"
 #include "FreshOwnedProfileService.hpp"
 #include "StartupProfileImport.hpp"
+#include "OwnedProfileRefresh.hpp"
+#include "OwnedProfileResumeService.hpp"
+#include "NativeProfileSnapshot.hpp"
+#include "NativeAppDefaults.hpp"
 #import "StartupOwnedBinding.h"
+#import "../backend/SAOFreshOwnedImportJournal.h"
 #import "../backend/SAOCoopContract.h"
 #include <memory>
 #include <atomic>
@@ -22,7 +27,7 @@ class ProfileAction final:public std::enable_shared_from_this<ProfileAction> {
   NSDictionary *__strong owner_;NSDictionary *__strong formation_;NSDictionary *__strong info_;NSString *__strong enrollment_;
   BOOL(^__strong current_)(void);std::uintptr_t image_;void *driver_;const void *api_,*user_;
   std::uint64_t uid_;std::uint32_t selected_;std::string prefix_,key_;
-  saomd::StartupProfileDelegate delegate_;
+  saomd::StartupProfileDelegate delegate_;saomd::OwnedProfileRefresh retained_;
 public:
   ProfileAction(SAOBackendClient *client,SAOStartupLedger *ledger,const void *container,std::uintptr_t image,void *driver,
       const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::StartupProfileDelegate delegate,BOOL(^current)(void)):
@@ -84,6 +89,32 @@ public:
     if(![name dataUsingEncoding:NSUTF8StringEncoding allowLossyConversion:NO]||
       ![name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length||
       [name rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location!=NSNotFound)return false;
+    if(user_&&identity){
+      // Re-entering Quest/Town must not call the offline delegate, whose complete
+      // unlocked roster differs from this registered account. Validate the live
+      // owned roster, retain ALL existing models, then emit the original success
+      // notification. No profile consumer receives borrowed live model pointers.
+      NSDictionary *__strong binding=nil;
+      bool delivered=false;
+      try{delivered=retained_.deliver([&]{return current();},[&]{
+        auto snapshot=SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_));
+        auto runtimeProfile=SAORuntimeOwnedProfile(profile,snapshot);if(!runtimeProfile)return false;
+        binding=confirmBinding(runtimeProfile,identity);if(!binding)return false;
+        auto next=[binding mutableCopy];next[@"backend_profile"]=profile;next[@"profile_load_path"]=@"retained-native-profile";binding=next;
+        return SAOBindNativeRegisteredUID(image_,uid_)&&SAOSaveLiveProfileCheckpoint(image_,binding,owner_,enrollment_);
+      },[&]{return activateCoop&&activateCoop(binding);},[&]{
+        const char *event=*reinterpret_cast<const char *const *>(image_+0x137de78);
+        if(!event||std::string(event)!="GameApiEvent::fetchCurrentUserAllEventName")throw std::invalid_argument("Wrong native profile event");
+        std::string eventName(event);
+        *reinterpret_cast<unsigned char *>(const_cast<unsigned char *>(static_cast<const unsigned char *>(api_))+0x610)=0;
+        reinterpret_cast<void(*)(const void *,const std::string &,void *,bool,bool)>(image_+0x3fe04c)(api_,eventName,nullptr,true,false);
+      });}catch(...){
+        if(retained_.used()){completion(nil,[NSError errorWithDomain:@"org.saomd.startup.profile" code:3 userInfo:nil]);return true;}
+        throw;
+      }
+      if(delivered){completion(binding,nil);return true;}
+      return false;
+    }
     auto overlay=std::make_shared<saomd::NativeValue>(saomd::nativeJSONMap(@{@"name":name,@"rank":player[@"rank"],@"rank_point":player[@"rank_exp"]}));
     auto self=shared_from_this();auto completed=std::make_shared<std::atomic<bool>>(false);
     saomd::StartupUserAllReply reply=[self,overlay,completed,profile,player,name,identity,activateCoop,completion](const saomd::StartupUserAllView &data,bool ok,const std::string &message){
@@ -169,6 +200,11 @@ extern "C" bool sao_request_original_startup_profile(SAOBackendClient *client,SA
     auto target=saomd::scoutRead<void *>(container,24);
     if(!target||saomd::scoutRead<std::uintptr_t>(target,0)!=image+0x11b8668)return false;
     auto api=saomd::scoutRead<void *>(target,8);
+    if(saomd::emptyStartupProfile(api)&&[client existingPublicOwner:nil]){
+      auto imported=[[SAOFreshOwnedImportJournal alloc]initWithURL:SAOProfileStateURL(@"fresh-owned-import-v1.json") error:nil];
+      if([@[@"IMPORTING",@"DELIVERED"]containsObject:imported.phase]||[NSFileManager.defaultManager fileExistsAtPath:SAOProfileStateURL(@"owned-profile-resume-v1.json").path])
+        return sao_request_owned_profile_resume(client,ledger,container,image,driver,uid,current,adoptedCurrent,activateCoop,completion);
+    }
     if(uid<=1&&saomd::emptyStartupProfile(api))
       return sao_request_fresh_owned_profile(client,ledger,container,image,driver,uid,current,adoptedCurrent,activateCoop,completion);
     auto action=std::shared_ptr<ProfileAction>(new ProfileAction(client,ledger,container,image,driver,*prefix,*userKey,uid,delegate,current),[](ProfileAction *p){

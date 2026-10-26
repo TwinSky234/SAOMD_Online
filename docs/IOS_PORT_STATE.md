@@ -3,6 +3,39 @@
 ## Current batch-port status
 
 
+### Shared profile refresh and owned roster resume candidate / Private Test 4 (27 October)
+
+The physical Test3 export confirmed the first owned import, but cold restart and
+Quest navigation then produced P100101. Test3's consumed-import guard correctly
+refused to replay the initial party. The later refresh path still called the
+unlocked offline delegate. Both paths now have separate owned-profile handling:
+
+* In-memory refresh retains all live models after same-owner roster validation,
+  refreshes Photon authorization and emits the original profile success event.
+* Empty-memory restart restores an account/enrollment-bound local roster
+  checkpoint through original parser5a5d14. It includes every normal formation,
+  selected ID, character progress/metadata, checked skill cells, equipment and
+  assignments, titles, items including zero objects, UserInfo and wallet.
+* Native settings come from AppDefault's actual encrypted-settings map, not
+  NSUserDefaults. Only the verified legacy register_user alias is rebound;
+  selected formation, tutorial settings and other original preferences remain.
+* Test3 migration requires its delivered original-import proof, same owner,
+  enrollment/wire binding, untouched starter backend state, selected formation1
+  and the old0/1 cached login alias. It does not register or grant another player.
+  After migration, a missing/corrupt checkpoint cannot use that legacy alias.
+* Checkpoints are local, atomic, integrity-checked and protected; saved cloud
+  baseline and native changes merge only when nonconflicting. Unsupported
+  extra-party layouts and missing draw materialization are refused, not reset.
+
+Original-code emulation verifies formation2/multiple formations, guild64 tags,
+equipment assignment/favorite, titles, zero-item constructor recovery, all10
+base cells, distinct active/passive skill levels and event-only model retention.
+See tools/verify_ios_profile_resume.py. macOS compilation and physical resume
+verification are pending for this candidate. This is a roster resume contract;
+it is not a claim that all quest/mission/Scout receipts or co-op are verified.
+Private Test4 updates the SAME startup3 bundle; existing apps/accounts must not
+be deleted. No actual phone saves, credentials or IPA are uploaded to builds.
+
 ### Native startup save detection repair / Private Test 3 (26 October)
 
 Physical Test2 accepted iloader's signed identifier and all27 grafts, but stopped

@@ -4,6 +4,8 @@
 #include "StartupProfileDisposal.hpp"
 #include "StartupProfileActivation.hpp"
 #include "NativeJSON.hpp"
+#include "NativeAppDefaults.hpp"
+#include "NativeProfileSnapshot.hpp"
 #include "NativeFormationData.hpp"
 #include "PhotonOwnership.hpp"
 #include "ScoutDrawData.hpp"
@@ -31,7 +33,7 @@ class FreshAction final {
   [state[@"original_registration"][@"player_code"]isEqual:owner_[@"player_code"]];}
  bool empty(){
   auto state=[ledger_ freshRegistrationState];
-  id selected=[NSUserDefaults.standardUserDefaults objectForKey:@"OfflinePartyId"];
+  id selected=SAONativeAppDefaults(image_)[@"OfflinePartyId"];
   return NSThread.isMainThread&&[state[@"enrollment"]isEqual:enrollment_]&&
    [@[@"OBSERVED",@"CREDENTIAL_WRITTEN",@"ACCOUNT_BOUND"]containsObject:state[@"phase"]]&&
    (!owner_||[[client_ existingPublicOwner:nil]isEqual:owner_])&&before_()&&reinterpret_cast<void *(*)()>(image_+0x3fbe0c)()==api_&&
@@ -85,7 +87,7 @@ public:
    if(!candidate)return false;
    // Pristine new account only: original wallet setter, confirmed server0.
    if(saomd::scoutRead<std::int32_t>(api_,0x620)!=0)reinterpret_cast<void(*)(void *,std::int32_t)>(image_+0x407734)(api_,0);
-   if(!activate(candidate))return false;binding=[candidate copy];return true;
+   if(!SAOBindNativeRegisteredUID(image_,wire)||!SAOSaveLiveProfileCheckpoint(image_,candidate,owner_,enrollment_)||!activate(candidate))return false;binding=[candidate copy];return true;
   });
   bool transferred=callback_.deliver(value.asMap(),reinterpret_cast<saomd::StartupProfileParser>(image_+0x5a5d14),reinterpret_cast<void(*)()>(image_+0x89140),
    [&]{return empty();},[&](const saomd::NativeValueMap &){

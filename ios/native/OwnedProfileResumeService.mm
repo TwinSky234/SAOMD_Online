@@ -1,0 +1,126 @@
+#include "OwnedProfileResumeService.hpp"
+#include "StartupProfileImport.hpp"
+#include "StartupProfileActivation.hpp"
+#include "StartupProfileDisposal.hpp"
+#include "NativeProfileSnapshot.hpp"
+#include "NativeAppDefaults.hpp"
+#include "NativeJSON.hpp"
+#include "FreshOwnedProfileData.hpp"
+#include "ScoutDrawData.hpp"
+#include "PhotonOwnership.hpp"
+#import "StartupOwnedBinding.h"
+#import "../backend/SAOProfileResumeCheckpoint.h"
+#import "../backend/SAOFreshOwnedImportJournal.h"
+#import "../backend/SAOCoopContract.h"
+#include <memory>
+namespace {
+void require(bool b){if(!b)throw std::invalid_argument("Owned profile resume rejected");}
+NSError *failure(NSInteger code){return [NSError errorWithDomain:@"org.saomd.profile-resume" code:code userInfo:nil];}
+NSDictionary *readRecord(NSString *name){
+ NSURL *file=SAOProfileStateURL(name);NSDictionary *a=[NSFileManager.defaultManager attributesOfItemAtPath:file.path error:nil];
+ if(![a[NSFileType]isEqual:NSFileTypeRegular]||[a fileSize]>2097152||![file.URLByResolvingSymlinksInPath.path isEqual:file.path])return nil;
+ NSData *data=[NSData dataWithContentsOfURL:file];id r=data?[NSJSONSerialization JSONObjectWithData:data options:0 error:nil]:nil;
+ return [r isKindOfClass:NSDictionary.class]?r:nil;
+}
+class ResumeAction {
+ saomd::StartupProfileImport callback_;SAOBackendClient *__strong client_;SAOStartupLedger *__strong ledger_;
+ NSDictionary *__strong owner_;NSString *__strong enrollment_;BOOL(^__strong before_)(void);BOOL(^__strong adopted_)(std::uint64_t);
+ std::uintptr_t image_;void *api_,*driver_;std::uint64_t initial_;
+ bool sameOwner(){NSDictionary *s=[ledger_ snapshotForOwner:owner_[@"player_id"]];return NSThread.isMainThread&&[[client_ existingPublicOwner:nil]isEqual:owner_]&&
+  [s[@"enrollment"]isEqual:enrollment_]&&[@[@"ACCOUNT_BOUND",@"COMPLETE"]containsObject:s[@"phase"]]&&
+  [s[@"original_registration"][@"player_id"]isEqual:owner_[@"player_id"]]&&[s[@"original_registration"][@"player_code"]isEqual:owner_[@"player_code"]];}
+public:
+ ResumeAction(SAOBackendClient *client,SAOStartupLedger *ledger,const void *container,std::uintptr_t image,void *driver,std::uint64_t initial,BOOL(^before)(void),BOOL(^adopted)(std::uint64_t)):
+  callback_(container,reinterpret_cast<void *>(image+0x11b8668),saomd::scoutRead<void *>(saomd::scoutRead<void *>(container,24),8),initial>1?initial:0),
+  client_(client),ledger_(ledger),before_([before copy]),adopted_([adopted copy]),image_(image),driver_(driver),initial_(initial){
+  api_=saomd::scoutRead<void *>(saomd::scoutRead<void *>(container,24),8);owner_=[[client existingPublicOwner:nil]copy];
+  enrollment_=[[ledger snapshotForOwner:owner_[@"player_id"]][@"enrollment"]copy];require(owner_&&enrollment_&&current());
+ }
+ bool current(){return sameOwner()&&before_()&&reinterpret_cast<void *(*)()>(image_+0x3fbe0c)()==api_&&saomd::emptyStartupProfile(api_)&&
+  saomd::scoutRead<void *>(api_,0x10)==driver_&&saomd::scoutRead<std::uint64_t>(api_,0x80)==initial_;}
+ void fail(){try{callback_.fail(current());}catch(...){}}
+ NSDictionary *load(NSDictionary *server,NSDictionary *identity,BOOL(^activate)(NSDictionary *)){
+  require(current()&&SAOValidMultiplayerIdentity(identity,owner_));auto wire=SAOMultiplayerWireUserID(identity,owner_);
+  require(initial_<=1||initial_==wire);if(initial_<=1)callback_.bindWireID(wire);
+  auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
+  NSError *checkpointError=nil;NSDictionary *checkpoint=[journal readOwner:owner_ enrollment:enrollment_ error:&checkpointError];require(!checkpointError);
+  NSDictionary *preferences=SAONativeAppDefaults(image_);require(preferences!=nil);
+  NSDictionary *resume=nil;BOOL migration=checkpoint==nil;
+  if(checkpoint)resume=SAOMergeProfileResume(checkpoint,server,identity,owner_);
+  else{
+   // One-time Test3 migration is bounded to the independently authenticated,
+   // still-pristine starter. NEVER replay a consumed grant or reset a changed
+   // roster, wallet, formation or a previously written resume checkpoint.
+   auto imported=[[SAOFreshOwnedImportJournal alloc]initWithURL:SAOProfileStateURL(@"fresh-owned-import-v1.json") error:nil];
+   require([imported.phase isEqual:@"DELIVERED"]);
+   NSDictionary *proof=readRecord(@"fresh-owned-import-v1.json"),*binding=readRecord(@"startup-owned-binding-v1.json");
+   require([proof[@"owner"]isEqual:owner_]&&[proof[@"enrollment"]isEqual:enrollment_]&&[proof[@"identity"]isEqual:identity]);
+   require([binding[@"owner"]isEqual:owner_]&&[binding[@"enrollment"]isEqual:enrollment_]&&[binding[@"wire_uid"]isEqual:identity[@"native_user_id"]]);
+   require([preferences[@"OfflinePartyId"]isEqual:@1]&&[preferences[@"register_user"]unsignedLongLongValue]<=1);
+   for(NSString *key in preferences)require([@[@"OfflinePartyId",@"register_user",@"register_appId",@"register_uuid",@"register_xuid",@"KEY_LANGUAGE",@"KEY_OLD_LANGUAGE",@"acceptedPolicyOffline",@"key_download_disable_section"]containsObject:key]||
+    [key hasPrefix:@"acceptedPolicyGdpr_"]||[key hasPrefix:@"tutorial_step_"]||[key hasPrefix:@"tutorial_clear_state_"]||[key hasPrefix:@"function_lock_"]);
+   NSMutableDictionary *payload=[SAOFreshOwnedProfileData(server,identity,owner_)mutableCopy];
+   NSMutableArray *locks=[NSMutableArray array];for(NSString *key in preferences)if([key hasPrefix:@"function_lock_"]&&[preferences[key]boolValue]){NSInteger id=[[key substringFromIndex:14]integerValue];require(id>0&&id<=UINT32_MAX);[locks addObject:@(id)];}
+   [locks sortUsingSelector:@selector(compare:)];payload[@"function_lock"]=locks;
+   NSArray *mapping=SAOScoutNativeMapping(binding[@"mapping"],server);
+   resume=@{@"payload":payload,@"mapping":mapping,@"identity":identity,@"backend_profile":server,@"runtime_profile":server,@"wallet":@0,@"preferences":preferences};
+  }
+  require(resume!=nil);NSDictionary *payload=resume[@"payload"],*profile=resume[@"runtime_profile"];
+  auto selected=[payload[@"user"][@"info"][@"current_party_id"]unsignedIntValue];require(selected>0&&[preferences[@"OfflinePartyId"]unsignedIntValue]==selected);
+  // Original parser deliberately skips zero balances. Materialize those
+  // objects privately using a constructor-only1, then set0 and validate before
+  // any handoff. The API, wallet, backend and checkpoint never receive the1.
+  NSMutableDictionary *parserPayload=[NSJSONSerialization JSONObjectWithData:[NSJSONSerialization dataWithJSONObject:payload options:0 error:nil] options:NSJSONReadingMutableContainers error:nil];
+  for(NSMutableDictionary *row in parserPayload[@"item"])if([row[@"amount"]longLongValue]==0)row[@"amount"]=@1;
+  auto value=saomd::nativeJSONMap(parserPayload);NSDictionary *__strong expected=nil,*binding=nil;
+  saomd::StartupProfileActivation activation(image_,api_,[&]{return sameOwner()&&adopted_(wire);},[&]{
+   if(!sameOwner()||saomd::scoutRead<std::uint64_t>(api_,0x80)!=wire)return false;
+   auto observed=SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_));
+   if(![observed[@"payload"]isEqual:expected[@"payload"]])return false;
+   auto rows=saomd::readScoutRoster(api_,reinterpret_cast<saomd::ScoutMasterGetter>(image_+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image_+0xcc74));
+   NSMutableArray *native=[NSMutableArray array];for(const auto &row:rows)[native addObject:@{@"id":@(row.id),@"master":@(row.master),@"level":@(row.level),@"owner":identity[@"native_user_id"]}];
+   auto owned=[[SAOStartupOwnedBinding alloc]initWithURL:SAOProfileStateURL(@"startup-owned-binding-v1.json")];
+   NSMutableDictionary *candidate=[[owned confirmProfile:profile identity:identity owner:owner_ enrollment:enrollment_ nativeRoster:native formation:observed[@"formation"] error:nil]mutableCopy];
+   if(!candidate||!SAOBindNativeRegisteredUID(image_,wire))return false;candidate[@"backend_profile"]=server;candidate[@"profile_load_path"]=migration?@"verified-test3-migration":@"same-owner-checkpoint";
+   if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[resume[@"wallet"]intValue])reinterpret_cast<void(*)(void *,std::int32_t)>(image_+0x407734)(api_,[resume[@"wallet"]intValue]);
+   if(!SAOSaveLiveProfileCheckpoint(image_,candidate,owner_,enrollment_)||!activate(candidate))return false;binding=[candidate copy];return true;
+  });
+  bool transferred=callback_.deliver(value.asMap(),reinterpret_cast<saomd::StartupProfileParser>(image_+0x5a5d14),reinterpret_cast<void(*)()>(image_+0x89140),[&]{return current();},
+   [&](const saomd::NativeValueMap &){
+    auto master=reinterpret_cast<void *(*)()>(image_+0x66409c)();if(!master)return false;
+    // Original character parser dereferences its master. Check every owned ID
+    // first; equipment/title/item parsers remain bounded by snapshot readback.
+    for(NSDictionary *row in payload[@"character"])if(!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image_+0x554c8)(master,[row[@"master_character_id"]unsignedIntValue]))return false;
+    return current()&&[SAONativeAppDefaults(image_)isEqual:preferences];
+   },[&](const saomd::StartupUserAllView &data){
+    if(!current()||!saomd::startupProfilePayloadSeparateFromAPI(data,api_))return false;
+    if(!SAOLinkPrivateProfileEquipment(data))return false;
+    if(!SAORestorePrivateZeroItems(image_,data,payload))return false;
+    if(!migration&&!SAORestorePrivateProfileCells(image_,data,payload))return false;
+    alignas(8) unsigned char view[0x630]{};std::memcpy(view+0x60,&data.user,8);std::memcpy(view+0x80,&wire,8);
+    for(auto spec:{std::pair<std::size_t,const std::uintptr_t *>{0xc8,data.items},{0xe0,data.characters},{0xf8,data.parties},{0x110,data.extraParties},{0x188,data.equipment},{0x1a8,data.titles}})std::memcpy(view+spec.first,spec.second,24);
+    std::int32_t wallet=[resume[@"wallet"]intValue];std::memcpy(view+0x620,&wallet,4);
+    expected=SAONativeProfileSnapshot(image_,view,preferences);
+    if(!migration&&![expected[@"payload"]isEqual:payload])return false;
+    auto rows=saomd::readScoutRoster(view,reinterpret_cast<saomd::ScoutMasterGetter>(image_+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image_+0xcc74));
+    return SAOPhotonOwnedRoster(profile,resume[@"mapping"],owner_,wire,wire,rows);
+   },[&](const saomd::StartupUserAllView &){
+    NSMutableDictionary *intent=[expected mutableCopy];intent[@"identity"]=identity;intent[@"mapping"]=resume[@"mapping"];intent[@"backend_profile"]=server;
+    return current()&&[journal writeSnapshot:intent owner:owner_ enrollment:enrollment_ error:nil];
+   },saomd::originalStartupProfileDisposal(image_));
+  return transferred&&activation.activated()?binding:nil;
+ }
+};
+}
+extern "C" bool sao_request_owned_profile_resume(SAOBackendClient *client,SAOStartupLedger *ledger,const void *container,std::uintptr_t image,void *driver,std::uint64_t initial,
+ BOOL(^before)(void),BOOL(^adopted)(std::uint64_t),BOOL(^activate)(NSDictionary *),SAOReply completion) noexcept{
+ if(!client||!ledger||!container||!image||!driver||!before||!adopted||!activate||!completion||!NSThread.isMainThread)return false;
+ try{auto action=std::shared_ptr<ResumeAction>(new ResumeAction(client,ledger,container,image,driver,initial,before,adopted),[](ResumeAction *p){if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});});
+  [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){if(error){action->fail();completion(nil,error);return;}
+   [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){NSDictionary *reply=nil;
+    if(!identityError)try{reply=action->load(profile,identity,activate);}catch(...){reply=nil;}
+    if(!reply)action->fail();completion(reply,reply?nil:(identityError?:failure(2)));
+   }];
+  }];return true;
+ }catch(...){return false;}
+}

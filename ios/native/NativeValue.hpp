@@ -30,6 +30,8 @@ public:
   NativeValue()=default;
   static NativeValue signedInteger(std::int32_t n) { NativeValue v;v.type_=2;v.data_.integer=n;return v; }
   static NativeValue unsignedInteger(std::uint32_t n) { NativeValue v;v.type_=3;v.data_.unsigned_integer=n;return v; }
+  static NativeValue signedInteger64(std::int64_t n) { NativeValue v;v.type_=4;std::memcpy(&v.data_.bits,&n,8);return v; }
+  static NativeValue unsignedInteger64(std::uint64_t n) { NativeValue v;v.type_=5;v.data_.bits=n;return v; }
   static NativeValue real(double n) { NativeValue v;v.type_=7;v.data_.real=n;return v; }
   static NativeValue boolean(bool n) { NativeValue v;v.type_=8;v.data_.bits=n;return v; }
   static NativeValue string(std::string n) { return NativeValue(9,new std::string(std::move(n))); }

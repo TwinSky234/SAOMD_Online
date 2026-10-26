@@ -16,9 +16,13 @@ int main(){@autoreleasepool{
   require(receipt.asMap().at("nullable").tag()==0);
   require(receipt.asMap().at("unsigned").tag()==3);
   require(receipt.asMap().at("elapsed").tag()==7);
+  auto wide=saomd::nativeJSONMap(@{@"signed":@(-9223372036854775807LL),@"unsigned":@(18446744073709551615ULL)});
+  require(wide.asMap().at("signed").tag()==4&&wide.asMap().at("unsigned").tag()==5);
+  auto roundtrip=saomd::nativeJSONDictionary(wide.asMap());require([roundtrip[@"signed"]longLongValue]==-9223372036854775807LL&&[roundtrip[@"unsigned"]unsignedLongLongValue]==UINT64_MAX);
+  require([saomd::nativeJSONDictionary(receipt.asMap())[@"ids"]isEqual:@[@41,@42]]);
   const unichar nulKey[]={'b',0,'k'};
   NSString *embeddedNUL=[NSString stringWithCharacters:nulKey length:3];
-  for(id bad in @[@{@"id":@4294967296ULL},@{@"string":[@"x" stringByPaddingToLength:65537 withString:@"x" startingAtIndex:0]},
+  for(id bad in @[@{@"string":[@"x" stringByPaddingToLength:65537 withString:@"x" startingAtIndex:0]},
                   @{@"number":@(NAN)},@{@"object":[NSData data]},@{@1:@"non-string key"},
                   @{embeddedNUL:@1}]){
     bool stopped=false;try{saomd::nativeJSONMap(bad);}catch(const std::invalid_argument&){stopped=true;}require(stopped);

@@ -107,11 +107,11 @@ def main():
             assert actual == expected_section, key
         info = plistlib.loads(source.read(PREFIX + 'Info.plist'))
         info.update(plistlib.loads(fragment.read_bytes()))
-        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 3',
-                    CFBundleVersion='60905', MinimumOSVersion='15.0',
+        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 4',
+                    CFBundleVersion='60906', MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)
-        manifest = dict(candidate='SAOMD-iOS-private-test-3', mode='private-first-launch-test',
+        manifest = dict(candidate='SAOMD-iOS-private-test-4', mode='private-owned-profile-resume-test',
                         original_arm64_sha256=ARM64_SHA, executable_sha256=hashlib.sha256(patched).hexdigest(),
                         bridge_sha256=bridge_manifest['sha256'], bundle=IDENTIFIER,
                         hook_offsets=[hex(x) for x in HOOKS], signed=False,
@@ -120,7 +120,7 @@ def main():
         manifest['graft_abi_normalization'] = normalization
         manifest['original_sections_preserved_except_hook_words'] = True
         manifest['source_commit'] = bridge_manifest.get('source_commit', 'see-build-evidence')
-        manifest['limitations'] = ['First-launch test only; cold resume unfinished', 'Live two-device co-op not verified', 'Other Android features are not all active']
+        manifest['limitations'] = ['Same-owner roster resume needs physical-device validation; quest/transaction receipts are separate', 'Live two-device co-op not verified', 'Other Android features are not all active']
         replacements = {'QAGL': patched, 'Info.plist': plistlib.dumps(info),
                         'Frameworks/SaomdBridge.dylib': bridge,
                         'FRIDA-LICENSE.txt': (Path(__file__).resolve().parents[1] / 'ios/FRIDA-LICENSE.txt').read_bytes()}

@@ -7,6 +7,10 @@
 #include "PhotonRuntime.h"
 #include "StartupProfileActivation.hpp"
 #include "StartupProfileImport.hpp"
+#include "NativeProfileSnapshot.hpp"
+#include "NativeAppDefaults.hpp"
+#import "../backend/SAOProfileResumeCheckpoint.h"
+#import <UIKit/UIKit.h>
 #import "../backend/SAOCoopContract.h"
 #import "../backend/SAOFreshEnrollment.h"
 #include "frida-gum.h"
@@ -26,6 +30,8 @@ struct StartupRuntime {
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
   std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false;
   void *photon=nullptr;NSDictionary *__strong ownedBinding;
+  NSTimer *__strong checkpointTimer;id __strong backgroundObserver;unsigned checkpointWrites=0,checkpointFailures=0,aliasRequests=0;
+  NSString *__strong lastProfilePath;NSString *__strong lastErrorDomain;NSInteger lastErrorCode=0;
   bool context(void *driver,std::uint64_t uid){
     if(!active||!NSThread.isMainThread||!driver)return false;
     NSDictionary *state=[ledger freshRegistrationState];if(![state[@"enrollment"]isEqual:enrollment])return false;
@@ -54,6 +60,13 @@ void beforeProfileScene(GumInvocationContext *context,gpointer data){
     reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(context)),
     reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(context,3))!=0);
 }
+void checkpoint(StartupRuntime *r){
+  if(!r||!r->active||!r->ownedBinding||r->pending||r->depth.load()||!NSThread.isMainThread)return;
+  if(SAOSaveLiveProfileCheckpoint(r->image,r->ownedBinding,[r->client existingPublicOwner:nil],r->enrollment))++r->checkpointWrites;
+  else {++r->checkpointFailures;auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
+    [journal invalidateOwner:[r->client existingPublicOwner:nil] enrollment:r->enrollment error:nil];}
+}
+void afterProfileScene(GumInvocationContext *,gpointer data){checkpoint(static_cast<StartupRuntime *>(data));}
 void registration(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,RegisterReply callback){
   auto r=current();Depth depth(r);
   if(!r->context(driver,uid)){r->originalRegister(driver,prefix,key,uid,std::move(callback));return;}
@@ -66,6 +79,13 @@ void registration(void *driver,const std::string &prefix,const std::string &key,
 }
 void profile(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::StartupUserAllReply callback){
   auto r=current();Depth depth(r);
+  if(NSThread.isMainThread&&r->active&&uid<=1&&[r->client existingPublicOwner:nil]){
+    auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();auto target=saomd::scoutRead<void *>(&callback,24);
+    if(api&&target&&saomd::scoutRead<std::uintptr_t>(target,0)==r->image+0x11b8668&&saomd::scoutRead<void *>(target,8)==api&&saomd::scoutRead<void *>(api,0x10)==driver){
+      auto actual=saomd::scoutRead<std::uint64_t>(api,0x80);
+      if(actual>=100000000&&actual<=INT32_MAX){uid=actual;++r->aliasRequests;}
+    }
+  }
   if(!r->context(driver,uid)){
     // Once this fresh namespace owns an account, an old alias must not bypass
     // the owned loader and silently reinstall DummyDriver's unlocked roster.
@@ -100,7 +120,8 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
       if(!r->photon){r->ownedBinding=previous;++r->failures;return NO;}
       return YES;
     },^(NSDictionary *reply,NSError *error){
-      if(error)++r->failures;else{
+      if(error){++r->failures;r->lastErrorDomain=error.domain;r->lastErrorCode=error.code;}else{
+        r->lastErrorDomain=nil;r->lastErrorCode=0;r->lastProfilePath=reply[@"profile_load_path"]?:@"first-owned-import";
         ++r->profileReplies;
         // Activation already ran before the original scene notification.
       }--r->pending;
@@ -131,7 +152,7 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
   auto r=new StartupRuntime;r->gum=static_cast<GumInterceptor *>(interceptor);r->image=image;r->client=client;r->ledger=ledger;r->enrollment=[enrollment copy];
   GumReplaceOptions options{};options.replacement_data=r;gpointer original=nullptr;bool ok=false;
   gum_interceptor_begin_transaction(r->gum);
-  r->profileEvent=gum_make_call_listener(beforeProfileScene,nullptr,r,nullptr);
+  r->profileEvent=gum_make_call_listener(beforeProfileScene,afterProfileScene,r,nullptr);
   auto eventResult=r->profileEvent?gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x3fe04c),r->profileEvent,nullptr):GUM_ATTACH_WRONG_SIGNATURE;
   auto result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1d6490),reinterpret_cast<void *>(registration),&original,&options);
   r->registrationHook=result==GUM_REPLACE_OK;r->originalRegister=reinterpret_cast<Register>(original);
@@ -151,16 +172,20 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
     if(r->profileEvent)gum_interceptor_detach(r->gum,r->profileEvent);
   }
   gum_interceptor_end_transaction(r->gum);
-  if(!ok){if(r->profileEvent)g_object_unref(r->profileEvent);delete r;return nullptr;}g_object_ref(r->gum);r->active=true;installed=r;return r;
+  if(!ok){if(r->profileEvent)g_object_unref(r->profileEvent);delete r;return nullptr;}g_object_ref(r->gum);r->active=true;installed=r;
+  r->checkpointTimer=[NSTimer scheduledTimerWithTimeInterval:5 repeats:YES block:^(NSTimer *){checkpoint(r);}];
+  r->backgroundObserver=[NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *){checkpoint(r);}];
+  return r;
 }
 extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread||r->pending||r->depth.load())return NO;
   if(r->photon){if(!sao_uninstall_photon_runtime(r->photon))return NO;r->photon=nullptr;}
+  [r->checkpointTimer invalidate];r->checkpointTimer=nil;if(r->backgroundObserver)[NSNotificationCenter.defaultCenter removeObserver:r->backgroundObserver];r->backgroundObserver=nil;
   r->revoke();if(!gum_interceptor_flush(r->gum))return NO;installed=nullptr;if(r->profileEvent)g_object_unref(r->profileEvent);g_object_unref(r->gum);delete r;return YES;
 }
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
-    @"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
+    @"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
     @"photon_runtime_active":@(r->photon!=nullptr),@"photon":r->photon?(sao_photon_runtime_status(r->photon)?:@{}):@{}};
 }
