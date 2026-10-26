@@ -86,6 +86,8 @@ xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeTitleT
 artifacts/ios-bridge/native-title-tests | tee artifacts/ios-bridge/native-title-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonRoomPropertyTests.cpp -o artifacts/ios-bridge/photon-room-property-tests
 artifacts/ios-bridge/photon-room-property-tests | tee artifacts/ios-bridge/photon-room-property-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonPeerTeamTests.cpp -o artifacts/ios-bridge/photon-peer-team-tests
+artifacts/ios-bridge/photon-peer-team-tests | tee artifacts/ios-bridge/photon-peer-team-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeQuestProgressTests.cpp -o artifacts/ios-bridge/native-quest-progress-tests
 artifacts/ios-bridge/native-quest-progress-tests | tee artifacts/ios-bridge/native-quest-progress-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeTutorialProgressTests.cpp -o artifacts/ios-bridge/native-tutorial-progress-tests

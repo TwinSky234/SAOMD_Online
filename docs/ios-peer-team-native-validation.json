@@ -1,0 +1,71 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "string_key_constructor": "0x7766f8",
+  "room_property_lookup": "0x385608",
+  "scalar_long_getter": "0x10d630",
+  "original_room_properties_callback": "0x38545c",
+  "wire": 123456789,
+  "local": 1,
+  "untranslated_native_slot": 0,
+  "actual_native_slot": 2,
+  "peer_preserved": 987654321,
+  "host_publications": [
+    {
+      "slot": 1,
+      "native_id": 1,
+      "wire_id": 123456789,
+      "original_publisher": "0x386878",
+      "SDK_caller": "0x3869b8",
+      "native_slot_unchanged": true
+    },
+    {
+      "slot": 2,
+      "native_id": 987654321,
+      "wire_id": 987654321,
+      "original_publisher": "0x386878",
+      "SDK_caller": "0x3869b8",
+      "native_slot_unchanged": true
+    }
+  ],
+  "SDK_source_unchanged": true,
+  "native_account_ID_unchanged": true,
+  "all_buffers_freed": true,
+  "peer_team_properties": {
+    "saomd_coop_profile_v1": 1,
+    "saomd_coop_c1": 3,
+    "saomd_coop_m1": 303,
+    "saomd_coop_l1": 100,
+    "saomd_coop_c2": 0,
+    "saomd_coop_m2": 0,
+    "saomd_coop_l2": 0,
+    "saomd_coop_c3": 2,
+    "saomd_coop_m3": 202,
+    "saomd_coop_l3": 80
+  },
+  "original_player_setter": "0x79a8e0",
+  "player_getters_verified": true,
+  "player_uid_preserved": true,
+  "player_properties_outlived_source": true,
+  "modeled": [
+    "CoreFoundation_string_encoding",
+    "SDK_allocation",
+    "SDK_free",
+    "SDK_player_property_send_boundary_no_socket",
+    "SDK_publish_boundary_no_socket",
+    "bzero",
+    "empty_game_api_singleton",
+    "memcpy",
+    "observe_local_slot_property_publish",
+    "room_property_notification_boundary",
+    "strcpy",
+    "strlen",
+    "synthetic_current_SDK_room",
+    "synthetic_network_role",
+    "wcscmp",
+    "wcscpy",
+    "wcslen"
+  ],
+  "network_attempted": false,
+  "physical_device_test": false,
+  "account_or_formation_accessed": false
+}

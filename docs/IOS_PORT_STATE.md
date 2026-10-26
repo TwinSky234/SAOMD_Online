@@ -2,6 +2,31 @@
 
 ## Current batch-port status
 
+### Cross-platform co-op team publication (26 October)
+
+`PhotonRuntime` now publishes the currently selected leader and two backups
+before the original Party SDK connect call, using Android's ten scalar-long
+`saomd_coop_profile_v1` / c1,m1,l1 through c3,m3,l3 properties. It reads the
+selected formation and owned roster without selecting or editing a formation.
+Empty slots stay zero triples. Invalid ownership, missing leaders, duplicates,
+out-of-range data or a failed SDK merge prevent this private connection.
+Town clients retain their existing profile path. An unchanged native/wire UID
+still publishes the team; publication does not depend on alias rewriting.
+
+The new portable suite passes93 assertions. Original ARM64 CPU execution also
+verifies the SDK local-player/property getters and MutablePlayer setter79a8e0:
+all ten fields merge, the existing UID remains, and cached properties survive
+destruction of the temporary source. Allocation/free checks pass. Evidence:
+`ios-peer-team-native-validation.json`. This is not a physical-phone or live
+Photon test. The publisher is wired into the guarded runtime factory; the
+diagnostic bridge still does not automatically activate that factory.
+
+The matching incoming peer-profile driver, selected-party preference protection,
+Ready/Depart and battle/return integration remain unfinished. The original peer
+parser5b329c reads root `profile` and copies request flag+30 to profile+a8;
+the UserInfo decoder it invokes also writes OfflinePartyId. Remote profile
+loading must preserve the local selected preference before it can be enabled.
+
 ### Signed runtime dispatch and preserved startup profile (26 October)
 
 New source factories now install actual Gum replacements/listeners instead of

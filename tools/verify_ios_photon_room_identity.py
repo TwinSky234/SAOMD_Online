@@ -8,12 +8,16 @@ from unicorn.arm64_const import *
 from verify_ios_character_hydration import Machine,NATIVE_SHA
 
 def check(binary,snapshot):
- m=Machine(binary,snapshot,None);slots=[];cf={};cfSerial=0;host=False;capturePublish=False;published=[]
+ m=Machine(binary,snapshot,None);slots=[];cf={};cfSerial=0;host=False;capturePublish=False;published=[];playerUpdates=[]
+ playerTrap=m.stack+0x300
  m.put(m.base+0x1090768,'<Q',m.heap+0x9000);m.put(m.heap+0x9000,'<Q',0x13579bdf2468ace0)
  def sdk(u,address,size,_):
   nonlocal cfSerial
   off=address-m.base;x0=u.reg_read(UC_ARM64_REG_X0)
-  if off==0x772a78:u.reg_write(UC_ARM64_REG_X0,m.allocate(x0));m.modeled.add('SDK_allocation')
+  if address==playerTrap:
+   playerUpdates.append(dict(actor=u.reg_read(UC_ARM64_REG_X1),properties=u.reg_read(UC_ARM64_REG_X2)))
+   u.reg_write(UC_ARM64_REG_X0,1);m.modeled.add('SDK_player_property_send_boundary_no_socket')
+  elif off==0x772a78:u.reg_write(UC_ARM64_REG_X0,m.allocate(x0));m.modeled.add('SDK_allocation')
   elif off==0x772abc:
    if x0:assert x0 in m.allocations and x0 not in m.frees;m.frees.add(x0)
    m.modeled.add('SDK_free')
@@ -119,11 +123,33 @@ def check(binary,snapshot):
   assert published[-1]==outgoing and m.read(network+0x3a0+slot*24,'<Q')[0]==id
   hostPublications.append(dict(slot=slot,native_id=id,wire_id=wire,original_publisher='0x386878',SDK_caller='0x3869b8',native_slot_unchanged=True))
   m.call(0x772e7c,outgoing)
+ # The actual MutablePlayer setter filters, merges and owns a COPY of the ten
+ # Android v1 team properties. Execute it against a synthetic local player and
+ # stop only at the SDK send boundary; no invented merge/getter implementation.
+ player,sdkClient,sdkVtable,source=m.heap+0x11000,m.heap+0x12000,m.heap+0x13000,m.heap+0x14000
+ m.put(sdkClient,'<Q',sdkVtable);m.put(sdkVtable+0x108,'<Q',playerTrap)
+ m.put(sdkClient+0x140,'<Q',player);m.put(player+0x80,'<Q',sdkClient);m.put(player+8,'<I',1)
+ m.call(0x772e78,player+0x28);m.call(0x772e78,source)
+ assert m.call(0x7905c4,sdkClient)==player and m.call(0x79fa38,player)==player+0x28
+ put(player+0x28,'uid',123456789);put(source,'uid',123456789)
+ fields={'saomd_coop_profile_v1':1}
+ for slot,(id,master,level)in enumerate([(3,303,100),(0,0,0),(2,202,80)],1):
+  fields.update({f'saomd_coop_c{slot}':id,f'saomd_coop_m{slot}':master,f'saomd_coop_l{slot}':level})
+ for key,n in fields.items():put(source,key,n)
+ m.call(0x79a8e0,player,source)
+ assert playerUpdates and playerUpdates[-1]['actor']==1
+ assert get(player+0x28,'uid')==123456789
+ assert all(get(player+0x28,key)==n for key,n in fields.items())
+ m.call(0x772e7c,source)
+ assert all(get(player+0x28,key)==n for key,n in fields.items())
+ m.call(0x772e7c,player+0x28)
  assert not cf
  assert set(m.allocations)==m.frees,dict(allocated=len(m.allocations),freed=len(m.frees))
  return dict(native_sha256=NATIVE_SHA,string_key_constructor='0x7766f8',room_property_lookup='0x385608',scalar_long_getter='0x10d630',
   original_room_properties_callback='0x38545c',wire=123456789,local=1,untranslated_native_slot=0,actual_native_slot=2,peer_preserved=987654321,
-  host_publications=hostPublications,SDK_source_unchanged=True,native_account_ID_unchanged=True,all_buffers_freed=True,modeled=sorted(m.modeled),network_attempted=False,physical_device_test=False,account_or_formation_accessed=False)
+  host_publications=hostPublications,SDK_source_unchanged=True,native_account_ID_unchanged=True,all_buffers_freed=True,
+  peer_team_properties=fields,original_player_setter='0x79a8e0',player_getters_verified=True,player_uid_preserved=True,player_properties_outlived_source=True,
+  modeled=sorted(m.modeled),network_attempted=False,physical_device_test=False,account_or_formation_accessed=False)
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()
  text=json.dumps(check(a.binary,a.snapshot),indent=2)+'\n'

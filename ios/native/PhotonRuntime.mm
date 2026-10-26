@@ -2,6 +2,7 @@
 #include "PhotonClientRouteService.hpp"
 #include "ScoutRoster.hpp"
 #include "PhotonOwnership.hpp"
+#include "PhotonPeerTeam.hpp"
 #include "NativeFormationData.hpp"
 #import "../backend/SAOCoopContract.h"
 #include "frida-gum.h"
@@ -35,7 +36,7 @@ struct Runtime {
   std::unordered_set<void *> denied;
   std::array<GumInvocationListener *,4> listeners{};std::array<Tag,4> tags{};
   std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0;
-  bool active=false;
+  bool active=false;unsigned peerTeamsPublished=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
   Runtime(GumInterceptor *g,std::uintptr_t b,SAOBackendClient *c,SAOStartupLedger *l,NSDictionary *id,
@@ -73,6 +74,32 @@ struct Runtime {
     if(roster.size()!=ownedIDs.size())return false;
     for(const auto &row:roster){auto at=ownedIDs.find(row.master);if(row.owner!=local||at==ownedIDs.end()||at->second!=row.id)return false;}
     return sao_read_original_formation_witness(image)!=nil;
+    }catch(...){return false;}
+  }
+  bool publishSelectedTeam(void *sdk){
+    // Original10c8e4 writes the account UID into this local player's properties
+    // before invoking SDK connect. Add the same ten v1 fields Android reads.
+    // Town clients keep their existing profile path. No formation is selected
+    // or edited here, and no remote peer is inserted into the owned roster.
+    auto network=static_cast<unsigned char *>(sdk)-8;
+    if(saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8)return true;
+    try{
+      auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+      auto state=saomd::readNativeFormations(api,roster);auto team=saomd::selectedPhotonTeam(state,roster);
+      auto player=reinterpret_cast<void *(*)(void *)>(image+0x7905c4)(sdk);
+      if(!player||saomd::scoutRead<void *>(player,0x80)!=sdk)return false;
+      auto source=reinterpret_cast<const void *(*)(const void *)>(image+0x79fa38)(player);
+      saomd::PhotonTableFunctions tables{reinterpret_cast<void *(*)(void *,const void *)>(image+0x772f1c),reinterpret_cast<void (*)(void *)>(image+0x772e7c)};
+      saomd::PhotonRoomFunctions functions{reinterpret_cast<saomd::PhotonRoomKey(*)(const char *)>(image+0x7766f8),reinterpret_cast<void (*)(void *)>(image+0x773ccc),
+        reinterpret_cast<void *(*)(void *,const void *,std::uint8_t,std::uint8_t,unsigned,const int *,bool)>(image+0x7738a0),reinterpret_cast<void (*)(void *)>(image+0x773a40),
+        reinterpret_cast<void (*)(void *,const void *,const void *)>(image+0x773214),reinterpret_cast<const void *(*)(const void *,const char *const *)>(image+0x385608),
+        reinterpret_cast<const std::uint64_t *(*)(const void *)>(image+0x10d630)};
+      saomd::PhotonPeerProperties properties(tables,functions,source,team);if(!properties.valid()||!ready())return false;
+      reinterpret_cast<void (*)(void *,const void *)>(image+0x79a8e0)(player,properties.data());
+      saomd::PhotonPeerTeam stored;
+      if(!saomd::readPhotonPeerTeam(functions,source,local,stored))return false;
+      for(unsigned i=0;i<3;++i){auto a=team.characters[i],b=stored.characters[i];if(a.id!=b.id||a.master!=b.master||a.level!=b.level)return false;}
+      ++peerTeamsPublished;return true;
     }catch(...){return false;}
   }
   std::uint64_t token(void *c){auto at=clients.find(c);return at==clients.end()?0:at->second;}
@@ -119,6 +146,7 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
   saomd::PhotonRoute::ConnectArguments args{};
   int decision=sao_route_photon_connect(r->routes,self,caller(),&args);
   if(decision!=1){++r->rejected;return false;}
+  if(!r->publishSelectedTeam(self)){++r->rejected;return false;}
   bool accepted=r->originalConnect(self,args.authentication,args.nickname,args.nameServer,args.serverType);
   sao_observe_photon_client_return(r->routes,self,generation,0,accepted);return accepted;
 }
@@ -252,6 +280,7 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"hook_count":@10,@"native_clients":@(r->clients.size()),
     @"native_connect_successes":@(r->connected),@"rejected_calls":@(r->rejected),
+    @"peer_team_publications":@(r->peerTeamsPublished),@"peer_profile_consumer_installed":@NO,
     @"battle_packet_hooks_installed":@NO,@"native_and_wire_uid_equal":@(r->local==[r->identity[@"native_user_id"]unsignedLongLongValue]),
     @"startup_driver_hooks_installed":@NO,@"live_battle_verified":@NO};
 }
