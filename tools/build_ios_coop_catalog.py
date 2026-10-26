@@ -34,14 +34,14 @@ def build(ipa):
         q=f.scalar_u32(t,3);assert q not in seen;seen.add(q);ls=levels.get(q,[])
         if len(events[q])==1 and f.scalar_u8(t,5)==3 and not conditions.get(q,[]) and ls and len({d for d,_ in ls})==len(ls) and all(0<d<256 and stage>0 for d,stage in ls):
             assert len(ls)==1, "Export each original difficulty explicitly before enabling multi-level create"
-            approved.append((q,len(ls),ls[0][0]))
+            approved.append((q,len(ls),ls[0][0],next(iter(events[q]))))
     return sorted(approved)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('ipa',type=Path);p.add_argument('--header',type=Path,required=True);p.add_argument('--report',type=Path,required=True);a=p.parse_args()
     rows=build(a.ipa)
-    header='#pragma once\n#include <cstdint>\n#include <algorithm>\n#include <iterator>\nnamespace saomd {\n// Generated from original build609 masters; excludes every entry-condition quest.\nstruct CoopFreeLevel {std::uint32_t quest;std::uint8_t levels,masterDifficulty;};\ninline constexpr CoopFreeLevel CoopFreeLevels[]={\n'
-    header+=''.join(' {%d,%d,%d},\n'%row for row in rows)
-    header+='};\ninline bool conditionFreeCoopQuest(std::uint32_t quest,std::uint8_t nativeLevel){\n auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);\n auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});\n return row!=last&&row->quest==quest&&nativeLevel>0&&nativeLevel<=row->levels;\n}\ninline std::uint8_t conditionFreeCoopDifficulty(std::uint32_t quest,std::uint8_t nativeLevel){\n auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);\n auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});\n return row!=last&&row->quest==quest&&nativeLevel==1&&row->levels==1?row->masterDifficulty:0;\n}\n}\n'
+    header='#pragma once\n#include <cstdint>\n#include <algorithm>\n#include <iterator>\nnamespace saomd {\n// Generated from original build609 masters; excludes every entry-condition quest.\nstruct CoopFreeLevel {std::uint32_t quest;std::uint8_t levels,masterDifficulty;std::uint32_t event;};\ninline constexpr CoopFreeLevel CoopFreeLevels[]={\n'
+    header+=''.join(' {%d,%d,%d,%d},\n'%row for row in rows)
+    header+='};\ninline bool conditionFreeCoopQuest(std::uint32_t quest,std::uint8_t nativeLevel){\n auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);\n auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});\n return row!=last&&row->quest==quest&&nativeLevel>0&&nativeLevel<=row->levels;\n}\ninline std::uint8_t conditionFreeCoopDifficulty(std::uint32_t quest,std::uint8_t nativeLevel){\n auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);\n auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});\n return row!=last&&row->quest==quest&&nativeLevel==1&&row->levels==1?row->masterDifficulty:0;\n}\ninline std::uint32_t conditionFreeCoopEvent(std::uint32_t quest){\n auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);\n auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});\n return row!=last&&row->quest==quest?row->event:0;\n}\n}\n'
     a.header.write_text(header,encoding='utf8')
     report=dict(sources=HASHES,quests=len(rows),all_original_entry_conditions_excluded=True,native_level_is_one_based_index=True,
         header_sha256=hashlib.sha256(header.encode()).hexdigest(),original_UI_or_admission_overridden=False,game_binary_bytes_exported=False,player_data_accessed=False)

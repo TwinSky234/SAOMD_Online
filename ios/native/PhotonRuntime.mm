@@ -13,6 +13,7 @@
 #include "CoopPartyService.hpp"
 #include "CoopJoinService.hpp"
 #include "CoopJoinDelivery.hpp"
+#include "CoopSearchService.hpp"
 #include "CoopControllerSession.hpp"
 #import "../backend/SAOCoopContract.h"
 #include "frida-gum.h"
@@ -55,6 +56,7 @@ struct Runtime {
   std::unordered_set<void *> endedClients;
   std::unordered_set<void *> connectionsSeen;
   saomd::CoopControllerSession controller;CreateDriver originalCreate=nullptr;JoinDriver originalJoin=nullptr;
+  saomd::CoopSearchDriver originalSearch=nullptr;std::uint64_t searchGeneration=0;unsigned searches=0;
   unsigned pendingHTTP=0,createdRooms=0,joinedRooms=0,closedRooms=0,cleanupFailures=0;
   bool heartbeatPending=false;CFAbsoluteTime heartbeatAt=0;unsigned heartbeats=0;
   std::array<GumInvocationListener *,7> listeners{};std::array<Tag,7> tags{};
@@ -329,6 +331,21 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
     if(!called)throw std::runtime_error("Missing original peer callback");++r->peerProfilesLoaded;
   }catch(...){++r->rejected;if(!called&&callback)callback(nullptr,false,std::string());}
 }
+void searchParty(void *driver,const std::string &uri,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,saomd::CoopSearchReply callback){
+  auto r=replacement();Depth depth(r);auto callable=saomd::scoutRead<const void *>(&callback,24);
+  if(!NSThread.isMainThread||!callable||saomd::scoutRead<std::uintptr_t>(callable,0)!=r->image+0x11b9cc8){r->originalSearch(driver,uri,key,uid,body,std::move(callback));return;}
+  bool counted=false;
+  try{
+    if(caller()!=r->image+0x40c048||!r->ready()||uid!=r->local||!body.empty()||saomd::scoutRead<const void *>(callable,8)!=r->api||
+       saomd::scoutRead<void *>(r->api,0x10)!=driver)throw std::invalid_argument("Search controller changed");
+    auto selection=saomd::originalCoopSearchSelection(uri);auto generation=++r->searchGeneration;++r->pendingHTTP;counted=true;
+    bool started=sao_request_original_coop_search(r->client,&callback,r->image,&selection,
+      ^BOOL{return r->ready()&&r->searchGeneration==generation&&saomd::scoutRead<void *>(r->api,0x10)==driver;},
+      ^(NSDictionary *,NSError *error){if(!error)++r->searches;--r->pendingHTTP;});
+    if(started)return;
+  }catch(...){++r->rejected;}
+  if(counted)--r->pendingHTTP;if(callback)callback(nullptr,false);
+}
 void createParty(void *driver,const std::string &uri,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,CreateReply callback){
   auto r=replacement();Depth depth(r);auto callable=saomd::scoutRead<const void *>(&callback,24);
   if(!NSThread.isMainThread||!callable||saomd::scoutRead<std::uintptr_t>(callable,0)!=r->image+0x11b9998){r->originalCreate(driver,uri,key,uid,body,std::move(callback));return;}
@@ -503,6 +520,7 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
       replace(r,0x38b17c,setReady,r->originalReady);
       replace(r,0x1dcb5c,updateParty,r->originalUpdate);
       replace(r,0x1dcb58,createParty,r->originalCreate);replace(r,0x1dcb6c,joinParty,r->originalJoin);
+      replace(r,0x1dcb68,searchParty,r->originalSearch);
       replace(r,0x10d538,send,r->originalSend);
       const std::uintptr_t offsets[]={0x10c6e8,0x10dab0,0x10db98,0x790a34,0x1b177c,0x1b178c,0x10d0f0};
       for(unsigned i=0;i<7;++i){
@@ -527,7 +545,8 @@ extern "C" BOOL sao_uninstall_photon_runtime(void *runtime){
 }
 extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
-  return @{@"hooks_installed":@(r->active),@"hook_count":@20,@"native_clients":@(r->clients.size()),
+  return @{@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
+    @"search_hook_installed":@(r->active),@"search_replies":@(r->searches),
     @"create_join_hooks_installed":@(r->active),@"created_rooms":@(r->createdRooms),@"joined_rooms":@(r->joinedRooms),
     @"closed_directory_rooms":@(r->closedRooms),@"directory_cleanup_failures":@(r->cleanupFailures),@"pending_directory_requests":@(r->pendingHTTP),
     @"directory_heartbeats":@(r->heartbeats),

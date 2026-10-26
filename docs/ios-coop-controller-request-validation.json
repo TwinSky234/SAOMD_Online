@@ -36,11 +36,18 @@
       },
       "callback_vtable": "0x11b9e68",
       "return_address": "0x40c464"
+    },
+    {
+      "uri": "quest-board/party/search",
+      "uid": 123456789,
+      "fields": {},
+      "callback_vtable": "0x11b9cc8",
+      "return_address": "0x40c048"
     }
   ],
   "GameApi_unchanged": true,
   "modeled": [
-    "libc/allocation",
+    "libc/allocation/C_string_assignment",
     "AssetsVersion_preference",
     "dyld_empty_ValueMap",
     "driver_request_boundary"

@@ -10,14 +10,14 @@ def check(binary,snapshot):
     m.put(m.base+0x1090768,'<Q',m.heap+0x9000);m.put(m.heap+0x9000,'<Q',0x13579bdf2468ace0)
     driver,table,preferences,comment=m.heap+0xa000,m.heap+0xb000,m.heap+0xc000,m.heap+0xd000
     trap=m.stack+0x300;m.put(driver,'<Q',table)
-    for slot in (50,55):m.put(table+slot*8,'<Q',trap)
+    for slot in (50,54,55):m.put(table+slot*8,'<Q',trap)
     m.put(m.base+0x1559c70,'<QQQQfI',0,0,0,0,1.0,0) # dyld-initialized empty ValueMap
     m.put(m.api+0x10,'<Q',driver);m.put(m.api+0x80,'<Q',123456789)
     m.string(m.api+0x68,b'isolated');m.string(comment,b'Hello')
     before=bytes(m.u.mem_read(m.api,0x700))
     calls=[]
     def hook(u,address,size,_):
-        if address==m.base+0x3fc8c8:
+        if address in (m.base+0x3fc8c8,m.base+0xdaf01c):
             source=u.reg_read(UC_ARM64_REG_X1);m.string(u.reg_read(UC_ARM64_REG_X0),bytes(u.mem_read(source,256)).split(b'\0')[0])
         elif address==m.base+0xbbb428:u.reg_write(UC_ARM64_REG_X0,preferences)
         elif address==m.base+0xbbac6c:m.string(u.reg_read(UC_ARM64_REG_X8),b'original-assets-version')
@@ -40,13 +40,16 @@ def check(binary,snapshot):
     m.call(0x40aa08,m.api,4202021,1,0)
     m.call(0x40c150,m.api,43463)
     m.string(comment,b'43463');m.call(0x40c350,m.api,comment)
-    assert calls==[
+    m.call(0x40be70,m.api,1,0,0)
+    assert calls[:3]==[
         dict(uri='quest-board',uid=123456789,fields=dict(quest_key=4202021,level=1,user_slot1_lock=0,user_slot2_lock=0,user_slot3_lock=0,comment='Hello',master_event_id=0,assets_version='original-assets-version'),callback_vtable='0x11b9998',return_address='0x40ac74'),
         dict(uri='quest-board/join',uid=123456789,fields=dict(id=43463,assets_version='original-assets-version'),callback_vtable='0x11b9d58',return_address='0x40c264'),
         dict(uri='quest-board/join',uid=123456789,fields=dict(room_key='43463',assets_version='original-assets-version'),callback_vtable='0x11b9e68',return_address='0x40c464')],calls
+    assert calls[3]==dict(uri='quest-board/party/search',uid=123456789,fields={},callback_vtable='0x11b9cc8',return_address='0x40c048')
+    assert len(calls)==4
     assert before==bytes(m.u.mem_read(m.api,0x700))
     return dict(native_sha256=NATIVE_SHA,original_requests=calls,GameApi_unchanged=True,
-        modeled=['libc/allocation','AssetsVersion_preference','dyld_empty_ValueMap','driver_request_boundary'],
+        modeled=['libc/allocation/C_string_assignment','AssetsVersion_preference','dyld_empty_ValueMap','driver_request_boundary'],
         controller_hooks_installed=False,actual_network=False,actual_account_or_formation_access=False)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()

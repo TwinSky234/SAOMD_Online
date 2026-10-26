@@ -1,0 +1,50 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_parser": "0x5b71b0",
+  "original_consumer": "0x42dee8",
+  "native_parties": [
+    {
+      "id": 43463,
+      "owner": 123456789,
+      "room": "43463",
+      "quest": 4202021,
+      "level": 1,
+      "slots": [
+        123456789,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 43464,
+      "owner": 223456789,
+      "room": "43464",
+      "quest": 4202021,
+      "level": 1,
+      "slots": [
+        223456789,
+        0,
+        0
+      ]
+    }
+  ],
+  "borrowed_vector_adopted": true,
+  "empty_refresh_clears_previous_parties": true,
+  "old_native_parties_destroyed": true,
+  "formation_2_unchanged": true,
+  "modeled": [
+    "allocation",
+    "free",
+    "libc_bsearch_with_original_comparator",
+    "libcxx_string_constructor",
+    "libcxx_string_copy_or_assign",
+    "master_singleton",
+    "memcpy",
+    "original_IPA_file_IO",
+    "original_UI_event_boundary",
+    "strlen"
+  ],
+  "actual_network": false,
+  "actual_account_or_save_access": false,
+  "physical_device_test": false
+}
