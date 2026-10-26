@@ -1,0 +1,109 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_parser": "0x5b329c",
+  "original_preference_write_values": [
+    2,
+    0,
+    2,
+    2
+  ],
+  "profiles": [
+    {
+      "owner": 987654321,
+      "leader": {
+        "id": 3,
+        "master": 35001,
+        "level": 1,
+        "owner": 987654321
+      },
+      "backups": {
+        "2": {
+          "id": 2,
+          "master": 35001,
+          "level": 80,
+          "owner": 987654321
+        },
+        "3": {
+          "id": 1,
+          "master": 35001,
+          "level": 90,
+          "owner": 987654321
+        }
+      },
+      "render_backups": true
+    },
+    {
+      "owner": 987654321,
+      "leader": {
+        "id": 3,
+        "master": 35001,
+        "level": 1,
+        "owner": 987654321
+      },
+      "backups": {
+        "2": {
+          "id": 2,
+          "master": 35001,
+          "level": 80,
+          "owner": 987654321
+        },
+        "3": {
+          "id": 1,
+          "master": 35001,
+          "level": 90,
+          "owner": 987654321
+        }
+      },
+      "render_backups": true
+    },
+    {
+      "owner": 987654321,
+      "leader": {
+        "id": 3,
+        "master": 35001,
+        "level": 1,
+        "owner": 987654321
+      },
+      "backups": {
+        "2": {
+          "id": 2,
+          "master": 35001,
+          "level": 80,
+          "owner": 987654321
+        },
+        "3": {
+          "id": 1,
+          "master": 35001,
+          "level": 90,
+          "owner": 987654321
+        }
+      },
+      "render_backups": false
+    }
+  ],
+  "unsafe_omitted_party_preference": 0,
+  "preserving_incoming_party_preference": 2,
+  "original_request_flag_controls_backup_rendering": true,
+  "local_UserInfo_and_GameApi_unchanged": true,
+  "actual_preferences_or_account_writes": false,
+  "modeled": [
+    "RNG_singleton",
+    "allocation",
+    "bounded_RNG",
+    "free",
+    "libc_bsearch_with_original_comparator",
+    "libcxx_string_constructor",
+    "libcxx_string_copy_or_assign",
+    "libm_powf",
+    "master_singleton",
+    "memcmp",
+    "memcpy",
+    "memmove",
+    "observe_native_peer_callback_or_preferences_without_IO",
+    "original_IPA_file_IO",
+    "strlen",
+    "synthetic_clock_singleton"
+  ],
+  "physical_device_test": false,
+  "actual_network": false
+}

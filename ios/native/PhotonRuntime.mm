@@ -146,7 +146,12 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
   saomd::PhotonRoute::ConnectArguments args{};
   int decision=sao_route_photon_connect(r->routes,self,caller(),&args);
   if(decision!=1){++r->rejected;return false;}
-  if(!r->publishSelectedTeam(self)){++r->rejected;return false;}
+  if(!r->publishSelectedTeam(self)){
+    ++r->rejected;
+    // The route is already Connecting. Retire that attempted transition just
+    // as for an SDK rejection, so correcting the team permits a later retry.
+    sao_observe_photon_client_return(r->routes,self,generation,0,false);return false;
+  }
   bool accepted=r->originalConnect(self,args.authentication,args.nickname,args.nameServer,args.serverType);
   sao_observe_photon_client_return(r->routes,self,generation,0,accepted);return accepted;
 }

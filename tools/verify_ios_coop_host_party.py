@@ -13,6 +13,30 @@ from unicorn.arm64_const import *
 from verify_ios_character_hydration import Machine, NATIVE_SHA
 
 
+class NativeUnsignedInteger(int):
+    pass
+
+
+def native_value(m, target, value):
+    if isinstance(value, dict):
+        m.put(target, '<Qii', native_map(m, value), 11, 0)
+    elif isinstance(value, list):
+        vector, begin = m.allocate(24), m.allocate(len(value) * 16)
+        m.put(vector, '<QQQ', begin, begin + len(value) * 16, begin + len(value) * 16)
+        for i, row in enumerate(value):native_value(m, begin + i * 16, row)
+        m.put(target, '<Qii', vector, 10, 0)
+    elif isinstance(value, str):
+        string = m.allocate(24)
+        m.string(string, value.encode())
+        m.put(target, '<Qii', string, 9, 0)
+    elif type(value) is NativeUnsignedInteger:
+        assert 0 <= value <= 4294967295
+        m.put(target, '<Qii', value, 3, 0)
+    else:
+        assert type(value) is int and 0 <= value <= 2147483647
+        m.put(target, '<Qii', value, 2, 0)
+
+
 def native_map(m, fields):
     root, buckets = m.allocate(40), m.allocate(31 * 8)
     m.put(root, '<QQQQfI', buckets, 31, 0, len(fields), 1.0, 0)
@@ -20,15 +44,7 @@ def native_map(m, fields):
     for key, value in fields.items():
         node = m.allocate(56)
         m.string(node + 16, key.encode())
-        if isinstance(value, dict):
-            m.put(node + 40, '<Qii', native_map(m, value), 11, 0)
-        elif isinstance(value, str):
-            string = m.allocate(24)
-            m.string(string, value.encode())
-            m.put(node + 40, '<Qii', string, 9, 0)
-        else:
-            assert type(value) is int and 0 <= value <= 2147483647
-            m.put(node + 40, '<Qii', value, 2, 0)
+        native_value(m, node + 40, value)
         hash_value = m.call(0x2cb28, root + 24, node + 16)
         m.put(node + 8, '<Q', hash_value)
         groups.setdefault(hash_value % 31, []).append(node)

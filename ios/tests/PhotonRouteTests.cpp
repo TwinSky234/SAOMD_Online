@@ -66,6 +66,9 @@ int main(){saomd::PhotonFunctions f{construct,destroy,constructAuth,destroyAuth,
     require(routes.observedDisconnectReturn(townToken)&&routes.phase(townToken)==P::Disconnected);
     require(routes.connect(town+8,image+0x10caf4,args)==D::Rewrite);
     require(routes.connectReturned(townToken,false)&&routes.phase(townToken)==P::Failed);
+    // A failed pre-connect team publication must not leave Connecting stuck.
+    require(routes.connect(town+8,image+0x10caf4,args)==D::Rewrite);
+    require(routes.connectReturned(townToken,false)&&routes.phase(townToken)==P::Failed);
     require(routes.connect(party+8,image+0x10caf4,args)==D::Rewrite&&text(args.nickname)==U"123456790");
     require(!routes.originalDestructorReturned(townToken));
     auto retiring=routes.originalDestructorEntered(town+8);require(retiring.generation==townToken.generation&&strings==16&&auths==2);

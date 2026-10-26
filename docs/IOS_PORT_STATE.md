@@ -21,11 +21,25 @@ destruction of the temporary source. Allocation/free checks pass. Evidence:
 Photon test. The publisher is wired into the guarded runtime factory; the
 diagnostic bridge still does not automatically activate that factory.
 
-The matching incoming peer-profile driver, selected-party preference protection,
-Ready/Depart and battle/return integration remain unfinished. The original peer
-parser5b329c reads root `profile` and copies request flag+30 to profile+a8;
-the UserInfo decoder it invokes also writes OfflinePartyId. Remote profile
-loading must preserve the local selected preference before it can be enabled.
+`CoopPeerProfilePayload` now builds the original incoming map with explicit
+preservation of the local selected-party preference. Original ARM64 parser5b329c
+execution with the actual IPA masters verifies leader1/backup80/backup90 levels,
+peer ownership and slots2/3. Omitting current_party_id writes preference0;
+including local selection2 writes2 without changing local UserInfo or GameApi.
+The original request flag+30 controls profile+a8 and must survive dispatch for
+backups to render. Evidence: `ios-coop-peer-profile-validation.json`. The incoming
+actor/room reader and peer-profile DRIVER hook are still not enabled; this
+payload helper alone does not implement a live avatar callback.
+
+Build [40265063343](https://github.com/beatercafe/saomd-ios-build/actions/runs/40265063343)
+passed the93 peer-team assertions and all existing suites and linked ARM64 for
+publisher source29f553d. Its library is10,774,032 bytes, GitHub-reported SHA256
+`104e82f19ab9201eda49ced27381c596598685be537dba80986454a2264f3b4e`;
+it has not been downloaded or packaged. The following payload helper and
+pre-connect rejection/retry correction require their own updated source build.
+
+Ready/Depart, battle/return and the previously documented native startup
+ownership/bootstrap integration remain unfinished. No feature IPA is ready.
 
 ### Signed runtime dispatch and preserved startup profile (26 October)
 
