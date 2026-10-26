@@ -5,6 +5,26 @@
 
 ### Full-profile layout and controller failure cleanup (26 October, current batch)
 
+Canonical source `c7ec07c8579957be6d99e00a33fb3e3f8ecd42d2` passed all host
+suites and the ARM64 iPhone bridge link in macOS run40275789002, job121418134281.
+The retained library is10,855,672 bytes; GitHub reports SHA256
+`e0b341e57f49dde053741352ca8a0b6152e28e99b5d8b839055744531110642e`.
+It was not downloaded, packaged or installed. Source-only mirror commit
+`bddf21cbb869cd4cec87602c828c79b5062c7874` built archive SHA256
+`6855f911e8aec5de2be8914942cf4307371c2975470ad557cad69d6d9aae771f`.
+Evidence: `ios-build-40275789002-validation.json`.
+
+The original GameApi request builders are now CPU-traced as well: create40aa08
+calls DRIVER50 at return40ac74 with quest_key, one-based level, three lock flags,
+comment, master_event_id and assets_version. It supplies no room number. Join
+by ID40c150 and by room key40c350 both call DRIVER55 but capture distinct
+GameApi callbacks11b9d58/11b9e68 at returns40c264/40c464. They send only the
+selected ID/key plus assets_version, not quest or difficulty. This is why the
+existing explicit join adapter's required quest/difficulty arguments need a
+validated directory-derived selection path before actual hook activation;
+do not guess those fields from the room number or current event selection.
+Evidence: `ios-coop-controller-request-validation.json`.
+
 The original full-profile parser5a5d14 and GameApi consumer426350 now execute
 in an isolated CPU proof, including a second refresh of the same synthetic user.
 UserAllData is176 bytes: character vector+50, equipment+68, items+80 and feature
