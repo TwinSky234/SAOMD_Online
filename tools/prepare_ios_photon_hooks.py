@@ -18,6 +18,7 @@ HOOKS={
     'startup_observer':0x32a320,'town_observer':0x140858,
     'startup_registration_driver':0x1d6490,'startup_profile_driver':0x1d6780,
     'startup_name_driver':0x1d7274,
+    'profile_loaded_before_scene':0x3fe04c,
     'coop_peer_profile_driver':0x1d92cc,
     'scoped_network_connect_offline_read':0x665198,
     'party_ready_player_property':0x38b17c,

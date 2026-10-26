@@ -5,6 +5,8 @@
 #include "NativeValue.hpp"
 #include "ScoutRoster.hpp"
 #include "PhotonRuntime.h"
+#include "StartupProfileActivation.hpp"
+#import "../backend/SAOCoopContract.h"
 #import "../backend/SAOFreshEnrollment.h"
 #include "frida-gum.h"
 #include <atomic>
@@ -19,6 +21,7 @@ struct StartupRuntime {
   GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;SAOStartupLedger *__strong ledger;
   NSString *__strong enrollment;Register originalRegister=nullptr;saomd::StartupProfileDelegate originalProfile=nullptr;
   EditName originalName=nullptr;
+  GumInvocationListener *profileEvent=nullptr;
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
   std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false;
   void *photon=nullptr;NSDictionary *__strong ownedBinding;
@@ -34,12 +37,21 @@ struct StartupRuntime {
     if(registrationHook)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+0x1d6490));
     if(profileHook)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+0x1d6780));
     if(nameHook)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+0x1d7274));
+    if(profileEvent)gum_interceptor_detach(gum,profileEvent);
     gum_interceptor_end_transaction(gum);registrationHook=profileHook=nameHook=false;
   }
 };
 StartupRuntime *installed=nullptr;
 struct Depth {StartupRuntime *r;Depth(StartupRuntime *p):r(p){++r->depth;}~Depth(){--r->depth;}};
 StartupRuntime *current(){auto ctx=gum_interceptor_get_current_invocation();return ctx?static_cast<StartupRuntime *>(gum_invocation_context_get_replacement_data(ctx)):nullptr;}
+void beforeProfileScene(GumInvocationContext *context,gpointer data){
+  auto r=static_cast<StartupRuntime *>(data);
+  if(!NSThread.isMainThread||!r->active)return;
+  Depth depth(r);
+  saomd::StartupProfileActivation::originalProfileEvent(r->image,gum_invocation_context_get_nth_argument(context,0),
+    reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(context)),
+    reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(context,3))!=0);
+}
 void registration(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,RegisterReply callback){
   auto r=current();Depth depth(r);
   if(!r->context(driver,uid)){r->originalRegister(driver,prefix,key,uid,std::move(callback));return;}
@@ -60,15 +72,24 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
   }
   auto generation=++r->generation;++r->pending;
   bool started=sao_request_original_startup_profile(r->client,r->ledger,&callback,r->image,driver,&prefix,&key,uid,r->originalProfile,
-    ^BOOL{return r->context(driver,uid)&&r->generation==generation;},^(NSDictionary *reply,NSError *error){
+    ^BOOL{return r->context(driver,uid)&&r->generation==generation;},^BOOL(NSDictionary *reply){
+      NSDictionary *boundOwner=[r->client existingPublicOwner:nil];
+      auto wire=SAOMultiplayerWireUserID(reply[@"identity"],boundOwner);
+      if(r->generation!=generation||![reply[@"scope"]isEqual:@"native-owned-startup-activation"]||
+         ![reply[@"native_ownership_bound"]boolValue]||![reply[@"numeric_uid_bound"]boolValue]||
+         !wire||!r->context(driver,wire))return NO;
+      // The private identity is revalidated against the actual adopted API.
+      // Never keep the old alias1 in Photon readiness after owned hydration.
+      NSDictionary *previous=r->ownedBinding;r->ownedBinding=[reply copy];
+      if(!r->photon)r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],
+        ^BOOL{return r->context(driver,wire)&&r->ownedBinding!=nil&&
+          SAOMultiplayerWireUserID(r->ownedBinding[@"identity"],[r->client existingPublicOwner:nil])==wire;});
+      if(!r->photon){r->ownedBinding=previous;++r->failures;return NO;}
+      return YES;
+    },^(NSDictionary *reply,NSError *error){
       if(error)++r->failures;else{
         ++r->profileReplies;
-        if([reply[@"scope"]isEqual:@"native-owned-startup-activation"]&&[reply[@"native_ownership_bound"]boolValue]&&[reply[@"numeric_uid_bound"]boolValue]){
-          r->ownedBinding=[reply copy];
-          if(!r->photon)r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],
-            ^BOOL{return r->context(driver,uid)&&r->ownedBinding!=nil;});
-          if(!r->photon)++r->failures;
-        }
+        // Activation already ran before the original scene notification.
       }--r->pending;
     });
   if(!started){--r->pending;++r->failures;saomd::StartupUserAllView empty;callback(empty,false,std::string());}
@@ -97,12 +118,14 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
   auto r=new StartupRuntime;r->gum=static_cast<GumInterceptor *>(interceptor);r->image=image;r->client=client;r->ledger=ledger;r->enrollment=[enrollment copy];
   GumReplaceOptions options{};options.replacement_data=r;gpointer original=nullptr;bool ok=false;
   gum_interceptor_begin_transaction(r->gum);
+  r->profileEvent=gum_make_call_listener(beforeProfileScene,nullptr,r,nullptr);
+  auto eventResult=r->profileEvent?gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x3fe04c),r->profileEvent,nullptr):GUM_ATTACH_WRONG_SIGNATURE;
   auto result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1d6490),reinterpret_cast<void *>(registration),&original,&options);
   r->registrationHook=result==GUM_REPLACE_OK;r->originalRegister=reinterpret_cast<Register>(original);
   if(r->registrationHook&&original){
     original=nullptr;result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1d6780),reinterpret_cast<void *>(profile),&original,&options);
     r->profileHook=result==GUM_REPLACE_OK;r->originalProfile=reinterpret_cast<saomd::StartupProfileDelegate>(original);
-    ok=r->profileHook&&original;
+    ok=r->profileHook&&original&&eventResult==GUM_ATTACH_OK;
   }
   if(ok){
     original=nullptr;result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1d7274),reinterpret_cast<void *>(name),&original,&options);
@@ -112,14 +135,15 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
     if(r->registrationHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d6490));
     if(r->profileHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d6780));
     if(r->nameHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d7274));
+    if(r->profileEvent)gum_interceptor_detach(r->gum,r->profileEvent);
   }
   gum_interceptor_end_transaction(r->gum);
-  if(!ok){delete r;return nullptr;}g_object_ref(r->gum);r->active=true;installed=r;return r;
+  if(!ok){if(r->profileEvent)g_object_unref(r->profileEvent);delete r;return nullptr;}g_object_ref(r->gum);r->active=true;installed=r;return r;
 }
 extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread||r->pending||r->depth.load())return NO;
   if(r->photon){if(!sao_uninstall_photon_runtime(r->photon))return NO;r->photon=nullptr;}
-  r->revoke();if(!gum_interceptor_flush(r->gum))return NO;installed=nullptr;g_object_unref(r->gum);delete r;return YES;
+  r->revoke();if(!gum_interceptor_flush(r->gum))return NO;installed=nullptr;if(r->profileEvent)g_object_unref(r->profileEvent);g_object_unref(r->gum);delete r;return YES;
 }
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;

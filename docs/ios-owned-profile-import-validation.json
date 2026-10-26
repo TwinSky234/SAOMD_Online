@@ -11,6 +11,9 @@
   "original_profile_refreshes": 2,
   "original_success_events": 2,
   "native_uid": 123456789,
+  "profile_event_after_owned_adoption_verified": true,
+  "profile_event_caller": "0x426544",
+  "profile_event_success_argument": 3,
   "selected_formation": 2,
   "party_owner_field_zero": true,
   "members": [

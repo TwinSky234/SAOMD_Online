@@ -17,4 +17,4 @@
 extern "C" bool sao_request_original_startup_profile(SAOBackendClient *client,SAOStartupLedger *ledger,
     const void *container,std::uintptr_t image,void *driver,const std::string *prefix,
     const std::string *userKey,std::uint64_t uid,saomd::StartupProfileDelegate originalDelegate,
-    BOOL(^current)(void),SAOReply completion) noexcept;
+    BOOL(^current)(void),BOOL(^activateCoop)(NSDictionary *binding),SAOReply completion) noexcept;

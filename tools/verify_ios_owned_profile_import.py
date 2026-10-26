@@ -50,6 +50,13 @@ def check(binary,snapshot,ipa):
             else:assert m.read(m.api+0x80,'<Q')[0]==123456789
             u.reg_write(UC_ARM64_REG_PC,m.base+0x426350);return
         elif address==m.base+0x3fe04c:
+            assert u.reg_read(UC_ARM64_REG_X30)==m.base+0x426544
+            assert u.reg_read(UC_ARM64_REG_X0)==m.api and u.reg_read(UC_ARM64_REG_X3)==1
+            adopted=m.read(m.api+0x60,'<Q')[0]
+            assert m.read(adopted,'<Q')[0]==123456789 and m.read(adopted+0x90,'<I')[0]==2
+            begin,end,_=m.read(m.api+0xe0,'<QQQ');assert end-begin==8
+            assert m.read(m.read(begin,'<Q')[0]+0x68,'<Q')[0]==123456789
+            if len(callbacks)==2:assert callbacks[-1]['incoming_user'] in m.frees
             events.append('original_full_profile_consumer_success')
         else:return
         m.finish_host()
@@ -111,6 +118,7 @@ def check(binary,snapshot,ipa):
     return dict(native_sha256=NATIVE_SHA,original_parser='0x5a5d14',original_consumer='0x426350',first_empty_API_uid_bound_from=1,first_empty_API_uid_bound_to=123456789,existing_profile_uid_rewritten=False,
         full_payload_bytes=176,character_vector_offset='0x50',equipment_vector_offset='0x68',
         original_profile_refreshes=2,original_success_events=len(events),native_uid=123456789,
+        profile_event_after_owned_adoption_verified=True,profile_event_caller='0x426544',profile_event_success_argument=3,
         selected_formation=2,party_owner_field_zero=True,members=[1,0,0],assists=[0,0,0],
         roster=[dict(id=1,master=35001,level=1,owner=123456789)],
         existing_user_retained=True,incoming_refresh_user_destroyed=True,old_character_destroyed=True,

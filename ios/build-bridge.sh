@@ -56,6 +56,8 @@ xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function
 artifacts/ios-bridge/startup-profile-import-tests | tee artifacts/ios-bridge/startup-profile-import-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/StartupProfileDisposalTests.cpp -o artifacts/ios-bridge/startup-profile-disposal-tests
 artifacts/ios-bridge/startup-profile-disposal-tests | tee artifacts/ios-bridge/startup-profile-disposal-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/StartupProfileActivationTests.cpp -o artifacts/ios-bridge/startup-profile-activation-tests
+artifacts/ios-bridge/startup-profile-activation-tests | tee artifacts/ios-bridge/startup-profile-activation-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/MissionDeliveryTests.cpp \
   -o artifacts/ios-bridge/mission-delivery-tests
 artifacts/ios-bridge/mission-delivery-tests | tee artifacts/ios-bridge/mission-delivery-tests.txt
