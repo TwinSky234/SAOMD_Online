@@ -4,6 +4,24 @@
 #include <array>
 #include <unordered_set>
 namespace saomd {
+// Refuse disposal if a provider borrowed any already-owned object from GameApi.
+// A rejected refresh may never delete a member of the current account instead.
+inline bool startupProfilePayloadSeparateFromAPI(const StartupUserAllView &data,const void *api){
+ if(!api)return false;
+ std::unordered_set<const void *> owned;auto user=scoutRead<const void *>(api,0x60);if(user)owned.insert(user);
+ auto collect=[&](const std::uintptr_t *v,bool rejectExisting){
+  if(v[1]<v[0]||v[2]<v[1]||v[0]%8||v[1]%8||v[2]%8||(!v[0]&&(v[1]||v[2]))||(v[1]-v[0])/8>10000)return false;
+  for(auto at=v[0];at<v[1];at+=8){auto object=scoutRead<const void *>(reinterpret_cast<const void *>(at),0);
+   if(object){if(rejectExisting){if(owned.count(object))return false;}else owned.insert(object);}}
+  return true;
+ };
+ for(auto offset:{0xc8,0xe0,0xf8,0x110,0x188,0x1a8}){
+  std::uintptr_t v[3];std::memcpy(v,static_cast<const unsigned char *>(api)+offset,24);if(!collect(v,false))return false;
+ }
+ if(data.user&&owned.count(data.user))return false;
+ for(auto v:{data.titles,data.parties,data.extraParties,data.characters,data.equipment,data.items})if(!collect(v,true))return false;
+ return true;
+}
 // Release only rejected ORIGINAL parser pointees, during its synchronous reply.
 // The parser itself owns/frees all seven vector buffers after this reply. Never
 // call this after GameApi426350 has adopted the payload, even if its scene throws.

@@ -20,9 +20,10 @@ static_assert(sizeof(StartupUserAllView)==0xb0);
 using StartupUserAllReply=std::function<void(const StartupUserAllView &,bool,const std::string &)>;
 using StartupProfileDelegate=void(*)(void *,const std::string &,const std::string &,std::uint64_t,StartupUserAllReply);
 class StartupProfileDelivery final {
-  NativeCallback original_;bool used_=false;
+  NativeCallback original_;bool used_=false,transferred_=false;
 public:
   StartupProfileDelivery(const void *container,const void *table):original_(container,table){}
+  bool transferred()const{return transferred_;}
   bool fail(bool current){
     if(used_)return false;used_=true;if(!current)return false;
     StartupUserAllView empty;std::string error;
@@ -34,6 +35,7 @@ public:
     bool prepared=false;
     if(ok&&data.user&&prepare)try{prepared=prepare(data.user);}catch(...){prepared=false;}
     if(prepared){
+      transferred_=true; // Original consumer may adopt/free objects then throw.
       original_.invoke<const StartupUserAllView &,bool,const std::string &>(data,true,message);return true;
     }
     // A borrowed, partially prepared payload is never forwarded as success.

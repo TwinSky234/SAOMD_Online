@@ -1,9 +1,13 @@
 #include "StartupProfileService.hpp"
 #include "StartupProfileDelivery.hpp"
 #include "StartupProfileActivation.hpp"
+#include "StartupProfileRoster.hpp"
+#include "StartupProfileDisposal.hpp"
 #include "NativeUserInfoData.hpp"
 #include "NativeFormationData.hpp"
 #include "NativeJSON.hpp"
+#include "PhotonOwnership.hpp"
+#include "ScoutDrawData.hpp"
 #import "StartupOwnedBinding.h"
 #import "../backend/SAOCoopContract.h"
 #include <memory>
@@ -102,11 +106,31 @@ public:
         // Its selected formation and all other fields are decoder fallbacks.
         if(self->user_&&saomd::scoutRead<std::uint32_t>(incoming,0x90)!=self->selected_)return false;
         alignas(8) unsigned char view[0x110]{};std::memcpy(view+0x60,&incoming,8);std::memcpy(view+0x80,&self->uid_,8);
+        std::memcpy(view+0xe0,data.characters,24);
+        auto master=reinterpret_cast<saomd::ScoutMasterGetter>(self->image_+0x900c);
+        auto level=reinterpret_cast<saomd::ScoutLevelGetter>(self->image_+0xcc74);
+        auto supplied=saomd::readScoutRoster(view,master,level);
+        std::vector<saomd::ScoutRosterRow> previous;
+        if(self->user_)previous=saomd::readScoutRoster(self->api_,master,level);
+        else for(auto offset:{0xe0,0xe8,0xf0})if(saomd::scoutRead<std::uintptr_t>(self->api_,offset))return false;
+        // Do not first adopt DummyDriver's unlocked/offline character list and
+        // only THEN discover that it was not the authenticated owned roster.
+        // A refresh may not renumber, remove or reset any existing character.
+        if(self->user_&&!saomd::startupProfileRosterPreserved(previous,supplied))return false;
+        if(identity){
+          NSMutableArray *stable=[NSMutableArray array];
+          if(self->user_)for(const auto &row:previous){
+            NSDictionary *owned=nil;
+            for(NSDictionary *entry in profile[@"inventory"])if([entry[@"character_id"]unsignedIntValue]==row.master)owned=entry;
+            if(!owned)return false;
+            [stable addObject:@{@"character_id":@(row.master),@"backend_owned_id":owned[@"backend_owned_id"],@"native_user_id":@(row.id)}];
+          }
+          NSArray *mapping=SAOScoutNativeMapping(stable,profile);
+          if(!SAOPhotonOwnedRoster(profile,mapping,self->owner_,self->uid_,SAOMultiplayerWireUserID(identity,self->owner_),supplied))return false;
+        }
         if(self->formation_){
           std::memcpy(view+0xf8,data.parties,24);
-          auto rows=saomd::readScoutRoster(self->api_,reinterpret_cast<saomd::ScoutMasterGetter>(self->image_+0x900c),
-            reinterpret_cast<saomd::ScoutLevelGetter>(self->image_+0xcc74));
-          if(![SAONativeFormationWitness(saomd::readNativeFormations(view,rows))isEqual:self->formation_])return false;
+          if(![SAONativeFormationWitness(saomd::readNativeFormations(view,supplied))isEqual:self->formation_])return false;
         }
         auto getter=reinterpret_cast<saomd::ScoutLevelGetter>(self->image_+0xcc74);
         auto before=SAONativeUserInfoWitness(saomd::readNativeUserInfo(view,getter));if(!before)return false;
@@ -117,6 +141,10 @@ public:
         for(NSString *field in @[@"name",@"rank",@"rank_point",@"user_info_digest"]){[old removeObjectForKey:field];[now removeObjectForKey:field];}
         return [old isEqual:now];
       });}catch(...){accepted=false;}
+      if(!self->callback_.transferred())try{
+        auto actual=reinterpret_cast<void *(*)()>(self->image_+0x3fbe0c)();
+        if(saomd::startupProfilePayloadSeparateFromAPI(data,actual))saomd::originalStartupProfileDisposal(self->image_)(data);
+      }catch(...){/* Ambiguous ownership is never resolved by deleting live data. */}
       NSDictionary *result=accepted?@{@"scope":@"native-startup-user-info-overlay",@"player_id":player[@"id"],
         @"user_info_loaded":@YES,@"native_ownership_bound":@NO,@"numeric_uid_bound":@NO}:nil;
       if(activation.activated()&&binding)result=binding;

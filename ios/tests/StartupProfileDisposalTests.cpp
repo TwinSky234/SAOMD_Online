@@ -26,5 +26,10 @@ int main(){
  require(released[0]==models[2]&&released[1]==models[3]&&released.back()==user);
  released.clear();objects[5]=objects[0];bool rejected=false;try{disposal(data);}catch(...){rejected=true;}require(rejected&&released.empty());
  objects[5]=models[6];data.functionLocks[1]++;rejected=false;try{disposal(data);}catch(...){rejected=true;}require(rejected&&released.empty());
+ alignas(8) unsigned char api[0x1c0]{};
+ require(startupProfilePayloadSeparateFromAPI(data,api));
+ auto owned=user;std::memcpy(api+0x60,&owned,8);require(!startupProfilePayloadSeparateFromAPI(data,api));
+ std::memset(api,0,sizeof(api));std::memcpy(api+0xe0,data.characters,24);require(!startupProfilePayloadSeparateFromAPI(data,api));
+ require(!startupProfilePayloadSeparateFromAPI(data,nullptr));
  std::puts("PASS: rejected profile pointees released once; borrowed buffers and function-lock values retained; alias/malformed payload refused before disposal.");
 }

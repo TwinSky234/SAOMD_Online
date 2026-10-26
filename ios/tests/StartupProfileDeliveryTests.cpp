@@ -28,6 +28,12 @@ int main(){
   require(!stale->fail(true)&&calls==2); // A retired scene cannot be revived.
   require(failed->fail(true)&&calls==3);require(!failed->fail(true)&&calls==3);
   require(!throwing->complete(payload,true,text,true,[](void *)->bool{throw std::runtime_error("Synthetic decode failure");})&&calls==4);
+  require(first->transferred()&&!bad->transferred()&&!stale->transferred()&&!failed->transferred()&&!throwing->transferred());
+  StartupUserAllReply scene=[&](const StartupUserAllView &,bool ok,const std::string &){require(ok);throw std::runtime_error("Scene threw after adoption");};
+  void *target=nullptr;std::memcpy(&target,reinterpret_cast<unsigned char *>(&scene)+24,8);
+  StartupProfileDelivery adopted(&scene,*static_cast<void **>(target));bool threw=false;
+  try{adopted.complete(payload,true,text,true,apply);}catch(...){threw=true;}
+  require(threw&&adopted.transferred()&&!adopted.fail(true));
   require(user==7&&payload.user==&user); // The ownership carrier was not copied or edited.
   printf("PASS: %u startup profile borrowed-payload, reference ABI, error, stale-scene and callback lifetime assertions.\n",checks);
 }

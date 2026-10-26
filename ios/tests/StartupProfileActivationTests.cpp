@@ -1,4 +1,5 @@
 #include "../native/StartupProfileActivation.hpp"
+#include "../native/StartupProfileRoster.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <thread>
@@ -9,6 +10,15 @@ int main(){
  int api=0,other=0;unsigned installed=0;const std::uintptr_t image=0x100000000;
  auto event=[&](const void *p=nullptr){return StartupProfileActivation::originalProfileEvent(image,p?p:&api,image+0x426544,true);};
  require(!event());
+ std::vector<ScoutRosterRow> old{{&api,1,35001,7,123456789},{&other,2,11001,3,123456789}};
+ auto copied=old;copied[0].object=&other;copied[1].object=&api;
+ require(startupProfileRosterPreserved(old,copied));
+ copied[0].level=1;require(!startupProfileRosterPreserved(old,copied));copied=old;
+ copied[0].master=45001;require(!startupProfileRosterPreserved(old,copied));copied=old;
+ copied[0].owner=1;require(!startupProfileRosterPreserved(old,copied));copied=old;
+ copied[0].id=9;require(!startupProfileRosterPreserved(old,copied));copied=old;
+ copied.push_back({nullptr,3,45001,1,123456789});require(!startupProfileRosterPreserved(old,copied));
+ copied=old;copied[1]=copied[0];require(!startupProfileRosterPreserved(old,copied));
  {
   StartupProfileActivation scope(image,&api,[]{return true;},[&]{++installed;return true;});
   require(!event(&other));require(!StartupProfileActivation::originalProfileEvent(image,&api,image+0x426540,true));
