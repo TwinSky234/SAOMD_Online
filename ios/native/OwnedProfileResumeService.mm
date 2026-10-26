@@ -1,5 +1,6 @@
 #include "OwnedProfileResumeService.hpp"
 #include "StartupProfileImport.hpp"
+#include "StartupProfileView.hpp"
 #include "StartupProfileActivation.hpp"
 #include "StartupProfileDisposal.hpp"
 #include "NativeProfileSnapshot.hpp"
@@ -41,7 +42,7 @@ public:
   saomd::scoutRead<void *>(api_,0x10)==driver_&&saomd::scoutRead<std::uint64_t>(api_,0x80)==initial_;}
  void fail(){try{callback_.fail(current());}catch(...){}}
  NSDictionary *load(NSDictionary *server,NSDictionary *identity,BOOL(^activate)(NSDictionary *)){
-  stage_=10;require(current()&&SAOValidMultiplayerIdentity(identity,owner_));auto wire=SAOMultiplayerWireUserID(identity,owner_);
+  stage_=10;require(current()&&SAOValidMultiplayerIdentity(identity,owner_));const std::uint64_t wire=SAOMultiplayerWireUserID(identity,owner_);
   require(initial_<=1||initial_==wire);if(initial_<=1)callback_.bindWireID(wire);
   stage_=20;auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
   NSError *checkpointError=nil;NSDictionary *checkpoint=[journal readOwner:owner_ enrollment:enrollment_ error:&checkpointError];require(!checkpointError);
@@ -94,16 +95,15 @@ public:
     for(NSDictionary *row in payload[@"character"])if(!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image_+0x554c8)(master,[row[@"master_character_id"]unsignedIntValue]))return false;
     return current()&&[SAONativeAppDefaults(image_)isEqual:preferences];
    },[&](const saomd::StartupUserAllView &data){
-    stage_=70;if(!current()||!saomd::startupProfilePayloadSeparateFromAPI(data,api_))return false;
-    if(!SAOLinkPrivateProfileEquipment(data))return false;
-    if(!SAORestorePrivateZeroItems(image_,data,payload))return false;
-    if(!migration&&!SAORestorePrivateProfileCells(image_,data,payload))return false;
-    alignas(8) unsigned char view[0x630]{};std::memcpy(view+0x60,&data.user,8);std::memcpy(view+0x80,&wire,8);
-    for(auto spec:{std::pair<std::size_t,const std::uintptr_t *>{0xc8,data.items},{0xe0,data.characters},{0xf8,data.parties},{0x110,data.extraParties},{0x188,data.equipment},{0x1a8,data.titles}})std::memcpy(view+spec.first,spec.second,24);
-    std::int32_t wallet=[resume[@"wallet"]intValue];std::memcpy(view+0x620,&wallet,4);
-    expected=SAONativeProfileSnapshot(image_,view,preferences);
-    if(!migration&&![expected[@"payload"]isEqual:payload])return false;
-    auto rows=saomd::readScoutRoster(view,reinterpret_cast<saomd::ScoutMasterGetter>(image_+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image_+0xcc74));
+    stage_=71;if(!current())return false;
+    stage_=72;if(!saomd::startupProfilePayloadSeparateFromAPI(data,api_))return false;
+    stage_=73;if(!SAOLinkPrivateProfileEquipment(data))return false;
+    stage_=74;if(!SAORestorePrivateZeroItems(image_,data,payload))return false;
+    stage_=75;if(!migration&&!SAORestorePrivateProfileCells(image_,data,payload))return false;
+    auto view=saomd::startupProfileReadbackView(data,wire,[resume[@"wallet"]intValue]);
+    stage_=76;expected=SAONativeProfileSnapshot(image_,view.data(),preferences);
+    stage_=77;if(!migration&&![expected[@"payload"]isEqual:payload])return false;
+    stage_=78;auto rows=saomd::readScoutRoster(view.data(),reinterpret_cast<saomd::ScoutMasterGetter>(image_+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image_+0xcc74));
     return SAOPhotonOwnedRoster(profile,resume[@"mapping"],owner_,wire,wire,rows);
    },[&](const saomd::StartupUserAllView &){
     stage_=80;NSMutableDictionary *intent=[expected mutableCopy];intent[@"identity"]=identity;intent[@"mapping"]=resume[@"mapping"];intent[@"backend_profile"]=server;

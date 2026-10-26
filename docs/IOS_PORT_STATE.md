@@ -3,6 +3,28 @@
 ## Current batch-port status
 
 
+### Test4 physical rejection and ID-width repair / Test5 candidate (27 October)
+
+Export9846ADE1 confirms Test4 code loaded: all27 grafts/startup hooks installed,
+no new registration, but5 profile failures, last resume stage70, no handoff or
+Photon activation. The old fixed diagnostic candidate label still said startup3;
+Test5 reports its actual candidate and app build60907 while retaining that bundle.
+
+The failing resume readback copied8 bytes from auto wire, whose API helper returns
+uint32_t. Its unrelated upper stack bytes could therefore become part of the fake
+GameApi64-bit owner and fail the native ownership checks before handoff. Fix:
+explicit uint64_t conversion and a shared borrowed readback builder taking the
+identity by value. A new sanitizer regression includes nonzero adjacent bytes,
+proves the old copy would disagree and checks zero extension, all section pointers,
+wallet and input immutability. Further stage71..78 diagnostics distinguish the
+remaining checks without weakening them. No existing account/formation/grant is
+reset, and no consumed initial import is replayed.
+
+Original parser checks additionally exercise poisoned native allocations to avoid
+assuming fresh malloc memory is zero. Compilation/packaging and physical Test5
+verification are pending. The new helper validates the parser's private objects;
+it never replaces or deletes currently loaded roster objects.
+
 ### Shared profile refresh and owned roster resume candidate / Private Test 4 (27 October)
 
 The physical Test3 export confirmed the first owned import, but cold restart and

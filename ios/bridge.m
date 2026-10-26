@@ -55,8 +55,9 @@ static void record_status(void) {
     BOOL privateCandidate=NSBundle.mainBundle.infoDictionary[@"SAOMDPrivateOnline"]!=nil;
     BOOL loaded=[runtime[@"native_ownership_bound"]boolValue]&&[runtime[@"user_info_replies"]unsignedIntegerValue]>0;
     NSDictionary *status = @{
-      @"candidate": (active||privateCandidate)?@"SAOMD-iOS-private-startup-3":@"SAOMD-iOS-hook-probe-2",
+      @"candidate": (active||privateCandidate)?@"SAOMD-iOS-private-test-5":@"SAOMD-iOS-hook-probe-2",
       @"bundle_identifier": NSBundle.mainBundle.bundleIdentifier?:@"",
+      @"app_build": NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"]?:@"",
       @"mode": active?@"private-online-startup-hooks":(privateCandidate?@"private-online-blocked":@"diagnostic-only-no-online-account"),
       @"code_signing": @"required",
       @"startup_attach": @(attach_results[0]),

@@ -20,8 +20,14 @@ def value(m,target,v):
     else:original_value(m,target,v)
 values.native_value=value
 
-def check(binary,snapshot,ipa):
-    m=Machine(binary,snapshot,ipa)
+def check(binary,snapshot,ipa,dirty_heap=False):
+    class DirtyHeap(Machine):
+        def allocate(self,n):
+            ptr=super().allocate(n)
+            if self.u.reg_read(UC_ARM64_REG_PC)-self.base in(0xdaf3f4,0xdaf400,0xdaf40c):
+                self.u.mem_write(ptr,b'\xa5'*max(n,1))
+            return ptr
+    m=(DirtyHeap if dirty_heap else Machine)(binary,snapshot,ipa)
     m.put(m.base+0x1090768,'<Q',m.heap+0x9000);m.put(m.heap+0x9000,'<Q',0x13579bdf2468ace0)
     preferences,table,closure,functor,vtable,response=[m.heap+n for n in (0xa000,0xb000,0xc000,0xc100,0xc200,0xc300)]
     m.put(preferences,'<Q',table);m.put(table+0x38,'<Q',m.base+0xbbb088);m.put(table+0x30,'<Q',m.stack+0x400);m.put(table+0x60,'<Q',m.stack+0x500)
@@ -106,13 +112,13 @@ def check(binary,snapshot,ipa):
     assert m.read(m.lookup(settings+16,'register_user'),'<i')[0]==123456789
     assert m.read(m.lookup(settings+16,'OfflinePartyId'),'<i')[0]==2
     assert m.read(m.lookup(settings+16,'tutorial_step_1'),'<i')[0]==9
-    return dict(native_sha256=NATIVE_SHA,selected_formation=2,all_formations_preserved=True,gear_assignment_and_favorite_preserved=True,
+    return dict(native_sha256=NATIVE_SHA,nonzero_native_allocation_test=dirty_heap,selected_formation=2,all_formations_preserved=True,gear_assignment_and_favorite_preserved=True,
       guild64_tags4_and5_verified=True,original_AppDefault_setter_preserves_formation2=True,ten_checked_abilities_verified=True,distinct_active_and_passive_levels_preserved=True,
       retained_profile_event_only=True,retained_models_unchanged=True,original_preference_writes=writes,
       original_parser_field_names=sorted(set(keys)),modeled=sorted(m.modeled),actual_account_or_device_writes=False,physical_device_test=False)
 
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('ipa',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()
- text=json.dumps(check(a.binary,a.snapshot,a.ipa),indent=2)+'\n'
+ p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('ipa',type=Path);p.add_argument('--out',type=Path);p.add_argument('--dirty-heap',action='store_true');a=p.parse_args()
+ text=json.dumps(check(a.binary,a.snapshot,a.ipa,a.dirty_heap),indent=2)+'\n'
  if a.out:a.out.write_text(text)
  print(text)
