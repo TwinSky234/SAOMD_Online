@@ -1,0 +1,82 @@
+"""Prepare the twelve signed iOS observation/Photon hook sites locally.
+
+Creates new working files only. No IPA is generated and no account, save,
+emulator or phone is accessed. Original section addresses/data are preserved
+except for the twelve intentional ARM64 branch instructions.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+import lief
+from normalize_ios_graft import normalize
+
+SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
+HOOKS={
+    'startup_observer':0x32a320,'town_observer':0x140858,
+    'network_constructor_scope':0x10c6e8,'sdk_client_constructor':0x790650,
+    'sdk_connect':0x790dac,'sdk_select_region':0x7925d8,
+    'native_connect_callback':0x10dab0,'native_disconnect_callback':0x10db98,
+    'sdk_common_destructor':0x790a34,'party_room_properties':0x38545c,
+    'sdk_room_property_publish':0x79ad3c,'party_actor_id_lookup':0x10d8c8,
+}
+
+
+def prepare(binary,grafter,output):
+    raw=binary.read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=SHA:raise ValueError('Wrong original build609 ARM64 image')
+    output.mkdir(parents=True,exist_ok=False)
+    original=lief.MachO.parse(str(binary)).at(0)
+    sections={(s.segment_name,s.name):(s.virtual_address,bytes(s.content)) for s in original.sections}
+    original.remove_signature()
+    original.add_library('@executable_path/Frameworks/SaomdBridge.dylib')
+    working=output/'QAGL-grafted-windows24'
+    original.write(str(working))
+    before=lief.MachO.parse(str(working)).at(0)
+    for section in before.sections:
+        key=(section.segment_name,section.name)
+        if key in sections:assert (section.virtual_address,bytes(section.content))==sections[key],key
+    offsets=sorted(HOOKS.values())
+    subprocess.run([str(grafter.resolve()),str(working.resolve()),*map(hex,offsets)],check=True)
+    fixed,reports=normalize(working.read_bytes(),offsets)
+    target=output/'QAGL-photon-hooks-darwin20'
+    target.write_bytes(fixed)
+    result=lief.MachO.parse(str(target)).at(0)
+    assert not result.has_code_signature
+    text_segments=[s for s in result.segments if s.name.startswith('__FRIDA_TEXT')]
+    assert text_segments
+    def content(address,size):
+        if not size:return b''
+        return bytes(result.get_content_from_virtual_address(address,size))
+    branches=[]
+    for offset in offsets:
+        address=result.imagebase+offset
+        instruction=struct.unpack('<I',content(address,4))[0]
+        assert instruction&0xfc000000==0x14000000,hex(offset)
+        delta=instruction&0x3ffffff
+        if delta&0x2000000:delta-=0x4000000
+        destination=address+delta*4
+        assert any(s.virtual_address<=destination<s.virtual_address+s.virtual_size for s in text_segments)
+        branches.append(dict(offset=hex(offset),target=hex(destination)))
+    # Full original section comparison, masking ONLY the twelve selected words.
+    for key,(address,expected) in sections.items():
+        actual=bytearray(content(address,len(expected)))
+        for offset in offsets:
+            position=result.imagebase+offset-address
+            if 0<=position<=len(actual)-4:actual[position:position+4]=expected[position:position+4]
+        assert actual==expected,key
+    report=dict(original_sha256=SHA,prepared_sha256=hashlib.sha256(fixed).hexdigest(),
+        grafter_sha256=hashlib.sha256(grafter.read_bytes()).hexdigest(),
+        hooks={k:hex(v) for k,v in HOOKS.items()},branches=branches,normalization=reports,
+        original_sections_preserved_except_hook_words=True,hook_count=len(offsets),
+        ipa_packaged=False,phone_updated=False,online_enabled=False,player_data_accessed=False)
+    (output/'hook-preparation.json').write_text(json.dumps(report,indent=2)+'\n')
+    return report
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('binary',type=Path);p.add_argument('grafter',type=Path);p.add_argument('--out',type=Path,required=True)
+    a=p.parse_args();print(json.dumps(prepare(a.binary,a.grafter,a.out),indent=2))

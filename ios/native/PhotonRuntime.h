@@ -1,0 +1,21 @@
+#import <Foundation/Foundation.h>
+#import "../backend/SAOBackendClient.h"
+#import "../backend/SAOStartupLedger.h"
+#include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+// Explicit activation by the fresh startup coordinator, after profile hydration
+// and DRIVER binding. This first runtime requires native GameApi UID == owned
+// wire UID, so original packets already carry that same identity. An offline
+// alias1 may NOT enable it while packet-rewrite hooks remain disconnected.
+// ready must recheck that same native owner/profile/driver binding.
+// All required offsets must already be grafted; failed installation rolls back.
+// Constructors/scene observers never invoke this function on their own.
+void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SAOBackendClient *client,
+    SAOStartupLedger *ledger,NSDictionary *identity,BOOL(^ready)(void));
+BOOL sao_uninstall_photon_runtime(void *runtime);
+NSDictionary *sao_photon_runtime_status(void *runtime);
+#ifdef __cplusplus
+}
+#endif
