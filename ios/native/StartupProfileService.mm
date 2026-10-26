@@ -48,7 +48,7 @@ public:
   }
   void fail(){try{callback_.fail(current());}catch(...){}}
   bool load(NSDictionary *profile,NSDictionary *identity,SAOReply completion){
-    if(identity&&(!SAOValidMultiplayerIdentity(identity,owner_)||[identity[@"native_user_id"]unsignedLongLongValue]!=uid_))return false;
+    if(identity&&(!SAOValidMultiplayerIdentity(identity,owner_)||SAOMultiplayerWireUserID(identity,owner_)!=uid_))return false;
     if(![profile isKindOfClass:NSDictionary.class]||![profile[@"player"]isKindOfClass:NSDictionary.class])return false;
     NSDictionary *player=profile[@"player"];
     NSString *name=player[@"display_name"];

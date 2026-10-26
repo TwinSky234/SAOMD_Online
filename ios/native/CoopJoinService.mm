@@ -39,7 +39,7 @@ public:
   }
   void fail(){try{reply_.fail(current());}catch(...){}}
   bool accepted()const{return reply_.accepted();}
-  bool identityMatches(NSDictionary *identity){return SAOValidMultiplayerIdentity(identity,owner_)&&[identity[@"native_user_id"]unsignedLongLongValue]==uid_;}
+  bool identityMatches(NSDictionary *identity){return SAOValidMultiplayerIdentity(identity,owner_)&&SAOMultiplayerWireUserID(identity,owner_)==uid_;}
   void abandon(NSDictionary *reply,NSDictionary *request,NSDictionary *identity){
     if(reply_.accepted())return;
     NSDictionary *cleanup=SAOCoopAbandonRequest(request,reply,identity,owner_,[client_ existingPublicOwner:nil]);

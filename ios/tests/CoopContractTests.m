@@ -23,6 +23,11 @@ int main(){@autoreleasepool{
   NSDictionary *owner=@{@"player_id":session,@"player_code":@"SAO-AAAAAAAAAAAAAAAAAAAA"};
   NSDictionary *identity=@{@"version":@1,@"build":@555,@"scope":@"registered-multiplayer-identity",@"complete":@YES,@"player_id":session,@"player_code":owner[@"player_code"],@"native_user_id":@"100000001"};
   require(SAOValidMultiplayerIdentity(identity,owner));
+  require(SAOMultiplayerWireUserID(identity,owner)==100000001);
+  require(SAOMultiplayerWireUserID(identity,@{@"player_id":@"foreign"})==0);
+  NSMutableDictionary *upper=[identity mutableCopy];upper[@"native_user_id"]=@"2147483647";require(SAOMultiplayerWireUserID(upper,owner)==INT32_MAX);
+  upper[@"native_user_id"]=@"2147483648";require(SAOMultiplayerWireUserID(upper,owner)==0);
+  upper[@"native_user_id"]=@100000001;require(SAOMultiplayerWireUserID(upper,owner)==0);
   NSMutableDictionary *bad=[identity mutableCopy];bad[@"native_user_id"]=@"0";require(!SAOValidMultiplayerIdentity(bad,owner));
   bad=[identity mutableCopy];bad[@"player_id"]=@"22222222-2222-4222-8222-222222222222";require(!SAOValidMultiplayerIdentity(bad,owner));
   publish[@"room_number"]=@"43463";

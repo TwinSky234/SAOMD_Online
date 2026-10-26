@@ -50,3 +50,7 @@ BOOL SAOValidMultiplayerIdentity(NSDictionary *r,NSDictionary *owner){
     [r[@"player_code"] isEqual:owner[@"player_code"]] && match(r[@"native_user_id"],@"^[1-9][0-9]{8,9}$") &&
     [r[@"native_user_id"] longLongValue]>=100000000 && [r[@"native_user_id"] longLongValue]<=INT32_MAX;
 }
+uint32_t SAOMultiplayerWireUserID(NSDictionary *reply,NSDictionary *owner){
+  if(!SAOValidMultiplayerIdentity(reply,owner))return 0;
+  return (uint32_t)[reply[@"native_user_id"]longLongValue];
+}

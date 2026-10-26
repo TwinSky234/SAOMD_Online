@@ -77,13 +77,13 @@ struct Runtime {
       throw std::invalid_argument("Photon fresh enrollment unavailable");
     api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)throw std::invalid_argument("Native API unavailable");
     local=saomd::scoutRead<std::uint64_t>(api,0x80);
-    if(local!=[identity[@"native_user_id"]unsignedLongLongValue])
+    if(local!=SAOMultiplayerWireUserID(identity,owner))
       throw std::invalid_argument("Fresh native profile/wire identity not hydrated");
     // A matching numeric UID alone cannot turn the offline unlocked roster into
     // backend ownership. Require the authenticated full roster and durable ID
     // mapping to match every actual native character before installing hooks.
     auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
-    if(!SAOPhotonOwnedRoster(profile,mapping,owner,local,[identity[@"native_user_id"]unsignedIntValue],roster)||!sao_read_original_formation_witness(image))
+    if(!SAOPhotonOwnedRoster(profile,mapping,owner,local,SAOMultiplayerWireUserID(identity,owner),roster)||!sao_read_original_formation_witness(image))
       throw std::invalid_argument("Native owned roster/formation incomplete");
     for(const auto &character:roster){
       ownedIDs.emplace(character.master,character.id);
@@ -536,6 +536,6 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
     @"original_departure_ack_hook_installed":@(r->active),@"departure_acknowledgements":@(r->departureAcknowledged.size()),
     @"battle_packet_hooks_installed":@(r->active),@"outgoing_packets":@(r->outgoingPackets),@"incoming_packets":@(r->incomingPackets),
     @"original_frames":@(r->frames),@"ended_connection_observations":@(r->reconnectObservations),
-    @"native_and_wire_uid_equal":@(r->local==[r->identity[@"native_user_id"]unsignedLongLongValue]),
+    @"native_and_wire_uid_equal":@(r->local==SAOMultiplayerWireUserID(r->identity,r->owner)),
     @"startup_driver_hooks_installed":@NO,@"live_battle_verified":@NO};
 }

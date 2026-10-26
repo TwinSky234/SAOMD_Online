@@ -43,7 +43,7 @@ public:
     if(cleanup)[client_ requestCoopDirectory:cleanup completion:^(NSDictionary *,NSError *){}];
   }
   bool deliver(NSDictionary *reply,NSDictionary *request,NSDictionary *identity){
-    if(!current()||!SAOValidMultiplayerIdentity(identity,owner_)||[identity[@"native_user_id"]unsignedLongLongValue]!=local_||!SAOValidCoopReply(reply,request))return false;
+    if(!current()||!SAOValidMultiplayerIdentity(identity,owner_)||SAOMultiplayerWireUserID(identity,owner_)!=local_||!SAOValidCoopReply(reply,request))return false;
     NSDictionary *party=reply[@"party"];
     if(![party[@"host_user_id"]isEqual:identity[@"native_user_id"]]||![party[@"room_number"]isEqual:room_]||
       [party[@"quest_id"]unsignedIntValue]!=quest_||[party[@"difficulty"]unsignedIntValue]!=difficulty_||

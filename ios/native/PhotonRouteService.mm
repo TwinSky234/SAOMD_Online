@@ -43,7 +43,7 @@ extern "C" void *sao_prepare_private_photon_route(NSDictionary *identity,NSDicti
     ![owner isKindOfClass:NSDictionary.class]||!SAOValidMultiplayerIdentity(identity,owner))return nullptr;
   try{
     return new saomd::PhotonRoute(photonFunctions(image),town?saomd::PhotonRoute::Kind::Town:saomd::PhotonRoute::Kind::Party,
-      [identity[@"native_user_id"] unsignedIntValue]);
+      SAOMultiplayerWireUserID(identity,owner));
   }catch(...){return nullptr;}
 }
 extern "C" void sao_release_private_photon_route(void *handle) noexcept {
@@ -65,7 +65,7 @@ extern "C" std::uint64_t sao_bind_private_photon_client(void *registry,void *cli
   try{
     auto routes=static_cast<saomd::PhotonClientRoutes *>(registry);
     auto token=routes->bind(client,listener,caller,town?saomd::PhotonRoute::Kind::Town:saomd::PhotonRoute::Kind::Party,
-      [identity[@"native_user_id"] unsignedIntValue],wireIdentity,driver);
+      SAOMultiplayerWireUserID(identity,owner),wireIdentity,driver);
     // The image follows from the only permitted constructor return address.
     auto image=caller-0x10c798;auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();std::uint64_t local=0;
     if(api)std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
@@ -120,7 +120,7 @@ extern "C" int sao_translate_photon_owned_sender(void *registry,void *client,std
     if(!routes->isCommonDestructor(image+0x790a34))return -1; // same registered native image
     auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return -1;
     std::uint64_t local=0;std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
-    auto wire=[identity[@"native_user_id"] unsignedIntValue];
+    auto wire=SAOMultiplayerWireUserID(identity,owner);
     if(!routes->ownsNativeIdentity({client,generation},api,local,wire))return -1;
     const auto *network=static_cast<const unsigned char *>(client)-8;
     if(network[0x298]!=5)return -1; // actual original game room state
@@ -138,7 +138,7 @@ extern "C" int sao_translate_private_party_actor(void *registry,void *client,std
     if(!routes->isCommonDestructor(image+0x790a34))return -1;
     auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return -1;
     std::uint64_t local=0;std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
-    auto wire=[identity[@"native_user_id"]unsignedIntValue];
+    auto wire=SAOMultiplayerWireUserID(identity,owner);
     if(!routes->ownsNativeIdentity({client,generation},api,local,wire))return -1;
     auto network=static_cast<const unsigned char *>(client)-8;std::uintptr_t table=0;std::memcpy(&table,network,8);
     if(table!=image+0x1193bf8||network[0x298]!=5)return -1;
@@ -156,7 +156,7 @@ extern "C" int sao_prepare_photon_incoming_packet(void *registry,void *client,st
     if(!routes->isCommonDestructor(image+0x790a34))return -1;
     auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return -1;
     std::uint64_t local=0;std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
-    auto wire=[identity[@"native_user_id"] unsignedIntValue];
+    auto wire=SAOMultiplayerWireUserID(identity,owner);
     if(!routes->ownsNativeIdentity({client,generation},api,local,wire)||*(static_cast<const unsigned char *>(client)-8+0x298)!=5)return -1;
     auto objects=packetFunctions(image);const void *view=packet;const std::uint8_t key=2;auto field=objects.find(packet,&key);
     if(!field||objects.type(field)!=0x6c||objects.dimensions(field)!=0)return -1;

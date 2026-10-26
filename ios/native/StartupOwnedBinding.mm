@@ -17,7 +17,7 @@ bool canonical(NSURL *url){return [[url.URLByResolvingSymlinksInPath.path string
   if(!SAOValidMultiplayerIdentity(identity,owner)||!pattern(enrollment,@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")||
      ![rows isKindOfClass:NSArray.class]||rows.count==0||rows.count>10000||![formation isKindOfClass:NSDictionary.class]||
      !pattern(formation[@"formation_digest"],@"^[a-f0-9]{64}$"))return reject();
-  auto uid=[identity[@"native_user_id"]unsignedIntValue];
+  auto uid=SAOMultiplayerWireUserID(identity,owner);
   if(![formation[@"native_owner"]isEqual:identity[@"native_user_id"]]||!integer(formation[@"selected_formation"],1,INT32_MAX))return reject();
   NSArray *previous=@[];NSFileManager *fm=NSFileManager.defaultManager;
   if([fm fileExistsAtPath:_file.path]){
