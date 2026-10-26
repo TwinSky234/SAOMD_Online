@@ -17,12 +17,17 @@ def check(binary,snapshot):
     m=Machine(binary,snapshot,None)
     user,preferences,table=m.heap+0xa000,m.heap+0xb000,m.heap+0xc000
     m.put(preferences,'<Q',table);m.put(table+0x38,'<Q',m.base+0xbbb088)
-    writes=[]
+    writes=[];events=[]
     def hook(u,address,size,_):
         if address==m.base+0xbbb428:u.reg_write(UC_ARM64_REG_X0,preferences)
         elif address==m.base+0xbbb088:
             assert u.reg_read(UC_ARM64_REG_X0)==preferences
             writes.append(u.reg_read(UC_ARM64_REG_X2))
+        elif address==m.base+0x3fc8c8:
+            source=u.reg_read(UC_ARM64_REG_X1)
+            m.string(u.reg_read(UC_ARM64_REG_X0),bytes(u.mem_read(source,256)).split(b'\0')[0])
+        elif address==m.base+0x4026a4:
+            events.append(dict(name=m.string_bytes(u.reg_read(UC_ARM64_REG_X1)).decode(),success=bool(u.reg_read(UC_ARM64_REG_X3))))
         else:return
         m.modeled.add('observe_preferences_without_IO');m.finish_host()
     m.u.hook_add(UC_HOOK_CODE,hook)
@@ -44,9 +49,18 @@ def check(binary,snapshot):
     assert m.read(user,'<Q')[0]==77 and m.read(user+0x128,'<Q')[0]==0x123456789abcdef
     assert writes==[2,2] and before['current_party_id']==after['current_party_id']==2
     assert bytes(m.u.mem_read(m.api,0x700))==api_before
+    # The verified UserAllData& / bool / string& failure ABI must emit a real
+    # error without dereferencing an absent payload or clearing existing data.
+    functor,args,error_text=m.heap+0xd000,m.heap+0xd100,m.heap+0xd200
+    m.put(functor,'<QQ',m.base+0x11b8668,m.api);m.put(args,'<B',0);m.string(error_text,b'')
+    assert m.rva_read(0x11b8668+48,'<Q')[0]==m.base+0x426350
+    m.call(0x426350,functor,m.heap+0xd300,args,error_text)
+    assert len(events)==1 and events[0]['success'] is False
+    assert bytes(m.u.mem_read(m.api,0x700))==api_before and writes==[2,2]
     return dict(native_sha256=NATIVE_SHA,decoder='0x4bdf58',before=before,after=after,
         preserved_owner=77,preserved_guild_id=str(0x123456789abcdef),preserved_selected_formation=2,
         original_preference_write_values=writes,all_GameApi_vector_and_identity_bytes_unchanged=True,
+        original_profile_failure_events=events,failure_callback_preserved_all_GameApi_fields=True,
         modeled=sorted(m.modeled),actual_preferences_or_account_writes=False,actual_network=False,physical_device_test=False)
 
 

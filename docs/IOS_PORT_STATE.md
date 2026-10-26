@@ -2,6 +2,70 @@
 
 ## Current batch-port status
 
+### Signed runtime dispatch and preserved startup profile (26 October)
+
+New source factories now install actual Gum replacements/listeners instead of
+only exposing detached service adapters. They are **not auto-activated** by the
+diagnostic bridge constructor. `StartupRuntime` requires a previously verified
+fresh-namespace ledger (or its same-owner restart), then replaces the original
+DummyDriver registration1d6490, full-profile1d6780 and first-name1d7274 actions.
+It captures original callbacks before HTTP, uses request generations, and
+refuses teardown while callbacks are pending. The name callback is acknowledged
+only after database save/readback; its native failure branch writes a name too,
+so it is deliberately never used for a failed name save.
+
+`StartupProfileService` reads the authenticated owned profile before invoking
+the original cache-loading delegate through its captured original trampoline.
+Its borrowed UserAllData& payload is forwarded by reference; only confirmed
+name/rank/rank-point fields are overlaid through original decoder4bdf58. It
+checks selected formation and every incoming formation/member/assist against
+an existing formation witness, and rejects in-flight native profile drift.
+Original-native CPU execution confirms formation2, gold, comment, protected
+capacities, owner and a64-bit guild ID remain unchanged. The original profile
+failure callback also leaves all GameApi fields unchanged. Success is explicitly
+reported as a **partial user-info overlay** with ownership/UID binding false,
+never as a completed native account import.
+
+`PhotonRuntime` installs ten actual signed hook sites: the parent constructor
+scope, SDK constructor/connect/region, connect/disconnect listeners, actual
+destructor, incoming party properties, outgoing room properties and the narrowly
+scoped actor-ID lookup. It retains per-client SDK arguments until real
+destruction, blocks failed preflights, and rolls back a partial hook installation
+before committing it. It requires native UID == authenticated wire UID, an exact
+owned-character profile/mapping/level match, and a readable preserved formation.
+It does not enable the old offline unlocked roster or accept alias1 while
+battle packet alias hooks remain unconnected. Its constructor proof callback
+must additionally establish the final native driver/profile binding.
+
+Local preparation now covers15 sites (the13 runtime sites plus the two existing
+observers). `prepare_ios_photon_hooks.py` preserves all original sections except
+the15 selected branch words; normalization uses Darwin20-byte records. The
+actual previously compiled pinned iOS Gum reader finds every normalized record,
+and30 enter/leave trampoline executions deliver the correct context. A larger
+wrong-stride Windows table can accidentally find a record yet write its context
+into the wrong ABI field; the regression now detects that case too. This tests
+the pinned Gum reader/trampolines, not runtime networking on a phone.
+
+[Run40262939494](https://github.com/beatercafe/saomd-ios-build/actions/runs/40262939494)
+passed for canonical `dec7c703cd868f23c873d5c958fc921a9af1949c`. All host suites
+and ARM64 linking passed, including18 profile reference/lifetime/error checks
+and17 native ownership activation checks. The build host retains the
+10,755,992-byte library with GitHub-reported digest
+`745ab2a8661194f907f56ce69acdddee1366e58c2159b11aa329ed6fa71e67a1`.
+It has not been downloaded/hash-verified locally or packaged. Evidence is in
+`ios-build-40262939494-validation.json`, `ios-runtime-hook-preparation.json`,
+`ios-runtime-graft-reader-validation.json` and
+`ios-startup-profile-overlay-validation.json`.
+
+**Still required for the requested feature IPA:** complete owned-character and
+numeric-ID bootstrap; startup resource/tutorial coordinator activation; co-op
+create/search/join driver activation and peer avatar hydration; Ready/Depart,
+battle synchronization, results/rewards and return/reconnect hooks. The current
+bridge constructor still attaches only its original two diagnostic observers.
+No feature IPA was generated, no phone was updated, and no existing account,
+formation or backend deployment was changed. Successful compilation does not
+mean live co-op has been completed.
+
 ### Co-op host record and pending join actions (26 October)
 
 `CoopPartyService` now connects an explicit original create action to owned

@@ -1,0 +1,116 @@
+{
+  "original_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "prepared_sha256": "e6b03632704570ec478402e5f0eb7178afdd30db905daaa703490683498f7679",
+  "grafter_sha256": "a65241bbeaff88a03b56c52837033ca7517e9378384b0f15d1d294cd40a5fe3e",
+  "hooks": {
+    "startup_observer": "0x32a320",
+    "town_observer": "0x140858",
+    "startup_registration_driver": "0x1d6490",
+    "startup_profile_driver": "0x1d6780",
+    "startup_name_driver": "0x1d7274",
+    "network_constructor_scope": "0x10c6e8",
+    "sdk_client_constructor": "0x790650",
+    "sdk_connect": "0x790dac",
+    "sdk_select_region": "0x7925d8",
+    "native_connect_callback": "0x10dab0",
+    "native_disconnect_callback": "0x10db98",
+    "sdk_common_destructor": "0x790a34",
+    "party_room_properties": "0x38545c",
+    "sdk_room_property_publish": "0x79ad3c",
+    "party_actor_id_lookup": "0x10d8c8"
+  },
+  "branches": [
+    {
+      "offset": "0x10c6e8",
+      "target": "0x10155c000"
+    },
+    {
+      "offset": "0x10d8c8",
+      "target": "0x10155c02c"
+    },
+    {
+      "offset": "0x10dab0",
+      "target": "0x10155c058"
+    },
+    {
+      "offset": "0x10db98",
+      "target": "0x10155c084"
+    },
+    {
+      "offset": "0x140858",
+      "target": "0x10155c0b0"
+    },
+    {
+      "offset": "0x1d6490",
+      "target": "0x10155c0dc"
+    },
+    {
+      "offset": "0x1d6780",
+      "target": "0x10155c108"
+    },
+    {
+      "offset": "0x1d7274",
+      "target": "0x10155c134"
+    },
+    {
+      "offset": "0x32a320",
+      "target": "0x10155c160"
+    },
+    {
+      "offset": "0x38545c",
+      "target": "0x10155c18c"
+    },
+    {
+      "offset": "0x790650",
+      "target": "0x10155c1b8"
+    },
+    {
+      "offset": "0x790a34",
+      "target": "0x10155c1e4"
+    },
+    {
+      "offset": "0x790dac",
+      "target": "0x10155c210"
+    },
+    {
+      "offset": "0x7925d8",
+      "target": "0x10155c23c"
+    },
+    {
+      "offset": "0x79ad3c",
+      "target": "0x10155c268"
+    }
+  ],
+  "normalization": [
+    {
+      "segment": "__FRIDA_DATA0",
+      "abi": 1,
+      "count": 15,
+      "host_stride": 24,
+      "ios_stride": 20,
+      "offsets": [
+        "0x10c6e8",
+        "0x10d8c8",
+        "0x10dab0",
+        "0x10db98",
+        "0x140858",
+        "0x1d6490",
+        "0x1d6780",
+        "0x1d7274",
+        "0x32a320",
+        "0x38545c",
+        "0x790650",
+        "0x790a34",
+        "0x790dac",
+        "0x7925d8",
+        "0x79ad3c"
+      ]
+    }
+  ],
+  "original_sections_preserved_except_hook_words": true,
+  "hook_count": 15,
+  "ipa_packaged": false,
+  "phone_updated": false,
+  "online_enabled": false,
+  "player_data_accessed": false
+}

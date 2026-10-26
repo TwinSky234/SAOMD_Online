@@ -6,9 +6,9 @@
 #include <string>
 #include <memory>
 // Fresh-player success acknowledgement only. ownedProfile must come from the
-// authenticated profile refresh AFTER a real saved-name response. There is no
-// username mutation endpoint/HTTP call implemented here; a local UI value alone
-// cannot acknowledge the name or change an existing player's profile.
+// authenticated profile refresh AFTER a real saved-name response. This
+// acknowledgement entry makes no HTTP request; the guarded action below saves
+// and confirms the name first. A local UI value alone cannot acknowledge it.
 extern "C" bool sao_ack_original_saved_name(SAOStartupLedger *ledger,NSString *owner,
     NSDictionary *ownedProfile,const void *container,std::uintptr_t image) noexcept {
   if(!ledger||!owner||!container||!image||!NSThread.isMainThread)return false;
