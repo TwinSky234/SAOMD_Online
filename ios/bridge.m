@@ -1,4 +1,4 @@
-// Stock-iOS bootstrap: diagnostic by default. Explicit private-build opt-in
+// Stock-iOS bootstrap: diagnostic by default. The separate private bundle
 // installs fresh/same-owner startup hooks; Photon follows verified hydration.
 #import <Foundation/Foundation.h>
 #import <mach-o/dyld.h>
@@ -88,7 +88,7 @@ __attribute__((constructor)) static void start_bridge(void) {
     interceptor = gum_interceptor_obtain();
     uintptr_t base = (uintptr_t)_dyld_get_image_header(0);
     graft_summary = inspect_grafts((const struct mach_header_64 *)base);
-    // Disabled for the existing diagnostic bundle. The private opt-in checks
+    // Disabled for the existing diagnostic bundle. The private build checks
     // all27 grafts and observes an empty namespace BEFORE original startup.
     sao_bootstrap_private_online(interceptor,base,graft_summary);
     // Build609 RTTI-proven virtual slot98. Observation only: arguments, return

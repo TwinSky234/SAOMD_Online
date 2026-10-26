@@ -5,6 +5,9 @@ NS_ASSUME_NONNULL_BEGIN
 extern "C" {
 #endif
 NSArray<NSString *> *SAORequiredPrivateOnlineHooks(void);
+// The dedicated private app auto-enables by bundle identity; the diagnostic app
+// remains disabled. An explicit Info override can disable a private pilot.
+id _Nullable SAOPrivateOnlineConfiguration(NSDictionary *info,NSString *bundle);
 NSString *SAOPrivateOnlinePolicy(id _Nullable config,NSString *bundle,NSArray *grafts,BOOL mainThread,BOOL imageMatches);
 // No HTTP/registration or native save writes here. Installs only the startup
 // dispatcher after explicit private-build opt-in and fresh/same-owner admission.

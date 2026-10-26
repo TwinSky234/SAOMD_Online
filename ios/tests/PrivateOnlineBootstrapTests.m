@@ -23,6 +23,10 @@ int main(){@autoreleasepool{
  NSString *bundle=@"org.saomd.revival.private";
  NSArray *hooks=SAORequiredPrivateOnlineHooks();NSArray *grafts=@[@{@"abi":@1,@"ios_record_size":@20,@"hook_count":@(hooks.count),@"hook_offsets":hooks}];
  require(hooks.count==27);require([SAOPrivateOnlinePolicy(config,bundle,grafts,YES,YES)isEqual:@"ready"]);
+ require(SAOPrivateOnlineConfiguration(@{},@"org.saomd.revival.hookprobe")==nil);
+ require([SAOPrivateOnlinePolicy(SAOPrivateOnlineConfiguration(@{},bundle),bundle,grafts,YES,YES)isEqual:@"ready"]);
+ NSMutableDictionary *off=[config mutableCopy];off[@"enabled"]=@NO;
+ require([SAOPrivateOnlinePolicy(SAOPrivateOnlineConfiguration(@{@"SAOMDPrivateOnline":off},bundle),bundle,grafts,YES,YES)isEqual:@"disabled"]);
  require([SAOPrivateOnlinePolicy(nil,bundle,grafts,YES,YES)isEqual:@"disabled"]);
  require([SAOPrivateOnlinePolicy(config,@"org.saomd.revival.hookprobe",grafts,YES,YES)isEqual:@"wrong-namespace"]);
  require(![SAOPrivateOnlinePolicy(config,bundle,grafts,NO,YES)isEqual:@"ready"]);

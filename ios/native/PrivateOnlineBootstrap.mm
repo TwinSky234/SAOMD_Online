@@ -18,8 +18,8 @@ extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,N
  @autoreleasepool {
   if(attempted)return;attempted=true;
   @try{try{
-   NSDictionary *config=NSBundle.mainBundle.infoDictionary[@"SAOMDPrivateOnline"];
    NSString *bundle=NSBundle.mainBundle.bundleIdentifier?:@"";
+   NSDictionary *config=SAOPrivateOnlineConfiguration(NSBundle.mainBundle.infoDictionary,bundle);
    NSString *policy=SAOPrivateOnlinePolicy(config,bundle,grafts,NSThread.isMainThread,YES);
    if(![policy isEqual:@"ready"]){status=@{@"reason":policy,@"startup_hooks_active":@NO};return;}
    if(!interceptor||!saomd::privateOnlineImageMatches(image)){

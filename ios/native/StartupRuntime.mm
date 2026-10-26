@@ -6,6 +6,7 @@
 #include "ScoutRoster.hpp"
 #include "PhotonRuntime.h"
 #include "StartupProfileActivation.hpp"
+#include "StartupProfileImport.hpp"
 #import "../backend/SAOCoopContract.h"
 #import "../backend/SAOFreshEnrollment.h"
 #include "frida-gum.h"
@@ -26,9 +27,10 @@ struct StartupRuntime {
   std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false;
   void *photon=nullptr;NSDictionary *__strong ownedBinding;
   bool context(void *driver,std::uint64_t uid){
-    if(!active||!NSThread.isMainThread||!driver||!uid)return false;
+    if(!active||!NSThread.isMainThread||!driver)return false;
     NSDictionary *state=[ledger freshRegistrationState];if(![state[@"enrollment"]isEqual:enrollment])return false;
     auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api||saomd::scoutRead<void *>(api,0x10)!=driver||saomd::scoutRead<std::uint64_t>(api,0x80)!=uid)return false;
+    if(uid==0&&!saomd::emptyStartupProfile(api))return false;
     auto table=saomd::scoutRead<const std::uintptr_t *>(driver,0);
     return table&&table[-1]==image+0x112b578;
   }

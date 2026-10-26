@@ -8,6 +8,11 @@ static NSString *fingerprint(id credential){
  NSData *data=[credential dataUsingEncoding:NSUTF8StringEncoding];unsigned char bytes[CC_SHA256_DIGEST_LENGTH];CC_SHA256(data.bytes,(CC_LONG)data.length,bytes);
  NSMutableString *hex=[NSMutableString string];for(unsigned i=0;i<sizeof(bytes);++i)[hex appendFormat:@"%02x",bytes[i]];return hex;
 }
+id SAOPrivateOnlineConfiguration(NSDictionary *info,NSString *bundle){
+ if(info[@"SAOMDPrivateOnline"]!=nil)return info[@"SAOMDPrivateOnline"];
+ if(![bundle isEqual:@"org.saomd.revival.private"])return nil;
+ return @{@"schema":@1,@"enabled":@YES,@"native_build":@609,@"original_arm64_sha256":@"30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e"};
+}
 NSArray<NSString *> *SAORequiredPrivateOnlineHooks(void){return @[@"0x10c6e8",@"0x10d0f0",@"0x10d538",@"0x10d8c8",@"0x10dab0",@"0x10db98",@"0x140858",@"0x1b177c",@"0x1b178c",@"0x1d6490",@"0x1d6780",@"0x1d7274",@"0x1d92cc",@"0x1dcb58",@"0x1dcb5c",@"0x1dcb68",@"0x1dcb6c",@"0x32a320",@"0x38545c",@"0x38b17c",@"0x3fe04c",@"0x665198",@"0x790650",@"0x790a34",@"0x790dac",@"0x7925d8",@"0x79ad3c"];}
 NSString *SAOPrivateOnlinePolicy(id config,NSString *bundle,NSArray *grafts,BOOL mainThread,BOOL imageMatches){
  if(!config)return @"disabled";
