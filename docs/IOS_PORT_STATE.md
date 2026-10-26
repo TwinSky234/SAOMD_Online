@@ -3,6 +3,56 @@
 ## Current batch-port status
 
 
+### Find Party dispatch and native search-cache lifetime (26 October)
+
+Source `73de52bc95139e198760f732b175ac61ec6b618d` passed all host suites and the
+ARM64 iPhone link in macOS run40285676694. Evidence:
+`ios-build-40285676694-validation.json`. The build includes27 new search route,
+borrowed-vector lifetime, empty-list and stale-response assertions, alongside
+37 original controller/generation and15 owned-startup binding assertions.
+
+The guarded runtime now dispatches DummyDriver54 at1dcb68 only for original
+GameApi return40c048 and callback11b9cc8. It reads an authenticated directory
+search with the original quest filter and applies a selected event filter using
+the SHA-pinned original event-to-quest mapping. Friend/guild/PVP routes are not
+misrepresented as unrestricted searches; unsupported routes fail the current
+native callback. Late responses are retired by a separate search generation.
+
+Original parser5b71b0 constructs actual Party objects, and GameApi42dee8 copies
+its borrowed pointer vector into API+280. The original parser then frees only
+its temporary vector buffer. A later empty response runs the game's original
+cache cleanup and destroys the old Party objects. The new CPU regression runs
+that whole parser/consumer/empty-refresh sequence on the unchanged original IPA,
+verifies both party numbers/owners, and leaves synthetic formation2 unchanged.
+Evidence: `ios-coop-search-native-validation.json`. The original request builder
+40be70 is also verified to send an empty body and the normal search URI, with
+return40c048. Evidence: `ios-coop-controller-request-validation.json`.
+
+The directory's member count does not supply guest slot identities, so search
+models contain only the known host; joining still requires original Photon
+admission. Search does not authorize drops, clear quests or mutate formations.
+Signed preparation now covers26 sites (21 Photon runtime,3 startup runtime and
+2 diagnostic observers), with52 enter/leave contexts checked by the pinned Gum
+reader. Evidence: `ios-find-party-hook-preparation.json` and
+`ios-find-party-reader-validation.json`.
+
+Correction to the earlier result-blocker wording: no direct BL references to
+GameApi fetchQuestResultParty3ffb1c were found in this offline image. Its route
+is quest/result-party, its callback is425038 and its DummyDriver entry1dd668 is
+empty, but that alone does NOT establish that the main co-op result flow needs
+this method. Indirect use is not ruled out. Follow the actual main quest/result
+cache and UI event path; do not invent a raw metadata response for a potentially
+dormant helper. The working Android evidence also distinguishes ordinary cached
+QuestResult from raw party-result metadata.
+
+The first owned-profile import/numeric bootstrap, same-account resume and live
+startup coordinator are still unintegrated. Diagnostic bridge construction is
+unchanged, and no new IPA was packaged or installed. An original online iOS IPA
+or saved login/result capture path was requested as an additional verification
+reference; only the offline v8 IPA was found locally. Existing accounts and
+formations were not accessed or changed.
+
+
 ### Original create/join dispatch, native session cleanup and owned activation (26 October)
 
 Final source `c54e3fd479ccd4677f83969b783cde60213c05a8` passed all host suites
