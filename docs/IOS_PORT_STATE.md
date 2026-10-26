@@ -2,6 +2,43 @@
 
 ## Current batch-port status
 
+### Guarded first-profile import and original result-cache proof (26 October)
+
+The user could not locate an original online iOS IPA or network capture. Continue
+from the local unchanged build609 IPA and Android evidence; do not request that
+same missing reference again or invent an original server response.
+
+Source29bb0d5 passed macOS run40289237008, including37 new full-profile carrier,
+numeric binding, durable-intent ordering and existing-profile preservation
+assertions. The original5a5d14 parser and426350 consumer also executed in the
+CPU harness: a synthetic empty API starts with UID1, binds its owned numeric UID
+only immediately before the original consumer, and retains formation2 across
+two imports. This is isolated validation, not a live account migration.
+
+Source16b17e7 adds a second liveness check after preflight (before a parser that
+writes preferences), and rejected-payload disposal. Original helpers400d04,
+400988 and400c9c operate on private scratch GameApi fields. Virtual title and
+character destructors and UserInfo41fee0 release only rejected pointees; the
+original parser still owns and frees its borrowed vector buffers. Function-lock
+entries are uint32 values, not model pointers. Full prevalidation rejects
+aliased objects before any destructor. Portable sanitizer assertions and the
+original CPU rejected-payload run passed, preserving the actual synthetic API
+and selected formation2. Evidence: `ios-owned-profile-import-validation.json`.
+
+The ordinary QuestResult constructor1e0d58, consumer424d9c and cleanup400a04
+now have an executable original-code proof. Success caches the result under
+key0, a same-pointer retry retains one entry, a null failure emits failure while
+retaining the previous cache, and cleanup destroys the result and tree node.
+The synthetic profile/formation2 remains unchanged. Evidence:
+`ios-quest-result-cache-validation.json`. This does not execute a full battle,
+the Dummy result producer, Give Up, original reward rolls, or a live reconnect.
+
+The import/disposal primitives are not yet called by StartupProfileService.
+Still required: complete fresh owned payload construction, a durable complete
+same-owner resume checkpoint, and original startup/resource/tutorial coordinator
+activation. The diagnostic constructor remains two observers only; no feature
+IPA has been packaged or installed, and no real account/formation was accessed.
+
 
 ### Find Party dispatch and native search-cache lifetime (26 October)
 
