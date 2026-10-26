@@ -34,7 +34,13 @@
   "existing_user_retained": true,
   "incoming_refresh_user_destroyed": true,
   "old_character_destroyed": true,
+  "rejected_payload_pointees_destroyed": true,
+  "rejected_cleanup_live_api_unchanged": true,
+  "rejected_cleanup_borrowed_buffers_not_freed": true,
   "preference_writes": [
+    2,
+    2,
+    2,
     2,
     2,
     2,

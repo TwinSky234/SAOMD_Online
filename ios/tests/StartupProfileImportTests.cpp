@@ -41,6 +41,9 @@ int main(){
  reset();auto unowned=make();require(!unowned->deliver(root,parser,begin,authorize,source,[](const StartupUserAllView &){return false;},intent,dispose));require(disposed==1&&failures==2&&intents==1&&scoutRead<std::uint64_t>(api,0x80)==1);
  reset();auto unsaved=make();require(!unsaved->deliver(root,parser,begin,authorize,source,accept,[](const StartupUserAllView &){return false;},dispose));require(disposed==2&&failures==3&&scoutRead<std::uint64_t>(api,0x80)==1);
  reset();auto stale=make();retire=true;require(!stale->deliver(root,parser,begin,authorize,source,accept,intent,dispose));require(disposed==3&&failures==3&&scoutRead<std::uint64_t>(api,0x80)==1);
+ reset();auto retiredBeforeParse=make();auto previousParses=parses;
+ require(!retiredBeforeParse->deliver(root,parser,begin,authorize,[](const NativeValueMap &){live=false;return true;},accept,intent,dispose));
+ require(parses==previousParses&&failures==3&&disposed==3&&scoutRead<std::uint64_t>(api,0x80)==1);
  reset();put(api,0x80,std::uint64_t(999999999));reject([&]{make();});
  reset();std::uintptr_t oldItems[1]={42};put(api,0xc8,reinterpret_cast<std::uintptr_t>(oldItems));put(api,0xd0,reinterpret_cast<std::uintptr_t>(oldItems+1));put(api,0xd8,reinterpret_cast<std::uintptr_t>(oldItems+1));reject([&]{make();});
  reset();auto throwing=make();sceneThrows=true;reject([&]{throwing->deliver(root,parser,begin,authorize,source,accept,intent,dispose);});

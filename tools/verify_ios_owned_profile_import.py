@@ -37,6 +37,11 @@ def check(binary,snapshot,ipa):
                 first,last,cap=m.read(data+offset,'<QQQ');row['vectors'].append(dict(offset=hex(offset),bytes=last-first,capacity=cap-first,objects=[m.read(p,'<Q')[0]for p in range(first,last,8)]))
             row['parties']=[dict(id=m.read(p,'<I')[0],owner=m.read(p+8,'<Q')[0],members=m.read(p+0x10,'<III'),assists=m.read(p+0x1c,'<III'))for p in row['vectors'][1]['objects']]
             callbacks.append(row)
+            if len(callbacks)==3:
+                # Rejected third payload: original parser still releases its
+                # vector buffers. Keep only copied object addresses for the
+                # isolated destructor proof after parser return.
+                m.finish_host();return
             if len(callbacks)==1:
                 assert m.read(m.api+0x80,'<Q')[0]==1 and m.read(m.api+0x60,'<Q')[0]==0
                 for offset in (0xc8,0xe0,0xf8,0x110,0x188,0x1a8):assert m.read(m.api+offset,'<QQQ')==(0,0,0)
@@ -77,12 +82,40 @@ def check(binary,snapshot,ipa):
     assert m.read(character+0x10,'<I')[0]==1 and m.read(character+0x68,'<Q')[0]==123456789
     assert m.call(0x900c,character+0x18)==35001 and m.call(0xcc74,character+0x70)==1
     assert len(writes)>=6 and all(value==2 for value in writes)
+    api_before=bytes(m.u.mem_read(m.api,0xc00))
+    m.call(0x5a5d14,closure,0,value,response)
+    rejected=callbacks[2]
+    assert bytes(m.u.mem_read(m.api,0xc00))==api_before
+    rejected_user=rejected['incoming_user']
+    rejected_party=rejected['vectors'][1]['objects'][0]
+    rejected_character=rejected['vectors'][3]['objects'][0]
+    assert all(p not in m.frees for p in (rejected_user,rejected_party,rejected_character))
+    scratch=m.allocate(0xba0)
+    buffers=[]
+    for source,destination in ((1,0xf8),(2,0x110),(4,0x188),(5,0xc8)):
+        objects=rejected['vectors'][source]['objects']
+        if objects:
+            buffer=m.allocate(len(objects)*8);buffers.append(buffer)
+            for i,object in enumerate(objects):m.put(buffer+i*8,'<Q',object)
+            m.put(scratch+destination,'<QQQ',buffer,buffer+len(objects)*8,buffer+len(objects)*8)
+    for cleanup in (0x400d04,0x400988,0x400c9c):m.call(cleanup,scratch)
+    for section in (0,3):
+        for object in rejected['vectors'][section]['objects']:
+            table=m.read(object,'<Q')[0];destroy=m.read(table+8,'<Q')[0]
+            m.call(destroy-m.base,object)
+    m.call(0x41fee0,rejected_user);m.call(0xdaf3d0,rejected_user)
+    assert all(p in m.frees for p in (rejected_user,rejected_party,rejected_character))
+    assert all(p not in m.frees for p in buffers)
+    assert bytes(m.u.mem_read(m.api,0xc00))==api_before
+    assert first_user not in m.frees and character not in m.frees and party not in m.frees
     return dict(native_sha256=NATIVE_SHA,original_parser='0x5a5d14',original_consumer='0x426350',first_empty_API_uid_bound_from=1,first_empty_API_uid_bound_to=123456789,existing_profile_uid_rewritten=False,
         full_payload_bytes=176,character_vector_offset='0x50',equipment_vector_offset='0x68',
         original_profile_refreshes=2,original_success_events=len(events),native_uid=123456789,
         selected_formation=2,party_owner_field_zero=True,members=[1,0,0],assists=[0,0,0],
         roster=[dict(id=1,master=35001,level=1,owner=123456789)],
         existing_user_retained=True,incoming_refresh_user_destroyed=True,old_character_destroyed=True,
+        rejected_payload_pointees_destroyed=True,rejected_cleanup_live_api_unchanged=True,
+        rejected_cleanup_borrowed_buffers_not_freed=True,
         preference_writes=writes,modeled=sorted(m.modeled),master_files=list(m.loaded.values()),
         actual_account_or_formation_access=False,actual_runtime_activated=False,physical_device_test=False)
 

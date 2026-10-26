@@ -53,6 +53,9 @@ public:
   if(!live()){fail(false);return false;}
   bool prepared=false;try{prepared=preflight(map);}catch(...){prepared=false;}
   if(!prepared){fail(live());return false;}
+  // Preflight can perform storage/master work and retire the owning scene.
+  // Do not enter a parser with preference side effects after that retirement.
+  if(!live()){fail(false);return false;}
   bool parsed=false;StartupProfileHTTPClosure closure;closure.uid=wire_;
   closure.completion=[&](const StartupUserAllView &data,bool ok,const std::string &message){
    if(parsed)throw std::runtime_error("Repeated original full-profile callback");parsed=true;
