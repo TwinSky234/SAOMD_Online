@@ -33,7 +33,8 @@ extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,N
    NSDictionary *preferences=[NSUserDefaults.standardUserDefaults persistentDomainForName:bundle]?:@{};
    bool readable=true;
    bool files=contents(documents,[NSSet setWithObject:@"SAOMD-iOS-Diagnostics.json"],readable);
-   files=contents(support,[NSSet set],readable)||files;
+   files=contents(support,[NSSet setWithObject:@"SAOMDOnline"],readable)||files;
+   files=contents([support URLByAppendingPathComponent:@"SAOMDOnline" isDirectory:YES],[NSSet setWithObject:@"startup-ledger-v1.json"],readable)||files;
    files=contents(cache,[NSSet set],readable)||files;
    NSDictionary *facts=@{@"before_startup":@YES,@"game_data_exists":@(files||preferences.count!=0||!readable),
     @"formation_exists":@(preferences[@"OfflinePartyId"]!=nil)};

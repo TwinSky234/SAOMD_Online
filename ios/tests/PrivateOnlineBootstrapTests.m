@@ -30,6 +30,8 @@ int main(){@autoreleasepool{
  require(![SAOPrivateOnlinePolicy(config,bundle,@[],YES,YES)isEqual:@"ready"]);
  NSArray *missing=@[@{@"abi":@1,@"ios_record_size":@20,@"hook_count":@26,@"hook_offsets":[hooks subarrayWithRange:NSMakeRange(0,26)]}];
  require(![SAOPrivateOnlinePolicy(config,bundle,missing,YES,YES)isEqual:@"ready"]);
+ NSArray *oldLayout=@[@{@"abi":@1,@"ios_record_size":@24,@"hook_count":@(hooks.count),@"hook_offsets":hooks}];
+ require([SAOPrivateOnlinePolicy(config,bundle,oldLayout,YES,YES)isEqual:@"invalid-signed-hooks"]);
  NSMutableDictionary *bad=[config mutableCopy];bad[@"enabled"]=@1;require([SAOPrivateOnlinePolicy(bad,bundle,grafts,YES,YES)isEqual:@"invalid-opt-in"]);
  NSDictionary *facts=@{@"before_startup":@YES,@"game_data_exists":@NO,@"formation_exists":@NO};
  PrivateVault *vault=[PrivateVault new];__block unsigned installs=0,http=0;
@@ -44,6 +46,10 @@ int main(){@autoreleasepool{
  require([[activeLedger freshRegistrationState][@"phase"]isEqual:@"OBSERVED"]&&vault.writes==0&&http==0);
  [active close];
  NSDictionary *existing=@{@"before_startup":@YES,@"game_data_exists":@YES,@"formation_exists":@YES};
+ NSData *observedBefore=[NSData dataWithContentsOfURL:[root URLByAppendingPathComponent:@"startup-ledger-v1.json"]];
+ NSDictionary *drift=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,vault,root,existing,never,install);
+ require([drift[@"reason"]isEqual:@"unbound-startup-save-changed"]&&installs==1&&vault.writes==0);
+ require([observedBefore isEqual:[NSData dataWithContentsOfURL:[root URLByAppendingPathComponent:@"startup-ledger-v1.json"]]]);
  NSDictionary *refused=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,[PrivateVault new],directory(),existing,never,install);
  require([refused[@"reason"]isEqual:@"existing-or-unknown-save"]&&installs==1);
  PrivateVault *orphan=[PrivateVault new];orphan.record=@{@"credential":[@"" stringByPaddingToLength:43 withString:@"z" startingAtIndex:0]};
@@ -61,7 +67,7 @@ int main(){@autoreleasepool{
  require([refused[@"reason"]isEqual:@"credential-fingerprint-mismatch"]&&installs==2);
  // The original profile action, NOT bootstrap/constructor, starts registration.
  PrivateVault *fresh=[PrivateVault new];NSURL *profileDir=directory();
- SAOStartupLedger *profileLedger=[[SAOStartupLedger alloc]initWithURL:[profileDir URLByAppendingPathComponent:@"ledger.json"] error:nil];
+ SAOStartupLedger *profileLedger=[[SAOStartupLedger alloc]initWithURL:[profileDir URLByAppendingPathComponent:@"startup-ledger-v1.json"] error:nil];
  require([profileLedger observeBeforeStartup:YES credentialExists:NO gameDataExists:NO formationExists:NO error:nil]);
  NSDictionary *receipt=@{@"protocol":@1,@"client_build":@555,@"created":@YES,@"player_id":@"11111111-1111-4111-8111-111111111111",@"player_code":@"SAO-0123456789ABCDEF0123"};
  __block unsigned registrations=0;SAOBackendClient *client=[[SAOBackendClient alloc]initWithVault:fresh sender:^(NSURLRequest *request,void(^complete)(NSInteger,NSData *,NSError *)){
@@ -75,6 +81,16 @@ int main(){@autoreleasepool{
  done=NO;SAOEnsureFreshProfileOwner(client,profileLedger,^BOOL{return YES;},^(NSDictionary *reply,NSError *error){require(!error&&[reply isEqual:owner]);done=YES;});pump(^BOOL{return done;});
  require(registrations==1);done=NO;
  SAOEnsureFreshProfileOwner(client,profileLedger,^BOOL{return NO;},^(NSDictionary *reply,NSError *error){require(!reply&&error);done=YES;});pump(^BOOL{return done;});
- require(registrations==1);[client close];
+ require(registrations==1);
+ NSURL *partyFile=[profileDir URLByAppendingPathComponent:@"party.json"];
+ NSData *party=[NSJSONSerialization dataWithJSONObject:@{@"selected":@2,@"members":@[@8,@9,@0]} options:NSJSONWritingSortedKeys error:nil];
+ require([party writeToURL:partyFile atomically:YES]);
+ installed=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,fresh,profileDir,existing,never,install);
+ require([installed[@"startup_hooks_active"]boolValue]&&installs==3&&http==0);
+ require([party isEqual:[NSData dataWithContentsOfURL:partyFile]]);[active close];
+ NSDictionary *correctCredential=[fresh.record copy];NSMutableDictionary *wrongOwner=[fresh.record mutableCopy];wrongOwner[@"player_id"]=@"33333333-3333-4333-8333-333333333333";fresh.record=wrongOwner;
+ refused=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,fresh,profileDir,existing,never,install);
+ require([refused[@"reason"]isEqual:@"owner-enrollment-mismatch"]&&installs==3);
+ fresh.record=correctCredential;[client close];
  printf("PASS: %u private auto-start opt-in, complete graft set, empty/same-enrollment admission, zero constructor HTTP and profile-driven registration assertions.\n",checks);
 }return 0;}

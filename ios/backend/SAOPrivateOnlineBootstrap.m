@@ -48,6 +48,7 @@ NSDictionary *SAOBootstrapPrivateOnline(NSDictionary *config,NSString *bundle,NS
   observed=YES;state=[ledger freshRegistrationState];
  }
  NSString *phase=state[@"phase"],*enrollment=state[@"enrollment"];
+ if([phase isEqual:@"OBSERVED"]&&([facts[@"game_data_exists"]boolValue]||[facts[@"formation_exists"]boolValue]))return status(@"unbound-startup-save-changed",NO,observed);
  if([phase isEqual:@"OBSERVED"]&&credential)return status(@"credential-enrollment-mismatch",NO,observed);
  if(![phase isEqual:@"OBSERVED"]&&(!credential||![credential[@"ios_enrollment"]isEqual:enrollment]))return status(@"credential-enrollment-mismatch",NO,observed);
  if(![phase isEqual:@"OBSERVED"]&&![fingerprint(credential[@"credential"])isEqual:state[@"fingerprint"]])return status(@"credential-fingerprint-mismatch",NO,observed);
