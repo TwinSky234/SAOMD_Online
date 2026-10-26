@@ -19,7 +19,7 @@ def check(binary,snapshot,ipa):
     m.put(closure+0x28,'<Q',functor);m.put(closure+0x30,'<Q',123456789);m.put(functor,'<Q',vtable)
     trap=m.stack+0x300;m.put(vtable+48,'<Q',trap);m.put(response,'<i',0)
     writes=[];callbacks=[];keys=[];events=[]
-    m.put(m.api+0x80,'<Q',123456789)
+    m.put(m.api+0x80,'<Q',1)
     m.put(functor+8,'<Q',m.api)
     def hook(u,address,size,_):
         if address in (m.stack+0x400,m.stack+0x500):m.modeled.add('function_lock_preference_boundary')
@@ -37,6 +37,12 @@ def check(binary,snapshot,ipa):
                 first,last,cap=m.read(data+offset,'<QQQ');row['vectors'].append(dict(offset=hex(offset),bytes=last-first,capacity=cap-first,objects=[m.read(p,'<Q')[0]for p in range(first,last,8)]))
             row['parties']=[dict(id=m.read(p,'<I')[0],owner=m.read(p+8,'<Q')[0],members=m.read(p+0x10,'<III'),assists=m.read(p+0x1c,'<III'))for p in row['vectors'][1]['objects']]
             callbacks.append(row)
+            if len(callbacks)==1:
+                assert m.read(m.api+0x80,'<Q')[0]==1 and m.read(m.api+0x60,'<Q')[0]==0
+                for offset in (0xc8,0xe0,0xf8,0x110,0x188,0x1a8):assert m.read(m.api+offset,'<QQQ')==(0,0,0)
+                assert row['owner']==123456789 and row['selected']==2
+                m.put(m.api+0x80,'<Q',123456789)
+            else:assert m.read(m.api+0x80,'<Q')[0]==123456789
             u.reg_write(UC_ARM64_REG_PC,m.base+0x426350);return
         elif address==m.base+0x3fe04c:
             events.append('original_full_profile_consumer_success')
@@ -71,7 +77,7 @@ def check(binary,snapshot,ipa):
     assert m.read(character+0x10,'<I')[0]==1 and m.read(character+0x68,'<Q')[0]==123456789
     assert m.call(0x900c,character+0x18)==35001 and m.call(0xcc74,character+0x70)==1
     assert len(writes)>=6 and all(value==2 for value in writes)
-    return dict(native_sha256=NATIVE_SHA,original_parser='0x5a5d14',original_consumer='0x426350',
+    return dict(native_sha256=NATIVE_SHA,original_parser='0x5a5d14',original_consumer='0x426350',first_empty_API_uid_bound_from=1,first_empty_API_uid_bound_to=123456789,existing_profile_uid_rewritten=False,
         full_payload_bytes=176,character_vector_offset='0x50',equipment_vector_offset='0x68',
         original_profile_refreshes=2,original_success_events=len(events),native_uid=123456789,
         selected_formation=2,party_owner_field_zero=True,members=[1,0,0],assists=[0,0,0],
