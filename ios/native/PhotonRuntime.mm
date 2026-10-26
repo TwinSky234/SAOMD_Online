@@ -208,6 +208,12 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
   saomd::PhotonRoute::ConnectArguments args{};
   int decision=sao_route_photon_connect(r->routes,self,caller(),&args);
   if(decision!=1){++r->rejected;return false;}
+  auto network=static_cast<unsigned char *>(self)-8;
+  if(saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8&&
+     (!r->controller.active()||*reinterpret_cast<const std::string *>(network+0x2a0)!=r->controller.room().room||
+      !r->controller.observeNativeAttempt(r->controller.generation(),reinterpret_cast<std::uintptr_t>(self),generation))){
+    ++r->rejected;sao_observe_photon_client_return(r->routes,self,generation,0,false);return false;
+  }
   if(!r->publishSelectedTeam(self)){
     ++r->rejected;
     // The route is already Connecting. Retire that attempted transition just
@@ -363,7 +369,9 @@ void createParty(void *driver,const std::string &uri,const std::string &key,std:
     generation=r->controller.begin(room.UTF8String,session.UTF8String,true);++r->pendingHTTP;counted=true;
     bool started=sao_request_original_host_party(r->client,&callback,r->image,session,room,selection.quest,selection.difficulty,selection.level,&selection,
       ^BOOL{return r->ready()&&r->controller.matches(generation)&&saomd::scoutRead<void *>(r->api,0x10)==driver;},
-      ^(NSDictionary *,NSError *error){if(r->controller.finish(generation,!error)&&!error)++r->createdRooms;--r->pendingHTTP;});
+      ^(NSDictionary *,NSError *error){
+        if(r->controller.finish(generation,!error)&&!error){++r->createdRooms;r->closeDirectorySession(r->controller.takeDestroyedClient());}
+        --r->pendingHTTP;});
     if(started)return;
   }catch(...){++r->rejected;}
   if(counted){r->controller.finish(generation,false);--r->pendingHTTP;}
@@ -383,7 +391,9 @@ void joinParty(void *driver,const std::string &uri,const std::string &key,std::u
     // metadata from the validated room reply, never from the currently shown event.
     bool started=sao_request_original_coop_join(r->client,&callback,r->image,byKey,session,room,0,0,
       ^BOOL{return r->ready()&&r->controller.matches(generation)&&saomd::scoutRead<void *>(r->api,0x10)==driver;},
-      ^(NSDictionary *,NSError *error){if(r->controller.finish(generation,!error)&&!error)++r->joinedRooms;--r->pendingHTTP;});
+      ^(NSDictionary *,NSError *error){
+        if(r->controller.finish(generation,!error)&&!error){++r->joinedRooms;r->closeDirectorySession(r->controller.takeDestroyedClient());}
+        --r->pendingHTTP;});
     if(started)return;
   }catch(...){++r->rejected;}
   if(counted){r->controller.finish(generation,false);--r->pendingHTTP;}
