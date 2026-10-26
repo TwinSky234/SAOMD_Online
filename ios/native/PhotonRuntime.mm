@@ -1,6 +1,8 @@
 #include "PhotonRuntime.h"
 #include "PhotonClientRouteService.hpp"
 #include "ScoutRoster.hpp"
+#include "PhotonOwnership.hpp"
+#include "NativeFormationData.hpp"
 #import "../backend/SAOCoopContract.h"
 #include "frida-gum.h"
 #include <array>
@@ -29,13 +31,15 @@ struct Runtime {
   NSDictionary *__strong owner;NSDictionary *__strong identity;NSString *__strong enrollment;
   BOOL(^__strong proof)(void);const void *api;std::uint64_t local;
   std::vector<Parent> parents;std::unordered_map<void *,std::uint64_t> clients;
+  std::unordered_map<std::uint32_t,std::uint32_t> ownedIDs;
   std::unordered_set<void *> denied;
   std::array<GumInvocationListener *,4> listeners{};std::array<Tag,4> tags{};
   std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0;
   bool active=false;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
-  Runtime(GumInterceptor *g,std::uintptr_t b,SAOBackendClient *c,SAOStartupLedger *l,NSDictionary *id,BOOL(^p)(void)):
+  Runtime(GumInterceptor *g,std::uintptr_t b,SAOBackendClient *c,SAOStartupLedger *l,NSDictionary *id,
+      NSDictionary *profile,NSArray *mapping,BOOL(^p)(void)):
     gum(g),image(b),client(c),ledger(l),identity([id copy]),proof([p copy]){
     owner=[[client existingPublicOwner:nil]copy];
     if(!SAOValidMultiplayerIdentity(identity,owner)||!proof())throw std::invalid_argument("Photon owner not ready");
@@ -46,15 +50,30 @@ struct Runtime {
     local=saomd::scoutRead<std::uint64_t>(api,0x80);
     if(local!=[identity[@"native_user_id"]unsignedLongLongValue])
       throw std::invalid_argument("Fresh native profile/wire identity not hydrated");
+    // A matching numeric UID alone cannot turn the offline unlocked roster into
+    // backend ownership. Require the authenticated full roster and durable ID
+    // mapping to match every actual native character before installing hooks.
+    auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+    if(!SAOPhotonOwnedRoster(profile,mapping,owner,local,[identity[@"native_user_id"]unsignedIntValue],roster)||!sao_read_original_formation_witness(image))
+      throw std::invalid_argument("Native owned roster/formation incomplete");
+    for(const auto &character:roster){
+      ownedIDs.emplace(character.master,character.id);
+    }
     routes=sao_create_private_photon_clients(image);if(!routes)throw std::invalid_argument("SDK functions unavailable");
     g_object_ref(gum);
   }
   ~Runtime(){if(routes)sao_release_private_photon_clients(routes);g_object_unref(gum);}
   bool ready(){
+    try{
     if(!NSThread.isMainThread||!active||!proof()||![[client existingPublicOwner:nil]isEqual:owner])return false;
     NSDictionary *s=[ledger snapshotForOwner:owner[@"player_id"]];
-    return [s[@"enrollment"]isEqual:enrollment]&&[@[@"ACCOUNT_BOUND",@"COMPLETE"]containsObject:s[@"phase"]]&&
-      reinterpret_cast<void *(*)()>(image+0x3fbe0c)()==api&&saomd::scoutRead<std::uint64_t>(api,0x80)==local;
+    if(![s[@"enrollment"]isEqual:enrollment]||![@[@"ACCOUNT_BOUND",@"COMPLETE"]containsObject:s[@"phase"]]||
+      reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api||saomd::scoutRead<std::uint64_t>(api,0x80)!=local)return false;
+    auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+    if(roster.size()!=ownedIDs.size())return false;
+    for(const auto &row:roster){auto at=ownedIDs.find(row.master);if(row.owner!=local||at==ownedIDs.end()||at->second!=row.id)return false;}
+    return sao_read_original_formation_witness(image)!=nil;
+    }catch(...){return false;}
   }
   std::uint64_t token(void *c){auto at=clients.find(c);return at==clients.end()?0:at->second;}
   void retire(void *c,std::uint64_t n){if(token(c)==n)clients.erase(c);denied.erase(c);}
@@ -196,11 +215,12 @@ template<class F>void replace(Runtime *r,std::uintptr_t offset,F callback,F &ori
 }
 }
 extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SAOBackendClient *client,
-    SAOStartupLedger *ledger,NSDictionary *identity,BOOL(^ready)(void)){
-  if(!interceptor||!image||!client||!ledger||!identity||!ready||!NSThread.isMainThread||installed)return nullptr;
+    SAOStartupLedger *ledger,NSDictionary *identity,NSDictionary *profile,NSArray *mapping,BOOL(^ready)(void)){
+  if(!interceptor||!image||!client||!ledger||!identity||![profile isKindOfClass:NSDictionary.class]||
+    ![profile[@"player"]isKindOfClass:NSDictionary.class]||![mapping isKindOfClass:NSArray.class]||!ready||!NSThread.isMainThread||installed)return nullptr;
   Runtime *r=nullptr;
   try{
-    r=new Runtime(static_cast<GumInterceptor *>(interceptor),image,client,ledger,identity,ready);
+    r=new Runtime(static_cast<GumInterceptor *>(interceptor),image,client,ledger,identity,profile,mapping,ready);
     r->replacements.reserve(6);
     gum_interceptor_begin_transaction(r->gum);
     try{

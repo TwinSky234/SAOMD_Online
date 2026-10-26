@@ -13,7 +13,7 @@ extern "C" {
 // All required offsets must already be grafted; failed installation rolls back.
 // Constructors/scene observers never invoke this function on their own.
 void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SAOBackendClient *client,
-    SAOStartupLedger *ledger,NSDictionary *identity,BOOL(^ready)(void));
+    SAOStartupLedger *ledger,NSDictionary *identity,NSDictionary *ownedProfile,NSArray *characterMapping,BOOL(^ready)(void));
 BOOL sao_uninstall_photon_runtime(void *runtime);
 NSDictionary *sao_photon_runtime_status(void *runtime);
 #ifdef __cplusplus
