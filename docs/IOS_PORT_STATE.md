@@ -2,6 +2,58 @@
 
 ## Current batch-port status
 
+### Peer, Ready/Depart and original packet/return dispatch (26 October)
+
+The explicit Photon runtime factory now installs18 signed sites. New live
+dispatchers replace DummyDriver fetchUserProfiles1d92cc, original Ready38b17c
+and the status3 update-Party request1dcb5c. Peer requests are parsed from the
+original URI, checked against host-assigned slots and the actual actor vector,
+then resolved through original UID/actor10e560, SDK room/player79b328 and
+player-property79fa38 getters. The table UID, protocol and all master IDs must
+match. The original profile parser receives the actual progress/backup flags
+and the preserved local selected-party value; original GameApi owns the parsed
+peer objects. Unrelated Town requests keep their original dispatcher.
+
+Ready refreshes the selected team before the original boolean rd property is
+sent. Original ARM64 execution verifies Ready and Cancel Ready retain the UID
+and team fields. Depart requires an already-requested native status3, the
+original host role, exact room/model/quest/level, distinct admitted actors and
+their received ready flags. It forwards the original update parser's response
+once per connection. A new actual connect callback clears the latch. The
+generated catalog includes4935 event quests with no original entry conditions,
+read from four SHA-pinned IPA masters; it does not enable key/condition quests,
+change admission rules or grant rewards. Native difficulty is a one-based level
+index; it is not interchangeable with the master difficulty byte.
+
+The native outgoing72-byte-table array wrapper and incoming MessageView
+constructor/destructor are now dispatched. Native UID must still equal wire UID;
+no alias1 account is activated. Private translated buffers, if ever needed,
+survive until the original message destructor returns. Uninstall refuses live
+borrowed buffers. The original frame is observed rather than ticked twice.
+Only a previously connected client observed in SDK-disconnected/native-ended
+state with empty native actor list and removed Party may rearm bridge connection
+bookkeeping. It never fabricates SDK joins, forces native phases, removes
+actors/Party, edits an account/formation or claims a quest completed.
+
+A narrowly scoped offline read at original NetworkLogic call10c908 allows an
+already registered/proven private client to reach the original SDK connect body;
+all other offline reads retain their original behavior. CPU execution verifies
+the branch and original peer lookups. Local portable tests pass24 peer request,
+22 Depart-admission and14 return-preservation assertions. Signed preparation now
+covers23 sites (18 Photon runtime,3 startup runtime,2 diagnostic observers), with
+46 enter/leave paths checked by the previously compiled pinned Gum reader.
+Evidence: `ios-photon-peer-lookup-validation.json`,
+`ios-peer-ready-native-validation.json`, `ios-coop-free-catalog-validation.json`,
+`ios-coop-runtime-hook-preparation.json` and
+`ios-coop-runtime-graft-reader-validation.json`.
+
+This source batch requires its macOS host tests/ARM64 link. It is not physical
+co-op verification. The diagnostic constructor still does not activate these
+factories. Fresh owned-profile/numeric-ID bootstrap and create/search/join
+controller activation, backend directory lifecycle, result/reward delivery and
+end-to-end repeat-quest gameplay remain required before a feature IPA. No new
+IPA, account, deployment or formation edit was performed.
+
 ### Cross-platform co-op team publication (26 October)
 
 `PhotonRuntime` now publishes the currently selected leader and two backups

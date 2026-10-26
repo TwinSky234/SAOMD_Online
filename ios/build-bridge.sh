@@ -90,6 +90,16 @@ xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonPeerTe
 artifacts/ios-bridge/photon-peer-team-tests | tee artifacts/ios-bridge/photon-peer-team-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CoopPeerProfilePayloadTests.cpp -o artifacts/ios-bridge/coop-peer-profile-payload-tests
 artifacts/ios-bridge/coop-peer-profile-payload-tests | tee artifacts/ios-bridge/coop-peer-profile-payload-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PhotonPeerRequestTests.cpp -o artifacts/ios-bridge/photon-peer-request-tests
+artifacts/ios-bridge/photon-peer-request-tests | tee artifacts/ios-bridge/photon-peer-request-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CoopPeerProfileDeliveryTests.cpp -o artifacts/ios-bridge/coop-peer-profile-delivery-tests
+artifacts/ios-bridge/coop-peer-profile-delivery-tests | tee artifacts/ios-bridge/coop-peer-profile-delivery-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CoopDepartureTests.cpp -o artifacts/ios-bridge/coop-departure-tests
+artifacts/ios-bridge/coop-departure-tests | tee artifacts/ios-bridge/coop-departure-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CoopUpdateDeliveryTests.cpp -o artifacts/ios-bridge/coop-update-delivery-tests
+artifacts/ios-bridge/coop-update-delivery-tests | tee artifacts/ios-bridge/coop-update-delivery-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/CoopReturnTests.cpp -o artifacts/ios-bridge/coop-return-tests
+artifacts/ios-bridge/coop-return-tests | tee artifacts/ios-bridge/coop-return-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeQuestProgressTests.cpp -o artifacts/ios-bridge/native-quest-progress-tests
 artifacts/ios-bridge/native-quest-progress-tests | tee artifacts/ios-bridge/native-quest-progress-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/NativeTutorialProgressTests.cpp -o artifacts/ios-bridge/native-tutorial-progress-tests

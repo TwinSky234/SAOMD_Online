@@ -8,7 +8,8 @@ extern "C" {
 // Explicit activation by the fresh startup coordinator, after profile hydration
 // and DRIVER binding. This first runtime requires native GameApi UID == owned
 // wire UID, so original packets already carry that same identity. An offline
-// alias1 may NOT enable it while packet-rewrite hooks remain disconnected.
+// alias1 may NOT enable it: the broader native battle/actor identity bootstrap
+// is not established merely by installing scoped packet lifetime hooks.
 // ready must recheck that same native owner/profile/driver binding.
 // All required offsets must already be grafted; failed installation rolls back.
 // Constructors/scene observers never invoke this function on their own.

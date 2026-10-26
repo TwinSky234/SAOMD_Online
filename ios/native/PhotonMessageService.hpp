@@ -1,6 +1,7 @@
 #pragma once
 #include "PhotonClientRouteService.hpp"
 extern "C" void *sao_create_photon_message_scopes() noexcept;
+extern "C" bool sao_photon_message_scopes_empty(void *scopes) noexcept;
 // Refuses to release while any original MessageView still borrows a buffer.
 extern "C" bool sao_release_photon_message_scopes(void *scopes) noexcept;
 extern "C" int sao_begin_photon_incoming_message(void *scopes,void *registry,void *client,std::uint64_t generation,

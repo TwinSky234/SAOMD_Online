@@ -142,6 +142,16 @@ def check(binary,snapshot):
  assert all(get(player+0x28,key)==n for key,n in fields.items())
  m.call(0x772e7c,source)
  assert all(get(player+0x28,key)==n for key,n in fields.items())
+ # The original Ready setter publishes boolean rd through that same player.
+ # Its original receiver reads it as boolean, not a scalar-long team field.
+ assert bytes(m.u.mem_read(m.base+0xfa4475,3))==b'rd\0'
+ ready=[]
+ for value in (1,0):
+  m.call(0x38b17c,sdkClient-8,value)
+  observed=m.call(0x38598c,sdkClient-8,player+0x28,2,0)
+  assert observed==value
+  assert all(get(player+0x28,key)==n for key,n in fields.items()) and get(player+0x28,'uid')==123456789
+  ready.append(dict(requested=bool(value),original_receiver=bool(observed)))
  m.call(0x772e7c,player+0x28)
  assert not cf
  assert set(m.allocations)==m.frees,dict(allocated=len(m.allocations),freed=len(m.frees))
@@ -149,6 +159,7 @@ def check(binary,snapshot):
   original_room_properties_callback='0x38545c',wire=123456789,local=1,untranslated_native_slot=0,actual_native_slot=2,peer_preserved=987654321,
   host_publications=hostPublications,SDK_source_unchanged=True,native_account_ID_unchanged=True,all_buffers_freed=True,
   peer_team_properties=fields,original_player_setter='0x79a8e0',player_getters_verified=True,player_uid_preserved=True,player_properties_outlived_source=True,
+  original_ready_setter='0x38b17c',original_ready_reader='0x38598c',ready_property='rd',ready_cases=ready,
   modeled=sorted(m.modeled),network_attempted=False,physical_device_test=False,account_or_formation_accessed=False)
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()

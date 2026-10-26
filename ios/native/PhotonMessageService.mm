@@ -6,6 +6,9 @@ extern "C" void *sao_create_photon_message_scopes() noexcept {
   if(!NSThread.isMainThread)return nullptr;
   try{return new saomd::PhotonMessageScopes([](void *p){sao_release_photon_incoming_packet(p);});}catch(...){return nullptr;}
 }
+extern "C" bool sao_photon_message_scopes_empty(void *scopes) noexcept {
+  return scopes&&NSThread.isMainThread&&static_cast<saomd::PhotonMessageScopes *>(scopes)->empty();
+}
 extern "C" bool sao_release_photon_message_scopes(void *scopes) noexcept {
   if(!scopes||!NSThread.isMainThread)return false;auto state=static_cast<saomd::PhotonMessageScopes *>(scopes);
   if(!state->empty())return false;delete state;return true;

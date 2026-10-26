@@ -1,8 +1,8 @@
-"""Prepare the fifteen signed iOS startup/observation/Photon sites locally.
+"""Prepare the signed iOS startup/observation/Photon sites locally.
 
 Creates new working files only. No IPA is generated and no account, save,
 emulator or phone is accessed. Original section addresses/data are preserved
-except for the fifteen intentional ARM64 branch instructions.
+except for the explicitly selected ARM64 branch instructions.
 """
 import argparse
 import hashlib
@@ -18,6 +18,13 @@ HOOKS={
     'startup_observer':0x32a320,'town_observer':0x140858,
     'startup_registration_driver':0x1d6490,'startup_profile_driver':0x1d6780,
     'startup_name_driver':0x1d7274,
+    'coop_peer_profile_driver':0x1d92cc,
+    'scoped_network_connect_offline_read':0x665198,
+    'party_ready_player_property':0x38b17c,
+    'coop_departure_update_driver':0x1dcb5c,
+    'native_outgoing_packet_array':0x10d538,
+    'native_incoming_message_constructor':0x1b177c,'native_incoming_message_destructor':0x1b178c,
+    'original_network_frame_observer':0x10d0f0,
     'network_constructor_scope':0x10c6e8,'sdk_client_constructor':0x790650,
     'sdk_connect':0x790dac,'sdk_select_region':0x7925d8,
     'native_connect_callback':0x10dab0,'native_disconnect_callback':0x10db98,
