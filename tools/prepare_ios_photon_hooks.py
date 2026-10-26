@@ -1,8 +1,8 @@
-"""Prepare the twelve signed iOS observation/Photon hook sites locally.
+"""Prepare the fifteen signed iOS startup/observation/Photon sites locally.
 
 Creates new working files only. No IPA is generated and no account, save,
 emulator or phone is accessed. Original section addresses/data are preserved
-except for the twelve intentional ARM64 branch instructions.
+except for the fifteen intentional ARM64 branch instructions.
 """
 import argparse
 import hashlib
@@ -16,6 +16,8 @@ from normalize_ios_graft import normalize
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 HOOKS={
     'startup_observer':0x32a320,'town_observer':0x140858,
+    'startup_registration_driver':0x1d6490,'startup_profile_driver':0x1d6780,
+    'startup_name_driver':0x1d7274,
     'network_constructor_scope':0x10c6e8,'sdk_client_constructor':0x790650,
     'sdk_connect':0x790dac,'sdk_select_region':0x7925d8,
     'native_connect_callback':0x10dab0,'native_disconnect_callback':0x10db98,
@@ -60,7 +62,7 @@ def prepare(binary,grafter,output):
         destination=address+delta*4
         assert any(s.virtual_address<=destination<s.virtual_address+s.virtual_size for s in text_segments)
         branches.append(dict(offset=hex(offset),target=hex(destination)))
-    # Full original section comparison, masking ONLY the twelve selected words.
+    # Full original section comparison, masking ONLY the selected hook words.
     for key,(address,expected) in sections.items():
         actual=bytearray(content(address,len(expected)))
         for offset in offsets:

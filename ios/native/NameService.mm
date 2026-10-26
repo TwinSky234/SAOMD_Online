@@ -1,6 +1,7 @@
 #import "../backend/SAOStartupCallbacks.h"
 #import "../backend/SAOBackendClient.h"
 #include "NameDelivery.hpp"
+#include "NameService.hpp"
 #include "ScoutRoster.hpp"
 #include <string>
 #include <memory>
@@ -67,9 +68,9 @@ public:
 }
 // Capture at the actual name DRIVER entry, before the original stack container
 // expires. No native failure callback: the original also writes on false.
-extern "C" bool sao_save_original_startup_name(SAOBackendClient *client,SAOStartupLedger *ledger,NSString *owner,
-    const void *container,std::uintptr_t image,void (^completion)(BOOL,NSError *)) noexcept {
-  if(!client||!ledger||!owner||!container||!image||!completion||!NSThread.isMainThread)return false;
+extern "C" bool sao_save_original_startup_name_guarded(SAOBackendClient *client,SAOStartupLedger *ledger,NSString *owner,
+    const void *container,std::uintptr_t image,BOOL(^current)(void),void (^completion)(BOOL,NSError *)) noexcept {
+  if(!client||!ledger||!owner||!container||!image||!current||!completion||!NSThread.isMainThread||!current())return false;
   NSDictionary *fresh=[ledger snapshotForOwner:owner];
   if(![fresh[@"phase"] isEqual:@"ACCOUNT_BOUND"]||![fresh[@"original_registration"][@"player_id"] isEqual:owner])return false;
   try{
@@ -79,11 +80,15 @@ extern "C" bool sao_save_original_startup_name(SAOBackendClient *client,SAOStart
     NSString *name=pending->requested();if(!name)return false;
     [client saveFreshStartupName:name owner:owner ledger:ledger completion:^(NSDictionary *profile,NSError *error){
       BOOL applied=NO;
-      if(!error&&[[client existingPublicOwner:nil][@"player_id"] isEqual:owner]&&
+      if(!error&&current()&&[[client existingPublicOwner:nil][@"player_id"] isEqual:owner]&&
         [[ledger snapshotForOwner:owner][@"phase"] isEqual:@"ACCOUNT_BOUND"]){
         try{applied=pending->apply(profile,owner);}catch(...){applied=NO;}
       }
       completion(applied,error?:(!applied?[NSError errorWithDomain:@"org.saomd.startup.name" code:1 userInfo:nil]:nil));
     }];return true;
   }catch(...){return false;}
+}
+extern "C" bool sao_save_original_startup_name(SAOBackendClient *client,SAOStartupLedger *ledger,NSString *owner,
+    const void *container,std::uintptr_t image,void (^completion)(BOOL,NSError *)) noexcept {
+  return sao_save_original_startup_name_guarded(client,ledger,owner,container,image,^BOOL{return YES;},completion);
 }

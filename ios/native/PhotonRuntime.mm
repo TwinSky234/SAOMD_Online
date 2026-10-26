@@ -47,8 +47,9 @@ struct Runtime {
     if(local!=[identity[@"native_user_id"]unsignedLongLongValue])
       throw std::invalid_argument("Fresh native profile/wire identity not hydrated");
     routes=sao_create_private_photon_clients(image);if(!routes)throw std::invalid_argument("SDK functions unavailable");
+    g_object_ref(gum);
   }
-  ~Runtime(){if(routes)sao_release_private_photon_clients(routes);}
+  ~Runtime(){if(routes)sao_release_private_photon_clients(routes);g_object_unref(gum);}
   bool ready(){
     if(!NSThread.isMainThread||!active||!proof()||![[client existingPublicOwner:nil]isEqual:owner])return false;
     NSDictionary *s=[ledger snapshotForOwner:owner[@"player_id"]];

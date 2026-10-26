@@ -13,11 +13,12 @@ class ProfileAction final:public std::enable_shared_from_this<ProfileAction> {
   NSDictionary *__strong owner_;NSDictionary *__strong formation_;NSDictionary *__strong info_;NSString *__strong enrollment_;
   BOOL(^__strong current_)(void);std::uintptr_t image_;void *driver_;const void *api_,*user_;
   std::uint64_t uid_;std::uint32_t selected_;std::string prefix_,key_;
+  saomd::StartupProfileDelegate delegate_;
 public:
   ProfileAction(SAOBackendClient *client,SAOStartupLedger *ledger,const void *container,std::uintptr_t image,void *driver,
-      const std::string &prefix,const std::string &key,std::uint64_t uid,BOOL(^current)(void)):
+      const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::StartupProfileDelegate delegate,BOOL(^current)(void)):
     callback_(container,reinterpret_cast<void *>(image+0x11b8668)),client_(client),ledger_(ledger),current_([current copy]),
-    image_(image),driver_(driver),uid_(uid),prefix_(prefix),key_(key){
+    image_(image),driver_(driver),uid_(uid),prefix_(prefix),key_(key),delegate_(delegate){
     owner_=[[client existingPublicOwner:nil]copy];
     if(!owner_||!current_()||!uid||prefix.size()>4096||key.size()>1024||prefix.find('\0')!=std::string::npos||key.find('\0')!=std::string::npos)
       throw std::invalid_argument("Startup profile context unavailable");
@@ -94,7 +95,7 @@ public:
     // Only the original delegate creates the complete payload. The wrapper
     // owns its inputs even if invocation is delayed; borrowed payload pointers
     // remain confined to the synchronous continuation itself.
-    try{reinterpret_cast<saomd::StartupProfileDelegate>(image_+0x1d6780)(driver_,prefix_,key_,uid_,std::move(reply));}
+    try{delegate_(driver_,prefix_,key_,uid_,std::move(reply));}
     catch(...){if(!completed->exchange(true)){fail();completion(nil,[NSError errorWithDomain:@"org.saomd.startup.profile" code:3 userInfo:nil]);}}
     return true;
   }
@@ -102,10 +103,10 @@ public:
 }
 extern "C" bool sao_request_original_startup_profile(SAOBackendClient *client,SAOStartupLedger *ledger,
     const void *container,std::uintptr_t image,void *driver,const std::string *prefix,
-    const std::string *userKey,std::uint64_t uid,BOOL(^current)(void),SAOReply completion) noexcept {
-  if(!client||!ledger||!container||!image||!driver||!prefix||!userKey||!current||!completion||!NSThread.isMainThread)return false;
+    const std::string *userKey,std::uint64_t uid,saomd::StartupProfileDelegate delegate,BOOL(^current)(void),SAOReply completion) noexcept {
+  if(!client||!ledger||!container||!image||!driver||!prefix||!userKey||!delegate||!current||!completion||!NSThread.isMainThread)return false;
   try{
-    auto action=std::shared_ptr<ProfileAction>(new ProfileAction(client,ledger,container,image,driver,*prefix,*userKey,uid,current),[](ProfileAction *p){
+    auto action=std::shared_ptr<ProfileAction>(new ProfileAction(client,ledger,container,image,driver,*prefix,*userKey,uid,delegate,current),[](ProfileAction *p){
       if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
     });
     [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){
