@@ -58,6 +58,12 @@ int main() {
   m.emplace("tutorial_state",V::map(std::move(tutorial)));
   m.emplace("coop_join",V::map({{"data",V::map({{"room_name",V::string("43463")},
     {"slot_no",V::signedInteger(2)},{"quest_key",V::unsignedInteger(1002001)},{"quest_level",V::signedInteger(3)}})}}));
+  m.emplace("coop_party",V::map({{"data",V::map({{"id",V::signedInteger(43463)},
+    {"user_id",V::unsignedInteger(1)},{"room_name",V::string("")},{"room_key",V::string("43463")},
+    {"status",V::signedInteger(1)},{"quest_key",V::unsignedInteger(1002001)},{"quest_level",V::signedInteger(3)},
+    {"assets_version",V::string("")},{"user_slot1",V::unsignedInteger(1)},{"user_slot2",V::signedInteger(0)},
+    {"user_slot3",V::signedInteger(0)},{"user_slot1_lock",V::signedInteger(0)},{"user_slot2_lock",V::signedInteger(0)},
+    {"user_slot3_lock",V::signedInteger(0)},{"comment",V::string("")}})}}));
   saomd::NativeValueMap drawItem;
   for(const auto &p:std::vector<std::pair<std::string,int>>{{"master_data_id",35001},{"master_character_id",35001},{"user_data_id",96},{"id",96},
       {"character_replace_item_id",0},{"replace_item_amount",0},{"item_type",1},{"amount",1},{"total",1},{"animation_rarity",5},{"level",1}})
