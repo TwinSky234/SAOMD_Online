@@ -3,7 +3,7 @@
 ## Current batch-port status
 
 
-### Test4 physical rejection and ID-width repair / Test5 candidate (27 October)
+### Test4 physical rejection and ID-width repair / packaged Test5 (27 October)
 
 Export9846ADE1 confirms Test4 code loaded: all27 grafts/startup hooks installed,
 no new registration, but5 profile failures, last resume stage70, no handoff or
@@ -21,9 +21,22 @@ remaining checks without weakening them. No existing account/formation/grant is
 reset, and no consumed initial import is replayed.
 
 Original parser checks additionally exercise poisoned native allocations to avoid
-assuming fresh malloc memory is zero. Compilation/packaging and physical Test5
-verification are pending. The new helper validates the parser's private objects;
+assuming fresh malloc memory is zero. Source64134b4 compiled in macOS15
+run40386703277/job121796771831: all70 suites passed, including20 view-width
+assertions. The actual bridge passed27 normalized hooks and54 entry/return
+contexts. The Test5 ZIP is valid and all45,983 original resource CRCs/sizes are
+preserved. See ios-build-40386703277-validation.json and
+ios-private-test-5-packaging.json. Physical Test5 verification is pending.
+The new helper validates the parser's private objects;
 it never replaces or deletes currently loaded roster objects.
+
+Test5 uses version60907/display Test5 with the SAME startup3 identifier and
+iloader team suffix. Install as an update with the same Apple ID; do not delete
+Test4 or create another account. Unsigned IPA SHA256:
+`85cfa8753cfb4226d31432d69187918ffcea34838a1f8d1b3b71db6b2cd0395c`
+(2,788,147,324 bytes). No account, formation or database change was made in this
+repair. First verify Town, Quest navigation and cold restart; full gameplay and
+live co-op are still separate physical verification steps.
 
 ### Shared profile refresh and owned roster resume candidate / Private Test 4 (27 October)
 
