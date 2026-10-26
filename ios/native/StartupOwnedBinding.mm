@@ -6,6 +6,7 @@ namespace {
 bool integer(id n,long long low,long long high){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]>=(double)low&&[n doubleValue]<=(double)high&&[n doubleValue]==[n longLongValue];}
 bool pattern(id text,NSString *regex){return [text isKindOfClass:NSString.class]&&[text rangeOfString:regex options:NSRegularExpressionSearch].location!=NSNotFound;}
 NSError *invalid(){return [NSError errorWithDomain:@"org.saomd.startup.owned-binding" code:1 userInfo:nil];}
+bool canonical(NSURL *url){return [[url.URLByResolvingSymlinksInPath.path stringByStandardizingPath]isEqual:[url.URLByStandardizingPath.path stringByStandardizingPath]];}
 }
 @implementation SAOStartupOwnedBinding {NSURL *_file;}
 - (instancetype)initWithURL:(NSURL *)file {if((self=[super init])){if(!file.isFileURL)return nil;_file=[file copy];}return self;}
@@ -21,7 +22,7 @@ NSError *invalid(){return [NSError errorWithDomain:@"org.saomd.startup.owned-bin
   NSArray *previous=@[];NSFileManager *fm=NSFileManager.defaultManager;
   if([fm fileExistsAtPath:_file.path]){
    NSDictionary *attrs=[fm attributesOfItemAtPath:_file.path error:error];
-   if(![attrs[NSFileType]isEqual:NSFileTypeRegular]||[attrs fileSize]>2097152||![_file.URLByResolvingSymlinksInPath.path isEqual:_file.URLByStandardizingPath.path])return reject();
+   if(![attrs[NSFileType]isEqual:NSFileTypeRegular]||[attrs fileSize]>2097152||!canonical(_file))return reject();
    NSData *bytes=[NSData dataWithContentsOfURL:_file options:0 error:error];id saved=bytes?[NSJSONSerialization JSONObjectWithData:bytes options:0 error:error]:nil;
    if(![saved isKindOfClass:NSDictionary.class]||![saved[@"schema"]isEqual:@1]||![saved[@"owner"]isEqual:owner]||
       ![saved[@"enrollment"]isEqual:enrollment]||![saved[@"wire_uid"]isEqual:identity[@"native_user_id"]]||![saved[@"mapping"]isKindOfClass:NSArray.class])return reject();
@@ -38,7 +39,7 @@ NSError *invalid(){return [NSError errorWithDomain:@"org.saomd.startup.owned-bin
   NSData *bytes=[NSJSONSerialization dataWithJSONObject:record options:NSJSONWritingSortedKeys error:error];if(!bytes||bytes.length>2097152)return reject();
   NSURL *parent=_file.URLByDeletingLastPathComponent;
   if(![fm createDirectoryAtURL:parent withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:error]||
-     ![parent.URLByResolvingSymlinksInPath.path isEqual:parent.URLByStandardizingPath.path])return reject();
+     !canonical(parent))return reject();
   if(![bytes writeToURL:_file options:NSDataWritingAtomic error:error])return nil;
   [fm setAttributes:@{NSFilePosixPermissions:@0600} ofItemAtPath:_file.path error:nil];[_file setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];
   return @{@"scope":@"native-owned-startup-activation",@"identity":identity,@"owned_profile":profile,@"native_mapping":mapping,

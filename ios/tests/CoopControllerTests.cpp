@@ -22,12 +22,16 @@ int main(){
  join["room_key"]=NativeValue::string("1x345");reject([&]{originalCoopJoinRoom(join,true);});
  CoopControllerSession session;std::string first="11111111-1111-4111-8111-111111111111",second="22222222-2222-4222-8222-222222222222";
  auto one=session.begin("43463",first,true);require(session.matches(one)&&session.pending());
- reject([&]{session.begin("43464",second,false);});require(session.originalRoomEnded("43463").session.empty());
+ reject([&]{session.begin("43464",second,false);});require(session.originalRoomEnded("43463",77,1).session.empty());
  require(!session.finish(one+1,true)&&session.finish(one,true)&&!session.pending());require(!session.finish(one,true));
- require(session.originalRoomEnded("43464").session.empty());auto cleanup=session.originalRoomEnded("43463");
+ require(session.originalRoomEnded("43463",77,1).session.empty());
+ require(session.observeNativeLobby(one,77,1)&&!session.observeNativeLobby(one,88,2));
+ require(session.originalRoomEnded("43464",77,1).session.empty());auto cleanup=session.originalRoomEnded("43463",77,1);
  require(cleanup.room=="43463"&&cleanup.session==first&&cleanup.host&&!session.active());
  auto two=session.begin("43463",second,false);require(two!=one&&!session.matches(one)&&!session.finish(one,false));
- require(cleanup.session==first&&session.pending());require(session.finish(two,false)&&!session.active());
+ require(cleanup.session==first&&session.pending());require(session.finish(two,true));
+ require(session.observeNativeLobby(two,88,2));require(session.originalRoomEnded("43463",77,1).session.empty());
+ require(session.originalRoomEnded("43463",88,1).session.empty());require(session.originalRoomEnded("43463",88,2).session==second&&!session.active());
  reject([&]{session.begin("abcde",first,true);});reject([&]{session.begin("43463","bad",true);});
  printf("PASS: %u original create/join field, difficulty, generation and repeat-room cleanup assertions.\n",checks);
 }

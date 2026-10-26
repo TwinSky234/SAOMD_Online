@@ -1,7 +1,8 @@
 #import "../native/StartupOwnedBinding.h"
 #include <cstdio>
 #include <cstdlib>
-static unsigned checks;static void require(bool ok){if(!ok)std::abort();++checks;}
+static unsigned checks;static void checked(bool ok,int line){if(!ok){fprintf(stderr,"Startup binding assertion at line %d, check %u\n",line,checks+1);std::abort();}++checks;}
+#define require(condition) checked((condition),__LINE__)
 int main(){@autoreleasepool{
  NSString *id=@"11111111-1111-4111-8111-111111111111",*code=@"SAO-0123456789ABCDEF0123",*enrollment=@"22222222-2222-4222-8222-222222222222",*uid=@"123456789";
  NSDictionary *owner=@{@"player_id":id,@"player_code":code};
