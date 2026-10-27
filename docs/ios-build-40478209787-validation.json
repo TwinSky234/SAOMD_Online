@@ -1,0 +1,31 @@
+{
+  "source_commit": "ac53dd4b5814b5bfad07982d797e70efb524a9f8",
+  "source_archive_sha256": "737ee28c91b1a7a006c45e2ed882c5700ea639e203f3609b8f5dd629eadf46a5",
+  "mirror_commit": "b510a703cbb9c0b95389c39de5bc85efc06b98f5",
+  "run": 40478209787,
+  "job": 122101605553,
+  "runner": "macos-15",
+  "conclusion": "success",
+  "passing_suites": 75,
+  "delayed_context_proof_assertions": 113,
+  "use_after_return_detection": "ASAN always, detect_stack_use_after_return=1",
+  "hook_sites": 34,
+  "invocation_context_checks": 68,
+  "bridge_sha256": "a3f708fa32303fa19901cafd3e271999c68105d5edd98741507292f4939d2fe5",
+  "bridge_bytes": 11208272,
+  "ipa_bytes": 15547820,
+  "ipa_sha256": "2ff41308535d4c9d9f32972e82cfa80673876f9ea73809a6709717485b36b85e",
+  "app_build": "60913",
+  "diagnostic_candidate": "SAOMD-iOS-private-test-11-thin",
+  "trace_revision": "retained-owner-proof-v4",
+  "compiled_proof_instructions": [
+    "ldp x1, x0, [x0, #0x20]",
+    "br x1"
+  ],
+  "compiled_proof_scope": "Copies context and checker directly from retained block; no dereference of expired installer closure.",
+  "native_sections_preserved_except_hook_words": true,
+  "accounts_or_formations_changed": false,
+  "phone_updated": false,
+  "physical_crash_fix_verified": false,
+  "full_online_restoration_complete": false
+}

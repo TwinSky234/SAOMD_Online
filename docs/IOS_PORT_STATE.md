@@ -2,6 +2,40 @@
 
 ## Current batch-port status
 
+### Test11: delayed Photon proof reads temporary installer closure
+
+Physical Test10/build60912 crash at17:00:02 SGT is SIGSEGV/EXC_BAD_ACCESS0x98
+in ownedNetworkContext+36 (bridge0x18c7c4), called by Photon Runtime::ready and
+its native network constructor. The runtime argument is0x30. Original compiled
+escaping block0x18ce60 loads a captured reference, then dereferences it before
+calling ownedNetworkContext: a copied Objective-C block nested inside the
+reference-capturing temporary C++ installer retains its stack reference.
+This is a distinct callback-lifetime defect, not another missing-resource or
+missing-account diagnosis. The supplied export precedes profile loading, so
+its all-zero request counters do not describe the later crash.
+
+Read-only phone checkpoint inspection after this run confirms valid=true,
+one owned starter, unchanged selected formation/preference and wallet0. Thus
+Test10's quarantined checkpoint recovery progressed; do not reset it again.
+Private crash/account files remain local. See sanitized escaped-proof report.
+
+Source ac53dd4b5814b5bfad07982d797e70efb524a9f8 constructs an explicitly
+copied runtime-value proof before entering the C++ installer, and captures
+runtime/proof by value. Both menu and Photon installations receive that stable
+proof. New ASAN/use-after-return regression invokes the retained proof AFTER
+the creator/installer return, churns stack storage, copies it again and checks
+retirement. Diagnostic label now Test11/revisionretained-owner-proof-v4;
+IPA build60913, same startup3 namespace and persistent resource manifests.
+Mac run40478209787/job122101605553 succeeded:75 suites,113 delayed-proof
+assertions with ASAN use-after-return enabled. Actual compiled block loads both
+validator/context directly from its retained storage (ldp; br), with no expired
+installer-reference load. Compiled graft reader passes34 hooks/68 contexts.
+IPA15,547,820 bytes, SHA256
+2ff41308535d4c9d9f32972e82cfa80673876f9ea73809a6709717485b36b85e.
+Install overTest10 with same signing account; NEVER uninstall/reset.
+Physical fix unverified;
+all previously documented Scout draw/Shop/reward/co-op gaps remain.
+
 ### Test10 integration: actual quarantined checkpoint blocks all profile/menu activation
 
 Connected-phone Test9 diagnostics prove the thin cache works:41,905 files,
