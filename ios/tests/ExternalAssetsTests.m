@@ -18,6 +18,7 @@ int main(){@autoreleasepool{
  SAOExternalAssets *cache=[[SAOExternalAssets alloc]initWithManifest:data expectedSHA:pin bundleRoot:bundle supportRoot:support];require(cache!=nil);
  require([[cache pathForName:@"en/data/test.bin"]isEqual:file.path]);require([[cache pathForName:@"data/test.bin"]isEqual:file.path]);
  require([[cache pathForName:[bundle.path stringByAppendingPathComponent:@"en/data/test.bin"]]isEqual:file.path]);
+ require([[cache pathForName:file.path]isEqual:file.path]); // texture-atlas sibling absolute paths
  require([[cache pathForName:@"en/"]isEqual:[root URLByAppendingPathComponent:@"en"].path]);
  for(NSString *bad in @[@"../user_default",@"data/../test.bin",@"/private/elsewhere/test.bin",@"json/app_data/user_default",@"data/missing.bin",@"data\\test.bin"]){require([cache pathForName:bad]==nil);}
  require([cache status][@"verified_on_use"]&&[[cache status][@"verified_on_use"]isEqual:@1]);

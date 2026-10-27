@@ -31,6 +31,7 @@ static BOOL safe(NSString *p){return [p isKindOfClass:NSString.class]&&p.length&
  if(![name isKindOfClass:NSString.class])return nil;NSString *logical=name;
  NSString *prefix=[_bundle.path stringByAppendingString:@"/"];
  if([logical hasPrefix:prefix])logical=[logical substringFromIndex:prefix.length];
+ else if([logical hasPrefix:[_root.path stringByAppendingString:@"/"]])logical=[logical substringFromIndex:_root.path.length+1];
  else if([logical hasPrefix:@"/"])return nil;
  if([logical hasSuffix:@"/"])logical=[logical substringToIndex:logical.length-1];
  if(!safe(logical))return nil;
