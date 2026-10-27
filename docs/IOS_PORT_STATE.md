@@ -2,6 +2,49 @@
 
 ## Current batch-port status
 
+### Test9 Thin: actual small installer and Link Start crash repair
+
+Current user policy: **Keep original progression; restore every feature.**
+Do not globally unlock quests, reset an account or substitute party formations.
+
+Three local Test8 QAGL crash reports identify SIGABRT/doesNotRecognizeSelector
+in StartupRuntime checkpoint, bridge offset 0x186028. The identity field is an
+NSString, but the timer called unsignedLongLongValue (an NSNumber selector).
+This also explains the earlier stage96 caught checkpoint failure. Test9 uses
+the validated decimal-string identity decoder and contains both Objective-C and
+C++ checkpoint exceptions. The earlier wallet-notification explanation alone
+was not the established cause.
+
+The deliverable is a genuine 15,516,923-byte IPA, not a patch rebuilding a GB IPA:
+outputs/ios-private-test-9-thin/SAOMD-iOS-Test9-Thin-unsigned.ipa.
+SHA256 15d19143d989357c965fc84c3e2e90b527a9f49bccd5d68cb30017acdc368689.
+Version60911, unchanged startup3 bundle. A one-time read-only-source copy has
+completed into the existing phone's NEW Application Support/SAOMDResources
+folder:41,905 files/3,329,810,499 bytes,45 remote hash samples, all remote sizes
+checked. No native account/save/formation files were read or changed by copying.
+The signed native FileUtils listener resolves only pinned manifest resources,
+checks hashes on first use, rejects traversal/symlinks and retains empty en/
+bundle directory metadata. Manifest c901e381b815b93f37b60a19f26a8ef5798c23bcd5676a33b3679d8571b8b4ea.
+Install OVER Test8 using the same iloader signing account; NEVER uninstall or
+reset: the resource cache and existing save must remain in the app container.
+
+Compiled source7bba1a1c05bd4e2d83b481ac8ced7ff2c0d3e8db, packager a4f6d9d;
+macos-15 run40471726659/job122080176782 succeeded with74 suites, including19
+asset checks and32 owned-acceptance/string-ID checks. The actual compiled bridge
+and graft reader pass28 hooks/56 invocation contexts. Archive integrity passed;
+original native sections remain unchanged except28 hook words. See sanitized
+build and packaging JSON reports alongside this document.
+
+PHYSICAL BOOT IS STILL PENDING. No claim that all online features work:
+startup/profile and Photon runtime routes are installed, but Scout list/draw,
+Mission/Gift/claim adapters currently have no live menu caller; Shop is not yet
+hooked, and complete progression/reward receipts remain unfinished. Co-op needs
+a real two-device test. Preserve original progression while wiring these.
+Next: user installs the 15.5MB IPA over current, presses Link Start once and
+exports diagnostics. Inspect profile acceptance, external_resources ready/hits/
+bad_hash, Town and Quest/restart before calling startup fixed. Keep all accounts
+and selected formations unchanged; Android remains untouched.
+
 ### Test7 stage96 / Test8 checkpoint commit candidate and small update
 
 Physical export4B898919 proves Test7/build60909/revisionprofile-rejection-trace-v1
