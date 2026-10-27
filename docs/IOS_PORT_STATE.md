@@ -17,11 +17,32 @@ or a player-cap failure. Do not reset/register another account.
 The last-error-only export can obscure the first post-adoption failure behind
 later refresh failures. Source now retains eight profile error records, request
 UID/native-presence/empty-profile state, exact retained-refresh steps101..118,
-and native acceptance rejection groups1..4 (10 means native roster read).
+and exact native acceptance rejection codes (1 scope/flags,10 native roster read;
+21 enrollment,22 ledger phase,23 owner,24 registered owner,25 registered code,
+26 multiplayer identity,31 native user owner,32 name,33 rank,34 rank experience,
+35 complete formation witness,36 formation owner,4 mapped roster).
 These diagnostics preserve the existing guards and perform no account or
 formation changes. They do not constitute a verified loading/co-op fix.
 An outstanding file-path check distinguishes the earlier Test6 package from
 the final ios-private-test-6-r2 package; both used60908 and candidate Test6.
+
+Final Test7 source `3fff21bdb4f5ff340ed1d712ab08ba470c59f4a2` compiled on macos-15
+in run40456974761/job122032465270:72 passing suites,27 native acceptance checks.
+The compiled reader finds all27 normalized hooks and delivers54 contexts.
+Bridge SHA256 `0426f5c3406ad97992160a2cd7a3f2be2fcd8e5e4b1faade29576dea9b9af3f0`.
+Display Test7/version60909, same startup3 bundle, diagnostics revision
+profile-rejection-trace-v1. This batch diagnoses the rejection; it does not
+change acceptance rules or establish a loading/co-op fix. Do not represent the
+existing account as missing, recreate it or bypass ownership checks.
+
+Packaged local `outputs/ios-private-test-7/SAOMD-iOS-Private-Test-7-unsigned.ipa`:
+2,788,153,868 bytes, SHA256
+`b470167572649d4929ee405425c431c94c988d47cbd22f579ceb2eca18602a91`.
+ZIP integrity and45,983 original resource CRC/size checks passed. Only this
+Test7 package was prepared for delivery. Install over the current startup3 app
+with the same signing account, try Link Start once, then export diagnostics.
+Do not uninstall or clear native saves. The next trace must precede any claim
+that the profile rejection, Quest navigation or live co-op is fixed.
 
 
 ### Test5 final activation failure / Test6 profile-network separation candidate
