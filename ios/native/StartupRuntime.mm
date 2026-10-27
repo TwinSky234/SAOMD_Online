@@ -10,6 +10,9 @@
 #include "NativeProfileSnapshot.hpp"
 #include "NativeAppDefaults.hpp"
 #include "ProfileNetworkActivation.hpp"
+#include "OwnedProfileAcceptance.hpp"
+#include "NativeUserInfoData.hpp"
+#include "NativeFormationData.hpp"
 #import "../backend/SAOProfileResumeCheckpoint.h"
 #import <UIKit/UIKit.h>
 #import "../backend/SAOCoopContract.h"
@@ -145,14 +148,13 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
     ^BOOL{return r->context(driver,uid)&&r->generation==generation;},
     ^BOOL(std::uint64_t wire){return wire>=100000000&&wire<=INT32_MAX&&r->context(driver,wire)&&r->generation==generation;},^BOOL(NSDictionary *reply){
       NSDictionary *boundOwner=[r->client existingPublicOwner:nil];
-      auto wire=SAOMultiplayerWireUserID(reply[@"identity"],boundOwner);
-      if(r->generation!=generation||![reply[@"scope"]isEqual:@"native-owned-startup-activation"]||
-         ![reply[@"native_ownership_bound"]boolValue]||![reply[@"numeric_uid_bound"]boolValue]||
-         !wire||!r->context(driver,wire))return NO;
+      auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();if(!r->active||!api)return NO;
+      auto nativeRows=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(r->image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(r->image+0xcc74));
+      if(!SAOAcceptNativeProfileBinding(reply,boundOwner,[r->ledger snapshotForOwner:boundOwner[@"player_id"]],r->enrollment,
+         saomd::scoutRead<std::uint64_t>(api,0x80),nativeRows,sao_read_original_user_info_witness(r->image),sao_read_original_formation_witness(r->image)))return NO;
       // The saved, adopted profile is the critical result. SDK installation
       // has separate diagnostics/retries and cannot turn it into P100101.
       return saomd::acceptOwnedProfile([&]{
-        if(r->generation!=generation||!r->context(driver,wire))return false;
         bool changed=r->photon&&![r->ownedBinding[@"native_mapping"]isEqual:reply[@"native_mapping"]];
         r->ownedBinding=[reply copy];r->activationStage=@"verified-owned-profile-retained";
         if(changed){r->networkRefresh=true;r->networkActivation.refreshRequired();}

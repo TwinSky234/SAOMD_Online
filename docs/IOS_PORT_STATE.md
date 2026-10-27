@@ -21,6 +21,11 @@ queue outside the profile-event listener and once through the timer, with a
 three-attempt bound. Every retry retains owner/enrollment/UID/driver/roster
 checks; partial hooks roll back. Diagnostics include proof booleans, install
 stage, exact hook offset/result, SDK pin checks and separate failure counters.
+Final profile retention now revalidates the actual adopted UID, roster, name/rank,
+formation and account/enrollment record instead of a pre-adoption scene generation
+or driver pointer. SDK routing retains its separate current-driver proof. This
+prevents an already committed valid profile from being rejected by a later scene
+change without accepting foreign/mismatched model data.
 An empty or foreign native API no longer invalidates the saved checkpoint during
 scene shutdown; nonempty unsupported owned state still remains protected.
 
