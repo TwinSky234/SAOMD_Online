@@ -5,6 +5,27 @@
 
 ### Test5 final activation failure / Test6 profile-network separation candidate
 
+Final Test6 source is `5ebe9f4b5840e4cd67d2456cc9c4837fe1ee18d8`, compiled
+successfully on macos-15 in run40451197335/job122014069433:72 passing suites,
+including28 profile/network/marker checks and18 current native-owner acceptance
+checks. The earlier run40449111899 compiled the preceding source and is
+superseded for delivery. Final bridge SHA256 is
+`f759868e47814e229b05466fdedf55ce38bea97e14e4de3cf66cc7105a182647`.
+Its actual compiled reader recognizes all27 normalized graft hooks and delivers
+54 invocation contexts. Native parser emulation additionally preserves formation2,
+metadata/skills/gear/titles and zero items with poisoned native allocations;
+the original registration-marker repair preserves unrelated preferences.
+Physical Test6 startup, Quest navigation and live co-op remain unverified.
+No new account or formation edit was performed; private phone backups stay local.
+
+Deliverable: local `outputs/ios-private-test-6-r2/SAOMD-iOS-Private-Test-6-unsigned.ipa`,
+2,788,152,846 bytes, SHA256
+`f78d64a8a4f01b83921f4c94c5bb31c8ef18895f2becfc8207d991e9f9ad9a94`.
+ZIP integrity and45,983 original resource CRC/size pairs passed. Same startup3
+bundle, display Test6, version60908. Install over Test5 using the same signing
+account; do not uninstall/reset. Check Town, Quest navigation and reopening,
+then collect diagnostics before calling profile recovery or co-op verified.
+
 Export86E2B354 confirms Test5/build60907 passed the earlier ID-width/readback
 check and reached stage90, with9 failures and3 Town observer calls. Read-only
 House Arrest inspection additionally proves a valid owned-profile resume
