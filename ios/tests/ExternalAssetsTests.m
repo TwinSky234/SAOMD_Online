@@ -5,7 +5,7 @@
 static unsigned checks;static void require(BOOL ok){if(!ok){fprintf(stderr,"FAIL external assets %u\n",checks+1);abort();}++checks;}
 static NSString *sha(NSData *d){unsigned char h[32];CC_SHA256(d.bytes,(CC_LONG)d.length,h);NSMutableString *s=[NSMutableString string];for(unsigned i=0;i<32;++i)[s appendFormat:@"%02x",h[i]];return s;}
 int main(){@autoreleasepool{
- NSFileManager *fm=NSFileManager.defaultManager;NSURL *temp=[NSURL fileURLWithPath:[NSTemporaryDirectory()stringByAppendingPathComponent:NSUUID.UUID.UUIDString]isDirectory:YES];
+ NSFileManager *fm=NSFileManager.defaultManager;NSURL *temp=[[NSURL fileURLWithPath:[NSTemporaryDirectory()stringByAppendingPathComponent:NSUUID.UUID.UUIDString]isDirectory:YES]URLByResolvingSymlinksInPath];
  NSURL *bundle=[temp URLByAppendingPathComponent:@"Game.app"],*support=[temp URLByAppendingPathComponent:@"Support"],*root=[support URLByAppendingPathComponent:@"SAOMDResources/ios-v8-en-1"];
  [fm createDirectoryAtURL:[root URLByAppendingPathComponent:@"en/data"]withIntermediateDirectories:YES attributes:nil error:nil];
  NSData *content=[@"original game data" dataUsingEncoding:NSUTF8StringEncoding];NSURL *file=[root URLByAppendingPathComponent:@"en/data/test.bin"];
