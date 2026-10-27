@@ -43,6 +43,14 @@ int main(){@autoreleasepool{
  require([restarted readOwner:owner enrollment:@"another-enrollment" error:nil]==nil);
  require([journal invalidateOwner:owner enrollment:enrollment error:nil]);
  require([restarted readOwner:owner enrollment:enrollment error:nil]==nil);
+ auto candidate=[restarted recoveryCandidateForOwner:owner enrollment:enrollment error:nil];
+ require([candidate isEqual:snapshot]);
+ require([restarted readOwner:owner enrollment:enrollment error:nil]==nil); // Reading never unquarantines.
+ require([restarted recoveryCandidateForOwner:other enrollment:enrollment error:nil]==nil);
+ require([restarted recoveryCandidateForOwner:owner enrollment:@"another-enrollment" error:nil]==nil);
+ require([SAOMergeProfileResume(candidate,server,identity,owner)[@"payload"]isEqual:payload]);
+ require(SAOMergeProfileResume(candidate,changed,identity,owner)==nil);
+ require(SAOMergeProfileResume(candidate,server,wire,owner)==nil);
  require([journal writeSnapshot:snapshot owner:owner enrollment:enrollment error:nil]);
  require([[restarted readOwner:owner enrollment:enrollment error:nil]isEqual:snapshot]);
  require(![restarted writeSnapshot:snapshot owner:other enrollment:enrollment error:nil]);
@@ -50,5 +58,6 @@ int main(){@autoreleasepool{
  [[NSJSONSerialization dataWithJSONObject:corrupt options:0 error:nil]writeToURL:file atomically:YES];
  require([restarted readOwner:owner enrollment:enrollment error:nil]==nil);
  require(![restarted writeSnapshot:snapshot owner:owner enrollment:enrollment error:nil]);
+ require([restarted recoveryCandidateForOwner:owner enrollment:enrollment error:nil]==nil);
  printf("PASS: %u same-owner restart, formation2 preservation, local/cloud conflict, wallet no-regrant, integrity and quarantine recovery assertions.\n",checks);
 }return 0;}

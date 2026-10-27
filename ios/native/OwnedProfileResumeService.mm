@@ -45,7 +45,17 @@ public:
   stage_=10;require(current()&&SAOValidMultiplayerIdentity(identity,owner_));const std::uint64_t wire=SAOMultiplayerWireUserID(identity,owner_);
   require(initial_<=1||initial_==wire);if(initial_<=1)callback_.bindWireID(wire);
   stage_=20;auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
-  NSError *checkpointError=nil;NSDictionary *checkpoint=[journal readOwner:owner_ enrollment:enrollment_ error:&checkpointError];require(!checkpointError);
+  NSError *checkpointError=nil;NSDictionary *checkpoint=[journal readOwner:owner_ enrollment:enrollment_ error:&checkpointError];
+  BOOL recoveredQuarantine=NO;
+  if(checkpointError){
+   // Older capture failures quarantined an otherwise complete prior snapshot.
+   // Do not discard it, synthesize a starter, or trust it as a live profile.
+   // Recheck its digest/owner/enrollment, authenticated merge, original parser
+   // and complete native readback through the same cold-resume path below.
+   stage_=21;NSError *recoveryError=nil;
+   checkpoint=[journal recoveryCandidateForOwner:owner_ enrollment:enrollment_ error:&recoveryError];
+   require(checkpoint&&!recoveryError);recoveredQuarantine=YES;
+  }
   NSDictionary *preferences=SAONativeAppDefaults(image_);require(preferences!=nil);
   NSDictionary *resume=nil;BOOL migration=checkpoint==nil;
   if(checkpoint){stage_=30;resume=SAOMergeProfileResume(checkpoint,server,identity,owner_);}
@@ -83,7 +93,7 @@ public:
    NSMutableArray *native=[NSMutableArray array];for(const auto &row:rows)[native addObject:@{@"id":@(row.id),@"master":@(row.master),@"level":@(row.level),@"owner":identity[@"native_user_id"]}];
    stage_=94;auto owned=[[SAOStartupOwnedBinding alloc]initWithURL:SAOProfileStateURL(@"startup-owned-binding-v1.json")];
    NSMutableDictionary *candidate=[[owned confirmProfile:profile identity:identity owner:owner_ enrollment:enrollment_ nativeRoster:native formation:observed[@"formation"] error:nil]mutableCopy];
-   stage_=95;if(!candidate||!SAOEnsureNativeRegistrationMarker(image_,wire))return false;candidate[@"backend_profile"]=server;candidate[@"profile_load_path"]=migration?@"verified-test3-migration":@"same-owner-checkpoint";
+   stage_=95;if(!candidate||!SAOEnsureNativeRegistrationMarker(image_,wire))return false;candidate[@"backend_profile"]=server;candidate[@"profile_load_path"]=migration?@"verified-test3-migration":(recoveredQuarantine?@"revalidated-quarantined-checkpoint":@"same-owner-checkpoint");
    // Commit the complete snapshot already compared to the parser readback,
    // before the original wallet setter emits a reentrant UI notification.
    // Do not walk all protected native models a second time inside that event.

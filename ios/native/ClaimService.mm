@@ -60,26 +60,26 @@ extern "C" bool sao_request_original_claim(SAOBackendClient *client,const void *
     [client mutatePath:@"/saomd-missions/action" body:request expectedScope:@"registered-mission-gift-reply"
       completion:^(NSDictionary *reply,NSError *error){
         try {
-          if(!sameContext())return;
+          if(!sameContext()){delivery->fail();return;}
           if(error){delivery->fail();return;}
           ClaimOperation operation;
           NSDictionary *native=SAOClaimNativeData(reply,kind,selection,all);
           NSDictionary *rewards=[kind isEqual:@"gifts"]?native:native[@"received_rewards"];
           // Missing original title masters must not reach native UI consumers.
-          if([rewards[@"title"]count]){auto master=reinterpret_cast<void *(*)()>(image+0x66409c)();if(!master)return;
-            for(NSDictionary *title in rewards[@"title"])if(!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image+0xb65c)(master,[title[@"master_title_id"]unsignedIntValue]))return;}
+          if([rewards[@"title"]count]){auto master=reinterpret_cast<void *(*)()>(image+0x66409c)();if(!master){delivery->fail();return;}
+            for(NSDictionary *title in rewards[@"title"])if(!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image+0xb65c)(master,[title[@"master_title_id"]unsignedIntValue])){delivery->fail();return;}}
           NSError *journalError=nil;
           NSDictionary *intent=[journal prepareOwner:owner[@"player_id"] key:reply[@"ios_request_key"] kind:kind selection:selection all:all receipt:reply before:before error:&journalError];
-          if(!intent||!sameContext())return;
+          if(!intent||!sameContext()){delivery->fail();return;}
           NSString *decision=[journal decision:intent observed:sao_read_original_claim_witness(image) error:&journalError];
-          if(!decision)return;
+          if(!decision){delivery->fail();return;}
           if([decision isEqual:@"apply"]){
             auto data=saomd::nativeJSONMap(native);
             if(!delivery->deliver(data.asMap(),reinterpret_cast<saomd::ClaimParser>(image+parser)))return;
           }else{
             // Native resources/statuses already match the saved expected state.
             // The separate UI-only continuation must not apply rewards again.
-            if(!resume||!resume(reply))return;
+            if(!resume||!resume(reply)){delivery->fail();return;}
           }
           if(!sameContext()||![[journal decision:intent observed:sao_read_original_claim_witness(image) error:&journalError]isEqual:@"confirm"])return;
           [client acknowledgePath:@"/saomd-missions/action" requestKey:reply[@"ios_request_key"]

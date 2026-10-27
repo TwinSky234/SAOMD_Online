@@ -2,6 +2,9 @@
 #include "ScoutCatalog.hpp"
 #include "ScoutListDelivery.hpp"
 #include "NativeJSON.hpp"
+#include "MenuRequestContext.hpp"
+#include "NativeAppDefaults.hpp"
+#import "../backend/SAOScoutArt.h"
 #include <memory>
 // No charged draw is submitted here. Activation waits for owned-character
 // hydration, resource preparation and native result/readback integration.
@@ -16,15 +19,26 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
     std::memcpy(&original,static_cast<const unsigned char *>(container)+24,8);
     std::memcpy(&api,static_cast<const unsigned char *>(original)+8,8);
     if(!api)return false;
+    auto current=SAOMenuRequestContext(client,image,api);if(!current)return false;
     NSDictionary *images=[localImages copy];
     [client readPath:@"/saomd-api/v1/scout/catalog" completion:^(NSDictionary *catalog,NSError *error){
       try{
-        if(error){reply->fail();return;}
-        NSDictionary *native=SAOScoutCatalogData(catalog,images);auto payload=std::make_shared<saomd::NativeValue>(saomd::nativeJSONMap(native));
+        if(error||!current()){reply->fail();return;}
+        NSMutableDictionary *resolved=[images mutableCopy];
+        for(NSDictionary *banner in catalog[@"banners"]){NSString *key=banner[@"art"][@"key"];if(!resolved[key]){NSString *path=SAOScoutArtPath(key);if(path)resolved[key]=path;}}
+        NSMutableDictionary *native=[SAOScoutCatalogData(catalog,resolved)mutableCopy];
+        // Scout refresh must not clear the account's original progression locks.
+        NSMutableArray *locks=[NSMutableArray array];NSDictionary *preferences=SAONativeAppDefaults(image);
+        if(!preferences){reply->fail();return;}
+        for(NSString *key in preferences)if([key hasPrefix:@"function_lock_"]&&[preferences[key]boolValue]){
+          NSString *suffix=[key substringFromIndex:14];NSScanner *scanner=[NSScanner scannerWithString:suffix];long long id=0;
+          if(![scanner scanLongLong:&id]||!scanner.isAtEnd||id<=0||id>UINT32_MAX){reply->fail();return;}[locks addObject:@(id)];}
+        [locks sortUsingSelector:@selector(compare:)];native[@"function_lock"]=locks;
+        auto payload=std::make_shared<saomd::NativeValue>(saomd::nativeJSONMap(native));
         [client readPath:@"/saomd-api/v1/me" completion:^(NSDictionary *wallet,NSError *walletError){
           try{
             id n=wallet[@"diamonds"];
-            if(walletError||![n isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)n)==CFBooleanGetTypeID()||
+            if(!current()||walletError||![n isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)n)==CFBooleanGetTypeID()||
                [n doubleValue]<0||[n doubleValue]>INT32_MAX||[n doubleValue]!=[n longLongValue]){reply->fail();return;}
             // Original setter stores only the wallet and emits its change
             // event. Raw memory stores leave already-created labels stale.

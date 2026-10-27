@@ -1,5 +1,6 @@
 #import "../backend/SAOBackendClient.h"
 #include "GiftDelivery.hpp"
+#include "MenuRequestContext.hpp"
 
 static long long giftNumber(NSDictionary *row, NSString *key, long long low, long long high) {
   id v=row[key];
@@ -22,9 +23,11 @@ extern "C" bool sao_request_original_gift_page(SAOBackendClient *client, const v
     if(mode>1)return false;
     bool countOnly=mode==1;
     auto callback=std::make_shared<saomd::GiftDelivery>(container,reinterpret_cast<void *>(image+0x11ba448));
+    auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();
+    auto current=SAOMenuRequestContext(client,image,api);if(!current)return false;
     [client readGiftPage:page completion:^(NSDictionary *reply, NSError *error) {
       try {
-        if (error || ![reply[@"data"] isKindOfClass:NSArray.class] || [reply[@"data"] count]>100) { callback->fail(); return; }
+        if (!current() || error || ![reply[@"data"] isKindOfClass:NSArray.class] || [reply[@"data"] count]>100) { callback->fail(); return; }
         auto total=static_cast<std::int32_t>(giftNumber(reply,@"count",0,INT32_MAX));
         if(countOnly){callback->deliver({},total);return;}
         std::vector<saomd::GiftRow> rows;

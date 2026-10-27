@@ -26,6 +26,7 @@ void require(bool ok){if(!ok)throw std::invalid_argument("Owned resume conflict"
  }
 }
 - (NSDictionary *)readOwner:(NSDictionary *)owner enrollment:(NSString *)enrollment error:(NSError **)error{return [self recordOwner:owner enrollment:enrollment allowInvalid:NO error:error];}
+- (NSDictionary *)recoveryCandidateForOwner:(NSDictionary *)owner enrollment:(NSString *)enrollment error:(NSError **)error{return [self recordOwner:owner enrollment:enrollment allowInvalid:YES error:error];}
 - (BOOL)commit:(NSDictionary *)snapshot owner:(NSDictionary *)owner enrollment:(NSString *)enrollment valid:(BOOL)valid error:(NSError **)error{
  @synchronized(self){
   if(!canonical(_file)||![owner[@"player_id"]isKindOfClass:NSString.class]||!enrollment.length||![snapshot isKindOfClass:NSDictionary.class]){if(error)*error=invalid();return NO;}

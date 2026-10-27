@@ -39,6 +39,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['ipa', 'grafter', 'bridge', 'bridge_manifest', 'work_dir', 'out']:
         parser.add_argument('--' + name.replace('_', '-'), dest=name, required=True, type=Path)
+    parser.add_argument('--scout-art-manifest', type=Path)
     parser.add_argument('--external-assets-manifest', type=Path)
     parser.add_argument('--verified-cache-report', type=Path)
     args = parser.parse_args()
@@ -121,11 +122,11 @@ def main():
             assert actual == expected_section, key
         info = plistlib.loads(source.read(PREFIX + 'Info.plist'))
         info.update(plistlib.loads(fragment.read_bytes()))
-        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 9 Thin',
-                    CFBundleVersion='60911', MinimumOSVersion='15.0',
+        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 10 Thin',
+                    CFBundleVersion='60912', MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)
-        manifest = dict(candidate='SAOMD-iOS-private-test-9-thin', mode='private-owned-profile-resume-test',
+        manifest = dict(candidate='SAOMD-iOS-private-test-10-thin', mode='private-owned-profile-resume-test',
                         original_arm64_sha256=ARM64_SHA, executable_sha256=hashlib.sha256(patched).hexdigest(),
                         bridge_sha256=bridge_manifest['sha256'], bundle=IDENTIFIER,
                         hook_offsets=[hex(x) for x in HOOKS], signed=False,
@@ -138,6 +139,10 @@ def main():
         replacements = {'QAGL': patched, 'Info.plist': plistlib.dumps(info),
                         'Frameworks/SaomdBridge.dylib': bridge,
                         'FRIDA-LICENSE.txt': (Path(__file__).resolve().parents[1] / 'ios/FRIDA-LICENSE.txt').read_bytes()}
+        if args.scout_art_manifest:
+            art = json.loads(args.scout_art_manifest.read_bytes())
+            assert art['schema'] == 1 and art['version'] == 'ios-scout-art-1' and len(art['files']) <= 2048
+            replacements['SAOMDScoutArt.json'] = args.scout_art_manifest.read_bytes()
         if external:
             info['SAOMDExternalResources'] = True
             replacements['Info.plist'] = plistlib.dumps(info)

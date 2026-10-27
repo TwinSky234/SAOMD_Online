@@ -2,6 +2,7 @@
 // complete account/thread/scene compatibility gate is enabled for the bulk IPA.
 #import "../backend/SAOBackendClient.h"
 #include "MissionDelivery.hpp"
+#include "MenuRequestContext.hpp"
 #include <cmath>
 
 static std::int32_t integerField(NSDictionary *row, NSString *key, std::int32_t minimum) {
@@ -30,9 +31,11 @@ extern "C" bool sao_request_original_mission_list(SAOBackendClient *client, cons
   try {
     auto callback = std::make_shared<saomd::MissionDelivery>(container,
       reinterpret_cast<void *>(image + 0x11bb128), reinterpret_cast<saomd::MissionSetter>(image + 0x191ab8));
+    auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();
+    auto current=SAOMenuRequestContext(client,image,api);if(!current)return false;
     [client readMissionListWithCompletion:^(NSDictionary *reply, NSError *error) {
       try {
-        if (error || ![reply[@"challenge"] isKindOfClass:NSArray.class] || [reply[@"challenge"] count] ||
+        if (!current() || error || ![reply[@"challenge"] isKindOfClass:NSArray.class] || [reply[@"challenge"] count] ||
             ![reply[@"guild"] isKindOfClass:NSArray.class] || [reply[@"guild"] count]) {
           callback->fail(); return;
         }
