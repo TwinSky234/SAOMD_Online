@@ -7,6 +7,7 @@
 #include "NativeAppDefaults.hpp"
 #include "NativeJSON.hpp"
 #include "FreshOwnedProfileData.hpp"
+#include "NativeCapacityDefaults.hpp"
 #include "ScoutDrawData.hpp"
 #include "PhotonOwnership.hpp"
 #import "StartupOwnedBinding.h"
@@ -77,7 +78,10 @@ public:
    NSArray *mapping=SAOScoutNativeMapping(binding[@"mapping"],server);
    resume=@{@"payload":payload,@"mapping":mapping,@"identity":identity,@"backend_profile":server,@"runtime_profile":server,@"wallet":@0,@"preferences":preferences};
   }
-  require(resume!=nil);stage_=50;NSDictionary *payload=resume[@"payload"],*profile=resume[@"runtime_profile"];
+  require(resume!=nil);stage_=50;
+  NSMutableDictionary *repaired=[NSJSONSerialization JSONObjectWithData:[NSJSONSerialization dataWithJSONObject:resume[@"payload"] options:0 error:nil]options:NSJSONReadingMutableContainers error:nil];
+  auto info=SAONativeCapacityDefaults(repaired[@"user"][@"info"]);require(info!=nil);repaired[@"user"][@"info"]=info;
+  NSDictionary *payload=repaired,*profile=resume[@"runtime_profile"];
   auto selected=[payload[@"user"][@"info"][@"current_party_id"]unsignedIntValue];require(selected>0&&[preferences[@"OfflinePartyId"]unsignedIntValue]==selected);
   // Original parser deliberately skips zero balances. Materialize those
   // objects privately using a constructor-only1, then set0 and validate before

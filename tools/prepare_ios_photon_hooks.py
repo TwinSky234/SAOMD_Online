@@ -15,6 +15,7 @@ from normalize_ios_graft import normalize
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 HOOKS={
+    'current_party_acknowledgement':0x1dcb20,'owned_feature_presence':0x4fd7ac,
     'scout_catalog_driver':0x1dea4c,'mission_list_driver':0x1df4dc,
     'gift_list_driver':0x1dd07c,'mission_claim_driver':0x1df4e0,
     'mission_claim_all_driver':0x1df4e4,'gift_claim_driver':0x1dcb54,

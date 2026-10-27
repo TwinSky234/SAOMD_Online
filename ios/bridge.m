@@ -58,7 +58,7 @@ static void record_status(void) {
     NSDictionary *status = @{
       @"candidate": (active||privateCandidate)?@"SAOMD-iOS-private-test-11-thin":@"SAOMD-iOS-hook-probe-2",
       @"external_resources": sao_external_assets_status(),
-      @"profile_trace_revision": @"retained-owner-proof-v4",
+      @"profile_trace_revision": @"owned-menu-capacity-v5",
       @"bundle_identifier": NSBundle.mainBundle.bundleIdentifier?:@"",
       @"app_build": NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"]?:@"",
       @"mode": active?@"private-online-startup-hooks":(privateCandidate?@"private-online-blocked":@"diagnostic-only-no-online-account"),

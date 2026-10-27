@@ -1,3 +1,4 @@
+#include "NativeCapacityDefaults.hpp"
 #include "StartupProfileService.hpp"
 #include "StartupProfileDelivery.hpp"
 #include "StartupProfileActivation.hpp"
@@ -111,13 +112,13 @@ public:
         stage_=114;binding=confirmBinding(runtimeProfile,identity);if(!binding)return false;
         // Apply only nonconflicting authenticated profile fields. The original
         // decoder preserves every other UserInfo field/selected formation.
-        stage_=115;NSDictionary *nextInfo=merged[@"payload"][@"user"][@"info"];
-        auto overlay=saomd::nativeJSONMap(@{@"name":nextInfo[@"name"],@"rank":nextInfo[@"rank"],@"rank_point":nextInfo[@"rank_point"]});
+        stage_=115;NSDictionary *nextInfo=SAONativeCapacityDefaults(merged[@"payload"][@"user"][@"info"]);if(!nextInfo)return false;
+        auto overlay=saomd::nativeJSONMap(@{@"name":nextInfo[@"name"],@"rank":nextInfo[@"rank"],@"rank_point":nextInfo[@"rank_point"],@"party_capacity":nextInfo[@"party_capacity"]});
         reinterpret_cast<void(*)(const void *,const saomd::NativeValueMap *)>(image_+0x4bdf58)(user_,&overlay.asMap());
         NSDictionary *updated=sao_read_original_user_info_witness(image_);if(!updated)return false;
         NSMutableDictionary *previous=[info_ mutableCopy],*now=[updated mutableCopy];
-        for(NSString *field in @[@"name",@"rank",@"rank_point",@"user_info_digest"]){[previous removeObjectForKey:field];[now removeObjectForKey:field];}
-        if(![previous isEqual:now]||![updated[@"name"]isEqual:nextInfo[@"name"]]||![updated[@"rank"]isEqual:nextInfo[@"rank"]]||![updated[@"rank_point"]isEqual:nextInfo[@"rank_point"]])return false;
+        for(NSString *field in @[@"name",@"rank",@"rank_point",@"party_capacity",@"user_info_digest"]){[previous removeObjectForKey:field];[now removeObjectForKey:field];}
+        if(![updated[@"party_capacity"]isEqual:nextInfo[@"party_capacity"]]||![previous isEqual:now]||![updated[@"name"]isEqual:nextInfo[@"name"]]||![updated[@"rank"]isEqual:nextInfo[@"rank"]]||![updated[@"rank_point"]isEqual:nextInfo[@"rank_point"]])return false;
         info_=[updated copy];
         auto next=[binding mutableCopy];next[@"backend_profile"]=profile;next[@"profile_load_path"]=@"retained-native-profile";binding=next;
         stage_=116;if(!SAOEnsureNativeRegistrationMarker(image_,uid_))return false;

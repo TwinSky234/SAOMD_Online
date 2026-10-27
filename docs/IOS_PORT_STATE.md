@@ -2,6 +2,39 @@
 
 ## Current batch-port status
 
+### Test12 candidate: missing capacity and unacknowledged current-party selection
+
+Physical Test11 loads the registered owned profile and the user reports no
+crash. It is not feature-complete: menu reads and SDK connects remain zero.
+Read-only checkpoints show party_capacity0, unchanged selected formation,
+wallet and roster; backend has no story clears for this isolated iPhone.
+
+Original supplied iOS DummyDriver::fetchUser1d6550 sets protected capacity100
+at1d6604..1d660c. The owned importer omitted it. Repair only missing/zero
+capacity through the original decoder and validated profile/resume path.
+Preserve positive capacity, all members, selected ID, wallet and progression.
+This is a verified offline compatibility baseline, NOT a recovered online
+rank/capacity formula.
+
+Original updateCurrentPartyId1dcb20 is an empty return. A signed hook now
+acknowledges ONLY the already-selected same-owner formation using original
+GameApi callback11b8bb8. Other selections return failure rather than hang or
+silently change the formation. Full formation-edit transaction persistence
+remains pending. Counters distinguish requests from accepted acknowledgements.
+
+Original releasePresence4fd7ac hardcodes offline mask2f5e. Verified-owner
+replacement removes only permanent exclusions6 (equipment Scout) and8
+(co-op), retaining original function locks and all other release decisions.
+Mission1 is not forced open and no story completion is synthesized. Footer
+native co-op state is observed without creating/changing its singleton.
+Do not force state5 or globally switch the native offline predicate: that
+would select the unsupported original real driver and lose the owned binding.
+
+Native draw and Shop dispatch remain absent, quest/reward hooks incomplete,
+Mission unlock/receipt UI recovery and two-device co-op require further work.
+A successful Apple build is not physical feature validation. Test12 is pending
+build and device checks; it does not justify claiming every feature restored.
+
 ### Test11: delayed Photon proof reads temporary installer closure
 
 Physical Test10/build60912 crash at17:00:02 SGT is SIGSEGV/EXC_BAD_ACCESS0x98

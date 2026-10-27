@@ -1,4 +1,5 @@
 #include "AccountMenuRuntime.h"
+#include "OwnedMenuPolicy.hpp"
 #include "ScoutListDelivery.hpp"
 #include "MissionDelivery.hpp"
 #include "GiftDelivery.hpp"
@@ -16,6 +17,9 @@ namespace {
 using ScoutReply=std::function<void(const saomd::LotteryPointers &,bool,const saomd::ScoutLocks &)>;
 using MissionReply=std::function<void(saomd::MissionVector *,saomd::MissionVector *,saomd::MissionVector *,void *,bool)>;
 using GiftReply=std::function<void(saomd::GiftVector *,std::int32_t,bool,const std::string &,std::int32_t)>;
+using PartyReply=std::function<void(bool,std::int32_t)>;
+using PartySelect=void(*)(void *,const std::string &,const std::string &,std::uint64_t,const saomd::NativeValueMap &,PartyReply,bool);
+using Release=bool(*)(std::uint32_t);
 using ClaimReply=std::function<void(void *,bool,std::int32_t)>;
 template<class Reply>using Read=void(*)(void *,const std::string &,const std::string &,std::uint64_t,Reply);
 using GiftRead=void(*)(void *,const std::string &,const std::string &,std::uint64_t,bool,GiftReply);
@@ -23,16 +27,38 @@ using Claim=void(*)(void *,const std::string &,const std::string &,std::uint64_t
 struct Runtime {
  GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;BOOL(^__strong current)(void);
  Read<ScoutReply> scout=nullptr;Read<MissionReply> mission=nullptr;GiftRead gift=nullptr;
- std::array<Claim,3> claims{};std::array<bool,6> hooks{};unsigned reads=0,mutations=0,rejections=0;
+ std::array<Claim,3> claims{};PartySelect party=nullptr;Release release=nullptr;
+ std::array<bool,8> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
  bool valid(void *driver,std::uint64_t uid){
   if(!NSThread.isMainThread||!current())return false;
   auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();
   return api&&saomd::scoutRead<void *>(api,0x10)==driver&&saomd::scoutRead<std::uint64_t>(api,0x80)==uid;
  }
 };
-constexpr std::array<std::uintptr_t,6> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e0,0x1df4e4,0x1dcb54};
+constexpr std::array<std::uintptr_t,8> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e0,0x1df4e4,0x1dcb54,0x1dcb20,0x4fd7ac};
 Runtime *installed=nullptr;
 Runtime *context(){auto c=gum_interceptor_get_current_invocation();return c?static_cast<Runtime *>(gum_invocation_context_get_replacement_data(c)):nullptr;}
+bool release(std::uint32_t id){
+ auto r=context();bool original=r->release(id);++r->releaseChecks;
+ return saomd::ownedMenuRelease(original,NSThread.isMainThread&&r->current(),id);
+}
+void party(void *driver,const std::string &,const std::string &,std::uint64_t uid,const saomd::NativeValueMap &,PartyReply reply,bool){
+ auto r=context();++r->partyRequests;bool accepted=false;
+ if(r->valid(driver,uid)){
+  auto closure=saomd::scoutRead<const void *>(&reply,24);
+  if(closure&&saomd::scoutRead<std::uintptr_t>(closure,0)==r->image+0x11b8bb8){
+   auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+   auto user=saomd::scoutRead<const void *>(api,0x60);
+   accepted=user&&saomd::acknowledgeCurrentParty(true,true,saomd::scoutRead<const void *>(closure,8)==api,
+    uid,saomd::scoutRead<std::uint64_t>(user,0),saomd::scoutRead<std::uint32_t>(closure,0x10),saomd::scoutRead<std::uint32_t>(user,0x90));
+  }
+ }
+ if(accepted)++r->partyAcknowledgements;else ++r->rejections;
+ // The original callback performs its normal UI notification and writes only
+ // the same selected ID. An unsupported selection reports failure, never hangs
+ // or silently selects formation1. No backend or member mutation is issued.
+ if(reply)reply(accepted,accepted?0:-1);
+}
 void scout(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,ScoutReply reply){
  auto r=context();if(!r->valid(driver,uid)){++r->rejections;saomd::LotteryPointers rows;saomd::ScoutLocks locks;reply(rows,false,locks);return;}
  ++r->reads;
@@ -70,13 +96,25 @@ void gifts(void *d,const std::string &p,const std::string &k,std::uint64_t u,con
 extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
  if(installed)return installed;if(!interceptor||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
  auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(interceptor);r->image=image;r->client=client;r->current=[current copy];
- std::array<void *,6> replacements{reinterpret_cast<void *>(scout),reinterpret_cast<void *>(mission),reinterpret_cast<void *>(gift),reinterpret_cast<void *>(one),reinterpret_cast<void *>(all),reinterpret_cast<void *>(gifts)};
+ std::array<void *,8> replacements{reinterpret_cast<void *>(scout),reinterpret_cast<void *>(mission),reinterpret_cast<void *>(gift),reinterpret_cast<void *>(one),reinterpret_cast<void *>(all),reinterpret_cast<void *>(gifts),reinterpret_cast<void *>(party),reinterpret_cast<void *>(release)};
  GumReplaceOptions options{};options.replacement_data=r;bool ok=true;
  gum_interceptor_begin_transaction(r->gum);
  for(unsigned i=0;i<sites.size();++i){gpointer original=nullptr;auto result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+sites[i]),replacements[i],&original,&options);r->hooks[i]=result==GUM_REPLACE_OK&&original;ok=ok&&r->hooks[i];
-  if(i==0)r->scout=reinterpret_cast<Read<ScoutReply>>(original);else if(i==1)r->mission=reinterpret_cast<Read<MissionReply>>(original);else if(i==2)r->gift=reinterpret_cast<GiftRead>(original);else r->claims[i-3]=reinterpret_cast<Claim>(original);
+  if(i==0)r->scout=reinterpret_cast<Read<ScoutReply>>(original);else if(i==1)r->mission=reinterpret_cast<Read<MissionReply>>(original);else if(i==2)r->gift=reinterpret_cast<GiftRead>(original);else if(i<6)r->claims[i-3]=reinterpret_cast<Claim>(original);else if(i==6)r->party=reinterpret_cast<PartySelect>(original);else r->release=reinterpret_cast<Release>(original);
  }
  if(!ok)for(unsigned i=0;i<sites.size();++i)if(r->hooks[i])gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+sites[i]));
  gum_interceptor_end_transaction(r->gum);if(!ok){delete r;return nullptr;}installed=r;return r;
 }
-extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){auto r=static_cast<Runtime *>(value);return r?@{@"active":@YES,@"hooks":@6,@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}:@{@"active":@NO};}
+extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
+ auto r=static_cast<Runtime *>(value);if(!r)return @{@"active":@NO};
+ NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@8,@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}mutableCopy];
+ if(NSThread.isMainThread&&r->current()){
+  // Read an existing singleton only. The getter would create one and alter
+  // lifecycle merely by exporting diagnostics.
+  auto network=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(r->image),0x1557f30);
+  if(network&&saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8)state[@"native_coop_state"]=@(saomd::scoutRead<std::uint8_t>(network,0x298));
+  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();auto user=saomd::scoutRead<const void *>(api,0x60);
+  if(user)state[@"party_capacity"]=@(reinterpret_cast<std::int32_t(*)(const void *)>(r->image+0xcc74)(static_cast<const unsigned char *>(user)+0x68));
+ }
+ return state;
+}

@@ -1,5 +1,6 @@
 #include "FreshOwnedProfileData.hpp"
 #include "ScoutDrawData.hpp"
+#include "NativeCapacityDefaults.hpp"
 #import "../backend/SAOCoopContract.h"
 #include <stdexcept>
 namespace {
@@ -23,7 +24,7 @@ NSDictionary *SAOFreshOwnedProfileData(NSDictionary *profile,NSDictionary *ident
   [name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length&&[name lengthOfBytesUsingEncoding:NSUTF8StringEncoding]<=128&&
   [name rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location==NSNotFound);
  NSNumber *wire=@(SAOMultiplayerWireUserID(identity,owner));
- return @{@"user":@{@"info":@{@"id":wire,@"name":name,@"rank":@1,@"rank_point":@0,@"current_party_id":@1},@"data":@{}},
+ return @{@"user":@{@"info":@{@"id":wire,@"name":name,@"rank":@1,@"rank_point":@0,@"current_party_id":@1,@"party_capacity":@100},@"data":@{}},
   @"character":@[@{@"id":@1,@"user_id":wire,@"master_character_id":@11001,@"level":@1}],
   @"party":@[@{@"party_id":@1,@"info":@[@{@"slot_id":@1,@"character_id":@1,@"assist_character_id":@0},
     @{@"slot_id":@2,@"character_id":@0,@"assist_character_id":@0},@{@"slot_id":@3,@"character_id":@0,@"assist_character_id":@0}]}],
