@@ -2,6 +2,27 @@
 
 ## Current batch-port status
 
+### Test6 physical report F48E29D8: profile rejection remains
+
+The installed app reports60908/Test6, seven profile errors, last domain
+org.saomd.startup.profile/code1, zero successful profile replies and zero SDK
+attempts. Read-only database verification proves native UID100000396 maps to an
+existing player with one inventory row. Read-only phone inspection proves the
+same account/enrollment checkpoint remains valid, matching that UID, one owned
+character and selected formation1. The original register_user marker is now1;
+checkpoint preferences also contain1. No database/device save/formation write
+was performed during this investigation. This is not evidence of a missing UID
+or a player-cap failure. Do not reset/register another account.
+
+The last-error-only export can obscure the first post-adoption failure behind
+later refresh failures. Source now retains eight profile error records, request
+UID/native-presence/empty-profile state, exact retained-refresh steps101..118,
+and native acceptance rejection groups1..4 (10 means native roster read).
+These diagnostics preserve the existing guards and perform no account or
+formation changes. They do not constitute a verified loading/co-op fix.
+An outstanding file-path check distinguishes the earlier Test6 package from
+the final ios-private-test-6-r2 package; both used60908 and candidate Test6.
+
 
 ### Test5 final activation failure / Test6 profile-network separation candidate
 

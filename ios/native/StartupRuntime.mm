@@ -36,6 +36,7 @@ struct StartupRuntime {
   void *photon=nullptr;NSDictionary *__strong ownedBinding;
   NSTimer *__strong checkpointTimer;id __strong backgroundObserver;unsigned checkpointWrites=0,checkpointFailures=0,aliasRequests=0;
   NSString *__strong lastProfilePath;NSString *__strong lastErrorDomain;NSInteger lastErrorCode=0;
+  NSArray *__strong profileErrorHistory;unsigned profileAcceptanceCode=0;NSDictionary *__strong profileRequestState;
   saomd::ProfileNetworkActivation networkActivation;bool networkRefresh=false,retryQueued=false;
   CFAbsoluteTime networkRetryAt=0;unsigned networkFailures=0;NSString *__strong activationStage;NSDictionary *__strong networkPreflight;
   bool context(void *driver,std::uint64_t uid){
@@ -144,14 +145,19 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
   // skip the registration driver. It captures this callback first, then saves
   // the enrollment/credential and completes registration before profile HTTP.
   auto generation=++r->generation;++r->pending;
+  auto requestAPI=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+  r->profileAcceptanceCode=0;
+  r->profileRequestState=@{@"native_user_present":@(requestAPI&&saomd::scoutRead<const void *>(requestAPI,0x60)!=nullptr),
+    @"empty_native_profile":@(saomd::emptyStartupProfile(requestAPI)),@"requested_uid":@(uid)};
   bool started=sao_request_original_startup_profile(r->client,r->ledger,&callback,r->image,driver,&prefix,&key,uid,r->originalProfile,
     ^BOOL{return r->context(driver,uid)&&r->generation==generation;},
     ^BOOL(std::uint64_t wire){return wire>=100000000&&wire<=INT32_MAX&&r->context(driver,wire)&&r->generation==generation;},^BOOL(NSDictionary *reply){
       NSDictionary *boundOwner=[r->client existingPublicOwner:nil];
       auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();if(!r->active||!api)return NO;
+      r->profileAcceptanceCode=10;
       auto nativeRows=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(r->image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(r->image+0xcc74));
       if(!SAOAcceptNativeProfileBinding(reply,boundOwner,[r->ledger snapshotForOwner:boundOwner[@"player_id"]],r->enrollment,
-         saomd::scoutRead<std::uint64_t>(api,0x80),nativeRows,sao_read_original_user_info_witness(r->image),sao_read_original_formation_witness(r->image)))return NO;
+         saomd::scoutRead<std::uint64_t>(api,0x80),nativeRows,sao_read_original_user_info_witness(r->image),sao_read_original_formation_witness(r->image),&r->profileAcceptanceCode))return NO;
       // The saved, adopted profile is the critical result. SDK installation
       // has separate diagnostics/retries and cannot turn it into P100101.
       return saomd::acceptOwnedProfile([&]{
@@ -161,7 +167,11 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
         return true;
       },[&]{tryPhoton(r);queuePhotonRetry(r);});
     },^(NSDictionary *reply,NSError *error){
-      if(error){++r->failures;r->lastErrorDomain=error.domain;r->lastErrorCode=error.code;}else{
+      if(error){++r->failures;r->lastErrorDomain=error.domain;r->lastErrorCode=error.code;
+        NSMutableArray *history=[NSMutableArray arrayWithArray:r->profileErrorHistory?:@[]];
+        [history addObject:@{@"domain":error.domain?:@"",@"code":@(error.code),@"acceptance_code":@(r->profileAcceptanceCode),@"request":r->profileRequestState?:@{}}];
+        if(history.count>8)[history removeObjectAtIndex:0];r->profileErrorHistory=[history copy];
+      }else{
         r->lastErrorDomain=nil;r->lastErrorCode=0;r->lastProfilePath=reply[@"profile_load_path"]?:@"first-owned-import";
         ++r->profileReplies;
         // Activation already ran before the original scene notification.
@@ -227,6 +237,7 @@ extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
+    @"profile_error_history":r->profileErrorHistory?:@[],@"profile_acceptance_code":@(r->profileAcceptanceCode),@"profile_request_state":r->profileRequestState?:@{},
     @"multiplayer_preflight":r->networkPreflight?:@{},@"profile_activation_stage":r->activationStage?:@"not-attempted",@"multiplayer_activation_attempts":@(r->networkActivation.attempts()),@"multiplayer_activation_failures":@(r->networkFailures),@"multiplayer_install":sao_photon_runtime_install_status()?:@{},@"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
     @"photon_runtime_active":@(r->photon!=nullptr),@"photon":r->photon?(sao_photon_runtime_status(r->photon)?:@{}):@{}};
 }

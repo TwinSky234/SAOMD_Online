@@ -28,5 +28,13 @@ int main(){@autoreleasepool{
  roster[0].owner=987654321;require(!accept(reply,state,user,formation));roster[0].owner=123456789;
  roster[0].level=5;require(!accept(reply,state,user,formation));roster[0].level=4;
  auto complete=copy(state);complete[@"phase"]=@"COMPLETE";require(accept(reply,complete,user,formation));
+ unsigned reason=99;
+ require(SAOAcceptNativeProfileBinding(reply,owner,state,enrollment,123456789,roster,user,formation,&reason)&&reason==0);
+ auto diagnosticBad=copy(reply);diagnosticBad[@"scope"]=@"foreign";
+ require(!SAOAcceptNativeProfileBinding(diagnosticBad,owner,state,enrollment,123456789,roster,user,formation,&reason)&&reason==1);
+ auto diagnosticState=copy(state);diagnosticState[@"enrollment"]=@"foreign";
+ require(!SAOAcceptNativeProfileBinding(reply,owner,diagnosticState,enrollment,123456789,roster,user,formation,&reason)&&reason==2);
+ require(!SAOAcceptNativeProfileBinding(reply,owner,state,enrollment,123456789,roster,nil,formation,&reason)&&reason==3);
+ require(!SAOAcceptNativeProfileBinding(reply,owner,state,enrollment,1,roster,user,formation,&reason)&&reason==4);
  printf("PASS: %u adopted native-owner, full roster, saved formation and strict binding proof assertions independent of scene/SDK state.\n",checks);
 }return 0;}

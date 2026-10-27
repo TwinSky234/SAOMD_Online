@@ -27,7 +27,7 @@ class ProfileAction final:public std::enable_shared_from_this<ProfileAction> {
   saomd::StartupProfileDelivery callback_;SAOBackendClient *__strong client_;SAOStartupLedger *__strong ledger_;
   NSDictionary *__strong owner_;NSDictionary *__strong formation_;NSDictionary *__strong info_;NSString *__strong enrollment_;
   BOOL(^__strong current_)(void);std::uintptr_t image_;void *driver_;const void *api_,*user_;
-  std::uint64_t uid_;std::uint32_t selected_;std::string prefix_,key_;
+  std::uint64_t uid_;std::uint32_t selected_;std::string prefix_,key_;unsigned stage_=100;
   saomd::StartupProfileDelegate delegate_;saomd::OwnedProfileRefresh retained_;
 public:
   ProfileAction(SAOBackendClient *client,SAOStartupLedger *ledger,const void *container,std::uintptr_t image,void *driver,
@@ -49,6 +49,7 @@ public:
     if(user_){info_=[sao_read_original_user_info_witness(image)copy];if(!info_)throw std::invalid_argument("Existing native profile not readable");}
     formation_=[sao_read_original_formation_witness(image)copy];
   }
+  unsigned failureCode()const{return stage_;}
   bool current(){
     NSDictionary *s=[ledger_ snapshotForOwner:owner_[@"player_id"]];
     if(!NSThread.isMainThread||!current_()||![[client_ existingPublicOwner:nil]isEqual:owner_]||
@@ -78,16 +79,18 @@ public:
     return [journal confirmProfile:profile identity:identity owner:owner_ enrollment:enrollment_ nativeRoster:observed formation:formation error:nil];
   }
   bool load(NSDictionary *profile,NSDictionary *identity,BOOL(^activateCoop)(NSDictionary *),SAOReply completion){
+    stage_=101;
     if(identity&&(!SAOValidMultiplayerIdentity(identity,owner_)||SAOMultiplayerWireUserID(identity,owner_)!=uid_))return false;
     if(![profile isKindOfClass:NSDictionary.class]||![profile[@"player"]isKindOfClass:NSDictionary.class])return false;
     NSDictionary *player=profile[@"player"];
     NSString *name=player[@"display_name"];
-    if(!current()||![profile[@"scope"]isEqual:@"registered-owned-profile"]||!number(profile[@"version"],1,1)||!number(profile[@"build"],555,555)||
+    stage_=102;if(!current())return false;stage_=103;
+    if(![profile[@"scope"]isEqual:@"registered-owned-profile"]||!number(profile[@"version"],1,1)||!number(profile[@"build"],555,555)||
       ![profile[@"complete"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)profile[@"complete"])!=CFBooleanGetTypeID()||![profile[@"complete"]boolValue]||
       ![player[@"id"]isEqual:owner_[@"player_id"]]||![player[@"player_code"]isEqual:owner_[@"player_code"]]||
       ![name isKindOfClass:NSString.class]||!name.length||[name lengthOfBytesUsingEncoding:NSUTF8StringEncoding]>128||
       !number(player[@"rank"],1,255)||!number(player[@"rank_exp"],0,INT32_MAX))return false;
-    if(![name dataUsingEncoding:NSUTF8StringEncoding allowLossyConversion:NO]||
+    stage_=104;if(![name dataUsingEncoding:NSUTF8StringEncoding allowLossyConversion:NO]||
       ![name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length||
       [name rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location!=NSNotFound)return false;
     if(user_&&identity){
@@ -97,17 +100,18 @@ public:
       // notification. No profile consumer receives borrowed live model pointers.
       NSDictionary *__strong binding=nil;
       bool delivered=false;
-      try{delivered=retained_.deliver([&]{return current();},[&]{
+      stage_=110;try{delivered=retained_.deliver([&]{return current();},[&]{
+        stage_=111;
         auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
         auto saved=[journal readOwner:owner_ enrollment:enrollment_ error:nil];if(!saved)return false;
-        auto snapshot=[SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_))mutableCopy];
+        stage_=112;auto snapshot=[SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_))mutableCopy];
         snapshot[@"backend_profile"]=saved[@"backend_profile"];snapshot[@"mapping"]=saved[@"mapping"];snapshot[@"identity"]=identity;
-        auto merged=SAOMergeProfileResume(snapshot,profile,identity,owner_);if(!merged)return false;
+        stage_=113;auto merged=SAOMergeProfileResume(snapshot,profile,identity,owner_);if(!merged)return false;
         auto runtimeProfile=merged[@"runtime_profile"];
-        binding=confirmBinding(runtimeProfile,identity);if(!binding)return false;
+        stage_=114;binding=confirmBinding(runtimeProfile,identity);if(!binding)return false;
         // Apply only nonconflicting authenticated profile fields. The original
         // decoder preserves every other UserInfo field/selected formation.
-        NSDictionary *nextInfo=merged[@"payload"][@"user"][@"info"];
+        stage_=115;NSDictionary *nextInfo=merged[@"payload"][@"user"][@"info"];
         auto overlay=saomd::nativeJSONMap(@{@"name":nextInfo[@"name"],@"rank":nextInfo[@"rank"],@"rank_point":nextInfo[@"rank_point"]});
         reinterpret_cast<void(*)(const void *,const saomd::NativeValueMap *)>(image_+0x4bdf58)(user_,&overlay.asMap());
         NSDictionary *updated=sao_read_original_user_info_witness(image_);if(!updated)return false;
@@ -117,8 +121,9 @@ public:
         info_=[updated copy];
         if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[merged[@"wallet"]intValue])reinterpret_cast<void(*)(const void *,std::int32_t)>(image_+0x407734)(api_,[merged[@"wallet"]intValue]);
         auto next=[binding mutableCopy];next[@"backend_profile"]=profile;next[@"profile_load_path"]=@"retained-native-profile";binding=next;
-        return SAOEnsureNativeRegistrationMarker(image_,uid_)&&SAOSaveLiveProfileCheckpoint(image_,binding,owner_,enrollment_);
-      },[&]{return activateCoop&&activateCoop(binding);},[&]{
+        stage_=116;return SAOEnsureNativeRegistrationMarker(image_,uid_)&&SAOSaveLiveProfileCheckpoint(image_,binding,owner_,enrollment_);
+      },[&]{stage_=117;return activateCoop&&activateCoop(binding);},[&]{
+        stage_=118;
         const char *event=*reinterpret_cast<const char *const *>(image_+0x137de78);
         if(!event||std::string(event)!="GameApiEvent::fetchCurrentUserAllEventName")throw std::invalid_argument("Wrong native profile event");
         std::string eventName(event);
@@ -230,11 +235,11 @@ extern "C" bool sao_request_original_startup_profile(SAOBackendClient *client,SA
       if(error){action->fail();completion(nil,error);return;}
       if(uid<100000000||uid>INT32_MAX){
         bool started=false;try{started=action->load(profile,nil,activateCoop,completion);}catch(...){started=false;}
-        if(!started){action->fail();completion(nil,[NSError errorWithDomain:@"org.saomd.startup.profile" code:1 userInfo:nil]);}return;
+      if(!started){action->fail();completion(nil,[NSError errorWithDomain:@"org.saomd.startup.profile" code:action->failureCode() userInfo:nil]);}return;
       }
       [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *failure){
         bool started=false;if(!failure)try{started=action->load(profile,identity,activateCoop,completion);}catch(...){started=false;}
-        if(!started){action->fail();completion(nil,failure?:[NSError errorWithDomain:@"org.saomd.startup.profile" code:1 userInfo:nil]);}
+        if(!started){action->fail();completion(nil,failure?:[NSError errorWithDomain:@"org.saomd.startup.profile" code:action->failureCode() userInfo:nil]);}
       }];
     }];return true;
   }catch(...){return false;}
