@@ -1,0 +1,29 @@
+{
+  "candidate": "SAOMD-iOS-private-test-9-thin",
+  "source": "read-only connected-phone diagnostics",
+  "resource_cache": {
+    "ready": true,
+    "files": 41905,
+    "verified_on_use": 241,
+    "hits": 1932,
+    "missing": 0,
+    "bad_hash": 0
+  },
+  "profile_error": {
+    "domain": "org.saomd.profile-resume",
+    "code": 20,
+    "native_user_present": false,
+    "checkpoint_valid": false,
+    "checkpoint_owner_matches_binding": true,
+    "selected_formation_matches_saved_preference": true
+  },
+  "photon_attempts": 0,
+  "account_or_formation_changed": false,
+  "scout_art_copy": {
+    "complete": true,
+    "files": 547,
+    "bytes": 131595058,
+    "account_or_formation_changed": false
+  },
+  "private_reports_uploaded": false
+}
