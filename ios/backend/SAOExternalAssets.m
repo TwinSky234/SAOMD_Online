@@ -11,7 +11,7 @@ static BOOL safe(NSString *p){return [p isKindOfClass:NSString.class]&&p.length&
   NSDictionary *m=[NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
   if(![m isKindOfClass:NSDictionary.class]||![m[@"schema"]isEqual:@1]||![m[@"scope"]isEqual:@"original-ios-v8-static-resources"]||![m[@"version"]isEqual:@"ios-v8-en-1"]||![m[@"files"]isKindOfClass:NSArray.class]||![m[@"files"]count]||[m[@"files"]count]>60000)return nil;
   _root=[[support URLByAppendingPathComponent:@"SAOMDResources/ios-v8-en-1" isDirectory:YES]URLByResolvingSymlinksInPath];_bundle=bundle.URLByResolvingSymlinksInPath;
-  NSString *expected=[[support URLByResolvingSymlinksInPath URLByAppendingPathComponent:@"SAOMDResources/ios-v8-en-1"]URLByStandardizingPath].path;
+  NSString *expected=[[[support URLByResolvingSymlinksInPath]URLByAppendingPathComponent:@"SAOMDResources/ios-v8-en-1"]URLByStandardizingPath].path;
   if(![_root.path isEqual:expected])return nil;
   NSData *ready=[NSData dataWithContentsOfURL:[_root URLByAppendingPathComponent:@"complete.json"]];
   NSDictionary *receipt=ready?[NSJSONSerialization JSONObjectWithData:ready options:0 error:nil]:nil;

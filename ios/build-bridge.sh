@@ -199,7 +199,7 @@ xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++1
   -c ios/native/GiftService.mm -o vendor/ios-gum/gift-service.o
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 -c ios/backend/SAOClaimNativeJournal.mm -o vendor/ios-gum/claim-native-journal.o
 for source in ExternalAssetRuntime ClaimService ClaimData NativeJSON NativeAppDefaults NativeProfileSnapshot OwnedProfileResumeService NativeFormationData NativeEquipmentData NativeUserInfoData NativeOwnedSaveData ExistingSaveService ScoutCatalog ScoutService ScoutDrawData ScoutDrawService ScoutNativeCoordinator TutorialService StartupService StartupProfileService PrivateOnlineBootstrap FreshOwnedProfileService FreshOwnedProfileData StartupOwnedBinding NameService PhotonOwnership PhotonRouteService PhotonMessageService PhotonRoomPropertyService DownloadScreenService StartupFileService StartupCompletionService CoopJoinService CoopPartyService CoopSearchService; do
-  xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
+  xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 -DGUM_STATIC -Ivendor/ios-gum \
     -c "ios/native/$source.mm" -o "vendor/ios-gum/$source.o"
 done
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -O2 \
