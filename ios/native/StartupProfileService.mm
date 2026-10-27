@@ -119,11 +119,15 @@ public:
         for(NSString *field in @[@"name",@"rank",@"rank_point",@"user_info_digest"]){[previous removeObjectForKey:field];[now removeObjectForKey:field];}
         if(![previous isEqual:now]||![updated[@"name"]isEqual:nextInfo[@"name"]]||![updated[@"rank"]isEqual:nextInfo[@"rank"]]||![updated[@"rank_point"]isEqual:nextInfo[@"rank_point"]])return false;
         info_=[updated copy];
-        if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[merged[@"wallet"]intValue])reinterpret_cast<void(*)(const void *,std::int32_t)>(image_+0x407734)(api_,[merged[@"wallet"]intValue]);
         auto next=[binding mutableCopy];next[@"backend_profile"]=profile;next[@"profile_load_path"]=@"retained-native-profile";binding=next;
-        stage_=116;return SAOEnsureNativeRegistrationMarker(image_,uid_)&&SAOSaveLiveProfileCheckpoint(image_,binding,owner_,enrollment_);
+        stage_=116;if(!SAOEnsureNativeRegistrationMarker(image_,uid_))return false;
+        auto finalSnapshot=[SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_))mutableCopy];finalSnapshot[@"wallet"]=merged[@"wallet"];
+        return SAOCommitReadbackProfileCheckpoint(finalSnapshot,binding,owner_,enrollment_,&stage_);
       },[&]{stage_=117;return activateCoop&&activateCoop(binding);},[&]{
         stage_=118;
+        NSDictionary *saved=[[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")]readOwner:owner_ enrollment:enrollment_ error:nil];
+        if(!saved)throw std::invalid_argument("Committed owned wallet unavailable");
+        if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[saved[@"wallet"]intValue])reinterpret_cast<void(*)(const void *,std::int32_t)>(image_+0x407734)(api_,[saved[@"wallet"]intValue]);
         const char *event=*reinterpret_cast<const char *const *>(image_+0x137de78);
         if(!event||std::string(event)!="GameApiEvent::fetchCurrentUserAllEventName")throw std::invalid_argument("Wrong native profile event");
         std::string eventName(event);

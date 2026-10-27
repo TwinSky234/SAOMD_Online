@@ -84,8 +84,13 @@ public:
    stage_=94;auto owned=[[SAOStartupOwnedBinding alloc]initWithURL:SAOProfileStateURL(@"startup-owned-binding-v1.json")];
    NSMutableDictionary *candidate=[[owned confirmProfile:profile identity:identity owner:owner_ enrollment:enrollment_ nativeRoster:native formation:observed[@"formation"] error:nil]mutableCopy];
    stage_=95;if(!candidate||!SAOEnsureNativeRegistrationMarker(image_,wire))return false;candidate[@"backend_profile"]=server;candidate[@"profile_load_path"]=migration?@"verified-test3-migration":@"same-owner-checkpoint";
-   stage_=96;if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[resume[@"wallet"]intValue])reinterpret_cast<void(*)(void *,std::int32_t)>(image_+0x407734)(api_,[resume[@"wallet"]intValue]);
-   if(!SAOSaveLiveProfileCheckpoint(image_,candidate,owner_,enrollment_))return false;
+   // Commit the complete snapshot already compared to the parser readback,
+   // before the original wallet setter emits a reentrant UI notification.
+   // Do not walk all protected native models a second time inside that event.
+   stage_=96;NSMutableDictionary *finalSnapshot=[observed mutableCopy];
+   finalSnapshot[@"preferences"]=SAONativeAppDefaults(image_);finalSnapshot[@"wallet"]=resume[@"wallet"];
+   if(!SAOCommitReadbackProfileCheckpoint(finalSnapshot,candidate,owner_,enrollment_,&stage_))return false;
+   stage_=970;if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[resume[@"wallet"]intValue])reinterpret_cast<void(*)(void *,std::int32_t)>(image_+0x407734)(api_,[resume[@"wallet"]intValue]);
    stage_=97;if(!activate(candidate))return false;binding=[candidate copy];return true;
   });
   bool transferred=callback_.deliver(value.asMap(),reinterpret_cast<saomd::StartupProfileParser>(image_+0x5a5d14),reinterpret_cast<void(*)()>(image_+0x89140),[&]{return current();},

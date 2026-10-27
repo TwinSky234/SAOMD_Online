@@ -179,6 +179,8 @@ xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined io
 artifacts/ios-bridge/fresh-owned-profile-tests | tee artifacts/ios-bridge/fresh-owned-profile-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOProfileResumeCheckpoint.mm ios/native/ScoutDrawData.mm vendor/ios-gum/host-startup-coop-contract.o ios/tests/ProfileResumeTests.mm -framework Foundation -o artifacts/ios-bridge/profile-resume-tests
 artifacts/ios-bridge/profile-resume-tests | tee artifacts/ios-bridge/profile-resume-tests.txt
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOProfileResumeCheckpoint.mm ios/native/PhotonOwnership.mm ios/native/ScoutDrawData.mm vendor/ios-gum/host-startup-coop-contract.o ios/tests/OwnedCheckpointDataTests.mm -framework Foundation -o artifacts/ios-bridge/owned-checkpoint-data-tests
+artifacts/ios-bridge/owned-checkpoint-data-tests | tee artifacts/ios-bridge/owned-checkpoint-data-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m ios/backend/SAOStartupLedger.m ios/backend/SAOPrivateOnlineBootstrap.m ios/backend/SAOFreshProfileOwner.m ios/tests/PrivateOnlineBootstrapTests.m vendor/ios-gum/host-scout-data.o vendor/ios-gum/host-scout-journal.o -lc++ -framework Foundation -framework Security -o artifacts/ios-bridge/private-online-bootstrap-tests
 artifacts/ios-bridge/private-online-bootstrap-tests | tee artifacts/ios-bridge/private-online-bootstrap-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/PrivateOnlineImageTests.cpp -o artifacts/ios-bridge/private-online-image-tests

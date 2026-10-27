@@ -7,6 +7,7 @@
 #include "NativeFormationData.hpp"
 #include "NativeTitles.hpp"
 #include "PhotonOwnership.hpp"
+#include "OwnedCheckpointData.hpp"
 #import "../backend/SAOProfileResumeCheckpoint.h"
 namespace {
 void require(bool value){if(!value)throw std::invalid_argument("Native roster checkpoint unavailable");}
@@ -121,14 +122,15 @@ NSDictionary *SAORuntimeOwnedProfile(NSDictionary *server,NSDictionary *snapshot
 }
 BOOL SAOSaveLiveProfileCheckpoint(std::uintptr_t image,NSDictionary *binding,NSDictionary *owner,NSString *enrollment){@try{try{
  if(!binding||!owner||!enrollment)return NO;
- auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
  auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();
- NSMutableDictionary *snapshot=[SAONativeProfileSnapshot(image,api,SAONativeAppDefaults(image))mutableCopy];
- if([snapshot[@"payload"][@"user"][@"info"][@"id"]unsignedLongLongValue]!=[binding[@"identity"][@"native_user_id"]unsignedLongLongValue])return NO;
- snapshot[@"identity"]=binding[@"identity"];snapshot[@"mapping"]=binding[@"native_mapping"];
- snapshot[@"backend_profile"]=binding[@"backend_profile"]?:binding[@"owned_profile"];
- auto rows=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
- auto runtimeProfile=SAORuntimeOwnedProfile(snapshot[@"backend_profile"],snapshot);
- if(!runtimeProfile||!SAOPhotonOwnedRoster(runtimeProfile,snapshot[@"mapping"],owner,saomd::scoutRead<std::uint64_t>(api,0x80),[binding[@"identity"][@"native_user_id"]unsignedLongLongValue],rows))return NO;
- return [journal writeSnapshot:snapshot owner:owner enrollment:enrollment error:nil];
+ return SAOCommitReadbackProfileCheckpoint(SAONativeProfileSnapshot(image,api,SAONativeAppDefaults(image)),binding,owner,enrollment);
+ }catch(...){return NO;}}@catch(NSException *e){return NO;}}
+BOOL SAOCommitReadbackProfileCheckpoint(NSDictionary *snapshot,NSDictionary *binding,NSDictionary *owner,NSString *enrollment,unsigned *step){@try{try{
+ NSDictionary *prepared=SAOPrepareOwnedCheckpoint(snapshot,binding,owner,step);if(!prepared||!enrollment.length)return NO;
+ auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
+ if(step)*step=968;
+ if(![journal writeSnapshot:prepared owner:owner enrollment:enrollment error:nil])return NO;
+ if(step)*step=969;
+ if(![[journal readOwner:owner enrollment:enrollment error:nil]isEqual:prepared])return NO;
+ if(step)*step=0;return YES;
  }catch(...){return NO;}}@catch(NSException *e){return NO;}}

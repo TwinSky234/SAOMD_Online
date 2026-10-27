@@ -10,3 +10,4 @@ bool SAORestorePrivateZeroItems(std::uintptr_t image,const saomd::StartupUserAll
 NSDictionary *SAORuntimeOwnedProfile(NSDictionary *server,NSDictionary *nativeSnapshot);
 NSURL *SAOProfileStateURL(NSString *name);
 BOOL SAOSaveLiveProfileCheckpoint(std::uintptr_t image,NSDictionary *binding,NSDictionary *owner,NSString *enrollment);
+BOOL SAOCommitReadbackProfileCheckpoint(NSDictionary *snapshot,NSDictionary *binding,NSDictionary *owner,NSString *enrollment,unsigned *step=nullptr);
