@@ -8,6 +8,8 @@ curl --fail --location --silent --show-error \
 echo '5d1b4c9aad03a059e6154bbc773a612e5baff3f868e9263be6dd2af1b6761115  vendor/ios-gum/devkit.tar.xz' | shasum -a 256 -c -
 tar -xJf vendor/ios-gum/devkit.tar.xz -C vendor/ios-gum
 sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O1 -fsanitize=address,undefined -fsanitize-address-use-after-return=always ios/tests/RetainedContextProofTests.mm -framework Foundation -o artifacts/ios-bridge/retained-context-proof-tests
+ASAN_OPTIONS=detect_stack_use_after_return=1 artifacts/ios-bridge/retained-context-proof-tests | tee artifacts/ios-bridge/retained-context-proof-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOExternalAssets.m ios/tests/ExternalAssetsTests.m -framework Foundation -o artifacts/ios-bridge/external-assets-tests
 artifacts/ios-bridge/external-assets-tests | tee artifacts/ios-bridge/external-assets-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOStartupSaveInspection.m ios/tests/StartupSaveInspectionTests.m -framework Foundation -o artifacts/ios-bridge/startup-save-inspection-tests

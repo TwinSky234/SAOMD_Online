@@ -6,6 +6,7 @@
 #include "ScoutRoster.hpp"
 #include "PhotonRuntime.h"
 #include "AccountMenuRuntime.h"
+#include "RetainedContextProof.hpp"
 #include "StartupProfileActivation.hpp"
 #include "StartupProfileImport.hpp"
 #include "NativeProfileSnapshot.hpp"
@@ -86,13 +87,14 @@ void tryPhoton(StartupRuntime *r){
   @"uid_matches_wire":@(api&&saomd::scoutRead<std::uint64_t>(api,0x80)==wire),@"driver_type_matches":@(table&&table[-1]==r->image+0x112b578),
   @"enrollment_matches":@([[r->ledger freshRegistrationState][@"enrollment"]isEqual:r->enrollment])};
  if(!ownedNetworkContext(r)){r->activationStage=@"owned-profile-ready-multiplayer-context-pending";return;}
- if(!r->menus)r->menus=sao_install_account_menu_runtime(r->gum,r->image,r->client,^BOOL{return ownedNetworkContext(r);});
+ auto proof=SAORetainedContextProof(r,ownedNetworkContext);
+ if(!r->menus)r->menus=sao_install_account_menu_runtime(r->gum,r->image,r->client,proof);
  if(r->networkActivation.ready()&&!r->networkRefresh)return;
  auto attempt=r->networkActivation.attempts();
- bool ok=r->networkActivation.attempt([&]{return ownedNetworkContext(r);},[&]{
+ bool ok=r->networkActivation.attempt([proof]{return proof()!=NO;},[r,proof]{
   NSDictionary *reply=r->ownedBinding;
   if(r->photon)return sao_refresh_photon_runtime_profile(r->photon,reply[@"owned_profile"],reply[@"native_mapping"])!=NO;
-  r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],^BOOL{return ownedNetworkContext(r);});
+  r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],proof);
   return r->photon!=nullptr;
  });
  if(ok){r->networkRefresh=false;r->activationStage=@"profile-and-multiplayer-active";}
