@@ -1,0 +1,46 @@
+{
+  "compiled_source": "dfaf679beb80e36baf611f229f3183f6997296bf",
+  "source_archive_sha256": "fa1c160433b22117d44ca8b789320babfdc28eb965b4a7e78d3a30cf193ca3a9",
+  "mirror_commit": "49deb49f2fbb939abf58e48cc941371b86661619",
+  "run": 40475925591,
+  "job": 122094004224,
+  "runner": "macos-15",
+  "conclusion": "success",
+  "passing_suites": 74,
+  "checkpoint_recovery_assertions": 33,
+  "native_hooks": 34,
+  "invocation_context_checks": 68,
+  "bridge_sha256": "13be575083727d875a65600933266b96fb233e24f5cd8ac193b7bc85b77cc1da",
+  "bridge_bytes": 11208280,
+  "ipa_bytes": 15547593,
+  "ipa_sha256": "dea421647c83520365ee63ef6530a4a6e9d80a059f4de2fd5359820a8ebe2532",
+  "scout_art": {
+    "complete": true,
+    "files": 547,
+    "bytes": 131595058,
+    "account_or_formation_changed": false,
+    "remote_hash_samples": 3,
+    "manifest_sha256": "68a1bff61d610d63dae1d16c4cf9f03d01dd671c6caf618ff3edce611d27df41"
+  },
+  "live_menu_entry_points": [
+    "Scout catalogue",
+    "Mission list",
+    "Gift first page",
+    "Mission claim",
+    "Mission Claim All",
+    "Gift claims"
+  ],
+  "phone_runtime_verified": false,
+  "full_online_restoration_complete": false,
+  "accounts_or_formations_changed": false,
+  "progression_policy": "Preserve original progression, no synthesized clears or unlocks",
+  "remaining": [
+    "Physical profile resume and menu validation",
+    "Scout draw driver/recovery activation",
+    "native shop integration",
+    "complete quest reward/progression receipts",
+    "Gift cursor pagination and UI-only recovered-claim notification",
+    "two-device live co-op quest/return verification"
+  ],
+  "diagnostic_label_note": "Compiled candidate label still says Test9; installed app_build60912 and account_menus/34 graft hooks identify Test10. Fix label in next source batch."
+}

@@ -2,6 +2,59 @@
 
 ## Current batch-port status
 
+### Test10 integration: actual quarantined checkpoint blocks all profile/menu activation
+
+Connected-phone Test9 diagnostics prove the thin cache works:41,905 files,
+241 hash checks,1,932 resolutions, zero missing/bad hashes. All profile attempts
+instead reject org.saomd.profile-resume/code20, with no native user, no owned
+binding and zero Photon attempts. Read-only bridge checkpoint inspection proves
+valid=false, matching enrollment/owner and unchanged selected formation. Old
+capture rejection invalidated the last complete snapshot; do not delete it or
+create a replacement player. No credentials/private phone records were uploaded.
+
+Source dfaf679beb80e36baf611f229f3183f6997296bf revalidates a quarantined
+candidate's existing digest/owner/enrollment, authenticated cloud merge, original
+parser and complete native readback. Normal reads still refuse quarantine;
+wrong owner/enrollment, corruption, changed formation revision and conflicting
+wallet remain rejected. Failed live captures preserve the previous complete
+checkpoint. No direct device save/formation repair was performed.
+
+Six additional signed driver sites are recovered through named iOS RealDriver
+closures: Scout catalogue, Mission list, Gift page, individual/all Mission claims
+and Gift claims. Menu hooks activate only after verified native ownership,
+independently of SDK success. Read callbacks freeze owner/native-user context;
+claims retain the existing intent/readback/ACK/no-replay guard. Scout refresh
+preserves original function locks rather than replacing them with an empty set.
+Original progression is retained; no quest clear or reward is synthesized.
+
+Recovered546 original Scout top images plus the existing default were verified
+against local archive hashes and copied into NEW persistent ios-scout-art-1:
+547 files/131,595,058 bytes. Signed manifest is packaged separately; runtime
+checks per-file size/hash/canonical path before display. Static art copying did
+not touch accounts, formations, native saves or backend data.
+
+Initial macOS run40475217445 passed74 suites, including33 checkpoint recovery
+assertions, then failed only final link (missing C linkage declaration for the
+new Objective-C Scout art helper). The declaration is repaired in dfaf679;
+replacement run40475925591/job122094004224 succeeded with74 suites and33
+checkpoint checks. Actual compiled graft reader verifies34 hooks/68 contexts.
+Bridge13be575083727d875a65600933266b96fb233e24f5cd8ac193b7bc85b77cc1da.
+Test10 Thin IPA15,547,593 bytes; SHA256
+dea421647c83520365ee63ef6530a4a6e9d80a059f4de2fd5359820a8ebe2532.
+App build60912, unchanged startup3 bundle. The compiled diagnostic candidate
+label remains Test9; identify this candidate by app_build60912,34 graft sites
+and account_menus diagnostics. Correct the cosmetic label in next source batch.
+Three remote artwork hash samples match; all547 source hashes verified.
+Install over existing app with same signing account; NEVER uninstall/reset.
+Physical runtime verification remains pending; do not deliver the failed build.
+
+Remaining: actual phone startup/Quest/menus and claims must be tested. Standard
+Scout draw service is still not driver-hooked; Shop has no native runtime hook.
+Complete quest/reward save integration and live two-device co-op remain pending.
+Gift paging currently reads the first page on reopen; subsequent cursors and
+UI-only already-applied claim recovery still need implementation. No claim of
+complete online restoration or original progression verification is warranted.
+
 ### Test9 Thin: actual small installer and Link Start crash repair
 
 Current user policy: **Keep original progression; restore every feature.**
