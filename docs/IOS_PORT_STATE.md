@@ -2,6 +2,53 @@
 
 ## Current batch-port status
 
+### Test7 stage96 / Test8 checkpoint commit candidate and small update
+
+Physical export4B898919 proves Test7/build60909/revisionprofile-rejection-trace-v1
+started cold resume with nativeUID1/empty API and failed at stage96, after the
+original parser's full model readback/adoption and registration marker repair,
+before native profile acceptance or Photon installation. One retained-profile
+request was pending at export. This is a checkpoint-finalization failure, not
+evidence of a missing registered UID. The specific inner failure was swallowed
+by the prior catch-all live-snapshot helper; do not assert a proven SDK cause.
+
+Test8 commits the complete, pointer-free observed snapshot already compared to
+the original parser readback, then restores the wallet through the original
+setter. The setter emits a synchronous UI event; avoid recapturing every
+protected native model inside that notification. Retained refresh also commits
+before emitting wallet/profile notifications. A shared pure checkpoint builder
+checks owner/identity, stable mapped roster, native levels, selected formation,
+wallet and JSON validity. Disk write plus readback equality are required.
+Continuous live checkpoints use that same builder. No ownership proof is
+bypassed, account created, formation substituted or new reward delivered.
+
+New rejection codes961..967 locate DTO/owner/mapping/formation/roster/JSON
+validation;968 is atomic checkpoint write,969 is persisted readback mismatch,
+970 is the original wallet notification. Native acceptance codes stay separate.
+This is a fix candidate; on-phone startup, Quest and live co-op remain unverified.
+
+Compiled source65cb0e90646ab977c90436e74c228fcc0339de7e, macos-15
+run40463721663/job122054055955:73 passing suites,17 checkpoint assertions.
+Actual bridge reader validates27 hooks/54 contexts. Bridge SHA256
+64a39d350c10cc09ef8e69b587be45e526e65fe3986bc55642555c7eea49fb0a.
+Test8 uses the same startup3 bundle, version60910 and revision
+verified-checkpoint-commit-v2.
+
+At the user's request, deliver the LOCAL small update ZIP in
+outputs/ios-test8-update/SAOMD-Test8-Small-Update.zip (3,330,058 bytes).
+It contains only Info.plist/native bridge replacements plus a stdlib Python
+helper and local launcher. Exact base is unsigned Test7 SHA256
+b470167572649d4929ee405425c431c94c988d47cbd22f579ceb2eca18602a91.
+Six tests cover changed files, resource reuse, wrong-base refusal, no overwrite,
+corruption and path traversal. Real apply rebuilt and verified45,987 ZIP entries,
+preserving all45,983 original resources and original grafted executable. Rebuilt
+IPA SHA256750093aae09d386b563d271b1ffc86ae5cea2cab36777d830a125123f38c3555,
+2,785,602,120 bytes. Small-update transfer is NOT incremental device installation:
+iloader still signs/transfers/installs the complete rebuilt app. Never imply
+that this removes the user's approximately20-minute installation. Keep unsigned
+base files; do not uninstall/reset the existing app. All assets/binaries remain
+local or in the existing compiled bridge release; no player save was uploaded.
+
 ### Test6 physical report F48E29D8: profile rejection remains
 
 The installed app reports60908/Test6, seven profile errors, last domain

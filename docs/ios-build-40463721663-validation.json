@@ -1,0 +1,28 @@
+{
+  "source_commit": "65cb0e90646ab977c90436e74c228fcc0339de7e",
+  "update_helper_commit": "086ebd8",
+  "source_archive_sha256": "89847f875ab44327d76856409a091fdc445889cc8297169499a4aa8dd49349cd",
+  "mirror_commit": "b6ddd4e8059ebf3d3b0132281300210b939bfb73",
+  "run": 40463721663,
+  "job": 122054055955,
+  "runner": "macos-15",
+  "conclusion": "success",
+  "pass_suites": 73,
+  "verified_checkpoint_assertions": 17,
+  "small_update_boundary_tests": 6,
+  "required_hooks": 27,
+  "compiled_context_checks": 54,
+  "bridge_bytes": 11185216,
+  "bridge_sha256": "64a39d350c10cc09ef8e69b587be45e526e65fe3986bc55642555c7eea49fb0a",
+  "test7_first_error": {
+    "domain": "org.saomd.profile-resume",
+    "code": 96,
+    "requested_uid": 1,
+    "empty_native_profile": true,
+    "profile_acceptance_code": 0
+  },
+  "test8_physical_loading_verified": false,
+  "live_coop_verified": false,
+  "new_player_registered": false,
+  "formation_changed": false
+}
