@@ -152,7 +152,7 @@ def main():
                 relative = entry.filename[len(PREFIX):] if entry.filename.startswith(PREFIX) else None
                 if '/_CodeSignature/' in entry.filename or relative == 'embedded.mobileprovision':
                     continue
-                if external and relative is not None and relative.startswith('en/'):
+                if external and relative is not None and relative.startswith('en/') and relative != 'en/':
                     continue
                 if relative in replacements:
                     output.writestr(copy.copy(entry), replacements.pop(relative))
