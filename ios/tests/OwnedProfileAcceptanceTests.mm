@@ -1,4 +1,5 @@
 #include "../native/OwnedProfileAcceptance.hpp"
+#include "../native/OwnedCheckpointIdentity.hpp"
 #include <cstdio>
 #include <cstdlib>
 static unsigned checks;static void require(bool ok){if(!ok){fprintf(stderr,"FAIL owned acceptance %u\n",checks+1);abort();}++checks;}
@@ -28,6 +29,12 @@ int main(){@autoreleasepool{
  roster[0].owner=987654321;require(!accept(reply,state,user,formation));roster[0].owner=123456789;
  roster[0].level=5;require(!accept(reply,state,user,formation));roster[0].level=4;
  auto complete=copy(state);complete[@"phase"]=@"COMPLETE";require(accept(reply,complete,user,formation));
+ require([identity[@"native_user_id"]isKindOfClass:NSString.class]);
+ require(SAOCanCaptureOwnedCheckpoint(reply,owner,true,123456789));
+ require(!SAOCanCaptureOwnedCheckpoint(reply,owner,true,1));
+ require(!SAOCanCaptureOwnedCheckpoint(reply,owner,false,123456789));
+ auto invalidID=copy(reply);invalidID[@"identity"][@"native_user_id"]=@123456789;
+ require(!SAOCanCaptureOwnedCheckpoint(invalidID,owner,true,123456789));
  unsigned reason=99;
  require(SAOAcceptNativeProfileBinding(reply,owner,state,enrollment,123456789,roster,user,formation,&reason)&&reason==0);
  auto diagnosticBad=copy(reply);diagnosticBad[@"scope"]=@"foreign";

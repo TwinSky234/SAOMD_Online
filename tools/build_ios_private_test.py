@@ -39,7 +39,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ['ipa', 'grafter', 'bridge', 'bridge_manifest', 'work_dir', 'out']:
         parser.add_argument('--' + name.replace('_', '-'), dest=name, required=True, type=Path)
+    parser.add_argument('--external-assets-manifest', type=Path)
+    parser.add_argument('--verified-cache-report', type=Path)
     args = parser.parse_args()
+    external = None
+    if args.external_assets_manifest or args.verified_cache_report:
+        if not args.external_assets_manifest or not args.verified_cache_report:
+            raise ValueError('Thin builds require both the pinned manifest and completed phone-copy report')
+        raw = args.external_assets_manifest.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == 'c901e381b815b93f37b60a19f26a8ef5798c23bcd5676a33b3679d8571b8b4ea'
+        external = json.loads(raw)
+        receipt = json.loads(args.verified_cache_report.read_text())
+        assert receipt['complete'] is True and receipt['account_or_formation_changed'] is False
+        assert receipt['manifest_sha256'] == hashlib.sha256(raw).hexdigest()
+        assert receipt['files'] == len(external['files']) and receipt['bytes'] == external['total_bytes']
+        assert receipt['bundle'].startswith(IDENTIFIER + '.')
     import lief
     if args.out.exists():
         raise ValueError('Output already exists; choose a new name')
@@ -107,11 +121,11 @@ def main():
             assert actual == expected_section, key
         info = plistlib.loads(source.read(PREFIX + 'Info.plist'))
         info.update(plistlib.loads(fragment.read_bytes()))
-        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 8',
-                    CFBundleVersion='60910', MinimumOSVersion='15.0',
+        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 9 Thin',
+                    CFBundleVersion='60911', MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)
-        manifest = dict(candidate='SAOMD-iOS-private-test-8', mode='private-owned-profile-resume-test',
+        manifest = dict(candidate='SAOMD-iOS-private-test-9-thin', mode='private-owned-profile-resume-test',
                         original_arm64_sha256=ARM64_SHA, executable_sha256=hashlib.sha256(patched).hexdigest(),
                         bridge_sha256=bridge_manifest['sha256'], bundle=IDENTIFIER,
                         hook_offsets=[hex(x) for x in HOOKS], signed=False,
@@ -124,12 +138,21 @@ def main():
         replacements = {'QAGL': patched, 'Info.plist': plistlib.dumps(info),
                         'Frameworks/SaomdBridge.dylib': bridge,
                         'FRIDA-LICENSE.txt': (Path(__file__).resolve().parents[1] / 'ios/FRIDA-LICENSE.txt').read_bytes()}
+        if external:
+            info['SAOMDExternalResources'] = True
+            replacements['Info.plist'] = plistlib.dumps(info)
+            replacements['SAOMDAssetManifest.json'] = raw
+            manifest['external_resources'] = dict(version=external['version'], files=len(external['files']),
+                bytes=external['total_bytes'], manifest_sha256=hashlib.sha256(raw).hexdigest(), phone_copy_complete=True,
+                hashes_verified_on_use=True, account_or_formation_changed=False)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(args.out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=1, allowZip64=True) as output:
             expected = {}
             for n, entry in enumerate(source.infolist()):
                 relative = entry.filename[len(PREFIX):] if entry.filename.startswith(PREFIX) else None
                 if '/_CodeSignature/' in entry.filename or relative == 'embedded.mobileprovision':
+                    continue
+                if external and relative is not None and relative.startswith('en/'):
                     continue
                 if relative in replacements:
                     output.writestr(copy.copy(entry), replacements.pop(relative))

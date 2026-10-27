@@ -6,6 +6,7 @@
 #include "frida-gum.h"
 #include <stdatomic.h>
 #import "native/PrivateOnlineBootstrap.h"
+#import "native/ExternalAssetRuntime.h"
 
 static _Atomic unsigned long hits[2];
 static int attach_results[2] = {-999, -999};
@@ -55,7 +56,8 @@ static void record_status(void) {
     BOOL privateCandidate=NSBundle.mainBundle.infoDictionary[@"SAOMDPrivateOnline"]!=nil;
     BOOL loaded=[runtime[@"native_ownership_bound"]boolValue]&&[runtime[@"user_info_replies"]unsignedIntegerValue]>0;
     NSDictionary *status = @{
-      @"candidate": (active||privateCandidate)?@"SAOMD-iOS-private-test-8":@"SAOMD-iOS-hook-probe-2",
+      @"candidate": (active||privateCandidate)?@"SAOMD-iOS-private-test-9-thin":@"SAOMD-iOS-hook-probe-2",
+      @"external_resources": sao_external_assets_status(),
       @"profile_trace_revision": @"verified-checkpoint-commit-v2",
       @"bundle_identifier": NSBundle.mainBundle.bundleIdentifier?:@"",
       @"app_build": NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"]?:@"",
@@ -92,6 +94,7 @@ __attribute__((constructor)) static void start_bridge(void) {
     interceptor = gum_interceptor_obtain();
     uintptr_t base = (uintptr_t)_dyld_get_image_header(0);
     graft_summary = inspect_grafts((const struct mach_header_64 *)base);
+    sao_install_external_assets(interceptor,base);
     // Disabled for the existing diagnostic bundle. The private build checks
     // all27 grafts and observes an empty namespace BEFORE original startup.
     sao_bootstrap_private_online(interceptor,base,graft_summary);

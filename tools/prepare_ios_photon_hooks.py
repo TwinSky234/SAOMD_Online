@@ -15,6 +15,7 @@ from normalize_ios_graft import normalize
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 HOOKS={
+    'persistent_resource_filename':0xa05e24,
     'startup_observer':0x32a320,'town_observer':0x140858,
     'startup_registration_driver':0x1d6490,'startup_profile_driver':0x1d6780,
     'startup_name_driver':0x1d7274,
