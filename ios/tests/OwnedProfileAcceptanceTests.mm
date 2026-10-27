@@ -33,8 +33,12 @@ int main(){@autoreleasepool{
  auto diagnosticBad=copy(reply);diagnosticBad[@"scope"]=@"foreign";
  require(!SAOAcceptNativeProfileBinding(diagnosticBad,owner,state,enrollment,123456789,roster,user,formation,&reason)&&reason==1);
  auto diagnosticState=copy(state);diagnosticState[@"enrollment"]=@"foreign";
- require(!SAOAcceptNativeProfileBinding(reply,owner,diagnosticState,enrollment,123456789,roster,user,formation,&reason)&&reason==2);
- require(!SAOAcceptNativeProfileBinding(reply,owner,state,enrollment,123456789,roster,nil,formation,&reason)&&reason==3);
+ require(!SAOAcceptNativeProfileBinding(reply,owner,diagnosticState,enrollment,123456789,roster,user,formation,&reason)&&reason==21);
+ require(!SAOAcceptNativeProfileBinding(reply,owner,state,enrollment,123456789,roster,nil,formation,&reason)&&reason==31);
  require(!SAOAcceptNativeProfileBinding(reply,owner,state,enrollment,1,roster,user,formation,&reason)&&reason==4);
+ unsigned expectedCode=32;
+ for(NSString *key in @[@"name",@"rank",@"rank_point"]){auto u=copy(user);u[key]=@"other";
+  require(!SAOAcceptNativeProfileBinding(reply,owner,state,enrollment,123456789,roster,u,formation,&reason)&&reason==expectedCode++);}
+ require(!SAOAcceptNativeProfileBinding(reply,owner,state,enrollment,123456789,roster,user,f,&reason)&&reason==35);
  printf("PASS: %u adopted native-owner, full roster, saved formation and strict binding proof assertions independent of scene/SDK state.\n",checks);
 }return 0;}
