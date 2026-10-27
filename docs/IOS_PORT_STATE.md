@@ -32,8 +32,18 @@ would select the unsupported original real driver and lose the owned binding.
 
 Native draw and Shop dispatch remain absent, quest/reward hooks incomplete,
 Mission unlock/receipt UI recovery and two-device co-op require further work.
-A successful Apple build is not physical feature validation. Test12 is pending
-build and device checks; it does not justify claiming every feature restored.
+A successful Apple build is not physical feature validation. Test12 compiled
+source ca6c44b on macos-15 run40489167946, job122138461241: 77 test executables
+passed, including124 new policy assertions and113 escaped-proof checks.
+Original decoder emulation repairs capacity100 while preserving formation2
+and every other numeric field; no physical save was written. Actual compiled
+graft reader validates36 sites and72 invocation contexts.
+
+Test12/build60914 IPA is15,549,371 bytes, SHA256
+eaeca5f27fdd6e8de154ff8d2f9068602418dbe1c6d4cdd02ce3c7d248ba520a.
+Same startup3 bundle: install over existing with the same iloader signing
+account; never uninstall/reset or recopy the3.33GB persistent resources.
+The package is a physical candidate, not proof every feature is restored.
 
 ### Test11: delayed Photon proof reads temporary installer closure
 

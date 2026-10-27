@@ -1,0 +1,83 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "decoder": "0x4bdf58",
+  "before": {
+    "rank_point": 12345,
+    "rank": 9,
+    "max_following_count": 100,
+    "party_capacity": 5,
+    "current_party_id": 2,
+    "gold": 54321,
+    "max_equipment_count": 300,
+    "level_rank_point": 1111,
+    "necessary_rank_point": 2222,
+    "bond_point": 33,
+    "main_title_id": 101,
+    "sub_title_id": 202,
+    "max_follower_count": 300,
+    "dungeon_challenge_point": 10
+  },
+  "after": {
+    "rank_point": 678,
+    "rank": 4,
+    "max_following_count": 100,
+    "party_capacity": 5,
+    "current_party_id": 2,
+    "gold": 54321,
+    "max_equipment_count": 300,
+    "level_rank_point": 1111,
+    "necessary_rank_point": 2222,
+    "bond_point": 33,
+    "main_title_id": 101,
+    "sub_title_id": 202,
+    "max_follower_count": 300,
+    "dungeon_challenge_point": 10
+  },
+  "capacity_repair": {
+    "rank_point": 678,
+    "rank": 4,
+    "max_following_count": 100,
+    "party_capacity": 100,
+    "current_party_id": 2,
+    "gold": 54321,
+    "max_equipment_count": 300,
+    "level_rank_point": 1111,
+    "necessary_rank_point": 2222,
+    "bond_point": 33,
+    "main_title_id": 101,
+    "sub_title_id": 202,
+    "max_follower_count": 300,
+    "dungeon_challenge_point": 10
+  },
+  "capacity_repair_preserved_other_fields": true,
+  "preserved_owner": 77,
+  "preserved_guild_id": "81985529216486895",
+  "preserved_selected_formation": 2,
+  "original_preference_write_values": [
+    2,
+    2,
+    2
+  ],
+  "all_GameApi_vector_and_identity_bytes_unchanged": true,
+  "original_profile_failure_events": [
+    {
+      "name": "GameApiEvent::fetchCurrentUserAllEventName",
+      "success": false
+    }
+  ],
+  "failure_callback_preserved_all_GameApi_fields": true,
+  "modeled": [
+    "RNG_singleton",
+    "allocation",
+    "bounded_RNG",
+    "free",
+    "libcxx_string_copy_or_assign",
+    "memcmp",
+    "memcpy",
+    "observe_preferences_without_IO",
+    "strlen"
+  ],
+  "actual_preferences_or_account_writes": false,
+  "actual_network": false,
+  "physical_device_test": false
+}

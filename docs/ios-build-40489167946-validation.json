@@ -1,0 +1,17 @@
+{
+  "source_commit": "ca6c44bec1a4709132c2d3f01b7c6e7d6d703de1",
+  "archive_sha256": "e4fdcdce9c9d419b972ec84cce9fa0fdce43c5a7fa59e113de861914c995a8a4",
+  "mirror_commit": "d20203d8d3bfbe94c17586ec5285d080d669b29d",
+  "run": 40489167946,
+  "job": 122138461241,
+  "conclusion": "success",
+  "test_executables": 77,
+  "pass_colon_lines": 76,
+  "capacity_owner_formation_assertions": 124,
+  "retained_context_assertions": 113,
+  "bridge_sha256": "40edc789497d7711ac02fcf66c087f6f8ee12e1cf035deac45a3e1379c3c9b91",
+  "signed_hook_sites": 36,
+  "graft_trampoline_contexts": 72,
+  "device_verified": false,
+  "accounts_or_formations_changed_by_host": false
+}

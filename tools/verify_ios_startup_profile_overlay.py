@@ -57,8 +57,17 @@ def check(binary,snapshot):
     m.call(0x426350,functor,m.heap+0xd300,args,error_text)
     assert len(events)==1 and events[0]['success'] is False
     assert bytes(m.u.mem_read(m.api,0x700))==api_before and writes==[2,2]
+    # Reproduce the missing protected constructor value, then execute the exact
+    # original decoder overlay used by Test12. Selected formation and all other
+    # protected/native fields must survive this zero-only compatibility repair.
+    m.call(0x28680,user+0x68,0)
+    zero=read();assert zero['party_capacity']==0
+    m.call(0x4bdf58,user,native_map(m,dict(party_capacity=100)))
+    repaired=read();assert repaired==dict(zero,party_capacity=100)
+    assert m.string_bytes(user+8)==b'Registered Hero' and m.string_bytes(user+0x20)==comment
+    assert bytes(m.u.mem_read(m.api,0x700))==api_before and writes==[2,2,2]
     return dict(native_sha256=NATIVE_SHA,decoder='0x4bdf58',before=before,after=after,
-        preserved_owner=77,preserved_guild_id=str(0x123456789abcdef),preserved_selected_formation=2,
+        capacity_repair=repaired,capacity_repair_preserved_other_fields=True,preserved_owner=77,preserved_guild_id=str(0x123456789abcdef),preserved_selected_formation=2,
         original_preference_write_values=writes,all_GameApi_vector_and_identity_bytes_unchanged=True,
         original_profile_failure_events=events,failure_callback_preserved_all_GameApi_fields=True,
         modeled=sorted(m.modeled),actual_preferences_or_account_writes=False,actual_network=False,physical_device_test=False)
