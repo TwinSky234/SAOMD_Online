@@ -27,6 +27,10 @@
 namespace {
 struct Runtime;
 Runtime *installed=nullptr;
+struct InstallDiagnostic {
+ std::string stage="not-attempted",reason;std::uintptr_t offset=0,image=0;
+ int result=0;unsigned attempts=0,replacements=0,listeners=0;bool alreadyInstalled=false;
+} installDiagnostic;
 enum class Listen {BaseConstructor,ConnectReturn,DisconnectReturn,Destructor,IncomingMessage,MessageDestructor,Frame};
 struct Tag {Runtime *runtime;Listen kind;};
 struct Invocation {void *object;std::uint64_t generation;bool entered;};
@@ -72,7 +76,7 @@ struct Runtime {
   Runtime(GumInterceptor *g,std::uintptr_t b,SAOBackendClient *c,SAOStartupLedger *l,NSDictionary *id,
       NSDictionary *profile,NSArray *mapping,BOOL(^p)(void)):
     gum(g),image(b),client(c),ledger(l),identity([id copy]),proof([p copy]){
-    owner=[[client existingPublicOwner:nil]copy];
+    installDiagnostic.stage="verify-native-owner";owner=[[client existingPublicOwner:nil]copy];
     if(!SAOValidMultiplayerIdentity(identity,owner)||!proof())throw std::invalid_argument("Photon owner not ready");
     NSDictionary *state=[ledger snapshotForOwner:owner[@"player_id"]];enrollment=[state[@"enrollment"]copy];
     if(!enrollment||![state[@"original_registration"][@"player_id"]isEqual:owner[@"player_id"]])
@@ -90,8 +94,8 @@ struct Runtime {
     for(const auto &character:roster){
       ownedIDs.emplace(character.master,character.id);
     }
-    routes=sao_create_private_photon_clients(image);if(!routes)throw std::invalid_argument("SDK functions unavailable");
-    messages=sao_create_photon_message_scopes();if(!messages){sao_release_private_photon_clients(routes);routes=nullptr;throw std::invalid_argument("Message lifetime scopes unavailable");}
+    installDiagnostic.stage="prepare-sdk-routes";routes=sao_create_private_photon_clients(image);if(!routes)throw std::invalid_argument("SDK functions unavailable");
+    installDiagnostic.stage="prepare-message-scopes";messages=sao_create_photon_message_scopes();if(!messages){sao_release_private_photon_clients(routes);routes=nullptr;throw std::invalid_argument("Message lifetime scopes unavailable");}
     g_object_ref(gum);
   }
   ~Runtime(){if(messages)sao_release_photon_message_scopes(messages);if(routes)sao_release_private_photon_clients(routes);g_object_unref(gum);}
@@ -511,17 +515,20 @@ void left(GumInvocationContext *ctx,gpointer data){
 }
 template<class F>void replace(Runtime *r,std::uintptr_t offset,F callback,F &original){
   GumReplaceOptions options{};options.replacement_data=r;gpointer trampoline=nullptr;
+  installDiagnostic.stage="replace-hook";installDiagnostic.offset=offset;
   auto result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(r->image+offset),reinterpret_cast<void *>(callback),&trampoline,&options);
+  installDiagnostic.result=(int)result;
   if(result!=GUM_REPLACE_OK)throw std::runtime_error("Required signed replacement unavailable");
-  r->replacements.push_back(offset);
+  r->replacements.push_back(offset);installDiagnostic.replacements=(unsigned)r->replacements.size();
   if(!trampoline)throw std::runtime_error("Original signed trampoline unavailable");
   original=reinterpret_cast<F>(trampoline);
 }
 }
 extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SAOBackendClient *client,
     SAOStartupLedger *ledger,NSDictionary *identity,NSDictionary *profile,NSArray *mapping,BOOL(^ready)(void)){
+  auto attempts=installDiagnostic.attempts+1;installDiagnostic=InstallDiagnostic{};installDiagnostic.attempts=attempts;installDiagnostic.image=image;installDiagnostic.stage="validate-input";installDiagnostic.alreadyInstalled=installed!=nullptr;
   if(!interceptor||!image||!client||!ledger||!identity||![profile isKindOfClass:NSDictionary.class]||
-    ![profile[@"player"]isKindOfClass:NSDictionary.class]||![mapping isKindOfClass:NSArray.class]||!ready||!NSThread.isMainThread||installed)return nullptr;
+    ![profile[@"player"]isKindOfClass:NSDictionary.class]||![mapping isKindOfClass:NSArray.class]||!ready||!NSThread.isMainThread||installed){installDiagnostic.reason="invalid-input-or-existing-runtime";return nullptr;}
   Runtime *r=nullptr;
   try{
     r=new Runtime(static_cast<GumInterceptor *>(interceptor),image,client,ledger,identity,profile,mapping,ready);
@@ -541,8 +548,11 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
       const std::uintptr_t offsets[]={0x10c6e8,0x10dab0,0x10db98,0x790a34,0x1b177c,0x1b178c,0x10d0f0};
       for(unsigned i=0;i<7;++i){
         r->tags[i]={r,static_cast<Listen>(i)};r->listeners[i]=gum_make_call_listener(entered,left,&r->tags[i],nullptr);
-        if(!r->listeners[i]||gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+offsets[i]),r->listeners[i],nullptr)!=GUM_ATTACH_OK)
-          throw std::runtime_error("Required signed listener unavailable");
+        installDiagnostic.stage="attach-listener";installDiagnostic.offset=offsets[i];
+        auto attached=r->listeners[i]?gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+offsets[i]),r->listeners[i],nullptr):GUM_ATTACH_WRONG_SIGNATURE;
+        installDiagnostic.result=(int)attached;
+        if(attached!=GUM_ATTACH_OK)throw std::runtime_error("Required signed listener unavailable");
+        ++installDiagnostic.listeners;
       }
     }catch(...){
       // Revert the queued partial install BEFORE committing the transaction.
@@ -551,8 +561,15 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
       for(auto listener:r->listeners)if(listener)gum_interceptor_detach(r->gum,listener);
       gum_interceptor_end_transaction(r->gum);throw;
     }
-    gum_interceptor_end_transaction(r->gum);r->active=true;installed=r;return r;
-  }catch(...){if(r){r->rollback();delete r;}return nullptr;}
+    gum_interceptor_end_transaction(r->gum);r->active=true;installed=r;installDiagnostic.stage="active";installDiagnostic.offset=0;return r;
+  }catch(const std::exception &error){installDiagnostic.reason=error.what();if(r){r->rollback();delete r;}return nullptr;}
+   catch(...){installDiagnostic.reason="unknown-native-install-error";if(r){r->rollback();delete r;}return nullptr;}
+}
+extern "C" NSDictionary *sao_photon_runtime_install_status(){
+ if(!NSThread.isMainThread)return nil;
+ return @{@"sdk_functions":sao_private_photon_functions_status(installDiagnostic.image)?:@{},@"stage":[NSString stringWithUTF8String:installDiagnostic.stage.c_str()]?:@"",@"reason":[NSString stringWithUTF8String:installDiagnostic.reason.c_str()]?:@"",
+  @"attempts":@(installDiagnostic.attempts),@"hook_offset":[NSString stringWithFormat:@"0x%llx",(unsigned long long)installDiagnostic.offset],@"hook_result":@(installDiagnostic.result),
+  @"replacements":@(installDiagnostic.replacements),@"listeners":@(installDiagnostic.listeners),@"existing_runtime":@(installDiagnostic.alreadyInstalled)};
 }
 extern "C" BOOL sao_uninstall_photon_runtime(void *runtime){
   auto r=static_cast<Runtime *>(runtime);

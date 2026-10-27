@@ -76,16 +76,17 @@ public:
   for(NSMutableDictionary *row in parserPayload[@"item"])if([row[@"amount"]longLongValue]==0)row[@"amount"]=@1;
   auto value=saomd::nativeJSONMap(parserPayload);NSDictionary *__strong expected=nil,*binding=nil;
   saomd::StartupProfileActivation activation(image_,api_,[&]{return sameOwner()&&adopted_(wire);},[&]{
-   stage_=90;if(!sameOwner()||saomd::scoutRead<std::uint64_t>(api_,0x80)!=wire)return false;
-   auto observed=SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_));
-   if(![observed[@"payload"]isEqual:expected[@"payload"]])return false;
+   stage_=91;if(!sameOwner()||saomd::scoutRead<std::uint64_t>(api_,0x80)!=wire)return false;
+   stage_=92;auto observed=SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_));
+   stage_=93;if(![observed[@"payload"]isEqual:expected[@"payload"]])return false;
    auto rows=saomd::readScoutRoster(api_,reinterpret_cast<saomd::ScoutMasterGetter>(image_+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image_+0xcc74));
    NSMutableArray *native=[NSMutableArray array];for(const auto &row:rows)[native addObject:@{@"id":@(row.id),@"master":@(row.master),@"level":@(row.level),@"owner":identity[@"native_user_id"]}];
-   auto owned=[[SAOStartupOwnedBinding alloc]initWithURL:SAOProfileStateURL(@"startup-owned-binding-v1.json")];
+   stage_=94;auto owned=[[SAOStartupOwnedBinding alloc]initWithURL:SAOProfileStateURL(@"startup-owned-binding-v1.json")];
    NSMutableDictionary *candidate=[[owned confirmProfile:profile identity:identity owner:owner_ enrollment:enrollment_ nativeRoster:native formation:observed[@"formation"] error:nil]mutableCopy];
-   if(!candidate||!SAOBindNativeRegisteredUID(image_,wire))return false;candidate[@"backend_profile"]=server;candidate[@"profile_load_path"]=migration?@"verified-test3-migration":@"same-owner-checkpoint";
-   if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[resume[@"wallet"]intValue])reinterpret_cast<void(*)(void *,std::int32_t)>(image_+0x407734)(api_,[resume[@"wallet"]intValue]);
-   if(!SAOSaveLiveProfileCheckpoint(image_,candidate,owner_,enrollment_)||!activate(candidate))return false;binding=[candidate copy];return true;
+   stage_=95;if(!candidate||!SAOEnsureNativeRegistrationMarker(image_,wire))return false;candidate[@"backend_profile"]=server;candidate[@"profile_load_path"]=migration?@"verified-test3-migration":@"same-owner-checkpoint";
+   stage_=96;if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[resume[@"wallet"]intValue])reinterpret_cast<void(*)(void *,std::int32_t)>(image_+0x407734)(api_,[resume[@"wallet"]intValue]);
+   if(!SAOSaveLiveProfileCheckpoint(image_,candidate,owner_,enrollment_))return false;
+   stage_=97;if(!activate(candidate))return false;binding=[candidate copy];return true;
   });
   bool transferred=callback_.deliver(value.asMap(),reinterpret_cast<saomd::StartupProfileParser>(image_+0x5a5d14),reinterpret_cast<void(*)()>(image_+0x89140),[&]{return current();},
    [&](const saomd::NativeValueMap &){

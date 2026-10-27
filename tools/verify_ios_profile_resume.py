@@ -112,8 +112,13 @@ def check(binary,snapshot,ipa,dirty_heap=False):
     assert m.read(m.lookup(settings+16,'register_user'),'<i')[0]==123456789
     assert m.read(m.lookup(settings+16,'OfflinePartyId'),'<i')[0]==2
     assert m.read(m.lookup(settings+16,'tutorial_step_1'),'<i')[0]==9
+    # The original registration callback stores marker1, not an account UID.
+    m.call(0x192718,settings,key,1)
+    assert m.read(m.lookup(settings+16,'register_user'),'<i')[0]==1
+    assert m.read(m.lookup(settings+16,'OfflinePartyId'),'<i')[0]==2
+    assert m.read(m.lookup(settings+16,'tutorial_step_1'),'<i')[0]==9
     return dict(native_sha256=NATIVE_SHA,nonzero_native_allocation_test=dirty_heap,selected_formation=2,all_formations_preserved=True,gear_assignment_and_favorite_preserved=True,
-      guild64_tags4_and5_verified=True,original_AppDefault_setter_preserves_formation2=True,ten_checked_abilities_verified=True,distinct_active_and_passive_levels_preserved=True,
+      guild64_tags4_and5_verified=True,original_AppDefault_setter_preserves_formation2=True,original_registration_marker_repair_verified=True,ten_checked_abilities_verified=True,distinct_active_and_passive_levels_preserved=True,
       retained_profile_event_only=True,retained_models_unchanged=True,original_preference_writes=writes,
       original_parser_field_names=sorted(set(keys)),modeled=sorted(m.modeled),actual_account_or_device_writes=False,physical_device_test=False)
 

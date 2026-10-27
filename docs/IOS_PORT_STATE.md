@@ -3,6 +3,39 @@
 ## Current batch-port status
 
 
+### Test5 final activation failure / Test6 profile-network separation candidate
+
+Export86E2B354 confirms Test5/build60907 passed the earlier ID-width/readback
+check and reached stage90, with9 failures and3 Town observer calls. Read-only
+House Arrest inspection additionally proves a valid owned-profile resume
+checkpoint, adopted-account snapshot and saved numeric UID existed; selected
+formation remains1. The last failure is after saved native ownership, in the
+multiplayer activation callback. Its exact SDK/hook subfailure was not recorded
+by Test5; do not claim it was fixed or that live co-op worked.
+
+Test6 separates critical profile acceptance from SDK activation. It retains the
+verified native-owned binding even if SDK installation fails, so later Quest
+profile refreshes can acknowledge actual owned data instead of raising P100101
+because of a separate multiplayer failure. SDK activation retries on the main
+queue outside the profile-event listener and once through the timer, with a
+three-attempt bound. Every retry retains owner/enrollment/UID/driver/roster
+checks; partial hooks roll back. Diagnostics include proof booleans, install
+stage, exact hook offset/result, SDK pin checks and separate failure counters.
+An empty or foreign native API no longer invalidates the saved checkpoint during
+scene shutdown; nonempty unsupported owned state still remains protected.
+
+The original callbacks write register_user=1 as a registration marker, not an
+account UID. This batch repairs only the earlier bridge-written SAME owned UID
+back to1 after authenticated native ownership proof, preserving other settings
+and all formations. Actual GameApi UID and the owned checkpoint keep the wire
+identity. Foreign/malformed marker values remain rejected. The source-level
+registration contract and original setter/readback are tested, not guessed.
+
+Test6 uses the same startup3 bundle, version60908. Compilation and physical
+verification are pending; startup/Quest availability and multiplayer status must
+be assessed separately. No account/party/database reset or new registration is
+part of this repair. Private device backups remain outside Git and uploads.
+
 ### Test4 physical rejection and ID-width repair / packaged Test5 (27 October)
 
 Export9846ADE1 confirms Test4 code loaded: all27 grafts/startup hooks installed,

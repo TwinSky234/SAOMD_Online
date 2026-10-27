@@ -20,6 +20,8 @@ BOOL sao_uninstall_photon_runtime(void *runtime);
 // hydration, outside a co-op room. Never writes native characters/formations.
 BOOL sao_refresh_photon_runtime_profile(void *runtime,NSDictionary *ownedProfile,NSArray *characterMapping);
 NSDictionary *sao_photon_runtime_status(void *runtime);
+// Bounded install diagnostics only: stage/offset/result, no account values.
+NSDictionary *sao_photon_runtime_install_status(void);
 #ifdef __cplusplus
 }
 #endif

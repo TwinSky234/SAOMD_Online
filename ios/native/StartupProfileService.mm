@@ -117,7 +117,7 @@ public:
         info_=[updated copy];
         if(saomd::scoutRead<std::int32_t>(api_,0x620)!=[merged[@"wallet"]intValue])reinterpret_cast<void(*)(const void *,std::int32_t)>(image_+0x407734)(api_,[merged[@"wallet"]intValue]);
         auto next=[binding mutableCopy];next[@"backend_profile"]=profile;next[@"profile_load_path"]=@"retained-native-profile";binding=next;
-        return SAOBindNativeRegisteredUID(image_,uid_)&&SAOSaveLiveProfileCheckpoint(image_,binding,owner_,enrollment_);
+        return SAOEnsureNativeRegistrationMarker(image_,uid_)&&SAOSaveLiveProfileCheckpoint(image_,binding,owner_,enrollment_);
       },[&]{return activateCoop&&activateCoop(binding);},[&]{
         const char *event=*reinterpret_cast<const char *const *>(image_+0x137de78);
         if(!event||std::string(event)!="GameApiEvent::fetchCurrentUserAllEventName")throw std::invalid_argument("Wrong native profile event");

@@ -6,19 +6,19 @@
 #include "PhotonActorIdentity.hpp"
 #include <memory>
 #include <cstring>
-// INACTIVE: no graft listener dispatches this factory or calls the SDK yet.
+// Explicit owned-profile coordinator dispatches these SDK adapters.
 // The caller must hold the result through its original constructor/connect
 // calls and release it only after the original client retires.
 namespace {
-saomd::PhotonFunctions photonFunctions(std::uintptr_t image){
-    // Runtime prefixes supplement the whole-image build609 check at activation.
-    struct Pin {std::uintptr_t offset;unsigned char bytes[8];};
-    const Pin pins[]={
+// Runtime prefixes supplement the whole-image build609 check at activation.
+struct Pin {std::uintptr_t offset;unsigned char bytes[8];};
+const Pin pins[]={
       {0x77b67c,{0xf8,0x5f,0xbc,0xa9,0xf6,0x57,0x01,0xa9}},
       {0x77b7e4,{0xf4,0x4f,0xbe,0xa9,0xfd,0x7b,0x01,0xa9}},
       {0x7a08b4,{0xf6,0x57,0xbd,0xa9,0xf4,0x4f,0x01,0xa9}},
       {0x7a0e74,{0xf4,0x4f,0xbe,0xa9,0xfd,0x7b,0x01,0xa9}},
       {0x7a0a68,{0xf4,0x4f,0xbe,0xa9,0xfd,0x7b,0x01,0xa9}}};
+saomd::PhotonFunctions photonFunctions(std::uintptr_t image){
     for(const auto &pin:pins)if(std::memcmp(reinterpret_cast<void *>(image+pin.offset),pin.bytes,8))throw std::invalid_argument("Original Photon function changed");
     saomd::PhotonFunctions functions{
       reinterpret_cast<void *(*)(void *,const char32_t *)>(image+0x77b67c),
@@ -36,6 +36,13 @@ saomd::PhotonPacketFunctions packetFunctions(std::uintptr_t image){
     reinterpret_cast<unsigned (*)(const void *)>(image+0x7739e4),reinterpret_cast<unsigned (*)(const void *)>(image+0x773a04),
     reinterpret_cast<std::uint64_t (*)(const void *)>(image+0x1b7030)};
 }
+}
+extern "C" NSDictionary *sao_private_photon_functions_status(std::uintptr_t image){
+ if(!image||!NSThread.isMainThread)return nil;
+ NSMutableArray *checks=[NSMutableArray array];bool valid=true;
+ for(const auto &pin:pins){bool match=std::memcmp(reinterpret_cast<void *>(image+pin.offset),pin.bytes,8)==0;valid=valid&&match;
+  [checks addObject:@{@"offset":[NSString stringWithFormat:@"0x%llx",(unsigned long long)pin.offset],@"matches_original":@(match)}];}
+ return @{@"matches_original":@(valid),@"checks":checks};
 }
 extern "C" void *sao_prepare_private_photon_route(NSDictionary *identity,NSDictionary *owner,
     std::uintptr_t image,bool town) noexcept {

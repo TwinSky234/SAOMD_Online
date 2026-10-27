@@ -9,6 +9,7 @@
 #include "StartupProfileImport.hpp"
 #include "NativeProfileSnapshot.hpp"
 #include "NativeAppDefaults.hpp"
+#include "ProfileNetworkActivation.hpp"
 #import "../backend/SAOProfileResumeCheckpoint.h"
 #import <UIKit/UIKit.h>
 #import "../backend/SAOCoopContract.h"
@@ -32,6 +33,8 @@ struct StartupRuntime {
   void *photon=nullptr;NSDictionary *__strong ownedBinding;
   NSTimer *__strong checkpointTimer;id __strong backgroundObserver;unsigned checkpointWrites=0,checkpointFailures=0,aliasRequests=0;
   NSString *__strong lastProfilePath;NSString *__strong lastErrorDomain;NSInteger lastErrorCode=0;
+  saomd::ProfileNetworkActivation networkActivation;bool networkRefresh=false,retryQueued=false;
+  CFAbsoluteTime networkRetryAt=0;unsigned networkFailures=0;NSString *__strong activationStage;NSDictionary *__strong networkPreflight;
   bool context(void *driver,std::uint64_t uid){
     if(!active||!NSThread.isMainThread||!driver)return false;
     NSDictionary *state=[ledger freshRegistrationState];if(![state[@"enrollment"]isEqual:enrollment])return false;
@@ -60,8 +63,47 @@ void beforeProfileScene(GumInvocationContext *context,gpointer data){
     reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(context)),
     reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(context,3))!=0);
 }
+bool ownedNetworkContext(StartupRuntime *r){
+ if(!r||!r->active||!r->ownedBinding||!NSThread.isMainThread)return false;
+ auto owner=[r->client existingPublicOwner:nil];auto identity=r->ownedBinding[@"identity"];auto wire=SAOMultiplayerWireUserID(identity,owner);
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+ return api&&saomd::scoutRead<const void *>(api,0x60)&&SAOValidMultiplayerIdentity(identity,owner)&&[r->ownedBinding[@"owned_profile"][@"player"][@"id"]isEqual:owner[@"player_id"]]&&
+  r->context(saomd::scoutRead<void *>(api,0x10),wire);
+}
+void tryPhoton(StartupRuntime *r){
+ if(!r||!NSThread.isMainThread)return;
+ auto owner=[r->client existingPublicOwner:nil];auto identity=r->ownedBinding[@"identity"];auto wire=SAOMultiplayerWireUserID(identity,owner);
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();auto driver=api?saomd::scoutRead<void *>(api,0x10):nullptr;
+ auto table=driver?saomd::scoutRead<const std::uintptr_t *>(driver,0):nullptr;
+ r->networkPreflight=@{@"startup_active":@(r->active),@"owned_binding_present":@(r->ownedBinding!=nil),@"identity_valid":@(SAOValidMultiplayerIdentity(identity,owner)),
+  @"profile_owner_matches":@([r->ownedBinding[@"owned_profile"][@"player"][@"id"]isEqual:owner[@"player_id"]]),@"native_api_present":@(api!=nullptr),@"native_user_present":@(api&&saomd::scoutRead<const void *>(api,0x60)!=nullptr),
+  @"uid_matches_wire":@(api&&saomd::scoutRead<std::uint64_t>(api,0x80)==wire),@"driver_type_matches":@(table&&table[-1]==r->image+0x112b578),
+  @"enrollment_matches":@([[r->ledger freshRegistrationState][@"enrollment"]isEqual:r->enrollment])};
+ if(!ownedNetworkContext(r)){r->activationStage=@"owned-profile-ready-multiplayer-context-pending";return;}
+ if(r->networkActivation.ready()&&!r->networkRefresh)return;
+ auto attempt=r->networkActivation.attempts();
+ bool ok=r->networkActivation.attempt([&]{return ownedNetworkContext(r);},[&]{
+  NSDictionary *reply=r->ownedBinding;
+  if(r->photon)return sao_refresh_photon_runtime_profile(r->photon,reply[@"owned_profile"],reply[@"native_mapping"])!=NO;
+  r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],^BOOL{return ownedNetworkContext(r);});
+  return r->photon!=nullptr;
+ });
+ if(ok){r->networkRefresh=false;r->activationStage=@"profile-and-multiplayer-active";}
+ else {r->activationStage=@"owned-profile-ready-multiplayer-pending";if(r->networkActivation.attempts()!=attempt)++r->networkFailures;}
+ r->networkRetryAt=CFAbsoluteTimeGetCurrent()+5;
+}
+void queuePhotonRetry(StartupRuntime *r){
+ if(r->retryQueued||r->networkActivation.ready()||r->networkActivation.attempts()>=3)return;
+ r->retryQueued=true;++r->pending;auto generation=r->generation;
+ dispatch_async(dispatch_get_main_queue(),^{r->retryQueued=false;--r->pending;
+  if(r->active&&r->generation==generation&&r->ownedBinding)tryPhoton(r);
+ });
+}
 void checkpoint(StartupRuntime *r){
   if(!r||!r->active||!r->ownedBinding||r->pending||r->depth.load()||!NSThread.isMainThread)return;
+  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+  if(!api||!saomd::canCaptureOwnedProfile(saomd::scoutRead<const void *>(api,0x60)!=nullptr,saomd::scoutRead<std::uint64_t>(api,0x80),[r->ownedBinding[@"identity"][@"native_user_id"]unsignedLongLongValue]))return;
+  if(CFAbsoluteTimeGetCurrent()>=r->networkRetryAt)tryPhoton(r);
   if(SAOSaveLiveProfileCheckpoint(r->image,r->ownedBinding,[r->client existingPublicOwner:nil],r->enrollment))++r->checkpointWrites;
   else {++r->checkpointFailures;auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
     [journal invalidateOwner:[r->client existingPublicOwner:nil] enrollment:r->enrollment error:nil];}
@@ -107,18 +149,15 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
       if(r->generation!=generation||![reply[@"scope"]isEqual:@"native-owned-startup-activation"]||
          ![reply[@"native_ownership_bound"]boolValue]||![reply[@"numeric_uid_bound"]boolValue]||
          !wire||!r->context(driver,wire))return NO;
-      // The private identity is revalidated against the actual adopted API.
-      // Never keep the old alias1 in Photon readiness after owned hydration.
-      NSDictionary *previous=r->ownedBinding;r->ownedBinding=[reply copy];
-      if(r->photon){
-        if(!sao_refresh_photon_runtime_profile(r->photon,reply[@"owned_profile"],reply[@"native_mapping"])){
-          r->ownedBinding=previous;++r->failures;return NO;
-        }
-      }else r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],
-        ^BOOL{return r->context(driver,wire)&&r->ownedBinding!=nil&&
-          SAOMultiplayerWireUserID(r->ownedBinding[@"identity"],[r->client existingPublicOwner:nil])==wire;});
-      if(!r->photon){r->ownedBinding=previous;++r->failures;return NO;}
-      return YES;
+      // The saved, adopted profile is the critical result. SDK installation
+      // has separate diagnostics/retries and cannot turn it into P100101.
+      return saomd::acceptOwnedProfile([&]{
+        if(r->generation!=generation||!r->context(driver,wire))return false;
+        bool changed=r->photon&&![r->ownedBinding[@"native_mapping"]isEqual:reply[@"native_mapping"]];
+        r->ownedBinding=[reply copy];r->activationStage=@"verified-owned-profile-retained";
+        if(changed){r->networkRefresh=true;r->networkActivation.refreshRequired();}
+        return true;
+      },[&]{tryPhoton(r);queuePhotonRetry(r);});
     },^(NSDictionary *reply,NSError *error){
       if(error){++r->failures;r->lastErrorDomain=error.domain;r->lastErrorCode=error.code;}else{
         r->lastErrorDomain=nil;r->lastErrorCode=0;r->lastProfilePath=reply[@"profile_load_path"]?:@"first-owned-import";
@@ -186,6 +225,6 @@ extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
-    @"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
+    @"multiplayer_preflight":r->networkPreflight?:@{},@"profile_activation_stage":r->activationStage?:@"not-attempted",@"multiplayer_activation_attempts":@(r->networkActivation.attempts()),@"multiplayer_activation_failures":@(r->networkFailures),@"multiplayer_install":sao_photon_runtime_install_status()?:@{},@"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
     @"photon_runtime_active":@(r->photon!=nullptr),@"photon":r->photon?(sao_photon_runtime_status(r->photon)?:@{}):@{}};
 }

@@ -2,6 +2,7 @@
 #import <Foundation/Foundation.h>
 #include "PhotonClientRoutes.hpp"
 // All functions are render/main-thread only. No observer hook activates them.
+extern "C" NSDictionary *sao_private_photon_functions_status(std::uintptr_t image);
 extern "C" void *sao_create_private_photon_clients(std::uintptr_t image) noexcept;
 extern "C" bool sao_release_private_photon_clients(void *registry) noexcept;
 extern "C" std::uint64_t sao_bind_private_photon_client(void *registry,void *client,void *listener,std::uintptr_t caller,
