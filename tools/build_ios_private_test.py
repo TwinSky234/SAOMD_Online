@@ -122,11 +122,11 @@ def main():
             assert actual == expected_section, key
         info = plistlib.loads(source.read(PREFIX + 'Info.plist'))
         info.update(plistlib.loads(fragment.read_bytes()))
-        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 14 Thin',
-                    CFBundleVersion='60916', MinimumOSVersion='15.0',
+        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 15 Thin',
+                    CFBundleVersion='60917', MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)
-        manifest = dict(candidate='SAOMD-iOS-private-test-14-thin', mode='private-owned-profile-resume-test',
+        manifest = dict(candidate='SAOMD-iOS-private-test-15-thin', mode='private-owned-profile-resume-test',
                         original_arm64_sha256=ARM64_SHA, executable_sha256=hashlib.sha256(patched).hexdigest(),
                         bridge_sha256=bridge_manifest['sha256'], bundle=IDENTIFIER,
                         hook_offsets=[hex(x) for x in HOOKS], signed=False,

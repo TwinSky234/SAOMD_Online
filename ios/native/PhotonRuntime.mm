@@ -64,7 +64,7 @@ struct Runtime {
   unsigned pendingHTTP=0,createdRooms=0,joinedRooms=0,closedRooms=0,cleanupFailures=0;
   bool heartbeatPending=false;CFAbsoluteTime heartbeatAt=0;unsigned heartbeats=0;
   std::array<GumInvocationListener *,7> listeners{};std::array<Tag,7> tags{};
-  std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0;
+  std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0,sdkConnectCalls=0;
   bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
@@ -205,7 +205,7 @@ void *construct(void *self,void *listener,const void *app,const void *version,st
   return result;
 }
 bool connect(void *self,const void *auth,const void *nickname,const void *server,std::uint8_t type){
-  auto r=replacement();Depth depth(r);auto generation=NSThread.isMainThread?r->token(self):0;
+  auto r=replacement();Depth depth(r);if(NSThread.isMainThread)++r->sdkConnectCalls;auto generation=NSThread.isMainThread?r->token(self):0;
   if(NSThread.isMainThread&&r->denied.count(self))return false;
   if(!generation)return r->originalConnect(self,auth,nickname,server,type);
   if(!r->ready())return false;
@@ -592,7 +592,9 @@ extern "C" BOOL sao_refresh_photon_runtime_profile(void *runtime,NSDictionary *p
 }
 extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
-  return @{@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
+  auto coop=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(r->image),0x1557f30);
+  bool tracked=coop&&saomd::scoutRead<std::uintptr_t>(coop,0)==r->image+0x1193bf8&&r->token(const_cast<unsigned char *>(static_cast<const unsigned char *>(coop))+8);
+  return @{@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
     @"search_hook_installed":@(r->active),@"search_replies":@(r->searches),
     @"create_join_hooks_installed":@(r->active),@"created_rooms":@(r->createdRooms),@"joined_rooms":@(r->joinedRooms),
     @"closed_directory_rooms":@(r->closedRooms),@"directory_cleanup_failures":@(r->cleanupFailures),@"pending_directory_requests":@(r->pendingHTTP),

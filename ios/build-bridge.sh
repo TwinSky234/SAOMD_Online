@@ -8,6 +8,8 @@ curl --fail --location --silent --show-error \
 echo '5d1b4c9aad03a059e6154bbc773a612e5baff3f868e9263be6dd2af1b6761115  vendor/ios-gum/devkit.tar.xz' | shasum -a 256 -c -
 tar -xJf vendor/ios-gum/devkit.tar.xz -C vendor/ios-gum
 sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/OwnedFooterUITests.cpp -o artifacts/ios-bridge/owned-footer-ui-tests
+artifacts/ios-bridge/owned-footer-ui-tests | tee artifacts/ios-bridge/owned-footer-ui-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O1 -fsanitize=address,undefined ios/tests/OwnedMenuCapacityTests.mm -framework Foundation -o artifacts/ios-bridge/owned-menu-capacity-tests
 artifacts/ios-bridge/owned-menu-capacity-tests | tee artifacts/ios-bridge/owned-menu-capacity-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O1 -fsanitize=address,undefined -fsanitize-address-use-after-return=always ios/tests/RetainedContextProofTests.mm -framework Foundation -o artifacts/ios-bridge/retained-context-proof-tests
@@ -226,7 +228,7 @@ p=pathlib.Path('artifacts/ios-bridge/SaomdBridge.dylib'); data=p.read_bytes()
 assert struct.unpack_from('<II',data)==(0xfeedfacf,0x100000c)
 report={'mode':'diagnostic-only','frida_version':'17.24.3','sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'hook_offsets':['0x32a320','0x140858'],'on_device_verified':False,'online_features_enabled':False,'network_access':False,'save_writes':False}
 hooks=re.findall(r'@"(0x[0-9a-f]+)"',pathlib.Path('ios/backend/SAOPrivateOnlineBootstrap.m').read_text())
-assert len(hooks)==len(set(hooks))==39
+assert len(hooks)==len(set(hooks))==41
 report['private_online_bootstrap']={'capability_version':1,'required_bundle_identifier':'org.saomd.revival.private','accepted_private_bundle_identifiers':['org.saomd.revival.private','org.saomd.revival.private.signfix1','org.saomd.revival.private.startup3'],'iloader_team_suffix_supported':True,'required_hook_offsets':hooks,'info_fragment_sha256':hashlib.sha256(pathlib.Path('ios/PrivateOnlineInfo.plist').read_bytes()).hexdigest(),'diagnostic_bundle_enabled':False,'private_bundle_auto_enable':True,'explicit_info_opt_in_required':False,'info_override_supported':True,'startup_activation':'before-native-startup','photon_activation':'after-verified-native-owned-profile','registration_trigger':'native-profile-action','full_same_owner_resume':False,'same_owner_roster_checkpoint':True,'retained_native_profile_refresh':True,'physical_resume_verified':False,'profile_success_independent_of_sdk':True,'multiplayer_install_diagnostics':True,'original_registration_marker':1}
 p.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n')
 PY

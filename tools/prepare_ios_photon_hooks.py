@@ -15,6 +15,7 @@ from normalize_ios_graft import normalize
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 HOOKS={
+    'owned_footer_ui_init':0xf8d08,'owned_footer_layer_enter':0x4fbdb0,
     'owned_party_read':0x1d8200,'owned_inventory_read':0x4032c8,'menu_scene_availability_observer':0x690dc0,
     'current_party_acknowledgement':0x1dcb20,'owned_feature_presence':0x4fd7ac,
     'scout_catalog_driver':0x1dea4c,'mission_list_driver':0x1df4dc,

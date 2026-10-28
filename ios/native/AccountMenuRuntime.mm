@@ -1,5 +1,6 @@
 #include "AccountMenuRuntime.h"
 #include "OwnedMenuPolicy.hpp"
+#include "OwnedFooterUI.hpp"
 #include "NativeFormation.hpp"
 #include "NativeEquipment.hpp"
 #include <map>
@@ -33,6 +34,9 @@ using ClaimReply=std::function<void(void *,bool,std::int32_t)>;
 template<class Reply>using Read=void(*)(void *,const std::string &,const std::string &,std::uint64_t,Reply);
 using GiftRead=void(*)(void *,const std::string &,const std::string &,std::uint64_t,bool,GiftReply);
 using Claim=void(*)(void *,const std::string &,const std::string &,std::uint64_t,const saomd::NativeValueMap &,ClaimReply);
+struct Runtime;
+struct FooterTag {Runtime *runtime;bool init;};
+struct FooterCall {void *object;};
 struct Runtime {
  GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;BOOL(^__strong current)(void);
  Read<ScoutReply> scout=nullptr;Read<MissionReply> mission=nullptr;GiftRead gift=nullptr;
@@ -41,6 +45,8 @@ struct Runtime {
  std::map<std::uint32_t,std::uint32_t> characterIDs,equipmentIDs;std::map<std::uint32_t,bool> scenes;
  unsigned partyReads=0,inventoryReads=0,inventoryRejections=0,ownedFeatureChecks=0;
  std::map<std::uint32_t,bool> releaseResults;
+ std::array<GumInvocationListener *,2> footerListeners{};std::array<FooterTag,2> footerTags{};
+ unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
  std::array<bool,11> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
  bool inventory(void *api,bool capture=false){
   try{
@@ -62,6 +68,38 @@ struct Runtime {
 constexpr std::array<std::uintptr_t,11> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e0,0x1df4e4,0x1dcb54,0x1dcb20,0x4fd7ac,0x1d8200,0x4032c8,0x690dc0};
 Runtime *installed=nullptr;
 Runtime *context(){auto c=gum_interceptor_get_current_invocation();return c?static_cast<Runtime *>(gum_invocation_context_get_replacement_data(c)):nullptr;}
+void enterFooter(GumInvocationContext *ctx,gpointer data){
+ auto tag=static_cast<FooterTag *>(data);auto call=static_cast<FooterCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(FooterCall)));
+ call->object=NSThread.isMainThread?gum_invocation_context_get_nth_argument(ctx,0):nullptr;
+}
+void leaveFooter(GumInvocationContext *ctx,gpointer data){
+ auto tag=static_cast<FooterTag *>(data);auto r=tag->runtime;
+ auto call=static_cast<FooterCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(FooterCall)));
+ if(!call->object||r->footerUpdating||!NSThread.isMainThread||!r->current()||(tag->init&&!gum_invocation_context_get_return_value(ctx)))return;
+ void *footer=call->object;auto table=saomd::scoutRead<std::uintptr_t>(footer,0);
+ if(!tag->init){
+  // FooterMenuLayer is a DIFFERENT, smaller object. Its original init4fbc7c
+  // adds the FooterMenuUI child with tag1000. Never read UI+6b0 on the layer.
+  if(table!=r->image+0x11f55a0){++r->footerRejections;return;}
+  footer=reinterpret_cast<void *(*)(void *,std::int32_t)>(r->image+0x9f57ac)(footer,1000);
+ }
+ if(!footer||saomd::scoutRead<std::uintptr_t>(footer,0)!=r->image+0x10e0968){++r->footerRejections;return;}
+ auto root=saomd::scoutRead<void *>(footer,0x6b0);if(!root){++r->footerRejections;return;}
+ r->footerUpdating=true;
+ try{
+  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+  r->footerEntries+=saomd::refreshOwnedFooter(true,root,
+   [r,api](unsigned scene,unsigned release){return reinterpret_cast<bool(*)(std::uint32_t)>(r->image+0x690dc0)(scene)&&reinterpret_cast<bool(*)(void *,std::uint32_t)>(r->image+0x41161c)(api,release);},
+   [r](void *node,const char *name){return reinterpret_cast<void *(*)(void *,const std::string &)>(r->image+0x15a0ec)(node,std::string(name));},
+   [](void *node,bool value){auto v=saomd::scoutRead<const std::uintptr_t *>(node,0);reinterpret_cast<void(*)(void *,bool)>(v[0x160/8])(node,value);},
+   [r](void *node,bool value){
+    auto widget=reinterpret_cast<void *(*)(void *,const void *,const void *,std::ptrdiff_t)>(r->image+0xdaf4cc)(node,reinterpret_cast<const void *>(r->image+0x12a6168),reinterpret_cast<const void *>(r->image+0x1298f38),0);
+    if(!widget)return false;auto v=saomd::scoutRead<const std::uintptr_t *>(widget,0);reinterpret_cast<void(*)(void *,bool)>(v[0x560/8])(widget,value);return true;
+   });
+  ++r->footerRefreshes;
+ }catch(...){++r->footerRejections;}
+ r->footerUpdating=false;
+}
 bool sceneAvailable(std::uint32_t id){auto r=context();bool result=r->sceneAvailable(id);if(NSThread.isMainThread&&id<=64)r->scenes[id]=result;return result;}
 void partyRead(void *driver,const std::string &,const std::string &,std::uint64_t uid,PartyReadReply reply,bool){
  auto r=context();++r->partyReads;auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
@@ -155,12 +193,18 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  for(unsigned i=0;i<sites.size();++i){gpointer original=nullptr;auto result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+sites[i]),replacements[i],&original,&options);r->hooks[i]=result==GUM_REPLACE_OK&&original;ok=ok&&r->hooks[i];
   if(i==0)r->scout=reinterpret_cast<Read<ScoutReply>>(original);else if(i==1)r->mission=reinterpret_cast<Read<MissionReply>>(original);else if(i==2)r->gift=reinterpret_cast<GiftRead>(original);else if(i<6)r->claims[i-3]=reinterpret_cast<Claim>(original);else if(i==6)r->party=reinterpret_cast<PartySelect>(original);else if(i==7)r->release=reinterpret_cast<Release>(original);else if(i==8)r->partyRead=reinterpret_cast<PartyRead>(original);else if(i==9)r->combinedRead=reinterpret_cast<CombinedRead>(original);else r->sceneAvailable=reinterpret_cast<SceneAvailable>(original);
  }
+ const std::array<std::uintptr_t,2> footerSites{0xf8d08,0x4fbdb0};
+ for(unsigned i=0;i<footerSites.size()&&ok;++i){
+  r->footerTags[i]={r,i==0};r->footerListeners[i]=gum_make_call_listener(enterFooter,leaveFooter,&r->footerTags[i],nullptr);
+  ok=r->footerListeners[i]&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+footerSites[i]),r->footerListeners[i],nullptr)==GUM_ATTACH_OK;
+ }
+ if(!ok)for(auto listener:r->footerListeners)if(listener)gum_interceptor_detach(r->gum,listener);
  if(!ok)for(unsigned i=0;i<sites.size();++i)if(r->hooks[i])gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+sites[i]));
- gum_interceptor_end_transaction(r->gum);if(!ok){delete r;return nullptr;}installed=r;return r;
+ gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);delete r;return nullptr;}installed=r;return r;
 }
 extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r)return @{@"active":@NO};
- NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@11,@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}mutableCopy];
+ NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@13,@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}mutableCopy];
  if(NSThread.isMainThread&&r->current()){
   // Read an existing singleton only. The getter would create one and alter
   // lifecycle merely by exporting diagnostics.

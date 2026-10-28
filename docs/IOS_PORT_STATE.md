@@ -2,6 +2,42 @@
 
 ## Current batch-port status
 
+### Test15 candidate: original offline footer forcibly paints padlocks
+
+Physical Test14/build60916: user confirms Character Party and Quest work.
+USB export records6 accepted inventory reads,6 Character completion events,
+all6 deferred through the original cached-event path. No profile errors; all
+function_lock_1..18 false; native release6/8 true. User confirms actual visible
+padlock icons on remaining menus. Existing save/progression not reset.
+
+NEW native evidence: FooterMenuUI::init f9578..f971c unconditionally iterates
+IDs[2,3,4,8,6], shows icon_lock_ability_board/home_blacksmith/coop_party/
+equipment_lottery and disables Blacksmith/Co-op Widget touch. It does not
+consult GameApi's release predicate. IDs4 and8 share the same co-op icon.
+Original loop emulation reproduces exactly these4 visible locks and2 disabled
+buttons, leaving all GameApi bytes unchanged. This explains why repairing
+releasePresence alone did not clear the offline UI's lock decorations.
+
+After original FooterMenuUI init and FooterMenuLayer onEnter, verified-owner
+UI refresh consults BOTH original scene availability and feature release/lock
+check. Only allowed entries have their lock icon hidden and Widget touch
+restored. Canonical mapping: Ability24/2, Blacksmith25/3, Co-op20/8, equipment
+Scout22/6, characterScout23/0. No Mission/Shop blanket unlock; no tutorial,
+release preference, quest clear, account, inventory or formation writes.
+
+FooterMenuUI vtable10e0968 has root+6b0. FooterMenuLayer vtable11f55a0 is a
+DIFFERENT object: lookup its child tag1000 using original9f57ac, then verify the
+child vtable before reading+6b0. Never treat the layer as a UI object. Node and
+Widget RTTI addresses12a6168/1298f38 match original dynamic_cast; original
+setVisible vslot160 and setTouchEnabled560 are used. No raw UI node retained
+outside the invocation. Signed sites f8d08 and4fbdb0 added; total41.
+
+Photon diagnostics add SDK connect-entry count and whether the existing co-op
+singleton SDK is actually in the verified route registry. No guessed adoption,
+forced native state, private-room creation or claim of live co-op success.
+Test15/build60917 pending compile and physical validation. Scout draw and Shop
+drivers, reward/progression and full startup integration remain unfinished.
+
 ### Test14: wrong cached flag causes premature Character completion event
 
 Direct USB diagnostic read on28 October confirms physical Test13/build60915:
