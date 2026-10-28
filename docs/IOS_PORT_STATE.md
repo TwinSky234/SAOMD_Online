@@ -2,6 +2,60 @@
 
 ## Current batch-port status
 
+### Test16 / build60918: early private SDK preparation and SCOUT bag
+
+Compiled source c23cb65 on macos-15 run40666259146/job122741401570.
+All78 test programs pass, including71 footer checks and99 route/lifetime checks.
+The original compiled graft reader accepts41 sites and82 invocation contexts.
+Local original-machine checks verify35 offline1000/nativeGameApi+620 wallet
+branches; original SDK string/auth/deep-copy/destruction fixture also passes.
+No backend account, inventory, selected formation or quest flags were edited.
+
+Physical Test15 evidence: user screenshot shows Multi unlocked but SCOUT bag
+padlocked. USB reread confirms same-owner checkpoint, no profile errors and
+existing_coop_sdk_tracked=false. The early co-op SDK was constructed before
+owned-profile activation, so late constructor hooks could never bind it.
+
+New prelude attaches at private bootstrap before native profile loading.
+It observes ONLY original Network constructors with callers384604/36bd0,
+SDK self=listener+8 and original caller10c798. Public private AppID/version
+arguments go through the ORIGINAL SDK constructor, including its normalization.
+No UID/authentication/account is used during preparation. A prepared client's
+socket connect is blocked until verified native owned-profile activation.
+Destructor/address reuse invalidates the observation. No live SDK field is
+rewritten, no singleton recreated, no forced native connected state/callback.
+
+Full-runtime handoff is an interceptor transaction: only observed, configured,
+returned, live clients with exact final vtable, idle state1 and empty room can
+bind the authenticated native UID. All other observations are denied. Failure
+reverts partial hooks and restores the pre-owner gate in the same transaction.
+The original SDK still decides actual connection success. Empty-room co-op
+lobby connect is permitted only with no active/pending directory session;
+nonempty-room connect retains the matching-session/native-attempt requirement.
+
+Native footer tag13 redirects to Character Scout scene23. The named
+button_home_shop/icon_lock_home_shop are the visible SCOUT bag, not Diamond
+Shop scene21. Their separate forced lock atf971c..f9800 is refreshed through
+the same exact scene/release/function-lock rules as other allowed footer nodes.
+Mission/Shop do not get a blanket unlock; original quest progression stays.
+Whitelisted original wallet-display call sites read actual native+620 instead
+of offline1000 only after verified ownership; Driver/global offline mode stays.
+The existing wallet setter re-emits the SAME balance to refresh labels.
+
+IPA: outputs/ios-private-test-16-thin/SAOMD-iOS-Test16-Thin-unsigned.ipa
+15,561,349 bytes; SHA256
+c4cfa5fec58fa602e5f6c71ae6b4eb15f6ccb0c86baae807bae313435666a598.
+Install OVER the same app with the same iloader account; NEVER uninstall/reset.
+Existing3.33GB resources and131MB Scout artwork are reused, not in the update.
+
+Physical connection/create/join/Ready/Depart/battle/result/reconnect remains
+UNVERIFIED. Check photon_prelude, prepared_sdk_adoptions/deferred,
+existing_coop_sdk_tracked, sdk_connect_calls, private_lobby_connects and actual
+native successful connections. This is a connection/UI candidate, NOT Android
+feature parity: native Scout draw/Shop dispatch, quest/reward/Mission progression
+and full startup tutorial integration remain unfinished. Do not claim them fixed.
+Raw USB diagnostics stay local under outputs/ios-test16-integration/private.
+
 ### Test15 candidate: original offline footer forcibly paints padlocks
 
 Physical Test14/build60916: user confirms Character Party and Quest work.
