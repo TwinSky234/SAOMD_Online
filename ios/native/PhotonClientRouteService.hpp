@@ -1,6 +1,8 @@
 #pragma once
 #import <Foundation/Foundation.h>
 #include "PhotonClientRoutes.hpp"
+extern "C" bool sao_private_photon_functions(std::uintptr_t image,saomd::PhotonFunctions *out) noexcept;
+extern "C" std::uint64_t sao_adopt_prepared_photon_client(void *registry,const saomd::PhotonPreparedClients::Entry *observation,NSDictionary *identity,NSDictionary *owner,const void *api,std::uint64_t local,bool ownerVerified,bool nativeIdle) noexcept;
 // All functions are render/main-thread only. No observer hook activates them.
 extern "C" NSDictionary *sao_private_photon_functions_status(std::uintptr_t image);
 extern "C" void *sao_create_private_photon_clients(std::uintptr_t image) noexcept;

@@ -1,5 +1,6 @@
 #pragma once
 #include "PhotonRoute.hpp"
+#include "PhotonPreparedClients.hpp"
 #include <memory>
 #include <unordered_map>
 namespace saomd {
@@ -30,6 +31,14 @@ public:
       throw std::invalid_argument("Photon client activation context unavailable");
     auto route=std::make_unique<PhotonRoute>(functions_,kind,id);auto generation=++generation_;
     clients_.emplace(client,Entry{std::move(route),generation,Phase::Constructing,id});return {client,generation};
+  }
+  Token adoptPrepared(const PhotonPreparedClients::Entry &observation,std::uint32_t id,const void *api,std::uint64_t local,bool ownerVerified,bool nativeIdle){
+    if(!ownerVerified||!nativeIdle||!api||local!=id||observation.image!=image_||!observation.generation||
+       !observation.configured||!observation.returned||observation.destroying||!observation.client||!observation.listener||
+       reinterpret_cast<std::uintptr_t>(observation.client)!=reinterpret_cast<std::uintptr_t>(observation.listener)+8||
+       clients_.count(observation.client)||generation_==UINT64_MAX)throw std::invalid_argument("Unproven prepared SDK client");
+    auto route=std::make_unique<PhotonRoute>(functions_,observation.town?PhotonRoute::Kind::Town:PhotonRoute::Kind::Party,id);
+    auto generation=++generation_;clients_.emplace(observation.client,Entry{std::move(route),generation,Phase::Constructed,id,api,local});return {observation.client,generation};
   }
   bool bindNativeIdentity(Token token,const void *api,std::uint64_t local){
     auto *entry=find(token);if(!entry||entry->phase!=Phase::Constructing||!api||entry->nativeApi)return false;
@@ -70,6 +79,8 @@ public:
   }
   bool originalDestructorReturned(Token token){auto *entry=find(token);if(!entry||entry->phase!=Phase::Destroying)return false;clients_.erase(token.client);return true;}
   Phase phase(Token token){auto *entry=find(token);if(!entry)throw std::invalid_argument("Stale Photon client");return entry->phase;}
+  // Installation failed before any native call could enter these routes.
+  bool discardUnactivated(){for(const auto &row:clients_)if(row.second.phase!=Phase::Constructed)return false;clients_.clear();return true;}
   bool empty()const{return clients_.empty();}
 };
 }

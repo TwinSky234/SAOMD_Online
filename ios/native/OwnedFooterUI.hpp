@@ -7,12 +7,15 @@ struct OwnedFooterEntry {std::uint32_t scene,release;const char *icon,*button;};
 // Pinned build609 FooterMenuUI::init f9578..f971c unconditionally locks
 // release IDs2,3,4,8,6. IDs4 and8 address the SAME co-op icon; use its canonical
 // scene20/release8 gate. Names are original fb38c/10e08a0 values.
-inline constexpr std::array<OwnedFooterEntry,5> ownedFooterEntries{{
+inline constexpr std::array<OwnedFooterEntry,6> ownedFooterEntries{{
  {24,2,"icon_lock_ability_board","button_ability_board"},
  {25,3,"icon_lock_home_blacksmith","button_home_blacksmith"},
  {20,8,"icon_lock_coop_party","button_coop_party"},
  {22,6,"icon_lock_equipment_lottery","button_equipment_lottery"},
- {23,0,nullptr,"button_character_lottery"}
+ {23,0,nullptr,"button_character_lottery"},
+ // Original footer tag13 is redirected to Character Scout scene23 by6901ec.
+ // This visible SCOUT bag is not the separate Diamond Shop scene21.
+ {23,0,"icon_lock_home_shop","button_home_shop"}
 }};
 // Exact original690dc0 rule for scenes19..25: released && !functionLock
 // && nativeCoopState!=5. Evaluate the owned release policy directly inside

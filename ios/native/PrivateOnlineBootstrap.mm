@@ -1,6 +1,7 @@
 #include "PrivateOnlineBootstrap.h"
 #include "PrivateOnlineImage.hpp"
 #include "StartupRuntime.h"
+#include "PhotonPrelude.hpp"
 #import "../backend/SAOPrivateOnlineBootstrap.h"
 #import "../backend/SAOStartupSaveInspection.h"
 namespace {
@@ -34,6 +35,7 @@ extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,N
    auto vault=[[SAOKeychainVault alloc]initWithService:[SAOPrivateOnlineNamespace(bundle) stringByAppendingString:@".registered-owner-v1"]];
    status=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,vault,[support URLByAppendingPathComponent:@"SAOMDOnline" isDirectory:YES],facts,nil,
     ^BOOL(SAOBackendClient *candidate,SAOStartupLedger *candidateLedger){
+     sao_install_photon_prelude(interceptor,image);
      runtime=sao_install_startup_runtime(interceptor,image,candidate,candidateLedger);
      if(!runtime)return NO;client=candidate;ledger=candidateLedger;return YES;
     });

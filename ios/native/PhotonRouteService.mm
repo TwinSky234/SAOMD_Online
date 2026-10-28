@@ -37,6 +37,13 @@ saomd::PhotonPacketFunctions packetFunctions(std::uintptr_t image){
     reinterpret_cast<std::uint64_t (*)(const void *)>(image+0x1b7030)};
 }
 }
+extern "C" bool sao_private_photon_functions(std::uintptr_t image,saomd::PhotonFunctions *out) noexcept {
+ if(!image||!out||!NSThread.isMainThread)return false;try{*out=photonFunctions(image);return true;}catch(...){return false;}
+}
+extern "C" std::uint64_t sao_adopt_prepared_photon_client(void *registry,const saomd::PhotonPreparedClients::Entry *observation,NSDictionary *identity,NSDictionary *owner,const void *api,std::uint64_t local,bool ownerVerified,bool nativeIdle) noexcept {
+ if(!registry||!observation||!NSThread.isMainThread||!SAOValidMultiplayerIdentity(identity,owner))return 0;
+ try{return static_cast<saomd::PhotonClientRoutes *>(registry)->adoptPrepared(*observation,SAOMultiplayerWireUserID(identity,owner),api,local,ownerVerified,nativeIdle).generation;}catch(...){return 0;}
+}
 extern "C" NSDictionary *sao_private_photon_functions_status(std::uintptr_t image){
  if(!image||!NSThread.isMainThread)return nil;
  NSMutableArray *checks=[NSMutableArray array];bool valid=true;

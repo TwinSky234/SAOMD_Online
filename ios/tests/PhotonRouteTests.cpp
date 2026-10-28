@@ -1,5 +1,6 @@
 #include "../native/PhotonRoute.hpp"
 #include "../native/PhotonClientRoutes.hpp"
+#include "../native/OwnedWalletDisplay.hpp"
 #include <cstring>
 #include <cstdio>
 #include <cstdlib>
@@ -89,5 +90,41 @@ int main(){saomd::PhotonFunctions f{construct,destroy,constructAuth,destroyAuth,
   {saomd::PhotonRoute route(f,saomd::PhotonRoute::Kind::Party,2147483647);
     require(text(route.constructorArguments().appVersion)==U"saomd-p44869-private-dev-v1");require(text(route.connectArguments().nickname)==U"2147483647");}
   require(strings==0&&auths==0);
+  {
+    const std::uintptr_t image=0x100000000;alignas(8) unsigned char memory[1024]{};int api;
+    saomd::PhotonPreparedClients observed(image);
+    require(!observed.begin(memory+16,memory,image+0x10c798,false,true));
+    require(!observed.begin(memory+8,memory,image+1,false,true));
+    auto generation=observed.begin(memory+8,memory,image+0x10c798,false,true);require(generation&&observed.contains(memory+8));
+    require(!observed.begin(memory+8,memory,image+0x10c798,false,true));
+    require(!observed.returned(memory+8,generation+1,true));require(observed.returned(memory+8,generation,true));
+    auto entry=observed.live().at(0);saomd::PhotonClientRoutes routes(f,image);
+    for(unsigned rejection=0;rejection<7;++rejection){auto invalid=entry;bool verified=true,idle=true;std::uint64_t local=123456789;
+      if(rejection==0)verified=false;if(rejection==1)idle=false;if(rejection==2)invalid.configured=false;
+      if(rejection==3)invalid.returned=false;if(rejection==4)invalid.destroying=true;if(rejection==5)invalid.image+=4;if(rejection==6)++local;
+      bool stopped=false;try{routes.adoptPrepared(invalid,123456789,&api,local,verified,idle);}catch(const std::invalid_argument&){stopped=true;}require(stopped&&routes.empty());
+    }
+    auto token=routes.adoptPrepared(entry,123456789,&api,123456789,true,true);
+    require(routes.phase(token)==saomd::PhotonClientRoutes::Phase::Constructed);
+    saomd::PhotonRoute::ConnectArguments args{};
+    require(routes.connect(memory+8,image+0x10ca38,args)==saomd::PhotonClientRoutes::Decision::Rewrite);
+    require(text(args.nickname)==U"123456789"&&!routes.discardUnactivated());
+    require(routes.connectReturned(token,false));
+    auto retiring=routes.originalDestructorEntered(memory+8);require(routes.originalDestructorReturned(retiring));
+    auto dead=observed.destroying(memory+8);require(dead==generation&&observed.live().empty());
+    require(!observed.destroyed(memory+8,dead+1));require(observed.destroyed(memory+8,dead));
+    auto replacement=observed.begin(memory+8,memory,image+0x10c798,true,true);require(replacement>generation);
+    require(!observed.returned(memory+8,generation,true));require(observed.returned(memory+8,replacement,true));
+    auto next=routes.adoptPrepared(observed.live().at(0),123456789,&api,123456789,true,true);
+    require(routes.phase(next)==saomd::PhotonClientRoutes::Phase::Constructed&&routes.discardUnactivated()&&routes.empty());
+    {saomd::PhotonConstructorConfiguration config(f,false);require(strings==2&&auths==0);require(text(config.version())==U"saomd-p44869-private-dev-v1");}
+    require(strings==0&&auths==0);
+    require(saomd::ownedWalletDisplayCaller(image,image+0x7b980));
+    require(saomd::ownedWalletDisplayCaller(image,image+0x72a1b4));
+    require(!saomd::ownedWalletDisplayCaller(image,image+0x3fbe50));
+    require(!saomd::ownedWalletDisplayCaller(image,image+0x10c908));
+    require(!saomd::ownedWalletDisplayCaller(image,image-1));
+    for(unsigned flags=0;flags<8;++flags)require(saomd::privateCoopLobby(flags&1,flags&2,flags&4)==(flags==4));
+  }
   std::printf("PASS: %u private Photon route, mapped ID, clean auth and SDK-object lifetime assertions; no network.\n",checks);
 }

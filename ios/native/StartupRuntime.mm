@@ -6,6 +6,7 @@
 #include "ScoutRoster.hpp"
 #include "PhotonRuntime.h"
 #include "AccountMenuRuntime.h"
+#include "PhotonPrelude.hpp"
 #include "RetainedContextProof.hpp"
 #include "StartupProfileActivation.hpp"
 #include "StartupProfileImport.hpp"
@@ -100,7 +101,7 @@ void tryPhoton(StartupRuntime *r){
   r->photon=sao_install_photon_runtime(r->gum,r->image,r->client,r->ledger,reply[@"identity"],reply[@"owned_profile"],reply[@"native_mapping"],proof);
   return r->photon!=nullptr;
  });
- if(ok){r->networkRefresh=false;r->activationStage=@"profile-and-multiplayer-active";}
+ if(ok){r->networkRefresh=false;r->activationStage=@"profile-and-multiplayer-active";auto wallet=saomd::scoutRead<std::int32_t>(api,0x620);if(wallet>=0)reinterpret_cast<void(*)(void *,std::int32_t)>(r->image+0x407734)(api,wallet);}
  else {r->activationStage=@"owned-profile-ready-multiplayer-pending";if(r->networkActivation.attempts()!=attempt)++r->networkFailures;}
  r->networkRetryAt=CFAbsoluteTimeGetCurrent()+5;
 }
@@ -249,6 +250,6 @@ extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
     @"profile_error_history":r->profileErrorHistory?:@[],@"profile_acceptance_code":@(r->profileAcceptanceCode),@"profile_request_state":r->profileRequestState?:@{},
     @"checkpoint_exception":r->checkpointException?:@"",
-    @"character_completion_events":@(r->characterEvents),@"deferred_character_completion_events":@(r->deferredCharacterEvents),@"account_menus":sao_account_menu_runtime_status(r->menus),@"multiplayer_preflight":r->networkPreflight?:@{},@"profile_activation_stage":r->activationStage?:@"not-attempted",@"multiplayer_activation_attempts":@(r->networkActivation.attempts()),@"multiplayer_activation_failures":@(r->networkFailures),@"multiplayer_install":sao_photon_runtime_install_status()?:@{},@"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
+    @"character_completion_events":@(r->characterEvents),@"deferred_character_completion_events":@(r->deferredCharacterEvents),@"photon_prelude":sao_photon_prelude_status(),@"account_menus":sao_account_menu_runtime_status(r->menus),@"multiplayer_preflight":r->networkPreflight?:@{},@"profile_activation_stage":r->activationStage?:@"not-attempted",@"multiplayer_activation_attempts":@(r->networkActivation.attempts()),@"multiplayer_activation_failures":@(r->networkFailures),@"multiplayer_install":sao_photon_runtime_install_status()?:@{},@"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
     @"photon_runtime_active":@(r->photon!=nullptr),@"photon":r->photon?(sao_photon_runtime_status(r->photon)?:@{}):@{}};
 }

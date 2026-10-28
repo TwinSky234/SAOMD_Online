@@ -31,12 +31,13 @@ int main(){
  auto touch=[&](void *p,bool value){++updates;static_cast<Node *>(p)->touch=value;return true;};
  require(saomd::refreshOwnedFooter(false,root,available,find,visible,touch)==0);require(queries==0&&updates==0);
  require(saomd::refreshOwnedFooter(true,nullptr,available,find,visible,touch)==0);require(queries==0&&updates==0);
- require(saomd::refreshOwnedFooter(true,root,available,find,visible,touch)==4);
+ require(saomd::refreshOwnedFooter(true,root,available,find,visible,touch)==5);
  require(nodes.at("icon_lock_equipment_lottery").visible&&!nodes.at("button_equipment_lottery").touch);
  require(!nodes.at("icon_lock_coop_party").visible&&nodes.at("button_coop_party").touch);
  require(nodes.at("button_character_lottery").touch&&savedFormation==before);
+ require(!nodes.at("icon_lock_home_shop").visible&&nodes.at("button_home_shop").touch);
  nodes.erase("icon_lock_ability_board");nodes.erase("button_ability_board");
- require(saomd::refreshOwnedFooter(true,root,available,find,visible,touch)==3);
+ require(saomd::refreshOwnedFooter(true,root,available,find,visible,touch)==4);
  auto denied=[](unsigned,unsigned){return false;};auto previous=updates;
  require(saomd::refreshOwnedFooter(true,root,denied,find,visible,touch)==0&&updates==previous);
  printf("PASS: %u owned Footer UI, denied gates, missing nodes and formation-preservation checks.\n",checks);

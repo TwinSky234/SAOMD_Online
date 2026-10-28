@@ -1,4 +1,6 @@
 #include "PhotonRuntime.h"
+#include "PhotonPrelude.hpp"
+#include "OwnedWalletDisplay.hpp"
 #include "PhotonClientRouteService.hpp"
 #include "ScoutRoster.hpp"
 #include "PhotonOwnership.hpp"
@@ -64,7 +66,7 @@ struct Runtime {
   unsigned pendingHTTP=0,createdRooms=0,joinedRooms=0,closedRooms=0,cleanupFailures=0;
   bool heartbeatPending=false;CFAbsoluteTime heartbeatAt=0;unsigned heartbeats=0;
   std::array<GumInvocationListener *,7> listeners{};std::array<Tag,7> tags{};
-  std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0,sdkConnectCalls=0;
+  std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0,sdkConnectCalls=0,preparedAdoptions=0,preparedDeferred=0,walletReads=0,lobbyConnects=0;
   bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
@@ -213,7 +215,10 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
   int decision=sao_route_photon_connect(r->routes,self,caller(),&args);
   if(decision!=1){++r->rejected;return false;}
   auto network=static_cast<unsigned char *>(self)-8;
-  if(saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8&&
+  bool partyNetwork=saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8;
+  bool lobby=partyNetwork&&saomd::privateCoopLobby(r->controller.active(),r->controller.pending(),reinterpret_cast<const std::string *>(network+0x2a0)->empty());
+  if(lobby)++r->lobbyConnects;
+  if(partyNetwork&&!lobby&&
      (!r->controller.active()||*reinterpret_cast<const std::string *>(network+0x2a0)!=r->controller.room().room||
       !r->controller.observeNativeAttempt(r->controller.generation(),reinterpret_cast<std::uintptr_t>(self),generation))){
     ++r->rejected;sao_observe_photon_client_return(r->routes,self,generation,0,false);return false;
@@ -229,6 +234,8 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
 }
 bool offline(const void *master){
   auto r=replacement();Depth depth(r);
+  if(NSThread.isMainThread&&saomd::ownedWalletDisplayCaller(r->image,caller())&&r->proof()&&
+     reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()==r->api&&saomd::scoutRead<std::uint64_t>(r->api,0x80)==r->local){++r->walletReads;return false;}
   // Original NetworkLogic10c8e4 otherwise returns before reaching SDK connect.
   // Only this exact callsite may use the already-verified private client. All
   // other offline reads, including other accounts/scenes, keep original behavior.
@@ -534,6 +541,7 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
     r=new Runtime(static_cast<GumInterceptor *>(interceptor),image,client,ledger,identity,profile,mapping,ready);
     r->replacements.reserve(11);
     gum_interceptor_begin_transaction(r->gum);
+    if(!sao_suspend_photon_prelude()){gum_interceptor_end_transaction(r->gum);throw std::runtime_error("Original SDK constructor still active");}
     try{
       replace(r,0x790650,construct,r->originalConstructor);replace(r,0x790dac,connect,r->originalConnect);
       replace(r,0x7925d8,region,r->originalRegion);replace(r,0x38545c,properties,r->originalProperties);
@@ -554,12 +562,24 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
         if(attached!=GUM_ATTACH_OK)throw std::runtime_error("Required signed listener unavailable");
         ++installDiagnostic.listeners;
       }
+    // Accept only actual pre-owner constructor observations already configured
+    // for this private deployment, still idle, with the now-verified native UID.
+    for(const auto &observation:sao_prepared_photon_clients()){
+      r->denied.insert(observation.client);
+      auto network=observation.listener;auto table=saomd::scoutRead<std::uintptr_t>(network,0);
+      bool idle=table==image+(observation.town?0x1099788:0x1193bf8)&&saomd::scoutRead<std::uint8_t>(network,0x298)==1&&reinterpret_cast<const std::string *>(static_cast<unsigned char *>(network)+0x2a0)->empty();
+      auto token=sao_adopt_prepared_photon_client(r->routes,&observation,identity,r->owner,r->api,r->local,r->proof(),idle);
+      if(token){r->clients.emplace(observation.client,token);r->denied.erase(observation.client);++r->preparedAdoptions;}else ++r->preparedDeferred;
+    }
     }catch(...){
       // Revert the queued partial install BEFORE committing the transaction.
       // No other native thread may observe a half-installed route dispatcher.
       for(auto offset:r->replacements)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+offset));
       for(auto listener:r->listeners)if(listener)gum_interceptor_detach(r->gum,listener);
-      gum_interceptor_end_transaction(r->gum);throw;
+      static_cast<saomd::PhotonClientRoutes *>(r->routes)->discardUnactivated();
+      r->clients.clear();r->denied.clear();
+      r->replacements.clear();
+      sao_resume_photon_prelude();gum_interceptor_end_transaction(r->gum);throw;
     }
     gum_interceptor_end_transaction(r->gum);r->active=true;installed=r;installDiagnostic.stage="active";installDiagnostic.offset=0;return r;
   }catch(const std::exception &error){installDiagnostic.reason=error.what();if(r){r->rollback();delete r;}return nullptr;}
@@ -594,7 +614,7 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   auto coop=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(r->image),0x1557f30);
   bool tracked=coop&&saomd::scoutRead<std::uintptr_t>(coop,0)==r->image+0x1193bf8&&r->token(const_cast<unsigned char *>(static_cast<const unsigned char *>(coop))+8);
-  return @{@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
+  return @{@"prepared_sdk_adoptions":@(r->preparedAdoptions),@"prepared_sdk_deferred":@(r->preparedDeferred),@"owned_wallet_display_reads":@(r->walletReads),@"private_lobby_connects":@(r->lobbyConnects),@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
     @"search_hook_installed":@(r->active),@"search_replies":@(r->searches),
     @"create_join_hooks_installed":@(r->active),@"created_rooms":@(r->createdRooms),@"joined_rooms":@(r->joinedRooms),
     @"closed_directory_rooms":@(r->closedRooms),@"directory_cleanup_failures":@(r->cleanupFailures),@"pending_directory_requests":@(r->pendingHTTP),
