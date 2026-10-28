@@ -1,0 +1,16 @@
+{
+  "bytes": 15554361,
+  "sha256": "bde8fe0d02b178033d9673d3beef96741d92ba919042f217f204be4895faaa0f",
+  "build": "60917",
+  "bundle": "org.saomd.revival.private.startup3",
+  "bridge_sha256": "c62000d2049a8eb74188f917fcd56b677cc231f7d91c87dbcb75db30916a472b",
+  "source_commit": "7753a1a9e2af31203148c51870006e13bedfd256",
+  "revision": 2,
+  "hook_sites": 41,
+  "trampoline_contexts": 82,
+  "original_sections_preserved_except_hook_words": true,
+  "thin_external_resources": true,
+  "install_over_existing": true,
+  "device_verified": false,
+  "accounts_or_formations_changed_by_host": false
+}

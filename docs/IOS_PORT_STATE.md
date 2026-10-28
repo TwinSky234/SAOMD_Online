@@ -39,7 +39,25 @@ The refresh evaluates original690dc0 scene19..25 rules directly: validated
 co-op singleton state!=5, original function lock clear and owned release
 policy. It does not depend on intercepted function re-entry from inside a Gum
 observer. Canonical scene/release pairs are checked; active-party blocks are
-preserved. Test15/build60917 revision2 pending compile/physical validation. Scout draw and Shop
+preserved.
+
+Test15/build60917 FINAL revision2 compiled source7753a1a on macos-15 run
+40649345403/job122685514323: all78 programs passed, including60 footer
+policy assertions. Actual reader validates41 sites/82 invocation contexts.
+Native sections remain unchanged except explicit41 hook words.
+
+FINAL IPA: outputs/ios-private-test-15-r2-thin/
+SAOMD-iOS-Test15-FooterFix-unsigned.ipa,15,554,361 bytes, SHA256
+bde8fe0d02b178033d9673d3beef96741d92ba919042f217f204be4895faaa0f.
+Use this FINAL revision2, not the earlier unpublished Test15 artifact. Install
+over Test14 using the same iloader signing account; never uninstall/reset.
+Persistent resource/art manifests unchanged; no game-resource recopy required.
+
+Physical footer validation still pending: open Multi/equipment Scout/Ability/
+Blacksmith and inspect footer_refreshes/footer_entries_restored/rejections.
+Check catalogue requests after Scout entry; do not claim draw delivery ready.
+Check existing_coop_sdk_tracked and sdk_connect_calls when real co-op creation
+is attempted. These diagnostics do not prove a successful Photon connection. Scout draw and Shop
 drivers, reward/progression and full startup integration remain unfinished.
 
 ### Test14: wrong cached flag causes premature Character completion event
