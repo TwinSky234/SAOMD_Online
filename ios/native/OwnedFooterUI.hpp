@@ -1,4 +1,5 @@
 #pragma once
+#include "OwnedMenuPolicy.hpp"
 #include <array>
 #include <cstdint>
 namespace saomd {
@@ -13,6 +14,13 @@ inline constexpr std::array<OwnedFooterEntry,5> ownedFooterEntries{{
  {22,6,"icon_lock_equipment_lottery","button_equipment_lottery"},
  {23,0,nullptr,"button_character_lottery"}
 }};
+// Exact original690dc0 rule for scenes19..25: released && !functionLock
+// && nativeCoopState!=5. Evaluate the owned release policy directly inside
+// the Gum observer; nested native calls must not depend on hook re-entry.
+inline bool ownedFooterSceneAvailable(bool owned,unsigned scene,bool networkValid,bool busy,unsigned release,bool originalRelease,bool locked){
+ constexpr unsigned ids[]={4,8,0,6,0,2,3};
+ return owned&&networkValid&&!busy&&!locked&&scene>=19&&scene<=25&&release==ids[scene-19]&&ownedMenuRelease(originalRelease,owned,release);
+}
 // UI only: never writes release preferences, tutorial state, progress, native
 // account models or a formation. Unavailable entries retain original state.
 // Mission and Shop are intentionally absent: neither is a blanket unlock.

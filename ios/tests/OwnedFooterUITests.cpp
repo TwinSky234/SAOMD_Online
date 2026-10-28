@@ -8,6 +8,19 @@ static unsigned checks;
 static void require(bool value){++checks;if(!value)std::abort();}
 struct Node {bool visible=true,touch=false;};
 int main(){
+ for(const auto &entry:saomd::ownedFooterEntries){
+  require(saomd::ownedFooterSceneAvailable(true,entry.scene,true,false,entry.release,true,false));
+  require(!saomd::ownedFooterSceneAvailable(false,entry.scene,true,false,entry.release,true,false));
+  require(!saomd::ownedFooterSceneAvailable(true,entry.scene,false,false,entry.release,true,false));
+  require(!saomd::ownedFooterSceneAvailable(true,entry.scene,true,true,entry.release,true,false));
+  require(!saomd::ownedFooterSceneAvailable(true,entry.scene,true,false,entry.release,true,true));
+ }
+ require(saomd::ownedFooterSceneAvailable(true,20,true,false,8,false,false));
+ require(saomd::ownedFooterSceneAvailable(true,22,true,false,6,false,false));
+ require(!saomd::ownedFooterSceneAvailable(true,24,true,false,2,false,false));
+ require(!saomd::ownedFooterSceneAvailable(true,20,true,false,6,true,false));
+ require(!saomd::ownedFooterSceneAvailable(true,18,true,false,0,true,false));
+ require(!saomd::ownedFooterSceneAvailable(true,23,true,false,1,true,false));
  std::map<std::string,Node> nodes;
  for(const auto &entry:saomd::ownedFooterEntries){if(entry.icon)nodes.emplace(entry.icon,Node{});nodes.emplace(entry.button,Node{});require(entry.release!=1&&entry.release!=17);}
  const std::vector<unsigned> savedFormation{2,51,62,73};auto before=savedFormation;

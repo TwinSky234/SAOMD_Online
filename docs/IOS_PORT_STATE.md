@@ -35,7 +35,11 @@ outside the invocation. Signed sites f8d08 and4fbdb0 added; total41.
 Photon diagnostics add SDK connect-entry count and whether the existing co-op
 singleton SDK is actually in the verified route registry. No guessed adoption,
 forced native state, private-room creation or claim of live co-op success.
-Test15/build60917 pending compile and physical validation. Scout draw and Shop
+The refresh evaluates original690dc0 scene19..25 rules directly: validated
+co-op singleton state!=5, original function lock clear and owned release
+policy. It does not depend on intercepted function re-entry from inside a Gum
+observer. Canonical scene/release pairs are checked; active-party blocks are
+preserved. Test15/build60917 revision2 pending compile/physical validation. Scout draw and Shop
 drivers, reward/progression and full startup integration remain unfinished.
 
 ### Test14: wrong cached flag causes premature Character completion event

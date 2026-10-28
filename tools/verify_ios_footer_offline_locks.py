@@ -31,6 +31,16 @@ def check(binary,snapshot):
  assert len(visibility)==4 and all(visibility.values())
  assert enabled=={'button_home_blacksmith':False,'button_coop_party':False}
  assert bytes(m.u.mem_read(m.api,0x700))==before
- return dict(native_sha256=NATIVE_SHA,original_forced_loop='0xf9578..0xf971c',original_release_ids=[2,3,4,8,6],lock_icons=visibility,buttons_touch_enabled=enabled,game_api_release_predicate_consulted_by_loop=False,all_game_api_bytes_unchanged=True,ui_nodes_modeled=True,actual_save_or_network_io=False,physical_ui_test=False)
+ # The outer FooterMenuLayer is not a FooterMenuUI. Its original init assigns
+ # the UI child tag1000; execute original Node::getChildByTag before UI+6b0.
+ parent,children=m.heap+0x11000,m.heap+0x12000
+ m.put(parent,'<Q',m.base+0x11f55a0);m.put(footer,'<Q',m.base+0x10e0968)
+ m.put(footer+0x1b0,'<i',1000);m.put(children,'<Q',footer)
+ m.put(parent+0x188,'<QQQ',children,children+8,children+8)
+ parent_before=bytes(m.u.mem_read(parent,0x200))
+ assert m.call(0x9f57ac,parent,1000)==footer
+ assert m.call(0x9f57ac,parent,999)==0
+ assert bytes(m.u.mem_read(parent,0x200))==parent_before and m.read(footer+0x6b0,'<Q')[0]==root
+ return dict(native_sha256=NATIVE_SHA,original_forced_loop='0xf9578..0xf971c',original_release_ids=[2,3,4,8,6],lock_icons=visibility,buttons_touch_enabled=enabled,game_api_release_predicate_consulted_by_loop=False,all_game_api_bytes_unchanged=True,ui_nodes_modeled=True,original_layer_child_tag1000_lookup_verified=True,layer_bytes_unchanged=True,actual_save_or_network_io=False,physical_ui_test=False)
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args();r=check(a.binary,a.snapshot);a.out.write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r,indent=2))

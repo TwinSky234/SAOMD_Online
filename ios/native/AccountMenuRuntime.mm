@@ -87,9 +87,14 @@ void leaveFooter(GumInvocationContext *ctx,gpointer data){
  auto root=saomd::scoutRead<void *>(footer,0x6b0);if(!root){++r->footerRejections;return;}
  r->footerUpdating=true;
  try{
-  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
   r->footerEntries+=saomd::refreshOwnedFooter(true,root,
-   [r,api](unsigned scene,unsigned release){return reinterpret_cast<bool(*)(std::uint32_t)>(r->image+0x690dc0)(scene)&&reinterpret_cast<bool(*)(void *,std::uint32_t)>(r->image+0x41161c)(api,release);},
+   [r](unsigned scene,unsigned release){
+    auto network=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(r->image),0x1557f30);
+    bool valid=network&&saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8;
+    bool busy=!valid||saomd::scoutRead<std::uint8_t>(network,0x298)==5;
+    bool locked=reinterpret_cast<bool(*)(std::uint32_t)>(r->image+0x4fd890)(release);
+    return saomd::ownedFooterSceneAvailable(true,scene,valid,busy,release,r->release(release),locked);
+   },
    [r](void *node,const char *name){return reinterpret_cast<void *(*)(void *,const std::string &)>(r->image+0x15a0ec)(node,std::string(name));},
    [](void *node,bool value){auto v=saomd::scoutRead<const std::uintptr_t *>(node,0);reinterpret_cast<void(*)(void *,bool)>(v[0x160/8])(node,value);},
    [r](void *node,bool value){

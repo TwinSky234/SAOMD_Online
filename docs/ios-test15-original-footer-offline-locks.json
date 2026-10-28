@@ -21,6 +21,8 @@
   "game_api_release_predicate_consulted_by_loop": false,
   "all_game_api_bytes_unchanged": true,
   "ui_nodes_modeled": true,
+  "original_layer_child_tag1000_lookup_verified": true,
+  "layer_bytes_unchanged": true,
   "actual_save_or_network_io": false,
   "physical_ui_test": false
 }
