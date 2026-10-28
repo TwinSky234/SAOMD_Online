@@ -78,11 +78,14 @@ void combinedRead(void *api,CombinedReply reply,bool){
  auto r=context();++r->inventoryReads;
  auto currentAPI=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
  bool valid=api==currentAPI&&api&&r->valid(saomd::scoutRead<void *>(api,0x10),saomd::scoutRead<std::uint64_t>(api,0x80))&&r->inventory(api);
+ // Original cached branch403400..40342c returns success=true,cached=true.
+ // cached=true is forwarded by4276bc to3fe04c/4026a4, which schedules the
+ // event through Cocos instead of firing before UI listeners are installed.
  // Original4032c8 returns BORROWED GameApi vectors to its consumer. Calling
  // the consumer directly preserves that contract without clearing equipment
  // or loading the offline all-character roster. No models/vectors are copied,
  // freed, replaced, selected or persisted by either of these read hooks.
- if(valid)reply(reinterpret_cast<OwnedVector *>(static_cast<unsigned char *>(api)+0x188),reinterpret_cast<OwnedVector *>(static_cast<unsigned char *>(api)+0xe0),true,false,std::string());
+ if(valid)reply(reinterpret_cast<OwnedVector *>(static_cast<unsigned char *>(api)+0x188),reinterpret_cast<OwnedVector *>(static_cast<unsigned char *>(api)+0xe0),true,true,std::string());
  else{++r->inventoryRejections;if(reply)reply(nullptr,nullptr,false,false,std::string("Owned inventory unavailable"));}
 }
 bool release(std::uint32_t id){

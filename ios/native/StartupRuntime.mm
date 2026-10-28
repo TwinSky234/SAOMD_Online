@@ -37,7 +37,7 @@ struct StartupRuntime {
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
   std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false;
   void *photon=nullptr;void *menus=nullptr;NSDictionary *__strong ownedBinding;
-  NSTimer *__strong checkpointTimer;id __strong backgroundObserver;unsigned checkpointWrites=0,checkpointFailures=0,aliasRequests=0;
+  NSTimer *__strong checkpointTimer;id __strong backgroundObserver;unsigned checkpointWrites=0,checkpointFailures=0,aliasRequests=0,characterEvents=0,deferredCharacterEvents=0;
   NSString *__strong lastProfilePath;NSString *__strong lastErrorDomain;NSInteger lastErrorCode=0;
   NSArray *__strong profileErrorHistory;unsigned profileAcceptanceCode=0;NSDictionary *__strong profileRequestState;NSString *__strong checkpointException;
   saomd::ProfileNetworkActivation networkActivation;bool networkRefresh=false,retryQueued=false;
@@ -66,6 +66,9 @@ void beforeProfileScene(GumInvocationContext *context,gpointer data){
   auto r=static_cast<StartupRuntime *>(data);
   if(!NSThread.isMainThread||!r->active)return;
   Depth depth(r);
+  if(reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(context))==r->image+0x42770c){
+    ++r->characterEvents;if(reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(context,4))!=0)++r->deferredCharacterEvents;
+  }
   saomd::StartupProfileActivation::originalProfileEvent(r->image,gum_invocation_context_get_nth_argument(context,0),
     reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(context)),
     reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(context,3))!=0);
@@ -246,6 +249,6 @@ extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
     @"profile_error_history":r->profileErrorHistory?:@[],@"profile_acceptance_code":@(r->profileAcceptanceCode),@"profile_request_state":r->profileRequestState?:@{},
     @"checkpoint_exception":r->checkpointException?:@"",
-    @"account_menus":sao_account_menu_runtime_status(r->menus),@"multiplayer_preflight":r->networkPreflight?:@{},@"profile_activation_stage":r->activationStage?:@"not-attempted",@"multiplayer_activation_attempts":@(r->networkActivation.attempts()),@"multiplayer_activation_failures":@(r->networkFailures),@"multiplayer_install":sao_photon_runtime_install_status()?:@{},@"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
+    @"character_completion_events":@(r->characterEvents),@"deferred_character_completion_events":@(r->deferredCharacterEvents),@"account_menus":sao_account_menu_runtime_status(r->menus),@"multiplayer_preflight":r->networkPreflight?:@{},@"profile_activation_stage":r->activationStage?:@"not-attempted",@"multiplayer_activation_attempts":@(r->networkActivation.attempts()),@"multiplayer_activation_failures":@(r->networkFailures),@"multiplayer_install":sao_photon_runtime_install_status()?:@{},@"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),
     @"photon_runtime_active":@(r->photon!=nullptr),@"photon":r->photon?(sao_photon_runtime_status(r->photon)?:@{}):@{}};
 }

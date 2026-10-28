@@ -2,6 +2,32 @@
 
 ## Current batch-port status
 
+### Test14: wrong cached flag causes premature Character completion event
+
+Direct USB diagnostic read on28 October confirms physical Test13/build60915:
+owned inventory_reads1/rejections0, party_reads0, owned release checks2848,
+all function_lock_1..18 false, native scene11/15 true, co-op state1. The read
+was accepted; this run is not blocked at roster ownership, capacity or the
+Party availability predicate. No successful Photon connection/room exists.
+
+Root cause found in our Test13 combined-read reply: success=true,cached=false.
+Original cached utility branch403400..40342c passes true,true. GameApi's
+Character consumer4276bc forwards the cached flag through3fe04c to4026a4.
+At4026e4 false chooses immediate dispatcher4027a8; true selects original
+Cocos delayed-action construction4026e8..40283c. A synchronous read must keep
+that cached flag so its UI event is scheduled as in the original implementation.
+Test13 could dispatch before the requesting UI installs its listener, leaving
+its connecting overlay and other buttons blocked. Fix ONLY cached=true.
+
+Regression emulation executes the ORIGINAL cached utility, Character consumer
+and dispatcher branch: original cached and Test14 choose scheduled-Cocos;
+Test13's false flag chooses immediate dispatch. Payload remains the original
+native character registry; every GameApi byte unchanged. Actual Cocos action
+execution/UI not emulated, so the phone must verify the proposed timing fix.
+Existing signed profile-event observer now counts Character completions and
+those carrying the deferred flag. No new hooks, grants, account/formation or
+quest-progression writes. Test14/build60916 pending compile/phone validation.
+
 ### Test13 candidate: owned Party read and inventory utility
 
 User confirms Test12 still hangs opening Character Party and buttons remain
