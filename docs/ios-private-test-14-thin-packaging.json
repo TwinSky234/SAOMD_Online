@@ -1,0 +1,20 @@
+{
+  "bytes": 15552265,
+  "sha256": "d7490b4f0fd80b1703004a929e17b684db36cebe67f7668d6b383ded5c4ca5b9",
+  "build": "60916",
+  "bundle": "org.saomd.revival.private.startup3",
+  "bridge_sha256": "6796d1f5122dc5351bf49388b0a2d24df72c34cc5806074b04d3ce629563494c",
+  "source_commit": "9e8fc144941a2ff60f972203bbb25d64e885e9f2",
+  "hook_sites": 39,
+  "trampoline_contexts": 78,
+  "compiled_cached_flag_store": {
+    "address": "0x20dd4",
+    "instruction": "strb w8, [sp, #0x1e]",
+    "value": 1
+  },
+  "original_sections_preserved_except_hook_words": true,
+  "thin_external_resources": true,
+  "install_over_existing": true,
+  "device_verified": false,
+  "accounts_or_formations_changed_by_host": false
+}

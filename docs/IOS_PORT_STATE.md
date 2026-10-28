@@ -26,7 +26,24 @@ native character registry; every GameApi byte unchanged. Actual Cocos action
 execution/UI not emulated, so the phone must verify the proposed timing fix.
 Existing signed profile-event observer now counts Character completions and
 those carrying the deferred flag. No new hooks, grants, account/formation or
-quest-progression writes. Test14/build60916 pending compile/phone validation.
+quest-progression writes.
+
+Test14/build60916 compiled source9e8fc14 on macos-15 run40628980763,
+job122620627945; all77 test programs passed. Compiled combinedRead20dd4
+now stores w8(value1) into the cached argument byte, versus Test13 storingwzr.
+Actual reader validates39 graft sites and78 invocation contexts.
+Thin IPA15,552,265 bytes; SHA256
+d7490b4f0fd80b1703004a929e17b684db36cebe67f7668d6b383ded5c4ca5b9.
+Install over existing startup3 using the same iloader account. Do not uninstall
+or reset; cached resources remain. Phone UI validation is still pending.
+
+Read-only pre-Test14 phone checkpoint valid=true; selected formation and full
+party-member rows match the previously saved Test12 copy. Raw files stay in
+outputs/ios-test14-integration/private and are not committed or uploaded.
+Next phone test opens Character Party once without editing members. Check
+character_completion_events and deferred_character_completion_events alongside
+accepted inventory read count. If it opens, return to Town and test one formerly
+locked button; Mission and quest progression gates must not be forced.
 
 ### Test13 candidate: owned Party read and inventory utility
 

@@ -1,0 +1,20 @@
+{
+  "app_build": "60915",
+  "revision": "owned-inventory-read-v6",
+  "owned_inventory_reads": 1,
+  "owned_inventory_rejections": 0,
+  "party_reads": 0,
+  "same_owner_release_checks": 2848,
+  "all_native_function_locks_false": true,
+  "scene_availability": {
+    "15": true,
+    "11": true
+  },
+  "native_coop_state": 1,
+  "party_capacity": 100,
+  "profile_errors": 0,
+  "pre_test14_checkpoint_valid": true,
+  "selected_formation_and_members_match_prior_saved_copy": true,
+  "captured_read_only_over_USB": true,
+  "private_account_identifiers_omitted": true
+}
