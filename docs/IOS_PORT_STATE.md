@@ -31,7 +31,21 @@ Menu scene availability690dc0 is observed without overriding its result.
 Diagnostics distinguish actual same-owner release checks, per-release result,
 per-scene result and saved native function locks. These observations are for
 remaining footer-lock diagnosis; do not claim all buttons fixed or force state5.
-Test13/build60915 candidate pending Apple compile and phone validation.
+Test13/build60915 compiled from fd0e480 on macos-15 run40626849813,
+job122613731402. All77 test programs passed. Actual compiled reader verifies
+39 signed hook sites and78 trampoline invocation contexts. Native section
+bytes preserved except those explicit hook words.
+
+Thin IPA15,552,402 bytes; SHA256
+68f72d6caf835a07108f93305fd649e98574a87c1ee54283cb7d47a8d08a7707.
+Install OVER existing startup3 using the same iloader signing identity, never
+uninstall/reset or recopy resources. Phone validation remains pending.
+The next check opens Character Party without editing members, returns Town
+if possible, then taps Scout once and exports diagnostics while the failure
+is visible. Party read counters, inventory rejection count, owner-release
+checks, scene results and function locks determine the next action.
+This is not full feature restoration: draw/shop dispatch, Mission progression
+and receipt UI, startup tutorial and live co-op still require integration.
 
 ### Physical Test12 export received28 October2026
 

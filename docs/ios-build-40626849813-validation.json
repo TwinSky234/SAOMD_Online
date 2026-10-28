@@ -1,0 +1,16 @@
+{
+  "source_commit": "fd0e480738b1039d3003924b0f50acf62766d384",
+  "archive_sha256": "2756cea7a105146ccef26906807edf00d6b8066b96f6f4f98da959e75a8c8cb7",
+  "mirror_commit": "ea866cb190a33fa7d0e8abcd1aaf9924cd741bab",
+  "run": 40626849813,
+  "job": 122613731402,
+  "conclusion": "success",
+  "test_executables": 77,
+  "pass_colon_lines": 76,
+  "bridge_sha256": "e7203f5e8490c88cf6bb57818832ad0d8f0d8211924ede12ae9b00240668301a",
+  "signed_hook_sites": 39,
+  "graft_trampoline_contexts": 78,
+  "original_party_callback_borrowing_verified": true,
+  "device_verified": false,
+  "accounts_or_formations_changed_by_host": false
+}
