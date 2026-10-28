@@ -2,6 +2,37 @@
 
 ## Current batch-port status
 
+### Test13 candidate: owned Party read and inventory utility
+
+User confirms Test12 still hangs opening Character Party and buttons remain
+locked. No current-party selection request/menu read reached the Test12 hooks.
+Original Party refresh is driver slot23 fetchUserParties1d8200 -> original
+GameApi callback4277f8 -> fetchUserEquipmentsAndCharactersUtil4032c8. The
+selection acknowledgement is later and cannot repair this earlier chain.
+
+The Party read hook verifies owner/context, exact GameApi callback11b89b8 and
+captured owned ID/master sets, plus original formation/equipment witnesses.
+It returns the SAME normal/extra GameApi vector addresses. Native4277f8 has
+explicit pointer-identity checks and skips assignment for those addresses.
+Original callback emulation reaches the inventory utility without changing any
+GameApi byte or calling vector assignment. Empty extra parties are preserved.
+
+The utility hook returns its documented borrowed native equipment/character
+vectors directly to the existing combined callback. It does not invoke the
+legacy equipment callback429a0c, which first calls400988 to destroy current
+owned equipment even before comparing vector identity. Never return borrowed
+equipment to that destructive callback. No native pointer/model is freed,
+replaced, copied or selected by this read path; no server grant/save write.
+If owned ID/master sets differ or witnesses fail, return explicit failure.
+Future newly delivered inventory requires an authenticated allowlist refresh
+before these hooks may serve it (not yet wired).
+
+Menu scene availability690dc0 is observed without overriding its result.
+Diagnostics distinguish actual same-owner release checks, per-release result,
+per-scene result and saved native function locks. These observations are for
+remaining footer-lock diagnosis; do not claim all buttons fixed or force state5.
+Test13/build60915 candidate pending Apple compile and phone validation.
+
 ### Physical Test12 export received28 October2026
 
 Build60914/revisionowned-menu-capacity-v5 is installed. Registered retained
