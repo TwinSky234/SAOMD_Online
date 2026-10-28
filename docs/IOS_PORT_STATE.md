@@ -2,6 +2,30 @@
 
 ## Current batch-port status
 
+### Physical Test12 export received28 October2026
+
+Build60914/revisionowned-menu-capacity-v5 is installed. Registered retained
+profile accepted, party_capacity100 physically observed,41,905 resource cache
+ready/missing0/bad_hash0. Profile failures0. There are10 checkpoint writes
+and2 rejected captures with no exception reason; do not claim all saving is
+verified or invalidate the last complete checkpoint based on capture failures.
+
+Feature checks4510 prove release hook execution. Party requests0 and menu
+reads0 mean the intended Party/menu handlers have not been exercised in this
+export. Native co-op state1 refutes the proposed phantom state5 explanation
+for this capture: do not force/reset NetworkLogic state or bypass footer gates.
+Native clients0 at export, but64 observed frames imply a tracked client existed
+before retirement; no native connect success, room creation/join or packets.
+Further UI-dispatch/lifecycle tracing is required, not another missing-asset
+or missing-owner diagnosis. User asked whether buttons remain locked versus
+Party hangs; awaiting current Test12 screen description.
+
+Diagnostics source now derives candidate from installed CFBundleVersion and
+renames the false-positive account_or_formation_changed_by_bridge field to
+native_account_ownership_bound. Formation mutation is not tracked by that
+flag. This metadata fix is source-only for the next functional build; do not
+ask for a label-only reinstall. No player data or database mutations performed.
+
 ### Test12 candidate: missing capacity and unacknowledged current-party selection
 
 Physical Test11 loads the registered owned profile and the user reports no

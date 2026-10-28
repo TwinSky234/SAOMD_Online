@@ -56,7 +56,7 @@ static void record_status(void) {
     BOOL privateCandidate=NSBundle.mainBundle.infoDictionary[@"SAOMDPrivateOnline"]!=nil;
     BOOL loaded=[runtime[@"native_ownership_bound"]boolValue]&&[runtime[@"user_info_replies"]unsignedIntegerValue]>0;
     NSDictionary *status = @{
-      @"candidate": (active||privateCandidate)?@"SAOMD-iOS-private-test-11-thin":@"SAOMD-iOS-hook-probe-2",
+      @"candidate": (active||privateCandidate)?[NSString stringWithFormat:@"SAOMD-iOS-private-build-%@",NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"]?:@"unknown"]:@"SAOMD-iOS-hook-probe-2",
       @"external_resources": sao_external_assets_status(),
       @"profile_trace_revision": @"owned-menu-capacity-v5",
       @"bundle_identifier": NSBundle.mainBundle.bundleIdentifier?:@"",
@@ -71,7 +71,9 @@ static void record_status(void) {
       @"private_online_bootstrap":bootstrap,
       @"backend_connected": @(loaded),
       @"backend_connection_evidence":loaded?@"verified-owned-profile-response":@"none",
-      @"account_or_formation_changed_by_bridge": @([runtime[@"native_ownership_bound"]boolValue]),
+      // Ownership binding is not evidence of a saved formation mutation.
+      @"native_account_ownership_bound": @([runtime[@"native_ownership_bound"]boolValue]),
+      @"formation_mutation_tracking_available": @NO,
       @"existing_save_replaced":@NO
     };
     NSData *json = [NSJSONSerialization dataWithJSONObject:status options:NSJSONWritingPrettyPrinted error:nil];
