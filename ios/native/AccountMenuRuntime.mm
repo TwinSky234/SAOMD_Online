@@ -1,6 +1,7 @@
 #include "AccountMenuRuntime.h"
 #include "OwnedMenuPolicy.hpp"
 #include "OwnedFooterUI.hpp"
+#include "PublicNoticePage.h"
 #include "NativeFormation.hpp"
 #include "NativeEquipment.hpp"
 #include <map>
@@ -39,15 +40,16 @@ struct FooterTag {Runtime *runtime;bool init;};
 struct FooterCall {void *object;};
 struct Runtime {
  GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;BOOL(^__strong current)(void);
+ void (*notice)(void *)=nullptr;unsigned noticeOpens=0,noticeFailures=0,footerTouchEnds=0;std::map<int,unsigned> footerTouchTags;
  Read<ScoutReply> scout=nullptr;Read<MissionReply> mission=nullptr;GiftRead gift=nullptr;
  std::array<Claim,3> claims{};PartySelect party=nullptr;Release release=nullptr;
  PartyRead partyRead=nullptr;CombinedRead combinedRead=nullptr;SceneAvailable sceneAvailable=nullptr;
  std::map<std::uint32_t,std::uint32_t> characterIDs,equipmentIDs;std::map<std::uint32_t,bool> scenes;
  unsigned partyReads=0,inventoryReads=0,inventoryRejections=0,ownedFeatureChecks=0;
  std::map<std::uint32_t,bool> releaseResults;
- std::array<GumInvocationListener *,2> footerListeners{};std::array<FooterTag,2> footerTags{};
+ std::array<GumInvocationListener *,3> footerListeners{};std::array<FooterTag,3> footerTags{};
  unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
- std::array<bool,11> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
+ std::array<bool,12> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
  bool inventory(void *api,bool capture=false){
   try{
    auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
@@ -65,9 +67,16 @@ struct Runtime {
   return api&&saomd::scoutRead<void *>(api,0x10)==driver&&saomd::scoutRead<std::uint64_t>(api,0x80)==uid;
  }
 };
-constexpr std::array<std::uintptr_t,11> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e0,0x1df4e4,0x1dcb54,0x1dcb20,0x4fd7ac,0x1d8200,0x4032c8,0x690dc0};
+constexpr std::array<std::uintptr_t,12> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e0,0x1df4e4,0x1dcb54,0x1dcb20,0x4fd7ac,0x1d8200,0x4032c8,0x690dc0,0x70a568};
 Runtime *installed=nullptr;
 Runtime *context(){auto c=gum_interceptor_get_current_invocation();return c?static_cast<Runtime *>(gum_invocation_context_get_replacement_data(c)):nullptr;}
+void notice(void *closure){auto r=context();if(!r->current()||!closure||saomd::scoutRead<std::uintptr_t>(closure,0)!=r->image+0x12703b8){r->notice(closure);return;}if(sao_present_public_notice_page())++r->noticeOpens;else ++r->noticeFailures;}
+void observeFooterTouch(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);if(!NSThread.isMainThread||!r->current()||reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,2))!=2)return;
+ ++r->footerTouchEnds;auto node=gum_invocation_context_get_nth_argument(ctx,1);if(!node)return;
+ auto widget=reinterpret_cast<void *(*)(void *,const void *,const void *,std::ptrdiff_t)>(r->image+0xdaf4cc)(node,reinterpret_cast<void *>(r->image+0x12bf418),reinterpret_cast<void *>(r->image+0x12adf88),0);
+ if(widget){auto v=saomd::scoutRead<const std::uintptr_t *>(widget,0);int tag=reinterpret_cast<int(*)(void *)>(v[0x2a0/8])(widget);if(tag>=0&&tag<64)++r->footerTouchTags[tag];}
+}
 void enterFooter(GumInvocationContext *ctx,gpointer data){
  auto tag=static_cast<FooterTag *>(data);auto call=static_cast<FooterCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(FooterCall)));
  call->object=NSThread.isMainThread?gum_invocation_context_get_nth_argument(ctx,0):nullptr;
@@ -192,15 +201,15 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  if(installed)return installed;if(!interceptor||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
  auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(interceptor);r->image=image;r->client=client;r->current=[current copy];
  auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api||!r->inventory(api,true)){delete r;return nullptr;}
- std::array<void *,11> replacements{reinterpret_cast<void *>(scout),reinterpret_cast<void *>(mission),reinterpret_cast<void *>(gift),reinterpret_cast<void *>(one),reinterpret_cast<void *>(all),reinterpret_cast<void *>(gifts),reinterpret_cast<void *>(party),reinterpret_cast<void *>(release),reinterpret_cast<void *>(partyRead),reinterpret_cast<void *>(combinedRead),reinterpret_cast<void *>(sceneAvailable)};
+ std::array<void *,12> replacements{reinterpret_cast<void *>(scout),reinterpret_cast<void *>(mission),reinterpret_cast<void *>(gift),reinterpret_cast<void *>(one),reinterpret_cast<void *>(all),reinterpret_cast<void *>(gifts),reinterpret_cast<void *>(party),reinterpret_cast<void *>(release),reinterpret_cast<void *>(partyRead),reinterpret_cast<void *>(combinedRead),reinterpret_cast<void *>(sceneAvailable),reinterpret_cast<void *>(notice)};
  GumReplaceOptions options{};options.replacement_data=r;bool ok=true;
  gum_interceptor_begin_transaction(r->gum);
  for(unsigned i=0;i<sites.size();++i){gpointer original=nullptr;auto result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+sites[i]),replacements[i],&original,&options);r->hooks[i]=result==GUM_REPLACE_OK&&original;ok=ok&&r->hooks[i];
-  if(i==0)r->scout=reinterpret_cast<Read<ScoutReply>>(original);else if(i==1)r->mission=reinterpret_cast<Read<MissionReply>>(original);else if(i==2)r->gift=reinterpret_cast<GiftRead>(original);else if(i<6)r->claims[i-3]=reinterpret_cast<Claim>(original);else if(i==6)r->party=reinterpret_cast<PartySelect>(original);else if(i==7)r->release=reinterpret_cast<Release>(original);else if(i==8)r->partyRead=reinterpret_cast<PartyRead>(original);else if(i==9)r->combinedRead=reinterpret_cast<CombinedRead>(original);else r->sceneAvailable=reinterpret_cast<SceneAvailable>(original);
+  if(i==0)r->scout=reinterpret_cast<Read<ScoutReply>>(original);else if(i==1)r->mission=reinterpret_cast<Read<MissionReply>>(original);else if(i==2)r->gift=reinterpret_cast<GiftRead>(original);else if(i<6)r->claims[i-3]=reinterpret_cast<Claim>(original);else if(i==6)r->party=reinterpret_cast<PartySelect>(original);else if(i==7)r->release=reinterpret_cast<Release>(original);else if(i==8)r->partyRead=reinterpret_cast<PartyRead>(original);else if(i==9)r->combinedRead=reinterpret_cast<CombinedRead>(original);else if(i==10)r->sceneAvailable=reinterpret_cast<SceneAvailable>(original);else r->notice=reinterpret_cast<void(*)(void *)>(original);
  }
- const std::array<std::uintptr_t,2> footerSites{0xf8d08,0x4fbdb0};
+ const std::array<std::uintptr_t,3> footerSites{0xf8d08,0x4fbdb0,0xfb334};
  for(unsigned i=0;i<footerSites.size()&&ok;++i){
-  r->footerTags[i]={r,i==0};r->footerListeners[i]=gum_make_call_listener(enterFooter,leaveFooter,&r->footerTags[i],nullptr);
+  r->footerTags[i]={r,i==0};r->footerListeners[i]=i==2?gum_make_call_listener(observeFooterTouch,nullptr,r,nullptr):gum_make_call_listener(enterFooter,leaveFooter,&r->footerTags[i],nullptr);
   ok=r->footerListeners[i]&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+footerSites[i]),r->footerListeners[i],nullptr)==GUM_ATTACH_OK;
  }
  if(!ok)for(auto listener:r->footerListeners)if(listener)gum_interceptor_detach(r->gum,listener);
@@ -209,7 +218,7 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
 }
 extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r)return @{@"active":@NO};
- NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@13,@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}mutableCopy];
+ NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@15,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}mutableCopy];
  if(NSThread.isMainThread&&r->current()){
   // Read an existing singleton only. The getter would create one and alter
   // lifecycle merely by exporting diagnostics.
@@ -219,6 +228,7 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
   auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();auto user=saomd::scoutRead<const void *>(api,0x60);
   if(user)state[@"party_capacity"]=@(reinterpret_cast<std::int32_t(*)(const void *)>(r->image+0xcc74)(static_cast<const unsigned char *>(user)+0x68));
  }
+ NSMutableDictionary *touches=[NSMutableDictionary dictionary];for(auto row:r->footerTouchTags)touches[[NSString stringWithFormat:@"%d",row.first]]=@(row.second);state[@"footer_touch_tags"]=touches;
  NSMutableDictionary *availability=[NSMutableDictionary dictionary];for(const auto &entry:r->scenes)availability[[NSString stringWithFormat:@"%u",entry.first]]=@(entry.second);state[@"scene_availability"]=availability;
  NSMutableDictionary *releases=[NSMutableDictionary dictionary];for(const auto &entry:r->releaseResults)releases[[NSString stringWithFormat:@"%u",entry.first]]=@(entry.second);state[@"release_availability"]=releases;
  return state;

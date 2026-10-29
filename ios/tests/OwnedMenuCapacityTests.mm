@@ -12,7 +12,7 @@ int main(){@autoreleasepool{
  for(NSNumber *value in @[@1,@24,@100,@999,@2147483647]){auto info=@{@"party_capacity":value,@"current_party_id":@2};require(SAONativeCapacityDefaults(info)==info);}
  for(id value in @[@(-1),@1.5,@YES,@2147483648,@"100",NSNull.null])require(SAONativeCapacityDefaults(@{@"party_capacity":value})==nil);
  require(SAONativeCapacityDefaults(nil)==nil);
- for(unsigned id=0;id<32;++id){require(saomd::ownedMenuRelease(false,false,id)==false);require(saomd::ownedMenuRelease(true,false,id));require(saomd::ownedMenuRelease(false,true,id)==(id==6||id==8));}
+ for(unsigned id=0;id<32;++id){require(saomd::ownedMenuRelease(false,false,id)==false);require(saomd::ownedMenuRelease(true,false,id));require(saomd::ownedMenuRelease(false,true,id)==(id==6||id==8||id==13||id==14||id==15));}
  require(!saomd::ownedMenuRelease(false,true,1)); // no premature Mission unlock
  require(saomd::acknowledgeCurrentParty(true,true,true,7,7,2,2));
  require(!saomd::acknowledgeCurrentParty(false,true,true,7,7,2,2));
