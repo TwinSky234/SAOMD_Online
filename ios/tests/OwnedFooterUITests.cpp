@@ -12,8 +12,8 @@ int main(){
   require(saomd::ownedFooterSceneAvailable(true,entry.scene,true,false,entry.release,true,false));
   require(!saomd::ownedFooterSceneAvailable(false,entry.scene,true,false,entry.release,true,false));
   require(!saomd::ownedFooterSceneAvailable(true,entry.scene,false,false,entry.release,true,false));
-  require(!saomd::ownedFooterSceneAvailable(true,entry.scene,true,true,entry.release,true,false));
-  require(!saomd::ownedFooterSceneAvailable(true,entry.scene,true,false,entry.release,true,true));
+  require(saomd::ownedFooterSceneAvailable(true,entry.scene,true,true,entry.release,true,false)==(entry.scene==20));
+  require(saomd::ownedFooterSceneAvailable(true,entry.scene,true,false,entry.release,true,true)==(entry.scene==21||entry.scene==23));
  }
  require(saomd::ownedFooterSceneAvailable(true,20,true,false,8,false,false));
  require(saomd::ownedFooterSceneAvailable(true,22,true,false,6,false,false));

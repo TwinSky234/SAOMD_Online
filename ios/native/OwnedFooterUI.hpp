@@ -22,7 +22,12 @@ inline constexpr std::array<OwnedFooterEntry,6> ownedFooterEntries{{
 // the Gum observer; nested native calls must not depend on hook re-entry.
 inline bool ownedFooterSceneAvailable(bool owned,unsigned scene,bool networkValid,bool busy,unsigned release,bool originalRelease,bool locked){
  constexpr unsigned ids[]={4,8,0,6,0,2,3};
- return owned&&networkValid&&!busy&&!locked&&scene>=19&&scene<=25&&release==ids[scene-19]&&ownedMenuRelease(originalRelease,owned,release);
+ if(!owned||!networkValid||scene<19||scene>25||release!=ids[scene-19])return false;
+ // Native690e64 permits returning to Co-op while already in a room.
+ if(scene==20)return !locked&&ownedMenuRelease(originalRelease,owned,release);
+ // Native690e14 checks only room busy state for Shop/Character Scout.
+ if(scene==21||scene==23)return !busy;
+ return !busy&&!locked&&ownedMenuRelease(originalRelease,owned,release);
 }
 // UI only: never writes release preferences, tutorial state, progress, native
 // account models or a formation. Unavailable entries retain original state.
