@@ -2,6 +2,36 @@
 
 ## Current batch-port status
 
+### Test20 / build60922: borrowed request decoding and actual connection failures
+
+User reports Test19 still fails. Fresh USB report (kept local/private) confirms
+the Town admission repair is active: two clients tracked, Town state2/SDKstate2,
+797 native frames, 152 SDK connect calls, zero native connection successes.
+Create reached the exact original caller40ac74 twice with eight fields, then
+failed request-selection before directory HTTP. Account/profile readiness passes.
+This is NOT a working Town/party connection, and Test19 did not solve co-op.
+
+Create/join request reads now borrow entries by iteration rather than rehashing
+the game's map through newer libc++. Strict field count/types, original quest
+eligibility and ownership checks remain. A borrowed-map test changes/restores
+stored hashes and verifies request reads still resolve the same entries.
+A hash incompatibility is a hypothesis, NOT a confirmed phone root cause.
+The new diagnostics report exact C++ failure reason, public field tags/integers
+(quest, level, lock flags and event only; no comments/assets text/account IDs),
+actual SDK connect accepted/refused counts, original connect-return errors,
+disconnects, region selection results and observed SDK states. No fake state,
+room, ready player, roster, formation or progression is written.
+
+Source7d98fd8afd869313fc7af230fcf1a03942c51bf5, macos-15
+run40844333684/job123348030331 passed all79 programs, including49 original
+create/join/controller assertions and16492 Photon route assertions. Compiled
+reader43 sites/86 contexts and ZIP/build/bundle/cache checks passed.
+Thin IPA: outputs/ios-private-test-20-thin/SAOMD-iOS-Test20-CoopRequest-unsigned.ipa
+15578735bytes, SHA256ec541fec92bee3f26e4b5e31e686fdcbda21e2c50e19471c78751836f966f034.
+Install OVER same private app using same iloader account; never uninstall/reset.
+Not yet installed/phone verified. NEXT: Town15sec then Form same free event;
+read exact field rejection and native Photon error from USB before another fix.
+
 ### Test19 / build60921: Town constructor admission
 
 User confirms Test18 Scout entry opens, but Form Co-op Party fails for

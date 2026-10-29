@@ -1,0 +1,27 @@
+{
+  "source_commit": "7d98fd8afd869313fc7af230fcf1a03942c51bf5",
+  "run": 40844333684,
+  "job": 123348030331,
+  "macos_programs_passed": 79,
+  "coop_controller_assertions": 49,
+  "photon_route_assertions": 16492,
+  "bridge_sha256": "39ffe844182b064648881fcecb00991cc52308894feebdb49c953c781c6e148f",
+  "ipa_sha256": "ec541fec92bee3f26e4b5e31e686fdcbda21e2c50e19471c78751836f966f034",
+  "ipa_bytes": 15578735,
+  "signed_sites": 43,
+  "contexts": 86,
+  "actual_live_coop_verified": false,
+  "account_or_formation_changed": false,
+  "Test19_phone_findings": {
+    "Town_tracked": true,
+    "Town_state": 2,
+    "SDK_state": 2,
+    "SDK_connect_calls": 152,
+    "native_frames": 797,
+    "native_connect_successes": 0,
+    "create_attempts": 2,
+    "create_fields": 8,
+    "create_failure_stage": "request-selection"
+  },
+  "decoder_hash_mismatch_confirmed_on_phone": false
+}
