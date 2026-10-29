@@ -2,6 +2,31 @@
 
 ## Current batch-port status
 
+### Test19 / build60921: Town constructor admission
+
+User confirms Test18 Scout entry opens, but Form Co-op Party fails for
+Graced by Goddesses on the Front Line (Int.), quest4202021/level1. This exact
+selection is in CoopFreeCatalog (difficulty2); it is not an unsupported key event.
+USB diagnostics show owned profile ready, Town scheduled and present at native
+state9, one waiting constructor, no SDK connect/frame calls, two generic rejects.
+Raw diagnostics remain private under outputs/ios-test19-integration/private.
+
+Original ARM64 Network state machine10d138 changes1->9 at10d16c before the
+connect gate. SDK constructor7907b4 initializes SDK+1b0 to0. Working Android
+client/p44869_private_photon.js scopes the connect predicate to the actual
+tracked network and also handles native state9. iOS incorrectly admitted only1.
+Both prepared-client adoption paths now admit1 OR9, only with SDKstate0,
+empty room, correct original vtable, witnessed private constructor and verified
+owned profile. No state, scheduler, formation, roster or progression is written.
+Route tests exhaust every network byte, SDKstates0..31 and empty/nonempty room.
+
+Create diagnostics now report attempt count, original caller offset, field count
+and bounded failure stage, without credentials, account IDs or comments. This
+separates request selection, active controller, native capture and reply failures.
+Town SDKstate is reported read-only too. Party creation and live co-op remain
+unverified until the installed candidate reaches actual Photon/room callbacks.
+No new native hook sites; existing thin-update bundle and resource cache retained.
+
 ### Test18 FINAL revision2 / build60920: confirmed native entry blockers
 
 User confirms Test17 MENU Notices works. Live USB read confirms build60919,

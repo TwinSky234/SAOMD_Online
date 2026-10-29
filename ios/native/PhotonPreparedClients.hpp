@@ -4,6 +4,11 @@
 #include <vector>
 #include <stdexcept>
 namespace saomd {
+// Build609 Network::update changes 1 to 9 before its original connect gate.
+// SDK state0 is the constructor's disconnected state, not a joined session.
+inline bool preparedPhotonIdle(std::uint8_t networkState,std::uint32_t sdkState,bool emptyRoom){
+ return (networkState==1||networkState==9)&&sdkState==0&&emptyRoom;
+}
 // Constructor observations only: no account ID, authentication or connection.
 // Only a client actually constructed with private config can be handed to the
 // later verified-owner runtime. Destruction/address reuse invalidates proof.

@@ -93,6 +93,8 @@ int main(){saomd::PhotonFunctions f{construct,destroy,constructAuth,destroyAuth,
   {
     const std::uintptr_t image=0x100000000;alignas(8) unsigned char memory[1024]{};int api;
     saomd::PhotonPreparedClients observed(image);
+    for(unsigned state=0;state<256;++state)for(unsigned sdk=0;sdk<32;++sdk)for(bool empty:{false,true})
+      require(saomd::preparedPhotonIdle(state,sdk,empty)==((state==1||state==9)&&sdk==0&&empty));
     require(!observed.begin(memory+16,memory,image+0x10c798,false,true));
     require(!observed.begin(memory+8,memory,image+1,false,true));
     auto generation=observed.begin(memory+8,memory,image+0x10c798,false,true);require(generation&&observed.contains(memory+8));

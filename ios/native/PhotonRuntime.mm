@@ -69,7 +69,8 @@ struct Runtime {
   bool heartbeatPending=false;CFAbsoluteTime heartbeatAt=0;unsigned heartbeats=0;
   std::array<GumInvocationListener *,7> listeners{};std::array<Tag,7> tags{};
   std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0,sdkConnectCalls=0,preparedAdoptions=0,preparedDeferred=0,walletReads=0,lobbyConnects=0,deniedConnects=0,notReadyConnects=0,untrackedConnects=0;
-  std::string readinessFailure;bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
+  std::string readinessFailure,createFailure;unsigned createAttempts=0,createFields=0;std::uintptr_t createCaller=0;
+  bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
   saomd::CoopPeerFetch originalPeerProfiles=nullptr;
@@ -146,7 +147,7 @@ struct Runtime {
     for(const auto &observation:waiting.live())if(observation.client==sdk){
       auto network=static_cast<unsigned char *>(observation.listener);
       bool idle=saomd::scoutRead<std::uintptr_t>(network,0)==image+(observation.town?0x1099788:0x1193bf8)&&
-        saomd::scoutRead<std::uint8_t>(network,0x298)==1&&reinterpret_cast<const std::string *>(network+0x2a0)->empty();
+        saomd::preparedPhotonIdle(saomd::scoutRead<std::uint8_t>(network,0x298),saomd::scoutRead<std::uint32_t>(sdk,0x1b0),reinterpret_cast<const std::string *>(network+0x2a0)->empty());
       auto n=sao_adopt_prepared_photon_client(routes,&observation,identity,owner,api,local,true,idle);
       if(!n)return false;clients.emplace(sdk,n);denied.erase(sdk);++preparedAdoptions;
       auto retiring=waiting.destroying(sdk);waiting.destroyed(sdk,retiring);return true;
@@ -397,18 +398,21 @@ void createParty(void *driver,const std::string &uri,const std::string &key,std:
   auto r=replacement();Depth depth(r);auto callable=saomd::scoutRead<const void *>(&callback,24);
   if(!NSThread.isMainThread||!callable||saomd::scoutRead<std::uintptr_t>(callable,0)!=r->image+0x11b9998){r->originalCreate(driver,uri,key,uid,body,std::move(callback));return;}
   std::uint64_t generation=0;bool counted=false;
+  ++r->createAttempts;r->createFields=static_cast<unsigned>(body.size());r->createCaller=caller()-r->image;r->createFailure="controller-context";
   try{
     if(caller()!=r->image+0x40ac74||uri!="quest-board"||!r->ready()||uid!=r->local||
        saomd::scoutRead<const void *>(callable,8)!=r->api||saomd::scoutRead<void *>(r->api,0x10)!=driver)throw std::invalid_argument("Create controller changed");
-    auto selection=saomd::originalCoopCreateSelection(body);
+    r->createFailure="request-selection";auto selection=saomd::originalCoopCreateSelection(body);
     NSString *session=NSUUID.UUID.UUIDString.lowercaseString,*room=[NSString stringWithFormat:@"%05u",10000+arc4random_uniform(90000)];
-    generation=r->controller.begin(room.UTF8String,session.UTF8String,true);++r->pendingHTTP;counted=true;
+    r->createFailure="controller-session";generation=r->controller.begin(room.UTF8String,session.UTF8String,true);++r->pendingHTTP;counted=true;
+    r->createFailure="native-party-capture";
     bool started=sao_request_original_host_party(r->client,&callback,r->image,session,room,selection.quest,selection.difficulty,selection.level,&selection,
       ^BOOL{return r->ready()&&r->controller.matches(generation)&&saomd::scoutRead<void *>(r->api,0x10)==driver;},
       ^(NSDictionary *,NSError *error){
+        if(error)r->createFailure="host-reply-or-native-delivery";else r->createFailure.clear();
         if(r->controller.finish(generation,!error)&&!error){++r->createdRooms;r->closeDirectorySession(r->controller.takeDestroyedClient());}
         --r->pendingHTTP;});
-    if(started)return;
+    if(started){r->createFailure="awaiting-host-reply";return;}
   }catch(...){++r->rejected;}
   if(counted){r->controller.finish(generation,false);--r->pendingHTTP;}
   if(callback)callback(nullptr,false,-1);
@@ -593,7 +597,7 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
     for(const auto &observation:sao_prepared_photon_clients()){
       r->denied.insert(observation.client);
       auto network=observation.listener;auto table=saomd::scoutRead<std::uintptr_t>(network,0);
-      bool idle=table==image+(observation.town?0x1099788:0x1193bf8)&&saomd::scoutRead<std::uint8_t>(network,0x298)==1&&reinterpret_cast<const std::string *>(static_cast<unsigned char *>(network)+0x2a0)->empty();
+      bool idle=table==image+(observation.town?0x1099788:0x1193bf8)&&saomd::preparedPhotonIdle(saomd::scoutRead<std::uint8_t>(network,0x298),saomd::scoutRead<std::uint32_t>(observation.client,0x1b0),reinterpret_cast<const std::string *>(static_cast<unsigned char *>(network)+0x2a0)->empty());
       auto token=sao_adopt_prepared_photon_client(r->routes,&observation,identity,r->owner,r->api,r->local,r->proof(),idle);
       if(token){r->clients.emplace(observation.client,token);r->denied.erase(observation.client);++r->preparedAdoptions;}else ++r->preparedDeferred;
     }
@@ -644,8 +648,10 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   bool townValid=town&&saomd::scoutRead<std::uintptr_t>(town,0)==r->image+0x1099788;
   auto townSDK=townValid?const_cast<unsigned char *>(static_cast<const unsigned char *>(town))+8:nullptr;
   return @{@"original_town_client_present":@(townValid),@"original_town_client_tracked":@(townSDK&&r->token(townSDK)),@"original_town_network_state":@(townValid?saomd::scoutRead<std::uint8_t>(town,0x298):0),@"original_town_schedule_active":@(townValid&&saomd::scoutRead<std::uint8_t>(town,0x360)),@"readiness_failure":[NSString stringWithUTF8String:r->readinessFailure.c_str()]?:@"",@"constructor_admission_waiting":@(r->waiting.live().size()),@"denied_sdk_connects":@(r->deniedConnects),@"profile_pending_connects":@(r->notReadyConnects),@"untracked_sdk_connects":@(r->untrackedConnects),@"prepared_sdk_adoptions":@(r->preparedAdoptions),@"prepared_sdk_deferred":@(r->preparedDeferred),@"owned_wallet_display_reads":@(r->walletReads),@"private_lobby_connects":@(r->lobbyConnects),@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
+    @"original_town_sdk_state":@(townSDK?saomd::scoutRead<std::uint32_t>(townSDK,0x1b0):0),
     @"search_hook_installed":@(r->active),@"search_replies":@(r->searches),
     @"create_join_hooks_installed":@(r->active),@"created_rooms":@(r->createdRooms),@"joined_rooms":@(r->joinedRooms),
+    @"create_attempts":@(r->createAttempts),@"create_field_count":@(r->createFields),@"create_caller_offset":@(r->createCaller),@"create_failure_stage":[NSString stringWithUTF8String:r->createFailure.c_str()]?:@"",
     @"closed_directory_rooms":@(r->closedRooms),@"directory_cleanup_failures":@(r->cleanupFailures),@"pending_directory_requests":@(r->pendingHTTP),
     @"directory_heartbeats":@(r->heartbeats),
     @"owned_roster_refreshes":@(r->ownedRosterRefreshes),
