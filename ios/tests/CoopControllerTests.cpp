@@ -11,6 +11,13 @@ int main(){
   {"comment",NativeValue::string("Let's play")},{"assets_version",NativeValue::string("actual-version")},{"master_event_id",NativeValue::signedInteger(0)}};
  auto selection=originalCoopCreateSelection(create);
  require(selection.quest==4202021&&selection.level==1&&selection.difficulty==2&&selection.locks[1]==1&&selection.comment=="Let's play"&&selection.assets=="actual-version");
+ // A borrowed old-ABI map may have hashes from the game's implementation.
+ // Reads must use the entries, without altering/rebuilding the original buckets.
+ std::vector<std::pair<void *,std::uint64_t>> hashes;
+ for(auto &entry:create){auto address=reinterpret_cast<unsigned char *>(&entry)-8;std::uint64_t hash;std::memcpy(&hash,address,8);hashes.emplace_back(address,hash);std::uint64_t changed=hash^0x9e3779b97f4a7c15ULL;std::memcpy(address,&changed,8);}
+ auto borrowed=originalCoopCreateSelection(create);require(borrowed.quest==4202021&&borrowed.level==1&&borrowed.event==0&&borrowed.locks==selection.locks);
+ for(const auto &hash:hashes)std::memcpy(hash.first,&hash.second,8);
+ require(create.at("quest_key").tag()==2);
  for(const char *key:{"quest_key","level","user_slot1_lock","user_slot2_lock","user_slot3_lock","comment","assets_version","master_event_id"}){
   auto bad=create;bad.erase(key);reject([&]{originalCoopCreateSelection(bad);});}
  for(auto entry:std::vector<std::pair<std::string,NativeValue>>{{"quest_key",NativeValue::signedInteger(1)},{"level",NativeValue::signedInteger(2)},

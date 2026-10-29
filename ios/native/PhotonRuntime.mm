@@ -69,7 +69,10 @@ struct Runtime {
   bool heartbeatPending=false;CFAbsoluteTime heartbeatAt=0;unsigned heartbeats=0;
   std::array<GumInvocationListener *,7> listeners{};std::array<Tag,7> tags{};
   std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0,sdkConnectCalls=0,preparedAdoptions=0,preparedDeferred=0,walletReads=0,lobbyConnects=0,deniedConnects=0,notReadyConnects=0,untrackedConnects=0;
-  std::string readinessFailure,createFailure;unsigned createAttempts=0,createFields=0;std::uintptr_t createCaller=0;
+  std::string readinessFailure,createFailure,createReason;unsigned createAttempts=0,createFields=0;std::uintptr_t createCaller=0;
+  NSDictionary *__strong createFieldMetadata=nil;
+  unsigned acceptedConnects=0,refusedConnects=0,connectionReturns=0,connectionFailures=0,disconnectReturns=0,regionAttempts=0,regionAccepted=0;
+  std::int32_t lastConnectError=0;std::array<unsigned,32> observedSDKStates{};
   bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
@@ -247,6 +250,7 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
     sao_observe_photon_client_return(r->routes,self,generation,0,false);return false;
   }
   bool accepted=r->originalConnect(self,args.authentication,args.nickname,args.nameServer,args.serverType);
+  if(accepted)++r->acceptedConnects;else ++r->refusedConnects;
   sao_observe_photon_client_return(r->routes,self,generation,0,accepted);return accepted;
 }
 bool offline(const void *master){
@@ -277,7 +281,7 @@ bool region(void *self,const void *name){
   if(!NSThread.isMainThread||!r->token(self))return r->originalRegion(self,name);
   if(!r->ready())return false;void *selected=nullptr;
   if(sao_route_photon_region(r->routes,self,caller(),&selected)!=1){++r->rejected;return false;}
-  return r->originalRegion(self,selected);
+  ++r->regionAttempts;bool accepted=r->originalRegion(self,selected);if(accepted)++r->regionAccepted;return accepted;
 }
 void setReady(void *network,bool value){
   auto r=replacement();Depth depth(r);auto sdk=static_cast<unsigned char *>(network)+8;
@@ -399,6 +403,15 @@ void createParty(void *driver,const std::string &uri,const std::string &key,std:
   if(!NSThread.isMainThread||!callable||saomd::scoutRead<std::uintptr_t>(callable,0)!=r->image+0x11b9998){r->originalCreate(driver,uri,key,uid,body,std::move(callback));return;}
   std::uint64_t generation=0;bool counted=false;
   ++r->createAttempts;r->createFields=static_cast<unsigned>(body.size());r->createCaller=caller()-r->image;r->createFailure="controller-context";
+  r->createReason.clear();NSMutableDictionary *fields=[NSMutableDictionary dictionary];
+  for(const char *name:{"quest_key","level","user_slot1_lock","user_slot2_lock","user_slot3_lock","master_event_id","comment","assets_version"}){
+    for(const auto &entry:body)if(entry.first==name){
+      NSMutableDictionary *field=[@{@"tag":@(entry.second.tag())}mutableCopy];
+      if(entry.second.tag()==2||entry.second.tag()==3){std::uint32_t value;std::memcpy(&value,&entry.second,4);field[@"integer_bits"]=@(value);}
+      fields[@(name)]=field;break;
+    }
+  }
+  r->createFieldMetadata=[fields copy];
   try{
     if(caller()!=r->image+0x40ac74||uri!="quest-board"||!r->ready()||uid!=r->local||
        saomd::scoutRead<const void *>(callable,8)!=r->api||saomd::scoutRead<void *>(r->api,0x10)!=driver)throw std::invalid_argument("Create controller changed");
@@ -413,7 +426,8 @@ void createParty(void *driver,const std::string &uri,const std::string &key,std:
         if(r->controller.finish(generation,!error)&&!error){++r->createdRooms;r->closeDirectorySession(r->controller.takeDestroyedClient());}
         --r->pendingHTTP;});
     if(started){r->createFailure="awaiting-host-reply";return;}
-  }catch(...){++r->rejected;}
+  }catch(const std::exception &error){r->createReason=std::string(error.what()).substr(0,160);++r->rejected;}
+  catch(...){r->createReason="unclassified-native-exception";++r->rejected;}
   if(counted){r->controller.finish(generation,false);--r->pendingHTTP;}
   if(callback)callback(nullptr,false,-1);
 }
@@ -510,8 +524,9 @@ void entered(GumInvocationContext *ctx,gpointer data){
     if(invocation->generation){
       auto status=static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1)));
       if(tag->kind==Listen::ConnectReturn){
+        ++r->connectionReturns;r->lastConnectError=status;if(status)++r->connectionFailures;
         if(sao_observe_photon_client_return(r->routes,invocation->object,invocation->generation,1,status)&&status==0){++r->connected;r->connectionsSeen.insert(invocation->object);r->departureAcknowledged.erase(invocation->object);r->endedClients.erase(invocation->object);}
-      }else sao_observe_photon_client_return(r->routes,invocation->object,invocation->generation,2,0);
+      }else{++r->disconnectReturns;sao_observe_photon_client_return(r->routes,invocation->object,invocation->generation,2,0);}
     }
   }
 }
@@ -525,6 +540,7 @@ void left(GumInvocationContext *ctx,gpointer data){
     if(!sao_observe_photon_message_destructed(r->messages,invocation->object,invocation->generation))++r->rejected;
   }else if(tag->kind==Listen::Frame&&invocation->generation&&r->token(invocation->object)==invocation->generation){
     auto sdk=invocation->object;auto network=static_cast<unsigned char *>(sdk)-8;
+    auto sdkState=saomd::scoutRead<std::uint32_t>(sdk,0x1b0);if(sdkState<r->observedSDKStates.size())++r->observedSDKStates[sdkState];
     // Original frame already ran (including its state machine and peer dispatch).
     // Repair bookkeeping only AFTER actual SDK disconnect/native cleanup. Never
     // force state9, erase native actors/Party or overwrite a selected formation.
@@ -647,11 +663,14 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto town=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(r->image),0x15576f0);
   bool townValid=town&&saomd::scoutRead<std::uintptr_t>(town,0)==r->image+0x1099788;
   auto townSDK=townValid?const_cast<unsigned char *>(static_cast<const unsigned char *>(town))+8:nullptr;
+  NSMutableDictionary *sdkStates=[NSMutableDictionary dictionary];for(unsigned i=0;i<r->observedSDKStates.size();++i)if(r->observedSDKStates[i])sdkStates[[NSString stringWithFormat:@"%u",i]]=@(r->observedSDKStates[i]);
   return @{@"original_town_client_present":@(townValid),@"original_town_client_tracked":@(townSDK&&r->token(townSDK)),@"original_town_network_state":@(townValid?saomd::scoutRead<std::uint8_t>(town,0x298):0),@"original_town_schedule_active":@(townValid&&saomd::scoutRead<std::uint8_t>(town,0x360)),@"readiness_failure":[NSString stringWithUTF8String:r->readinessFailure.c_str()]?:@"",@"constructor_admission_waiting":@(r->waiting.live().size()),@"denied_sdk_connects":@(r->deniedConnects),@"profile_pending_connects":@(r->notReadyConnects),@"untracked_sdk_connects":@(r->untrackedConnects),@"prepared_sdk_adoptions":@(r->preparedAdoptions),@"prepared_sdk_deferred":@(r->preparedDeferred),@"owned_wallet_display_reads":@(r->walletReads),@"private_lobby_connects":@(r->lobbyConnects),@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
     @"original_town_sdk_state":@(townSDK?saomd::scoutRead<std::uint32_t>(townSDK,0x1b0):0),
     @"search_hook_installed":@(r->active),@"search_replies":@(r->searches),
     @"create_join_hooks_installed":@(r->active),@"created_rooms":@(r->createdRooms),@"joined_rooms":@(r->joinedRooms),
     @"create_attempts":@(r->createAttempts),@"create_field_count":@(r->createFields),@"create_caller_offset":@(r->createCaller),@"create_failure_stage":[NSString stringWithUTF8String:r->createFailure.c_str()]?:@"",
+    @"create_failure_reason":[NSString stringWithUTF8String:r->createReason.c_str()]?:@"",@"create_public_fields":r->createFieldMetadata?:@{},
+    @"sdk_connect_accepted":@(r->acceptedConnects),@"sdk_connect_refused":@(r->refusedConnects),@"native_connect_returns":@(r->connectionReturns),@"native_connect_failures":@(r->connectionFailures),@"last_native_connect_error":@(r->lastConnectError),@"native_disconnect_returns":@(r->disconnectReturns),@"sdk_region_attempts":@(r->regionAttempts),@"sdk_region_accepted":@(r->regionAccepted),@"observed_sdk_states":sdkStates,
     @"closed_directory_rooms":@(r->closedRooms),@"directory_cleanup_failures":@(r->cleanupFailures),@"pending_directory_requests":@(r->pendingHTTP),
     @"directory_heartbeats":@(r->heartbeats),
     @"owned_roster_refreshes":@(r->ownedRosterRefreshes),
