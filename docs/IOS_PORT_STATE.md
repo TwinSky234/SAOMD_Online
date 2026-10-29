@@ -2,6 +2,59 @@
 
 ## Current batch-port status
 
+### Test17 / build60919: menu restrictions, Notices and deferred SDK admission
+
+User's Test16 export1582E038: account hydrated, wallet0, no profile errors,
+prepared_sdk_adoptions1/existing_coop_sdk_tracked=true, but native_clients1,
+sdk_connect_calls92, rejected_calls4 and native_connect_successes0. Footer
+scene23 allowed and SCOUT bag visibly unlocked, but user reports no action;
+Scout catalogue reads0. No Town number. This is NOT functional online parity.
+
+Native MenuPopupUI init708694 contains four explicit offline menu disables at
+return sites708a6c/708b88/708f70/709080, each original calls366ac(item,false).
+Verified-owner scoped offline reads now bypass exactly those four UI disables.
+Online releasePresence4fd7e8..f7f4 always permits IDs13..15, so owned policy
+matches that rule as well as existing co-op/equipment restrictions6/8.
+Mission1 remains original progression-gated; no fabricated clear/tutorial flag.
+Do NOT switch global Master::isOffline, Driver3fbe54, StartScene/LoadScene or
+other unverified branches. The isolated branch evidence is local under
+outputs/ios-test17-integration/original-menu-validation.json.
+
+Original Menu Notices node_announce binds outer callback70a3cc, closes its menu,
+then inner lambda vtable12703b8/operator70a568 dispatches WebView type50. The
+owned inner action is now routed to a UIKit/WKWebView viewer of the EXISTING
+public saomd-notices/announcement service. Verified public GET200 and HTML.
+The service returns text/plain for this HTML, so the viewer explicitly renders
+validated HTML, fetches allowlisted detail links and offers Done/Refresh.
+It has an ephemeral cookie/credential-free session, no redirects, no account
+headers, nonpersistent web storage, JavaScript disabled, bounded2MB response
+and stale-generation rejection. No database, schema, account or reward write.
+This routes MENU -> Notices; the separate Town Announce control is not hooked.
+Physical open/detail/close/reopen remains unverified.
+
+The full Photon runtime previously permanently denied a scoped constructor
+when profile readiness was transient. Constructor-only public private AppID/
+version now records an original completed constructor as waiting. Original
+Network connect/offline-read attempts can admit it only with verified current
+owner, exact final type, empty room, native idle1, actual original constructor
+return and preserved lifetime generation. No active-client memory rewrite,
+forced state or success callback. Destruction retires pending observations.
+New denied_sdk_connects/profile_pending_connects/untracked_sdk_connects and
+readiness_failure explain future failures without exporting account data.
+
+Scout is NOT fixed/verified by this batch. Original footer touch handlerfb334
+now observes ended touches and native tag counts to distinguish tag13 not
+reached from a later scene failure. It never synthesizes a Scout tap or draw.
+Scout draw/Shop native dispatch, quest/reward/Mission progression and full
+startup integration remain unfinished. No artificial Mission unlock was made.
+
+Compiled source265fbab on macos-15 run40824999641/job123285901075: all79 test
+programs passed;9 Notice URL isolation,71 footer and108 Photon route checks.
+The actual compiled reader validates43 signed sites/86 invocation contexts.
+IPA: outputs/ios-private-test-17-thin/SAOMD-iOS-Test17-Thin-unsigned.ipa.
+Install OVER same private app using same iloader signing account; NEVER uninstall.
+No game-resource recopy; accounts/selected formation/progression unchanged.
+
 ### Test16 / build60918: early private SDK preparation and SCOUT bag
 
 Compiled source c23cb65 on macos-15 run40666259146/job122741401570.
