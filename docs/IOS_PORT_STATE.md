@@ -27,6 +27,19 @@ Town SDKstate is reported read-only too. Party creation and live co-op remain
 unverified until the installed candidate reaches actual Photon/room callbacks.
 No new native hook sites; existing thin-update bundle and resource cache retained.
 
+BUILD: sourceb69c4968ec15e5c3b18b04b5f3b6262f5c1b2f5f,
+macos-15 run40838866584/job123330104253 succeeded; all79 programs pass,
+including16492 Photon route assertions. Actual ARM64 first-transition and
+create/join/search request emulations pass without actual account/save access.
+Compiled Gum reader validates43 signed sites/86 contexts. Thin IPA60921:
+outputs/ios-private-test-19-thin/SAOMD-iOS-Test19-PhotonAdmission-unsigned.ipa,
+15575920bytes, SHA256a25fe261764147dbfa16c769f5b67e3ee1d64e69fa9c35c18d4eda620e8eec2c.
+BridgeSHA25627042a59ff6bdde2e46a11de47effe3e441cc142d49280973d91e8be325be72a.
+Install OVER the same private app, same iloader account; never uninstall/reset.
+Next: enter Town, wait15seconds, Form the same free event party, leave open;
+read USB original_town_sdk_state/SDKconnects/create_attempts/create_failure_stage.
+This candidate has not yet been installed or physically verified.
+
 ### Test18 FINAL revision2 / build60920: confirmed native entry blockers
 
 User confirms Test17 MENU Notices works. Live USB read confirms build60919,
