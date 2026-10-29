@@ -114,7 +114,20 @@ void leaveFooter(GumInvocationContext *ctx,gpointer data){
  }catch(...){++r->footerRejections;}
  r->footerUpdating=false;
 }
-bool sceneAvailable(std::uint32_t id){auto r=context();bool result=r->sceneAvailable(id);if(NSThread.isMainThread&&id<=64)r->scenes[id]=result;return result;}
+bool sceneAvailable(std::uint32_t id){
+ auto r=context();bool result=false;
+ if(NSThread.isMainThread&&r->current()&&id>=19&&id<=25){
+  constexpr unsigned releases[]={4,8,0,6,0,2,3};auto release=releases[id-19];
+  auto network=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(r->image),0x1557f30);
+  bool valid=network&&saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8;
+  bool busy=!valid||saomd::scoutRead<std::uint8_t>(network,0x298)==5;
+  bool locked=reinterpret_cast<bool(*)(std::uint32_t)>(r->image+0x4fd890)(release);
+  // Match the footer's exact native rule directly. Calling original690dc0
+  // from a Gum replacement must not rely on nested releasePresence hooks.
+  result=saomd::ownedFooterSceneAvailable(true,id,valid,busy,release,r->release(release),locked);
+ }else result=r->sceneAvailable(id);
+ if(NSThread.isMainThread&&id<=64)r->scenes[id]=result;return result;
+}
 void partyRead(void *driver,const std::string &,const std::string &,std::uint64_t uid,PartyReadReply reply,bool){
  auto r=context();++r->partyReads;auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
  auto closure=saomd::scoutRead<const void *>(&reply,24);

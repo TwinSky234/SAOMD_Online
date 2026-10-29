@@ -252,6 +252,15 @@ bool offline(const void *master){
   auto r=replacement();Depth depth(r);
   if(NSThread.isMainThread&&(saomd::ownedWalletDisplayCaller(r->image,caller())||saomd::ownedMenuOnlineCaller(r->image,caller()))&&r->proof()&&
      reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()==r->api&&saomd::scoutRead<std::uint64_t>(r->api,0x80)==r->local){++r->walletReads;return false;}
+  // Original BaseScene virtual5a0 receives pushShopEventName. In the offline
+  // image its 229b64 branch returns before dispatching Character Scout type2.
+  // Keep the original payload and native scene transition; only remove that
+  // offline rejection for the already-verified owner and original handler.
+  if(NSThread.isMainThread&&caller()==r->image+0x229b64&&r->proof()){
+    auto ctx=gum_interceptor_get_current_invocation();auto scene=reinterpret_cast<const void *>(ctx->cpu_context->x[19]);
+    auto table=scene?saomd::scoutRead<const std::uintptr_t *>(scene,0):nullptr;
+    if(table&&table[0x5a0/8]==r->image+0x229b3c)return false;
+  }
   // Original NetworkLogic10c8e4 otherwise returns before reaching SDK connect.
   // Only this exact callsite may use the already-verified private client. All
   // other offline reads, including other accounts/scenes, keep original behavior.
@@ -631,7 +640,10 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   auto coop=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(r->image),0x1557f30);
   bool tracked=coop&&saomd::scoutRead<std::uintptr_t>(coop,0)==r->image+0x1193bf8&&r->token(const_cast<unsigned char *>(static_cast<const unsigned char *>(coop))+8);
-  return @{@"readiness_failure":[NSString stringWithUTF8String:r->readinessFailure.c_str()]?:@"",@"constructor_admission_waiting":@(r->waiting.live().size()),@"denied_sdk_connects":@(r->deniedConnects),@"profile_pending_connects":@(r->notReadyConnects),@"untracked_sdk_connects":@(r->untrackedConnects),@"prepared_sdk_adoptions":@(r->preparedAdoptions),@"prepared_sdk_deferred":@(r->preparedDeferred),@"owned_wallet_display_reads":@(r->walletReads),@"private_lobby_connects":@(r->lobbyConnects),@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
+  auto town=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(r->image),0x15576f0);
+  bool townValid=town&&saomd::scoutRead<std::uintptr_t>(town,0)==r->image+0x1099788;
+  auto townSDK=townValid?const_cast<unsigned char *>(static_cast<const unsigned char *>(town))+8:nullptr;
+  return @{@"original_town_client_present":@(townValid),@"original_town_client_tracked":@(townSDK&&r->token(townSDK)),@"original_town_network_state":@(townValid?saomd::scoutRead<std::uint8_t>(town,0x298):0),@"original_town_schedule_active":@(townValid&&saomd::scoutRead<std::uint8_t>(town,0x360)),@"readiness_failure":[NSString stringWithUTF8String:r->readinessFailure.c_str()]?:@"",@"constructor_admission_waiting":@(r->waiting.live().size()),@"denied_sdk_connects":@(r->deniedConnects),@"profile_pending_connects":@(r->notReadyConnects),@"untracked_sdk_connects":@(r->untrackedConnects),@"prepared_sdk_adoptions":@(r->preparedAdoptions),@"prepared_sdk_deferred":@(r->preparedDeferred),@"owned_wallet_display_reads":@(r->walletReads),@"private_lobby_connects":@(r->lobbyConnects),@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
     @"search_hook_installed":@(r->active),@"search_replies":@(r->searches),
     @"create_join_hooks_installed":@(r->active),@"created_rooms":@(r->createdRooms),@"joined_rooms":@(r->joinedRooms),
     @"closed_directory_rooms":@(r->closedRooms),@"directory_cleanup_failures":@(r->cleanupFailures),@"pending_directory_requests":@(r->pendingHTTP),
