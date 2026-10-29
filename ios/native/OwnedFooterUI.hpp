@@ -17,8 +17,8 @@ inline constexpr std::array<OwnedFooterEntry,6> ownedFooterEntries{{
  // This visible SCOUT bag is not the separate Diamond Shop scene21.
  {23,0,"icon_lock_home_shop","button_home_shop"}
 }};
-// Exact original690dc0 rule for scenes19..25: released && !functionLock
-// && nativeCoopState!=5. Evaluate the owned release policy directly inside
+// Original690dc0 has separate busy/release rules for Co-op and Shop/Scout.
+// Evaluate these native rules and the owned release policy directly inside
 // the Gum observer; nested native calls must not depend on hook re-entry.
 inline bool ownedFooterSceneAvailable(bool owned,unsigned scene,bool networkValid,bool busy,unsigned release,bool originalRelease,bool locked){
  constexpr unsigned ids[]={4,8,0,6,0,2,3};

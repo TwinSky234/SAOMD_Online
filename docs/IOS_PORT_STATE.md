@@ -2,6 +2,59 @@
 
 ## Current batch-port status
 
+### Test18 FINAL revision2 / build60920: confirmed native entry blockers
+
+User confirms Test17 MENU Notices works. Live USB read confirms build60919,
+footer_touch_tags13=1,23 scene available, catalogue reads0; all native function
+locks false, no profile errors. Photon prepared co-op SDK tracked, but no
+SDK connect/frame/search/create attempts in this run. No native success/room.
+Raw diagnostic remains local in outputs/ios-test18-integration/private.
+
+SCOUT ROOT: original FooterMenuUI touchfb334 dispatches tag13. Dispatcher6901d4
+maps13->23, emits FooterMenuEvent::pushShopEventName with payload type2. The
+original listener registration21b258..21b2fc binds member virtual offset5a0
+(constant e87430={5a0,1}); TownScene table10f8348 slot5a0=229b3c. That handler
+returns at229b64 when Master::isOffline is true. No list request can happen.
+The scoped offline hook now permits ONLY this exact handler return site for
+the verified owned profile and actual scene whose virtual5a0 matches229b3c.
+The original payload, busy-party check and scene transition execute unchanged.
+
+New local original-ARM64 tool verify_ios_scout_entry.py reproduces zero Scout
+transitions when offline, then original scene10/argument102/flag0 for payload2
+when the scoped mode read is permitted. Only UI fade/secondary scene gate are
+modeled; account API bytes unchanged. This is native flow evidence, not a live
+banner/draw test. It also executes original690dc0 to verify offline co-op
+rejection and the original lock/room rules.
+
+CO-OP ENTRY ROOT: the footer was refreshed using direct owned gates, but the
+sceneAvailable replacement still called original690dc0 and relied on nested
+releasePresence interception. That could return the offline release8=false.
+Scene19..25 admission now evaluates the SAME direct policy as the footer.
+A native emulation caught the previous overbroad busy rule: scene20 uses690e64
+and requires release8/lockclear even while already in a room. Scenes21/23 use
+690e14 (not busy only; no release0/lock0 query). Scenes19/22/24/25 require not
+busy plus their actual release/lock. These exact differences are now preserved.
+Mission/quest/tutorial flags are not forced. No fake connected state is set.
+
+New read-only Photon status original_town_client_present/tracked/network_state/
+schedule_active distinguishes a missing Town client from an untracked/unscheduled
+one without creating a singleton merely for diagnostics. Stock-device debugger
+service probe returned InvalidServiceError; no process memory attached/modified.
+
+FINAL sourceec91479 macos-15 run40835455225/job123319053362: all79 programs pass,
+including71 footer policy checks; compiled reader43 sites/86 contexts passes.
+Earlier run40834998369/sourcef67caa2 is superseded before any IPA packaging.
+Use ONLY outputs/ios-private-test-18-r2-thin/
+SAOMD-iOS-Test18-EntryFix-unsigned.ipa. No first-revision IPA was delivered.
+Install over same private app using same iloader account; NEVER uninstall/reset.
+Resources, account, selected formation and quest progression remain unchanged.
+
+NEXT physical test: open Scout WITHOUT confirming a draw; check banners and
+catalogue reads. Open MULTI and create/join a free-event party; inspect actual
+SDK connect/native successes and Town-client status. Town presence, live co-op
+battle/result/reconnect remain UNVERIFIED. Scout draw/Shop dispatch and rewards/
+Mission progression/full startup remain unfinished; don't call Android parity.
+
 ### Test17 / build60919: menu restrictions, Notices and deferred SDK admission
 
 User's Test16 export1582E038: account hydrated, wallet0, no profile errors,
