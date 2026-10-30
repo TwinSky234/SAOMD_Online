@@ -1,7 +1,8 @@
 """Export condition-free event eligibility from the four pinned original masters.
 
-This never unlocks a quest or overrides native admission. Native difficulty is
-the one-based level index, not the difficulty byte (e.g.4202021 index1 is diff2).
+This never unlocks a quest or overrides native admission. The directory uses a
+one-based index; original iOS requests/models use the master difficulty byte
+(live quest4202021 sends2, corresponding to directory index1).
 No game binary/resource bytes or player data are written to the source header.
 """
 import argparse,collections,hashlib,json,zipfile
@@ -42,7 +43,22 @@ if __name__=='__main__':
     header='#pragma once\n#include <cstdint>\n#include <algorithm>\n#include <iterator>\nnamespace saomd {\n// Generated from original build609 masters; excludes every entry-condition quest.\nstruct CoopFreeLevel {std::uint32_t quest;std::uint8_t levels,masterDifficulty;std::uint32_t event;};\ninline constexpr CoopFreeLevel CoopFreeLevels[]={\n'
     header+=''.join(' {%d,%d,%d,%d},\n'%row for row in rows)
     header+='};\ninline bool conditionFreeCoopQuest(std::uint32_t quest,std::uint8_t nativeLevel){\n auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);\n auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});\n return row!=last&&row->quest==quest&&nativeLevel>0&&nativeLevel<=row->levels;\n}\ninline std::uint8_t conditionFreeCoopDifficulty(std::uint32_t quest,std::uint8_t nativeLevel){\n auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);\n auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});\n return row!=last&&row->quest==quest&&nativeLevel==1&&row->levels==1?row->masterDifficulty:0;\n}\ninline std::uint32_t conditionFreeCoopEvent(std::uint32_t quest){\n auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);\n auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});\n return row!=last&&row->quest==quest?row->event:0;\n}\n}\n'
+    header=header.replace('// Generated from original build609 masters; excludes every entry-condition quest.','// Generated from original build609 masters; excludes every entry-condition quest.\n// Directory/Android uses a one-based level index. The iOS request and model\n// carry the original master difficulty byte (confirmed by the live request).')
+    header=header.rsplit('\n}\n',1)[0]+'''
+inline std::uint8_t originalCoopDifficulty(std::uint32_t quest,std::uint8_t nativeDifficulty){
+ auto expected=conditionFreeCoopDifficulty(quest,1);
+ return expected&&nativeDifficulty==expected?expected:0;
+}
+inline std::uint8_t directoryCoopLevel(std::uint32_t quest,std::uint8_t nativeDifficulty){
+ return originalCoopDifficulty(quest,nativeDifficulty)?1:0;
+}
+inline std::uint8_t originalCoopLevelFromDirectory(std::uint32_t quest,std::uint8_t level,std::uint8_t difficulty){
+ auto expected=conditionFreeCoopDifficulty(quest,level);
+ return expected&&difficulty==expected?expected:0;
+}
+}
+'''
     a.header.write_text(header,encoding='utf8')
-    report=dict(sources=HASHES,quests=len(rows),all_original_entry_conditions_excluded=True,native_level_is_one_based_index=True,
+    report=dict(sources=HASHES,quests=len(rows),all_original_entry_conditions_excluded=True,directory_level_is_one_based_index=True,ios_native_level_is_master_difficulty=True,
         header_sha256=hashlib.sha256(header.encode()).hexdigest(),original_UI_or_admission_overridden=False,game_binary_bytes_exported=False,player_data_accessed=False)
     a.report.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))

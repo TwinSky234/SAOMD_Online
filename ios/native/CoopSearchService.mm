@@ -23,8 +23,8 @@ public:
  bool deliver(NSDictionary *reply,NSDictionary *request){
   if(!current()||!SAOValidCoopReply(reply,request))return false;NSMutableArray *records=[NSMutableArray array];
   for(NSDictionary *row in reply[@"parties"]){
-   auto q=[row[@"quest_id"]unsignedIntValue],level=[row[@"native_difficulty"]unsignedIntValue];
-   if(!saomd::conditionFreeCoopDifficulty(q,level)||saomd::conditionFreeCoopDifficulty(q,level)!=[row[@"difficulty"]unsignedIntValue]||
+   auto q=[row[@"quest_id"]unsignedIntValue];auto level=saomd::originalCoopLevelFromDirectory(q,[row[@"native_difficulty"]unsignedIntValue],[row[@"difficulty"]unsignedIntValue]);
+   if(!level||
       (selection_.event&&selection_.event!=saomd::conditionFreeCoopEvent(q)))continue;
    // Directory member counts are not native admitted slot IDs. Only the known
    // host occupies a slot; actual guests are resolved by Photon after joining.

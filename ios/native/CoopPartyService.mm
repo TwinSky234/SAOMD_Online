@@ -47,7 +47,7 @@ public:
     NSDictionary *party=reply[@"party"];
     if(![party[@"host_user_id"]isEqual:identity[@"native_user_id"]]||![party[@"room_number"]isEqual:room_]||
       [party[@"quest_id"]unsignedIntValue]!=quest_||[party[@"difficulty"]unsignedIntValue]!=difficulty_||
-      [party[@"native_difficulty"]unsignedIntValue]!=nativeDifficulty_)return false;
+      [party[@"native_difficulty"]unsignedIntValue]!=saomd::directoryCoopLevel(quest_,nativeDifficulty_))return false;
     // Same reconstructed open-host record used by the working Android path.
     // Build609's own constructor initializes status1 too. No server reservation
     // is represented as a native admitted guest or an assigned slot.
@@ -81,7 +81,7 @@ extern "C" bool sao_request_original_host_party(SAOBackendClient *client,const v
     std::uint8_t difficulty,std::uint8_t nativeDifficulty,const saomd::CoopCreateSelection *selection,BOOL(^current)(void),SAOReply completion) noexcept {
   if(!client||!container||!image||!session||!room||!selection||!current||!completion||!NSThread.isMainThread)return false;
   NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":@"publish",@"session_id":session,
-    @"room_number":room,@"quest_id":@(quest),@"difficulty":@(difficulty),@"native_difficulty":@(nativeDifficulty)};
+    @"room_number":room,@"quest_id":@(quest),@"difficulty":@(difficulty),@"native_difficulty":@(saomd::directoryCoopLevel(quest,nativeDifficulty))};
   if(!SAOValidCoopRequest(request))return false;
   try{
     auto action=std::shared_ptr<HostAction>(new HostAction(client,container,image,room,quest,difficulty,nativeDifficulty,*selection,current),[](HostAction *p){

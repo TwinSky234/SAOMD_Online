@@ -34,15 +34,15 @@ def check(binary,snapshot):
         else:return
         m.finish_host()
     m.u.hook_add(UC_HOOK_CODE,hook)
-    # Original GameApi create API: quest, one-based level, three locks, comment,
+    # Original GameApi create API: quest, master difficulty, three locks, comment,
     # master event. No room number is supplied by this controller request.
     for r,v in [(UC_ARM64_REG_X4,0),(UC_ARM64_REG_X5,0),(UC_ARM64_REG_X6,comment),(UC_ARM64_REG_X7,0)]:m.u.reg_write(r,v)
-    m.call(0x40aa08,m.api,4202021,1,0)
+    m.call(0x40aa08,m.api,4202021,2,0)
     m.call(0x40c150,m.api,43463)
     m.string(comment,b'43463');m.call(0x40c350,m.api,comment)
     m.call(0x40be70,m.api,1,0,0)
     assert calls[:3]==[
-        dict(uri='quest-board',uid=123456789,fields=dict(quest_key=4202021,level=1,user_slot1_lock=0,user_slot2_lock=0,user_slot3_lock=0,comment='Hello',master_event_id=0,assets_version='original-assets-version'),callback_vtable='0x11b9998',return_address='0x40ac74'),
+        dict(uri='quest-board',uid=123456789,fields=dict(quest_key=4202021,level=2,user_slot1_lock=0,user_slot2_lock=0,user_slot3_lock=0,comment='Hello',master_event_id=0,assets_version='original-assets-version'),callback_vtable='0x11b9998',return_address='0x40ac74'),
         dict(uri='quest-board/join',uid=123456789,fields=dict(id=43463,assets_version='original-assets-version'),callback_vtable='0x11b9d58',return_address='0x40c264'),
         dict(uri='quest-board/join',uid=123456789,fields=dict(room_key='43463',assets_version='original-assets-version'),callback_vtable='0x11b9e68',return_address='0x40c464')],calls
     assert calls[3]==dict(uri='quest-board/party/search',uid=123456789,fields={},callback_vtable='0x11b9cc8',return_address='0x40c048')

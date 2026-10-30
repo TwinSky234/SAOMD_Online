@@ -10,7 +10,7 @@ inline bool originalCoopDepartureReady(const void *network,const void *party,std
   scoutRead<std::uint8_t>(network,0x483)!=0||scoutRead<std::uint32_t>(network,0x380)!=1||
   scoutRead<std::uint64_t>(party,0x28)!=local||scoutRead<std::uint8_t>(party,0x30)!=3||scoutRead<std::uint64_t>(party,0xa0)!=local)return false;
  auto quest=scoutRead<std::uint32_t>(network,0x334);auto level=scoutRead<std::uint8_t>(network,0x338);
- if(quest!=scoutRead<std::uint32_t>(party,0x80)||level!=scoutRead<std::uint8_t>(party,0x84)||!conditionFreeCoopQuest(quest,level))return false;
+ if(quest!=scoutRead<std::uint32_t>(party,0x80)||level!=scoutRead<std::uint8_t>(party,0x84)||!originalCoopDifficulty(quest,level))return false;
  auto begin=scoutRead<std::uintptr_t>(network,0x2d0),end=scoutRead<std::uintptr_t>(network,0x2d8),cap=scoutRead<std::uintptr_t>(network,0x2e0);
  if(!begin||end<=begin||end>cap||begin%8||end%8||(end-begin)%16||(end-begin)/16>3)return false;
  std::unordered_set<std::uint64_t> ids;std::unordered_set<std::uint32_t> actors;unsigned present=0;bool self=false;

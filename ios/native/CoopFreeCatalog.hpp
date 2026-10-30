@@ -4,6 +4,8 @@
 #include <iterator>
 namespace saomd {
 // Generated from original build609 masters; excludes every entry-condition quest.
+// Directory/Android uses a one-based level index. The iOS request and model
+// carry the original master difficulty byte (confirmed by the live request).
 struct CoopFreeLevel {std::uint32_t quest;std::uint8_t levels,masterDifficulty;std::uint32_t event;};
 inline constexpr CoopFreeLevel CoopFreeLevels[]={
  {4002001,1,1,400201},
@@ -4956,5 +4958,16 @@ inline std::uint32_t conditionFreeCoopEvent(std::uint32_t quest){
  auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);
  auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});
  return row!=last&&row->quest==quest?row->event:0;
+}
+inline std::uint8_t originalCoopDifficulty(std::uint32_t quest,std::uint8_t nativeDifficulty){
+ auto expected=conditionFreeCoopDifficulty(quest,1);
+ return expected&&nativeDifficulty==expected?expected:0;
+}
+inline std::uint8_t directoryCoopLevel(std::uint32_t quest,std::uint8_t nativeDifficulty){
+ return originalCoopDifficulty(quest,nativeDifficulty)?1:0;
+}
+inline std::uint8_t originalCoopLevelFromDirectory(std::uint32_t quest,std::uint8_t level,std::uint8_t difficulty){
+ auto expected=conditionFreeCoopDifficulty(quest,level);
+ return expected&&difficulty==expected?expected:0;
 }
 }

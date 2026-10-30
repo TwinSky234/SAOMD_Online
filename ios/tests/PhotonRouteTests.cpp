@@ -1,6 +1,7 @@
 #include "../native/PhotonRoute.hpp"
 #include "../native/PhotonClientRoutes.hpp"
 #include "../native/OwnedWalletDisplay.hpp"
+#include "../native/PhotonDiagnosticText.hpp"
 #include <cstring>
 #include <cstdio>
 #include <cstdlib>
@@ -20,6 +21,10 @@ static void destroyAuth(void *p){for(auto offset:{16,72,96})destroy(static_cast<
 static void *setUser(void *p,const void *s){auto *target=static_cast<unsigned char *>(p)+72;destroy(target);construct(target,static_cast<const String *>(s)->text);return p;}
 static std::u32string text(void *p){return static_cast<String *>(p)->text;}
 int main(){saomd::PhotonFunctions f{construct,destroy,constructAuth,destroyAuth,setUser};
+ {char32_t message[]=U"Invalid operation";String s;s.text=message;s.capacity=64;s.length=17;
+  require(saomd::originalPhotonErrorText(&s)=="Invalid operation");
+  s.length=65;require(saomd::originalPhotonErrorText(&s).empty());s.length=513;s.capacity=600;require(saomd::originalPhotonErrorText(&s).empty());
+  s.length=0;s.capacity=0;s.text=nullptr;require(saomd::originalPhotonErrorText(&s).empty());require(saomd::originalPhotonErrorText(nullptr).empty());}
   for(auto id:{0u,1u,99999999u,2147483648u}){bool stopped=false;try{saomd::PhotonRoute route(f,saomd::PhotonRoute::Kind::Town,id);}catch(const std::invalid_argument&){stopped=true;}
     require(stopped&&strings==0&&auths==0);}
   {

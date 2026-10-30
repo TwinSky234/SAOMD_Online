@@ -28,7 +28,7 @@ inline CoopCreateSelection originalCoopCreateSelection(const NativeValueMap &bod
  };
  CoopCreateSelection result{};result.quest=integer("quest_key",1,INT32_MAX);
  result.level=static_cast<std::uint8_t>(integer("level",1,255));
- result.difficulty=conditionFreeCoopDifficulty(result.quest,result.level);
+ result.difficulty=originalCoopDifficulty(result.quest,result.level);
  if(!result.difficulty)throw std::invalid_argument("Original entry requirements not integrated");
  for(unsigned i=0;i<3;++i)result.locks[i]=integer("user_slot"+std::to_string(i+1)+"_lock",0,1);
  result.event=integer("master_event_id",0,INT32_MAX);

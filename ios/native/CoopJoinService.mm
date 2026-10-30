@@ -47,7 +47,7 @@ public:
   }
   bool deliver(NSDictionary *response,const saomd::CoopJoinAdmission &admission){
     if(!current()||admission.room!=room_||(quest_&&admission.quest!=quest_)||(difficulty_&&static_cast<std::uint8_t>(admission.difficulty)!=difficulty_)||
-       !saomd::conditionFreeCoopQuest(admission.quest,static_cast<std::uint8_t>(admission.difficulty)))return false;
+       !saomd::originalCoopDifficulty(admission.quest,static_cast<std::uint8_t>(admission.difficulty)))return false;
     auto value=saomd::nativeJSONMap(response);
     // Runs the original RealDriver parser and original GameApi consumer. This
     // acknowledgement does NOT synthesize a Photon room-joined/ready event.
@@ -88,9 +88,9 @@ extern "C" bool sao_request_original_coop_join(SAOBackendClient *client,const vo
     BOOL applied=NO;
     if(!error&&SAOValidCoopReply(reply,request))try{
      NSDictionary *party=reply[@"party"];
-     auto selectedQuest=[party[@"quest_id"]unsignedIntValue];auto selectedLevel=[party[@"native_difficulty"]unsignedIntValue];
-     if((!quest||selectedQuest==quest)&&(!nativeDifficulty||selectedLevel==nativeDifficulty)&&
-        saomd::conditionFreeCoopDifficulty(selectedQuest,selectedLevel)==[party[@"difficulty"]unsignedIntValue]){
+     auto selectedQuest=[party[@"quest_id"]unsignedIntValue];
+     auto selectedLevel=saomd::originalCoopLevelFromDirectory(selectedQuest,[party[@"native_difficulty"]unsignedIntValue],[party[@"difficulty"]unsignedIntValue]);
+     if(selectedLevel&&(!quest||selectedQuest==quest)&&(!nativeDifficulty||selectedLevel==nativeDifficulty)){
       NSDictionary *response=@{@"data":@{@"room_name":room,@"slot_no":@0,@"quest_key":@(selectedQuest),@"quest_level":@(selectedLevel)}};
       saomd::CoopJoinAdmission selection{selectedRoom,0,selectedQuest,saomd::CoopDifficulty(selectedLevel)};
       applied=pending->deliver(response,selection);

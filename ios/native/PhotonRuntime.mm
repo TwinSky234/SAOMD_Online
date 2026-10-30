@@ -1,5 +1,6 @@
 #include "PhotonRuntime.h"
 #include "PhotonPrelude.hpp"
+#include "PhotonDiagnosticText.hpp"
 #include "OwnedWalletDisplay.hpp"
 #include "PhotonClientRouteService.hpp"
 #include "ScoutRoster.hpp"
@@ -72,7 +73,7 @@ struct Runtime {
   std::string readinessFailure,createFailure,createReason;unsigned createAttempts=0,createFields=0;std::uintptr_t createCaller=0;
   NSDictionary *__strong createFieldMetadata=nil;
   unsigned acceptedConnects=0,refusedConnects=0,connectionReturns=0,connectionFailures=0,disconnectReturns=0,regionAttempts=0,regionAccepted=0;
-  std::int32_t lastConnectError=0;std::array<unsigned,32> observedSDKStates{};
+  std::int32_t lastConnectError=0;std::string lastConnectMessage;std::array<unsigned,32> observedSDKStates{};
   bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
@@ -525,6 +526,7 @@ void entered(GumInvocationContext *ctx,gpointer data){
       auto status=static_cast<std::int32_t>(reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1)));
       if(tag->kind==Listen::ConnectReturn){
         ++r->connectionReturns;r->lastConnectError=status;if(status)++r->connectionFailures;
+        r->lastConnectMessage=saomd::originalPhotonErrorText(gum_invocation_context_get_nth_argument(ctx,2));
         if(sao_observe_photon_client_return(r->routes,invocation->object,invocation->generation,1,status)&&status==0){++r->connected;r->connectionsSeen.insert(invocation->object);r->departureAcknowledged.erase(invocation->object);r->endedClients.erase(invocation->object);}
       }else{++r->disconnectReturns;sao_observe_photon_client_return(r->routes,invocation->object,invocation->generation,2,0);}
     }
@@ -671,6 +673,7 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
     @"create_attempts":@(r->createAttempts),@"create_field_count":@(r->createFields),@"create_caller_offset":@(r->createCaller),@"create_failure_stage":[NSString stringWithUTF8String:r->createFailure.c_str()]?:@"",
     @"create_failure_reason":[NSString stringWithUTF8String:r->createReason.c_str()]?:@"",@"create_public_fields":r->createFieldMetadata?:@{},
     @"sdk_connect_accepted":@(r->acceptedConnects),@"sdk_connect_refused":@(r->refusedConnects),@"native_connect_returns":@(r->connectionReturns),@"native_connect_failures":@(r->connectionFailures),@"last_native_connect_error":@(r->lastConnectError),@"native_disconnect_returns":@(r->disconnectReturns),@"sdk_region_attempts":@(r->regionAttempts),@"sdk_region_accepted":@(r->regionAccepted),@"observed_sdk_states":sdkStates,
+    @"last_native_connect_message":[NSString stringWithUTF8String:r->lastConnectMessage.c_str()]?:@"",
     @"closed_directory_rooms":@(r->closedRooms),@"directory_cleanup_failures":@(r->cleanupFailures),@"pending_directory_requests":@(r->pendingHTTP),
     @"directory_heartbeats":@(r->heartbeats),
     @"owned_roster_refreshes":@(r->ownedRosterRefreshes),
