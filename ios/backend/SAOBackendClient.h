@@ -32,6 +32,12 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 - (void)readPath:(NSString *)path completion:(SAOReply)completion;
 - (void)readMissionListWithCompletion:(SAOReply)completion;
 - (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion;
+// Explicit free-order action only. A persisted request is reused until its
+// completed/expired session is acknowledged; network retries never start a new order.
+- (void)startFreeDiamondCheckout:(NSString *)product completion:(SAOReply)completion;
+- (void)recoverFreeDiamondCheckoutWithCompletion:(SAOReply)completion;
+// Call only after consuming the server result. Does not change the native wallet.
+- (void)acknowledgeFreeDiamondCheckout:(NSString *)session completion:(SAOReply)completion;
 // Existing registered owner only; allocates a numeric multiplayer mapping, not
 // a new player/account. Directory reservations never imply Photon connection.
 - (void)ensureMultiplayerIdentityWithCompletion:(SAOReply)completion;

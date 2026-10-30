@@ -30,7 +30,7 @@ standard catalogue. They are not a verified complete original iOS SKU/price list
 All Stripe prices are actually zero; unavailable historical prices are not
 invented or shown as official prices.
 
-## Server configuration still required
+## Server configuration
 
 Store a separate narrowly restricted **live** Stripe key in the project's Edge
 Function secrets as `STRIPE_SECRET_KEY`. Prefer an `rk_live_` key. It needs
@@ -53,7 +53,7 @@ checkout has occurred yet.
 
 ## Verification and remaining client work
 
-### Deployment update
+### Deployment update — 30 October 2026
 
 The function is now deployed on SAOMD as version2 (function ID
 f604c6c2-ceb0-4156-bad5-a7b2fb94f030). The live webhook endpoint
@@ -62,10 +62,12 @@ events, and pinned to API2026-09-30.endive. The returned signing secret was NOT
 printed, committed, saved locally or placed in the IPA.
 
 Public `/health` reports only configuration booleans, never values and never
-makes Stripe API calls. Latest result: a key IS present, but it is a TEST-mode
-key, not a usable live key; webhook signing secret is not yet configured. Thus
-health and order endpoints remain503. User requested help finding the live key
-and signing secret. No live session/order or game credit has been created.
+makes Stripe API calls. Following the user's secret updates, health returns200:
+live key=true, webhook secret=true, test key=false. Unauthenticated `/start`
+returns401, unsigned `/webhook` returns400. The function is now configured;
+these checks do not verify the actual Stripe key's permissions, that the signing
+secret matches the created destination, or a completed hosted order. No live
+session/order or game credit has been created.
 These facts supersede the earlier pre-deployment paragraph above. A configured
 flag alone will still not prove that real Checkout permissions are valid.
 
@@ -81,7 +83,15 @@ flag alone will still not prove that real Checkout permissions are valid.
   account, configured key, deployed function and signed live webhook must still
   be verified before calling this integration functional.
 
-The iOS Shop screen, hosted checkout presentation, durable session recovery and
-native authoritative-wallet refresh are **not wired yet**. No IPA was packaged
-or installed for this checkout. The rest of the iOS restoration remains tracked
+The backend client now exposes explicit start, restart recovery and terminal
+acknowledgement methods. The request UUID is durably saved before HTTP; retries
+reuse it. Returned sessions/URLs/owner/zero amount and completed wallet receipts
+are validated. Status recovery reads the server's current wallet, never credits
+locally, and cannot discard an open/uncertain order. Only a terminal order can be
+acknowledged before another purchase. The journal contains no Stripe secrets or
+game credentials. Synthetic transport tests are included in the macOS build.
+
+The iOS Shop screen, hosted checkout presentation and native authoritative-wallet
+refresh are **not wired yet**. New client methods are source integration, not an
+installed Shop. No IPA was packaged or installed for this checkout. The rest of the iOS restoration remains tracked
 in `IOS_PORT_STATE.md`; a successful compile does not establish gameplay parity.

@@ -643,4 +643,5 @@ static BOOL validOwner(NSDictionary *r) {
     [self finish:completion reply:@{@"acknowledged":@YES} error:nil];
   });
 }
+#include "SAOFreeCheckout.inc"
 @end

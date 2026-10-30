@@ -6,10 +6,13 @@
 
 Deployment has since advanced to functionversion2 and an enabled live webhook;
 see the deployment update in IOS_STRIPE_FREE_CHECKOUT.md. Health safely confirms
-that Supabase currently contains a TEST-mode key and no webhook secret. User
-needs navigation help to replace it with a live key and add the signing secret.
-No raw secret was displayed, persisted locally or committed. Checkout remains
-disabled and no real session or diamond credit has occurred.
+that Supabase now contains a live-shaped key and webhook secret (HTTP200).
+Unauthenticated start and unsigned webhook return401/400. This confirms
+configuration presence, not a completed live transaction. Native transport now
+has durable explicit start/recover/terminal-ack methods with owner, URL and
+receipt checks; macOS tests were added. The Shop UI/presentation and native
+wallet refresh remain pending. No raw secret was displayed, persisted locally
+or committed; no real session or diamond credit has occurred.
 
 User chose **live $0 hosted Checkout without card entry**, superseding the
 earlier Free Claim-only plan and demo/test-card discussion. The connected live
