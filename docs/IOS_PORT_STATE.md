@@ -2,6 +2,48 @@
 
 ## Current batch-port status
 
+### Test22 / build60924: Town character metadata and initial party connection
+
+Test21 is physically confirmed connected: Town99562 on iOS and MuMu, native
+connect successes2, incoming/outgoing real packets. The subsequent Form Party
+trace confirms directory creation and original callback success (created_rooms1,
+no pending HTTP), then a third SDK connect is blocked before original SDK entry.
+The adapter incorrectly required the active directory number before the initial
+NameServer/Master connection, when the native room string is still empty.
+Allow that initial connection while retaining the owner, selected-team and
+subsequent exact-room checks. New diagnostics identify the remaining gate if any.
+
+Working Android p44869_private_photon.js requires authenticated Town snapshot
+v1 metadata before loading a peer. iOS now adds the same int32 keys c0/c1/c2
+(version/master/level) to its original type4 message using the actual owned
+character row. Received metadata is bound to the native authenticated actor,
+SDK pointer/generation, actor list and available master. The original profile
+parser receives transient remote character records; current_party_id is preserved
+explicitly because the original decoder otherwise changes offline selection.
+No owned roster, selected formation, inventory or account is edited.
+
+Original ARM64 execution verifies SDK byte type4 at key1, int32 character at
+key4 and extension fields, long UID at key2, native MessageView integer readers,
+scalar data getter773fb4 and complete temporary cleanup. The sizes accessor
+773a0c is NOT a scalar data accessor and is not used. The byte getter1b289c is
+NOT the integer reader; the correct integer reader is1b2920. This catches type
+and pointer mismatches that fake packet tests alone cannot detect.
+
+Source47e7935354f79e9f59aff2475fde126da93091f2; macOS run41005063068,
+job123897986937 passed all80 programs (Town27, peer request28, Photon16497,
+co-op controller14856 assertions). Actual compiled reader43 sites/86 contexts,
+ZIP/build60924/same-bundle and external-cache checks pass. Bridge SHA256:
+ef2e881c9796b138ca22575d00522aa6b0d74dc2d47e0a20f0200e4a2c9eb998.
+Thin IPA outputs/ios-private-test-22-thin/SAOMD-iOS-Test22-TownCoop-unsigned.ipa
+15578578 bytes, SHA256951414482f3228105c4818ab84e3c121a797ac213d96171f1f48d99563612a0a.
+Install OVER same private app with same iloader account; never uninstall/reset.
+NEXT: both clients same Town10sec, verify actual avatars, Form Party on iOS,
+leave without Depart; inspect new gate and metadata counters through USB.
+Full phone/cross-device party, battle/results/reconnect still require testing.
+Mission/Shop Town controls, native draw dispatch, quest/result progression,
+verified rank XP and complete reward delivery remain unfinished. Keep original
+progression; the rank255 Android and fresh rank1 iOS are separate accounts.
+
 ### Test21 FINAL revision2 / build60923: two confirmed co-op blockers
 
 Test20 USB read confirms request4202021/level2/event420201, eight valid native

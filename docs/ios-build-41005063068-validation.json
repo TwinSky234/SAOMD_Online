@@ -1,0 +1,29 @@
+{
+  "source_commit": "47e7935354f79e9f59aff2475fde126da93091f2",
+  "archive_sha256": "68fea07fc51c95443ad78a383530fa979c134fbccae58d493377dc0752d19ee7",
+  "run_id": 41005063068,
+  "job_id": 123897986937,
+  "build_commit": "aea3dc3212667467cc44c5e3dff78d6aa2b740f0",
+  "conclusion": "success",
+  "programs": 80,
+  "checks": {
+    "town_snapshot": 27,
+    "photon_peer_request": 28,
+    "photon_route": 16497,
+    "coop_controller": 14856
+  },
+  "bridge_sha256": "ef2e881c9796b138ca22575d00522aa6b0d74dc2d47e0a20f0200e4a2c9eb998",
+  "ipa_bytes": 15578578,
+  "ipa_sha256": "951414482f3228105c4818ab84e3c121a797ac213d96171f1f48d99563612a0a",
+  "build": 60924,
+  "reader_sites": 43,
+  "reader_contexts": 86,
+  "phone_verified": false,
+  "accounts_or_formations_changed": false,
+  "remaining": [
+    "Phone verify mutual Town metadata and co-op connect handoff",
+    "Full live cross-platform Ready/Depart, battle/results/reconnect",
+    "Mission/Shop Town controls, native scout draw dispatch",
+    "Original quest objectives/rewards and rank XP persistence"
+  ]
+}
