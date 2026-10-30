@@ -118,9 +118,17 @@ after wallet readback, then a Receive popup shows the actual granted amount.
 Cancelled/open orders remain pending and can be resumed; expired orders release
 the slot without credit. No browser redirect credits an order.
 
+The Shop page may be closed while HTTP is pending; the durable journal remains
+recoverable. A per-page native wallet epoch refuses an older `/me` response if
+an in-flight Scout/claim changed the native balance. A subsequent Refresh reads
+the server again. Local interleaving/readback tests passed; this is not a local
+diamond increment or a replacement of the account profile/formation.
+
 The Town, widget/touch ABI, button RTTI and wallet-event native pins passed the
-read-only verifier `tools/verify_ios_town_shop.py`. The UIKit flow still needs
-macOS compilation and a real device/Stripe order test. This adds signed hook45;
+read-only verifier `tools/verify_ios_town_shop.py`. Final source6ee1716 passed
+macOS build41047699465/job124035742404, all82 PASS-labelled programs plus
+DownloadScreen and ARM64 UIKit/SafariServices linking. A real device/Stripe
+order test is still required. This adds signed hook45;
 the installed44-hook Test24 cannot gain these UI changes from server settings.
 No IPA was packaged or installed for this checkout. The rest of the iOS restoration remains tracked
 in `IOS_PORT_STATE.md`; a successful compile does not establish gameplay parity.

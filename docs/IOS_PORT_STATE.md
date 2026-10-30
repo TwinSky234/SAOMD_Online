@@ -2,6 +2,40 @@
 
 ## Current batch-port status
 
+### Town Shop integration — latest source6ee1716
+
+The original Town BannerWidget now has a listener at61377c (signed hook45).
+Its offline branch did not register the original diamond-shop touch callback.
+The listener uses the original946380 Widget callback assignment, original
+CustomButton RTTI and original visibility/touch methods in Town layouts1/3.
+Quest layout2 remains untouched. Shop opens a UIKit free pack list with hosted
+Stripe checkout in SFSafariViewController, durable order recovery, Receive
+popup and a current `/me` wallet refresh through original407734 plus readback.
+Owner/API/UserInfo/wire identity and formation witnesses gate the update.
+An intervening native wallet change requires a fresh server read; it cannot be
+overwritten by an earlier response. The page can close during pending HTTP;
+the protected order journal remains recoverable on reopening.
+
+The old Announce widget is hidden. The existing Mission widget remains gated
+by original/saved Quest2-1 progression. A read-only database check for the
+iPhone's current native identity found one account, zero saved main-story
+clears, zero Mission claims/logins and zero available gifts. No record was
+edited or seeded. Native quest-clear delivery still needs wiring before that
+account can earn the correct Mission unlock; do not force-release it.
+
+Native Shop ABI/wallet pins passed `verify_ios_town_shop.py`. Preparation
+preserved the original sections except45 selected hook words. The existing
+compiled Gum reader successfully resolved all45 converted Darwin20 records;
+90 trampoline enter/exit cases passed. Those CPU fixtures do not prove UI.
+Source6ee1716 compiled successfully in macOS run41047699465/job124035742404:
+all82 PASS-labelled programs plus DownloadScreen, ARM64 UIKit/SafariServices
+compilation and bridge linking. The previous sourcee696e65 also passed its
+build41046797414. No updated IPA was packaged/installed; no actual live
+Checkout was completed. Other pending work includes native quest/result/
+reward/EXP/rank integration, Town promotional banners, and physical checks
+of new-player/resource and co-op cleanup/profile behavior. Source integration
+is not device validation.
+
 ### Stripe selection update
 
 Deployment has since advanced to functionversion2 and an enabled live webhook;
@@ -10,8 +44,8 @@ that Supabase now contains a live-shaped key and webhook secret (HTTP200).
 Unauthenticated start and unsigned webhook return401/400. This confirms
 configuration presence, not a completed live transaction. Native transport now
 has durable explicit start/recover/terminal-ack methods with owner, URL and
-receipt checks; macOS tests were added. The Shop UI/presentation and native
-wallet refresh remain pending. No raw secret was displayed, persisted locally
+receipt checks; macOS tests were added. Shop UI/presentation and native
+wallet refresh are now wired in the source batch above. No raw secret was displayed, persisted locally
 or committed; no real session or diamond credit has occurred.
 
 User chose **live $0 hosted Checkout without card entry**, superseding the
@@ -27,7 +61,7 @@ user that connecting Stripe restores them in the installed app.
 
 ### Latest build and expanded user requirements
 
-Read-only Town UI mapping for follow-up implementation (no patch applied):
+Earlier read-only Town UI mapping (superseded by the Shop integration above):
 original BannerWidget RTTI namef1a9f4, vtable1229748, init612288;
 initWidget61377c (virtual510) copies its banner vector into widget2c0 and stores
 the THIRD argument as a layout selector at2d8. It is an enum with branches1,2,3,
