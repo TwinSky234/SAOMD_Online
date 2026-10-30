@@ -4,6 +4,7 @@
 #include "PublicNoticePage.h"
 #include "FreeShopPage.h"
 #include "NativeFormationData.hpp"
+#include "WalletRefreshEpoch.hpp"
 #include "NativeFormation.hpp"
 #include "NativeEquipment.hpp"
 #include <map>
@@ -118,12 +119,13 @@ void leaveBanner(GumInvocationContext *ctx,gpointer data){
   if(event!=2||!NSThread.isMainThread||!r->current()||![[r->client existingPublicOwner:nil]isEqual:owner])return;
   auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();if(!api)return;
   auto user=saomd::scoutRead<const void *>(api,0x60);auto wire=saomd::scoutRead<std::uint64_t>(api,0x80);if(!user||!wire)return;
+  __block saomd::WalletRefreshEpoch walletEpoch{saomd::scoutRead<std::int32_t>(api,0x620)};
   BOOL(^current)(void)=^BOOL{return NSThread.isMainThread&&r->current()&&[[r->client existingPublicOwner:nil]isEqual:owner]&&reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()==api&&saomd::scoutRead<const void *>(api,0x60)==user&&saomd::scoutRead<std::uint64_t>(api,0x80)==wire;};
   BOOL(^wallet)(NSInteger)=^BOOL(NSInteger amount){
-   if(!current()||amount<0||amount>INT32_MAX)return NO;
+   if(!current()||amount<0||amount>INT32_MAX||!walletEpoch.unchanged(saomd::scoutRead<std::int32_t>(api,0x620)))return NO;
    NSDictionary *formation=sao_read_original_formation_witness(r->image);if(!formation)return NO;
    reinterpret_cast<void(*)(void *,std::int32_t)>(r->image+0x407734)(api,static_cast<std::int32_t>(amount));
-   BOOL ok=current()&&saomd::scoutRead<std::int32_t>(api,0x620)==amount&&[formation isEqual:sao_read_original_formation_witness(r->image)];
+   BOOL ok=current()&&walletEpoch.confirm(saomd::scoutRead<std::int32_t>(api,0x620),static_cast<std::int32_t>(amount))&&[formation isEqual:sao_read_original_formation_witness(r->image)];
    if(ok)++r->walletRefreshes;return ok;
   };
   if(sao_present_free_shop(r->client,current,wallet))++r->shopOpens;else ++r->shopFailures;
@@ -300,7 +302,7 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
 }
 extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r)return @{@"active":@NO};
- NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@15,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}mutableCopy];
+ NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@16,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}mutableCopy];
  state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
  state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
  state[@"story_progress_verified"]=@(r->storyProgress!=nil);state[@"story_progress_pending"]=@(r->storyPending);

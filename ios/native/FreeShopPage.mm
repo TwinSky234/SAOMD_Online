@@ -23,7 +23,7 @@
  [self refreshOrder];
 }
 - (void)dealloc {[NSNotificationCenter.defaultCenter removeObserver:self];}
-- (void)closeShop {if(self.busy)return;self.closed=YES;[self.navigationController dismissViewControllerAnimated:YES completion:nil];}
+- (void)closeShop {self.closed=YES;[self.navigationController dismissViewControllerAnimated:YES completion:nil];}
 - (void)returned:(NSNotification *)note {if(!self.presentedViewController)[self refreshOrder];}
 - (void)safariViewControllerDidFinish:(SFSafariViewController *)controller {[controller dismissViewControllerAnimated:YES completion:^{[self refreshOrder];}];}
 - (void)display:(NSString *)message {self.message=message;[self.tableView reloadData];}
