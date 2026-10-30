@@ -219,7 +219,6 @@ struct Runtime {
     auto now=CFAbsoluteTimeGetCurrent();
     if(!controller.active()||controller.pending()||heartbeatPending||now-heartbeatAt<30||
        saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||saomd::scoutRead<std::uint32_t>(network,8+0x1b0)!=15||!ready())return;
-    r->departureFailure="room-and-team";
     const auto &room=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(network)+0x2a0);
     auto selected=controller.room();if(selected.room!=room)return;
     NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":@"heartbeat",@"session_id":@(selected.session.c_str()),@"room_number":@(room.c_str())};
