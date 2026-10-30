@@ -1,0 +1,33 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_host_getter": "0x10e464",
+  "host_byte": "0x321",
+  "random_name_byte": "0x322",
+  "cases": [
+    {
+      "host": 0,
+      "name_generation": 0,
+      "result": 0
+    },
+    {
+      "host": 0,
+      "name_generation": 1,
+      "result": 0
+    },
+    {
+      "host": 1,
+      "name_generation": 0,
+      "result": 1
+    },
+    {
+      "host": 1,
+      "name_generation": 1,
+      "result": 1
+    }
+  ],
+  "native_network_and_GameApi_unchanged": true,
+  "modeled": [
+    "GameContext singleton boundary"
+  ],
+  "actual_account_or_formation_access": false
+}
