@@ -2,6 +2,45 @@
 
 ## Current batch-port status
 
+### Test24 preparation: original host flag for Depart
+
+Test23 physical/user confirmations: iOS party appears in MuMu search; joining
+shows the same party number and both players; MuMu Ready is visible on iOS.
+Actual build60925 log: routed_host_room_names1, host_room_name_rejections0,
+room_emptyfalse, native5/SDK15, created_rooms1 and a directory heartbeat.
+These establish create/search/join/Ready, NOT a playable quest. User then pressed
+Depart and iOS LEFT the party. Captured post-Depart log native9/SDK1,
+rejected_calls2, departure_acknowledgements0. Heartbeat/cleanup failures4 also
+remain unresolved and must not be described as a healthy return/reconnect.
+
+A precise static/native regression identifies an incorrect adapter predicate:
+originalCoopDepartureReady read network322 as host. Original384938 reads322
+ONLY to choose optional random room-name generation. Original host predicate
+10e464 reads321 (after its independent GameContext restriction checks). Named
+host rooms legitimately use mode322=0. The adapter now requires host321=1;
+its original host predicate, owner, selected-team, ready actors/slots, requested
+status3, quest/difficulty and room checks all remain in place. No native flag,
+status, Ready bit or player slot is written. New diagnostics departure_attempts
+and departure_failure_stage distinguish future remaining callback failures.
+
+verify_ios_coop_host_mode.py executes unchanged ARM64 host10e464 for all four
+host/name-mode combinations. Only the GameContext singleton boundary is modeled;
+network and fixture GameApi remain byte-identical. Host-mode tests independently
+reject guests even when name generation is enabled. Original Depart parser test
+also passes requested-status, changed-status and removed-Party controls without
+changing Party or fixture GameApi bytes.
+
+FINAL compiled source31889da09dee161e0e8dff08cc75b45e5385cfa2,
+run41011845723/job123919253102 passes81 programs including34 Depart admission
+assertions. Reader44 sites/88 contexts, ZIP/build60926/bundle/cache checks pass.
+BridgeSHA256fea9f0f37ec1da0831270421edaac3b072d4924772844dd20a32ca63f4257a04.
+IPA outputs/ios-private-test-24-thin/SAOMD-iOS-Test24-CoopDepart-unsigned.ipa,
+15577947 bytes, SHA256dd577ca77126e924798287eaebc7bec03c19231ba52c7124fc482706bb1d757d.
+Install OVER same private app using same iloader signing account, never reset.
+Not installed/phone verified yet. NEXT: iOShost, MuMuJoin+Ready, iOSDepart;
+leave both open. Read departure_attempts/failure_stage and acknowledgements.
+Full battle/results/reconnect and missing Town rendering remain unresolved.
+
 ### Test23 preparation: Android search repaired; iOS named-room creation
 
 Test22 user confirms iOS party screen opens. Live party capture shows real

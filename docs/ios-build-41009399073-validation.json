@@ -32,5 +32,12 @@
     "position_protocol_fix_verified": false
   },
   "account_or_formation_keys_changed": false,
-  "live_coop_battle_verified": false
+  "live_coop_battle_verified": false,
+  "phone_installed": true,
+  "user_confirmed_features": [
+    "iOS party discoverable on Android",
+    "Same room and both players after joining",
+    "Guest Ready visible on host"
+  ],
+  "depart_user_result": "iOS left the party"
 }
