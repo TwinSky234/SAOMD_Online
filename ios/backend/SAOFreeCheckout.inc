@@ -67,7 +67,7 @@
         valid=[@[@"open",@"expired"] containsObject:reply[@"status"]]&&[reply[@"credited"] isEqual:@NO];
         if(valid&&[reply[@"status"] isEqual:@"expired"])record[@"terminal"]=@"expired";
       }else if([reply[@"scope"] isEqual:@"registered-live-zero-diamond-claim"]){
-        id wallet=reply[@"diamonds"],credited=reply[@"credited"];
+        NSNumber *wallet=reply[@"diamonds"],*credited=reply[@"credited"];
         NSInteger amount=[[record[@"product_id"] substringFromIndex:3]integerValue];
         valid=[reply[@"product_id"] isEqual:record[@"product_id"]]&&[wallet isKindOfClass:NSNumber.class]&&
           CFGetTypeID((__bridge CFTypeRef)wallet)!=CFBooleanGetTypeID()&&wallet.doubleValue==wallet.longLongValue&&wallet.longLongValue>=0&&wallet.longLongValue<=INT32_MAX&&
