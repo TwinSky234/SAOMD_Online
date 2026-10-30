@@ -79,6 +79,7 @@ struct Runtime {
   std::int32_t lastConnectError=0;std::string lastConnectMessage;std::array<unsigned,32> observedSDKStates{};
   struct TownPeer {void *client;std::uint64_t generation;saomd::PhotonTownSnapshot value;};
   std::unordered_map<std::uint64_t,TownPeer> townPeers;
+  unsigned departureAttempts=0;std::string departureFailure;
   unsigned routedRoomNames=0,roomNameRejected=0;
   unsigned townPublished=0,townReceived=0,townProfiles=0,townMetadataRejected=0;std::string connectFailure;
   bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
@@ -218,6 +219,7 @@ struct Runtime {
     auto now=CFAbsoluteTimeGetCurrent();
     if(!controller.active()||controller.pending()||heartbeatPending||now-heartbeatAt<30||
        saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8||saomd::scoutRead<std::uint32_t>(network,8+0x1b0)!=15||!ready())return;
+    r->departureFailure="room-and-team";
     const auto &room=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(network)+0x2a0);
     auto selected=controller.room();if(selected.room!=room)return;
     NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":@"heartbeat",@"session_id":@(selected.session.c_str()),@"room_number":@(room.c_str())};
@@ -499,10 +501,11 @@ void updateParty(void *driver,const std::string &uri,const std::string &key,std:
   auto callable=saomd::scoutRead<const void *>(&callback,24);
   if(!NSThread.isMainThread||!callable||saomd::scoutRead<std::uintptr_t>(callable,0)!=r->image+0x11b9b38||
      saomd::scoutRead<std::uint8_t>(callable,0x10)!=3){r->originalUpdate(driver,uri,key,uid,body,std::move(callback));return;}
-  bool called=false;void *ackSDK=nullptr;
+  bool called=false;void *ackSDK=nullptr;++r->departureAttempts;r->departureFailure="owner-context";
   try{
     if(caller()!=r->image+0x40ba74||!r->ready()||uid!=r->local||saomd::scoutRead<const void *>(callable,8)!=r->api||
        saomd::scoutRead<void *>(r->api,0x10)!=driver)throw std::invalid_argument("Departure owner changed");
+    r->departureFailure="native-ready-actors";
     auto party=saomd::scoutRead<const void *>(r->api,0xb8);void *sdk=nullptr;void *network=nullptr;
     for(const auto &entry:r->clients){auto n=static_cast<unsigned char *>(entry.first)-8;
       if(saomd::scoutRead<std::uintptr_t>(n,0)!=r->image+0x1193bf8||!saomd::originalCoopDepartureReady(n,party,r->local))continue;
@@ -510,16 +513,17 @@ void updateParty(void *driver,const std::string &uri,const std::string &key,std:
     }
     if(!sdk||r->departureAcknowledged.count(sdk)||!reinterpret_cast<bool(*)(const void *)>(r->image+0x10e464)(network)||
        !static_cast<saomd::PhotonClientRoutes *>(r->routes)->ownsNativeIdentity({sdk,r->token(sdk)},r->api,r->local,r->local))throw std::invalid_argument("Original party is not ready to depart");
+    r->departureFailure="room-and-team";
     const auto &room=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(network)+0x2a0);
     const auto &modelRoom=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(party)+0x50);
     if(room.size()!=5||room.find_first_not_of("0123456789")!=std::string::npos||room!=modelRoom||
        saomd::scoutRead<std::uint32_t>(party,0x20)!=std::stoul(room)||!r->publishSelectedTeam(sdk))throw std::invalid_argument("Departure room changed");
     if(saomd::scoutRead<const void *>(r->api,0xb8)!=party||!saomd::originalCoopDepartureReady(network,party,r->local))throw std::invalid_argument("Departure changed while publishing team");
-    r->departureAcknowledged.emplace(sdk,party);ackSDK=sdk;
+    r->departureFailure="original-acknowledgement";r->departureAcknowledged.emplace(sdk,party);ackSDK=sdk;
     saomd::deliverOriginalCoopDeparture([&](void *p,bool ok,std::int32_t code,std::int32_t http){
       if(called)throw std::runtime_error("Repeated departure callback");called=true;callback(p,ok,code,http);
     },reinterpret_cast<saomd::CoopUpdateParser>(r->image+0x5b6110));
-    if(!called){r->departureAcknowledged.erase(sdk);throw std::runtime_error("Missing departure callback");}
+    if(!called){r->departureAcknowledged.erase(sdk);throw std::runtime_error("Missing departure callback");}r->departureFailure.clear();
   }catch(...){++r->rejected;if(!called&&ackSDK)r->departureAcknowledged.erase(ackSDK);if(!called&&callback)callback(nullptr,false,-1,-1);}
 }
 bool send(void *sdk,std::uint8_t code,const void *packets,std::int16_t count,bool reliable,const void *options){
@@ -733,6 +737,7 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
     @"original_town_sdk_state":@(townSDK?saomd::scoutRead<std::uint32_t>(townSDK,0x1b0):0),
     @"original_coop_network_state":@(coopValid?saomd::scoutRead<std::uint8_t>(coop,0x298):0),@"original_coop_sdk_state":@(coopValid?saomd::scoutRead<std::uint32_t>(coop,8+0x1b0):0),
     @"original_coop_room_empty":@(coopValid&&reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(coop)+0x2a0)->empty()),
+    @"departure_attempts":@(r->departureAttempts),@"departure_failure_stage":[NSString stringWithUTF8String:r->departureFailure.c_str()]?:@"",
     @"routed_host_room_names":@(r->routedRoomNames),@"host_room_name_rejections":@(r->roomNameRejected),
     @"connect_failure_stage":[NSString stringWithUTF8String:r->connectFailure.c_str()]?:@"",
     @"town_snapshots_published":@(r->townPublished),@"town_snapshots_received":@(r->townReceived),@"town_peer_profiles_loaded":@(r->townProfiles),@"town_metadata_rejections":@(r->townMetadataRejected),@"town_cached_peers":@(r->townPeers.size()),

@@ -4,9 +4,10 @@
 namespace saomd {
 // Read-only admission witness. Status3 must already have been requested by the
 // original game. This never spends keys, unlocks quests or marks players ready.
+// Host is321 (original10e464), not322 (optional random-name generation).
 inline bool originalCoopDepartureReady(const void *network,const void *party,std::uint64_t local){
  if(!network||!party||local<100000000||local>INT32_MAX||scoutRead<std::uint8_t>(network,0x298)!=5||
-  scoutRead<std::uint32_t>(network,8+0x1b0)!=15||scoutRead<std::uint8_t>(network,0x322)!=1||
+  scoutRead<std::uint32_t>(network,8+0x1b0)!=15||scoutRead<std::uint8_t>(network,0x321)!=1||
   scoutRead<std::uint8_t>(network,0x483)!=0||scoutRead<std::uint32_t>(network,0x380)!=1||
   scoutRead<std::uint64_t>(party,0x28)!=local||scoutRead<std::uint8_t>(party,0x30)!=3||scoutRead<std::uint64_t>(party,0xa0)!=local)return false;
  auto quest=scoutRead<std::uint32_t>(network,0x334);auto level=scoutRead<std::uint8_t>(network,0x338);
