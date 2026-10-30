@@ -1,6 +1,7 @@
 #include "PhotonRuntime.h"
 #include "PhotonPrelude.hpp"
 #include "PhotonDiagnosticText.hpp"
+#include "PhotonTownSnapshot.hpp"
 #include "OwnedWalletDisplay.hpp"
 #include "PhotonClientRouteService.hpp"
 #include "ScoutRoster.hpp"
@@ -74,6 +75,9 @@ struct Runtime {
   NSDictionary *__strong createFieldMetadata=nil;
   unsigned acceptedConnects=0,refusedConnects=0,connectionReturns=0,connectionFailures=0,disconnectReturns=0,regionAttempts=0,regionAccepted=0;
   std::int32_t lastConnectError=0;std::string lastConnectMessage;std::array<unsigned,32> observedSDKStates{};
+  struct TownPeer {void *client;std::uint64_t generation;saomd::PhotonTownSnapshot value;};
+  std::unordered_map<std::uint64_t,TownPeer> townPeers;
+  unsigned townPublished=0,townReceived=0,townProfiles=0,townMetadataRejected=0;std::string connectFailure;
   bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
@@ -158,6 +162,34 @@ struct Runtime {
     }
     return false;
   }
+  saomd::PhotonPacketFunctions packetFunctions()const{
+    return {reinterpret_cast<void *(*)(void *,const void *,std::uint8_t,std::uint8_t,unsigned,const int *,bool)>(image+0x7738a0),
+      reinterpret_cast<void(*)(void *)>(image+0x773a40),reinterpret_cast<void(*)(void *,const void *,const void *)>(image+0x773214),
+      reinterpret_cast<const void *(*)(const void *,const std::uint8_t *)>(image+0x1b1844),reinterpret_cast<unsigned(*)(const void *)>(image+0x7739e4),
+      reinterpret_cast<unsigned(*)(const void *)>(image+0x773a04),reinterpret_cast<std::uint64_t(*)(const void *)>(image+0x1b7030)};
+  }
+  saomd::PhotonTownPacket townPacket()const{return {packetFunctions(),reinterpret_cast<const void *(*)(const void *)>(image+0x773fb4)};}
+  bool publishTown(void *sdk,void *packet){
+    auto network=static_cast<unsigned char *>(sdk)-8;
+    if(saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1099788)return true;
+    try{auto serializer=townPacket();auto id=serializer.character(packet);if(!id)return true;
+      auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+      for(const auto &row:roster)if(row.id==id&&row.owner==local){
+        if(!serializer.publish(packet,{local,row.id,row.master,row.level}))return false;++townPublished;return true;
+      }
+    }catch(...){}++townMetadataRejected;return false;
+  }
+  void observeTown(void *network,void *sdk,std::uint64_t generation,const void *packet,std::uint64_t actor){
+    if(saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1099788)return;
+    try{saomd::PhotonTownSnapshot value;if(!townPacket().read(packet,value))return;
+      if(value.owner!=actor||!saomd::townPhotonActor(network,value.owner,local))throw std::invalid_argument("Town peer actor mismatch");
+      auto master=reinterpret_cast<void *(*)()>(image+0x66409c)();
+      if(!master||!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image+0x554c8)(master,value.master))throw std::invalid_argument("Town master absent");
+      if(!townPeers.count(value.owner)&&townPeers.size()>=64)return;
+      townPeers.insert_or_assign(value.owner,TownPeer{sdk,generation,value});++townReceived;
+    }catch(...){++townMetadataRejected;}
+  }
+  void clearTown(void *sdk){for(auto at=townPeers.begin();at!=townPeers.end();)if(at->second.client==sdk)at=townPeers.erase(at);else ++at;}
   std::uint64_t token(void *c){auto at=clients.find(c);return at==clients.end()?0:at->second;}
   void retire(void *c,std::uint64_t n){if(token(c)==n){clients.erase(c);departureAcknowledged.erase(c);endedClients.erase(c);connectionsSeen.erase(c);}denied.erase(c);}
   void closeDirectorySession(const saomd::CoopDirectoryEnd &ended){
@@ -231,26 +263,26 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
   auto r=replacement();Depth depth(r);if(NSThread.isMainThread)++r->sdkConnectCalls;auto generation=NSThread.isMainThread?r->token(self):0;
   if(NSThread.isMainThread&&r->denied.count(self)){r->adoptWaiting(self);generation=r->token(self);if(!generation){++r->deniedConnects;return false;}}
   if(!generation){if(NSThread.isMainThread)++r->untrackedConnects;return r->originalConnect(self,auth,nickname,server,type);}
-  if(!r->ready()){++r->notReadyConnects;return false;}
+  if(!r->ready()){r->connectFailure="owner-witness";++r->notReadyConnects;return false;}
   saomd::PhotonRoute::ConnectArguments args{};
   int decision=sao_route_photon_connect(r->routes,self,caller(),&args);
-  if(decision!=1){++r->rejected;return false;}
+  if(decision!=1){r->connectFailure="route-phase";++r->rejected;return false;}
   auto network=static_cast<unsigned char *>(self)-8;
   bool partyNetwork=saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8;
   bool lobby=partyNetwork&&saomd::privateCoopLobby(r->controller.active(),r->controller.pending(),reinterpret_cast<const std::string *>(network+0x2a0)->empty());
   if(lobby)++r->lobbyConnects;
-  if(partyNetwork&&!lobby&&
-     (!r->controller.active()||*reinterpret_cast<const std::string *>(network+0x2a0)!=r->controller.room().room||
-      !r->controller.observeNativeAttempt(r->controller.generation(),reinterpret_cast<std::uintptr_t>(self),generation))){
-    ++r->rejected;sao_observe_photon_client_return(r->routes,self,generation,0,false);return false;
+  if(partyNetwork&&((!lobby&&(!r->controller.active()||*reinterpret_cast<const std::string *>(network+0x2a0)!=r->controller.room().room))||
+     (r->controller.active()&&!r->controller.observeNativeAttempt(r->controller.generation(),reinterpret_cast<std::uintptr_t>(self),generation)))){
+    r->connectFailure="controller-room-context";++r->rejected;sao_observe_photon_client_return(r->routes,self,generation,0,false);return false;
   }
   if(!r->publishSelectedTeam(self)){
-    ++r->rejected;
+    r->connectFailure="selected-peer-team";++r->rejected;
     // The route is already Connecting. Retire that attempted transition just
     // as for an SDK rejection, so correcting the team permits a later retry.
     sao_observe_photon_client_return(r->routes,self,generation,0,false);return false;
   }
   bool accepted=r->originalConnect(self,args.authentication,args.nickname,args.nameServer,args.serverType);
+  r->connectFailure=accepted?"":"sdk-refused";
   if(accepted)++r->acceptedConnects;else ++r->refusedConnects;
   sao_observe_photon_client_return(r->routes,self,generation,0,accepted);return accepted;
 }
@@ -335,17 +367,19 @@ std::uint64_t actor(void *network,std::int32_t number){
 }
 void peerProfiles(void *driver,const std::string &uri,const std::string &key,std::uint64_t uid,
     saomd::CoopPeerReply callback,bool progress,bool backups,bool third,bool fourth,bool fifth){
-  auto r=replacement();Depth depth(r);auto ids=saomd::photonPeerRequest(uri);
+  auto r=replacement();Depth depth(r);auto ids=saomd::photonPeerRequest(uri,64);
   auto original=[&]{r->originalPeerProfiles(driver,uri,key,uid,std::move(callback),progress,backups,third,fourth,fifth);};
   if(!NSThread.isMainThread||ids.empty()||std::find(ids.begin(),ids.end(),r->local)!=ids.end()){original();return;}
-  void *network=nullptr;void *sdk=nullptr;
+  void *network=nullptr;void *sdk=nullptr;bool town=false;
   for(const auto &entry:r->clients){auto candidate=static_cast<unsigned char *>(entry.first)-8;
-    if(saomd::scoutRead<std::uintptr_t>(candidate,0)!=r->image+0x1193bf8||candidate[0x298]!=5)continue;
+    auto table=saomd::scoutRead<std::uintptr_t>(candidate,0);bool candidateTown=table==r->image+0x1099788;
+    if((!candidateTown&&table!=r->image+0x1193bf8)||candidate[0x298]!=5)continue;
+    if(candidateTown){bool matched=true;for(auto id:ids){auto at=r->townPeers.find(id);if(!saomd::townPhotonActor(candidate,id,r->local)||at==r->townPeers.end()||at->second.client!=entry.first||at->second.generation!=entry.second){matched=false;break;}}if(!matched)continue;}
+    else if(!saomd::photonPeerRequestBelongsToRoom(candidate,ids))continue;
     if(network){++r->rejected;if(callback)callback(nullptr,false,std::string());return;}
-    network=candidate;sdk=entry.first;
+    network=candidate;sdk=entry.first;town=candidateTown;
   }
   if(!network){original();return;}
-  if(!saomd::photonPeerRequestBelongsToRoom(network,ids)){original();return;}
   bool called=false;
   try{
     if(!callback||!r->ready()||uid!=r->local||saomd::scoutRead<void *>(r->api,0x10)!=driver||
@@ -364,7 +398,7 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
       reinterpret_cast<const std::uint64_t *(*)(const void *)>(r->image+0x10d630)};
     auto master=reinterpret_cast<void *(*)()>(r->image+0x66409c)();if(!master)throw std::invalid_argument("Original masters unavailable");
     std::vector<saomd::PhotonPeerTeam> teams;
-    for(auto id:ids){auto number=saomd::admittedPhotonActor(network,id,r->local);if(!number)throw std::invalid_argument("Peer was not admitted");
+    for(auto id:ids){auto number=town?saomd::townPhotonActor(network,id,r->local):saomd::admittedPhotonActor(network,id,r->local);if(!number)throw std::invalid_argument("Peer was not admitted");
       // Independent original lookups must agree with the bounded vector witness.
       if(reinterpret_cast<std::uint32_t(*)(const void *,std::uint64_t)>(r->image+0x10e560)(network,id)!=number)throw std::invalid_argument("Peer actor changed");
       auto player=reinterpret_cast<const void *(*)(const void *,std::uint32_t)>(r->image+0x79b328)(room,number);
@@ -372,7 +406,10 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
       auto table=reinterpret_cast<const void *(*)(const void *)>(r->image+0x79fa38)(player);
       const char *uidKey="uid";auto field=f.find(table,&uidKey);auto claimed=field?f.scalar(field):nullptr;
       std::uint64_t observed=0;if(claimed)std::memcpy(&observed,claimed,8);
-      saomd::PhotonPeerTeam team;if(!claimed||observed!=id||!saomd::readPhotonPeerTeam(f,table,id,team))throw std::invalid_argument("Peer metadata owner mismatch");
+      saomd::PhotonPeerTeam team;if(!claimed||observed!=id)throw std::invalid_argument("Peer metadata owner mismatch");
+      if(town){auto at=r->townPeers.find(id);if(at==r->townPeers.end()||at->second.client!=sdk||at->second.generation!=r->token(sdk))throw std::invalid_argument("Town snapshot changed");
+        const auto &value=at->second.value;team.owner=id;team.characters[0]={value.character,value.master,value.level};if(!team.valid())throw std::invalid_argument("Town character unavailable");}
+      else if(!saomd::readPhotonPeerTeam(f,table,id,team))throw std::invalid_argument("Peer metadata owner mismatch");
       for(auto c:team.characters)if(c.id&&!reinterpret_cast<const void *(*)(void *,std::uint32_t)>(r->image+0x554c8)(master,c.master))throw std::invalid_argument("Peer master absent");
       teams.push_back(team);
     }
@@ -381,7 +418,7 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
     saomd::deliverCoopPeerProfiles([&](std::vector<void *> *profiles,bool ok,const std::string &message){
       if(called)throw std::runtime_error("Repeated peer callback");called=true;callback(profiles,ok,message);
     },value.asMap(),reinterpret_cast<saomd::CoopPeerParser>(r->image+0x5b329c),progress,backups,reinterpret_cast<void(*)()>(r->image+0x89140));
-    if(!called)throw std::runtime_error("Missing original peer callback");++r->peerProfilesLoaded;
+    if(!called)throw std::runtime_error("Missing original peer callback");++r->peerProfilesLoaded;if(town)++r->townProfiles;
   }catch(...){++r->rejected;if(!called&&callback)callback(nullptr,false,std::string());}
 }
 void searchParty(void *driver,const std::string &uri,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,saomd::CoopSearchReply callback){
@@ -491,6 +528,7 @@ bool send(void *sdk,std::uint8_t code,const void *packets,std::int16_t count,boo
   // Never copy Android's array Object overload into a scalar sender field.
   for(int i=0;i<count;++i){auto packet=const_cast<unsigned char *>(static_cast<const unsigned char *>(packets))+i*72;
     if(sao_translate_photon_owned_sender(r->routes,sdk,token,r->identity,r->owner,packet,r->image)<0){++r->rejected;return false;}
+    if(!r->publishTown(sdk,packet)){++r->rejected;return false;}
   }
   auto accepted=r->originalSend(sdk,code,packets,count,reliable,options);if(accepted)r->outgoingPackets+=count;return accepted;
 }
@@ -507,6 +545,7 @@ void entered(GumInvocationContext *ctx,gpointer data){
     const void *translated=nullptr;std::uint64_t translatedActor=actor,generation=0;
     auto decision=sao_begin_photon_incoming_message(r->messages,r->routes,sdk,token,r->identity,r->owner,object,packet,r->image,r->image+0x10d9cc,actor,&translatedActor,&translated,&generation);
     if(decision<0){++r->rejected;return;}++r->incomingPackets;
+    r->observeTown(network,sdk,token,packet,actor);
     if(decision==1){gum_invocation_context_replace_nth_argument(ctx,1,const_cast<void *>(translated));gum_invocation_context_replace_nth_argument(ctx,2,reinterpret_cast<void *>(translatedActor));invocation->generation=generation;}
   }else if(tag->kind==Listen::MessageDestructor){
     invocation->generation=sao_observe_photon_message_destructing(r->messages,object,r->image,reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(ctx)));
@@ -517,6 +556,7 @@ void entered(GumInvocationContext *ctx,gpointer data){
     if(address!=r->image+0x384604&&address!=r->image+0x36bd0)return;
     r->parents.push_back({object,address==r->image+0x36bd0});invocation->generation=1;
   }else if(tag->kind==Listen::Destructor){
+    r->clearTown(object);
     auto pending=r->waiting.destroying(object);if(pending)r->waiting.destroyed(object,pending);
     invocation->generation=sao_observe_photon_client_destructing(r->routes,object,r->image+0x790a34);
   }else{
@@ -542,6 +582,7 @@ void left(GumInvocationContext *ctx,gpointer data){
     if(!sao_observe_photon_message_destructed(r->messages,invocation->object,invocation->generation))++r->rejected;
   }else if(tag->kind==Listen::Frame&&invocation->generation&&r->token(invocation->object)==invocation->generation){
     auto sdk=invocation->object;auto network=static_cast<unsigned char *>(sdk)-8;
+    if(saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1099788&&network[0x298]!=5)r->clearTown(sdk);
     auto sdkState=saomd::scoutRead<std::uint32_t>(sdk,0x1b0);if(sdkState<r->observedSDKStates.size())++r->observedSDKStates[sdkState];
     // Original frame already ran (including its state machine and peer dispatch).
     // Repair bookkeeping only AFTER actual SDK disconnect/native cleanup. Never
@@ -665,9 +706,14 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto town=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(r->image),0x15576f0);
   bool townValid=town&&saomd::scoutRead<std::uintptr_t>(town,0)==r->image+0x1099788;
   auto townSDK=townValid?const_cast<unsigned char *>(static_cast<const unsigned char *>(town))+8:nullptr;
+  bool coopValid=coop&&saomd::scoutRead<std::uintptr_t>(coop,0)==r->image+0x1193bf8;
   NSMutableDictionary *sdkStates=[NSMutableDictionary dictionary];for(unsigned i=0;i<r->observedSDKStates.size();++i)if(r->observedSDKStates[i])sdkStates[[NSString stringWithFormat:@"%u",i]]=@(r->observedSDKStates[i]);
   return @{@"original_town_client_present":@(townValid),@"original_town_client_tracked":@(townSDK&&r->token(townSDK)),@"original_town_network_state":@(townValid?saomd::scoutRead<std::uint8_t>(town,0x298):0),@"original_town_schedule_active":@(townValid&&saomd::scoutRead<std::uint8_t>(town,0x360)),@"readiness_failure":[NSString stringWithUTF8String:r->readinessFailure.c_str()]?:@"",@"constructor_admission_waiting":@(r->waiting.live().size()),@"denied_sdk_connects":@(r->deniedConnects),@"profile_pending_connects":@(r->notReadyConnects),@"untracked_sdk_connects":@(r->untrackedConnects),@"prepared_sdk_adoptions":@(r->preparedAdoptions),@"prepared_sdk_deferred":@(r->preparedDeferred),@"owned_wallet_display_reads":@(r->walletReads),@"private_lobby_connects":@(r->lobbyConnects),@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
     @"original_town_sdk_state":@(townSDK?saomd::scoutRead<std::uint32_t>(townSDK,0x1b0):0),
+    @"original_coop_network_state":@(coopValid?saomd::scoutRead<std::uint8_t>(coop,0x298):0),@"original_coop_sdk_state":@(coopValid?saomd::scoutRead<std::uint32_t>(coop,8+0x1b0):0),
+    @"original_coop_room_empty":@(coopValid&&reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(coop)+0x2a0)->empty()),
+    @"connect_failure_stage":[NSString stringWithUTF8String:r->connectFailure.c_str()]?:@"",
+    @"town_snapshots_published":@(r->townPublished),@"town_snapshots_received":@(r->townReceived),@"town_peer_profiles_loaded":@(r->townProfiles),@"town_metadata_rejections":@(r->townMetadataRejected),@"town_cached_peers":@(r->townPeers.size()),
     @"search_hook_installed":@(r->active),@"search_replies":@(r->searches),
     @"create_join_hooks_installed":@(r->active),@"created_rooms":@(r->createdRooms),@"joined_rooms":@(r->joinedRooms),
     @"create_attempts":@(r->createAttempts),@"create_field_count":@(r->createFields),@"create_caller_offset":@(r->createCaller),@"create_failure_stage":[NSString stringWithUTF8String:r->createFailure.c_str()]?:@"",

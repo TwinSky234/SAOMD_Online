@@ -8,7 +8,7 @@ namespace saomd {
 // preserve the local selection explicitly on each incoming transient UserInfo.
 inline NativeValue coopPeerProfilePayload(const std::vector<PhotonPeerTeam> &peers,
     std::uint64_t localOwner,std::uint32_t localSelected){
- if(localOwner<100000000||localOwner>INT32_MAX||!localSelected||localSelected>INT32_MAX||peers.empty()||peers.size()>5)
+ if(localOwner<100000000||localOwner>INT32_MAX||!localSelected||localSelected>INT32_MAX||peers.empty()||peers.size()>64)
   throw std::invalid_argument("Peer profile context unavailable");
  std::unordered_set<std::uint64_t> seen;NativeValueVector profiles;
  auto character=[](const PhotonPeerCharacter &c,std::uint64_t owner){return NativeValue::map({

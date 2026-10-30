@@ -11,5 +11,7 @@ inline bool ownedMenuOnlineCaller(std::uintptr_t image,std::uintptr_t caller){
  if(caller<image)return false;auto at=caller-image;
  return at==0x708a6c||at==0x708b88||at==0x708f70||at==0x709080;
 }
-inline bool privateCoopLobby(bool active,bool pending,bool emptyRoom){return !active&&!pending&&emptyRoom;}
+// Initial NameServer/Master connection precedes creation of a Photon room name,
+// including while the original host callback is still completing.
+inline bool privateCoopLobby(bool active,bool pending,bool emptyRoom){return emptyRoom&&(active||!pending);}
 }

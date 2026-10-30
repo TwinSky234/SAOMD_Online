@@ -133,7 +133,7 @@ int main(){saomd::PhotonFunctions f{construct,destroy,constructAuth,destroyAuth,
     require(!saomd::ownedWalletDisplayCaller(image,image-1));
     for(auto at:{0x708a6cu,0x708b88u,0x708f70u,0x709080u})require(saomd::ownedMenuOnlineCaller(image,image+at));
     for(auto at:{0x3fbe54u,0x6b9a28u,0x32ac24u,0x721a28u,0x7b980u})require(!saomd::ownedMenuOnlineCaller(image,image+at));
-    for(unsigned flags=0;flags<8;++flags)require(saomd::privateCoopLobby(flags&1,flags&2,flags&4)==(flags==4));
+    for(unsigned flags=0;flags<8;++flags)require(saomd::privateCoopLobby(flags&1,flags&2,flags&4)==(bool(flags&4)&&(bool(flags&1)||!(flags&2))));
   }
   std::printf("PASS: %u private Photon route, mapped ID, clean auth and SDK-object lifetime assertions; no network.\n",checks);
 }

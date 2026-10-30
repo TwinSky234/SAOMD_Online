@@ -4,8 +4,8 @@
 namespace saomd {
 // Original DummyDriver1d92cc splits URI component1 on commas. No credential,
 // query parameter or caller-supplied auth argument is interpreted as an owner.
-inline std::vector<std::uint64_t> photonPeerRequest(const std::string &uri){
- if(uri.empty()||uri.size()>128||uri.find_first_of("?#\0",0,3)!=std::string::npos)return {};
+inline std::vector<std::uint64_t> photonPeerRequest(const std::string &uri,unsigned limit=5){
+ if(!limit||limit>64||uri.empty()||uri.size()>(limit<=5?128:768)||uri.find_first_of("?#\0",0,3)!=std::string::npos)return {};
  auto text=uri;if(text.front()=='/')text.erase(0,1);
  auto slash=text.find('/');if(slash==std::string::npos||!slash||slash>32)return {};
  auto name=[](const std::string &s){if(s.empty()||s.size()>32)return false;for(auto c:s)if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||c=='_'))return false;return true;};
@@ -15,7 +15,7 @@ inline std::vector<std::uint64_t> photonPeerRequest(const std::string &uri){
  for(std::size_t at=0;at<ids.size();){auto end=ids.find(',',at);if(end==std::string::npos)end=ids.size();
   if(end-at<9||end-at>10||ids[at]=='0')return {};std::uint64_t n=0;
   for(auto i=at;i<end;++i){auto c=ids[i];if(c<'0'||c>'9')return {};n=n*10+(c-'0');}
-  if(n<100000000||n>INT32_MAX||std::find(result.begin(),result.end(),n)!=result.end()||result.size()==5)return {};
+  if(n<100000000||n>INT32_MAX||std::find(result.begin(),result.end(),n)!=result.end()||result.size()==limit)return {};
   result.push_back(n);if(end==ids.size())break;at=end+1;if(at==ids.size())return {};
  }
  return result;
