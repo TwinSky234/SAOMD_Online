@@ -39,9 +39,12 @@ artifacts/ios-bridge/coop-transport-tests | tee artifacts/ios-bridge/coop-transp
 xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m ios/tests/FreeCheckoutTests.m \
   vendor/ios-gum/host-scout-data.o vendor/ios-gum/host-scout-journal.o -lc++ -framework Foundation -framework Security -o artifacts/ios-bridge/free-checkout-tests
 artifacts/ios-bridge/free-checkout-tests | tee artifacts/ios-bridge/free-checkout-tests.txt
+xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOBackendClient.m ios/backend/SAORequestContract.m ios/backend/SAOCoopContract.m ios/tests/StoryObjectivesTransportTests.m \
+  vendor/ios-gum/host-scout-data.o vendor/ios-gum/host-scout-journal.o -lc++ -framework Foundation -framework Security -o artifacts/ios-bridge/story-objectives-transport-tests
+artifacts/ios-bridge/story-objectives-transport-tests | tee artifacts/ios-bridge/story-objectives-transport-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/WalletRefreshEpochTests.cpp -o artifacts/ios-bridge/wallet-refresh-epoch-tests
 artifacts/ios-bridge/wallet-refresh-epoch-tests | tee artifacts/ios-bridge/wallet-refresh-epoch-tests.txt
-for name in QuestCompletionProof QuestProgressProjection; do
+for name in QuestCompletionProof QuestProgressProjection QuestObjectiveEvidence; do
   xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined "ios/tests/${name}Tests.cpp" -o "artifacts/ios-bridge/${name}-tests"
   "artifacts/ios-bridge/${name}-tests" | tee "artifacts/ios-bridge/${name}-tests.txt"
 done

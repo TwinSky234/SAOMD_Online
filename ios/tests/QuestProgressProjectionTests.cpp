@@ -27,5 +27,13 @@ int main(){
  Node chapterNode;Tree chapterTree{&chapterNode,&chapterNode,1};chapterNode.parent=reinterpret_cast<std::uintptr_t>(&chapterTree)+8;chapterNode.rows={chapterRow.data()};
  assert(saomd::projectStoryChapters(&chapterTree,locked)==1&&chapterRow[5]==0&&chapterRow[4]==3);
  assert(saomd::projectStoryChapters(&chapterTree,state)==1&&chapterRow[5]==1);
+ struct Trophy{std::uintptr_t left=0,right=0,parent=0;unsigned char black=1,id=1,clear=0,pad[5]{};};
+ struct TrophyTree{Trophy *begin,*root;std::uint64_t count;};static_assert(offsetof(Trophy,id)==0x19);
+ Trophy trophy;auto tree=reinterpret_cast<TrophyTree *>(horunka.data()+0x20);tree->begin=tree->root=&trophy;tree->count=1;trophy.parent=reinterpret_cast<std::uintptr_t>(tree)+8;
+ rows={horunka.data()};state.objectives[100100101]={1,2};assert(saomd::projectStoryLevels(&rows,state)==1&&trophy.clear==1);
+ trophy.clear=0;state.clearedStages.clear();assert(saomd::projectStoryLevels(&rows,state)==1&&trophy.clear==0); // no clear, no projection
+ state.clearedStages.insert(100100101);trophy.id=3;assert(saomd::projectStoryLevels(&rows,state)==1&&trophy.clear==0); // unproved all-enemies slot
+ trophy.id=4;horunka[5]=0;saved=horunka;try{saomd::projectStoryLevels(&rows,state);assert(false);}catch(const std::invalid_argument &){}
+ assert(horunka==saved&&trophy.clear==0); // malformed trophy cannot partly unlock the row
  std::puts("PASS: main-story clear projection, prerequisite locks, event isolation, replay and validate-before-write checks.");
 }

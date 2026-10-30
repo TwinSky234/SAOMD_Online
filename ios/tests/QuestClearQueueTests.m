@@ -1,4 +1,5 @@
 #import "../backend/SAOQuestClearQueue.h"
+#import "../backend/SAORequestContract.h"
 #include <stdio.h>
 static unsigned checks;static void need(BOOL v){if(!v)abort();++checks;}
 int main(){@autoreleasepool{
@@ -16,6 +17,28 @@ int main(){@autoreleasepool{
  need([q completeHead:story error:&error]);need(![q head:&error]);need([q completed:&error].count==2);
  SAOQuestClearQueue *other=[[SAOQuestClearQueue alloc]initWithDirectory:root owner:@"22222222-2222-4222-8222-222222222222"];need(![other head:&error]);need([other completed:&error].count==0);
  need(![q enqueue:@{@"quest_id":@1,@"native_stage_id":@2,@"clear_kind":@"battle"}error:&error]);
+ error=nil;need([q recordObjectiveStage:@100100101 slots:@[@1]error:&error]);
+ need([q recordObjectiveStage:@100100101 slots:@[@1,@2]error:&error]);
+ NSDictionary *witness=@{@"stage_id":@100100101,@"slots":@[@1,@2]};
+ need([[q pendingObjectives:&error]isEqual:@[witness]]);need([q deliveredObjectives:&error].count==0);
+ q=[[SAOQuestClearQueue alloc]initWithDirectory:root owner:owner];need([[q pendingObjectives:&error]isEqual:@[witness]]);
+ need([q acknowledgeObjectives:@{@"stage_id":@100100101,@"slots":@[@1]}error:&error]);
+ need([[q pendingObjectives:&error]isEqual:@[@{@"stage_id":@100100101,@"slots":@[@2]}]]);
+ need(![q acknowledgeObjectives:@{@"stage_id":@100100101,@"slots":@[@3]}error:&error]);error=nil;
+ need([q acknowledgeObjectives:witness error:&error]);need([q acknowledgeObjectives:witness error:&error]);
+ need([q pendingObjectives:&error].count==0&&[[q deliveredObjectives:&error]isEqual:@[witness]]);
+ need([other pendingObjectives:&error].count==0&&[other deliveredObjectives:&error].count==0);
+ for(NSArray *invalid in @[@[],@[@YES],@[@0],@[@4],@[@1,@1],@[@2,@1]]){need(![q recordObjectiveStage:@100100101 slots:invalid error:&error]);error=nil;}
+ need(![q recordObjectiveStage:@100100103 slots:@[@1]error:&error]);error=nil;
+ need(SAOValidStoryObjectiveSelection(witness));need(!SAOValidStoryObjectiveSelection(@{@"stage_id":@100100101,@"slots":@[@YES]}));
+ NSMutableDictionary *reply=[@{@"scope":@"registered-mission-gift-reply",@"player_id":owner,@"operation":@"bonus",@"version":@1,@"build":@555,@"accepted":@YES,@"formation_changes":@NO}mutableCopy];
+ need(SAOValidStoryObjectiveReply(reply,owner));reply[@"accepted"]=@1;need(!SAOValidStoryObjectiveReply(reply,owner));
+ reply[@"accepted"]=@YES;need(!SAOValidStoryObjectiveReply(reply,@"wrong-owner"));
+ need([other enqueueBattle:saved objectiveSlots:@[@1,@2]error:&error]);
+ other=[[SAOQuestClearQueue alloc]initWithDirectory:root owner:@"22222222-2222-4222-8222-222222222222"];
+ need([[other head:&error]isEqual:saved]&&[[other pendingObjectives:&error]isEqual:@[witness]]);
+ need([other enqueueBattle:saved objectiveSlots:@[@1,@2]error:&error]);need([[other pendingObjectives:&error]isEqual:@[witness]]);
+ need(![other enqueueBattle:story objectiveSlots:@[@1]error:&error]);error=nil;need([[other head:&error]isEqual:saved]);
  NSURL *file=[root URLByAppendingPathComponent:[owner stringByAppendingString:@".json"]];need([@"{}"writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil]);error=nil;
  need(![q completed:&error]&&error);error=nil;need(![q enqueue:saved error:&error]&&error);
  need([NSFileManager.defaultManager removeItemAtURL:root error:nil]);

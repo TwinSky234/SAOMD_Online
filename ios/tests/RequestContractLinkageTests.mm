@@ -5,6 +5,6 @@
 // as Objective-C cannot detect a mismatched C++ linkage declaration.
 int main(){@autoreleasepool{
   if(SAOValidMutation(@"unsupported",@{})||SAOValidRequestKey(@"unsupported",@"invalid")||
-     SAOValidStoryReply(@{},@{},@"invalid"))return 1;
-  std::puts("PASS: three Objective-C request contracts link from Objective-C++ callers.");
+     SAOValidStoryReply(@{},@{},@"invalid")||SAOValidStoryObjectiveSelection(@{})||SAOValidStoryObjectiveReply(@{},@"invalid"))return 1;
+  std::puts("PASS: five Objective-C request contracts link from Objective-C++ callers.");
 }return 0;}

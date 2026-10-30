@@ -1,4 +1,6 @@
 #import <Foundation/Foundation.h>
+FOUNDATION_EXPORT BOOL SAOValidStoryObjectiveSelection(NSDictionary *selection);
+FOUNDATION_EXPORT BOOL SAOValidStoryObjectiveReply(NSDictionary *reply, NSString *owner);
 
 // Exact allowlisted wire shapes. These do not authorize a native completion;
 // only a separately verified original callback may initiate a request.

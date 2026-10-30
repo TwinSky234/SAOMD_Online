@@ -2,6 +2,58 @@
 
 ## Current batch-port status
 
+### Quest completion and objective gifts — source candidate, not installed
+
+Source c1c2e6f added observed save/ack/result main-story completion, an owner-bound
+durable clear queue, saved prerequisite locks and the normal Quest2-1 Mission
+unlock. Six original callback listeners bring the required signed-hook count
+to51. The queue never saves credentials, whole GameplayInfo maps or formations.
+Give Up and failed/unmatched results are not completion proof.
+
+The next source candidate adds a numeric catalog generated from hash-pinned
+original masters:6,686 source difficulty entries,6,685 distinct reward entries
+(one duplicate has identical reward facts but different supporter metadata),
+100 character-level table entries and six base rarity caps. These numbers do
+not establish EXP-sharing, player-rank thresholds, drop rolls or key payers.
+
+Verified elapsed/rank and death-count trophy witnesses are persisted separately
+from clear selection, merged on later runs and delivered through the existing
+Mission `bonus` endpoint only after the exact saved clear is authoritative.
+The live SAOMD Mission function was read-only inspected atversion10; it creates
+unique `story-bonus:<stage>:<slot>` Gift Box entries with pinned master rewards.
+Retries cannot mint another gift. Native existing trophy records are marked
+only after the server accepts delivery. The generic claim route remains
+claim-only. No reward amount or user-specified item can be sent by this adapter.
+
+Missing evidence remains unknown: all-enemies actualHP, damage, chest, party and
+supporter objectives are not awarded from `quest_clear`. No objective nodes are
+invented when absent. The deployed first-clear table retains one difficulty;
+later-difficulty witnesses are retained locally but are not acknowledged as
+delivered when that exact stage is absent from the database. This still needs
+a verified per-difficulty backend ledger before both difficulties are complete.
+
+Windows C++ completion, projection and objective evidence tests pass, including
+rank boundaries, owner/result association, validate-before-write, unknown
+condition withholding and event isolation. New Foundation queue/transport and
+Objective-C++ linkage tests are wired into the macOS build but have NOT run.
+The native CPU check executes the original quest parser with synthetic data;
+it does not validate live iPhone callbacks.
+
+macOS run41051394754/job124048050804 did not start. GitHub's annotation reports
+failed recent account payments or an insufficient spending limit on the build
+account. This is a build-host access blocker, not a compiler result. No retry,
+paid spending, account change or new IPA was attempted after that rejection.
+The earlier Shop-only source6ee1716 remains the latest successfully compiled
+batch; the installed iPhone remains Test24.
+
+Still unfinished: full enemy/objective observation, per-run repeat rewards,
+gold/EXP delivery, character level/skill changes, player-rank rules, daily
+quest/supporter/chat event delivery, broader event/co-op progression and result
+recovery, chapter COMPLETE state and physical Mission/Gift receipt checks.
+User's verified-original-rules constraint still applies; a question about
+documented reconstruction for missing EXP/rank rules is pending. No current
+account, wallet, inventory, selection or party formation was reset or edited.
+
 ### Town Shop integration — latest source6ee1716
 
 The original Town BannerWidget now has a listener at61377c (signed hook45).

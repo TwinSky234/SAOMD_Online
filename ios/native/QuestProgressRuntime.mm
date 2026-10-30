@@ -1,6 +1,7 @@
 #include "QuestProgressRuntime.h"
 #include "QuestCompletionProof.hpp"
 #include "QuestProgressProjection.hpp"
+#include "QuestObjectiveEvidence.hpp"
 #include "NativeJSON.hpp"
 #include "NativeFormationData.hpp"
 #import "../backend/SAOQuestClearQueue.h"
@@ -16,7 +17,7 @@ struct Runtime {
  saomd::QuestCompletionProof battle;saomd::StoryProjection projection;
  std::array<GumInvocationListener *,6> listeners{};std::array<Tag,6> tags{};
  bool busy=false,recovered=false,retryQueued=false;unsigned backoff=5;
- unsigned observed=0,acknowledged=0,matched=0,stories=0,submitted=0,saved=0,projections=0,rejections=0,failures=0;
+ unsigned observed=0,acknowledged=0,matched=0,stories=0,submitted=0,saved=0,projections=0,rejections=0,failures=0,objectiveDeliveries=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(void *a=nullptr){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner]&&(!a||api()==a);}
  bool closure(const void *c,std::uintptr_t table){return c&&saomd::scoutRead<std::uintptr_t>(c,0)==image+table&&valid(saomd::scoutRead<void *>(c,8));}
@@ -34,6 +35,10 @@ struct Runtime {
    auto stage=[n unsignedIntValue];if(!state.cleared.count(stage/100)||stage%100<1||stage%100>2)return false;state.clearedStages.insert(stage);}
   NSError *error=nil;NSArray *completed=[queue completed:&error];if(error||!completed)return false;
   for(NSDictionary *selection in completed)if([selection[@"clear_kind"]isEqual:@"battle"]&&state.cleared.count([selection[@"quest_id"]unsignedIntValue]))state.clearedStages.insert([selection[@"native_stage_id"]unsignedIntValue]);
+  NSArray *objectives=[queue deliveredObjectives:&error];if(error||!objectives)return false;
+  for(NSDictionary *row in objectives){auto stage=[row[@"stage_id"]unsignedIntValue];if(!state.clearedStages.count(stage))continue;
+   for(NSNumber *slot in row[@"slots"])state.objectives[stage].insert(slot.unsignedIntValue);
+  }
   progress=[reply copy];projection=std::move(state);return true;
  }
  void projectCache(){
@@ -48,7 +53,9 @@ struct Runtime {
  void battleReady(){if(!valid())return;auto a=api();auto uid=saomd::scoutRead<std::uint64_t>(a,0x80);
   if(!battle.ready(reinterpret_cast<std::uintptr_t>(a),uid,CFAbsoluteTimeGetCurrent()))return;
   NSError *error=nil;NSDictionary *selection=@{@"quest_id":@(battle.quest),@"native_stage_id":@(battle.canonicalStage()),@"clear_kind":@"battle"};
-  if([queue enqueue:selection error:&error]){battle.submitted=true;++submitted;tick();}else ++failures;
+  auto master=saomd::questRewardMaster(battle.quest,battle.difficulty);if(!master){++rejections;return;}
+  NSMutableArray *slots=[NSMutableArray array];for(auto slot:saomd::provenQuestObjectives(*master,battle.elapsed,battle.deaths))[slots addObject:@(slot)];
+  if([queue enqueueBattle:selection objectiveSlots:slots error:&error]){battle.submitted=true;++submitted;tick();}else ++failures;
  }
  void finish(NSDictionary *reply,NSDictionary *selection,bool queueHead){
   if(!valid()||!accept(reply)){busy=false;++failures;retry();return;}
@@ -75,8 +82,23 @@ struct Runtime {
   if(head){[client mutatePath:@"/saomd-api/v1/story/clear" body:head expectedScope:nil completion:^(NSDictionary *reply,NSError *error){
     if(!valid()){busy=false;return;}if(error){busy=false;++failures;retry();return;}finish(reply,head,true);
    }];return;}
+  NSArray *objectives=[queue pendingObjectives:&readError];if(readError||!objectives){busy=false;++failures;return;}
+  for(NSDictionary *selection in objectives){
+   auto stage=[selection[@"stage_id"]unsignedIntValue];
+   // The deployed bonus endpoint requires the exact DB first-clear difficulty.
+   // A locally observed later Hard clear is retained, never falsely acknowledged.
+   if(![progress[@"clearedBattleStageIds"]containsObject:selection[@"stage_id"]])continue;
+   if(!saomd::storyQuestMaster(stage/100)||!saomd::questRewardMaster(stage/100,stage%100)){busy=false;++rejections;return;}
+   [client submitStoryObjectives:selection completion:^(NSDictionary *reply,NSError *error){
+    busy=false;if(!valid())return;NSError *writeError=nil;
+    if(error||!reply||![queue acknowledgeObjectives:selection error:&writeError]){++failures;retry();return;}
+    ++objectiveDeliveries;backoff=5;accept(progress);projectCache();tick();
+   }];return;
+  }
   [client readPath:@"/saomd-api/v1/story/progress" completion:^(NSDictionary *reply,NSError *error){busy=false;if(!valid())return;
    if(error||!accept(reply)){++failures;retry();return;}backoff=5;projectCache();
+   // A first progress read can make a durable objective witness deliverable.
+   for(NSDictionary *row in objectives)if([reply[@"clearedBattleStageIds"]containsObject:row[@"stage_id"]]){tick();break;}
   }];
  }
 };
@@ -123,5 +145,5 @@ extern "C" void *sao_install_quest_progress_runtime(void *interceptor,std::uintp
 }
 extern "C" NSDictionary *sao_quest_progress_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r||!NSThread.isMainThread)return @{@"active":@NO};
- return @{@"active":@YES,@"save_observations":@(r->observed),@"save_acknowledgements":@(r->acknowledged),@"matched_results":@(r->matched),@"story_completions":@(r->stories),@"queued":@(r->submitted),@"saved":@(r->saved),@"projected_rows":@(r->projections),@"rejections":@(r->rejections),@"failures":@(r->failures),@"pending_http":@(r->busy),@"progress_loaded":@(r->progress!=nil),@"rewards_granted_by_adapter":@NO};
+ return @{@"active":@YES,@"save_observations":@(r->observed),@"save_acknowledgements":@(r->acknowledged),@"matched_results":@(r->matched),@"story_completions":@(r->stories),@"queued":@(r->submitted),@"saved":@(r->saved),@"projected_rows":@(r->projections),@"objective_gift_deliveries":@(r->objectiveDeliveries),@"rejections":@(r->rejections),@"failures":@(r->failures),@"pending_http":@(r->busy),@"progress_loaded":@(r->progress!=nil),@"direct_wallet_rewards_granted":@NO};
 }

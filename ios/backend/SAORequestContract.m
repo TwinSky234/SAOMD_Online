@@ -30,6 +30,15 @@ BOOL SAOValidRequestKey(NSString *path, id key) {
     @"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$";
   return [key rangeOfString:pattern options:NSRegularExpressionSearch].location != NSNotFound;
 }
+BOOL SAOValidStoryObjectiveSelection(NSDictionary *selection) {
+ if(![selection isKindOfClass:NSDictionary.class]||!keys(selection,@[@"stage_id",@"slots"])||!integer(selection[@"stage_id"],1,INT32_MAX))return NO;
+ long long stage=[selection[@"stage_id"]longLongValue];id slots=selection[@"slots"];
+ if(stage/100<1||stage%100<1||stage%100>2||![slots isKindOfClass:NSArray.class]||![slots count]||[slots count]>3)return NO;
+ long long last=0;for(id n in slots){if(!integer(n,1,3)||[n longLongValue]<=last)return NO;last=[n longLongValue];}return YES;
+}
+BOOL SAOValidStoryObjectiveReply(NSDictionary *reply,NSString *owner) {
+ return [reply isKindOfClass:NSDictionary.class]&&[reply[@"scope"]isEqual:@"registered-mission-gift-reply"]&&[reply[@"player_id"]isEqual:owner]&&[reply[@"operation"]isEqual:@"bonus"]&&integer(reply[@"version"],1,1)&&integer(reply[@"build"],555,555)&&boolean(reply[@"accepted"],YES)&&boolean(reply[@"formation_changes"],NO);
+}
 BOOL SAOValidMutation(NSString *path, NSDictionary *body) {
   if (![body isKindOfClass:NSDictionary.class]) return NO;
   if ([path isEqual:@"/saomd-api/v1/story/clear"]) {

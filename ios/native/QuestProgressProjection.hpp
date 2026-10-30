@@ -2,8 +2,9 @@
 #include "NativeQuestProgress.hpp"
 #include "StoryQuestCatalog.hpp"
 #include <set>
+#include <map>
 namespace saomd {
-struct StoryProjection {std::set<std::uint32_t> unlocked,cleared,stages,clearedStages;};
+struct StoryProjection {std::set<std::uint32_t> unlocked,cleared,stages,clearedStages;std::map<std::uint32_t,std::set<unsigned>> objectives;};
 inline std::vector<void *> questPointerVector(const void *vector){
  if(!vector)throw std::invalid_argument("Quest vector unavailable");
  auto begin=scoutRead<std::uintptr_t>(vector,0),end=scoutRead<std::uintptr_t>(vector,8),capacity=scoutRead<std::uintptr_t>(vector,16);
@@ -15,13 +16,24 @@ struct QuestScalarEdit {void *object;bool playable,clear;};
 // identities participate; event quests and every formation/character are ignored.
 inline unsigned projectStoryLevels(const void *vector,const StoryProjection &state){
  std::vector<QuestScalarEdit> edits;
+ std::vector<unsigned char *> trophyEdits;
  for(auto object:questPointerVector(vector)){
   auto key=scoutRead<std::uint32_t>(object,0);if(!storyQuestMaster(key))continue;
   auto level=scoutRead<std::uint8_t>(object,4),playable=scoutRead<std::uint8_t>(object,5);
   auto plays=scoutRead<std::int32_t>(object,8),clears=scoutRead<std::int32_t>(object,12);
   if(level<1||level>2||playable>1||plays<0||clears<0)throw std::invalid_argument("Invalid original story record");
   edits.push_back({object,state.stages.count(key*10+level)!=0,state.clearedStages.count(key*100+level)!=0});
+  auto stage=key*100+level;auto proof=state.objectives.find(stage);
+  if(state.clearedStages.count(stage)&&proof!=state.objectives.end()){
+   unsigned last=0;
+   for(auto node:nativeQuestTree(static_cast<unsigned char *>(object)+0x20,256)){
+    auto id=scoutRead<std::uint8_t>(node,0x19),flag=scoutRead<std::uint8_t>(node,0x1a);
+    if(id<1||id>3||id<=last||flag>1)throw std::invalid_argument("Invalid original trophy record");last=id;
+    if(proof->second.count(id)&&!flag)trophyEdits.push_back(const_cast<unsigned char *>(static_cast<const unsigned char *>(node))+0x1a);
+   }
+  }
  }
+ for(auto flag:trophyEdits)*flag=1;
  for(auto edit:edits){auto bytes=static_cast<unsigned char *>(edit.object);bytes[5]=edit.playable;
   if(edit.clear){auto plays=scoutRead<std::int32_t>(bytes,8),clears=scoutRead<std::int32_t>(bytes,12);plays=std::max(1,plays);clears=std::max(1,clears);std::memcpy(bytes+8,&plays,4);std::memcpy(bytes+12,&clears,4);}
  }
