@@ -27,7 +27,7 @@
       "prefix16": "f657bda9f44f01a9fd7b02a9fd830091"
     },
     "authentication_user_id_setter": {
-      "rva": "0x7a0a68",
+      "rva": "0x7a0a98",
       "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
     },
     "authentication_destructor": {
@@ -127,7 +127,8 @@
   ],
   "authentication_size": 120,
   "sdk_string_size": 24,
-  "user_id_setter_field": 72,
+  "user_id_setter_field": 96,
+  "token_field": 72,
   "default_auth_type": 255,
   "original_custom_auth_server": "xgmsbrez.room-defrag-us.wrightflyer.net",
   "limitation": "Argument/ownership boundaries only. Native scheduling, callbacks, room roster and battle protocol remain unconnected."

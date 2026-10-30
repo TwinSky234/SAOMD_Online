@@ -53,7 +53,7 @@ def check(binary):
         except Exception as e:raise AssertionError((hex(offset),last,str(e))) from e
         assert u.reg_read(UC_ARM64_REG_PC)==stop,(hex(offset),'did not return',last)
     def jstring(address):
-        pointer,length,capacity=read(address+8,'<QII');assert 0<=length<=capacity<=256
+        pointer,capacity,length=read(address+8,'<QII');assert 0<=length<=capacity<=256
         return bytes(u.mem_read(pointer,length*4)).decode('utf-32-le')
     auth,copy,source=heap+0x1000,heap+0x2000,heap+0x3000
     # Allocate the enclosing object ourselves, surrounded by sentinels.
@@ -64,16 +64,17 @@ def check(binary):
     uid='123456789';wide=uid.encode('utf-32-le')+bytes(4);backing=heap+0x4000;u.mem_write(backing,wide)
     call(0x77b67c,source,backing)
     assert jstring(source)==uid and read(source+8,'<Q')[0]!=backing
-    call(0x7a0a68,auth,source)
+    call(0x7a0a98,auth,source)
     call(0x77b7e4,source)
-    assert jstring(auth+72)==uid and read(auth+8,'<B')==(255,)
-    assert jstring(auth+16)=='' and jstring(auth+96)==''
-    assert read(auth+72+8,'<Q')[0]!=backing,'User ID must be copied, not borrowed'
+    assert jstring(auth+96)==uid and read(auth+8,'<B')==(255,)
+    assert jstring(auth+16)=='' and jstring(auth+72)==''
+    assert read(auth+96+8,'<Q')[0]!=backing,'User ID must be copied, not borrowed'
     call(0x10e608,copy,auth)
-    assert jstring(copy+72)==uid and read(copy+8,'<B')==(255,)
-    assert read(copy+80,'<Q')!=read(auth+80,'<Q'),'Connect auth copy must own its ID'
+    assert jstring(copy+96)==uid and read(copy+8,'<B')==(255,)
+    assert jstring(copy+72)==''
+    assert read(copy+104,'<Q')!=read(auth+104,'<Q'),'Connect auth copy must own its ID'
     call(0x7a0e74,auth)
-    assert jstring(copy+72)==uid,'SDK retained a pointer into the destroyed input'
+    assert jstring(copy+96)==uid,'SDK retained a pointer into the destroyed input'
     call(0x7a0e74,copy)
     assert set(allocations)==freed,dict(allocations=len(allocations),freed=len(freed))
     assert bytes(u.mem_read(auth-8,8))==b'BEFORE!!' and bytes(u.mem_read(auth+120,8))==b'!!AFTER!'

@@ -6,7 +6,7 @@ import lief
 FUNCTIONS={
  'client_constructor':0x790650,'client_connect':0x790dac,
  'sdk_string_from_wide':0x77b67c,'sdk_string_destructor':0x77b7e4,
- 'authentication_constructor':0x7a08b4,'authentication_user_id_setter':0x7a0a68,
+ 'authentication_constructor':0x7a08b4,'authentication_user_id_setter':0x7a0a98,
  'authentication_destructor':0x7a0e74,'authentication_copy':0x10e608,
  'select_region':0x7925d8,'network_connect_wrapper':0x10c8e4,
  'network_frame_dispatch':0x10d0f0,'sdk_peer_dispatch_wrapper':0x790f94,
@@ -31,13 +31,13 @@ def recover(path):
         calls.append(dict(site=hex(site),target=hex(target),return_address=hex(site+4)))
     # Exact original field access in the user ID setter; no GameApi/account or
     # formation offset is supplied to the argument-preparation helper.
-    assert read(0x7a0a78,4)==bytes.fromhex('60220191') # add x0,x19,#0x48
+    assert read(0x7a0aa8,4)==bytes.fromhex('60820191') # add x0,x19,#0x60; +0x48 is the token
     assert read(0x7a08d8,8)==bytes.fromhex('e81f003268220039') # auth type255
     return dict(native_build=609,native_sha256=digest,enabled=False,network_attempted=False,
       physical_device_validated=False,callbacks_fabricated=False,
       functions={name:dict(rva=hex(offset),prefix16=read(offset,16).hex()) for name,offset in FUNCTIONS.items()},
       original_call_sites=calls,authentication_size=120,sdk_string_size=24,
-      user_id_setter_field=72,default_auth_type=255,
+      user_id_setter_field=96,token_field=72,default_auth_type=255,
       original_custom_auth_server=read(0xf976a6,80).split(b'\0')[0].decode(),
       limitation='Argument/ownership boundaries only. Native scheduling, callbacks, room roster and battle protocol remain unconnected.')
 if __name__=='__main__':

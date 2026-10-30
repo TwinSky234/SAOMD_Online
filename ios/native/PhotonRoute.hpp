@@ -26,6 +26,8 @@ public:
   void *get(){return bytes_;}
 };
 class PhotonAuth final {
+  // Build609 userId is +0x60 via7a0a98. Setter7a0a68 writes the +0x48
+  // token/secret and makes opAuthenticate emit TOKEN-only, not USER_ID.
   PhotonFunctions functions_;alignas(8) unsigned char bytes_[120]{};
 public:
   PhotonAuth(PhotonFunctions functions,PhotonString &user):functions_(functions){

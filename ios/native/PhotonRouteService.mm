@@ -17,7 +17,7 @@ const Pin pins[]={
       {0x77b7e4,{0xf4,0x4f,0xbe,0xa9,0xfd,0x7b,0x01,0xa9}},
       {0x7a08b4,{0xf6,0x57,0xbd,0xa9,0xf4,0x4f,0x01,0xa9}},
       {0x7a0e74,{0xf4,0x4f,0xbe,0xa9,0xfd,0x7b,0x01,0xa9}},
-      {0x7a0a68,{0xf4,0x4f,0xbe,0xa9,0xfd,0x7b,0x01,0xa9}}};
+      {0x7a0a98,{0xf4,0x4f,0xbe,0xa9,0xfd,0x7b,0x01,0xa9}}};
 saomd::PhotonFunctions photonFunctions(std::uintptr_t image){
     for(const auto &pin:pins)if(std::memcmp(reinterpret_cast<void *>(image+pin.offset),pin.bytes,8))throw std::invalid_argument("Original Photon function changed");
     saomd::PhotonFunctions functions{
@@ -25,7 +25,7 @@ saomd::PhotonFunctions photonFunctions(std::uintptr_t image){
       reinterpret_cast<void(*)(void *)>(image+0x77b7e4),
       reinterpret_cast<void *(*)(void *)>(image+0x7a08b4),
       reinterpret_cast<void(*)(void *)>(image+0x7a0e74),
-      reinterpret_cast<void *(*)(void *,const void *)>(image+0x7a0a68)};
+      reinterpret_cast<void *(*)(void *,const void *)>(image+0x7a0a98)};
     return functions;
 }
 saomd::PhotonPacketFunctions packetFunctions(std::uintptr_t image){
