@@ -2,6 +2,59 @@
 
 ## Current batch-port status
 
+### Test23 preparation: Android search repaired; iOS named-room creation
+
+Test22 user confirms iOS party screen opens. Live party capture shows real
+SDKstate15/native state5, created_rooms1 and selected-team publication1, but
+native room name empty and directory heartbeats0. The reserved directory number
+was never routed into the original native CREATE name/public-number fields.
+A new signed listener38499c runs AFTER the optional original number generator,
+BEFORE the original Hashtable/options/SDK JString are built. It routes only a
+current owned host, its bound SDK generation, native create phase3 and matching
+original Party ID/key/owner to its reservation. Original string assignment owns
+the transient network2a0/340 copies. No native flags, slots or admission forced.
+This is a candidate; its phone behavior is not verified.
+
+Android's own co-op directory AND battle lifecycle were rejected at startup:
+"Quest directory guard mismatch dd3c48" and "Battle lifecycle native guard".
+The new story-progression adapter had already intercepted their shared read-only
+getter before their original fingerprint checks. repair_android_coop_startup.py
+moves the UNCHANGED story block after both co-op installers. All35 story pins
+remain, and no moved-earlier hook overlaps them. Only boot-script order changes;
+engine, account/profile code and native checks stay byte-identical. The signed
+split was installed over MuMu127.0.0.1:16384 current user0, with private local
+preferences backup. Its emulator-5554 ADB alias points to the SAME device/PID;
+do not treat those names as different clients. No uninstall/reset done.
+
+Fresh startup confirms quest-directory-adapter-ready, battle lifecycle installed
+and story bridge-ready. User confirms search no longer hangs. Search logs show
+HTTP ok and original-search-completed(empty list). Ten preferences files were
+backed up: seven remain byte-identical; differences in three are Google/Facebook
+session/timestamps and Smrtbeat telemetry keys only. No account/formation key
+changes were observed. Private logs and preferences stay local, never committed.
+
+Town now receives valid iPhone master11001/character1, loads correct peer profile,
+and creates two player objects. User still reports avatar invisible. Read-only
+native process sample shows two different position/correction triples; this is
+NOT yet proof of a protocol field swap. Original type4 constructors on iOS and
+Android use the SAME float key groups12..14,15..17,51..53 and same source actor
+field offsets80/b0/a4. Do not swap vectors or force visibility by guesswork.
+Town visible rendering/movement remains unresolved and separate from profile
+hydration. Captured screenshot is local/private. No fake avatar or position set.
+
+First Test23 source8a2ff77 failed a missing native-string-reader include; second
+85b6693 passed routing checks but failed an outdated bootstrap hook-count test.
+Both were corrected before packaging. FINAL source25751e230e1e55c394f544ace3e306133ff2126e,
+run41009399073/job123911615849 passes81 programs including30 room-routing checks.
+Reader44 sites/88 contexts; ZIP/build60925/bundle/cache verification passes.
+BridgeSHA2566b845341f98c6cf48b46950a5a91f305df6f6bab5ef86576e1da9253af295f38.
+IPA outputs/ios-private-test-23-thin/SAOMD-iOS-Test23-CoopRoom-unsigned.ipa,
+15578073 bytes, SHA256ae5b81a18eeff0e3b2a8c29ec552c1a36dcbc58783ab84fbc059f639a9e85cc8.
+Same bundle/signing account, install OVER existing app, never uninstall/reset.
+NEXT: host same free event on iOS; Find Party/join from repaired MuMu; noDepart.
+Read routed_host_room_names/host_room_name_rejections, native room empty, heartbeat
+and peer slot/profile counters. Candidate NOT installed/phone verified yet.
+
 ### Test22 / build60924: Town character metadata and initial party connection
 
 Test21 is physically confirmed connected: Town99562 on iOS and MuMu, native
