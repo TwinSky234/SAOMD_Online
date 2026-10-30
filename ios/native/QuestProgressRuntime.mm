@@ -1,0 +1,127 @@
+#include "QuestProgressRuntime.h"
+#include "QuestCompletionProof.hpp"
+#include "QuestProgressProjection.hpp"
+#include "NativeJSON.hpp"
+#include "NativeFormationData.hpp"
+#import "../backend/SAOQuestClearQueue.h"
+#import "../backend/SAORequestContract.h"
+#include "frida-gum.h"
+#include <array>
+namespace {
+struct Runtime;
+struct Tag {Runtime *runtime;unsigned kind;};
+struct Runtime {
+ GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;BOOL(^__strong current)(void);
+ NSDictionary *__strong owner,*__strong progress;SAOQuestClearQueue *__strong queue;
+ saomd::QuestCompletionProof battle;saomd::StoryProjection projection;
+ std::array<GumInvocationListener *,6> listeners{};std::array<Tag,6> tags{};
+ bool busy=false,recovered=false,retryQueued=false;unsigned backoff=5;
+ unsigned observed=0,acknowledged=0,matched=0,stories=0,submitted=0,saved=0,projections=0,rejections=0,failures=0;
+ void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
+ bool valid(void *a=nullptr){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner]&&(!a||api()==a);}
+ bool closure(const void *c,std::uintptr_t table){return c&&saomd::scoutRead<std::uintptr_t>(c,0)==image+table&&valid(saomd::scoutRead<void *>(c,8));}
+ void retry(){if(retryQueued||!valid())return;retryQueued=true;auto delay=backoff;backoff=std::min(30u,backoff+5);
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW,static_cast<int64_t>(delay)*NSEC_PER_SEC),dispatch_get_main_queue(),^{retryQueued=false;if(valid())tick();});}
+ bool accept(NSDictionary *reply){
+  if(!valid()||!SAOValidStoryProgress(reply,owner[@"player_id"]))return false;
+  saomd::StoryProjection state;
+  for(NSNumber *n in reply[@"unlockedQuestIds"])state.unlocked.insert(n.unsignedIntValue);
+  for(NSNumber *n in reply[@"clearedQuestIds"])state.cleared.insert(n.unsignedIntValue);
+  for(NSNumber *n in reply[@"unlockedStageIds"])state.stages.insert(n.unsignedIntValue);
+  id stages=reply[@"clearedBattleStageIds"];
+  if(stages&&![stages isKindOfClass:NSArray.class])return false;
+  for(id n in stages){if(![n isKindOfClass:NSNumber.class]||[n doubleValue]!=[n longLongValue]||[n longLongValue]<1||[n longLongValue]>INT32_MAX)return false;
+   auto stage=[n unsignedIntValue];if(!state.cleared.count(stage/100)||stage%100<1||stage%100>2)return false;state.clearedStages.insert(stage);}
+  NSError *error=nil;NSArray *completed=[queue completed:&error];if(error||!completed)return false;
+  for(NSDictionary *selection in completed)if([selection[@"clear_kind"]isEqual:@"battle"]&&state.cleared.count([selection[@"quest_id"]unsignedIntValue]))state.clearedStages.insert([selection[@"native_stage_id"]unsignedIntValue]);
+  progress=[reply copy];projection=std::move(state);return true;
+ }
+ void projectCache(){
+  if(!progress||!valid())return;auto a=api();NSDictionary *before=sao_read_original_formation_witness(image);if(!before)return;
+  try{projections+=saomd::projectStoryAreas(static_cast<unsigned char *>(a)+0x220,projection);
+   projections+=saomd::projectStoryChapters(static_cast<unsigned char *>(a)+0x238,projection);
+   projections+=saomd::projectStoryLevelTree(static_cast<unsigned char *>(a)+0x250,projection);
+   if(![before isEqual:sao_read_original_formation_witness(image)])++failures;
+  }catch(...){++rejections;}
+ }
+ void enqueue(NSDictionary *selection){NSError *error=nil;if(!valid()||![queue enqueue:selection error:&error]){++failures;return;}++submitted;tick();}
+ void battleReady(){if(!valid())return;auto a=api();auto uid=saomd::scoutRead<std::uint64_t>(a,0x80);
+  if(!battle.ready(reinterpret_cast<std::uintptr_t>(a),uid,CFAbsoluteTimeGetCurrent()))return;
+  NSError *error=nil;NSDictionary *selection=@{@"quest_id":@(battle.quest),@"native_stage_id":@(battle.canonicalStage()),@"clear_kind":@"battle"};
+  if([queue enqueue:selection error:&error]){battle.submitted=true;++submitted;tick();}else ++failures;
+ }
+ void finish(NSDictionary *reply,NSDictionary *selection,bool queueHead){
+  if(!valid()||!accept(reply)){busy=false;++failures;retry();return;}
+  projectCache();NSString *key=reply[@"ios_request_key"];
+  [client acknowledgePath:@"/saomd-api/v1/story/clear" requestKey:key completion:^(NSDictionary *ack,NSError *error){
+   busy=false;if(!valid())return;if(error){++failures;retry();return;}
+   NSError *writeError=nil;
+   if(queueHead&&![queue completeHead:selection error:&writeError]){++failures;retry();return;}
+   ++saved;backoff=5;accept(reply);projectCache();tick();
+  }];
+ }
+ void tick(){
+  if(busy||!valid())return;busy=true;
+  if(!recovered){
+   [client recoverStoryClearWithCompletion:^(NSDictionary *reply,NSError *error){
+    if(!valid()){busy=false;return;}if(error){busy=false;++failures;retry();return;}
+    recovered=true;
+    if([reply[@"pending"]isEqual:@NO]){busy=false;tick();return;}
+    NSError *readError=nil;NSDictionary *head=[queue head:&readError];if(readError){busy=false;++failures;return;}
+    finish(reply,reply[@"ios_selection"],[head isEqual:reply[@"ios_selection"]]);
+   }];return;
+  }
+  NSError *readError=nil;NSDictionary *head=[queue head:&readError];if(readError){busy=false;++failures;return;}
+  if(head){[client mutatePath:@"/saomd-api/v1/story/clear" body:head expectedScope:nil completion:^(NSDictionary *reply,NSError *error){
+    if(!valid()){busy=false;return;}if(error){busy=false;++failures;retry();return;}finish(reply,head,true);
+   }];return;}
+  [client readPath:@"/saomd-api/v1/story/progress" completion:^(NSDictionary *reply,NSError *error){busy=false;if(!valid())return;
+   if(error||!accept(reply)){++failures;retry();return;}backoff=5;projectCache();
+  }];
+ }
+};
+Runtime *installed=nullptr;
+void observe(GumInvocationContext *ctx,gpointer data){
+ auto tag=static_cast<Tag *>(data);auto r=tag->runtime;if(!r->valid())return;
+ auto arg=[&](unsigned n){return gum_invocation_context_get_nth_argument(ctx,n);};
+ try{
+  if(tag->kind==0){ // GameApi::saveQuest receives the original GameplayInfo map.
+   auto a=arg(0);if(!r->valid(a)||!arg(1))return;
+   NSDictionary *value=saomd::nativeJSONDictionary(*static_cast<const saomd::NativeValueMap *>(arg(1)));
+   auto integer=[](id n,long long low,long long high){return [n isKindOfClass:NSNumber.class]&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;};
+   id clear=value[@"quest_clear"],stage=value[@"last_stage_id"],seconds=value[@"elapsed_time"],deaths=value[@"dead_count"];
+   if(!integer(clear,0,1)||!integer(stage,1,INT32_MAX)||![seconds isKindOfClass:NSNumber.class]||!integer(deaths,0,1000)){++r->rejections;return;}
+   if(r->battle.observe(reinterpret_cast<std::uintptr_t>(a),saomd::scoutRead<std::uint64_t>(a,0x80),[stage unsignedIntValue],[clear boolValue],[seconds doubleValue],[deaths intValue],CFAbsoluteTimeGetCurrent()))++r->observed;else ++r->rejections;
+  }else if(tag->kind==1){
+   if(!r->closure(arg(0),0x11b8078)||!arg(1))return;auto a=r->api();
+   if(r->battle.acknowledge(reinterpret_cast<std::uintptr_t>(a),saomd::scoutRead<std::uint64_t>(a,0x80),saomd::scoutRead<std::uint8_t>(arg(1),0)==1,CFAbsoluteTimeGetCurrent()))++r->acknowledged;r->battleReady();
+  }else if(tag->kind==2){
+   if(!r->closure(arg(0),0x11b8108)||!arg(1)||!arg(2)||saomd::scoutRead<std::uint8_t>(arg(2),0)!=1)return;
+   auto result=saomd::scoutRead<const void *>(arg(1),0);if(!result||saomd::scoutRead<std::uintptr_t>(result,0)!=r->image+0x112b5a0)return;
+   auto a=r->api();if(r->battle.match(reinterpret_cast<std::uintptr_t>(a),saomd::scoutRead<std::uint64_t>(a,0x80),saomd::scoutRead<std::uint32_t>(result,0x68),saomd::scoutRead<std::uint8_t>(result,0x6c),saomd::scoutRead<float>(result,0x70),saomd::scoutRead<std::uint8_t>(result,0x78),true,CFAbsoluteTimeGetCurrent()))++r->matched;r->battleReady();
+  }else if(tag->kind==3){
+   if(!r->valid(arg(0))||reinterpret_cast<std::uintptr_t>(arg(4))!=1)return;
+   auto quest=static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(arg(1)));auto master=saomd::storyQuestMaster(quest);if(!master||!master->story)return;
+   ++r->stories;r->enqueue(@{@"quest_id":@(quest),@"native_stage_id":NSNull.null,@"clear_kind":@"story"});
+  }else if(r->progress){
+   if(tag->kind==4&&r->closure(arg(0),0x11b7c98)&&arg(6)&&saomd::scoutRead<std::uint8_t>(arg(6),0)==1){
+    r->projections+=saomd::projectStoryAreas(arg(2),r->projection);r->projections+=saomd::projectStoryChapters(arg(3),r->projection);r->projections+=saomd::projectStoryLevelTree(arg(4),r->projection);
+   }else if(tag->kind==5&&r->closure(arg(0),0x11b7ed8)&&arg(3)&&saomd::scoutRead<std::uint8_t>(arg(3),0)==1)r->projections+=saomd::projectStoryLevels(arg(1),r->projection);
+  }
+ }catch(...){++r->rejections;}
+}
+}
+extern "C" void *sao_install_quest_progress_runtime(void *interceptor,std::uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
+ if(installed)return installed;if(!interceptor||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
+ auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(interceptor);r->image=image;r->client=client;r->current=[current copy];r->owner=[client existingPublicOwner:nil];if(!r->owner){delete r;return nullptr;}
+ NSURL *directory=[[[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask]firstObject]URLByAppendingPathComponent:@"SAOMDOnline/quest-clears-v1"];
+ r->queue=[[SAOQuestClearQueue alloc]initWithDirectory:directory owner:r->owner[@"player_id"]];if(!r->queue){delete r;return nullptr;}
+ constexpr std::array<std::uintptr_t,6> sites{0x3ff82c,0x424bcc,0x424d9c,0x4133f0,0x421660,0x4242f4};bool ok=true;gum_interceptor_begin_transaction(r->gum);
+ for(unsigned i=0;i<sites.size()&&ok;++i){r->tags[i]={r,i};r->listeners[i]=gum_make_call_listener(observe,nullptr,&r->tags[i],nullptr);ok=r->listeners[i]&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+sites[i]),r->listeners[i],nullptr)==GUM_ATTACH_OK;}
+ if(!ok)for(auto listener:r->listeners)if(listener)gum_interceptor_detach(r->gum,listener);gum_interceptor_end_transaction(r->gum);
+ if(!ok){for(auto listener:r->listeners)if(listener)g_object_unref(listener);delete r;return nullptr;}installed=r;dispatch_async(dispatch_get_main_queue(),^{r->tick();});return r;
+}
+extern "C" NSDictionary *sao_quest_progress_runtime_status(void *value){
+ auto r=static_cast<Runtime *>(value);if(!r||!NSThread.isMainThread)return @{@"active":@NO};
+ return @{@"active":@YES,@"save_observations":@(r->observed),@"save_acknowledgements":@(r->acknowledged),@"matched_results":@(r->matched),@"story_completions":@(r->stories),@"queued":@(r->submitted),@"saved":@(r->saved),@"projected_rows":@(r->projections),@"rejections":@(r->rejections),@"failures":@(r->failures),@"pending_http":@(r->busy),@"progress_loaded":@(r->progress!=nil),@"rewards_granted_by_adapter":@NO};
+}

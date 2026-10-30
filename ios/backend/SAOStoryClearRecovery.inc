@@ -1,0 +1,19 @@
+- (void)recoverStoryClearWithCompletion:(SAOReply)completion {
+ dispatch_async(_queue,^{
+  NSString *path=@"/saomd-api/v1/story/clear";NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+  if(error||!validOwner(owner)||[self->_activeMutations containsObject:path]){[self finish:completion reply:nil error:error?:failure(170)];return;}
+  NSURL *file=[self journalForPath:path];
+  if(![NSFileManager.defaultManager fileExistsAtPath:file.path]){[self finish:completion reply:@{@"pending":@NO} error:nil];return;}
+  NSData *data=[NSData dataWithContentsOfURL:file options:0 error:&error];
+  id record=data.length>=2&&data.length<=8192?[NSJSONSerialization JSONObjectWithData:data options:0 error:&error]:nil;
+  if(error||![record isKindOfClass:NSDictionary.class]||![record[@"player_id"]isEqual:owner[@"player_id"]]||![record[@"path"]isEqual:path]||![record[@"schema"]isEqual:@1]||!SAOValidRequestKey(path,record[@"request_key"])||!SAOValidMutation(path,record[@"selection"])){
+   [self finish:completion reply:nil error:error?:failure(171)];return;
+  }
+  NSDictionary *selection=record[@"selection"];
+  [self mutatePath:path body:selection expectedScope:nil completion:^(NSDictionary *reply,NSError *failure){
+   if(failure){completion(nil,failure);return;}
+   if(![self scoutOwnerStillCurrent:owner]){completion(nil,[NSError errorWithDomain:@"org.saomd.backend" code:172 userInfo:nil]);return;}
+   NSMutableDictionary *result=[reply mutableCopy];result[@"ios_selection"]=selection;completion(result,nil);
+  }];
+ });
+}

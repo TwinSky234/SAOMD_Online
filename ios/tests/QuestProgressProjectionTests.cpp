@@ -1,0 +1,31 @@
+#include "../native/QuestProgressProjection.hpp"
+#include <array>
+#include <cassert>
+#include <cstdio>
+int main(){
+ alignas(8)std::array<unsigned char,96> horunka{},later{},event{},bad{};
+ auto init=[](auto &r,std::uint32_t q,unsigned level){std::memcpy(r.data(),&q,4);r[4]=level;r[5]=1;};
+ init(horunka,1001001,1);init(later,1002001,1);init(event,4202021,1);init(bad,1002001,9);
+ auto oldEvent=event;std::vector<void *> rows{horunka.data(),later.data(),event.data()};
+ saomd::StoryProjection state;state.unlocked={1001001};state.stages={10010011};
+ assert(saomd::projectStoryLevels(&rows,state)==2);assert(horunka[5]==1&&later[5]==0&&event==oldEvent);
+ state.clearedStages={100100101};state.stages.insert(10020011);assert(saomd::projectStoryLevels(&rows,state)==2);
+ assert(later[5]==1&&saomd::scoutRead<std::int32_t>(horunka.data(),12)==1);auto saved=horunka;
+ assert(saomd::projectStoryLevels(&rows,state)==2&&horunka==saved); // reopening cannot add counters
+ rows.push_back(bad.data());horunka[5]=0;saved=horunka;try{saomd::projectStoryLevels(&rows,state);assert(false);}catch(const std::invalid_argument &){}
+ assert(horunka==saved);assert(!saomd::chapterPlayable(1001,1003,1,state));assert(saomd::chapterPlayable(1001,1002,1,state));
+ struct Node{std::uintptr_t left=0,right=0,parent=0,black=1;std::uint32_t key=1001,pad=0;std::vector<void *> rows;};
+ struct Tree{Node *begin,*root;std::uint64_t count;};static_assert(offsetof(Node,rows)==0x28);
+ alignas(8)std::array<unsigned char,20> area{};std::uint32_t world=1001,chapter=1002,level=1;
+ std::memcpy(area.data(),&world,4);std::memcpy(area.data()+4,&chapter,4);std::memcpy(area.data()+8,&level,4);
+ area[15]=3;area[16]=1;area[17]=area[18]=1;Node areaNode;Tree areaTree{&areaNode,&areaNode,1};areaNode.parent=reinterpret_cast<std::uintptr_t>(&areaTree)+8;areaNode.rows={area.data()};
+ auto before=area;saomd::StoryProjection locked;
+ assert(saomd::projectStoryAreas(&areaTree,locked)==1);assert(area[17]==0&&area[18]==0&&area[16]==1&&area[15]==3);
+ for(unsigned i=0;i<20;++i)if(i!=17&&i!=18)assert(area[i]==before[i]);
+ assert(saomd::projectStoryAreas(&areaTree,state)==1);assert(area[17]==1&&area[18]==0);
+ alignas(8)std::array<unsigned char,8> chapterRow{};std::memcpy(chapterRow.data(),&chapter,4);chapterRow[4]=3;chapterRow[5]=1;
+ Node chapterNode;Tree chapterTree{&chapterNode,&chapterNode,1};chapterNode.parent=reinterpret_cast<std::uintptr_t>(&chapterTree)+8;chapterNode.rows={chapterRow.data()};
+ assert(saomd::projectStoryChapters(&chapterTree,locked)==1&&chapterRow[5]==0&&chapterRow[4]==3);
+ assert(saomd::projectStoryChapters(&chapterTree,state)==1&&chapterRow[5]==1);
+ std::puts("PASS: main-story clear projection, prerequisite locks, event isolation, replay and validate-before-write checks.");
+}

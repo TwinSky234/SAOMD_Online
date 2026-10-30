@@ -1,0 +1,61 @@
+#pragma once
+#include "NativeQuestProgress.hpp"
+#include "StoryQuestCatalog.hpp"
+#include <set>
+namespace saomd {
+struct StoryProjection {std::set<std::uint32_t> unlocked,cleared,stages,clearedStages;};
+inline std::vector<void *> questPointerVector(const void *vector){
+ if(!vector)throw std::invalid_argument("Quest vector unavailable");
+ auto begin=scoutRead<std::uintptr_t>(vector,0),end=scoutRead<std::uintptr_t>(vector,8),capacity=scoutRead<std::uintptr_t>(vector,16);
+ if((!begin&&(end||capacity))||(begin&&(begin%8||end%8||capacity%8||end<begin||capacity<end))||(end-begin)/8>50000)throw std::invalid_argument("Invalid quest pointer vector");
+ std::vector<void *> out;for(auto p=begin;p<end;p+=8){auto value=scoutRead<void *>(reinterpret_cast<void *>(p),0);if(!value||reinterpret_cast<std::uintptr_t>(value)%4)throw std::invalid_argument("Invalid quest record");out.push_back(value);}return out;
+}
+struct QuestScalarEdit {void *object;bool playable,clear;};
+// Validate the entire vector before writing any row. Only proven main-story
+// identities participate; event quests and every formation/character are ignored.
+inline unsigned projectStoryLevels(const void *vector,const StoryProjection &state){
+ std::vector<QuestScalarEdit> edits;
+ for(auto object:questPointerVector(vector)){
+  auto key=scoutRead<std::uint32_t>(object,0);if(!storyQuestMaster(key))continue;
+  auto level=scoutRead<std::uint8_t>(object,4),playable=scoutRead<std::uint8_t>(object,5);
+  auto plays=scoutRead<std::int32_t>(object,8),clears=scoutRead<std::int32_t>(object,12);
+  if(level<1||level>2||playable>1||plays<0||clears<0)throw std::invalid_argument("Invalid original story record");
+  edits.push_back({object,state.stages.count(key*10+level)!=0,state.clearedStages.count(key*100+level)!=0});
+ }
+ for(auto edit:edits){auto bytes=static_cast<unsigned char *>(edit.object);bytes[5]=edit.playable;
+  if(edit.clear){auto plays=scoutRead<std::int32_t>(bytes,8),clears=scoutRead<std::int32_t>(bytes,12);plays=std::max(1,plays);clears=std::max(1,clears);std::memcpy(bytes+8,&plays,4);std::memcpy(bytes+12,&clears,4);}
+ }
+ return static_cast<unsigned>(edits.size());
+}
+inline unsigned projectStoryLevelTree(const void *tree,const StoryProjection &state){unsigned n=0;for(auto node:nativeQuestTree(tree,4096))n+=projectStoryLevels(static_cast<const unsigned char *>(node)+0x38,state);return n;}
+inline bool chapterPlayable(std::uint32_t world,std::uint32_t chapter,unsigned level,const StoryProjection &state){
+ for(auto q:StoryQuestMasters)if(q.world==world&&q.chapter==chapter&&state.stages.count(q.quest*10+level))return true;return false;
+}
+// UserArea20-byte layout verified against the original59a82c parser with
+// one-flag-at-a-time synthetic inputs. Do not manufacture its COMPLETE flag.
+inline unsigned projectStoryAreas(const void *tree,const StoryProjection &state){
+ struct Edit{unsigned char *row;bool playable,hard;};std::vector<Edit> edits;
+ for(auto node:nativeQuestTree(tree,1024)){
+  auto world=scoutRead<std::uint32_t>(node,0x20);if(world<1001||world>1003)continue;
+  for(auto object:questPointerVector(static_cast<const unsigned char *>(node)+0x28)){
+   auto bytes=static_cast<unsigned char *>(object);auto w=scoutRead<std::uint32_t>(bytes,0),chapter=scoutRead<std::uint32_t>(bytes,4),level=scoutRead<std::uint32_t>(bytes,8);
+   if(w!=world||level<1||level>2)throw std::invalid_argument("Invalid original story area");
+   for(unsigned off:{12u,13u,14u,16u,17u,18u})if(bytes[off]>1)throw std::invalid_argument("Invalid area flag");
+   bool known=false;for(auto q:StoryQuestMasters)known|=q.world==world&&q.chapter==chapter;if(!known)continue;
+   edits.push_back({bytes,chapterPlayable(world,chapter,level,state),chapterPlayable(world,chapter,2,state)});
+  }
+ }
+ for(auto edit:edits){edit.row[17]=edit.playable;edit.row[18]=edit.hard;}return static_cast<unsigned>(edits.size());
+}
+inline unsigned projectStoryChapters(const void *tree,const StoryProjection &state){
+ std::vector<std::pair<unsigned char *,bool>> edits;
+ for(auto node:nativeQuestTree(tree,1024)){
+  auto world=scoutRead<std::uint32_t>(node,0x20);if(world<1001||world>1003)continue;
+  for(auto object:questPointerVector(static_cast<const unsigned char *>(node)+0x28)){
+   auto bytes=static_cast<unsigned char *>(object);auto chapter=scoutRead<std::uint32_t>(bytes,0);if(bytes[5]>1)throw std::invalid_argument("Invalid chapter flag");
+   bool known=false;for(auto q:StoryQuestMasters)known|=q.world==world&&q.chapter==chapter;if(known)edits.emplace_back(bytes,chapterPlayable(world,chapter,1,state));
+  }
+ }
+ for(auto edit:edits)edit.first[5]=edit.second;return static_cast<unsigned>(edits.size());
+}
+}

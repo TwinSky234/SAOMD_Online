@@ -1,0 +1,36 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "save_entry": "0x3ff82c",
+  "save_ack": "0x424bcc",
+  "result_consumer": "0x424d9c",
+  "result_vtable": "0x112b5a0",
+  "story_entry": "0x4133f0",
+  "unique_story_caller": "0x55360",
+  "story_caller_flag": 1,
+  "world_projection": "0x421660",
+  "level_projection": "0x4242f4",
+  "original_area_flag_offsets": {
+    "new": 12,
+    "clear": 13,
+    "complete": 14,
+    "unknown": 16,
+    "playable": 17,
+    "can_play_hard": 18
+  },
+  "original_area_object_bytes": 20,
+  "modeled_host_boundaries": [
+    "allocation",
+    "free",
+    "libc_bsearch_with_original_comparator",
+    "libcxx_string_constructor",
+    "libcxx_string_copy_or_assign",
+    "master_singleton",
+    "memcmp",
+    "memcpy",
+    "original_IPA_file_IO",
+    "three_integer_cache_key_format",
+    "unused_response_logging"
+  ],
+  "account_or_formation_accessed": false,
+  "physical_test": false
+}

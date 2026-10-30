@@ -38,6 +38,7 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 - (void)recoverFreeDiamondCheckoutWithCompletion:(SAOReply)completion;
 // Call only after consuming the server result. Does not change the native wallet.
 - (void)acknowledgeFreeDiamondCheckout:(NSString *)session completion:(SAOReply)completion;
+- (void)recoverStoryClearWithCompletion:(SAOReply)completion;
 // Existing registered owner only; allocates a numeric multiplayer mapping, not
 // a new player/account. Directory reservations never imply Photon connection.
 - (void)ensureMultiplayerIdentityWithCompletion:(SAOReply)completion;

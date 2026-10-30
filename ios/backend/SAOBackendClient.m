@@ -644,4 +644,5 @@ static BOOL validOwner(NSDictionary *r) {
   });
 }
 #include "SAOFreeCheckout.inc"
+#include "SAOStoryClearRecovery.inc"
 @end
