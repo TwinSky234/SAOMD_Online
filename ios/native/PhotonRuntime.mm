@@ -3,6 +3,7 @@
 #include "PhotonDiagnosticText.hpp"
 #include "PhotonTownSnapshot.hpp"
 #include "CoopRoomName.hpp"
+#include "NativeUserInfo.hpp"
 #include "OwnedWalletDisplay.hpp"
 #include "PhotonClientRouteService.hpp"
 #include "ScoutRoster.hpp"
