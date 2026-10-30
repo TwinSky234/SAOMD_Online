@@ -2,6 +2,19 @@
 
 ## Current batch-port status
 
+### Stripe selection update
+
+User chose **live $0 hosted Checkout without card entry**, superseding the
+earlier Free Claim-only plan and demo/test-card discussion. The connected live
+Stripe account `SAOMD-Restoration_TwinSky234` is verified. New separate backend
+source passes Deno type checking, eight contract/transaction tests and two
+official-SDK webhook-signature tests. See `IOS_STRIPE_FREE_CHECKOUT.md` for exact
+scope and secure server setup. No Stripe payment/session, API key, webhook,
+database change, backend deployment or new IPA has been created. The connector
+does not supply the server's restricted API key. Native Shop/client checkout
+and the other requested restoration features remain unfinished; do not tell the
+user that connecting Stripe restores them in the installed app.
+
 ### Latest build and expanded user requirements
 
 Source6fef6bf passes macOS run41037744249/job124002666634, all81 programs
