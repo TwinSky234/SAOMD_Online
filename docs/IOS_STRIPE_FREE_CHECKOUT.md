@@ -91,6 +91,16 @@ locally, and cannot discard an open/uncertain order. Only a terminal order can b
 acknowledged before another purchase. The journal contains no Stripe secrets or
 game credentials. Synthetic transport tests are included in the macOS build.
 
+macOS validation completed successfully in build41043997302, mirror commit
+24b6bb1737cc07738cf2542c9ce37924c40a7d8a, canonical source
+6bc54190c7b2b5d991036c09b473caa3311b4509. The new transport test passed97
+assertions, existing co-op transport passed121, and all81 PASS-labelled test
+programs plus the download-screen test completed before ARM64 bridge linking.
+The bridge was compiled and retained in the private build release; it is not a
+new installed IPA. The8 Node contract tests and2 Stripe signature tests also
+passed locally after the configuration change. Neither these synthetic tests
+nor the health probe complete an actual live Checkout order.
+
 The iOS Shop screen, hosted checkout presentation and native authoritative-wallet
 refresh are **not wired yet**. New client methods are source integration, not an
 installed Shop. No IPA was packaged or installed for this checkout. The rest of the iOS restoration remains tracked
