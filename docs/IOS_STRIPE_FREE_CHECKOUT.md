@@ -101,7 +101,26 @@ new installed IPA. The8 Node contract tests and2 Stripe signature tests also
 passed locally after the configuration change. Neither these synthetic tests
 nor the health probe complete an actual live Checkout order.
 
-The iOS Shop screen, hosted checkout presentation and native authoritative-wallet
-refresh are **not wired yet**. New client methods are source integration, not an
-installed Shop. No IPA was packaged or installed for this checkout. The rest of the iOS restoration remains tracked
+The next source batch now wires the original Town Shop widget to an iOS pack
+list and SFSafariViewController. The widget's offline branch skipped native
+touch registration; the adapter uses its original Widget callback-assignment
+function946380 and replaces only this button's callback after initWidget61377c.
+Town layout selectors1/3 are affected; Quest selector2 remains unchanged. It
+hides the old Announce widget, restores Shop, and shows Mission only when its
+original/saved-progress gate permits. No Scout footer handler is redirected.
+
+Orders save before HTTP and resume on app activation, Safari Done or Refresh.
+Only an authenticated completed-order result permits a fresh `/me` wallet read;
+the same live API/UserInfo/owner/wire must still match. The original setter407734
+updates the wallet and emits its original event. It changes only field620;
+formation witnesses are compared before/after. The receipt is acknowledged only
+after wallet readback, then a Receive popup shows the actual granted amount.
+Cancelled/open orders remain pending and can be resumed; expired orders release
+the slot without credit. No browser redirect credits an order.
+
+The Town, widget/touch ABI, button RTTI and wallet-event native pins passed the
+read-only verifier `tools/verify_ios_town_shop.py`. The UIKit flow still needs
+macOS compilation and a real device/Stripe order test. This adds signed hook45;
+the installed44-hook Test24 cannot gain these UI changes from server settings.
+No IPA was packaged or installed for this checkout. The rest of the iOS restoration remains tracked
 in `IOS_PORT_STATE.md`; a successful compile does not establish gameplay parity.

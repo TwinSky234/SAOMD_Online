@@ -2,6 +2,8 @@
 #include "OwnedMenuPolicy.hpp"
 #include "OwnedFooterUI.hpp"
 #include "PublicNoticePage.h"
+#include "FreeShopPage.h"
+#include "NativeFormationData.hpp"
 #include "NativeFormation.hpp"
 #include "NativeEquipment.hpp"
 #include <map>
@@ -39,6 +41,7 @@ using Claim=void(*)(void *,const std::string &,const std::string &,std::uint64_t
 struct Runtime;
 struct FooterTag {Runtime *runtime;bool init;};
 struct FooterCall {void *object;};
+struct BannerCall {void *object;unsigned layout;};
 struct Runtime {
  GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;BOOL(^__strong current)(void);
  void (*notice)(void *)=nullptr;unsigned noticeOpens=0,noticeFailures=0,footerTouchEnds=0;std::map<int,unsigned> footerTouchTags;
@@ -49,6 +52,7 @@ struct Runtime {
  unsigned partyReads=0,inventoryReads=0,inventoryRejections=0,ownedFeatureChecks=0;
  std::map<std::uint32_t,bool> releaseResults;
  std::array<GumInvocationListener *,3> footerListeners{};std::array<FooterTag,3> footerTags{};
+ GumInvocationListener *bannerListener=nullptr;unsigned shopEntries=0,shopOpens=0,shopFailures=0,walletRefreshes=0;
  unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
  std::array<bool,12> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
  NSDictionary *__strong storyProgress=nil,*__strong storyOwner=nil;
@@ -93,6 +97,44 @@ constexpr std::array<std::uintptr_t,12> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e
 Runtime *installed=nullptr;
 Runtime *context(){auto c=gum_interceptor_get_current_invocation();return c?static_cast<Runtime *>(gum_invocation_context_get_replacement_data(c)):nullptr;}
 void notice(void *closure){auto r=context();if(!r->current()||!closure||saomd::scoutRead<std::uintptr_t>(closure,0)!=r->image+0x12703b8){r->notice(closure);return;}if(sao_present_public_notice_page())++r->noticeOpens;else ++r->noticeFailures;}
+void enterBanner(GumInvocationContext *ctx,gpointer data){
+ auto call=static_cast<BannerCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(BannerCall)));
+ call->object=NSThread.isMainThread?gum_invocation_context_get_nth_argument(ctx,0):nullptr;
+ call->layout=static_cast<unsigned>(reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,2)));
+}
+void leaveBanner(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);auto call=static_cast<BannerCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(BannerCall)));
+ if(!NSThread.isMainThread||!call->object||!r->current()||(call->layout!=1&&call->layout!=3)||
+    saomd::scoutRead<std::uintptr_t>(call->object,0)!=r->image+0x1229748)return;
+ auto root=reinterpret_cast<void *(*)(void *,int)>(r->image+0x9f57ac)(call->object,1);if(!root)return;
+ auto find=[&](const char *name){std::string text(name);return reinterpret_cast<void *(*)(void *,const std::string &)>(r->image+0x15a0ec)(root,text);};
+ auto visible=[](void *node,bool value){if(node){auto table=saomd::scoutRead<const std::uintptr_t *>(node,0);reinterpret_cast<void(*)(void *,bool)>(table[0x160/8])(node,value);}};
+ auto shop=find("diamond_shop_base");if(!shop)return;
+ // Identical source/target RTTI and original addTouchEventListener used by
+ // initWidget613830/6138cc. Darwin libc++ supplies the native std::function ABI.
+ auto button=reinterpret_cast<void *(*)(void *,const void *,const void *,std::ptrdiff_t)>(r->image+0xdaf4cc)(shop,reinterpret_cast<void *>(r->image+0x12a6168),reinterpret_cast<void *>(r->image+0x10f7b08),0);
+ if(!button)return;NSDictionary *owner=[r->client existingPublicOwner:nil];if(!owner)return;
+ std::function<void(void *,int)> touch=[r,owner](void *,int event){
+  if(event!=2||!NSThread.isMainThread||!r->current()||![[r->client existingPublicOwner:nil]isEqual:owner])return;
+  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();if(!api)return;
+  auto user=saomd::scoutRead<const void *>(api,0x60);auto wire=saomd::scoutRead<std::uint64_t>(api,0x80);if(!user||!wire)return;
+  BOOL(^current)(void)=^BOOL{return NSThread.isMainThread&&r->current()&&[[r->client existingPublicOwner:nil]isEqual:owner]&&reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()==api&&saomd::scoutRead<const void *>(api,0x60)==user&&saomd::scoutRead<std::uint64_t>(api,0x80)==wire;};
+  BOOL(^wallet)(NSInteger)=^BOOL(NSInteger amount){
+   if(!current()||amount<0||amount>INT32_MAX)return NO;
+   NSDictionary *formation=sao_read_original_formation_witness(r->image);if(!formation)return NO;
+   reinterpret_cast<void(*)(void *,std::int32_t)>(r->image+0x407734)(api,static_cast<std::int32_t>(amount));
+   BOOL ok=current()&&saomd::scoutRead<std::int32_t>(api,0x620)==amount&&[formation isEqual:sao_read_original_formation_witness(r->image)];
+   if(ok)++r->walletRefreshes;return ok;
+  };
+  if(sao_present_free_shop(r->client,current,wallet))++r->shopOpens;else ++r->shopFailures;
+ };
+ reinterpret_cast<void(*)(void *,const std::function<void(void *,int)> &)>(r->image+0x946380)(button,touch);
+ auto table=saomd::scoutRead<const std::uintptr_t *>(button,0);reinterpret_cast<void(*)(void *,bool)>(table[0x568/8])(button,true);
+ visible(shop,true);visible(find("announce_base"),false);++r->shopEntries;
+ r->refreshStoryProgress();bool mission=r->release(1);
+ if(r->storyProgress&&[r->storyOwner isEqual:owner])mission=[r->storyProgress[@"missionUnlocked"]boolValue];
+ visible(find("mission_base"),mission);
+}
 void observeFooterTouch(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);if(!NSThread.isMainThread||!r->current()||reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,2))!=2)return;
  ++r->footerTouchEnds;auto node=gum_invocation_context_get_nth_argument(ctx,1);if(!node)return;
@@ -250,14 +292,17 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
   r->footerTags[i]={r,i==0};r->footerListeners[i]=i==2?gum_make_call_listener(observeFooterTouch,nullptr,r,nullptr):gum_make_call_listener(enterFooter,leaveFooter,&r->footerTags[i],nullptr);
   ok=r->footerListeners[i]&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+footerSites[i]),r->footerListeners[i],nullptr)==GUM_ATTACH_OK;
  }
+ if(ok){r->bannerListener=gum_make_call_listener(enterBanner,leaveBanner,r,nullptr);ok=r->bannerListener&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x61377c),r->bannerListener,nullptr)==GUM_ATTACH_OK;}
+ if(!ok&&r->bannerListener)gum_interceptor_detach(r->gum,r->bannerListener);
  if(!ok)for(auto listener:r->footerListeners)if(listener)gum_interceptor_detach(r->gum,listener);
  if(!ok)for(unsigned i=0;i<sites.size();++i)if(r->hooks[i])gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+sites[i]));
- gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);delete r;return nullptr;}installed=r;return r;
+ gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);if(r->bannerListener)g_object_unref(r->bannerListener);delete r;return nullptr;}installed=r;return r;
 }
 extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r)return @{@"active":@NO};
  NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@15,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}mutableCopy];
  state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
+ state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
  state[@"story_progress_verified"]=@(r->storyProgress!=nil);state[@"story_progress_pending"]=@(r->storyPending);
  if(r->storyProgress){state[@"mission_unlocked_by_saved_progress"]=r->storyProgress[@"missionUnlocked"];state[@"saved_story_clear_count"]=@([r->storyProgress[@"clearedQuestIds"]count]);}
  if(NSThread.isMainThread&&r->current()){
