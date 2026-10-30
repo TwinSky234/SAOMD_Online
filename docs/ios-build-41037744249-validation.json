@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "source_repository": "TwinSky234/SAOMD_Online",
+  "source_commit": "6fef6bf9ab32f75fd403900a38dc5be7b14e3610",
+  "build_repository": "beatercafe/saomd-ios-build",
+  "build_commit": "9451ecbd0bc1fbf2debaf9715c6f9963ff8deb0f",
+  "run_id": 41037744249,
+  "job_id": 124002666634,
+  "conclusion": "success",
+  "pass_lines": 80,
+  "download_screen_program_without_colon": true,
+  "programs": 81,
+  "arm64_bridge_compiled": true,
+  "bridge_sha256": "23468eee789aa7345da061d4a22affe363d5d36045bdd2ac239d4641fdb99fbe",
+  "bridge_bytes": 11307848,
+  "physical_device_verified": false,
+  "ipa_packaged": false,
+  "account_or_formation_changed": false,
+  "mission_gate_only": true,
+  "remaining": [
+    "quest-completion and objective persistence",
+    "native claim replay UI and Receive popup",
+    "character EXP, skills and player rank delivery",
+    "fresh tutorial and beginner Scout activation",
+    "Link Start resource update checks",
+    "free diamond Shop UI and claims",
+    "Town Mission/Shop controls and Scout banners",
+    "iOS host replay physical test",
+    "lobby character mismatch",
+    "Android battle Connecting banner"
+  ],
+  "apple_pay": {
+    "available_with_current_free_iloader_account": false,
+    "selected_free_shop_flow": "Free Claim",
+    "merchant_setup_performed": false
+  }
+}

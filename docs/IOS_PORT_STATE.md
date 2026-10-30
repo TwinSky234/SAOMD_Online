@@ -2,6 +2,36 @@
 
 ## Current batch-port status
 
+### Latest build and expanded user requirements
+
+Source6fef6bf passes macOS run41037744249/job124002666634, all81 programs
+(80 PASS-colon lines plus the DownloadScreen program), and ARM64 bridge
+compilation. This supersedes the pending-compilation notes below, but not their
+physical-device or gameplay limitations. No Test25 IPA was packaged or installed.
+Bridge SHA23468eee789aa7345da061d4a22affe363d5d36045bdd2ac239d4641fdb99fbe.
+Full machine-readable evidence: ios-build-41037744249-validation.json.
+
+Additional required work explicitly added by the user in this session:
+character EXP/level increases, ability/attack/skill unlocking and player-rank
+progression with saved rewards; original fresh-player tutorial and beginner
+Scout; a Link Start resource-version check with the original downloading screen
+when files/banners actually need updates; restore Town Mission/Shop controls and
+rotating Scout banners, replacing the obsolete Announce button. Existing account
+and selected formation must remain unchanged. New-player flow must not reset or
+replay the tutorial over an established account. Do not equate the current
+read-only snapshots or compile tests with working progression delivery.
+
+The user requested free diamond packs, with reference prices optionally shown,
+and asked about a genuine Apple Pay $0 checkout. Apple permits zero totals in
+the payment-summary API, but merchant registration, certificate and matching
+entitlement are still required. User confirmed only a free Apple ID/iloader
+setup, so native Apple Pay cannot be provisioned with the current account.
+Proceed with clearly labelled Free Claim through the existing idempotent backend
+credit path. No Apple Pay merchant, certificate, payment processor or signing
+account change was created. The existing backend pack catalogue explicitly says
+historical standard amounts, not a verified complete original SKU/price list;
+do not relabel reconstructed or unavailable prices as official.
+
 ### Added scope: Missions, Gift Box and saved quest progression
 
 The user explicitly requested these in the same iOS batch. Existing account-menu
