@@ -123,7 +123,7 @@ def main():
         info = plistlib.loads(source.read(PREFIX + 'Info.plist'))
         info.update(plistlib.loads(fragment.read_bytes()))
         info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 22 Thin',
-                    CFBundleVersion='60924', MinimumOSVersion='15.0',
+                    CFBundleVersion='60925', MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)
         manifest = dict(candidate='SAOMD-iOS-private-test-22-thin', mode='private-owned-profile-resume-test',

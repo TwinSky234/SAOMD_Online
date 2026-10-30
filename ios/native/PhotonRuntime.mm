@@ -2,6 +2,7 @@
 #include "PhotonPrelude.hpp"
 #include "PhotonDiagnosticText.hpp"
 #include "PhotonTownSnapshot.hpp"
+#include "CoopRoomName.hpp"
 #include "OwnedWalletDisplay.hpp"
 #include "PhotonClientRouteService.hpp"
 #include "ScoutRoster.hpp"
@@ -35,7 +36,7 @@ struct InstallDiagnostic {
  std::string stage="not-attempted",reason;std::uintptr_t offset=0,image=0;
  int result=0;unsigned attempts=0,replacements=0,listeners=0;bool alreadyInstalled=false;
 } installDiagnostic;
-enum class Listen {BaseConstructor,ConnectReturn,DisconnectReturn,Destructor,IncomingMessage,MessageDestructor,Frame};
+enum class Listen {BaseConstructor,ConnectReturn,DisconnectReturn,Destructor,IncomingMessage,MessageDestructor,Frame,CreateRoomName};
 struct Tag {Runtime *runtime;Listen kind;};
 struct Invocation {void *object;std::uint64_t generation;bool entered;};
 using Constructor=void *(*)(void *,void *,const void *,const void *,std::uint8_t,std::uint8_t,std::uint8_t);
@@ -69,7 +70,7 @@ struct Runtime {
   saomd::CoopSearchDriver originalSearch=nullptr;std::uint64_t searchGeneration=0;unsigned searches=0;
   unsigned pendingHTTP=0,createdRooms=0,joinedRooms=0,closedRooms=0,cleanupFailures=0;
   bool heartbeatPending=false;CFAbsoluteTime heartbeatAt=0;unsigned heartbeats=0;
-  std::array<GumInvocationListener *,7> listeners{};std::array<Tag,7> tags{};
+  std::array<GumInvocationListener *,8> listeners{};std::array<Tag,8> tags{};
   std::vector<std::uintptr_t> replacements;std::atomic<unsigned> depth{0};unsigned connected=0,rejected=0,sdkConnectCalls=0,preparedAdoptions=0,preparedDeferred=0,walletReads=0,lobbyConnects=0,deniedConnects=0,notReadyConnects=0,untrackedConnects=0;
   std::string readinessFailure,createFailure,createReason;unsigned createAttempts=0,createFields=0;std::uintptr_t createCaller=0;
   NSDictionary *__strong createFieldMetadata=nil;
@@ -77,6 +78,7 @@ struct Runtime {
   std::int32_t lastConnectError=0;std::string lastConnectMessage;std::array<unsigned,32> observedSDKStates{};
   struct TownPeer {void *client;std::uint64_t generation;saomd::PhotonTownSnapshot value;};
   std::unordered_map<std::uint64_t,TownPeer> townPeers;
+  unsigned routedRoomNames=0,roomNameRejected=0;
   unsigned townPublished=0,townReceived=0,townProfiles=0,townMetadataRejected=0;std::string connectFailure;
   bool active=false;unsigned peerTeamsPublished=0,peerProfilesLoaded=0,ownedRosterRefreshes=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
@@ -538,7 +540,25 @@ void entered(GumInvocationContext *ctx,gpointer data){
   if(!NSThread.isMainThread)return;
   invocation->entered=true;++r->depth;auto object=gum_invocation_context_get_nth_argument(ctx,0);
   invocation->object=object;
-  if(tag->kind==Listen::IncomingMessage){
+  if(tag->kind==Listen::CreateRoomName){
+    auto network=reinterpret_cast<unsigned char *>(ctx->cpu_context->x[19]);auto sdk=network?network+8:nullptr;
+    try{
+      if(!network||saomd::scoutRead<std::uintptr_t>(network,0)!=r->image+0x1193bf8||!r->token(sdk)||!r->controller.active())return;
+      auto party=saomd::scoutRead<const void *>(r->api,0xb8);if(!party)throw std::invalid_argument("Native host Party absent");
+      const auto reserved=r->controller.room().room;
+      if(!saomd::routeOriginalCoopCreate(r->ready(),r->controller.room().host,r->controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),r->token(sdk)),network[0x298],
+        saomd::scoutRead<std::uint32_t>(party,0x20),saomd::scoutRead<std::uint64_t>(party,0x28),r->local,
+        saomd::readNativeDarwinString(static_cast<const unsigned char *>(party)+0x50),reserved,
+        saomd::readNativeDarwinString(network+0x2a0),saomd::readNativeDarwinString(network+0x340)))throw std::invalid_argument("Original host route witness failed");
+      // After the original optional random-number branch, BEFORE its options,
+      // public-number properties and SDK JString are constructed. Original
+      // string assignment owns both copies; no native flag or slot is forced.
+      auto assign=reinterpret_cast<void(*)(void *,const char *)>(r->image+0xdaf01c);
+      assign(network+0x2a0,reserved.c_str());assign(network+0x340,reserved.c_str());
+      if(saomd::readNativeDarwinString(network+0x2a0)!=reserved||saomd::readNativeDarwinString(network+0x340)!=reserved)throw std::runtime_error("Original room assignment failed");
+      ++r->routedRoomNames;
+    }catch(...){++r->roomNameRejected;}
+  }else if(tag->kind==Listen::IncomingMessage){
     if(reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(ctx))!=r->image+0x10d9cc)return;
     auto network=reinterpret_cast<unsigned char *>(ctx->cpu_context->x[20]);if(!network)return;auto sdk=network+8;auto token=r->token(sdk);if(!token||!r->ready())return;
     auto packet=gum_invocation_context_get_nth_argument(ctx,1);auto actor=std::uint64_t(reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,2)));
@@ -642,8 +662,8 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
       replace(r,0x1dcb58,createParty,r->originalCreate);replace(r,0x1dcb6c,joinParty,r->originalJoin);
       replace(r,0x1dcb68,searchParty,r->originalSearch);
       replace(r,0x10d538,send,r->originalSend);
-      const std::uintptr_t offsets[]={0x10c6e8,0x10dab0,0x10db98,0x790a34,0x1b177c,0x1b178c,0x10d0f0};
-      for(unsigned i=0;i<7;++i){
+      const std::uintptr_t offsets[]={0x10c6e8,0x10dab0,0x10db98,0x790a34,0x1b177c,0x1b178c,0x10d0f0,0x38499c};
+      for(unsigned i=0;i<8;++i){
         r->tags[i]={r,static_cast<Listen>(i)};r->listeners[i]=gum_make_call_listener(entered,left,&r->tags[i],nullptr);
         installDiagnostic.stage="attach-listener";installDiagnostic.offset=offsets[i];
         auto attached=r->listeners[i]?gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+offsets[i]),r->listeners[i],nullptr):GUM_ATTACH_WRONG_SIGNATURE;
@@ -708,10 +728,11 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   auto townSDK=townValid?const_cast<unsigned char *>(static_cast<const unsigned char *>(town))+8:nullptr;
   bool coopValid=coop&&saomd::scoutRead<std::uintptr_t>(coop,0)==r->image+0x1193bf8;
   NSMutableDictionary *sdkStates=[NSMutableDictionary dictionary];for(unsigned i=0;i<r->observedSDKStates.size();++i)if(r->observedSDKStates[i])sdkStates[[NSString stringWithFormat:@"%u",i]]=@(r->observedSDKStates[i]);
-  return @{@"original_town_client_present":@(townValid),@"original_town_client_tracked":@(townSDK&&r->token(townSDK)),@"original_town_network_state":@(townValid?saomd::scoutRead<std::uint8_t>(town,0x298):0),@"original_town_schedule_active":@(townValid&&saomd::scoutRead<std::uint8_t>(town,0x360)),@"readiness_failure":[NSString stringWithUTF8String:r->readinessFailure.c_str()]?:@"",@"constructor_admission_waiting":@(r->waiting.live().size()),@"denied_sdk_connects":@(r->deniedConnects),@"profile_pending_connects":@(r->notReadyConnects),@"untracked_sdk_connects":@(r->untrackedConnects),@"prepared_sdk_adoptions":@(r->preparedAdoptions),@"prepared_sdk_deferred":@(r->preparedDeferred),@"owned_wallet_display_reads":@(r->walletReads),@"private_lobby_connects":@(r->lobbyConnects),@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@21,@"native_clients":@(r->clients.size()),
+  return @{@"original_town_client_present":@(townValid),@"original_town_client_tracked":@(townSDK&&r->token(townSDK)),@"original_town_network_state":@(townValid?saomd::scoutRead<std::uint8_t>(town,0x298):0),@"original_town_schedule_active":@(townValid&&saomd::scoutRead<std::uint8_t>(town,0x360)),@"readiness_failure":[NSString stringWithUTF8String:r->readinessFailure.c_str()]?:@"",@"constructor_admission_waiting":@(r->waiting.live().size()),@"denied_sdk_connects":@(r->deniedConnects),@"profile_pending_connects":@(r->notReadyConnects),@"untracked_sdk_connects":@(r->untrackedConnects),@"prepared_sdk_adoptions":@(r->preparedAdoptions),@"prepared_sdk_deferred":@(r->preparedDeferred),@"owned_wallet_display_reads":@(r->walletReads),@"private_lobby_connects":@(r->lobbyConnects),@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@22,@"native_clients":@(r->clients.size()),
     @"original_town_sdk_state":@(townSDK?saomd::scoutRead<std::uint32_t>(townSDK,0x1b0):0),
     @"original_coop_network_state":@(coopValid?saomd::scoutRead<std::uint8_t>(coop,0x298):0),@"original_coop_sdk_state":@(coopValid?saomd::scoutRead<std::uint32_t>(coop,8+0x1b0):0),
     @"original_coop_room_empty":@(coopValid&&reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(coop)+0x2a0)->empty()),
+    @"routed_host_room_names":@(r->routedRoomNames),@"host_room_name_rejections":@(r->roomNameRejected),
     @"connect_failure_stage":[NSString stringWithUTF8String:r->connectFailure.c_str()]?:@"",
     @"town_snapshots_published":@(r->townPublished),@"town_snapshots_received":@(r->townReceived),@"town_peer_profiles_loaded":@(r->townProfiles),@"town_metadata_rejections":@(r->townMetadataRejected),@"town_cached_peers":@(r->townPeers.size()),
     @"search_hook_installed":@(r->active),@"search_replies":@(r->searches),
