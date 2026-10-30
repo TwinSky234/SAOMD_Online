@@ -5,3 +5,4 @@
 FOUNDATION_EXPORT BOOL SAOValidMutation(NSString *path, NSDictionary *body);
 FOUNDATION_EXPORT BOOL SAOValidRequestKey(NSString *path, id key);
 FOUNDATION_EXPORT BOOL SAOValidStoryReply(NSDictionary *reply, NSDictionary *selection, NSString *owner);
+FOUNDATION_EXPORT BOOL SAOValidStoryProgress(NSDictionary *reply, NSString *owner);

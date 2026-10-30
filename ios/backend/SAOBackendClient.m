@@ -280,6 +280,7 @@ static BOOL validOwner(NSDictionary *r) {
       if ([path isEqual:@"/saomd-api/v1/me"]) responseOwner = reply[@"id"];
       BOOL ownerRequired = [@[@"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-tutorial-scout/catalog"] containsObject:path];
       if ((responseOwner || ownerRequired) && ![responseOwner isEqual:owner[@"player_id"]]) requestError = failure(116);
+      if ([path isEqual:@"/saomd-api/v1/story/progress"] && !requestError && !SAOValidStoryProgress(reply,owner[@"player_id"])) requestError = failure(128);
       [self finish:completion reply:requestError ? nil : reply error:requestError];
     }];
   });

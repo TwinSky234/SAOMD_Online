@@ -138,6 +138,17 @@ def check(binary, snapshot, ipa):
     after = bytes(m.u.mem_read(m.api, 0x700))
     assert all(a == b for i, (a, b) in enumerate(zip(before, after)) if not 0xb8 <= i < 0xc0)
     assert m.read(user + 0x90, '<I')[0] == 2
+    # The replay repair uses the original zero-phase setter, not a direct
+    # write or the broader reset routine that also changes Party status.
+    m.put(network + 0x483, '<B', 3)
+    network_before = bytearray(m.u.mem_read(network, 0x500))
+    api_before = bytes(m.u.mem_read(m.api, 0x700))
+    user_before = bytes(m.u.mem_read(user, 0x158))
+    m.call(0x3861a4, network, 0)
+    network_before[0x483] = 0
+    assert bytes(m.u.mem_read(network, 0x500)) == bytes(network_before)
+    assert bytes(m.u.mem_read(m.api, 0x700)) == api_before
+    assert bytes(m.u.mem_read(user, 0x158)) == user_before
     admission = []
     for name, status, present, who, second, expected in [
         ('missing_party', 1, False, 123456789, 0, []),
@@ -166,7 +177,8 @@ def check(binary, snapshot, ipa):
     assert m.read(user + 0x90, '<I')[0] == 2
     return dict(native_sha256=NATIVE_SHA, parser='0x5b5af4', consumer='0x42d53c',
         admission_callback='0x38a97c', native_party=native, admission_cases=admission,
-        original_deletion_passed=True, formation_unchanged=True, modeled=sorted(m.modeled),
+        original_deletion_passed=True, original_zero_phase_setter='0x3861a4',
+        zero_phase_changes_only_transient_start_phase=True, formation_unchanged=True, modeled=sorted(m.modeled),
         quest_master_files=m.loaded, native_slot_publish_executed=False,
         actual_network=False, actual_save_writes=False, physical_device_test=False)
 

@@ -35,6 +35,18 @@ int main(void) {
       @"clearedQuestIds":@[@1001001,@1002001],@"unlockedQuestIds":@[@1001001,@1002001,@1002002],
       @"lockedQuestIds":@[@1002003],@"unlockedStageIds":@[@100100101,@100200101,@100200201]};
     require(SAOValidStoryReply(reply,battle,owner));
+    NSMutableDictionary *progress=[reply mutableCopy];
+    for(NSString *field in @[@"acknowledged",@"clearedQuestId",@"clearKind"])[progress removeObjectForKey:field];
+    require(SAOValidStoryProgress(progress,owner));
+    require(!SAOValidStoryReply(progress,battle,owner));
+    for(NSString *field in progress){NSMutableDictionary *bad=[progress mutableCopy];[bad removeObjectForKey:field];require(!SAOValidStoryProgress(bad,owner));}
+    for(NSDictionary *change in @[@{@"playerId":@"different-owner"},@{@"missionUnlocked":@1},@{@"missionUnlocked":@NO},
+       @{@"clearedQuestIds":@[@1002001,@1002001]},@{@"unlockedQuestIds":@[@1002002]},@{@"lockedQuestIds":@[@1002001]},@{@"complete":@1}]){
+      NSMutableDictionary *bad=[progress mutableCopy];[bad addEntriesFromDictionary:change];require(!SAOValidStoryProgress(bad,owner));}
+    NSMutableDictionary *newPlayer=[progress mutableCopy];
+    newPlayer[@"clearedQuestIds"]=@[];newPlayer[@"unlockedQuestIds"]=@[@1001001];
+    newPlayer[@"lockedQuestIds"]=@[@1002001,@1002002,@1002003];newPlayer[@"unlockedStageIds"]=@[@100100101];newPlayer[@"missionUnlocked"]=@NO;
+    require(SAOValidStoryProgress(newPlayer,owner));
     for (NSString *field in reply) {
       NSMutableDictionary *bad = [reply mutableCopy]; [bad removeObjectForKey:field];
       require(!SAOValidStoryReply(bad,battle,owner));

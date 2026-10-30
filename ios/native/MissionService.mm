@@ -1,5 +1,5 @@
-// Backend/native integration unit. Not installed into driver dispatch until the
-// complete account/thread/scene compatibility gate is enabled for the bulk IPA.
+// Called by the account-bound AccountMenuRuntime driver hook. The original
+// Mission release remains governed by the verified saved story progression.
 #import "../backend/SAOBackendClient.h"
 #include "MissionDelivery.hpp"
 #include "MenuRequestContext.hpp"

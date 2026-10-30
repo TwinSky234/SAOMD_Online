@@ -9,7 +9,7 @@ static long long giftNumber(NSDictionary *row, NSString *key, long long low, lon
     throw std::invalid_argument("Invalid Gift integer");
   return [v longLongValue];
 }
-// Inactive until account/thread/driver activation is verified for the bulk IPA.
+// Called by the account-bound AccountMenuRuntime Gift Box driver hook.
 // Its captured bool at+0x14 requests count-only mode when set. The original
 // callback then updates the badge count without consuming any list records.
 extern "C" bool sao_request_original_gift_page(SAOBackendClient *client, const void *container,

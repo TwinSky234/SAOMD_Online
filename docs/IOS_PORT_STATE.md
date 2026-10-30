@@ -2,6 +2,59 @@
 
 ## Current batch-port status
 
+### Added scope: Missions, Gift Box and saved quest progression
+
+The user explicitly requested these in the same iOS batch. Existing account-menu
+hooks already route Mission/Gift list and single/all claim requests to the
+registered backend; they are not proof that each phone UI consumer works.
+New source connects Mission release1 to an owner-bound validated read of saved
+main-story progression, including the original Quest2-1/1002001 unlock. It does
+not clear a quest, grant rewards or bypass the new-player prerequisite. Read
+responses now reject missing/inconsistent progress, contradictory Mission flags,
+duplicate IDs, owner mismatch and cleared quests absent from the unlocked set.
+Reads are bounded to one pending request and one per five seconds, with native
+API/UserInfo/owner identity checked again before adopting a response. No native
+formation or progress setter is invoked by this read-only gate.
+
+Local checks: all13 backend story prerequisite tests pass; original ARM64 Gift
+list callback and cleanup pass list-success/failure/count-only fixtures. Darwin
+Mission/Gift std::function and string layout tests cannot run with Windows'
+different libc++ ABI and must run on the macOS builder. New Foundation contract
+tests and the changed runtime have not compiled yet. Full iOS quest completion
+capture, objective/trophy persistence, Receive popup and restart-safe native
+claim acknowledgement remain unfinished. No new IPA is ready or installed.
+
+### Test25 work in progress: host return and lobby profile display
+
+Test24 physical/user confirmations supersede the earlier pre-install notes:
+both clients enter a playable quest and can complete it. The wrong character
+appears on iOS in the lobby; the battle shows the correct character. MuMu's
+display of the iPhone character is reported correct. iOS can join MuMu again
+after completion without restarting. The repeat-session failure is specifically
+the iOS-host path, not a proven general guest reconnect failure. Android's
+Connecting banner during playable battle remains unresolved.
+
+Captured first-host diagnostics: Depart acknowledged once, native9/SDK1 after
+return, retained native Party, and subsequent Form Party rejected as controller
+already active. A source-only candidate now checks a new authenticated Form
+Party action, exact previously acknowledged Party and bound host generation,
+ended native/SDK states, empty actor vector and all six slots, then calls the
+original clearParty402528 and zero-phase setter3861a4. It verifies the selected
+formation witness before retiring the old controller. Guest cleanup is unchanged.
+This candidate is NOT compiled, packaged, installed or physically verified yet.
+
+Local validation: 47 return/replay predicate assertions passed. Original ARM64
+clearParty deletes only the Party holder; original zero-phase setter changes
+only transient network483, preserving fixture GameApi/UserInfo. The original
+peer parser preserves different leader11001/backup25002 records, levels and
+slots; a shared-master fixture previously could not detect mixups between them.
+Original DummyDriver1d92cc demonstrably chooses a random character master. The
+live runtime now records admitted peer requests, delivered teams, rejection
+reasons and no-room offline fallback counts for the remaining lobby mismatch.
+No lobby-display repair or Android Connecting-banner fix is claimed yet.
+No live account, inventory, saved formation or emulator installation was changed
+during this work. Existing unrelated working-tree edits remain untouched.
+
 ### Test24 preparation: original host flag for Depart
 
 Test23 physical/user confirmations: iOS party appears in MuMu search; joining

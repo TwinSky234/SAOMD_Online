@@ -9,6 +9,7 @@
 #include "MissionDelivery.hpp"
 #include "GiftDelivery.hpp"
 #include "ClaimService.h"
+#import "../backend/SAORequestContract.h"
 #include "ScoutRoster.hpp"
 #include "frida-gum.h"
 #include <functional>
@@ -50,6 +51,27 @@ struct Runtime {
  std::array<GumInvocationListener *,3> footerListeners{};std::array<FooterTag,3> footerTags{};
  unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
  std::array<bool,12> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
+ NSDictionary *__strong storyProgress=nil,*__strong storyOwner=nil;
+ bool storyPending=false;CFAbsoluteTime storyReadAt=0;unsigned storyReads=0,storyFailures=0;
+ void refreshStoryProgress(){
+  if(!NSThread.isMainThread||!current()||storyPending)return;
+  NSDictionary *owner=[client existingPublicOwner:nil];if(!owner)return;
+  if(storyOwner&&![storyOwner isEqual:owner]){storyProgress=nil;storyOwner=nil;storyReadAt=0;}
+  auto now=CFAbsoluteTimeGetCurrent();if(storyReadAt&&now-storyReadAt<5)return;
+  storyReadAt=now;storyPending=true;++storyReads;
+  auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();
+  auto user=api?saomd::scoutRead<const void *>(api,0x60):nullptr;
+  auto wire=api?saomd::scoutRead<std::uint64_t>(api,0x80):0;
+  if(!user||!wire){storyPending=false;++storyFailures;return;}
+  [client readPath:@"/saomd-api/v1/story/progress" completion:^(NSDictionary *reply,NSError *error){
+   storyPending=false;
+   auto currentAPI=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();
+   if(error||!current()||![[client existingPublicOwner:nil]isEqual:owner]||currentAPI!=api||
+      saomd::scoutRead<const void *>(api,0x60)!=user||saomd::scoutRead<std::uint64_t>(api,0x80)!=wire||
+      !SAOValidStoryProgress(reply,owner[@"player_id"])){++storyFailures;return;}
+   storyProgress=[reply copy];storyOwner=[owner copy];
+  }];
+ }
  bool inventory(void *api,bool capture=false){
   try{
    auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
@@ -157,7 +179,10 @@ bool release(std::uint32_t id){
  auto r=context();bool original=r->release(id);
  if(!NSThread.isMainThread)return original; // no shared diagnostic map writes from rendering threads
  ++r->releaseChecks;bool owned=r->current();if(owned)++r->ownedFeatureChecks;
- bool result=saomd::ownedMenuRelease(original,owned,id);if(id<=32)r->releaseResults[id]=result;return result;
+ bool result=saomd::ownedMenuRelease(original,owned,id);
+ if(owned&&id==1){r->refreshStoryProgress();
+  if(r->storyProgress&&[r->storyOwner isEqual:[r->client existingPublicOwner:nil]])result=[r->storyProgress[@"missionUnlocked"]boolValue];}
+ if(id<=32)r->releaseResults[id]=result;return result;
 }
 void party(void *driver,const std::string &,const std::string &,std::uint64_t uid,const saomd::NativeValueMap &,PartyReply reply,bool){
  auto r=context();++r->partyRequests;bool accepted=false;
@@ -232,6 +257,9 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
 extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r)return @{@"active":@NO};
  NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@15,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@NO,@"shop_hook_active":@NO}mutableCopy];
+ state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
+ state[@"story_progress_verified"]=@(r->storyProgress!=nil);state[@"story_progress_pending"]=@(r->storyPending);
+ if(r->storyProgress){state[@"mission_unlocked_by_saved_progress"]=r->storyProgress[@"missionUnlocked"];state[@"saved_story_clear_count"]=@([r->storyProgress[@"clearedQuestIds"]count]);}
  if(NSThread.isMainThread&&r->current()){
   // Read an existing singleton only. The getter would create one and alter
   // lifecycle merely by exporting diagnostics.

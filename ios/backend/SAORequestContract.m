@@ -58,12 +58,10 @@ BOOL SAOValidMutation(NSString *path, NSDictionary *body) {
   }
   return NO;
 }
-BOOL SAOValidStoryReply(NSDictionary *reply, NSDictionary *selection, NSString *owner) {
+BOOL SAOValidStoryProgress(NSDictionary *reply, NSString *owner) {
   if (![reply isKindOfClass:NSDictionary.class] || ![reply[@"playerId"] isEqual:owner] ||
       ![reply[@"scope"] isEqual:@"registered-main-story-progress"] || !integer(reply[@"version"],1,1) ||
       !integer(reply[@"build"],555,555) || !boolean(reply[@"complete"],YES) ||
-      !boolean(reply[@"acknowledged"],YES) || !integer(reply[@"clearedQuestId"],1,INT32_MAX) ||
-      ![reply[@"clearedQuestId"] isEqual:selection[@"quest_id"]] ||
       ![reply[@"worldIds"] isEqual:@[@1001,@1002,@1003]] ||
       ![reply[@"prerequisiteSource"] isEqual:@"quest_appearance.required_cleared_quest"] ||
       !integer(reply[@"missionUnlockQuestId"],1002001,1002001) ||
@@ -71,11 +69,16 @@ BOOL SAOValidStoryReply(NSDictionary *reply, NSDictionary *selection, NSString *
       !ids(reply[@"lockedQuestIds"],10000) || !ids(reply[@"unlockedStageIds"],20000)) return NO;
   NSArray *cleared = reply[@"clearedQuestIds"];
   NSSet *unlocked = [NSSet setWithArray:reply[@"unlockedQuestIds"]];
-  if (![cleared containsObject:selection[@"quest_id"]] ||
-      [unlocked intersectsSet:[NSSet setWithArray:reply[@"lockedQuestIds"]]]) return NO;
+  if ([unlocked intersectsSet:[NSSet setWithArray:reply[@"lockedQuestIds"]]] ||
+      ![[NSSet setWithArray:cleared] isSubsetOfSet:unlocked]) return NO;
+  return boolean(reply[@"missionUnlocked"],[cleared containsObject:@1002001]);
+}
+BOOL SAOValidStoryReply(NSDictionary *reply, NSDictionary *selection, NSString *owner) {
+  if (!SAOValidStoryProgress(reply,owner) || !boolean(reply[@"acknowledged"],YES) ||
+      !integer(reply[@"clearedQuestId"],1,INT32_MAX) || ![reply[@"clearedQuestId"] isEqual:selection[@"quest_id"]] ||
+      ![reply[@"clearedQuestIds"] containsObject:selection[@"quest_id"]]) return NO;
   // The already-cleared reply intentionally preserves the FIRST clear's
   // native difficulty, so do not require it to echo the latest replay's stage.
   if (![reply[@"clearKind"] isEqual:selection[@"clear_kind"]]) return NO;
-  BOOL mission = [cleared containsObject:@1002001];
-  return boolean(reply[@"missionUnlocked"],mission);
+  return YES;
 }
