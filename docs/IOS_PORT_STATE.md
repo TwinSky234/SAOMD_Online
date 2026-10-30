@@ -1,6 +1,55 @@
-# iOS hook build state — 27 October 2026 (SGT)
+# iOS hook build state — 30 October 2026 (SGT)
 
 ## Current batch-port status
+
+### Test21 FINAL revision2 / build60923: two confirmed co-op blockers
+
+Test20 USB read confirms request4202021/level2/event420201, eight valid native
+fields, failing "Original entry requirements not integrated". The iOS value is
+the original master difficulty2; Android/directory uses level index1. The prior
+one-based-iOS assumption and hash-mismatch hypothesis were incorrect. Native
+create/model/join/search/Depart now use original difficulty; directory publish
+and replies explicitly convert at that boundary. All4935 eligible free quests
+round-trip through the same verified masters. Key conditions remain excluded.
+No quest unlock, key cost, reward, formation, roster or account writes added.
+
+Photon reached region selection three times, then connectReturn(-2), with no
+native connection success. Original authentication request emulation identifies
+a separate precise bug: setter7a0a68 writes TOKEN/secret at Auth+48(hex), not
+USER_ID. The original opAuthenticate then takes its token-only branch, emitting
+only parameter221 and omitting application/version/region/user. Setter7a0a98
+writes original USER_ID at+60(hex). Route binding/pins and prior auth-copy tests
+now use it, keeping token+48 empty. Native request regression executes both
+paths: old emits221 only, corrected emits224/220/210/225 with original op230.
+The prior semantic userId-field72 reports are superseded; field96 is userId.
+
+An isolated official .NET SDK probe (synthetic transport identity, no backend
+account) connects to this Photon app/Asia with both default auth and legacy UDP
+Auth/op230. Forcing the old token-only request reproduces returnCode-2 with
+"Missing value210 (AuthenticateRequest.Region)". This is independent cloud
+evidence, not a phone connection. No user-account credential used or changed.
+Raw phone and network probe logs remain local/private in outputs. Original
+native request/auth memory checks preserve the fixture GameApi bytes.
+
+New connect-return diagnostics borrow/copy the original JString message, bounded
+to512 ASCII characters. Original getter77bc94 proves length+14(hex), capacity+10;
+the test includes spare-capacity strings. No native hook sites added.
+Source3e6cd625a1ee047b02a58ea40f4f4d20e242e35b supersedes the unshipped
+first Test21 sourcec679889 (difficulty correction only). No first-build IPA
+was packaged/delivered. FINAL macOS build and thin IPA evidence follows.
+
+FINAL run41000676383/job123884088159 passed all79 programs, including14856
+co-op controller/conversion assertions and16497 Photon route/text assertions.
+Compiled reader43 sites/86 contexts, ZIP integrity/build60923/same-bundle and
+external-cache checks passed. BridgeSHA256:
+34a6f88c06d477c1d92942dcf2a920753a6a3629ad4d347e154c703cdbffb5ae.
+IPA: outputs/ios-private-test-21-r2-thin/SAOMD-iOS-Test21-CoopAuth-unsigned.ipa
+15579036bytes, SHA2561f83eb67e73f87af981b86b6c4b6b0e5108c00cf0ef1323fd580c1c9745039f1.
+Install OVER the same private app using the same iloader signing account;
+never uninstall/reset. This final candidate has not been phone-verified.
+NEXT: enter Town15sec, Form the same free-event party once, leave open without
+Depart. Read USB for actual connection success and native host room delivery.
+Full phone/cross-device co-op battle and result/reconnect remain unverified.
 
 ### Test20 / build60922: borrowed request decoding and actual connection failures
 

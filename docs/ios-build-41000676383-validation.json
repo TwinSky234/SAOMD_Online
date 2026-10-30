@@ -1,0 +1,44 @@
+{
+  "source_commit": "3e6cd625a1ee047b02a58ea40f4f4d20e242e35b",
+  "run": 41000676383,
+  "job": 123884088159,
+  "macos_programs_passed": 79,
+  "coop_controller_assertions": 14856,
+  "photon_route_assertions": 16497,
+  "free_quest_conversion_rows": 4935,
+  "bridge_sha256": "34a6f88c06d477c1d92942dcf2a920753a6a3629ad4d347e154c703cdbffb5ae",
+  "ipa_sha256": "1f83eb67e73f87af981b86b6c4b6b0e5108c00cf0ef1323fd580c1c9745039f1",
+  "ipa_bytes": 15579036,
+  "signed_sites": 43,
+  "contexts": 86,
+  "actual_live_coop_verified": false,
+  "account_or_formation_changed": false,
+  "native_auth_semantic_regression": {
+    "old_setter": "0x7a0a68",
+    "old_parameter_codes": [
+      221
+    ],
+    "corrected_setter": "0x7a0a98",
+    "corrected_parameter_codes": [
+      224,
+      220,
+      210,
+      225
+    ],
+    "old_field_token": 72,
+    "corrected_field_user_id": 96
+  },
+  "native_create_request": {
+    "quest": 4202021,
+    "ios_difficulty": 2,
+    "directory_level": 1
+  },
+  "isolated_photon_cloud_probe": {
+    "default_auth_connected": true,
+    "legacy_udp_auth_connected": true,
+    "forced_token_only_return_code": -2,
+    "forced_token_only_message": "Missing value 210 (AuthenticateRequest.Region)",
+    "used_game_account": false
+  },
+  "first_Test21_build_superseded_before_packaging": true
+}
