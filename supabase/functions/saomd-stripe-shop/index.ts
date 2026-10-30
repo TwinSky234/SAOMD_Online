@@ -10,7 +10,7 @@ async function body(req:Request,limit:number){
  const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.length;}return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
 }
 function stripeClient(){
- const key=Deno.env.get('STRIPE_SECRET_KEY');if(!key||!/^(?:rk|sk)_live_[A-Za-z0-9]+$/.test(key))throw Error('Live Stripe is not configured');
+ const key=(Deno.env.get('STRIPE_SECRET_KEY')??'').trim();if(!/^(?:rk|sk)_live_[A-Za-z0-9_]+$/.test(key))throw Error('Live Stripe is not configured');
  return new Stripe(key,{httpClient:Stripe.createFetchHttpClient(),timeout:15000,maxNetworkRetries:1});
 }
 async function owner(req:Request){
@@ -23,6 +23,15 @@ async function fetchOrder(stripe:Stripe,id:string){
 }
 Deno.serve(async(req:Request)=>{
  const url=new URL(req.url),route=url.pathname.split('/saomd-stripe-shop').pop();
+ if(req.method==='GET'&&route==='/health'&&!url.search){
+  // Configuration presence only, never a secret echo or claim of a completed
+  // live Checkout test. Do not issue Stripe API requests from a public probe.
+  const key=(Deno.env.get('STRIPE_SECRET_KEY')??'').trim();
+  const configured={stripe_live_key_configured:/^(?:rk|sk)_live_[A-Za-z0-9_]+$/.test(key),
+   webhook_secret_configured:/^whsec_[A-Za-z0-9]+$/.test((Deno.env.get('STRIPE_WEBHOOK_SECRET')??'').trim())};
+  return json({scope:'saomd-stripe-zero-checkout-health',version:1,...configured,stripe_key_present:!!key,
+   stripe_test_key_configured:/^(?:rk|sk)_test_[A-Za-z0-9_]+$/.test(key)},Object.values(configured).every(Boolean)?200:503);
+ }
  if(req.method==='GET'&&(route==='/complete'||route==='/cancel'))return new Response(
   '<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>SAOMD Shop</title></head><body><h1>'+
   (route==='/complete'?'Order received':'Checkout cancelled')+'</h1><p>'+(route==='/complete'?'Return to the game. Diamonds appear after the server confirms your free order.':'No charge was made. You can return to the game.')+'</p></body></html>',
@@ -31,7 +40,7 @@ Deno.serve(async(req:Request)=>{
  try{
   const stripe=stripeClient();
   if(route==='/webhook'){
-   const secret=Deno.env.get('STRIPE_WEBHOOK_SECRET');if(!secret?.startsWith('whsec_'))return json({error:'Webhook is not configured'},503);
+   const secret=(Deno.env.get('STRIPE_WEBHOOK_SECRET')??'').trim();if(!secret.startsWith('whsec_'))return json({error:'Webhook is not configured'},503);
    let event;try{event=await stripe.webhooks.constructEventAsync(await body(req,262144),req.headers.get('stripe-signature')??'',secret,300,Stripe.createSubtleCryptoProvider());}catch{return json({error:'Invalid webhook'},400);}
    if(event.type!=='checkout.session.completed'&&event.type!=='checkout.session.async_payment_succeeded')return json({received:true});
    if(event.livemode!==true)return json({error:'Live order required'},400);

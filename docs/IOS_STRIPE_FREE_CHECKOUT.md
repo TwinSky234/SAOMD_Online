@@ -53,6 +53,22 @@ checkout has occurred yet.
 
 ## Verification and remaining client work
 
+### Deployment update
+
+The function is now deployed on SAOMD as version2 (function ID
+f604c6c2-ceb0-4156-bad5-a7b2fb94f030). The live webhook endpoint
+we_1UWD8IHJjR1dP220rG5kGtfa was created, enabled for the two documented Checkout
+events, and pinned to API2026-09-30.endive. The returned signing secret was NOT
+printed, committed, saved locally or placed in the IPA.
+
+Public `/health` reports only configuration booleans, never values and never
+makes Stripe API calls. Latest result: a key IS present, but it is a TEST-mode
+key, not a usable live key; webhook signing secret is not yet configured. Thus
+health and order endpoints remain503. User requested help finding the live key
+and signing secret. No live session/order or game credit has been created.
+These facts supersede the earlier pre-deployment paragraph above. A configured
+flag alone will still not prove that real Checkout permissions are valid.
+
 - Deno type check passed with pinned Stripe23.0.0 and postgres3.4.9. Stripe23.1.0
   was published within Deno's minimum dependency age and was not used; that
   protection was retained.

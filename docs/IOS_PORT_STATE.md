@@ -4,6 +4,13 @@
 
 ### Stripe selection update
 
+Deployment has since advanced to functionversion2 and an enabled live webhook;
+see the deployment update in IOS_STRIPE_FREE_CHECKOUT.md. Health safely confirms
+that Supabase currently contains a TEST-mode key and no webhook secret. User
+needs navigation help to replace it with a live key and add the signing secret.
+No raw secret was displayed, persisted locally or committed. Checkout remains
+disabled and no real session or diamond credit has occurred.
+
 User chose **live $0 hosted Checkout without card entry**, superseding the
 earlier Free Claim-only plan and demo/test-card discussion. The connected live
 Stripe account `SAOMD-Restoration_TwinSky234` is verified. New separate backend
@@ -16,6 +23,19 @@ and the other requested restoration features remain unfinished; do not tell the
 user that connecting Stripe restores them in the installed app.
 
 ### Latest build and expanded user requirements
+
+Read-only Town UI mapping for follow-up implementation (no patch applied):
+original BannerWidget RTTI namef1a9f4, vtable1229748, init612288;
+initWidget61377c (virtual510) copies its banner vector into widget2c0 and stores
+the THIRD argument as a layout selector at2d8. It is an enum with branches1,2,3,
+NOT a boolean Town flag. Root child is tag1. Exact existing node names:
+announce_base, mission_base, diamond_shop_base, banner_base_quest_selection,
+banner_base_town. Original node lookup15a0ec, visibility virtual160. Mission
+button setup6148e8 installs original616620 callback. Diamond-Shop callback
+vtable1229d60 has invoke6181e4 (must still inspect its signature/body before
+hooking). These are iOS addresses, not imported Android offsets. New signed
+sites/listeners and native read-only/UI-only tests remain necessary before
+restoring these nodes; do not simply show an unconnected Shop button.
 
 Source6fef6bf passes macOS run41037744249/job124002666634, all81 programs
 (80 PASS-colon lines plus the DownloadScreen program), and ARM64 bridge
