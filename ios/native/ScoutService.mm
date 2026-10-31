@@ -6,6 +6,11 @@
 #include "NativeAppDefaults.hpp"
 #import "../backend/SAOScoutArt.h"
 #include <memory>
+static NSString *scoutPhase=@"not-requested";
+static unsigned scoutLists=0,scoutMissingArt=0,scoutFailures=0;
+extern "C" NSDictionary *sao_scout_list_status(){
+ return @{@"phase":scoutPhase,@"catalogues":@(scoutLists),@"missing_art":@(scoutMissingArt),@"failures":@(scoutFailures)};
+}
 // No charged draw is submitted here. Activation waits for owned-character
 // hydration, resource preparation and native result/readback integration.
 extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const void *container,
@@ -21,32 +26,38 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
     if(!api)return false;
     auto current=SAOMenuRequestContext(client,image,api);if(!current)return false;
     NSDictionary *images=[localImages copy];
+    scoutPhase=@"catalogue-request";
     [client readPath:@"/saomd-api/v1/scout/catalog" completion:^(NSDictionary *catalog,NSError *error){
       try{
-        if(error||!current()){reply->fail();return;}
+        if(error||!current()){scoutPhase=error?@"catalogue-request-failed":@"stale-screen";++scoutFailures;reply->fail();return;}
+        ++scoutLists;scoutPhase=@"resolve-art";
         NSMutableDictionary *resolved=[images mutableCopy];
-        for(NSDictionary *banner in catalog[@"banners"]){NSString *key=banner[@"art"][@"key"];if(!resolved[key]){NSString *path=SAOScoutArtPath(key);if(path)resolved[key]=path;}}
+        for(NSDictionary *banner in catalog[@"banners"]){NSString *key=banner[@"art"][@"key"];if(!resolved[key]){NSString *path=SAOScoutArtPath(key);if(path)resolved[key]=path;else ++scoutMissingArt;}}
+        scoutPhase=@"validate-catalogue";
         NSMutableDictionary *native=[SAOScoutCatalogData(catalog,resolved)mutableCopy];
         // Scout refresh must not clear the account's original progression locks.
         NSMutableArray *locks=[NSMutableArray array];NSDictionary *preferences=SAONativeAppDefaults(image);
-        if(!preferences){reply->fail();return;}
+        if(!preferences){scoutPhase=@"preferences-unavailable";++scoutFailures;reply->fail();return;}
         for(NSString *key in preferences)if([key hasPrefix:@"function_lock_"]&&[preferences[key]boolValue]){
           NSString *suffix=[key substringFromIndex:14];NSScanner *scanner=[NSScanner scannerWithString:suffix];long long id=0;
           if(![scanner scanLongLong:&id]||!scanner.isAtEnd||id<=0||id>UINT32_MAX){reply->fail();return;}[locks addObject:@(id)];}
         [locks sortUsingSelector:@selector(compare:)];native[@"function_lock"]=locks;
         auto payload=std::make_shared<saomd::NativeValue>(saomd::nativeJSONMap(native));
+        scoutPhase=@"wallet-request";
         [client readPath:@"/saomd-api/v1/me" completion:^(NSDictionary *wallet,NSError *walletError){
           try{
             id n=wallet[@"diamonds"];
             if(!current()||walletError||![n isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)n)==CFBooleanGetTypeID()||
-               [n doubleValue]<0||[n doubleValue]>INT32_MAX||[n doubleValue]!=[n longLongValue]){reply->fail();return;}
+               [n doubleValue]<0||[n doubleValue]>INT32_MAX||[n doubleValue]!=[n longLongValue]){scoutPhase=@"wallet-rejected";++scoutFailures;reply->fail();return;}
             // Original setter stores only the wallet and emits its change
             // event. Raw memory stores leave already-created labels stale.
             reinterpret_cast<void(*)(void *,std::int32_t)>(image+0x407734)(api,[n intValue]);
+            scoutPhase=@"native-parser";
             reply->deliver(payload->asMap(),reinterpret_cast<saomd::ScoutListParser>(image+0x5c2c40));
-          }catch(...){reply->fail();}
+            scoutPhase=@"delivered";
+          }catch(...){++scoutFailures;reply->fail();}
         }];
-      }catch(...){reply->fail();}
+      }catch(...){++scoutFailures;reply->fail();}
     }];return true;
   }catch(...){return false;}
 }

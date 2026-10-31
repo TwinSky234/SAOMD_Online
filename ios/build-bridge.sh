@@ -8,6 +8,8 @@ curl --fail --location --silent --show-error \
 echo '5d1b4c9aad03a059e6154bbc773a612e5baff3f868e9263be6dd2af1b6761115  vendor/ios-gum/devkit.tar.xz' | shasum -a 256 -c -
 tar -xJf vendor/ios-gum/devkit.tar.xz -C vendor/ios-gum
 sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOScoutArt.m ios/tests/ScoutArtPathTests.m -framework Foundation -o artifacts/ios-bridge/scout-art-path-tests
+artifacts/ios-bridge/scout-art-path-tests | tee artifacts/ios-bridge/scout-art-path-tests.txt
 xcrun clang -fobjc-arc -O2 ios/tests/PublicNoticePolicyTests.m -framework Foundation -o artifacts/ios-bridge/public-notice-policy-tests
 artifacts/ios-bridge/public-notice-policy-tests | tee artifacts/ios-bridge/public-notice-policy-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/OwnedFooterUITests.cpp -o artifacts/ios-bridge/owned-footer-ui-tests

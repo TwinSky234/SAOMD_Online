@@ -19,6 +19,7 @@
 #include <functional>
 #include <array>
 extern "C" bool sao_request_original_scout_list(SAOBackendClient *,const void *,std::uintptr_t,NSDictionary *) noexcept;
+extern "C" NSDictionary *sao_scout_list_status();
 extern "C" bool sao_request_original_mission_list(SAOBackendClient *,const void *,std::uintptr_t) noexcept;
 extern "C" bool sao_request_original_gift_page(SAOBackendClient *,const void *,std::uintptr_t,std::int32_t) noexcept;
 namespace {
@@ -308,6 +309,7 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
  state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
  state[@"quest_progress"]=sao_quest_progress_runtime_status(r->quests);
+ if(NSThread.isMainThread)state[@"scout_list"]=sao_scout_list_status();
  state[@"story_progress_verified"]=@(r->storyProgress!=nil);state[@"story_progress_pending"]=@(r->storyPending);
  if(r->storyProgress){state[@"mission_unlocked_by_saved_progress"]=r->storyProgress[@"missionUnlocked"];state[@"saved_story_clear_count"]=@([r->storyProgress[@"clearedQuestIds"]count]);}
  if(NSThread.isMainThread&&r->current()){
