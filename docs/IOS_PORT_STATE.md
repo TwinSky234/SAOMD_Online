@@ -2,6 +2,28 @@
 
 ## Current batch-port status
 
+### 31October update: rank estimate authorization and encounter recovery
+
+The user now permits reconstructed rank thresholds. The versioned rank core
+and exactly-once run-award core are in `_shared/reconstructed_rank.mjs` and
+`_shared/rank_awards.mjs`; see PRIVATE_RANK_RECONSTRUCTION.md for explicit
+anchors and limits. Three Node tests pass, including every rank transition and
+transaction rollback. These are server core modules, not a deployed HTTP route,
+database adapter or native rank update. Existing rank/EXP is preserved; no
+account or formation has been written. The older verified-only question below
+is resolved for rank thresholds only, not EXP sharing or drop roll semantics.
+
+`export_ios_online_catalog.py` reads six hash-pinned IPA masters and bypasses
+unresolved stage schema fields instead of guessing their types. It recovered
+4,829 stage quest groups,6,766 stages,16,805 enemy rows,1,423 positive-floor
+stages,835 event/banner rows,687 event-quest groups and1,532 raw drop groups.
+The recovery report records15 missing drop references. A positive floor field
+does not itself classify an event as FCE; boss/spawn enums remain raw. The
+local original-online-catalog.json is evidence data, not an enabled drop engine
+or a new gameplay resource pack. No speculative loot or community-ID mapping
+was activated. macOS build access and the native integration work listed below
+remain outstanding; there is no new compiled IPA.
+
 ### Quest completion and objective gifts — source candidate, not installed
 
 Source c1c2e6f added observed save/ack/result main-story completion, an owner-bound
