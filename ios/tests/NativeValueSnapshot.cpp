@@ -114,6 +114,19 @@ int main() {
   m.emplace("town_promos",V::map({{"banners",V::vector({
     V::map({{"id",V::signedInteger(10)},{"position",V::signedInteger(2)},{"closed_at",V::signedInteger(1900000000)}}),
     V::map({{"id",V::signedInteger(15)},{"position",V::signedInteger(2)},{"closed_at",V::signedInteger(1900000100)}})})}}));
+  for(int count:{1,11}){
+    saomd::NativeValueVector weapons;
+    for(int i=0;i<count;++i){
+      saomd::NativeValueMap item;
+      for(const auto &p:std::vector<std::pair<std::string,int>>{{"master_data_id",1300124},{"user_data_id",9+i},{"id",9+i},
+          {"character_replace_item_id",0},{"replace_item_amount",0},{"item_type",1},{"amount",1},{"total",1},{"animation_rarity",4},{"level",1}})
+        item.emplace(p.first,V::signedInteger(p.second));
+      item.emplace("is_new",V::boolean(i==0));item.emplace("is_evolution",V::boolean(false));
+      weapons.push_back(V::map(std::move(item)));
+    }
+    m.emplace(count==1?"weapon_draw_1":"weapon_draw_11",V::map({{"data",V::map({
+      {"items",V::vector(std::move(weapons))},{"remain_resource",V::signedInteger(count==1?485:350)}})}}));
+  }
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));
