@@ -15,12 +15,52 @@ The Town screenshot still lacks the promotional Scout banner/shortcut. The
 current BannerWidget listener restores Shop/Mission only; it does not hydrate
 the promotional banner catalogue. This is separate from TopLotteryUI artwork.
 
-Pending, unshipped quest-number correction uses the exact `tag` from each of
+The quest-number correction uses the exact `tag` from each of
 the 249 original main-story quest records (including `Quest 1-1`, `Quest 2-1`
 and `Story 2-2`). It observes the original QuestSelectButton refresh2d8150 and
 restores text_quest_number only after checking its class, quest and difficulty.
 The original lookupedf0 and Text::setString9ba97c are used. No quest, account,
 formation, objective or reward is mutated by this display correction.
-Portable projection/label assertions pass on Windows. Full native ABI regression,
-Apple compilation, 53-hook graft validation and physical UI confirmation remain.
-No Test29 IPA has been produced or installed.
+Portable projection/label assertions pass on Windows. Apple compilation and
+synthetic tests passed in run41235554511, from canonical source2ab8b7f:
+https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41235554511
+
+Character Scout draw activation is now connected in that candidate at the exact
+original DummyDriver slot1dea54. The original GameApi result callback owns UI
+delivery. The bridge checks the current registered owner, native roster, wallet,
+formation and original pool masters before preparing a durable transaction.
+The existing archive is hash-checked off the rendering thread before charge;
+this is integrity verification, not the requested original selective downloader.
+Pending transactions reuse their saved key. Failed preflight delivers one
+original empty503 response so the UI can stop connecting. Ownership/mapping and
+the native resume checkpoint are committed before the delivery acknowledgement.
+Existing characters, skill state, equipment records and assignments are retained.
+New character assignments must be empty. Synthetic tests cover request timeout,
+native delivery interruption and checkpoint rejection/retry without extra grants.
+
+The actual compiled bridge passed108 reader and108 trampoline cases for54 hooks.
+Bridge SHA256: 7935b75521d8ac035e11ed18db1c7d9841bc9e94c9c19a8e2b29192a41d42e6c.
+The thin Test29 candidate is15,684,573 bytes, build60931, same startup3 bundle.
+IPA SHA256: 57cb57db92d1fefec3eeb5df9a6edbb81b8f05aee6681e37e2443e5960c20d38.
+It has NOT been installed or verified on the phone. It does not include a Town
+promotional banner restoration or working weapon Scout backend.
+
+Weapon research now executes original consumer434230 with lottery type1,
+original constructor6f8700, original equipment lookupca94 and both original
+stat refresh calls6d9c28 against pinned equipment masters. A synthetic R2 Iron
+Sword is appended to the equipment vector at188 with level1; the pre-existing
+equipment and character bytes are unchanged and the original result event fires
+once (event dispatch modeled). This establishes the original native path, not
+physical delivery or original server odds. Tools: verify_ios_weapon_scout_consumer.py
+with --ipa; verify_ios_scout_draw_failure.py verifies the original failure decoder.
+
+Read-only backend inspection found equipment master records, but no owned-weapon
+inventory table or configured weapon banner/pool. The existing banner_pool is
+character-only. Only tips_equipment_lottery is archived, not a verified weapon
+pool/odds response. Weapon draws remain unavailable under the user's instruction
+to use verified original rules; no weapon pool/rate was invented or activated.
+
+Remaining: native Town promotional catalogue/render/action integration; weapon
+catalogue, backend ownership/transactions and native delivery/recovery; original
+selective download callbacks; physical character-draw, restart and label checks.
+No live account, formation, diamonds or inventory was edited in this work.
