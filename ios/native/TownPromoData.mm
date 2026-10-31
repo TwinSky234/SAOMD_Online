@@ -29,7 +29,7 @@ static NSArray *promos(NSDictionary *hub,NSInteger now){
   if(!master||master->target!=target||!ids.insert(static_cast<std::uint32_t>(id)).second||end<=start)
    throw std::invalid_argument("Town promotion does not match original master");
   NSString *logical=[NSString stringWithUTF8String:master->image],*key=logical.lastPathComponent;
-  if(![row[@"image_file"]isEqual:key]||![row[@"cache_path"]isEqual:[@"banner-preview/"stringByAppendingString:key]])
+  if(![row[@"image_file"]isEqual:key]||![row[@"cache_path"]isEqual:[@"banner-preview/" stringByAppendingString:key]])
    throw std::invalid_argument("Town promotion image does not match original master");
   number(row[@"manifest_revision"],1,INT32_MAX);
   if(start<=now&&now<end)[active addObject:@{@"id":@(id),@"closed_at":@(end),@"logical":logical,@"key":key}];
