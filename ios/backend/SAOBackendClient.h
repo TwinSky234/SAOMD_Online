@@ -59,6 +59,15 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
                      requestKey:(NSString *)key completion:(SAOReply)completion;
 - (void)acknowledgeScoutDraw:(NSString *)drawID nativeRoster:(NSArray *)native formationDigest:(NSString *)formation
                 requestKey:(NSString *)key completion:(SAOReply)completion;
+// Weapon-only transactions use a distinct journal and endpoint. These calls do
+// not activate a banner, invoke a native reward callback or edit a formation.
+- (void)prepareWeaponScout:(NSDictionary *)request completion:(SAOReply)completion;
+- (void)pendingWeaponScoutWithCompletion:(SAOReply)completion;
+- (void)recoverWeaponScoutWithCompletion:(SAOReply)completion;
+- (void)beginWeaponScoutApplication:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion;
+// Call only AFTER committing and reading back the complete native checkpoint.
+- (void)checkpointWeaponScout:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion;
+- (void)acknowledgeWeaponScout:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion;
 // Calls only allowlisted registered operations. Party/formation merge is blocked.
 - (void)mutatePath:(NSString *)path body:(NSDictionary *)body
           expectedScope:(nullable NSString *)scope completion:(SAOReply)completion;

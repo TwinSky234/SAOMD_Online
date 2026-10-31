@@ -2,6 +2,7 @@
 #import "SAORequestContract.h"
 #import "SAOCoopContract.h"
 #import "SAOScoutJournal.h"
+#import "SAOWeaponScoutJournal.h"
 #import "SAOStartupCallbacks.h"
 #import "SAOFreshEnrollment.h"
 #import <Security/Security.h>
@@ -14,6 +15,11 @@ static NSString * const Origin = @"https://dwttylsjxqgpukszxayf.supabase.co/func
 static const NSInteger ContractBuild = 555;
 static NSError *failure(NSInteger code) {
   return [NSError errorWithDomain:@"org.saomd.backend" code:code userInfo:@{NSLocalizedDescriptionKey:@"Registered backend operation unavailable"}];
+}
+static NSDictionary *weaponInput(NSDictionary *value) {
+  if(![value isKindOfClass:NSDictionary.class]||![NSJSONSerialization isValidJSONObject:value])return nil;
+  NSData *bytes=[NSJSONSerialization dataWithJSONObject:value options:0 error:nil];
+  return bytes.length&&bytes.length<=2097152?[NSJSONSerialization JSONObjectWithData:bytes options:0 error:nil]:nil;
 }
 static BOOL matches(NSString *value, NSString *pattern) {
   if (![value isKindOfClass:NSString.class]) return NO;
@@ -128,6 +134,7 @@ static BOOL validOwner(NSDictionary *r) {
 
 @interface SAOBackendClient ()
 - (void)registerWithEnrollment:(SAOStartupLedger * _Nullable)ledger completion:(SAOReply)completion;
+- (BOOL)weaponScoutPending:(NSString *)owner;
 @end
 @implementation SAOBackendClient {
   id<SAOAccountVault> _vault;
@@ -138,6 +145,7 @@ static BOOL validOwner(NSDictionary *r) {
   NSURL *_journalDirectory;
   NSMutableSet<NSString *> *_activeMutations;
   SAOScoutJournal *_scoutJournal;
+  SAOWeaponScoutJournal *_weaponScoutJournal;
   BOOL _coopClosed;
 }
 - (instancetype)initWithVault:(id<SAOAccountVault>)vault sender:(SAOSend)sender {
@@ -149,6 +157,7 @@ static BOOL validOwner(NSDictionary *r) {
     _vault = vault; _queue = dispatch_queue_create("org.saomd.backend.serial", DISPATCH_QUEUE_SERIAL);
     _journalDirectory = [directory copy]; _activeMutations = [NSMutableSet set];
     _scoutJournal=[[SAOScoutJournal alloc]initWithDirectory:directory];
+    _weaponScoutJournal=[[SAOWeaponScoutJournal alloc]initWithDirectory:directory];
     if (sender) _sender = [sender copy];
     else { _http = [SAOBoundedSession new]; SAOBoundedSession *http = _http;
       _sender = ^(NSURLRequest *request, void (^complete)(NSInteger, NSData *, NSError *)) { [http send:request complete:complete]; };
@@ -177,7 +186,8 @@ static BOOL validOwner(NSDictionary *r) {
   if (token) [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
   if (body) {
     NSData *data = [NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];
-    if (!data || data.length > 4096) { completion(nil, failure(107)); return; }
+    NSUInteger limit=[path isEqual:@"/saomd-weapon-scout/draw"]&&[method isEqual:@"POST"]?2097152:4096;
+    if (!data || data.length > limit) { completion(nil, failure(107)); return; }
     request.HTTPBody = data; [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
   }
   _sender(request, ^(NSInteger status, NSData *data, NSError *error) {
@@ -269,7 +279,7 @@ static BOOL validOwner(NSDictionary *r) {
   });
 }
 - (void)readPath:(NSString *)path completion:(SAOReply)completion {
-  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
+  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
   if (![allowed containsObject:path]) { [self finish:completion reply:nil error:failure(114)]; return; }
   dispatch_async(_queue, ^{
     NSError *error = nil; NSDictionary *owner = [self->_vault load:&error];
@@ -519,7 +529,7 @@ static BOOL validOwner(NSDictionary *r) {
     ![frozen[1] isKindOfClass:NSDictionary.class]||![frozen[2] isKindOfClass:NSArray.class]||![frozen[3] isKindOfClass:NSString.class]){[self finish:completion reply:nil error:failure(134)];return;}
   dispatch_async(_queue,^{
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
-    if(error||!validOwner(owner)||!self->_scoutJournal||![frozen[0][@"owner"] isEqual:owner[@"player_id"]]||[self->_activeMutations containsObject:@"scout-transaction"]){[self finish:completion reply:nil error:error?:failure(134)];return;}
+    if(error||!validOwner(owner)||!self->_scoutJournal||![frozen[0][@"owner"] isEqual:owner[@"player_id"]]||([self->_activeMutations containsObject:@"scout-transaction"]||[self weaponScoutPending:owner[@"player_id"]])){[self finish:completion reply:nil error:error?:failure(134)];return;}
     NSDictionary *record=[self->_scoutJournal prepareSelection:frozen[0] before:frozen[1] nativeRoster:frozen[2] formationDigest:frozen[3] error:&error];
     [self finish:completion reply:record error:error];
   });
@@ -550,7 +560,7 @@ static BOOL validOwner(NSDictionary *r) {
 - (void)recoverScoutWithCompletion:(SAOReply)completion {
   dispatch_async(_queue,^{
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
-    if(error||!validOwner(owner)||!self->_scoutJournal||[self->_activeMutations containsObject:@"scout-transaction"]){[self finish:completion reply:nil error:error?:failure(136)];return;}
+    if(error||!validOwner(owner)||!self->_scoutJournal||([self->_activeMutations containsObject:@"scout-transaction"]||[self weaponScoutPending:owner[@"player_id"]])){[self finish:completion reply:nil error:error?:failure(136)];return;}
     NSDictionary *record=[self->_scoutJournal snapshotForOwner:owner[@"player_id"] error:&error];
     if(error){[self finish:completion reply:nil error:error];return;}
     if(!record){[self finish:completion reply:@{@"pending":@NO} error:nil];return;}
@@ -593,6 +603,116 @@ static BOOL validOwner(NSDictionary *r) {
     if(error||!validOwner(owner)||[self->_activeMutations containsObject:@"scout-transaction"]){[self finish:completion reply:nil error:error?:failure(139)];return;}
     BOOL ok=[self->_scoutJournal acknowledgeNativeReceipt:drawID nativeRoster:native formationDigest:formation owner:owner[@"player_id"] requestKey:key error:&error];
     [self finish:completion reply:ok?@{@"acknowledged":@YES}:nil error:ok?nil:(error?:failure(139))];
+  });
+}
+// Queue-only weapon helpers. A persisted pending receipt also blocks a new
+// character draw, so a second transaction cannot hide an unfinished wallet.
+- (BOOL)weaponScoutPending:(NSString *)owner {
+  if([_activeMutations containsObject:@"weapon-scout-transaction"]||!_weaponScoutJournal)return YES;
+  NSError *error=nil;NSDictionary *s=[_weaponScoutJournal snapshotForOwner:owner error:&error];
+  return error||(s&&![s[@"phase"]isEqual:@"DELIVERED"]);
+}
+- (BOOL)characterScoutPending:(NSString *)owner {
+  if([_activeMutations containsObject:@"scout-transaction"]||!_scoutJournal)return YES;
+  NSError *error=nil;NSDictionary *s=[_scoutJournal snapshotForOwner:owner error:&error];
+  return error||(s&&![s[@"phase"]isEqual:@"DELIVERED"]);
+}
+- (NSDictionary *)weaponOwnerWithError:(NSError **)error {
+  NSDictionary *owner=[_vault load:error];BOOL closed;@synchronized(self){closed=_coopClosed;}
+  if((error&&*error)||!validOwner(owner)||!_weaponScoutJournal||closed){if(error&&!*error)*error=failure(280);return nil;}
+  return [owner copy];
+}
+- (BOOL)weaponOwnerStillCurrent:(NSDictionary *)owner {
+  NSError *error=nil;NSDictionary *current=[self weaponOwnerWithError:&error];return !error&&[current isEqual:owner];
+}
+- (void)prepareWeaponScout:(NSDictionary *)request completion:(SAOReply)completion {
+  request=weaponInput(request);if(!request){[self finish:completion reply:nil error:failure(281)];return;}
+  dispatch_async(_queue,^{
+    NSError *error=nil;NSDictionary *owner=[self weaponOwnerWithError:&error];
+    if(!owner||[self characterScoutPending:owner[@"player_id"]]||[self->_activeMutations containsObject:@"weapon-scout-transaction"]){[self finish:completion reply:nil error:error?:failure(281)];return;}
+    NSDictionary *s=[self->_weaponScoutJournal prepareRequest:request owner:owner[@"player_id"] error:&error];
+    [self finish:completion reply:s error:error];
+  });
+}
+- (void)pendingWeaponScoutWithCompletion:(SAOReply)completion {
+  dispatch_async(_queue,^{
+    NSError *error=nil;NSDictionary *owner=[self weaponOwnerWithError:&error];
+    if(!owner){[self finish:completion reply:nil error:error];return;}
+    NSDictionary *s=[self->_weaponScoutJournal snapshotForOwner:owner[@"player_id"] error:&error];
+    [self finish:completion reply:error?nil:((s&&![s[@"phase"]isEqual:@"DELIVERED"])?@{@"pending":@YES,@"transaction":s}:@{@"pending":@NO})error:error];
+  });
+}
+- (void)refreshWeaponScoutRecord:(NSDictionary *)record owner:(NSDictionary *)owner completion:(SAOReply)completion {
+  __block BOOL responded=NO;
+  [self sendPath:@"/saomd-api/v1/owned-profile" method:@"GET" body:nil credential:owner[@"credential"] completion:^(NSDictionary *profile,NSError *error){
+    if(responded)return;responded=YES;
+    [self->_activeMutations removeObject:@"weapon-scout-transaction"];
+    id player=profile[@"player"],complete=profile[@"complete"],wallet=[player isKindOfClass:NSDictionary.class]?player[@"diamonds"]:nil;
+    if(error||![self weaponOwnerStillCurrent:owner]||![profile[@"scope"]isEqual:@"registered-owned-profile"]||
+       ![profile[@"version"]isEqual:@1]||![profile[@"build"]isEqual:@555]||![player isKindOfClass:NSDictionary.class]||![player[@"id"]isEqual:owner[@"player_id"]]||
+       ![complete isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)complete)!=CFBooleanGetTypeID()||![complete boolValue]||
+       ![wallet isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)wallet)==CFBooleanGetTypeID()||
+       ![wallet isEqual:record[@"receipt"][@"balance"]]){[self finish:completion reply:nil error:error?:failure(283)];return;}
+    [self finish:completion reply:@{@"transaction":record,@"current_profile":profile}error:nil];
+  }];
+}
+- (void)recoverWeaponScoutWithCompletion:(SAOReply)completion {
+  dispatch_async(_queue,^{
+    NSError *error=nil;NSDictionary *owner=[self weaponOwnerWithError:&error];
+    if(!owner||[self characterScoutPending:owner[@"player_id"]]||[self->_activeMutations containsObject:@"weapon-scout-transaction"]){[self finish:completion reply:nil error:error?:failure(282)];return;}
+    NSDictionary *s=[self->_weaponScoutJournal snapshotForOwner:owner[@"player_id"]error:&error];
+    if(error){[self finish:completion reply:nil error:error];return;}
+    if(!s||[s[@"phase"]isEqual:@"DELIVERED"]){[self finish:completion reply:@{@"pending":@NO}error:nil];return;}
+    [self->_activeMutations addObject:@"weapon-scout-transaction"];
+    if(![s[@"phase"]isEqual:@"REQUESTED"]){[self refreshWeaponScoutRecord:s owner:owner completion:completion];return;}
+    __block BOOL responded=NO;
+    [self sendPath:@"/saomd-weapon-scout/draw" method:@"POST" body:s[@"request"]credential:owner[@"credential"]completion:^(NSDictionary *receipt,NSError *requestError){
+      if(responded)return;responded=YES;
+      NSError *saveError=nil;
+      if(requestError||![self weaponOwnerStillCurrent:owner]||![self->_weaponScoutJournal recordReceipt:receipt owner:owner[@"player_id"]requestKey:s[@"request"][@"request_key"]error:&saveError]){
+        [self->_activeMutations removeObject:@"weapon-scout-transaction"];[self finish:completion reply:nil error:requestError?:saveError?:failure(284)];return;
+      }
+      NSDictionary *saved=[self->_weaponScoutJournal snapshotForOwner:owner[@"player_id"]error:&saveError];
+      if(!saved||saveError){[self->_activeMutations removeObject:@"weapon-scout-transaction"];[self finish:completion reply:nil error:saveError?:failure(284)];return;}
+      [self refreshWeaponScoutRecord:saved owner:owner completion:completion];
+    }];
+  });
+}
+- (void)weaponScoutLocalStep:(NSString *)key witness:(NSDictionary *)w checkpoint:(BOOL)checkpoint completion:(SAOReply)completion {
+  key=[key copy];w=weaponInput(w);if(!w||!key.length){[self finish:completion reply:nil error:failure(285)];return;}
+  dispatch_async(_queue,^{
+    NSError *error=nil;NSDictionary *owner=[self weaponOwnerWithError:&error];
+    if(!owner||[self characterScoutPending:owner[@"player_id"]]||[self->_activeMutations containsObject:@"weapon-scout-transaction"]){[self finish:completion reply:nil error:error?:failure(285)];return;}
+    BOOL ok=checkpoint?[self->_weaponScoutJournal markCheckpointedOwner:owner[@"player_id"]requestKey:key witness:w error:&error]:
+      [self->_weaponScoutJournal beginApplyingOwner:owner[@"player_id"]requestKey:key witness:w error:&error];
+    [self finish:completion reply:ok?@{@"saved":@YES}:nil error:ok?nil:(error?:failure(285))];
+  });
+}
+- (void)beginWeaponScoutApplication:(NSString *)key witness:(NSDictionary *)w completion:(SAOReply)completion {
+  [self weaponScoutLocalStep:key witness:w checkpoint:NO completion:completion];
+}
+- (void)checkpointWeaponScout:(NSString *)key witness:(NSDictionary *)w completion:(SAOReply)completion {
+  [self weaponScoutLocalStep:key witness:w checkpoint:YES completion:completion];
+}
+- (void)acknowledgeWeaponScout:(NSString *)key witness:(NSDictionary *)w completion:(SAOReply)completion {
+  key=[key copy];w=weaponInput(w);if(!w||!key.length){[self finish:completion reply:nil error:failure(286)];return;}
+  dispatch_async(_queue,^{
+    NSError *error=nil;NSDictionary *owner=[self weaponOwnerWithError:&error];
+    if(!owner||[self characterScoutPending:owner[@"player_id"]]||[self->_activeMutations containsObject:@"weapon-scout-transaction"]){[self finish:completion reply:nil error:error?:failure(286)];return;}
+    NSString *decision=[self->_weaponScoutJournal decisionForOwner:owner[@"player_id"]requestKey:key witness:w error:&error];
+    if([decision isEqual:@"done"]){[self finish:completion reply:@{@"acknowledged":@YES}error:nil];return;}
+    if(![decision isEqual:@"ack"]){[self finish:completion reply:nil error:error?:failure(286)];return;}
+    NSDictionary *s=[self->_weaponScoutJournal snapshotForOwner:owner[@"player_id"]error:&error],*receipt=s[@"receipt"];
+    if(!receipt||error){[self finish:completion reply:nil error:error?:failure(286)];return;}
+    [self->_activeMutations addObject:@"weapon-scout-transaction"];
+    NSDictionary *body=@{@"request_key":key,@"draw_id":receipt[@"draw_id"],@"native_after_digest":receipt[@"expected_native_digest"]};
+    __block BOOL responded=NO;
+    [self sendPath:@"/saomd-weapon-scout/ack"method:@"POST"body:body credential:owner[@"credential"]completion:^(NSDictionary *ack,NSError *requestError){
+      if(responded)return;responded=YES;
+      [self->_activeMutations removeObject:@"weapon-scout-transaction"];NSError *saveError=nil;
+      BOOL ok=!requestError&&[self weaponOwnerStillCurrent:owner]&&[self->_weaponScoutJournal recordAcknowledgement:ack owner:owner[@"player_id"]requestKey:key witness:w error:&saveError];
+      [self finish:completion reply:ok?ack:nil error:ok?nil:(requestError?:saveError?:failure(287))];
+    }];
   });
 }
 - (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion {
