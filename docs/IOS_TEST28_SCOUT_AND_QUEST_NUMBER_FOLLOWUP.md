@@ -64,3 +64,21 @@ Remaining: native Town promotional catalogue/render/action integration; weapon
 catalogue, backend ownership/transactions and native delivery/recovery; original
 selective download callbacks; physical character-draw, restart and label checks.
 No live account, formation, diamonds or inventory was edited in this work.
+
+Town follow-up evidence (not integrated): original iOS fetchBanners is driver
+slot105, DummyDriver1df8f8, RealDriver586df0. Its GameApi entry412580 constructs
+the exact callback11bb828 and calls driver vtable348. Original parser5d0afc
+reads `banners`; Banner decoder217c84 reads `id`, `position`, `closed_at` into
+12-byte records (offsets0,4,8). The callback43829c copies the vector to API4b8
+and emits the original change notification. saveBannerLog is slot106/1df97c.
+The working Android implementation client/p4301_town_restore_hotfix.js injects
+validated master IDs only into an empty original BannerWidget input vector,
+routes images through its verified cache and keeps original rendering.
+Current scheduled promo masters10 and15 match the iOS originals exactly:
+images/lottery/002/20021_scout_banner.png -> source20023 and
+images/lottery/003/20033_scout_banner.png -> source20033. Their small original
+images exist in the public content-assets service, but are not in the current
+Scout-art manifest (which contains Scout top posters). Rendering needs these
+separate image pins/cache delivery, the native banner catalogue notification,
+and original navigation/acknowledgement wiring; merely showing the parent node
+would not restore the feature.
