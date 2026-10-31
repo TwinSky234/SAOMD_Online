@@ -41,7 +41,8 @@ static NSError *unavailable(void){return [NSError errorWithDomain:@"org.saomd.sc
       ![sha isKindOfClass:NSString.class]||[sha rangeOfString:@"^[a-f0-9]{64}$" options:NSRegularExpressionSearch].location==NSNotFound)return nil;
   }
   _files=[m[@"files"]copy];_verified=[NSMutableDictionary dictionary];_root=root;
-  _send=sender?[sender copy]:^(NSURL *url,NSUInteger limit,void(^done)(NSInteger,NSData *,NSError *)){[[SAOScoutArtDownload new]send:url limit:limit complete:done];};
+  if(sender)_send=[sender copy];
+  else _send=^(NSURL *url,NSUInteger limit,void(^done)(NSInteger,NSData *,NSError *)){[[SAOScoutArtDownload new]send:url limit:limit complete:done];};
  }return self;
 }
 - (NSString *)pathForKey:(NSString *)key{@synchronized(self){
