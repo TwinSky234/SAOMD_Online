@@ -538,6 +538,15 @@ static BOOL validOwner(NSDictionary *r) {
     [self finish:completion reply:@{@"transaction":record,@"current_profile":profile} error:nil];
   }];
 }
+- (void)pendingScoutWithCompletion:(SAOReply)completion {
+  dispatch_async(_queue,^{
+    NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+    if(error||!validOwner(owner)||!self->_scoutJournal){[self finish:completion reply:nil error:error?:failure(136)];return;}
+    NSDictionary *record=[self->_scoutJournal snapshotForOwner:owner[@"player_id"] error:&error];
+    if(error){[self finish:completion reply:nil error:error];return;}
+    [self finish:completion reply:(record&&![record[@"phase"]isEqual:@"DELIVERED"])?@{@"pending":@YES,@"transaction":record}:@{@"pending":@NO} error:nil];
+  });
+}
 - (void)recoverScoutWithCompletion:(SAOReply)completion {
   dispatch_async(_queue,^{
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];

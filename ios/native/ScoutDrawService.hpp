@@ -2,6 +2,8 @@
 #import <Foundation/Foundation.h>
 #include <cstdint>
 #import "ScoutNativeCoordinator.h"
+extern "C" void sao_set_scout_profile_commit(BOOL(^commit)(NSDictionary *profile));
+extern "C" bool sao_fail_original_scout_draw(const void *container,std::uintptr_t image) noexcept;
 // Capture ON ENTRY to the original driver, before any asynchronous HTTP work.
 // All handle use/destruction remains on the main/render thread. The original
 // callback container may expire after capture; the handle owns a native clone.

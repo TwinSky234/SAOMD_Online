@@ -3,4 +3,6 @@
 - (instancetype)initWithManifest:(NSData *)manifest expectedSHA:(NSString *)sha bundleRoot:(NSURL *)bundle supportRoot:(NSURL *)support;
 - (NSString *)pathForName:(NSString *)name;
 - (NSDictionary *)status;
+// Read-only integrity preflight for the existing archive. No downloads or saves.
+- (BOOL)verifyAllFiles;
 @end

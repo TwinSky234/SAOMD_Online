@@ -19,7 +19,8 @@ static NSDictionary *unit(int master,int backend,int level){return @{@"character
 static NSDictionary *mapID(int master,int backend,int local){return @{@"character_id":@(master),@"backend_owned_id":@(backend),@"native_user_id":@(local)};}
 int main(){@autoreleasepool{
   NSString *owner=@"11111111-1111-4111-8111-111111111111",*digest=[@"a" stringByPaddingToLength:64 withString:@"a" startingAtIndex:0];
-  for(NSNumber *crashAfterApply in @[@NO,@YES]){
+  for(NSNumber *scenario in @[@0,@1,@2]){
+    NSNumber *crashAfterApply=@(scenario.intValue==1);BOOL rejectCheckpoint=scenario.intValue==2;
     NSURL *root=[[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES] URLByAppendingPathComponent:[@"saomd-action-" stringByAppendingString:NSUUID.UUID.UUIDString]];
     ActionVault *vault=[ActionVault new];vault.record=@{@"player_id":owner,@"player_code":@"SAO-AAAAAAAAAAAAAAAAAAAA",@"credential":@"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"};
     NSDictionary *before=@{@"version":@1,@"build":@555,@"scope":@"registered-owned-profile",@"complete":@YES,@"formation_revision":@2,
@@ -35,14 +36,14 @@ int main(){@autoreleasepool{
       @"roster":@[@{@"native_user_id":@41,@"character_id":@1001,@"level":@80}],@"items":@[]};
     NSMutableDictionary *nativeAfter=[nativeBefore mutableCopy];nativeAfter[@"wallet"]=@75;
     nativeAfter[@"roster"]=@[@{@"native_user_id":@41,@"character_id":@1001,@"level":@80},@{@"native_user_id":@1,@"character_id":@35001,@"level":@1}];
-    __block NSString *key=nil;__block unsigned posts=0,charges=0,applications=0,mappings=0;
+    __block NSString *key=nil;__block unsigned posts=0,charges=0,applications=0,mappings=0,commits=0;
     SAOSend sender=^(NSURLRequest *request,void(^done)(NSInteger,NSData *,NSError *)){
       require([[request valueForHTTPHeaderField:@"Authorization"] isEqual:[@"Bearer " stringByAppendingString:vault.record[@"credential"]]]);
       if([request.HTTPMethod isEqual:@"POST"]){
         require([request.URL.path hasSuffix:@"/saomd-api/v1/gacha/draw"]);++posts;
         NSDictionary *body=[NSJSONSerialization JSONObjectWithData:request.HTTPBody options:0 error:nil];
         if(!key){key=body[@"request_key"];++charges;}require([key isEqual:body[@"request_key"]]);
-        if(posts==1&&!crashAfterApply.boolValue){done(0,nil,[NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorTimedOut userInfo:nil]);return;}
+        if(posts==1&&scenario.intValue==0){done(0,nil,[NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorTimedOut userInfo:nil]);return;}
         done(200,[NSJSONSerialization dataWithJSONObject:receipt options:0 error:nil],nil);
       }else{require([request.HTTPMethod isEqual:@"GET"]&&[request.URL.path hasSuffix:@"/saomd-api/v1/owned-profile"]);
         done(200,[NSJSONSerialization dataWithJSONObject:after options:0 error:nil],nil);}
@@ -50,11 +51,14 @@ int main(){@autoreleasepool{
     SAOBackendClient *client=[[SAOBackendClient alloc]initWithVault:vault sender:sender journalDirectory:[root URLByAppendingPathComponent:@"requests"]];
     __block BOOL done=NO;__block NSDictionary *result=nil;__block NSError *failure=nil;
     SAOReply completed=^(NSDictionary *r,NSError *e){result=r;failure=e;done=YES;};
+    [client pendingScoutWithCompletion:completed];waitFor(^BOOL{return done;});require(!failure&&[result[@"pending"]isEqual:@NO]&&posts==0);done=NO;
     [client prepareScoutSelection:selection before:before nativeRoster:beforeIDs formationDigest:digest completion:completed];
     waitFor(^BOOL{return done;});require(!failure&&posts==0);NSString *preparedKey=result[@"request_key"];
+    done=NO;[client pendingScoutWithCompletion:completed];waitFor(^BOOL{return done;});require(!failure&&[result[@"pending"]isEqual:@YES]&&posts==0&&[result[@"transaction"][@"request_key"]isEqual:preparedKey]);
     NSURL *nativeRoot=[root URLByAppendingPathComponent:@"native"];
     SAOScoutNativeCoordinator *(^coordinator)(void)=^SAOScoutNativeCoordinator *{
-      return [[SAOScoutNativeCoordinator alloc]initWithJournal:[[SAOScoutNativeJournal alloc]initWithDirectory:nativeRoot]];
+      SAOScoutNativeCoordinator *c=[[SAOScoutNativeCoordinator alloc]initWithJournal:[[SAOScoutNativeJournal alloc]initWithDirectory:nativeRoot]];
+      c.profileReady=^BOOL(NSDictionary *profile){++commits;require([profile isEqual:after]);return !(rejectCheckpoint&&commits==1);};return c;
     };
     __block NSDictionary *live=nativeBefore;
     SAOScoutMapping allocate=^NSArray *(NSDictionary *transaction,NSDictionary *profile){
@@ -70,13 +74,13 @@ int main(){@autoreleasepool{
     };
     done=NO;[coordinator() finishWithClient:client mappingForTransaction:allocate readWitness:read apply:apply completion:completed];
     waitFor(^BOOL{return done;});require(failure&&charges==1&&[key isEqual:preparedKey]);
-    require(applications==(crashAfterApply.boolValue?1u:0u));
+    require(applications==(scenario.intValue?1u:0u));
     // New coordinator and backend instance simulate process restart. Same key,
     // saved mapping and native readback must prevent a second charge/grant.
     client=[[SAOBackendClient alloc]initWithVault:vault sender:sender journalDirectory:[root URLByAppendingPathComponent:@"requests"]];
     done=NO;failure=nil;[coordinator() finishWithClient:client mappingForTransaction:allocate readWitness:read apply:apply completion:completed];
     waitFor(^BOOL{return done;});require(!failure&&[result[@"acknowledged"] isEqual:@YES]&&charges==1&&applications==1);
-    require([result[@"ui_resume_required"] isEqual:crashAfterApply]);
+    require([result[@"ui_resume_required"] isEqual:@(scenario.intValue!=0)]&&commits==(rejectCheckpoint?2u:1u));
     unsigned previousPosts=posts,previousMappings=mappings;
     done=NO;[coordinator() finishWithClient:client mappingForTransaction:allocate readWitness:read apply:apply completion:completed];
     waitFor(^BOOL{return done;});require(!failure&&[result[@"delivered"] isEqual:@YES]&&posts==previousPosts&&mappings==previousMappings&&applications==1);

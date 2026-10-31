@@ -52,4 +52,5 @@ static BOOL safe(NSString *p){return [p isKindOfClass:NSString.class]&&p.length&
  }@finally{[_lock unlock];}
 }
 - (NSDictionary *)status{[_lock lock];NSDictionary *r=@{@"ready":@YES,@"files":@(_files.count),@"verified_on_use":@(_verified.count),@"hits":@(_hits),@"missing":@(_misses),@"bad_hash":@(_bad),@"account_files_accessed":@NO};[_lock unlock];return r;}
+- (BOOL)verifyAllFiles{for(NSString *name in _files)@autoreleasepool{if(![self pathForName:name])return NO;}return YES;}
 @end

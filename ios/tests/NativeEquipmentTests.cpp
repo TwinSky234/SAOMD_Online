@@ -34,5 +34,10 @@ int main(){
  roster.push_back(roster[0]);reject([&]{read();});roster.pop_back();
  ids[0]=ids[1]=0;pointers[0]=pointers[1]=nullptr;require(read().assignments[0].equipment==std::array<std::uint32_t,3>{0,0,0});
  require(saomd::scoutRead<std::uint64_t>(character,0x68)==77); // Original ownership retained.
+ auto preserved=read(),after=preserved;after.assignments.push_back({999,{}});
+ require(saomd::equipmentPreservedByCharacterScout(preserved,after));
+ after.records[0].level++;require(!saomd::equipmentPreservedByCharacterScout(preserved,after));after=preserved;
+ after.assignments[0].equipment[0]=123;require(!saomd::equipmentPreservedByCharacterScout(preserved,after));after=preserved;
+ after.assignments.push_back({999,{123,0,0}});require(!saomd::equipmentPreservedByCharacterScout(preserved,after));
  printf("PASS: %u native equipment assignment, original ID/pointer consistency and read-only preservation assertions.\n",checks);
 }

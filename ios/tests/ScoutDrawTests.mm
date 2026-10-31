@@ -74,5 +74,9 @@ int main(){@autoreleasepool{
     static_cast<saomd::ScoutDrawHTTPClosure *>(p)->completion(*result,true,200,"");};
   require(delivery.deliver(map,parser));require(calls==1);
   bool stopped=false;try{delivery.deliver(map,parser);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  unsigned failures=0;std::function<void(saomd::OriginalLotteryResult &,bool,std::int32_t,const std::string &)> failure=[&](auto &value,bool ok,int code,const std::string &){require(!ok&&code==503 && &value==pointer);++failures;};
+  saomd::ScoutDrawDelivery rejected(&failure,table(failure));
+  auto unavailable=[](void *p,void *,const saomd::NativeValueMap *body,const std::int32_t *code){require(body->empty()&&*code==503);static_cast<saomd::ScoutDrawHTTPClosure *>(p)->completion(*result,false,*code,"");};
+  rejected.fail(unavailable);rejected.fail(unavailable);require(rejected.consumed()&&failures==1); // no stuck callback or second response
   std::printf("PASS: %u Scout receipt, stable native IDs, formation isolation and result callback assertions; no draw.\n",checks);
 }return 0;}

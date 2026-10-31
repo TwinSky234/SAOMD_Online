@@ -15,7 +15,11 @@ class ScoutDrawDelivery final {
   NativeCallback callback_;bool consumed_=false;
 public:
   ScoutDrawDelivery(const void *container,const void *table):callback_(container,table){}
-  bool deliver(const NativeValueMap &map,ScoutDrawParser parser){
+  bool consumed()const{return consumed_;}
+  void fail(ScoutDrawParser parser){if(!consumed_){NativeValueMap empty;dispatch(empty,parser,503);}}
+  bool deliver(const NativeValueMap &map,ScoutDrawParser parser){return dispatch(map,parser,200);}
+private:
+  bool dispatch(const NativeValueMap &map,ScoutDrawParser parser,std::int32_t response){
     if(consumed_||!parser)throw std::invalid_argument("Scout draw callback unavailable");
     bool called=false,success=false;ScoutDrawHTTPClosure closure;
     closure.completion=[&](OriginalLotteryResult &result,bool ok,std::int32_t code,const std::string &message){
@@ -24,7 +28,7 @@ public:
       // parser frees vectors and maps after returning; never retain its address.
       callback_.invoke<OriginalLotteryResult &,bool,std::int32_t,const std::string &>(result,ok,code,message);success=ok;
     };
-    const std::int32_t response=200;parser(&closure,nullptr,&map,&response);
+    parser(&closure,nullptr,&map,&response);
     if(!called)throw std::runtime_error("Original Scout draw parser did not complete");return success;
   }
 };

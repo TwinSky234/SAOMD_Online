@@ -7,6 +7,19 @@ namespace saomd {
 struct NativeEquipmentAssignment {std::uint32_t character;std::array<std::uint32_t,3> equipment;};
 struct NativeEquipmentRecord {std::uint32_t id,master,level;bool favorite;};
 struct NativeEquipmentState {std::uint64_t owner;std::vector<std::uint32_t> owned;std::vector<NativeEquipmentAssignment> assignments;std::vector<NativeEquipmentRecord> records;};
+inline bool equipmentPreservedByCharacterScout(const NativeEquipmentState &before,const NativeEquipmentState &after){
+ if(before.owner!=after.owner||before.owned!=after.owned||before.records.size()!=after.records.size())return false;
+ for(std::size_t i=0;i<before.records.size();++i){const auto &a=before.records[i],&b=after.records[i];
+  if(a.id!=b.id||a.master!=b.master||a.level!=b.level||a.favorite!=b.favorite)return false;}
+ std::unordered_map<std::uint32_t,std::array<std::uint32_t,3>> expected;
+ for(const auto &a:before.assignments)if(!expected.emplace(a.character,a.equipment).second)return false;
+ std::unordered_set<std::uint32_t> seen;
+ for(const auto &a:after.assignments){if(!seen.insert(a.character).second)return false;auto old=expected.find(a.character);
+  if(old!=expected.end()){if(old->second!=a.equipment)return false;expected.erase(old);}
+  else if(a.equipment!=std::array<std::uint32_t,3>{})return false;
+ }
+ return expected.empty();
+}
 // Read-only build609 layout. Original lookup406910 scans GameApi+188 and
 // compares UserEquipment+8. Setter230dec writes character+300's uint32 IDs and
 // character+318's matching object pointers. Neither setter is called here.

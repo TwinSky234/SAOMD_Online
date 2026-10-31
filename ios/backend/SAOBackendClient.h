@@ -53,6 +53,8 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 // REQUESTED reuses its persisted key. RECEIPT/HYDRATED only refresh ownership;
 // DELIVERED never submits another draw. No generic mutation route can draw.
 - (void)recoverScoutWithCompletion:(SAOReply)completion;
+// Local, owner-checked journal inspection only; never submits a saved draw.
+- (void)pendingScoutWithCompletion:(SAOReply)completion;
 - (void)recordScoutNativeProfile:(NSDictionary *)profile nativeRoster:(NSArray *)native formationDigest:(NSString *)formation
                      requestKey:(NSString *)key completion:(SAOReply)completion;
 - (void)acknowledgeScoutDraw:(NSString *)drawID nativeRoster:(NSArray *)native formationDigest:(NSString *)formation

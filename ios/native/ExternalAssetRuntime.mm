@@ -6,6 +6,7 @@
 #include <string>
 namespace {
 SAOExternalAssets *__strong assets;GumInvocationListener *listener;int attached=-999;bool enabled=false;
+BOOL scoutReady=NO,scoutPreparing=NO;NSMutableArray *__strong scoutWaiters;
 constexpr auto manifestSHA="c901e381b815b93f37b60a19f26a8ef5798c23bcd5676a33b3679d8571b8b4ea";
 struct Invocation{std::string *replacement;};
 void enter(GumInvocationContext *ctx,gpointer){
@@ -32,3 +33,18 @@ extern "C" void sao_install_external_assets(void *interceptor,uintptr_t image){@
  if(attached!=GUM_ATTACH_OK){g_object_unref(listener);listener=nullptr;assets=nil;}
 }}
 extern "C" NSDictionary *sao_external_assets_status(void){return @{@"enabled":@(enabled),@"attach":@(attached),@"cache":assets?[assets status]:@{@"ready":@NO}};}
+extern "C" BOOL sao_scout_resources_ready(void){return NSThread.isMainThread&&scoutReady;}
+extern "C" void sao_prepare_scout_resources(void (^completion)(BOOL)){
+ if(!NSThread.isMainThread||!completion)return;
+ if(scoutReady||!assets){completion(scoutReady);return;}
+ if(!scoutWaiters)scoutWaiters=[NSMutableArray array];[scoutWaiters addObject:[completion copy]];
+ if(scoutPreparing)return;scoutPreparing=YES;
+ // Existing archive only. Until the dependency graph is recovered, verify its
+ // integrity off the rendering thread rather than guessing a pool's files.
+ dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0),^{
+  BOOL ready=[assets verifyAllFiles];
+  dispatch_async(dispatch_get_main_queue(),^{scoutReady=ready;scoutPreparing=NO;
+   NSArray *waiters=[scoutWaiters copy];[scoutWaiters removeAllObjects];for(void (^done)(BOOL) in waiters)done(ready);
+  });
+ });
+}

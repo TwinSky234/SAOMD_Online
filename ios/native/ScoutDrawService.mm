@@ -5,9 +5,13 @@
 #include "ScoutDrawService.hpp"
 #include "CharacterHydrationState.hpp"
 #include "NativeFormationData.hpp"
+#include "NativeEquipment.hpp"
+#include "NativeEquipmentData.hpp"
 #include "ScoutCatalog.hpp"
+#import "../backend/SAOScoutArt.h"
 #include <memory>
 namespace {
+BOOL(^__strong scoutProfileCommit)(NSDictionary *);
 bool matches(const std::vector<saomd::ScoutRosterRow> &rows,NSArray *mapping,NSDictionary *profile){
   if(![mapping isKindOfClass:NSArray.class]||rows.size()!=mapping.count||rows.size()!=[profile[@"inventory"] count])return false;
   for(const auto &row:rows){bool found=false;
@@ -47,6 +51,7 @@ public:
   }
   bool live()const{return reinterpret_cast<void *(*)()>(image+0x3fbe0c)()==api&&
     saomd::scoutRead<std::uint64_t>(api,0x80)==uid&&saomd::scoutRead<const void *>(api,0x60)==user;}
+  void fail(){if(live())reply.fail(reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c));}
   NSString *formation()const{return live()?sao_read_original_formation_witness(image)[@"formation_digest"]:nil;}
   bool deliver(NSDictionary *receipt,NSDictionary *selection,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
     if(!live()||![selection[@"client_id"] isEqual:@(banner)]||![selection[@"count"] isEqual:@(count)])return false;
@@ -67,6 +72,7 @@ public:
     auto oldRoster=saomd::readScoutRoster(api,master,level);
     if(!matches(oldRoster,nativeBefore,before))return false;
     NSString *formationBefore=SAONativeFormationWitness(saomd::readNativeFormations(api,oldRoster))[@"formation_digest"];
+    auto equipmentBefore=saomd::readNativeEquipment(api,oldRoster);
     if(!formationBefore)return false;
     std::unordered_map<std::uint32_t,saomd::CharacterHydrationState> preserved;
     for(const auto &row:oldRoster)preserved.emplace(row.id,saomd::readCharacterHydrationState(row.object,master));
@@ -87,12 +93,18 @@ public:
     if(!reply.deliver(root,reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c)))return false;
     auto newRoster=saomd::readScoutRoster(api,master,level);
     if(!saomd::scoutRosterPreserved(oldRoster,newRoster)||!matches(newRoster,nativeAfter,after))return false;
+    if(!saomd::equipmentPreservedByCharacterScout(equipmentBefore,saomd::readNativeEquipment(api,newRoster)))return false;
     if(![SAONativeFormationWitness(saomd::readNativeFormations(api,newRoster))[@"formation_digest"] isEqual:formationBefore])return false;
     for(const auto &row:newRoster){auto found=preserved.find(row.id);
       if(found!=preserved.end()&&!(saomd::readCharacterHydrationState(row.object,master)==found->second))return false;}
     return true;
   }
 };
+}
+extern "C" void sao_set_scout_profile_commit(BOOL(^commit)(NSDictionary *)){if(NSThread.isMainThread)scoutProfileCommit=[commit copy];}
+extern "C" bool sao_fail_original_scout_draw(const void *container,std::uintptr_t image) noexcept{
+ if(!NSThread.isMainThread||!container||!image)return false;
+ try{saomd::ScoutDrawDelivery reply(container,reinterpret_cast<void *>(image+0x11bad78));reply.fail(reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c));return true;}catch(...){return false;}
 }
 extern "C" void *sao_capture_original_scout_draw(const void *container,std::uintptr_t image) noexcept {
   if(!container||!image||!NSThread.isMainThread)return nullptr;
@@ -143,7 +155,7 @@ extern "C" void sao_resume_captured_scout_draw(void *handle,SAOBackendClient *cl
   if(!handle||!client||!journal||!formationRead||!completion){
     if(completion)completion(nil,[NSError errorWithDomain:@"org.saomd.scout-native-coordinator" code:2 userInfo:nil]);return;
   }
-  SAOScoutNativeCoordinator *coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:journal];
+  SAOScoutNativeCoordinator *coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:journal];coordinator.profileReady=scoutProfileCommit;
   [coordinator finishWithClient:client mapping:mapping readWitness:^NSDictionary *{
     return sao_read_captured_scout_witness(hold.get(),formationRead());
   } apply:^BOOL(NSDictionary *transaction,NSDictionary *profile,NSArray *native){
@@ -164,6 +176,13 @@ extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScou
     auto draw=std::shared_ptr<CapturedDraw>(new CapturedDraw(container,image),[](CapturedDraw *p){
       if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
     });
+    SAOReply downstream=[completion copy];
+    completion=^(NSDictionary *result,NSError *error){
+      // A failed preflight must release the ORIGINAL pending Scout UI as well.
+      // Once the native success callback ran, fail() cannot invoke it again.
+      if(error)try{draw->fail();}catch(...){}
+      downstream(result,error);
+    };
     NSString *formation=[draw->formation() copy];if(!formation)return false;
     BOOL(^live)(void)=^BOOL{return NSThread.isMainThread&&current()&&draw->live()&&
       [[client existingPublicOwner:nil] isEqual:owner]&&[draw->formation() isEqual:formation];};
@@ -171,25 +190,50 @@ extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScou
       userInfo:@{NSLocalizedDescriptionKey:@"Scout delivery unavailable or pending"}];};
     // No POST before both reads and native/resource preflight. The backend
     // compares the saved catalogue digest again inside the draw transaction.
+    [client pendingScoutWithCompletion:^(NSDictionary *pending,NSError *pendingError){
+      if(pendingError||!live()){completion(nil,pendingError?:unavailable());return;}
+      if([pending[@"pending"]boolValue]){
+        NSDictionary *saved=pending[@"transaction"],*selection=saved[@"selection"];
+        if(![saved[@"owner"]isEqual:owner[@"player_id"]]||![saved[@"formation_digest"]isEqual:formation]||
+           [selection[@"client_id"]unsignedIntValue]!=draw->banner||[selection[@"count"]unsignedIntValue]!=draw->count||!resourcesReady(selection)){
+          completion(nil,unavailable());return;
+        }
+        SAOScoutNativeCoordinator *coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:journal];coordinator.profileReady=scoutProfileCommit;
+        [coordinator finishWithClient:client mappingForTransaction:^NSArray *(NSDictionary *transaction,NSDictionary *profile){
+          return live()&&[transaction[@"request_key"]isEqual:saved[@"request_key"]]?SAOScoutNativeMapping(transaction[@"native_before"],profile):nil;
+        } readWitness:^NSDictionary *{return live()?sao_read_captured_scout_witness(draw.get(),formation):nil;}
+          apply:^BOOL(NSDictionary *transaction,NSDictionary *profile,NSArray *mapping){
+            return live()&&resourcesReady(selection)&&draw->deliver(transaction[@"receipt"],selection,transaction[@"before"],profile,transaction[@"native_before"],mapping);
+          } completion:completion];return;
+      }
     [client readPath:@"/saomd-api/v1/scout/catalog" completion:^(NSDictionary *catalog,NSError *catalogError){
       if(catalogError||!live()){completion(nil,catalogError?:unavailable());return;}
       NSDictionary *selection=nil;
-      try{selection=SAOScoutSelectionData(catalog,inputs[0],owner[@"player_id"],draw->banner,draw->count);
+      try{NSMutableDictionary *resolved=[inputs[0]mutableCopy];for(NSDictionary *banner in catalog[@"banners"]){
+          NSString *key=banner[@"art"][@"key"],*path=SAOScoutArtPath(key);if(path)resolved[key]=path;}
+        selection=SAOScoutSelectionData(catalog,resolved,owner[@"player_id"],draw->banner,draw->count);
         if(!resourcesReady(selection)||!live())throw std::invalid_argument("Scout resources unavailable");
       }catch(...){completion(nil,unavailable());return;}
       [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *before,NSError *profileError){
         if(profileError||!live()){completion(nil,profileError?:unavailable());return;}
+        NSArray *nativeBefore=inputs[1];
         try{
           auto rows=saomd::readScoutRoster(draw->api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
-          if(![before[@"player"][@"id"] isEqual:owner[@"player_id"]]||!matches(rows,inputs[1],before)||
+          if(!nativeBefore.count){NSMutableArray *observed=[NSMutableArray array];
+            for(const auto &row:rows){NSDictionary *found=nil;for(NSDictionary *owned in before[@"inventory"])if([owned[@"character_id"]unsignedIntValue]==row.master){if(found)throw std::invalid_argument("Duplicate owned character");found=owned;}
+              if(!found)throw std::invalid_argument("Missing owned character");
+              [observed addObject:@{@"native_user_id":@(row.id),@"character_id":@(row.master),@"backend_owned_id":found[@"backend_owned_id"]}];}
+            nativeBefore=[observed copy];
+          }
+          if(![before[@"player"][@"id"] isEqual:owner[@"player_id"]]||!matches(rows,nativeBefore,before)||
              [before[@"player"][@"diamonds"] longLongValue]!=saomd::scoutRead<std::int32_t>(draw->api,0x620))
             throw std::invalid_argument("Scout native profile mismatch");
         }catch(...){completion(nil,unavailable());return;}
-        [client prepareScoutSelection:selection before:before nativeRoster:inputs[1] formationDigest:formation completion:^(NSDictionary *prepared,NSError *prepareError){
+        [client prepareScoutSelection:selection before:before nativeRoster:nativeBefore formationDigest:formation completion:^(NSDictionary *prepared,NSError *prepareError){
           if(prepareError||!live()){completion(nil,prepareError?:unavailable());return;}
           NSString *requestKey=prepared[@"request_key"];
           if(!requestKey){completion(nil,unavailable());return;}
-          SAOScoutNativeCoordinator *coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:journal];
+          SAOScoutNativeCoordinator *coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:journal];coordinator.profileReady=scoutProfileCommit;
           [coordinator finishWithClient:client mappingForTransaction:^NSArray *(NSDictionary *transaction,NSDictionary *profile){
             if(!live()||![transaction[@"request_key"] isEqual:requestKey]||![transaction[@"owner"] isEqual:owner[@"player_id"]]||
                ![transaction[@"selection"] isEqual:selection])return nil;
@@ -202,6 +246,7 @@ extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScou
           } completion:completion];
         }];
       }];
+    }];
     }];return true;
   }catch(...){return false;}
 }

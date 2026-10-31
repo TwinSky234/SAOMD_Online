@@ -17,6 +17,8 @@
 #include "OwnedCheckpointIdentity.hpp"
 #include "NativeUserInfoData.hpp"
 #include "NativeFormationData.hpp"
+#include "ScoutDrawService.hpp"
+#import "StartupOwnedBinding.h"
 #import "../backend/SAOProfileResumeCheckpoint.h"
 #import <UIKit/UIKit.h>
 #import "../backend/SAOCoopContract.h"
@@ -81,6 +83,20 @@ bool ownedNetworkContext(StartupRuntime *r){
  return api&&saomd::scoutRead<const void *>(api,0x60)&&SAOValidMultiplayerIdentity(identity,owner)&&[r->ownedBinding[@"owned_profile"][@"player"][@"id"]isEqual:owner[@"player_id"]]&&
   r->context(saomd::scoutRead<void *>(api,0x10),wire);
 }
+bool commitScoutProfile(StartupRuntime *r,NSDictionary *server){@try{try{
+ if(!ownedNetworkContext(r)||!server)return false;
+ auto owner=[r->client existingPublicOwner:nil];auto identity=r->ownedBinding[@"identity"];
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+ auto snapshot=SAONativeProfileSnapshot(r->image,api,SAONativeAppDefaults(r->image));
+ auto profile=SAORuntimeOwnedProfile(server,snapshot);if(!profile)return false;
+ auto rows=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(r->image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(r->image+0xcc74));
+ NSMutableArray *native=[NSMutableArray array];for(const auto &row:rows)[native addObject:@{@"id":@(row.id),@"master":@(row.master),@"level":@(row.level),@"owner":identity[@"native_user_id"]}];
+ auto binding=[[SAOStartupOwnedBinding alloc]initWithURL:SAOProfileStateURL(@"startup-owned-binding-v1.json")];
+ NSDictionary *candidate=[binding confirmProfile:profile identity:identity owner:owner enrollment:r->enrollment nativeRoster:native formation:snapshot[@"formation"] error:nil];
+ if(!candidate||!SAOCommitReadbackProfileCheckpoint(snapshot,candidate,owner,r->enrollment))return false;
+ r->ownedBinding=[candidate copy];r->networkRefresh=true;++r->checkpointWrites;
+ return sao_account_menu_adopt_verified_roster(r->menus);
+ }catch(...){return false;}}@catch(NSException *e){return false;}}
 void tryPhoton(StartupRuntime *r){
  if(!r||!NSThread.isMainThread)return;
  auto owner=[r->client existingPublicOwner:nil];auto identity=r->ownedBinding[@"identity"];auto wire=SAOMultiplayerWireUserID(identity,owner);
@@ -92,6 +108,7 @@ void tryPhoton(StartupRuntime *r){
   @"enrollment_matches":@([[r->ledger freshRegistrationState][@"enrollment"]isEqual:r->enrollment])};
  if(!ownedNetworkContext(r)){r->activationStage=@"owned-profile-ready-multiplayer-context-pending";return;}
  auto proof=SAORetainedContextProof(r,ownedNetworkContext);
+ if(!r->menus)sao_set_scout_profile_commit(^BOOL(NSDictionary *profile){return commitScoutProfile(r,profile);});
  if(!r->menus)r->menus=sao_install_account_menu_runtime(r->gum,r->image,r->client,proof);
  if(r->networkActivation.ready()&&!r->networkRefresh)return;
  auto attempt=r->networkActivation.attempts();

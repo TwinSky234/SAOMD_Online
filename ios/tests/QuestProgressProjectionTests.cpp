@@ -3,6 +3,10 @@
 #include <cassert>
 #include <cstdio>
 int main(){
+ assert(std::string(saomd::storyQuestMaster(1001001)->label)=="Quest 1-1");
+ assert(std::string(saomd::storyQuestMaster(1002001)->label)=="Quest 2-1");
+ assert(std::string(saomd::storyQuestMaster(1002002)->label)=="Story 2-2");
+ for(const auto &q:saomd::StoryQuestMasters)assert(q.label&&*q.label);
  alignas(8)std::array<unsigned char,96> horunka{},later{},event{},bad{};
  auto init=[](auto &r,std::uint32_t q,unsigned level){std::memcpy(r.data(),&q,4);r[4]=level;r[5]=1;auto sentinel=reinterpret_cast<std::uintptr_t>(r.data()+0x28);std::memcpy(r.data()+0x20,&sentinel,8);};
  init(horunka,1001001,1);init(later,1002001,1);init(event,4202021,1);init(bad,1002001,9);

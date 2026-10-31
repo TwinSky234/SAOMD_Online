@@ -52,6 +52,7 @@ NSDictionary *receiptTransaction(NSDictionary *transaction){
     }catch(...){completion(nil,pending());return;}
     NSError *nativeError=nil;NSDictionary *result=[self applySavedTransaction:transaction profile:profile mapping:frozen readWitness:read apply:apply error:&nativeError];
     if(!result){completion(nil,nativeError?:pending());return;}
+    if(self.profileReady&&!self.profileReady(profile)){completion(nil,pending());return;}
     [client recordScoutNativeProfile:profile nativeRoster:frozen formationDigest:result[@"formation_digest"] requestKey:result[@"request_key"] completion:^(NSDictionary *recorded,NSError *saveError){
       if(saveError){completion(nil,saveError);return;}
       NSError *witnessError=nil;NSDictionary *current=read();

@@ -17,14 +17,16 @@ def build(ipa,header):
  rows=[]
  for q in quests:
   assert sorted(l['difficulty']for l in levels[q['quest_id']])==[1,2]
-  rows.append(' {%d,%d,%d,%s},\n'%(q['quest_id'],q['world_id'],q['chapter_id'],'true'if q['type']=='Story'else'false'))
+  assert isinstance(q['tag'],str) and 0<len(q['tag'])<=64
+  rows.append(' {%d,%d,%d,%s,%s},\n'%(q['quest_id'],q['world_id'],q['chapter_id'],'true'if q['type']=='Story'else'false',json.dumps(q['tag'],ensure_ascii=True)))
  text='''#pragma once
 #include <cstdint>
 #include <algorithm>
 #include <iterator>
 namespace saomd {
-// Generated numeric facts from the hash-pinned original IPA. No account state.
-struct StoryQuestMaster {std::uint32_t quest,world,chapter;bool story;};
+// Generated identities and exact display tags from the hash-pinned original IPA.
+// Display labels are not quest-unlock or completion state.
+struct StoryQuestMaster {std::uint32_t quest,world,chapter;bool story;const char *label;};
 inline constexpr StoryQuestMaster StoryQuestMasters[]={
 '''+''.join(rows)+'''};
 inline const StoryQuestMaster *storyQuestMaster(std::uint32_t quest){

@@ -15,6 +15,7 @@ from normalize_ios_graft import normalize
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 HOOKS={
+    'main_story_quest_number_presentation':0x2d8150,
     'chapter_difficulty_presentation':0x163c8c,
     'quest_save_observer':0x3ff82c,'quest_save_ack':0x424bcc,'quest_result_match':0x424d9c,
     'story_completion_observer':0x4133f0,'story_world_projection':0x421660,'story_level_projection':0x4242f4,
@@ -23,7 +24,7 @@ HOOKS={
     'owned_town_shop_widget':0x61377c,'owned_footer_ui_init':0xf8d08,'owned_footer_layer_enter':0x4fbdb0,
     'owned_party_read':0x1d8200,'owned_inventory_read':0x4032c8,'menu_scene_availability_observer':0x690dc0,
     'current_party_acknowledgement':0x1dcb20,'owned_feature_presence':0x4fd7ac,
-    'scout_catalog_driver':0x1dea4c,'mission_list_driver':0x1df4dc,
+    'scout_catalog_driver':0x1dea4c,'scout_draw_driver':0x1dea54,'mission_list_driver':0x1df4dc,
     'gift_list_driver':0x1dd07c,'mission_claim_driver':0x1df4e0,
     'mission_claim_all_driver':0x1df4e4,'gift_claim_driver':0x1dcb54,
     'persistent_resource_filename':0xa05e24,

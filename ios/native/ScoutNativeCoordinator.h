@@ -5,6 +5,8 @@ typedef NSDictionary * _Nullable (^SAOReadScoutWitness)(void);
 typedef BOOL (^SAOApplyScoutReceipt)(NSDictionary *transaction,NSDictionary *profile,NSArray *mapping);
 typedef NSArray * _Nullable (^SAOScoutMapping)(NSDictionary *transaction,NSDictionary *profile);
 @interface SAOScoutNativeCoordinator : NSObject
+// Commit verified native ownership/checkpoint before marking a receipt delivered.
+@property(copy,nullable) BOOL (^profileReady)(NSDictionary *profile);
 - (instancetype)initWithJournal:(SAOScoutNativeJournal *)journal;
 - (nullable NSDictionary *)applySavedTransaction:(NSDictionary *)transaction profile:(NSDictionary *)profile mapping:(NSArray *)mapping
     readWitness:(SAOReadScoutWitness)read apply:(SAOApplyScoutReceipt)apply error:(NSError **)error;

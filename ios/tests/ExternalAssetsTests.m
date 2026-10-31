@@ -24,7 +24,9 @@ int main(){@autoreleasepool{
  require([cache status][@"verified_on_use"]&&[[cache status][@"verified_on_use"]isEqual:@1]);
  NSMutableData *corrupt=[content mutableCopy];((uint8_t *)corrupt.mutableBytes)[0]^=1;[corrupt writeToURL:file atomically:YES];
  require([cache pathForName:@"data/test.bin"]==nil);
+ require(![cache verifyAllFiles]); // integrity preflight cannot approve a corrupt archive
  [content writeToURL:file atomically:YES];require([cache pathForName:@"data/test.bin"]!=nil);
+ require([cache verifyAllFiles]);
  NSURL *outside=[temp URLByAppendingPathComponent:@"outside.bin"];[content writeToURL:outside atomically:YES];
  // Replacing a static asset with a symlink must not escape the pinned cache.
  [fm removeItemAtURL:file error:nil];[fm createSymbolicLinkAtURL:file withDestinationURL:outside error:nil];require([cache pathForName:@"data/test.bin"]==nil);
