@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41239801923",
+  "compiled_source_commit": "cc13ce5c78dcec086674c676ef0cef1063902c49",
+  "bridge_sha256": "ab59dbb259530d2da3cf5ec733516b988ae8ccb0dcf4c6130ac2e178af80e9ed",
+  "bridge_bytes": 12070816,
+  "required_hooks": 55,
+  "graft_reader_cases": 110,
+  "original_town_parser_passed": true,
+  "archived_weapon_original_constructor_and_stat_cases": 63,
+  "public_town_images_hash_verified": 2,
+  "weapon_draw_delivery_active": false,
+  "physical_town_banner_verified": false,
+  "account_or_formation_changed": false,
+  "ipa_packaged": false
+}

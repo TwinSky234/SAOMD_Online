@@ -4,13 +4,13 @@ With --ipa the original equipment constructor, master lookups and stat refresh
 execute on pinned masters. Without it these domain calls are explicitly modeled.
 UI event dispatch remains modeled. No server pool or physical draw is claimed.
 """
-import argparse,json,hashlib,zipfile
+import argparse,json,hashlib,zipfile,gc
 from pathlib import Path
 from unicorn import UC_HOOK_CODE,UC_HOOK_MEM_WRITE
 from unicorn.arm64_const import *
 from verify_ios_character_hydration import Machine,NATIVE_SHA
 
-def verify(binary,snapshot,ipa=None):
+def verify(binary,snapshot,ipa=None,master_id=1100022,rarity=2):
  if ipa:
   with zipfile.ZipFile(ipa)as z:
    for name,pin in {'equipment':'749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb','equipment_max_level_rarity':'14ec5ee27e34a2c8c9c0133d6135da1fa47c2e47a9ff24218cb0f8e3d5aaece2'}.items():
@@ -26,7 +26,7 @@ def verify(binary,snapshot,ipa=None):
  m.put(api+0x80,'<Q',123456789);m.put(api+0x340,'<QQQ',lotteries,lotteries+8,lotteries+8);m.put(lotteries,'<Q',lottery);m.put(lottery+0x30,'<II',555101,1)
  m.put(functor+8,'<Q',api);m.put(functor+0x10,'<III',1,555101,1)
  m.put(result,'<QQQ',item,item+88,item+88);m.put(result+32,'<i',75)
- m.put(item,'<8i',1100022,96,0,1,1,1,2,0);m.put(item+32,'<BB',1,0)
+ m.put(item,'<8i',master_id,96,0,1,1,1,rarity,0);m.put(item+32,'<BB',1,0)
  m.put(response,'<i',200);m.put(ok,'<B',1)
  before=bytes(u.mem_read(api,0x700));writes=[];events=[];stats=[];modeled=set()
  def write(machine,access,address,size,value,_):
@@ -48,14 +48,31 @@ def verify(binary,snapshot,ipa=None):
  m.call(0x434230,functor,result,ok,response)
  start,end,capacity=m.read(api+0x188,'<QQQ');assert end-start==16 and capacity>=end
  old,new=m.read(start,'<QQ');assert old==gear and new!=old
- assert m.read(new+8,'<III')==(96,1,1100022) and m.read(new+0x1a8,'<B')==(0,)
+ assert m.read(new+8,'<III')==(96,1,master_id) and m.read(new+0x1a8,'<B')==(0,)
  assert stats==[new,new] and events==['original_result_event']
  assert bytes(u.mem_read(gear,0x1b0))==gear_before and bytes(u.mem_read(character,0x830))==character_before
  assert m.read(api+0x620,'<i')==(75,)
  allowed=set(range(0x188,0x1a0))|set(range(0x620,0x628))
  for offset,n in writes:assert set(range(offset,offset+n))<=allowed,(hex(offset),n)
  after=bytes(u.mem_read(api,0x700));assert all(a==b for i,(a,b) in enumerate(zip(before,after)) if i not in allowed)
- return {'native_sha256':NATIVE_SHA,'consumer':'0x434230','lottery_type':1,'equipment_native_id':96,'equipment_master_id':1100022,'original_level':1,'wallet':75,'existing_equipment_and_characters_unchanged':True,'result_event_count':len(events),'modeled':sorted(modeled|m.modeled),'equipment_constructor_and_stats_executed':bool(ipa),'original_masters_loaded':list(m.loaded.values()),'server_pool_available':False,'physical_device_verified':False}
+ return {'native_sha256':NATIVE_SHA,'consumer':'0x434230','lottery_type':1,'equipment_native_id':96,'equipment_master_id':master_id,'original_level':1,'wallet':75,'existing_equipment_and_characters_unchanged':True,'result_event_count':len(events),'modeled':sorted(modeled|m.modeled),'equipment_constructor_and_stats_executed':bool(ipa),'original_masters_loaded':list(m.loaded.values()),'server_pool_available':False,'physical_device_verified':False}
+
+def verify_pool(binary,snapshot,ipa,pool):
+ if not ipa:raise ValueError('Pool verification requires original IPA masters')
+ data=json.loads(pool.read_text(encoding='utf8'))
+ assert data['id']=='archived-start-dash-weapons-v1'
+ assert data['ruleStatus']=='archived-reconstruction-not-verified-official-server'
+ rows=[];seen=set()
+ for group in data['groups']:
+  for weapon in group['weapons']:
+   id=weapon['equipmentId'];assert id not in seen and weapon['rarity']==group['rarity'];seen.add(id)
+   r=verify(binary,snapshot,ipa,id,weapon['rarity'])
+   rows.append({k:r[k] for k in ['equipment_master_id','original_level','existing_equipment_and_characters_unchanged','equipment_constructor_and_stats_executed','result_event_count']})
+   gc.collect()
+ assert len(rows)==63
+ return {'scope':'synthetic-original-CPU-not-physical-device','weapons':rows,'real_account_used':False,'network':False}
 
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--ipa',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args();r=verify(a.binary,a.snapshot,a.ipa);a.out.write_text(json.dumps(r,indent=2)+'\n');print('PASS: original weapon Scout routing appends equipment and preserves existing roster/gear; original stats executed:',bool(a.ipa))
+ p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--ipa',type=Path);p.add_argument('--pool',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+ r=verify_pool(a.binary,a.snapshot,a.ipa,a.pool)if a.pool else verify(a.binary,a.snapshot,a.ipa)
+ a.out.write_text(json.dumps(r,indent=2)+'\n');print('PASS: original weapon Scout routing preserves existing roster/gear; weapons checked:',len(r['weapons'])if a.pool else 1)

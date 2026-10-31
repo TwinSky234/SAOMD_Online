@@ -18,6 +18,10 @@ rarity must match one unique equipment master from the original IPA. Duplicate
 weapons must be separate owned instances. This catalogue alone does not activate
 charged weapon draws: dedicated durable equipment delivery and restart recovery
 still need integration before enabling a weapon banner.
+The archive's Start Dash roster is not asserted to be the exact day-one roster.
+The equipment readback test additionally rejects replay, missing instances,
+unexpected extra instances, changed old levels/favourites and changed equipped
+slots, including the case of eleven duplicate masters with distinct owned IDs.
 
 Town artwork uses `/v1/town/hub` and the existing public static content endpoint.
 The original iOS `banner.bin` supplies IDs, image names and Scout targets. The
@@ -46,3 +50,29 @@ validation after the combined candidate is ready.
 
 No existing account, formation, wallet, inventory, completed quest, or database
 row is modified by this source preparation or its synthetic tests.
+
+## Validation completed
+
+The macOS build of `cc13ce5c78dcec086674c676ef0cef1063902c49`
+[passed all compiled tests and ARM64 linking](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41239801923).
+The bridge has 55 required signed hook sites. The actual compiled graft reader
+passed 110 positive/negative layout cases and its trampoline checks.
+
+The original `0x5d0afc` banner parser consumed two synthetic entries with the
+expected IDs, positions and closing dates without changing account memory.
+The original `0x4127e0` filter returned those entries for position2 and none for
+positions1/3. Both currently active public Town image responses matched their
+pinned lengths and SHA256 values.
+
+All **63** archived weapon IDs were separately run through the unchanged iOS
+Scout equipment consumer, original equipment constructor, master lookups and
+stat refresh using the original IPA masters. Each appended a level-one weapon,
+emitted one result event and preserved the existing synthetic gear/characters.
+UI event dispatch was modeled; these are not physical Scout transactions.
+`verify_ios_weapon_scout_consumer.py --pool ios/data/archived-weapon-pool-v1.json`
+reproduces the complete pool check when given the binary, snapshot, IPA and output.
+
+No new IPA has been packaged or installed. Remaining weapon work is the separate
+equipment transaction/inventory API, durable native application and startup
+recovery/checkpoint integration, then catalogue activation. Town banner artwork
+and click navigation still need physical validation in that combined candidate.

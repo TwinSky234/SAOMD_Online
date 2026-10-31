@@ -1,4 +1,4 @@
-"""Build an explicitly reconstructed launch weapon pool, not official server data.
+"""Build an explicitly reconstructed archived weapon pool, not official server data.
 
 Reads factual names/rarities from S'argo; does not copy simulator implementation.
 Every resulting ID must resolve uniquely in the pinned original iOS master.
