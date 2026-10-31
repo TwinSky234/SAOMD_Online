@@ -2,6 +2,23 @@
 
 ## Current batch-port status
 
+### Mission service source synchronization,31October2026
+
+The canonical repository now contains an exact functional source snapshot of
+the live `saomd-missions` version10 service (six files, no secret values), which
+had previously been absent from this iOS checkout. The active catalog supports
+108 normal definitions and the selected four-daily private schedule; historical
+definitions are retained separately. Tests check all112 active reward references,
+274 objective-stage definitions, midnight SGT reset, rank/scout/login/chapter
+eligibility, daily supporter/chat/quest evidence, claimed-period isolation and
+exact Gift Box request IDs. All29 combined Node tests pass. No deployed function
+or user data was modified. This is source parity/verification, not newly enabled
+phone event reporting or a completed in-device claim test.
+
+The new build account is authorized but not connected to the available GitHub
+connector yet; see IOS_BUILD_HOST.md. A browser sign-in alone does not grant the
+connector upload/build access. No IPA compilation has run under the new account.
+
 ### 31October update: rank estimate authorization and encounter recovery
 
 The user now permits reconstructed rank thresholds. The versioned rank core

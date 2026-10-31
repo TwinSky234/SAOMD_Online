@@ -1,5 +1,16 @@
 # iOS macOS build host
 
+## 31October2026 account update
+
+The user authorized `hihi9999yty-oss` as the new build host. Chrome is signed in
+to that account. The GitHub connector currently exposes only the older accounts;
+no accessible repository under the new owner was returned. A request to connect
+the new GitHub account in Codex is pending. No persistent access, token, private
+repository, workflow upload or build run has been created for that account yet.
+Keep canonical changes in TwinSky234/SAOMD_Online. Use the same minimal iOS-only
+source export described below once authenticated build access is available.
+Do not upload the original IPA, resources, account saves or server credentials.
+
 Canonical source stays in `TwinSky234/SAOMD_Online`, branch
 `codex/personal-backend`. The owner authorized `beatercafe` as an alternative
 GitHub account for compilation on 26 October 2026 (SGT).
