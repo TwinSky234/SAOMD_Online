@@ -1,0 +1,45 @@
+{
+  "candidate": "SAOMD-iOS-private-test-27-thin",
+  "source_commit": "8316b5eee82ef3eba1484299ae338a5a971cb2ff",
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41227476495",
+  "build_job": 124614528061,
+  "macos_compile_and_tests": "passed",
+  "chapter_counter": {
+    "source_asset": "Payload/QAGL.app/en/ui/quest/quest_chapter_select_widget_s.csb",
+    "source_asset_sha256": "0e23d9c9a56ce48df274332db8149aa4be1dc19477eec948fd7408635ab84471",
+    "decoded_sha256": "01ba8ce7edf486fcb17d7e376e8c9d084b0cd452114577b3a07b074f25df3851",
+    "layout_placeholders": [
+      "12",
+      "/20"
+    ],
+    "nodes": [
+      "text_mission_cleared",
+      "text_mission_all"
+    ],
+    "presentation_site": "0x163c8c",
+    "original_chapter_field": "widget+0x488",
+    "original_root_field": "widget+0x478",
+    "difficulty": "original handler argument1; 1 Normal,2 Hard",
+    "expected_chapter_1_total": 3,
+    "expected_chapter_2_total": 18,
+    "calculation": "original per-difficulty battle objective definitions; only saved clears with delivered objective receipts contribute earned trophies"
+  },
+  "checks": {
+    "local_chapter_and_objective_tests": "passed",
+    "actual_original_scout_parser_with_current_fixture": "passed; no synthetic field upgrade",
+    "compiled_graft_reader_cases": 104,
+    "compiled_trampoline_cases": 104,
+    "ipa_zip_integrity": "passed"
+  },
+  "additional_harness_limit": "Combined legacy claim-parser harness stops at its tutorial fixture assertion; the targeted current Scout case passes. No tutorial implementation changed for this repair.",
+  "ipa_bytes": 15669773,
+  "ipa_sha256": "30a9c13c01e04eeb6eeb6a4a582a42df91bbd36ce313f01146de838b096a30f1",
+  "account_or_formation_changed": false,
+  "device_verified": false,
+  "limitations": [
+    "Chapter label rendering requires physical-device check",
+    "Third crown requires a new run with captured enemy HP and all original conditions met",
+    "No reconstruction of missing evidence from earlier clears",
+    "Scout draw not submitted by agent"
+  ]
+}
