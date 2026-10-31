@@ -63,7 +63,13 @@ to use verified original rules; no weapon pool/rate was invented or activated.
 Remaining: native Town promotional catalogue/render/action integration; weapon
 catalogue, backend ownership/transactions and native delivery/recovery; original
 selective download callbacks; physical character-draw, restart and label checks.
-No live account, formation, diamonds or inventory was edited in this work.
+The physical iPhone account was subsequently found to lack its character Scout
+rollout entry (the three enabled rows belonged to other test accounts). Its
+registered_scout_rollout entry is now enabled for1x/11x, using an identity-scoped
+upsert and independent readback. Its diamond balance was verified unchanged.
+This changes only the feature gate: no native save, formation, diamond or
+inventory record was reset/edited and no draw was made. Installed Test28 still
+lacks its native draw hook; backend activation alone does not complete delivery.
 
 Town follow-up evidence (not integrated): original iOS fetchBanners is driver
 slot105, DummyDriver1df8f8, RealDriver586df0. Its GameApi entry412580 constructs
