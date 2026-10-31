@@ -19,5 +19,6 @@ int main(){
  assert(!p.observe(1,1,100200201,true,10,0,1)); // Story is not a battle
  assert(!p.observe(1,1,100100101,true,NAN,0,1));
  assert(p.observe(1,1,100100101,true,10,0,1));assert(!p.acknowledge(1,1,false,2));assert(!p.match(1,1,1001001,1,10,1,true,3));
+ p.allEnemiesDefeated=true;assert(p.observe(1,1,100100101,true,10,0,4));assert(!p.allEnemiesDefeated); // prior run cannot supply this run's enemy witness
  std::puts("PASS: genuine quest clear save/result ordering, replay, stage identity, failure and Give Up checks; no native writes.");
 }

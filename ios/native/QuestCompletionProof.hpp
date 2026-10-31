@@ -9,9 +9,10 @@ struct QuestCompletionProof {
  std::uint64_t generation=0,owner=0;std::uintptr_t api=0;
  std::uint32_t quest=0,serializedStage=0;unsigned difficulty=0;
  double elapsed=0,observedAt=0;int deaths=0;
- bool saved=false,matched=false,submitted=false;
+ bool saved=false,matched=false,submitted=false,allEnemiesDefeated=false;
  bool observe(std::uintptr_t a,std::uint64_t u,std::uint32_t stage,bool clear,double seconds,int dead,double now){
   ++generation;owner=u;api=a;quest=stage/100;serializedStage=stage;difficulty=0;elapsed=seconds;deaths=dead;observedAt=now;saved=matched=submitted=false;
+  allEnemiesDefeated=false;
   auto master=storyQuestMaster(quest);
   bool ok=a&&u&&clear&&master&&!master->story&&stage%100>0&&std::isfinite(seconds)&&seconds>0&&seconds<=86400&&dead>=0&&dead<=1000&&std::isfinite(now)&&now>0;
   if(!ok){quest=0;return false;}return true;

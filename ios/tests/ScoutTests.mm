@@ -18,6 +18,8 @@ int main(){@autoreleasepool{
   NSDictionary *native=SAOScoutCatalogData(catalog,images);
   require([native[@"lottery_list"] count]==1);require([native[@"lottery_list"][0][@"info"][@"type"] isEqual:@2]);
   require([native[@"lottery_list"][0][@"price_list"][1][@"price"] isEqual:@250]);
+  require([native[@"lottery_list"][0][@"info"][@"button_image_path"] isEqual:images[@"dream_stage_default.jpg"]]);
+  require(native[@"lottery_list"][0][@"info"][@"preview_image_path"]==nil);
   require([native[@"function_lock"] count]==0);
   for(NSDictionary *change in @[@{@"build":@609},@{@"catalogDigest":@"bad"},@{@"pilotMaxCount":@11},@{@"banners":@[]}]){
     NSMutableDictionary *bad=[catalog mutableCopy];[bad addEntriesFromDictionary:change];bool stopped=false;

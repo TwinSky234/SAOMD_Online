@@ -54,7 +54,7 @@ struct Runtime {
   if(!battle.ready(reinterpret_cast<std::uintptr_t>(a),uid,CFAbsoluteTimeGetCurrent()))return;
   NSError *error=nil;NSDictionary *selection=@{@"quest_id":@(battle.quest),@"native_stage_id":@(battle.canonicalStage()),@"clear_kind":@"battle"};
   auto master=saomd::questRewardMaster(battle.quest,battle.difficulty);if(!master){++rejections;return;}
-  NSMutableArray *slots=[NSMutableArray array];for(auto slot:saomd::provenQuestObjectives(*master,battle.elapsed,battle.deaths))[slots addObject:@(slot)];
+  NSMutableArray *slots=[NSMutableArray array];for(auto slot:saomd::provenQuestObjectives(*master,battle.elapsed,battle.deaths,battle.allEnemiesDefeated))[slots addObject:@(slot)];
   if([queue enqueueBattle:selection objectiveSlots:slots error:&error]){battle.submitted=true;++submitted;tick();}else ++failures;
  }
  void finish(NSDictionary *reply,NSDictionary *selection,bool queueHead){
@@ -113,7 +113,18 @@ void observe(GumInvocationContext *ctx,gpointer data){
    auto integer=[](id n,long long low,long long high){return [n isKindOfClass:NSNumber.class]&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;};
    id clear=value[@"quest_clear"],stage=value[@"last_stage_id"],seconds=value[@"elapsed_time"],deaths=value[@"dead_count"];
    if(!integer(clear,0,1)||!integer(stage,1,INT32_MAX)||![seconds isKindOfClass:NSNumber.class]||!integer(deaths,0,1000)){++r->rejections;return;}
-   if(r->battle.observe(reinterpret_cast<std::uintptr_t>(a),saomd::scoutRead<std::uint64_t>(a,0x80),[stage unsignedIntValue],[clear boolValue],[seconds doubleValue],[deaths intValue],CFAbsoluteTimeGetCurrent()))++r->observed;else ++r->rejections;
+   if(r->battle.observe(reinterpret_cast<std::uintptr_t>(a),saomd::scoutRead<std::uint64_t>(a,0x80),[stage unsignedIntValue],[clear boolValue],[seconds doubleValue],[deaths intValue],CFAbsoluteTimeGetCurrent())){
+    ++r->observed;id stages=value[@"stage_status"];std::vector<std::vector<int>> hp;bool valid=[stages isKindOfClass:NSArray.class]&&[stages count]<=1000;
+    if(valid)for(id row in stages){
+     if(![row isKindOfClass:NSDictionary.class]){valid=false;break;}id enemies=row[@"enemy_status"];
+     if(![enemies isKindOfClass:NSArray.class]||[enemies count]>10000){valid=false;break;}
+     std::vector<int> stageHP;for(id enemy in enemies){
+      if(![enemy isKindOfClass:NSDictionary.class]||!integer(enemy[@"hp"],INT32_MIN,INT32_MAX)||CFGetTypeID((__bridge CFTypeRef)enemy[@"hp"])==CFBooleanGetTypeID()){valid=false;break;}
+      stageHP.push_back([enemy[@"hp"]intValue]);
+     }if(!valid)break;hp.push_back(std::move(stageHP));
+    }
+    r->battle.allEnemiesDefeated=valid&&saomd::observedAllEnemiesDefeated(hp);
+   }else ++r->rejections;
   }else if(tag->kind==1){
    if(!r->closure(arg(0),0x11b8078)||!arg(1))return;auto a=r->api();
    if(r->battle.acknowledge(reinterpret_cast<std::uintptr_t>(a),saomd::scoutRead<std::uint64_t>(a,0x80),saomd::scoutRead<std::uint8_t>(arg(1),0)==1,CFAbsoluteTimeGetCurrent()))++r->acknowledged;r->battleReady();

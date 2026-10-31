@@ -77,6 +77,13 @@ def check(binary,snapshot):
                     ok=read(x2,'<B')[0];start,finish,_=read(x1,'<QQQ');assert ok==1 and finish-start==8
                     lottery=read(start,'<Q')[0];assert read(lottery+0x30,'<II')==(555001,2)
                     prices,prices_end,_=read(lottery+0x18,'<QQQ');assert prices_end-prices==48 and read(prices+8,'<i')==(25,)
+                    # Original6094a8 reads info.button_image_path into each
+                    # price's Darwin string; preview_image_path is ignored.
+                    image=bytes(machine.mem_read(prices+16,24));length=image[23]
+                    if length&128:
+                        pointer,length,_=read(prices+16,'<QQQ');image=bytes(machine.mem_read(pointer,length))
+                    else:image=image[:length]
+                    assert image==b'/private/verified/banner.png',image
                     callbacks.append(dict(client_id=555001,type=2,price=25,payload=lottery))
                     machine.reg_write(UC_ARM64_REG_PC,machine.reg_read(UC_ARM64_REG_X30));return
                 reward=read(x1,'<Q')[0];ok=read(x2,'<B')[0];code=read(machine.reg_read(UC_ARM64_REG_X3),'<i')[0]

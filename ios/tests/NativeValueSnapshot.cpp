@@ -43,9 +43,9 @@ int main() {
   current.emplace("received_gift_count",V::signedInteger(1));current.emplace("cannot_receive_gifts",V::vector({}));
   m.emplace("gift_claim",V::map(std::move(current)));
   saomd::NativeValueMap info;info.emplace("id",V::signedInteger(555001));info.emplace("type",V::signedInteger(2));
-  info.emplace("name",V::string("Scout"));info.emplace("description",V::string("Registered Scout"));info.emplace("button_image_path",V::string(""));
+  info.emplace("name",V::string("Scout"));info.emplace("description",V::string("Registered Scout"));
   info.emplace("opened_at",V::signedInteger(0));info.emplace("closed_at",V::signedInteger(2147483647));info.emplace("step",V::signedInteger(0));
-  info.emplace("step_type",V::vector({}));info.emplace("label_image",V::vector({}));info.emplace("preview_image_path",V::string("/private/verified/banner.png"));
+  info.emplace("step_type",V::vector({}));info.emplace("label_image",V::vector({}));info.emplace("button_image_path",V::string("/private/verified/banner.png"));
   saomd::NativeValueMap price;price.emplace("consume_type",V::signedInteger(1));price.emplace("consume_master_item_id",V::signedInteger(0));
   price.emplace("remain_limit_count",V::signedInteger(0));price.emplace("count_type",V::signedInteger(1));price.emplace("price",V::signedInteger(25));price.emplace("bonus_item_id",V::signedInteger(0));
   saomd::NativeValueMap banner;banner.emplace("info",V::map(std::move(info)));banner.emplace("item",V::vector({}));banner.emplace("price_list",V::vector({V::map(std::move(price))}));

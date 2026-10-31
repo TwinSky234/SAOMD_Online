@@ -9,6 +9,10 @@ int main(){
  assert(saomd::originalQuestRank(*row,90)==2&&saomd::originalQuestRank(*row,120)==3&&saomd::originalQuestRank(*row,121)==4);
  assert(!saomd::originalQuestRank(*row,0)&&!saomd::originalQuestRank(*row,std::numeric_limits<double>::quiet_NaN()));
  assert((saomd::provenQuestObjectives(*row,50,0)==std::vector<unsigned>{1,2}));
+ assert((saomd::provenQuestObjectives(*row,50,0,true)==std::vector<unsigned>{1,2,3}));
+ assert(saomd::observedAllEnemiesDefeated({{0,-1},{0}}));
+ assert(!saomd::observedAllEnemiesDefeated({{0},{1}}));
+ assert(!saomd::observedAllEnemiesDefeated({})&&!saomd::observedAllEnemiesDefeated({{}}));
  assert((saomd::provenQuestObjectives(*row,61,0)==std::vector<unsigned>{2}));
  assert((saomd::provenQuestObjectives(*row,50,1)==std::vector<unsigned>{1}));
  assert(saomd::provenQuestObjectives(*row,50,-1).empty());
