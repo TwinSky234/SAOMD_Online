@@ -1,0 +1,66 @@
+{
+  "date_sgt": "2026-11-01",
+  "candidate": "Test28 Scout and chapter presentation repair",
+  "source_commit": "9e545920b7ff5a8a9a6e751743df4eca75acd3d9",
+  "build_run": 41232506851,
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41232506851",
+  "build_status": "success",
+  "build_duration_seconds": 164,
+  "source_archive_sha256": "21320fa3c97dae5ae08dff0f6bcde4753c14d636a5728c8504ec9c6fd946c48a",
+  "bridge_sha256": "1a1b009ecec182f0b0fae7127bd60818f488d8fa3c96929920da5eb7ac8ca182",
+  "ipa_bytes": 15672381,
+  "ipa_sha256": "8c923192a37d096dfb62376cc24c2d2a5e6ef6c8995965e689a70c91f5f584d8",
+  "build_version": "60930",
+  "bundle": "org.saomd.revival.private.startup3",
+  "required_hooks": 52,
+  "graft_reader_cases": 104,
+  "trampoline_cases": 104,
+  "original_poster_name_proof": {
+    "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+    "original_formatter": "0x1fc264",
+    "original_top_lottery_call_site": "0x20cfa4",
+    "cases": [
+      {
+        "client_id": 555001,
+        "original_poster_name": "images/lottery/image_lottery_tutorial_555001_s.png"
+      },
+      {
+        "client_id": 555002,
+        "original_poster_name": "images/lottery/image_lottery_tutorial_555002_s.png"
+      },
+      {
+        "client_id": 555003,
+        "original_poster_name": "images/lottery/image_lottery_tutorial_555003_s.png"
+      }
+    ],
+    "modeled": [
+      "fmt_integer_string_expansion",
+      "fmt_png_suffix_expansion",
+      "free"
+    ],
+    "physical_device_test": false,
+    "account_or_formation_accessed": false
+  },
+  "repairs": [
+    "Map TopLotteryUI original-generated poster filenames to current signed/hash-verified cached Scout art before publishing the catalogue.",
+    "Set chapter COMPLETE image visibility from saved story clears and difficulty-specific objectives, independently of archived CSB defaults."
+  ],
+  "verification": [
+    "macOS compile and bridge test suite succeeded",
+    "Windows quest projection tests passed",
+    "actual original ARM64 poster formatter cases passed with modeled fmt expansion",
+    "compiled graft reader and enter/leave trampoline checks passed",
+    "IPA ZIP CRC, bridge hash, private bundle and build version verified"
+  ],
+  "account_or_formation_modified": false,
+  "physical_device_verified": false,
+  "still_pending": [
+    "Original downloading screen and scheduled pack transfer integration",
+    "Original complete fresh name/tutorial/beginner Scout flow",
+    "Event menu scheduling and removal of unneeded cached event resources after verified dependency mapping",
+    "Rank receipt/native refresh integration",
+    "Ranking quest and exchange shop native integration",
+    "Random drop rule verification, reward grants and result chests",
+    "Missing Quest1-1 label presentation"
+  ]
+}
