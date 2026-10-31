@@ -27,7 +27,7 @@ export function checkoutParameters(player,selection,returnBase){
 // unverified webhook body. Expanded line items independently bind the amount.
 export function confirmedFreeOrder(session,expectedOwner=null){
  requireValue(session?.object==='checkout.session'&&validSessionID(session.id)&&session.livemode===true&&
-  session.mode==='payment'&&session.status==='complete'&&session.payment_status==='no_payment_required'&&
+  session.mode==='payment'&&session.status==='complete'&&['no_payment_required','paid'].includes(session.payment_status)&&
   session.amount_total===0&&session.currency==='sgd'&&session.payment_intent===null,'Order is not a completed live free order');
  const m=session.metadata;
  requireValue(m?.saomd_flow==='free-diamonds-v1'&&validUUID(m.player_id)&&session.client_reference_id===m.player_id&&

@@ -25,13 +25,17 @@ test('clients cannot override amount, currency, quantity, owner or return URLs',
 });
 test('only authoritative complete live free sessions can be fulfilled',()=>{
  assert.equal(confirmedFreeOrder(order(),alice).pack.diamonds,25);
- for(const [field,value] of Object.entries({livemode:false,mode:'setup',status:'open',payment_status:'paid',amount_total:1,currency:'usd',payment_intent:'pi_example',client_reference_id:bob,id:'cs_test_abcdefghijklmnop'})){
+ for(const [field,value] of Object.entries({livemode:false,mode:'setup',status:'open',payment_status:'unpaid',amount_total:1,currency:'usd',payment_intent:'pi_example',client_reference_id:bob,id:'cs_test_abcdefghijklmnop'})){
   const s=order();s[field]=value;assert.throws(()=>confirmedFreeOrder(s,alice),field);
  }
  assert.throws(()=>confirmedFreeOrder(order(),bob));
  for(const [field,value] of Object.entries({saomd_flow:'another-shop',player_id:bob,product_id:'md-999',request_key:'bad'})){
   const s=order();s.metadata[field]=value;assert.throws(()=>confirmedFreeOrder(s,alice),field);
  }
+});
+test('completed paid-status zero orders require null payment intent and zero line amounts',()=>{
+ const s=order();s.payment_status='paid';assert.equal(confirmedFreeOrder(s).pack.diamonds,25);
+ s.amount_total=1;assert.throws(()=>confirmedFreeOrder(s));s.amount_total=0;s.payment_intent='pi_example';assert.throws(()=>confirmedFreeOrder(s));
 });
 test('line-item amount, quantity, completeness and currency are independently checked',()=>{
  for(const change of [s=>s.line_items.has_more=true,s=>s.line_items.data=[],s=>s.line_items.data.push(s.line_items.data[0]),

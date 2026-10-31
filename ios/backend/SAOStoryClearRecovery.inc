@@ -25,7 +25,7 @@
    [self finish:completion reply:nil error:error?:failure(171)];return;
   }
   NSDictionary *selection=record[@"selection"];
-  [self mutatePath:path body:selection expectedScope:nil completion:^(NSDictionary *reply,NSError *failure){
+  [self mutatePath:path body:selection expectedScope:@"registered-main-story-progress" completion:^(NSDictionary *reply,NSError *failure){
    if(failure){completion(nil,failure);return;}
    if(![self scoutOwnerStillCurrent:owner]){completion(nil,[NSError errorWithDomain:@"org.saomd.backend" code:172 userInfo:nil]);return;}
    NSMutableDictionary *result=[reply mutableCopy];result[@"ios_selection"]=selection;completion(result,nil);

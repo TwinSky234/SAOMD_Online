@@ -16,7 +16,7 @@ struct QuestScalarEdit {void *object;bool playable,clear;};
 // identities participate; event quests and every formation/character are ignored.
 inline unsigned projectStoryLevels(const void *vector,const StoryProjection &state){
  std::vector<QuestScalarEdit> edits;
- std::vector<unsigned char *> trophyEdits;
+ std::vector<std::pair<unsigned char *,bool>> trophyEdits;
  for(auto object:questPointerVector(vector)){
   auto key=scoutRead<std::uint32_t>(object,0);if(!storyQuestMaster(key))continue;
   auto level=scoutRead<std::uint8_t>(object,4),playable=scoutRead<std::uint8_t>(object,5);
@@ -24,18 +24,21 @@ inline unsigned projectStoryLevels(const void *vector,const StoryProjection &sta
   if(level<1||level>2||playable>1||plays<0||clears<0)throw std::invalid_argument("Invalid original story record");
   edits.push_back({object,state.stages.count(key*10+level)!=0,state.clearedStages.count(key*100+level)!=0});
   auto stage=key*100+level;auto proof=state.objectives.find(stage);
-  if(state.clearedStages.count(stage)&&proof!=state.objectives.end()){
+  {
    unsigned last=0;
    for(auto node:nativeQuestTree(static_cast<unsigned char *>(object)+0x20,256)){
     auto id=scoutRead<std::uint8_t>(node,0x19),flag=scoutRead<std::uint8_t>(node,0x1a);
     if(id<1||id>3||id<=last||flag>1)throw std::invalid_argument("Invalid original trophy record");last=id;
-    if(proof->second.count(id)&&!flag)trophyEdits.push_back(const_cast<unsigned char *>(static_cast<const unsigned char *>(node))+0x1a);
+    bool earned=state.clearedStages.count(stage)&&proof!=state.objectives.end()&&proof->second.count(id);
+    trophyEdits.emplace_back(const_cast<unsigned char *>(static_cast<const unsigned char *>(node))+0x1a,earned);
    }
   }
  }
- for(auto flag:trophyEdits)*flag=1;
+ for(auto edit:trophyEdits)*edit.first=edit.second;
  for(auto edit:edits){auto bytes=static_cast<unsigned char *>(edit.object);bytes[5]=edit.playable;
-  if(edit.clear){auto plays=scoutRead<std::int32_t>(bytes,8),clears=scoutRead<std::int32_t>(bytes,12);plays=std::max(1,plays);clears=std::max(1,clears);std::memcpy(bytes+8,&plays,4);std::memcpy(bytes+12,&clears,4);}
+  auto plays=scoutRead<std::int32_t>(bytes,8),clears=scoutRead<std::int32_t>(bytes,12);
+  plays=edit.clear?std::max(1,plays):0;clears=edit.clear?std::max(1,clears):0;
+  std::memcpy(bytes+8,&plays,4);std::memcpy(bytes+12,&clears,4);
  }
  return static_cast<unsigned>(edits.size());
 }
@@ -43,10 +46,18 @@ inline unsigned projectStoryLevelTree(const void *tree,const StoryProjection &st
 inline bool chapterPlayable(std::uint32_t world,std::uint32_t chapter,unsigned level,const StoryProjection &state){
  for(auto q:StoryQuestMasters)if(q.world==world&&q.chapter==chapter&&state.stages.count(q.quest*10+level))return true;return false;
 }
+inline bool chapterEarned(std::uint32_t world,std::uint32_t chapter,unsigned level,const StoryProjection &state,bool trophies){
+ bool found=false;
+ for(auto q:StoryQuestMasters)if(q.world==world&&q.chapter==chapter){
+  found=true;if(q.story){if(!state.cleared.count(q.quest))return false;continue;}
+  auto stage=q.quest*100+level;if(!state.clearedStages.count(stage))return false;
+  if(trophies){auto proof=state.objectives.find(stage);if(proof==state.objectives.end())return false;for(unsigned slot:{1u,2u,3u})if(!proof->second.count(slot))return false;}
+ }return found;
+}
 // UserArea20-byte layout verified against the original59a82c parser with
 // one-flag-at-a-time synthetic inputs. Do not manufacture its COMPLETE flag.
 inline unsigned projectStoryAreas(const void *tree,const StoryProjection &state){
- struct Edit{unsigned char *row;bool playable,hard;};std::vector<Edit> edits;
+ struct Edit{unsigned char *row;bool playable,hard,cleared,complete;};std::vector<Edit> edits;
  for(auto node:nativeQuestTree(tree,1024)){
   auto world=scoutRead<std::uint32_t>(node,0x20);if(world<1001||world>1003)continue;
   for(auto object:questPointerVector(static_cast<const unsigned char *>(node)+0x28)){
@@ -54,10 +65,10 @@ inline unsigned projectStoryAreas(const void *tree,const StoryProjection &state)
    if(w!=world||level<1||level>2)throw std::invalid_argument("Invalid original story area");
    for(unsigned off:{12u,13u,14u,16u,17u,18u})if(bytes[off]>1)throw std::invalid_argument("Invalid area flag");
    bool known=false;for(auto q:StoryQuestMasters)known|=q.world==world&&q.chapter==chapter;if(!known)continue;
-   edits.push_back({bytes,chapterPlayable(world,chapter,level,state),chapterPlayable(world,chapter,2,state)});
+   edits.push_back({bytes,chapterPlayable(world,chapter,level,state),chapterPlayable(world,chapter,2,state),chapterEarned(world,chapter,level,state,false),chapterEarned(world,chapter,level,state,true)});
   }
  }
- for(auto edit:edits){edit.row[17]=edit.playable;edit.row[18]=edit.hard;}return static_cast<unsigned>(edits.size());
+ for(auto edit:edits){edit.row[13]=edit.cleared;edit.row[14]=edit.complete;edit.row[17]=edit.playable;edit.row[18]=edit.hard;}return static_cast<unsigned>(edits.size());
 }
 inline unsigned projectStoryChapters(const void *tree,const StoryProjection &state){
  std::vector<std::pair<unsigned char *,bool>> edits;

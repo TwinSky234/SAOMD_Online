@@ -4,7 +4,7 @@
 #include <cstdio>
 int main(){
  alignas(8)std::array<unsigned char,96> horunka{},later{},event{},bad{};
- auto init=[](auto &r,std::uint32_t q,unsigned level){std::memcpy(r.data(),&q,4);r[4]=level;r[5]=1;};
+ auto init=[](auto &r,std::uint32_t q,unsigned level){std::memcpy(r.data(),&q,4);r[4]=level;r[5]=1;auto sentinel=reinterpret_cast<std::uintptr_t>(r.data()+0x28);std::memcpy(r.data()+0x20,&sentinel,8);};
  init(horunka,1001001,1);init(later,1002001,1);init(event,4202021,1);init(bad,1002001,9);
  auto oldEvent=event;std::vector<void *> rows{horunka.data(),later.data(),event.data()};
  saomd::StoryProjection state;state.unlocked={1001001};state.stages={10010011};
@@ -18,10 +18,10 @@ int main(){
  struct Tree{Node *begin,*root;std::uint64_t count;};static_assert(offsetof(Node,rows)==0x28);
  alignas(8)std::array<unsigned char,20> area{};std::uint32_t world=1001,chapter=1002,level=1;
  std::memcpy(area.data(),&world,4);std::memcpy(area.data()+4,&chapter,4);std::memcpy(area.data()+8,&level,4);
- area[15]=3;area[16]=1;area[17]=area[18]=1;Node areaNode;Tree areaTree{&areaNode,&areaNode,1};areaNode.parent=reinterpret_cast<std::uintptr_t>(&areaTree)+8;areaNode.rows={area.data()};
+ area[13]=area[14]=1;area[15]=3;area[16]=1;area[17]=area[18]=1;Node areaNode;Tree areaTree{&areaNode,&areaNode,1};areaNode.parent=reinterpret_cast<std::uintptr_t>(&areaTree)+8;areaNode.rows={area.data()};
  auto before=area;saomd::StoryProjection locked;
  assert(saomd::projectStoryAreas(&areaTree,locked)==1);assert(area[17]==0&&area[18]==0&&area[16]==1&&area[15]==3);
- for(unsigned i=0;i<20;++i)if(i!=17&&i!=18)assert(area[i]==before[i]);
+ assert(area[13]==0&&area[14]==0);for(unsigned i=0;i<20;++i)if(i!=13&&i!=14&&i!=17&&i!=18)assert(area[i]==before[i]);
  assert(saomd::projectStoryAreas(&areaTree,state)==1);assert(area[17]==1&&area[18]==0);
  alignas(8)std::array<unsigned char,8> chapterRow{};std::memcpy(chapterRow.data(),&chapter,4);chapterRow[4]=3;chapterRow[5]=1;
  Node chapterNode;Tree chapterTree{&chapterNode,&chapterNode,1};chapterNode.parent=reinterpret_cast<std::uintptr_t>(&chapterTree)+8;chapterNode.rows={chapterRow.data()};
@@ -32,6 +32,7 @@ int main(){
  Trophy trophy;auto tree=reinterpret_cast<TrophyTree *>(horunka.data()+0x20);tree->begin=tree->root=&trophy;tree->count=1;trophy.parent=reinterpret_cast<std::uintptr_t>(tree)+8;
  rows={horunka.data()};state.objectives[100100101]={1,2};assert(saomd::projectStoryLevels(&rows,state)==1&&trophy.clear==1);
  trophy.clear=0;state.clearedStages.clear();assert(saomd::projectStoryLevels(&rows,state)==1&&trophy.clear==0); // no clear, no projection
+ trophy.clear=1;std::int32_t fake=12;std::memcpy(horunka.data()+12,&fake,4);assert(saomd::projectStoryLevels(&rows,state)==1&&trophy.clear==0&&saomd::scoutRead<std::int32_t>(horunka.data(),12)==0);
  state.clearedStages.insert(100100101);trophy.id=3;assert(saomd::projectStoryLevels(&rows,state)==1&&trophy.clear==0); // unproved all-enemies slot
  trophy.id=4;horunka[5]=0;saved=horunka;try{saomd::projectStoryLevels(&rows,state);assert(false);}catch(const std::invalid_argument &){}
  assert(horunka==saved&&trophy.clear==0); // malformed trophy cannot partly unlock the row

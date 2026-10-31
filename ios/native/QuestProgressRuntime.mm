@@ -79,7 +79,7 @@ struct Runtime {
    }];return;
   }
   NSError *readError=nil;NSDictionary *head=[queue head:&readError];if(readError){busy=false;++failures;return;}
-  if(head){[client mutatePath:@"/saomd-api/v1/story/clear" body:head expectedScope:nil completion:^(NSDictionary *reply,NSError *error){
+  if(head){[client mutatePath:@"/saomd-api/v1/story/clear" body:head expectedScope:@"registered-main-story-progress" completion:^(NSDictionary *reply,NSError *error){
     if(!valid()){busy=false;return;}if(error){busy=false;++failures;retry();return;}finish(reply,head,true);
    }];return;}
   NSArray *objectives=[queue pendingObjectives:&readError];if(readError||!objectives){busy=false;++failures;return;}

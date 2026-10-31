@@ -180,8 +180,8 @@ int main(void) {
     [story close]; story=nil;
     story=[[SAOBackendClient alloc] initWithVault:claimVault sender:storySender journalDirectory:journalRoot];
     finished=NO; failure=nil;
-    [story mutatePath:@"/saomd-api/v1/story/clear" body:clear expectedScope:@"registered-main-story-progress" completion:complete]; waitFor(^BOOL{ return finished; });
-    require(!failure && storyCommits==1 && storyRequests==2 && [result[@"missionUnlocked"] boolValue], @"restart delivers acknowledged clear and Mission unlock without recommit");
+    [story recoverStoryClearWithCompletion:complete]; waitFor(^BOOL{ return finished; });
+    require(!failure && storyCommits==1 && storyRequests==2 && [result[@"missionUnlocked"] boolValue] && [result[@"ios_selection"] isEqual:clear], @"runtime recovery sends the saved clear with its required scope and unlocks Mission without recommit");
     require([result[@"ios_request_key"] isEqual:storyKey] && !result[@"ios_authoritative_diamonds"], @"story saves never manufacture reward totals");
     finished=NO; failure=nil;
     [story acknowledgePath:@"/saomd-api/v1/story/clear" requestKey:storyKey completion:complete]; waitFor(^BOOL{ return finished; });
