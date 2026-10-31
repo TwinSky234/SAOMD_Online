@@ -16,6 +16,8 @@
 #import "../backend/SAORequestContract.h"
 #include "ScoutRoster.hpp"
 #include "ScoutDrawService.hpp"
+#include "TownPromoDelivery.hpp"
+extern "C" bool sao_request_original_town_promos(SAOBackendClient *,const void *,std::uintptr_t,void(^)(BOOL)) noexcept;
 #include "ScoutDrawDelivery.hpp"
 #include <memory>
 #include "ExternalAssetRuntime.h"
@@ -55,6 +57,12 @@ struct Runtime {
  GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;BOOL(^__strong current)(void);
  void (*notice)(void *)=nullptr;unsigned noticeOpens=0,noticeFailures=0,footerTouchEnds=0;std::map<int,unsigned> footerTouchTags;
  Read<ScoutReply> scout=nullptr;Read<MissionReply> mission=nullptr;GiftRead gift=nullptr;
+ Read<saomd::BannerReply> originalPromos=nullptr;bool promoPending=false;CFAbsoluteTime promoReadAt=0;unsigned promoReads=0,promoFailures=0;
+ void refreshTownPromos(){
+  if(!NSThread.isMainThread||!current()||promoPending)return;
+  auto now=CFAbsoluteTimeGetCurrent();if(promoReadAt&&now-promoReadAt<15)return;promoReadAt=now;
+  auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(api)reinterpret_cast<void(*)(void *)>(image+0x412580)(api);
+ }
  Draw originalDraw=nullptr;SAOScoutNativeJournal *__strong scoutJournal;
  bool drawBusy=false;unsigned drawRequests=0,drawDeliveries=0,drawFailures=0;NSString *__strong drawPhase=@"idle";
  std::array<Claim,3> claims{};PartySelect party=nullptr;Release release=nullptr;
@@ -66,7 +74,7 @@ struct Runtime {
  GumInvocationListener *bannerListener=nullptr;unsigned shopEntries=0,shopOpens=0,shopFailures=0,walletRefreshes=0;
  void *quests=nullptr;
  unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
- std::array<bool,13> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
+ std::array<bool,14> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
  NSDictionary *__strong storyProgress=nil,*__strong storyOwner=nil;
  bool storyPending=false;CFAbsoluteTime storyReadAt=0;unsigned storyReads=0,storyFailures=0;
  void refreshStoryProgress(){
@@ -105,7 +113,7 @@ struct Runtime {
   return api&&saomd::scoutRead<void *>(api,0x10)==driver&&saomd::scoutRead<std::uint64_t>(api,0x80)==uid;
  }
 };
-constexpr std::array<std::uintptr_t,13> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e0,0x1df4e4,0x1dcb54,0x1dcb20,0x4fd7ac,0x1d8200,0x4032c8,0x690dc0,0x70a568,0x1dea54};
+constexpr std::array<std::uintptr_t,14> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e0,0x1df4e4,0x1dcb54,0x1dcb20,0x4fd7ac,0x1d8200,0x4032c8,0x690dc0,0x70a568,0x1dea54,0x1df8f8};
 Runtime *installed=nullptr;
 Runtime *context(){auto c=gum_interceptor_get_current_invocation();return c?static_cast<Runtime *>(gum_invocation_context_get_replacement_data(c)):nullptr;}
 void notice(void *closure){auto r=context();if(!r->current()||!closure||saomd::scoutRead<std::uintptr_t>(closure,0)!=r->image+0x12703b8){r->notice(closure);return;}if(sao_present_public_notice_page())++r->noticeOpens;else ++r->noticeFailures;}
@@ -118,6 +126,7 @@ void leaveBanner(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);auto call=static_cast<BannerCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(BannerCall)));
  if(!NSThread.isMainThread||!call->object||!r->current()||(call->layout!=1&&call->layout!=3)||
     saomd::scoutRead<std::uintptr_t>(call->object,0)!=r->image+0x1229748)return;
+ r->refreshTownPromos();
  auto root=reinterpret_cast<void *(*)(void *,int)>(r->image+0x9f57ac)(call->object,1);if(!root)return;
  auto find=[&](const char *name){std::string text(name);return reinterpret_cast<void *(*)(void *,const std::string &)>(r->image+0x15a0ec)(root,text);};
  auto visible=[](void *node,bool value){if(node){auto table=saomd::scoutRead<const std::uintptr_t *>(node,0);reinterpret_cast<void(*)(void *,bool)>(table[0x160/8])(node,value);}};
@@ -261,6 +270,14 @@ void scout(void *driver,const std::string &prefix,const std::string &key,std::ui
  ++r->reads;
  if(!sao_request_original_scout_list(r->client,&reply,r->image,@{})){++r->rejections;saomd::LotteryPointers rows;saomd::ScoutLocks locks;reply(rows,false,locks);}
 }
+void promos(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::BannerReply reply){
+ auto r=context();if(!r->valid(driver,uid)){r->originalPromos(driver,prefix,key,uid,std::move(reply));return;}
+ if(r->promoPending){saomd::BannerPointers empty;reply(empty,false);return;}
+ r->promoPending=true;++r->promoReads;
+ if(!sao_request_original_town_promos(r->client,&reply,r->image,^(BOOL ok){r->promoPending=false;if(!ok)++r->promoFailures;})){
+  r->promoPending=false;++r->promoFailures;saomd::BannerPointers empty;reply(empty,false);
+ }
+}
 void draw(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,DrawReply reply){
  auto r=context();if(!r->valid(driver,uid)){r->originalDraw(driver,prefix,key,uid,body,std::move(reply));return;}
  auto held=std::make_shared<DrawReply>(std::move(reply));
@@ -319,11 +336,11 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api||!r->inventory(api,true)){delete r;return nullptr;}
  NSURL *support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
  r->scoutJournal=[[SAOScoutNativeJournal alloc]initWithDirectory:[support URLByAppendingPathComponent:@"SAOMDOnline/scout-native-v1"]];
- std::array<void *,13> replacements{reinterpret_cast<void *>(scout),reinterpret_cast<void *>(mission),reinterpret_cast<void *>(gift),reinterpret_cast<void *>(one),reinterpret_cast<void *>(all),reinterpret_cast<void *>(gifts),reinterpret_cast<void *>(party),reinterpret_cast<void *>(release),reinterpret_cast<void *>(partyRead),reinterpret_cast<void *>(combinedRead),reinterpret_cast<void *>(sceneAvailable),reinterpret_cast<void *>(notice),reinterpret_cast<void *>(draw)};
+ std::array<void *,14> replacements{reinterpret_cast<void *>(scout),reinterpret_cast<void *>(mission),reinterpret_cast<void *>(gift),reinterpret_cast<void *>(one),reinterpret_cast<void *>(all),reinterpret_cast<void *>(gifts),reinterpret_cast<void *>(party),reinterpret_cast<void *>(release),reinterpret_cast<void *>(partyRead),reinterpret_cast<void *>(combinedRead),reinterpret_cast<void *>(sceneAvailable),reinterpret_cast<void *>(notice),reinterpret_cast<void *>(draw),reinterpret_cast<void *>(promos)};
  GumReplaceOptions options{};options.replacement_data=r;bool ok=true;
  gum_interceptor_begin_transaction(r->gum);
  for(unsigned i=0;i<sites.size();++i){gpointer original=nullptr;auto result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+sites[i]),replacements[i],&original,&options);r->hooks[i]=result==GUM_REPLACE_OK&&original;ok=ok&&r->hooks[i];
-  if(i==0)r->scout=reinterpret_cast<Read<ScoutReply>>(original);else if(i==1)r->mission=reinterpret_cast<Read<MissionReply>>(original);else if(i==2)r->gift=reinterpret_cast<GiftRead>(original);else if(i<6)r->claims[i-3]=reinterpret_cast<Claim>(original);else if(i==6)r->party=reinterpret_cast<PartySelect>(original);else if(i==7)r->release=reinterpret_cast<Release>(original);else if(i==8)r->partyRead=reinterpret_cast<PartyRead>(original);else if(i==9)r->combinedRead=reinterpret_cast<CombinedRead>(original);else if(i==10)r->sceneAvailable=reinterpret_cast<SceneAvailable>(original);else if(i==11)r->notice=reinterpret_cast<void(*)(void *)>(original);else r->originalDraw=reinterpret_cast<Draw>(original);
+  if(i==0)r->scout=reinterpret_cast<Read<ScoutReply>>(original);else if(i==1)r->mission=reinterpret_cast<Read<MissionReply>>(original);else if(i==2)r->gift=reinterpret_cast<GiftRead>(original);else if(i<6)r->claims[i-3]=reinterpret_cast<Claim>(original);else if(i==6)r->party=reinterpret_cast<PartySelect>(original);else if(i==7)r->release=reinterpret_cast<Release>(original);else if(i==8)r->partyRead=reinterpret_cast<PartyRead>(original);else if(i==9)r->combinedRead=reinterpret_cast<CombinedRead>(original);else if(i==10)r->sceneAvailable=reinterpret_cast<SceneAvailable>(original);else if(i==11)r->notice=reinterpret_cast<void(*)(void *)>(original);else if(i==12)r->originalDraw=reinterpret_cast<Draw>(original);else r->originalPromos=reinterpret_cast<Read<saomd::BannerReply>>(original);
  }
  const std::array<std::uintptr_t,3> footerSites{0xf8d08,0x4fbdb0,0xfb334};
  for(unsigned i=0;i<footerSites.size()&&ok;++i){
@@ -334,7 +351,7 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  if(!ok&&r->bannerListener)gum_interceptor_detach(r->gum,r->bannerListener);
  if(!ok)for(auto listener:r->footerListeners)if(listener)gum_interceptor_detach(r->gum,listener);
  if(!ok)for(unsigned i=0;i<sites.size();++i)if(r->hooks[i])gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+sites[i]));
- gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);if(r->bannerListener)g_object_unref(r->bannerListener);delete r;return nullptr;}installed=r;r->quests=sao_install_quest_progress_runtime(interceptor,image,client,current);return r;
+ gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);if(r->bannerListener)g_object_unref(r->bannerListener);delete r;return nullptr;}installed=r;r->quests=sao_install_quest_progress_runtime(interceptor,image,client,current);dispatch_async(dispatch_get_main_queue(),^{r->refreshTownPromos();});return r;
 }
 extern "C" BOOL sao_account_menu_adopt_verified_roster(void *value){
  auto r=static_cast<Runtime *>(value);if(!r||r!=installed||!NSThread.isMainThread||!r->current())return NO;
@@ -342,7 +359,8 @@ extern "C" BOOL sao_account_menu_adopt_verified_roster(void *value){
 }
 extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r)return @{@"active":@NO};
- NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@17,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@(r->hooks[12]),@"draw_phase":r->drawPhase,@"draw_requests":@(r->drawRequests),@"draw_deliveries":@(r->drawDeliveries),@"draw_failures":@(r->drawFailures),@"shop_hook_active":@NO}mutableCopy];
+ NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@18,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@(r->hooks[12]),@"draw_phase":r->drawPhase,@"draw_requests":@(r->drawRequests),@"draw_deliveries":@(r->drawDeliveries),@"draw_failures":@(r->drawFailures),@"shop_hook_active":@NO}mutableCopy];
+ state[@"town_promo_reads"]=@(r->promoReads);state[@"town_promo_failures"]=@(r->promoFailures);state[@"town_promo_pending"]=@(r->promoPending);
  state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
  state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
  state[@"quest_progress"]=sao_quest_progress_runtime_status(r->quests);

@@ -111,6 +111,9 @@ int main() {
     {"chapters",V::vector({V::map({{"master_chapter_id",V::signedInteger(1)},{"playable",V::boolean(true)}})})},
     {"quest_levels",V::vector({level(7,1,3,2,true,false,true),level(8,2,1,0,false,false,false)})},
     {"quests",V::vector({})}})})}}));
+  m.emplace("town_promos",V::map({{"banners",V::vector({
+    V::map({{"id",V::signedInteger(10)},{"position",V::signedInteger(2)},{"closed_at",V::signedInteger(1900000000)}}),
+    V::map({{"id",V::signedInteger(15)},{"position",V::signedInteger(2)},{"closed_at",V::signedInteger(1900000100)}})})}}));
   std::string queries[]={"diamond","amount","type","acknowledged","a_deliberately_long_key_for_original_string_hash","data","current","missing-key"};
   std::printf("{\"schema\":1,\"map\":%llu,\"queries\":[",static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&m)));
   for(int i=0;i<8;++i)std::printf("%s{\"key\":\"%s\",\"address\":%llu}",i?",":"",queries[i].c_str(),static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(&queries[i])));

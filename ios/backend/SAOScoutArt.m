@@ -1,6 +1,6 @@
 #import "SAOScoutArt.h"
 #import <CommonCrypto/CommonDigest.h>
-static NSDictionary *originalAliases;
+static NSDictionary *originalAliases,*townAliases;
 static BOOL validOriginalAlias(NSString *name){
  return [name isKindOfClass:NSString.class]&&name.length<=512&&
   [name hasPrefix:@"images/lottery/"]&&[name hasSuffix:@".png"]&&
@@ -16,8 +16,14 @@ BOOL SAOScoutArtSetAliases(NSDictionary<NSString *,NSString *> *aliases){
 NSString *SAOScoutArtOriginalPath(NSString *logicalName){
  if([logicalName hasPrefix:@"en/"])logicalName=[logicalName substringFromIndex:3];
  if(!validOriginalAlias(logicalName))return nil;
- NSString *key;@synchronized(NSBundle.class){key=originalAliases[logicalName];}
+ NSString *key;@synchronized(NSBundle.class){key=originalAliases[logicalName]?:townAliases[logicalName];}
  return key?SAOScoutArtPath(key):nil;
+}
+BOOL SAOScoutArtSetTownAliases(NSDictionary<NSString *,NSString *> *aliases){
+ if(![aliases isKindOfClass:NSDictionary.class]||aliases.count>128)return NO;
+ for(id name in aliases){id key=aliases[name];if(!validOriginalAlias(name)||![key isKindOfClass:NSString.class]||
+  [key rangeOfString:@"^[A-Za-z0-9_.-]+\\.(png|jpg)$" options:NSRegularExpressionSearch].location==NSNotFound)return NO;}
+ @synchronized(NSBundle.class){townAliases=[aliases copy];}return YES;
 }
 NSURL *SAOScoutArtCacheRoot(NSURL *support){
  if(!support.isFileURL)return nil;

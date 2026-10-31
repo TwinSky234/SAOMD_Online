@@ -24,7 +24,7 @@ HOOKS={
     'owned_town_shop_widget':0x61377c,'owned_footer_ui_init':0xf8d08,'owned_footer_layer_enter':0x4fbdb0,
     'owned_party_read':0x1d8200,'owned_inventory_read':0x4032c8,'menu_scene_availability_observer':0x690dc0,
     'current_party_acknowledgement':0x1dcb20,'owned_feature_presence':0x4fd7ac,
-    'scout_catalog_driver':0x1dea4c,'scout_draw_driver':0x1dea54,'mission_list_driver':0x1df4dc,
+    'town_promo_driver':0x1df8f8,'scout_catalog_driver':0x1dea4c,'scout_draw_driver':0x1dea54,'mission_list_driver':0x1df4dc,
     'gift_list_driver':0x1dd07c,'mission_claim_driver':0x1df4e0,
     'mission_claim_all_driver':0x1df4e4,'gift_claim_driver':0x1dcb54,
     'persistent_resource_filename':0xa05e24,

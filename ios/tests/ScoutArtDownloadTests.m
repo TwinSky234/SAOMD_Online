@@ -1,0 +1,38 @@
+#import "../backend/SAOScoutArt.h"
+#include <assert.h>
+#include <stdio.h>
+static NSDictionary *prepare(SAOScoutArtStore *store,NSArray *keys,BOOL(^current)(void),BOOL success){
+ __block BOOL done=NO;__block NSDictionary *paths;
+ [store prepareKeys:keys current:current completion:^(NSDictionary *p,NSError *error){assert(!done);done=YES;assert((error==nil)==success);paths=p;}];
+ NSDate *end=[NSDate dateWithTimeIntervalSinceNow:2];
+ while(!done&&end.timeIntervalSinceNow>0)[NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+ assert(done);return paths;
+}
+int main(){@autoreleasepool{
+ NSData *bytes=[@"abc"dataUsingEncoding:NSUTF8StringEncoding];
+ NSDictionary *manifest=@{@"schema":@1,@"version":@"ios-scout-art-1",@"files":@{@"test.png":@{@"bytes":@3,@"sha256":@"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}}};
+ NSData *json=[NSJSONSerialization dataWithJSONObject:manifest options:0 error:nil];
+ NSFileManager *fm=NSFileManager.defaultManager;NSURL *base=[NSURL fileURLWithPath:[NSTemporaryDirectory()stringByAppendingPathComponent:NSUUID.UUID.UUIDString]isDirectory:YES].URLByResolvingSymlinksInPath;
+ NSURL *root=[base URLByAppendingPathComponent:@"cache"isDirectory:YES];
+ __block unsigned sends=0;__block BOOL owner=YES;__block int mode=0;
+ SAOScoutArtStore *store=[[SAOScoutArtStore alloc]initWithManifest:json root:root sender:^(NSURL *url,NSUInteger limit,void(^done)(NSInteger,NSData *,NSError *)){
+  ++sends;assert(limit==3);assert([url.host isEqual:@"dwttylsjxqgpukszxayf.supabase.co"]);
+  assert([[NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO].queryItems.firstObject.value isEqual:@"banner-preview/test.png"]);
+  if(mode==2)owner=NO;done(200,mode==1?[@"bad"dataUsingEncoding:NSUTF8StringEncoding]:bytes,nil);
+ }];assert(store);
+ BOOL(^current)(void)=^BOOL{return owner;};
+ assert(![store pathForKey:@"test.png"]);prepare(store,@[@"../save.png"],current,NO);assert(sends==0);
+ prepare(store,@[@"unknown.png"],current,NO);assert(sends==0);
+ mode=1;prepare(store,@[@"test.png"],current,NO);assert(![fm fileExistsAtPath:root.path]);
+ mode=2;owner=YES;prepare(store,@[@"test.png"],current,NO);assert(![fm fileExistsAtPath:root.path]);
+ mode=0;owner=YES;NSDictionary *paths=prepare(store,@[@"test.png"],current,YES);assert(paths.count==1);assert(sends==3);
+ assert([[NSData dataWithContentsOfURL:[root URLByAppendingPathComponent:@"test.png"]]isEqual:bytes]);
+ prepare(store,@[@"test.png"],current,YES);assert(sends==3);
+ NSURL *file=[root URLByAppendingPathComponent:@"test.png"],*outside=[base URLByAppendingPathComponent:@"outside.png"];
+ assert([bytes writeToURL:outside atomically:YES]);assert([fm removeItemAtURL:file error:nil]);
+ assert([fm createSymbolicLinkAtPath:file.path withDestinationPath:outside.path error:nil]);
+ assert(![store pathForKey:@"test.png"]);prepare(store,@[@"test.png"],current,NO);
+ assert([[NSData dataWithContentsOfURL:outside]isEqual:bytes]);
+ assert([fm removeItemAtURL:base error:nil]);
+ puts("PASS: selective artwork download verifies pins, reuses cache, rejects stale owners/traversal/symlinks and writes no save data.");
+}return 0;}
