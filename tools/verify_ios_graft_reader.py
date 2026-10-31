@@ -32,7 +32,11 @@ def check(bridge_path, graft_path, offsets=None):
         for offset in offsets:
             u = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
             image, data, stack = 0x10000000, 0x30000000, 0x70000000
-            u.mem_map(image, 0x200000)
+            # The linked libc stub can move beyond 2 MB as the bridge grows.
+            # Map its actual address as well as the reader before intercepting
+            # the external call; Unicorn fetches the page before code hooks.
+            image_size=(max(reader+len(code),call+4,0x200000)+4095)&~4095
+            u.mem_map(image, image_size)
             u.mem_map(data, 0x10000)
             u.mem_map(stack, 0x10000)
             u.mem_write(image + reader, code)

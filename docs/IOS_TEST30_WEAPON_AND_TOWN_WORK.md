@@ -72,7 +72,42 @@ UI event dispatch was modeled; these are not physical Scout transactions.
 `verify_ios_weapon_scout_consumer.py --pool ios/data/archived-weapon-pool-v1.json`
 reproduces the complete pool check when given the binary, snapshot, IPA and output.
 
-No new IPA has been packaged or installed. Remaining weapon work is the separate
-equipment transaction/inventory API, durable native application and startup
-recovery/checkpoint integration, then catalogue activation. Town banner artwork
+No new IPA has been packaged or installed. The isolated equipment transaction/inventory API is now prepared in source,
+with nine synthetic transaction tests. It has not been deployed or enabled.
+Remaining weapon work is durable native application, complete checkpoint and
+startup recovery integration, then catalogue/draw-hook activation. Town banner artwork
 and click navigation still need physical validation in that combined candidate.
+
+
+## Weapon receipt and result integration (2026-11-01)
+
+The macOS build of `8f2d71482663e3551a96865292ec1b6477d1af9d`
+[passed host tests and ARM64 linking](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41242990753).
+The durable weapon-only journal and transport tests passed, including a lost
+POST response, reuse of the same persisted key after restarting the client,
+malformed/stale owned profiles, owner changes and a lost acknowledgement reply.
+Existing character Scout recovery and action tests also passed. These use
+synthetic credentials, injected HTTP and temporary state, not live accounts.
+
+`WeaponScoutDrawData.mm` converts only a signed-archive receipt with an exact
+before-state witness into original LotteryResult fields. Single and eleven
+results preserve distinct native IDs even when all eleven have the same master.
+The unchanged iOS result parser `0x5c453c` accepted both synthetic payloads,
+including each retained item ValueMap. The unchanged equipment consumer
+`0x434230` independently appended eleven distinct level-one weapons while
+preserving the old gear, characters and other GameApi fields, and emitted one
+result event. This proves data/ABI compatibility, not live delivery or UI.
+
+The latest compiled reader passed 110 layout cases and 110 trampoline checks.
+The test harness now maps the actual bsearch stub address, which moved beyond
+its old 2 MB fixture boundary as the bridge grew; no game hook was changed for
+that harness correction. Full evidence is in
+`ios-test30-weapon-result-validation.json`.
+
+Weapon draw activation is intentionally still absent. The native readback and
+application coordinator must use the existing full checkpoint path before ACK,
+and startup must recover a committed receipt before normal profile refresh can
+replace its wallet. The remaining Town check includes translating original
+Scout targets to the active private catalogue and validating banner clicks.
+No new IPA has been packaged, and no existing player, wallet, equipment,
+formation, or progression row was edited during these checks.

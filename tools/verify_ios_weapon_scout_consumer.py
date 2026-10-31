@@ -10,7 +10,8 @@ from unicorn import UC_HOOK_CODE,UC_HOOK_MEM_WRITE
 from unicorn.arm64_const import *
 from verify_ios_character_hydration import Machine,NATIVE_SHA
 
-def verify(binary,snapshot,ipa=None,master_id=1100022,rarity=2):
+def verify(binary,snapshot,ipa=None,master_id=1100022,rarity=2,count=1):
+ assert count in (1,11)
  if ipa:
   with zipfile.ZipFile(ipa)as z:
    for name,pin in {'equipment':'749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb','equipment_max_level_rarity':'14ec5ee27e34a2c8c9c0133d6135da1fa47c2e47a9ff24218cb0f8e3d5aaece2'}.items():
@@ -24,9 +25,10 @@ def verify(binary,snapshot,ipa=None,master_id=1100022,rarity=2):
  character=m.allocate(0x830);u.mem_write(character,bytes([0x27])*0x830);character_before=bytes(u.mem_read(character,0x830))
  roster=m.allocate(8);m.put(roster,'<Q',character);m.put(api+0xe0,'<QQQ',roster,roster+8,roster+8)
  m.put(api+0x80,'<Q',123456789);m.put(api+0x340,'<QQQ',lotteries,lotteries+8,lotteries+8);m.put(lotteries,'<Q',lottery);m.put(lottery+0x30,'<II',555101,1)
- m.put(functor+8,'<Q',api);m.put(functor+0x10,'<III',1,555101,1)
- m.put(result,'<QQQ',item,item+88,item+88);m.put(result+32,'<i',75)
- m.put(item,'<8i',master_id,96,0,1,1,1,rarity,0);m.put(item+32,'<BB',1,0)
+ m.put(functor+8,'<Q',api);m.put(functor+0x10,'<III',1,555101,1 if count==1 else 2)
+ m.put(result,'<QQQ',item,item+88*count,item+88*count);m.put(result+32,'<i',75)
+ for i in range(count):
+  m.put(item+88*i,'<8i',master_id,96+i,0,1,1,1,rarity,0);m.put(item+88*i+32,'<BB',int(i==0),0)
  m.put(response,'<i',200);m.put(ok,'<B',1)
  before=bytes(u.mem_read(api,0x700));writes=[];events=[];stats=[];modeled=set()
  def write(machine,access,address,size,value,_):
@@ -46,16 +48,17 @@ def verify(binary,snapshot,ipa=None,master_id=1100022,rarity=2):
   m.finish_host()
  u.hook_add(UC_HOOK_MEM_WRITE,write);u.hook_add(UC_HOOK_CODE,hook);u.reg_write(UC_ARM64_REG_X4,message)
  m.call(0x434230,functor,result,ok,response)
- start,end,capacity=m.read(api+0x188,'<QQQ');assert end-start==16 and capacity>=end
- old,new=m.read(start,'<QQ');assert old==gear and new!=old
- assert m.read(new+8,'<III')==(96,1,master_id) and m.read(new+0x1a8,'<B')==(0,)
- assert stats==[new,new] and events==['original_result_event']
+ start,end,capacity=m.read(api+0x188,'<QQQ');assert end-start==8*(count+1) and capacity>=end
+ pointers=m.read(start,'<'+'Q'*(count+1));assert pointers[0]==gear and len(set(pointers))==count+1
+ for i,new in enumerate(pointers[1:]):
+  assert m.read(new+8,'<III')==(96+i,1,master_id) and m.read(new+0x1a8,'<B')==(0,)
+ assert stats==[p for new in pointers[1:] for p in (new,new)] and events==['original_result_event']
  assert bytes(u.mem_read(gear,0x1b0))==gear_before and bytes(u.mem_read(character,0x830))==character_before
  assert m.read(api+0x620,'<i')==(75,)
  allowed=set(range(0x188,0x1a0))|set(range(0x620,0x628))
  for offset,n in writes:assert set(range(offset,offset+n))<=allowed,(hex(offset),n)
  after=bytes(u.mem_read(api,0x700));assert all(a==b for i,(a,b) in enumerate(zip(before,after)) if i not in allowed)
- return {'native_sha256':NATIVE_SHA,'consumer':'0x434230','lottery_type':1,'equipment_native_id':96,'equipment_master_id':master_id,'original_level':1,'wallet':75,'existing_equipment_and_characters_unchanged':True,'result_event_count':len(events),'modeled':sorted(modeled|m.modeled),'equipment_constructor_and_stats_executed':bool(ipa),'original_masters_loaded':list(m.loaded.values()),'server_pool_available':False,'physical_device_verified':False}
+ return {'native_sha256':NATIVE_SHA,'consumer':'0x434230','lottery_type':1,'count':count,'equipment_native_ids':list(range(96,96+count)),'equipment_master_id':master_id,'original_level':1,'wallet':75,'existing_equipment_and_characters_unchanged':True,'result_event_count':len(events),'modeled':sorted(modeled|m.modeled),'equipment_constructor_and_stats_executed':bool(ipa),'original_masters_loaded':list(m.loaded.values()),'server_pool_available':False,'physical_device_verified':False}
 
 def verify_pool(binary,snapshot,ipa,pool):
  if not ipa:raise ValueError('Pool verification requires original IPA masters')
@@ -73,6 +76,6 @@ def verify_pool(binary,snapshot,ipa,pool):
  return {'scope':'synthetic-original-CPU-not-physical-device','weapons':rows,'real_account_used':False,'network':False}
 
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--ipa',type=Path);p.add_argument('--pool',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
- r=verify_pool(a.binary,a.snapshot,a.ipa,a.pool)if a.pool else verify(a.binary,a.snapshot,a.ipa)
- a.out.write_text(json.dumps(r,indent=2)+'\n');print('PASS: original weapon Scout routing preserves existing roster/gear; weapons checked:',len(r['weapons'])if a.pool else 1)
+ p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--ipa',type=Path);p.add_argument('--pool',type=Path);p.add_argument('--count',type=int,choices=(1,11),default=1);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+ r=verify_pool(a.binary,a.snapshot,a.ipa,a.pool)if a.pool else verify(a.binary,a.snapshot,a.ipa,count=a.count)
+ a.out.write_text(json.dumps(r,indent=2)+'\n');print('PASS: original weapon Scout routing preserves existing roster/gear; masters checked:',len(r['weapons'])if a.pool else 1,'instances per draw:',1 if a.pool else a.count)
