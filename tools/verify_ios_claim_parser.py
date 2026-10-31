@@ -11,12 +11,13 @@ from ios_snapshot_memory import relocate_snapshot
 from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE
 from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3,UC_ARM64_REG_X30,UC_ARM64_REG_SP,UC_ARM64_REG_PC
 
-def check(binary,snapshot):
+def check(binary,snapshot,legacy_scout_art_fixture=False,only_scout=False):
     raw=binary.read_bytes();digest=hashlib.sha256(raw).hexdigest()
     assert digest=='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
     data=relocate_snapshot(json.loads(snapshot.read_text()));m=lief.MachO.parse(str(binary)).at(0);base=m.imagebase
     reports=[]
     for kind,offset in [('normal_claim',0x5cb484),('normal_claim',0x5cc3b4),('gift_claim',0x5b549c),('scout_list',0x5c2c40),('tutorial_state',0x5a9268),('scout_draw',0x5c453c)]:
+        if only_scout and kind!='scout_list':continue
         u=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
         end=max(s.virtual_address+s.virtual_size for s in m.segments)
         u.mem_map(base,(end-base+4095)&~4095)
@@ -141,16 +142,29 @@ def check(binary,snapshot):
             return u.reg_read(UC_ARM64_REG_X0)
         node=call(0x2f7f4,data['map'],query);assert node,kind
         native_map=call(0x9c0ea4,node+40)
+        if kind=='scout_list' and legacy_scout_art_fixture:
+            # Upgrade only the old synthetic fixture's blank image field.
+            # Original map lookup and Lottery decoder execute unchanged.
+            def field(table,key):
+                native_string(query,key.encode());entry=call(0x2f7f4,table,query);assert entry,key
+                return entry+40
+            vector=call(0x9c0e94,field(native_map,'lottery_list'))
+            first=read(vector,'<Q')[0];banner=call(0x9c0ea4,first)
+            info=call(0x9c0ea4,field(banner,'info'))
+            image=field(info,'button_image_path');assert read(image+8,'<i')[0]==9
+            native_string(read(image,'<Q')[0],b'/private/verified/banner.png')
         call(offset,carrier,0,native_map,response)
         assert len(callbacks)==1
         payload=callbacks[0].pop("payload")
         assert (payload in frees)==(kind in ["gift_claim","scout_draw"]), "Borrowed/owned output lifetime differs"
         reports.append(dict(kind=kind,parser=hex(offset),callbacks=callbacks,modeled=sorted(modeled),borrowed_data_not_freed=True))
     return dict(native_sha256=digest,snapshot_sha256=hashlib.sha256(snapshot.read_bytes()).hexdigest(),
-      physical_device_test=False,real_claim_consumer_test=False,cases=reports)
+      physical_device_test=False,real_claim_consumer_test=False,synthetic_scout_art_fixture_upgraded=legacy_scout_art_fixture,cases=reports)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path)
-    a=p.parse_args();text=json.dumps(check(a.binary,a.snapshot),indent=2)+'\n'
+    p.add_argument('--legacy-scout-art-fixture',action='store_true')
+    p.add_argument('--only-scout',action='store_true')
+    a=p.parse_args();text=json.dumps(check(a.binary,a.snapshot,a.legacy_scout_art_fixture,a.only_scout),indent=2)+'\n'
     if a.out:a.out.write_text(text)
     print(text)
