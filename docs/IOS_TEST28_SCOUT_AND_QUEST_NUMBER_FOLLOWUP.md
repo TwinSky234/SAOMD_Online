@@ -88,3 +88,15 @@ Scout-art manifest (which contains Scout top posters). Rendering needs these
 separate image pins/cache delivery, the native banner catalogue notification,
 and original navigation/acknowledgement wiring; merely showing the parent node
 would not restore the feature.
+
+Test29 phone follow-up: the user confirms quest numbers returned. After an
+initial generic purchase failure message and a long wait, refreshed USB status
+reports one draw request, one delivery, zero draw/checkpoint failures and
+`delivered-and-checkpointed`. The independent backend has one25-diamond receipt
+for character12001 and a259->234 balance, not duplicate charges. The first draw
+verified all41,905 cached resources (zero missing/bad hashes). Cold restart has
+not yet been tested. Whole-archive preflight remains a latency issue; it is
+reused only within the running process and is not the selective original
+downloader. Aggregate evidence: ios-test29-scout-device-validation.json. No new
+draw, grant, rollback, account reset or formation edit was performed for this
+read-only check.

@@ -1,0 +1,28 @@
+{
+  "build": "60931",
+  "source_commit": "2ab8b7fdc4c8132fd2712d775bbb0288844745eb",
+  "quest_number_label_confirmed_by_user": true,
+  "phone_diagnostics_read_over_usb": true,
+  "draw_requests": 1,
+  "draw_deliveries": 1,
+  "draw_failures": 0,
+  "draw_phase": "delivered-and-checkpointed",
+  "checkpoint_failures": 0,
+  "backend_draw_receipts": 1,
+  "backend_pull_count": 1,
+  "backend_diamond_cost": 25,
+  "backend_balance_before": 259,
+  "backend_balance_after": 234,
+  "received_character_master": 12001,
+  "first_draw_cache_files_verified": 41905,
+  "cache_missing_files": 0,
+  "cache_bad_hashes": 0,
+  "restart_persistence_verified": false,
+  "weapon_scout_verified": false,
+  "remaining": [
+    "Reduce first-draw whole-archive preflight without bypassing integrity checks",
+    "Verify cold restart after character delivery",
+    "Weapon catalogue, ownership and transaction integration",
+    "Town promotional banner and original selective downloader"
+  ]
+}
