@@ -1,10 +1,23 @@
 #pragma once
 #include "NativeQuestProgress.hpp"
 #include "StoryQuestCatalog.hpp"
+#include "QuestRewardCatalog.hpp"
 #include <set>
 #include <map>
 namespace saomd {
 struct StoryProjection {std::set<std::uint32_t> unlocked,cleared,stages,clearedStages;std::map<std::uint32_t,std::set<unsigned>> objectives;};
+struct ChapterTrophies {unsigned earned=0,total=0;bool known=false;};
+inline ChapterTrophies chapterTrophies(std::uint32_t chapter,unsigned difficulty,const StoryProjection &state){
+ ChapterTrophies out;if(difficulty<1||difficulty>2)return out;
+ for(auto q:StoryQuestMasters)if(q.chapter==chapter){
+  out.known=true;if(q.story)continue;
+  auto master=questRewardMaster(q.quest,difficulty);if(!master)continue;
+  auto stage=q.quest*100+difficulty;auto proof=state.objectives.find(stage);
+  for(auto slot:master->objectives)if(slot.slot>=1&&slot.slot<=3&&slot.type){
+   ++out.total;if(state.clearedStages.count(stage)&&proof!=state.objectives.end()&&proof->second.count(slot.slot))++out.earned;
+  }
+ }return out;
+}
 inline std::vector<void *> questPointerVector(const void *vector){
  if(!vector)throw std::invalid_argument("Quest vector unavailable");
  auto begin=scoutRead<std::uintptr_t>(vector,0),end=scoutRead<std::uintptr_t>(vector,8),capacity=scoutRead<std::uintptr_t>(vector,16);

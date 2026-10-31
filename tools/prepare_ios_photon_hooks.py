@@ -15,6 +15,7 @@ from normalize_ios_graft import normalize
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 HOOKS={
+    'chapter_difficulty_presentation':0x163c8c,
     'quest_save_observer':0x3ff82c,'quest_save_ack':0x424bcc,'quest_result_match':0x424d9c,
     'story_completion_observer':0x4133f0,'story_world_projection':0x421660,'story_level_projection':0x4242f4,
     'original_coop_create_name_route':0x38499c,

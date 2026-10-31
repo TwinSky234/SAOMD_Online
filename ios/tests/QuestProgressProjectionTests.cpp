@@ -36,5 +36,14 @@ int main(){
  state.clearedStages.insert(100100101);trophy.id=3;assert(saomd::projectStoryLevels(&rows,state)==1&&trophy.clear==0); // unproved all-enemies slot
  trophy.id=4;horunka[5]=0;saved=horunka;try{saomd::projectStoryLevels(&rows,state);assert(false);}catch(const std::invalid_argument &){}
  assert(horunka==saved&&trophy.clear==0); // malformed trophy cannot partly unlock the row
+ saomd::StoryProjection empty;auto totals=saomd::chapterTrophies(1001,1,empty);
+ assert(totals.known&&totals.earned==0&&totals.total==3);
+ totals=saomd::chapterTrophies(1002,1,empty);assert(totals.known&&totals.earned==0&&totals.total==18); // no template 12/20
+ empty.clearedStages.insert(100200101);empty.objectives[100200101]={1,2};
+ totals=saomd::chapterTrophies(1002,1,empty);assert(totals.earned==2&&totals.total==18);
+ assert(saomd::chapterTrophies(1002,2,empty).earned==0); // Normal cannot grant Hard trophies
+ empty.objectives[100200101].insert(3);assert(saomd::chapterTrophies(1002,1,empty).earned==3);
+ empty.clearedStages.clear();assert(saomd::chapterTrophies(1002,1,empty).earned==0);
+ assert(!saomd::chapterTrophies(1002,0,empty).known&&!saomd::chapterTrophies(0,1,empty).known);
  std::puts("PASS: main-story clear projection, prerequisite locks, event isolation, replay and validate-before-write checks.");
 }
