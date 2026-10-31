@@ -45,5 +45,11 @@ int main(){
  empty.objectives[100200101].insert(3);assert(saomd::chapterTrophies(1002,1,empty).earned==3);
  empty.clearedStages.clear();assert(saomd::chapterTrophies(1002,1,empty).earned==0);
  assert(!saomd::chapterTrophies(1002,0,empty).known&&!saomd::chapterTrophies(0,1,empty).known);
+ assert(!saomd::chapterComplete(1001,1,empty)&&!saomd::chapterComplete(1002,1,empty));
+ saomd::StoryProjection completed;
+ for(auto q:saomd::StoryQuestMasters)if(q.chapter==1002){completed.cleared.insert(q.quest);if(!q.story){completed.clearedStages.insert(q.quest*100+1);completed.objectives[q.quest*100+1]={1,2,3};}}
+ assert(saomd::chapterComplete(1002,1,completed)&&!saomd::chapterComplete(1002,2,completed));
+ for(auto q:saomd::StoryQuestMasters)if(q.chapter==1002&&q.story){completed.cleared.erase(q.quest);break;}
+ assert(!saomd::chapterComplete(1002,1,completed)); // all trophies do not fabricate a story clear
  std::puts("PASS: main-story clear projection, prerequisite locks, event isolation, replay and validate-before-write checks.");
 }

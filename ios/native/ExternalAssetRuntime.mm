@@ -1,5 +1,6 @@
 #include "ExternalAssetRuntime.h"
 #import "../backend/SAOExternalAssets.h"
+#import "../backend/SAOScoutArt.h"
 #include "frida-gum.h"
 #include "PrivateOnlineImage.hpp"
 #include <string>
@@ -14,7 +15,7 @@ void enter(GumInvocationContext *ctx,gpointer){
   auto name=static_cast<const std::string *>(gum_invocation_context_get_nth_argument(ctx,1));
   if(!name||name->empty()||name->size()>4096||name->find('\0')!=std::string::npos)return;
   NSString *logical=[[NSString alloc]initWithBytes:name->data()length:name->size()encoding:NSUTF8StringEncoding];
-  NSString *path=[assets pathForName:logical];if(!path)return;NSData *utf8=[path dataUsingEncoding:NSUTF8StringEncoding];
+  NSString *path=SAOScoutArtOriginalPath(logical)?:[assets pathForName:logical];if(!path)return;NSData *utf8=[path dataUsingEncoding:NSUTF8StringEncoding];
   call->replacement=new std::string(static_cast<const char *>(utf8.bytes),utf8.length);
   gum_invocation_context_replace_nth_argument(ctx,1,call->replacement);
  }catch(...){}}@catch(NSException *e){}}

@@ -52,6 +52,19 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
             // Original setter stores only the wallet and emits its change
             // event. Raw memory stores leave already-created labels stale.
             reinterpret_cast<void(*)(void *,std::int32_t)>(image+0x407734)(api,[n intValue]);
+            // TopLotteryUI ignores info.button_image_path for the central
+            // poster. It derives a filename from lottery ID/step at1fc264.
+            // Register that EXACT original output before the parser notifies
+            // the UI; resolve only through the signed/hash-verified art cache.
+            NSMutableDictionary *aliases=[NSMutableDictionary dictionary];
+            for(NSDictionary *banner in catalog[@"banners"]){
+              auto name=reinterpret_cast<std::string(*)(std::uint32_t,std::uint32_t)>(image+0x1fc264)([banner[@"clientId"]unsignedIntValue],0);
+              NSString *logical=[[NSString alloc]initWithBytes:name.data()length:name.size()encoding:NSUTF8StringEncoding];
+              NSString *key=banner[@"art"][@"key"];
+              if(!logical||!key||aliases[logical]||!SAOScoutArtPath(key)){scoutPhase=@"poster-alias-rejected";++scoutFailures;reply->fail();return;}
+              aliases[logical]=key;
+            }
+            if(!SAOScoutArtSetAliases(aliases)){scoutPhase=@"poster-alias-rejected";++scoutFailures;reply->fail();return;}
             scoutPhase=@"native-parser";
             reply->deliver(payload->asMap(),reinterpret_cast<saomd::ScoutListParser>(image+0x5c2c40));
             scoutPhase=@"delivered";

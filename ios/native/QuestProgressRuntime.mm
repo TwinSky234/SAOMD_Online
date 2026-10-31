@@ -116,9 +116,13 @@ void presentChapter(GumInvocationContext *ctx,gpointer data){
   auto find=reinterpret_cast<void *(*)(void *,const std::string &)>(r->image+0x15a0ec);
   auto cast=reinterpret_cast<void *(*)(void *,const void *,const void *,std::ptrdiff_t)>(r->image+0xdaf4cc);
   auto text=[&](const char *name){auto node=find(root,std::string(name));return node?cast(node,reinterpret_cast<const void *>(r->image+0x12a6168),reinterpret_cast<const void *>(r->image+0x12a2878),0):nullptr;};
-  auto earned=text("text_mission_cleared"),total=text("text_mission_all");if(!earned||!total){++r->rejections;return;}
+  auto earned=text("text_mission_cleared"),total=text("text_mission_all"),complete=find(root,std::string("image_mission_complete"));if(!earned||!total||!complete){++r->rejections;return;}
   auto set=reinterpret_cast<void(*)(void *,const std::string &)>(r->image+0x9ba97c);
   set(earned,std::to_string(counts.earned));set(total,"/"+std::to_string(counts.total));
+  // The archived CSB leaves this badge visible even when its count is zero.
+  // Only verified clears/objectives for this difficulty may display COMPLETE.
+  auto table=saomd::scoutRead<const std::uintptr_t *>(complete,0);
+  reinterpret_cast<void(*)(void *,bool)>(table[0x160/8])(complete,saomd::chapterComplete(chapter,call->difficulty,r->projection));
   ++r->chapterLabels;r->lastChapter=chapter;r->lastDifficulty=call->difficulty;r->lastEarned=counts.earned;r->lastTotal=counts.total;
  }catch(...){++r->rejections;}
 }

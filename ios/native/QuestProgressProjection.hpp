@@ -67,6 +67,12 @@ inline bool chapterEarned(std::uint32_t world,std::uint32_t chapter,unsigned lev
   if(trophies){auto proof=state.objectives.find(stage);if(proof==state.objectives.end())return false;for(unsigned slot:{1u,2u,3u})if(!proof->second.count(slot))return false;}
  }return found;
 }
+inline bool chapterComplete(std::uint32_t chapter,unsigned level,const StoryProjection &state){
+ auto counts=chapterTrophies(chapter,level,state);
+ if(!counts.known||!counts.total||counts.earned!=counts.total)return false;
+ for(auto q:StoryQuestMasters)if(q.chapter==chapter)return chapterEarned(q.world,chapter,level,state,true);
+ return false;
+}
 // UserArea20-byte layout verified against the original59a82c parser with
 // one-flag-at-a-time synthetic inputs. Do not manufacture its COMPLETE flag.
 inline unsigned projectStoryAreas(const void *tree,const StoryProjection &state){

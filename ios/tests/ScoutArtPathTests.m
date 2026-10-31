@@ -13,6 +13,12 @@ int main(void){@autoreleasepool{
  assert([SAOScoutArtCacheRoot(aliasedSupport).path isEqual:cache.URLByResolvingSymlinksInPath.path]);
  assert([SAOScoutArtCacheRoot(support).path isEqual:cache.URLByResolvingSymlinksInPath.path]);
  assert(!SAOScoutArtCacheRoot([NSURL URLWithString:@"https://invalid.example/support"]));
+ assert(SAOScoutArtSetAliases(@{@"images/lottery/image_lottery_tutorial_555001_s.png":@"dream_stage_default.jpg"}));
+ for(NSString *name in @[@"../save.png",@"images/lottery/../save.png",@"ui/name_input.png",@"images/lottery/banner.png?x",@"/images/lottery/banner.png"])
+  assert(!SAOScoutArtSetAliases(@{name:@"dream_stage_default.jpg"}));
+ assert(!SAOScoutArtSetAliases(@{@"images/lottery/banner.png":@"../outside.png"}));
+ assert(!SAOScoutArtOriginalPath(@"../save.png"));
+ assert(SAOScoutArtSetAliases(@{}));
  NSURL *outside=[base URLByAppendingPathComponent:@"outside" isDirectory:YES];
  assert([fm createDirectoryAtURL:outside withIntermediateDirectories:YES attributes:nil error:nil]);
  assert([fm removeItemAtURL:cache error:nil]);
