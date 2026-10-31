@@ -11,6 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 import plistlib
+import re
 import struct
 import subprocess
 import zipfile
@@ -42,7 +43,14 @@ def main():
     parser.add_argument('--scout-art-manifest', type=Path)
     parser.add_argument('--external-assets-manifest', type=Path)
     parser.add_argument('--verified-cache-report', type=Path)
+    parser.add_argument('--display-name', default='SAOMD Online Test 22 Thin')
+    parser.add_argument('--candidate-name', default='SAOMD-iOS-private-test-22-thin')
+    parser.add_argument('--build-version', default='60926')
     args = parser.parse_args()
+    if not re.fullmatch(r'[0-9]{1,9}',args.build_version):
+        raise ValueError('Build version must contain digits only')
+    if not re.fullmatch(r'[A-Za-z0-9 -]{1,80}',args.display_name) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',args.candidate_name):
+        raise ValueError('Invalid candidate label')
     external = None
     if args.external_assets_manifest or args.verified_cache_report:
         if not args.external_assets_manifest or not args.verified_cache_report:
@@ -122,11 +130,11 @@ def main():
             assert actual == expected_section, key
         info = plistlib.loads(source.read(PREFIX + 'Info.plist'))
         info.update(plistlib.loads(fragment.read_bytes()))
-        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName='SAOMD Online Test 22 Thin',
-                    CFBundleVersion='60926', MinimumOSVersion='15.0',
+        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName=args.display_name,
+                    CFBundleVersion=args.build_version, MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)
-        manifest = dict(candidate='SAOMD-iOS-private-test-22-thin', mode='private-owned-profile-resume-test',
+        manifest = dict(candidate=args.candidate_name, mode='private-owned-profile-resume-test',
                         original_arm64_sha256=ARM64_SHA, executable_sha256=hashlib.sha256(patched).hexdigest(),
                         bridge_sha256=bridge_manifest['sha256'], bundle=IDENTIFIER,
                         hook_offsets=[hex(x) for x in HOOKS], signed=False,

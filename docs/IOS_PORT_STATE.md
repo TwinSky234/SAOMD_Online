@@ -2,6 +2,26 @@
 
 ## Current batch-port status
 
+### Test25 compiled and packaged,31October2026
+
+The new build host `hihi9999yty-oss/saomd-ios-build` successfully compiled source
+6c115b5 in run41188783468/job124501069034. The compile/test and release steps
+passed. The downloaded bridge and manifest hashes match. Locally prepared51
+hooks preserve all original sections except selected hook words; actual Gum
+reader and enter/exit trampoline validation passes. The thin Test25 IPA has
+correct Test25 branding, bundle version60927 and the existing startup3 namespace.
+ZIP integrity and embedded executable/library/plist readback pass. Packaging
+now accepts explicit version/labels to avoid incorrectly repeating Test22.
+
+This compiles the Shop, quest clear, objective-to-gift recovery and earlier
+integration work. It does NOT activate the server-only reconstructed rank core,
+new repeat-run EXP accounting or complete the event/drop restoration. These
+remain pending. The IPA requires the existing copied resource cache, the same
+iloader account and installation over the existing app. It has not been installed
+or tested on the phone; no current account, formation or balance was edited.
+See ios-test25-build-evidence.json. Earlier billing/access blockers below are
+historical; the latest build succeeded under the new account.
+
 ### Mission service source synchronization,31October2026
 
 The canonical repository now contains an exact functional source snapshot of

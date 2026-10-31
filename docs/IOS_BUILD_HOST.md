@@ -2,6 +2,17 @@
 
 ## 31October2026 account update
 
+Latest: the new account connection is confirmed. Created private build-only
+repository `hihi9999yty-oss/saomd-ios-build` through its signed-in browser. This
+chat's existing connector credentials still cannot read that private repository,
+so the pinned workflow, source ZIP and manifest were uploaded using the browser.
+Build41188783468/job124501069034 succeeded in2m43s. Canonical source6c115b5
+compiled, native tests passed and the ARM64 library linked. Downloaded library
+and its51-hook manifest hashes agree; actual Gum reader/trampoline checks pass.
+Test25 thin IPA60927 is packaged locally at15,663,635bytes. Nothing is installed
+on the phone. See ios-test25-build-evidence.json. The prior pending-connection
+description below is historical and superseded by this successful build.
+
 The user authorized `hihi9999yty-oss` as the new build host. Chrome is signed in
 to that account. The GitHub connector currently exposes only the older accounts;
 no accessible repository under the new owner was returned. A request to connect
