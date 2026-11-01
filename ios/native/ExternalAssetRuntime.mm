@@ -42,7 +42,10 @@ constexpr auto manifestSHA="c901e381b815b93f37b60a19f26a8ef5798c23bcd5676a33b367
 struct Invocation{std::string *replacement;};
 void enter(GumInvocationContext *ctx,gpointer){
  auto call=static_cast<Invocation *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(Invocation)));call->replacement=nullptr;
- if(!assets)return;
+ // Startup UI and Scout artwork have their own pinned maps. A newly installed
+ // device has no completed archive cache yet; that must not disable the very
+ // resolver needed to load its downloaded NameEntry/DownloadLayer resources.
+ // Missing/corrupt archive entries still return no replacement below.
  @autoreleasepool{@try{try{
   auto name=static_cast<const std::string *>(gum_invocation_context_get_nth_argument(ctx,1));
   if(!name||name->empty()||name->size()>4096||name->find('\0')!=std::string::npos)return;
@@ -59,7 +62,8 @@ extern "C" void sao_install_external_assets(void *interceptor,uintptr_t image){@
  NSURL *support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
  NSData *manifest=[NSData dataWithContentsOfURL:[NSBundle.mainBundle.bundleURL URLByAppendingPathComponent:@"SAOMDAssetManifest.json"]];
  assets=[[SAOExternalAssets alloc]initWithManifest:manifest expectedSHA:[NSString stringWithUTF8String:manifestSHA]bundleRoot:NSBundle.mainBundle.bundleURL supportRoot:support];
- if(!assets||!interceptor||!saomd::privateOnlineImageMatches(image))return;
+ if(!interceptor||!saomd::privateOnlineImageMatches(image))return;
+ if(listener)return; // Keep the retained resolver and download observers once.
  listener=gum_make_call_listener(enter,leave,nullptr,nullptr);attached=gum_interceptor_attach(static_cast<GumInterceptor *>(interceptor),reinterpret_cast<void *>(image+0xa05e24),listener,nullptr);
  if(attached!=GUM_ATTACH_OK){g_object_unref(listener);listener=nullptr;assets=nil;}
  if(attached==GUM_ATTACH_OK){
@@ -81,7 +85,9 @@ extern "C" void sao_install_external_assets(void *interceptor,uintptr_t image){@
    gum_interceptor_end_transaction(gum);
  }
 }}
-extern "C" NSDictionary *sao_external_assets_status(void){return @{@"enabled":@(enabled),@"attach":@(attached),@"cache":assets?[assets status]:@{@"ready":@NO},@"startup_ui":startupResourceStatus?:@{@"state":@"not-requested"},
+extern "C" NSDictionary *sao_external_assets_status(void){return @{@"enabled":@(enabled),@"attach":@(attached),
+ @"resolver_mode":attached==GUM_ATTACH_OK?(assets?@"archive-and-pinned-ui":@"pinned-ui-only"):@"unavailable",
+ @"cache":assets?[assets status]:@{@"ready":@NO},@"startup_ui":startupResourceStatus?:@{@"state":@"not-requested"},
  @"original_download_screen":@{@"entry_attach":@(downloadEnterAttach),@"exit_attach":@(downloadExitAttach),@"entries":@(downloadEntries),@"exits":@(downloadExits),@"progress_updates":@(downloadUpdates),@"active":@(downloadToken!=0)}};}
 extern "C" void sao_prepare_fresh_startup_ui(SAOStartupLedger *ledger,NSString *owner,
     BOOL (^current)(void),void (^completion)(BOOL,NSError *)){

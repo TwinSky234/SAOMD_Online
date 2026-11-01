@@ -108,7 +108,7 @@ int main(){@autoreleasepool{
   }
   NSMutableDictionary *retry=[freeReceipt mutableCopy];retry[@"replayed"]=@YES;
   require([SAOTutorialScoutDrawData(retry,fresh,claimed,starterIDs,claimedIDs)isEqual:freeData]);
-  bool duplicate=false;try{SAOTutorialScoutDrawData(retry,claimed,claimed,claimedIDs,claimedIDs);}catch(const std::invalid_argument&){duplicate=true;}require(duplicate);
+  bool tutorialDuplicateRejected=false;try{SAOTutorialScoutDrawData(retry,claimed,claimed,claimedIDs,claimedIDs);}catch(const std::invalid_argument&){tutorialDuplicateRejected=true;}require(tutorialDuplicateRejected);
   for(NSNumber *master in @[@35001,@65001,@25001,@25002,@85001,@145001,@105003]){
     NSMutableDictionary *receipt=[freeReceipt mutableCopy];receipt[@"master_id"]=master;
     NSMutableDictionary *profile=[claimed mutableCopy];profile[@"inventory"]=@[starter,row(master.intValue,900,1,1)];
