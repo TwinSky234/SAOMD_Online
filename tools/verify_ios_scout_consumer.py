@@ -12,10 +12,11 @@ from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_CODE, UC_HOOK_MEM_WR
 from unicorn.arm64_const import UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3, UC_ARM64_REG_X4, UC_ARM64_REG_X30, UC_ARM64_REG_SP, UC_ARM64_REG_PC
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
-def check(binary):
+def check(binary,tutorial=False):
     raw=binary.read_bytes();assert hashlib.sha256(raw).hexdigest()==SHA
     macho=lief.MachO.parse(str(binary)).at(0);base=macho.imagebase;reports=[]
-    for existing,replacement in [(False,False),(True,False),(True,True)]:
+    route,banner=(4,4005) if tutorial else (2,555001)
+    for existing,replacement in ([(False,False)] if tutorial else [(False,False),(True,False),(True,True)]):
         u=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
         end=max(s.virtual_address+s.virtual_size for s in macho.segments)
         u.mem_map(base,(end-base+4095)&~4095)
@@ -37,8 +38,9 @@ def check(binary):
             p=cursor;cursor+=(n+15)&~15;return p
         put(api+0x80,'<Q',123456789)
         put(api+0x340,'<QQQ',lotteries,lotteries+8,lotteries+8);put(lotteries,'<Q',lottery)
-        put(lottery+0x30,'<II',555001,2)
-        put(functor+8,'<Q',api);put(functor+0x10,'<III',2,555001,1)
+        put(lottery+0x30,'<II',banner,route)
+        put(functor+8,'<Q',api);put(functor+0x10,'<III',route,banner,1)
+        if tutorial:put(api+0x620,'<i',82) # Free delivery must preserve the current wallet.
         put(result,'<QQQ',items,items+88,items+88);put(result+32,'<i',82)
         put(items,'<8i',35001,96,2003 if replacement else 0,1,1,2 if existing else 1,5,50 if replacement else 0)
         put(items+32,'<BB',not existing,0)
@@ -109,6 +111,7 @@ def check(binary):
         assert bytes(u.mem_read(companion,0x830))==companion_before
         assert (hydrated[0]==target)==existing
         assert read(api+0x620,'<i')==(82,) # Actual consumer stores remain_resource here.
+        if tutorial:assert struct.unpack_from('<i',api_before,0x620)[0]==82
         # All original GameApi writes must stay in the observed roster-vector,
         # roster-dirty byte, wallet and result counter. No arbitrary API writes.
         allowed=set(range(0xe0,0xf8))|{0x61d}|set(range(0x620,0x628))
@@ -118,15 +121,15 @@ def check(binary):
         assert len(frees)==(0 if existing else 1)
         if replacement:assert read(item,'<I')==(2003,) and read(item+8,'<I')==(60,)
         reports.append(dict(case='duplicate_replacement_item' if replacement else ('existing_character' if existing else 'new_character'),
-            original_consumer='0x434230',character_id=96,master_id=35001,
+            original_consumer='0x434230',route=route,banner=banner,character_id=96,master_id=35001,
             replacement_item_balance_after=60 if replacement else None,
-            diamond_balance_after=82,diamond_offset='0x620',
+            diamond_balance_after=82,diamond_offset='0x620',tutorial_wallet_unchanged=tutorial,
             original_companion_unchanged=True,existing_target_pointer_preserved=existing,
             api_write_ranges=[[hex(o),n] for o,n in writes],modeled=sorted(modeled)))
     return dict(native_sha256=SHA,physical_device_test=False,full_hydrator_executed=False,
         scope='Original consumer routing and scoped writes only; domain hydration modeled',cases=reports)
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('--out',type=Path)
-    a=p.parse_args();result=json.dumps(check(a.binary),indent=2)+'\n'
+    p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('--out',type=Path);p.add_argument('--tutorial',action='store_true')
+    a=p.parse_args();result=json.dumps(check(a.binary,a.tutorial),indent=2)+'\n'
     if a.out:a.out.write_text(result)
     print(result)

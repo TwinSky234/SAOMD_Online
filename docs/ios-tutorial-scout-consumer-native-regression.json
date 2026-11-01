@@ -1,0 +1,61 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "physical_device_test": false,
+  "full_hydrator_executed": false,
+  "scope": "Original consumer routing and scoped writes only; domain hydration modeled",
+  "cases": [
+    {
+      "case": "new_character",
+      "original_consumer": "0x434230",
+      "route": 4,
+      "banner": 4005,
+      "character_id": 96,
+      "master_id": 35001,
+      "replacement_item_balance_after": null,
+      "diamond_balance_after": 82,
+      "diamond_offset": "0x620",
+      "tutorial_wallet_unchanged": true,
+      "original_companion_unchanged": true,
+      "existing_target_pointer_preserved": false,
+      "api_write_ranges": [
+        [
+          "0x620",
+          4
+        ],
+        [
+          "0x624",
+          4
+        ],
+        [
+          "0xe0",
+          8
+        ],
+        [
+          "0xe8",
+          8
+        ],
+        [
+          "0xf0",
+          8
+        ],
+        [
+          "0x61d",
+          1
+        ]
+      ],
+      "modeled": [
+        "UserCharacter_constructor",
+        "allocation",
+        "event_dispatch",
+        "event_string_constructor",
+        "free",
+        "full_UserCharacter_ValueMap_hydrator",
+        "initial_level_setter",
+        "master_setter",
+        "memcpy",
+        "singleton",
+        "wallet_changed_event"
+      ]
+    }
+  ]
+}
