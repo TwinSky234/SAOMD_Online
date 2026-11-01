@@ -1,0 +1,15 @@
+{
+  "source_commit": "3e79e63b9ab5ff7f392f130bfd7f0bc2f34e0d0e",
+  "build_run": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41297134712",
+  "bundle": "org.saomd.revival.private.startup3",
+  "build_version": "60934",
+  "ipa_bytes": 15768539,
+  "ipa_sha256": "f40fcd9d7d4fabf239b587d0f2889e268ad8e0ecca8bd191a9501e95b5427988",
+  "bridge_sha256": "c7087490b36675b3af958cff3ffa8700d622202698035a8ac201e36f31b5cf23",
+  "zip_integrity_verified": true,
+  "external_resources_reused": 41905,
+  "equipment_capacity_zero_repair_retained": 200,
+  "same_owner_scheduled_town_cache": true,
+  "account_or_formation_reset": false,
+  "physical_town_return_verified": false
+}

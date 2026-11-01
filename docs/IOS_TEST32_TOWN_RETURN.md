@@ -28,3 +28,21 @@ the app while connecting. Existing delivery recovery deliberately avoids
 replaying a grant merely to show animation; no reward should be regranted.
 The animation on an uninterrupted draw remains unverified and is deferred at
 the user's request. Existing weapon artwork placeholder is unchanged.
+
+## Packaged candidate
+
+Source3e79e63 passed [macOS build41297134712](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41297134712),
+including the expanded banner-cache lifetime/expiry regression with memory
+sanitizers. The exact ARM64 bridge passed56-hook reader/trampoline validation.
+`SAOMD-iOS-Test32-TownReturn-unsigned.ipa` is packaged and copied to Downloads:
+15,768,539 bytes, version60934, SHA256
+`f40fcd9d7d4fabf239b587d0f2889e268ad8e0ecca8bd191a9501e95b5427988`.
+ZIP integrity, bridge identity, bundle identity and the553-entry art manifest
+were checked. It reuses the41905-file resource cache. No phone data was edited
+or reset, and no draw was submitted during this build.
+
+Install over the existing app with the same iloader account; keep app data.
+Physical test: Town -> Quest -> Town, then Scout -> Town without drawing.
+Check the banner stays visible and its tap opens the correct active Scout.
+Retain diagnostics afterward to compare cache uses and native input/display
+counts. This phone check remains required before calling the banner fixed.
