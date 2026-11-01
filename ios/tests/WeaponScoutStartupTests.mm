@@ -20,7 +20,7 @@
  dispatch_async(dispatch_get_main_queue(),^{if(self.beforeIntent)self.beforeIntent();done(@{@"saved":@YES},nil);});
 }
 - (void)checkpointWeaponScout:(NSString *)key witness:(NSDictionary *)w completion:(SAOReply)done{
- assert([@[@"APPLYING",@"CHECKPOINTED"]containsObject:self.transaction[@"phase"]]);
+ assert(([@[@"APPLYING",@"CHECKPOINTED"]containsObject:self.transaction[@"phase"]]));
  ++self.checkpoints;self.transaction[@"phase"]=@"CHECKPOINTED";
  dispatch_async(dispatch_get_main_queue(),^{done(@{@"saved":@YES},nil);});
 }
@@ -50,7 +50,7 @@ int main(){@autoreleasepool{
   SAOReadWeaponCheckpoint read=^NSDictionary *{return saved;};
   SAOReadWeaponWitness live=^NSDictionary *{return native;};
   SAOLoadWeaponCheckpoint load=^NSDictionary *(NSDictionary *projected,NSDictionary *tx,NSDictionary *profile){
-   assert([@[@"APPLYING",@"CHECKPOINTED"]containsObject:client.transaction[@"phase"]]);
+   assert(([@[@"APPLYING",@"CHECKPOINTED"]containsObject:client.transaction[@"phase"]]));
    assert([SAOWeaponScoutWitness(projected)isEqual:f[@"expected"]]);
    assert([projected[@"payload"][@"party"]isEqual:f[@"snapshot"][@"payload"][@"party"]]);
    assert([projected[@"payload"][@"character"]isEqual:f[@"snapshot"][@"payload"][@"character"]]);
@@ -80,7 +80,8 @@ int main(){@autoreleasepool{
   // the receipt recoverable and does not ACK.
   reset(@"RECEIPT");saved=f[@"snapshot"];durable=NO;run(client,read,load,live,verify,NO);
   assert(loads==6&&client.checkpoints==0&&client.acks==0);
-  reset(@"RECEIPT");durable=YES;native=nil;client.beforeIntent=^{client.owner=@{@"player_id":@"87654321-4321-4321-4321-cba987654321"};};
+  __weak StartupWeaponClient *weakClient=client;
+  reset(@"RECEIPT");durable=YES;native=nil;client.beforeIntent=^{weakClient.owner=@{@"player_id":@"87654321-4321-4321-4321-cba987654321"};};
   run(client,read,load,live,verify,NO);assert(loads==6&&client.acks==0);client.beforeIntent=nil;
  }
  puts("PASS: single/11 weapon cold-start receipt recovery precedes profile merge, preserves formations, parses one complete checkpoint and ACKs only durable exact readback; interruptions do not duplicate gear.");
