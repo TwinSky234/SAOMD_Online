@@ -1,0 +1,71 @@
+{
+  "resources": [
+    {
+      "path": "fonts/DFP-KaKouGothic-W5.ttf",
+      "bytes": 1312021,
+      "verified": true
+    },
+    {
+      "path": "fonts/SAOFont-Regular_v1.ttf",
+      "bytes": 5802,
+      "verified": true
+    },
+    {
+      "path": "fonts/progress_bar_number.fnt",
+      "bytes": 469,
+      "verified": true
+    },
+    {
+      "path": "fonts/progress_bar_number.png",
+      "bytes": 2979,
+      "verified": true
+    },
+    {
+      "path": "ui/common_atlas_s/common_atlas_s.plist",
+      "bytes": 3212,
+      "verified": true
+    },
+    {
+      "path": "ui/common_atlas_s/common_atlas_s.png",
+      "bytes": 895061,
+      "verified": true
+    },
+    {
+      "path": "ui/download/download_bar_s.csb",
+      "bytes": 1274,
+      "verified": true
+    },
+    {
+      "path": "ui/download/download_s.csb",
+      "bytes": 1736,
+      "verified": true
+    },
+    {
+      "path": "ui/download/download_s.plist",
+      "bytes": 583,
+      "verified": true
+    },
+    {
+      "path": "ui/download/download_s.png",
+      "bytes": 22185,
+      "verified": true
+    },
+    {
+      "path": "ui/name_input/name_input_s.csb",
+      "bytes": 2223,
+      "verified": true
+    },
+    {
+      "path": "ui/name_input/name_input_s.plist",
+      "bytes": 400,
+      "verified": true
+    },
+    {
+      "path": "ui/name_input/name_input_s.png",
+      "bytes": 4863,
+      "verified": true
+    }
+  ],
+  "all_verified": true,
+  "account_or_formation_accessed": false
+}

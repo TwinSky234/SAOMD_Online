@@ -71,3 +71,50 @@ was modified by this repair. Only known client download routes are verified.
 No claim is made here that ranking, exchange, random drops, result chests or the
 full original startup sequence are restored. No obsolete resources are deleted
 until a complete dependency/retention manifest is validated.
+
+## Fresh startup callback integration (2026-11-01)
+
+Source c9e4929 connects four original DummyDriver dispatch sites: tutorial-all
+`1d6cf8`, tutorial-progress `1df264`, tutorial-start `1df4a8`, and tutorial-clear
+`1df4c8`. The signed hook list and Windows preparation now contain60 sites.
+Only enrollments created from an independently empty namespace by this revision
+carry `original_flow_revision:1`. Older ledgers are read without migration or
+rewrite, and their tutorial calls retain the previous native path.
+
+The original GameApi request producers were executed in the ARM64 fixture
+(`ios-tutorial-request-native-regression.json`). Start sends type+version and
+captures the same values in its callback; clear sends type+step and must use the
+version already saved by that guide's start. The bridge saves before its native
+acknowledgement and reloads the saved rows instead of rebuilding progress from
+DummyDriver's local flags. Late lower-step writes are rejected. This does not
+yet intercept the separate stepTutorial dispatcher or finish the complete
+startup state machine.
+
+First native profile import now waits for the exact13 pinned startup UI files.
+The existing FileUtils listener composes the verified startup map with the Scout
+art/archive maps, avoiding a conflicting second listener. The map's owner and
+enrollment check survives adoption of the first native profile. Resource-owner
+checks now run on main, while file verification and network replies stay on the
+resource queue; the former implementation called native guards from the worker
+and rejected valid fresh imports. All13 hosted objects were downloaded into
+memory and matched their pinned sizes/hashes on this date.
+
+This is startup UI preparation, not the original visible download-screen
+integration or a complete downloadable release. No native asset-finished event
+is synthesized. The full original download lifecycle, selective base/tutorial
+resource dependencies, original startup scene advancement, and one-time beginner
+Scout delivery remain to be connected and tested with an isolated iOS player.
+The current installed Test32, phone saves, accounts, selected formation, wallet,
+and inventory were not modified by this work. Rank/EXP/enhancement/Col work has
+not started in this batch.
+
+Validation: macOS hosted run
+[41299112024](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41299112024)
+compiled the ARM64 bridge and passed the existing suites, including53 startup
+ledger assertions and58 startup-resource assertions. The additional ledger cases
+cover late steps, restart preservation, old-enrollment byte preservation, and
+rejecting an invalid flow revision; the resource cases assert that native owner
+guards execute on main. Local verification of the compiled bridge against all60
+prepared signed sites passed. These are synthetic/compiled-code checks, not a
+physical fresh-player test. No new IPA was installed or offered as a complete
+startup restoration.
