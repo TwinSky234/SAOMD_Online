@@ -111,3 +111,31 @@ replace its wallet. The remaining Town check includes translating original
 Scout targets to the active private catalogue and validating banner clicks.
 No new IPA has been packaged, and no existing player, wallet, equipment,
 formation, or progression row was edited during these checks.
+
+## Native weapon application and recovery coordinator (2026-11-01)
+
+Source `2a97316fa14ecede4eeb415bfa418caab9a4da29` was uploaded and built
+using the signed-in internal browser. The
+[macOS workflow passed](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41287971150),
+including the new weapon witness/coordinator tests, existing recovery tests,
+and ARM64 linking. The downloaded bridge matches the release SHA256
+`57a8ddc86d59ecd0fa121b7fefd3f4bda83f59aa92b1c42aceaa0b7dcd584d02`
+(12,186,696 bytes). Its actual compiled graft reader passed 110 layout cases
+and 110 enter/leave trampoline cases for the same 55 hook sites.
+
+The weapon service now captures the original type-1 result callback, validates
+the signed archived catalogue and original equipment masters, persists the
+application intent, verifies complete native before/after state, and commits
+the full profile checkpoint before delivery acknowledgement. The synthetic
+coordinator tests cover callback application, checkpoint failure, lost ACK,
+owner changes and recovery without applying the result twice. Full-state
+witnesses include the unchanged formation, characters, equipped slots and
+other profile fields as well as the exact equipment list and wallet.
+
+A pointer-free checkpoint projection for a committed weapon receipt is tested
+for single and eleven draws. It still needs integration into the cold-start
+profile resume path before normal wallet merging. Weapon catalogue activation
+and deployment of the isolated backend remain pending; this is not a live
+weapon-draw verification. Town Scout target translation and physical banner
+navigation checks also remain. No new IPA is packaged, and no live account,
+wallet, inventory, selected formation or progression has been changed.
