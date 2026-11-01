@@ -33,12 +33,25 @@ extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,N
    inspection=facts[@"save_inspection"];[facts removeObjectForKey:@"save_inspection"];
    facts[@"before_startup"]=@YES;
    auto vault=[[SAOKeychainVault alloc]initWithService:[SAOPrivateOnlineNamespace(bundle) stringByAppendingString:@".registered-owner-v1"]];
+   NSDictionary *reset=NSBundle.mainBundle.infoDictionary[@"SAOMDExplicitAccountReset"];BOOL resetApplied=NO;
+   if(reset){
+    NSError *error=nil;NSDictionary *record=[vault load:&error];
+    if(![reset isKindOfClass:NSDictionary.class]||reset.count!=2||error){status=@{@"reason":@"invalid-explicit-reset",@"startup_hooks_active":@NO};return;}
+    if([record[@"player_id"]isEqual:reset[@"owner"]]){
+     if([facts[@"game_data_exists"]boolValue]||[facts[@"formation_exists"]boolValue]||
+       ![vault archiveAndForgetOwner:reset[@"owner"] fingerprint:reset[@"fingerprint"] error:&error]){
+       status=@{@"reason":@"explicit-reset-not-ready",@"startup_hooks_active":@NO};return;
+     }
+     resetApplied=YES;
+    }
+   }
    status=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,vault,[support URLByAppendingPathComponent:@"SAOMDOnline" isDirectory:YES],facts,nil,
     ^BOOL(SAOBackendClient *candidate,SAOStartupLedger *candidateLedger){
      sao_install_photon_prelude(interceptor,image);
      runtime=sao_install_startup_runtime(interceptor,image,candidate,candidateLedger);
      if(!runtime)return NO;client=candidate;ledger=candidateLedger;return YES;
     });
+   if(resetApplied){NSMutableDictionary *result=[status mutableCopy];result[@"explicit_reset_applied"]=@YES;result[@"old_credential_archived_in_keychain"]=@YES;status=result;}
   }catch(...){status=@{@"reason":@"bootstrap-exception",@"startup_hooks_active":@NO};}}
   @catch(NSException *exception){status=@{@"reason":@"bootstrap-exception",@"startup_hooks_active":@NO};}
  }

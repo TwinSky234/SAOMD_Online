@@ -32,6 +32,15 @@ NSDictionary *SAOInspectStartupSave(NSURL *documents,NSURL *support,NSURL *cache
    for(NSString *child in list(url)){
     if([child isEqual:@"startup-ledger-v1.json"]&&leaf([url URLByAppendingPathComponent:child],NO))recognized++;else bad(@"bridge_state");
    }
+  }else if([name isEqual:@"SAOMDResources"]){
+   // Download-only cache namespaces, never native account/formation storage.
+   // Unknown children, files and links still deny fresh enrollment. Actual
+   // resource contents remain hash-verified by their individual loaders.
+   if(!leaf(url,YES)){bad(@"support");continue;}
+   for(NSString *child in list(url)){
+    if([@[@"ios-v8-en-1",@"original-startup-ui-v1"]containsObject:child]&&leaf([url URLByAppendingPathComponent:child],YES))recognized++;
+    else bad(@"support");
+   }
   }else if([name isEqual:@"memories"]){
    // Resources may initialize directories/certificate; encrypted app_data is a SAVE.
    for(NSString *child in list(url)){

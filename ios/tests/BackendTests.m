@@ -29,6 +29,12 @@ static NSDictionary *owner(void) {
 
 int main(void) {
   @autoreleasepool {
+    NSString *resetFingerprint=@"0f007385b6f9d4b7eeb2748605afe1a984a0a3bfa3f014d09e2a784ce9e5cd1a";
+    require(SAOAccountResetMatches(owner(),owner()[@"player_id"],resetFingerprint),@"explicit reset matches exact synthetic credential and owner");
+    require(!SAOAccountResetMatches(owner(),@"22222222-2222-4222-8222-222222222222",resetFingerprint),@"stale reset cannot clear another owner");
+    require(!SAOAccountResetMatches(owner(),owner()[@"player_id"],[@"0" stringByPaddingToLength:64 withString:@"0" startingAtIndex:0]),@"reset requires matching credential fingerprint");
+    require(!SAOAccountResetMatches(nil,owner()[@"player_id"],resetFingerprint),@"empty vault cannot match reset");
+    require(!SAOAccountResetMatches(@{@"player_id":owner()[@"player_id"]},owner()[@"player_id"],resetFingerprint),@"incomplete credential cannot be reset");
     __block NSUInteger sent = 0;
     __block NSURLRequest *last;
     __block NSDictionary *reply = @{@"id":owner()[@"player_id"], @"diamonds":@14};

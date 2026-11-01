@@ -38,6 +38,10 @@ static BOOL validOwner(NSDictionary *r) {
     matches(r[@"player_code"], @"SAO-[0-9A-F]{20}");
 }
 
+BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *fingerprint){
+ return validOwner(record)&&matches(owner,@"[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}")&&
+  matches(fingerprint,@"[a-f0-9]{64}")&&[record[@"player_id"]isEqual:owner]&&[credentialFingerprint(record[@"credential"])isEqual:fingerprint];
+}
 @implementation SAOKeychainVault {
   NSString *_service;
 }
@@ -79,6 +83,20 @@ static BOOL validOwner(NSDictionary *r) {
   }
   if (code != errSecSuccess && error) *error = failure(104);
   return code == errSecSuccess;
+}
+- (BOOL)archiveAndForgetOwner:(NSString *)owner fingerprint:(NSString *)fingerprint error:(NSError **)error {
+ NSError *problem=nil;NSDictionary *record=[self load:&problem];
+ if(problem||!SAOAccountResetMatches(record,owner,fingerprint)){if(error)*error=problem?:failure(105);return NO;}
+ SAOKeychainVault *archive=[[SAOKeychainVault alloc]initWithService:[_service stringByAppendingFormat:@".reset-backup.%@",owner]];
+ NSDictionary *prior=[archive load:&problem];
+ if(problem||(prior&&![prior isEqual:record])||(!prior&&![archive store:record error:&problem])||
+   ![[archive load:&problem]isEqual:record]||problem){if(error)*error=problem?:failure(106);return NO;}
+ // Re-read immediately before deleting. A different active account is never
+ // cleared by an old reset IPA, even after another account has registered.
+ if(![[self load:&problem]isEqual:record]||problem){if(error)*error=problem?:failure(107);return NO;}
+ OSStatus code=SecItemDelete((__bridge CFDictionaryRef)[self query]);
+ if(code!=errSecSuccess||[self load:&problem]||problem){if(error)*error=problem?:failure(108);return NO;}
+ return YES;
 }
 @end
 

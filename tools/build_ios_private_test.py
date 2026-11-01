@@ -46,7 +46,12 @@ def main():
     parser.add_argument('--display-name', default='SAOMD Online Test 22 Thin')
     parser.add_argument('--candidate-name', default='SAOMD-iOS-private-test-22-thin')
     parser.add_argument('--build-version', default='60926')
+    parser.add_argument('--reset-owner')
+    parser.add_argument('--reset-fingerprint')
     args = parser.parse_args()
+    if args.reset_owner or args.reset_fingerprint:
+        assert args.reset_owner and re.fullmatch(r'[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}',args.reset_owner)
+        assert args.reset_fingerprint and re.fullmatch(r'[a-f0-9]{64}',args.reset_fingerprint)
     if not re.fullmatch(r'[0-9]{1,9}',args.build_version):
         raise ValueError('Build version must contain digits only')
     if not re.fullmatch(r'[A-Za-z0-9 -]{1,80}',args.display_name) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',args.candidate_name):
@@ -134,6 +139,8 @@ def main():
                     CFBundleVersion=args.build_version, MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)
+        if args.reset_owner:
+            info['SAOMDExplicitAccountReset']={'owner':args.reset_owner,'fingerprint':args.reset_fingerprint}
         manifest = dict(candidate=args.candidate_name, mode='private-owned-profile-resume-test',
                         original_arm64_sha256=ARM64_SHA, executable_sha256=hashlib.sha256(patched).hexdigest(),
                         bridge_sha256=bridge_manifest['sha256'], bundle=IDENTIFIER,

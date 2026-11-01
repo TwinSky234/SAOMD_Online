@@ -13,7 +13,11 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 
 @interface SAOKeychainVault : NSObject <SAOAccountVault>
 - (instancetype)initWithService:(NSString *)service;
+// Explicit signed reset only: preserve the old record in a separate Keychain
+// service, verify it, then remove only the exact matching active owner.
+- (BOOL)archiveAndForgetOwner:(NSString *)owner fingerprint:(NSString *)fingerprint error:(NSError **)error;
 @end
+BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *fingerprint);
 
 @interface SAOBackendClient : NSObject
 // A nil sender selects ephemeral URLSession with redirects/cookies disabled.

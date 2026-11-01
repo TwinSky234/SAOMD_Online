@@ -15,6 +15,10 @@ int main(){@autoreleasepool{
  NSString *bundle=@"org.saomd.revival.private.startup3.AB12CD34EF";
  NSDictionary *(^inspect)(NSDictionary *)=^NSDictionary *(NSDictionary *p){return SAOInspectStartupSave(docs,support,cache,p,bundle);};
  require(![inspect(@{})[@"game_data_exists"]boolValue]);
+ put(support,@"SAOMDResources/ios-v8-en-1",YES);put(support,@"SAOMDResources/original-startup-ui-v1",YES);
+ require(![inspect(@{})[@"game_data_exists"]boolValue]);
+ put(support,@"SAOMDResources/unrecognized-save",NO);require([inspect(@{})[@"game_data_exists"]boolValue]);
+ require([fm removeItemAtURL:[support URLByAppendingPathComponent:@"SAOMDResources/unrecognized-save"]error:nil]);
  for(NSString *path in @[@"Documents/.SmatBeat",@"Support/Adjust",@"Support/download",@"Support/memories/json/app_data",@"Caches/com.apple.dyld",@"Caches/WebKit",@"Caches/com.apple.WebKit.GPU",@"Caches/com.apple.WebKit.Networking",@"Caches/com.plausiblelabs.crashreporter.data"]){put(root,path,YES);}
  for(NSString *path in @[@"Documents/SAOMD-iOS-Diagnostics.json",@"Support/payment_log.db",@"Support/memories/json/cacert.pem",@"Support/839542950962827.oa-cnlzrag.oa-cnlzrag-hf.jevtugsylre.arg.txt",@"Support/839542950962827fae1b7818b754d38ad0e4d42fbc99397.fingerprint",@"Caches/kwlist.dat"]){put(root,path,NO);}
  put(cache,[bundle stringByAppendingString:@"/com.apple.metal"],YES);
