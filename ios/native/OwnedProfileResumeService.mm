@@ -10,6 +10,9 @@
 #include "NativeCapacityDefaults.hpp"
 #include "ScoutDrawData.hpp"
 #include "PhotonOwnership.hpp"
+#import "WeaponScoutStartupCoordinator.h"
+#include "WeaponScoutWitness.hpp"
+#import "../backend/SAOWeaponScoutJournal.h"
 #import "StartupOwnedBinding.h"
 #import "../backend/SAOProfileResumeCheckpoint.h"
 #import "../backend/SAOFreshOwnedImportJournal.h"
@@ -42,7 +45,24 @@ public:
  bool current(){return sameOwner()&&before_()&&reinterpret_cast<void *(*)()>(image_+0x3fbe0c)()==api_&&saomd::emptyStartupProfile(api_)&&
   saomd::scoutRead<void *>(api_,0x10)==driver_&&saomd::scoutRead<std::uint64_t>(api_,0x80)==initial_;}
  void fail(){try{callback_.fail(current());}catch(...){}}
- NSDictionary *load(NSDictionary *server,NSDictionary *identity,BOOL(^activate)(NSDictionary *)){
+ NSDictionary *weaponCheckpoint(){
+  require(current());auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
+  NSError *error=nil;auto saved=[journal readOwner:owner_ enrollment:enrollment_ error:&error];
+  if(error)saved=[journal recoveryCandidateForOwner:owner_ enrollment:enrollment_ error:nil];
+  require(saved!=nil);return saved;
+ }
+ NSDictionary *weaponWitness(){
+  require(sameOwner()&&reinterpret_cast<void *(*)()>(image_+0x3fbe0c)()==api_&&
+   saomd::scoutRead<void *>(api_,0x10)==driver_&&adopted_(saomd::scoutRead<std::uint64_t>(api_,0x80)));
+  return SAOWeaponScoutWitness(SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_)));
+ }
+ bool verifyWeaponCheckpoint(NSDictionary *expected,NSDictionary *profile){
+  require([weaponWitness()isEqual:expected]);
+  auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
+  NSError *error=nil;auto saved=[journal readOwner:owner_ enrollment:enrollment_ error:&error];
+  return !error&&saved&&[saved[@"backend_profile"]isEqual:profile]&&[SAOWeaponScoutWitness(saved)isEqual:expected];
+ }
+ NSDictionary *load(NSDictionary *server,NSDictionary *identity,BOOL(^activate)(NSDictionary *),NSDictionary *weaponTransaction=nil,NSDictionary *weaponProjection=nil){
   stage_=10;require(current()&&SAOValidMultiplayerIdentity(identity,owner_));const std::uint64_t wire=SAOMultiplayerWireUserID(identity,owner_);
   require(initial_<=1||initial_==wire);if(initial_<=1)callback_.bindWireID(wire);
   stage_=20;auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
@@ -56,6 +76,13 @@ public:
    stage_=21;NSError *recoveryError=nil;
    checkpoint=[journal recoveryCandidateForOwner:owner_ enrollment:enrollment_ error:&recoveryError];
    require(checkpoint&&!recoveryError);recoveredQuarantine=YES;
+  }
+  if(weaponTransaction){
+   // Recovery precedes the cloud-wallet merge. Only the persisted receipt may
+   // append equipment to the local checkpoint, and only after APPLYING.
+   stage_=22;require(checkpoint&&weaponProjection);
+   checkpoint=SAOWeaponScoutProjectCheckpoint(checkpoint,weaponTransaction);
+   require([checkpoint isEqual:weaponProjection]);
   }
   NSDictionary *preferences=SAONativeAppDefaults(image_);require(preferences!=nil);
   NSDictionary *resume=nil;BOOL migration=checkpoint==nil;
@@ -83,6 +110,10 @@ public:
   auto info=SAONativeCapacityDefaults(repaired[@"user"][@"info"]);require(info!=nil);repaired[@"user"][@"info"]=info;
   NSDictionary *payload=repaired,*profile=resume[@"runtime_profile"];
   auto selected=[payload[@"user"][@"info"][@"current_party_id"]unsignedIntValue];require(selected>0&&[preferences[@"OfflinePartyId"]unsignedIntValue]==selected);
+  if(weaponTransaction){
+   stage_=51;auto expectedWeapon=SAOWeaponScoutExpectedWitness(weaponTransaction[@"request"],weaponTransaction[@"receipt"],owner_[@"player_id"]);
+   require(expectedWeapon&&[SAOWeaponScoutWitness(@{@"payload":payload,@"wallet":resume[@"wallet"],@"preferences":preferences,@"formation":checkpoint[@"formation"]})isEqual:expectedWeapon]);
+  }
   // Original parser deliberately skips zero balances. Materialize those
   // objects privately using a constructor-only1, then set0 and validate before
   // any handoff. The API, wallet, backend and checkpoint never receive the1.
@@ -113,6 +144,7 @@ public:
     // Original character parser dereferences its master. Check every owned ID
     // first; equipment/title/item parsers remain bounded by snapshot readback.
     for(NSDictionary *row in payload[@"character"])if(!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image_+0x554c8)(master,[row[@"master_character_id"]unsignedIntValue]))return false;
+    if(weaponTransaction)for(NSDictionary *row in payload[@"equipment"])if(!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image_+0xca94)(master,[row[@"master_equipment_id"]unsignedIntValue]))return false;
     return current()&&[SAONativeAppDefaults(image_)isEqual:preferences];
    },[&](const saomd::StartupUserAllView &data){
     stage_=71;if(!current())return false;
@@ -137,10 +169,24 @@ extern "C" bool sao_request_owned_profile_resume(SAOBackendClient *client,SAOSta
  BOOL(^before)(void),BOOL(^adopted)(std::uint64_t),BOOL(^activate)(NSDictionary *),SAOReply completion) noexcept{
  if(!client||!ledger||!container||!image||!driver||!before||!adopted||!activate||!completion||!NSThread.isMainThread)return false;
  try{auto action=std::shared_ptr<ResumeAction>(new ResumeAction(client,ledger,container,image,driver,initial,before,adopted),[](ResumeAction *p){if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});});
-  [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){if(error){action->fail();completion(nil,error);return;}
+  [client pendingWeaponScoutWithCompletion:^(NSDictionary *pending,NSError *pendingError){
+   if(pendingError){action->fail();completion(nil,pendingError);return;}
+   if([pending[@"pending"]isEqual:@YES]){
+    [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){
+     if(identityError){action->fail();completion(nil,identityError);return;}
+     auto coordinator=[SAOWeaponScoutStartupCoordinator new];
+     [coordinator resumeWithClient:client readCheckpoint:^NSDictionary *{return action->weaponCheckpoint();}
+      load:^NSDictionary *(NSDictionary *projected,NSDictionary *transaction,NSDictionary *profile){return action->load(profile,identity,activate,transaction,projected);}
+      readWitness:^NSDictionary *{return action->weaponWitness();}
+      verifyCheckpoint:^BOOL(NSDictionary *expected,NSDictionary *profile){return action->verifyWeaponCheckpoint(expected,profile);}
+      completion:^(NSDictionary *reply,NSError *error){if(!reply)action->fail();completion(reply,error);}];
+    }];return;
+   }
+   [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){if(error){action->fail();completion(nil,error);return;}
    [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){NSDictionary *reply=nil;
     if(!identityError)@try{try{reply=action->load(profile,identity,activate);}catch(...){reply=nil;}}@catch(NSException *e){reply=nil;}
     if(!reply)action->fail();completion(reply,reply?nil:(identityError?:failure(action->failureCode())));
+   }];
    }];
   }];return true;
  }catch(...){return false;}
