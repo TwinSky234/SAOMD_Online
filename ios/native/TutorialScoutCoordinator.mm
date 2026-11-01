@@ -17,13 +17,13 @@ NSDictionary *nativeTransaction(NSDictionary *transaction){
 - (instancetype)initWithDirectory:(NSURL *)directory {
   if((self=[super init])){_transport=[[SAOScoutJournal alloc]initForTutorialWithDirectory:directory];_native=[[SAOScoutNativeJournal alloc]initForTutorialWithDirectory:directory];if(!_transport||!_native)return nil;}return self;
 }
-- (void)acknowledge:(NSDictionary *)state client:(SAOBackendClient *)client live:(BOOL(^)(void))live completion:(SAOReply)completion {
+- (void)acknowledge:(NSDictionary *)state client:(SAOBackendClient *)client live:(BOOL(^)(void))live requiresUIResume:(BOOL)resume completion:(SAOReply)completion {
   [client acknowledgePath:@"/saomd-tutorial-scout/claim" requestKey:state[@"transport_key"] completion:^(NSDictionary *reply,NSError *error){
     if(!live()){completion(nil,tutorialPending());return;}
     // Native checkpoint + DELIVERED are durable before cleanup. A lost cleanup
     // acknowledgement cannot cause another POST, callback, charge or grant.
     completion(@{@"native_ready":@YES,@"delivered":@YES,@"claim_id":state[@"receipt"][@"claim_id"],
-      @"acknowledged":@(!error&&[reply[@"acknowledged"]isEqual:@YES]),@"cleanup_pending":@(error!=nil),@"ui_resume_required":@YES},nil);
+      @"acknowledged":@(!error&&[reply[@"acknowledged"]isEqual:@YES]),@"cleanup_pending":@(error!=nil),@"ui_resume_required":@(resume)},nil);
   }];
 }
 - (void)startWithClient:(SAOBackendClient *)client ledger:(SAOStartupLedger *)ledger before:(NSDictionary *)before nativeBefore:(NSArray *)native
@@ -49,7 +49,7 @@ NSDictionary *nativeTransaction(NSDictionary *transaction){
   if(![state[@"formation_digest"]isEqual:formation]){completion(nil,tutorialPending());return;}
   tutorialOperationBusy=true;__block BOOL finished=NO;
   SAOReply finish=^(NSDictionary *reply,NSError *failure){if(finished)return;finished=YES;tutorialOperationBusy=false;completion(reply,failure);};
-  if([state[@"phase"]isEqual:@"DELIVERED"]){[self acknowledge:state client:client live:live completion:finish];return;}
+  if([state[@"phase"]isEqual:@"DELIVERED"]){[self acknowledge:state client:client live:live requiresUIResume:YES completion:finish];return;}
   if(![state[@"phase"]isEqual:@"REQUESTED"]){[self deliver:state client:client live:live read:read apply:apply checkpoint:checkpoint completion:finish];return;}
   NSString *key=state[@"request_key"];
   __block BOOL receivedPost=NO;
@@ -87,7 +87,7 @@ NSDictionary *nativeTransaction(NSDictionary *transaction){
         ![self->_transport recordHydratedProfile:profile nativeRoster:mapping formationDigest:state[@"formation_digest"] owner:owner requestKey:key error:&failure]||
         ![self->_transport acknowledgeNativeReceipt:state[@"receipt"][@"claim_id"] nativeRoster:mapping formationDigest:state[@"formation_digest"] owner:owner requestKey:key error:&failure]){completion(nil,failure?:tutorialPending());return;}
       NSDictionary *saved=[self->_transport snapshotForOwner:owner error:&failure];if(!saved){completion(nil,failure?:tutorialPending());return;}
-      [self acknowledge:saved client:client live:live completion:completion];
+      [self acknowledge:saved client:client live:live requiresUIResume:[result[@"recovered_without_callback"]boolValue] completion:completion];
     }catch(...){completion(nil,tutorialPending());}
   };
   if(state[@"after"])consume(state[@"after"],nil);

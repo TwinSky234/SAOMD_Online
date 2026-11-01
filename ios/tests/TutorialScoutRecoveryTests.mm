@@ -86,10 +86,11 @@ int main(){@autoreleasepool{
    if(failure){require(!result);coordinator=[[SAOTutorialScoutCoordinator alloc]initWithDirectory:root];
     [coordinator startWithClient:client ledger:ledger before:nil nativeBefore:nil formationDigest:formation current:^BOOL{return YES;}readWitness:read apply:apply checkpoint:checkpoint completion:done];}
    require(!failure&&[result[@"delivered"]isEqual:@YES]&&applications==1&&client.grants==1);
+   require([result[@"ui_resume_required"]isEqual:@([scenario isEqual:@"callback-loss"]||[scenario isEqual:@"checkpoint-loss"])]);
    unsigned posts=client.posts,callbacks=applications,saves=checkpoints;
    coordinator=[[SAOTutorialScoutCoordinator alloc]initWithDirectory:root];
    [coordinator startWithClient:client ledger:ledger before:nil nativeBefore:nil formationDigest:formation current:^BOOL{return YES;}readWitness:read apply:apply checkpoint:checkpoint completion:done];
-   require(!failure&&client.posts==posts&&applications==callbacks&&checkpoints==saves);
+   require(!failure&&client.posts==posts&&applications==callbacks&&checkpoints==saves&&[result[@"ui_resume_required"]isEqual:@YES]);
    NSError *error=nil;SAOScoutJournal *journal=[[SAOScoutJournal alloc]initForTutorialWithDirectory:root];
    NSDictionary *saved=[journal snapshotForOwner:owner error:&error];require(saved&&!error&&[saved[@"phase"]isEqual:@"DELIVERED"]&&[saved[@"native_witness"]isEqual:beforeWitness]);
    error=nil;require(![journal prepareTutorialBefore:before nativeRoster:mapping witness:beforeWitness formationDigest:formation error:&error]&&error);
