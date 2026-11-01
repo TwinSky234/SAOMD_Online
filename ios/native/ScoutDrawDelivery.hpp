@@ -21,7 +21,10 @@ public:
   // Recovery only: parse a borrowed ORIGINAL result and notify its UI without
   // calling the ownership/grant consumer a second time.
   using Presenter=std::function<void(OriginalLotteryResult &,bool,std::int32_t,const std::string &)>;
-  bool present(const NativeValueMap &map,ScoutDrawParser parser,Presenter presenter){return dispatch(map,parser,200,std::move(presenter));}
+  bool present(const NativeValueMap &map,ScoutDrawParser parser,Presenter presenter){
+    if(!presenter)throw std::invalid_argument("Scout UI presenter unavailable");
+    return dispatch(map,parser,200,std::move(presenter));
+  }
 private:
   bool dispatch(const NativeValueMap &map,ScoutDrawParser parser,std::int32_t response,Presenter presenter={}){
     if(consumed_||!parser)throw std::invalid_argument("Scout draw callback unavailable");

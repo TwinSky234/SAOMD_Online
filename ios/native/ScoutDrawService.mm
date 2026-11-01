@@ -10,6 +10,7 @@
 #include "ScoutCatalog.hpp"
 #import "TutorialScoutCoordinator.h"
 #include "TutorialScoutContract.hpp"
+#include "TutorialScoutScreens.hpp"
 #import "../backend/SAOScoutArt.h"
 #include <memory>
 namespace {
@@ -140,6 +141,9 @@ extern "C" bool sao_request_original_tutorial_scout(SAOBackendClient *client,SAO
    if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
   });
   NSDictionary *owner=[[client existingPublicOwner:nil]copy];NSString *player=owner[@"player_id"],*formation=[draw->formation()copy];
+  if(!SAOTutorialScoutEnrollment(ledger,player)){
+    draw->fail();completion(nil,[NSError errorWithDomain:@"org.saomd.tutorial-screen" code:6 userInfo:nil]);return true;
+  }
   BOOL(^live)(void)=^BOOL{return current()&&draw->live()&&[[client existingPublicOwner:nil]isEqual:owner]&&[draw->formation()isEqual:formation];};
   NSURL *support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
   NSURL *directory=[support URLByAppendingPathComponent:@"SAOMDOnline/tutorial-scout-v1" isDirectory:YES];
