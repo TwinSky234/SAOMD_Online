@@ -28,3 +28,18 @@ draw reached the server (zero weapon draw rows). Test30 explicitly uses
 DreamStage artwork as a placeholder. Equipment capacity and correct weapon
 artwork still need integration; this banner patch does not claim to fix them.
 Private phone diagnostics/checkpoints remain outside the repository.
+
+## macOS validation completed
+
+Canonical source `2b7fed6a4f9b46050391941bc4c6417af4cb5588` passed
+[macOS build 41293949373](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41293949373).
+The new C++ lifetime test passed with AddressSanitizer/UndefinedBehaviorSanitizer,
+and the ARM64 bridge compiled successfully. Downloaded bridge SHA256:
+`7fba2e92865467150f9743b735832764dbb955df4a697aff715e5c3da32d8fb3`
+(12,229,720 bytes). The unchanged 56-hook executable also passed the reader and
+trampoline validation against that exact bridge.
+
+No new IPA was packaged or installed in this investigation. The user remains on
+Test30; physical banner disappearance is still an open validation item. Keep
+the compiled repair with the next combined candidate rather than require an
+extra installation while weapon capacity/artwork remain unfinished.
