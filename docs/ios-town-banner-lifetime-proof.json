@@ -1,0 +1,42 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "parser": "0x5d0afc",
+  "native_banner_records": [
+    [
+      10,
+      2,
+      1900000000
+    ],
+    [
+      15,
+      2,
+      1900000100
+    ]
+  ],
+  "original_position_filter": [
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      0
+    ]
+  ],
+  "parser_account_memory_unchanged": true,
+  "real_account_used": false,
+  "widget_pointers_survive_original_registry_delete": true,
+  "physical_ui_verified": false,
+  "network": false,
+  "modeled": [
+    "allocation",
+    "free",
+    "libcxx_string_constructor",
+    "memcpy",
+    "strlen"
+  ]
+}

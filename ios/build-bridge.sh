@@ -12,6 +12,8 @@ xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAO
 artifacts/ios-bridge/scout-art-download-tests | tee artifacts/ios-bridge/scout-art-download-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/TownPromoData.mm ios/native/ScoutCatalog.mm ios/tests/TownPromoTests.mm -framework Foundation -o artifacts/ios-bridge/town-promo-tests
 artifacts/ios-bridge/town-promo-tests | tee artifacts/ios-bridge/town-promo-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/TownBannerSnapshotTests.cpp -o artifacts/ios-bridge/town-banner-snapshot-tests
+artifacts/ios-bridge/town-banner-snapshot-tests | tee artifacts/ios-bridge/town-banner-snapshot-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/WeaponScoutStateTests.cpp -o artifacts/ios-bridge/weapon-scout-state-tests
 artifacts/ios-bridge/weapon-scout-state-tests | tee artifacts/ios-bridge/weapon-scout-state-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOWeaponScoutJournal.mm ios/tests/WeaponScoutJournalTests.mm -framework Foundation -o artifacts/ios-bridge/weapon-scout-journal-tests

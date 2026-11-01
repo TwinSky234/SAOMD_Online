@@ -20,6 +20,7 @@
 #include "TownPromoDelivery.hpp"
 #include "TownPromoData.hpp"
 #include "TownScoutRoute.hpp"
+#include "TownBannerSnapshot.hpp"
 extern "C" bool sao_request_original_town_promos(SAOBackendClient *,const void *,std::uintptr_t,void(^)(BOOL)) noexcept;
 #include "ScoutDrawDelivery.hpp"
 #include <memory>
@@ -55,7 +56,7 @@ using Claim=void(*)(void *,const std::string &,const std::string &,std::uint64_t
 struct Runtime;
 struct FooterTag {Runtime *runtime;bool init;};
 struct FooterCall {void *object;};
-struct BannerCall {void *object;unsigned layout;};
+struct BannerCall {void *object;unsigned layout;saomd::BannerPointers *snapshot;};
 struct BannerLookupCall {std::uint32_t id;bool eligible;};
 struct Runtime {
  GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;BOOL(^__strong current)(void);
@@ -77,6 +78,7 @@ struct Runtime {
  std::array<GumInvocationListener *,3> footerListeners{};std::array<FooterTag,3> footerTags{};
  GumInvocationListener *bannerLookupListener=nullptr;std::map<std::pair<unsigned,unsigned>,std::unique_ptr<saomd::TownScoutBanner>> routedBanners;unsigned routedClicks=0;
  GumInvocationListener *bannerListener=nullptr;unsigned shopEntries=0,shopOpens=0,shopFailures=0,walletRefreshes=0;
+ saomd::TownBannerSnapshots bannerSnapshots;unsigned bannerSnapshotCopies=0,bannerSnapshotFailures=0;
  void *quests=nullptr;
  unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
  std::array<bool,14> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
@@ -145,12 +147,25 @@ void leaveBannerLookup(GumInvocationContext *ctx,gpointer data){
  }catch(...){}
 }
 void enterBanner(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
  auto call=static_cast<BannerCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(BannerCall)));
+ call->snapshot=nullptr;
  call->object=NSThread.isMainThread?gum_invocation_context_get_nth_argument(ctx,0):nullptr;
  call->layout=static_cast<unsigned>(reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,2)));
+ if(!call->object||!r->current()||(call->layout!=1&&call->layout!=3)||
+    saomd::scoutRead<std::uintptr_t>(call->object,0)!=r->image+0x1229748)return;
+ try{
+  auto source=static_cast<const saomd::BannerPointers *>(gum_invocation_context_get_nth_argument(ctx,1));
+  if(!source)throw std::invalid_argument("Missing Town banner vector");
+  auto snapshot=std::make_unique<saomd::BannerPointers>(r->bannerSnapshots.copy(*source));
+  gum_invocation_context_replace_nth_argument(ctx,1,snapshot.get());call->snapshot=snapshot.release();++r->bannerSnapshotCopies;
+ }catch(...){++r->bannerSnapshotFailures;}
 }
 void leaveBanner(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);auto call=static_cast<BannerCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(BannerCall)));
+ // initWidget already copied the vector. Its immutable record pointers remain
+ // owned by the runtime even after a later original GameApi banner refresh.
+ std::unique_ptr<saomd::BannerPointers> snapshot(call->snapshot);call->snapshot=nullptr;
  if(!NSThread.isMainThread||!call->object||!r->current()||(call->layout!=1&&call->layout!=3)||
     saomd::scoutRead<std::uintptr_t>(call->object,0)!=r->image+0x1229748)return;
  r->refreshTownPromos();
@@ -395,6 +410,7 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@19,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@(r->hooks[12]),@"draw_phase":r->drawPhase,@"draw_requests":@(r->drawRequests),@"draw_deliveries":@(r->drawDeliveries),@"draw_failures":@(r->drawFailures),@"shop_hook_active":@NO}mutableCopy];
  state[@"town_scout_routed_clicks"]=@(r->routedClicks);state[@"town_scout_route_hook"]=@(r->bannerLookupListener!=nullptr);
  state[@"town_promo_reads"]=@(r->promoReads);state[@"town_promo_failures"]=@(r->promoFailures);state[@"town_promo_pending"]=@(r->promoPending);
+ state[@"town_banner_snapshots"]=@(r->bannerSnapshots.size());state[@"town_banner_snapshot_copies"]=@(r->bannerSnapshotCopies);state[@"town_banner_snapshot_failures"]=@(r->bannerSnapshotFailures);
  state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
  state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
  state[@"quest_progress"]=sao_quest_progress_runtime_status(r->quests);

@@ -49,9 +49,28 @@ def verify(binary, snapshot):
         start, end, _ = m.read(output, '<QQQ')
         filtered.append((position, (end - start) // 8))
     assert filtered == [(1, 0), (2, 2), (3, 0)], filtered
+    # The Widget copies pointers, not records. Run that unchanged copy helper
+    # with immutable presentation copies, then run the real GameApi deletion.
+    assert m.rva_read(0x6137e4, '<I')[0] == 0x97f84d40  # bl426ce4
+    owned = [m.allocate(12) for _ in pointers]
+    for dst, src in zip(owned, pointers):
+        m.u.mem_write(dst, bytes(m.u.mem_read(src, 12)))
+    presentation = m.allocate(16)
+    m.put(presentation, '<QQ', *owned)
+    widget = m.allocate(24)
+    m.call(0x426ce4, widget, presentation, presentation + 16)
+    m.call(0x41294c, m.api)
+    assert all(p in m.frees for p in pointers)
+    for p in pointers:
+        m.u.mem_write(p, b'\xdd' * 12)  # allocator reuse must not affect Widget
+    begin, end, _ = m.read(widget, '<QQQ')
+    retained = [m.read(at, '<Q')[0] for at in range(begin, end, 8)]
+    assert retained == owned and not any(p in m.frees for p in retained)
+    assert [(m.read(p, '<I')[0], m.read(p + 8, '<i')[0]) for p in retained] == [(10, 1900000000), (15, 1900000100)]
     return {'native_sha256': NATIVE_SHA, 'parser': '0x5d0afc',
             'native_banner_records': results, 'original_position_filter': filtered,
             'parser_account_memory_unchanged': True, 'real_account_used': False,
+            'widget_pointers_survive_original_registry_delete': True,
             'physical_ui_verified': False, 'network': False, 'modeled': sorted(m.modeled)}
 
 if __name__ == '__main__':
