@@ -16,6 +16,7 @@ int main(){@autoreleasepool{
  NSData *original=[NSJSONSerialization dataWithJSONObject:profile options:NSJSONWritingSortedKeys error:nil];
  auto payload=SAOFreshOwnedProfileData(profile,identity,owner);require(payload.count==8&&[payload[@"character"][0][@"master_character_id"]isEqual:@11001]);
  require([payload[@"user"][@"info"][@"id"]isEqual:@123456789]&&[payload[@"party"][0][@"party_id"]isEqual:@1]);
+ require([payload[@"user"][@"info"][@"max_equipment_count"]isEqual:@200]);
  for(NSString *key in @[@"extra_party",@"title",@"equipment",@"item",@"function_lock"])require([payload[key]count]==0);
  for(NSString *field in @[@"rank",@"rank_exp",@"diamonds"]){
   auto bad=[profile mutableCopy];auto player=[profile[@"player"]mutableCopy];player[field]=@5;bad[@"player"]=player;

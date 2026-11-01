@@ -1,4 +1,6 @@
 #include "../native/WeaponScoutWitness.hpp"
+#include "../native/NativeCapacityDefaults.hpp"
+#import "../backend/SAOWeaponScoutJournal.h"
 #include <cassert>
 #include <cstdio>
 static NSDictionary *copy(NSDictionary *d){return [NSJSONSerialization JSONObjectWithData:[NSJSONSerialization dataWithJSONObject:d options:0 error:nil] options:NSJSONReadingMutableContainers error:nil];}
@@ -8,6 +10,20 @@ int main(){@autoreleasepool{
  for(NSDictionary *f in cases){
   NSDictionary *snapshot=f[@"snapshot"],*transaction=f[@"transaction"],*expected=f[@"expected"];
   NSDictionary *original=copy(snapshot),*w=SAOWeaponScoutWitness(snapshot);
+  // The observed phone checkpoint has zero storage. Repair only its capacity
+  // before constructing a transaction; the selected formation and funds stay.
+  NSMutableDictionary *zero=(id)copy(snapshot);zero[@"payload"][@"user"][@"info"][@"max_equipment_count"]=@0;
+  NSDictionary *zeroBefore=copy(zero);
+  zero[@"payload"][@"user"][@"info"]=SAONativeCapacityDefaults(zero[@"payload"][@"user"][@"info"]);
+  NSDictionary *repairedWitness=SAOWeaponScoutWitness(zero);
+  assert([repairedWitness[@"equipment_capacity"]isEqual:@200]);
+  assert([zero[@"formation"]isEqual:zeroBefore[@"formation"]]&&[zero[@"preferences"]isEqual:zeroBefore[@"preferences"]]);
+  assert([zero[@"payload"][@"party"]isEqual:zeroBefore[@"payload"][@"party"]]&&[zero[@"wallet"]isEqual:zeroBefore[@"wallet"]]);
+  for(NSNumber *count in @[@1,@11]){
+   NSMutableDictionary *request=[transaction[@"request"]mutableCopy];
+   [request addEntriesFromDictionary:repairedWitness];request[@"expected_balance"]=request[@"wallet"];[request removeObjectForKey:@"wallet"];request[@"count"]=count;
+   assert(SAOWeaponScoutRequestFingerprint(request));
+  }
   assert([w[@"character_digest"] isEqual:transaction[@"request"][@"character_digest"]]);
   assert([w[@"formation_digest"] isEqual:transaction[@"request"][@"formation_digest"]]);
   NSDictionary *projected=SAOWeaponScoutProjectCheckpoint(snapshot,transaction);
