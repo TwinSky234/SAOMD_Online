@@ -2,6 +2,9 @@
 #import <Foundation/Foundation.h>
 #include <cstdint>
 #import "ScoutNativeCoordinator.h"
+@class SAOStartupLedger;
+extern "C" bool sao_request_original_tutorial_scout(SAOBackendClient *,SAOStartupLedger *,const void *,std::uintptr_t,
+ BOOL(^current)(void),BOOL(^resources)(NSDictionary *),SAOReply) noexcept;
 extern "C" void sao_set_scout_profile_commit(BOOL(^commit)(NSDictionary *profile));
 extern "C" bool sao_fail_original_scout_draw(const void *container,std::uintptr_t image) noexcept;
 // Capture ON ENTRY to the original driver, before any asynchronous HTTP work.

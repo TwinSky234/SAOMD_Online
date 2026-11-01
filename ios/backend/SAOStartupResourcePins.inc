@@ -16,5 +16,6 @@ static NSArray *startupResourcePins(){return @[
     @{@"path":@"ui/tips/tips_middle_s.csb",@"sha256":@"9573ebabbcdc93541c697a207ae556aa10d081d00cf14acd7b4083579dfc8420",@"bytes":@2367},
     @{@"path":@"ui/tips/tips_s.plist",@"sha256":@"819f6a0215919095c56c7c507671bf2cdcfaacefbf7dc081ffbadf455f9ffec4",@"bytes":@400},
     @{@"path":@"ui/tips/tips_s.png",@"sha256":@"a728a9360ce084d3e5f4ebfa1e3e41bed422c12edd18c24b09bfe193f75dc99a",@"bytes":@371},
-    @{@"path":@"ui/tips/tips_small_s.csb",@"sha256":@"fd126f78f77fa4f225fcfd2727933239c170afffe9c1f9db9d54906077ac2c07",@"bytes":@1515}
+    @{@"path":@"ui/tips/tips_small_s.csb",@"sha256":@"fd126f78f77fa4f225fcfd2727933239c170afffe9c1f9db9d54906077ac2c07",@"bytes":@1515},
+    @{@"path":@"images/lottery/image_lottery_tutorial_4005_s.png",@"sha256":@"d46b4906d26c173b04a7610c9923b1793d7b164936f17cebc548c079d6244fda",@"bytes":@287544}
 ];}

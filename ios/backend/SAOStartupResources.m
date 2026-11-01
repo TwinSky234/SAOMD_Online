@@ -56,7 +56,7 @@ static NSString *hash(NSData *data){unsigned char digest[CC_SHA256_DIGEST_LENGTH
     NSMutableSet *names=[NSMutableSet set];
     for(NSDictionary *pin in pins){if(![pin isKindOfClass:NSDictionary.class]||pin.count!=3)return nil;
       NSString *path=pin[@"path"],*sha=pin[@"sha256"];NSNumber *bytes=pin[@"bytes"];
-      if(![path isKindOfClass:NSString.class]||[path rangeOfString:@"^(fonts|ui)/[A-Za-z0-9_./-]+$" options:NSRegularExpressionSearch].location==NSNotFound||
+      if(![path isKindOfClass:NSString.class]||[path rangeOfString:@"^((fonts|ui)/[A-Za-z0-9_./-]+|images/lottery/image_lottery_tutorial_4005_s\\.png)$" options:NSRegularExpressionSearch].location==NSNotFound||
         [path.pathComponents containsObject:@".."]||[path.pathComponents containsObject:@"."]||![path isEqual:path.stringByStandardizingPath]||[names containsObject:path]||
         ![sha isKindOfClass:NSString.class]||[sha rangeOfString:@"^[a-f0-9]{64}$" options:NSRegularExpressionSearch].location==NSNotFound||
         ![bytes isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)bytes)==CFBooleanGetTypeID()||bytes.doubleValue!=bytes.longLongValue||bytes.longLongValue<1||bytes.longLongValue>8388608)return nil;

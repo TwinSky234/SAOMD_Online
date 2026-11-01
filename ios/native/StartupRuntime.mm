@@ -146,7 +146,7 @@ void tryPhoton(StartupRuntime *r){
   sao_set_scout_profile_commit(^BOOL(NSDictionary *profile){return commitScoutProfile(r,profile);});
   sao_set_weapon_scout_profile_commit(^BOOL(NSDictionary *profile){return commitScoutProfile(r,profile);});
  }
- if(!r->menus)r->menus=sao_install_account_menu_runtime(r->gum,r->image,r->client,proof);
+ if(!r->menus)r->menus=sao_install_account_menu_runtime(r->gum,r->image,r->client,proof,r->ledger);
  if(r->networkActivation.ready()&&!r->networkRefresh)return;
  auto attempt=r->networkActivation.attempts();
  bool ok=r->networkActivation.attempt([proof]{return proof()!=NO;},[r,proof]{

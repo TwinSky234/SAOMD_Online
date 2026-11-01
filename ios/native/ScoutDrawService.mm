@@ -8,6 +8,8 @@
 #include "NativeEquipment.hpp"
 #include "NativeEquipmentData.hpp"
 #include "ScoutCatalog.hpp"
+#import "TutorialScoutCoordinator.h"
+#include "TutorialScoutContract.hpp"
 #import "../backend/SAOScoutArt.h"
 #include <memory>
 namespace {
@@ -76,6 +78,22 @@ public:
     if(route!=4||banner!=4005||count!=1||!selectedLottery())return false;
     return applyBody(SAOTutorialScoutDrawData(receipt,before,after,nativeBefore,nativeAfter),before,after,nativeBefore,nativeAfter);
   }
+  bool resumeTutorial(NSDictionary *state){
+    if(route!=4||banner!=4005||count!=1||!selectedLottery()||![state[@"phase"]isEqual:@"DELIVERED"]||
+       ![formation()isEqual:state[@"formation_digest"]])return false;
+    auto rows=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+    if(!matches(rows,state[@"native_after"],state[@"after"])||
+      saomd::scoutRead<std::int32_t>(api,0x620)!=[state[@"after"][@"player"][@"diamonds"]intValue])return false;
+    auto body=saomd::nativeJSONMap(SAOTutorialScoutDrawData(state[@"receipt"],state[@"before"],state[@"after"],state[@"native_before"],state[@"native_after"]));
+    return reply.present(body.asMap(),reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c),[this](saomd::OriginalLotteryResult &result,bool ok,std::int32_t code,const std::string &message){
+      if(!ok)throw std::runtime_error("Tutorial result parser rejected recovery");
+      // Original 43438c..434390 copies callback banner/countType into +28.
+      // Type4 uses drawLotteryEventName, not the storage event (types17..19).
+      std::uint32_t identity[2]={4005,1};std::memcpy(reinterpret_cast<unsigned char *>(&result)+0x28,identity,sizeof(identity));
+      std::string event("GameApiEvent::drawLotteryEventName");
+      reinterpret_cast<void(*)(void *,const std::string &,saomd::OriginalLotteryResult *,bool,bool,const std::string &,std::int32_t)>(image+0x4026a4)(nullptr,event,&result,true,false,message,code);
+    });
+  }
 private:
   bool applyBody(NSDictionary *body,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
     if(!live())return false;
@@ -114,6 +132,48 @@ private:
 };
 }
 extern "C" void sao_set_scout_profile_commit(BOOL(^commit)(NSDictionary *)){if(NSThread.isMainThread)scoutProfileCommit=[commit copy];}
+extern "C" bool sao_request_original_tutorial_scout(SAOBackendClient *client,SAOStartupLedger *ledger,
+ const void *container,std::uintptr_t image,BOOL(^current)(void),BOOL(^resources)(NSDictionary *),SAOReply completion) noexcept {
+ if(!NSThread.isMainThread||!client||!ledger||!container||!image||!current||!resources||!completion||!scoutProfileCommit)return false;
+ try{
+  auto draw=std::shared_ptr<CapturedDraw>(new CapturedDraw(container,image,true),[](CapturedDraw *p){
+   if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
+  });
+  NSDictionary *owner=[[client existingPublicOwner:nil]copy];NSString *player=owner[@"player_id"],*formation=[draw->formation()copy];
+  BOOL(^live)(void)=^BOOL{return current()&&draw->live()&&[[client existingPublicOwner:nil]isEqual:owner]&&[draw->formation()isEqual:formation];};
+  NSURL *support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
+  NSURL *directory=[support URLByAppendingPathComponent:@"SAOMDOnline/tutorial-scout-v1" isDirectory:YES];
+  auto selection=saomd::tutorialScoutSelection(player);
+  if(!player||!formation||!support||!live()||!draw->selectedLottery()||!resources(selection)){draw->fail();completion(nil,[NSError errorWithDomain:@"org.saomd.tutorial-screen" code:1 userInfo:nil]);return true;}
+  SAOTutorialScoutCoordinator *coordinator=[[SAOTutorialScoutCoordinator alloc]initWithDirectory:directory];
+  SAOScoutJournal *journal=[[SAOScoutJournal alloc]initForTutorialWithDirectory:directory];
+  SAOReply finish=^(NSDictionary *result,NSError *error){
+   try{if(!error&&[result[@"ui_resume_required"]boolValue]){
+    NSError *readError=nil;NSDictionary *state=[journal snapshotForOwner:player error:&readError];
+    if(readError||!live()||!draw->resumeTutorial(state))error=readError?:[NSError errorWithDomain:@"org.saomd.tutorial-screen" code:2 userInfo:nil];
+   }if(error)draw->fail();}catch(...){error=[NSError errorWithDomain:@"org.saomd.tutorial-screen" code:3 userInfo:nil];draw->fail();}
+   completion(error?nil:result,error);
+  };
+  void(^start)(NSDictionary *,NSArray *)=^(NSDictionary *before,NSArray *mapping){
+   [coordinator startWithClient:client ledger:ledger before:before nativeBefore:mapping formationDigest:formation current:live
+    readWitness:^NSDictionary *{return live()?sao_read_captured_scout_witness(draw.get(),formation):nil;}
+    apply:^BOOL(NSDictionary *t,NSDictionary *p,NSArray *m){return live()&&resources(selection)&&draw->deliverTutorial(t[@"receipt"],t[@"before"],p,t[@"native_before"],m);}
+    checkpoint:^BOOL(NSDictionary *p){return live()&&scoutProfileCommit(p);} completion:finish];
+  };
+  NSError *error=nil;NSDictionary *saved=[journal snapshotForOwner:player error:&error];
+  if(error){finish(nil,error);return true;}if(saved){start(nil,nil);return true;}
+  [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *before,NSError *error){
+   if(error||!live()){finish(nil,error?:[NSError errorWithDomain:@"org.saomd.tutorial-screen" code:4 userInfo:nil]);return;}
+   try{
+    auto rows=saomd::readScoutRoster(draw->api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+    NSMutableArray *mapping=[NSMutableArray array];
+    for(const auto &row:rows){NSDictionary *found=nil;for(NSDictionary *item in before[@"inventory"])if([item[@"character_id"]unsignedIntValue]==row.master){if(found)throw std::invalid_argument("Ambiguous starter");found=item;}
+     if(!found)throw std::invalid_argument("Missing starter");[mapping addObject:@{@"native_user_id":@(row.id),@"character_id":@(row.master),@"backend_owned_id":found[@"backend_owned_id"]}];}
+    start(before,mapping);
+   }catch(...){finish(nil,[NSError errorWithDomain:@"org.saomd.tutorial-screen" code:5 userInfo:nil]);}
+  }];return true;
+ }catch(...){return false;}
+}
 extern "C" bool sao_fail_original_scout_draw(const void *container,std::uintptr_t image) noexcept{
  if(!NSThread.isMainThread||!container||!image)return false;
  try{saomd::ScoutDrawDelivery reply(container,reinterpret_cast<void *>(image+0x11bad78));reply.fail(reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c));return true;}catch(...){return false;}

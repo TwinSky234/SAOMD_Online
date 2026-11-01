@@ -85,6 +85,7 @@ extern "C" void sao_install_external_assets(void *interceptor,uintptr_t image){@
    gum_interceptor_end_transaction(gum);
  }
 }}
+extern "C" NSString *sao_original_startup_resource_path(NSString *logical){return NSThread.isMainThread?[startupFiles pathForOriginalName:logical]:nil;}
 extern "C" NSDictionary *sao_external_assets_status(void){return @{@"enabled":@(enabled),@"attach":@(attached),
  @"resolver_mode":attached==GUM_ATTACH_OK?(assets?@"archive-and-pinned-ui":@"pinned-ui-only"):@"unavailable",
  @"cache":assets?[assets status]:@{@"ready":@NO},@"startup_ui":startupResourceStatus?:@{@"state":@"not-requested"},

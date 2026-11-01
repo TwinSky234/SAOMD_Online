@@ -6,6 +6,8 @@
 #include "MenuRequestContext.hpp"
 #include "NativeAppDefaults.hpp"
 #import "../backend/SAOScoutArt.h"
+#include "TutorialScoutScreens.hpp"
+#include "ExternalAssetRuntime.h"
 #include <memory>
 static NSString *scoutPhase=@"not-requested";
 static unsigned scoutLists=0,scoutMissingArt=0,scoutFailures=0;
@@ -15,7 +17,7 @@ extern "C" NSDictionary *sao_scout_list_status(){
 // No charged draw is submitted here. Activation waits for owned-character
 // hydration, resource preparation and native result/readback integration.
 extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const void *container,
-                                                std::uintptr_t image,NSDictionary *localImages) noexcept {
+                                                std::uintptr_t image,NSDictionary *localImages,SAOStartupLedger *ledger) noexcept {
   if(!client||!container||!image||!NSThread.isMainThread)return false;
   try{
     auto reply=std::make_shared<saomd::ScoutListDelivery>(container,reinterpret_cast<void *>(image+0x11bace8));
@@ -27,6 +29,9 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
     if(!api)return false;
     auto current=SAOMenuRequestContext(client,image,api);if(!current)return false;
     NSDictionary *images=[localImages copy];
+    NSString *owner=[[client existingPublicOwner:nil][@"player_id"]copy];
+    NSDictionary *enrollment=SAOTutorialScoutEnrollment(ledger,owner);
+    void(^load)(NSDictionary *)=^(NSDictionary *tutorial){
     scoutPhase=@"catalogue-request";
     [client readPath:@"/saomd-api/v1/scout/catalog" completion:^(NSDictionary *catalog,NSError *error){
       try{
@@ -42,6 +47,12 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
         for(NSDictionary *banner in catalog[@"banners"]){NSString *key=banner[@"art"][@"key"];if(!resolved[key]){NSString *path=SAOScoutArtPath(key);if(path)resolved[key]=path;else ++scoutMissingArt;}}
         scoutPhase=@"validate-catalogue";
         NSMutableDictionary *native=[SAOScoutCatalogData(catalog,resolved)mutableCopy];
+        if(tutorial){
+          if(![SAOTutorialScoutEnrollment(ledger,owner)[@"enrollment"]isEqual:enrollment[@"enrollment"]])throw std::invalid_argument("Stale beginner guide");
+          NSString *poster=sao_original_startup_resource_path(@"images/lottery/image_lottery_tutorial_4005_s.png");
+          NSDictionary *entry=SAOTutorialScoutCatalogEntry(tutorial,owner,poster);
+          NSMutableArray *rows=[native[@"lottery_list"]mutableCopy];[rows addObject:entry];native[@"lottery_list"]=rows;
+        }
         NSMutableArray *posters=[catalog[@"banners"]mutableCopy];
         if(!weaponError&&weapon){
          try{
@@ -94,6 +105,14 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
          }catch(...){++scoutFailures;reply->fail();}
         }];
       }catch(...){++scoutFailures;reply->fail();}
-    }];return true;
+    }];
+    };
+    // Existing saves cannot enroll via Scout. Only the independently registered
+    // fresh owner receives type4; paid rows and progression locks are retained.
+    if(enrollment)[client readPath:@"/saomd-tutorial-scout/catalog" completion:^(NSDictionary *tutorial,NSError *error){
+      if(error||!current()){++scoutFailures;scoutPhase=@"tutorial-catalogue-pending";reply->fail();return;}
+      load([tutorial[@"eligible"]isEqual:@YES]?tutorial:nil);
+    }];else load(nil);
+    return true;
   }catch(...){return false;}
 }

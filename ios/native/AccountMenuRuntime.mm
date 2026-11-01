@@ -28,7 +28,7 @@ extern "C" bool sao_request_original_town_promos(SAOBackendClient *,const void *
 #include "frida-gum.h"
 #include <functional>
 #include <array>
-extern "C" bool sao_request_original_scout_list(SAOBackendClient *,const void *,std::uintptr_t,NSDictionary *) noexcept;
+extern "C" bool sao_request_original_scout_list(SAOBackendClient *,const void *,std::uintptr_t,NSDictionary *,SAOStartupLedger *) noexcept;
 extern "C" NSDictionary *sao_scout_list_status();
 extern "C" bool sao_request_original_mission_list(SAOBackendClient *,const void *,std::uintptr_t) noexcept;
 extern "C" bool sao_request_original_gift_page(SAOBackendClient *,const void *,std::uintptr_t,std::int32_t) noexcept;
@@ -59,7 +59,7 @@ struct FooterCall {void *object;};
 struct BannerCall {void *object;unsigned layout;saomd::BannerPointers *snapshot;};
 struct BannerLookupCall {std::uint32_t id;bool eligible;};
 struct Runtime {
- GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;BOOL(^__strong current)(void);
+ GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;SAOStartupLedger *__strong tutorialLedger;BOOL(^__strong current)(void);
  void (*notice)(void *)=nullptr;unsigned noticeOpens=0,noticeFailures=0,footerTouchEnds=0;std::map<int,unsigned> footerTouchTags;
  Read<ScoutReply> scout=nullptr;Read<MissionReply> mission=nullptr;GiftRead gift=nullptr;
  Read<saomd::BannerReply> originalPromos=nullptr;bool promoPending=false;CFAbsoluteTime promoReadAt=0;unsigned promoReads=0,promoFailures=0;
@@ -320,7 +320,7 @@ void party(void *driver,const std::string &,const std::string &,std::uint64_t ui
 void scout(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,ScoutReply reply){
  auto r=context();if(!r->valid(driver,uid)){++r->rejections;saomd::LotteryPointers rows;saomd::ScoutLocks locks;reply(rows,false,locks);return;}
  ++r->reads;
- if(!sao_request_original_scout_list(r->client,&reply,r->image,@{})){++r->rejections;saomd::LotteryPointers rows;saomd::ScoutLocks locks;reply(rows,false,locks);}
+ if(!sao_request_original_scout_list(r->client,&reply,r->image,@{},r->tutorialLedger)){++r->rejections;saomd::LotteryPointers rows;saomd::ScoutLocks locks;reply(rows,false,locks);}
 }
 void promos(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::BannerReply reply){
  auto r=context();if(!r->valid(driver,uid)){r->originalPromos(driver,prefix,key,uid,std::move(reply));return;}
@@ -359,6 +359,7 @@ void draw(void *driver,const std::string &prefix,const std::string &key,std::uin
     r->drawBusy=false;if(error){++r->drawFailures;r->drawPhase=@"failed-or-pending";}
     else{++r->drawDeliveries;r->drawPhase=@"delivered-and-checkpointed";}
   };
+  if(sao_request_original_tutorial_scout(r->client,r->tutorialLedger,held.get(),r->image,current,resources,finished))return;
   if(sao_request_original_weapon_draw(r->client,held.get(),r->image,current,^BOOL{return current()&&sao_scout_resources_ready();},finished))return;
   if(!sao_request_original_scout_draw(r->client,r->scoutJournal,held.get(),r->image,@{},@[],current,resources,finished)){
     r->drawBusy=false;++r->drawFailures;r->drawPhase=@"unsupported-selection";sao_fail_original_scout_draw(held.get(),r->image);
@@ -394,9 +395,9 @@ void one(void *d,const std::string &p,const std::string &k,std::uint64_t u,const
 void all(void *d,const std::string &p,const std::string &k,std::uint64_t u,const saomd::NativeValueMap &b,ClaimReply c){claim(1,d,p,k,u,b,std::move(c));}
 void gifts(void *d,const std::string &p,const std::string &k,std::uint64_t u,const saomd::NativeValueMap &b,ClaimReply c){claim(2,d,p,k,u,b,std::move(c));}
 }
-extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
+extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr_t image,SAOBackendClient *client,BOOL(^current)(void),SAOStartupLedger *ledger){
  if(installed)return installed;if(!interceptor||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
- auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(interceptor);r->image=image;r->client=client;r->current=[current copy];
+ auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(interceptor);r->image=image;r->client=client;r->current=[current copy];r->tutorialLedger=ledger;
  auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api||!r->inventory(api,true)){delete r;return nullptr;}
  NSURL *support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
  r->scoutJournal=[[SAOScoutNativeJournal alloc]initWithDirectory:[support URLByAppendingPathComponent:@"SAOMDOnline/scout-native-v1"]];

@@ -1,5 +1,6 @@
 #include "../native/ScoutDrawData.hpp"
 #include "../native/ScoutDrawDelivery.hpp"
+#include "../native/TutorialScoutScreens.hpp"
 #include <cstdio>
 #include <cstdlib>
 static unsigned checks;
@@ -73,11 +74,28 @@ int main(){@autoreleasepool{
   auto parser=[](void *p,void *http,const saomd::NativeValueMap *,const std::int32_t *code){require(!http&&*code==200);
     static_cast<saomd::ScoutDrawHTTPClosure *>(p)->completion(*result,true,200,"");};
   require(delivery.deliver(map,parser));require(calls==1);
+  unsigned presentations=0;saomd::ScoutDrawDelivery recovered(&callback,table(callback));
+  require(recovered.present(map,parser,[&](auto &value,bool ok,int code,const std::string &message){
+    require(&value==pointer&&ok&&code==200&&message.empty());++presentations;
+  }));
+  require(presentations==1&&calls==1&&recovered.consumed()); // UI replay cannot hydrate/grant again.
+  bool replayStopped=false;try{recovered.present(map,parser,{});}catch(const std::invalid_argument&){replayStopped=true;}require(replayStopped);
   bool stopped=false;try{delivery.deliver(map,parser);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
   unsigned failures=0;std::function<void(saomd::OriginalLotteryResult &,bool,std::int32_t,const std::string &)> failure=[&](auto &value,bool ok,int code,const std::string &){require(!ok&&code==503 && &value==pointer);++failures;};
   saomd::ScoutDrawDelivery rejected(&failure,table(failure));
   auto unavailable=[](void *p,void *,const saomd::NativeValueMap *body,const std::int32_t *code){require(body->empty()&&*code==503);static_cast<saomd::ScoutDrawHTTPClosure *>(p)->completion(*result,false,*code,"");};
   rejected.fail(unavailable);rejected.fail(unavailable);require(rejected.consumed()&&failures==1); // no stuck callback or second response
+  NSDictionary *banner=@{@"info":@{@"id":@4005,@"type":@4,@"name":@"Free Tutorial Scout",
+   @"description":@"One free five-star character. Private reconstruction; seven characters with equal odds.",
+   @"button_image_path":@"",@"opened_at":@0,@"closed_at":@2147483647,@"step":@0,@"step_type":@[],@"label_image":@[]},
+   @"item":@[],@"price_list":@[@{@"consume_type":@1,@"consume_master_item_id":@0,@"remain_limit_count":@1,@"count_type":@1,@"price":@0,@"bonus_item_id":@0}]};
+  NSDictionary *catalog=@{@"version":@1,@"build":@555,@"scope":@"reconstructed-free-tutorial-scout",@"revision":@"approximate-seven-v1",@"cost":@0,@"player_id":owner,@"eligible":@YES,@"claimed":@NO,@"banner":banner};
+  auto entry=SAOTutorialScoutCatalogEntry(catalog,owner,@"/verified/tutorial.png");
+  require([entry[@"info"][@"type"]isEqual:@4]&&[entry[@"info"][@"button_image_path"]isEqual:@"/verified/tutorial.png"]);
+  for(NSDictionary *change in @[@{@"eligible":@NO},@{@"player_id":@"foreign"},@{@"cost":@1},@{@"banner":@{}}]){
+   NSMutableDictionary *bad=[catalog mutableCopy];[bad addEntriesFromDictionary:change];bool denied=false;
+   try{SAOTutorialScoutCatalogEntry(bad,owner,@"/verified/tutorial.png");}catch(...){denied=true;}require(denied);
+  }
   // Dedicated tutorial receipt: one zero-cost five-star, keeping the already
   // played starter's level and the selected party. No paid-draw receipt spoof.
   NSMutableDictionary *starter=[row(11001,700,3,1)mutableCopy];starter[@"rarity"]=@1;
