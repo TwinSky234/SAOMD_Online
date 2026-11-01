@@ -153,3 +153,18 @@ The macOS download-screen report also confirms51 progress/lifetime assertions.
 The new bridge is staged locally; no new IPA was installed, no account was
 created, and no native beginner Scout claim was attempted. These checks do not
 replace a physical isolated-new-player test of the remaining startup sequence.
+
+## Test33 package requested by owner
+
+Packaged the compiled source6e45f81 bridge from run41302064247 into
+`SAOMD-iOS-Test33-DownloadCallbacks-unsigned.ipa` (15,780,788 bytes, build60935,
+SHA256 `3567273d94a0f39863b157f4bdbdc0af5410bd0fed888638d9a479a7083ec939`).
+The package and its receipt are copied to the owner's Downloads folder. ZIP
+checks, compiled bridge hash,553-entry Scout art manifest,62 prepared hooks and
+the same bundle identifier as Test32 were verified. The IPA reuses the previously
+installed resource cache. No phone data or account state was accessed or changed.
+
+Install as an update using the same iloader identity and retain app data. Existing
+accounts do not re-enter the new-player tutorial. Test ordinary Town/Quest/Scout
+return and Party access first. The complete first-start download sequence and
+free beginner Scout remain unfinished; this is not a claim of full restoration.
