@@ -37,7 +37,7 @@ def check(binary,snapshot):
  if immediate&0x2000000:immediate-=0x4000000
  assert word&0xfc000000==0x94000000 and site+immediate*4==0x1fc264
  cases=[]
- for client in [555001,555002,555003]:
+ for client in [4005,555001,555002,555003]:
   output=m.heap+0xf000;m.u.reg_write(UC_ARM64_REG_X8,output);m.call(0x1fc264,client,0)
   expected=f'images/lottery/image_lottery_tutorial_{client}_s.png'
   assert m.string_bytes(output).decode()==expected
