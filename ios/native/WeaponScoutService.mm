@@ -1,6 +1,7 @@
 #include "WeaponScoutService.hpp"
 #include "WeaponScoutDrawData.hpp"
 #include "WeaponScoutWitness.hpp"
+#include "WeaponScoutCatalog.hpp"
 #include "WeaponScoutState.hpp"
 #include "ArchivedWeaponCatalog.hpp"
 #include "ScoutDrawDelivery.hpp"
@@ -53,16 +54,7 @@ public:
     [read() isEqual:SAOWeaponScoutExpectedWitness(tx[@"request"],tx[@"receipt"],tx[@"owner"])];
  }
 };
-bool catalogReady(NSDictionary *c,NSString *owner,unsigned count){
- id enabled=c[@"drawsEnabled"],maximum=c[@"maxCount"];
- return [c[@"scope"] isEqual:@"registered-weapon-scout-catalog"]&&[c[@"version"] isEqual:@1]&&[c[@"build"] isEqual:@555]&&
-  [c[@"owner"] isEqual:owner]&&[c[@"clientId"] isEqual:@555101]&&
-  [c[@"catalogDigest"] isEqual:[NSString stringWithUTF8String:saomd::ArchivedWeaponCatalogueDigest]]&&
-  [c[@"ruleStatus"] isEqual:@"archived-reconstruction-not-verified-official-server"]&&
-  [enabled isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)enabled)==CFBooleanGetTypeID()&&[enabled boolValue]&&
-  [maximum isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)maximum)!=CFBooleanGetTypeID()&&([maximum isEqual:@1]||[maximum isEqual:@11])&&count<=[maximum unsignedIntValue]&&
-  [c[@"prices"] isEqual:@[@{@"count":@1,@"cost":@15},@{@"count":@11,@"cost":@150}]];
-}
+
 }
 extern "C" void sao_set_weapon_scout_profile_commit(BOOL(^commit)(NSDictionary *)){if(NSThread.isMainThread)checkpointProfile=[commit copy];}
 extern "C" bool sao_request_original_weapon_draw(SAOBackendClient *client,const void *container,std::uintptr_t image,
@@ -91,7 +83,7 @@ extern "C" bool sao_request_original_weapon_draw(SAOBackendClient *client,const 
     }
     [client readPath:@"/saomd-weapon-scout/catalog" completion:^(NSDictionary *catalog,NSError *catalogError){
      @try{try{
-      if(catalogError||!live()||!catalogReady(catalog,owner[@"player_id"],draw->count)){finish(nil,catalogError?:unavailable());return;}
+      if(catalogError||!live()||!SAOWeaponScoutCatalogReady(catalog,owner[@"player_id"],draw->count)){finish(nil,catalogError?:unavailable());return;}
       NSDictionary *w=draw->read();if(!w||!resourcesReady()||!live())throw std::invalid_argument("Weapon preflight changed");
       NSMutableDictionary *request=[w mutableCopy];request[@"expected_balance"]=w[@"wallet"];[request removeObjectForKey:@"wallet"];
       request[@"version"]=@1;request[@"build"]=@555;request[@"request_key"]=NSUUID.UUID.UUIDString.lowercaseString;

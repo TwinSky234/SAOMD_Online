@@ -1,5 +1,6 @@
 #import "../backend/SAOBackendClient.h"
 #include "ScoutCatalog.hpp"
+#include "WeaponScoutCatalog.hpp"
 #include "ScoutListDelivery.hpp"
 #include "NativeJSON.hpp"
 #include "MenuRequestContext.hpp"
@@ -30,11 +31,26 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
     [client readPath:@"/saomd-api/v1/scout/catalog" completion:^(NSDictionary *catalog,NSError *error){
       try{
         if(error||!current()){scoutPhase=error?@"catalogue-request-failed":@"stale-screen";++scoutFailures;reply->fail();return;}
+        // Optional weapon capability: a missing/disabled endpoint does not
+        // hide the existing character menu. Draws still revalidate the owner
+        // gate, signed pool, funds, resources and native delivery path.
+        [client readPath:@"/saomd-weapon-scout/catalog" completion:^(NSDictionary *weapon,NSError *weaponError){
+         try{
+        if(!current()){scoutPhase=@"stale-screen";++scoutFailures;reply->fail();return;}
         ++scoutLists;scoutPhase=@"resolve-art";
         NSMutableDictionary *resolved=[images mutableCopy];
         for(NSDictionary *banner in catalog[@"banners"]){NSString *key=banner[@"art"][@"key"];if(!resolved[key]){NSString *path=SAOScoutArtPath(key);if(path)resolved[key]=path;else ++scoutMissingArt;}}
         scoutPhase=@"validate-catalogue";
         NSMutableDictionary *native=[SAOScoutCatalogData(catalog,resolved)mutableCopy];
+        NSMutableArray *posters=[catalog[@"banners"]mutableCopy];
+        if(!weaponError&&weapon){
+         try{
+          if(!resolved[@"dream_stage_default.jpg"]){NSString *path=SAOScoutArtPath(@"dream_stage_default.jpg");if(path)resolved[@"dream_stage_default.jpg"]=path;}
+          auto entry=SAOWeaponScoutCatalogData(weapon,[client existingPublicOwner:nil][@"player_id"],resolved);
+          if(entry){NSMutableArray *list=[native[@"lottery_list"]mutableCopy];[list addObject:entry];native[@"lottery_list"]=list;
+           [posters addObject:@{@"clientId":@555101,@"art":weapon[@"art"]}];}
+         }catch(...){/* Invalid optional weapon metadata cannot activate it. */}
+        }
         // Scout refresh must not clear the account's original progression locks.
         NSMutableArray *locks=[NSMutableArray array];NSDictionary *preferences=SAONativeAppDefaults(image);
         if(!preferences){scoutPhase=@"preferences-unavailable";++scoutFailures;reply->fail();return;}
@@ -43,6 +59,10 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
           if(![scanner scanLongLong:&id]||!scanner.isAtEnd||id<=0||id>UINT32_MAX){reply->fail();return;}[locks addObject:@(id)];}
         [locks sortUsingSelector:@selector(compare:)];native[@"function_lock"]=locks;
         auto payload=std::make_shared<saomd::NativeValue>(saomd::nativeJSONMap(native));
+        // Do not merge a charged server wallet over the before-state of an
+        // interrupted weapon delivery. Cold startup owns that recovery.
+        [client pendingWeaponScoutWithCompletion:^(NSDictionary *pending,NSError *pendingError){
+         if(pendingError||!current()||[pending[@"pending"]boolValue]){scoutPhase=@"weapon-delivery-pending";++scoutFailures;reply->fail();return;}
         scoutPhase=@"wallet-request";
         [client readPath:@"/saomd-api/v1/me" completion:^(NSDictionary *wallet,NSError *walletError){
           try{
@@ -57,7 +77,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
             // Register that EXACT original output before the parser notifies
             // the UI; resolve only through the signed/hash-verified art cache.
             NSMutableDictionary *aliases=[NSMutableDictionary dictionary];
-            for(NSDictionary *banner in catalog[@"banners"]){
+            for(NSDictionary *banner in posters){
               auto name=reinterpret_cast<std::string(*)(std::uint32_t,std::uint32_t)>(image+0x1fc264)([banner[@"clientId"]unsignedIntValue],0);
               NSString *logical=[[NSString alloc]initWithBytes:name.data()length:name.size()encoding:NSUTF8StringEncoding];
               NSString *key=banner[@"art"][@"key"];
@@ -69,6 +89,9 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
             reply->deliver(payload->asMap(),reinterpret_cast<saomd::ScoutListParser>(image+0x5c2c40));
             scoutPhase=@"delivered";
           }catch(...){++scoutFailures;reply->fail();}
+        }];
+        }];
+         }catch(...){++scoutFailures;reply->fail();}
         }];
       }catch(...){++scoutFailures;reply->fail();}
     }];return true;
