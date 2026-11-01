@@ -10,7 +10,7 @@ credential by SHA256 and derive ownership from that record. This is not a
 Supabase Auth JWT endpoint; deployment must use `verify_jwt=false` while retaining
 the handler's private-token check. No service key belongs in the iPhone app.
 
-`schema.sql` is a deployment draft. It creates only isolated weapon rollout,
+`schema.sql` creates only isolated weapon rollout,
 receipt and grant-ledger tables, with RLS and no anonymous/authenticated grants.
 There is no default enabled player. Baseline existing equipment is not imported
 or replaced, and no character inventory or formation table is written.
@@ -36,4 +36,11 @@ every within-tier slot, random rejection sampling, simultaneous retries, key
 conflicts, interrupted transactions, ACK retries, capacity/funds/owner/catalogue
 guards and distinct instances for eleven duplicate masters. The transaction
 store in these tests is an isolated serialized mock; they do not charge an
-account or claim a live PostgreSQL/network deployment.
+account. `tests/weapon_scout_schema_rollback.sql` separately checks the deployed
+PostgreSQL constraints inside a transaction that always rolls back.
+
+The isolated schema and function version 1 were deployed on 2026-11-01 to the
+existing private project. Health returned 200 and unauthenticated catalogue
+access returned 401. All three tables have RLS and no anon/authenticated
+privileges. No rollout rows, draws or equipment grants were created by the
+deployment; native live delivery and physical tests remain pending.

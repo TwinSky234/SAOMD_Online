@@ -1,4 +1,4 @@
--- Draft deployment schema. No existing save, formation, wallet or rollout row
+-- Isolated deployment schema. No existing save, formation, wallet or rollout row
 -- is changed by installing it. No player receives a default enabled gate.
 begin;
 create table if not exists saomd.weapon_scout_rollout (
@@ -19,10 +19,10 @@ create table if not exists saomd.weapon_scout_draws (
   native_after_digest text check (native_after_digest ~ '^[a-f0-9]{64}$'),
   primary key (player_id,request_key),
   unique (player_id,draw_id),
-  check (receipt->>'owner'=player_id::text),
-  check (receipt->>'request_key'=request_key::text),
-  check (receipt->>'draw_id'=draw_id::text),
-  check (receipt->>'request_fingerprint'=request_fingerprint),
+  check ((receipt->>'owner'=player_id::text) is true),
+  check ((receipt->>'request_key'=request_key::text) is true),
+  check ((receipt->>'draw_id'=draw_id::text) is true),
+  check ((receipt->>'request_fingerprint'=request_fingerprint) is true),
   check ((acknowledged_at is null)=(native_after_digest is null))
 );
 create unique index if not exists weapon_scout_one_pending_per_player

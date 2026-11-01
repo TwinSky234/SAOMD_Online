@@ -139,3 +139,48 @@ and deployment of the isolated backend remain pending; this is not a live
 weapon-draw verification. Town Scout target translation and physical banner
 navigation checks also remain. No new IPA is packaged, and no live account,
 wallet, inventory, selected formation or progression has been changed.
+
+## Cold startup and native catalogue integration (2026-11-01)
+
+The combined source `c9f2ce7290a72ff49f04baea6324b2e1127fb45a`
+[passed macOS tests and ARM64 linking](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41290119165).
+The downloaded 12,226,904-byte bridge matches published SHA256
+`e2cf388068d2bd94da29464a1119763d825440a76d338c4579e7098d1a926afd`.
+Its actual reader again passed 110 layout and 110 trampoline cases across all
+55 signed hook sites. The earlier startup-only build also passed after fixing
+an Objective-C collection literal inside an assert macro.
+
+Cold same-owner resume now checks the local weapon transaction before fetching
+and merging an ordinary profile. For a pending receipt it persists APPLYING,
+projects the exact grant into the saved full checkpoint, invokes the original
+full-profile loader, verifies complete native readback and the durable saved
+checkpoint, then checkpoints and acknowledges the receipt. It never invokes a
+Scout result consumer a second time. Single/eleven tests cover interruption
+before adoption, after checkpoint, lost ACK, changed owner/checkpoint, missing
+save, failed full checkpoint and unproven after-state. These tests use synthetic
+profile-loader callbacks; physical native adoption still needs device testing.
+
+The optional weapon endpoint is now connected to the original Scout list.
+Only an enabled same-owner catalogue with the signed 63-master pool, exact
+71/25/4 percent tiers, correct 15/150 prices and permitted 1/11 count limit can
+create a type-1 entry. A missing, disabled or invalid weapon capability does not
+remove character Scout. The reconstruction uses the verified default artwork
+pending recovery of a matching original weapon banner. Catalogue tests pass.
+Scout list refresh refuses to replace the wallet while weapon delivery is
+pending, leaving cold startup responsible for its recovery.
+
+The separate backend and three private tables are deployed with **zero rollout
+rows**. All 63 archived IDs match database equipment masters. Nine transaction
+contract tests, live health/unauthenticated checks and PostgreSQL constraint
+tests passed. The latter rolled back all inserts; post-check counts remain
+zero draws and zero grants. RLS is enabled and anon/authenticated access is
+revoked. Deployment evidence is in `ios-test30-weapon-backend-deployment.json`.
+No character inventory, wallet, formation or progression row was edited.
+
+Remaining before an install candidate: Town banner target routing, enable the
+weapon capability for the intended test account, and package/validate the thin
+IPA. Live weapon delivery and physical Town navigation are not yet verified.
+Read-only routing research identified original BannerWidget touch handler
+`0x61704c` (vtable `0x1229748 + 0x528`); it resolves the clicked button tag
+through original banner master lookup `0x4383a4` and reads target field `f004`.
+Do not patch a guessed global target or formation to force navigation.

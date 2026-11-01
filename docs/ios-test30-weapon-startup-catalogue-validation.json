@@ -1,0 +1,22 @@
+{
+  "source_commit": "c9f2ce7290a72ff49f04baea6324b2e1127fb45a",
+  "source_zip_sha256": "1a42ef7a372988579d6f1e02e1a8596f067cb536f0b8e6956e8f9845c367b8c6",
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41290119165",
+  "macos_host_tests_and_arm64_link_passed": true,
+  "bridge_sha256": "e2cf388068d2bd94da29464a1119763d825440a76d338c4579e7098d1a926afd",
+  "bridge_bytes": 12226904,
+  "signed_hooks": 55,
+  "layout_cases_passed": 110,
+  "trampoline_cases_passed": 110,
+  "cold_start_receipt_projection_wired": true,
+  "original_full_profile_parser_used_by_runtime": true,
+  "cold_start_coordinator_tests": "synthetic loader; single and eleven, intent/checkpoint/ACK interruptions, unchanged formations, owner and save conflicts",
+  "weapon_catalogue_wired": true,
+  "weapon_catalogue_validation_tests_passed": true,
+  "weapon_backend_deployed": true,
+  "weapon_account_rollout_enabled": false,
+  "town_banner_target_routing_finished": false,
+  "physical_native_delivery_verified": false,
+  "new_ipa_packaged": false,
+  "existing_accounts_or_formations_modified": false
+}
