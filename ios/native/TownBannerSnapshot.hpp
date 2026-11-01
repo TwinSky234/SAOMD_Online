@@ -13,6 +13,18 @@ namespace saomd {
 // the original GameApi retains ownership of its own records.
 struct TownBannerRecord {std::uint32_t id;std::uint8_t position;std::uint8_t padding[3];std::int32_t closedAt;};
 static_assert(sizeof(TownBannerRecord)==12);
+// A newly created Town Widget may receive an empty native vector while the
+// asynchronous catalogue refresh is outstanding. A same-owner verified cache
+// is authoritative even when empty: expired/removed promotions stay hidden.
+inline std::vector<TownBannerRecord> activeTownBannerCache(const std::vector<TownBannerRecord> &cache,std::int64_t now){
+ if(cache.size()>16||now<1||now>INT32_MAX)throw std::invalid_argument("Invalid Town banner cache");
+ std::vector<TownBannerRecord> active;
+ for(auto row:cache){
+  if(!row.id||row.position!=2||row.closedAt<=0)throw std::invalid_argument("Invalid cached Town banner");
+  if(now<row.closedAt)active.push_back(row);
+ }
+ return active;
+}
 class TownBannerSnapshots {
  using Key=std::tuple<std::uint32_t,std::uint8_t,std::int32_t>;
  std::map<Key,std::unique_ptr<TownBannerRecord>> records_;

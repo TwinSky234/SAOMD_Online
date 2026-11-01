@@ -21,7 +21,7 @@
 #include "TownPromoData.hpp"
 #include "TownScoutRoute.hpp"
 #include "TownBannerSnapshot.hpp"
-extern "C" bool sao_request_original_town_promos(SAOBackendClient *,const void *,std::uintptr_t,void(^)(BOOL)) noexcept;
+extern "C" bool sao_request_original_town_promos(SAOBackendClient *,const void *,std::uintptr_t,void(^)(NSArray *),void(^)(BOOL)) noexcept;
 #include "ScoutDrawDelivery.hpp"
 #include <memory>
 #include "ExternalAssetRuntime.h"
@@ -79,6 +79,8 @@ struct Runtime {
  GumInvocationListener *bannerLookupListener=nullptr;std::map<std::pair<unsigned,unsigned>,std::unique_ptr<saomd::TownScoutBanner>> routedBanners;unsigned routedClicks=0;
  GumInvocationListener *bannerListener=nullptr;unsigned shopEntries=0,shopOpens=0,shopFailures=0,walletRefreshes=0;
  saomd::TownBannerSnapshots bannerSnapshots;unsigned bannerSnapshotCopies=0,bannerSnapshotFailures=0;
+ NSDictionary *__strong promoCacheOwner=nil;std::vector<saomd::TownBannerRecord> promoCache;
+ unsigned bannerCacheUses=0,bannerEmptyInputs=0,bannerLastInputCount=0,bannerLastDisplayCount=0;
  void *quests=nullptr;
  unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
  std::array<bool,14> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
@@ -157,7 +159,15 @@ void enterBanner(GumInvocationContext *ctx,gpointer data){
  try{
   auto source=static_cast<const saomd::BannerPointers *>(gum_invocation_context_get_nth_argument(ctx,1));
   if(!source)throw std::invalid_argument("Missing Town banner vector");
-  auto snapshot=std::make_unique<saomd::BannerPointers>(r->bannerSnapshots.copy(*source));
+  if(source->size()>16)throw std::invalid_argument("Oversized Town banner input");
+  r->bannerLastInputCount=static_cast<unsigned>(source->size());if(source->empty())++r->bannerEmptyInputs;
+  saomd::BannerPointers selected=*source;
+  std::vector<saomd::TownBannerRecord> active;
+  if(r->promoCacheOwner&&[r->promoCacheOwner isEqual:[r->client existingPublicOwner:nil]]){
+   active=saomd::activeTownBannerCache(r->promoCache,static_cast<std::int64_t>(NSDate.date.timeIntervalSince1970));
+   selected.clear();for(auto &row:active)selected.push_back(&row);++r->bannerCacheUses;
+  }
+  auto snapshot=std::make_unique<saomd::BannerPointers>(r->bannerSnapshots.copy(selected));r->bannerLastDisplayCount=static_cast<unsigned>(snapshot->size());
   gum_invocation_context_replace_nth_argument(ctx,1,snapshot.get());call->snapshot=snapshot.release();++r->bannerSnapshotCopies;
  }catch(...){++r->bannerSnapshotFailures;}
 }
@@ -316,7 +326,15 @@ void promos(void *driver,const std::string &prefix,const std::string &key,std::u
  auto r=context();if(!r->valid(driver,uid)){r->originalPromos(driver,prefix,key,uid,std::move(reply));return;}
  if(r->promoPending){saomd::BannerPointers empty;reply(empty,false);return;}
  r->promoPending=true;++r->promoReads;
- if(!sao_request_original_town_promos(r->client,&reply,r->image,^(BOOL ok){r->promoPending=false;if(!ok)++r->promoFailures;})){
+ NSDictionary *owner=[[r->client existingPublicOwner:nil]copy];
+ if(!sao_request_original_town_promos(r->client,&reply,r->image,^(NSArray *rows){
+  if(!NSThread.isMainThread||!r->current()||!owner||![[r->client existingPublicOwner:nil]isEqual:owner]||![rows isKindOfClass:NSArray.class]||rows.count>16)return;
+  std::vector<saomd::TownBannerRecord> next;for(NSDictionary *row in rows)
+   next.push_back({[row[@"id"]unsignedIntValue],2,{0,0,0},[row[@"closed_at"]intValue]});
+  // The service has already validated IDs, images, schedule and downloaded
+  // hashes. Keep private values, not pointers owned by the original GameApi.
+  r->promoCache=saomd::activeTownBannerCache(next,static_cast<std::int64_t>(NSDate.date.timeIntervalSince1970));r->promoCacheOwner=owner;
+ },^(BOOL ok){r->promoPending=false;if(!ok)++r->promoFailures;})){
   r->promoPending=false;++r->promoFailures;saomd::BannerPointers empty;reply(empty,false);
  }
 }
@@ -411,6 +429,7 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  state[@"town_scout_routed_clicks"]=@(r->routedClicks);state[@"town_scout_route_hook"]=@(r->bannerLookupListener!=nullptr);
  state[@"town_promo_reads"]=@(r->promoReads);state[@"town_promo_failures"]=@(r->promoFailures);state[@"town_promo_pending"]=@(r->promoPending);
  state[@"town_banner_snapshots"]=@(r->bannerSnapshots.size());state[@"town_banner_snapshot_copies"]=@(r->bannerSnapshotCopies);state[@"town_banner_snapshot_failures"]=@(r->bannerSnapshotFailures);
+ state[@"town_banner_cache_uses"]=@(r->bannerCacheUses);state[@"town_banner_empty_inputs"]=@(r->bannerEmptyInputs);state[@"town_banner_last_input_count"]=@(r->bannerLastInputCount);state[@"town_banner_last_display_count"]=@(r->bannerLastDisplayCount);
  state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
  state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
  state[@"quest_progress"]=sao_quest_progress_runtime_status(r->quests);

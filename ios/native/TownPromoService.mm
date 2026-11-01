@@ -5,8 +5,8 @@
 #include "MenuRequestContext.hpp"
 #include "NativeJSON.hpp"
 #include <memory>
-extern "C" bool sao_request_original_town_promos(SAOBackendClient *client,const void *container,std::uintptr_t image,void(^completion)(BOOL)) noexcept{
- if(!client||!container||!image||!NSThread.isMainThread||!completion)return false;
+extern "C" bool sao_request_original_town_promos(SAOBackendClient *client,const void *container,std::uintptr_t image,void(^prepared)(NSArray *),void(^completion)(BOOL)) noexcept{
+ if(!client||!container||!image||!NSThread.isMainThread||!prepared||!completion)return false;
  try{
   auto reply=std::make_shared<saomd::TownPromoDelivery>(container,reinterpret_cast<void *>(image+0x11bb828));
   auto original=saomd::scoutRead<const void *>(container,24);auto api=saomd::scoutRead<void *>(original,8);
@@ -26,6 +26,9 @@ extern "C" bool sao_request_original_town_promos(SAOBackendClient *client,const 
       if(!SAOScoutArtSetTownAliases(data[@"aliases"]))throw std::runtime_error("Town artwork aliases rejected");
       SAOSetTownScoutRoutes([client existingPublicOwner:nil],routes);
       auto payload=saomd::nativeJSONMap(data[@"payload"]);
+      // Publish the verified presentation cache before the original callback
+      // can emit a reentrant event that constructs another Town Widget.
+      prepared(data[@"payload"][@"banners"]);
       reply->deliver(payload.asMap(),reinterpret_cast<saomd::BannerParser>(image+0x5d0afc));completion(YES);
      }catch(...){reply->fail();completion(NO);}
     });
