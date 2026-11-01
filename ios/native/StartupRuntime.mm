@@ -18,6 +18,7 @@
 #include "NativeUserInfoData.hpp"
 #include "NativeFormationData.hpp"
 #include "ScoutDrawService.hpp"
+#include "WeaponScoutService.hpp"
 #import "StartupOwnedBinding.h"
 #import "../backend/SAOProfileResumeCheckpoint.h"
 #import <UIKit/UIKit.h>
@@ -108,7 +109,10 @@ void tryPhoton(StartupRuntime *r){
   @"enrollment_matches":@([[r->ledger freshRegistrationState][@"enrollment"]isEqual:r->enrollment])};
  if(!ownedNetworkContext(r)){r->activationStage=@"owned-profile-ready-multiplayer-context-pending";return;}
  auto proof=SAORetainedContextProof(r,ownedNetworkContext);
- if(!r->menus)sao_set_scout_profile_commit(^BOOL(NSDictionary *profile){return commitScoutProfile(r,profile);});
+ if(!r->menus){
+  sao_set_scout_profile_commit(^BOOL(NSDictionary *profile){return commitScoutProfile(r,profile);});
+  sao_set_weapon_scout_profile_commit(^BOOL(NSDictionary *profile){return commitScoutProfile(r,profile);});
+ }
  if(!r->menus)r->menus=sao_install_account_menu_runtime(r->gum,r->image,r->client,proof);
  if(r->networkActivation.ready()&&!r->networkRefresh)return;
  auto attempt=r->networkActivation.attempts();

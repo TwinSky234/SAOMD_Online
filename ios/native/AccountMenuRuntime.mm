@@ -16,6 +16,7 @@
 #import "../backend/SAORequestContract.h"
 #include "ScoutRoster.hpp"
 #include "ScoutDrawService.hpp"
+#include "WeaponScoutService.hpp"
 #include "TownPromoDelivery.hpp"
 extern "C" bool sao_request_original_town_promos(SAOBackendClient *,const void *,std::uintptr_t,void(^)(BOOL)) noexcept;
 #include "ScoutDrawDelivery.hpp"
@@ -295,10 +296,14 @@ void draw(void *driver,const std::string &prefix,const std::string &key,std::uin
    return YES;
   };
   r->drawPhase=@"transaction-or-recovery";
-  if(!sao_request_original_scout_draw(r->client,r->scoutJournal,held.get(),r->image,@{},@[],current,resources,^(NSDictionary *result,NSError *error){
+  SAOReply finished=^(NSDictionary *result,NSError *error){
     r->drawBusy=false;if(error){++r->drawFailures;r->drawPhase=@"failed-or-pending";}
     else{++r->drawDeliveries;r->drawPhase=@"delivered-and-checkpointed";}
-  })){r->drawBusy=false;++r->drawFailures;r->drawPhase=@"unsupported-selection";sao_fail_original_scout_draw(held.get(),r->image);}
+  };
+  if(sao_request_original_weapon_draw(r->client,held.get(),r->image,current,^BOOL{return current()&&sao_scout_resources_ready();},finished))return;
+  if(!sao_request_original_scout_draw(r->client,r->scoutJournal,held.get(),r->image,@{},@[],current,resources,finished)){
+    r->drawBusy=false;++r->drawFailures;r->drawPhase=@"unsupported-selection";sao_fail_original_scout_draw(held.get(),r->image);
+  }
  });
 }
 void mission(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,MissionReply reply){
