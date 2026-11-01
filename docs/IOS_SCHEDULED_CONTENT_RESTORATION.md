@@ -144,3 +144,12 @@ a full release, or synthesize native completion events. Publishing selective
 base/tutorial packs, entering the original full download sequence, and beginner
 Scout character delivery still remain before a fresh-player IPA test. No phone,
 account, formation, wallet or inventory was written by this batch.
+
+macOS validation run
+[41302064247](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41302064247)
+passed all build/test steps for source6e45f81. Its compiled ARM64 bridge passed
+124 reader-layout cases and124 trampoline cases against the62 prepared sites.
+The macOS download-screen report also confirms51 progress/lifetime assertions.
+The new bridge is staged locally; no new IPA was installed, no account was
+created, and no native beginner Scout claim was attempted. These checks do not
+replace a physical isolated-new-player test of the remaining startup sequence.
