@@ -17,7 +17,13 @@ typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status
 // service, verify it, then remove only the exact matching active owner.
 - (BOOL)archiveAndForgetOwner:(NSString *)owner fingerprint:(NSString *)fingerprint error:(NSError **)error;
 @end
+#ifdef __cplusplus
+extern "C" {
+#endif
 BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *fingerprint);
+#ifdef __cplusplus
+}
+#endif
 
 @interface SAOBackendClient : NSObject
 // A nil sender selects ephemeral URLSession with redirects/cookies disabled.

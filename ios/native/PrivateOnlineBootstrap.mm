@@ -38,10 +38,19 @@ extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,N
     NSError *error=nil;NSDictionary *record=[vault load:&error];
     if(![reset isKindOfClass:NSDictionary.class]||reset.count!=2||error){status=@{@"reason":@"invalid-explicit-reset",@"startup_hooks_active":@NO};return;}
     if([record[@"player_id"]isEqual:reset[@"owner"]]){
-     if([facts[@"game_data_exists"]boolValue]||[facts[@"formation_exists"]boolValue]||
+     // Preferences can remain cached by cfprefsd after the USB backup moves
+     // their plist. First prove all native files are empty, then clear only
+     // this exact authorized owner's app domain through the official API.
+     NSDictionary *emptyPreferencesFacts=SAOInspectStartupSave(documents,support,cache,@{},bundle);
+     if([emptyPreferencesFacts[@"game_data_exists"]boolValue]||!SAOAccountResetMatches(record,reset[@"owner"],reset[@"fingerprint"])){
+       status=@{@"reason":@"explicit-reset-not-ready",@"startup_hooks_active":@NO};return;
+     }
+     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:bundle];[NSUserDefaults.standardUserDefaults synchronize];
+     if([[NSUserDefaults.standardUserDefaults persistentDomainForName:bundle]count]||
        ![vault archiveAndForgetOwner:reset[@"owner"] fingerprint:reset[@"fingerprint"] error:&error]){
        status=@{@"reason":@"explicit-reset-not-ready",@"startup_hooks_active":@NO};return;
      }
+     facts=[emptyPreferencesFacts mutableCopy];inspection=facts[@"save_inspection"];[facts removeObjectForKey:@"save_inspection"];facts[@"before_startup"]=@YES;
      resetApplied=YES;
     }
    }
