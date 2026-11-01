@@ -226,3 +226,20 @@ These17 files cover static UI dependencies only. Dynamic character tip cards,
 selective game/tutorial packs, original scene advancement and the durable
 beginner Scout claim coordinator remain unfinished. Existing phone saves,
 accounts, formations, wallet and inventory were not accessed or changed.
+
+Final macOS validation for the17-file pins: sourcea6d66e6, run
+[41308326741](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41308326741),
+all steps passed. The downloaded ARM64 bridge hash matches its build receipt;
+124 original reader-layout and124 trampoline cases passed against the62 prepared
+sites. Scout receipt and startup-resource reports again pass68 and58 assertions.
+All17 hosted files were downloaded and matched against both the original audit
+and native pins (`ios-startup-static-host-verification.json`). No new IPA was
+installed or offered as a complete new-player flow.
+
+Also recovered the original Android2.4.0 beginner five-star poster4005. Both its
+compressed archive hash and decoded PNG hash match the prior original-manifest
+audit. The PNG is staged locally and published/read back from the same startup
+host under its decoded content hash. This is original archived Android artwork;
+equivalence to a missing original iOS poster is not independently established.
+It is not yet activated in the native tutorial catalogue or included among the17
+startup UI pins. Recovery evidence is in `ios-tutorial-scout-art-recovery.json`.
