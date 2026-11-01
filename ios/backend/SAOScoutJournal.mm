@@ -1,6 +1,7 @@
 #import "SAOScoutJournal.h"
 #import <TargetConditionals.h>
 #include "../native/ScoutDrawData.hpp"
+#include "../native/TutorialScoutContract.hpp"
 #include <stdexcept>
 namespace {
 void require(bool b){if(!b)throw std::invalid_argument("Scout recovery record unavailable");}
@@ -33,13 +34,15 @@ void profile(NSDictionary *p,NSString *owner,NSArray *native){
     require(masters[r[@"character_id"]]&&[masters[r[@"character_id"]][@"backend_owned_id"] isEqual:r[@"backend_owned_id"]]&&
       ![mapped containsObject:r[@"character_id"]]&&![local containsObject:r[@"native_user_id"]]);[mapped addObject:r[@"character_id"]];[local addObject:r[@"native_user_id"]];}
 }
-void selection(NSDictionary *s){
+void selection(NSDictionary *s,bool tutorial){
+  if(tutorial){require([s isKindOfClass:NSDictionary.class]&&uuid(s[@"owner"])&&[s isEqual:saomd::tutorialScoutSelection(s[@"owner"])]);return;}
   keys(s,@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"]);require(uuid(s[@"owner"])&&digest(s[@"catalog_digest"]));
   integer(s[@"client_id"],1,INT32_MAX);integer(s[@"cost"],1,INT32_MAX);auto count=integer(s[@"count"],1,11);require(count==1||count==11);
   id pool=s[@"pool"];require([pool isKindOfClass:NSArray.class]&&[pool count]>0&&[pool count]<=4096);NSMutableSet *ids=[NSMutableSet set];
   for(id r in pool){keys(r,@[@"characterId",@"rarity"]);integer(r[@"characterId"],1,INT32_MAX);integer(r[@"rarity"],1,6);require(![ids containsObject:r[@"characterId"]]);[ids addObject:r[@"characterId"]];}
 }
-void receipt(NSDictionary *r,NSDictionary *state){
+void receipt(NSDictionary *r,NSDictionary *state,bool tutorial){
+  if(tutorial){saomd::tutorialScoutReceipt(r,state[@"before"]);return;}
   keys(r,@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results"]);
   NSDictionary *s=state[@"selection"];require(uuid(r[@"draw_id"])&&[r[@"banner_id"] isEqual:@"personal-client555"]&&[r[@"expected_catalog_digest"] isEqual:s[@"catalog_digest"]]);
   integer(r[@"cost"],1,INT32_MAX);integer(r[@"balance"],0,INT32_MAX);
@@ -56,32 +59,41 @@ void receipt(NSDictionary *r,NSDictionary *state){
     require((item==0)==(amount==0)&&(previous||item==0));counts[row[@"character_id"]]=row[@"copies"];
   }
 }
-void state(NSDictionary *s,NSString *owner){
-  keys(s,@[@"schema",@"owner",@"request_key",@"phase",@"selection",@"before",@"native_before",@"formation_digest",@"receipt",@"after",@"native_after"]);
-  integer(s[@"schema"],1,1);require(uuid(owner)&&[s[@"owner"] isEqual:owner]&&match(s[@"request_key"],@"^scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&digest(s[@"formation_digest"]));
-  selection(s[@"selection"]);require([s[@"selection"][@"owner"] isEqual:owner]);profile(s[@"before"],owner,s[@"native_before"]);
+void state(NSDictionary *s,NSString *owner,bool tutorial){
+  keys(s,tutorial?@[@"schema",@"owner",@"request_key",@"phase",@"selection",@"before",@"native_before",@"formation_digest",@"receipt",@"after",@"native_after",@"transport_key",@"native_witness"]:@[@"schema",@"owner",@"request_key",@"phase",@"selection",@"before",@"native_before",@"formation_digest",@"receipt",@"after",@"native_after"]);
+  integer(s[@"schema"],1,1);require(uuid(owner)&&[s[@"owner"] isEqual:owner]&&match(s[@"request_key"],tutorial?@"^tutorial_scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$":@"^scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&digest(s[@"formation_digest"]));
+  selection(s[@"selection"],tutorial);require([s[@"selection"][@"owner"] isEqual:owner]);profile(s[@"before"],owner,s[@"native_before"]);
+  if(tutorial){NSArray *inventory=s[@"before"][@"inventory"];require(inventory.count==1&&[inventory[0][@"character_id"]isEqual:@11001]&&[inventory[0][@"rarity"]isEqual:@1]&&[inventory[0][@"copies"]isEqual:@1]);
+    saomd::tutorialScoutBeforeWitness(s[@"before"],s[@"native_before"],s[@"native_witness"],s[@"formation_digest"]);}
   require([s[@"before"][@"player"][@"diamonds"] longLongValue]>=[s[@"selection"][@"cost"] longLongValue]);
   NSString *phase=s[@"phase"];require([@[@"REQUESTED",@"RECEIPT",@"HYDRATED",@"DELIVERED"] containsObject:phase]);
-  if([phase isEqual:@"REQUESTED"]){require(!s[@"receipt"]&&!s[@"after"]&&!s[@"native_after"]);return;}
-  receipt(s[@"receipt"],s);
+  if([phase isEqual:@"REQUESTED"]){require(!s[@"receipt"]&&!s[@"after"]&&!s[@"native_after"]&&!s[@"transport_key"]);return;}
+  if(tutorial)require(uuid(s[@"transport_key"]));
+  receipt(s[@"receipt"],s,tutorial);
   if([phase isEqual:@"RECEIPT"]){require(!s[@"after"]&&!s[@"native_after"]);return;}
   profile(s[@"after"],owner,s[@"native_after"]);
-  SAOScoutDrawData(s[@"receipt"],s[@"selection"],s[@"before"],s[@"after"],s[@"native_before"],s[@"native_after"]);
+  if(tutorial)SAOTutorialScoutDrawData(s[@"receipt"],s[@"before"],s[@"after"],s[@"native_before"],s[@"native_after"]);
+  else SAOScoutDrawData(s[@"receipt"],s[@"selection"],s[@"before"],s[@"after"],s[@"native_before"],s[@"native_after"]);
 }
 }
-@implementation SAOScoutJournal {NSURL *_file;}
-- (instancetype)initWithDirectory:(NSURL *)directory {if((self=[super init])){if(!directory.isFileURL)return nil;_file=[directory URLByAppendingPathComponent:@"scout-transaction-v1.json"];}return self;}
+@interface SAOScoutJournal ()
+- (instancetype)initWithDirectory:(NSURL *)directory tutorial:(BOOL)tutorial;
+@end
+@implementation SAOScoutJournal {NSURL *_file;BOOL _tutorial;}
+- (instancetype)initWithDirectory:(NSURL *)directory {return [self initWithDirectory:directory tutorial:NO];}
+- (instancetype)initForTutorialWithDirectory:(NSURL *)directory {return [self initWithDirectory:directory tutorial:YES];}
+- (instancetype)initWithDirectory:(NSURL *)directory tutorial:(BOOL)tutorial {if((self=[super init])){if(!directory.isFileURL)return nil;_tutorial=tutorial;_file=[directory URLByAppendingPathComponent:tutorial?@"tutorial-scout-transaction-v1.json":@"scout-transaction-v1.json"];}return self;}
 - (NSDictionary *)read:(NSString *)owner error:(NSError **)error {
   if(![NSFileManager.defaultManager fileExistsAtPath:_file.path])return nil;
   try{
     NSDictionary *attributes=[NSFileManager.defaultManager attributesOfItemAtPath:_file.path error:error];require(attributes&&[attributes fileSize]<=4194304);
     NSData *data=[NSData dataWithContentsOfURL:_file options:0 error:error];require(data&&data.length>=2&&data.length<=4194304);
-    NSDictionary *s=[NSJSONSerialization JSONObjectWithData:data options:0 error:error];state(s,owner);return s;
+    NSDictionary *s=[NSJSONSerialization JSONObjectWithData:data options:0 error:error];state(s,owner,_tutorial);return s;
   }catch(...){if(error)*error=failure();return nil;}
 }
 - (BOOL)write:(NSDictionary *)s error:(NSError **)error {
   try{
-    state(s,s[@"owner"]);NSData *data=[NSJSONSerialization dataWithJSONObject:s options:NSJSONWritingSortedKeys error:error];require(data&&data.length<=4194304);
+    state(s,s[@"owner"],_tutorial);NSData *data=[NSJSONSerialization dataWithJSONObject:s options:NSJSONWritingSortedKeys error:error];require(data&&data.length<=4194304);
     NSURL *parent=[_file URLByDeletingLastPathComponent];require([NSFileManager.defaultManager createDirectoryAtURL:parent withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:error]);
     NSDataWritingOptions options=NSDataWritingAtomic;
 #if TARGET_OS_IOS
@@ -94,17 +106,39 @@ void state(NSDictionary *s,NSString *owner){
 - (NSDictionary *)snapshotForOwner:(NSString *)owner error:(NSError **)error {@synchronized(SAOScoutJournal.class){return [self read:owner error:error];}}
 - (NSDictionary *)prepareSelection:(NSDictionary *)s before:(NSDictionary *)before nativeRoster:(NSArray *)native formationDigest:(NSString *)formation error:(NSError **)error {
   @synchronized(SAOScoutJournal.class){try{
-    selection(s);NSError *readError=nil;NSDictionary *old=[self read:s[@"owner"] error:&readError];require(!readError&&(!old||[old[@"phase"] isEqual:@"DELIVERED"]));
+    require(!_tutorial);
+    selection(s,_tutorial);NSError *readError=nil;NSDictionary *old=[self read:s[@"owner"] error:&readError];require(!readError&&(!old||(!_tutorial&&[old[@"phase"] isEqual:@"DELIVERED"])));
     NSDictionary *next=@{@"schema":@1,@"owner":s[@"owner"],@"selection":s,@"before":before,@"native_before":native,@"formation_digest":formation,
-      @"request_key":[@"scout_" stringByAppendingString:NSUUID.UUID.UUIDString.lowercaseString],@"phase":@"REQUESTED"};
+      @"request_key":[(_tutorial?@"tutorial_scout_":@"scout_") stringByAppendingString:NSUUID.UUID.UUIDString.lowercaseString],@"phase":@"REQUESTED"};
     if(![self write:next error:error])return nil;return [self read:s[@"owner"] error:error];
+  }catch(...){if(error)*error=failure();return nil;}}
+}
+- (NSDictionary *)prepareTutorialBefore:(NSDictionary *)before nativeRoster:(NSArray *)native witness:(NSDictionary *)witness formationDigest:(NSString *)formation error:(NSError **)error {
+  @synchronized(SAOScoutJournal.class){try{
+    require(_tutorial&&[before isKindOfClass:NSDictionary.class]&&[before[@"player"]isKindOfClass:NSDictionary.class]&&uuid(before[@"player"][@"id"]));NSString *owner=before[@"player"][@"id"];
+    profile(before,owner,native);saomd::tutorialScoutBeforeWitness(before,native,witness,formation);
+    NSError *readError=nil;require(![self read:owner error:&readError]&&!readError);
+    NSDictionary *next=@{@"schema":@1,@"owner":owner,@"selection":saomd::tutorialScoutSelection(owner),@"before":before,
+      @"native_before":native,@"native_witness":witness,@"formation_digest":formation,
+      @"request_key":[@"tutorial_scout_"stringByAppendingString:NSUUID.UUID.UUIDString.lowercaseString],@"phase":@"REQUESTED"};
+    if(![self write:next error:error])return nil;return [self read:owner error:error];
   }catch(...){if(error)*error=failure();return nil;}}
 }
 - (BOOL)recordReceipt:(NSDictionary *)r owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error {
   @synchronized(SAOScoutJournal.class){try{
-    NSDictionary *old=[self read:owner error:error];require(old&&[old[@"request_key"] isEqual:key]);receipt(r,old);
+    require(!_tutorial);
+    NSDictionary *old=[self read:owner error:error];require(old&&[old[@"request_key"] isEqual:key]);receipt(r,old,_tutorial);
     if(old[@"receipt"])return [old[@"receipt"] isEqual:r];
     require([old[@"phase"] isEqual:@"REQUESTED"]);NSMutableDictionary *next=[old mutableCopy];next[@"receipt"]=r;next[@"phase"]=@"RECEIPT";return [self write:next error:error];
+  }catch(...){if(error)*error=failure();return NO;}}
+}
+- (BOOL)recordTutorialReceipt:(NSDictionary *)r transportKey:(NSString *)transportKey owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error {
+  @synchronized(SAOScoutJournal.class){try{
+    require(_tutorial&&uuid(transportKey));NSDictionary *old=[self read:owner error:error];
+    require(old&&[old[@"request_key"]isEqual:key]);receipt(r,old,true);
+    if(old[@"receipt"])return [old[@"receipt"]isEqual:r]&&[old[@"transport_key"]isEqual:transportKey];
+    require([old[@"phase"]isEqual:@"REQUESTED"]);NSMutableDictionary *next=[old mutableCopy];
+    next[@"receipt"]=r;next[@"transport_key"]=transportKey;next[@"phase"]=@"RECEIPT";return [self write:next error:error];
   }catch(...){if(error)*error=failure();return NO;}}
 }
 - (BOOL)recordHydratedProfile:(NSDictionary *)after nativeRoster:(NSArray *)native formationDigest:(NSString *)formation owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error {
@@ -116,7 +150,7 @@ void state(NSDictionary *s,NSString *owner){
 }
 - (BOOL)acknowledgeNativeReceipt:(NSString *)drawID nativeRoster:(NSArray *)native formationDigest:(NSString *)formation owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error {
   @synchronized(SAOScoutJournal.class){try{
-    NSDictionary *old=[self read:owner error:error];require(old&&[old[@"request_key"] isEqual:key]&&[old[@"receipt"][@"draw_id"] isEqual:drawID]&&
+    NSDictionary *old=[self read:owner error:error];require(old&&[old[@"request_key"] isEqual:key]&&[old[@"receipt"][_tutorial?@"claim_id":@"draw_id"] isEqual:drawID]&&
       [old[@"formation_digest"] isEqual:formation]&&[old[@"native_after"] isEqual:native]&&[@[@"HYDRATED",@"DELIVERED"] containsObject:old[@"phase"]]);
     if([old[@"phase"] isEqual:@"DELIVERED"])return YES;
     NSMutableDictionary *next=[old mutableCopy];next[@"phase"]=@"DELIVERED";return [self write:next error:error];

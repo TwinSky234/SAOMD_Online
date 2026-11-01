@@ -25,7 +25,7 @@ NSDictionary *receiptTransaction(NSDictionary *transaction){
     if(invoked&&!apply(source,profile,mapping)){if(error)*error=pending();return nil;}
     NSDictionary *after=read();if(!after||![_journal confirmForOwner:owner requestKey:key observed:after error:error]){if(error&&!*error)*error=pending();return nil;}
     return @{@"native_ready":@YES,@"native_callback_invoked":@(invoked),@"recovered_without_callback":@(!invoked),
-      @"request_key":key,@"draw_id":source[@"receipt"][@"draw_id"],@"owner":owner,@"formation_digest":intent[@"expected"][@"formation_digest"]};
+      @"request_key":key,@"draw_id":source[@"receipt"][@"draw_id"]?:source[@"receipt"][@"claim_id"],@"owner":owner,@"formation_digest":intent[@"expected"][@"formation_digest"]};
   }catch(...){if(error)*error=pending();return nil;}
 }
 - (void)finishWithClient:(SAOBackendClient *)client mapping:(NSArray *)mapping readWitness:(SAOReadScoutWitness)read apply:(SAOApplyScoutReceipt)apply completion:(SAOReply)completion {

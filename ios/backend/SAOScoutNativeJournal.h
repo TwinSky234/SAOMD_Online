@@ -4,6 +4,7 @@ NS_ASSUME_NONNULL_BEGIN
 // restores a formation or acknowledges the backend Scout journal by itself.
 @interface SAOScoutNativeJournal : NSObject
 - (instancetype)initWithDirectory:(NSURL *)directory;
+- (instancetype)initForTutorialWithDirectory:(NSURL *)directory;
 - (nullable NSDictionary *)prepareTransaction:(NSDictionary *)transaction profile:(NSDictionary *)after
     nativeMapping:(NSArray *)mapping observed:(NSDictionary *)before error:(NSError **)error;
 // "apply" only for an exact before witness; "confirm" for exact expected after.

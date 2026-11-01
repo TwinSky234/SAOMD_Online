@@ -1,6 +1,7 @@
 #import "SAOScoutNativeJournal.h"
 #import <TargetConditionals.h>
 #include "../native/ScoutDrawData.hpp"
+#include "../native/TutorialScoutContract.hpp"
 #include <stdexcept>
 namespace {
 void need(bool b){if(!b)throw std::invalid_argument("Native Scout application requires reconciliation");}
@@ -37,23 +38,30 @@ NSArray *roster(NSDictionary *profile,NSArray *mapping){
   }
   return sorted(out,@"native_user_id");
 }
-NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *mapping,NSDictionary *before){
+NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *mapping,NSDictionary *before,bool tutorial){
   keys(transaction,@[@"schema",@"owner",@"request_key",@"phase",@"selection",@"before",@"native_before",@"formation_digest",@"receipt"]);
   need([transaction isKindOfClass:NSDictionary.class]&&[transaction[@"phase"] isEqual:@"RECEIPT"]&&
     [transaction[@"selection"] isKindOfClass:NSDictionary.class]&&
-    pattern(transaction[@"request_key"],@"^scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&
+    pattern(transaction[@"request_key"],tutorial?@"^tutorial_scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$":@"^scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&
     [transaction[@"owner"] isEqual:transaction[@"selection"][@"owner"]]&&
     [transaction[@"formation_digest"] isEqual:before[@"formation_digest"]]);
   // Validate receipt, backend owner, costs, sequential copies, stable old IDs,
   // levels and unchanged backend party BEFORE computing any native intent.
-  NSDictionary *body=SAOScoutDrawData(transaction[@"receipt"],transaction[@"selection"],transaction[@"before"],after,transaction[@"native_before"],mapping);
+  NSDictionary *body=nil;
+  if(tutorial){
+    need([transaction[@"owner"]isEqual:transaction[@"before"][@"player"][@"id"]]&&[transaction[@"selection"]isEqual:saomd::tutorialScoutSelection(transaction[@"owner"])]);
+    saomd::tutorialScoutReceipt(transaction[@"receipt"],transaction[@"before"]);
+    body=SAOTutorialScoutDrawData(transaction[@"receipt"],transaction[@"before"],after,transaction[@"native_before"],mapping);
+  }else body=SAOScoutDrawData(transaction[@"receipt"],transaction[@"selection"],transaction[@"before"],after,transaction[@"native_before"],mapping);
   number(transaction[@"schema"],1,1);profileFields(transaction[@"before"]);profileFields(after);
-  keys(transaction[@"selection"],@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"]);
+  keys(transaction[@"selection"],tutorial?@[@"owner",@"client_id",@"revision",@"cost",@"count",@"pool"]:@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"]);
   for(id row in transaction[@"selection"][@"pool"])keys(row,@[@"characterId",@"rarity"]);
   for(id row in transaction[@"native_before"])keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
   for(id row in mapping)keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
-  allowed(transaction[@"receipt"],@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results"]);
-  for(id row in transaction[@"receipt"][@"results"])allowed(row,@[@"character_id",@"name",@"rarity",@"attribute",@"copies",@"is_new",@"replace_item_id",@"replace_item_amount"]);
+  if(!tutorial){
+    allowed(transaction[@"receipt"],@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results"]);
+    for(id row in transaction[@"receipt"][@"results"])allowed(row,@[@"character_id",@"name",@"rarity",@"attribute",@"copies",@"is_new",@"replace_item_id",@"replace_item_amount"]);
+  }
   need([before[@"roster"] isEqual:roster(transaction[@"before"],transaction[@"native_before"])]);
   NSMutableDictionary *amounts=[NSMutableDictionary dictionary];
   for(NSDictionary *row in before[@"items"])amounts[row[@"master_item_id"]]=row[@"amount"];
@@ -62,25 +70,30 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
   NSMutableArray *items=[NSMutableArray array];for(NSNumber *id in amounts)[items addObject:@{@"master_item_id":id,@"amount":amounts[id]}];
   return witness(@{@"native_owner":before[@"native_owner"],@"formation_digest":before[@"formation_digest"],@"wallet":after[@"player"][@"diamonds"],@"roster":roster(after,mapping),@"items":items});
 }
-void validate(NSDictionary *r){
+void validate(NSDictionary *r,bool tutorial){
   keys(r,@[@"schema",@"owner",@"request_key",@"phase",@"transaction",@"profile",@"mapping",@"before",@"expected"]);number(r[@"schema"],1,1);
   need([r[@"transaction"] isKindOfClass:NSDictionary.class]&&[@[@"INTENT",@"APPLIED"] containsObject:r[@"phase"]]&&[r[@"owner"] isEqual:r[@"transaction"][@"owner"]]&&[r[@"request_key"] isEqual:r[@"transaction"][@"request_key"]]);
   auto before=witness(r[@"before"]),after=witness(r[@"expected"]);
   need([before isEqual:r[@"before"]]&&[after isEqual:r[@"expected"]]&&![before isEqual:after]&&
-    [after isEqual:expected(r[@"transaction"],r[@"profile"],r[@"mapping"],before)]);
+    [after isEqual:expected(r[@"transaction"],r[@"profile"],r[@"mapping"],before,tutorial)]);
 }
 NSError *failure(){return [NSError errorWithDomain:@"org.saomd.scout-native-recovery" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Native Scout delivery remains pending; callback replay blocked until state reconciles"}];}
 }
-@implementation SAOScoutNativeJournal {NSURL *_file;}
-- (instancetype)initWithDirectory:(NSURL *)directory {if((self=[super init])){if(!directory.isFileURL)return nil;_file=[directory URLByAppendingPathComponent:@"scout-native-application-v1.json"];}return self;}
+@interface SAOScoutNativeJournal ()
+- (instancetype)initWithDirectory:(NSURL *)directory tutorial:(BOOL)tutorial;
+@end
+@implementation SAOScoutNativeJournal {NSURL *_file;BOOL _tutorial;}
+- (instancetype)initWithDirectory:(NSURL *)directory {return [self initWithDirectory:directory tutorial:NO];}
+- (instancetype)initForTutorialWithDirectory:(NSURL *)directory {return [self initWithDirectory:directory tutorial:YES];}
+- (instancetype)initWithDirectory:(NSURL *)directory tutorial:(BOOL)tutorial {if((self=[super init])){if(!directory.isFileURL)return nil;_tutorial=tutorial;_file=[directory URLByAppendingPathComponent:tutorial?@"tutorial-scout-native-application-v1.json":@"scout-native-application-v1.json"];}return self;}
 - (NSDictionary *)read:(NSError **)error {
   if(![NSFileManager.defaultManager fileExistsAtPath:_file.path])return nil;
   NSDictionary *attributes=[NSFileManager.defaultManager attributesOfItemAtPath:_file.path error:error];need(attributes&&[attributes fileSize]<=8388608);
   NSData *data=[NSData dataWithContentsOfURL:_file options:0 error:error];need(data&&data.length>=2&&data.length<=8388608);
-  NSDictionary *record=[NSJSONSerialization JSONObjectWithData:data options:0 error:error];validate(record);return record;
+  NSDictionary *record=[NSJSONSerialization JSONObjectWithData:data options:0 error:error];validate(record,_tutorial);return record;
 }
 - (BOOL)write:(NSDictionary *)record error:(NSError **)error {
-  validate(record);NSData *data=[NSJSONSerialization dataWithJSONObject:record options:NSJSONWritingSortedKeys error:error];need(data&&data.length<=8388608);
+  validate(record,_tutorial);NSData *data=[NSJSONSerialization dataWithJSONObject:record options:NSJSONWritingSortedKeys error:error];need(data&&data.length<=8388608);
   need([NSFileManager.defaultManager createDirectoryAtURL:_file.URLByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:error]);
   NSDataWritingOptions options=NSDataWritingAtomic;
 #if TARGET_OS_IOS
@@ -99,9 +112,9 @@ NSError *failure(){return [NSError errorWithDomain:@"org.saomd.scout-native-reco
         // state after a crash. A changed intent for this key must be rejected.
         need([old[@"transaction"] isEqual:transaction]&&[old[@"profile"] isEqual:after]&&[old[@"mapping"] isEqual:mapping]);return old;
       }
-      need([old[@"phase"] isEqual:@"APPLIED"]);
+      need(!_tutorial&&[old[@"phase"] isEqual:@"APPLIED"]);
     }
-    auto before=witness(observed);auto target=expected(transaction,after,mapping,before);
+    auto before=witness(observed);auto target=expected(transaction,after,mapping,before,_tutorial);
     NSDictionary *record=@{@"schema":@1,@"owner":transaction[@"owner"],@"request_key":transaction[@"request_key"],@"phase":@"INTENT",
       @"transaction":transaction,@"profile":after,@"mapping":mapping,@"before":before,@"expected":target};
     if(![self write:record error:error])return nil;return [self read:error];
