@@ -184,3 +184,45 @@ Read-only routing research identified original BannerWidget touch handler
 `0x61704c` (vtable `0x1229748 + 0x528`); it resolves the clicked button tag
 through original banner master lookup `0x4383a4` and reads target field `f004`.
 Do not patch a guessed global target or formation to force navigation.
+
+## Test30 thin candidate packaged (2026-11-01)
+
+Source `74566ac525d14a03e89e70215521fad8913c49bf`
+[passed the final macOS build](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41292092814).
+Town routing now translates only the banner master returned to the original
+click caller at `0x617100`. A private scalar-only FlatBuffer preserves its ID
+and Scout type while substituting the current authenticated catalogue target.
+Shared image/layout master lookups retain their original pointers and bytes.
+Routes require matching scheduled master/source/image metadata, an unchanged
+owner and an unexpired promotion. Other callers are untouched.
+
+The original click handler was executed in isolated ARM64 tests with the real
+ID10 master and targets 20023, 555001 and 555002. Each emitted the original
+scene102 navigation event with the exact target and original banner-read ID.
+Non-ended touches did not navigate; shared master bytes and synthetic account
+memory were unchanged. UI feedback/audio/dispatch were modeled, so physical
+navigation remains a device check. The added scoped lookup hook brings the
+signed total to 56. The downloaded final bridge passed 112 reader-layout and
+112 trampoline cases with the newly prepared executable.
+
+The weapon rollout was enabled for four existing registered, identity-bound
+accounts already enabled for character Scout, with their existing 1/11 count
+limit. An atomic activation guard compared ten protected account/inventory/
+formation/progression tables before and after; all were unchanged. Activation
+created zero weapon draws and zero equipment grants.
+
+`SAOMD-iOS-Test30-Weapons-Town-unsigned.ipa` is packaged locally, 15,763,231
+bytes, bundle version60932, SHA256
+`b74fa17418ee9f73e187945ec32a9f6acd8be4dff8e7e7b36181969f6bde3535`.
+It reuses the previously verified static resource cache and includes the signed
+553-entry Scout/Town artwork manifest. ZIP integrity, embedded bridge hash,
+bundle identity and absence of the large bundled `en/` resources were checked.
+No IPA or game binary was uploaded to GitHub. Full evidence is in
+`ios-test30-package-validation.json`.
+
+Install over the existing app with the same iloader account; do not uninstall
+or clear app data. Test the Town banner's Scout navigation, then one weapon
+draw (15 diamonds), equipment delivery, and restart persistence. Confirm the
+selected formation is unchanged. A live on-phone draw has not been performed
+by the agent. Character Scout/co-op/quest code is retained; their regression
+checks on this combined candidate still need physical testing.

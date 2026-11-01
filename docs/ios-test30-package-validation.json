@@ -1,0 +1,86 @@
+{
+  "candidate": "Test30 Thin",
+  "source_commit": "see-build-evidence",
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41292092814",
+  "bridge_sha256": "b09ab78c7da5f5beac330ca7ac5c80d4eefeb0fcda99ec3c8e9fac6fcaefb7be",
+  "bridge_bytes": 12228864,
+  "ipa_sha256": "b74fa17418ee9f73e187945ec32a9f6acd8be4dff8e7e7b36181969f6bde3535",
+  "ipa_bytes": 15763231,
+  "bundle_version": "60932",
+  "hook_count": 56,
+  "layout_cases": 112,
+  "trampoline_cases": 112,
+  "original_banner_click_checks": {
+    "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+    "original_click": "0x61704c",
+    "lookup": "0x4383a4",
+    "lookup_return": "0x617100",
+    "cases": [
+      {
+        "target": 20023,
+        "event": [
+          10,
+          102,
+          20023
+        ],
+        "original_banner_id": 10,
+        "shared_master_unchanged": true,
+        "account_memory_unchanged": true
+      },
+      {
+        "target": 555001,
+        "event": [
+          10,
+          102,
+          555001
+        ],
+        "original_banner_id": 10,
+        "shared_master_unchanged": true,
+        "account_memory_unchanged": true
+      },
+      {
+        "target": 555002,
+        "event": [
+          10,
+          102,
+          555002
+        ],
+        "original_banner_id": 10,
+        "shared_master_unchanged": true,
+        "account_memory_unchanged": true
+      }
+    ],
+    "modeled": [
+      "UI touch feedback",
+      "audio",
+      "busy/release checks",
+      "button tag",
+      "master lookup return",
+      "event dispatch",
+      "banner read marker"
+    ],
+    "physical_device_verified": false,
+    "real_account_used": false
+  },
+  "weapon_rollout_enabled_accounts": 4,
+  "weapon_draws_or_grants_created": 0,
+  "protected_database_state_unchanged": true,
+  "protected_tables_checked": [
+    "players",
+    "inventory",
+    "player_profile",
+    "player_party_slots",
+    "player_formation_revisions",
+    "player_progress",
+    "quest_progress",
+    "story_quest_clears",
+    "item_inventory",
+    "player_titles"
+  ],
+  "static_resource_cache_reused": true,
+  "signed_scout_art_entries": 553,
+  "zip_integrity_verified": true,
+  "signed_for_device": false,
+  "physical_device_verified": false,
+  "existing_app_uninstall_required": false
+}
