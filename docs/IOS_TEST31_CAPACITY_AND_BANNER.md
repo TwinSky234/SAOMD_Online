@@ -42,3 +42,29 @@ same iloader account; do not uninstall or clear data. Check Town after repeated
 menu returns and30seconds, then one15-diamond weapon draw and equipment/restart
 persistence. Current weapon poster placeholder remains a known limitation.
 No live draw, top-up, account reset or phone save edit was performed to build it.
+
+## Test31 physical follow-up (2026-11-01)
+
+The user initially reported both features failing, then confirmed the weapon
+side works and narrowed the remaining issue to the Town banner. Read-only USB
+checkpoint inspection confirms capacity200, two equipment instances and wallet
+204. Database receipts show two single-weapon draws, both acknowledged after
+native delivery. Eliza R2 and Stealth Rifle R2 are present in the grant ledger.
+Do not regrant, refund or reset these completed transactions as a pending draw.
+The current account's character and weapon rollout gates both allow max_count11.
+
+The missing Town banner remains unresolved. Test31 diagnostics show one
+successful Town fetch, two immutable records, two Widget snapshot-copy calls,
+zero snapshot failures, zero promotion failures and no pending promotion request.
+Both scheduled PNG files were read from the phone and matched their signed
+hashes; both are680x320. This rules out absent PNGs and confirms the earlier
+capacity repair, but does not establish the failing renderer branch.
+
+Original Widget renderer614d60 first tests the image through FileUtils slot e8
+(a07084). For relative paths that calls slot38, which is the existing hooked
+fullPathForFilename a05e24. Therefore adding a guessed second file-existence
+hook is not yet justified. Native type1 banner eligibility217e18 returns true
+without a progression-lock lookup. The selected masters10/15 retain original
+type1 and f002=1. Continue at the native page creation/visibility path, not a
+new account migration or another speculative capacity change. Full private
+phone diagnostics/checkpoint remain outside the repo under outputs.
