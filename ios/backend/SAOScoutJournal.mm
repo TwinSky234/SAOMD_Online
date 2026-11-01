@@ -120,7 +120,7 @@ void state(NSDictionary *s,NSString *owner,bool tutorial){
     NSError *readError=nil;require(![self read:owner error:&readError]&&!readError);
     NSDictionary *next=@{@"schema":@1,@"owner":owner,@"selection":saomd::tutorialScoutSelection(owner),@"before":before,
       @"native_before":native,@"native_witness":witness,@"formation_digest":formation,
-      @"request_key":[@"tutorial_scout_"stringByAppendingString:NSUUID.UUID.UUIDString.lowercaseString],@"phase":@"REQUESTED"};
+      @"request_key":[@"tutorial_scout_" stringByAppendingString:NSUUID.UUID.UUIDString.lowercaseString],@"phase":@"REQUESTED"};
     if(![self write:next error:error])return nil;return [self read:owner error:error];
   }catch(...){if(error)*error=failure();return nil;}}
 }

@@ -40,9 +40,9 @@ static NSError *lost(){return [NSError errorWithDomain:@"synthetic-loss" code:1 
 @end
 static NSDictionary *character(int master,int backend,int level,int rarity){return @{@"character_id":@(master),@"backend_owned_id":@(backend),@"level":@(level),@"rarity":@(rarity),@"copies":@1};}
 int main(){@autoreleasepool{
- NSString *owner=@"11111111-1111-4111-8111-111111111111",*formation=[@"b"stringByPaddingToLength:64 withString:@"b"startingAtIndex:0];
+ NSString *owner=@"11111111-1111-4111-8111-111111111111",*formation=[@"b" stringByPaddingToLength:64 withString:@"b" startingAtIndex:0];
  for(NSString *scenario in @[@"normal",@"post-loss",@"profile-loss",@"callback-loss",@"checkpoint-loss",@"ack-loss",@"partial",@"duplicate-reply",@"old-account",@"bad-cost"]){
-  NSURL *root=[[[NSURL fileURLWithPath:NSTemporaryDirectory()]URLByAppendingPathComponent:[@"saomd-tutorial-recovery-"stringByAppendingString:NSUUID.UUID.UUIDString]]URLByResolvingSymlinksInPath];
+  NSURL *root=[[[NSURL fileURLWithPath:NSTemporaryDirectory()]URLByAppendingPathComponent:[@"saomd-tutorial-recovery-" stringByAppendingString:NSUUID.UUID.UUIDString]]URLByResolvingSymlinksInPath];
   SAOStartupLedger *ledger=[[SAOStartupLedger alloc]initWithURL:[root URLByAppendingPathComponent:@"startup.json"]error:nil];
   BOOL old=[scenario isEqual:@"old-account"];
   require([ledger observeBeforeStartup:YES credentialExists:old gameDataExists:old formationExists:old error:nil]);
