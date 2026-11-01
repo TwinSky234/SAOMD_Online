@@ -1,0 +1,19 @@
+{
+  "source_commit": "948a339327af3e14b7c2f47ffb2f9a2284a9a558",
+  "build_run": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41294721302",
+  "bundle": "org.saomd.revival.private.startup3",
+  "build_version": "60933",
+  "ipa_bytes": 15765916,
+  "ipa_sha256": "b1e2f14e7436fd35d13d4797dc4a967a8d9ca2d56638a3ba17c3395d0d26f1d6",
+  "bridge_sha256": "f73f97467e4b4778291bfeeffa67447a8352255412805e91743b117dd0d8bd5e",
+  "zero_equipment_capacity_repair": 200,
+  "positive_existing_capacity_preserved": true,
+  "town_banner_lifetime_repair_included": true,
+  "zip_integrity_verified": true,
+  "external_resources_reused": 41905,
+  "art_manifest_entries": 553,
+  "account_reset": false,
+  "formation_changed_by_build": false,
+  "physical_device_verified": false,
+  "weapon_poster_placeholder_retained": true
+}
