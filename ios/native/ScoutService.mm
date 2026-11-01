@@ -109,10 +109,17 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
     };
     // Existing saves cannot enroll via Scout. Only the independently registered
     // fresh owner receives type4; paid rows and progression locks are retained.
-    if(enrollment)[client readPath:@"/saomd-tutorial-scout/catalog" completion:^(NSDictionary *tutorial,NSError *error){
+    void(^readTutorial)(void)=^{[client readPath:@"/saomd-tutorial-scout/catalog" completion:^(NSDictionary *tutorial,NSError *error){
       if(error||!current()){++scoutFailures;scoutPhase=@"tutorial-catalogue-pending";reply->fail();return;}
       load([tutorial[@"eligible"]isEqual:@YES]?tutorial:nil);
-    }];else load(nil);
+    }];};
+    if(enrollment){
+      if(sao_original_startup_resource_path(@"images/lottery/image_lottery_tutorial_4005_s.png"))readTutorial();
+      else sao_prepare_fresh_startup_ui(ledger,owner,^BOOL{return current()&&
+        [SAOTutorialScoutEnrollment(ledger,owner)[@"enrollment"]isEqual:enrollment[@"enrollment"]];},^(BOOL ready,NSError *error){
+          if(!ready||error||!current()){++scoutFailures;scoutPhase=@"tutorial-art-pending";reply->fail();return;}readTutorial();
+        });
+    }else load(nil);
     return true;
   }catch(...){return false;}
 }
