@@ -12,5 +12,9 @@ static NSArray *startupResourcePins(){return @[
     @{@"path":@"ui/download/download_s.png",@"sha256":@"8f02acf03edc2aa8584e7cdff5fe4610cb7340a9895fc6c7d097a2a416a83f0b",@"bytes":@22185},
     @{@"path":@"ui/name_input/name_input_s.csb",@"sha256":@"7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",@"bytes":@2223},
     @{@"path":@"ui/name_input/name_input_s.plist",@"sha256":@"7231745b28ca4f7072a733b86bc52a57419eb9c77bebf005427be11a7928717b",@"bytes":@400},
-    @{@"path":@"ui/name_input/name_input_s.png",@"sha256":@"f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63",@"bytes":@4863}
+    @{@"path":@"ui/name_input/name_input_s.png",@"sha256":@"f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63",@"bytes":@4863},
+    @{@"path":@"ui/tips/tips_middle_s.csb",@"sha256":@"9573ebabbcdc93541c697a207ae556aa10d081d00cf14acd7b4083579dfc8420",@"bytes":@2367},
+    @{@"path":@"ui/tips/tips_s.plist",@"sha256":@"819f6a0215919095c56c7c507671bf2cdcfaacefbf7dc081ffbadf455f9ffec4",@"bytes":@400},
+    @{@"path":@"ui/tips/tips_s.png",@"sha256":@"a728a9360ce084d3e5f4ebfa1e3e41bed422c12edd18c24b09bfe193f75dc99a",@"bytes":@371},
+    @{@"path":@"ui/tips/tips_small_s.csb",@"sha256":@"fd126f78f77fa4f225fcfd2727933239c170afffe9c1f9db9d54906077ac2c07",@"bytes":@1515}
 ];}

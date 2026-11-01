@@ -191,3 +191,38 @@ Test33 has meanwhile been reported crash-free on the existing account. That
 checks existing-account compatibility, not the unfinished fresh startup flow.
 A second Apple device cannot use the thin update alone; it needs a matching
 first-install resource package/cache until the full downloader is integrated.
+
+## First-install resolver and exact download-tip dependencies
+
+Source848fbdd separates installation of the shared pinned UI resolver from the
+completed41,905-file archive-cache receipt. Previously, a fresh device with no
+archive receipt could not install the resolver required for its independently
+downloaded NameEntry and DownloadLayer files. The existing archive validator
+still refuses incomplete/corrupt caches, and Scout's full archive preflight is
+unchanged. Diagnostics distinguish `pinned-ui-only` from
+`archive-and-pinned-ui`. This does not turn the UI subset into a complete release.
+
+macOS run41307604269 compiled the ARM64 bridge and passed the suites, including
+68 Scout receipt assertions and58 startup-resource assertions. The previous
+failed build was a duplicate local variable in the new Scout test; it was fixed
+without altering account/native delivery behavior. The original type4 consumer
+fixture also passed with the companion and wallet preserved; full domain
+hydration remains modeled in that fixture. No physical fresh-player claim was
+attempted.
+
+An additional read-only audit decodes the original CSB/plist/font references.
+It resolves22 atlas-frame references to their actual textures instead of
+incorrectly requesting22 loose PNGs. The static Download/NameEntry/tips UI
+closure contains17 files totaling2,257,461 compressed bytes, with no unresolved
+static references. Four tips resources (4,653 bytes) were absent from the earlier
+13-file subset. These original IPA bytes are now published under their hashes
+in the existing startup bucket, read back over HTTPS, and included in the native
+startup pins. The six synthetic dependency-audit tests cover atlas frames,
+missing textures/font pages, ambiguous frames and path traversal. Reports:
+`ios-startup-static-dependency-audit.json` and
+`ios-startup-tips-host-verification.json`.
+
+These17 files cover static UI dependencies only. Dynamic character tip cards,
+selective game/tutorial packs, original scene advancement and the durable
+beginner Scout claim coordinator remain unfinished. Existing phone saves,
+accounts, formations, wallet and inventory were not accessed or changed.

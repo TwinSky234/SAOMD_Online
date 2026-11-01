@@ -18,7 +18,7 @@ def logical(value):
 def prepare(ipa,catalog_path,cache,out):
     catalog=json.loads(catalog_path.read_text());cache=cache.resolve();out=out.resolve()
     assert catalog['scope']=='exact-original-startup-ui-subset' and catalog['schema']==1 and catalog['complete_native_release'] is False
-    assert len(catalog['files'])==13 and not out.exists(),'Use a new overlay directory'
+    assert 1<=len(catalog['files'])<=64 and not out.exists(),'Use a new overlay directory'
     rows=[];pending=[];seen=set()
     with zipfile.ZipFile(ipa) as archive:
         metadata=plistlib.loads(archive.read('Payload/QAGL.app/Info.plist'))

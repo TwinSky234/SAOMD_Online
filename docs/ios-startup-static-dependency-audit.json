@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "scope": "original-ios-startup-static-ui-dependencies",
+  "complete_native_release": false,
+  "dynamic_tips_recovered": false,
+  "accounts_or_formations_accessed": false,
+  "seeds": [
+    "ui/download/download_s.csb",
+    "ui/download/download_bar_s.csb",
+    "ui/name_input/name_input_s.csb",
+    "ui/tips/tips_middle_s.csb",
+    "ui/tips/tips_small_s.csb"
+  ],
+  "files": [
+    {
+      "path": "fonts/DFP-KaKouGothic-W5.ttf",
+      "bytes": 1312021,
+      "sha256": "8d602070b04d0361f60b4c98685da17122bfdbfd766d389cf36faa3d7b0fbd63",
+      "source": "original-ipa"
+    },
+    {
+      "path": "fonts/SAOFont-Regular_v1.ttf",
+      "bytes": 5802,
+      "sha256": "0a995357369cf43c596501dd60bffaeebf312a1eae8f6297215404c075773db1",
+      "source": "original-ipa"
+    },
+    {
+      "path": "fonts/progress_bar_number.fnt",
+      "bytes": 469,
+      "sha256": "f2da1dda035bba6dd809b7b43352c2cae44505c729e0ec3bd0d39d11ea102071",
+      "source": "original-ipa"
+    },
+    {
+      "path": "fonts/progress_bar_number.png",
+      "bytes": 2979,
+      "sha256": "80ec26f237d915aaea5a62d74a4a1fd3a2fbcf5db5a4e29c92377f0c375a0970",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/common_atlas_s/common_atlas_s.plist",
+      "bytes": 3212,
+      "sha256": "ecfba25e4d7791134e45e416f8a8ba92346dd064a6b1f793b7bf2cb19c8cb8d1",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/common_atlas_s/common_atlas_s.png",
+      "bytes": 895061,
+      "sha256": "02b119ff195a61a04aa210dde65109b7f63fbdc6b16f4b3717edd95a145b6506",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/download/download_bar_s.csb",
+      "bytes": 1274,
+      "sha256": "10514cc47251f9f57c3977f0dffcd6807a04b7fa063b18c2bbd7cccb6c97fc78",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/download/download_s.csb",
+      "bytes": 1736,
+      "sha256": "439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/download/download_s.plist",
+      "bytes": 583,
+      "sha256": "e449ebddd4ba4b43af11d5b4d9f97b9c56d0ea1f915fa35e6b4ff004ec6b8667",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/download/download_s.png",
+      "bytes": 22185,
+      "sha256": "8f02acf03edc2aa8584e7cdff5fe4610cb7340a9895fc6c7d097a2a416a83f0b",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/name_input/name_input_s.csb",
+      "bytes": 2223,
+      "sha256": "7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",
+      "source": "recovered-overlay"
+    },
+    {
+      "path": "ui/name_input/name_input_s.plist",
+      "bytes": 400,
+      "sha256": "7231745b28ca4f7072a733b86bc52a57419eb9c77bebf005427be11a7928717b",
+      "source": "recovered-overlay"
+    },
+    {
+      "path": "ui/name_input/name_input_s.png",
+      "bytes": 4863,
+      "sha256": "f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63",
+      "source": "recovered-overlay"
+    },
+    {
+      "path": "ui/tips/tips_middle_s.csb",
+      "bytes": 2367,
+      "sha256": "9573ebabbcdc93541c697a207ae556aa10d081d00cf14acd7b4083579dfc8420",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/tips/tips_s.plist",
+      "bytes": 400,
+      "sha256": "819f6a0215919095c56c7c507671bf2cdcfaacefbf7dc081ffbadf455f9ffec4",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/tips/tips_s.png",
+      "bytes": 371,
+      "sha256": "a728a9360ce084d3e5f4ebfa1e3e41bed422c12edd18c24b09bfe193f75dc99a",
+      "source": "original-ipa"
+    },
+    {
+      "path": "ui/tips/tips_small_s.csb",
+      "bytes": 1515,
+      "sha256": "fd126f78f77fa4f225fcfd2727933239c170afffe9c1f9db9d54906077ac2c07",
+      "source": "original-ipa"
+    }
+  ],
+  "total_bytes": 2257461,
+  "references": {
+    "ui/download/download_s.csb": [
+      "fonts/DFP-KaKouGothic-W5.ttf",
+      "fonts/SAOFont-Regular_v1.ttf",
+      "ui/download/download_s.plist",
+      "ui/download_s/button_arrow_l_1.png",
+      "ui/download_s/button_arrow_l_2.png"
+    ],
+    "ui/download/download_bar_s.csb": [
+      "fonts/progress_bar_number.fnt",
+      "ui/download/download_s.plist",
+      "ui/download_s/downoading.png",
+      "ui/download_s/image_files.png",
+      "ui/download_s/image_initializing.png",
+      "ui/download_s/image_updating.png",
+      "ui/download_s/progress_bar.png",
+      "ui/download_s/progress_bar_bg.png"
+    ],
+    "ui/name_input/name_input_s.csb": [
+      "fonts/DFP-KaKouGothic-W5.ttf",
+      "fonts/SAOFont-Regular_v1.ttf",
+      "ui/common_atlas_s/button_important_ok_l_1.png",
+      "ui/common_atlas_s/button_important_ok_l_2.png",
+      "ui/common_atlas_s/button_important_ok_l_3.png",
+      "ui/common_atlas_s/common_atlas_s.plist",
+      "ui/common_atlas_s/image_popup_body.png",
+      "ui/common_atlas_s/image_popup_footer.png",
+      "ui/common_atlas_s/image_popup_header.png",
+      "ui/name_input/image_area.png",
+      "ui/name_input/name_input_s.plist"
+    ],
+    "ui/tips/tips_middle_s.csb": [
+      "fonts/DFP-KaKouGothic-W5.ttf",
+      "fonts/SAOFont-Regular_v1.ttf",
+      "ui/common_atlas_s/button_cancel_1.png",
+      "ui/common_atlas_s/button_cancel_2.png",
+      "ui/common_atlas_s/button_important_cancel_l_1.png",
+      "ui/common_atlas_s/button_important_cancel_l_2.png",
+      "ui/common_atlas_s/button_important_cancel_l_3.png",
+      "ui/common_atlas_s/button_important_ok_l_1.png",
+      "ui/common_atlas_s/button_important_ok_l_2.png",
+      "ui/common_atlas_s/button_important_ok_l_3.png",
+      "ui/common_atlas_s/common_atlas_s.plist",
+      "ui/common_atlas_s/image_popup_body.png",
+      "ui/common_atlas_s/image_popup_footer.png",
+      "ui/common_atlas_s/image_popup_header.png",
+      "ui/common_atlas_s/no_image.png",
+      "ui/tips/image_title_bg.png",
+      "ui/tips/tips_s.plist"
+    ],
+    "ui/tips/tips_small_s.csb": [
+      "fonts/DFP-KaKouGothic-W5.ttf",
+      "fonts/SAOFont-Regular_v1.ttf",
+      "ui/common_atlas_s/common_atlas_s.plist",
+      "ui/common_atlas_s/image_popup_body.png",
+      "ui/common_atlas_s/image_popup_footer.png",
+      "ui/common_atlas_s/image_popup_header.png",
+      "ui/common_atlas_s/no_image.png",
+      "ui/tips/image_title_bg.png",
+      "ui/tips/tips_s.plist"
+    ],
+    "fonts/DFP-KaKouGothic-W5.ttf": [],
+    "fonts/SAOFont-Regular_v1.ttf": [],
+    "ui/download/download_s.plist": [
+      "ui/download/download_s.png"
+    ],
+    "fonts/progress_bar_number.fnt": [
+      "fonts/progress_bar_number.png"
+    ],
+    "ui/common_atlas_s/common_atlas_s.plist": [
+      "ui/common_atlas_s/common_atlas_s.png"
+    ],
+    "ui/name_input/name_input_s.plist": [
+      "ui/name_input/name_input_s.png"
+    ],
+    "ui/tips/tips_s.plist": [
+      "ui/tips/tips_s.png"
+    ],
+    "ui/download/download_s.png": [],
+    "fonts/progress_bar_number.png": [],
+    "ui/common_atlas_s/common_atlas_s.png": [],
+    "ui/name_input/name_input_s.png": [],
+    "ui/tips/tips_s.png": []
+  },
+  "atlas_frames": {
+    "ui/common_atlas_s/button_cancel_1.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/button_cancel_2.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/button_important_cancel_l_1.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/button_important_cancel_l_2.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/button_important_cancel_l_3.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/button_important_ok_l_1.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/button_important_ok_l_2.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/button_important_ok_l_3.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/image_popup_body.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/image_popup_footer.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/image_popup_header.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/common_atlas_s/no_image.png": {
+      "atlas": "ui/common_atlas_s/common_atlas_s.plist",
+      "texture": "ui/common_atlas_s/common_atlas_s.png"
+    },
+    "ui/download_s/button_arrow_l_1.png": {
+      "atlas": "ui/download/download_s.plist",
+      "texture": "ui/download/download_s.png"
+    },
+    "ui/download_s/button_arrow_l_2.png": {
+      "atlas": "ui/download/download_s.plist",
+      "texture": "ui/download/download_s.png"
+    },
+    "ui/download_s/downoading.png": {
+      "atlas": "ui/download/download_s.plist",
+      "texture": "ui/download/download_s.png"
+    },
+    "ui/download_s/image_files.png": {
+      "atlas": "ui/download/download_s.plist",
+      "texture": "ui/download/download_s.png"
+    },
+    "ui/download_s/image_initializing.png": {
+      "atlas": "ui/download/download_s.plist",
+      "texture": "ui/download/download_s.png"
+    },
+    "ui/download_s/image_updating.png": {
+      "atlas": "ui/download/download_s.plist",
+      "texture": "ui/download/download_s.png"
+    },
+    "ui/download_s/progress_bar.png": {
+      "atlas": "ui/download/download_s.plist",
+      "texture": "ui/download/download_s.png"
+    },
+    "ui/download_s/progress_bar_bg.png": {
+      "atlas": "ui/download/download_s.plist",
+      "texture": "ui/download/download_s.png"
+    },
+    "ui/name_input/image_area.png": {
+      "atlas": "ui/name_input/name_input_s.plist",
+      "texture": "ui/name_input/name_input_s.png"
+    },
+    "ui/tips/image_title_bg.png": {
+      "atlas": "ui/tips/tips_s.plist",
+      "texture": "ui/tips/tips_s.png"
+    }
+  },
+  "unresolved": [],
+  "static_dependencies_complete": true
+}
