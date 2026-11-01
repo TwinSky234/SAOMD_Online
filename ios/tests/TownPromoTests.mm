@@ -1,5 +1,6 @@
 #include "../native/TownPromoData.hpp"
 #include "../native/TownPromoCatalog.hpp"
+#include "../native/TownScoutRoute.hpp"
 #include <cassert>
 #include <cstdio>
 #include <exception>
@@ -23,5 +24,23 @@ int main(){@autoreleasepool{
  for(NSDictionary *paths in @[@{},@{@"20021_scout_banner.png":@"relative.png"},@{@"20021_scout_banner.png":@"/cache/other.png"}]){
   bool rejected=false;try{SAOTownPromoData(h,paths,1100);}catch(...){rejected=true;}assert(rejected);
  }
+ NSString *digest=[@"a" stringByPaddingToLength:64 withString:@"a" startingAtIndex:0];
+ NSDictionary *promo=@{@"masterBannerId":@10,@"sourceTargetId":@20023,@"imageFile":@"20021_scout_banner.png",@"actionKind":@"scout"};
+ NSDictionary *banner=@{@"clientId":@555001,@"catalogDigest":digest,@"backendBannerId":@"personal-client555",@"displayOrder":@0,@"isDefault":@YES,
+  @"mode":@"normal",@"drawsEnabled":@NO,@"name":@"Default Scout",@"description":@"Registered Scout",@"townPromo":promo,
+  @"art":@{@"kind":@"bundled-default",@"key":@"dream_stage_default.jpg"},@"poolCount":@1,@"totalWeight":@100,
+  @"pool":@[@{@"characterId":@35001,@"weight":@100,@"rarity":@5}],@"prices":@[@{@"count":@1,@"cost":@25},@{@"count":@11,@"cost":@250}]};
+ NSDictionary *catalog=@{@"scope":@"registered-live-scout-catalog",@"version":@1,@"build":@555,@"defaultBannerId":@"personal-client555",@"defaultClientId":@555001,
+  @"refresh":@"on-every-scout-open",@"catalogDigest":digest,@"drawsEnabled":@NO,@"pilotMaxCount":@0,@"banners":@[banner]};
+ auto routes=SAOTownScoutRoutes(h,catalog,1100);assert([routes[@"10"][@"target"]isEqual:@555001]);
+ NSDictionary *owner=@{@"player_id":@"synthetic"};SAOSetTownScoutRoutes(owner,routes);
+ assert([SAOTownScoutRoute(owner,10,1100)isEqual:routes[@"10"]]);assert(!SAOTownScoutRoute(owner,10,2000));assert(!SAOTownScoutRoute(@{@"player_id":@"other"},10,1100));
+ assert(SAOTownScoutRoutes(h,catalog,2000).count==0);
+ auto badPromo=[promo mutableCopy];badPromo[@"sourceTargetId"]=@20033;auto badBanner=[banner mutableCopy];badBanner[@"townPromo"]=badPromo;
+ auto badCatalog=[catalog mutableCopy];badCatalog[@"banners"]=@[badBanner];bool badRoute=false;try{SAOTownScoutRoutes(h,badCatalog,1100);}catch(...){badRoute=true;}assert(badRoute);
+ saomd::TownScoutBanner original(10,20023),projected(10,555001);auto preserved=original.bytes;
+ assert(saomd::originalTownScoutBanner(original.table(),10,20023));assert(saomd::originalTownScoutBanner(projected.table(),10,555001));
+ assert(!saomd::originalTownScoutBanner(original.table(),15,20023)&&!saomd::originalTownScoutBanner(original.table(),10,555001));assert(original.bytes==preserved);
+ projected.bytes[24]=2;assert(!saomd::originalTownScoutBanner(projected.table(),10,555001));
  puts("PASS: Town promotions match original IDs/targets/images, active dates and verified paths; unrelated metadata rejected.");
 }return 0;}

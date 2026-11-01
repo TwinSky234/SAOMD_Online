@@ -1,5 +1,6 @@
 #include "TownPromoData.hpp"
 #include "TownPromoCatalog.hpp"
+#include "ScoutCatalog.hpp"
 #include <stdexcept>
 #include <set>
 #include <cmath>
@@ -51,4 +52,33 @@ NSDictionary *SAOTownPromoData(NSDictionary *hub,NSDictionary *paths,NSInteger n
   [banners addObject:@{@"id":row[@"id"],@"position":@2,@"closed_at":row[@"closed_at"]}];aliases[row[@"logical"]]=row[@"key"];
  }
  return @{@"payload":@{@"banners":banners},@"aliases":aliases};
+}
+NSDictionary *SAOTownScoutRoutes(NSDictionary *hub,NSDictionary *catalog,NSInteger now){
+ // Reuse full catalogue validation without downloading central posters here.
+ // These synthetic paths validate metadata only and are never used for IO.
+ NSMutableDictionary *validationPaths=[NSMutableDictionary dictionary];
+ for(NSDictionary *banner in catalog[@"banners"]){id key=banner[@"art"][@"key"];
+  if([key isKindOfClass:NSString.class])validationPaths[key]=[@"/validated-metadata/" stringByAppendingString:key];}
+ SAOScoutCatalogData(catalog,validationPaths);
+ NSMutableDictionary *active=[NSMutableDictionary dictionary],*routes=[NSMutableDictionary dictionary];
+ for(NSDictionary *row in promos(hub,now))active[row[@"id"]]=row;
+ for(NSDictionary *banner in catalog[@"banners"]){id promo=banner[@"townPromo"];if(!promo||promo==NSNull.null)continue;
+  if(![promo isKindOfClass:NSDictionary.class])throw std::invalid_argument("Invalid Town Scout target");
+  NSNumber *id=@(number(promo[@"masterBannerId"],1,UINT32_MAX));NSDictionary *row=active[id];if(!row)continue;
+  auto master=saomd::townPromoMaster(id.unsignedIntValue);
+  if(!master||![promo[@"sourceTargetId"]isEqual:@(master->target)]||![promo[@"imageFile"]isEqual:row[@"key"]]||
+    ![promo[@"actionKind"]isEqual:@"scout"]||routes[id.stringValue])throw std::invalid_argument("Ambiguous Town Scout route");
+  routes[id.stringValue]=@{@"source":@(master->target),@"target":banner[@"clientId"],@"closed_at":row[@"closed_at"]};
+ }
+ return routes;
+}
+static NSDictionary *routeOwner,*routeEntries;
+void SAOSetTownScoutRoutes(NSDictionary *owner,NSDictionary *routes){
+ if(!NSThread.isMainThread||![owner isKindOfClass:NSDictionary.class]||![routes isKindOfClass:NSDictionary.class])return;
+ routeOwner=[owner copy];routeEntries=[routes copy];
+}
+NSDictionary *SAOTownScoutRoute(NSDictionary *owner,std::uint32_t master,NSInteger now){
+ if(!NSThread.isMainThread||![routeOwner isEqual:owner])return nil;
+ NSDictionary *row=routeEntries[[NSString stringWithFormat:@"%u",master]];
+ return now>0&&now<[row[@"closed_at"]longLongValue]?row:nil;
 }
