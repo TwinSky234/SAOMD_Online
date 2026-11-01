@@ -2,6 +2,7 @@
 #include "StartupService.hpp"
 #include "StartupProfileService.hpp"
 #include "NameService.hpp"
+#include "TutorialService.hpp"
 #include "NativeValue.hpp"
 #include "ScoutRoster.hpp"
 #include "PhotonRuntime.h"
@@ -26,6 +27,7 @@
 #import "../backend/SAOFreshEnrollment.h"
 #include "frida-gum.h"
 #include <atomic>
+#include <array>
 #include <functional>
 #include <string>
 namespace {
@@ -33,10 +35,14 @@ using RegisterReply=std::function<void(bool,std::string,std::int32_t)>;
 using Register=void(*)(void *,const std::string &,const std::string &,std::uint64_t,RegisterReply);
 using NameReply=std::function<void(bool,std::int32_t)>;
 using EditName=void(*)(void *,const std::string &,const std::string &,std::uint64_t,const saomd::NativeValueMap &,NameReply);
+using TutorialAll=void(*)(void *,const std::string &,const std::string &,std::uint64_t,saomd::TutorialAllReply);
+using TutorialProgress=void(*)(void *,const std::string &,const std::string &,std::uint64_t,saomd::TutorialProgressReply);
+constexpr std::array<std::uintptr_t,4> tutorialSites{0x1d6cf8,0x1df264,0x1df4a8,0x1df4c8};
 struct StartupRuntime {
   GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;SAOStartupLedger *__strong ledger;
   NSString *__strong enrollment;Register originalRegister=nullptr;saomd::StartupProfileDelegate originalProfile=nullptr;
   EditName originalName=nullptr;
+  std::array<void *,4> originalTutorial{};unsigned tutorialHookMask=0,tutorialReads=0,tutorialReplies=0,tutorialFailures=0;
   GumInvocationListener *profileEvent=nullptr;
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
   std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false;
@@ -59,6 +65,8 @@ struct StartupRuntime {
     if(registrationHook)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+0x1d6490));
     if(profileHook)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+0x1d6780));
     if(nameHook)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+0x1d7274));
+    for(unsigned i=0;i<tutorialSites.size();++i)if(tutorialHookMask&(1u<<i))gum_interceptor_revert(gum,reinterpret_cast<void *>(image+tutorialSites[i]));
+    tutorialHookMask=0;
     if(profileEvent)gum_interceptor_detach(gum,profileEvent);
     gum_interceptor_end_transaction(gum);registrationHook=profileHook=nameHook=false;
   }
@@ -66,6 +74,31 @@ struct StartupRuntime {
 StartupRuntime *installed=nullptr;
 struct Depth {StartupRuntime *r;Depth(StartupRuntime *p):r(p){++r->depth;}~Depth(){--r->depth;}};
 StartupRuntime *current(){auto ctx=gum_interceptor_get_current_invocation();return ctx?static_cast<StartupRuntime *>(gum_invocation_context_get_replacement_data(ctx)):nullptr;}
+NSString *tutorialOwner(StartupRuntime *r,void *driver,std::uint64_t uid){
+ if(!r->context(driver,uid))return nil;
+ auto owner=[r->client existingPublicOwner:nil][@"player_id"];auto state=[r->ledger snapshotForOwner:owner];
+ return [state[@"original_flow_revision"]isEqual:@1]&&[state[@"original_registration"][@"player_id"]isEqual:owner]?owner:nil;
+}
+void tutorialAll(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::TutorialAllReply callback){
+ auto r=current();Depth depth(r);NSString *owner=tutorialOwner(r,driver,uid);
+ if(!owner){reinterpret_cast<TutorialAll>(r->originalTutorial[0])(driver,prefix,key,uid,std::move(callback));return;}
+ if(sao_deliver_original_tutorial_snapshot(r->ledger,owner,&callback,r->image)){++r->tutorialReads;return;}
+ ++r->tutorialFailures;saomd::TutorialAllData empty;callback(empty,false,std::string());
+}
+void tutorialProgress(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::TutorialProgressReply callback){
+ auto r=current();Depth depth(r);NSString *owner=tutorialOwner(r,driver,uid);
+ if(!owner){reinterpret_cast<TutorialProgress>(r->originalTutorial[1])(driver,prefix,key,uid,std::move(callback));return;}
+ if(sao_deliver_original_tutorial_progress(r->ledger,owner,&callback,r->image)){++r->tutorialReads;return;}
+ ++r->tutorialFailures;saomd::NativeValueVector empty;callback(empty,false);
+}
+void tutorialMutation(bool clearing,void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,NameReply callback){
+ auto r=current();Depth depth(r);NSString *owner=tutorialOwner(r,driver,uid);
+ if(!owner){reinterpret_cast<EditName>(r->originalTutorial[clearing?3:2])(driver,prefix,key,uid,body,std::move(callback));return;}
+ if(sao_ack_original_tutorial_request(r->ledger,owner,body,clearing,&callback,r->image)){++r->tutorialReplies;return;}
+ ++r->tutorialFailures;callback(false,-1);
+}
+void tutorialStart(void *d,const std::string &p,const std::string &k,std::uint64_t u,const saomd::NativeValueMap &b,NameReply c){tutorialMutation(false,d,p,k,u,b,std::move(c));}
+void tutorialClear(void *d,const std::string &p,const std::string &k,std::uint64_t u,const saomd::NativeValueMap &b,NameReply c){tutorialMutation(true,d,p,k,u,b,std::move(c));}
 void beforeProfileScene(GumInvocationContext *context,gpointer data){
   auto r=static_cast<StartupRuntime *>(data);
   if(!NSThread.isMainThread||!r->active)return;
@@ -248,10 +281,19 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
     original=nullptr;result=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1d7274),reinterpret_cast<void *>(name),&original,&options);
     r->nameHook=result==GUM_REPLACE_OK;r->originalName=reinterpret_cast<EditName>(original);ok=r->nameHook&&original;
   }
+  if(ok){
+    std::array<void *,4> replacements{reinterpret_cast<void *>(tutorialAll),reinterpret_cast<void *>(tutorialProgress),reinterpret_cast<void *>(tutorialStart),reinterpret_cast<void *>(tutorialClear)};
+    for(unsigned i=0;i<tutorialSites.size()&&ok;++i){
+      auto code=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+tutorialSites[i]),replacements[i],&r->originalTutorial[i],&options);
+      if(code==GUM_REPLACE_OK)r->tutorialHookMask|=1u<<i;
+      ok=code==GUM_REPLACE_OK&&r->originalTutorial[i];
+    }
+  }
   if(!ok){
     if(r->registrationHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d6490));
     if(r->profileHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d6780));
     if(r->nameHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d7274));
+    for(unsigned i=0;i<tutorialSites.size();++i)if(r->tutorialHookMask&(1u<<i))gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+tutorialSites[i]));
     if(r->profileEvent)gum_interceptor_detach(r->gum,r->profileEvent);
   }
   gum_interceptor_end_transaction(r->gum);
@@ -269,6 +311,7 @@ extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
+    @"tutorial_reads":@(r->tutorialReads),@"tutorial_acknowledgements":@(r->tutorialReplies),@"tutorial_failures":@(r->tutorialFailures),
     @"profile_error_history":r->profileErrorHistory?:@[],@"profile_acceptance_code":@(r->profileAcceptanceCode),@"profile_request_state":r->profileRequestState?:@{},
     @"checkpoint_exception":r->checkpointException?:@"",
     @"character_completion_events":@(r->characterEvents),@"deferred_character_completion_events":@(r->deferredCharacterEvents),@"photon_prelude":sao_photon_prelude_status(),@"account_menus":sao_account_menu_runtime_status(r->menus),@"multiplayer_preflight":r->networkPreflight?:@{},@"profile_activation_stage":r->activationStage?:@"not-attempted",@"multiplayer_activation_attempts":@(r->networkActivation.attempts()),@"multiplayer_activation_failures":@(r->networkFailures),@"multiplayer_install":sao_photon_runtime_install_status()?:@{},@"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),

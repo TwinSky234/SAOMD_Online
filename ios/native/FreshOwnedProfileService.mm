@@ -9,6 +9,7 @@
 #include "NativeFormationData.hpp"
 #include "PhotonOwnership.hpp"
 #include "ScoutDrawData.hpp"
+#include "ExternalAssetRuntime.h"
 #import "StartupOwnedBinding.h"
 #import "../backend/SAOFreshEnrollment.h"
 #import "../backend/SAOFreshOwnedImportJournal.h"
@@ -108,6 +109,11 @@ extern "C" bool sao_request_fresh_owned_profile(SAOBackendClient *client,SAOStar
   auto action=std::shared_ptr<FreshAction>(new FreshAction(client,ledger,container,image,driver,initial,before,adopted),[](FreshAction *p){if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});});
   SAOEnsureFreshProfileOwner(client,ledger,^BOOL{return action->current();},^(NSDictionary *owner,NSError *registrationError){
    if(registrationError||!action->acceptOwner(owner)){action->fail();completion(nil,registrationError?:failure());return;}
+   // Missing original name-entry layouts must exist before the native profile
+   // callback can construct the first startup scene. This is the first-import
+   // path only; an existing player's loader never passes through this barrier.
+   sao_prepare_fresh_startup_ui(ledger,owner[@"player_id"],^BOOL{return action->current();},^(BOOL ready,NSError *resourceError){
+   if(!ready||!action->current()){action->fail();completion(nil,resourceError?:failure());return;}
    [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){
    if(error){action->fail();completion(nil,error);return;}
    [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){
@@ -115,6 +121,7 @@ extern "C" bool sao_request_fresh_owned_profile(SAOBackendClient *client,SAOStar
     if(!reply)action->fail();completion(reply,reply?nil:(identityError?:failure()));
    }];
    }];
+   });
   });return true;
  }catch(...){return false;}
 }

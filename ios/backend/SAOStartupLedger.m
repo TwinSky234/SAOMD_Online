@@ -30,6 +30,7 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
     id s=[NSJSONSerialization JSONObjectWithData:data options:0 error:error];
     if(![s isKindOfClass:NSDictionary.class] || ![s[@"schema"] isEqual:@1] || !uuid(s[@"enrollment"]) ||
        ![@[@"OBSERVED",@"CREDENTIAL_WRITTEN",@"ACCOUNT_BOUND",@"COMPLETE"] containsObject:s[@"phase"]]){if(error)*error=invalid();return nil;}
+    if(s[@"original_flow_revision"]&&(!nonnegative(s[@"original_flow_revision"])||![s[@"original_flow_revision"]isEqual:@1])){if(error)*error=invalid();return nil;}
     if(![s[@"phase"] isEqual:@"OBSERVED"] && !digest(s[@"fingerprint"])){if(error)*error=invalid();return nil;}
     if(s[@"registration_requested"]&&
        (![s[@"registration_requested"] isKindOfClass:NSNumber.class]||
@@ -73,7 +74,9 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
   @synchronized(self){
     if(!before || credential || data || formation)return NO;
     if(_state)return YES;
-    return [self commit:@{@"schema":@1,@"enrollment":NSUUID.UUID.UUIDString.lowercaseString,@"phase":@"OBSERVED",@"tutorial_ids":@[],@"tutorial_progress":@[]} error:error];
+    // Older enrollments keep their existing startup behavior. Only a namespace
+    // proven empty before registration opts into the restored original flow.
+    return [self commit:@{@"schema":@1,@"original_flow_revision":@1,@"enrollment":NSUUID.UUID.UUIDString.lowercaseString,@"phase":@"OBSERVED",@"tutorial_ids":@[],@"tutorial_progress":@[]} error:error];
   }
 }
 - (BOOL)credentialWritten:(NSString *)fingerprint error:(NSError **)error {
@@ -135,6 +138,9 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
     // version needs a separately verified migration, not silent re-enrollment.
     if([_state[@"phase"] isEqual:@"COMPLETE"]||[_state[@"tutorial_ids"] containsObject:progress[@"tutorial_type"]]||
        (index!=NSNotFound&&![rows[index][@"tutorial_version"] isEqual:progress[@"tutorial_version"]]))return NO;
+    // A retried start or an older asynchronous step cannot rewind a guide.
+    // Keep the last acknowledged step even if a newer request is still pending.
+    if(index!=NSNotFound&&[progress[@"step"] longLongValue]<[rows[index][@"step"] longLongValue])return NO;
     if(index==NSNotFound){if(rows.count>=128)return NO;[rows addObject:[progress copy]];}else rows[index]=[progress copy];
     [rows sortUsingComparator:^NSComparisonResult(NSDictionary *a,NSDictionary *b){return [a[@"tutorial_type"] compare:b[@"tutorial_type"]];}];
     NSMutableDictionary *next=[_state mutableCopy];next[@"tutorial_progress"]=rows;

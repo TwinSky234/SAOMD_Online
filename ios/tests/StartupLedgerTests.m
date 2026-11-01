@@ -1,5 +1,6 @@
 #import "../backend/SAOStartupLedger.h"
 #import "../backend/SAOStartupCallbacks.h"
+#import "../backend/SAOFreshEnrollment.h"
 #include <stdio.h>
 #include <stdlib.h>
 static unsigned checks;static void require(BOOL n){if(!n)abort();++checks;}
@@ -29,6 +30,25 @@ int main(){@autoreleasepool{
   require([[ledger snapshotForOwner:owner][@"tutorial_progress"] isEqual:@[started]]);
   NSMutableDictionary *stepped=[started mutableCopy];stepped[@"step"]=@4;
   require([ledger recordOriginalProgress:stepped owner:owner verifiedVersions:versions error:&error]);
+  require(![ledger recordOriginalProgress:started owner:owner verifiedVersions:versions error:&error]);
+  NSMutableDictionary *lateStep=[stepped mutableCopy];lateStep[@"step"]=@2;
+  require(![ledger recordOriginalProgress:lateStep owner:owner verifiedVersions:versions error:&error]);
+  ledger=[[SAOStartupLedger alloc]initWithURL:file error:&error];require(ledger&&!error);
+  require([[ledger snapshotForOwner:owner][@"tutorial_progress"] isEqual:@[stepped]]);
+  require([[ledger freshRegistrationState][@"original_flow_revision"]isEqual:@1]);
+  // An old enrollment must not opt into new tutorial behavior merely because
+  // the bridge was upgraded. Preserve its serialized state byte for byte.
+  NSURL *legacyFile=[root URLByAppendingPathComponent:@"legacy.json"];
+  NSMutableDictionary *legacy=[[ledger freshRegistrationState]mutableCopy];[legacy removeObjectForKey:@"original_flow_revision"];
+  NSData *legacyBytes=[NSJSONSerialization dataWithJSONObject:legacy options:NSJSONWritingSortedKeys error:nil];
+  require([legacyBytes writeToURL:legacyFile atomically:YES]);NSError *legacyError=nil;
+  SAOStartupLedger *oldLedger=[[SAOStartupLedger alloc]initWithURL:legacyFile error:&legacyError];require(oldLedger&&!legacyError);
+  require([oldLedger observeBeforeStartup:YES credentialExists:NO gameDataExists:NO formationExists:NO error:&legacyError]);
+  require(![oldLedger freshRegistrationState][@"original_flow_revision"]);
+  require([[NSData dataWithContentsOfURL:legacyFile]isEqual:legacyBytes]);
+  legacy[@"original_flow_revision"]=@YES;
+  require([[NSJSONSerialization dataWithJSONObject:legacy options:0 error:nil]writeToURL:legacyFile atomically:YES]);
+  require(![[SAOStartupLedger alloc]initWithURL:legacyFile error:&legacyError]&&legacyError);
   for(NSDictionary *change in @[@{@"tutorial_version":@2},@{@"step":@YES},@{@"step":@-1},@{@"clear_state":@2},@{@"formation":@1}]){
     NSMutableDictionary *bad=[stepped mutableCopy];[bad addEntriesFromDictionary:change];
     require(![ledger recordOriginalProgress:bad owner:owner verifiedVersions:versions error:&error]);}

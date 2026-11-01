@@ -20,7 +20,8 @@ int main(){@autoreleasepool{
   NSString *owner=@"11111111-1111-4111-8111-111111111111",*fingerprint=[@"a" stringByPaddingToLength:64 withString:@"a" startingAtIndex:0];
   require([ledger observeBeforeStartup:YES credentialExists:NO gameDataExists:NO formationExists:NO error:&error]);
   require([ledger credentialWritten:fingerprint error:&error]&&[ledger bindOwner:owner fingerprint:fingerprint created:YES error:&error]);
-  __block NSUInteger sends=0;__block BOOL current=YES;__block BOOL wrongBytes=NO;
+  __block NSUInteger sends=0;__block BOOL current=YES;__block BOOL wrongBytes=NO;__block NSUInteger ownerChecks=0;
+  BOOL (^ownerCurrent)(void)=^BOOL{require(NSThread.isMainThread);++ownerChecks;return current;};
   SAOResourceSend sender=^(NSURL *url,NSUInteger limit,void (^done)(NSInteger,NSData *,NSError *)){
     ++sends;require([url.scheme isEqual:@"https"]&&[url.host isEqual:@"dwttylsjxqgpukszxayf.supabase.co"]);
     require([url.path hasSuffix:hash(layout)]&&limit==layout.length);
@@ -32,7 +33,8 @@ int main(){@autoreleasepool{
   __block BOOL finished=NO;__block NSDictionary *reply=nil;__block NSError *failure=nil;NSMutableArray *progress=[NSMutableArray array];
   void (^complete)(NSDictionary *,NSError *)=^(NSDictionary *r,NSError *e){require(NSThread.isMainThread);reply=r;failure=e;finished=YES;};
   SAOResourceProgress report=^(NSDictionary *r){require(NSThread.isMainThread);[progress addObject:r];};
-  [store prepareForFreshOwner:owner ledger:ledger ownerIsCurrent:^BOOL{return current;} progress:report completion:complete];waitFor(^BOOL{return finished;});
+  [store prepareForFreshOwner:owner ledger:ledger ownerIsCurrent:ownerCurrent progress:report completion:complete];waitFor(^BOOL{return finished;});
+  require(ownerChecks>=3);
   require(!failure&&[reply[@"resources_ready"] isEqual:@YES]&&[reply[@"complete_native_release"] isEqual:@NO]&&sends==1);
   require([reply[@"downloaded_files"] isEqual:@1]&&[reply[@"downloaded_bytes"] unsignedIntegerValue]==layout.length&&[reply[@"resolved_paths"] count]==2);
   NSString *named=[[[cache URLByAppendingPathComponent:@"original-ui-v1"]URLByAppendingPathComponent:@"ui/name/test.csb"]path];

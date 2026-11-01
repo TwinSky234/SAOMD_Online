@@ -3,11 +3,11 @@
 #import "../backend/SAOTutorialState.h"
 #include "NativeCallback.hpp"
 #include "NativeJSON.hpp"
+#include "TutorialService.hpp"
+#include "ScoutRoster.hpp"
 #include <functional>
 namespace {
-struct TutorialAllData {saomd::NativeValueVector tutorials,released;std::int32_t follow=0;bool evaluation=false;};
-static_assert(sizeof(TutorialAllData)==56);
-static_assert(offsetof(TutorialAllData,follow)==48);
+using saomd::TutorialAllData;
 struct TutorialHTTPClosure {void *unused=nullptr,*driver=nullptr;
   std::function<void(const TutorialAllData &,bool,const std::string &)> completion;};
 static_assert(sizeof(TutorialHTTPClosure)==48);
@@ -44,6 +44,42 @@ extern "C" bool sao_ack_original_tutorial_transition(SAOStartupLedger *ledger,NS
     }
     NSError *error=nil;bool saved=[ledger recordOriginalProgress:progress owner:owner verifiedVersions:verifiedVersions error:&error];
     callback.invoke<bool,std::int32_t>(saved,saved?200:-1);return saved;
+  }catch(...){return false;}
+}
+extern "C" bool sao_ack_original_tutorial_request(SAOStartupLedger *ledger,NSString *owner,
+    const saomd::NativeValueMap &body,bool clearing,const void *container,std::uintptr_t image) noexcept {
+  if(!NSThread.isMainThread||!ledger||!owner||!container||!image)return false;
+  try{
+    NSDictionary *state=[ledger snapshotForOwner:owner];
+    if(![state[@"original_flow_revision"]isEqual:@1]||![state[@"phase"]isEqual:@"ACCOUNT_BOUND"])return false;
+    NSDictionary *request=saomd::nativeJSONDictionary(body);
+    auto number=[](id n){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&
+      [n doubleValue]==[n longLongValue]&&[n longLongValue]>=0&&[n longLongValue]<=INT32_MAX;};
+    NSNumber *type=request[@"tutorial_type"],*value=request[clearing?@"step":@"tutorial_version"];
+    if(request.count!=2||!number(type)||type.intValue<1||type.intValue>19||!number(value))return false;
+    const void *target=saomd::scoutRead<const void *>(container,24);
+    if(!target||saomd::scoutRead<std::uintptr_t>(target,0)!=image+(clearing?0x11bb028:0x11bafa8))return false;
+    const void *api=saomd::scoutRead<const void *>(target,8);
+    if(!api||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api)return false;
+    NSNumber *version=nil;
+    if(clearing){
+      // Clear carries type+step, not version. Use only the version saved by
+      // that original guide's preceding start request, never guess version1.
+      for(NSDictionary *row in state[@"tutorial_progress"])if([row[@"tutorial_type"]isEqual:type]){version=row[@"tutorial_version"];break;}
+      if(!version)return false;
+    }else{
+      // GameApi captures the same type/version in this exact callback. That
+      // independent native witness prevents acknowledging a substituted body.
+      if(saomd::scoutRead<std::uint32_t>(target,0x10)!=type.unsignedIntValue||
+         saomd::scoutRead<std::uint32_t>(target,0x14)!=value.unsignedIntValue)return false;
+      version=value;
+    }
+    saomd::NativeCallback callback(container,reinterpret_cast<void *>(image+(clearing?0x11bb028:0x11bafa8)));
+    BOOL saved=[ledger recordOriginalProgress:
+      @{@"tutorial_type":type,@"tutorial_version":version,@"step":clearing?value:@0,@"clear_state":clearing?@1:@0}
+      owner:owner verifiedVersions:@{type:version} error:nil];
+    callback.invoke<bool,std::int32_t>(saved,saved?200:-1);
+    return true; // A rejected durable write has already received one failure acknowledgement.
   }catch(...){return false;}
 }
 // Original fetchTutorialAll response adapter. Only an independently proven

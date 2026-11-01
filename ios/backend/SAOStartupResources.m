@@ -70,6 +70,14 @@ static NSString *hash(NSData *data){unsigned char digest[CC_SHA256_DIGEST_LENGTH
   }return self;
 }
 - (BOOL)fresh {return [[_ledger snapshotForOwner:_owner][@"phase"] isEqual:@"ACCOUNT_BOUND"];}
+- (BOOL)ownerCurrent {
+  // Native owner/scene guards are main-thread-only. Resource verification and
+  // HTTP replies run on _queue; invoking those guards here used to reject a
+  // valid fresh player before the first missing file could be downloaded.
+  BOOL (^guard)(void)=_current;if(!guard)return NO;
+  if(NSThread.isMainThread)return guard();
+  __block BOOL valid=NO;dispatch_sync(dispatch_get_main_queue(),^{valid=guard();});return valid;
+}
 - (void)finish:(NSDictionary *)result error:(NSError *)error {
   void (^complete)(NSDictionary *,NSError *)=_completion;_completion=nil;_progress=nil;_current=nil;_ledger=nil;_owner=nil;_busy=NO;
   dispatch_async(dispatch_get_main_queue(),^{if(complete)complete(result,error);});
@@ -108,10 +116,10 @@ static NSString *hash(NSData *data){unsigned char digest[CC_SHA256_DIGEST_LENGTH
   return [result copy];
 }
 - (void)next {
-  if(![self fresh]||!_current()){[self finish:nil error:resourceError(4)];return;}
+  if(![self fresh]||![self ownerCurrent]){[self finish:nil error:resourceError(4)];return;}
   if(_index==_missing.count){
     NSDictionary *paths=[self originalPaths];
-    if(!paths||![self fresh]||!_current()){[self finish:nil error:resourceError(6)];return;}
+    if(!paths||![self fresh]||![self ownerCurrent]){[self finish:nil error:resourceError(6)];return;}
     [self finish:@{@"scope":@"exact-original-startup-ui-subset",@"complete_native_release":@NO,@"resources_ready":@YES,
       @"resolved_paths":paths,@"downloaded_files":@(_index),@"downloaded_bytes":@(_bytes)} error:nil];return;}
   NSDictionary *pin=_missing[_index];NSString *sha=pin[@"sha256"];
@@ -119,7 +127,7 @@ static NSString *hash(NSData *data){unsigned char digest[CC_SHA256_DIGEST_LENGTH
   NSURL *url=[NSURL URLWithString:[@"https://dwttylsjxqgpukszxayf.supabase.co/storage/v1/object/public/saomd-original-startup/build510-startup-v1/" stringByAppendingString:sha]];
   _send(url,[pin[@"bytes"] unsignedIntegerValue],^(NSInteger status,NSData *data,NSError *error){dispatch_async(self->_queue,^{
     if(!self->_busy||![self->_generation isEqual:generation]||self->_ticket!=ticket)return;
-    if(![self fresh]||!self->_current()){[self finish:nil error:resourceError(4)];return;}
+    if(![self fresh]||![self ownerCurrent]){[self finish:nil error:resourceError(4)];return;}
     if(error||status!=200||![data isKindOfClass:NSData.class]||data.length!=[pin[@"bytes"] unsignedIntegerValue]||![hash(data) isEqual:sha]){[self finish:nil error:error?:resourceError(5)];return;}
     NSError *writeError=nil;NSFileManager *files=NSFileManager.defaultManager;
     if(![files createDirectoryAtURL:self->_cache withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:&writeError]||
@@ -136,7 +144,7 @@ static NSString *hash(NSData *data){unsigned char digest[CC_SHA256_DIGEST_LENGTH
   dispatch_async(_queue,^{
     if(self->_busy||!owner||!ledger||!current||!progress){dispatch_async(dispatch_get_main_queue(),^{completion(nil,resourceError(1));});return;}
     self->_busy=YES;self->_generation=NSUUID.UUID.UUIDString;self->_owner=[owner copy];self->_ledger=ledger;self->_current=[current copy];self->_progress=[progress copy];self->_completion=[completion copy];
-    if(![self fresh]||!current()){[self finish:nil error:resourceError(2)];return;}
+    if(![self fresh]||![self ownerCurrent]){[self finish:nil error:resourceError(2)];return;}
     self->_paths=[NSMutableDictionary dictionary];NSMutableArray *missing=[NSMutableArray array];self->_index=0;self->_bytes=0;self->_total=0;
     for(NSDictionary *pin in self->_pins){NSURL *bundled=[self->_bundle URLByAppendingPathComponent:pin[@"path"]];
       if([NSFileManager.defaultManager fileExistsAtPath:bundled.path]){
