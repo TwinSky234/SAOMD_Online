@@ -4,12 +4,40 @@
 #import "../backend/SAOStartupFileMap.h"
 #include "frida-gum.h"
 #include "PrivateOnlineImage.hpp"
+#include "DownloadScreenService.hpp"
 #include <string>
 namespace {
 SAOExternalAssets *__strong assets;GumInvocationListener *listener;int attached=-999;bool enabled=false;
 BOOL scoutReady=NO,scoutPreparing=NO;NSMutableArray *__strong scoutWaiters;
 SAOStartupFileMap *__strong startupFiles;
 NSDictionary *__strong startupResourceStatus;
+SAOStartupLedger *__strong downloadLedger;NSString *__strong downloadOwner,*downloadEnrollment;
+GumInvocationListener *downloadEnterListener=nullptr,*downloadExitListener=nullptr;
+void *downloadScreen=nullptr;std::uintptr_t downloadImage=0;std::uint64_t downloadToken=0;
+int downloadEnterAttach=-999,downloadExitAttach=-999;unsigned downloadEntries=0,downloadExits=0,downloadUpdates=0;
+NSDictionary *__strong downloadProgress;
+std::uint64_t startupTransfer=0;
+bool freshDownloadOwner(){
+ if(!NSThread.isMainThread||!downloadScreen||!downloadLedger||!downloadOwner)return false;
+ NSDictionary *state=[downloadLedger snapshotForOwner:downloadOwner];
+ return [state[@"original_flow_revision"]isEqual:@1]&&[state[@"enrollment"]isEqual:downloadEnrollment]&&[state[@"phase"]isEqual:@"ACCOUNT_BOUND"];
+}
+struct DownloadInvocation{void *layer;};
+void downloadEntering(GumInvocationContext *ctx,gpointer){
+ auto invocation=static_cast<DownloadInvocation *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(DownloadInvocation)));
+ invocation->layer=freshDownloadOwner()?gum_invocation_context_get_nth_argument(ctx,0):nullptr;
+}
+void downloadEntered(GumInvocationContext *ctx,gpointer){
+ auto invocation=static_cast<DownloadInvocation *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(DownloadInvocation)));
+ if(!invocation->layer||!freshDownloadOwner())return;
+ std::uintptr_t table=0;std::memcpy(&table,invocation->layer,sizeof(table));if(table!=downloadImage+0x10b4f30)return;
+ downloadToken=sao_download_screen_entered(downloadScreen,invocation->layer);
+ if(downloadToken){++downloadEntries;if(downloadProgress&&sao_download_screen_progress(downloadScreen,downloadToken,downloadProgress))++downloadUpdates;}
+}
+void downloadLeaving(GumInvocationContext *ctx,gpointer){
+ if(!NSThread.isMainThread||!downloadScreen)return;
+ if(sao_download_screen_leaving(downloadScreen,gum_invocation_context_get_nth_argument(ctx,0))){downloadToken=0;++downloadExits;}
+}
 constexpr auto manifestSHA="c901e381b815b93f37b60a19f26a8ef5798c23bcd5676a33b3679d8571b8b4ea";
 struct Invocation{std::string *replacement;};
 void enter(GumInvocationContext *ctx,gpointer){
@@ -34,8 +62,27 @@ extern "C" void sao_install_external_assets(void *interceptor,uintptr_t image){@
  if(!assets||!interceptor||!saomd::privateOnlineImageMatches(image))return;
  listener=gum_make_call_listener(enter,leave,nullptr,nullptr);attached=gum_interceptor_attach(static_cast<GumInterceptor *>(interceptor),reinterpret_cast<void *>(image+0xa05e24),listener,nullptr);
  if(attached!=GUM_ATTACH_OK){g_object_unref(listener);listener=nullptr;assets=nil;}
+ if(attached==GUM_ATTACH_OK){
+   downloadImage=image;downloadScreen=sao_create_download_screen(image);
+   downloadEnterListener=gum_make_call_listener(downloadEntering,downloadEntered,nullptr,nullptr);
+   downloadExitListener=gum_make_call_listener(downloadLeaving,nullptr,nullptr,nullptr);
+   auto gum=static_cast<GumInterceptor *>(interceptor);gum_interceptor_begin_transaction(gum);
+   if(downloadScreen&&downloadEnterListener&&downloadExitListener){
+     downloadEnterAttach=gum_interceptor_attach(gum,reinterpret_cast<void *>(image+0x8644c),downloadEnterListener,nullptr);
+     downloadExitAttach=gum_interceptor_attach(gum,reinterpret_cast<void *>(image+0x86c20),downloadExitListener,nullptr);
+   }
+   if(downloadEnterAttach!=GUM_ATTACH_OK||downloadExitAttach!=GUM_ATTACH_OK){
+     if(downloadEnterListener)gum_interceptor_detach(gum,downloadEnterListener);
+     if(downloadExitListener)gum_interceptor_detach(gum,downloadExitListener);
+     if(downloadScreen)sao_destroy_download_screen(downloadScreen);downloadScreen=nullptr;
+     if(downloadEnterListener)g_object_unref(downloadEnterListener);downloadEnterListener=nullptr;
+     if(downloadExitListener)g_object_unref(downloadExitListener);downloadExitListener=nullptr;
+   }
+   gum_interceptor_end_transaction(gum);
+ }
 }}
-extern "C" NSDictionary *sao_external_assets_status(void){return @{@"enabled":@(enabled),@"attach":@(attached),@"cache":assets?[assets status]:@{@"ready":@NO},@"startup_ui":startupResourceStatus?:@{@"state":@"not-requested"}};}
+extern "C" NSDictionary *sao_external_assets_status(void){return @{@"enabled":@(enabled),@"attach":@(attached),@"cache":assets?[assets status]:@{@"ready":@NO},@"startup_ui":startupResourceStatus?:@{@"state":@"not-requested"},
+ @"original_download_screen":@{@"entry_attach":@(downloadEnterAttach),@"exit_attach":@(downloadExitAttach),@"entries":@(downloadEntries),@"exits":@(downloadExits),@"progress_updates":@(downloadUpdates),@"active":@(downloadToken!=0)}};}
 extern "C" void sao_prepare_fresh_startup_ui(SAOStartupLedger *ledger,NSString *owner,
     BOOL (^current)(void),void (^completion)(BOOL,NSError *)){
  if(!completion)return;
@@ -51,10 +98,24 @@ extern "C" void sao_prepare_fresh_startup_ui(SAOStartupLedger *ledger,NSString *
  // import remains captured by current/completion throughout this operation.
  __block SAOStartupResources *resources=[[SAOStartupResources alloc]initWithBundleDirectory:bundle cacheDirectory:cache sender:nil];
  if(!resources){completion(NO,error());return;}
+ auto transfer=++startupTransfer;
+ // Only an independently new enrollment may drive the original download UI.
+ // Older saves keep their existing startup behavior on a bridge update.
+ if([initial[@"original_flow_revision"]isEqual:@1]){
+   if(downloadScreen)sao_download_screen_entered(downloadScreen,nullptr);downloadToken=0;
+   downloadLedger=ledger;downloadOwner=[owner copy];downloadEnrollment=enrollment;downloadProgress=nil;
+   downloadToken=sao_download_screen_bind_registered(downloadScreen,downloadImage);if(downloadToken)++downloadEntries;
+ }
  startupResourceStatus=@{@"state":@"preparing",@"complete_native_release":@NO};
  [resources prepareForFreshOwner:owner ledger:ledger ownerIsCurrent:current progress:^(NSDictionary *progress){
+   if(transfer!=startupTransfer||!current())return;
    NSMutableDictionary *status=[progress mutableCopy];status[@"state"]=@"preparing";status[@"complete_native_release"]=@NO;startupResourceStatus=[status copy];
+   if(freshDownloadOwner()&&[downloadOwner isEqual:owner]&&[downloadEnrollment isEqual:enrollment]){
+     downloadProgress=[progress copy];
+     if(sao_download_screen_progress(downloadScreen,downloadToken,progress))++downloadUpdates;
+   }
  } completion:^(NSDictionary *result,NSError *failure){
+   if(transfer!=startupTransfer){resources=nil;completion(NO,error());return;}
    SAOStartupFileMap *map=nil;
    if(!failure&&current()){
      // The empty-profile guard expires on successful import. The file map
@@ -67,6 +128,8 @@ extern "C" void sao_prepare_fresh_startup_ui(SAOStartupLedger *ledger,NSString *
    if(map)startupFiles=map;
    startupResourceStatus=@{@"state":map?@"verified":@"failed",@"complete_native_release":@NO,
      @"downloaded_files":result[@"downloaded_files"]?:@0,@"downloaded_bytes":result[@"downloaded_bytes"]?:@0};
+   // Never replay a completed transfer when another DownloadLayer appears.
+   downloadProgress=nil;
    resources=nil;completion(map!=nil,map?nil:(failure?:error()));
  }];
 }

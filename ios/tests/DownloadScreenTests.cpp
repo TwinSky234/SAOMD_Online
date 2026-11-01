@@ -29,5 +29,13 @@ int main(){
   current={};require(!screen.progress(next,3,3,100,100));
   current={&callable,&layer,&ui};require(screen.entered(nullptr)==0);
   require(!screen.progress(next,3,3,100,100));
+  // A transfer may start before the original layer enters. Bind only after
+  // its callback exists; closing rejects an already-queued completion update.
+  require(!screen.progress(0,0,2,0,100));
+  auto late=screen.entered(&layer);require(late!=next&&late);
+  require(screen.progress(late,1,2,40,100));
+  require(screen.leaving(&layer));require(!screen.progress(late,2,2,100,100));
+  auto again=screen.entered(&layer);require(again!=late);
+  require(!screen.progress(late,2,2,100,100));require(screen.progress(again,0,2,0,100));
   std::printf("Original Download screen progress/lifetime checks: %u passed (synthetic, no native scene/network)\n",checks);
 }

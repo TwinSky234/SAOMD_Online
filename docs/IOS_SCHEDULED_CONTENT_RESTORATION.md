@@ -118,3 +118,29 @@ guards execute on main. Local verification of the compiled bridge against all60
 prepared signed sites passed. These are synthetic/compiled-code checks, not a
 physical fresh-player test. No new IPA was installed or offered as a complete
 startup restoration.
+
+## Original download layer lifecycle (next integration batch)
+
+Recovered and executed original DownloadLayer::onEnter `8644c` and onExit
+`86c20` through its original vtable `10b4f30`. The original DownloadModule
+callback copy/swap/destruction runs in the ARM64 fixture; the registered
+callback targets `86538` and is empty after exit, including a repeated cycle.
+Evidence: `ios-download-lifecycle-native-regression.json`.
+
+The shared asset runtime now observes those two lifecycle sites. Fresh-enrollment
+UI transfers bind only to that exact registered layer/callback and call the
+original UI visibility/progress setters using actual downloaded bytes and file
+counts. Exit invalidates the scene token before native cleanup. Enrollment
+which binds after onEnter can adopt the still-registered callback. A completed
+transfer is not replayed on a later layer; cached zero-file transfers do not
+manufacture100 percent updates. Per-transfer generations also reject progress
+from a previous startup attempt. Older accounts do not acquire the fresh-flow
+owner marker or drive the new progress path. The signed-hook list now has62
+sites. Local DownloadScreenProgress tests pass51 assertions.
+
+This connects progress only when the original DownloadLayer is actually present.
+It does not force a DownloadLayer onto another scene, declare the13-file subset
+a full release, or synthesize native completion events. Publishing selective
+base/tutorial packs, entering the original full download sequence, and beginner
+Scout character delivery still remain before a fresh-player IPA test. No phone,
+account, formation, wallet or inventory was written by this batch.

@@ -1,0 +1,20 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "layer_vtable": "0x10b4f30",
+  "on_enter": "0x8644c",
+  "on_exit": "0x86c20",
+  "progress_callback": "0x86538",
+  "original_callback_copy_and_clear": true,
+  "repeated_lifecycle": true,
+  "modeled": [
+    "DownloadModule_singleton",
+    "allocation",
+    "dyld_stack_guard_binding",
+    "exit_bookkeeping_singleton",
+    "free",
+    "superclass_scene_lifecycle",
+    "unrelated_exit_bookkeeping"
+  ],
+  "physical_device_test": false,
+  "account_or_formation_accessed": false
+}

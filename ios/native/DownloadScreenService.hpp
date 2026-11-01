@@ -1,12 +1,16 @@
 #pragma once
 #import "../backend/SAOStartupResources.h"
 #include <cstdint>
-// Inactive until exact DownloadLayer enter/exit hooks and startup dispatch are
-// installed together. All scene calls are main-thread only.
+// Original DownloadLayer entry/exit hooks own the active scene generation.
+// All scene calls are main-thread only; progress must come from real transfers.
 extern "C" void *sao_create_download_screen(std::uintptr_t image) noexcept;
 extern "C" void sao_destroy_download_screen(void *screen) noexcept;
 extern "C" std::uint64_t sao_download_screen_entered(void *screen,void *layer) noexcept;
+// Enrollment can bind after onEnter. Adopt only the still-registered original
+// callback; onExit clears that callback before any subsequent transfer.
+extern "C" std::uint64_t sao_download_screen_bind_registered(void *screen,std::uintptr_t image) noexcept;
 extern "C" bool sao_download_screen_leaving(void *screen,void *layer) noexcept;
+extern "C" bool sao_download_screen_progress(void *screen,std::uint64_t token,NSDictionary *progress) noexcept;
 extern "C" bool sao_prepare_original_startup_resources(void *screen,std::uint64_t token,SAOStartupResources *resources,
     NSString *owner,SAOStartupLedger *ledger,BOOL (^ownerIsCurrent)(void),
     void (^completion)(NSDictionary *,NSError *)) noexcept;

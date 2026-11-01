@@ -12,6 +12,7 @@ Screen::Registration registration(std::uintptr_t image){
   auto callable=read<void *>(manager,0x38);if(!callable)return {};
   if(read<std::uintptr_t>(callable,0)!=image+0x10b5588||read<std::uintptr_t>(callable,8)!=image+0x86538||read<std::int64_t>(callable,16)!=0)return {};
   auto layer=read<void *>(callable,24);if(!layer)return {};
+  if(read<std::uintptr_t>(layer,0)!=image+0x10b4f30)return {};
   return {callable,layer,read<void *>(layer,0x2d8),read<std::uint8_t>(layer,0x2e8)==0};
 }
 }
@@ -30,9 +31,28 @@ extern "C" std::uint64_t sao_download_screen_entered(void *screen,void *layer) n
   if(!screen||!layer||!NSThread.isMainThread)return 0;
   try{return static_cast<DownloadScreenHandle *>(screen)->state->entered(layer);}catch(...){return 0;}
 }
+extern "C" std::uint64_t sao_download_screen_bind_registered(void *screen,std::uintptr_t image) noexcept {
+  if(!screen||!image||!NSThread.isMainThread)return 0;
+  try{
+    auto current=registration(image);if(!current)return 0;
+    return static_cast<DownloadScreenHandle *>(screen)->state->entered(current.layer);
+  }catch(...){return 0;}
+}
 extern "C" bool sao_download_screen_leaving(void *screen,void *layer) noexcept {
   if(!screen||!layer||!NSThread.isMainThread)return false;
   return static_cast<DownloadScreenHandle *>(screen)->state->leaving(layer);
+}
+extern "C" bool sao_download_screen_progress(void *screen,std::uint64_t token,NSDictionary *progress) noexcept {
+  if(!screen||!token||!NSThread.isMainThread||![progress isKindOfClass:NSDictionary.class])return false;
+  try{
+    for(NSString *key in @[@"downloaded_files",@"total_download_files",@"downloaded_bytes",@"total_download_bytes"]){
+      id n=progress[key];if(![n isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)n)==CFBooleanGetTypeID()||
+        [n doubleValue]<0||[n doubleValue]>9007199254740991.0||[n doubleValue]!=[n unsignedLongLongValue])return false;
+    }
+    return static_cast<DownloadScreenHandle *>(screen)->state->progress(token,
+      [progress[@"downloaded_files"]unsignedLongLongValue],[progress[@"total_download_files"]unsignedLongLongValue],
+      [progress[@"downloaded_bytes"]unsignedLongLongValue],[progress[@"total_download_bytes"]unsignedLongLongValue]);
+  }catch(...){return false;}
 }
 extern "C" bool sao_prepare_original_startup_resources(void *screen,std::uint64_t token,SAOStartupResources *resources,
     NSString *owner,SAOStartupLedger *ledger,BOOL (^current)(void),void (^completion)(NSDictionary *,NSError *)) noexcept {
