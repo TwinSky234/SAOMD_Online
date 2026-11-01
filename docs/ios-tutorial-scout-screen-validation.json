@@ -1,0 +1,24 @@
+{
+  "scope": "compiled-original-tutorial-scout-screen-wiring",
+  "source_commit": "ff39da8017300eb96c61c4bb62f4c587f81cd5e7",
+  "macos_run": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41322837559",
+  "archive_sha256": "ad037b9d93c87447955f9615f55f0022ab147e1e0345af5439947848738b7b51",
+  "bridge_sha256": "38c75a5237d41a4dd61f9cab4ef1a0d96107b6f38c150e91168a4a50fc2dbc6b",
+  "scout_result_assertions": 78,
+  "tutorial_recovery_assertions": 229,
+  "existing_native_recovery_assertions": 60,
+  "compiled_reader_cases": 124,
+  "compiled_trampoline_cases": 124,
+  "startup_pinned_files": 18,
+  "fresh_owner_only": true,
+  "native_list_and_draw_callers_connected": true,
+  "ui_only_recovered_result_connected": true,
+  "physical_new_player_flow_verified": false,
+  "live_claim_performed": false,
+  "accounts_or_formations_edited": false,
+  "ipa_installed": false,
+  "remaining": [
+    "selective complete resource release downloading",
+    "full fresh-device scene progression and physical guide acceptance"
+  ]
+}

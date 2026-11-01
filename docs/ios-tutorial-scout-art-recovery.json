@@ -8,8 +8,10 @@
   "ios_native_generated_name_verified": true,
   "source_manifest_match": true,
   "original_ios_art_equivalence_verified": false,
-  "activated_in_native_catalog": false,
+  "activated_in_native_catalog": true,
   "account_or_formation_accessed": false,
   "hosted_download_verified": true,
-  "hosted_http_status": 200
+  "hosted_http_status": 200,
+  "activation_source_commit": "ff39da8017300eb96c61c4bb62f4c587f81cd5e7",
+  "physical_device_activation_verified": false
 }

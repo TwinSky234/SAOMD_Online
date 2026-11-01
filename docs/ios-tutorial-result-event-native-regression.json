@@ -1,0 +1,15 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "dispatcher": "0x4026a4",
+  "event": "GameApiEvent::drawLotteryEventName",
+  "defer": false,
+  "borrowed_result": true,
+  "grant_consumer_called": false,
+  "heap_unchanged": true,
+  "physical_device_test": false,
+  "modeled": [
+    "message string copy",
+    "Director singleton",
+    "UI event sink"
+  ]
+}

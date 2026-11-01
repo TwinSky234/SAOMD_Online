@@ -287,3 +287,42 @@ bridge hash matches its build receipt and passes124 reader-layout plus124
 trampoline cases against all62 prepared sites. Machine-readable evidence:
 `ios-tutorial-scout-recovery-validation.json`. The compiled bridge is staged
 locally; this is not a physical original-guide or live-claim acceptance test.
+
+## Original beginner Scout screen wiring
+
+Source ff39da8 connects the original retained type4/id4005 draw callback to the
+durable tutorial coordinator. The menu receives the startup ledger from its
+verified owned-profile activation. Only an independently registered fresh owner
+in ACCOUNT_BOUND receives the reconstructed zero-cost tutorial catalogue entry;
+existing accounts retain their normal character/weapon catalogue and locks.
+The exact original list parser consumes the new entry. No tutorial clear,
+quest clear, formation selection or starter-level reset is invented here.
+
+The original first-time result consumer hydrates the character and emits its
+normal result event. If a durable DELIVERED claim is retried, recovery checks the
+current roster, wallet and formation against the saved after-state, parses a
+borrowed original result and emits only drawLotteryEventName synchronously.
+It does not invoke the ownership/grant consumer again. The actual ARM64
+dispatcher at4026a4 was executed offline with modeled Director/event sink and
+string copy; the payload ABI matched and its synthetic heap was unchanged.
+This is not proof of physical-device animation or subsequent guide playback.
+
+The pinned startup set now contains18 files, adding the recovered Android240
+beginner poster at the iOS formatter's verified logical filename. The same
+hash-verified file map is rebuilt from cache when a fresh guide reopens Scout
+after restarting. Poster artwork and the seven-character equal-odds pool remain
+documented archive-based reconstructions, not a verified official iOS pool.
+
+No live claim, new account, device install, database edit or saved-formation
+change was made for this wiring batch. Full selective release downloading and
+end-to-end fresh-device scene progression remain separate unfinished work. The
+draw preflight still requires the verified existing game resource cache; this
+change does not pretend18 UI files are a complete playable release.
+
+Validation: final macOS run41322837559 passed for source ff39da8. It passes78
+Scout result/catalogue assertions,229 beginner recovery assertions and60 existing
+native recovery assertions. The downloaded bridge matches its build receipt
+and passes124 compiled reader plus124 trampoline cases at the62 prepared
+sites. Evidence is in `ios-tutorial-scout-screen-validation.json` and
+`ios-tutorial-result-event-native-regression.json`. No replacement IPA was
+installed during this batch.
