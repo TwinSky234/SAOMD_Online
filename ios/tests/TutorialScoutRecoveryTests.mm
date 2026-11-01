@@ -45,7 +45,7 @@ int main(){@autoreleasepool{
   NSURL *root=[[[NSURL fileURLWithPath:NSTemporaryDirectory()]URLByAppendingPathComponent:[@"saomd-tutorial-recovery-" stringByAppendingString:NSUUID.UUID.UUIDString]]URLByResolvingSymlinksInPath];
   SAOStartupLedger *ledger=[[SAOStartupLedger alloc]initWithURL:[root URLByAppendingPathComponent:@"startup.json"]error:nil];
   BOOL old=[scenario isEqual:@"old-account"];
-  require([ledger observeBeforeStartup:YES credentialExists:old gameDataExists:old formationExists:old error:nil]);
+  require([ledger observeBeforeStartup:YES credentialExists:old gameDataExists:old formationExists:old error:nil]==!old);
   if(!old){require([ledger credentialWritten:formation error:nil]);require([ledger bindOwner:owner fingerprint:formation created:YES error:nil]);
    require([ledger recordOriginalRegistration:@{@"player_id":owner,@"player_code":@"SAO-ABCDEF0123456789ABCD",@"created":@YES}owner:owner error:nil]);}
   NSDictionary *before=@{@"version":@1,@"build":@555,@"scope":@"registered-owned-profile",@"complete":@YES,
@@ -95,6 +95,8 @@ int main(){@autoreleasepool{
    NSDictionary *saved=[journal snapshotForOwner:owner error:&error];require(saved&&!error&&[saved[@"phase"]isEqual:@"DELIVERED"]&&[saved[@"native_witness"]isEqual:beforeWitness]);
    error=nil;require(![journal prepareTutorialBefore:before nativeRoster:mapping witness:beforeWitness formationDigest:formation error:&error]&&error);
    require([[[SAOScoutJournal alloc]initWithDirectory:root]snapshotForOwner:owner error:nil]==nil);
+   error=nil;require(![[[SAOScoutJournal alloc]initWithDirectory:root]prepareSelection:saomd::tutorialScoutSelection(owner) before:before nativeRoster:mapping formationDigest:formation error:&error]&&error);
+   error=nil;require(![journal snapshotForOwner:@"33333333-3333-4333-8333-333333333333" error:&error]&&error);
    require(![NSFileManager.defaultManager fileExistsAtPath:[root URLByAppendingPathComponent:@"scout-native-application-v1.json"].path]);
    require([saved[@"before"][@"party"]isEqual:after[@"party"]]&&[saved[@"before"][@"formation_revision"]isEqual:@2]);
   }
