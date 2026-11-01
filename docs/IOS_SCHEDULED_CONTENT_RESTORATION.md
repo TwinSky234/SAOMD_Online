@@ -243,3 +243,47 @@ host under its decoded content hash. This is original archived Android artwork;
 equivalence to a missing original iOS poster is not independently established.
 It is not yet activated in the native tutorial catalogue or included among the17
 startup UI pins. Recovery evidence is in `ios-tutorial-scout-art-recovery.json`.
+
+## Dedicated beginner Scout transaction recovery
+
+Added `SAOTutorialScoutCoordinator`, with separate tutorial transaction and native
+application files. The existing paid-Scout initializers, file names and positive
+cost contract are retained. The tutorial initializer uses banner4005/type4's
+zero-cost seven-character reconstruction and rejects any other pool or receipt.
+It requires the same independently fresh enrollment, original registration and
+current native/account owner. Older accounts cannot enter this coordinator.
+
+The request journal saves the original complete starter profile, stable native
+mapping, actual native wallet/items/roster witness and formation digest before
+the one-time claim request. The authenticated receipt and transport cleanup key
+are saved before reading the refreshed owned profile. The native application
+intent is built from that original witness, including when startup has already
+restored the expected after-state following an interruption. Exact after-state
+can be confirmed without another result callback; partial state is rejected.
+
+The coordinator requires a successful complete native checkpoint and a second
+readback before recording DELIVERED. Cleanup failure after delivery never posts
+another claim or replays the native character consumer. The saved DELIVERED
+record also prevents creating another tutorial transaction. Normal live results
+and recovered results have different `ui_resume_required` values; a live result
+must not be replayed merely to advance the guide. No tutorial-clear or quest-clear
+flag is fabricated by this coordinator.
+
+The new code is linked into the bridge but has no active menu/guide call site
+yet. It must be connected to the original retained type4 callback, resource
+preflight, durable native checkpoint and verified UI-only recovery continuation.
+The original tutorial catalogue, scene advancement and selective release plan
+also remain unfinished. No actual claim, account creation, phone installation,
+wallet change or formation write was performed in this batch.
+
+Validation: macOS run
+[41311420599](https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41311420599)
+passed for source3b4b100. The beginner suite passes229 assertions across normal
+delivery, lost claim/profile replies, callback interruption, checkpoint failure,
+cleanup failure, partial native state, duplicate replies, existing-account denial
+and invalid cost. These use synthetic transport and temporary files only. The
+existing native Scout recovery suite still passes60 assertions. The compiled
+bridge hash matches its build receipt and passes124 reader-layout plus124
+trampoline cases against all62 prepared sites. Machine-readable evidence:
+`ios-tutorial-scout-recovery-validation.json`. The compiled bridge is staged
+locally; this is not a physical original-guide or live-claim acceptance test.

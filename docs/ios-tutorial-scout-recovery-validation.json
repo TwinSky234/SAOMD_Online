@@ -1,0 +1,26 @@
+{
+  "scope": "compiled-beginner-scout-recovery-coordinator",
+  "source_commit": "3b4b1004d9edb30243a769aab0cb93db8e07ae5a",
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41311420599",
+  "bridge_sha256": "74e50d0e0da9f70994fcbcbc98b800f6a9058a6dea4784c506cd0b77fdb583e7",
+  "beginner_recovery_assertions": 229,
+  "existing_native_scout_assertions": 60,
+  "graft_reader_cases": 124,
+  "graft_trampoline_cases": 124,
+  "scenarios": [
+    "normal",
+    "post-loss",
+    "profile-loss",
+    "callback-loss",
+    "checkpoint-loss",
+    "ack-loss",
+    "partial",
+    "duplicate-reply",
+    "old-account",
+    "bad-cost"
+  ],
+  "synthetic_transport_only": true,
+  "physical_device_test": false,
+  "native_tutorial_action_wired": false,
+  "phone_account_or_formation_modified": false
+}
