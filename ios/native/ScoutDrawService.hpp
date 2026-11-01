@@ -8,6 +8,11 @@ extern "C" bool sao_fail_original_scout_draw(const void *container,std::uintptr_
 // All handle use/destruction remains on the main/render thread. The original
 // callback container may expire after capture; the handle owns a native clone.
 extern "C" void *sao_capture_original_scout_draw(const void *container,std::uintptr_t image) noexcept;
+// Separate original type4/id4005 single-draw adapter. These entries perform no
+// HTTP, grant or request routing; a fresh-owner durable coordinator is required.
+extern "C" void *sao_capture_original_tutorial_scout_draw(const void *container,std::uintptr_t image) noexcept;
+extern "C" bool sao_deliver_captured_tutorial_scout_draw(void *handle,NSDictionary *receipt,
+    NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter) noexcept;
 extern "C" void sao_release_original_scout_draw(void *handle) noexcept;
 extern "C" NSDictionary *sao_read_captured_scout_witness(void *handle,NSString *formationDigest) noexcept;
 extern "C" bool sao_deliver_captured_scout_draw(void *handle,NSDictionary *receipt,NSDictionary *selection,

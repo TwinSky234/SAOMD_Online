@@ -78,5 +78,43 @@ int main(){@autoreleasepool{
   saomd::ScoutDrawDelivery rejected(&failure,table(failure));
   auto unavailable=[](void *p,void *,const saomd::NativeValueMap *body,const std::int32_t *code){require(body->empty()&&*code==503);static_cast<saomd::ScoutDrawHTTPClosure *>(p)->completion(*result,false,*code,"");};
   rejected.fail(unavailable);rejected.fail(unavailable);require(rejected.consumed()&&failures==1); // no stuck callback or second response
+  // Dedicated tutorial receipt: one zero-cost five-star, keeping the already
+  // played starter's level and the selected party. No paid-draw receipt spoof.
+  NSMutableDictionary *starter=[row(11001,700,3,1)mutableCopy];starter[@"rarity"]=@1;
+  NSMutableDictionary *fresh=[before mutableCopy];fresh[@"inventory"]=@[starter];fresh[@"favorite_character_id"]=@11001;
+  fresh[@"party"]=@[@{@"slot":@1,@"character_id":@11001,@"backend_owned_id":@700}];
+  NSMutableDictionary *claimed=[fresh mutableCopy];claimed[@"inventory"]=@[starter,row(35001,900,1,1)];
+  claimed[@"player"]=@{@"id":owner,@"diamonds":@107}; // a refreshed top-up does not become a tutorial charge
+  NSDictionary *freeReceipt=@{@"version":@1,@"build":@555,@"scope":@"reconstructed-free-tutorial-scout",@"revision":@"approximate-seven-v1",
+    @"player_id":owner,@"claim_id":@"22222222-2222-4222-8222-222222222222",@"cost":@0,@"diamonds":@100,
+    @"master_id":@35001,@"backend_owned_id":@900,@"starter_backend_id":@700,@"starter_level":@3,@"replayed":@NO};
+  NSArray *starterIDs=@[mapping(11001,700,1)],*claimedIDs=@[mapping(11001,700,1),mapping(35001,900,2)];
+  auto freeData=SAOTutorialScoutDrawData(freeReceipt,fresh,claimed,starterIDs,claimedIDs);
+  require([freeData[@"data"][@"remain_resource"]isEqual:@107]);
+  require([freeData[@"data"][@"items"]count]==1&&[freeData[@"data"][@"items"][0][@"animation_rarity"]isEqual:@5]);
+  require([freeData[@"data"][@"items"][0][@"user_data_id"]isEqual:@2]);
+  for(NSDictionary *change in @[@{@"cost":@1},@{@"build":@609},@{@"revision":@"other"},@{@"scope":@"paid-scout"},
+    @{@"player_id":@"33333333-3333-4333-8333-333333333333"},@{@"claim_id":@"bad"},@{@"replayed":@1},
+    @{@"master_id":@1001},@{@"starter_level":@1},@{@"starter_backend_id":@701},@{@"backend_owned_id":@901},@{@"diamonds":@99}]){
+    NSMutableDictionary *bad=[freeReceipt mutableCopy];[bad addEntriesFromDictionary:change];bool stopped=false;
+    try{SAOTutorialScoutDrawData(bad,fresh,claimed,starterIDs,claimedIDs);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  }
+  for(NSDictionary *change in @[@{@"formation_revision":@1},@{@"favorite_character_id":@35001},
+    @{@"party":@[@{@"slot":@1,@"character_id":@35001,@"backend_owned_id":@900}]},
+    @{@"inventory":@[row(11001,700,1,1),row(35001,900,1,1)]},
+    @{@"inventory":@[starter,row(35001,900,2,1)]},@{@"inventory":@[starter,row(35001,900,1,2)]}]){
+    NSMutableDictionary *bad=[claimed mutableCopy];[bad addEntriesFromDictionary:change];bool stopped=false;
+    try{SAOTutorialScoutDrawData(freeReceipt,fresh,bad,starterIDs,claimedIDs);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  }
+  NSMutableDictionary *retry=[freeReceipt mutableCopy];retry[@"replayed"]=@YES;
+  require([SAOTutorialScoutDrawData(retry,fresh,claimed,starterIDs,claimedIDs)isEqual:freeData]);
+  bool duplicate=false;try{SAOTutorialScoutDrawData(retry,claimed,claimed,claimedIDs,claimedIDs);}catch(const std::invalid_argument&){duplicate=true;}require(duplicate);
+  for(NSNumber *master in @[@35001,@65001,@25001,@25002,@85001,@145001,@105003]){
+    NSMutableDictionary *receipt=[freeReceipt mutableCopy];receipt[@"master_id"]=master;
+    NSMutableDictionary *profile=[claimed mutableCopy];profile[@"inventory"]=@[starter,row(master.intValue,900,1,1)];
+    NSArray *ids=@[mapping(11001,700,1),mapping(master.intValue,900,2)];
+    require([SAOTutorialScoutDrawData(receipt,fresh,profile,starterIDs,ids)[@"data"][@"items"][0][@"master_data_id"]isEqual:master]);
+  }
+  require([fresh[@"inventory"][0][@"level"]isEqual:@3]&&[fresh[@"formation_revision"]isEqual:claimed[@"formation_revision"]]);
   std::printf("PASS: %u Scout receipt, stable native IDs, formation isolation and result callback assertions; no draw.\n",checks);
 }return 0;}

@@ -84,3 +84,34 @@ NSDictionary *SAOScoutDrawData(NSDictionary *r,NSDictionary *s,NSDictionary *bef
   // Only original LotteryResult fields; never any profile/formation payload.
   return @{@"data":@{@"items":items,@"remain_resource":after[@"player"][@"diamonds"]}};
 }
+NSDictionary *SAOTutorialScoutDrawData(NSDictionary *r,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
+  require([r isKindOfClass:NSDictionary.class]&&[r[@"scope"]isEqual:@"reconstructed-free-tutorial-scout"]&&
+    [r[@"revision"]isEqual:@"approximate-seven-v1"]);
+  number(r[@"version"],1,1);number(r[@"build"],555,555);number(r[@"cost"],0,0);
+  require(pattern(r[@"player_id"],@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&
+    pattern(r[@"claim_id"],@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$"));
+  require([r[@"replayed"]isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)r[@"replayed"])==CFBooleanGetTypeID());
+  NSNumber *master=r[@"master_id"];number(master,1,INT32_MAX);
+  require([@[@35001,@65001,@25001,@25002,@85001,@145001,@105003]containsObject:master]);
+  number(r[@"diamonds"],0,INT32_MAX);number(r[@"backend_owned_id"],1,INT32_MAX);
+  number(r[@"starter_backend_id"],1,INT32_MAX);number(r[@"starter_level"],1,INT32_MAX);
+  NSDictionary *old=inventory(before),*now=inventory(after),*oldIDs=nativeIDs(nativeBefore,old),*nowIDs=nativeIDs(nativeAfter,now);
+  require(old.count==1&&old[@11001]&&now.count==2&&now[@11001]&&now[master]);
+  require([r[@"player_id"]isEqual:before[@"player"][@"id"]]&&[r[@"player_id"]isEqual:after[@"player"][@"id"]]&&
+    [before[@"player"][@"diamonds"]isEqual:r[@"diamonds"]]);
+  require([before[@"formation_revision"]isEqual:after[@"formation_revision"]]&&[before[@"party"]isEqual:after[@"party"]]&&
+    [before[@"favorite_character_id"]isEqual:after[@"favorite_character_id"]]);
+  NSDictionary *starter=old[@11001],*kept=now[@11001],*reward=now[master];
+  number(starter[@"rarity"],1,1);number(starter[@"copies"],1,1);
+  require([starter[@"backend_owned_id"]isEqual:r[@"starter_backend_id"]]&&[starter[@"level"]isEqual:r[@"starter_level"]]);
+  for(NSString *key in @[@"backend_owned_id",@"character_id",@"level",@"copies",@"rarity"])
+    require([starter[key]isEqual:kept[key]]);
+  require([oldIDs[@11001]isEqual:nowIDs[@11001]]&&[reward[@"backend_owned_id"]isEqual:r[@"backend_owned_id"]]);
+  number(reward[@"rarity"],5,5);number(reward[@"copies"],1,1);number(reward[@"level"],1,1);
+  // The refreshed wallet is authoritative, including an unrelated top-up. The
+  // receipt proves this claim had zero cost; no balance is set from a constant.
+  return @{@"data":@{@"items":@[@{@"master_data_id":master,@"master_character_id":master,
+    @"user_data_id":nowIDs[master],@"id":nowIDs[master],@"character_replace_item_id":@0,@"replace_item_amount":@0,
+    @"item_type":@1,@"amount":@1,@"total":@1,@"animation_rarity":@5,@"level":@1,@"is_new":@YES,@"is_evolution":@NO}],
+    @"remain_resource":after[@"player"][@"diamonds"]}};
+}

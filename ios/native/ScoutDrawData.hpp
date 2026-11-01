@@ -9,3 +9,7 @@ NSDictionary *SAOScoutDrawData(NSDictionary *receipt,NSDictionary *selection,
     NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter);
 // Stable proposal only; the native application journal persists it before use.
 NSArray *SAOScoutNativeMapping(NSArray *before,NSDictionary *profile);
+// Dedicated zero-cost tutorial receipt. This is not a paid-Scout selection and
+// never converts an already-applied claim into another character grant.
+NSDictionary *SAOTutorialScoutDrawData(NSDictionary *receipt,NSDictionary *before,
+    NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter);

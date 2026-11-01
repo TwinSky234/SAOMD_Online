@@ -37,15 +37,16 @@ bool matches(const std::vector<saomd::ScoutRosterRow> &rows,NSArray *mapping,NSD
 class CapturedDraw final {
   saomd::ScoutDrawDelivery reply;
 public:
-  std::uintptr_t image;void *api=nullptr;std::uint32_t banner=0,count=0;std::uint64_t uid=0;const void *user=nullptr;
-  CapturedDraw(const void *container,std::uintptr_t image):reply(container,reinterpret_cast<void *>(image+0x11bad78)),image(image){
+  std::uintptr_t image;void *api=nullptr;std::uint32_t banner=0,count=0,route=2;std::uint64_t uid=0;const void *user=nullptr;
+  CapturedDraw(const void *container,std::uintptr_t image,bool tutorial=false):reply(container,reinterpret_cast<void *>(image+0x11bad78)),image(image){
     void *original=nullptr;
     std::memcpy(&original,static_cast<const unsigned char *>(container)+24,8);
     std::memcpy(&api,static_cast<const unsigned char *>(original)+8,8);
     std::memcpy(&banner,static_cast<const unsigned char *>(original)+0x14,4);
     if(!api||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api)throw std::invalid_argument("Scout API owner changed");
     auto type=saomd::scoutRead<std::uint32_t>(original,0x10),countType=saomd::scoutRead<std::uint32_t>(original,0x18);
-    if(type!=2||(countType!=1&&countType!=2))throw std::invalid_argument("Unsupported Scout selection");
+    route=tutorial?4:2;
+    if(type!=route||(tutorial?(banner!=4005||countType!=1):(countType!=1&&countType!=2)))throw std::invalid_argument("Unsupported Scout selection");
     count=countType==1?1:11;uid=saomd::scoutRead<std::uint64_t>(api,0x80);user=saomd::scoutRead<const void *>(api,0x60);
     if(!uid||!user)throw std::invalid_argument("Scout native owner unavailable");
   }
@@ -53,8 +54,8 @@ public:
     saomd::scoutRead<std::uint64_t>(api,0x80)==uid&&saomd::scoutRead<const void *>(api,0x60)==user;}
   void fail(){if(live())reply.fail(reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c));}
   NSString *formation()const{return live()?sao_read_original_formation_witness(image)[@"formation_digest"]:nil;}
-  bool deliver(NSDictionary *receipt,NSDictionary *selection,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
-    if(!live()||![selection[@"client_id"] isEqual:@(banner)]||![selection[@"count"] isEqual:@(count)])return false;
+  bool selectedLottery()const{
+    if(!live())return false;
     // The real GameApi consumer dereferences the selected catalogue entry.
     // Delivering before its list has loaded would crash even with valid JSON.
     std::uintptr_t begin=0,end=0;
@@ -64,9 +65,20 @@ public:
     bool found=false;
     for(auto at=begin;at<end;at+=8){const unsigned char *lottery=nullptr;std::memcpy(&lottery,reinterpret_cast<void *>(at),8);
       if(!lottery)return false;std::uint32_t id=0,type=0;std::memcpy(&id,lottery+0x30,4);std::memcpy(&type,lottery+0x34,4);
-      if(id==banner){if(found||type!=2)return false;found=true;}}
-    if(!found)return false;
-    auto body=SAOScoutDrawData(receipt,selection,before,after,nativeBefore,nativeAfter);
+      if(id==banner){if(found||type!=route)return false;found=true;}}
+    return found;
+  }
+  bool deliver(NSDictionary *receipt,NSDictionary *selection,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
+    if(route!=2||![selection[@"client_id"]isEqual:@(banner)]||![selection[@"count"]isEqual:@(count)]||!selectedLottery())return false;
+    return applyBody(SAOScoutDrawData(receipt,selection,before,after,nativeBefore,nativeAfter),before,after,nativeBefore,nativeAfter);
+  }
+  bool deliverTutorial(NSDictionary *receipt,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
+    if(route!=4||banner!=4005||count!=1||!selectedLottery())return false;
+    return applyBody(SAOTutorialScoutDrawData(receipt,before,after,nativeBefore,nativeAfter),before,after,nativeBefore,nativeAfter);
+  }
+private:
+  bool applyBody(NSDictionary *body,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
+    if(!live())return false;
     auto master=reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c);
     auto level=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74);
     auto oldRoster=saomd::readScoutRoster(api,master,level);
@@ -109,6 +121,15 @@ extern "C" bool sao_fail_original_scout_draw(const void *container,std::uintptr_
 extern "C" void *sao_capture_original_scout_draw(const void *container,std::uintptr_t image) noexcept {
   if(!container||!image||!NSThread.isMainThread)return nullptr;
   try{return new CapturedDraw(container,image);}catch(...){return nullptr;}
+}
+extern "C" void *sao_capture_original_tutorial_scout_draw(const void *container,std::uintptr_t image) noexcept {
+  if(!container||!image||!NSThread.isMainThread)return nullptr;
+  try{return new CapturedDraw(container,image,true);}catch(...){return nullptr;}
+}
+extern "C" bool sao_deliver_captured_tutorial_scout_draw(void *handle,NSDictionary *receipt,
+    NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter) noexcept {
+  if(!handle||!NSThread.isMainThread)return false;
+  try{return static_cast<CapturedDraw *>(handle)->deliverTutorial(receipt,before,after,nativeBefore,nativeAfter);}catch(...){return false;}
 }
 extern "C" void sao_release_original_scout_draw(void *handle) noexcept {
   if(handle&&NSThread.isMainThread)delete static_cast<CapturedDraw *>(handle);

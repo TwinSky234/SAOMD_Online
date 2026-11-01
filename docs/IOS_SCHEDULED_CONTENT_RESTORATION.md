@@ -168,3 +168,26 @@ Install as an update using the same iloader identity and retain app data. Existi
 accounts do not re-enter the new-player tutorial. Test ordinary Town/Quest/Scout
 return and Party access first. The complete first-start download sequence and
 free beginner Scout remain unfinished; this is not a claim of full restoration.
+
+## Beginner Scout native delivery preparation
+
+Added a distinct conversion for the existing authenticated one-time tutorial
+receipt (`reconstructed-free-tutorial-scout`, `approximate-seven-v1`). It accepts
+only the archived reconstruction's seven master IDs and a zero-cost receipt,
+validates the existing starter's backend/native IDs and level, and requires the
+party, favorite and formation revision to remain unchanged. The original result
+contains one level-one five-star character and the refreshed real wallet. A
+receipt already applied to a two-character before-state cannot be granted again.
+
+A separate native capture entry requires original type4, banner4005 and one
+draw. Paid captures retain their type2 contract. Both use the existing full
+character hydration and readback preservation path, including starter equipment
+and native-only character state. These are receipt-only adapters: no HTTP is
+submitted, no guide is auto-cleared, and no live draw route activates them yet.
+The durable claim/restart coordinator and original beginner catalogue still
+need integration before a physical free-draw test.
+
+Test33 has meanwhile been reported crash-free on the existing account. That
+checks existing-account compatibility, not the unfinished fresh startup flow.
+A second Apple device cannot use the thin update alone; it needs a matching
+first-install resource package/cache until the full downloader is integrated.
