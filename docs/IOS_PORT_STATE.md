@@ -3242,3 +3242,12 @@ phase22 or callable wrapper layout; original transition/factory receives label3.
 Added attempt/context/phase diagnostics to distinguish a missed call from a
 rejected context. Original intro and chapter touch recovery need phone testing.
 No account/reset or fabricated quest completion is performed.
+
+
+Test38 source2d5db93 passed macOS build/test run41451066180 (3m43).
+Actual compiled reader126 cases and trampoline126 cases passed for the changed
+63-site set, including228ae8. Packaged build60943,15,821,923 bytes, SHA256
+a2cc63b9354b8dd59d1cd947e9f1aacbc69b34a6e4eb5f90c51fc1e75dc82d42.
+Copied Downloads file verified for bridge SHA, plist, ZIP CRC, absent reset
+metadata. Current owner, completed beginner Scout and formation retained;
+physical Name Entry, opening battle and chapter-input checks remain pending.
