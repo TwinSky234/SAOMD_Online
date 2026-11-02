@@ -126,6 +126,9 @@ int main(){saomd::PhotonFunctions f{construct,destroy,constructAuth,destroyAuth,
     require(routes.phase(next)==saomd::PhotonClientRoutes::Phase::Constructed&&routes.discardUnactivated()&&routes.empty());
     {saomd::PhotonConstructorConfiguration config(f,false);require(strings==2&&auths==0);require(text(config.version())==U"saomd-p44869-private-dev-v1");}
     require(strings==0&&auths==0);
+    require(saomd::ownedQuestChapterCaller(image,image+0x4c017c));
+    require(!saomd::ownedQuestChapterCaller(image,image+0x4c0178));
+    require(!saomd::ownedQuestChapterCaller(image,image-1));
     require(saomd::ownedWalletDisplayCaller(image,image+0x7b980));
     require(saomd::ownedWalletDisplayCaller(image,image+0x72a1b4));
     require(!saomd::ownedWalletDisplayCaller(image,image+0x3fbe50));

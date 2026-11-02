@@ -6,17 +6,26 @@ no real account, file, network, tutorial completion or scene jump is fabricated.
 import argparse,json
 from pathlib import Path
 from unicorn import UC_HOOK_CODE
-from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3
+from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3,UC_ARM64_REG_PC,UC_ARM64_REG_X27
 from verify_ios_character_hydration import Machine,NATIVE_SHA
 
 def check(binary,snapshot):
  m=Machine(binary,snapshot,None)
  m.put(m.base+0x1090768,'<Q',m.heap+0x9000);m.put(m.heap+0x9000,'<Q',0x123456789abcdef0)
  scene,functor,layer=m.heap+0xa000,m.heap+0xb000,m.heap+0xc000
- observed=[]
+ observed=[]; chapter_mode=False; offline=True; widget_flag=False
  def host(u,address,size,_):
   off=address-m.base
-  if off==0x228ae8:
+  if chapter_mode and off==0x66409c:
+   u.reg_write(UC_ARM64_REG_X0,m.master);m.modeled.add('chapter_master_singleton')
+  elif chapter_mode and off==0x665198:
+   u.reg_write(UC_ARM64_REG_X0,int(offline));m.modeled.add('scoped_offline_predicate')
+  elif chapter_mode and off==0x163008:
+   assert u.reg_read(UC_ARM64_REG_X0)==layer
+   m.put(layer+0x48d,'<B',bool(u.reg_read(UC_ARM64_REG_X1)));m.modeled.add('observe_original_chapter_setter')
+  elif chapter_mode and off==0x4c018c:
+   u.reg_write(UC_ARM64_REG_PC,m.stop);u.emu_stop();return
+  elif off==0x228ae8:
    observed.append(('change-scene',*[u.reg_read(r) for r in (UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3)]))
    m.modeled.add('observe_original_scene_request')
   elif off==0x71f128:
@@ -44,8 +53,15 @@ def check(binary,snapshot):
   assert observed==([('name-layer-factory',),('add-name-layer',)] if enabled else [])
   assert all(a==b for i,(a,b) in enumerate(zip(before,after)) if i!=0x308)
   cases.append(dict(native_name_gate=enabled,name_factory_called=enabled,next_phase=13 if enabled else 12,other_scene_bytes_unchanged=True))
+ chapter_cases=[];chapter_mode=True
+ for offline in (True,False):
+  for widget_flag in (False,True):
+   m.put(layer+0x48d,'<B',widget_flag);m.u.reg_write(UC_ARM64_REG_X27,layer)
+   m.call(0x4c0174)
+   after=bool(m.read(layer+0x48d,'<B')[0]);assert after==(True if offline else widget_flag)
+   chapter_cases.append(dict(offline=offline,saved_playable=widget_flag,displayed_playable=after))
  return dict(native_sha256=NATIVE_SHA,original_startup_callback='0x3300bc',offline_destination='Town/label2',
-  recovered_initialization_destination='InitializeScene/label3',name_factory='0x72227c',name_cases=cases,
+  recovered_initialization_destination='InitializeScene/label3',name_factory='0x72227c',name_cases=cases,chapter_override_cases=chapter_cases,
   modeled=sorted(m.modeled),physical_device_test=False,accounts_or_formations_accessed=False)
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()

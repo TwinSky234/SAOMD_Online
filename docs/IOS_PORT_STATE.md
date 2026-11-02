@@ -3218,3 +3218,27 @@ Packaged Test37 Reset60942,15,820,966 bytes, with owner/fingerprint-bound
 Keychain cleanup pending installation. SHA2566044ae0b96b44a51a88df67f1e029e16f0d4ca87cf83d72dd0732b2bc973b89b.
 This IPA includes all ordinary Test37 code; no need install Test36 Reset first.
 Name Entry and full tutorial still need physical verification.
+
+
+### Test37 feedback: missing intro and blocked World Map
+
+Phone60942 reports beginner-only Scout delivered/checkpointed successfully.
+No name reply, no intro redirection, no quest saves/results; guide12 active,
+name/battle flags1/2 still false. The fresh owner and formations are preserved.
+The screenshot shows an active tutorial input mask on World Map, not proof of
+a failed quest-result save.
+
+Recovered original4c0174..4c0188: offline mode calls chapter-button setter163008
+with true regardless of saved UserChapter+5. Guide510068..510080 chooses the
+last button with +48d true. Therefore forced all-enabled chapters can direct
+the guide away from the genuinely unlocked chapter. Added exact4c017c
+owned-owner online predicate; every other caller remains unchanged. Actual
+ARM64 regression covers four saved-playable/offline combinations.
+
+Moved startup routing from individual functor3300bc to actual BaseScene
+transition228ae8, restricted to original StartScene vtable, destinationTown2,
+verified same enrollment/owned context and pending original intro. No assumed
+phase22 or callable wrapper layout; original transition/factory receives label3.
+Added attempt/context/phase diagnostics to distinguish a missed call from a
+rejected context. Original intro and chapter touch recovery need phone testing.
+No account/reset or fabricated quest completion is performed.

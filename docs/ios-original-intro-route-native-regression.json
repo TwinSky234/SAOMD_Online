@@ -18,12 +18,38 @@
       "other_scene_bytes_unchanged": true
     }
   ],
+  "chapter_override_cases": [
+    {
+      "offline": true,
+      "saved_playable": false,
+      "displayed_playable": true
+    },
+    {
+      "offline": true,
+      "saved_playable": true,
+      "displayed_playable": true
+    },
+    {
+      "offline": false,
+      "saved_playable": false,
+      "displayed_playable": false
+    },
+    {
+      "offline": false,
+      "saved_playable": true,
+      "displayed_playable": true
+    }
+  ],
   "modeled": [
     "base_scene_update",
+    "chapter_master_singleton",
+    "master_singleton",
     "observe_InitializeScene_factory",
     "observe_InputNameLayer_factory",
     "observe_native_add_child",
-    "observe_original_scene_request"
+    "observe_original_chapter_setter",
+    "observe_original_scene_request",
+    "scoped_offline_predicate"
   ],
   "physical_device_test": false,
   "accounts_or_formations_accessed": false

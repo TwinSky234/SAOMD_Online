@@ -339,7 +339,7 @@ bool offline(const void *master){
       ++r->tutorialClearReads;return false;
     }
   }
-  if(NSThread.isMainThread&&(saomd::ownedWalletDisplayCaller(r->image,caller())||saomd::ownedMenuOnlineCaller(r->image,caller()))&&r->proof()&&
+  if(NSThread.isMainThread&&(saomd::ownedWalletDisplayCaller(r->image,caller())||saomd::ownedMenuOnlineCaller(r->image,caller())||saomd::ownedQuestChapterCaller(r->image,caller()))&&r->proof()&&
      reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()==r->api&&saomd::scoutRead<std::uint64_t>(r->api,0x80)==r->local){++r->walletReads;return false;}
   // Original BaseScene virtual5a0 receives pushShopEventName. In the offline
   // image its 229b64 branch returns before dispatching Character Scout type2.

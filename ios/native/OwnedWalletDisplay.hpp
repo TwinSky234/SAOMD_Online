@@ -11,6 +11,10 @@ inline bool ownedMenuOnlineCaller(std::uintptr_t image,std::uintptr_t caller){
  if(caller<image)return false;auto at=caller-image;
  return at==0x708a6c||at==0x708b88||at==0x708f70||at==0x709080;
 }
+// Chapter selection4c0174..4c0188 overwrites every saved playable flag
+// with true in offline mode. The original guide510068 selects the last
+// such flag, so it targets an unearned chapter instead of the saved first one.
+inline bool ownedQuestChapterCaller(std::uintptr_t image,std::uintptr_t caller){return caller>=image&&caller-image==0x4c017c;}
 // Initial NameServer/Master connection precedes creation of a Photon room name,
 // including while the original host callback is still completing.
 inline bool privateCoopLobby(bool active,bool pending,bool emptyRoom){return emptyRoom&&(active||!pending);}
