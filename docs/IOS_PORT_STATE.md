@@ -3280,3 +3280,12 @@ clears unchanged, and does not infer completion from a server grant alone.
 Nine synthetic cases cover missing flag/step, numeric flag, foreign owner,
 undelivered receipt, absent reward and repeated completion. Physical startup/
 next-guide behavior still needs verification; no phone data was edited.
+
+
+Test39 sourceb44cc49 passed macOS build/test run41453882878 (4m04),
+including50 fresh-owned-profile/guide-completion assertions. Actual bridge
+reader126 and trampoline126 cases passed. Packaged60944,15,829,776 bytes,
+SHA2564a8112a720e8b643eaf8d9d4941d5197d0060c420a02d175353483c3a7fc8576.
+Downloads copy verified for embedded bridge SHA, plist and ZIP CRC. No reset,
+phone-write or live database operation in this turn. Original intro and next
+guide remain pending on-device verification.
