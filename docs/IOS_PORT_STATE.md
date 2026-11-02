@@ -3189,3 +3189,19 @@ callback that never replies. IMPORTANT: authoritative reward persistence is
 still before native result presentation. The user's requested result-screen
 inventory-commit protocol is NOT implemented by these changes; it needs a
 separate reservation/finalization contract and original result-screen hook.
+
+
+### Test37 compiled intro/Scout candidate, build60941
+
+Source6c97840 passed macOS build/test run41446529484 (3m34). The actual
+compiled bridge passed126 reader-layout cases and126 enter/leave trampoline
+cases for63 hook sites. Packaged thin IPA15,820,849 bytes, SHA256
+8506f268362e5554e95479086568761122cdf3571fc63feb61f717c162ff6a9a.
+No account-reset metadata; copied IPA CRC, plist60941, private bundle and bridge
+SHA verified. Current iPhone owner and all formations remain untouched.
+
+Physical startup/name/battle, beginner-only catalogue and improved draw timing
+remain pending user verification. This candidate does NOT implement database
+award finalization on result-screen entry; do not describe it as result-only
+saving or fully instantaneous Scout. Existing server grants remain durable
+before native delivery. See ios-test37-intro-scout-build-validation.json.
