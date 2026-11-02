@@ -15,7 +15,7 @@ int main(){@autoreleasepool{
  NSString *bundle=@"org.saomd.revival.private.startup3.AB12CD34EF";
  NSDictionary *(^inspect)(NSDictionary *)=^NSDictionary *(NSDictionary *p){return SAOInspectStartupSave(docs,support,cache,p,bundle);};
  require(![inspect(@{})[@"game_data_exists"]boolValue]);
- put(support,@"SAOMDResources/ios-v8-en-1",YES);put(support,@"SAOMDResources/original-startup-ui-v1",YES);
+ put(support,@"SAOMDResources/ios-v8-en-1",YES);put(support,@"SAOMDResources/original-startup-ui-v1",YES);put(support,@"SAOMDResources/ios-scout-art-1",YES);
  require(![inspect(@{})[@"game_data_exists"]boolValue]);
  put(support,@"SAOMDResources/unrecognized-save",NO);require([inspect(@{})[@"game_data_exists"]boolValue]);
  require([fm removeItemAtURL:[support URLByAppendingPathComponent:@"SAOMDResources/unrecognized-save"]error:nil]);

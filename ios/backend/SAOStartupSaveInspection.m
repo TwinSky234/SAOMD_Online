@@ -38,7 +38,7 @@ NSDictionary *SAOInspectStartupSave(NSURL *documents,NSURL *support,NSURL *cache
    // resource contents remain hash-verified by their individual loaders.
    if(!leaf(url,YES)){bad(@"support");continue;}
    for(NSString *child in list(url)){
-    if([@[@"ios-v8-en-1",@"original-startup-ui-v1"]containsObject:child]&&leaf([url URLByAppendingPathComponent:child],YES))recognized++;
+    if([@[@"ios-v8-en-1",@"ios-scout-art-1",@"original-startup-ui-v1"]containsObject:child]&&leaf([url URLByAppendingPathComponent:child],YES))recognized++;
     else bad(@"support");
    }
   }else if([name isEqual:@"memories"]){
