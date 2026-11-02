@@ -3124,3 +3124,26 @@ original IPA is unchanged. The original dirty Android development checkout was
 left intact; iOS work uses a separate worktree on the user-requested branch.
 EstateVision's workflow was a reference only. No EstateVision source change,
 remote push, or Actions build was performed for SAOMD.
+
+### Fresh-player tutorial eligibility after Test35r2
+
+The reset-device trace showed successful fresh registration, retained owned
+profile, and18 verified startup UI files, but no Name callback, tutorial start
+or clear, or DownloadLayer entry. The account is retained; no further reset is
+part of this repair.
+
+Recovered original getter0x4fdad4 calls the offline predicate at0x4fdaec and
+returns true for every tutorial immediately when offline. This bypasses actual
+`tutorial_clear_state_{type}` preferences even on an empty save. The existing
+owned Photon runtime now selects the normal branch only at return0x4fdaf0 for
+the authenticated native owner, matching enrollment and original-flow revision1.
+It leaves the original exemption mask (types0/10/13/16), saved clears, and all
+other offline reads intact. No tutorial flags, username, formation, account or
+quest progress are written. Diagnostics add `original_tutorial_clear_reads`.
+
+`verify_ios_tutorial_eligibility.py` executes the actual getter for20 types,
+both offline choices and both saved-clear states (80 cases), with synthetic
+read-only preferences. All pass; native API and preference fixture bytes remain
+unchanged. See `ios-tutorial-eligibility-native-regression.json`. This establishes
+the bypass and its original alternative, not an end-to-end phone result. Original
+Download scene scheduling and full name/tutorial completion remain unverified.

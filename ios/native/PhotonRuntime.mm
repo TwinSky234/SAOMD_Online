@@ -88,7 +88,7 @@ struct Runtime {
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
   saomd::CoopPeerFetch originalPeerProfiles=nullptr;
-  Offline originalOffline=nullptr;
+  Offline originalOffline=nullptr;unsigned tutorialClearReads=0;
   Ready originalReady=nullptr;
   saomd::CoopUpdateDriver originalUpdate=nullptr;
   Send originalSend=nullptr;unsigned outgoingPackets=0,incomingPackets=0,frames=0,reconnectObservations=0;
@@ -316,6 +316,22 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
 }
 bool offline(const void *master){
   auto r=replacement();Depth depth(r);
+  // Original tutorial-clear getter4fdad4 returns true for EVERY guide when
+  // offline, before reading tutorial_clear_state_{type}. An empty new save
+  // consequently skips the name/training/scout guides. Restore only that
+  // getter's original preference-reading branch for this enrolled owner;
+  // native special-case types and actually saved clears remain authoritative.
+  if(NSThread.isMainThread&&caller()==r->image+0x4fdaf0&&r->proof()){
+    NSDictionary *state=[r->ledger snapshotForOwner:r->owner[@"player_id"]];
+    if([state[@"enrollment"]isEqual:r->enrollment]&&
+       [state[@"original_flow_revision"]isEqual:@1]&&
+       [state[@"original_registration"][@"player_id"]isEqual:r->owner[@"player_id"]]&&
+       [@[@"ACCOUNT_BOUND",@"COMPLETE"]containsObject:state[@"phase"]]&&
+       reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()==r->api&&
+       saomd::scoutRead<std::uint64_t>(r->api,0x80)==r->local){
+      ++r->tutorialClearReads;return false;
+    }
+  }
   if(NSThread.isMainThread&&(saomd::ownedWalletDisplayCaller(r->image,caller())||saomd::ownedMenuOnlineCaller(r->image,caller()))&&r->proof()&&
      reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()==r->api&&saomd::scoutRead<std::uint64_t>(r->api,0x80)==r->local){++r->walletReads;return false;}
   // Original BaseScene virtual5a0 receives pushShopEventName. In the offline
@@ -763,6 +779,7 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
   bool coopValid=coop&&saomd::scoutRead<std::uintptr_t>(coop,0)==r->image+0x1193bf8;
   NSMutableDictionary *sdkStates=[NSMutableDictionary dictionary];for(unsigned i=0;i<r->observedSDKStates.size();++i)if(r->observedSDKStates[i])sdkStates[[NSString stringWithFormat:@"%u",i]]=@(r->observedSDKStates[i]);
   return @{@"original_town_client_present":@(townValid),@"original_town_client_tracked":@(townSDK&&r->token(townSDK)),@"original_town_network_state":@(townValid?saomd::scoutRead<std::uint8_t>(town,0x298):0),@"original_town_schedule_active":@(townValid&&saomd::scoutRead<std::uint8_t>(town,0x360)),@"readiness_failure":[NSString stringWithUTF8String:r->readinessFailure.c_str()]?:@"",@"constructor_admission_waiting":@(r->waiting.live().size()),@"denied_sdk_connects":@(r->deniedConnects),@"profile_pending_connects":@(r->notReadyConnects),@"untracked_sdk_connects":@(r->untrackedConnects),@"prepared_sdk_adoptions":@(r->preparedAdoptions),@"prepared_sdk_deferred":@(r->preparedDeferred),@"owned_wallet_display_reads":@(r->walletReads),@"private_lobby_connects":@(r->lobbyConnects),@"existing_coop_sdk_tracked":@(tracked),@"sdk_connect_calls":@(r->sdkConnectCalls),@"hooks_installed":@(r->active),@"hook_count":@22,@"native_clients":@(r->clients.size()),
+    @"original_tutorial_clear_reads":@(r->tutorialClearReads),
     @"original_town_sdk_state":@(townSDK?saomd::scoutRead<std::uint32_t>(townSDK,0x1b0):0),
     @"original_coop_network_state":@(coopValid?saomd::scoutRead<std::uint8_t>(coop,0x298):0),@"original_coop_sdk_state":@(coopValid?saomd::scoutRead<std::uint32_t>(coop,8+0x1b0):0),
     @"original_coop_room_empty":@(coopValid&&reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(coop)+0x2a0)->empty()),
