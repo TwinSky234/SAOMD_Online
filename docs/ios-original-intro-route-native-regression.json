@@ -40,6 +40,7 @@
       "displayed_playable": true
     }
   ],
+  "deferred_scene_ref_balance_verified": true,
   "modeled": [
     "base_scene_update",
     "chapter_master_singleton",

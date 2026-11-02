@@ -1,5 +1,6 @@
 #include "../native/FreshOwnedProfileData.hpp"
 #include "../native/StartupIntroRoute.hpp"
+#include "../native/CompletedScoutGuide.hpp"
 #import "../backend/SAOFreshOwnedImportJournal.h"
 #include <cstdio>
 #include <cstdlib>
@@ -9,6 +10,26 @@ template<class F>void reject(F f){bool rejected=false;try{f();}catch(...){reject
 int main(){@autoreleasepool{
  NSString *uuid=@"11111111-1111-4111-8111-111111111111",*code=@"SAO-0123456789ABCDEF0123",*enrollment=@"22222222-2222-4222-8222-222222222222";
  NSDictionary *owner=@{@"player_id":uuid,@"player_code":code};
+ NSDictionary *guideState=@{@"owner":uuid,@"phase":@"ACCOUNT_BOUND",@"original_flow_revision":@1,@"original_registration":owner,
+  @"tutorial_progress":@[@{@"tutorial_type":@3,@"tutorial_version":@1,@"step":@0,@"clear_state":@0}]};
+ NSDictionary *guidePreferences=@{@"tutorial_clear_state_3":@YES,@"tutorial_step_3":@1};
+ NSDictionary *guideReceipt=@{@"player_id":uuid,@"master_id":@25001,@"backend_owned_id":@42};
+ NSDictionary *deliveredGuide=@{@"owner":uuid,@"phase":@"DELIVERED",@"receipt":guideReceipt,
+  @"formation_digest":@"old-formation-before-the-party-guide",@"native_after":@[@{@"native_user_id":@2,@"character_id":@25001,@"backend_owned_id":@42}]};
+ NSArray *guideRoster=@[@{@"native_user_id":@1,@"character_id":@11001},@{@"native_user_id":@2,@"character_id":@25001}];
+ require([SAOCompletedScoutGuide(guideState,uuid,guidePreferences,deliveredGuide,guideRoster)isEqual:
+  @{@"tutorial_type":@3,@"tutorial_version":@1,@"step":@1,@"clear_state":@1}]);
+ require(!SAOCompletedScoutGuide(guideState,uuid,@{@"tutorial_clear_state_3":@NO,@"tutorial_step_3":@1},deliveredGuide,guideRoster));
+ require(!SAOCompletedScoutGuide(guideState,uuid,@{@"tutorial_clear_state_3":@1,@"tutorial_step_3":@1},deliveredGuide,guideRoster));
+ require(!SAOCompletedScoutGuide(guideState,uuid,@{@"tutorial_clear_state_3":@YES,@"tutorial_step_3":@0},deliveredGuide,guideRoster));
+ require(!SAOCompletedScoutGuide(guideState,@"foreign",guidePreferences,deliveredGuide,guideRoster));
+ require(!SAOCompletedScoutGuide(guideState,uuid,guidePreferences,deliveredGuide,@[]));
+ auto wrongGuide=[deliveredGuide mutableCopy];wrongGuide[@"phase"]=@"RECEIPT";
+ require(!SAOCompletedScoutGuide(guideState,uuid,guidePreferences,wrongGuide,guideRoster));
+ wrongGuide=[deliveredGuide mutableCopy];wrongGuide[@"owner"]=@"foreign";
+ require(!SAOCompletedScoutGuide(guideState,uuid,guidePreferences,wrongGuide,guideRoster));
+ auto completedGuide=[guideState mutableCopy];completedGuide[@"tutorial_progress"]=@[@{@"tutorial_type":@3,@"tutorial_version":@1,@"step":@1,@"clear_state":@1}];
+ require(!SAOCompletedScoutGuide(completedGuide,uuid,guidePreferences,deliveredGuide,guideRoster));
  NSDictionary *startup=@{@"phase":@"ACCOUNT_BOUND",@"original_flow_revision":@1,@"original_registration":owner};
  require(SAOOriginalIntroPending(startup,uuid,@{}));
  require(SAOOriginalIntroPending(startup,uuid,@{@"tutorial_clear_state_1":@YES,@"tutorial_clear_state_2":@NO}));

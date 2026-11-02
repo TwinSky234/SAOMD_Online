@@ -53,6 +53,9 @@ def check(binary,snapshot):
   assert observed==([('name-layer-factory',),('add-name-layer',)] if enabled else [])
   assert all(a==b for i,(a,b) in enumerate(zip(before,after)) if i!=0x308)
   cases.append(dict(native_name_gate=enabled,name_factory_called=enabled,next_phase=13 if enabled else 12,other_scene_bytes_unchanged=True))
+ # The deferred transition must retain/release a real cocos Ref exactly once.
+ m.put(scene+8,'<I',1);m.call(0xb6a9a4,scene);assert m.read(scene+8,'<I')[0]==2
+ m.call(0xb6a9b4,scene);assert m.read(scene+8,'<I')[0]==1
  chapter_cases=[];chapter_mode=True
  for offline in (True,False):
   for widget_flag in (False,True):
@@ -61,7 +64,7 @@ def check(binary,snapshot):
    after=bool(m.read(layer+0x48d,'<B')[0]);assert after==(True if offline else widget_flag)
    chapter_cases.append(dict(offline=offline,saved_playable=widget_flag,displayed_playable=after))
  return dict(native_sha256=NATIVE_SHA,original_startup_callback='0x3300bc',offline_destination='Town/label2',
-  recovered_initialization_destination='InitializeScene/label3',name_factory='0x72227c',name_cases=cases,chapter_override_cases=chapter_cases,
+  recovered_initialization_destination='InitializeScene/label3',name_factory='0x72227c',name_cases=cases,chapter_override_cases=chapter_cases,deferred_scene_ref_balance_verified=True,
   modeled=sorted(m.modeled),physical_device_test=False,accounts_or_formations_accessed=False)
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()

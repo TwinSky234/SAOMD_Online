@@ -12,6 +12,9 @@
 #include "StartupProfileActivation.hpp"
 #include "StartupProfileImport.hpp"
 #include "StartupIntroRoute.hpp"
+#include "CompletedScoutGuide.hpp"
+#import "../backend/SAOScoutJournal.h"
+#include <memory>
 #include "NativeProfileSnapshot.hpp"
 #include "NativeAppDefaults.hpp"
 #include "ProfileNetworkActivation.hpp"
@@ -43,7 +46,7 @@ struct StartupRuntime {
   GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;SAOStartupLedger *__strong ledger;
   NSString *__strong enrollment;Register originalRegister=nullptr;saomd::StartupProfileDelegate originalProfile=nullptr;
   EditName originalName=nullptr;
-  void(*originalSceneChange)(void *,std::uint32_t,std::uint32_t,std::uint32_t)=nullptr;bool introHook=false,introRouted=false;unsigned introRoutes=0,introAttempts=0;NSDictionary *__strong introObservation;
+  void(*originalSceneChange)(void *,std::uint32_t,std::uint32_t,std::uint32_t)=nullptr;bool introHook=false,introRouted=false;unsigned introRoutes=0,introAttempts=0,introDeferrals=0,scoutGuideRepairs=0;bool introWaiting=false;NSDictionary *__strong introObservation;
   std::array<void *,4> originalTutorial{};unsigned tutorialHookMask=0,tutorialReads=0,tutorialReplies=0,tutorialFailures=0;
   GumInvocationListener *profileEvent=nullptr;
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
@@ -82,15 +85,29 @@ NSString *tutorialOwner(StartupRuntime *r,void *driver,std::uint64_t uid){
  auto owner=[r->client existingPublicOwner:nil][@"player_id"];auto state=[r->ledger snapshotForOwner:owner];
  return [state[@"original_flow_revision"]isEqual:@1]&&[state[@"original_registration"][@"player_id"]isEqual:owner]?owner:nil;
 }
+void reconcileScoutGuide(StartupRuntime *r,NSString *owner){@try{try{
+ auto state=[r->ledger snapshotForOwner:owner];if(![state[@"enrollment"]isEqual:r->enrollment]||[state[@"tutorial_ids"]containsObject:@3])return;
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();if(!api||!saomd::scoutRead<const void *>(api,0x60))return;
+ auto support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
+ auto journal=[[SAOScoutJournal alloc]initForTutorialWithDirectory:[support URLByAppendingPathComponent:@"SAOMDOnline/tutorial-scout-v1" isDirectory:YES]];
+ auto transaction=[journal snapshotForOwner:owner error:nil];if(!transaction)return;
+ NSMutableArray *roster=[NSMutableArray array];
+ for(auto row:saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(r->image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(r->image+0xcc74)))
+  [roster addObject:@{@"native_user_id":@(row.id),@"character_id":@(row.master)}];
+ auto progress=SAOCompletedScoutGuide(state,owner,SAONativeAppDefaults(r->image),transaction,roster);
+ if(progress&&[r->ledger recordOriginalProgress:progress owner:owner verifiedVersions:@{@3:progress[@"tutorial_version"]} error:nil])++r->scoutGuideRepairs;
+ }catch(...){}}@catch(NSException *exception){(void)exception;}}
 void tutorialAll(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::TutorialAllReply callback){
  auto r=current();Depth depth(r);NSString *owner=tutorialOwner(r,driver,uid);
  if(!owner){reinterpret_cast<TutorialAll>(r->originalTutorial[0])(driver,prefix,key,uid,std::move(callback));return;}
+ reconcileScoutGuide(r,owner);
  if(sao_deliver_original_tutorial_snapshot(r->ledger,owner,&callback,r->image)){++r->tutorialReads;return;}
  ++r->tutorialFailures;saomd::TutorialAllData empty;callback(empty,false,std::string());
 }
 void tutorialProgress(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::TutorialProgressReply callback){
  auto r=current();Depth depth(r);NSString *owner=tutorialOwner(r,driver,uid);
  if(!owner){reinterpret_cast<TutorialProgress>(r->originalTutorial[1])(driver,prefix,key,uid,std::move(callback));return;}
+ reconcileScoutGuide(r,owner);
  if(sao_deliver_original_tutorial_progress(r->ledger,owner,&callback,r->image)){++r->tutorialReads;return;}
  ++r->tutorialFailures;saomd::NativeValueVector empty;callback(empty,false);
 }
@@ -120,6 +137,25 @@ bool ownedNetworkContext(StartupRuntime *r){
  return api&&saomd::scoutRead<const void *>(api,0x60)&&SAOValidMultiplayerIdentity(identity,owner)&&[r->ownedBinding[@"owned_profile"][@"player"][@"id"]isEqual:owner[@"player_id"]]&&
   r->context(saomd::scoutRead<void *>(api,0x10),wire);
 }
+struct IntroSceneLease {
+ void *scene;std::uintptr_t image;
+ IntroSceneLease(void *p,std::uintptr_t i):scene(p),image(i){reinterpret_cast<void(*)(void *)>(image+0xb6a9a4)(scene);}
+ ~IntroSceneLease(){reinterpret_cast<void(*)(void *)>(image+0xb6a9b4)(scene);}
+};
+void awaitIntroProfile(StartupRuntime *r,std::shared_ptr<IntroSceneLease> scene,NSDictionary *owner,NSString *enrollment,unsigned retries){
+ dispatch_after(dispatch_time(DISPATCH_TIME_NOW,100*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+  if(!r->active||![[r->client existingPublicOwner:nil]isEqual:owner]||![[r->ledger freshRegistrationState][@"enrollment"]isEqual:enrollment]||
+     saomd::scoutRead<std::uintptr_t>(scene->scene,0)!=r->image+0x1173550||saomd::scoutRead<std::uint8_t>(scene->scene,0x308)!=22){r->introWaiting=false;return;}
+  if(ownedNetworkContext(r)){
+   r->introWaiting=false;
+   bool pending=SAOOriginalIntroPending([r->ledger snapshotForOwner:owner[@"player_id"]],owner[@"player_id"],SAONativeAppDefaults(r->image));
+   r->introObservation=@{@"owned_context":@YES,@"pending_original_intro":@(pending),@"deferred":@YES};
+   if(pending&&!r->introRouted){r->introRouted=true;++r->introRoutes;r->originalSceneChange(scene->scene,3,0,0);}
+   else r->originalSceneChange(scene->scene,2,0,0);
+  }else if(retries<300)awaitIntroProfile(r,scene,owner,enrollment,retries+1);
+  else {r->introWaiting=false;r->introObservation=@{@"owned_context":@NO,@"deferred_context_timeout":@YES};}
+ });
+}
 void originalSceneChange(void *scene,std::uint32_t destination,std::uint32_t argument,std::uint32_t extra){
  auto r=current();Depth depth(r);
  if(!NSThread.isMainThread||!r->active||!scene||destination!=2||
@@ -131,6 +167,10 @@ void originalSceneChange(void *scene,std::uint32_t destination,std::uint32_t arg
  r->introObservation=@{@"native_phase":@(saomd::scoutRead<std::uint8_t>(scene,0x308)),@"owned_context":@(context),
   @"enrollment_matches":@([state[@"enrollment"]isEqual:r->enrollment]),@"pending_original_intro":@(pending),
   @"preferences_available":@(preferences!=nil),@"already_routed":@(r->introRouted)};
+ if(!r->introRouted&&!context&&[state[@"enrollment"]isEqual:r->enrollment]&&pending&&saomd::scoutRead<std::uint8_t>(scene,0x308)==22){
+  if(!r->introWaiting){r->introWaiting=true;++r->introDeferrals;awaitIntroProfile(r,std::make_shared<IntroSceneLease>(scene,r->image),[owner copy],[r->enrollment copy],0);}
+  return; // Keep StartScene until the verified profile handoff finishes.
+ }
  if(!r->introRouted&&context&&[state[@"enrollment"]isEqual:r->enrollment]&&pending){
   r->introRouted=true;++r->introRoutes;
   // Observe the actual BaseScene transition, including inlined/devirtualized
@@ -193,6 +233,7 @@ void checkpointUnsafe(StartupRuntime *r){
   auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
   if(!api||!SAOCanCaptureOwnedCheckpoint(r->ownedBinding,[r->client existingPublicOwner:nil],saomd::scoutRead<const void *>(api,0x60)!=nullptr,saomd::scoutRead<std::uint64_t>(api,0x80)))return;
   if(CFAbsoluteTimeGetCurrent()>=r->networkRetryAt)tryPhoton(r);
+  reconcileScoutGuide(r,[r->client existingPublicOwner:nil][@"player_id"]);
   if(SAOSaveLiveProfileCheckpoint(r->image,r->ownedBinding,[r->client existingPublicOwner:nil],r->enrollment))++r->checkpointWrites;
   // A transient capture rejection must not invalidate the previous complete,
   // disk-verified checkpoint. No partially captured model is written.
@@ -338,7 +379,7 @@ extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
-    @"original_intro_routes":@(r->introRoutes),@"original_intro_attempts":@(r->introAttempts),@"original_intro_observation":r->introObservation?:@{},@"original_intro_route_hook":@(r->introHook),
+    @"original_intro_routes":@(r->introRoutes),@"original_intro_deferrals":@(r->introDeferrals),@"original_intro_waiting":@(r->introWaiting),@"completed_scout_guide_repairs":@(r->scoutGuideRepairs),@"original_intro_attempts":@(r->introAttempts),@"original_intro_observation":r->introObservation?:@{},@"original_intro_route_hook":@(r->introHook),
     @"tutorial_reads":@(r->tutorialReads),@"tutorial_acknowledgements":@(r->tutorialReplies),@"tutorial_failures":@(r->tutorialFailures),
     @"profile_error_history":r->profileErrorHistory?:@[],@"profile_acceptance_code":@(r->profileAcceptanceCode),@"profile_request_state":r->profileRequestState?:@{},
     @"checkpoint_exception":r->checkpointException?:@"",

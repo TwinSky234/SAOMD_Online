@@ -3251,3 +3251,32 @@ a2cc63b9354b8dd59d1cd947e9f1aacbc69b34a6e4eb5f90c51fc1e75dc82d42.
 Copied Downloads file verified for bridge SHA, plist, ZIP CRC, absent reset
 metadata. Current owner, completed beginner Scout and formation retained;
 physical Name Entry, opening battle and chapter-input checks remain pending.
+
+
+### Test38 feedback: exact ownership race and Scout-guide persistence
+
+Phone60943 reaches the228ae8 hook: StartScene phase22, matching enrollment,
+pending intro true, preferences available, but owned_context false. Later
+preflight is fully valid and same-owner checkpoint loads. The earlier direct
+route consequently falls through to Town before verification finishes.
+
+Changed that pending-only transition to hold a native cocos Ref lease and retry
+on main until the original verified profile context is ready (100ms, bounded
+30s, owner/enrollment/scene/phase rechecked). It does not route an unverified
+profile or modify the party. Exact native retainb6a9a4/releaseb6a9b4 balance
+executed in the regression. Existing completed/nonfresh accounts retain their
+normal transition. Diagnostics expose deferral/wait/route outcome.
+
+Delivered beginner transaction exists; local tutorial_clear_state_3 is true
+and tutorial_step_3 is1, but ledger guide3 remains started0. Guide4 is already
+cleared. Following party guide changed the formation legitimately, so repeating
+the delivered draw fails its old formation digest guard. Do not replay or
+regrant it. Added a completion reconciliation before original tutorial snapshot/
+progress responses and checkpoint capture. It requires the actual original
+clear flag/final step, original start/version, same-owner DELIVERED journal,
+and matching receipt/backend/native reward mapping observed in live roster.
+It records only original guide3 completion, leaves formation and all quest
+clears unchanged, and does not infer completion from a server grant alone.
+Nine synthetic cases cover missing flag/step, numeric flag, foreign owner,
+undelivered receipt, absent reward and repeated completion. Physical startup/
+next-guide behavior still needs verification; no phone data was edited.
