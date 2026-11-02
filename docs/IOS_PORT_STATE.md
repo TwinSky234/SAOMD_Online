@@ -3205,3 +3205,16 @@ remain pending user verification. This candidate does NOT implement database
 award finalization on result-screen entry; do not describe it as result-only
 saving or fully instantaneous Scout. Existing server grants remain durable
 before native delivery. See ios-test37-intro-scout-build-validation.json.
+
+
+### Test37 clean-start reset requested after ordinary Test37
+
+User explicitly requested a fresh reset and confirmed the app closed. Verified
+current iPhone identity before clearing only that app save (45 entries,
+1,403,464 bytes), retaining all downloaded resource cache directories. Deleted
+exactly one server test account and9 related rows; transaction checked28
+ownership tables for unchanged other-account data. No new backup requested.
+Packaged Test37 Reset60942,15,820,966 bytes, with owner/fingerprint-bound
+Keychain cleanup pending installation. SHA2566044ae0b96b44a51a88df67f1e029e16f0d4ca87cf83d72dd0732b2bc973b89b.
+This IPA includes all ordinary Test37 code; no need install Test36 Reset first.
+Name Entry and full tutorial still need physical verification.
