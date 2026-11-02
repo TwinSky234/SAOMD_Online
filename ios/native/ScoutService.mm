@@ -28,6 +28,9 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
     std::memcpy(&api,static_cast<const unsigned char *>(original)+8,8);
     if(!api)return false;
     auto current=SAOMenuRequestContext(client,image,api);if(!current)return false;
+    // Warm shared animation files while the catalogue loads, before a draw is
+    // pressed. Failures remain observable by the draw's original error path.
+    sao_prepare_scout_resources(^(BOOL){});
     NSDictionary *images=[localImages copy];
     NSString *owner=[[client existingPublicOwner:nil][@"player_id"]copy];
     NSDictionary *enrollment=SAOTutorialScoutEnrollment(ledger,owner);
@@ -107,11 +110,23 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
       }catch(...){++scoutFailures;reply->fail();}
     }];
     };
-    // Existing saves cannot enroll via Scout. Only the independently registered
-    // fresh owner receives type4; paid rows and progression locks are retained.
+    // Eligible beginners receive ONLY the mandatory free draw. Do not fetch
+    // paid/weapon catalogues, pending paid transactions or a wallet merely to
+    // construct this zero-cost guide; those serial calls also delayed entry.
     void(^readTutorial)(void)=^{[client readPath:@"/saomd-tutorial-scout/catalog" completion:^(NSDictionary *tutorial,NSError *error){
       if(error||!current()){++scoutFailures;scoutPhase=@"tutorial-catalogue-pending";reply->fail();return;}
-      load([tutorial[@"eligible"]isEqual:@YES]?tutorial:nil);
+      try{
+       auto manager=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(image),0x139d758);
+       auto guide=manager?saomd::scoutRead<std::uint32_t>(manager,0x18):0;
+       if(!SAOTutorialScoutGuideOnly(tutorial,guide)){load(nil);return;}
+       if(![SAOTutorialScoutEnrollment(ledger,owner)[@"enrollment"]isEqual:enrollment[@"enrollment"]])
+        throw std::invalid_argument("Stale beginner guide");
+       NSString *poster=sao_original_startup_resource_path(@"images/lottery/image_lottery_tutorial_4005_s.png");
+       auto native=saomd::nativeJSONMap(SAOTutorialScoutOnlyCatalog(tutorial,owner,poster,SAONativeAppDefaults(image)));
+       scoutPhase=@"beginner-only-native-parser";
+       reply->deliver(native.asMap(),reinterpret_cast<saomd::ScoutListParser>(image+0x5c2c40));
+       ++scoutLists;scoutPhase=@"beginner-only-delivered";
+      }catch(...){++scoutFailures;scoutPhase=@"beginner-only-rejected";reply->fail();}
     }];};
     if(enrollment){
       if(sao_original_startup_resource_path(@"images/lottery/image_lottery_tutorial_4005_s.png"))readTutorial();

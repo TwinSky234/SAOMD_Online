@@ -14,6 +14,7 @@ static NSError *lost(){return [NSError errorWithDomain:@"synthetic-loss" code:1 
 @property(strong) NSURL *root;
 @property BOOL granted,losePost,loseProfile,loseAck,duplicateReply;
 @property unsigned posts,grants,reads,acks;
+@property BOOL completionBeforeAck,deferAck;
 @end
 @implementation TutorialClient
 - (NSDictionary *)existingPublicOwner:(NSError **)error{return self.owner;}
@@ -35,13 +36,15 @@ static NSError *lost(){return [NSError errorWithDomain:@"synthetic-loss" code:1 
 - (void)acknowledgePath:(NSString *)path requestKey:(NSString *)key completion:(SAOReply)done {
   require([path isEqual:@"/saomd-tutorial-scout/claim"]&&[key isEqual:@"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"]);++self.acks;
   NSDictionary *state=[[[SAOScoutJournal alloc]initForTutorialWithDirectory:self.root]snapshotForOwner:self.owner[@"player_id"] error:nil];require([state[@"phase"]isEqual:@"DELIVERED"]);
+  require(self.completionBeforeAck);
+  if(self.deferAck)return; // Simulate cleanup that never replies; UI must already be ready.
   if(self.loseAck){self.loseAck=NO;done(nil,lost());return;}done(@{@"acknowledged":@YES},nil);
 }
 @end
 static NSDictionary *character(int master,int backend,int level,int rarity){return @{@"character_id":@(master),@"backend_owned_id":@(backend),@"level":@(level),@"rarity":@(rarity),@"copies":@1};}
 int main(){@autoreleasepool{
  NSString *owner=@"11111111-1111-4111-8111-111111111111",*formation=[@"b" stringByPaddingToLength:64 withString:@"b" startingAtIndex:0];
- for(NSString *scenario in @[@"normal",@"post-loss",@"profile-loss",@"callback-loss",@"checkpoint-loss",@"ack-loss",@"partial",@"duplicate-reply",@"old-account",@"bad-cost"]){
+ for(NSString *scenario in @[@"normal",@"post-loss",@"profile-loss",@"callback-loss",@"checkpoint-loss",@"ack-loss",@"deferred-ack",@"partial",@"duplicate-reply",@"old-account",@"bad-cost"]){
   NSURL *root=[[[NSURL fileURLWithPath:NSTemporaryDirectory()]URLByAppendingPathComponent:[@"saomd-tutorial-recovery-" stringByAppendingString:NSUUID.UUID.UUIDString]]URLByResolvingSymlinksInPath];
   SAOStartupLedger *ledger=[[SAOStartupLedger alloc]initWithURL:[root URLByAppendingPathComponent:@"startup.json"]error:nil];
   BOOL old=[scenario isEqual:@"old-account"];
@@ -61,7 +64,7 @@ int main(){@autoreleasepool{
   NSMutableDictionary *receipt=[@{@"version":@1,@"build":@555,@"scope":@"reconstructed-free-tutorial-scout",@"revision":@"approximate-seven-v1",@"player_id":owner,
     @"claim_id":@"22222222-2222-4222-8222-222222222222",@"cost":@0,@"diamonds":@100,@"master_id":@35001,@"backend_owned_id":@900,@"starter_backend_id":@700,@"starter_level":@3,@"replayed":@NO}mutableCopy];
   if([scenario isEqual:@"bad-cost"])receipt[@"cost"]=@25;client.receipt=receipt;
-  client.losePost=[scenario isEqual:@"post-loss"];client.loseProfile=[scenario isEqual:@"profile-loss"];client.loseAck=[scenario isEqual:@"ack-loss"];client.duplicateReply=[scenario isEqual:@"duplicate-reply"];
+  client.losePost=[scenario isEqual:@"post-loss"];client.loseProfile=[scenario isEqual:@"profile-loss"];client.loseAck=[scenario isEqual:@"ack-loss"];client.duplicateReply=[scenario isEqual:@"duplicate-reply"];client.deferAck=[scenario isEqual:@"deferred-ack"];
   __block NSDictionary *native=beforeWitness,*result=nil;__block NSError *failure=nil;__block unsigned applications=0,checkpoints=0,completions=0;
   __block BOOL failCallback=[scenario isEqual:@"callback-loss"],failCheckpoint=[scenario isEqual:@"checkpoint-loss"];
   SAOReadScoutWitness read=^NSDictionary *{return native;};
@@ -72,7 +75,7 @@ int main(){@autoreleasepool{
    native=afterWitness;if(failCallback){failCallback=NO;return NO;}return YES;
   };
   BOOL(^checkpoint)(NSDictionary *)=^BOOL(NSDictionary *p){require([p isEqual:after]&&[native isEqual:afterWitness]);++checkpoints;if(failCheckpoint){failCheckpoint=NO;return NO;}return YES;};
-  SAOReply done=^(NSDictionary *r,NSError *e){++completions;result=r;failure=e;};
+  SAOReply done=^(NSDictionary *r,NSError *e){++completions;result=r;failure=e;client.completionBeforeAck=r&&!e;};
   SAOTutorialScoutCoordinator *coordinator=[[SAOTutorialScoutCoordinator alloc]initWithDirectory:root];
   [coordinator startWithClient:client ledger:ledger before:before nativeBefore:mapping formationDigest:formation current:^BOOL{return YES;}readWitness:read apply:apply checkpoint:checkpoint completion:done];
   require(completions==1);

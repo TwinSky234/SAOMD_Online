@@ -11,6 +11,7 @@
 #include "RetainedContextProof.hpp"
 #include "StartupProfileActivation.hpp"
 #include "StartupProfileImport.hpp"
+#include "StartupIntroRoute.hpp"
 #include "NativeProfileSnapshot.hpp"
 #include "NativeAppDefaults.hpp"
 #include "ProfileNetworkActivation.hpp"
@@ -42,6 +43,7 @@ struct StartupRuntime {
   GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;SAOStartupLedger *__strong ledger;
   NSString *__strong enrollment;Register originalRegister=nullptr;saomd::StartupProfileDelegate originalProfile=nullptr;
   EditName originalName=nullptr;
+  void(*originalNextScene)(void *)=nullptr;bool introHook=false,introRouted=false;unsigned introRoutes=0;
   std::array<void *,4> originalTutorial{};unsigned tutorialHookMask=0,tutorialReads=0,tutorialReplies=0,tutorialFailures=0;
   GumInvocationListener *profileEvent=nullptr;
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
@@ -67,6 +69,7 @@ struct StartupRuntime {
     if(nameHook)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+0x1d7274));
     for(unsigned i=0;i<tutorialSites.size();++i)if(tutorialHookMask&(1u<<i))gum_interceptor_revert(gum,reinterpret_cast<void *>(image+tutorialSites[i]));
     tutorialHookMask=0;
+    if(introHook)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+0x3300bc));introHook=false;
     if(profileEvent)gum_interceptor_detach(gum,profileEvent);
     gum_interceptor_end_transaction(gum);registrationHook=profileHook=nameHook=false;
   }
@@ -116,6 +119,22 @@ bool ownedNetworkContext(StartupRuntime *r){
  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
  return api&&saomd::scoutRead<const void *>(api,0x60)&&SAOValidMultiplayerIdentity(identity,owner)&&[r->ownedBinding[@"owned_profile"][@"player"][@"id"]isEqual:owner[@"player_id"]]&&
   r->context(saomd::scoutRead<void *>(api,0x10),wire);
+}
+void originalNextScene(void *functor){
+ auto r=current();Depth depth(r);
+ if(!r->active||!functor||r->introRouted||!ownedNetworkContext(r)){r->originalNextScene(functor);return;}
+ auto scene=saomd::scoutRead<void *>(functor,8);
+ auto owner=[r->client existingPublicOwner:nil];auto state=[r->ledger snapshotForOwner:owner[@"player_id"]];
+ if(saomd::scoutRead<std::uintptr_t>(functor,0)==r->image+0x1174560&&scene&&
+    saomd::scoutRead<std::uintptr_t>(scene,0)==r->image+0x1173550&&saomd::scoutRead<std::uint8_t>(scene,0x308)==22&&
+    [state[@"enrollment"]isEqual:r->enrollment]&&SAOOriginalIntroPending(state,owner[@"player_id"],SAONativeAppDefaults(r->image))){
+  r->introRouted=true;++r->introRoutes;
+  // Original SceneFactory2e4820 label3 dispatches InitializeScene::create;
+  // argument0 resumes without recreating the already accepted opening movie.
+  // Its own state machine owns InputNameLayer and TutorialQuestScene.
+  reinterpret_cast<void(*)(void *,std::uint32_t,std::uint32_t,std::uint32_t)>(r->image+0x228ae8)(scene,3,0,0);return;
+ }
+ r->originalNextScene(functor);
 }
 bool commitScoutProfile(StartupRuntime *r,NSDictionary *server){@try{try{
  if(!ownedNetworkContext(r)||!server)return false;
@@ -282,6 +301,10 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
     r->nameHook=result==GUM_REPLACE_OK;r->originalName=reinterpret_cast<EditName>(original);ok=r->nameHook&&original;
   }
   if(ok){
+    auto code=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x3300bc),reinterpret_cast<void *>(originalNextScene),&original,&options);
+    r->introHook=code==GUM_REPLACE_OK;r->originalNextScene=reinterpret_cast<void(*)(void *)>(original);ok=r->introHook&&original;
+  }
+  if(ok){
     std::array<void *,4> replacements{reinterpret_cast<void *>(tutorialAll),reinterpret_cast<void *>(tutorialProgress),reinterpret_cast<void *>(tutorialStart),reinterpret_cast<void *>(tutorialClear)};
     for(unsigned i=0;i<tutorialSites.size()&&ok;++i){
       auto code=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+tutorialSites[i]),replacements[i],&r->originalTutorial[i],&options);
@@ -290,6 +313,7 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
     }
   }
   if(!ok){
+    if(r->introHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x3300bc));
     if(r->registrationHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d6490));
     if(r->profileHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d6780));
     if(r->nameHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d7274));
@@ -311,6 +335,7 @@ extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
+    @"original_intro_routes":@(r->introRoutes),@"original_intro_route_hook":@(r->introHook),
     @"tutorial_reads":@(r->tutorialReads),@"tutorial_acknowledgements":@(r->tutorialReplies),@"tutorial_failures":@(r->tutorialFailures),
     @"profile_error_history":r->profileErrorHistory?:@[],@"profile_acceptance_code":@(r->profileAcceptanceCode),@"profile_request_state":r->profileRequestState?:@{},
     @"checkpoint_exception":r->checkpointException?:@"",

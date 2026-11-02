@@ -18,12 +18,15 @@ NSDictionary *nativeTransaction(NSDictionary *transaction){
   if((self=[super init])){_transport=[[SAOScoutJournal alloc]initForTutorialWithDirectory:directory];_native=[[SAOScoutNativeJournal alloc]initForTutorialWithDirectory:directory];if(!_transport||!_native)return nil;}return self;
 }
 - (void)acknowledge:(NSDictionary *)state client:(SAOBackendClient *)client live:(BOOL(^)(void))live requiresUIResume:(BOOL)resume completion:(SAOReply)completion {
-  [client acknowledgePath:@"/saomd-tutorial-scout/claim" requestKey:state[@"transport_key"] completion:^(NSDictionary *reply,NSError *error){
-    if(!live()){completion(nil,tutorialPending());return;}
-    // Native checkpoint + DELIVERED are durable before cleanup. A lost cleanup
-    // acknowledgement cannot cause another POST, callback, charge or grant.
-    completion(@{@"native_ready":@YES,@"delivered":@YES,@"claim_id":state[@"receipt"][@"claim_id"],
-      @"acknowledged":@(!error&&[reply[@"acknowledged"]isEqual:@YES]),@"cleanup_pending":@(error!=nil),@"ui_resume_required":@(resume)},nil);
+  if(!live()){completion(nil,tutorialPending());return;}
+  // Native checkpoint + DELIVERED are already durable. Present the original
+  // result now, before optional transport cleanup; a slow/lost cleanup reply
+  // must not leave the recovered result behind Now Connecting for25seconds.
+  completion(@{@"native_ready":@YES,@"delivered":@YES,@"claim_id":state[@"receipt"][@"claim_id"],
+    @"acknowledged":@NO,@"cleanup_pending":@YES,@"ui_resume_required":@(resume)},nil);
+  [client acknowledgePath:@"/saomd-tutorial-scout/claim" requestKey:state[@"transport_key"] completion:^(NSDictionary *,NSError *){
+    // Cleanup is idempotent and retried from the saved DELIVERED journal.
+    // It never replays the native grant or calls the UI completion twice.
   }];
 }
 - (void)startWithClient:(SAOBackendClient *)client ledger:(SAOStartupLedger *)ledger before:(NSDictionary *)before nativeBefore:(NSArray *)native

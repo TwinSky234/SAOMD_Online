@@ -1,6 +1,7 @@
 #pragma once
 #import "../backend/SAOStartupLedger.h"
 #include <stdexcept>
+#include <cstdint>
 inline NSDictionary *SAOTutorialScoutEnrollment(SAOStartupLedger *ledger,NSString *owner){
  NSDictionary *s=owner?[ledger snapshotForOwner:owner]:nil;
  return [s[@"phase"]isEqual:@"ACCOUNT_BOUND"]&&[s[@"original_flow_revision"]isEqual:@1]&&
@@ -18,4 +19,25 @@ inline NSDictionary *SAOTutorialScoutCatalogEntry(NSDictionary *c,NSString *owne
   @"item":@[],@"price_list":@[@{@"consume_type":@1,@"consume_master_item_id":@0,@"remain_limit_count":@1,@"count_type":@1,@"price":@0,@"bonus_item_id":@0}]};
  need([c[@"banner"]isEqual:expected]);
  NSMutableDictionary *entry=[expected mutableCopy],*info=[expected[@"info"]mutableCopy];info[@"button_image_path"]=image;entry[@"info"]=info;return entry;
+}
+inline bool SAOTutorialScoutGuideOnly(NSDictionary *catalog,std::uint32_t activeGuide){
+ if(![catalog[@"eligible"]isEqual:@YES])return false;
+ id claimed=catalog[@"claimed"];
+ if(![claimed isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)claimed)!=CFBooleanGetTypeID())
+  throw std::invalid_argument("Beginner Scout claim state unavailable");
+ return ![claimed boolValue]||activeGuide==3;
+}
+inline NSDictionary *SAOTutorialScoutOnlyCatalog(NSDictionary *catalog,NSString *owner,NSString *image,NSDictionary *preferences){
+ if(![preferences isKindOfClass:NSDictionary.class])throw std::invalid_argument("Beginner Scout preferences unavailable");
+ NSMutableArray *locks=[NSMutableArray array];
+ for(NSString *key in preferences)if([key hasPrefix:@"function_lock_"]&&[preferences[key]boolValue]){
+  NSScanner *scanner=[NSScanner scannerWithString:[key substringFromIndex:14]];long long identifier=0;
+  if(![scanner scanLongLong:&identifier]||!scanner.isAtEnd||identifier<=0||identifier>UINT32_MAX)
+   throw std::invalid_argument("Invalid beginner progression lock");
+  [locks addObject:@(identifier)];
+ }
+ [locks sortUsingSelector:@selector(compare:)];
+ // The guide points at the first original lottery row. During the mandatory
+ // draw that row must be type4/id4005, never the paid character/weapon rows.
+ return @{@"lottery_list":@[SAOTutorialScoutCatalogEntry(catalog,owner,image)],@"function_lock":locks};
 }

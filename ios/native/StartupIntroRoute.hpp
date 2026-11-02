@@ -1,0 +1,12 @@
+#pragma once
+#import <Foundation/Foundation.h>
+inline bool SAOOriginalIntroPending(NSDictionary *state,NSString *owner,NSDictionary *preferences){
+ if(![state[@"phase"]isEqual:@"ACCOUNT_BOUND"]||![state[@"original_flow_revision"]isEqual:@1]||
+    ![state[@"original_registration"][@"player_id"]isEqual:owner]||![preferences isKindOfClass:NSDictionary.class])return false;
+ // These native flags remain false until the original screens complete. Do
+ // not infer completion from the existence of a backend starter/name default.
+ id name=preferences[@"tutorial_clear_state_1"],battle=preferences[@"tutorial_clear_state_2"];
+ auto boolean=[](id v){return v&&[v isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)v)==CFBooleanGetTypeID();};
+ if((name&&!boolean(name))||(battle&&!boolean(battle)))return false;
+ return (!state[@"verified_name"]&&![name boolValue])||![battle boolValue];
+}

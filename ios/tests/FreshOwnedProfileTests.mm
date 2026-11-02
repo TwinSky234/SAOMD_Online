@@ -1,4 +1,5 @@
 #include "../native/FreshOwnedProfileData.hpp"
+#include "../native/StartupIntroRoute.hpp"
 #import "../backend/SAOFreshOwnedImportJournal.h"
 #include <cstdio>
 #include <cstdlib>
@@ -8,6 +9,16 @@ template<class F>void reject(F f){bool rejected=false;try{f();}catch(...){reject
 int main(){@autoreleasepool{
  NSString *uuid=@"11111111-1111-4111-8111-111111111111",*code=@"SAO-0123456789ABCDEF0123",*enrollment=@"22222222-2222-4222-8222-222222222222";
  NSDictionary *owner=@{@"player_id":uuid,@"player_code":code};
+ NSDictionary *startup=@{@"phase":@"ACCOUNT_BOUND",@"original_flow_revision":@1,@"original_registration":owner};
+ require(SAOOriginalIntroPending(startup,uuid,@{}));
+ require(SAOOriginalIntroPending(startup,uuid,@{@"tutorial_clear_state_1":@YES,@"tutorial_clear_state_2":@NO}));
+ require(!SAOOriginalIntroPending(startup,uuid,@{@"tutorial_clear_state_1":@YES,@"tutorial_clear_state_2":@YES}));
+ require(!SAOOriginalIntroPending(startup,@"foreign",@{}));
+ require(!SAOOriginalIntroPending(@{@"phase":@"COMPLETE",@"original_flow_revision":@1,@"original_registration":owner},uuid,@{}));
+ require(!SAOOriginalIntroPending(startup,uuid,@{@"tutorial_clear_state_1":@1}));
+ auto named=[startup mutableCopy];named[@"verified_name"]=@"New Hero";
+ require(!SAOOriginalIntroPending(named,uuid,@{@"tutorial_clear_state_2":@YES}));
+ require(SAOOriginalIntroPending(named,uuid,@{@"tutorial_clear_state_2":@NO}));
  NSDictionary *identity=@{@"version":@1,@"build":@555,@"scope":@"registered-multiplayer-identity",@"complete":@YES,@"player_id":uuid,@"player_code":code,@"native_user_id":@"123456789"};
  NSDictionary *profile=@{@"version":@1,@"build":@555,@"scope":@"registered-owned-profile",@"complete":@YES,@"formation_revision":@1,
   @"player":@{@"id":uuid,@"player_code":code,@"display_name":@"New Hero",@"rank":@1,@"rank_exp":@0,@"diamonds":@0},

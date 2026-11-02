@@ -30,6 +30,7 @@ HOOKS={
     'mission_claim_all_driver':0x1df4e4,'gift_claim_driver':0x1dcb54,
     'persistent_resource_filename':0xa05e24,
     'startup_observer':0x32a320,'town_observer':0x140858,
+    'original_startup_next_scene':0x3300bc,
     'startup_registration_driver':0x1d6490,'startup_profile_driver':0x1d6780,
     'startup_name_driver':0x1d7274,
     'startup_tutorial_snapshot_driver':0x1d6cf8,'startup_tutorial_progress_driver':0x1df264,

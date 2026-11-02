@@ -3147,3 +3147,45 @@ read-only preferences. All pass; native API and preference fixture bytes remain
 unchanged. See `ios-tutorial-eligibility-native-regression.json`. This establishes
 the bypass and its original alternative, not an end-to-end phone result. Original
 Download scene scheduling and full name/tutorial completion remain unverified.
+
+### Test36 fresh startup feedback: original initialization and beginner Scout
+
+Device feedback and diagnostics confirm guides3/4 started while Name callback
+and opening training never ran. Native saved flags1/2 remain false. The offline
+StartScene's actual continuation3300bc unconditionally requests Town(label2).
+Recovered SceneFactory2e4820 maps label3 to InitializeScene71f128; its original
+update721558 creates InputNameLayer72227c at phase12 when its own gate is set,
+then advances13. Original state14 also has a separate offline shortcut721b1c.
+`verify_ios_intro_route.py` executes those original callback/factory/name-gate
+branches with synthetic UI factory observations. No account, formation, flag or
+real scene is changed by the test.
+
+Added one signed hook3300bc (63 total). A matching enrolled fresh owner with
+unfinished native intro flags is routed from the exact StartScene continuation
+and phase22 into original InitializeScene, argument0 (no repeated opening movie).
+Completed/foreign/legacy accounts retain the original continuation. The matching
+InitializeScene tutorial-data read721b1c alone uses the normal branch. Startup
+diagnostics expose route count/hook activation. This is original-scene wiring;
+end-to-end initialization callbacks, name/training and release downloading still
+require phone testing. No completion flags or scene phases are fabricated.
+
+Eligible unclaimed beginner catalogue now contains only type4/id4005; after a
+claim it remains exclusive only while original guide3 is active, so an eligible
+replay does not hide normal Scout forever. It preserves progression locks and
+avoids the four serial paid/weapon/wallet reads for the free guide. Added tests
+cover single-row selection, completed-guide return and malformed locks.
+
+First draw previously hashed all41,905 archive files (3,329,810,499 bytes).
+Shared Scout preflight now checks191 files (18,512,143 bytes), starts while the
+catalogue loads, and leaves all selected-unit files protected by the existing
+manifest/hash-on-use resolver. Tests distinguish corrupt Scout assets from an
+unrelated corrupt quest, retaining traversal/symlink/hash checks.
+
+Beginner receipt recovery now presents the saved native result before transport
+cleanup acknowledgement; a missing cleanup reply cannot hold its UI for25sec.
+Durable receipt, native intent, readback and checkpoint ordering are retained;
+cleanup cannot trigger another grant. Extended recovery tests include a cleanup
+callback that never replies. IMPORTANT: authoritative reward persistence is
+still before native result presentation. The user's requested result-screen
+inventory-commit protocol is NOT implemented by these changes; it needs a
+separate reservation/finalization contract and original result-screen hook.

@@ -31,5 +31,20 @@ int main(){@autoreleasepool{
  // Replacing a static asset with a symlink must not escape the pinned cache.
  [fm removeItemAtURL:file error:nil];[fm createSymbolicLinkAtURL:file withDestinationURL:outside error:nil];require([cache pathForName:@"data/test.bin"]==nil);
  require([[cache status][@"account_files_accessed"]isEqual:@NO]);
+ // A Scout must not scan (or be blocked by) an unrelated event resource.
+ NSArray *scoutNames=@[@"en/ui/lottery/screen.csb",@"en/ss/others/character_lottery_s/animation.ssbp",@"en/ss/others/equipment_lottery_s/animation.ssbp",@"en/ss/others/common/lottery_result_particle_s/particle.ssbp"];
+ NSMutableArray *scoutRows=[NSMutableArray array];
+ for(NSString *name in [scoutNames arrayByAddingObject:@"en/quests/unrelated.bin"]){
+  NSURL *f=[root URLByAppendingPathComponent:name];[fm createDirectoryAtURL:f.URLByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];[content writeToURL:f atomically:YES];
+  [scoutRows addObject:@{@"path":name,@"bytes":@(content.length),@"sha256":sha(content)}];
+ }
+ NSDictionary *scoutManifest=@{@"schema":@1,@"scope":@"original-ios-v8-static-resources",@"version":@"ios-v8-en-1",@"total_bytes":@(content.length*5),@"files":scoutRows};
+ NSData *scoutData=[NSJSONSerialization dataWithJSONObject:scoutManifest options:0 error:nil];NSString *scoutPin=sha(scoutData);
+ [[NSJSONSerialization dataWithJSONObject:@{@"manifest_sha256":scoutPin,@"files":@5,@"bytes":@(content.length*5)}options:0 error:nil]writeToURL:[root URLByAppendingPathComponent:@"complete.json"]atomically:YES];
+ [corrupt writeToURL:[root URLByAppendingPathComponent:@"en/quests/unrelated.bin"]atomically:YES];
+ SAOExternalAssets *scoutCache=[[SAOExternalAssets alloc]initWithManifest:scoutData expectedSHA:scoutPin bundleRoot:bundle supportRoot:support];require(scoutCache!=nil);
+ require([scoutCache verifyScoutFiles]);require([[scoutCache status][@"verified_on_use"]isEqual:@4]);
+ require(![scoutCache verifyAllFiles]);
+ [corrupt writeToURL:[root URLByAppendingPathComponent:scoutNames[0]]atomically:YES];require(![scoutCache verifyScoutFiles]);
  printf("PASS: %u persistent resource path, completion receipt, content hash, relative/bundle name, directory, corruption, traversal and symlink rejection checks; no accounts or device.\n",checks);
 }return 0;}

@@ -5,6 +5,8 @@
 #include "CoopRoomName.hpp"
 #include "NativeUserInfo.hpp"
 #include "OwnedWalletDisplay.hpp"
+#include "StartupIntroRoute.hpp"
+#include "NativeAppDefaults.hpp"
 #include "PhotonClientRouteService.hpp"
 #include "ScoutRoster.hpp"
 #include "PhotonOwnership.hpp"
@@ -316,6 +318,11 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
 }
 bool offline(const void *master){
   auto r=replacement();Depth depth(r);
+  if(NSThread.isMainThread&&caller()==r->image+0x721b1c&&r->proof()){
+    auto state=[r->ledger snapshotForOwner:r->owner[@"player_id"]];
+    if([state[@"enrollment"]isEqual:r->enrollment]&&SAOOriginalIntroPending(state,r->owner[@"player_id"],SAONativeAppDefaults(r->image)))
+      return false; // InitializeScene's original tutorial-data branch.
+  }
   // Original tutorial-clear getter4fdad4 returns true for EVERY guide when
   // offline, before reading tutorial_clear_state_{type}. An empty new save
   // consequently skips the name/training/scout guides. Restore only that

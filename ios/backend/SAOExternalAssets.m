@@ -53,4 +53,14 @@ static BOOL safe(NSString *p){return [p isKindOfClass:NSString.class]&&p.length&
 }
 - (NSDictionary *)status{[_lock lock];NSDictionary *r=@{@"ready":@YES,@"files":@(_files.count),@"verified_on_use":@(_verified.count),@"hits":@(_hits),@"missing":@(_misses),@"bad_hash":@(_bad),@"account_files_accessed":@NO};[_lock unlock];return r;}
 - (BOOL)verifyAllFiles{for(NSString *name in _files)@autoreleasepool{if(![self pathForName:name])return NO;}return YES;}
+- (BOOL)verifyScoutFiles{
+ NSArray *required=@[@"en/ui/lottery/",@"en/ss/others/character_lottery_s/",@"en/ss/others/equipment_lottery_s/",@"en/ss/others/common/lottery_result_particle_s/"];
+ NSMutableSet *seen=[NSMutableSet set];
+ for(NSString *name in _files)@autoreleasepool{
+  BOOL selected=[name hasPrefix:@"en/fonts/"]||[name isEqual:@"en/sound/sao5_10_gacha_01.ogg"];
+  for(NSString *prefix in required)if([name hasPrefix:prefix]){selected=YES;[seen addObject:prefix];break;}
+  if(selected&&![self pathForName:name])return NO;
+ }
+ return seen.count==required.count;
+}
 @end

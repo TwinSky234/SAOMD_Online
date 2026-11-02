@@ -146,10 +146,11 @@ extern "C" void sao_prepare_scout_resources(void (^completion)(BOOL)){
  if(scoutReady||!assets){completion(scoutReady);return;}
  if(!scoutWaiters)scoutWaiters=[NSMutableArray array];[scoutWaiters addObject:[completion copy]];
  if(scoutPreparing)return;scoutPreparing=YES;
- // Existing archive only. Until the dependency graph is recovered, verify its
- // integrity off the rendering thread rather than guessing a pool's files.
+ // Check shared Scout UI/animation resources, not all41,905 quest/event files.
+ // The resolver still validates each selected unit asset against its manifest
+ // hash before native file loading. Nothing is downloaded or charged here.
  dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0),^{
-  BOOL ready=[assets verifyAllFiles];
+  BOOL ready=[assets verifyScoutFiles];
   dispatch_async(dispatch_get_main_queue(),^{scoutReady=ready;scoutPreparing=NO;
    NSArray *waiters=[scoutWaiters copy];[scoutWaiters removeAllObjects];for(void (^done)(BOOL) in waiters)done(ready);
   });

@@ -91,7 +91,14 @@ int main(){@autoreleasepool{
    @"item":@[],@"price_list":@[@{@"consume_type":@1,@"consume_master_item_id":@0,@"remain_limit_count":@1,@"count_type":@1,@"price":@0,@"bonus_item_id":@0}]};
   NSDictionary *catalog=@{@"version":@1,@"build":@555,@"scope":@"reconstructed-free-tutorial-scout",@"revision":@"approximate-seven-v1",@"cost":@0,@"player_id":owner,@"eligible":@YES,@"claimed":@NO,@"banner":banner};
   auto entry=SAOTutorialScoutCatalogEntry(catalog,owner,@"/verified/tutorial.png");
+  require(SAOTutorialScoutGuideOnly(catalog,0));
+  auto used=[catalog mutableCopy];used[@"claimed"]=@YES;
+  require(SAOTutorialScoutGuideOnly(used,3));require(!SAOTutorialScoutGuideOnly(used,4));require(!SAOTutorialScoutGuideOnly(used,0));
   require([entry[@"info"][@"type"]isEqual:@4]&&[entry[@"info"][@"button_image_path"]isEqual:@"/verified/tutorial.png"]);
+  auto only=SAOTutorialScoutOnlyCatalog(catalog,owner,@"/verified/tutorial.png",@{@"function_lock_7":@YES,@"function_lock_2":@YES,@"function_lock_9":@NO,@"OfflinePartyId":@2});
+  require([only[@"lottery_list"]count]==1&&[only[@"lottery_list"][0][@"info"][@"id"]isEqual:@4005]);
+  require([only[@"lottery_list"][0][@"info"][@"type"]isEqual:@4]&&[only[@"function_lock"]isEqual:@[@2,@7]]);
+  bool badLock=false;try{SAOTutorialScoutOnlyCatalog(catalog,owner,@"/verified/tutorial.png",@{@"function_lock_invalid":@YES});}catch(const std::invalid_argument&){badLock=true;}require(badLock);
   for(NSDictionary *change in @[@{@"eligible":@NO},@{@"player_id":@"foreign"},@{@"cost":@1},@{@"banner":@{}}]){
    NSMutableDictionary *bad=[catalog mutableCopy];[bad addEntriesFromDictionary:change];bool denied=false;
    try{SAOTutorialScoutCatalogEntry(bad,owner,@"/verified/tutorial.png");}catch(...){denied=true;}require(denied);
