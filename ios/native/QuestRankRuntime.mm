@@ -1,5 +1,6 @@
 #include "QuestRankRuntime.h"
 #include "QuestRankData.hpp"
+#include "GameplayRuntime.h"
 #include "NativeJSON.hpp"
 #include "NativeCallback.hpp"
 #include "NativeUserInfo.hpp"
@@ -27,8 +28,13 @@ struct Runtime {
   [client startQuestRank:row[@"start"] completion:^(NSDictionary *started,NSError *error){
    if(error||!valid()){done(nil,error?:[NSError errorWithDomain:@"org.saomd.rank-context" code:1 userInfo:nil]);return;}
    [client completeQuestRank:row[@"completion"] completion:^(NSDictionary *reply,NSError *failure){
-    if(!failure&&(!accept(reply)||![journal delivered:row[@"start"][@"run_id"] error:nil]))failure=[NSError errorWithDomain:@"org.saomd.rank-checkpoint" code:1 userInfo:nil];
-    if(!failure){++awards;if([reply[@"receipt"][@"replayed"]boolValue])++replays;}else ++failures;done(reply,failure);
+    if(!failure&&!accept(reply))failure=[NSError errorWithDomain:@"org.saomd.rank-checkpoint" code:1 userInfo:nil];
+    if(failure){++failures;done(reply,failure);return;}
+    sao_settle_gameplay_quest(row,^(NSDictionary *gameplay,NSError *deliveryError){
+     if(!deliveryError&&![journal delivered:row[@"start"][@"run_id"] error:nil])deliveryError=[NSError errorWithDomain:@"org.saomd.rank-checkpoint" code:1 userInfo:nil];
+     if(!deliveryError){++awards;if([reply[@"receipt"][@"replayed"]boolValue])++replays;}else ++failures;
+     NSMutableDictionary *combined=[reply mutableCopy];if(gameplay[@"scope"])combined[@"gameplay"]=gameplay;done(combined,deliveryError);
+    });
    }];
   }];
  }
@@ -52,7 +58,7 @@ void start(GumInvocationContext *ctx,gpointer data){auto r=static_cast<Runtime *
   auto map=saomd::nativeJSONDictionary(*static_cast<const saomd::NativeValueMap *>(body));
   auto q=map[@"quest_key"],d=map[@"level"];
   if(![q isKindOfClass:NSNumber.class]||![d isKindOfClass:NSNumber.class]||!saomd::questRewardMaster([q unsignedIntValue],[d unsignedIntValue]))return;
-  auto selection=[r->journal beginQuest:q difficulty:d error:nil];if(!selection){++r->failures;return;}++r->starts;
+  auto selection=[r->journal beginQuest:q difficulty:d gameplayContext:sao_gameplay_quest_context() error:nil];if(!selection){++r->failures;return;}++r->starts;
   [r->client startQuestRank:selection completion:^(NSDictionary *,NSError *error){if(error)++r->failures;}];
  }catch(...){++r->failures;}}@catch(NSException *){++r->failures;}
 }
@@ -74,7 +80,8 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
    r->busy=false;if(!r->valid()||r->api()!=api||saomd::scoutRead<const void *>(api,0x60)!=user)return;
    auto receipt=error?nil:reply[@"receipt"];auto view=r->fallback();
    if(SAOProjectQuestRankResult(result,r->image,receipt?receipt[@"before"]:view,receipt?receipt[@"after"]:view))++r->projections;
-   retained->invoke<void *,bool,const std::string &>(result,ok,*heldMessage);
+   if(!error&&reply[@"gameplay"])sao_project_gameplay_result(result,r->image,reply[@"gameplay"]);
+   retained->invoke<void *,bool,const std::string &>(result,error?false:ok,error?std::string("Reward delivery is pending. Please reconnect and reopen the game."):*heldMessage);
   });
  };
  r->original(driver,prefix,key,uid,body,std::move(adapted));

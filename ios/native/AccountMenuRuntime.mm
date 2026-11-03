@@ -7,6 +7,7 @@
 #include "WalletRefreshEpoch.hpp"
 #include "QuestProgressRuntime.h"
 #include "QuestRankRuntime.h"
+#include "GameplayRuntime.h"
 #include "NativeFormation.hpp"
 #include "NativeEquipment.hpp"
 #include <map>
@@ -82,7 +83,7 @@ struct Runtime {
  saomd::TownBannerSnapshots bannerSnapshots;unsigned bannerSnapshotCopies=0,bannerSnapshotFailures=0;
  NSDictionary *__strong promoCacheOwner=nil;std::vector<saomd::TownBannerRecord> promoCache;
  unsigned bannerCacheUses=0,bannerEmptyInputs=0,bannerLastInputCount=0,bannerLastDisplayCount=0;
- void *quests=nullptr,*rank=nullptr;
+ void *quests=nullptr,*rank=nullptr,*gameplay=nullptr;
  unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
  std::array<bool,14> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
  NSDictionary *__strong storyProgress=nil,*__strong storyOwner=nil;
@@ -342,7 +343,7 @@ void promos(void *driver,const std::string &prefix,const std::string &key,std::u
 void draw(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,DrawReply reply){
  auto r=context();if(!r->valid(driver,uid)){r->originalDraw(driver,prefix,key,uid,body,std::move(reply));return;}
  auto held=std::make_shared<DrawReply>(std::move(reply));
- if(r->drawBusy||!r->scoutJournal){sao_fail_original_scout_draw(held.get(),r->image);return;}
+ if(r->drawBusy||!r->scoutJournal||sao_gameplay_delivery_pending()){sao_fail_original_scout_draw(held.get(),r->image);return;}
  r->drawBusy=true;++r->drawRequests;r->drawPhase=@"verify-existing-resources";
  NSDictionary *owner=[r->client existingPublicOwner:nil];
  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();auto user=saomd::scoutRead<const void *>(api,0x60);
@@ -377,7 +378,7 @@ void gift(void *driver,const std::string &prefix,const std::string &key,std::uin
  if(!r->valid(driver,uid)||!sao_request_original_gift_page(r->client,&reply,r->image,0)){++r->rejections;reply(nullptr,0,false,std::string(),-1);return;}++r->reads;
 }
 void claim(unsigned operation,void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,ClaimReply reply){
- auto r=context();if(!r->valid(driver,uid)){++r->rejections;reply(nullptr,false,-1);return;}
+ auto r=context();if(!r->valid(driver,uid)||sao_gameplay_delivery_pending()){++r->rejections;reply(nullptr,false,-1);return;}
  auto original=saomd::scoutRead<const void *>(&reply,24);auto table=original?saomd::scoutRead<std::uintptr_t>(original,0):0;
  NSString *kind=nil;bool all=operation==1;NSArray *ids=nil;
  if(operation==2&&table==r->image+0x11b9908){
@@ -419,7 +420,7 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  if(!ok&&r->bannerListener)gum_interceptor_detach(r->gum,r->bannerListener);
  if(!ok)for(auto listener:r->footerListeners)if(listener)gum_interceptor_detach(r->gum,listener);
  if(!ok)for(unsigned i=0;i<sites.size();++i)if(r->hooks[i])gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+sites[i]));
- gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);if(r->bannerListener)g_object_unref(r->bannerListener);if(r->bannerLookupListener)g_object_unref(r->bannerLookupListener);delete r;return nullptr;}installed=r;r->quests=sao_install_quest_progress_runtime(interceptor,image,client,current);r->rank=sao_install_quest_rank_runtime(interceptor,image,client,current);dispatch_async(dispatch_get_main_queue(),^{r->refreshTownPromos();});return r;
+ gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);if(r->bannerListener)g_object_unref(r->bannerListener);if(r->bannerLookupListener)g_object_unref(r->bannerLookupListener);delete r;return nullptr;}installed=r;r->gameplay=sao_install_gameplay_runtime(interceptor,image,client,current);r->quests=sao_install_quest_progress_runtime(interceptor,image,client,current);r->rank=sao_install_quest_rank_runtime(interceptor,image,client,current);dispatch_async(dispatch_get_main_queue(),^{r->refreshTownPromos();});return r;
 }
 extern "C" BOOL sao_account_menu_adopt_verified_roster(void *value){
  auto r=static_cast<Runtime *>(value);if(!r||r!=installed||!NSThread.isMainThread||!r->current())return NO;
@@ -436,6 +437,7 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
  state[@"quest_progress"]=sao_quest_progress_runtime_status(r->quests);
  state[@"quest_rank"]=sao_quest_rank_runtime_status(r->rank);
+ state[@"gameplay"]=sao_gameplay_runtime_status(r->gameplay);
  if(NSThread.isMainThread)state[@"scout_list"]=sao_scout_list_status();
  state[@"story_progress_verified"]=@(r->storyProgress!=nil);state[@"story_progress_pending"]=@(r->storyPending);
  if(r->storyProgress){state[@"mission_unlocked_by_saved_progress"]=r->storyProgress[@"missionUnlocked"];state[@"saved_story_clear_count"]=@([r->storyProgress[@"clearedQuestIds"]count]);}

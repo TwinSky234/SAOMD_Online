@@ -21,6 +21,10 @@ static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NS
 }
 - (BOOL)write:(NSDictionary *)state error:(NSError **)error{
  NSData *data=[NSJSONSerialization dataWithJSONObject:state options:NSJSONWritingSortedKeys error:error];
+ while(data.length>1048576&&[state[@"runs"]count]>1){NSMutableArray *runs=state[@"runs"];NSUInteger found=NSNotFound;
+  for(NSUInteger i=0;i<runs.count;++i){NSDictionary *row=runs[i];if(![row[@"start"][@"run_id"]isEqual:state[@"current"]]&&(!row[@"completion"]||[row[@"delivered"]isEqual:@YES])){found=i;break;}}
+  if(found==NSNotFound)break;[runs removeObjectAtIndex:found];data=[NSJSONSerialization dataWithJSONObject:state options:NSJSONWritingSortedKeys error:error];
+ }
  if(!data||data.length>1048576||![NSFileManager.defaultManager createDirectoryAtURL:_file.URLByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:error])return NO;
  NSDataWritingOptions flags=NSDataWritingAtomic;
 #if TARGET_OS_IOS
@@ -29,11 +33,18 @@ static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NS
  return [data writeToURL:_file options:flags error:error];
 }
 - (NSDictionary *)beginQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty error:(NSError **)error{
+ return [self beginQuest:quest difficulty:difficulty gameplayContext:nil error:error];
+}
+- (NSDictionary *)beginQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty gameplayContext:(NSDictionary *)context error:(NSError **)error{
  NSDictionary *start=@{@"run_id":NSUUID.UUID.UUIDString.lowercaseString,@"quest_id":quest,@"difficulty":difficulty};if(!SAOValidQuestRankStart(start)){if(error)*error=invalidRankRun();return nil;}
  NSMutableDictionary *state=[self read:error];if(!state)return nil;NSMutableArray *rows=state[@"runs"];
  // Only completed+delivered or abandoned uncompleted entries can be retired.
  while(rows.count>=1000){id row=rows.firstObject;if(row[@"completion"]&&![row[@"delivered"]isEqual:@YES]){if(error)*error=invalidRankRun();return nil;}[rows removeObjectAtIndex:0];}
- [rows addObject:[@{@"start":start}mutableCopy]];state[@"current"]=start[@"run_id"];
+ NSMutableDictionary *row=[@{@"start":start}mutableCopy];if(context){
+  if(![context isKindOfClass:NSDictionary.class]||![context[@"player_id"]isEqual:_owner]||![context[@"party"]isKindOfClass:NSArray.class]||[context[@"party"]count]<1||[context[@"party"]count]>3){if(error)*error=invalidRankRun();return nil;}
+  row[@"gameplay_context"]=context;
+ }
+ [rows addObject:row];state[@"current"]=start[@"run_id"];
  return [self write:state error:error]?start:nil;
 }
 - (NSDictionary *)current:(NSError **)error{NSMutableDictionary *state=[self read:error];for(NSDictionary *row in state[@"runs"])if([row[@"start"][@"run_id"]isEqual:state[@"current"]])return row;return nil;}
@@ -44,7 +55,16 @@ static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NS
   id stage=save[@"last_stage_id"],seconds=save[@"elapsed_time"],clear=save[@"quest_clear"];
   if(!number(stage,1,INT32_MAX)||[stage longLongValue]/100!=[row[@"start"][@"quest_id"]longLongValue]||
    ![clear isKindOfClass:NSNumber.class]||[clear doubleValue]!=[clear intValue]||[clear intValue]<0||[clear intValue]>1||![seconds isKindOfClass:NSNumber.class]||!isfinite([seconds doubleValue])||[seconds doubleValue]<=0||[seconds doubleValue]>86400){if(error)*error=invalidRankRun();return NO;}
-  row[@"save"]=@{@"last_stage_id":stage,@"elapsed_time":seconds,@"quest_clear":clear};return [self write:state error:error];
+  NSMutableArray *defeated=[NSMutableArray array];NSMutableSet *seen=[NSMutableSet set];id stages=save[@"stage_status"];
+  if([stages isKindOfClass:NSArray.class]&&[stages count]<=1000)for(id part in stages){if(![part isKindOfClass:NSDictionary.class])continue;
+   id stageID=part[@"id"]?:part[@"stage_id"];if(!number(stageID,1,INT32_MAX))stageID=@0;id enemies=part[@"enemy_status"];
+   if(![enemies isKindOfClass:NSArray.class]||[enemies count]>10000)continue;
+   for(id enemy in enemies)if([enemy isKindOfClass:NSDictionary.class]&&number(enemy[@"id"],1,INT32_MAX)&&number(enemy[@"hp"],INT32_MIN,0)){
+    NSString *key=[NSString stringWithFormat:@"%@:%@",stageID,enemy[@"id"]];if([seen containsObject:key])continue;[seen addObject:key];
+    if(defeated.count<10000)[defeated addObject:@{@"stage_id":stageID,@"enemy_id":enemy[@"id"]}];
+   }
+  }
+  row[@"save"]=@{@"last_stage_id":stage,@"elapsed_time":seconds,@"quest_clear":clear,@"defeated":defeated};return [self write:state error:error];
  }return NO;
 }
 - (NSDictionary *)completeQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty elapsed:(NSNumber *)elapsed error:(NSError **)error{

@@ -1,0 +1,34 @@
+import postgres from 'postgres';
+import {gameplayStore} from './store.mjs';
+import {settleGameplay} from './settlement.mjs';
+import {questRandom} from './rolls.mjs';
+import {need,uuid,same,validateWitness} from './contract.mjs';
+const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,
+ types:{bigint:{to:20,from:[20],serialize:String,parse:(s:string)=>{const n=Number(s);need(Number.isSafeInteger(n),'Integer range');return n;}}}});
+const reply=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+async function body(req:Request){const reader=req.body?.getReader();need(reader,'Body required');let size=0;const chunks:Uint8Array[]=[];
+ for(;;){const r=await reader!.read();if(r.done)break;size+=r.value.length;if(size>2097152){await reader!.cancel();throw Error('Body too large');}chunks.push(r.value);}
+ const b=new Uint8Array(size);let at=0;for(const c of chunks){b.set(c,at);at+=c.length;}return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b));}
+export async function handler(req:Request){try{
+ const authorization=req.headers.get('Authorization')??'';if(!/^Bearer [A-Za-z0-9_-]{43}$/.test(authorization))return reply({error:'Authentication required'},401);
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(authorization.slice(7))))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const users=await sql`select id,player_code from saomd.players where token_sha256=${hash}`;if(users.length!==1)return reply({error:'Authentication required'},401);
+ const owner=users[0].id;need(users[0].player_code,'Registered account required');const path=new URL(req.url).pathname.split('/saomd-gameplay').pop();
+ if(path==='/execute'&&req.method==='POST')return reply(await settleGameplay(gameplayStore(sql),owner,await body(req),questRandom));
+ if(path==='/pending'&&req.method==='GET'){
+  const rows=await sql`select receipt from saomd.gameplay_receipts where player_id=${owner} and acknowledged_at is null order by created_at limit 1`;
+  return reply({version:1,build:555,scope:'registered-gameplay-pending',player_id:owner,pending:rows.length>0,receipt:rows[0]?.receipt??null});
+ }
+ if(path==='/ack'&&req.method==='POST'){
+  const b=await body(req);need(b&&Object.keys(b).sort().join(',')==='request_key,witness'&&uuid(b.request_key),'Invalid gameplay acknowledgement');const witness=validateWitness(b.witness);
+  return reply(await sql.begin(async tx=>{
+   await tx`select id from saomd.players where id=${owner} for update`;
+   const row=(await tx`select receipt from saomd.gameplay_receipts where player_id=${owner} and request_key=${b.request_key} for update`)[0];
+   need(row&&same(row.receipt.after,witness),'Native reward checkpoint changed');
+   await tx`update saomd.gameplay_receipts set acknowledged_at=coalesce(acknowledged_at,now()) where player_id=${owner} and request_key=${b.request_key}`;
+   return {version:1,build:555,scope:'registered-gameplay-ack',player_id:owner,request_key:b.request_key,acknowledged:true};
+  }));
+ }
+ return reply({error:'Unsupported operation'},404);
+ }catch(e){console.warn('Gameplay operation rejected');return reply({error:e instanceof Error?e.message:'Gameplay unavailable'},409);}}
+Deno.serve(handler);

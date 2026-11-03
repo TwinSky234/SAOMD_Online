@@ -1,0 +1,83 @@
+import {characterExperience,equipmentUpgrade,consumeMaterials,questChestPlan,GAMEPLAY_POLICY} from '../_shared/gameplay_economy.mjs';
+export const need=(ok,message)=>{if(!ok)throw Error(message);};
+export const integer=(n,min=0,max=2147483647)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+export const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(s);
+const exact=(row,keys)=>row&&typeof row==='object'&&!Array.isArray(row)&&Object.keys(row).sort().join(',')===keys.split(',').sort().join(',');
+export const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+function canonical(value){if(Array.isArray(value))return value.map(canonical);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));return value;}
+export function validateWitness(input){
+ need(exact(input,'native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments'),'Invalid gameplay witness');
+ need(typeof input.native_owner==='string'&&/^[1-9][0-9]{0,14}$/.test(input.native_owner)&&Number.isSafeInteger(Number(input.native_owner)),'Invalid native owner');
+ need(typeof input.formation_digest==='string'&&/^[a-f0-9]{64}$/.test(input.formation_digest)&&integer(input.gold)&&integer(input.diamond)&&integer(input.capacity,1,10000),'Invalid native balance');
+ const sorted=(rows,key,bound)=>{need(Array.isArray(rows)&&rows.length<=bound,'Invalid native rows');let prior=0;for(const r of rows){need(r&&integer(r[key],1)&&r[key]>prior,'Duplicate or unordered native identity');prior=r[key];}};
+ sorted(input.characters,'id',10000);need(input.characters.length>0,'Owned characters required');const masters=new Set();
+ for(const r of input.characters){need(exact(r,'id,master_character_id,level,exp,max_exp,limit_break')&&integer(r.master_character_id,1)&&integer(r.level,1,100)&&integer(r.exp)&&integer(r.max_exp)&&integer(r.limit_break,0,100)&&!masters.has(r.master_character_id),'Invalid character progress');masters.add(r.master_character_id);}
+ sorted(input.items,'master_item_id',10000);for(const r of input.items)need(exact(r,'master_item_id,amount')&&integer(r.amount,1),'Invalid material balance');
+ sorted(input.equipment,'id',10000);for(const r of input.equipment)need(exact(r,'id,master_equipment_id,level,favorite')&&integer(r.master_equipment_id,1)&&integer(r.level,1,1000)&&typeof r.favorite==='boolean','Invalid equipment');
+ sorted(input.assignments,'character_id',10000);need(input.assignments.length===input.characters.length,'Equipment assignments incomplete');
+ const gear=new Set(input.equipment.map(r=>r.id)),chars=new Set(input.characters.map(r=>r.id));
+ for(const r of input.assignments)need(exact(r,'character_id,equipment')&&chars.has(r.character_id)&&Array.isArray(r.equipment)&&r.equipment.length===3&&r.equipment.every(id=>id===0||gear.has(id)),'Unowned equipment assignment');
+ return structuredClone(input);
+}
+export function validateRequest(input){
+ need(exact(input,'version,request_key,operation,before,selection')&&input.version===1&&uuid(input.request_key),'Invalid gameplay request');
+ const before=validateWitness(input.before),s=input.selection;
+ if(input.operation==='quest'){
+  need(exact(s,'run_id,party,defeated')&&s.run_id===input.request_key&&Array.isArray(s.party)&&s.party.length>0&&s.party.length<=3&&new Set(s.party).size===s.party.length&&s.party.every(id=>before.characters.some(r=>r.id===id)),'Invalid deployed party');
+  need(Array.isArray(s.defeated)&&s.defeated.length<=10000&&s.defeated.every(r=>exact(r,'stage_id,enemy_id')&&integer(r.stage_id)&&integer(r.enemy_id,1)),'Invalid defeated enemies');
+ }else if(input.operation==='strengthen'){
+  need(exact(s,'equipment_id,level,use_diamond')&&integer(s.equipment_id,1)&&integer(s.level,2,1000)&&s.use_diamond===false,'Only original material strengthening is supported');
+ }else throw Error('Unsupported gameplay operation');
+ return structuredClone({...input,before});
+}
+// The service supplies authenticated, hash-pinned masters and a completed owned
+// rank-run receipt. A request cannot choose an EXP amount, drop table or item ID.
+export function planQuest(request,run,masters,random){
+ validateRequest(request);need(request.operation==='quest'&&run&&run.run_id===request.request_key&&uuid(run.player_id),'Owned completed run required');
+ const {quest,difficulty,outcome}=run;need(integer(quest,1)&&integer(difficulty,1,255)&&['success','failed','give_up'].includes(outcome),'Invalid completed run');
+ need(masters.quest.quest_id===quest&&masters.quest.difficulty===difficulty&&integer(masters.quest.clear_character_exp)&&integer(masters.quest.clear_gold),'Original clear reward missing');
+ const before=request.before,after=structuredClone(before),awards={gold:0,diamond:0,character_exp:0,characters:[],chests:[],unresolved:[]};
+ if(outcome!=='success')return {before,after,awards,policy:GAMEPLAY_POLICY};
+ awards.gold=masters.quest.clear_gold;awards.character_exp=masters.quest.clear_character_exp;
+ for(const id of request.selection.party){const row=after.characters.find(r=>r.id===id),master=masters.characters.get(row.master_character_id);
+  need(master&&master.id===row.master_character_id,'Original character unavailable');const cap=masters.characterCaps.find(r=>r.rarity===master.rarity)?.max_level;
+  need(row.limit_break===0,'Limit-break level cap requires original verification');
+  const next=characterExperience(row,awards.character_exp,masters.levels,cap);awards.characters.push({id,master_character_id:row.master_character_id,before:structuredClone(row),after:{...row,level:next.level,exp:next.exp,max_exp:next.max_exp},increased_level:next.increased_level,
+   increased_level_exp:next.increased_level.map(level=>({level,exp:masters.levels.find(r=>r.level===level).max_exp}))});
+  Object.assign(row,{level:next.level,exp:next.exp,max_exp:next.max_exp});
+ }
+ const proof=resolveDefeated(request.selection.defeated,masters.stages,difficulty);
+ const chest=questChestPlan(quest,difficulty,masters.stages,masters.drops,masters.rewards,random,proof.defeated);
+ awards.unresolved=[...proof.unresolved,...chest.unresolved];awards.chests=[];
+ for(const row of chest.chests){const valid=row.contents.every(c=>c.type===1?masters.items.has(c.id):c.type===2?masters.equipment.has(c.id):c.type===3);
+  if(valid)awards.chests.push(row);else awards.unresolved.push({reward_group_id:row.reward_group_id,reason:'unrecovered-reward-definition-or-type'});}
+ const item=new Map(after.items.map(r=>[r.master_item_id,r.amount]));let nextId=Math.max(masters.maxEquipmentId??0,...after.equipment.map(r=>r.id),0);
+ for(const chest of awards.chests)for(const content of chest.contents){
+  if(content.type===1){need(masters.items.has(content.id),'Original reward item unavailable');const amount=(item.get(content.id)??0)+content.amount;need(integer(amount),'Material overflow');item.set(content.id,amount);}
+  else if(content.type===2){need(masters.equipment.has(content.id),'Original reward equipment unavailable');need(after.equipment.length+content.amount<=after.capacity,'Equipment bag is full');
+   for(let n=0;n<content.amount;++n){need(integer(++nextId,1),'Equipment identity exhausted');after.equipment.push({id:nextId,master_equipment_id:content.id,level:1,favorite:false});}}
+  else if(content.type===3){awards.diamond+=content.amount;need(integer(awards.diamond),'Diamond overflow');}
+  else awards.unresolved.push({reward_group_id:chest.reward_group_id,content_id:content.content_id,reward_type:content.type});
+ }
+ after.gold+=awards.gold;after.diamond+=awards.diamond;need(integer(after.gold)&&integer(after.diamond),'Reward wallet overflow');after.items=[...item].sort((a,b)=>a[0]-b[0]).map(([master_item_id,amount])=>({master_item_id,amount}));
+ validateWitness(after);return {before,after,awards,policy:GAMEPLAY_POLICY};
+}
+export function resolveDefeated(rows,stages,difficulty){
+ const defeated=[],unresolved=[],seen=new Set();
+ for(const raw of rows){const id=raw.stage_id||(stages.length===1?stages[0].id:0),stage=stages.find(s=>s.id===id);
+  if(!stage){unresolved.push({...raw,reason:'native-stage-identity-unresolved'});continue;}
+  let found=stage.f009.filter(e=>e.difficulty===difficulty&&e.local_enemy_id===raw.enemy_id);
+  if(!found.length)found=stage.f009.filter(e=>e.difficulty===difficulty&&e.enemy_id===raw.enemy_id);
+  if(found.length!==1){unresolved.push({...raw,reason:'native-enemy-identity-unresolved'});continue;}
+  const key=id+':'+found[0].local_enemy_id;need(!seen.has(key),'Duplicate defeated enemy');seen.add(key);
+  defeated.push({stage_id:id,enemy_id:found[0].local_enemy_id});
+ }
+ return {defeated,unresolved};
+}
+export function planStrengthen(request,masters){
+ validateRequest(request);need(request.operation==='strengthen','Invalid equipment operation');const before=request.before,after=structuredClone(before),s=request.selection;
+ const gear=after.equipment.find(r=>r.id===s.equipment_id);need(gear,'Owned equipment required');
+ const plan=equipmentUpgrade(gear,s.level,masters.equipment,masters.prices,masters.materials,masters.maxLevel);
+ const paid=consumeMaterials(after.gold,plan,after.items);after.gold=paid.gold;after.items=paid.items.filter(r=>r.amount>0);Object.assign(gear,plan.equipment);validateWitness(after);
+ return {before,after,policy:GAMEPLAY_POLICY,awards:{gold_cost:plan.gold_cost,items:plan.items},native:{new_level:s.level,gold_cost:plan.gold_cost,super_success_count:0,total_diamond:after.diamond,remain_items:paid.items}};
+}

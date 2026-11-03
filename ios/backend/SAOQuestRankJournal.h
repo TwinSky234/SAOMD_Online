@@ -3,6 +3,7 @@
 @interface SAOQuestRankJournal:NSObject
 - (instancetype)initWithURL:(NSURL *)file owner:(NSString *)owner;
 - (NSDictionary *)beginQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty error:(NSError **)error;
+- (NSDictionary *)beginQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty gameplayContext:(NSDictionary *)context error:(NSError **)error;
 - (BOOL)observeSave:(NSDictionary *)save error:(NSError **)error;
 - (NSDictionary *)current:(NSError **)error;
 - (NSDictionary *)completeQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty elapsed:(NSNumber *)elapsed error:(NSError **)error;

@@ -1,0 +1,141 @@
+#include "GameplayRuntime.h"
+#include "GameplayData.hpp"
+#include "NativeProfileSnapshot.hpp"
+#include "NativeAppDefaults.hpp"
+#include "NativeJSON.hpp"
+#include "NativeCallback.hpp"
+#include "ClaimDelivery.hpp"
+#include "NativeEquipment.hpp"
+#include "frida-gum.h"
+#include <memory>
+#include <functional>
+namespace {
+using MapReply=std::function<void(const saomd::NativeValueMap &,bool,int32_t)>;
+using Strengthen=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,MapReply,bool);
+NSError *failure(){return [NSError errorWithDomain:@"org.saomd.gameplay" code:1 userInfo:nil];}
+bool integer(id n,long long low=0,long long high=INT32_MAX){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;}
+struct Runtime {
+ uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner;BOOL(^__strong current)(void);
+ Strengthen original=nullptr;bool busy=false,restartRequired=false,inBattle=false;unsigned requests=0,deliveries=0,recoveries=0,failures=0;NSString *__strong phase=@"idle";NSTimer *__strong timer;
+ void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
+ bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
+ NSDictionary *snapshot(){if(!valid())return nil;return SAONativeProfileSnapshot(image,api(),SAONativeAppDefaults(image));}
+ NSURL *file(){return SAOProfileStateURL([NSString stringWithFormat:@"gameplay-request-%@.json",owner[@"player_id"]]);}
+ NSDictionary *pending(){auto url=file();auto a=[NSFileManager.defaultManager attributesOfItemAtPath:url.path error:nil];if(!a)return nil;
+  if(![a[NSFileType]isEqual:NSFileTypeRegular]||[a fileSize]>2097152||![url.URLByResolvingSymlinksInPath.path isEqual:url.path])throw std::runtime_error("Invalid gameplay journal");
+  NSData *raw=[NSData dataWithContentsOfURL:url];id r=raw?[NSJSONSerialization JSONObjectWithData:raw options:0 error:nil]:nil;
+  if(![r isKindOfClass:NSDictionary.class]||![r[@"schema"]isEqual:@1]||![r[@"player_id"]isEqual:owner[@"player_id"]]||![r[@"request"]isKindOfClass:NSDictionary.class])throw std::runtime_error("Invalid gameplay journal owner");return r[@"request"];
+ }
+ bool prepare(NSDictionary *request){auto prior=pending();if(prior)return [prior isEqual:request];
+  auto url=file();if(![url.URLByResolvingSymlinksInPath.path isEqual:url.path])return false;
+  NSData *raw=[NSJSONSerialization dataWithJSONObject:@{@"schema":@1,@"player_id":owner[@"player_id"],@"request":request}options:NSJSONWritingSortedKeys error:nil];
+  return raw.length&&raw.length<=2097152&&[NSFileManager.defaultManager createDirectoryAtURL:url.URLByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700}error:nil]&&
+   [raw writeToURL:url options:NSDataWritingAtomic|NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication error:nil];
+ }
+ bool clear(NSString *key){auto p=pending();return !p||([p[@"request_key"]isEqual:key]&&[NSFileManager.defaultManager removeItemAtURL:file() error:nil]);}
+ bool apply(NSDictionary *receipt){
+  auto before=snapshot();auto projected=SAOGameplayProjectCheckpoint(before,receipt,owner[@"player_id"]);if(!projected)return false;
+  if([SAOGameplayWitness(before)isEqual:receipt[@"after"]])return true;
+  auto body=SAOGameplayResourcePayload(receipt);if(!body)return false;auto value=saomd::nativeJSONMap(body);unsigned calls=0;
+  saomd::ClaimHTTPClosure closure;closure.completion=[&](void *reward,bool ok,int32_t response){if(++calls!=1||!reward||!ok||response!=200)throw std::runtime_error("Invalid original reward result");reinterpret_cast<void(*)(void *,void *)>(image+0x409d80)(api(),reward);};
+  int32_t response=200;reinterpret_cast<void(*)()>(image+0x89140)();reinterpret_cast<saomd::ClaimParser>(image+0x5b549c)(&closure,nullptr,&value.asMap(),&response);if(calls!=1)return false;
+  auto number=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74);auto setter=reinterpret_cast<void(*)(void *,int32_t)>(image+0x28680);
+  auto user=saomd::scoutRead<void *>(api(),0x60);if(![receipt[@"after"][@"gold"]intValue])reinterpret_cast<void(*)(void *,int32_t)>(image+0x1d670c)(user,0);
+  if(saomd::scoutRead<int32_t>(api(),0x620)!=[receipt[@"after"][@"diamond"]intValue])reinterpret_cast<void(*)(void *,int32_t)>(image+0x407734)(api(),[receipt[@"after"][@"diamond"]intValue]);
+  for(NSDictionary *item in receipt[@"before"][@"items"]){BOOL present=NO;for(NSDictionary *now in receipt[@"after"][@"items"])if([now[@"master_item_id"]isEqual:item[@"master_item_id"]])present=YES;
+   if(!present)reinterpret_cast<void(*)(void *,uint32_t,int32_t)>(image+0x3ff644)(api(),[item[@"master_item_id"]unsignedIntValue],0);}
+  auto roster=saomd::readScoutRoster(api(),reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),number);
+  bool gearChanged=false;auto b=saomd::scoutRead<uintptr_t>(api(),0x188),e=saomd::scoutRead<uintptr_t>(api(),0x190);
+  for(NSDictionary *row in receipt[@"after"][@"equipment"])for(auto p=b;p<e;p+=8){auto gear=saomd::scoutRead<void *>(reinterpret_cast<void *>(p),0);
+   if(saomd::scoutRead<uint32_t>(gear,8)==[row[@"id"]unsignedIntValue]&&saomd::scoutRead<int32_t>(gear,12)!=[row[@"level"]intValue]){auto map=saomd::nativeJSONMap(row);reinterpret_cast<void(*)(void *,const saomd::NativeValueMap &)>(image+0x6d9db0)(gear,map.asMap());gearChanged=true;}}
+  for(const auto &row:roster){NSDictionary *next=nil;for(NSDictionary *r in receipt[@"after"][@"characters"])if([r[@"id"]unsignedIntValue]==row.id)next=r;if(!next)return false;
+   auto object=const_cast<unsigned char *>(static_cast<const unsigned char *>(row.object));bool changed=row.level!=[next[@"level"]unsignedIntValue]||number(object+0x98)!=[next[@"exp"]intValue]||saomd::scoutRead<int32_t>(object,0xc0)!=[next[@"max_exp"]intValue];
+   if(changed){setter(object+0x70,[next[@"level"]intValue]);setter(object+0x98,[next[@"exp"]intValue]);int32_t max=[next[@"max_exp"]intValue];std::memcpy(object+0xc0,&max,4);}
+   if(changed||gearChanged)for(auto offset:{0x2306cc,0x2307b4,0x230a60})reinterpret_cast<void(*)(void *)>(image+offset)(object);
+  }
+  auto observed=snapshot();return [SAOGameplayWitness(observed)isEqual:receipt[@"after"]]&&[observed[@"payload"]isEqual:projected[@"payload"]];
+ }
+ void perform(NSDictionary *request,std::function<void(NSDictionary *)> deliver,SAOReply completion){
+  if(busy||!valid()||restartRequired){completion(nil,failure());return;}busy=true;phase=@"saving-request";
+  @try{try{if(!prepare(request))throw std::runtime_error("Another gameplay request is pending");}catch(...){busy=false;++failures;completion(nil,failure());return;}}@catch(NSException *){busy=false;++failures;completion(nil,failure());return;}
+  ++requests;phase=@"settling";auto delivered=std::make_shared<std::function<void(NSDictionary *)>>(std::move(deliver));
+  [client executeGameplay:request completion:^(NSDictionary *receipt,NSError *error){@try{try{
+   if(error||!valid()||!SAOValidGameplayReceipt(receipt,owner[@"player_id"])){busy=false;phase=@"pending-server";++failures;completion(nil,error?:failure());return;}
+   if([receipt[@"acknowledged"]isEqual:@YES]){if(!clear(request[@"request_key"]))throw std::runtime_error("Gameplay journal clear failed");busy=false;phase=@"idle";completion(receipt,nil);return;}
+   auto observed=SAOGameplayWitness(snapshot());if(![observed isEqual:receipt[@"before"]]&&![observed isEqual:receipt[@"after"]])throw std::runtime_error("Gameplay native state changed");
+   phase=@"applying";
+   if(!apply(receipt)){restartRequired=true;throw std::runtime_error("Original resource application failed");}
+   // The original strengthening callback consumes a delta. Models are already
+   // authoritative after application, so deliver a zero-cost/no-op update to
+   // dismiss its UI while retaining the exact final gear and material balances.
+   if(*delivered)(*delivered)(receipt);
+   if(![SAOGameplayWitness(snapshot())isEqual:receipt[@"after"]]){restartRequired=true;throw std::runtime_error("Native consumer changed reward state");}
+   phase=@"checkpointing";
+   [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *readError){@try{try{
+    if(readError||!valid()||!sao_commit_gameplay_profile(profile)){busy=false;++failures;phase=@"pending-checkpoint";completion(nil,readError?:failure());return;}
+    [client acknowledgeGameplay:request[@"request_key"]witness:receipt[@"after"]completion:^(NSDictionary *,NSError *ackError){
+     busy=false;if(ackError||!valid()){++failures;phase=@"pending-ack";completion(nil,ackError?:failure());return;}
+     @try{try{if(!clear(request[@"request_key"]))throw std::runtime_error("Journal acknowledgement failed");++deliveries;phase=@"idle";completion(receipt,nil);}catch(...){++failures;completion(nil,failure());}}@catch(NSException *){++failures;completion(nil,failure());}
+    }];
+   }catch(...){busy=false;++failures;completion(nil,failure());}}@catch(NSException *){busy=false;++failures;completion(nil,failure());}}];
+  }catch(...){busy=false;++failures;phase=@"pending-recovery";completion(nil,failure());}}@catch(NSException *){busy=false;++failures;phase=@"pending-recovery";completion(nil,failure());}}];
+ }
+ void recover(){if(busy||!valid()||restartRequired||inBattle)return;@try{try{auto p=pending();if(p){++recoveries;perform(p,{},^(NSDictionary *,NSError *){});}}catch(...){++failures;}}@catch(NSException *){++failures;}}
+};
+Runtime *installed=nullptr;
+void strengthen(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,MapReply reply,bool extra){
+ auto r=installed;if(!r)return;if(!r->valid()||driver!=saomd::scoutRead<void *>(r->api(),0x10)||uid!=saomd::scoutRead<uint64_t>(r->api(),0x80)){r->original(driver,prefix,key,uid,body,std::move(reply),extra);return;}
+ std::shared_ptr<saomd::NativeCallback> retained;auto did=std::make_shared<bool>(false);
+ @try{try{
+  retained=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+0x11b9348));auto input=saomd::nativeJSONDictionary(body);
+  auto id=input[@"equipment_id"],level=input[@"level"],diamond=input[@"use_diamond"];
+  if(![id isKindOfClass:NSString.class]||![id length]||!integer(level,2,1000)||[diamond boolValue])throw std::runtime_error("Unsupported strengthen request");
+  NSScanner *scanner=[NSScanner scannerWithString:id];long long equipment=0;if(![scanner scanLongLong:&equipment]||!scanner.isAtEnd||equipment<1||equipment>INT32_MAX)throw std::runtime_error("Invalid equipment identity");
+  auto before=SAOGameplayWitness(r->snapshot());if(!before)throw std::runtime_error("Native strengthening witness unavailable");
+  auto request=@{@"version":@1,@"request_key":NSUUID.UUID.UUIDString.lowercaseString,@"operation":@"strengthen",@"before":before,@"selection":@{@"equipment_id":@(equipment),@"level":level,@"use_diamond":@NO}};
+  r->perform(request,[retained,did](NSDictionary *receipt){NSMutableDictionary *value=[receipt[@"native"]mutableCopy];value[@"gold_cost"]=@0;auto map=saomd::nativeJSONMap(value);*did=true;retained->invoke<const saomd::NativeValueMap &,bool,int32_t>(map.asMap(),true,200);},
+   ^(NSDictionary *,NSError *error){if(r->valid()&&error&&!*did){*did=true;saomd::NativeValueMap empty;retained->invoke<const saomd::NativeValueMap &,bool,int32_t>(empty,false,-1);}});
+ }catch(...){if(retained&&!*did){*did=true;saomd::NativeValueMap empty;retained->invoke<const saomd::NativeValueMap &,bool,int32_t>(empty,false,-1);}else if(!retained)reply(body,false,-1);}}@catch(NSException *){if(retained&&!*did){*did=true;saomd::NativeValueMap empty;retained->invoke<const saomd::NativeValueMap &,bool,int32_t>(empty,false,-1);}else if(!retained)reply(body,false,-1);}
+}
+}
+extern "C" void *sao_install_gameplay_runtime(void *gum,uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
+ if(installed)return installed;if(!gum||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
+ auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(gum);r->image=image;r->client=client;r->current=[current copy];r->owner=[client existingPublicOwner:nil];
+ GumReplaceOptions options{};options.replacement_data=r;gpointer original=nullptr;auto status=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1d8e7c),reinterpret_cast<void *>(strengthen),&original,&options);
+ if(status!=GUM_REPLACE_OK||!original){delete r;return nullptr;}r->original=reinterpret_cast<Strengthen>(original);installed=r;
+ r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];return r;
+}
+extern "C" NSDictionary *sao_gameplay_quest_context(void){auto r=installed;if(!r||!r->valid())return nil;r->inBattle=true;
+ @try{try{auto s=r->snapshot();auto f=s[@"formation"];NSMutableArray *party=[NSMutableArray array];
+  for(NSDictionary *row in f[@"formations"])if([row[@"id"]isEqual:f[@"selected_formation"]])for(NSNumber *id in row[@"characters"])if(id.unsignedIntValue)[party addObject:id];
+  if(!party.count||party.count>3)return nil;return @{@"player_id":r->owner[@"player_id"],@"party":party,@"formation_digest":f[@"formation_digest"]};
+ }catch(...){return nil;}}@catch(NSException *){return nil;}}
+extern "C" BOOL sao_gameplay_delivery_pending(void){auto r=installed;if(!r||!r->valid())return NO;@try{try{return r->busy||r->restartRequired||r->pending()!=nil;}catch(...){return YES;}}@catch(NSException *){return YES;}}
+extern "C" void sao_settle_gameplay_quest(NSDictionary *row,SAOReply completion){auto r=installed;if(!r||!r->valid()){completion(nil,failure());return;}
+ r->inBattle=false;
+ auto context=row[@"gameplay_context"];if(!context){completion(@{@"legacy_run_skipped":@YES},nil);return;}
+ @try{try{
+  if(![context[@"player_id"]isEqual:r->owner[@"player_id"]])throw std::runtime_error("Quest owner changed");auto prior=r->pending();NSDictionary *request=nil;
+  if(prior){if(![prior[@"request_key"]isEqual:row[@"start"][@"run_id"]])throw std::runtime_error("Previous gameplay request pending");request=prior;}
+  else {auto before=SAOGameplayWitness(r->snapshot());if(!before)throw std::runtime_error("Quest party unavailable");
+   request=@{@"version":@1,@"request_key":row[@"start"][@"run_id"],@"operation":@"quest",@"before":before,@"selection":@{@"run_id":row[@"start"][@"run_id"],@"party":context[@"party"],@"defeated":row[@"save"][@"defeated"]?:@[]}};}
+  r->perform(request,{},completion);
+ }catch(...){completion(nil,failure());}}@catch(NSException *){completion(nil,failure());}}
+extern "C" NSDictionary *sao_gameplay_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
+ return @{@"active":@YES,@"requests":@(r->requests),@"deliveries":@(r->deliveries),@"recoveries":@(r->recoveries),@"failures":@(r->failures),@"phase":r->phase,@"busy":@(r->busy),@"in_battle":@(r->inBattle),@"restart_required":@(r->restartRequired)};}
+extern "C" BOOL sao_project_gameplay_result(void *result,uintptr_t image,NSDictionary *r){@try{try{
+ if(!result||saomd::scoutRead<uintptr_t>(result,0)!=image+0x112b5a0||![r[@"operation"]isEqual:@"quest"]||!SAOValidGameplayReceipt(r,r[@"player_id"]))return NO;
+ auto awards=r[@"awards"];int32_t xp=[awards[@"character_exp"]intValue],gold=[awards[@"gold"]intValue];std::memcpy(static_cast<unsigned char *>(result)+0x84,&xp,4);std::memcpy(static_cast<unsigned char *>(result)+0x88,&gold,4);
+ for(auto pair:{std::pair<size_t,NSString *>{0x130,@"before"},{0x148,@"after"}}){auto b=saomd::scoutRead<uintptr_t>(result,pair.first),e=saomd::scoutRead<uintptr_t>(result,pair.first+8),cap=saomd::scoutRead<uintptr_t>(result,pair.first+16);
+  if(e<b||cap<e||(e-b)%48||(e-b)/48>3)return NO;
+  for(auto p=b;p<e;p+=48){auto owner=saomd::scoutRead<uint64_t>(reinterpret_cast<void *>(p),0);auto id=saomd::scoutRead<uint32_t>(reinterpret_cast<void *>(p),8);if(owner!=[r[@"before"][@"native_owner"]longLongValue])continue;
+   for(NSDictionary *c in r[pair.second][@"characters"])if([c[@"id"]unsignedIntValue]==id){int32_t fields[]={[c[@"level"]intValue],[c[@"exp"]intValue],[c[@"max_exp"]intValue]};std::memcpy(reinterpret_cast<void *>(p+12),fields,sizeof(fields));}
+   if([pair.second isEqual:@"after"])for(NSDictionary *c in awards[@"characters"])if([c[@"id"]unsignedIntValue]==id)for(NSDictionary *level in c[@"increased_level_exp"]){
+    if(!integer(level[@"level"],2,100)||!integer(level[@"exp"],1))return NO;int32_t value[]={[level[@"level"]intValue],[level[@"exp"]intValue]};
+    reinterpret_cast<void(*)(void *,const void *,const void *)>(image+0x360c00)(reinterpret_cast<void *>(p+24),value,value);
+   }
+  }
+ }
+ for(NSDictionary *chest in awards[@"chests"])for(NSDictionary *item in chest[@"contents"]){uint32_t fields[]={[chest[@"reward_group_id"]unsignedIntValue],[item[@"content_id"]unsignedIntValue]};reinterpret_cast<void(*)(void *,const void *)>(image+0x599080)(result,fields);}
+ return YES;
+ }catch(...){return NO;}}@catch(NSException *){return NO;}}

@@ -1,0 +1,70 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {validateRequest,planQuest,planStrengthen,same} from './contract.mjs';
+import {settleGameplay} from './settlement.mjs';import {questRandom} from './rolls.mjs';
+const owner='00000000-0000-4000-8000-000000000001',run='00000000-0000-4000-8000-000000000002';
+const witness=()=>({native_owner:'100000838',formation_digest:'a'.repeat(64),gold:1000,diamond:125,capacity:200,
+ characters:[{id:96,master_character_id:11001,level:1,exp:0,max_exp:0,limit_break:0}],
+ items:[{master_item_id:1001,amount:2}],equipment:[{id:7,master_equipment_id:1100021,level:1,favorite:true}],assignments:[{character_id:96,equipment:[7,0,0]}]});
+const request=()=>({version:1,request_key:run,operation:'quest',before:witness(),selection:{run_id:run,party:[96],defeated:[{stage_id:100100101,enemy_id:1}]}});
+const completed=()=>({player_id:owner,run_id:run,quest:1001001,difficulty:1,outcome:'success',drop_seed:'00000000-0000-4000-8000-000000000099'});
+const masters=()=>({quest:{quest_id:1001001,difficulty:1,clear_gold:297,clear_character_exp:100},
+ levels:[{level:1,max_exp:0},{level:2,max_exp:100},{level:3,max_exp:110}],characterCaps:[{rarity:1,max_level:3}],characters:new Map([[11001,{id:11001,rarity:1}]]),
+ stages:[{quest_id:1001001,id:100100101,f009:[{local_enemy_id:1,enemy_id:1020099,difficulty:1,drop_id:1}]}],
+ drops:new Map([[1,{id:1,contents:[{f001:[{reward_group_id:10101,drop_rate:5000},{reward_group_id:10102,drop_rate:5000}]}]}]]),
+ rewards:new Map([[10101,{group_id:10101,contents:[{content_id:1010101,reward_type:1,reward_id:1001,amount:3}]}],
+ [10102,{group_id:10102,contents:[{content_id:1010201,reward_type:2,reward_id:1100031,amount:1}]}]]),
+ items:new Map([[1001,{master_item_id:1001}]]),equipment:new Map([[1100031,{id:1100031}]]),maxEquipmentId:102});
+function store(){let state={value:witness(),receipts:{},pending:null,commits:0},tail=Promise.resolve();const db={fail:false,
+ snapshot:()=>structuredClone(state),ack:()=>{state.receipts[state.pending].acknowledged=true;state.pending=null;},
+ transaction:async f=>{let unlock;const next=new Promise(r=>unlock=r),prior=tail;tail=next;await prior;const before=structuredClone(state);
+  try{return await f({lockPlayer:async p=>p===owner?{registered:true,native_owner:state.value.native_owner}:null,
+   receipt:async(p,k)=>state.receipts[k],pending:async()=>state.pending,
+   verifyAndSeed:async(p,b)=>{assert(same(state.value,b),'State changed');},completedRun:async(p,k)=>p===owner&&k===run?completed():null,
+   questMasters:async()=>masters(),strengthenMasters:async()=>({equipment:{id:1100021,rarity:1,strengthen_item_group_id:11},
+    prices:{rarity:1,strengthen_prices:[{level:2,rarity:1,price:350}]},materials:{item_group_id:11,strenghten_items:[{level:2,master_item_id:1001,amount:1}]},maxLevel:10}),
+   saveState:async(p,r)=>{state.value=structuredClone(r.after);++state.commits;},
+   insertReceipt:async(p,r)=>{if(db.fail)throw Error('Simulated DB write failure');state.receipts[r.request_key]=structuredClone(r);state.pending=r.request_key;}
+  });}catch(e){state=before;throw e;}finally{unlock();}}
+ };return db;}
+test('quest settles original EXP/Col/items together without replacing party or assignments',async()=>{
+ const db=store(),req=request(),before=structuredClone(req),r=await settleGameplay(db,owner,req,()=>()=>0);
+ assert.equal(r.after.gold,1297);assert.equal(r.after.diamond,125);assert.equal(r.after.characters[0].level,2);assert.equal(r.after.characters[0].exp,0);
+ assert.equal(r.after.items[0].amount,5);assert.deepEqual(r.after.equipment,req.before.equipment);assert.deepEqual(r.after.assignments,req.before.assignments);assert.deepEqual(req,before);
+ assert.equal(db.snapshot().commits,1);assert.equal(r.formation_changes,false);
+});
+test('concurrent retries reuse one receipt without another roll or award',async()=>{
+ const db=store();let rolls=0;const result=await Promise.all(Array.from({length:8},()=>settleGameplay(db,owner,request(),()=>()=>{++rolls;return 0;})));
+ assert.equal(rolls,1);assert.equal(db.snapshot().commits,1);assert.equal(result.filter(r=>r.replayed===false).length,1);
+ const changed=request();changed.selection.party=[];await assert.rejects(settleGameplay(db,owner,changed,()=>()=>0));
+ const alter=request();alter.selection.defeated=[];await assert.rejects(settleGameplay(db,owner,alter,()=>()=>0));
+});
+test('receipt write failure rolls back all balances and levels',async()=>{
+ const db=store(),before=db.snapshot();db.fail=true;await assert.rejects(settleGameplay(db,owner,request(),()=>()=>0));assert.deepEqual(db.snapshot(),before);
+ db.fail=false;await settleGameplay(db,owner,request(),()=>()=>0);assert.equal(db.snapshot().commits,1);
+});
+test('owner mismatch, unowned party and unrecovered limit-break cap do not mutate',async()=>{
+ const db=store(),before=db.snapshot();await assert.rejects(settleGameplay(db,'00000000-0000-4000-8000-000000000003',request(),()=>()=>0));
+ const req=request();req.selection.party=[1000];assert.throws(()=>validateRequest(req));
+ const lb=request();lb.before.characters[0].limit_break=1;assert.throws(()=>planQuest(lb,completed(),masters(),()=>0));assert.deepEqual(db.snapshot(),before);
+});
+test('equipment drops allocate beyond retired IDs and preserve favorite equipped gear',()=>{
+ const r=planQuest(request(),completed(),masters(),()=>5000);assert.equal(r.after.equipment[1].id,103);assert.equal(r.after.equipment[1].master_equipment_id,1100031);assert.equal(r.after.equipment[0].favorite,true);
+ const req=request();req.before.capacity=1;assert.throws(()=>planQuest(req,completed(),masters(),()=>5000));
+});
+test('private per-run rolls are reproducible and bounded across rollback retries',()=>{
+ const a=questRandom(completed()),b=questRandom(completed());for(let i=0;i<100;++i){const bound=i%3===0?1:10000,x=a(bound);assert(x>=0&&x<bound);assert.equal(x,b(bound));}
+ assert.throws(()=>questRandom({...completed(),drop_seed:null}));assert.throws(()=>a(0));
+});
+test('failed quest awards nothing and never rolls drops',()=>{
+ const r=planQuest(request(),{...completed(),outcome:'failed'},masters(),()=>{throw Error('No failed-run roll');});assert.deepEqual(r.after,r.before);assert.equal(r.awards.gold,0);
+});
+test('material strengthening debits exact cost, updates original gear and keeps assignments',async()=>{
+ const db=store(),req={version:1,request_key:run,operation:'strengthen',before:witness(),selection:{equipment_id:7,level:2,use_diamond:false}};
+ const r=await settleGameplay(db,owner,req,()=>()=>0);assert.equal(r.after.gold,650);assert.equal(r.after.items[0].amount,1);assert.equal(r.after.equipment[0].level,2);assert.equal(r.native.new_level,2);assert.deepEqual(r.after.assignments,r.before.assignments);
+ await settleGameplay(db,owner,req,()=>()=>{throw Error('Upgrade must not roll');});assert.equal(db.snapshot().commits,1);
+});
+test('new operation waits for the previous native checkpoint acknowledgement',async()=>{
+ const db=store(),r=await settleGameplay(db,owner,request(),()=>()=>0);
+ const req={version:1,request_key:'00000000-0000-4000-8000-000000000003',operation:'strengthen',before:r.after,selection:{equipment_id:7,level:2,use_diamond:false}};
+ await assert.rejects(settleGameplay(db,owner,req,()=>()=>0));db.ack();await settleGameplay(db,owner,req,()=>()=>0);assert.equal(db.snapshot().commits,2);
+});

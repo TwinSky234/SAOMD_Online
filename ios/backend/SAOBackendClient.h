@@ -42,6 +42,9 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 - (void)readPath:(NSString *)path completion:(SAOReply)completion;
 - (void)startQuestRank:(NSDictionary *)selection completion:(SAOReply)completion;
 - (void)completeQuestRank:(NSDictionary *)selection completion:(SAOReply)completion;
+- (void)executeGameplay:(NSDictionary *)request completion:(SAOReply)completion;
+- (void)pendingGameplayWithCompletion:(SAOReply)completion;
+- (void)acknowledgeGameplay:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion;
 - (void)readMissionListWithCompletion:(SAOReply)completion;
 - (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion;
 // Explicit free-order action only. A persisted request is reused until its

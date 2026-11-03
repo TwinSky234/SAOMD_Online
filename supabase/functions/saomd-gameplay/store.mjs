@@ -1,0 +1,90 @@
+import original from './original-runtime.json' with {type:'json'};
+import {need,same,resolveDefeated} from './contract.mjs';
+export const SOURCES={quest_level:'a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc',
+ character:'9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf',
+ item:'8f6bdcdf0a1862e0348ab60dbbe2280853523b29803a6b2429a1ccf970a395e9',
+ equipment:'749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb',
+ drop:'9a6f743c91f080b26ac4e73ea797d87029391a8b6cf50a6893495eff9cdb88de',
+ reward_content:'16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf',
+ equipment_strengthen_price:'f69c111550cac44b62414ab9d4e620098be0b17c4cac95912f48bebbf8524381',
+ equipment_strengthen_item:'cecf5d1cdcff8aa6aae2cfc66620a175d8a8dae2aa581f97101f00d6987a3d89'};
+need(original.source_sha256.stage==='afa80380e46061d10eb3c3fcad5ae46fe407ba582fd6b416fb7e773e43fcd22d'&&
+ original.source_sha256.character_level==='2d4d9192003bb3e5fe17fd699bc3683d8378ed463d853bd8e147af1c02301d4a','Wrong runtime master slice');
+const stages=new Map(original.stages.map(q=>[q.quest_id,q.stages]));
+async function masters(tx,source,ids){
+ const keys=[...new Set(ids)].map(String);if(!keys.length)return new Map();need(SOURCES[source],'Unpinned original master');
+ const field={quest_level:'quest_id',item:'master_item_id',reward_content:'group_id',equipment_strengthen_item:'item_group_id',equipment_strengthen_price:'rarity'}[source]??'id';
+ // Several original tables have no generic record_key in the old importer.
+ // Use their verified schema identity, not a null key or an arbitrary row.
+ const rows=await tx`select m.payload->>${field} as key,m.payload,s.source_sha256 from saomd.master_records m join saomd.asset_sources s on s.name=m.source_name
+  where m.source_name=${source} and m.payload->>${field}=any(${keys})`;
+ need(rows.every(r=>r.source_sha256===SOURCES[source])&&new Set(rows.map(r=>r.key)).size===rows.length,'Original master source changed');
+ return new Map(rows.map(r=>[Number(r.key),r.payload]));
+}
+export function gameplayStore(sql){return {transaction:callback=>sql.begin(async tx=>{
+ await tx`set local statement_timeout='10s'`;
+ return callback({
+  lockPlayer:async player=>{const r=(await tx`select p.id,p.player_code,p.diamonds,i.native_user_id::text as native_owner from saomd.players p
+   join saomd.multiplayer_identities i on i.player_id=p.id where p.id=${player} for update of p`)[0];
+   return r?{registered:!!r.player_code,native_owner:r.native_owner,diamonds:Number(r.diamonds)}:null;},
+  receipt:async(player,key)=>{const r=(await tx`select receipt,acknowledged_at from saomd.gameplay_receipts where player_id=${player} and request_key=${key}`)[0];return r?{...r.receipt,acknowledged:!!r.acknowledged_at}:null;},
+  pending:async player=>(await tx`select 1 from saomd.gameplay_receipts where player_id=${player} and acknowledged_at is null limit 1`).length>0,
+  verifyAndSeed:async(player,before,owner)=>{
+   need(owner.diamonds===before.diamond,'Diamond balance changed');
+   need(!(await tx`select 1 from saomd.weapon_scout_draws where player_id=${player} and acknowledged_at is null limit 1`).length,'Weapon Scout delivery pending');
+   const wallet=(await tx`select gold from saomd.gameplay_wallets where player_id=${player}`)[0];
+   if(wallet)need(Number(wallet.gold)===before.gold,'Col balance changed');
+   else await tx`insert into saomd.gameplay_wallets(player_id,gold,legacy_witness) values(${player},${before.gold},${tx.json(before)})`;
+   const inventory=await tx`select i.character_id,i.level,g.exp from saomd.inventory i left join saomd.character_growth g on g.player_id=i.player_id and g.character_id=i.character_id where i.player_id=${player}`;
+   need(inventory.length===before.characters.length&&inventory.every(r=>before.characters.some(c=>c.master_character_id===Number(r.character_id)&&c.level===Number(r.level)&&(r.exp===null||c.exp===Number(r.exp)))),'Owned character progress changed');
+   const items=await tx`select item_id,amount from saomd.item_inventory where player_id=${player} and amount>0`;
+   need((!wallet||items.length===before.items.length)&&items.every(r=>before.items.some(i=>i.master_item_id===Number(r.item_id)&&i.amount===Number(r.amount))),'Material balance changed');
+   const gear=await tx`select native_id,master_equipment_id,level from saomd.weapon_scout_inventory where player_id=${player} and retired_at is null`;
+   need(gear.every(r=>before.equipment.some(e=>e.id===r.native_id&&e.master_equipment_id===Number(r.master_equipment_id)&&e.level===r.level)),'Owned equipment changed');
+   const itemMasters=await masters(tx,'item',before.items.map(r=>r.master_item_id));need(itemMasters.size===before.items.length,'Unknown legacy material');
+   const gearMasters=await masters(tx,'equipment',before.equipment.map(r=>r.master_equipment_id));need(before.equipment.every(r=>gearMasters.has(r.master_equipment_id)),'Unknown legacy equipment');
+   // Import only a native legacy object's first observation. Retired IDs never
+   // become owned again, and the old Scout allocator still sees their maximum.
+   const retired=await tx`select native_id from saomd.weapon_scout_inventory where player_id=${player} and retired_at is not null`;
+   need(retired.every(r=>!before.equipment.some(e=>e.id===r.native_id)),'Retired equipment cannot be reimported');
+  },
+  completedRun:async(player,key)=>{const r=(await tx`select quest_id,difficulty,receipt,drop_seed from saomd.quest_rank_runs where player_id=${player} and run_id=${key} and completed_at is not null`)[0];
+   if(!r?.receipt)return null;need(r.receipt.player_id===player&&r.receipt.run_id===key&&r.receipt.identity.quest_id===Number(r.quest_id)&&r.receipt.identity.difficulty===Number(r.difficulty),'Rank completion proof changed');
+   return {player_id:player,run_id:key,quest:Number(r.quest_id),difficulty:Number(r.difficulty),outcome:r.receipt.identity.outcome,drop_seed:r.drop_seed};},
+  questMasters:async(run,request)=>{
+   const q=(await masters(tx,'quest_level',[run.quest])).get(run.quest),levels=q?.levels.filter(r=>r.difficulty===run.difficulty&&r.quest_id===run.quest);
+   need(levels?.length&&levels.every(r=>r.clear_character_exp===levels[0].clear_character_exp&&r.clear_gold===levels[0].clear_gold),'Original quest reward ambiguous');
+   const stage=stages.get(run.quest);need(stage,'Original quest stages unavailable');
+   const dropIds=[];for(const kill of resolveDefeated(request.selection.defeated,stage,run.difficulty).defeated){const s=stage.find(r=>r.id===kill.stage_id),enemy=s.f009.find(r=>r.difficulty===run.difficulty&&r.local_enemy_id===kill.enemy_id);if(enemy.drop_id)dropIds.push(enemy.drop_id);}
+   const drops=await masters(tx,'drop',dropIds),groups=[];for(const d of drops.values())for(const b of d.contents)for(const r of b.f001)if(r.drop_rate>0)groups.push(r.reward_group_id);
+   const rewards=await masters(tx,'reward_content',groups),items=[],equipment=[];for(const g of rewards.values())for(const c of g.contents){if(c.reward_type===1)items.push(c.reward_id);if(c.reward_type===2)equipment.push(c.reward_id);}
+   const maximum=Number((await tx`select coalesce(max(native_id),0) as n from saomd.weapon_scout_inventory where player_id=${run.player_id}`)[0].n);
+   return {quest:levels[0],stages:stage,levels:original.levels,characterCaps:original.characterCaps,
+    characters:await masters(tx,'character',request.before.characters.filter(r=>request.selection.party.includes(r.id)).map(r=>r.master_character_id)),
+    drops,rewards,items:await masters(tx,'item',items),equipment:await masters(tx,'equipment',equipment),maxEquipmentId:maximum};
+  },
+  strengthenMasters:async request=>{const gear=request.before.equipment.find(r=>r.id===request.selection.equipment_id);need(gear,'Owned equipment required');
+   const equipment=(await masters(tx,'equipment',[gear.master_equipment_id])).get(gear.master_equipment_id);need(equipment,'Original equipment missing');
+   return {equipment,prices:(await masters(tx,'equipment_strengthen_price',[equipment.rarity])).get(equipment.rarity),
+    materials:(await masters(tx,'equipment_strengthen_item',[equipment.strengthen_item_group_id])).get(equipment.strengthen_item_group_id),maxLevel:original.equipmentCaps.find(r=>r.rarity===equipment.rarity)?.max_level};},
+  saveState:async(player,receipt)=>{
+   const {before,after}=receipt;
+   await tx`update saomd.gameplay_wallets set gold=${after.gold},updated_at=now() where player_id=${player}`;
+   if(after.diamond!==before.diamond){const updated=await tx`update saomd.players set diamonds=${after.diamond} where id=${player} and diamonds=${before.diamond} returning id`;need(updated.length===1,'Diamond balance changed');}
+   await tx`update saomd.inventory i set level=x.level from jsonb_to_recordset(${tx.json(after.characters)}) as x(master_character_id bigint,level integer) where i.player_id=${player} and i.character_id=x.master_character_id`;
+   await tx`insert into saomd.character_growth(player_id,character_id,exp,max_exp)
+    select ${player}::uuid,x.master_character_id,x.exp,x.max_exp from jsonb_to_recordset(${tx.json(after.characters)}) as x(master_character_id bigint,exp integer,max_exp integer)
+    on conflict(player_id,character_id) do update set exp=excluded.exp,max_exp=excluded.max_exp,updated_at=now()`;
+   const item=new Map(before.items.map(r=>[r.master_item_id,0]));for(const r of after.items)item.set(r.master_item_id,r.amount);
+   const rows=[...item].map(([item_id,amount])=>({item_id,amount}));
+   if(rows.length)await tx`insert into saomd.item_inventory(player_id,item_id,amount)
+    select ${player}::uuid,x.item_id,x.amount from jsonb_to_recordset(${tx.json(rows)}) as x(item_id bigint,amount bigint)
+    on conflict(player_id,item_id) do update set amount=excluded.amount,updated_at=now()`;
+   if(after.equipment.length)await tx`insert into saomd.weapon_scout_inventory(player_id,native_id,master_equipment_id,draw_id,level,favorite,origin)
+    select ${player}::uuid,x.id,x.master_equipment_id,null,x.level,x.favorite,case when x.id=any(${before.equipment.map(r=>r.id)}) then 'legacy' else 'quest' end
+    from jsonb_to_recordset(${tx.json(after.equipment)}) as x(id integer,master_equipment_id bigint,level integer,favorite boolean)
+    on conflict(player_id,native_id) do update set level=excluded.level,favorite=excluded.favorite`;
+  },
+  insertReceipt:async(player,receipt)=>{need(same(receipt.request.before,receipt.before),'Receipt witness changed');await tx`insert into saomd.gameplay_receipts(player_id,request_key,operation,receipt) values(${player},${receipt.request_key},${receipt.operation},${tx.json(receipt)})`;}
+ });
+})};}

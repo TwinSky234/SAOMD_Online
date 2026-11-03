@@ -14,6 +14,21 @@
   "original_resource_consumer": "0x409d80",
   "items_and_equipment_constructed": true,
   "character_metadata_and_skills_preserved": true,
+  "original_zero_col_setter": "0x1d670c",
+  "original_chest_append": "0x599080",
+  "original_party_copy": "0x599440",
+  "original_level_up_tree_insert": "0x360c00",
+  "original_party_record_bytes": 48,
+  "level_up_entries": [
+    [
+      2,
+      100
+    ],
+    [
+      3,
+      110
+    ]
+  ],
   "formation_2_preserved": true,
   "account_or_phone_accessed": false
 }

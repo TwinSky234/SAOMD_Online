@@ -58,10 +58,25 @@ def verify(binary,snapshot,ipa):
  assert m.read(gear+8,'<iIi')[:2]==(777,1) # id, level; master is at+10
  assert m.read(gear+0x10,'<I')[0]==1100021
  assert m.read(user+0x90,'<I')[0]==2
+ m.call(0x1d670c,user,0);assert m.call(0xcc74,user+0xc0)==0
+ result=m.allocate(0x330);m.call(0x1e0d58,result);drop=m.allocate(8);m.put(drop,'<II',10101,1010101);m.call(0x599080,result,drop)
+ b,e,c=m.read(result+0xa8,'<QQQ');assert e-b==8 and m.read(b,'<II')==(10101,1010101)
+ # Original DummyDriver writes ownerUID at+0 and native characterID at+8.
+ # The int-pair tree is packed at node+28, not the pointer-aligned+32.
+ party=m.allocate(48);m.put(party,'<QiiiiQQQ',77,96,3,17,120,0,0,0);m.put(party+24,'<Q',party+32);pair=m.allocate(8)
+ for level,exp in [(2,100),(3,110)]:m.put(pair,'<ii',level,exp);m.call(0x360c00,party+24,pair,pair)
+ def walk(root):
+  if not root:return []
+  l,r=m.read(root,'<QQ');return walk(l)+[m.read(root+28,'<ii')]+walk(r)
+ assert walk(m.read(party+32,'<Q')[0])==[(2,100),(3,110)]
+ m.call(0x599440,result+0x148,party);b,e,c=m.read(result+0x148,'<QQQ');assert e-b==48 and m.read(b,'<Qiiii')==(77,96,3,17,120)
+ assert walk(m.read(b+32,'<Q')[0])==[(2,100),(3,110)]
  return {'native_sha256':NATIVE_SHA,'original_character_setters':['0x28680'],
   'original_stat_recalculation':['0x2306cc','0x2307b4','0x230a60'],'level':2,'exp':17,
   'original_reward_parser':'0x5b549c','original_resource_consumer':'0x409d80',
   'items_and_equipment_constructed':True,'character_metadata_and_skills_preserved':True,
+  'original_zero_col_setter':'0x1d670c','original_chest_append':'0x599080','original_party_copy':'0x599440',
+  'original_level_up_tree_insert':'0x360c00','original_party_record_bytes':48,'level_up_entries':[[2,100],[3,110]],
   'formation_2_preserved':True,'account_or_phone_accessed':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('ipa',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()

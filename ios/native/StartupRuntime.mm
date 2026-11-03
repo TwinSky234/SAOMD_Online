@@ -18,6 +18,7 @@
 #include "CompletedEquipmentGuide.hpp"
 #include "CompletedNativeGuides.hpp"
 #include "QuestRankRuntime.h"
+#include "GameplayRuntime.h"
 #include "QuestRankData.hpp"
 #include "NativeJSON.hpp"
 #include "NativeEquipment.hpp"
@@ -476,6 +477,10 @@ extern "C" BOOL sao_commit_quest_rank_profile(NSDictionary *reply){@try{try{
  auto server=[(r->ownedBinding[@"backend_profile"]?:r->ownedBinding[@"owned_profile"])mutableCopy];auto player=[server[@"player"]mutableCopy];
  player[@"rank"]=reply[@"current"][@"rank"];player[@"rank_exp"]=reply[@"current"][@"rank_exp"];server[@"player"]=player;
  return commitScoutProfile(r,server);
+ }catch(...){return NO;}}@catch(NSException *){return NO;}}
+extern "C" BOOL sao_commit_gameplay_profile(NSDictionary *profile){@try{try{
+ auto r=installed;if(!ownedNetworkContext(r)||![profile[@"player"][@"id"]isEqual:[r->client existingPublicOwner:nil][@"player_id"]])return NO;
+ return commitScoutProfile(r,profile);
  }catch(...){return NO;}}@catch(NSException *){return NO;}}
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
