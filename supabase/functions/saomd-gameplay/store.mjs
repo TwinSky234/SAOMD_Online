@@ -1,5 +1,10 @@
-import original from './original-runtime.json' with {type:'json'};
+import packed from './original-runtime.json' with {type:'json'};
 import {need,same,resolveDefeated} from './contract.mjs';
+need(packed.encoding==='gzip-base64'&&packed.uncompressed_bytes>0&&packed.uncompressed_bytes<4194304,'Invalid runtime master container');
+const stream=new Blob([Uint8Array.from(atob(packed.data),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
+const raw=new Uint8Array(await new Response(stream).arrayBuffer());need(raw.length===packed.uncompressed_bytes,'Runtime master length changed');
+const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw))).map(n=>n.toString(16).padStart(2,'0')).join('');
+need(digest===packed.uncompressed_sha256,'Runtime master digest changed');const original=JSON.parse(new TextDecoder().decode(raw));
 export const SOURCES={quest_level:'a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc',
  character:'9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf',
  item:'8f6bdcdf0a1862e0348ab60dbbe2280853523b29803a6b2429a1ccf970a395e9',
