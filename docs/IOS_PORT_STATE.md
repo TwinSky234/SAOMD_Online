@@ -3400,3 +3400,18 @@ nonzero target; only the4 target bytes can change and progression sets remain
 unchanged. Original ARM64 target getter/store then click filter execution passes,
 with no setup-event replay. Account/formation/reset/database untouched. Physical
 success and downstream native resource loading still need phone verification.
+
+Further native identification: the failing UI is TutorialGuideUI (vtable10cbd50),
+touch_guide binding, tap animation. Its data+4a8 is null at ac3498. The original
+SSBP/atlas files exist in the archive manifest; physical binding/preload has not
+been verified. This is ShowGuideNavigationEvent, not evidence of a quest scene.
+Test43 removes the callback replay that invoked it; it does not claim to have
+restored the missing tap animation or all downstream tutorial resources.
+
+Test43 source0fb2900 passed macOS build/tests41617105548 (3m45),
+reader132 and trampoline132 cases for66 sites. Packaged60948,
+15,830,075 bytes, SHA256
+0b9b5be968927e8ca87c63c18d4a5fb4563e2568bf49192e9a97f2f461a12ba8.
+Downloads copy verified: bridge SHA, expected plist, ZIP CRC, no reset metadata.
+Physical chapter tap and subsequent quest UI still pending. No account,
+formation, quest-clear or live database edits.
