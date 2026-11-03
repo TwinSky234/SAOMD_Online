@@ -3289,3 +3289,24 @@ SHA2564a8112a720e8b643eaf8d9d4941d5197d0060c420a02d175353483c3a7fc8576.
 Downloads copy verified for embedded bridge SHA, plist and ZIP CRC. No reset,
 phone-write or live database operation in this turn. Original intro and next
 guide remain pending on-device verification.
+
+
+### Test39 regression: pre-profile scene admission cannot await Town ownership
+
+Phone60944 records two intro deferrals, timeout, zero profile requests/replies,
+zero Town entries. The native profile request is downstream of the Town/intro
+transition, so waiting for ownedNetworkContext at StartScene is a dependency
+cycle. Removed that wait and all retained deferred-scene callbacks.
+
+Original initialization is now admitted only before native profile materializes:
+matching registered owner+player_code, durable enrollment, original flow1,
+ACCOUNT_BOUND and missing original intro flags, and empty native GameApi.
+This selects only the original InitializeScene UI; profile hydration, name
+saving, Scout and Photon still require their existing authenticated guards.
+Native InitializeScene includes profile-data clearing, so populated native
+profiles must never enter through this recovery. Five admission cases added.
+
+Kept the completed-Scout guide reconciliation. Added read-only original intro
+update721558 observer (64 hook sites) to record the actual native phase without
+forcing phase bytes, completion or party changes. Full original intro flow
+remains pending physical verification. No reset or account edits.

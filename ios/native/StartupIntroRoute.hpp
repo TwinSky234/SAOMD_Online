@@ -10,3 +10,11 @@ inline bool SAOOriginalIntroPending(NSDictionary *state,NSString *owner,NSDictio
  if((name&&!boolean(name))||(battle&&!boolean(battle)))return false;
  return (!state[@"verified_name"]&&![name boolValue])||![battle boolValue];
 }
+
+// This admits the original pre-profile UI, not account-owned gameplay. The
+// authenticated loader still verifies the server profile before adoption.
+inline bool SAOOriginalIntroAdmission(NSDictionary *state,NSDictionary *owner,NSString *enrollment,NSDictionary *preferences,bool nativeEmpty){
+ return nativeEmpty&&[state[@"enrollment"]isEqual:enrollment]&&[state[@"owner"]isEqual:owner[@"player_id"]]&&
+  [state[@"original_registration"][@"player_code"]isEqual:owner[@"player_code"]]&&
+  SAOOriginalIntroPending(state,owner[@"player_id"],preferences);
+}

@@ -10,6 +10,12 @@ template<class F>void reject(F f){bool rejected=false;try{f();}catch(...){reject
 int main(){@autoreleasepool{
  NSString *uuid=@"11111111-1111-4111-8111-111111111111",*code=@"SAO-0123456789ABCDEF0123",*enrollment=@"22222222-2222-4222-8222-222222222222";
  NSDictionary *owner=@{@"player_id":uuid,@"player_code":code};
+ NSDictionary *introEnrollment=@{@"owner":uuid,@"enrollment":enrollment,@"phase":@"ACCOUNT_BOUND",@"original_flow_revision":@1,@"original_registration":owner};
+ require(SAOOriginalIntroAdmission(introEnrollment,owner,enrollment,@{},true));
+ require(!SAOOriginalIntroAdmission(introEnrollment,owner,enrollment,@{},false));
+ require(!SAOOriginalIntroAdmission(introEnrollment,owner,@"foreign",@{},true));
+ require(!SAOOriginalIntroAdmission(introEnrollment,@{@"player_id":uuid,@"player_code":@"different"},enrollment,@{},true));
+ require(!SAOOriginalIntroAdmission(introEnrollment,owner,enrollment,@{@"tutorial_clear_state_1":@YES,@"tutorial_clear_state_2":@YES},true));
  NSDictionary *guideState=@{@"owner":uuid,@"phase":@"ACCOUNT_BOUND",@"original_flow_revision":@1,@"original_registration":owner,
   @"tutorial_progress":@[@{@"tutorial_type":@3,@"tutorial_version":@1,@"step":@0,@"clear_state":@0}]};
  NSDictionary *guidePreferences=@{@"tutorial_clear_state_3":@YES,@"tutorial_step_3":@1};
