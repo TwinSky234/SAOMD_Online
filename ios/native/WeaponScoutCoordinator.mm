@@ -37,7 +37,7 @@ NSDictionary *before(NSDictionary *request,NSDictionary *after){NSMutableDiction
        [client acknowledgeWeaponScout:key witness:expected completion:^(NSDictionary *ack,NSError *ackError){
         if(ackError||!current()){finish(nil,ackError?:pending());return;}
         finish(@{@"acknowledged":@YES,@"native_callback_invoked":@(invoked),@"ui_resume_required":@(!invoked),
-          @"request_key":key,@"draw_id":receipt[@"draw_id"]},nil);
+          @"request_key":key,@"draw_id":receipt[@"draw_id"],@"transaction":transaction},nil);
        }];
       }catch(...){finish(nil,pending());}}@catch(NSException *e){finish(nil,pending());}
      }];

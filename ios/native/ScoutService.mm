@@ -57,14 +57,19 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
           NSMutableArray *rows=[native[@"lottery_list"]mutableCopy];[rows addObject:entry];native[@"lottery_list"]=rows;
         }
         NSMutableArray *posters=[catalog[@"banners"]mutableCopy];
+        auto manager=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(image),0x139d758);
+        bool equipmentGuide=enrollment&&manager&&saomd::scoutRead<std::uint32_t>(manager,0x18)==15;
         if(!weaponError&&weapon){
          try{
           if(!resolved[@"dream_stage_default.jpg"]){NSString *path=SAOScoutArtPath(@"dream_stage_default.jpg");if(path)resolved[@"dream_stage_default.jpg"]=path;}
-          auto entry=SAOWeaponScoutCatalogData(weapon,[client existingPublicOwner:nil][@"player_id"],resolved);
-          if(entry){NSMutableArray *list=[native[@"lottery_list"]mutableCopy];[list addObject:entry];native[@"lottery_list"]=list;
-           [posters addObject:@{@"clientId":@555101,@"art":weapon[@"art"]}];}
-         }catch(...){/* Invalid optional weapon metadata cannot activate it. */}
+          auto entry=equipmentGuide?SAOEquipmentTutorialCatalogData(weapon,owner,resolved):SAOWeaponScoutCatalogData(weapon,owner,resolved);
+          if(entry){NSMutableArray *list=equipmentGuide?[NSMutableArray array]:[native[@"lottery_list"]mutableCopy];[list addObject:entry];native[@"lottery_list"]=list;
+           if(equipmentGuide)[posters removeAllObjects];
+           [posters addObject:@{@"clientId":equipmentGuide?@555105:@555101,@"art":weapon[@"art"]}];}
+          else if(equipmentGuide)throw std::invalid_argument("Free equipment tutorial unavailable");
+         }catch(...){if(equipmentGuide){++scoutFailures;scoutPhase=@"equipment-tutorial-unavailable";reply->fail();return;}}
         }
+        else if(equipmentGuide){++scoutFailures;scoutPhase=@"equipment-tutorial-request-failed";reply->fail();return;}
         // Scout refresh must not clear the account's original progression locks.
         NSMutableArray *locks=[NSMutableArray array];NSDictionary *preferences=SAONativeAppDefaults(image);
         if(!preferences){scoutPhase=@"preferences-unavailable";++scoutFailures;reply->fail();return;}

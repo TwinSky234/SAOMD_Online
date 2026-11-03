@@ -41,7 +41,9 @@ export function validatePool(source) {
   return JSON.parse(JSON.stringify(source));
 }
 export function validateDraw(input) {
-  fields(input, ['version', 'build', 'request_key', 'catalog_digest', 'count', 'expected_balance', 'native_owner', 'formation_digest', 'character_digest', 'equipment_capacity', 'equipment']);
+  const tutorial = input?.mode === 'tutorial-equipment-v1';
+  fields(input, ['version', 'build', 'request_key', 'catalog_digest', 'count', 'expected_balance', 'native_owner', 'formation_digest', 'character_digest', 'equipment_capacity', 'equipment', ...(tutorial ? ['mode'] : [])]);
+  if (tutorial && input.count !== 1) reject('Tutorial is one free weapon');
   if (input.version !== 1 || input.build !== 555 || !uuid(input.request_key) || !digest(input.catalog_digest) ||
       ![1, 11].includes(input.count) || !int(input.expected_balance, 0, 2147483647) ||
       typeof input.native_owner !== 'string' || !/^[1-9][0-9]{0,19}$/.test(input.native_owner) || BigInt(input.native_owner) > 18446744073709551615n ||
@@ -93,12 +95,17 @@ export async function drawWeapon(tx, owner, request, catalogue, fingerprint, ran
     return old.receipt;
   }
   if (await tx.pendingDraw(owner)) reject('Previous weapon delivery is pending', 409);
-  const gate = await tx.rollout(owner);
-  if (gate?.enabled !== true || ![1, 11].includes(gate.max_count) || request.count > gate.max_count) reject('Weapon delivery is not activated', 409);
+  const tutorial = request.mode === 'tutorial-equipment-v1';
+  if (tutorial) {
+    if (!await tx.tutorialEligible(owner) || await tx.tutorialClaimed(owner)) reject('Equipment tutorial unavailable or already claimed', 409);
+  } else {
+    const gate = await tx.rollout(owner);
+    if (gate?.enabled !== true || ![1, 11].includes(gate.max_count) || request.count > gate.max_count) reject('Weapon delivery is not activated', 409);
+  }
   if (request.catalog_digest !== catalogue.digest) reject('Weapon catalogue changed', 409);
   if (String(player.native_owner) !== request.native_owner) reject('Native owner mismatch', 409);
   if (player.diamonds !== request.expected_balance) reject('Wallet changed; refresh before drawing', 409);
-  const cost = request.count === 1 ? 15 : 150;
+  const cost = tutorial ? 0 : (request.count === 1 ? 15 : 150);
   if (player.diamonds < cost) reject('Not enough diamonds', 409);
   if (request.equipment.length + request.count > request.equipment_capacity) reject('Equipment storage is full', 409);
   let native = Math.max(request.equipment.at(-1)?.id ?? 0, await tx.maxNativeID(owner));

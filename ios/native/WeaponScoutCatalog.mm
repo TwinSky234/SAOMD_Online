@@ -33,6 +33,22 @@ unsigned validate(NSDictionary *c,NSString *owner){
 }
 }
 bool SAOWeaponScoutCatalogReady(NSDictionary *c,NSString *owner,unsigned count){return (count==1||count==11)&&count<=validate(c,owner);}
+bool SAOEquipmentTutorialCatalogReady(NSDictionary *c,NSString *owner){
+ validate(c,owner);NSDictionary *t=c[@"tutorial"];
+ require([t isKindOfClass:NSDictionary.class]&&[t[@"version"]isEqual:@1]&&[t[@"mode"]isEqual:@"tutorial-equipment-v1"]&&
+  [t[@"clientId"]isEqual:@555105]&&[t[@"type"]isEqual:@5]&&[t[@"cost"]isEqual:@0]&&[t[@"ruleStatus"]isEqual:c[@"ruleStatus"]]);
+ for(NSString *key in @[@"eligible",@"claimed"])require([t[key]isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)t[key])==CFBooleanGetTypeID());
+ return [t[@"eligible"]boolValue]; // A saved free result may still need its original UI.
+}
+NSDictionary *SAOEquipmentTutorialCatalogData(NSDictionary *c,NSString *owner,NSDictionary *images){
+ if(!SAOEquipmentTutorialCatalogReady(c,owner))return nil;
+ NSString *path=images[@"dream_stage_default.jpg"];
+ require([path isKindOfClass:NSString.class]&&path.isAbsolutePath&&[path isEqual:path.stringByStandardizingPath]);
+ return @{@"info":@{@"id":@555105,@"type":@5,@"name":@"Free Equipment Tutorial Scout",
+  @"description":@"One free weapon. Archived pool reconstruction; original server pool unavailable.",@"button_image_path":path,
+  @"opened_at":@0,@"closed_at":@2147483647,@"step":@0,@"step_type":@[],@"label_image":@[]},@"item":@[],
+  @"price_list":@[@{@"consume_type":@1,@"consume_master_item_id":@0,@"remain_limit_count":@1,@"count_type":@1,@"price":@0,@"bonus_item_id":@0}]};
+}
 NSDictionary *SAOWeaponScoutCatalogData(NSDictionary *c,NSString *owner,NSDictionary *images){
  unsigned maximum=validate(c,owner);if(!maximum)return nil;
  require([images isKindOfClass:NSDictionary.class]);NSString *path=images[@"dream_stage_default.jpg"];

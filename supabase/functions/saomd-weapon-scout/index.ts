@@ -26,6 +26,8 @@ function transaction(tx:any){return {
   findDraw:async(owner:string,key:string)=>{const rows=await tx`select request_fingerprint,receipt,native_after_digest from saomd.weapon_scout_draws where player_id=${owner} and request_key=${key}`;return rows.length?{fingerprint:rows[0].request_fingerprint,receipt:rows[0].receipt,nativeAfterDigest:rows[0].native_after_digest}:null;},
   pendingDraw:async(owner:string)=>(await tx`select 1 from saomd.weapon_scout_draws where player_id=${owner} and acknowledged_at is null limit 1`).length>0,
   rollout:async(owner:string)=>(await tx`select enabled,max_count from saomd.weapon_scout_rollout where player_id=${owner}`)[0],
+  tutorialEligible:async(owner:string)=>(await tx`select 1 from saomd.tutorial_scout_claims c join saomd.registered_starter_grants s on s.player_id=c.player_id where c.player_id=${owner}`).length===1,
+  tutorialClaimed:async(owner:string)=>(await tx`select 1 from saomd.weapon_scout_draws where player_id=${owner} and request->>'mode'='tutorial-equipment-v1' limit 1`).length>0,
   maxNativeID:async(owner:string)=>Number((await tx`select coalesce(max(native_id),0) as id from saomd.weapon_scout_inventory where player_id=${owner}`)[0].id),
   saveDraw:async(owner:string,key:string,fingerprint:string,receipt:any,results:any[],request:any)=>{
     await tx`insert into saomd.weapon_scout_draws(player_id,request_key,draw_id,request_fingerprint,request,receipt)
@@ -53,9 +55,12 @@ Deno.serve(async req=>{try{
   if(!users[0].player_code)fail(409,'Registered account required');
   if(path==='/catalog'&&req.method==='GET'){
     const gate=(await sql`select enabled,max_count from saomd.weapon_scout_rollout where player_id=${owner}`)[0];
+    const tutorial=transaction(sql);
+    const eligible=await tutorial.tutorialEligible(owner),claimed=await tutorial.tutorialClaimed(owner);
     return json({version:1,build:555,scope:'registered-weapon-scout-catalog',owner,clientId:555101,catalogDigest:catalogue.digest,
       name:source.title,ruleStatus:source.ruleStatus,drawsEnabled:gate?.enabled===true,maxCount:gate?.enabled===true?Number(gate.max_count):0,
-      prices:[{count:1,cost:15},{count:11,cost:150}],art:{kind:'bundled-default',key:'dream_stage_default.jpg'},groups:source.groups});
+      prices:[{count:1,cost:15},{count:11,cost:150}],art:{kind:'bundled-default',key:'dream_stage_default.jpg'},groups:source.groups,
+      tutorial:{version:1,mode:'tutorial-equipment-v1',clientId:555105,type:5,cost:0,eligible,claimed,ruleStatus:source.ruleStatus}});
   }
   if(path==='/draw'&&req.method==='POST'){
     const request=validateDraw(await body(req)),fingerprint=await sha256(request);

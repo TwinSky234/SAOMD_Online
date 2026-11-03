@@ -19,6 +19,8 @@ class Database {
       findDraw: async (id, key) => state.draws.find(r => r.key === key),
       pendingDraw: async () => state.draws.some(r => !r.ack),
       rollout: async () => state.gate,
+      tutorialEligible: async () => state.tutorialEligible === true,
+      tutorialClaimed: async () => state.draws.some(r=>r.receipt.cost===0),
       maxNativeID: async () => Math.max(0, ...state.gear.map(r => r.native_id)),
       saveDraw: async (id, key, fingerprint, receipt, results) => {
         state.draws.push({key, fingerprint, receipt, ack: false});state.gear.push(...results);
@@ -34,6 +36,29 @@ async function submit(db, r, selected = catalogue, rng = () => 0) {
   const fingerprint = await sha256(r);
   return db.begin(tx => drawWeapon(tx, owner, r, selected, fingerprint, rng));
 }
+
+test('equipment tutorial grants once with zero diamonds and disabled paid rollout', async () => {
+ const db=new Database();db.state.tutorialEligible=true;db.state.player.diamonds=0;db.state.gate.enabled=false;
+ const r=request({mode:'tutorial-equipment-v1',expected_balance:0});
+ const receipts=await Promise.all(Array.from({length:8},()=>submit(db,r)));
+ receipts.forEach(x=>assert.deepEqual(x,receipts[0]));
+ assert.equal(receipts[0].cost,0);assert.equal(receipts[0].balance,0);assert.equal(db.state.gear.length,1);
+ assert.equal(db.state.player.diamonds,0);
+ await db.begin(tx=>acknowledgeWeapon(tx,owner,{request_key:r.request_key,draw_id:receipts[0].draw_id,native_after_digest:receipts[0].expected_native_digest}));
+ await assert.rejects(submit(db,request({mode:'tutorial-equipment-v1',expected_balance:0})),/already claimed/);
+ assert.deepEqual(await submit(db,r),receipts[0]);assert.equal(db.state.gear.length,1);
+});
+test('tutorial mode cannot bypass prerequisites, count, witness or rollback',async()=>{
+ const db=new Database();db.state.player.diamonds=0;
+ const r=request({mode:'tutorial-equipment-v1',expected_balance:0});
+ await assert.rejects(submit(db,r),/unavailable/);assert.equal(db.state.gear.length,0);
+ db.state.tutorialEligible=true;
+ await assert.rejects(submit(db,{...r,count:11}),/one free/);
+ await assert.rejects(submit(db,{...r,mode:'anything-free'}),/fields/);
+ await assert.rejects(submit(db,{...r,expected_balance:1}),/Wallet changed/);
+ db.fail=true;const before=structuredClone(db.state);await assert.rejects(submit(db,r),/interrupted/);assert.deepEqual(db.state,before);
+ db.fail=false;await submit(db,r);assert.equal(db.state.gear.length,1);assert.equal(db.state.player.diamonds,0);
+});
 test('archive maps 63 unique original masters and exact normal tier proportions', () => {
   assert.equal(new Set(source.groups.flatMap(g => g.weapons.map(w => w.equipmentId))).size, 63);
   const counts = {2: 0, 3: 0, 4: 0};

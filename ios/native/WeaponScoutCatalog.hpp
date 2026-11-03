@@ -4,3 +4,5 @@
 // entry; character catalogues are independent of this optional capability.
 NSDictionary *SAOWeaponScoutCatalogData(NSDictionary *catalog,NSString *owner,NSDictionary *images);
 bool SAOWeaponScoutCatalogReady(NSDictionary *catalog,NSString *owner,unsigned count);
+bool SAOEquipmentTutorialCatalogReady(NSDictionary *catalog,NSString *owner);
+NSDictionary *SAOEquipmentTutorialCatalogData(NSDictionary *catalog,NSString *owner,NSDictionary *images);

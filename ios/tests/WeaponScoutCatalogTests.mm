@@ -12,6 +12,15 @@ int main(){@autoreleasepool{
   @"drawsEnabled":@NO,@"maxCount":@0,@"prices":@[@{@"count":@1,@"cost":@15},@{@"count":@11,@"cost":@150}],
   @"art":@{@"kind":@"bundled-default",@"key":@"dream_stage_default.jpg"},@"groups":archive[@"groups"]}mutableCopy];
  assert(!SAOWeaponScoutCatalogData(c,owner,images)&&!SAOWeaponScoutCatalogReady(c,owner,1));
+ c[@"tutorial"]=@{@"version":@1,@"mode":@"tutorial-equipment-v1",@"clientId":@555105,@"type":@5,@"cost":@0,@"eligible":@YES,@"claimed":@NO,@"ruleStatus":c[@"ruleStatus"]};
+ assert(SAOEquipmentTutorialCatalogReady(c,owner));
+ auto freeEntry=SAOEquipmentTutorialCatalogData(c,owner,images);
+ assert([freeEntry[@"info"][@"type"]isEqual:@5]&&[freeEntry[@"info"][@"id"]isEqual:@555105]);
+ assert([freeEntry[@"price_list"]count]==1&&[freeEntry[@"price_list"][0][@"price"]isEqual:@0]);
+ for(NSDictionary *change in @[@{@"eligible":@1},@{@"type":@1},@{@"cost":@15},@{@"mode":@"paid"}]){
+  auto bad=clone(c);[bad[@"tutorial"]addEntriesFromDictionary:change];bool rejected=false;
+  try{SAOEquipmentTutorialCatalogReady(bad,owner);}catch(...){rejected=true;}assert(rejected);
+ }
  c[@"drawsEnabled"]=@YES;c[@"maxCount"]=@1;
  auto entry=SAOWeaponScoutCatalogData(c,owner,images);
  assert([entry[@"info"][@"type"]isEqual:@1]&&[entry[@"info"][@"id"]isEqual:@555101]);

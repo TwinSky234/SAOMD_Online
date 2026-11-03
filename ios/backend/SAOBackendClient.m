@@ -657,7 +657,7 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
     NSError *error=nil;NSDictionary *owner=[self weaponOwnerWithError:&error];
     if(!owner){[self finish:completion reply:nil error:error];return;}
     NSDictionary *s=[self->_weaponScoutJournal snapshotForOwner:owner[@"player_id"] error:&error];
-    [self finish:completion reply:error?nil:((s&&![s[@"phase"]isEqual:@"DELIVERED"])?@{@"pending":@YES,@"transaction":s}:@{@"pending":@NO})error:error];
+    [self finish:completion reply:error?nil:(s?@{@"pending":@(![s[@"phase"]isEqual:@"DELIVERED"]),@"transaction":s}:@{@"pending":@NO})error:error];
   });
 }
 - (void)refreshWeaponScoutRecord:(NSDictionary *)record owner:(NSDictionary *)owner completion:(SAOReply)completion {
