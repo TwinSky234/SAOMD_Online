@@ -14,7 +14,7 @@ import lief
 from normalize_ios_graft import normalize
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
-HOOKS={
+HOOKS={'chapter_tutorial_selection_observer':0x50ffe8,'chapter_tutorial_click_observer':0x50ffb4,
     'original_download_layer_enter':0x8644c,'original_download_layer_exit':0x86c20,
     'main_story_quest_number_presentation':0x2d8150,
     'chapter_difficulty_presentation':0x163c8c,

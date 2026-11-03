@@ -1,0 +1,34 @@
+"""Execute the original chapter widget flag and tutorial target-selection loop.
+Synthetic native objects only; no saves, completions, network or accounts.
+"""
+import argparse,json
+from pathlib import Path
+from unicorn import UC_HOOK_CODE
+from unicorn.arm64_const import UC_ARM64_REG_X19,UC_ARM64_REG_X20,UC_ARM64_REG_PC
+from verify_ios_character_hydration import Machine,NATIVE_SHA
+
+def check(binary,snapshot):
+ m=Machine(binary,snapshot,None)
+ guide,scroll,vector=m.heap+0xa000,m.heap+0xb000,m.heap+0xc000
+ widgets=[m.heap+0xd000+i*0x1000 for i in range(3)]
+ m.put(guide+0x2e0,'<Q',scroll);m.put(scroll+0x6c0,'<QQQ',vector,vector+24,vector+24)
+ for i,w in enumerate(widgets):m.put(vector+i*8,'<Q',w);m.put(w+0x1b0,'<I',1001+i)
+ def stop(u,address,size,_):
+  if address-m.base in (0x163028,0x510090):
+   u.reg_write(UC_ARM64_REG_PC,m.stop);u.emu_stop()
+ m.u.hook_add(UC_HOOK_CODE,stop)
+ def select(flags):
+  for w,flag in zip(widgets,flags):m.call(0x16301c,w,int(flag))
+  m.u.reg_write(UC_ARM64_REG_X19,guide);m.call(0x510050)
+  selected=m.read(guide+0x39c,'<I')[0]
+  assert m.u.reg_read(UC_ARM64_REG_X20)==widgets[selected-1001]
+  return selected
+ cases=[]
+ for flags,expected in [([1,1,1],1003),([1,0,0],1001),([1,1,0],1002)]:
+  assert select(flags)==expected
+  cases.append(dict(widget_playable=flags,selected=expected))
+ return dict(native_sha256=NATIVE_SHA,original_widget_setter='0x163008',original_guide_loop='0x510050',cases=cases,physical_device_test=False,accounts_or_formations_accessed=False)
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args();text=json.dumps(check(a.binary,a.snapshot),indent=2)+'\n'
+ if a.out:a.out.write_text(text)
+ print(text)

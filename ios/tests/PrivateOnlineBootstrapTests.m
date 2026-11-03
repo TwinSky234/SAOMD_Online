@@ -22,7 +22,7 @@ int main(){@autoreleasepool{
  NSDictionary *config=@{@"schema":@1,@"enabled":@YES,@"native_build":@609,@"original_arm64_sha256":@"30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e"};
  NSString *bundle=@"org.saomd.revival.private";
  NSArray *hooks=SAORequiredPrivateOnlineHooks();NSArray *grafts=@[@{@"abi":@1,@"ios_record_size":@20,@"hook_count":@(hooks.count),@"hook_offsets":hooks}];
- require(hooks.count==64);require([hooks containsObject:@"0x163c8c"]);require([hooks containsObject:@"0x2d8150"]);require([SAOPrivateOnlinePolicy(config,bundle,grafts,YES,YES)isEqual:@"ready"]);
+ require(hooks.count==66);require([hooks containsObject:@"0x163c8c"]);require([hooks containsObject:@"0x2d8150"]);require([SAOPrivateOnlinePolicy(config,bundle,grafts,YES,YES)isEqual:@"ready"]);
  require(SAOPrivateOnlineConfiguration(@{},@"org.saomd.revival.hookprobe")==nil);
  require([SAOPrivateOnlinePolicy(SAOPrivateOnlineConfiguration(@{},bundle),bundle,grafts,YES,YES)isEqual:@"ready"]);
  // iloader signs as <original bundle>.<team ID>; keep exact pilot boundaries.

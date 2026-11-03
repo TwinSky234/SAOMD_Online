@@ -3318,3 +3318,25 @@ Packaged60945,15,829,645 bytes, SHA256
 Downloads copy verified for bridge SHA, plist and ZIP integrity. No reset
 metadata, phone save writes or live database edits. Home-screen recovery and
 original intro continuation remain pending physical verification.
+
+### Test41 chapter-guide candidate after Test40 feedback
+
+Phone60945 confirms startup routes and profile loading, completed guide3 repair,
+no repeated Scout, guides3/4 saved complete and guide12 started at step0. User
+reports lit Chapter1 cannot be selected under the darkened guide. No quest
+save/result callbacks occurred; this is chapter-guide input, not clear delivery.
+
+Original TutorialQuestChapterSelectLayer50ffe8 selects the last widget whose
++48d playable byte is true; it does not consult projected GameApi progress.
+Existing progress updates the cache, while rows can retain captured offline
+availability. The chapter presentation listener now reconciles a mismatching
+widget through original setter163008 using the same verified progress and
+original difficulty. Event/unknown chapters, actual clears, rewards and party
+are unchanged. Physical cause/repair remains unverified until the next run.
+
+Read-only original-guide entry/click observers50ffe8/50ffb4 report selected
+chapter, child tags/playable flags and clicked tag. No touch/step/guide clear is
+fabricated. Original native execution verifies stale [1,1,1] chooses1003,
+[1,0,0] chooses1001 and [1,1,0] chooses1002. Observer invocation captures the
+borrowed guide on entry, uses it synchronously on return and retains no pointer.
+No phone writes, reset or database mutations in this turn.
