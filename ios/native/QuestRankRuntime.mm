@@ -1,0 +1,99 @@
+#include "QuestRankRuntime.h"
+#include "QuestRankData.hpp"
+#include "NativeJSON.hpp"
+#include "NativeCallback.hpp"
+#include "NativeUserInfo.hpp"
+#include "QuestRewardCatalog.hpp"
+#import "../backend/SAOQuestRankJournal.h"
+#include "frida-gum.h"
+#include <functional>
+#include <memory>
+namespace {
+using Reply=std::function<void(void *,bool,const std::string &)>;
+using Fetch=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,Reply);
+struct Runtime {
+ uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner,*__strong rank;
+ SAOQuestRankJournal *__strong journal;BOOL(^__strong current)(void);Fetch original=nullptr;GumInvocationListener *start=nullptr;
+ NSTimer *__strong timer;bool busy=false;unsigned starts=0,results=0,awards=0,replays=0,failures=0,projections=0;
+ void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
+ bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
+ bool accept(NSDictionary *reply){
+  if(!valid()||!SAOValidQuestRankReply(reply,owner[@"player_id"]))return false;
+  if([rank isEqual:reply[@"current"]])return true;
+  if(!sao_commit_quest_rank_profile(reply))return false;
+  rank=reply[@"current"];return true;
+ }
+ void settle(NSDictionary *row,SAOReply done){
+  [client startQuestRank:row[@"start"] completion:^(NSDictionary *started,NSError *error){
+   if(error||!valid()){done(nil,error?:[NSError errorWithDomain:@"org.saomd.rank-context" code:1 userInfo:nil]);return;}
+   [client completeQuestRank:row[@"completion"] completion:^(NSDictionary *reply,NSError *failure){
+    if(!failure&&(!accept(reply)||![journal delivered:row[@"start"][@"run_id"] error:nil]))failure=[NSError errorWithDomain:@"org.saomd.rank-checkpoint" code:1 userInfo:nil];
+    if(!failure){++awards;if([reply[@"receipt"][@"replayed"]boolValue])++replays;}else ++failures;done(reply,failure);
+   }];
+  }];
+ }
+ void recover(){
+  if(busy||!valid())return;busy=true;
+  NSError *error=nil;auto pending=[journal pending:&error];
+  if(error||!pending){busy=false;++failures;return;}
+  if(pending.count){settle(pending.firstObject,^(NSDictionary *,NSError *){busy=false;});return;}
+  [client readPath:@"/saomd-rank/profile" completion:^(NSDictionary *reply,NSError *failure){busy=false;if(failure||!accept(reply))++failures;}];
+ }
+ NSDictionary *fallback(){
+  if(rank)return rank;
+  try{auto info=saomd::readNativeUserInfo(api(),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+   return @{@"rank":@(info.rank),@"rank_exp":@(info.rankPoint),@"exp_into_rank":@(std::max(0,info.rankPoint-info.levelRankPoint)),@"necessary_rank_point":@(std::max(0,info.necessaryRankPoint-info.levelRankPoint))};
+  }catch(...){return nil;}
+ }
+};
+Runtime *installed=nullptr;
+void start(GumInvocationContext *ctx,gpointer data){auto r=static_cast<Runtime *>(data);if(!r->valid()||gum_invocation_context_get_nth_argument(ctx,0)!=r->api())return;
+ @try{try{auto body=gum_invocation_context_get_nth_argument(ctx,1);if(!body)return;
+  auto map=saomd::nativeJSONDictionary(*static_cast<const saomd::NativeValueMap *>(body));
+  auto q=map[@"quest_key"],d=map[@"level"];
+  if(![q isKindOfClass:NSNumber.class]||![d isKindOfClass:NSNumber.class]||!saomd::questRewardMaster([q unsignedIntValue],[d unsignedIntValue]))return;
+  auto selection=[r->journal beginQuest:q difficulty:d error:nil];if(!selection){++r->failures;return;}++r->starts;
+  [r->client startQuestRank:selection completion:^(NSDictionary *,NSError *error){if(error)++r->failures;}];
+ }catch(...){++r->failures;}}@catch(NSException *){++r->failures;}
+}
+void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,Reply originalReply){
+ auto ctx=gum_interceptor_get_current_invocation();auto r=static_cast<Runtime *>(gum_invocation_context_get_replacement_data(ctx));
+ if(!r)return;
+ if(!r->valid()||!driver||saomd::scoutRead<void *>(r->api(),0x10)!=driver||saomd::scoutRead<uint64_t>(r->api(),0x80)!=uid){r->original(driver,prefix,key,uid,body,std::move(originalReply));return;}
+ std::shared_ptr<saomd::NativeCallback> retained;
+ try{retained=std::make_shared<saomd::NativeCallback>(&originalReply,reinterpret_cast<void *>(r->image+0x11b8108));}catch(...){r->original(driver,prefix,key,uid,body,std::move(originalReply));return;}
+ auto api=r->api();auto user=saomd::scoutRead<const void *>(api,0x60);
+ Reply adapted=[r,retained,api,user,uid](void *result,bool ok,const std::string &message){
+  if(!r->valid()||r->api()!=api||saomd::scoutRead<uint64_t>(api,0x80)!=uid||saomd::scoutRead<const void *>(api,0x60)!=user)return;
+  if(!ok||!result||saomd::scoutRead<uintptr_t>(result,0)!=r->image+0x112b5a0){retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
+  ++r->results;auto q=@(saomd::scoutRead<uint32_t>(result,0x68)),d=@(saomd::scoutRead<uint8_t>(result,0x6c)),elapsed=@(saomd::scoutRead<float>(result,0x70));
+  NSDictionary *row=[r->journal completeQuest:q difficulty:d elapsed:elapsed error:nil];
+  if(!row||r->busy){auto view=r->fallback();if(view&&SAOProjectQuestRankResult(result,r->image,view,view))++r->projections;retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
+  r->busy=true;auto heldMessage=std::make_shared<std::string>(message);
+  r->settle(row,^(NSDictionary *reply,NSError *error){
+   r->busy=false;if(!r->valid()||r->api()!=api||saomd::scoutRead<const void *>(api,0x60)!=user)return;
+   auto receipt=error?nil:reply[@"receipt"];auto view=r->fallback();
+   if(SAOProjectQuestRankResult(result,r->image,receipt?receipt[@"before"]:view,receipt?receipt[@"after"]:view))++r->projections;
+   retained->invoke<void *,bool,const std::string &>(result,ok,*heldMessage);
+  });
+ };
+ r->original(driver,prefix,key,uid,body,std::move(adapted));
+}
+}
+extern "C" void sao_observe_quest_rank_save(NSDictionary *value){auto r=installed;if(r&&r->valid())[r->journal observeSave:value error:nil];}
+extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
+ if(installed)return installed;if(!gum||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
+ auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(gum);r->image=image;r->client=client;r->current=[current copy];r->owner=[client existingPublicOwner:nil];
+ auto directory=[[[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask]firstObject]URLByAppendingPathComponent:@"SAOMDOnline/quest-rank-v1"];
+ r->journal=[[SAOQuestRankJournal alloc]initWithURL:[directory URLByAppendingPathComponent:[r->owner[@"player_id"]stringByAppendingString:@".json"]] owner:r->owner[@"player_id"]];
+ GumReplaceOptions options{};options.replacement_data=r;gpointer trampoline=nullptr;
+ gum_interceptor_begin_transaction(r->gum);auto status=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1d5630),reinterpret_cast<void *>(fetch),&trampoline,&options);
+ r->original=reinterpret_cast<Fetch>(trampoline);r->start=gum_make_call_listener(start,nullptr,r,nullptr);
+ bool ok=status==GUM_REPLACE_OK&&r->original&&r->journal&&r->start&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x3ff2b8),r->start,nullptr)==GUM_ATTACH_OK;
+ if(!ok){if(r->start)gum_interceptor_detach(r->gum,r->start);if(status==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d5630));}
+ gum_interceptor_end_transaction(r->gum);if(!ok){if(r->start)g_object_unref(r->start);delete r;return nullptr;}
+ installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{r->recover();});return r;
+}
+extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+}

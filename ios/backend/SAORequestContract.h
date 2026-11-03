@@ -1,4 +1,7 @@
 #import <Foundation/Foundation.h>
+FOUNDATION_EXPORT BOOL SAOValidQuestRankStart(NSDictionary *body);
+FOUNDATION_EXPORT BOOL SAOValidQuestRankCompletion(NSDictionary *body);
+FOUNDATION_EXPORT BOOL SAOValidQuestRankReply(NSDictionary *reply,NSString *owner);
 FOUNDATION_EXPORT BOOL SAOValidStoryObjectiveSelection(NSDictionary *selection);
 FOUNDATION_EXPORT BOOL SAOValidStoryObjectiveReply(NSDictionary *reply, NSString *owner);
 

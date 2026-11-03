@@ -297,7 +297,7 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
   });
 }
 - (void)readPath:(NSString *)path completion:(SAOReply)completion {
-  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
+  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-rank/profile", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
   if (![allowed containsObject:path]) { [self finish:completion reply:nil error:failure(114)]; return; }
   dispatch_async(_queue, ^{
     NSError *error = nil; NSDictionary *owner = [self->_vault load:&error];
@@ -309,10 +309,25 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
       BOOL ownerRequired = [@[@"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-tutorial-scout/catalog"] containsObject:path];
       if ((responseOwner || ownerRequired) && ![responseOwner isEqual:owner[@"player_id"]]) requestError = failure(116);
       if ([path isEqual:@"/saomd-api/v1/story/progress"] && !requestError && !SAOValidStoryProgress(reply,owner[@"player_id"])) requestError = failure(128);
+      if ([path isEqual:@"/saomd-rank/profile"]&&!requestError&&!SAOValidQuestRankReply(reply,owner[@"player_id"]))requestError=failure(128);
       [self finish:completion reply:requestError ? nil : reply error:requestError];
     }];
   });
 }
+- (void)questRank:(NSDictionary *)selection complete:(BOOL)complete completion:(SAOReply)completion{
+ if(!(complete?SAOValidQuestRankCompletion(selection):SAOValidQuestRankStart(selection))){[self finish:completion reply:nil error:failure(128)];return;}
+ NSDictionary *frozen=weaponInput(selection);
+ dispatch_async(_queue,^{NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+  if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+  [self sendPath:complete?@"/saomd-rank/complete":@"/saomd-rank/start" method:@"POST" body:frozen credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *failureError){
+   if(!failureError&&(!SAOValidQuestRankReply(reply,owner[@"player_id"])||![reply[@"run_id"]isEqual:frozen[@"run_id"]]||
+    (complete?reply[@"receipt"]==nil:![reply[@"started"]isEqual:@YES])))failureError=failure(128);
+   [self finish:completion reply:failureError?nil:reply error:failureError];
+  }];
+ });
+}
+- (void)startQuestRank:(NSDictionary *)selection completion:(SAOReply)completion{[self questRank:selection complete:NO completion:completion];}
+- (void)completeQuestRank:(NSDictionary *)selection completion:(SAOReply)completion{[self questRank:selection complete:YES completion:completion];}
 - (void)saveFreshStartupName:(NSString *)name owner:(NSString *)player ledger:(SAOStartupLedger *)ledger completion:(SAOReply)completion {
   dispatch_async(_queue, ^{
     NSDictionary *owner=[self->_vault load:nil];

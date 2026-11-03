@@ -40,6 +40,8 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 // subsequent owned-profile read. No generic rename or formation merge path.
 - (void)saveFreshStartupName:(NSString *)name owner:(NSString *)owner ledger:(SAOStartupLedger *)ledger completion:(SAOReply)completion;
 - (void)readPath:(NSString *)path completion:(SAOReply)completion;
+- (void)startQuestRank:(NSDictionary *)selection completion:(SAOReply)completion;
+- (void)completeQuestRank:(NSDictionary *)selection completion:(SAOReply)completion;
 - (void)readMissionListWithCompletion:(SAOReply)completion;
 - (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion;
 // Explicit free-order action only. A persisted request is reused until its

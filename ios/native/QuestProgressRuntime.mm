@@ -2,6 +2,7 @@
 #include "QuestCompletionProof.hpp"
 #include "QuestProgressProjection.hpp"
 #include "QuestObjectiveEvidence.hpp"
+#include "QuestRankRuntime.h"
 #include "NativeJSON.hpp"
 #include "NativeFormationData.hpp"
 #import "../backend/SAOQuestClearQueue.h"
@@ -219,6 +220,7 @@ void observe(GumInvocationContext *ctx,gpointer data){
   if(tag->kind==0){ // GameApi::saveQuest receives the original GameplayInfo map.
    auto a=arg(0);if(!r->valid(a)||!arg(1))return;
    NSDictionary *value=saomd::nativeJSONDictionary(*static_cast<const saomd::NativeValueMap *>(arg(1)));
+   sao_observe_quest_rank_save(value);
    auto integer=[](id n,long long low,long long high){return [n isKindOfClass:NSNumber.class]&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;};
    id clear=value[@"quest_clear"],stage=value[@"last_stage_id"],seconds=value[@"elapsed_time"],deaths=value[@"dead_count"];
    if(!integer(clear,0,1)||!integer(stage,1,INT32_MAX)||![seconds isKindOfClass:NSNumber.class]||!integer(deaths,0,1000)){++r->rejections;return;}

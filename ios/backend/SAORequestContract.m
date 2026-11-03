@@ -30,6 +30,29 @@ BOOL SAOValidRequestKey(NSString *path, id key) {
     @"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$";
   return [key rangeOfString:pattern options:NSRegularExpressionSearch].location != NSNotFound;
 }
+BOOL SAOValidQuestRankStart(NSDictionary *body){
+ return [body isKindOfClass:NSDictionary.class]&&keys(body,@[@"run_id",@"quest_id",@"difficulty"])&&
+  SAOValidRequestKey(@"rank",body[@"run_id"])&&integer(body[@"quest_id"],1,21474836)&&integer(body[@"difficulty"],1,255);
+}
+BOOL SAOValidQuestRankCompletion(NSDictionary *body){
+ return [body isKindOfClass:NSDictionary.class]&&keys(body,@[@"run_id",@"outcome",@"duration_ms"])&&
+  SAOValidRequestKey(@"rank",body[@"run_id"])&&[@[@"success",@"failed",@"give_up"]containsObject:body[@"outcome"]]&&
+  integer(body[@"duration_ms"],[body[@"outcome"]isEqual:@"success"]?1:0,86400000);
+}
+static BOOL rankView(id view){return [view isKindOfClass:NSDictionary.class]&&[view[@"policy"]isEqual:@"private-rank-estimate-v1"]&&
+ integer(view[@"rank"],1,255)&&integer(view[@"rank_exp"],0,INT32_MAX)&&integer(view[@"exp_into_rank"],0,INT32_MAX)&&
+ integer(view[@"necessary_rank_point"],0,INT32_MAX)&&([view[@"rank"]intValue]==255?
+ ([view[@"exp_into_rank"]intValue]==0&&[view[@"necessary_rank_point"]intValue]==0):
+ ([view[@"necessary_rank_point"]intValue]>[view[@"exp_into_rank"]intValue]));}
+BOOL SAOValidQuestRankReply(NSDictionary *reply,NSString *owner){
+ if(![reply isKindOfClass:NSDictionary.class]||![reply[@"scope"]isEqual:@"registered-quest-rank"]||![reply[@"player_id"]isEqual:owner]||
+ !integer(reply[@"version"],1,1)||!integer(reply[@"build"],555,555)||!boolean(reply[@"formation_changes"],NO)||!rankView(reply[@"current"]))return NO;
+ NSDictionary *receipt=reply[@"receipt"];if(!receipt)return YES;
+ return [receipt isKindOfClass:NSDictionary.class]&&[receipt[@"player_id"]isEqual:owner]&&[receipt[@"run_id"]isEqual:reply[@"run_id"]]&&
+ [receipt[@"policy"]isEqual:@"private-rank-estimate-v1"]&&boolean(receipt[@"formation_changes"],NO)&&rankView(receipt[@"before"])&&rankView(receipt[@"after"])&&
+ integer(receipt[@"awarded"],0,1000000000)&&integer(receipt[@"rank_before"],1,255)&&integer(receipt[@"rank_after"],1,255)&&
+ [receipt[@"rank_before"]isEqual:receipt[@"before"][@"rank"]]&&[receipt[@"rank_after"]isEqual:receipt[@"after"][@"rank"]];
+}
 BOOL SAOValidStoryObjectiveSelection(NSDictionary *selection) {
  if(![selection isKindOfClass:NSDictionary.class]||!keys(selection,@[@"stage_id",@"slots"])||!integer(selection[@"stage_id"],1,INT32_MAX))return NO;
  long long stage=[selection[@"stage_id"]longLongValue];id slots=selection[@"slots"];

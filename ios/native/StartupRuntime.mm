@@ -17,6 +17,8 @@
 #include "CompletedScoutGuide.hpp"
 #include "CompletedEquipmentGuide.hpp"
 #include "CompletedNativeGuides.hpp"
+#include "QuestRankRuntime.h"
+#include "QuestRankData.hpp"
 #include "NativeEquipment.hpp"
 #import "../backend/SAOScoutJournal.h"
 #include <memory>
@@ -459,6 +461,21 @@ extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
   [r->checkpointTimer invalidate];r->checkpointTimer=nil;if(r->backgroundObserver)[NSNotificationCenter.defaultCenter removeObserver:r->backgroundObserver];r->backgroundObserver=nil;
   r->revoke();if(!gum_interceptor_flush(r->gum))return NO;installed=nullptr;if(r->introOffline)g_object_unref(r->introOffline);if(r->profileEvent)g_object_unref(r->profileEvent);g_object_unref(r->gum);delete r;return YES;
 }
+extern "C" BOOL sao_commit_quest_rank_profile(NSDictionary *reply){@try{try{
+ auto r=installed;if(!ownedNetworkContext(r))return NO;auto owner=[r->client existingPublicOwner:nil];
+ if(!SAOValidQuestRankReply(reply,owner[@"player_id"]))return NO;
+ auto overlay=SAOQuestRankUserOverlay(reply[@"current"]);if(!overlay)return NO;
+ auto before=sao_read_original_user_info_witness(r->image);auto formation=sao_read_original_formation_witness(r->image);if(!before||!formation)return NO;
+ if([before[@"rank"]intValue]>[overlay[@"rank"]intValue]||[before[@"rank_point"]intValue]>[overlay[@"rank_point"]intValue])return NO;
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();auto user=saomd::scoutRead<const void *>(api,0x60);
+ auto data=saomd::nativeJSONMap(overlay);reinterpret_cast<void(*)(const void *,const saomd::NativeValueMap *)>(r->image+0x4bdf58)(user,&data.asMap());
+ auto after=sao_read_original_user_info_witness(r->image);if(!after||![formation isEqual:sao_read_original_formation_witness(r->image)])return NO;
+ auto a=[before mutableCopy],b=[after mutableCopy];for(NSString *field in @[@"rank",@"rank_point",@"level_rank_point",@"necessary_rank_point",@"user_info_digest"]){[a removeObjectForKey:field];[b removeObjectForKey:field];}
+ if(![a isEqual:b])return NO;for(NSString *field in overlay)if(![after[field]isEqual:overlay[field]])return NO;
+ auto server=[(r->ownedBinding[@"backend_profile"]?:r->ownedBinding[@"owned_profile"])mutableCopy];auto player=[server[@"player"]mutableCopy];
+ player[@"rank"]=reply[@"current"][@"rank"];player[@"rank_exp"]=reply[@"current"][@"rank_exp"];server[@"player"]=player;
+ return commitScoutProfile(r,server);
+ }catch(...){return NO;}}@catch(NSException *){return NO;}}
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
