@@ -3,6 +3,7 @@
 #include "NameDelivery.hpp"
 #include "NameService.hpp"
 #include "ScoutRoster.hpp"
+#include "StartupProfileImport.hpp"
 #include <string>
 #include <memory>
 // Fresh-player success acknowledgement only. ownedProfile must come from the
@@ -43,14 +44,16 @@ class CapturedName final {
   saomd::NameDelivery reply;std::uintptr_t image;const void *api,*user;
   std::string name,comment,previous;
 public:
-  CapturedName(const void *container,std::uintptr_t base):reply(container,reinterpret_cast<void *>(base+0x11b8ab8)),image(base){
+  CapturedName(const void *container,std::uintptr_t base,bool allowEmpty):reply(container,reinterpret_cast<void *>(base+0x11b8ab8)),image(base){
     auto original=saomd::scoutRead<const void *>(container,24);api=saomd::scoutRead<const void *>(original,8);
     if(!api||reinterpret_cast<void *(*)()>(base+0x3fbe0c)()!=api)throw std::invalid_argument("Name API owner unavailable");
-    user=saomd::scoutRead<const void *>(api,0x60);if(!user)throw std::invalid_argument("Name native user unavailable");
+    user=saomd::scoutRead<const void *>(api,0x60);
+    if(!user&&(!allowEmpty||!saomd::emptyStartupProfile(api)))throw std::invalid_argument("Name native user unavailable");
     name=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(original)+0x10);
     comment=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(original)+0x28);
-    previous=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+8);
-    if(name.empty()||name.size()>128||name.find('\0')!=std::string::npos||comment!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20))
+    if(user)previous=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+8);
+    if(name.empty()||name.size()>128||name.find('\0')!=std::string::npos||
+       (user?comment!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20):!comment.empty()))
       throw std::invalid_argument("Name/comment context changed");
   }
   NSString *requested(){return [[NSString alloc]initWithBytes:name.data() length:name.size() encoding:NSUTF8StringEncoding];}
@@ -58,9 +61,13 @@ public:
     NSString *saved=profile[@"player"][@"display_name"];
     if(!NSThread.isMainThread||![profile[@"player"][@"id"] isEqual:owner]||![saved isEqual:requested()]||
       reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api||saomd::scoutRead<const void *>(api,0x60)!=user||
-      previous!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+8)||
-      comment!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20))return false;
+      (user?(previous!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+8)||
+       comment!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20)):!saomd::emptyStartupProfile(api)))return false;
     if(!reply.acknowledgeSavedName(true))return false;
+    // The original427d48 explicitly tolerates no UserInfo and dispatches the
+    // same successful event with null data. Init names the player BEFORE the
+    // first profile import. That later import hydrates the saved backend name.
+    if(!user)return saomd::emptyStartupProfile(api);
     return name==*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+8)&&
       comment==*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20);
   }
@@ -74,7 +81,8 @@ extern "C" bool sao_save_original_startup_name_guarded(SAOBackendClient *client,
   NSDictionary *fresh=[ledger snapshotForOwner:owner];
   if(![fresh[@"phase"] isEqual:@"ACCOUNT_BOUND"]||![fresh[@"original_registration"][@"player_id"] isEqual:owner])return false;
   try{
-    auto pending=std::shared_ptr<CapturedName>(new CapturedName(container,image),[](CapturedName *p){
+    bool allowEmpty=[fresh[@"original_flow_revision"]isEqual:@1]&&[fresh[@"owner"]isEqual:owner];
+    auto pending=std::shared_ptr<CapturedName>(new CapturedName(container,image,allowEmpty),[](CapturedName *p){
       if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
     });
     NSString *name=pending->requested();if(!name)return false;

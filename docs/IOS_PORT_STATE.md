@@ -3615,3 +3615,20 @@ This correction addresses the captured layout-null crash; do not claim a
 complete tutorial walkthrough from CI or native routing tests. The replacement
 IPA must omit Test45's one-time reset marker and preserve the newly registered
 phone account and all downloaded caches. No account reset was performed here.
+
+The next pre-profile name handoff was also audited before packaging. The
+original427d48 has explicit null checks at427d88 and427d9c and can dispatch
+success with null UserInfo. The bridge had unnecessarily rejected that original
+case, which would leave a fresh name submission pending. CapturedName now
+permits it only for this exact original-flow account-bound owner and a verified
+empty native profile, requires an empty comment, saves/verifies the backend name
+first, and invokes the unmodified original callback. It creates no provisional
+UserInfo/formation. Existing-user name/comment readback checks remain unchanged.
+The native regression executes all four success/failure x UserInfo-present/absent
+cases, confirming null-data dispatch without modifying API/profile memory.
+See ios-name-callback-native-regression.json. This is not a physical UI test.
+
+The layout regression separately reproduces200598 with a null layout and
+continues to its first original use with a provided layout. Cocos base/director
+and layout production are explicitly modeled boundaries; see
+ios-name-layout-native-regression.json (filename uses lowercase ios).

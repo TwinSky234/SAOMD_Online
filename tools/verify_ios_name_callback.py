@@ -20,7 +20,7 @@ def check(binary):
     assert struct.unpack('<Q',read_rva(0x11b8ab8+48,8))[0]==base+0x427d48
     assert read_rva(0x1d8850,4)==bytes.fromhex('c0035fd6'),'Dummy updateUserInfo is a no-op'
     reports=[]
-    for success in [True,False]:
+    for success,present in [(ok,p) for ok in [True,False] for p in [True,False]]:
         u=Uc(UC_ARCH_ARM64,UC_MODE_ARM);end=max(s.virtual_address+s.virtual_size for s in m.segments)
         u.mem_map(base,(end-base+4095)&~4095)
         for s in m.segments:
@@ -31,7 +31,7 @@ def check(binary):
         def put(p,fmt,*values):u.mem_write(p,struct.pack(fmt,*values))
         def string(p,s):
             encoded=s.encode();assert len(encoded)<=22;u.mem_write(p,encoded+bytes(23-len(encoded))+bytes([len(encoded)]))
-        put(api+0x60,'<Q',user);put(api+0x80,'<Q',12345)
+        put(api+0x60,'<Q',user if present else 0);put(api+0x80,'<Q',12345)
         put(functor+8,'<Q',api);string(functor+0x10,'New Player');string(functor+0x28,'Same comment')
         string(user+8,'Adventurer');string(user+0x20,'Same comment')
         put(ok,'<B',success);put(response,'<i',200 if success else -1)
@@ -44,7 +44,7 @@ def check(binary):
                 machine.mem_write(x0,bytes(machine.mem_read(x1,24)))
             elif off==0x3fc8c8:machine.mem_write(x0,bytes(24))
             elif off==0x4026a4:
-                assert x2==user and machine.reg_read(UC_ARM64_REG_X3)==success
+                assert x2==(user if present else 0) and machine.reg_read(UC_ARM64_REG_X3)==success
                 events.append(dict(ok=success,code=machine.reg_read(UC_ARM64_REG_X6)&0xffffffff))
             else:return
             machine.reg_write(UC_ARM64_REG_PC,machine.reg_read(UC_ARM64_REG_X30))
@@ -55,11 +55,11 @@ def check(binary):
         except Exception as e:raise AssertionError((last,str(e))) from e
         assert u.reg_read(UC_ARM64_REG_PC)==stop and len(events)==1
         current=bytes(u.mem_read(user,0x100))
-        assert current[8:32]==bytes(u.mem_read(functor+0x10,24))
+        assert current[8:32]==(bytes(u.mem_read(functor+0x10,24)) if present else old_user[8:32])
         assert current[32:56]==old_user[32:56]
         assert all(a==b for i,(a,b) in enumerate(zip(old_user,current)) if not 8<=i<32)
         assert bytes(u.mem_read(api,0x1000))==old_api
-        reports.append(dict(success_argument=success,name_written=True,comment_unchanged=True,api_unchanged=True,events=events))
+        reports.append(dict(success_argument=success,native_user_present=present,name_written=present,comment_unchanged=True,api_unchanged=True,events=events))
     return dict(native_sha256=sha,callback_vtable='0x11b8ab8',callback_invoke='0x427d48',
         driver_update_slot=27,dummy_method='0x1d8850',dummy_method_is_ret=True,
         callback_writes_name_even_on_failure=True,physical_device_test=False,

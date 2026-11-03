@@ -14,6 +14,7 @@
   "cases": [
     {
       "success_argument": true,
+      "native_user_present": true,
       "name_written": true,
       "comment_unchanged": true,
       "api_unchanged": true,
@@ -25,8 +26,35 @@
       ]
     },
     {
+      "success_argument": true,
+      "native_user_present": false,
+      "name_written": false,
+      "comment_unchanged": true,
+      "api_unchanged": true,
+      "events": [
+        {
+          "ok": true,
+          "code": 200
+        }
+      ]
+    },
+    {
       "success_argument": false,
+      "native_user_present": true,
       "name_written": true,
+      "comment_unchanged": true,
+      "api_unchanged": true,
+      "events": [
+        {
+          "ok": false,
+          "code": 4294967295
+        }
+      ]
+    },
+    {
+      "success_argument": false,
+      "native_user_present": false,
+      "name_written": false,
       "comment_unchanged": true,
       "api_unchanged": true,
       "events": [
