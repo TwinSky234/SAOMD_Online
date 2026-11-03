@@ -1,6 +1,7 @@
 #include "../native/FreshOwnedProfileData.hpp"
 #include "../native/StartupIntroRoute.hpp"
 #include "../native/CompletedScoutGuide.hpp"
+#include "../native/CompletedNativeGuides.hpp"
 #import "../backend/SAOFreshOwnedImportJournal.h"
 #include <cstdio>
 #include <cstdlib>
@@ -10,6 +11,29 @@ template<class F>void reject(F f){bool rejected=false;try{f();}catch(...){reject
 int main(){@autoreleasepool{
  NSString *uuid=@"11111111-1111-4111-8111-111111111111",*code=@"SAO-0123456789ABCDEF0123",*enrollment=@"22222222-2222-4222-8222-222222222222";
  NSDictionary *owner=@{@"player_id":uuid,@"player_code":code};
+ NSDictionary *nativeGuideState=@{@"owner":uuid,@"phase":@"ACCOUNT_BOUND",@"original_flow_revision":@1,@"original_registration":owner,@"tutorial_ids":@[],@"tutorial_progress":@[]};
+ NSMutableArray *pendingGuides=[NSMutableArray array];NSMutableDictionary *clearedFlags=[NSMutableDictionary dictionary];
+ for(unsigned type=1;type<=19;++type){
+  [pendingGuides addObject:@{@"tutorial_type":@(type),@"tutorial_version":@1,@"step":@0,@"clear_state":@0}];
+  clearedFlags[[NSString stringWithFormat:@"tutorial_clear_state_%u",type]]=@YES;
+ }
+ NSMutableDictionary *nativeGuides=[nativeGuideState mutableCopy];nativeGuides[@"tutorial_progress"]=pendingGuides;
+ NSArray *repairs=SAOCompletedNativeGuides(nativeGuides,uuid,clearedFlags);require(repairs.count==17);
+ for(NSDictionary *row in repairs){require(![row[@"tutorial_type"]isEqual:@3]&&![row[@"tutorial_type"]isEqual:@15]);
+  require([row[@"step"]isEqual:SAOOriginalGuideFinalStep([row[@"tutorial_type"]unsignedIntValue])]);}
+ require(SAOCompletedNativeGuides(nativeGuideState,uuid,clearedFlags).count==0); // flags cannot invent starts
+ require(SAOCompletedNativeGuides(nativeGuides,@"foreign",clearedFlags).count==0);
+ require(SAOCompletedNativeGuides(nativeGuides,uuid,@{}).count==0);
+ auto pendingNine=@{@"tutorial_type":@9,@"tutorial_version":@1,@"step":@0,@"clear_state":@0};
+ nativeGuides[@"tutorial_progress"]=@[pendingNine];
+ require(SAOCompletedNativeGuides(nativeGuides,uuid,@{@"tutorial_clear_state_9":@NO}).count==0);
+ require(SAOCompletedNativeGuides(nativeGuides,uuid,@{@"tutorial_clear_state_9":@1}).count==0);
+ require(SAOCompletedNativeGuides(nativeGuides,uuid,clearedFlags).count==1);
+ nativeGuides[@"tutorial_progress"]=@[pendingNine,pendingNine];require(SAOCompletedNativeGuides(nativeGuides,uuid,clearedFlags).count==0);
+ for(NSDictionary *change in @[@{@"tutorial_version":@2},@{@"step":@5},@{@"step":@YES},@{@"clear_state":@1},@{@"tutorial_type":@20}]){
+  auto row=[pendingNine mutableCopy];[row addEntriesFromDictionary:change];nativeGuides[@"tutorial_progress"]=@[row];
+  require(SAOCompletedNativeGuides(nativeGuides,uuid,clearedFlags).count==0);
+ }
  NSDictionary *unbound=@{@"phase":@"OBSERVED",@"original_flow_revision":@1,@"enrollment":enrollment};
  require(SAOOriginalIntroBeforeRegistration(unbound,nil,enrollment,true));
  require(!SAOOriginalIntroBeforeRegistration(unbound,owner,enrollment,true));

@@ -16,6 +16,7 @@
 #include "StartupTutorialGate.hpp"
 #include "CompletedScoutGuide.hpp"
 #include "CompletedEquipmentGuide.hpp"
+#include "CompletedNativeGuides.hpp"
 #include "NativeEquipment.hpp"
 #import "../backend/SAOScoutJournal.h"
 #include <memory>
@@ -50,7 +51,7 @@ struct StartupRuntime {
   GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;SAOStartupLedger *__strong ledger;
   NSString *__strong enrollment;Register originalRegister=nullptr;saomd::StartupProfileDelegate originalProfile=nullptr;
   EditName originalName=nullptr;
-  void(*originalSceneChange)(void *,std::uint32_t,std::uint32_t,std::uint32_t)=nullptr;bool introHook=false,introRouted=false;unsigned introRoutes=0,introAttempts=0,scoutGuideRepairs=0,equipmentGuideRepairs=0;NSDictionary *__strong introObservation;unsigned introPhase=0;std::array<unsigned,32> introPhases{};
+  void(*originalSceneChange)(void *,std::uint32_t,std::uint32_t,std::uint32_t)=nullptr;bool introHook=false,introRouted=false;unsigned introRoutes=0,introAttempts=0,scoutGuideRepairs=0,equipmentGuideRepairs=0,nativeGuideRepairs=0;NSDictionary *__strong introObservation;unsigned introPhase=0;std::array<unsigned,32> introPhases{};
   std::array<void *,4> originalTutorial{};unsigned tutorialHookMask=0,tutorialReads=0,tutorialReplies=0,tutorialFailures=0;
   void(*originalIntroUpdate)(void *,float)=nullptr;bool introUpdateHook=false,introResourcesPending=false;
   unsigned introResourceWaits=0,introResourceFailures=0;CFAbsoluteTime introResourceRetryAt=0;
@@ -95,9 +96,12 @@ NSString *tutorialOwner(StartupRuntime *r,void *driver,std::uint64_t uid){
  return [state[@"original_flow_revision"]isEqual:@1]&&[state[@"original_registration"][@"player_id"]isEqual:owner]?owner:nil;
 }
 void reconcileScoutGuide(StartupRuntime *r,NSString *owner){@try{try{
- auto state=[r->ledger snapshotForOwner:owner];if(![state[@"enrollment"]isEqual:r->enrollment]||
-  ([state[@"tutorial_ids"]containsObject:@3]&&[state[@"tutorial_ids"]containsObject:@15]))return;
+ auto state=[r->ledger snapshotForOwner:owner];if(![state[@"enrollment"]isEqual:r->enrollment])return;
  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();if(!api||!saomd::scoutRead<const void *>(api,0x60))return;
+ if(!SAOCanCaptureOwnedCheckpoint(r->ownedBinding,[r->client existingPublicOwner:nil],true,saomd::scoutRead<std::uint64_t>(api,0x80)))return;
+ for(NSDictionary *row in SAOCompletedNativeGuides(state,owner,SAONativeAppDefaults(r->image)))
+  if([r->ledger recordOriginalProgress:row owner:owner verifiedVersions:@{row[@"tutorial_type"]:row[@"tutorial_version"]} error:nil])++r->nativeGuideRepairs;
+ if([state[@"tutorial_ids"]containsObject:@3]&&[state[@"tutorial_ids"]containsObject:@15])return;
  auto support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
  auto journal=[[SAOScoutJournal alloc]initForTutorialWithDirectory:[support URLByAppendingPathComponent:@"SAOMDOnline/tutorial-scout-v1" isDirectory:YES]];
  auto transaction=[journal snapshotForOwner:owner error:nil];
@@ -459,7 +463,7 @@ extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
     @"original_name_resource_waits":@(r->introResourceWaits),@"original_name_resource_failures":@(r->introResourceFailures),@"original_name_resources_pending":@(r->introResourcesPending),
-    @"original_intro_routes":@(r->introRoutes),@"original_intro_phase":@(r->introPhase),@"original_intro_phase_counts":@[@(r->introPhases[0]),@(r->introPhases[1]),@(r->introPhases[2]),@(r->introPhases[3]),@(r->introPhases[4]),@(r->introPhases[5]),@(r->introPhases[6]),@(r->introPhases[7]),@(r->introPhases[8]),@(r->introPhases[9]),@(r->introPhases[10]),@(r->introPhases[11]),@(r->introPhases[12]),@(r->introPhases[13]),@(r->introPhases[14]),@(r->introPhases[15]),@(r->introPhases[16]),@(r->introPhases[17]),@(r->introPhases[18]),@(r->introPhases[19]),@(r->introPhases[20]),@(r->introPhases[21]),@(r->introPhases[22]),@(r->introPhases[23]),@(r->introPhases[24]),@(r->introPhases[25]),@(r->introPhases[26]),@(r->introPhases[27]),@(r->introPhases[28]),@(r->introPhases[29]),@(r->introPhases[30]),@(r->introPhases[31])],@"completed_scout_guide_repairs":@(r->scoutGuideRepairs),@"completed_equipment_guide_repairs":@(r->equipmentGuideRepairs),@"original_intro_attempts":@(r->introAttempts),@"original_intro_observation":r->introObservation?:@{},@"original_intro_route_hook":@(r->introHook),
+    @"original_intro_routes":@(r->introRoutes),@"original_intro_phase":@(r->introPhase),@"original_intro_phase_counts":@[@(r->introPhases[0]),@(r->introPhases[1]),@(r->introPhases[2]),@(r->introPhases[3]),@(r->introPhases[4]),@(r->introPhases[5]),@(r->introPhases[6]),@(r->introPhases[7]),@(r->introPhases[8]),@(r->introPhases[9]),@(r->introPhases[10]),@(r->introPhases[11]),@(r->introPhases[12]),@(r->introPhases[13]),@(r->introPhases[14]),@(r->introPhases[15]),@(r->introPhases[16]),@(r->introPhases[17]),@(r->introPhases[18]),@(r->introPhases[19]),@(r->introPhases[20]),@(r->introPhases[21]),@(r->introPhases[22]),@(r->introPhases[23]),@(r->introPhases[24]),@(r->introPhases[25]),@(r->introPhases[26]),@(r->introPhases[27]),@(r->introPhases[28]),@(r->introPhases[29]),@(r->introPhases[30]),@(r->introPhases[31])],@"completed_scout_guide_repairs":@(r->scoutGuideRepairs),@"completed_equipment_guide_repairs":@(r->equipmentGuideRepairs),@"completed_native_guide_repairs":@(r->nativeGuideRepairs),@"original_intro_attempts":@(r->introAttempts),@"original_intro_observation":r->introObservation?:@{},@"original_intro_route_hook":@(r->introHook),
     @"tutorial_reads":@(r->tutorialReads),@"tutorial_acknowledgements":@(r->tutorialReplies),@"tutorial_failures":@(r->tutorialFailures),@"last_tutorial_request":r->lastTutorialRequest?:@{},@"last_tutorial_failure":r->lastTutorialFailure?:@{},@"original_intro_preference_reads":@(r->introPreferenceReads),@"original_intro_preowner_admissions":@(r->preOwnerIntroAdmissions),
     @"profile_error_history":r->profileErrorHistory?:@[],@"profile_acceptance_code":@(r->profileAcceptanceCode),@"profile_request_state":r->profileRequestState?:@{},
     @"checkpoint_exception":r->checkpointException?:@"",
