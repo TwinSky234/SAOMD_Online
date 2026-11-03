@@ -6,7 +6,7 @@ const exact=(row,keys)=>row&&typeof row==='object'&&!Array.isArray(row)&&Object.
 export const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 function canonical(value){if(Array.isArray(value))return value.map(canonical);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));return value;}
 export function validateWitness(input){
- need(exact(input,'native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments'),'Invalid gameplay witness');
+ need(exact(input,'native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments')||exact(input,'native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments,attributes'),'Invalid gameplay witness');
  need(typeof input.native_owner==='string'&&/^[1-9][0-9]{0,14}$/.test(input.native_owner)&&Number.isSafeInteger(Number(input.native_owner)),'Invalid native owner');
  need(typeof input.formation_digest==='string'&&/^[a-f0-9]{64}$/.test(input.formation_digest)&&integer(input.gold)&&integer(input.diamond)&&integer(input.capacity,1,10000),'Invalid native balance');
  const sorted=(rows,key,bound)=>{need(Array.isArray(rows)&&rows.length<=bound,'Invalid native rows');let prior=0;for(const r of rows){need(r&&integer(r[key],1)&&r[key]>prior,'Duplicate or unordered native identity');prior=r[key];}};
@@ -17,6 +17,9 @@ export function validateWitness(input){
  sorted(input.assignments,'character_id',10000);need(input.assignments.length===input.characters.length,'Equipment assignments incomplete');
  const gear=new Set(input.equipment.map(r=>r.id)),chars=new Set(input.characters.map(r=>r.id));
  for(const r of input.assignments)need(exact(r,'character_id,equipment')&&chars.has(r.character_id)&&Array.isArray(r.equipment)&&r.equipment.length===3&&r.equipment.every(id=>id===0||gear.has(id)),'Unowned equipment assignment');
+ if(input.attributes){sorted(input.attributes,'id',10000);need(input.attributes.length===input.characters.length,'Incomplete native attributes');
+  for(const r of input.attributes)need(exact(r,'id,active,passive,values')&&chars.has(r.id)&&Array.isArray(r.active)&&r.active.length===3&&r.active.every(n=>integer(n,0,100))&&
+   Array.isArray(r.passive)&&r.passive.length===3&&r.passive.every(n=>integer(n,0,4294967295))&&Array.isArray(r.values)&&r.values.length===10&&r.values.every(n=>integer(n)),'Invalid native attributes');}
  return structuredClone(input);
 }
 export function validateRequest(input){
@@ -27,6 +30,8 @@ export function validateRequest(input){
   need(Array.isArray(s.defeated)&&s.defeated.length<=10000&&s.defeated.every(r=>exact(r,'stage_id,enemy_id')&&integer(r.stage_id)&&integer(r.enemy_id,1)),'Invalid defeated enemies');
  }else if(input.operation==='strengthen'){
   need(exact(s,'equipment_id,level,use_diamond')&&integer(s.equipment_id,1)&&integer(s.level,2,1000)&&s.use_diamond===false,'Only original material strengthening is supported');
+ }else if(input.operation==='ability'){
+  need(exact(s,'character_id,node_ids')&&before.attributes&&integer(s.character_id,1)&&before.characters.some(r=>r.id===s.character_id)&&Array.isArray(s.node_ids)&&s.node_ids.length<=100&&new Set(s.node_ids).size===s.node_ids.length&&s.node_ids.every(n=>integer(n,1)),'Invalid ability selection');
  }else throw Error('Unsupported gameplay operation');
  return structuredClone({...input,before});
 }

@@ -13,3 +13,8 @@ BOOL sao_project_gameplay_result(void *result,uintptr_t image,NSDictionary *rece
 #ifdef __cplusplus
 }
 #endif
+
+#ifdef __cplusplus
+#include <functional>
+void sao_perform_gameplay_ability(uint32_t id,NSArray *nodes,std::function<void(NSDictionary *)> deliver,SAOReply completion);
+#endif

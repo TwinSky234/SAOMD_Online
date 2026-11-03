@@ -42,6 +42,7 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 - (void)readPath:(NSString *)path completion:(SAOReply)completion;
 - (void)startQuestRank:(NSDictionary *)selection completion:(SAOReply)completion;
 - (void)completeQuestRank:(NSDictionary *)selection completion:(SAOReply)completion;
+- (void)abilityProfile:(NSNumber *)master completion:(SAOReply)completion;
 - (void)executeGameplay:(NSDictionary *)request completion:(SAOReply)completion;
 - (void)cancelUncommittedStrengthen:(NSDictionary *)request completion:(SAOReply)completion;
 - (void)pendingGameplayWithCompletion:(SAOReply)completion;

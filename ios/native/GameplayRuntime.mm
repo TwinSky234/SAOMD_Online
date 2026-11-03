@@ -35,7 +35,7 @@ struct Runtime {
  bool clear(NSString *key){auto p=pending();return !p||([p[@"request_key"]isEqual:key]&&[NSFileManager.defaultManager removeItemAtURL:file() error:nil]);}
  bool apply(NSDictionary *receipt){
   auto before=snapshot();auto projected=SAOGameplayProjectCheckpoint(before,receipt,owner[@"player_id"]);if(!projected)return false;
-  if([SAOGameplayWitness(before)isEqual:receipt[@"after"]])return true;
+  if([SAOGameplayWitness(before,receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]])return true;
   auto body=SAOGameplayResourcePayload(receipt);if(!body)return false;auto value=saomd::nativeJSONMap(body);unsigned calls=0;
   saomd::ClaimHTTPClosure closure;closure.completion=[&](void *reward,bool ok,int32_t response){if(++calls!=1||!reward||!ok||response!=200)throw std::runtime_error("Invalid original reward result");reinterpret_cast<void(*)(void *,void *)>(image+0x409d80)(api(),reward);};
   int32_t response=200;reinterpret_cast<void(*)()>(image+0x89140)();reinterpret_cast<saomd::ClaimParser>(image+0x5b549c)(&closure,nullptr,&value.asMap(),&response);if(calls!=1)return false;
@@ -51,9 +51,13 @@ struct Runtime {
   for(const auto &row:roster){NSDictionary *next=nil;for(NSDictionary *r in receipt[@"after"][@"characters"])if([r[@"id"]unsignedIntValue]==row.id)next=r;if(!next)return false;
    auto object=const_cast<unsigned char *>(static_cast<const unsigned char *>(row.object));bool changed=row.level!=[next[@"level"]unsignedIntValue]||number(object+0x98)!=[next[@"exp"]intValue]||saomd::scoutRead<int32_t>(object,0xc0)!=[next[@"max_exp"]intValue];
    if(changed){setter(object+0x70,[next[@"level"]intValue]);setter(object+0x98,[next[@"exp"]intValue]);int32_t max=[next[@"max_exp"]intValue];std::memcpy(object+0xc0,&max,4);}
+   if(receipt[@"after"][@"attributes"]){NSDictionary *a=nil;for(NSDictionary *value in receipt[@"after"][@"attributes"])if([value[@"id"]unsignedIntValue]==row.id)a=value;if(!a)return false;
+    for(NSUInteger i=0;i<3;++i){reinterpret_cast<void(*)(void *,uint32_t)>(image+0xb9a0)(object+0x330+i*40,[a[@"active"][i]unsignedIntValue]);reinterpret_cast<void(*)(void *,uint32_t)>(image+0x2b754)(object+0x3a8+i*40,[a[@"passive"][i]unsignedIntValue]);}
+    for(NSUInteger i=0;i<10;++i)setter(object+0xc8+i*40,[a[@"values"][i]intValue]);changed=true;
+   }
    if(changed||gearChanged)for(auto offset:{0x2306cc,0x2307b4,0x230a60})reinterpret_cast<void(*)(void *)>(image+offset)(object);
   }
-  auto observed=snapshot();return [SAOGameplayWitness(observed)isEqual:receipt[@"after"]]&&[observed[@"payload"]isEqual:projected[@"payload"]];
+  auto observed=snapshot();return [SAOGameplayWitness(observed,receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]]&&[observed[@"payload"]isEqual:projected[@"payload"]];
  }
  void perform(NSDictionary *request,std::function<void(NSDictionary *)> deliver,SAOReply completion){
   if(busy||!valid()||restartRequired){completion(nil,failure());return;}busy=true;phase=@"saving-request";
@@ -62,7 +66,7 @@ struct Runtime {
   [client executeGameplay:request completion:^(NSDictionary *receipt,NSError *error){@try{try{
    if(error||!valid()||!SAOValidGameplayReceipt(receipt,owner[@"player_id"])){
     phase=@"pending-server";++failures;
-    if(valid()&&[request[@"operation"]isEqual:@"strengthen"]){
+    if(valid()&&([request[@"operation"]isEqual:@"strengthen"]||[request[@"operation"]isEqual:@"ability"])){
      [client cancelUncommittedStrengthen:request completion:^(NSDictionary *cancel,NSError *cancelError){
       @try{try{if(!cancelError&&valid()&&[cancel[@"cancelled"]isEqual:@YES]&&clear(request[@"request_key"]))phase=@"idle";}catch(...){++failures;}}@catch(NSException *){++failures;}
       busy=false;completion(nil,error?:failure());
@@ -70,14 +74,14 @@ struct Runtime {
     }else {busy=false;completion(nil,error?:failure());}return;
    }
    if([receipt[@"acknowledged"]isEqual:@YES]){if(!clear(request[@"request_key"]))throw std::runtime_error("Gameplay journal clear failed");busy=false;phase=@"idle";completion(receipt,nil);return;}
-   auto observed=SAOGameplayWitness(snapshot());if(![observed isEqual:receipt[@"before"]]&&![observed isEqual:receipt[@"after"]])throw std::runtime_error("Gameplay native state changed");
+   auto observed=SAOGameplayWitness(snapshot(),receipt[@"before"][@"attributes"]!=nil);if(![observed isEqual:receipt[@"before"]]&&![observed isEqual:receipt[@"after"]])throw std::runtime_error("Gameplay native state changed");
    phase=@"applying";
    if(!apply(receipt)){restartRequired=true;throw std::runtime_error("Original resource application failed");}
    // The original strengthening callback consumes a delta. Models are already
    // authoritative after application, so deliver a zero-cost/no-op update to
    // dismiss its UI while retaining the exact final gear and material balances.
    if(*delivered)(*delivered)(receipt);
-   if(![SAOGameplayWitness(snapshot())isEqual:receipt[@"after"]]){restartRequired=true;throw std::runtime_error("Native consumer changed reward state");}
+   if(![SAOGameplayWitness(snapshot(),receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]]){restartRequired=true;throw std::runtime_error("Native consumer changed reward state");}
    phase=@"checkpointing";
    [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *readError){@try{try{
     if(readError||!valid()||!sao_commit_gameplay_profile(profile)){busy=false;++failures;phase=@"pending-checkpoint";completion(nil,readError?:failure());return;}
@@ -88,7 +92,15 @@ struct Runtime {
    }catch(...){busy=false;++failures;completion(nil,failure());}}@catch(NSException *){busy=false;++failures;completion(nil,failure());}}];
   }catch(...){busy=false;++failures;phase=@"pending-recovery";completion(nil,failure());}}@catch(NSException *){busy=false;++failures;phase=@"pending-recovery";completion(nil,failure());}}];
  }
- void recover(){if(busy||!valid()||restartRequired||inBattle)return;@try{try{auto p=pending();if(p){++recoveries;perform(p,{},^(NSDictionary *,NSError *){});}}catch(...){++failures;}}@catch(NSException *){++failures;}}
+ void ability(uint32_t id,NSArray *nodes,std::function<void(NSDictionary *)> deliver,SAOReply completion){
+  if(busy||!valid()||restartRequired||inBattle){completion(nil,failure());return;}
+  @try{try{auto before=SAOGameplayWitness(snapshot(),YES);if(!before||pending())throw std::runtime_error("Ability witness unavailable");
+   NSDictionary *selection=@{@"character_id":@(id),@"node_ids":nodes};
+   auto request=@{@"version":@1,@"request_key":NSUUID.UUID.UUIDString.lowercaseString,@"operation":@"ability",@"before":before,@"selection":selection};
+   perform(request,std::move(deliver),completion);
+  }catch(...){completion(nil,failure());}}@catch(NSException *){completion(nil,failure());}
+ }
+ void recover(){if(busy||!valid()||restartRequired||inBattle)return;@try{try{auto p=pending();if(p){++recoveries;perform(p,{},^(NSDictionary *,NSError *){});}else{auto w=SAOGameplayWitness(snapshot(),YES);for(NSDictionary *a in w[@"attributes"]){BOOL zero=YES;for(NSNumber *n in a[@"active"])if(n.unsignedIntValue)zero=NO;if(zero){ability([a[@"id"]unsignedIntValue],@[],{},^(NSDictionary *,NSError *error){if(!error)dispatch_async(dispatch_get_main_queue(),^{recover();});});break;}}}}catch(...){++failures;}}@catch(NSException *){++failures;}}
 };
 Runtime *installed=nullptr;
 void strengthen(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,MapReply reply,bool extra){
@@ -147,3 +159,5 @@ extern "C" BOOL sao_project_gameplay_result(void *result,uintptr_t image,NSDicti
  for(NSDictionary *chest in awards[@"chests"])for(NSDictionary *item in chest[@"contents"]){uint32_t fields[]={[chest[@"reward_group_id"]unsignedIntValue],[item[@"content_id"]unsignedIntValue]};reinterpret_cast<void(*)(void *,const void *)>(image+0x599080)(result,fields);}
  return YES;
  }catch(...){return NO;}}@catch(NSException *){return NO;}}
+
+void sao_perform_gameplay_ability(uint32_t id,NSArray *nodes,std::function<void(NSDictionary *)> deliver,SAOReply completion){auto r=installed;if(!r||!r->valid()){completion(nil,failure());return;}r->ability(id,nodes,std::move(deliver),completion);}

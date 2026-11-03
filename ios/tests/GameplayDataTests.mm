@@ -25,5 +25,15 @@ int main(){@autoreleasepool{
  changed=copy(quest);changed[@"after"][@"assignments"][0][@"equipment"][0]=@0;need(!SAOValidGameplayReceipt(changed,f[@"owner"]));
  changed=copy(quest);changed[@"after"][@"equipment"][0][@"favorite"]=@NO;need(!SAOValidGameplayReceipt(changed,f[@"owner"]));
  changed=copy(quest);changed[@"after"][@"characters"][0][@"level"]=@YES;need(!SAOValidGameplayReceipt(changed,f[@"owner"]));
+ auto skillSnapshot=copy(snapshot);id character=skillSnapshot[@"payload"][@"character"][0];character[@"native_active_skill_levels"]=@[@0,@0,@0];character[@"native_passive_skill_status"]=@[@0,@0,@0];character[@"native_ability_values"]=@[@0,@0,@0,@0,@0,@0,@0,@0,@0,@0];
+ character[@"active_skill"]=[@[@{@"master_active_skill_id":@111011,@"level":@0},@{@"master_active_skill_id":@121011,@"level":@0}]mutableCopy];
+ auto skillBefore=SAOGameplayWitness(skillSnapshot,YES);need(skillBefore!=nil);auto ability=copy(quest);ability[@"operation"]=@"ability";ability[@"before"]=skillBefore;ability[@"after"]=copy(skillBefore);ability[@"after"][@"attributes"][0][@"active"]=@[@1,@1,@1];
+ ability[@"request"]=@{@"version":@1,@"request_key":ability[@"request_key"],@"operation":@"ability",@"before":skillBefore,@"selection":@{@"character_id":@96,@"node_ids":@[]}};
+ need(SAOValidGameplayReceipt(ability,f[@"owner"]));auto unlocked=SAOGameplayProjectCheckpoint(skillSnapshot,ability,f[@"owner"]);need(unlocked!=nil);need([SAOGameplayWitness(unlocked,YES)isEqual:ability[@"after"]]);
+ need([unlocked[@"formation"]isEqual:skillSnapshot[@"formation"]]);need([unlocked[@"payload"][@"character"][0][@"content"]isEqual:character[@"content"]]);need([unlocked[@"payload"][@"character"][0][@"active_skill"][0][@"level"]isEqual:@1]);
+ need([SAOGameplayProjectCheckpoint(unlocked,ability,f[@"owner"])isEqual:unlocked]);auto invalid=copy(ability);invalid[@"after"][@"gold"]=@999;need(!SAOValidGameplayReceipt(invalid,f[@"owner"]));
+ invalid=copy(ability);invalid[@"after"][@"characters"][0][@"level"]=@50;need(!SAOValidGameplayReceipt(invalid,f[@"owner"]));
+ invalid=copy(ability);invalid[@"after"][@"attributes"][0][@"active"]=@[@1,@1,@YES];need(!SAOValidGameplayReceipt(invalid,f[@"owner"]));
+ invalid=copy(ability);invalid[@"after"][@"attributes"][0][@"id"]=@100;need(!SAOValidGameplayReceipt(invalid,f[@"owner"]));
  printf("PASS: %u gameplay owner, native receipt, restart projection and formation/metadata preservation assertions.\n",checks);
 }return 0;}

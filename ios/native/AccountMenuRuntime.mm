@@ -8,6 +8,7 @@
 #include "QuestProgressRuntime.h"
 #include "QuestRankRuntime.h"
 #include "GameplayRuntime.h"
+#include "SkillRuntime.h"
 #include "NativeFormation.hpp"
 #include "NativeEquipment.hpp"
 #include <map>
@@ -420,7 +421,7 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  if(!ok&&r->bannerListener)gum_interceptor_detach(r->gum,r->bannerListener);
  if(!ok)for(auto listener:r->footerListeners)if(listener)gum_interceptor_detach(r->gum,listener);
  if(!ok)for(unsigned i=0;i<sites.size();++i)if(r->hooks[i])gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+sites[i]));
- gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);if(r->bannerListener)g_object_unref(r->bannerListener);if(r->bannerLookupListener)g_object_unref(r->bannerLookupListener);delete r;return nullptr;}installed=r;r->gameplay=sao_install_gameplay_runtime(interceptor,image,client,current);r->quests=sao_install_quest_progress_runtime(interceptor,image,client,current);r->rank=sao_install_quest_rank_runtime(interceptor,image,client,current);dispatch_async(dispatch_get_main_queue(),^{r->refreshTownPromos();});return r;
+ gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);if(r->bannerListener)g_object_unref(r->bannerListener);if(r->bannerLookupListener)g_object_unref(r->bannerLookupListener);delete r;return nullptr;}installed=r;r->gameplay=sao_install_gameplay_runtime(interceptor,image,client,current);sao_install_skill_runtime(interceptor,image,client,current);r->quests=sao_install_quest_progress_runtime(interceptor,image,client,current);r->rank=sao_install_quest_rank_runtime(interceptor,image,client,current);dispatch_async(dispatch_get_main_queue(),^{r->refreshTownPromos();});return r;
 }
 extern "C" BOOL sao_account_menu_adopt_verified_roster(void *value){
  auto r=static_cast<Runtime *>(value);if(!r||r!=installed||!NSThread.isMainThread||!r->current())return NO;
@@ -437,7 +438,7 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
  state[@"quest_progress"]=sao_quest_progress_runtime_status(r->quests);
  state[@"quest_rank"]=sao_quest_rank_runtime_status(r->rank);
- state[@"gameplay"]=sao_gameplay_runtime_status(r->gameplay);
+ state[@"gameplay"]=sao_gameplay_runtime_status(r->gameplay);state[@"skills"]=sao_skill_runtime_status(nullptr);
  if(NSThread.isMainThread)state[@"scout_list"]=sao_scout_list_status();
  state[@"story_progress_verified"]=@(r->storyProgress!=nil);state[@"story_progress_pending"]=@(r->storyPending);
  if(r->storyProgress){state[@"mission_unlocked_by_saved_progress"]=r->storyProgress[@"missionUnlocked"];state[@"saved_story_clear_count"]=@([r->storyProgress[@"clearedQuestIds"]count]);}
