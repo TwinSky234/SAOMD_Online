@@ -5,6 +5,7 @@
 #include "frida-gum.h"
 #include "PrivateOnlineImage.hpp"
 #include "DownloadScreenService.hpp"
+#include "ScoutRoster.hpp"
 #include <string>
 namespace {
 SAOExternalAssets *__strong assets;GumInvocationListener *listener;int attached=-999;bool enabled=false;
@@ -17,6 +18,7 @@ void *downloadScreen=nullptr;std::uintptr_t downloadImage=0;std::uint64_t downlo
 int downloadEnterAttach=-999,downloadExitAttach=-999;unsigned downloadEntries=0,downloadExits=0,downloadUpdates=0;
 NSDictionary *__strong downloadProgress;
 std::uint64_t startupTransfer=0;
+NSString *__strong touchGuideState;unsigned touchGuideLoads=0;
 bool freshDownloadOwner(){
  if(!NSThread.isMainThread||!downloadScreen||!downloadLedger||!downloadOwner)return false;
  NSDictionary *state=[downloadLedger snapshotForOwner:downloadOwner];
@@ -86,9 +88,37 @@ extern "C" void sao_install_external_assets(void *interceptor,uintptr_t image){@
  }
 }}
 extern "C" NSString *sao_original_startup_resource_path(NSString *logical){return NSThread.isMainThread?[startupFiles pathForOriginalName:logical]:nil;}
+extern "C" BOOL sao_prepare_original_touch_guide(uintptr_t image){@try{try{
+ if(!NSThread.isMainThread||!image||image!=downloadImage||attached!=GUM_ATTACH_OK||!assets)return NO;
+ auto manager=reinterpret_cast<void *(*)()>(image+0xabe6ac)();if(!manager)return NO;
+ const std::string key="touch_guide",tap="tap";
+ auto lookup=reinterpret_cast<void *(*)(void *,const std::string &)>(image+0xabeba0);
+ auto resource=lookup(manager,key);
+ if(!resource){
+  // pathForName checks the archive's exact size/hash and rejects symlinks.
+  // Keep the SSBP and its relative atlas in the same verified directory.
+  NSString *ssbp=[assets pathForName:@"en/ss/others/common/touch_guide_s/touch_guide.ssbp"];
+  NSString *atlas=[assets pathForName:@"en/ss/others/common/touch_guide_s/touch_guide_atlas.png"];
+  if(!ssbp||!atlas||![ssbp.stringByDeletingLastPathComponent isEqual:atlas.stringByDeletingLastPathComponent]){
+   touchGuideState=@"verified-files-missing";return NO;
+  }
+  std::string file=ssbp.UTF8String,directory=ssbp.stringByDeletingLastPathComponent.UTF8String;
+  // The pinned touch_guide is SSPB version2. abfd20 is the original legacy
+  // loader used by queue6beb14; abf71c is the DIFFERENT modern-format loader.
+  using AddLegacy=std::string(*)(void *,const std::string &,const std::string &,const std::string &);
+  auto loaded=reinterpret_cast<AddLegacy>(image+0xabfd20)(manager,key,file,directory);
+  if(loaded!=key||(resource=lookup(manager,key))==nullptr){touchGuideState=@"legacy-registration-failed";return NO;}
+  ++touchGuideLoads;
+ }
+ auto animations=saomd::scoutRead<void *>(resource,0x30);if(!animations){touchGuideState=@"animation-cache-missing";return NO;}
+ auto node=reinterpret_cast<void *(*)(void *,const std::string &)>(image+0xacbc08)(animations,tap);
+ bool ready=node&&node!=static_cast<unsigned char *>(animations)+8&&saomd::scoutRead<void *>(node,0x38);
+ touchGuideState=ready?@"registered-tap-available":@"tap-animation-missing";return ready;
+ }catch(...){touchGuideState=@"native-registration-exception";return NO;}}@catch(NSException *e){touchGuideState=@"registration-exception";return NO;}}
 extern "C" NSDictionary *sao_external_assets_status(void){return @{@"enabled":@(enabled),@"attach":@(attached),
  @"resolver_mode":attached==GUM_ATTACH_OK?(assets?@"archive-and-pinned-ui":@"pinned-ui-only"):@"unavailable",
  @"cache":assets?[assets status]:@{@"ready":@NO},@"startup_ui":startupResourceStatus?:@{@"state":@"not-requested"},
+ @"touch_guide":@{@"state":touchGuideState?:@"not-requested",@"legacy_loads":@(touchGuideLoads)},
  @"original_download_screen":@{@"entry_attach":@(downloadEnterAttach),@"exit_attach":@(downloadExitAttach),@"entries":@(downloadEntries),@"exits":@(downloadExits),@"progress_updates":@(downloadUpdates),@"active":@(downloadToken!=0)}};}
 extern "C" void sao_prepare_fresh_startup_ui(SAOStartupLedger *ledger,NSString *owner,
     BOOL (^current)(void),void (^completion)(BOOL,NSError *)){
@@ -132,7 +162,7 @@ extern "C" void sao_prepare_fresh_startup_ui(SAOStartupLedger *ledger,NSString *
        return [state[@"enrollment"]isEqual:enrollment]&&[@[@"ACCOUNT_BOUND",@"COMPLETE"]containsObject:state[@"phase"]];
      }];
    }
-   if(map)startupFiles=map;
+ if(map){startupFiles=map;sao_prepare_original_touch_guide(downloadImage);}
    startupResourceStatus=@{@"state":map?@"verified":@"failed",@"complete_native_release":@NO,
      @"downloaded_files":result[@"downloaded_files"]?:@0,@"downloaded_bytes":result[@"downloaded_bytes"]?:@0};
    // Never replay a completed transfer when another DownloadLayer appears.

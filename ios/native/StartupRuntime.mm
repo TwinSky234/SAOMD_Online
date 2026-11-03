@@ -12,6 +12,7 @@
 #include "StartupProfileActivation.hpp"
 #include "StartupProfileImport.hpp"
 #include "StartupIntroRoute.hpp"
+#include "ExternalAssetRuntime.h"
 #include "StartupTutorialGate.hpp"
 #include "CompletedScoutGuide.hpp"
 #import "../backend/SAOScoutJournal.h"
@@ -161,6 +162,7 @@ void observeIntroUpdate(GumInvocationContext *ctx,gpointer data){
   }
  }
  if(phase<r->introPhases.size()&&r->introPhases[phase]<UINT32_MAX)++r->introPhases[phase];
+ if(r->introRouted)sao_prepare_original_touch_guide(r->image);
 }
 void beforeIntroOffline(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<StartupRuntime *>(data);
@@ -298,6 +300,7 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
   // The empty fresh-profile service also covers offline startup paths that
   // skip the registration driver. It captures this callback first, then saves
   // the enrollment/credential and completes registration before profile HTTP.
+  sao_prepare_original_touch_guide(r->image);
   auto generation=++r->generation;++r->pending;
   auto requestAPI=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
   r->profileAcceptanceCode=0;
