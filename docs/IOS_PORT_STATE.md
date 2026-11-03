@@ -3310,3 +3310,11 @@ Kept the completed-Scout guide reconciliation. Added read-only original intro
 update721558 observer (64 hook sites) to record the actual native phase without
 forcing phase bytes, completion or party changes. Full original intro flow
 remains pending physical verification. No reset or account edits.
+
+Test40 sourcefe45744 passed macOS build/tests41601517341 (3m42).
+Actual bridge reader128 and trampoline128 cases passed for64 hook sites.
+Packaged60945,15,829,645 bytes, SHA256
+17989ecac94024f1c189234cbfe48e5ec8f80bd21a53880e57dc6fbd16d209d2.
+Downloads copy verified for bridge SHA, plist and ZIP integrity. No reset
+metadata, phone save writes or live database edits. Home-screen recovery and
+original intro continuation remain pending physical verification.
