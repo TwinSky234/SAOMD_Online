@@ -26,3 +26,11 @@ inline bool SAOOriginalIntroAdmission(NSDictionary *state,NSDictionary *owner,NS
   [state[@"original_registration"][@"player_code"]isEqual:owner[@"player_code"]]&&
   SAOOriginalIntroPending(state,owner[@"player_id"],preferences);
 }
+
+// InitializeScene phase12 constructs NameEntry BEFORE fetchCurrentUserAll.
+// Resource availability must therefore be established independently of profile
+// adoption. This grants no roster/formation/tutorial mutation permission.
+inline bool SAOOriginalNameResourcesRequired(NSDictionary *state,NSDictionary *owner,NSString *enrollment,
+    unsigned phase,bool nativeEmpty){
+ return phase==12&&SAOOriginalIntroAdmission(state,owner,enrollment,@{},nativeEmpty);
+}

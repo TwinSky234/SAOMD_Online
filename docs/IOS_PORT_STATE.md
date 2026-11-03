@@ -3585,3 +3585,33 @@ are unchanged. Keychain identity and cached app preferences clear at Test45's
 first launch, using the existing exact-owner reset bootstrap. Keep the app
 closed until Test45 is installed with the same iloader signer. No physical
 name-entry/opening-battle test has been performed or claimed.
+
+
+## Test45 physical crash: name layout requested before resource preparation
+
+The connected Test45/build60950 report QAGL-2026-11-03-204101.ips records
+SIGSEGV/null dereference at original200598, called through InputNameUI200524
+and InputNameLayerd87c8. The original180001 ui_file record resolves to
+ui/name_input/name_input_s.csb. The offline IPA contains no name_input assets.
+All three recovered CSB/plist/PNG files are physically cached on this phone
+and match their pins, but external_resources.startup_ui is not-requested:
+its owner-bound map was previously prepared only during profile import,
+which the original Init flow has not yet reached. Phase12/13 was reached,
+touch_guide registered successfully; this is not the prior touch-guide crash.
+
+StartupRuntime now wraps the original721558 update. At phase12 only, for
+an exact independently enrolled/account-bound owner with an empty native
+profile, it pauses the original update until the existing verified startup
+resource producer has installed its map. That producer verifies/reuses cache
+or downloads the exact missing pinned subset. It captures identity/API evidence,
+never a scene pointer, and retries failures after five seconds. It does not
+write phase bytes, completion flags, inventory, formations or backend data.
+Other phases/owners/profiles pass through to the original update unchanged.
+The profile-import resource check remains as a separate revalidation barrier.
+Diagnostics expose name resource wait/failure/pending state.
+
+Physical name submission and subsequent tutorial stages remain unverified.
+This correction addresses the captured layout-null crash; do not claim a
+complete tutorial walkthrough from CI or native routing tests. The replacement
+IPA must omit Test45's one-time reset marker and preserve the newly registered
+phone account and all downloaded caches. No account reset was performed here.

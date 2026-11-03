@@ -23,6 +23,13 @@ int main(){@autoreleasepool{
  require(SAOOriginalIntroBeforeRegistration(requested,nil,enrollment,true));
  NSDictionary *introEnrollment=@{@"owner":uuid,@"enrollment":enrollment,@"phase":@"ACCOUNT_BOUND",@"original_flow_revision":@1,@"original_registration":owner};
  require(SAOOriginalIntroAdmission(introEnrollment,owner,enrollment,@{},true));
+ require(SAOOriginalNameResourcesRequired(introEnrollment,owner,enrollment,12,true));
+ for(unsigned phase=0;phase<32;++phase)if(phase!=12)require(!SAOOriginalNameResourcesRequired(introEnrollment,owner,enrollment,phase,true));
+ require(!SAOOriginalNameResourcesRequired(introEnrollment,owner,enrollment,12,false));
+ require(!SAOOriginalNameResourcesRequired(introEnrollment,owner,@"foreign",12,true));
+ require(!SAOOriginalNameResourcesRequired(introEnrollment,@{@"player_id":uuid,@"player_code":@"different"},enrollment,12,true));
+ auto completeIntro=[introEnrollment mutableCopy];completeIntro[@"phase"]=@"COMPLETE";
+ require(!SAOOriginalNameResourcesRequired(completeIntro,owner,enrollment,12,true));
  require(!SAOOriginalIntroAdmission(introEnrollment,owner,enrollment,@{},false));
  require(!SAOOriginalIntroAdmission(introEnrollment,owner,@"foreign",@{},true));
  require(!SAOOriginalIntroAdmission(introEnrollment,@{@"player_id":uuid,@"player_code":@"different"},enrollment,@{},true));
