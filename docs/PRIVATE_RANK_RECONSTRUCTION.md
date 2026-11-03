@@ -30,19 +30,27 @@ rank_exp is not reinterpreted because its original cumulative/per-rank meaning
 is unverified. No account is downgraded or reset. Character level, abilities,
 party capacity, formations and selected party remain outside this policy.
 
-`rank_awards.mjs` is a transaction-oriented server core, NOT a public endpoint or
-deployed reward feature. A trusted run service must supply a verified original
-quest-level amount and require an authenticated, started run. Store adapters
-must lock the player, validate run ownership, and atomically save rank state and
-an immutable receipt. Network retries reuse the receipt; a genuine second run
-can earn again. First-clear callbacks alone are not run identities. Failure and
-Give Up produce zero-award receipts without enrolling/updating rank state.
+`rank_awards.mjs` is a transaction-oriented server core. The `saomd-rank`
+service authenticates the existing account token and supplies a hash-pinned
+original quest-level amount. It locks the player, validates run ownership and
+atomically saves rank state with an immutable receipt. Network retries reuse
+the receipt; a genuine second run can earn again. First-clear callbacks alone
+are not run identities. Failure and Give Up produce zero-award receipts without
+enrolling/updating rank state. Main-story entry checks use the selected
+difficulty's original appearance record.
 
-Local Node tests pass: all transition boundaries, cap, EXP overflow, old rank/EXP
+The November 4 iOS candidate journals each original quest/start locally, then
+matches the original save and result callbacks. Pending receipts survive an
+app restart. It projects the original result's past/after rank fields instead
+of the offline driver's fixed rank 255, and checkpoints the current owned
+profile without changing its inventory or formation. Deployment creates no
+progression rows and does not backfill earlier runs.
+
+Local Node tests cover all transition boundaries, cap, EXP overflow, old rank/EXP
 preservation, retry identity, repeated quest runs, membership, malformed client
-amounts and rollback. Live persistence, native rank-bar hydration and run-service
-integration remain pending. No database migration or user progression write was
-performed. This core is not yet in the installed iPhone app.
+amounts and rollback. Native host tests cover journal recovery and rank-only
+result projection; physical iPhone quest completion remains a separate test.
+This policy adds no unverified rank-up capacity rewards or character EXP rules.
 
 The original encounter export separately recovers stage→enemy→drop references,
 event quest links, banner paths and floor rewards. Its1,423 positive-floor stages
