@@ -15,8 +15,8 @@ int main(){@autoreleasepool{
  NSDictionary *prefs=@{@"tutorial_clear_state_15":@YES,@"tutorial_step_15":@0};
  NSArray *equipment=free[@"after"][@"equipment"];
  NSDictionary *stateBefore=copy(state),*prefsBefore=copy(prefs),*transactionBefore=copy(transaction);NSArray *equipmentBefore=[equipment copy];
- assert([SAOCompletedEquipmentGuide(state,owner,prefs,transaction,native,equipment)isEqual:
-  @{@"tutorial_type":@15,@"tutorial_version":@1,@"step":@1,@"clear_state":@1}]);
+ assert(([SAOCompletedEquipmentGuide(state,owner,prefs,transaction,native,equipment)isEqual:
+  @{@"tutorial_type":@15,@"tutorial_version":@1,@"step":@1,@"clear_state":@1}]));
  // A draw/receipt alone is insufficient, and neither a foreign account nor a
  // paid draw nor a missing/replaced/duplicated equipment identity can clear it.
  for(NSDictionary *p in @[@{},@{@"tutorial_clear_state_15":@NO},@{@"tutorial_clear_state_15":@1}])
@@ -78,5 +78,5 @@ int main(){@autoreleasepool{
   bad=(id)copy(snapshot);bad[@"preferences"][@"OfflinePartyId"]=@1;assert(rejects(bad,transaction));
   bad=(id)copy(snapshot);[(NSMutableArray *)bad[@"payload"][@"equipment"] addObject:bad[@"payload"][@"equipment"][0]];assert(rejects(bad,transaction));
  }
- puts("PASS: weapon witness covers complete preserved payload, and 1/11 startup projections append once without changing formations, characters, items, titles or existing gear.");
+ puts("PASS: verified tutorial15 completion survives a zero step counter; foreign, unfinished and mismatched rewards refused. Weapon witnesses and 1/11 startup projections preserve formations, characters, items, titles and existing gear.");
 }return 0;}
