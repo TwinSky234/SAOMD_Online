@@ -3348,3 +3348,25 @@ actual-reader132 and trampoline132 cases for66 sites. Packaged60946,
 Downloads copy verified for embedded bridge SHA, expected plist, ZIP integrity
 and absent reset metadata. Physical chapter-guide input remains pending.
 Account/formation and actual quest-clear state were not edited.
+
+### Test42 zero-target recovery from physical Test41 evidence
+
+Phone60946 logged ten original guide clicks with clicked_chapter1001 but
+selected_chapter0; chapter availability repair count0. Thus Test41 did not
+resolve the input block, and the native availability flags were already current.
+The original setup50ffe8 exits before writing +39c when the scroll is hidden.
+Its original click50ffb4 accepts only an exact match with that field.
+
+A zero-target guide may now synchronously retry its original setup during a
+REAL incoming click, only if the native last playable row/tag is the clicked
+main-story chapter and server-verified progression unlocks that difficulty.
+No target byte is directly written by the bridge. Original setup computes it,
+then the original handler decides whether to accept that same user click.
+Wrong/locked/event/foreign/no-row cases cannot initiate this recovery. There
+is no deferred pointer, synthetic tap, guide clear or quest completion.
+
+Original ARM64 setup and click filter executed with modeled UI primitives:
+hidden setup leaves0 and rejects1001; visible setup selects1001 and accepts
+its real click;1002 remains rejected. Keep initial availability reconciliation
+but physical evidence, not that prior hypothesis, drives the new repair.
+No account/formation/reset/database edits. Physical success remains pending.

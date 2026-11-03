@@ -19,7 +19,7 @@ struct Runtime {
  bool busy=false,recovered=false,retryQueued=false;unsigned backoff=5;
  unsigned observed=0,acknowledged=0,matched=0,stories=0,submitted=0,saved=0,projections=0,rejections=0,failures=0,objectiveDeliveries=0;
  unsigned chapterLabels=0,lastChapter=0,lastDifficulty=0,lastEarned=0,lastTotal=0;
- unsigned questLabels=0,lastQuestLabel=0,chapterAvailabilityRepairs=0,chapterGuideEntries=0,chapterGuideClicks=0;
+ unsigned questLabels=0,lastQuestLabel=0,chapterAvailabilityRepairs=0,chapterGuideEntries=0,chapterGuideClicks=0,chapterGuideTargetRetries=0,chapterGuideTargetRecoveries=0;
  NSDictionary *__strong chapterGuideObservation;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(void *a=nullptr){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner]&&(!a||api()==a);}
@@ -164,7 +164,29 @@ void observeChapterGuide(GumInvocationContext *ctx,gpointer data){
  if(!guide||saomd::scoutRead<std::uintptr_t>(guide,0)!=r->image+0x11ff7c0)return;
  auto selected=saomd::scoutRead<std::uint32_t>(guide,0x39c);
  if(tag->kind==9){++r->chapterGuideClicks;auto clicked=reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1));
-  r->chapterGuideObservation=@{@"selected_chapter":@(selected),@"clicked_chapter":@(clicked),@"selected_matches_click":@(selected==clicked)};return;
+  auto before=selected;
+  // Native guide setup50ffe8 returns before selecting a target while its
+  // scroll is hidden. A real later tap reaches this handler with selected=0.
+  // Recompute through that original setup only when the tapped button is the
+  // very last playable native row AND verified unlocked for this difficulty.
+  // The original handler still accepts/rejects the actual tap afterwards.
+  if(!selected&&clicked&&clicked<=UINT32_MAX){try{
+   auto scroll=saomd::scoutRead<const void *>(guide,0x2e0);void *last=nullptr;
+   if(scroll)for(auto widget:saomd::questPointerVector(static_cast<const unsigned char *>(scroll)+0x6c0)){
+    if(saomd::scoutRead<std::uintptr_t>(widget,0)!=r->image+0x1104a50){last=nullptr;break;}
+    if(saomd::scoutRead<std::uint8_t>(widget,0x48d)==1)last=widget;
+   }
+   if(last){auto chapter=saomd::scoutRead<std::uint32_t>(last,0x488);auto level=saomd::scoutRead<std::uint8_t>(last,0x4a0);
+    auto nativeTag=reinterpret_cast<unsigned(*)(void *)>(r->image+0x9f5590)(last);unsigned world=0;
+    for(auto q:saomd::StoryQuestMasters)if(q.chapter==chapter){world=q.world;break;}
+    if(nativeTag==clicked&&chapter==clicked&&world&&level>=1&&level<=2&&saomd::chapterPlayable(world,chapter,level,r->projection)){
+     ++r->chapterGuideTargetRetries;reinterpret_cast<void(*)(void *)>(r->image+0x50ffe8)(guide);
+     selected=saomd::scoutRead<std::uint32_t>(guide,0x39c);if(selected==clicked)++r->chapterGuideTargetRecoveries;
+    }
+   }
+  }catch(...){++r->rejections;}}
+  NSMutableDictionary *observation=[r->chapterGuideObservation mutableCopy]?:[NSMutableDictionary dictionary];
+  [observation addEntriesFromDictionary:@{@"selected_before_click":@(before),@"selected_chapter":@(selected),@"clicked_chapter":@(clicked),@"selected_matches_click":@(selected==clicked)}];r->chapterGuideObservation=observation;return;
  }
  ++r->chapterGuideEntries;NSMutableArray *rows=[NSMutableArray array];
  auto scroll=saomd::scoutRead<const void *>(guide,0x2e0);if(!scroll)return;
@@ -241,5 +263,5 @@ extern "C" void *sao_install_quest_progress_runtime(void *interceptor,std::uintp
 }
 extern "C" NSDictionary *sao_quest_progress_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r||!NSThread.isMainThread)return @{@"active":@NO};
- return @{@"chapter_availability_repairs":@(r->chapterAvailabilityRepairs),@"chapter_guide_entries":@(r->chapterGuideEntries),@"chapter_guide_clicks":@(r->chapterGuideClicks),@"chapter_guide_observation":r->chapterGuideObservation?:@{},@"quest_number_labels":@(r->questLabels),@"last_quest_number":@(r->lastQuestLabel),@"chapter_labels":@(r->chapterLabels),@"last_chapter":@(r->lastChapter),@"last_difficulty":@(r->lastDifficulty),@"last_earned":@(r->lastEarned),@"last_total":@(r->lastTotal),@"active":@YES,@"save_observations":@(r->observed),@"save_acknowledgements":@(r->acknowledged),@"matched_results":@(r->matched),@"story_completions":@(r->stories),@"queued":@(r->submitted),@"saved":@(r->saved),@"projected_rows":@(r->projections),@"objective_gift_deliveries":@(r->objectiveDeliveries),@"rejections":@(r->rejections),@"failures":@(r->failures),@"pending_http":@(r->busy),@"progress_loaded":@(r->progress!=nil),@"direct_wallet_rewards_granted":@NO};
+ return @{@"chapter_guide_target_retries":@(r->chapterGuideTargetRetries),@"chapter_guide_target_recoveries":@(r->chapterGuideTargetRecoveries),@"chapter_availability_repairs":@(r->chapterAvailabilityRepairs),@"chapter_guide_entries":@(r->chapterGuideEntries),@"chapter_guide_clicks":@(r->chapterGuideClicks),@"chapter_guide_observation":r->chapterGuideObservation?:@{},@"quest_number_labels":@(r->questLabels),@"last_quest_number":@(r->lastQuestLabel),@"chapter_labels":@(r->chapterLabels),@"last_chapter":@(r->lastChapter),@"last_difficulty":@(r->lastDifficulty),@"last_earned":@(r->lastEarned),@"last_total":@(r->lastTotal),@"active":@YES,@"save_observations":@(r->observed),@"save_acknowledgements":@(r->acknowledged),@"matched_results":@(r->matched),@"story_completions":@(r->stories),@"queued":@(r->submitted),@"saved":@(r->saved),@"projected_rows":@(r->projections),@"objective_gift_deliveries":@(r->objectiveDeliveries),@"rejections":@(r->rejections),@"failures":@(r->failures),@"pending_http":@(r->busy),@"progress_loaded":@(r->progress!=nil),@"direct_wallet_rewards_granted":@NO};
 }
