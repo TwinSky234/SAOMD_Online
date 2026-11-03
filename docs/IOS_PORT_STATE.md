@@ -3378,3 +3378,25 @@ actual-reader132 and trampoline132 cases for66 sites. Packaged60947,
 Downloads copy verified: embedded bridge SHA, plist, ZIP CRC, no reset metadata.
 Original full target-setup/click-filter emulation passed. Physical success still
 pending; account, formations and real quest clears were not edited.
+
+### Test43: remove the Test42 full-setup replay that caused a native crash
+
+Physical60947 crash: EXC_BAD_ACCESS at30, top QAGLac3498 via7286c4,
+728a9c,cf3a8,3b9de8 and scene event dispatch; then native510110 and
+observeChapterGuide in the bridge. The full50ffe8 setup replay dispatched into
+a UI transition from inside the real click listener. Test42's synthetic setup
+modeled UI dispatch and did not validate that downstream physical side effect.
+Do not call that replay safe or fixed based on the prior model.
+
+Removed the full-setup call entirely. With the same actual click, native last
+playable row, matching widget tag/chapter, verified stage unlock and missing
+zero target, repair only guide+39c (the exact target word stored at native51007c).
+Then the unchanged original50ffb4 handler owns selection/transition. No scene,
+event, target setup, synthetic input, tutorial completion or quest clear is
+invoked by this repair. Never replace an existing nonzero guide target.
+
+Added C++ negative/byte-witness cases: locked, wrong tag, wrong difficulty,
+nonzero target; only the4 target bytes can change and progression sets remain
+unchanged. Original ARM64 target getter/store then click filter execution passes,
+with no setup-event replay. Account/formation/reset/database untouched. Physical
+success and downstream native resource loading still need phone verification.

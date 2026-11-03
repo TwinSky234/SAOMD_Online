@@ -18,6 +18,18 @@ int main(){
  assert(saomd::projectStoryLevels(&rows,state)==2&&horunka==saved); // reopening cannot add counters
  rows.push_back(bad.data());horunka[5]=0;saved=horunka;try{saomd::projectStoryLevels(&rows,state);assert(false);}catch(const std::invalid_argument &){}
  assert(horunka==saved);assert(!saomd::chapterPlayable(1001,1003,1,state));assert(saomd::chapterPlayable(1001,1002,1,state));
+ // A real Chapter1 tap may repair only a missing native guide target. It
+ // cannot clear a quest, replace a nonzero target, or admit a locked chapter.
+ alignas(8)std::array<unsigned char,0x3a8> guide{};auto emptyGuide=guide;
+ saomd::StoryProjection first;first.stages={10010011};
+ assert(!saomd::repairMissingChapterGuideTarget(guide.data(),1002,1002,1001,1002,1,first)&&guide==emptyGuide);
+ assert(!saomd::repairMissingChapterGuideTarget(guide.data(),1001,1002,1001,1001,1,first)&&guide==emptyGuide);
+ assert(!saomd::repairMissingChapterGuideTarget(guide.data(),1001,1001,1001,1001,2,first)&&guide==emptyGuide);
+ assert(saomd::repairMissingChapterGuideTarget(guide.data(),1001,1001,1001,1001,1,first));
+ assert(saomd::scoutRead<std::uint32_t>(guide.data(),0x39c)==1001);
+ for(unsigned i=0;i<guide.size();++i)if(i<0x39c||i>=0x3a0)assert(guide[i]==emptyGuide[i]);
+ auto repaired=guide;assert(!saomd::repairMissingChapterGuideTarget(guide.data(),1002,1002,1001,1002,1,state)&&guide==repaired);
+ assert(first.stages==std::set<std::uint32_t>{10010011}&&first.cleared.empty()&&first.clearedStages.empty()&&first.objectives.empty());
  struct Node{std::uintptr_t left=0,right=0,parent=0,black=1;std::uint32_t key=1001,pad=0;std::vector<void *> rows;};
  struct Tree{Node *begin,*root;std::uint64_t count;};static_assert(offsetof(Node,rows)==0x28);
  alignas(8)std::array<unsigned char,20> area{};std::uint32_t world=1001,chapter=1002,level=1;

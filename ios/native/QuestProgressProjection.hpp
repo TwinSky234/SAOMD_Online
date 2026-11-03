@@ -59,6 +59,12 @@ inline unsigned projectStoryLevelTree(const void *tree,const StoryProjection &st
 inline bool chapterPlayable(std::uint32_t world,std::uint32_t chapter,unsigned level,const StoryProjection &state){
  for(auto q:StoryQuestMasters)if(q.world==world&&q.chapter==chapter&&state.stages.count(q.quest*10+level))return true;return false;
 }
+// This is transient guide UI state, never account progression. The original
+// target store51007c uses the same actual widget tag; no setup/event replay.
+inline bool repairMissingChapterGuideTarget(void *guide,std::uint32_t nativeTag,std::uint32_t clicked,std::uint32_t world,std::uint32_t chapter,unsigned level,const StoryProjection &state){
+ if(!guide||scoutRead<std::uint32_t>(guide,0x39c)!=0||!nativeTag||nativeTag!=clicked||chapter!=clicked||level<1||level>2||!chapterPlayable(world,chapter,level,state))return false;
+ std::memcpy(static_cast<unsigned char *>(guide)+0x39c,&nativeTag,sizeof(nativeTag));return true;
+}
 inline bool chapterEarned(std::uint32_t world,std::uint32_t chapter,unsigned level,const StoryProjection &state,bool trophies){
  bool found=false;
  for(auto q:StoryQuestMasters)if(q.world==world&&q.chapter==chapter){

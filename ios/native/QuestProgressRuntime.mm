@@ -165,11 +165,11 @@ void observeChapterGuide(GumInvocationContext *ctx,gpointer data){
  auto selected=saomd::scoutRead<std::uint32_t>(guide,0x39c);
  if(tag->kind==9){++r->chapterGuideClicks;auto clicked=reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1));
   auto before=selected;
-  // Native guide setup50ffe8 returns before selecting a target while its
-  // scroll is hidden. A real later tap reaches this handler with selected=0.
-  // Recompute through that original setup only when the tapped button is the
-  // very last playable native row AND verified unlocked for this difficulty.
-  // The original handler still accepts/rejects the actual tap afterwards.
+  // Native guide setup can leave target+39c zero while its scroll is hidden.
+  // Repair only that UI field, exactly as native51007c does. Replaying the
+  // full setup here dispatches a transition before the normal click handler
+  // has recorded the selected chapter and caused Test42's native UI crash.
+  // The original handler still processes the unchanged REAL user click.
   if(!selected&&clicked&&clicked<=UINT32_MAX){try{
    auto scroll=saomd::scoutRead<const void *>(guide,0x2e0);void *last=nullptr;
    if(scroll)for(auto widget:saomd::questPointerVector(static_cast<const unsigned char *>(scroll)+0x6c0)){
@@ -180,8 +180,10 @@ void observeChapterGuide(GumInvocationContext *ctx,gpointer data){
     auto nativeTag=reinterpret_cast<unsigned(*)(void *)>(r->image+0x9f5590)(last);unsigned world=0;
     for(auto q:saomd::StoryQuestMasters)if(q.chapter==chapter){world=q.world;break;}
     if(nativeTag==clicked&&chapter==clicked&&world&&level>=1&&level<=2&&saomd::chapterPlayable(world,chapter,level,r->projection)){
-     ++r->chapterGuideTargetRetries;reinterpret_cast<void(*)(void *)>(r->image+0x50ffe8)(guide);
-     selected=saomd::scoutRead<std::uint32_t>(guide,0x39c);if(selected==clicked)++r->chapterGuideTargetRecoveries;
+     ++r->chapterGuideTargetRetries;
+     if(saomd::repairMissingChapterGuideTarget(guide,nativeTag,static_cast<std::uint32_t>(clicked),world,chapter,level,r->projection)){
+      selected=saomd::scoutRead<std::uint32_t>(guide,0x39c);++r->chapterGuideTargetRecoveries;
+     }
     }
    }
   }catch(...){++r->rejections;}}
