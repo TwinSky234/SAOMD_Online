@@ -1,5 +1,13 @@
 #pragma once
 #import <Foundation/Foundation.h>
+// InitializeScene is also entered directly by the offline executable BEFORE
+// a backend owner exists. Bootstrap proved this namespace empty before making
+// this enrollment. This permission is UI-only, not an owned-profile proof.
+inline bool SAOOriginalIntroBeforeRegistration(NSDictionary *state,NSDictionary *owner,NSString *enrollment,bool nativeEmpty){
+ return !owner&&nativeEmpty&&[state[@"original_flow_revision"]isEqual:@1]&&
+  [state[@"enrollment"]isEqual:enrollment]&&!state[@"owner"]&&!state[@"original_registration"]&&
+  [@[@"OBSERVED",@"CREDENTIAL_WRITTEN"]containsObject:state[@"phase"]];
+}
 inline bool SAOOriginalIntroPending(NSDictionary *state,NSString *owner,NSDictionary *preferences){
  if(![state[@"phase"]isEqual:@"ACCOUNT_BOUND"]||![state[@"original_flow_revision"]isEqual:@1]||
     ![state[@"original_registration"][@"player_id"]isEqual:owner]||![preferences isKindOfClass:NSDictionary.class])return false;

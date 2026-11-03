@@ -50,7 +50,7 @@ struct StartupRuntime {
   void(*originalSceneChange)(void *,std::uint32_t,std::uint32_t,std::uint32_t)=nullptr;bool introHook=false,introRouted=false;unsigned introRoutes=0,introAttempts=0,scoutGuideRepairs=0;NSDictionary *__strong introObservation;GumInvocationListener *introUpdates=nullptr;unsigned introPhase=0;std::array<unsigned,32> introPhases{};
   std::array<void *,4> originalTutorial{};unsigned tutorialHookMask=0,tutorialReads=0,tutorialReplies=0,tutorialFailures=0;
   GumInvocationListener *profileEvent=nullptr,*introOffline=nullptr;unsigned introPreferenceReads=0;
-  NSDictionary *__strong lastTutorialRequest;
+  NSDictionary *__strong lastTutorialRequest;NSDictionary *__strong lastTutorialFailure;unsigned preOwnerIntroAdmissions=0;
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
   std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false;
   void *photon=nullptr;void *menus=nullptr;NSDictionary *__strong ownedBinding;
@@ -121,6 +121,7 @@ void tutorialMutation(bool clearing,void *driver,const std::string &prefix,const
  NSDictionary *diagnostic=nil;
  bool handled=sao_ack_original_tutorial_request(r->ledger,owner,body,clearing,&callback,r->image,&diagnostic);
  r->lastTutorialRequest=diagnostic;
+ if(![diagnostic[@"saved"]boolValue])r->lastTutorialFailure=diagnostic;
  if(handled){if([diagnostic[@"saved"]boolValue])++r->tutorialReplies;else ++r->tutorialFailures;return;}
  ++r->tutorialFailures;callback(false,-1);
 }
@@ -149,6 +150,16 @@ void observeIntroUpdate(GumInvocationContext *ctx,gpointer data){
  auto scene=gum_invocation_context_get_nth_argument(ctx,0);
  if(!scene||saomd::scoutRead<std::uintptr_t>(scene,0)!=r->image+0x1277f68)return;
  auto phase=saomd::scoutRead<std::uint8_t>(scene,0x308);r->introPhase=phase;
+ // The executable can create InitializeScene itself, before the Title ->
+ // Town route and before private registration. Waiting for originalSceneChange
+ // made the startup listener inert for exactly the fresh-player flow.
+ if(!r->introRouted&&phase>=1&&phase<=10){
+  auto state=[r->ledger freshRegistrationState];auto owner=[r->client existingPublicOwner:nil];
+  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+  if(SAOOriginalIntroBeforeRegistration(state,owner,r->enrollment,saomd::emptyStartupProfile(api))){
+   r->introRouted=true;++r->preOwnerIntroAdmissions;
+  }
+ }
  if(phase<r->introPhases.size()&&r->introPhases[phase]<UINT32_MAX)++r->introPhases[phase];
 }
 void beforeIntroOffline(GumInvocationContext *ctx,gpointer data){
@@ -157,11 +168,13 @@ void beforeIntroOffline(GumInvocationContext *ctx,gpointer data){
  if(!NSThread.isMainThread||!r->active||!r->introRouted)return;
  auto address=reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(ctx));
  if(address!=r->image+0x4fdaf0&&address!=r->image+0x721b1c)return;
- auto owner=[r->client existingPublicOwner:nil];auto state=[r->ledger snapshotForOwner:owner[@"player_id"]];
+ auto owner=[r->client existingPublicOwner:nil];auto state=[r->ledger freshRegistrationState];
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+ bool beforeOwner=SAOOriginalIntroBeforeRegistration(state,owner,r->enrollment,saomd::emptyStartupProfile(api));
  bool enrolled=[state[@"enrollment"]isEqual:r->enrollment]&&[state[@"owner"]isEqual:owner[@"player_id"]]&&
   [state[@"original_registration"][@"player_code"]isEqual:owner[@"player_code"]];
- *admit=saomd::startupTutorialPreferenceRoute(address-r->image,true,r->active,r->introRouted,enrolled,
-   SAOOriginalIntroPending(state,owner[@"player_id"],SAONativeAppDefaults(r->image)));
+ *admit=saomd::startupTutorialPreferenceRoute(address-r->image,true,r->active,r->introRouted,beforeOwner||enrolled,
+   beforeOwner||SAOOriginalIntroPending(state,owner[@"player_id"],SAONativeAppDefaults(r->image)));
 }
 void afterIntroOffline(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<StartupRuntime *>(data);
@@ -406,7 +419,7 @@ extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
     @"original_intro_routes":@(r->introRoutes),@"original_intro_phase":@(r->introPhase),@"original_intro_phase_counts":@[@(r->introPhases[0]),@(r->introPhases[1]),@(r->introPhases[2]),@(r->introPhases[3]),@(r->introPhases[4]),@(r->introPhases[5]),@(r->introPhases[6]),@(r->introPhases[7]),@(r->introPhases[8]),@(r->introPhases[9]),@(r->introPhases[10]),@(r->introPhases[11]),@(r->introPhases[12]),@(r->introPhases[13]),@(r->introPhases[14]),@(r->introPhases[15]),@(r->introPhases[16]),@(r->introPhases[17]),@(r->introPhases[18]),@(r->introPhases[19]),@(r->introPhases[20]),@(r->introPhases[21]),@(r->introPhases[22]),@(r->introPhases[23]),@(r->introPhases[24]),@(r->introPhases[25]),@(r->introPhases[26]),@(r->introPhases[27]),@(r->introPhases[28]),@(r->introPhases[29]),@(r->introPhases[30]),@(r->introPhases[31])],@"completed_scout_guide_repairs":@(r->scoutGuideRepairs),@"original_intro_attempts":@(r->introAttempts),@"original_intro_observation":r->introObservation?:@{},@"original_intro_route_hook":@(r->introHook),
-    @"tutorial_reads":@(r->tutorialReads),@"tutorial_acknowledgements":@(r->tutorialReplies),@"tutorial_failures":@(r->tutorialFailures),@"last_tutorial_request":r->lastTutorialRequest?:@{},@"original_intro_preference_reads":@(r->introPreferenceReads),
+    @"tutorial_reads":@(r->tutorialReads),@"tutorial_acknowledgements":@(r->tutorialReplies),@"tutorial_failures":@(r->tutorialFailures),@"last_tutorial_request":r->lastTutorialRequest?:@{},@"last_tutorial_failure":r->lastTutorialFailure?:@{},@"original_intro_preference_reads":@(r->introPreferenceReads),@"original_intro_preowner_admissions":@(r->preOwnerIntroAdmissions),
     @"profile_error_history":r->profileErrorHistory?:@[],@"profile_acceptance_code":@(r->profileAcceptanceCode),@"profile_request_state":r->profileRequestState?:@{},
     @"checkpoint_exception":r->checkpointException?:@"",
     @"character_completion_events":@(r->characterEvents),@"deferred_character_completion_events":@(r->deferredCharacterEvents),@"photon_prelude":sao_photon_prelude_status(),@"account_menus":sao_account_menu_runtime_status(r->menus),@"multiplayer_preflight":r->networkPreflight?:@{},@"profile_activation_stage":r->activationStage?:@"not-attempted",@"multiplayer_activation_attempts":@(r->networkActivation.attempts()),@"multiplayer_activation_failures":@(r->networkFailures),@"multiplayer_install":sao_photon_runtime_install_status()?:@{},@"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),

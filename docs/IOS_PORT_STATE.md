@@ -3460,3 +3460,32 @@ in place. Keychain owner removal and cached preferences clearing occur at
 Test44's first launch; no install or physical fresh-tutorial test yet.
 Use the Test44 IPA in Downloads, over the existing app with the same signer;
 do not launch an older build against the staged reset.
+
+## Test44 physical rejection: tutorial restoration is NOT complete
+
+The user reports no original name entry/opening battles/equipment Scout.
+Fresh USB read confirms build60949, original_intro_routes0,
+original_intro_preference_reads0, name_replies0, tutorial_failures1.
+The title-route observation occurred before registration: enrollment_matches
+and pending_original_intro were false. Native InitializeScene had already
+executed phases1/3/5/8/10/14/26/28/29. Test44's new listener never activated.
+Do not describe its pre-profile change as physically fixed or release another
+IPA merely because build/tests pass.
+
+Source now admits a directly observed original InitializeScene in phases1..10
+only when the bootstrap's matching original-flow enrollment is OBSERVED or
+CREDENTIAL_WRITTEN, no public owner/owner binding exists, and native profile
+is empty. This is UI permission only. Once bound, the normal owner/enrollment
+guard applies. Native profile, grants, name and Photon checks are unchanged.
+Added10 positive/negative pre-registration guard assertions to the macOS test;
+they have not yet been compiled in this investigation. Runtime retains last
+failed tutorial mutation separately so later successful starts cannot hide it.
+
+The actual draw consumer434230 successfully executes type5 with original
+equipment constructor/stat refresh and pinned IPA masters; it appends one
+weapon and preserves existing gear/characters in synthetic memory. The
+fixture's catalogue ID/master selection are synthetic, not recovered server
+rules.262d20 is the equipment tutorial's REQUEST producer, tail-calling
+GameApi40f978(type5); it is not a synchronous catalogue selector. Free type5
+catalogue/claim/recovery remains unimplemented. No new IPA or reset this turn.
+See ios-original-tutorial-acceptance.json for the explicit incomplete status.

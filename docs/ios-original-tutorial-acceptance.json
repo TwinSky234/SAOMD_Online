@@ -1,0 +1,34 @@
+{
+  "release_status": "not-ready",
+  "latest_device_build": "60949",
+  "device_findings": {
+    "original_intro_routes": 0,
+    "original_intro_preference_reads": 0,
+    "original_intro_attempts": 1,
+    "name_replies": 0,
+    "tutorial_failures": 1,
+    "last_started_tutorial": 15,
+    "name_and_opening_battle_completed": false
+  },
+  "confirmed_defects": [
+    "InitializeScene runs before private registration; the Test44 listener required owner-bound admission and never activated",
+    "TutorialEquipmentLotteryLayer requests catalogue type5; the current restored weapon catalogue/draw service supports only the paid type1 route"
+  ],
+  "source_work": {
+    "pre_registration_scene_admission": "implemented, awaiting Apple compilation and end-to-end validation",
+    "persistent_last_failed_tutorial_request": "implemented",
+    "native_type5_equipment_consumer": "verified with original constructor and equipment/stat masters on synthetic memory",
+    "type5_catalogue_and_free_claim": "not integrated"
+  },
+  "required_before_claiming_complete": [
+    "Fresh name entry accepts and persists the chosen name",
+    "Opening Asuna battle and story reach the next original guide",
+    "Exactly one free character beginner draw delivers and resumes after restart",
+    "Party and Chapter1 guides accept real input and advance without clear failures",
+    "Separate original type5 free equipment draw delivers once and completes tutorial15",
+    "Restart at each handoff resumes without repeating completed grants or locking input"
+  ],
+  "new_ipa_published": false,
+  "account_reset_this_investigation": false,
+  "physical_full_flow_verified": false
+}

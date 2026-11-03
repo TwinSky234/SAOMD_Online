@@ -10,6 +10,17 @@ template<class F>void reject(F f){bool rejected=false;try{f();}catch(...){reject
 int main(){@autoreleasepool{
  NSString *uuid=@"11111111-1111-4111-8111-111111111111",*code=@"SAO-0123456789ABCDEF0123",*enrollment=@"22222222-2222-4222-8222-222222222222";
  NSDictionary *owner=@{@"player_id":uuid,@"player_code":code};
+ NSDictionary *unbound=@{@"phase":@"OBSERVED",@"original_flow_revision":@1,@"enrollment":enrollment};
+ require(SAOOriginalIntroBeforeRegistration(unbound,nil,enrollment,true));
+ require(!SAOOriginalIntroBeforeRegistration(unbound,owner,enrollment,true));
+ require(!SAOOriginalIntroBeforeRegistration(unbound,nil,@"foreign",true));
+ require(!SAOOriginalIntroBeforeRegistration(unbound,nil,enrollment,false));
+ for(NSDictionary *change in @[@{@"original_flow_revision":@0},@{@"owner":uuid},@{@"original_registration":owner},@{@"phase":@"ACCOUNT_BOUND"},@{@"phase":@"COMPLETE"}]){
+  auto rejected=[unbound mutableCopy];[rejected addEntriesFromDictionary:change];
+  require(!SAOOriginalIntroBeforeRegistration(rejected,nil,enrollment,true));
+ }
+ auto requested=[unbound mutableCopy];requested[@"phase"]=@"CREDENTIAL_WRITTEN";
+ require(SAOOriginalIntroBeforeRegistration(requested,nil,enrollment,true));
  NSDictionary *introEnrollment=@{@"owner":uuid,@"enrollment":enrollment,@"phase":@"ACCOUNT_BOUND",@"original_flow_revision":@1,@"original_registration":owner};
  require(SAOOriginalIntroAdmission(introEnrollment,owner,enrollment,@{},true));
  require(!SAOOriginalIntroAdmission(introEnrollment,owner,enrollment,@{},false));
