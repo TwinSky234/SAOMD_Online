@@ -3370,3 +3370,11 @@ hidden setup leaves0 and rejects1001; visible setup selects1001 and accepts
 its real click;1002 remains rejected. Keep initial availability reconciliation
 but physical evidence, not that prior hypothesis, drives the new repair.
 No account/formation/reset/database edits. Physical success remains pending.
+
+Test42 source605b4d1 passed macOS build/tests41606035098 (3m44),
+actual-reader132 and trampoline132 cases for66 sites. Packaged60947,
+15,829,807 bytes, SHA256
+85496d2a156dbb3f209041c2c0e6d9e015c8ced85554965f0fa4093a31f08f0b.
+Downloads copy verified: embedded bridge SHA, plist, ZIP CRC, no reset metadata.
+Original full target-setup/click-filter emulation passed. Physical success still
+pending; account, formations and real quest clears were not edited.
