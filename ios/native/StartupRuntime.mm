@@ -12,6 +12,7 @@
 #include "StartupProfileActivation.hpp"
 #include "StartupProfileImport.hpp"
 #include "StartupIntroRoute.hpp"
+#include "StartupTutorialGate.hpp"
 #include "CompletedScoutGuide.hpp"
 #import "../backend/SAOScoutJournal.h"
 #include <memory>
@@ -48,7 +49,8 @@ struct StartupRuntime {
   EditName originalName=nullptr;
   void(*originalSceneChange)(void *,std::uint32_t,std::uint32_t,std::uint32_t)=nullptr;bool introHook=false,introRouted=false;unsigned introRoutes=0,introAttempts=0,scoutGuideRepairs=0;NSDictionary *__strong introObservation;GumInvocationListener *introUpdates=nullptr;unsigned introPhase=0;std::array<unsigned,32> introPhases{};
   std::array<void *,4> originalTutorial{};unsigned tutorialHookMask=0,tutorialReads=0,tutorialReplies=0,tutorialFailures=0;
-  GumInvocationListener *profileEvent=nullptr;
+  GumInvocationListener *profileEvent=nullptr,*introOffline=nullptr;unsigned introPreferenceReads=0;
+  NSDictionary *__strong lastTutorialRequest;
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
   std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false;
   void *photon=nullptr;void *menus=nullptr;NSDictionary *__strong ownedBinding;
@@ -74,6 +76,7 @@ struct StartupRuntime {
     tutorialHookMask=0;
     if(introHook)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+0x228ae8));introHook=false;
     if(introUpdates)gum_interceptor_detach(gum,introUpdates);
+    if(introOffline)gum_interceptor_detach(gum,introOffline);
     if(profileEvent)gum_interceptor_detach(gum,profileEvent);
     gum_interceptor_end_transaction(gum);registrationHook=profileHook=nameHook=false;
   }
@@ -115,7 +118,10 @@ void tutorialProgress(void *driver,const std::string &prefix,const std::string &
 void tutorialMutation(bool clearing,void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,NameReply callback){
  auto r=current();Depth depth(r);NSString *owner=tutorialOwner(r,driver,uid);
  if(!owner){reinterpret_cast<EditName>(r->originalTutorial[clearing?3:2])(driver,prefix,key,uid,body,std::move(callback));return;}
- if(sao_ack_original_tutorial_request(r->ledger,owner,body,clearing,&callback,r->image)){++r->tutorialReplies;return;}
+ NSDictionary *diagnostic=nil;
+ bool handled=sao_ack_original_tutorial_request(r->ledger,owner,body,clearing,&callback,r->image,&diagnostic);
+ r->lastTutorialRequest=diagnostic;
+ if(handled){if([diagnostic[@"saved"]boolValue])++r->tutorialReplies;else ++r->tutorialFailures;return;}
  ++r->tutorialFailures;callback(false,-1);
 }
 void tutorialStart(void *d,const std::string &p,const std::string &k,std::uint64_t u,const saomd::NativeValueMap &b,NameReply c){tutorialMutation(false,d,p,k,u,b,std::move(c));}
@@ -144,6 +150,25 @@ void observeIntroUpdate(GumInvocationContext *ctx,gpointer data){
  if(!scene||saomd::scoutRead<std::uintptr_t>(scene,0)!=r->image+0x1277f68)return;
  auto phase=saomd::scoutRead<std::uint8_t>(scene,0x308);r->introPhase=phase;
  if(phase<r->introPhases.size()&&r->introPhases[phase]<UINT32_MAX)++r->introPhases[phase];
+}
+void beforeIntroOffline(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<StartupRuntime *>(data);
+ auto admit=static_cast<bool *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(bool)));*admit=false;
+ if(!NSThread.isMainThread||!r->active||!r->introRouted)return;
+ auto address=reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(ctx));
+ if(address!=r->image+0x4fdaf0&&address!=r->image+0x721b1c)return;
+ auto owner=[r->client existingPublicOwner:nil];auto state=[r->ledger snapshotForOwner:owner[@"player_id"]];
+ bool enrolled=[state[@"enrollment"]isEqual:r->enrollment]&&[state[@"owner"]isEqual:owner[@"player_id"]]&&
+  [state[@"original_registration"][@"player_code"]isEqual:owner[@"player_code"]];
+ *admit=saomd::startupTutorialPreferenceRoute(address-r->image,true,r->active,r->introRouted,enrolled,
+   SAOOriginalIntroPending(state,owner[@"player_id"],SAONativeAppDefaults(r->image)));
+}
+void afterIntroOffline(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<StartupRuntime *>(data);
+ auto admitted=static_cast<bool *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(bool)));
+ if(*admitted&&r->active&&NSThread.isMainThread){
+  ++r->introPreferenceReads;gum_invocation_context_replace_return_value(ctx,nullptr);
+ }
 }
 void originalSceneChange(void *scene,std::uint32_t destination,std::uint32_t argument,std::uint32_t extra){
  auto r=current();Depth depth(r);
@@ -341,6 +366,13 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
     ok=r->introUpdates&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x721558),r->introUpdates,nullptr)==GUM_ATTACH_OK;
   }
   if(ok){
+    // This listener is installed before a profile exists. PhotonRuntime's
+    // owned-profile replacement alone is too late for InitializeScene's first
+    // tutorial-clear read. Do not retain a scene or change any clear flag.
+    r->introOffline=gum_make_call_listener(beforeIntroOffline,afterIntroOffline,r,nullptr);
+    ok=r->introOffline&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x665198),r->introOffline,nullptr)==GUM_ATTACH_OK;
+  }
+  if(ok){
     std::array<void *,4> replacements{reinterpret_cast<void *>(tutorialAll),reinterpret_cast<void *>(tutorialProgress),reinterpret_cast<void *>(tutorialStart),reinterpret_cast<void *>(tutorialClear)};
     for(unsigned i=0;i<tutorialSites.size()&&ok;++i){
       auto code=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+tutorialSites[i]),replacements[i],&r->originalTutorial[i],&options);
@@ -349,6 +381,7 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
     }
   }
   if(!ok){
+    if(r->introOffline)gum_interceptor_detach(r->gum,r->introOffline);
     if(r->introUpdates)gum_interceptor_detach(r->gum,r->introUpdates);
     if(r->introHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x228ae8));
     if(r->registrationHook)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d6490));
@@ -358,7 +391,7 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
     if(r->profileEvent)gum_interceptor_detach(r->gum,r->profileEvent);
   }
   gum_interceptor_end_transaction(r->gum);
-  if(!ok){if(r->profileEvent)g_object_unref(r->profileEvent);delete r;return nullptr;}g_object_ref(r->gum);r->active=true;installed=r;
+  if(!ok){if(r->introOffline)g_object_unref(r->introOffline);if(r->introUpdates)g_object_unref(r->introUpdates);if(r->profileEvent)g_object_unref(r->profileEvent);delete r;return nullptr;}g_object_ref(r->gum);r->active=true;installed=r;
   r->checkpointTimer=[NSTimer scheduledTimerWithTimeInterval:5 repeats:YES block:^(NSTimer *){checkpoint(r);}];
   r->backgroundObserver=[NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *){checkpoint(r);}];
   return r;
@@ -367,13 +400,13 @@ extern "C" BOOL sao_uninstall_startup_runtime(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread||r->pending||r->depth.load())return NO;
   if(r->photon){if(!sao_uninstall_photon_runtime(r->photon))return NO;r->photon=nullptr;}
   [r->checkpointTimer invalidate];r->checkpointTimer=nil;if(r->backgroundObserver)[NSNotificationCenter.defaultCenter removeObserver:r->backgroundObserver];r->backgroundObserver=nil;
-  r->revoke();if(!gum_interceptor_flush(r->gum))return NO;installed=nullptr;if(r->profileEvent)g_object_unref(r->profileEvent);g_object_unref(r->gum);delete r;return YES;
+  r->revoke();if(!gum_interceptor_flush(r->gum))return NO;installed=nullptr;if(r->introOffline)g_object_unref(r->introOffline);if(r->introUpdates)g_object_unref(r->introUpdates);if(r->profileEvent)g_object_unref(r->profileEvent);g_object_unref(r->gum);delete r;return YES;
 }
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),
     @"original_intro_routes":@(r->introRoutes),@"original_intro_phase":@(r->introPhase),@"original_intro_phase_counts":@[@(r->introPhases[0]),@(r->introPhases[1]),@(r->introPhases[2]),@(r->introPhases[3]),@(r->introPhases[4]),@(r->introPhases[5]),@(r->introPhases[6]),@(r->introPhases[7]),@(r->introPhases[8]),@(r->introPhases[9]),@(r->introPhases[10]),@(r->introPhases[11]),@(r->introPhases[12]),@(r->introPhases[13]),@(r->introPhases[14]),@(r->introPhases[15]),@(r->introPhases[16]),@(r->introPhases[17]),@(r->introPhases[18]),@(r->introPhases[19]),@(r->introPhases[20]),@(r->introPhases[21]),@(r->introPhases[22]),@(r->introPhases[23]),@(r->introPhases[24]),@(r->introPhases[25]),@(r->introPhases[26]),@(r->introPhases[27]),@(r->introPhases[28]),@(r->introPhases[29]),@(r->introPhases[30]),@(r->introPhases[31])],@"completed_scout_guide_repairs":@(r->scoutGuideRepairs),@"original_intro_attempts":@(r->introAttempts),@"original_intro_observation":r->introObservation?:@{},@"original_intro_route_hook":@(r->introHook),
-    @"tutorial_reads":@(r->tutorialReads),@"tutorial_acknowledgements":@(r->tutorialReplies),@"tutorial_failures":@(r->tutorialFailures),
+    @"tutorial_reads":@(r->tutorialReads),@"tutorial_acknowledgements":@(r->tutorialReplies),@"tutorial_failures":@(r->tutorialFailures),@"last_tutorial_request":r->lastTutorialRequest?:@{},@"original_intro_preference_reads":@(r->introPreferenceReads),
     @"profile_error_history":r->profileErrorHistory?:@[],@"profile_acceptance_code":@(r->profileAcceptanceCode),@"profile_request_state":r->profileRequestState?:@{},
     @"checkpoint_exception":r->checkpointException?:@"",
     @"character_completion_events":@(r->characterEvents),@"deferred_character_completion_events":@(r->deferredCharacterEvents),@"photon_prelude":sao_photon_prelude_status(),@"account_menus":sao_account_menu_runtime_status(r->menus),@"multiplayer_preflight":r->networkPreflight?:@{},@"profile_activation_stage":r->activationStage?:@"not-attempted",@"multiplayer_activation_attempts":@(r->networkActivation.attempts()),@"multiplayer_activation_failures":@(r->networkFailures),@"multiplayer_install":sao_photon_runtime_install_status()?:@{},@"profile_load_path":r->lastProfilePath?:@"not-completed",@"profile_error_domain":r->lastErrorDomain?:@"",@"profile_error_code":@(r->lastErrorCode),@"retired_alias_requests":@(r->aliasRequests),@"checkpoint_writes":@(r->checkpointWrites),@"checkpoint_failures":@(r->checkpointFailures),@"name_replies":@(r->nameReplies),@"pending":@(r->pending),@"failures":@(r->failures),@"native_ownership_bound":@(r->ownedBinding!=nil),@"numeric_uid_bound":@(r->ownedBinding!=nil),

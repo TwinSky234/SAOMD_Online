@@ -20,6 +20,8 @@ def check(binary, snapshot):
     m.put(table, '<Q', getter)
     offline, saved, kind = True, False, 1
     queries = []
+    manager,scene=m.heap+0xc000,m.heap+0xd000
+    startup_requests=[]
 
     def cstring(address):
         out = bytearray()
@@ -32,7 +34,14 @@ def check(binary, snapshot):
 
     def host(u, address, size, _):
         off = address - m.base
-        if off == 0x665198:
+        if off == 0x554060:
+            u.reg_write(UC_ARM64_REG_X0,manager)
+            m.modeled.add('synthetic_tutorial_manager_singleton')
+        elif off in (0x410468,0x411380):
+            assert u.reg_read(UC_ARM64_REG_X0)==m.api
+            startup_requests.append(hex(off))
+            m.modeled.add('original_startup_request_boundary')
+        elif off == 0x665198:
             assert u.reg_read(UC_ARM64_REG_X0) == m.master
             u.reg_write(UC_ARM64_REG_X0, int(offline))
             m.modeled.add('scoped_offline_predicate')
@@ -74,8 +83,24 @@ def check(binary, snapshot):
                                   returned_clear=bool(result), preference_reads=len(queries)))
     assert bytes(m.u.mem_read(m.api, 0x1000)) == original_api
     assert bytes(m.u.mem_read(prefs, 0x2000)) == original_prefs
+    # Execute InitializeScene's actual phase continuations. The offline
+    # shortcut skipped both the tutorial fetch and the opening setup, even
+    # though the original saved preference was false.
+    startup=[]
+    kind=2
+    for offline in (True,False):
+        for saved in (False,True):
+            for continuation,initial,skipped,request in ((0x722234,11,14,'0x410468'),(0x7221f0,9,10,'0x411380')):
+                startup_requests.clear();m.put(scene+0x308,'<B',initial)
+                m.call(continuation,scene)
+                skip=offline or saved
+                assert m.read(scene+0x308,'<B')[0]==(skipped if skip else initial)
+                assert startup_requests==([] if skip else [request])
+                startup.append(dict(continuation=hex(continuation),offline=offline,saved_clear=saved,
+                    next_phase=m.read(scene+0x308,'<B')[0],original_requests=startup_requests.copy()))
+    assert bytes(m.u.mem_read(m.api, 0x1000)) == original_api
     return dict(native_sha256=NATIVE_SHA, getter='0x4fdad4', offline_return_site='0x4fdaf0',
-                cases=cases, native_exempt_types=sorted(exempt), account_or_formation_accessed=False,
+                cases=cases, startup_continuations=startup,native_exempt_types=sorted(exempt), account_or_formation_accessed=False,
                 synthetic_preferences_unchanged=True, physical_device_test=False,
                 modeled=sorted(m.modeled))
 

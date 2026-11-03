@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p artifacts/ios-bridge vendor/ios-gum
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/StartupTutorialGateTests.cpp -o artifacts/ios-bridge/startup-tutorial-gate-tests
+artifacts/ios-bridge/startup-tutorial-gate-tests | tee artifacts/ios-bridge/startup-tutorial-gate-tests.txt
 curl --fail --location --silent --show-error \
   https://github.com/frida/frida/releases/download/17.24.3/frida-gum-devkit-17.24.3-ios-arm64.tar.xz \
   -o vendor/ios-gum/devkit.tar.xz

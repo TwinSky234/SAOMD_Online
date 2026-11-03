@@ -564,6 +564,68 @@
       "preference_reads": 1
     }
   ],
+  "startup_continuations": [
+    {
+      "continuation": "0x722234",
+      "offline": true,
+      "saved_clear": false,
+      "next_phase": 14,
+      "original_requests": []
+    },
+    {
+      "continuation": "0x7221f0",
+      "offline": true,
+      "saved_clear": false,
+      "next_phase": 10,
+      "original_requests": []
+    },
+    {
+      "continuation": "0x722234",
+      "offline": true,
+      "saved_clear": true,
+      "next_phase": 14,
+      "original_requests": []
+    },
+    {
+      "continuation": "0x7221f0",
+      "offline": true,
+      "saved_clear": true,
+      "next_phase": 10,
+      "original_requests": []
+    },
+    {
+      "continuation": "0x722234",
+      "offline": false,
+      "saved_clear": false,
+      "next_phase": 11,
+      "original_requests": [
+        "0x410468"
+      ]
+    },
+    {
+      "continuation": "0x7221f0",
+      "offline": false,
+      "saved_clear": false,
+      "next_phase": 9,
+      "original_requests": [
+        "0x411380"
+      ]
+    },
+    {
+      "continuation": "0x722234",
+      "offline": false,
+      "saved_clear": true,
+      "next_phase": 14,
+      "original_requests": []
+    },
+    {
+      "continuation": "0x7221f0",
+      "offline": false,
+      "saved_clear": true,
+      "next_phase": 10,
+      "original_requests": []
+    }
+  ],
   "native_exempt_types": [
     0,
     10,
@@ -574,11 +636,14 @@
   "synthetic_preferences_unchanged": true,
   "physical_device_test": false,
   "modeled": [
+    "empty_game_api_singleton",
     "format_preference_key",
     "free",
     "master_singleton",
+    "original_startup_request_boundary",
     "scoped_offline_predicate",
     "synthetic_preferences_singleton",
-    "synthetic_read_only_preference_getter"
+    "synthetic_read_only_preference_getter",
+    "synthetic_tutorial_manager_singleton"
   ]
 }
