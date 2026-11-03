@@ -169,7 +169,7 @@ void beforeIntroOffline(GumInvocationContext *ctx,gpointer data){
  auto admit=static_cast<bool *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(bool)));*admit=false;
  if(!NSThread.isMainThread||!r->active||!r->introRouted)return;
  auto address=reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(ctx));
- if(address!=r->image+0x4fdaf0&&address!=r->image+0x721b1c)return;
+ if(address!=r->image+0x4fdaf0)return;
  auto owner=[r->client existingPublicOwner:nil];auto state=[r->ledger freshRegistrationState];
  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
  bool beforeOwner=SAOOriginalIntroBeforeRegistration(state,owner,r->enrollment,saomd::emptyStartupProfile(api));
