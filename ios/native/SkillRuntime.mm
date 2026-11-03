@@ -6,6 +6,7 @@
 #include "ScoutRoster.hpp"
 #include "NativeJSON.hpp"
 #include "ClaimDelivery.hpp"
+#include "AbilityBoardDelivery.hpp"
 #include "frida-gum.h"
 #include <memory>
 namespace {
@@ -20,7 +21,7 @@ struct AbilityClosure {void *a=nullptr,*b=nullptr;AbilityReply completion;};
 static_assert(sizeof(AbilityClosure)==48);
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner;BOOL(^__strong current)(void);
- Fetch originalFetch=nullptr;Update originalUpdate=nullptr;Bulk originalBulk=nullptr;unsigned fetches=0,unlocks=0,failures=0;
+ Fetch originalFetch=nullptr;Update originalUpdate=nullptr;Bulk originalBulk=nullptr;unsigned fetches=0,unlocks=0,failures=0;NSString *__strong fetchPhase=@"idle";NSInteger fetchErrorCode=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(void *driver,uint64_t uid){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner]&&driver==saomd::scoutRead<void *>(api(),0x10)&&uid==saomd::scoutRead<uint64_t>(api(),0x80);}
  NSDictionary *character(uint32_t id){auto s=SAONativeProfileSnapshot(image,api(),SAONativeAppDefaults(image));for(NSDictionary *c in s[@"payload"][@"character"])if([c[@"id"]unsignedIntValue]==id)return c;return nil;}
@@ -29,17 +30,16 @@ struct Runtime {
 Runtime *installed=nullptr;
 void fetch(void *driver,const std::string &a,const std::string &b,uint64_t uid,BoardReply reply){auto r=installed;if(!r)return;
  if(!r->valid(driver,uid)){r->originalFetch(driver,a,b,uid,std::move(reply));return;}
- std::shared_ptr<saomd::NativeCallback> held;auto done=std::make_shared<bool>(false);
- @try{try{held=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+0x11ba068));auto characterID=r->target(&reply);auto c=r->character(characterID);++r->fetches;
-  auto load=^{[r->client abilityProfile:c[@"master_character_id"]completion:^(NSDictionary *response,NSError *error){@try{try{
-   if(*done)return;if(error||!r->valid(driver,uid)||![response[@"master_character_id"]isEqual:c[@"master_character_id"]]||![response[@"native"]isKindOfClass:NSDictionary.class])throw std::runtime_error("Ability progress unavailable");
-   auto value=saomd::nativeJSONMap(response[@"native"]);saomd::ClaimHTTPClosure closure;unsigned calls=0;
-   closure.completion=[&](void *board,bool ok,int32_t status){if(++calls!=1||!board||!ok||status!=200)throw std::runtime_error("Original ability board rejected");*done=true;held->invoke<void *,bool>(board,true);};int32_t status=200;
-   reinterpret_cast<saomd::ClaimParser>(r->image+0x5b8a78)(&closure,nullptr,&value.asMap(),&status);if(calls!=1)throw std::runtime_error("Ability board did not complete");
-  }catch(...){++r->failures;if(!*done){*done=true;held->invoke<void *,bool>(nullptr,false);}}}@catch(NSException *){++r->failures;if(!*done){*done=true;held->invoke<void *,bool>(nullptr,false);}}}];};
+ std::shared_ptr<saomd::AbilityBoardDelivery> held;
+ @try{try{held=std::make_shared<saomd::AbilityBoardDelivery>(&reply,reinterpret_cast<void *>(r->image+0x11ba068));auto characterID=r->target(&reply);auto c=r->character(characterID);++r->fetches;r->fetchErrorCode=0;
+  auto load=^{r->fetchPhase=@"loading-saved-board";[r->client abilityProfile:c[@"master_character_id"]completion:^(NSDictionary *response,NSError *error){@try{try{
+   if(held->consumed())return;if(error||!r->valid(driver,uid)||![response[@"master_character_id"]isEqual:c[@"master_character_id"]]||![response[@"native"]isKindOfClass:NSDictionary.class]){r->fetchErrorCode=error.code;throw std::runtime_error("Ability progress unavailable");}
+   r->fetchPhase=@"decoding-original-board";auto value=saomd::nativeJSONMap(response[@"native"]);
+   if(!held->deliver(value.asMap(),reinterpret_cast<saomd::ClaimParser>(r->image+0x5b8a78)))throw std::runtime_error("Original ability board rejected");r->fetchPhase=@"board-delivered";
+  }catch(...){++r->failures;held->fail();}}@catch(NSException *){++r->failures;held->fail();}}];};
   BOOL empty=YES;for(NSNumber *level in c[@"native_active_skill_levels"])if(level.unsignedIntValue)empty=NO;
-  if(empty)sao_perform_gameplay_ability(characterID,@[],{},^(NSDictionary *,NSError *error){if(error){++r->failures;if(!*done){*done=true;held->invoke<void *,bool>(nullptr,false);}}else load();});else load();
- }catch(...){++r->failures;if(held&&!*done){*done=true;held->invoke<void *,bool>(nullptr,false);}else if(!held)reply(nullptr,false);}}@catch(NSException *){++r->failures;if(held&&!*done){*done=true;held->invoke<void *,bool>(nullptr,false);}else if(!held)reply(nullptr,false);}
+  if(empty){r->fetchPhase=@"repairing-starting-rank";sao_perform_gameplay_ability(characterID,@[],{},^(NSDictionary *,NSError *error){if(error){++r->failures;r->fetchErrorCode=error.code;held->fail();}else load();});}else load();
+ }catch(...){++r->failures;if(held)held->fail();else reply(nullptr,false);}}@catch(NSException *){++r->failures;if(held)held->fail();else reply(nullptr,false);}
 }
 void reject(const std::shared_ptr<saomd::NativeCallback> &held){saomd::NativeValueVector empty;saomd::NativeValueMap map;
  held->invoke<int32_t,const saomd::NativeValueVector &,const saomd::NativeValueMap &,const saomd::NativeValueVector &,const saomd::NativeValueVector &,int32_t,bool,int32_t>(0,empty,map,empty,empty,0,false,-1);
@@ -83,4 +83,4 @@ extern "C" void *sao_install_skill_runtime(void *gum,uintptr_t image,SAOBackendC
  if(fs!=GUM_REPLACE_OK||us!=GUM_REPLACE_OK||bs!=GUM_REPLACE_OK||!f||!u||!b){if(fs==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dcb74));if(us==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dcf0c));if(bs==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1e0ca8));installed=nullptr;delete r;return nullptr;}
  r->originalBulk=reinterpret_cast<Bulk>(b);r->originalFetch=reinterpret_cast<Fetch>(f);r->originalUpdate=reinterpret_cast<Update>(u);return r;
 }
-extern "C" NSDictionary *sao_skill_runtime_status(void *runtime){auto r=runtime?static_cast<Runtime *>(runtime):installed;if(!r||r!=installed)return @{@"active":@NO};return @{@"active":@YES,@"fetches":@(r->fetches),@"unlocks":@(r->unlocks),@"failures":@(r->failures)};}
+extern "C" NSDictionary *sao_skill_runtime_status(void *runtime){auto r=runtime?static_cast<Runtime *>(runtime):installed;if(!r||r!=installed)return @{@"active":@NO};return @{@"active":@YES,@"fetches":@(r->fetches),@"fetch_phase":r->fetchPhase,@"fetch_error_code":@(r->fetchErrorCode),@"unlocks":@(r->unlocks),@"failures":@(r->failures)};}

@@ -145,6 +145,8 @@ artifacts/ios-bridge/native-value-tests | tee artifacts/ios-bridge/native-value-
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/NativeJSON.mm ios/tests/NativeJSONTests.mm \
   -framework Foundation -o artifacts/ios-bridge/native-json-tests
 artifacts/ios-bridge/native-json-tests | tee artifacts/ios-bridge/native-json-tests.txt
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/AbilityBoardDeliveryTests.cpp -o artifacts/ios-bridge/ability-board-delivery-tests
+artifacts/ios-bridge/ability-board-delivery-tests | tee artifacts/ios-bridge/ability-board-delivery-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined -fno-sanitize=function ios/tests/ClaimDeliveryTests.cpp \
   -o artifacts/ios-bridge/claim-delivery-tests
 artifacts/ios-bridge/claim-delivery-tests | tee artifacts/ios-bridge/claim-delivery-tests.txt

@@ -19,9 +19,13 @@ def verify(binary,snapshot,ipa):
  bulk=m.allocate(48);m.put(bulk,'<QQIB',m.base+0x11ba2a8,m.api,96,0)
  table=m.allocate(64);functor=m.allocate(16);closure=m.allocate(48);trap=m.stack+0x300
  m.put(table+48,'<Q',trap);m.put(functor,'<Q',table);m.put(closure+40,'<Q',functor)
- response=m.allocate(4);m.put(response,'<i',200);phase=['fetch'];events=[]
+ response=m.allocate(4);m.put(response,'<i',200);phase=['fetch'];events=[];two_argument_fetch=[]
  def hook(u,address,size,_):
   off=address-m.base
+  if phase[0]=='fetch' and off==0x1dcecc:
+   # fetch's two-argument dispatcher has no status argument. An unrelated
+   # third register value must not reject an otherwise valid original Board.
+   u.reg_write(UC_ARM64_REG_X3,0xdeadbeef);two_argument_fetch.append(True)
   if address==trap:
    u.reg_write(UC_ARM64_REG_X0,fetch if phase[0]=='fetch' else bulk if phase[0]=='bulk' else update)
    u.reg_write(UC_ARM64_REG_PC,m.base+(0x42eeb4 if phase[0]=='fetch' else 0x4308f0 if phase[0]=='bulk' else 0x42f268));return
@@ -35,6 +39,7 @@ def verify(binary,snapshot,ipa):
  keys=[]
  for i in range(10):
   at=m.rva_read(0x10ee4d8+i*8,'<Q')[0];raw=bytes(m.u.mem_read(at,50)).split(b'\0')[0];keys.append(raw.decode())
+ assert len(two_argument_fetch)==1
  phase[0]='update'
  def deliver(rank,node):
   payload={'local_node_id':node,'item':[],'total_value':{key:i+1 for i,key in enumerate(keys) if key},'total_diamond':0,
@@ -53,7 +58,7 @@ def verify(binary,snapshot,ipa):
  assert events==[('fetch',1),('update',1),('update',1),('update',1),('bulk',1)],events
  return {'native_sha256':NATIVE_SHA,'fetch_parser':'0x5b8a78','fetch_consumer':'0x42eeb4','update_parser':'0x5b9834',
   'update_consumer':'0x42f268','skill_setter':'0x2314f8','bulk_parser':'0x5f133c','bulk_consumer':'0x4308f0','individual_passive_slots_verified':True,'all_three_protected_levels_follow_global_skill_rank':True,
-  'verified_ranks':[1,2,4],'original_attribute_keys':keys,'account_or_phone_accessed':False}
+  'fetch_callback_arguments':2,'fetch_unrelated_third_register_ignored':len(two_argument_fetch)==1,'verified_ranks':[1,2,4],'original_attribute_keys':keys,'account_or_phone_accessed':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('ipa',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
  result=verify(a.binary,a.snapshot,a.ipa);a.out.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
