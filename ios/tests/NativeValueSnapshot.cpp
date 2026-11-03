@@ -119,7 +119,7 @@ int main() {
     for(int i=0;i<count;++i){
       saomd::NativeValueMap item;
       for(const auto &p:std::vector<std::pair<std::string,int>>{{"master_data_id",1300124},{"user_data_id",9+i},{"id",9+i},
-          {"character_replace_item_id",0},{"replace_item_amount",0},{"item_type",1},{"amount",1},{"total",1},{"animation_rarity",4},{"level",1}})
+          {"character_replace_item_id",0},{"replace_item_amount",0},{"item_type",2},{"amount",1},{"total",1},{"animation_rarity",4},{"level",1}})
         item.emplace(p.first,V::signedInteger(p.second));
       item.emplace("is_new",V::boolean(i==0));item.emplace("is_evolution",V::boolean(false));
       weapons.push_back(V::map(std::move(item)));

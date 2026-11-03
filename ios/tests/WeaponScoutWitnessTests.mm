@@ -1,11 +1,42 @@
 #include "../native/WeaponScoutWitness.hpp"
 #include "../native/NativeCapacityDefaults.hpp"
+#include "../native/CompletedEquipmentGuide.hpp"
 #import "../backend/SAOWeaponScoutJournal.h"
 #include <cassert>
 #include <cstdio>
 static NSDictionary *copy(NSDictionary *d){return [NSJSONSerialization JSONObjectWithData:[NSJSONSerialization dataWithJSONObject:d options:0 error:nil] options:NSJSONReadingMutableContainers error:nil];}
 static bool rejects(NSDictionary *s,NSDictionary *t){try{SAOWeaponScoutProjectCheckpoint(s,t);return false;}catch(...){return true;}}
 int main(){@autoreleasepool{
+ NSDictionary *free=[NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:@"ios/tests/fixtures/equipment-tutorial-recovery.json"] options:0 error:nil];assert(free);
+ NSString *owner=free[@"owner"],*native=free[@"request"][@"native_owner"];
+ NSDictionary *state=@{@"owner":owner,@"phase":@"ACCOUNT_BOUND",@"original_flow_revision":@1,@"original_registration":@{@"player_id":owner},
+  @"tutorial_progress":@[@{@"tutorial_type":@15,@"tutorial_version":@1,@"step":@0,@"clear_state":@0}]};
+ NSDictionary *transaction=@{@"owner":owner,@"phase":@"DELIVERED",@"request":free[@"request"],@"receipt":free[@"receipt"]};
+ NSDictionary *prefs=@{@"tutorial_clear_state_15":@YES,@"tutorial_step_15":@0};
+ NSArray *equipment=free[@"after"][@"equipment"];
+ NSDictionary *stateBefore=copy(state),*prefsBefore=copy(prefs),*transactionBefore=copy(transaction);NSArray *equipmentBefore=[equipment copy];
+ assert([SAOCompletedEquipmentGuide(state,owner,prefs,transaction,native,equipment)isEqual:
+  @{@"tutorial_type":@15,@"tutorial_version":@1,@"step":@1,@"clear_state":@1}]);
+ // A draw/receipt alone is insufficient, and neither a foreign account nor a
+ // paid draw nor a missing/replaced/duplicated equipment identity can clear it.
+ for(NSDictionary *p in @[@{},@{@"tutorial_clear_state_15":@NO},@{@"tutorial_clear_state_15":@1}])
+  assert(!SAOCompletedEquipmentGuide(state,owner,p,transaction,native,equipment));
+ for(NSString *phase in @[@"REQUESTED",@"RECEIPT",@"APPLYING",@"CHECKPOINTED"]){auto t=[transaction mutableCopy];t[@"phase"]=phase;
+  assert(!SAOCompletedEquipmentGuide(state,owner,prefs,t,native,equipment));}
+ assert(!SAOCompletedEquipmentGuide(state,@"foreign",prefs,transaction,native,equipment));
+ assert(!SAOCompletedEquipmentGuide(state,owner,prefs,transaction,@"123",equipment));
+ assert(!SAOCompletedEquipmentGuide(state,owner,prefs,transaction,native,@[]));
+ auto duplicated=[equipment mutableCopy];[duplicated addObjectsFromArray:equipment];
+ assert(!SAOCompletedEquipmentGuide(state,owner,prefs,transaction,native,duplicated));
+ auto replaced=(id)copy(@{@"rows":equipment});replaced[@"rows"][[equipment count]-1][@"master_equipment_id"]=@1;
+ assert(!SAOCompletedEquipmentGuide(state,owner,prefs,transaction,native,replaced[@"rows"]));
+ auto invalid=(id)copy(transaction);invalid[@"request"][@"mode"]=@"paid";
+ assert(!SAOCompletedEquipmentGuide(state,owner,prefs,invalid,native,equipment));
+ auto badState=(id)copy(state);badState[@"tutorial_progress"][0][@"clear_state"]=@1;
+ assert(!SAOCompletedEquipmentGuide(badState,owner,prefs,transaction,native,equipment));
+ badState=(id)copy(state);badState[@"tutorial_progress"][0][@"tutorial_version"]=@2;
+ assert(!SAOCompletedEquipmentGuide(badState,owner,prefs,transaction,native,equipment));
+ assert([state isEqual:stateBefore]&&[prefs isEqual:prefsBefore]&&[transaction isEqual:transactionBefore]&&[equipment isEqual:equipmentBefore]);
  NSArray *cases=[NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:@"ios/tests/fixtures/weapon-scout-snapshot.json"] options:0 error:nil];assert(cases.count==2);
  for(NSDictionary *f in cases){
   NSDictionary *snapshot=f[@"snapshot"],*transaction=f[@"transaction"],*expected=f[@"expected"];

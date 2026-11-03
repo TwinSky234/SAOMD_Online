@@ -25,7 +25,7 @@ def verify(binary,snapshot,count):
             assert m.read(ok,'<B')==(1,) and m.read(code,'<i')==(200,)
             start,end,cap=m.read(result,'<QQQ');assert end-start==88*count and cap>=end
             for i,at in enumerate(range(start,end,88)):
-                assert m.read(at,'<8i')==(1300124,9+i,0,1,1,1,4,0)
+                assert m.read(at,'<8i')==(1300124,9+i,0,2,1,1,4,0)
                 assert m.read(at+32,'<BB')==(int(i==0),0)
                 node=m.read(at+40+16,'<Q')[0];fields={};seen=set()
                 while node:

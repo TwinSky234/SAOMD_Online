@@ -29,7 +29,7 @@ def verify(binary,snapshot,ipa=None,master_id=1100022,rarity=2,count=1,lottery_t
  m.put(functor+8,'<Q',api);m.put(functor+0x10,'<III',lottery_type,555101,1 if count==1 else 2)
  m.put(result,'<QQQ',item,item+88*count,item+88*count);m.put(result+32,'<i',75)
  for i in range(count):
-  m.put(item+88*i,'<8i',master_id,96+i,0,1,1,1,rarity,0);m.put(item+88*i+32,'<BB',int(i==0),0)
+  m.put(item+88*i,'<8i',master_id,96+i,0,2,1,1,rarity,0);m.put(item+88*i+32,'<BB',int(i==0),0)
  m.put(response,'<i',200);m.put(ok,'<B',1)
  before=bytes(u.mem_read(api,0x700));writes=[];events=[];stats=[];modeled=set()
  def write(machine,access,address,size,value,_):
