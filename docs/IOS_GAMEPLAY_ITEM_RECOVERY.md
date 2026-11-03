@@ -61,7 +61,7 @@ executes resource parser `5b549c` and consumer `409d80`, constructing original
 item/equipment objects and preserving the selected formation value. No phone or
 account is accessed. This is CPU verification, not an iPhone end-to-end test.
 
-Sixteen Node tests cover EXP boundaries/caps, upgrade costs/material shortages,
+Eighteen Node tests cover EXP boundaries/caps, upgrade costs/material shortages,
 ability parents/level requirements, difficulty/death-scoped chests, malformed
 master references and preservation of input formation/assignment data.
 
@@ -115,6 +115,24 @@ an Apple build and physical quest/upgrade check are separate release gates.
 Selling prices, equipment evolution recipes, skill/ability effect mappings and
 limit-break caps are not yet enabled by this integration. Recovered catalogue
 coverage alone is not evidence that these additional operations work in game.
+
+## Test 50 live recovery correction
+
+The first phone run exposed a stale native diamond balance in the frozen quest
+request. Credit-only quest settlement now keeps the locked authoritative server
+balance and adds only its own chest delta. Spending/strengthening still require
+their existing balance checks. Acknowledged quest retries may carry the now-grown
+native checkpoint only when owner, operation and complete frozen run selection
+match; they return the original receipt without another roll or balance update.
+Unacknowledged retries still require the exact original request.
+
+The server-only correction is deployed as `saomd-gameplay` version 5 and works
+with the installed Test 50 IPA. Live phone readback confirmed both queued quest
+receipts acknowledged, no pending request, saved character growth/Col/materials,
+the authoritative wallet retained, and the same selected-formation fingerprint.
+No save reset, manual reward grant, formation rewrite or replacement IPA was
+used for recovery. Strengthening and further quest repetition remain separate
+physical test cases; this observation does not verify evolution or skill unlocks.
 
 ## Reproduce
 

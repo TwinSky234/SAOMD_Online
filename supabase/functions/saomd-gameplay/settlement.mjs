@@ -6,18 +6,31 @@ export async function settleGameplay(store,player,input,randomForRun){
  return store.transaction(async tx=>{
   const owner=await tx.lockPlayer(player);need(owner?.registered&&owner.native_owner===request.before.native_owner,'Owned native account required');
   const old=await tx.receipt(player,request.request_key);
-  if(old){need(same(old.request,request),'Saved gameplay request changed');return {...old,replayed:true};}
+  if(old){
+   const acknowledgedQuest=old.acknowledged&&old.operation==='quest'&&request.operation==='quest'&&
+    old.request.before.native_owner===request.before.native_owner&&same(old.request.selection,request.selection);
+   // After native acknowledgement its local request file is retired. The rank
+   // journal may still retry this same completed run with the now-grown native
+   // snapshot. Return the old acknowledged receipt read-only; never award again.
+   need(same(old.request,request)||acknowledgedQuest,'Saved gameplay request changed');return {...old,replayed:true};
+  }
   need(!await tx.pending(player),'Previous reward delivery is pending');
-  await tx.verifyAndSeed(player,request.before,owner);
+  await tx.verifyAndSeed(player,request.before,owner,request.operation);
   let plan;
   if(request.operation==='quest'){
    const run=await tx.completedRun(player,request.selection.run_id);need(run?.player_id===player,'Completed owned quest required');
    const master=await tx.questMasters(run,request);plan=planQuest(request,run,master,randomForRun(run));
+   // Quest settlement only credits diamonds. Native UI snapshots may predate
+   // an objective/gift credit, so retain the locked server balance and add only
+   // this receipt's chest delta. Never treat a stale native wallet as a debit.
+   if(Number.isSafeInteger(owner.diamonds)){
+    const diamond=owner.diamonds+plan.awards.diamond;need(diamond>=0&&diamond<=2147483647,'Reward wallet overflow');plan.after.diamond=diamond;
+   }
   }else plan=planStrengthen(request,await tx.strengthenMasters(request));
   const receipt={version:1,build:555,scope:'registered-gameplay-reply',player_id:player,request_key:request.request_key,
    operation:request.operation,request,...plan,formation_changes:false};
   need(receipt.before.formation_digest===receipt.after.formation_digest&&same(receipt.before.assignments,receipt.after.assignments),'Gameplay must preserve formations and assignments');
-  await tx.saveState(player,receipt);await tx.insertReceipt(player,receipt);
+  await tx.saveState(player,receipt,owner);await tx.insertReceipt(player,receipt);
   return {...receipt,replayed:false};
  });
 }

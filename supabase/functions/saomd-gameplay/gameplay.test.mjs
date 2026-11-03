@@ -14,10 +14,10 @@ const masters=()=>({quest:{quest_id:1001001,difficulty:1,clear_gold:297,clear_ch
  rewards:new Map([[10101,{group_id:10101,contents:[{content_id:1010101,reward_type:1,reward_id:1001,amount:3}]}],
  [10102,{group_id:10102,contents:[{content_id:1010201,reward_type:2,reward_id:1100031,amount:1}]}]]),
  items:new Map([[1001,{master_item_id:1001}]]),equipment:new Map([[1100031,{id:1100031}]]),maxEquipmentId:102});
-function store(){let state={value:witness(),receipts:{},pending:null,commits:0},tail=Promise.resolve();const db={fail:false,
+function store(){let state={value:witness(),receipts:{},pending:null,commits:0},tail=Promise.resolve();const db={fail:false,serverDiamonds:125,
  snapshot:()=>structuredClone(state),ack:()=>{state.receipts[state.pending].acknowledged=true;state.pending=null;},
  transaction:async f=>{let unlock;const next=new Promise(r=>unlock=r),prior=tail;tail=next;await prior;const before=structuredClone(state);
-  try{return await f({lockPlayer:async p=>p===owner?{registered:true,native_owner:state.value.native_owner}:null,
+  try{return await f({lockPlayer:async p=>p===owner?{registered:true,native_owner:state.value.native_owner,diamonds:db.serverDiamonds}:null,
    receipt:async(p,k)=>state.receipts[k],pending:async()=>state.pending,
    verifyAndSeed:async(p,b)=>{assert(same(state.value,b),'State changed');},completedRun:async(p,k)=>p===owner&&k===run?completed():null,
    questMasters:async()=>masters(),strengthenMasters:async()=>({equipment:{id:1100021,rarity:1,strengthen_item_group_id:11},
@@ -32,6 +32,19 @@ test('quest settles original EXP/Col/items together without replacing party or a
  assert.equal(r.after.gold,1297);assert.equal(r.after.diamond,125);assert.equal(r.after.characters[0].level,2);assert.equal(r.after.characters[0].exp,0);
  assert.equal(r.after.items[0].amount,5);assert.deepEqual(r.after.equipment,req.before.equipment);assert.deepEqual(r.after.assignments,req.before.assignments);assert.deepEqual(req,before);
  assert.equal(db.snapshot().commits,1);assert.equal(r.formation_changes,false);
+});
+test('quest receipt retains a newer server wallet and retries never remove its existing credit',async()=>{
+ const db=store();db.serverDiamonds=137;const req=request();
+ const first=await settleGameplay(db,owner,req,()=>()=>0);assert.equal(first.before.diamond,125);assert.equal(first.after.diamond,137);
+ const replay=await settleGameplay(db,owner,req,()=>()=>0);assert.equal(replay.after.diamond,137);assert.equal(db.snapshot().commits,1);
+ assert.deepEqual(first.after.assignments,first.before.assignments);
+});
+test('acknowledged quest replay accepts its grown checkpoint without applying or rolling again',async()=>{
+ const db=store(),req=request();let rolls=0;const first=await settleGameplay(db,owner,req,()=>()=>{++rolls;return 0;});db.ack();
+ const resumed=structuredClone(req);resumed.before=structuredClone(first.after);
+ const replay=await settleGameplay(db,owner,resumed,()=>()=>{++rolls;return 0;});assert.equal(replay.acknowledged,true);assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.request,req);assert.equal(rolls,1);assert.equal(db.snapshot().commits,1);
+ resumed.selection.defeated=[];await assert.rejects(settleGameplay(db,owner,resumed,()=>()=>0));
 });
 test('cancelled strengthening cannot consume materials through a late or repeated request',async()=>{
  const db=store(),req={version:1,request_key:run,operation:'strengthen',before:witness(),selection:{equipment_id:7,level:2,use_diamond:false}};

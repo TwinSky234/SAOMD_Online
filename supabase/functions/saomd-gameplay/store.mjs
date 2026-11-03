@@ -34,8 +34,8 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
    return r?{registered:!!r.player_code,native_owner:r.native_owner,diamonds:Number(r.diamonds)}:null;},
   receipt:async(player,key)=>{const r=(await tx`select receipt,acknowledged_at from saomd.gameplay_receipts where player_id=${player} and request_key=${key}`)[0];return r?{...r.receipt,acknowledged:!!r.acknowledged_at}:null;},
   pending:async player=>(await tx`select 1 from saomd.gameplay_receipts where player_id=${player} and acknowledged_at is null limit 1`).length>0,
-  verifyAndSeed:async(player,before,owner)=>{
-   need(owner.diamonds===before.diamond,'Diamond balance changed');
+  verifyAndSeed:async(player,before,owner,operation)=>{
+   need(owner.diamonds===before.diamond||(operation==='quest'&&owner.diamonds>=before.diamond),'Diamond balance changed');
    need(!(await tx`select 1 from saomd.weapon_scout_draws where player_id=${player} and acknowledged_at is null limit 1`).length,'Weapon Scout delivery pending');
    const wallet=(await tx`select gold from saomd.gameplay_wallets where player_id=${player}`)[0];
    if(wallet)need(Number(wallet.gold)===before.gold,'Col balance changed');
@@ -72,10 +72,10 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
    const equipment=(await masters(tx,'equipment',[gear.master_equipment_id])).get(gear.master_equipment_id);need(equipment,'Original equipment missing');
    return {equipment,prices:(await masters(tx,'equipment_strengthen_price',[equipment.rarity])).get(equipment.rarity),
     materials:(await masters(tx,'equipment_strengthen_item',[equipment.strengthen_item_group_id])).get(equipment.strengthen_item_group_id),maxLevel:original.equipmentCaps.find(r=>r.rarity===equipment.rarity)?.max_level};},
-  saveState:async(player,receipt)=>{
+  saveState:async(player,receipt,owner)=>{
    const {before,after}=receipt;
    await tx`update saomd.gameplay_wallets set gold=${after.gold},updated_at=now() where player_id=${player}`;
-   if(after.diamond!==before.diamond){const updated=await tx`update saomd.players set diamonds=${after.diamond} where id=${player} and diamonds=${before.diamond} returning id`;need(updated.length===1,'Diamond balance changed');}
+   if(after.diamond!==owner.diamonds){const updated=await tx`update saomd.players set diamonds=${after.diamond} where id=${player} and diamonds=${owner.diamonds} returning id`;need(updated.length===1,'Diamond balance changed');}
    await tx`update saomd.inventory i set level=x.level from jsonb_to_recordset(${tx.json(after.characters)}) as x(master_character_id bigint,level integer) where i.player_id=${player} and i.character_id=x.master_character_id`;
    await tx`insert into saomd.character_growth(player_id,character_id,exp,max_exp)
     select ${player}::uuid,x.master_character_id,x.exp,x.max_exp from jsonb_to_recordset(${tx.json(after.characters)}) as x(master_character_id bigint,exp integer,max_exp integer)

@@ -31,5 +31,5 @@ export async function handler(req:Request){try{
   }));
  }
  return reply({error:'Unsupported operation'},404);
- }catch(e){console.warn('Gameplay operation rejected');return reply({error:e instanceof Error?e.message:'Gameplay unavailable'},409);}}
+ }catch(e){const message=e instanceof Error?e.message:'Gameplay unavailable';console.warn('Gameplay operation rejected:',message.slice(0,180));return reply({error:message},409);}}
 Deno.serve(handler);
