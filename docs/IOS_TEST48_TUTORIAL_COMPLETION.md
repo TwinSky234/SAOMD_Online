@@ -46,6 +46,12 @@ Output: `SAOMD-iOS-Test48-TutorialCompletion-unsigned.ipa`, build60953,
 `a1e4005cb5699ef41f42400ed2da30ee81c3743d91d8eb8019a770f1e583a9d9`.
 All158 archive entries were compared against Test47: only Info.plist and the
 bridge changed. No reset marker was added. Physical-device guide playback is
-not represented by these automated checks. The user's separate local account
-correction was prepared and identity/idempotency checked, but remains unapplied
-until the game is confirmed stopped.
+not represented by these automated checks.
+
+On 2026-11-04 SGT, after the user confirmed the game fully closed, the separate
+local account correction was applied to the identity-checked current iPhone
+account. Both files were read back and matched the staged bytes; all19 guides
+are complete and the checkpoint digest validates. Quest progress, wallet,
+inventory, rewards and the user's selected formation1 were unchanged. No other
+account or database record was modified. Reopening the physical app remains the
+next UI confirmation; this does not assert that every guide was played through.
