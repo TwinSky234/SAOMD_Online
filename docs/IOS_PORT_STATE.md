@@ -3632,3 +3632,16 @@ The layout regression separately reproduces200598 with a null layout and
 continues to its first original use with a provided layout. Cocos base/director
 and layout production are explicitly modeled boundaries; see
 ios-name-layout-native-regression.json (filename uses lowercase ios).
+
+
+Test46/build60951 packages both fixes from498f493. Apple run41640140746,
+job125931294351 passed; the bridge SHA256 is dcb2ae6521309a18674b9ae77a835099709ad285b60f9c59fdae265c1b46ae8c.
+101 fresh-profile,58 startup-resource and160 routing checks passed. Actual
+compiled graft reader/trampoline validation passed132 cases each at66 sites.
+The same158-entry small IPA was checked byte-for-byte: only Info.plist and
+bridge changed; executable/manifests/resources are unchanged. Test45's reset
+marker was REMOVED. The new phone enrollment/save/cache is preserved, with no
+phone writes or database mutations during this repair. IPA16,577,120bytes,
+SHA256fbb170d286f661fabe533bc76695a954d55791241e4a9d4e4b9481be4ba99f92.
+A verified copy is in the user's Downloads folder. Physical name rendering,
+submission and opening-battle walkthrough still require device acceptance.
