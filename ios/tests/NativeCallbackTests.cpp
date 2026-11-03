@@ -90,5 +90,14 @@ int main() {
   rejected=false;
   try{reentrantRegistration->settle(true,true);}catch(const std::runtime_error&){rejected=true;}
   require(rejected&&registered==2&&!reentrantRegistration->settle(false,true));
+  // The ability callback passes its eighth value parameter on the ARM64 stack.
+  unsigned abilities=0;std::unique_ptr<saomd::NativeCallback> ability;
+  {
+    std::function<void(int,const std::vector<int> &,const std::string &,const std::vector<int> &,const std::vector<int> &,int,bool,int)> callback=
+      [&](int node,const std::vector<int> &items,const std::string &stats,const std::vector<int> &active,const std::vector<int> &passive,int diamonds,bool ok,int status){require(node==149&&items.size()==2&&stats=="attributes"&&active[0]==2&&passive[0]==0&&diamonds==12&&ok&&status==200);++abilities;};
+    ability=std::make_unique<saomd::NativeCallback>(&callback,vtable(callback));
+  }
+  std::vector<int> materials{1,2},active{2,2,2},passive{0,0,0};std::string attributes="attributes";
+  ability->invoke<int,const std::vector<int> &,const std::string &,const std::vector<int> &,const std::vector<int> &,int,bool,int>(149,materials,attributes,active,passive,12,true,200);require(abilities==1);
   std::printf("PASS: %u native callback lifetime/ABI assertions.\n", assertions);
 }

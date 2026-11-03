@@ -3,6 +3,7 @@
 #include "NativeProfileSnapshot.hpp"
 #include "NativeAppDefaults.hpp"
 #include "NativeCallback.hpp"
+#include "ScoutRoster.hpp"
 #include "NativeJSON.hpp"
 #include "ClaimDelivery.hpp"
 #include "frida-gum.h"
@@ -55,7 +56,7 @@ void update(void *driver,const std::string &a,const std::string &b,uint64_t uid,
     held->invoke<int32_t,const saomd::NativeValueVector &,const saomd::NativeValueMap &,const saomd::NativeValueVector &,const saomd::NativeValueVector &,int32_t,bool,int32_t>(n,items,total,active,passive,diamond,true,status);};int32_t status=200;
    reinterpret_cast<saomd::ClaimParser>(r->image+0x5b9834)(&closure,nullptr,&value.asMap(),&status);if(calls!=1)throw std::runtime_error("Ability unlock did not complete");++r->unlocks;
   },^(NSDictionary *,NSError *error){if(error&&!*done){++r->failures;*done=true;reject(held);}});
- }catch(...){++r->failures;if(held&&!*done){*done=true;reject(held);}else if(!held){saomd::NativeValueVector empty;reply(0,empty,body,empty,empty,0,false,-1);}}@catch(NSException *){++r->failures;if(held&&!*done){*done=true;reject(held);}else if(!held){saomd::NativeValueVector empty;reply(0,empty,body,empty,empty,0,false,-1);}}
+ }catch(...){++r->failures;if(held&&!*done){*done=true;reject(held);}else if(!held){saomd::NativeValueVector empty;reply(0,empty,body,empty,empty,0,false,-1);}}}@catch(NSException *){++r->failures;if(held&&!*done){*done=true;reject(held);}else if(!held){saomd::NativeValueVector empty;reply(0,empty,body,empty,empty,0,false,-1);}}
 }
 void rejectBulk(const std::shared_ptr<saomd::NativeCallback> &held){saomd::NativeValueVector empty;saomd::NativeValueMap map;held->invoke<const saomd::NativeValueVector &,const saomd::NativeValueMap &,const saomd::NativeValueVector &,const saomd::NativeValueVector &,int32_t,bool,int32_t>(empty,map,empty,empty,0,false,-1);}
 void bulk(void *driver,const std::string &a,const std::string &b,uint64_t uid,const saomd::NativeValueMap &body,BulkReply reply){auto r=installed;if(!r)return;
@@ -69,7 +70,7 @@ void bulk(void *driver,const std::string &a,const std::string &b,uint64_t uid,co
     if(++calls!=1||!ok||status!=200)throw std::runtime_error("Original bulk unlock rejected");*done=true;held->invoke<const saomd::NativeValueVector &,const saomd::NativeValueMap &,const saomd::NativeValueVector &,const saomd::NativeValueVector &,int32_t,bool,int32_t>(nodes,total,active,passive,diamond,true,status);};int32_t status=200;
    reinterpret_cast<saomd::ClaimParser>(r->image+0x5f133c)(&closure,nullptr,&value.asMap(),&status);if(calls!=1)throw std::runtime_error("Bulk unlock did not complete");++r->unlocks;
   },^(NSDictionary *,NSError *error){if(error&&!*done){++r->failures;*done=true;rejectBulk(held);}});
- }catch(...){++r->failures;if(held&&!*done){*done=true;rejectBulk(held);}else if(!held){saomd::NativeValueVector empty;reply(empty,body,empty,empty,0,false,-1);}}@catch(NSException *){++r->failures;if(held&&!*done){*done=true;rejectBulk(held);}else if(!held){saomd::NativeValueVector empty;reply(empty,body,empty,empty,0,false,-1);}}
+ }catch(...){++r->failures;if(held&&!*done){*done=true;rejectBulk(held);}else if(!held){saomd::NativeValueVector empty;reply(empty,body,empty,empty,0,false,-1);}}}@catch(NSException *){++r->failures;if(held&&!*done){*done=true;rejectBulk(held);}else if(!held){saomd::NativeValueVector empty;reply(empty,body,empty,empty,0,false,-1);}}
 }
 
 }
