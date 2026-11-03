@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {validateRequest,planQuest,planStrengthen,same} from './contract.mjs';
-import {settleGameplay} from './settlement.mjs';import {questRandom} from './rolls.mjs';
+import {settleGameplay,cancelStrengthen} from './settlement.mjs';import {questRandom} from './rolls.mjs';
 const owner='00000000-0000-4000-8000-000000000001',run='00000000-0000-4000-8000-000000000002';
 const witness=()=>({native_owner:'100000838',formation_digest:'a'.repeat(64),gold:1000,diamond:125,capacity:200,
  characters:[{id:96,master_character_id:11001,level:1,exp:0,max_exp:0,limit_break:0}],
@@ -23,7 +23,8 @@ function store(){let state={value:witness(),receipts:{},pending:null,commits:0},
    questMasters:async()=>masters(),strengthenMasters:async()=>({equipment:{id:1100021,rarity:1,strengthen_item_group_id:11},
     prices:{rarity:1,strengthen_prices:[{level:2,rarity:1,price:350}]},materials:{item_group_id:11,strenghten_items:[{level:2,master_item_id:1001,amount:1}]},maxLevel:10}),
    saveState:async(p,r)=>{state.value=structuredClone(r.after);++state.commits;},
-   insertReceipt:async(p,r)=>{if(db.fail)throw Error('Simulated DB write failure');state.receipts[r.request_key]=structuredClone(r);state.pending=r.request_key;}
+   insertReceipt:async(p,r)=>{if(db.fail)throw Error('Simulated DB write failure');state.receipts[r.request_key]=structuredClone(r);state.pending=r.request_key;},
+   insertCancellation:async(p,r)=>{state.receipts[r.request_key]=structuredClone({...r,acknowledged:true});}
   });}catch(e){state=before;throw e;}finally{unlock();}}
  };return db;}
 test('quest settles original EXP/Col/items together without replacing party or assignments',async()=>{
@@ -31,6 +32,19 @@ test('quest settles original EXP/Col/items together without replacing party or a
  assert.equal(r.after.gold,1297);assert.equal(r.after.diamond,125);assert.equal(r.after.characters[0].level,2);assert.equal(r.after.characters[0].exp,0);
  assert.equal(r.after.items[0].amount,5);assert.deepEqual(r.after.equipment,req.before.equipment);assert.deepEqual(r.after.assignments,req.before.assignments);assert.deepEqual(req,before);
  assert.equal(db.snapshot().commits,1);assert.equal(r.formation_changes,false);
+});
+test('cancelled strengthening cannot consume materials through a late or repeated request',async()=>{
+ const db=store(),req={version:1,request_key:run,operation:'strengthen',before:witness(),selection:{equipment_id:7,level:2,use_diamond:false}};
+ const before=db.snapshot().value;assert.equal((await cancelStrengthen(db,owner,req)).cancelled,true);
+ assert.equal((await cancelStrengthen(db,owner,req)).cancelled,true);
+ const late=await settleGameplay(db,owner,req,()=>()=>0);assert.equal(late.scope,'registered-gameplay-cancelled');
+ assert.deepEqual(db.snapshot().value,before);assert.equal(db.snapshot().commits,0);assert.equal(db.snapshot().pending,null);
+ await assert.rejects(cancelStrengthen(db,owner,request()));
+});
+test('lost strengthening reply retains committed delivery instead of cancelling it',async()=>{
+ const db=store(),req={version:1,request_key:run,operation:'strengthen',before:witness(),selection:{equipment_id:7,level:2,use_diamond:false}};
+ await settleGameplay(db,owner,req,()=>()=>0);assert.equal((await cancelStrengthen(db,owner,req)).cancelled,false);
+ assert.equal(db.snapshot().commits,1);assert.equal(db.snapshot().pending,run);assert.equal(db.snapshot().value.gold,650);
 });
 test('concurrent retries reuse one receipt without another roll or award',async()=>{
  const db=store();let rolls=0;const result=await Promise.all(Array.from({length:8},()=>settleGameplay(db,owner,request(),()=>()=>{++rolls;return 0;})));

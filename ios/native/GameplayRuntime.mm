@@ -60,7 +60,15 @@ struct Runtime {
   @try{try{if(!prepare(request))throw std::runtime_error("Another gameplay request is pending");}catch(...){busy=false;++failures;completion(nil,failure());return;}}@catch(NSException *){busy=false;++failures;completion(nil,failure());return;}
   ++requests;phase=@"settling";auto delivered=std::make_shared<std::function<void(NSDictionary *)>>(std::move(deliver));
   [client executeGameplay:request completion:^(NSDictionary *receipt,NSError *error){@try{try{
-   if(error||!valid()||!SAOValidGameplayReceipt(receipt,owner[@"player_id"])){busy=false;phase=@"pending-server";++failures;completion(nil,error?:failure());return;}
+   if(error||!valid()||!SAOValidGameplayReceipt(receipt,owner[@"player_id"])){
+    phase=@"pending-server";++failures;
+    if(valid()&&[request[@"operation"]isEqual:@"strengthen"]){
+     [client cancelUncommittedStrengthen:request completion:^(NSDictionary *cancel,NSError *cancelError){
+      @try{try{if(!cancelError&&valid()&&[cancel[@"cancelled"]isEqual:@YES]&&clear(request[@"request_key"]))phase=@"idle";}catch(...){++failures;}}@catch(NSException *){++failures;}
+      busy=false;completion(nil,error?:failure());
+     }];
+    }else {busy=false;completion(nil,error?:failure());}return;
+   }
    if([receipt[@"acknowledged"]isEqual:@YES]){if(!clear(request[@"request_key"]))throw std::runtime_error("Gameplay journal clear failed");busy=false;phase=@"idle";completion(receipt,nil);return;}
    auto observed=SAOGameplayWitness(snapshot());if(![observed isEqual:receipt[@"before"]]&&![observed isEqual:receipt[@"after"]])throw std::runtime_error("Gameplay native state changed");
    phase=@"applying";

@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import {gameplayStore} from './store.mjs';
-import {settleGameplay} from './settlement.mjs';
+import {settleGameplay,cancelStrengthen} from './settlement.mjs';
 import {questRandom} from './rolls.mjs';
 import {need,uuid,same,validateWitness} from './contract.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,
@@ -15,6 +15,7 @@ export async function handler(req:Request){try{
  const users=await sql`select id,player_code from saomd.players where token_sha256=${hash}`;if(users.length!==1)return reply({error:'Authentication required'},401);
  const owner=users[0].id;need(users[0].player_code,'Registered account required');const path=new URL(req.url).pathname.split('/saomd-gameplay').pop();
  if(path==='/execute'&&req.method==='POST')return reply(await settleGameplay(gameplayStore(sql),owner,await body(req),questRandom));
+ if(path==='/cancel-strengthen'&&req.method==='POST')return reply(await cancelStrengthen(gameplayStore(sql),owner,await body(req)));
  if(path==='/pending'&&req.method==='GET'){
   const rows=await sql`select receipt from saomd.gameplay_receipts where player_id=${owner} and acknowledged_at is null order by created_at limit 1`;
   return reply({version:1,build:555,scope:'registered-gameplay-pending',player_id:owner,pending:rows.length>0,receipt:rows[0]?.receipt??null});

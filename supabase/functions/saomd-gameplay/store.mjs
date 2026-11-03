@@ -90,6 +90,7 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
     from jsonb_to_recordset(${tx.json(after.equipment)}) as x(id integer,master_equipment_id bigint,level integer,favorite boolean)
     on conflict(player_id,native_id) do update set level=excluded.level,favorite=excluded.favorite`;
   },
-  insertReceipt:async(player,receipt)=>{need(same(receipt.request.before,receipt.before),'Receipt witness changed');await tx`insert into saomd.gameplay_receipts(player_id,request_key,operation,receipt) values(${player},${receipt.request_key},${receipt.operation},${tx.json(receipt)})`;}
+  insertReceipt:async(player,receipt)=>{need(same(receipt.request.before,receipt.before),'Receipt witness changed');await tx`insert into saomd.gameplay_receipts(player_id,request_key,operation,receipt) values(${player},${receipt.request_key},${receipt.operation},${tx.json(receipt)})`;},
+  insertCancellation:async(player,receipt)=>{await tx`insert into saomd.gameplay_receipts(player_id,request_key,operation,receipt,acknowledged_at) values(${player},${receipt.request_key},'strengthen',${tx.json(receipt)},now())`;}
  });
 })};}

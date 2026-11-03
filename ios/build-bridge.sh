@@ -10,6 +10,7 @@ curl --fail --location --silent --show-error \
 echo '5d1b4c9aad03a059e6154bbc773a612e5baff3f868e9263be6dd2af1b6761115  vendor/ios-gum/devkit.tar.xz' | shasum -a 256 -c -
 tar -xJf vendor/ios-gum/devkit.tar.xz -C vendor/ios-gum
 sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
+xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -DGUM_STATIC -Ivendor/ios-gum -fsyntax-only ios/native/GameplayRuntime.mm
 xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOScoutArt.m ios/backend/SAOScoutArtDownload.m ios/tests/ScoutArtDownloadTests.m -framework Foundation -o artifacts/ios-bridge/scout-art-download-tests
 artifacts/ios-bridge/scout-art-download-tests | tee artifacts/ios-bridge/scout-art-download-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/TownPromoData.mm ios/native/ScoutCatalog.mm ios/tests/TownPromoTests.mm -framework Foundation -o artifacts/ios-bridge/town-promo-tests
