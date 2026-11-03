@@ -43,7 +43,7 @@ static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NS
   if(row[@"completion"])return YES;
   id stage=save[@"last_stage_id"],seconds=save[@"elapsed_time"],clear=save[@"quest_clear"];
   if(!number(stage,1,INT32_MAX)||[stage longLongValue]/100!=[row[@"start"][@"quest_id"]longLongValue]||
-   !number(clear,0,1)||![seconds isKindOfClass:NSNumber.class]||!isfinite([seconds doubleValue])||[seconds doubleValue]<=0||[seconds doubleValue]>86400){if(error)*error=invalidRankRun();return NO;}
+   ![clear isKindOfClass:NSNumber.class]||[clear doubleValue]!=[clear intValue]||[clear intValue]<0||[clear intValue]>1||![seconds isKindOfClass:NSNumber.class]||!isfinite([seconds doubleValue])||[seconds doubleValue]<=0||[seconds doubleValue]>86400){if(error)*error=invalidRankRun();return NO;}
   row[@"save"]=@{@"last_stage_id":stage,@"elapsed_time":seconds,@"quest_clear":clear};return [self write:state error:error];
  }return NO;
 }

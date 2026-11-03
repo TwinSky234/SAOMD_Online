@@ -12,6 +12,7 @@ int main(){@autoreleasepool{
  need(![journal completeQuest:@1001001 difficulty:@1 elapsed:@20 error:&error]);
  need(![journal observeSave:@{@"last_stage_id":@100200101,@"elapsed_time":@20,@"quest_clear":@1}error:&error]);error=nil;
  need([journal observeSave:@{@"last_stage_id":@100100101,@"elapsed_time":@20,@"quest_clear":@1}error:&error]);
+ need([journal observeSave:@{@"last_stage_id":@100100101,@"elapsed_time":@20,@"quest_clear":@YES}error:&error]);
  need(![journal completeQuest:@1001001 difficulty:@2 elapsed:@20 error:&error]);
  need(![journal completeQuest:@1001001 difficulty:@1 elapsed:@30 error:&error]);
  auto completed=[journal completeQuest:@1001001 difficulty:@1 elapsed:@20 error:&error];need(completed&&[completed[@"completion"][@"duration_ms"]isEqual:@20000]);

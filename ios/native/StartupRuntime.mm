@@ -19,6 +19,7 @@
 #include "CompletedNativeGuides.hpp"
 #include "QuestRankRuntime.h"
 #include "QuestRankData.hpp"
+#include "NativeJSON.hpp"
 #include "NativeEquipment.hpp"
 #import "../backend/SAOScoutJournal.h"
 #include <memory>

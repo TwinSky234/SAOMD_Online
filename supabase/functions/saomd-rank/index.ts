@@ -30,7 +30,8 @@ Deno.serve(async req=>{try{
    // Main-story prerequisites remain authoritative; rank never clears a quest.
    const gate=await tx`select (m.payload->>'required_cleared_quest')::bigint as required from saomd.master_records m
     join saomd.quests q on q.id=${b.quest_id} and q.world_id in (1001,1002,1003)
-    where m.source_name='quest_appearance' and m.collection='items' and (m.payload->>'quest_id')::bigint=q.id`;
+    where m.source_name='quest_appearance' and m.collection='items' and (m.payload->>'quest_id')::bigint=q.id
+      and (m.payload->>'f002')::integer=${b.difficulty}`;
    for(const row of gate)if(Number(row.required)>0){const clear=await tx`select 1 from saomd.story_quest_clears where player_id=${player} and quest_id=${row.required}`;need(clear.length===1,'Quest prerequisite not cleared');}
    await tx`insert into saomd.quest_rank_runs(player_id,run_id,quest_id,difficulty) values(${player},${b.run_id},${b.quest_id},${b.difficulty}) on conflict(player_id,run_id) do nothing`;
    const rows=await tx`select quest_id,difficulty from saomd.quest_rank_runs where player_id=${player} and run_id=${b.run_id}`;
