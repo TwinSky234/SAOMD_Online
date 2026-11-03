@@ -41,11 +41,13 @@ def check(binary,snapshot):
             record['captured_type_version_match']=True
         seen.append(record);m.finish_host()
     m.u.hook_add(UC_HOOK_CODE,observe)
-    m.call(0x410578,m.api,3,1)
-    m.call(0x410748,m.api,3,4)
-    assert len(seen)==2
-    assert seen[0]['callback_vtable']=='0x11bafa8' and seen[0]['value']==1
-    assert seen[1]['callback_vtable']=='0x11bb028' and seen[1]['value']==4
+    for kind in range(1,20):
+        m.call(0x410578,m.api,kind,1)
+        m.call(0x410748,m.api,kind,4)
+        assert seen[-2]['callback_vtable']=='0x11bafa8' and seen[-2]['value']==1
+        assert seen[-1]['callback_vtable']=='0x11bb028' and seen[-1]['value']==4
+        assert seen[-2]['type']==seen[-1]['type']==kind
+    assert len(seen)==38
     return dict(native_sha256=NATIVE_SHA,requests=seen,modeled=sorted(m.modeled|{'driver_boundary','dyld_stack_guard_binding'}),
                 physical_device_test=False,account_or_formation_accessed=False)
 

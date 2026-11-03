@@ -3415,3 +3415,48 @@ reader132 and trampoline132 cases for66 sites. Packaged60948,
 Downloads copy verified: bridge SHA, expected plist, ZIP CRC, no reset metadata.
 Physical chapter tap and subsequent quest UI still pending. No account,
 formation, quest-clear or live database edits.
+
+## Test44: original pre-profile tutorial reads and explicit iPhone reset
+
+Source37a0250 restores preference routing before PhotonRuntime exists. The
+InitializeScene continuations7221f0/722234 ask whether tutorial2 is clear;
+the offline getter reported true even with a false saved flag and skipped
+both tutorial/release and fetchTutorialAll. A StartupRuntime listener at the
+already-grafted665198 site removes only that shortcut for return sites4fdaf0
+and721b1c, during an admitted original intro with matching owner/enrollment
+and a pending original name/battle. It does not retain a scene, run setup
+again, synthesize a tap, or write any tutorial/quest/formation flag.
+
+Native emulation verifies80 getter cases and8 original startup continuation
+cases, including saved-clear and offline negative cases. Native start/clear
+request producers also execute for all19 supported types (38requests). This
+does not prove all19 guides' UI, resources, rewards or physical completion.
+The160-case synthetic guard test and existing macOS test suite passed in
+build41622834069 (3m35). Reader132 and trampoline132 cases pass for66sites.
+Tutorial diagnostics now retain the last start/clear type, version/step,
+write result and rejection reason; handled failure replies no longer count
+as successful tutorial acknowledgements.
+
+Test43 feedback ledger had guides3/4/5/12 cleared,15started; name and opening
+battle remained uncleared. No new OS crash report beyond Test42 was found.
+Original TutorialEquipmentLotteryLayer uses tutorial15 and requests a type5
+Lottery (262d28..262d30,2638c8..2638d4). That is a separate original equipment
+guide, not another character beginner draw. Its free type5 catalogue/delivery
+still needs verification/integration; do not call every tutorial restored.
+Likewise touch_guide SSBP exists but native preload/binding remains unverified.
+
+Packaged Test44/build60949:15,830,628bytes, IPA SHA256
+8df0e8de88f96a3b7166ce9f1a2cc9078e84e55efee1dc1d8b6ad7951ccc5bf4;
+bridge SHA25616653ed6d75add684cb78717ecdcbd7abdfdccaa7841564784ba2e594d53266d.
+The private local IPA has exact-owner/fingerprint reset metadata (not committed
+here). User explicitly requested resetting this iPhone test account and then
+confirmed the app was closed. Verified its current owner on USB and database,
+staged37 app-save files (2,417,210bytes) into the same app's tmp directory,
+and removed only that test owner's database rows. The transaction compares
+all other owners'28 account-table snapshots and rolls back on differences;
+afterward all27 child tables and the player row were verified absent.
+Android accounts/formations were unchanged. All three resource caches remain
+in place. Keychain owner removal and cached preferences clearing occur at
+Test44's first launch; no install or physical fresh-tutorial test yet.
+Use the Test44 IPA in Downloads, over the existing app with the same signer;
+do not launch an older build against the staged reset.

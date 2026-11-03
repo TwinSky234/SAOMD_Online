@@ -3,6 +3,36 @@
   "requests": [
     {
       "driver": "0x1df4a8",
+      "type": 1,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 1,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 2,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 2,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
       "type": 3,
       "field": "tutorial_version",
       "value": 1,
@@ -12,6 +42,246 @@
     {
       "driver": "0x1df4c8",
       "type": 3,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 4,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 4,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 5,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 5,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 6,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 6,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 7,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 7,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 8,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 8,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 9,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 9,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 10,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 10,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 11,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 11,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 12,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 12,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 13,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 13,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 14,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 14,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 15,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 15,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 16,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 16,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 17,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 17,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 18,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 18,
+      "field": "step",
+      "value": 4,
+      "callback_vtable": "0x11bb028"
+    },
+    {
+      "driver": "0x1df4a8",
+      "type": 19,
+      "field": "tutorial_version",
+      "value": 1,
+      "callback_vtable": "0x11bafa8",
+      "captured_type_version_match": true
+    },
+    {
+      "driver": "0x1df4c8",
+      "type": 19,
       "field": "step",
       "value": 4,
       "callback_vtable": "0x11bb028"
