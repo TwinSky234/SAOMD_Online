@@ -42,13 +42,15 @@ def verify(binary,snapshot,ipa):
   'title':[],'received_gift_count':0,'cannot_receive_gifts':[]}
  carrier=m.allocate(48);functor=m.allocate(16);table=m.allocate(64);response=m.allocate(4);trap=m.stack+0x300
  m.put(carrier+0x28,'<Q',functor);m.put(functor,'<Q',table);m.put(table+48,'<Q',trap);m.put(response,'<i',200)
- calls=[]
+ calls=[];strengthen_events=[]
  def hook(u,address,size,_):
   off=address-m.base
   if address==trap:
    reward=m.read(u.reg_read(UC_ARM64_REG_X1),'<Q')[0];assert reward
    calls.append(reward);u.reg_write(UC_ARM64_REG_X0,m.api);u.reg_write(UC_ARM64_REG_X1,reward);u.reg_write(UC_ARM64_REG_PC,m.base+0x409d80);return
-  if off in (0x89150,0xd3f8):m.finish_host()
+  if off==0x4026a4:
+   strengthen_events.append(u.reg_read(UC_ARM64_REG_X3));m.finish_host();return
+  if off in (0x89150,0xd3f8,0x40291c):m.finish_host()
  m.u.hook_add(UC_HOOK_CODE,hook)
  m.call(0x5b549c,carrier,0,native_map(m,payload),response)
  assert len(calls)==1 and m.call(0xcc74,user+0xc0)==297 and m.read(m.api+0x620,'<i')[0]==82
@@ -59,6 +61,17 @@ def verify(binary,snapshot,ipa):
  assert m.read(gear+0x10,'<I')[0]==1100021
  assert m.read(user+0x90,'<I')[0]==2
  m.call(0x1d670c,user,0);assert m.call(0xcc74,user+0xc0)==0
+ # Execute the original strengthening response consumer, not just the decoder.
+ # The runtime has already paid the saved Col cost, so its callback reports a
+ # zero debit and absolute remaining material amounts to avoid paying twice.
+ m.call(0x1d670c,user,500)
+ strengthened={'new_level':2,'gold_cost':0,'super_success_count':0,'total_diamond':82,
+  'remain_items':[{'master_item_id':1001,'amount':1}]}
+ strengthen_map=native_map(m,strengthened)
+ m.u.reg_write(UC_ARM64_REG_X4,777);m.u.reg_write(UC_ARM64_REG_X5,0)
+ m.call(0x406d40,m.api,strengthen_map,1,200)
+ assert m.read(gear+12,'<I')[0]==2 and m.call(0xcc74,user+0xc0)==500, (m.read(gear+8,'<III'),m.call(0xcc74,user+0xc0),strengthen_events)
+ assert m.call(0xcc74,item+8)==1 and strengthen_events==[1]
  result=m.allocate(0x330);m.call(0x1e0d58,result);drop=m.allocate(8);m.put(drop,'<II',10101,1010101);m.call(0x599080,result,drop)
  b,e,c=m.read(result+0xa8,'<QQQ');assert e-b==8 and m.read(b,'<II')==(10101,1010101)
  # Original DummyDriver writes ownerUID at+0 and native characterID at+8.
@@ -76,6 +89,7 @@ def verify(binary,snapshot,ipa):
   'original_reward_parser':'0x5b549c','original_resource_consumer':'0x409d80',
   'items_and_equipment_constructed':True,'character_metadata_and_skills_preserved':True,
   'original_zero_col_setter':'0x1d670c','original_chest_append':'0x599080','original_party_copy':'0x599440',
+  'original_strengthen_consumer':'0x406d40','strengthen_col_not_debited_twice':True,'strengthen_absolute_materials_verified':True,
   'original_level_up_tree_insert':'0x360c00','original_party_record_bytes':48,'level_up_entries':[[2,100],[3,110]],
   'formation_2_preserved':True,'account_or_phone_accessed':False}
 if __name__=='__main__':

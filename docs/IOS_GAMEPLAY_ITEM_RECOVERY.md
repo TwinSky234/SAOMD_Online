@@ -61,16 +61,60 @@ executes resource parser `5b549c` and consumer `409d80`, constructing original
 item/equipment objects and preserving the selected formation value. No phone or
 account is accessed. This is CPU verification, not an iPhone end-to-end test.
 
-Five Node tests cover EXP boundaries/caps, upgrade costs/material shortages,
+Sixteen Node tests cover EXP boundaries/caps, upgrade costs/material shortages,
 ability parents/level requirements, difficulty/death-scoped chests, malformed
 master references and preservation of input formation/assignment data.
 
-These recovery tools and planners are preparation for the next gameplay
-integration. They do not install new runtime hooks, deploy an earning endpoint,
-change live inventory, migrate player levels or modify any saved formation.
-Test 49 remains the last device-tested rank build. Native delivery/checkpoint
-recovery must be connected before backend character levels are changed, so a
-crash between settlement and local save cannot block the next startup.
+## Connected gameplay paths
+
+The iOS runtime now connects completed owned quest-run receipts to original
+quest EXP/Col, deployed-character level/stat updates, and defeated-enemy chest
+tables for that quest difficulty. Supported chest contents are original items,
+equipment and diamonds. Unknown masters, ambiguous enemy/stage identities and
+unsupported reward types are recorded as unresolved and never fabricated.
+This does not grant previous quests' rewards or alter any selected formation.
+
+Material strengthening uses the original level-by-level equipment prices and
+material groups, including weapons, armor and accessories with recovered rows.
+The native callback consumes absolute remaining materials and a zero Col delta
+after authoritative settlement, avoiding a second charge. CPU verification now
+also executes that original consumer at `406d40`, checks its success callback,
+new equipment level, remaining item amount and unchanged already-paid Col.
+
+`saomd-gameplay` is deployed with opaque registered-player authentication. It
+locks the owning player and atomically commits growth, balances, equipment and
+one immutable receipt. Private per-run HMAC randomness freezes chest choices
+across rollback/retries; an acknowledged receipt never applies again. Native
+request journals, complete profile checkpoints and startup projection cover
+lost HTTP replies and restart recovery. A cancelled, uncommitted strengthening
+request is recorded as an acknowledged tombstone: a late retry cannot charge
+it, and an already-committed upgrade cannot be cancelled.
+
+The migration adds private wallet/growth/receipt tables, expands the existing
+equipment ledger to retain original/quest items and reserves retired IDs. It
+does not reset accounts or backfill levels, balances, ownership or clears.
+Schema checks ran within `BEGIN`/`ROLLBACK`; all three new gameplay tables
+remained empty afterward. Missing/invalid credentials return HTTP 401.
+
+Test 50 (`60955`) is packaged as a 16,640,072-byte thin IPA, SHA256
+`6c99903aedb1dfef627ca621eb82952c0a9c86f435afefbb8528e5cea57f59c0`.
+Apple build `41701960839` passed the full suite, including 44 gameplay projection
+assertions. The actual compiled reader and trampolines passed 138 cases each
+for the 69-hook image. ZIP comparison verified only Info.plist, QAGL and the
+bridge changed from Test 49; the same bundle and resource cache are retained.
+No reset flag is present. See `IOS_GAMEPLAY_BUILD_TEST50.json` for release proof.
+
+Install over the existing app with the same signing account. Complete an easy
+quest, inspect character EXP/level and Col, restart and inspect persistence,
+then strengthen one owned weapon/armor with sufficient original materials.
+Do not reset or replace the selected formation for this check.
+
+Test 49 remains the last device-tested rank build until the new IPA is tested.
+The new paths have server transaction tests and original ARM64 CPU checks;
+an Apple build and physical quest/upgrade check are separate release gates.
+Selling prices, equipment evolution recipes, skill/ability effect mappings and
+limit-break caps are not yet enabled by this integration. Recovered catalogue
+coverage alone is not evidence that these additional operations work in game.
 
 ## Reproduce
 

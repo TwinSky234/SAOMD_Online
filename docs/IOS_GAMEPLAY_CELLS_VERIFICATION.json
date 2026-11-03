@@ -17,6 +17,9 @@
   "original_zero_col_setter": "0x1d670c",
   "original_chest_append": "0x599080",
   "original_party_copy": "0x599440",
+  "original_strengthen_consumer": "0x406d40",
+  "strengthen_col_not_debited_twice": true,
+  "strengthen_absolute_materials_verified": true,
   "original_level_up_tree_insert": "0x360c00",
   "original_party_record_bytes": 48,
   "level_up_entries": [
