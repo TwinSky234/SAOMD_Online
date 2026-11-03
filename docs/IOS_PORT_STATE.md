@@ -3489,3 +3489,75 @@ rules.262d20 is the equipment tutorial's REQUEST producer, tail-calling
 GameApi40f978(type5); it is not a synchronous catalogue selector. Free type5
 catalogue/claim/recovery remains unimplemented. No new IPA or reset this turn.
 See ios-original-tutorial-acceptance.json for the explicit incomplete status.
+
+## Combined tutorial repair: source and live API verification, 2026-11-03
+
+Do not treat this as a physically verified tutorial release. Test44/build60949
+is still the last installed candidate; no new IPA or account reset was made.
+
+52129f4 integrates the separate tutorial15/type5/id555105 free equipment Scout.
+Only the active original guide15 gets this zero-cost row. The ordinary weapon
+catalogue/type1/id555101 and character tutorial/type4/id4005 remain distinct.
+The previously authorized archived reconstructed weapon pool is used; the
+original tutorial equipment pool has not been recovered. No official-pool
+claim is made. Native journal/receipt/witness recovery uses the saved result
+and original synchronous draw event without a second grant consumer call.
+
+Apple run41629915370 succeeded in3m37s on committed52129f4, including the
+pre-registration admission correction and65 FreshOwnedProfile assertions,
+free equipment catalogue and journal recovery cases. All11 equipment contract
+tests passed, including concurrent retries, ACK then replay, duplicate claim
+rejection, zero-wallet free claim while paid draws are disabled, and rollback.
+The actual compiled bridge passed132 graft reader/132 trampoline cases at66
+sites. These tests do not constitute physical UI or battle completion.
+
+The deployed saomd-weapon-scout version2 retains existing authorization and
+verify_jwt settings; no schema/RLS/other-function edits. An isolated temporary
+backend account verified live catalogue eligibility, zero-wallet free delivery,
+identical retry, acknowledgement, post-ACK replay, and second-claim rejection.
+It had exactly one weapon and wallet0. That temporary account and children
+were removed with exact identity/name/hash guards; its credential then returned
+401. The local test credential file was erased. No user accounts were edited.
+
+15bc88b registers touch_guide with the original LEGACY loaderabfd20. The pinned
+SSBP decompresses to17,732bytes, SSPB version2. The modern loaderabf71c uses a
+different cell format and must not be substituted. Original native registration,
+animation-cache lookup for"tap", player+4a8 binding and duplicate reuse now pass
+on the pinned original IPA asset in emulation. File/CCZ IO and Cocos Ref/player
+reset services are explicit host boundaries; no GL rendering is verified. The
+runtime prepares it during admitted InitializeScene updates and before profile
+UI delivery, with diagnostics under external_assets.touch_guide. InitializeScene
+phase28 destroys the resource manager; later updates look it up again instead
+of trusting a stale cached pointer. No progress/quest/formation flags are set.
+Read-only USB access independently confirmed the actual phone's2442-byte SSBP
+and8908-byte atlas match their pinned SHA256 values.
+
+CORRECTION to earlier notes: return721b1c is NOT a tutorial-data branch. Its
+normal branch selects GenericManager vtable+b0 ->4eaba4 -> ObjC selector
+restoreWithSuccessBlock:failedBlock:. Native regression now executes both
+phase14 branches: offline proceeds to26 without StoreKit; online invokes
+purchase restore and waits at15. e8c844a removes this site from the tutorial
+override and its160-case guard test. Only tutorial-clear return4fdaf0 is
+admitted. No purchase/restore was initiated on the phone by this investigation.
+
+USB House Arrest/file access works. The DVT screen-control service returns
+InvalidServiceError. Accessibility service availability alone does not prove
+or provide control of the game's Cocos screens. Name entry acceptance,
+opening battle/story completion, chapter-guide touch advancement, actual
+free-Scout result presentation and restart at every handoff remain physical
+acceptance requirements. Never mark these complete merely from compilation.
+The same misidentified721b1c override also existed in PhotonRuntime; b9b2bcb
+removes that duplicate. A source-wide search now leaves this address only in
+negative regression cases and explanatory comments, not an activation branch.
+
+Final combined Apple run41635225963 succeeded (job125914619529,3m55s) on
+b9b2bcbf2c1c135cf5f9586398979b4d900f58c7. Retained bridge12372464bytes,
+SHA256c6aeb1bf05d8e3217a117c9dc0fbc5879360717dfc6dd50149ab3da59993a541.
+Its downloaded source manifest exactly matches the exported r4 archive.
+65 FreshOwnedProfile assertions,160 startup routing guards and the weapon
+receipt journal recovery checks passed, along with the existing host suite.
+The actual compiled reader/trampoline regression passed132cases each at66sites.
+The touch-guide regression now also executes the original EffectCache constructor
+rather than substituting it; actual rendering remains outside this test.
+No IPA was packaged/installed and the physical walkthrough remains unverified.
+See ios-full-tutorial-integration-validation.json and the acceptance checklist.

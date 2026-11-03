@@ -2,8 +2,8 @@
 
 The pinned original touch_guide is version2, requiring abfd20 rather than the
 modern abf71c loader. Parsing, animation lookup, resource map insertion/reuse
-and player+4a8 binding execute original instructions. CCZ file IO and the GL
-texture/Ref services are host boundaries. This does not verify rendered UI.
+ and player+4a8 binding execute original instructions. CCZ file IO and Cocos
+ Ref/player-reset services are host boundaries. This does not verify rendered UI.
 """
 import argparse,json,zipfile,hashlib
 from pathlib import Path
@@ -18,11 +18,11 @@ def check(binary,snapshot,ipa):
  assert hashlib.sha256(data).hexdigest()=='541ce9624b1afe460ff719efc9058ee3d24778c92ff19c3220832d9a77170bfa'
  from ccz import decode
  data=decode(data)
- manager,key,raw,directory,out,texture=[m.heap+x for x in [0xa000,0xb000,0xc000,0xd000,0xe000,0xf000]]
+ manager,key,raw,directory,out=[m.heap+x for x in [0xa000,0xb000,0xc000,0xd000,0xe000]]
  assert data[:8]==bytes.fromhex('5353504202000000')
  raw=m.allocate(len(data))
  before_api=bytes(m.u.mem_read(m.api,0x1000));inflates=[]
- m.string(key,b'touch_guide');m.u.mem_write(raw,data);m.string(directory,b'/private/test/assets/');filename=key+0x200;m.string(filename,b'/private/test/assets/touch_guide.ssbp');files,table=m.heap+0x8000,m.heap+0x8800;m.put(files,'<Q',table);m.put(table+0x38,'<Q',m.base+0xd3f8)
+ m.string(key,b'touch_guide');m.u.mem_write(raw,data);m.string(directory,b'/private/test/assets');filename=key+0x200;m.string(filename,b'/private/test/assets/touch_guide.ssbp');files,table=m.heap+0x8000,m.heap+0x8800;m.put(files,'<Q',table);m.put(table+0x38,'<Q',m.base+0xd3f8)
  def host(u,a,s,_):
   off=a-m.base;x0=u.reg_read(UC_ARM64_REG_X0)
   if off==0x933510:
@@ -43,8 +43,6 @@ def check(binary,snapshot,ipa):
   elif off==0xac262c:m.modeled.add('renderer_player_reset_boundary')
   elif off==0xdaf838:
    u.mem_write(x0,bytes([u.reg_read(UC_ARM64_REG_X1)&255])*u.reg_read(UC_ARM64_REG_X2));m.modeled.add('memset')
-  elif off==0xabecc0:
-   assert m.string_bytes(u.reg_read(UC_ARM64_REG_X1))==m.string_bytes(directory);u.reg_write(UC_ARM64_REG_X0,texture);m.modeled.add('renderer_texture_cache_boundary')
   elif off in [0xb6a9d8,0xb6a9a4]:m.modeled.add('Cocos_reference_ownership')
   elif off==0xb6a980:m.put(x0+8,'<I',1);m.modeled.add('Cocos_Ref_base_constructor')
   elif off==0xdaf01c:

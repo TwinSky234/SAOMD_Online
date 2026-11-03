@@ -24,7 +24,6 @@
     "memset",
     "pinned_CCZ_file_inflate_boundary",
     "renderer_player_reset_boundary",
-    "renderer_texture_cache_boundary",
     "strlen"
   ]
 }
