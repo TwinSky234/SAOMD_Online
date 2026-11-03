@@ -1,0 +1,21 @@
+{
+  "candidate": "Test45-StartupReset",
+  "build": "60950",
+  "bytes": 16576185,
+  "sha256": "04c664802e87eb6ee262ef737d7d1f51c42faaedb8f91e12829d213ca306f701",
+  "bridge_sha256": "c6aeb1bf05d8e3217a117c9dc0fbc5879360717dfc6dd50149ab3da59993a541",
+  "compiled_source": "b9b2bcbf2c1c135cf5f9586398979b4d900f58c7",
+  "same_bundle": true,
+  "zip_integrity_verified": true,
+  "unchanged_ipa_entries_verified": 156,
+  "replaced_entries": [
+    "Info.plist",
+    "Frameworks/SaomdBridge.dylib"
+  ],
+  "downloaded_resource_caches_preserved": 3,
+  "exact_connected_iphone_reset_requested": true,
+  "database_account_removed": true,
+  "other_account_table_hashes_unchanged": 28,
+  "local_keychain_reset_pending_first_launch": true,
+  "physical_tutorial_verified": false
+}

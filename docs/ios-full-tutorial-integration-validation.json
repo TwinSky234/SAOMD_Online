@@ -23,8 +23,7 @@
   "actual_phone_resource_hashes": true,
   "physical_full_tutorial_verified": false,
   "release_ready": false,
-  "new_ipa_packaged": false,
-  "current_user_accounts_or_formations_changed": false,
+  "new_ipa_packaged": true,
   "remaining": [
     "Fresh name entry accepts and persists the chosen name",
     "Opening Asuna battle and story reach the next original guide",
@@ -32,5 +31,8 @@
     "Party and Chapter1 guides accept real input and advance without clear failures",
     "Separate original type5 free equipment draw delivers once and completes tutorial15",
     "Restart at each handoff resumes without repeating completed grants or locking input"
-  ]
+  ],
+  "implementation_modified_existing_user_accounts": false,
+  "requested_iphone_account_reset": true,
+  "other_accounts_and_formations_unchanged": true
 }

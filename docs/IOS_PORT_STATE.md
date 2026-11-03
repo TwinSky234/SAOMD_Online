@@ -3561,3 +3561,27 @@ The touch-guide regression now also executes the original EffectCache constructo
 rather than substituting it; actual rendering remains outside this test.
 No IPA was packaged/installed and the physical walkthrough remains unverified.
 See ios-full-tutorial-integration-validation.json and the acceptance checklist.
+
+## Test45 package and user-requested fresh iPhone reset
+
+After the combined source verification, the user explicitly requested an IPA
+and resetting the iPhone test account to try name entry. They confirmed the
+app was closed. The connected phone's current owner/fingerprint was verified
+against the database (not the old Test44-reset identity). Test45/build60950
+reuses Test44's verified normalized executable, manifests and unchanged158-entry
+thin archive; only Info.plist and the compiled bridge change. It includes an
+exact-owner/fingerprint one-time reset marker. No generic reset or account
+identifier override. SHA25604c664802e87eb6ee262ef737d7d1f51c42faaedb8f91e12829d213ca306f701,
+16,576,185bytes. Local Downloads copy and every ZIP entry were verified.
+
+The inactive phone's37 save files (1,951,965bytes) were moved inside the same
+app container's tmp reset directory after a stable inventory check. All three
+downloaded resource caches remain in place. The exact verified database player
+and its child rows were deleted in a transaction that compared other owners'
+28 account-table hashes and asserted no remaining target rows. Independent
+checks confirm account/identity/characters/party slots/beginner/equipment claim
+rows absent; four other registered players remain. Their data/formation hashes
+are unchanged. Keychain identity and cached app preferences clear at Test45's
+first launch, using the existing exact-owner reset bootstrap. Keep the app
+closed until Test45 is installed with the same iloader signer. No physical
+name-entry/opening-battle test has been performed or claimed.

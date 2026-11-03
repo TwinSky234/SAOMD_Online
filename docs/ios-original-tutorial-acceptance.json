@@ -27,8 +27,8 @@
     "Separate original type5 free equipment draw delivers once and completes tutorial15",
     "Restart at each handoff resumes without repeating completed grants or locking input"
   ],
-  "new_ipa_published": false,
-  "account_reset_this_investigation": false,
+  "new_ipa_published": true,
+  "account_reset_this_investigation": true,
   "physical_full_flow_verified": false,
   "validation": {
     "apple_source_commit": "b9b2bcbf2c1c135cf5f9586398979b4d900f58c7",
@@ -53,5 +53,7 @@
     "InitializeScene runs before private registration; the Test44 listener required owner-bound admission and never activated",
     "TutorialEquipmentLotteryLayer requests catalogue type5; the current restored weapon catalogue/draw service supports only the paid type1 route",
     "Guide player can dereference an unregistered touch_guide animation despite valid cached resource files"
-  ]
+  ],
+  "latest_packaged_build": "60950",
+  "reset_scope": "User explicitly requested only the currently verified iPhone test account; database rows removed, app save staged, exact-owner Keychain reset pending Test45 first launch. Android/other accounts unchanged."
 }
