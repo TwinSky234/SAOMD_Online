@@ -3645,3 +3645,28 @@ phone writes or database mutations during this repair. IPA16,577,120bytes,
 SHA256fbb170d286f661fabe533bc76695a954d55791241e4a9d4e4b9481be4ba99f92.
 A verified copy is in the user's Downloads folder. Physical name rendering,
 submission and opening-battle walkthrough still require device acceptance.
+
+
+## Test46 physical name confirmation: deploy missing authenticated endpoint
+
+NameEntry now physically renders. Its Confirm request reached the bridge and
+persisted a local intent, but the live saomd-api version36 had never deployed
+POST /v1/profile/name or profile_name_contract.mjs. Supabase logs confirm404;
+the database display name remained unchanged. The Test46 native bridge was
+already calling the intended route; no IPA change/reset was necessary.
+
+Deployed version37 adds ONLY that authenticated name endpoint and its validator
+to a fetched version36 baseline. All existing files/other routes are preserved
+byte-for-byte, not overwritten with unrelated undeployed local API work.
+Existing custom bearer authentication/verify_jwtfalse is unchanged. The route
+locks the authenticated player's row and changes display_name only, with a
+retry/conflict expected-name guard. No schema, permission, account or party
+reset. Three request/Unicode/idempotency/conflict contract tests pass.
+
+The user retried Confirm on the SAME Test46 and reported it advances. A direct
+read-only database query confirms the requested name; the phone ledger has
+verified_name matching its intent, name_replies1 and pending0. Deployed source
+was re-read and exactly matches the planned nine-file input. Do not infer the
+remaining full opening tutorial/battles were physically verified from this.
+See ios-name-confirm-server-validation.json. Raw identity/name/device logs are
+kept in local outputs only, not committed or exported to the build host.

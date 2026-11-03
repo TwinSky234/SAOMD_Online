@@ -1,0 +1,21 @@
+{
+  "issue": "name Confirm reached server endpoint that was absent in deployed version36",
+  "previous_http_status": 404,
+  "deployed_function": "saomd-api",
+  "deployed_version": 37,
+  "change": "only authenticated POST /v1/profile/name plus validated profile_name_contract.mjs",
+  "all_previous_routes_preserved": true,
+  "verify_jwt_unchanged": true,
+  "authentication": "existing hashed opaque bearer credential; body cannot select owner",
+  "ddl_or_auth_policy_changes": false,
+  "ipa_reinstall_needed": false,
+  "physical_user_confirmed_advancement": true,
+  "database_saved_name_matches_requested": true,
+  "phone_verified_name_matches_requested": true,
+  "native_name_acknowledgements": 1,
+  "pending_after_name": 0,
+  "account_reset": false,
+  "formation_writes": false,
+  "contract_tests_passed": 3,
+  "full_tutorial_verified": false
+}
