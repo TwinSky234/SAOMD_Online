@@ -8,6 +8,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 from pathlib import Path, PurePosixPath
 import time
 import zipfile
@@ -15,7 +16,7 @@ import zipfile
 PIN = 'c901e381b815b93f37b60a19f26a8ef5798c23bcd5676a33b3679d8571b8b4ea'
 ROOT = '/Library/Application Support/SAOMDResources/ios-v8-en-1'
 PREFIX = 'Payload/QAGL.app/'
-BUNDLE = 'org.saomd.revival.private.startup3.58734PTT47'
+BUNDLE_PATTERN = r'org\.saomd\.revival\.private\.startup3(?:\.[A-Z0-9]{10})?'
 
 
 def read_manifest(path):
@@ -30,23 +31,32 @@ def read_manifest(path):
     return m
 
 
-async def transfer(ipa, manifest, report_path):
+async def transfer(ipa, manifest, report_path, *, serial, model, bundle, build):
     from pymobiledevice3.lockdown import create_using_usbmux
     from pymobiledevice3.services.house_arrest import HouseArrestService
     from pymobiledevice3.exceptions import AfcFileNotFoundError
+    from pymobiledevice3.services.installation_proxy import InstallationProxyService
+    if not serial or not model or not re.fullmatch(BUNDLE_PATTERN, bundle) or not build.isdigit():
+        raise ValueError('An exact verified device, app and build are required')
     m = read_manifest(manifest)
-    c = await create_using_usbmux(autopair=False, connection_type='USB', usbmux_address='127.0.0.1:27015')
-    if c.all_values.get('ProductType') != 'iPhone18,2':
+    c = await create_using_usbmux(serial=serial, autopair=False, connection_type='USB', usbmux_address='127.0.0.1:27015')
+    if c.all_values.get('ProductType') != model:
         await c.close()
-        raise ValueError('The connected phone is not the intended iPhone model')
+        raise ValueError('The connected device does not match the verified target model')
     services = []
     try:
+        async with InstallationProxyService(c) as installation:
+            installed = await installation.get_apps(application_type='User', bundle_identifiers=[bundle])
+            if str(installed.get(bundle, {}).get('CFBundleVersion')) != build:
+                raise ValueError('The target app or installed build changed')
         for _ in range(3):
-            services.append(await HouseArrestService.create(c, BUNDLE))
+            services.append(await HouseArrestService.create(c, bundle))
         a = services[0]
         info = await a.get_device_info()
-        if int(info['FSFreeBytes']) < m['total_bytes'] + 256 * 1024 * 1024:
-            raise ValueError('Not enough free phone storage for the one-time resource copy')
+        required = m['total_bytes'] + 256 * 1024 * 1024
+        free = int(info['FSFreeBytes'])
+        if free < required:
+            raise ValueError(f'Not enough free device storage: {free:,} bytes available; {required:,} bytes required. No resource files were written.')
         for path in ['/Library/Application Support/SAOMDResources', ROOT]:
             try:
                 s = await a.stat(path)
@@ -127,7 +137,7 @@ async def transfer(ipa, manifest, report_path):
         await a.set_file_contents(ROOT + '/complete.json', encoded)
         if await a.get_file_contents(ROOT + '/complete.json') != encoded:
             raise ValueError('Resource completion receipt readback failed')
-        report = dict(receipt, scope='one-time-static-resource-copy', bundle=BUNDLE,
+        report = dict(receipt, scope='one-time-static-resource-copy', bundle=bundle, model=model, build=build,
                       copied_bytes=copied, readback_samples=samples, complete=True,
                       content_hash_checked_on_use=True, account_or_formation_changed=False)
         Path(report_path).write_text(json.dumps(report, indent=2) + '\n')
@@ -143,5 +153,9 @@ if __name__ == '__main__':
     p.add_argument('--ipa', required=True, type=Path)
     p.add_argument('--manifest', required=True, type=Path)
     p.add_argument('--report', required=True, type=Path)
+    p.add_argument('--serial', required=True)
+    p.add_argument('--model', required=True)
+    p.add_argument('--bundle', required=True)
+    p.add_argument('--build', required=True)
     a = p.parse_args()
-    asyncio.run(transfer(a.ipa, a.manifest, a.report))
+    asyncio.run(transfer(a.ipa, a.manifest, a.report, serial=a.serial, model=a.model, bundle=a.bundle, build=a.build))
