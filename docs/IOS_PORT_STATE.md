@@ -3340,3 +3340,11 @@ fabricated. Original native execution verifies stale [1,1,1] chooses1003,
 [1,0,0] chooses1001 and [1,1,0] chooses1002. Observer invocation captures the
 borrowed guide on entry, uses it synchronously on return and retains no pointer.
 No phone writes, reset or database mutations in this turn.
+
+Test41 sourcedfbe694 passed macOS build/tests41604096770 (3m50),
+actual-reader132 and trampoline132 cases for66 sites. Packaged60946,
+15,830,086 bytes, SHA256
+923556da97f5ca75816b25e6040f66ef1135660bca9eee155a6cd94893ef2e52.
+Downloads copy verified for embedded bridge SHA, expected plist, ZIP integrity
+and absent reset metadata. Physical chapter-guide input remains pending.
+Account/formation and actual quest-clear state were not edited.
