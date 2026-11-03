@@ -1,0 +1,403 @@
+{
+  "schema": 1,
+  "definitions_only": true,
+  "ownership_granted": false,
+  "sources": {
+    "item": {
+      "path": "Payload/QAGL.app/en/data/item.bin",
+      "sha256": "8f6bdcdf0a1862e0348ab60dbbe2280853523b29803a6b2429a1ccf970a395e9",
+      "rows": 735
+    },
+    "item_type": {
+      "path": "Payload/QAGL.app/en/data/item_type.bin",
+      "sha256": "1105bfb10416eb9edd6f228d3954d05a7918cef47e93babe1954b77bfdff1739",
+      "rows": 29
+    },
+    "equipment": {
+      "path": "Payload/QAGL.app/en/data/equipment.bin",
+      "sha256": "749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb",
+      "rows": 2810
+    },
+    "equipment_max_level_rarity": {
+      "path": "Payload/QAGL.app/en/data/equipment_max_level_rarity.bin",
+      "sha256": "14ec5ee27e34a2c8c9c0133d6135da1fa47c2e47a9ff24218cb0f8e3d5aaece2",
+      "rows": 5
+    },
+    "equipment_strengthen_price": {
+      "path": "Payload/QAGL.app/en/data/equipment_strengthen_price.bin",
+      "sha256": "f69c111550cac44b62414ab9d4e620098be0b17c4cac95912f48bebbf8524381",
+      "rows": 5
+    },
+    "equipment_strengthen_item": {
+      "path": "Payload/QAGL.app/en/data/equipment_strengthen_item.bin",
+      "sha256": "cecf5d1cdcff8aa6aae2cfc66620a175d8a8dae2aa581f97101f00d6987a3d89",
+      "rows": 35
+    },
+    "equipment_evolve_price": {
+      "path": "Payload/QAGL.app/en/data/equipment_evolve_price.bin",
+      "sha256": "ff62f449356b64e5040677773df3158934bba62df88db52fa792e9f98da788df",
+      "rows": 4
+    },
+    "character": {
+      "path": "Payload/QAGL.app/en/data/character.bin",
+      "sha256": "9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf",
+      "rows": 955
+    },
+    "character_level": {
+      "path": "Payload/QAGL.app/en/data/character_level.bin",
+      "sha256": "2d4d9192003bb3e5fe17fd699bc3683d8378ed463d853bd8e147af1c02301d4a",
+      "rows": 100
+    },
+    "character_max_level_rarity": {
+      "path": "Payload/QAGL.app/en/data/character_max_level_rarity.bin",
+      "sha256": "1493e33581d9783541adb0b01900d95027fecfe111a37f655ce4726dff867c7b",
+      "rows": 6
+    },
+    "character_evolve_item": {
+      "path": "Payload/QAGL.app/en/data/character_evolve_item.bin",
+      "sha256": "b8ba8b4f1baac2734268209f114cecc41e6978cb5ec3b2aa850c7b5573ad4b29",
+      "rows": 55
+    },
+    "ability_board_node": {
+      "path": "Payload/QAGL.app/en/data/ability_board_node.bin",
+      "sha256": "4b67a9c93a77d809c753bf660dba890ba72ccc8de5057f756ea40a4b048d934c",
+      "rows": 72
+    },
+    "ability_board_normal_node": {
+      "path": "Payload/QAGL.app/en/data/ability_board_normal_node.bin",
+      "sha256": "ae8ccf2074eaf870653bf89ff63837b937a7ce3368e6447bd543d1edb0eb89dd",
+      "rows": 945
+    },
+    "ability_board_necessary_item": {
+      "path": "Payload/QAGL.app/en/data/ability_board_necessary_item.bin",
+      "sha256": "5afc762ae4c6f705d9e3d0c7eb5f713692825805fd87184e4df296ae8964744c",
+      "rows": 4104
+    },
+    "ability_board_release_level_necessary_item": {
+      "path": "Payload/QAGL.app/en/data/ability_board_release_level_necessary_item.bin",
+      "sha256": "bf360da896bb694e6ff4b3fe253b7007e734692e928c6adb5fd94139f97cec49",
+      "rows": 9
+    },
+    "ability_board_release_level_necessary_item_2": {
+      "path": "Payload/QAGL.app/en/data/ability_board_release_level_necessary_item_2.bin",
+      "sha256": "bb970b9bf4b7c0ab8c2c48c09364be29cfdaf253decfa7ad70ef3c6ceb1bb3e8",
+      "rows": 75
+    },
+    "quest_level": {
+      "path": "Payload/QAGL.app/en/data/quest_level.bin",
+      "sha256": "a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc",
+      "rows": 6437
+    },
+    "drop": {
+      "path": "Payload/QAGL.app/en/data/drop.bin",
+      "sha256": "9a6f743c91f080b26ac4e73ea797d87029391a8b6cf50a6893495eff9cdb88de",
+      "rows": 1532
+    },
+    "reward_content": {
+      "path": "Payload/QAGL.app/en/data/reward_content.bin",
+      "sha256": "16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf",
+      "rows": 15616
+    },
+    "stage": {
+      "path": "Payload/QAGL.app/en/data/stage.bin",
+      "sha256": "afa80380e46061d10eb3c3fcad5ae46fe407ba582fd6b416fb7e773e43fcd22d",
+      "rows": 4829
+    },
+    "active_skill": {
+      "path": "Payload/QAGL.app/en/data/active_skill.bin",
+      "sha256": "aa008ad7c10c7c6ae2defa0b33ed40c2df2d64af7004059e3749a6a71cefcc10",
+      "rows": 1709
+    },
+    "passive_skill": {
+      "path": "Payload/QAGL.app/en/data/passive_skill.bin",
+      "sha256": "40d02307ecfeb15ceeff0dc02e0db275a50dcbb0cd6c0fe5643010961448af93",
+      "rows": 1435
+    },
+    "slot_skill": {
+      "path": "Payload/QAGL.app/en/data/slot_skill.bin",
+      "sha256": "e9c9eb30607d4d0762aa248cfa65b1c8993653fa66be38d1e00b728a425a2b39",
+      "rows": 1256
+    },
+    "character_slot_skill": {
+      "path": "Payload/QAGL.app/en/data/character_slot_skill.bin",
+      "sha256": "2b7c529071a8428517b86ddafa34086b6f49dc5c837b32850ec3ca877f8594dc",
+      "rows": 698
+    },
+    "equipment_exchange": {
+      "path": "Payload/QAGL.app/en/data/equipment_exchange.bin",
+      "sha256": "ed04483baaa21194a13b0dd24956634ccae2f63010ce7300b4ebb9fd57d7d5f3",
+      "rows": 374
+    },
+    "exchange_necessary_item": {
+      "path": "Payload/QAGL.app/en/data/exchange_necessary_item.bin",
+      "sha256": "9e775828782876384c0f8615feda505621559ed9839c1ba7f740d4b633e9f5f3",
+      "rows": 197
+    },
+    "reward_group": {
+      "path": "Payload/QAGL.app/en/data/reward_group.bin",
+      "sha256": "b47ca49b36457395adf889dae136ee5b6d63a47601e9cc55a753ecc04e3b2c50",
+      "rows": 15616
+    },
+    "reward_box": {
+      "path": "Payload/QAGL.app/en/data/reward_box.bin",
+      "sha256": "0e775803592e62c4674aff2cd1df3f198f3a8580a3478dc665108153b6fa27c6",
+      "rows": 81
+    },
+    "reward_box_content": {
+      "path": "Payload/QAGL.app/en/data/reward_box_content.bin",
+      "sha256": "a7d313fbb339fc3c754adba3c0c9b6f222fa0a174f7cd7d0ae5c4dfedf474e91",
+      "rows": 657
+    },
+    "ability_board_limit_break_growth_node": {
+      "path": "Payload/QAGL.app/en/data/ability_board_limit_break_growth_node.bin",
+      "sha256": "97bc95aeb25ca4480035ea94957461a62ecde7da5320d8f356f3b10827344b4e",
+      "rows": 945
+    },
+    "ability_board_limit_break_growth_node_item": {
+      "path": "Payload/QAGL.app/en/data/ability_board_limit_break_growth_node_item.bin",
+      "sha256": "317d6fc6a642f23d8b403767823d287f0328627a259e548a046685aee3f0c2e6",
+      "rows": 72
+    },
+    "ability_board_limit_break_item_amount_rate": {
+      "path": "Payload/QAGL.app/en/data/ability_board_limit_break_item_amount_rate.bin",
+      "sha256": "f250b8a1740fa19508df24124e58cb562cb18b77059240fb7c1de9366aed0e40",
+      "rows": 6
+    },
+    "define": {
+      "path": "Payload/QAGL.app/en/data/define.bin",
+      "sha256": "783959461ff504b4cf38a2f4ff090da72a23dbe648b5596f2e6fddcce62e4157",
+      "rows": 124
+    }
+  },
+  "counts": {
+    "items": 735,
+    "equipment": 2810,
+    "characters": 955,
+    "weapons": 1620,
+    "armor": 662,
+    "accessories": 528,
+    "active_skills": 1709,
+    "passive_skills": 1435,
+    "slot_skills": 1256
+  },
+  "comparison": {
+    "item": {
+      "present": true,
+      "sha256": "8f6bdcdf0a1862e0348ab60dbbe2280853523b29803a6b2429a1ccf970a395e9",
+      "matches_ipa": true
+    },
+    "item_type": {
+      "present": true,
+      "sha256": "1105bfb10416eb9edd6f228d3954d05a7918cef47e93babe1954b77bfdff1739",
+      "matches_ipa": true
+    },
+    "equipment": {
+      "present": true,
+      "sha256": "749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb",
+      "matches_ipa": true
+    },
+    "equipment_max_level_rarity": {
+      "present": true,
+      "sha256": "14ec5ee27e34a2c8c9c0133d6135da1fa47c2e47a9ff24218cb0f8e3d5aaece2",
+      "matches_ipa": true
+    },
+    "equipment_strengthen_price": {
+      "present": true,
+      "sha256": "f69c111550cac44b62414ab9d4e620098be0b17c4cac95912f48bebbf8524381",
+      "matches_ipa": true
+    },
+    "equipment_strengthen_item": {
+      "present": true,
+      "sha256": "cecf5d1cdcff8aa6aae2cfc66620a175d8a8dae2aa581f97101f00d6987a3d89",
+      "matches_ipa": true
+    },
+    "equipment_evolve_price": {
+      "present": true,
+      "sha256": "ff62f449356b64e5040677773df3158934bba62df88db52fa792e9f98da788df",
+      "matches_ipa": true
+    },
+    "character": {
+      "present": true,
+      "sha256": "9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf",
+      "matches_ipa": true
+    },
+    "character_level": {
+      "present": false
+    },
+    "character_max_level_rarity": {
+      "present": true,
+      "sha256": "1493e33581d9783541adb0b01900d95027fecfe111a37f655ce4726dff867c7b",
+      "matches_ipa": true
+    },
+    "character_evolve_item": {
+      "present": true,
+      "sha256": "b8ba8b4f1baac2734268209f114cecc41e6978cb5ec3b2aa850c7b5573ad4b29",
+      "matches_ipa": true
+    },
+    "ability_board_node": {
+      "present": true,
+      "sha256": "4b67a9c93a77d809c753bf660dba890ba72ccc8de5057f756ea40a4b048d934c",
+      "matches_ipa": true
+    },
+    "ability_board_normal_node": {
+      "present": true,
+      "sha256": "ae8ccf2074eaf870653bf89ff63837b937a7ce3368e6447bd543d1edb0eb89dd",
+      "matches_ipa": true
+    },
+    "ability_board_necessary_item": {
+      "present": true,
+      "sha256": "5afc762ae4c6f705d9e3d0c7eb5f713692825805fd87184e4df296ae8964744c",
+      "matches_ipa": true
+    },
+    "ability_board_release_level_necessary_item": {
+      "present": true,
+      "sha256": "bf360da896bb694e6ff4b3fe253b7007e734692e928c6adb5fd94139f97cec49",
+      "matches_ipa": true
+    },
+    "ability_board_release_level_necessary_item_2": {
+      "present": true,
+      "sha256": "bb970b9bf4b7c0ab8c2c48c09364be29cfdaf253decfa7ad70ef3c6ceb1bb3e8",
+      "matches_ipa": true
+    },
+    "quest_level": {
+      "present": true,
+      "sha256": "a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc",
+      "matches_ipa": true
+    },
+    "drop": {
+      "present": true,
+      "sha256": "9a6f743c91f080b26ac4e73ea797d87029391a8b6cf50a6893495eff9cdb88de",
+      "matches_ipa": true
+    },
+    "reward_content": {
+      "present": true,
+      "sha256": "16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf",
+      "matches_ipa": true
+    },
+    "stage": {
+      "present": true,
+      "sha256": "afa80380e46061d10eb3c3fcad5ae46fe407ba582fd6b416fb7e773e43fcd22d",
+      "matches_ipa": true
+    },
+    "active_skill": {
+      "present": true,
+      "sha256": "aa008ad7c10c7c6ae2defa0b33ed40c2df2d64af7004059e3749a6a71cefcc10",
+      "matches_ipa": true
+    },
+    "passive_skill": {
+      "present": true,
+      "sha256": "40d02307ecfeb15ceeff0dc02e0db275a50dcbb0cd6c0fe5643010961448af93",
+      "matches_ipa": true
+    },
+    "slot_skill": {
+      "present": true,
+      "sha256": "e9c9eb30607d4d0762aa248cfa65b1c8993653fa66be38d1e00b728a425a2b39",
+      "matches_ipa": true
+    },
+    "character_slot_skill": {
+      "present": true,
+      "sha256": "2b7c529071a8428517b86ddafa34086b6f49dc5c837b32850ec3ca877f8594dc",
+      "matches_ipa": true
+    },
+    "equipment_exchange": {
+      "present": false
+    },
+    "exchange_necessary_item": {
+      "present": true,
+      "sha256": "9e775828782876384c0f8615feda505621559ed9839c1ba7f740d4b633e9f5f3",
+      "matches_ipa": true
+    },
+    "reward_group": {
+      "present": true,
+      "sha256": "b47ca49b36457395adf889dae136ee5b6d63a47601e9cc55a753ecc04e3b2c50",
+      "matches_ipa": true
+    },
+    "reward_box": {
+      "present": true,
+      "sha256": "0e775803592e62c4674aff2cd1df3f198f3a8580a3478dc665108153b6fa27c6",
+      "matches_ipa": true
+    },
+    "reward_box_content": {
+      "present": true,
+      "sha256": "a7d313fbb339fc3c754adba3c0c9b6f222fa0a174f7cd7d0ae5c4dfedf474e91",
+      "matches_ipa": true
+    },
+    "ability_board_limit_break_growth_node": {
+      "present": false
+    },
+    "ability_board_limit_break_growth_node_item": {
+      "present": true,
+      "sha256": "317d6fc6a642f23d8b403767823d287f0328627a259e548a046685aee3f0c2e6",
+      "matches_ipa": true
+    },
+    "ability_board_limit_break_item_amount_rate": {
+      "present": false
+    },
+    "define": {
+      "present": true,
+      "sha256": "783959461ff504b4cf38a2f4ff090da72a23dbe648b5596f2e6fddcce62e4157",
+      "matches_ipa": true
+    }
+  },
+  "unresolved": {
+    "drop_ids": [
+      4160201,
+      4160301,
+      4160401,
+      4160501,
+      4160701,
+      4160801,
+      4162001,
+      4162002,
+      4162003,
+      4162004,
+      4200201,
+      4200301,
+      4200501,
+      4200701,
+      8007005
+    ],
+    "reward_group_ids": [
+      6804601,
+      6804602,
+      6804603,
+      6804604,
+      6804605,
+      6804606,
+      6804607,
+      6804608
+    ],
+    "reward_item_ids": [],
+    "reward_equipment_ids": [
+      2300642,
+      2300643
+    ],
+    "equipment_evolution_ids": [
+      1109995
+    ],
+    "active_skill_ids": [],
+    "passive_skill_ids": [
+      98300001,
+      98300002,
+      98300003,
+      98300004,
+      98300005,
+      98300006,
+      98300007,
+      98300008,
+      98300009,
+      98300010,
+      99993106,
+      99993113,
+      100000000
+    ],
+    "upgrade_material_ids": []
+  },
+  "limits": [
+    "Contains definitions present in this supplied original-data archive, not every historical server event.",
+    "Raw drop weights and unnamed enums are facts; server roll rules require a separate versioned policy.",
+    "Unknown fields and missing references are not silently invented."
+  ],
+  "catalog_sha256": "3c39aed31a16050a10ee903848f57890b8b5082304cb87ab4df55c6d173f59ab",
+  "bytes": 29930161
+}

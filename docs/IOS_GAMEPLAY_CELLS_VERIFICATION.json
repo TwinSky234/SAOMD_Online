@@ -1,0 +1,19 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_character_setters": [
+    "0x28680"
+  ],
+  "original_stat_recalculation": [
+    "0x2306cc",
+    "0x2307b4",
+    "0x230a60"
+  ],
+  "level": 2,
+  "exp": 17,
+  "original_reward_parser": "0x5b549c",
+  "original_resource_consumer": "0x409d80",
+  "items_and_equipment_constructed": true,
+  "character_metadata_and_skills_preserved": true,
+  "formation_2_preserved": true,
+  "account_or_phone_accessed": false
+}
