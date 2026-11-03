@@ -90,7 +90,7 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
    need((await tx`select 1 from saomd.inventory where player_id=${player} and character_id=${master}`).length===1,'Owned character required');
    const character=(await masters(tx,'character',[master])).get(master);need(character,'Original character missing');const board=(await masters(tx,'ability_board_node',[character.ability_board_id])).get(character.ability_board_id);need(board,'Original ability board missing');
    const state=(await tx`select state from saomd.character_abilities where player_id=${player} and character_id=${master}`)[0]?.state;
-   const ids=state?.nodes??[];need(ids.every(id=>board.nodes.some(n=>n.node_id===id)),'Unknown saved ability node');
+   const ids=[...new Set([...(state?.nodes??[]),...board.nodes.filter(n=>n.type===0&&n.parent_node_id===0).map(n=>n.node_id)])];need(ids.every(id=>board.nodes.some(n=>n.node_id===id)),'Unknown saved ability node');
    return {released_node_ids:board.nodes.filter(n=>ids.includes(n.node_id)).map(n=>n.local_node_id),skill_slot:[],selected_limit_break_direction:[],growth_nodes:[],last_update_local_node_id:0,required_diamond:{normal_node:[],growth_node:[]}};
   },
   saveState:async(player,receipt,owner)=>{
