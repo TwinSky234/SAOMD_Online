@@ -1,0 +1,34 @@
+{
+  "scope": "test52-existing-ios-scout-restoration",
+  "iphone_account": "LuckyStar",
+  "iphone_missing_permissions_restored": {
+    "character": {
+      "enabled": true,
+      "max_count": 11
+    },
+    "weapon": {
+      "enabled": true,
+      "max_count": 11
+    }
+  },
+  "permissions_change_diamonds_before": 712,
+  "permissions_change_diamonds_after": 712,
+  "user_confirmed_banners_and_scout_work": true,
+  "verified_weapon_draw": {
+    "count": 11,
+    "cost": 150,
+    "balance_after": 562,
+    "native_delivery_acknowledged": true
+  },
+  "iphone_free_weapon_tutorial_already_delivered": true,
+  "iphone_tutorial15_already_completed": true,
+  "ipad_account": "AnchoTwin",
+  "ipad_permissions_already_enabled": true,
+  "ipad_diamonds_at_initial_check": 0,
+  "ipad_tutorial_weapon_not_claimed": true,
+  "ipad_live_diagnosis_pending": true,
+  "account_reset": false,
+  "party_formation_changed": false,
+  "requires_new_ipa_for_iphone_permissions": false,
+  "native_code_changed": false
+}
