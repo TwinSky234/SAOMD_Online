@@ -1,12 +1,13 @@
 #pragma once
 #include "PhotonRoomProperties.hpp"
 #include "NativeFormation.hpp"
+#include <string>
 namespace saomd {
 // Same v1 scalar player-property protocol as Android coop_peer_profile_v65.js.
 // The UID comes from the authenticated actor mapping, never from this table.
 struct PhotonPeerCharacter {std::uint32_t id=0,master=0,level=0;};
 struct PhotonPeerTeam {
- std::uint64_t owner=0;std::array<PhotonPeerCharacter,3> characters{};
+ std::uint64_t owner=0;std::array<PhotonPeerCharacter,3> characters{};std::string name;
  bool valid()const{
   if(owner<100000000||owner>INT32_MAX||!characters[0].id)return false;
   for(unsigned i=0;i<3;++i){auto c=characters[i];
@@ -39,11 +40,11 @@ inline bool readPhotonPeerTeam(PhotonRoomFunctions f,const void *table,std::uint
 }
 // Only a private table is edited. A partial/failed SDK write is never published.
 class PhotonPeerProperties final {
- alignas(8) unsigned char table_[72]{};PhotonTableFunctions tables_;bool valid_=false;
+ alignas(8) unsigned char table_[72]{};void (*destroy_)(void *);bool valid_=false;
 public:
- PhotonPeerProperties(PhotonTableFunctions tables,PhotonRoomFunctions f,const void *source,const PhotonPeerTeam &team):tables_(tables){
-  if(!source||!tables.copy||!tables.destroy||!f.valid()||!team.valid())throw std::invalid_argument("Peer team unavailable");
-  tables_.copy(table_,source);
+ PhotonPeerProperties(void *(*empty)(void *),void (*destroy)(void *),PhotonRoomFunctions f,const PhotonPeerTeam &team):destroy_(destroy){
+  if(!empty||!destroy_||!f.valid()||!team.valid())throw std::invalid_argument("Peer team unavailable");
+  empty(table_);
   try{
    std::array<std::uint64_t,10> values{1};for(unsigned i=0;i<3;++i){values[1+i*3]=team.characters[i].id;values[2+i*3]=team.characters[i].master;values[3+i*3]=team.characters[i].level;}
    for(unsigned i=0;i<values.size();++i){
@@ -53,9 +54,9 @@ public:
    }
    PhotonPeerTeam observed;valid_=readPhotonPeerTeam(f,table_,team.owner,observed);
    if(valid_)for(unsigned i=0;i<3;++i){auto a=team.characters[i],b=observed.characters[i];if(a.id!=b.id||a.master!=b.master||a.level!=b.level)valid_=false;}
-  }catch(...){tables_.destroy(table_);throw;}
+  }catch(...){destroy_(table_);throw;}
  }
- ~PhotonPeerProperties(){tables_.destroy(table_);}
+ ~PhotonPeerProperties(){destroy_(table_);}
  PhotonPeerProperties(const PhotonPeerProperties&)=delete;PhotonPeerProperties&operator=(const PhotonPeerProperties&)=delete;
  bool valid()const{return valid_;}const void *data()const{return valid_?table_:nullptr;}
 };

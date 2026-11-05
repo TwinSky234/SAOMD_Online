@@ -19,9 +19,14 @@ inline NativeValue coopPeerProfilePayload(const std::vector<PhotonPeerTeam> &pee
   NativeValueVector backups;
   for(unsigned i=1;i<3;++i)if(team.characters[i].id)backups.push_back(NativeValue::map({
    {"slot_id",NativeValue::signedInteger(i+1)},{"character",character(team.characters[i],team.owner)},{"equipment",NativeValue::vector({})}}));
+  NativeValueMap info{{"id",NativeValue::unsignedInteger(std::uint32_t(team.owner))},
+    {"current_party_id",NativeValue::unsignedInteger(localSelected)}};
+  if(!team.name.empty()){
+   if(team.name.size()>128||team.name.find('\0')!=std::string::npos)throw std::invalid_argument("Invalid peer name");
+   info.emplace("name",NativeValue::string(team.name));
+  }
   profiles.push_back(NativeValue::map({
-   {"info",NativeValue::map({{"id",NativeValue::unsignedInteger(std::uint32_t(team.owner))},
-     {"current_party_id",NativeValue::unsignedInteger(localSelected)}})},
+   {"info",NativeValue::map(std::move(info))},
    {"character",character(team.characters[0],team.owner)},{"equipment",NativeValue::vector({})},
    {"sub_character",NativeValue::vector(std::move(backups))}}));
  }

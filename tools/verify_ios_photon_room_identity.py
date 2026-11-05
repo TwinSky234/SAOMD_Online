@@ -131,7 +131,8 @@ def check(binary,snapshot):
  m.put(sdkClient+0x140,'<Q',player);m.put(player+0x80,'<Q',sdkClient);m.put(player+8,'<I',1)
  m.call(0x772e78,player+0x28);m.call(0x772e78,source)
  assert m.call(0x7905c4,sdkClient)==player and m.call(0x79fa38,player)==player+0x28
- put(player+0x28,'uid',123456789);put(source,'uid',123456789)
+ put(player+0x28,'uid',123456789)
+ m.call(0x38b17c,sdkClient-8,1)
  fields={'saomd_coop_profile_v1':1}
  for slot,(id,master,level)in enumerate([(3,303,100),(0,0,0),(2,202,80)],1):
   fields.update({f'saomd_coop_c{slot}':id,f'saomd_coop_m{slot}':master,f'saomd_coop_l{slot}':level})
@@ -140,13 +141,31 @@ def check(binary,snapshot):
  assert playerUpdates and playerUpdates[-1]['actor']==1
  assert get(player+0x28,'uid')==123456789
  assert all(get(player+0x28,key)==n for key,n in fields.items())
+ assert m.call(0x38598c,sdkClient-8,source,2,0)==0
+ assert m.call(0x38598c,sdkClient-8,player+0x28,2,0)==1
  m.call(0x772e7c,source)
  assert all(get(player+0x28,key)==n for key,n in fields.items())
+ # The player-name property survives destruction of both temporary SDK strings.
+ name_key=b'saomd_player_name_v1\0'
+ label="Test \u83ef"
+ text,wide=m.heap+0xc600,m.heap+0xc700
+ m.call(0x772e78,source)
+ m.u.mem_write(wide,(label+'\0').encode('utf-32-le'));m.call(0x77b67c,text,wide)
+ m.u.mem_write(name,name_key);m.u.reg_write(UC_ARM64_REG_X8,keyObject);m.call(0x7766f8,name)
+ m.u.reg_write(UC_ARM64_REG_X8,valueObject);m.call(0x1b95d8,text)
+ m.call(0x773214,source,keyObject,valueObject)
+ m.call(0x773ccc,keyObject);m.call(0x773ccc,valueObject);m.call(0x77b7e4,text)
+ m.call(0x79a8e0,player,source);m.call(0x772ee0,source)
+ m.put(keyCell,'<Q',name);field=m.call(0x385608,player+0x28,keyCell)
+ assert field and m.call(0x7739e4,field)==0x73 and m.call(0x773a04,field)==0
+ jstring=m.call(0x773fb4,field)
+ chars,capacity,length=m.read(jstring+8,'<QII')
+ assert chars and length<=capacity and m.u.mem_read(chars,length*4).decode('utf-32-le')==label
  # The original Ready setter publishes boolean rd through that same player.
  # Its original receiver reads it as boolean, not a scalar-long team field.
  assert bytes(m.u.mem_read(m.base+0xfa4475,3))==b'rd\0'
  ready=[]
- for value in (1,0):
+ for value in (0,1,0):
   m.call(0x38b17c,sdkClient-8,value)
   observed=m.call(0x38598c,sdkClient-8,player+0x28,2,0)
   assert observed==value
@@ -160,6 +179,7 @@ def check(binary,snapshot):
   host_publications=hostPublications,SDK_source_unchanged=True,native_account_ID_unchanged=True,all_buffers_freed=True,
   peer_team_properties=fields,original_player_setter='0x79a8e0',player_getters_verified=True,player_uid_preserved=True,player_properties_outlived_source=True,
   original_ready_setter='0x38b17c',original_ready_reader='0x38598c',ready_property='rd',ready_cases=ready,
+  player_name_property_retained=True,team_delta_excludes_ready=True,
   modeled=sorted(m.modeled),network_attempted=False,physical_device_test=False,account_or_formation_accessed=False)
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()

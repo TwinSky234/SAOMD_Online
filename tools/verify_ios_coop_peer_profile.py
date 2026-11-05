@@ -36,7 +36,7 @@ def check(binary,snapshot,ipa):
     assert m.read(local+0x90,'<I')[0]==2
     api_before=bytes(m.u.mem_read(m.api,0x700));user_before=bytes(m.u.mem_read(local,0x158))
     def character(id,master,level):return dict(id=U32(id),user_id=U32(987654321),master_character_id=U32(master),level=U32(level))
-    row=dict(info=dict(id=U32(987654321)),character=character(3,11001,70),equipment=[],sub_character=[
+    row=dict(info=dict(id=U32(987654321),name="Test Adventurer"),character=character(3,11001,70),equipment=[],sub_character=[
         dict(slot_id=2,character=character(2,25002,100),equipment=[]),dict(slot_id=3,character=character(1,35001,90),equipment=[])])
     closure,functor,vtable,response=m.heap+0xc000,m.heap+0xc100,m.heap+0xc200,m.heap+0xc300
     m.put(response,'<i',0)
@@ -49,7 +49,7 @@ def check(binary,snapshot,ipa):
             if not node:return {}
             left,right=m.read(node,'<QQ');return tree(left)|{m.read(node+0x20,'<I')[0]:character(m.read(node+0x28,'<Q')[0])}|tree(right)
         user=m.read(p,'<Q')[0]
-        return dict(owner=m.read(user,'<Q')[0],leader=character(m.read(p+8,'<Q')[0]),
+        return dict(owner=m.read(user,'<Q')[0],name=m.string_bytes(user+8).decode('utf8'),leader=character(m.read(p+8,'<Q')[0]),
             backups=tree(m.read(p+0x50,'<Q')[0]),render_backups=bool(m.read(p+0xa8,'<B')[0]))
     results=[]
     for selected,flag in [(None,1),(2,1),(2,0)]:
@@ -59,6 +59,7 @@ def check(binary,snapshot,ipa):
         assert callbacks[-1]['success'] and len(callbacks[-1]['profiles'])==1
         result=inspect(callbacks[-1]['profiles'][0]);results.append(result)
         assert result['owner']==987654321 and result['leader']==dict(id=3,master=11001,level=70,owner=987654321)
+        assert result['name']=='Test Adventurer'
         assert result['backups']=={2:dict(id=2,master=25002,level=100,owner=987654321),3:dict(id=1,master=35001,level=90,owner=987654321)}
         assert result['render_backups']==bool(flag)
         assert bytes(m.u.mem_read(m.api,0x700))==api_before and bytes(m.u.mem_read(local,0x158))==user_before

@@ -3,7 +3,7 @@
 #include "ScoutRoster.hpp"
 namespace saomd {
 struct PhotonTownSnapshot {
- std::uint64_t owner=0;std::uint32_t character=0,master=0,level=0;
+ std::uint64_t owner=0;std::uint32_t character=0,master=0,level=0,nameChecksum=0;
  bool valid()const{return owner>=100000000&&owner<=INT32_MAX&&character&&character<=4096&&master&&master<=INT32_MAX&&level&&level<=1000;}
 };
 // Android's original type4 snapshot plus its v1 public character extension.
@@ -26,7 +26,9 @@ public:
   if(!packet)return false;PhotonTownSnapshot value;value.character=character(packet);std::uint32_t version=0;
   const std::uint8_t key=2;auto uid=f_.find(packet,&key);if(!uid||f_.type(uid)!=0x6c||f_.dimensions(uid))return false;
   const void *view=packet;value.owner=f_.sender(&view);
-  if(!value.character||!integer(packet,0xc0,version)||version!=1||!integer(packet,0xc1,value.master)||!integer(packet,0xc2,value.level)||!value.valid())return false;
+  integer(packet,0x20,value.nameChecksum); // The original reader also defaults an absent key to zero.
+  if(!value.character||!integer(packet,0xc0,version)||version!=1||
+     !integer(packet,0xc1,value.master)||!integer(packet,0xc2,value.level)||!value.valid())return false;
   out=value;return true;
  }
  bool publish(void *packet,const PhotonTownSnapshot &value)const{
@@ -36,8 +38,8 @@ public:
   PhotonTownSnapshot observed;return read(packet,observed)&&observed.owner==value.owner&&observed.character==value.character&&observed.master==value.master&&observed.level==value.level;
  }
 };
-// Town has an actor list, not co-op's host-assigned u1..u6 slots.
-inline std::uint32_t townPhotonActor(const void *network,std::uint64_t peer,std::uint64_t local){
+// The actor list is separate from co-op's host-assigned u1..u6 slots.
+inline std::uint32_t photonRoomPeerActor(const void *network,std::uint64_t peer,std::uint64_t local){
  if(!network||peer==local||peer<100000000||peer>INT32_MAX||scoutRead<std::uint8_t>(network,0x298)!=5)return 0;
  auto begin=scoutRead<std::uintptr_t>(network,0x2d0),end=scoutRead<std::uintptr_t>(network,0x2d8),cap=scoutRead<std::uintptr_t>(network,0x2e0);
  if(!begin||end<=begin||end>cap||begin%8||end%8||(end-begin)%16||(end-begin)/16>64)return 0;
