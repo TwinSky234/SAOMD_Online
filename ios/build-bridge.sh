@@ -13,6 +13,8 @@ sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
 xcrun clang++ -arch arm64 -isysroot "$sdk" -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fblocks -DGUM_STATIC -Ivendor/ios-gum -fsyntax-only ios/native/GameplayRuntime.mm ios/native/SkillRuntime.mm
 xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOScoutArt.m ios/backend/SAOScoutArtDownload.m ios/tests/ScoutArtDownloadTests.m -framework Foundation -o artifacts/ios-bridge/scout-art-download-tests
 artifacts/ios-bridge/scout-art-download-tests | tee artifacts/ios-bridge/scout-art-download-tests.txt
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/tests/ScoutArtworkPlanTests.mm -framework Foundation -o artifacts/ios-bridge/scout-artwork-plan-tests
+artifacts/ios-bridge/scout-artwork-plan-tests | tee artifacts/ios-bridge/scout-artwork-plan-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/TownPromoData.mm ios/native/ScoutCatalog.mm ios/tests/TownPromoTests.mm -framework Foundation -o artifacts/ios-bridge/town-promo-tests
 artifacts/ios-bridge/town-promo-tests | tee artifacts/ios-bridge/town-promo-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/TownBannerSnapshotTests.cpp -o artifacts/ios-bridge/town-banner-snapshot-tests

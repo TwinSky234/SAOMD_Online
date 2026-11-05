@@ -8,6 +8,7 @@
 #import "../backend/SAOScoutArt.h"
 #include "TutorialScoutScreens.hpp"
 #include "ExternalAssetRuntime.h"
+#include "ScoutArtworkPlan.hpp"
 #include <memory>
 static NSString *scoutPhase=@"not-requested";
 static unsigned scoutLists=0,scoutMissingArt=0,scoutFailures=0;
@@ -45,20 +46,26 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
         [client readPath:@"/saomd-weapon-scout/catalog" completion:^(NSDictionary *weapon,NSError *weaponError){
          try{
         if(!current()){scoutPhase=@"stale-screen";++scoutFailures;reply->fail();return;}
-        ++scoutLists;scoutPhase=@"resolve-art";
+        ++scoutLists;
+        auto manager=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(image),0x139d758);
+        bool equipmentGuide=enrollment&&manager&&saomd::scoutRead<std::uint32_t>(manager,0x18)==15;
+        auto keys=SAOScoutArtworkPlan(catalog,equipmentGuide);
+        for(NSString *key in keys)if(!SAOScoutArtPath(key))++scoutMissingArt;
+        scoutPhase=@"download-art";
+        SAOScoutArtPrepareKeys(keys,current,^(NSDictionary *paths,NSError *artError){
+         try{
+        if(artError||!current()){scoutPhase=@"art-download-failed";++scoutFailures;reply->fail();return;}
         NSMutableDictionary *resolved=[images mutableCopy];
-        for(NSDictionary *banner in catalog[@"banners"]){NSString *key=banner[@"art"][@"key"];if(!resolved[key]){NSString *path=SAOScoutArtPath(key);if(path)resolved[key]=path;else ++scoutMissingArt;}}
+        [resolved addEntriesFromDictionary:paths];
         scoutPhase=@"validate-catalogue";
-        NSMutableDictionary *native=[SAOScoutCatalogData(catalog,resolved)mutableCopy];
+        NSMutableDictionary *native=equipmentGuide?[@{@"lottery_list":@[],@"function_lock":@[]}mutableCopy]:[SAOScoutCatalogData(catalog,resolved)mutableCopy];
         if(tutorial){
           if(![SAOTutorialScoutEnrollment(ledger,owner)[@"enrollment"]isEqual:enrollment[@"enrollment"]])throw std::invalid_argument("Stale beginner guide");
           NSString *poster=sao_original_startup_resource_path(@"images/lottery/image_lottery_tutorial_4005_s.png");
           NSDictionary *entry=SAOTutorialScoutCatalogEntry(tutorial,owner,poster);
           NSMutableArray *rows=[native[@"lottery_list"]mutableCopy];[rows addObject:entry];native[@"lottery_list"]=rows;
         }
-        NSMutableArray *posters=[catalog[@"banners"]mutableCopy];
-        auto manager=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(image),0x139d758);
-        bool equipmentGuide=enrollment&&manager&&saomd::scoutRead<std::uint32_t>(manager,0x18)==15;
+        NSMutableArray *posters=equipmentGuide?[NSMutableArray array]:[catalog[@"banners"]mutableCopy];
         if(!weaponError&&weapon){
          try{
           if(!resolved[@"dream_stage_default.jpg"]){NSString *path=SAOScoutArtPath(@"dream_stage_default.jpg");if(path)resolved[@"dream_stage_default.jpg"]=path;}
@@ -110,6 +117,8 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
           }catch(...){++scoutFailures;reply->fail();}
         }];
         }];
+         }catch(...){++scoutFailures;reply->fail();}
+        });
          }catch(...){++scoutFailures;reply->fail();}
         }];
       }catch(...){++scoutFailures;reply->fail();}

@@ -1,5 +1,6 @@
 // Existing Android P4.26 read-only content contract; separate from iOS packs.
 import postgres from 'postgres';
+import {defaultScoutPath,defaultScoutResponse} from './default_scout_asset.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10});
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const valid=(p:unknown)=>typeof p==='string'&&/^banner-preview\/[A-Za-z0-9._-]+\.png$/.test(p);
@@ -15,7 +16,8 @@ Deno.serve(async(req:Request)=>{
     min_client_build:555,max_client_build:555,assets,total_download_bytes:total});
   }
   if(path==='/asset'){
-   const name=url.searchParams.get('path');if(!valid(name))return json({error:'Invalid content path'},422);
+   const name=url.searchParams.get('path');if(name===defaultScoutPath)return defaultScoutResponse(req.method);
+   if(!valid(name))return json({error:'Invalid content path'},422);
    const [row]=await sql`select data,sha256,size_bytes,mime_type from saomd.content_assets where path=${name} and active and data is not null`;
    if(!row)return json({error:'Content not found'},404);
    const bytes=new Uint8Array(row.data);

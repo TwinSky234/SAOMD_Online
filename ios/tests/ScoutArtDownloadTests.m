@@ -33,6 +33,16 @@ int main(){@autoreleasepool{
  assert([fm createSymbolicLinkAtPath:file.path withDestinationPath:outside.path error:nil]);
  assert(![store pathForKey:@"test.png"]);prepare(store,@[@"test.png"],current,NO);
  assert([[NSData dataWithContentsOfURL:outside]isEqual:bytes]);
+ NSMutableDictionary *manyFiles=[NSMutableDictionary dictionary];NSMutableArray *manyKeys=[NSMutableArray array];
+ for(unsigned i=0;i<17;++i){NSString *key=[NSString stringWithFormat:@"%u.png",i];manyFiles[key]=manifest[@"files"][@"test.png"];[manyKeys addObject:key];}
+ NSData *manyManifest=[NSJSONSerialization dataWithJSONObject:@{@"schema":@1,@"version":@"ios-scout-art-1",@"files":manyFiles}options:0 error:nil];
+ __block unsigned manySends=0;
+ SAOScoutArtStore *many=[[SAOScoutArtStore alloc]initWithManifest:manyManifest root:[base URLByAppendingPathComponent:@"many"] sender:^(NSURL *url,NSUInteger limit,void(^done)(NSInteger,NSData *,NSError *)){
+  ++manySends;assert(limit==3);done(200,bytes,nil);
+ }];assert(many);assert(prepare(many,manyKeys,current,YES).count==17&&manySends==17);
+ assert(prepare(many,manyKeys,current,YES).count==17&&manySends==17);
+ NSMutableArray *oversized=[NSMutableArray array];for(unsigned i=0;i<130;++i)[oversized addObject:@"0.png"];
+ prepare(many,oversized,current,NO);assert(manySends==17);
  assert([fm removeItemAtURL:base error:nil]);
  puts("PASS: selective artwork download verifies pins, reuses cache, rejects stale owners/traversal/symlinks and writes no save data.");
 }return 0;}

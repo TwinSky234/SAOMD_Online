@@ -55,7 +55,8 @@ static NSError *unavailable(void){return [NSError errorWithDomain:@"org.saomd.sc
 }}
 - (void)prepareKeys:(NSArray *)keys current:(BOOL(^)(void))current completion:(void (^)(NSDictionary *,NSError *))completion{
  if(!completion)return;
- if(!NSThread.isMainThread||!current||![keys isKindOfClass:NSArray.class]||keys.count>16){completion(nil,unavailable());return;}
+ // Scout permits up to128 active entries plus its shared default artwork.
+ if(!NSThread.isMainThread||!current||![keys isKindOfClass:NSArray.class]||keys.count>129){completion(nil,unavailable());return;}
  keys=[keys copy];NSMutableSet *seen=[NSMutableSet set];for(id key in keys){if(!keyOK(key)||!_files[key]||[seen containsObject:key]){completion(nil,unavailable());return;}[seen addObject:key];}
  NSMutableDictionary *paths=[NSMutableDictionary dictionary];__block void(^step)(NSUInteger);
  void(^finish)(NSDictionary *,NSError *)=^(NSDictionary *result,NSError *error){step=nil;completion(result,error);};
