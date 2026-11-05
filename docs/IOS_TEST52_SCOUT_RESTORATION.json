@@ -25,10 +25,12 @@
   "ipad_account": "AnchoTwin",
   "ipad_permissions_already_enabled": true,
   "ipad_diamonds_at_initial_check": 0,
-  "ipad_tutorial_weapon_not_claimed": true,
-  "ipad_live_diagnosis_pending": true,
+  "ipad_tutorial_weapon_not_claimed": false,
+  "ipad_live_diagnosis_pending": false,
   "account_reset": false,
   "party_formation_changed": false,
   "requires_new_ipa_for_iphone_permissions": false,
-  "native_code_changed": false
+  "native_code_changed": false,
+  "ipad_free_weapon_delivery_acknowledged": true,
+  "ipad_repair_evidence": "IPAD_TEST52_WEAPON_TUTORIAL_REPAIR.json"
 }

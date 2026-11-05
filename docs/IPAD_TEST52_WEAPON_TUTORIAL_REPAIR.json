@@ -1,0 +1,73 @@
+{
+  "candidate": "Scout artwork recovery",
+  "installed_build_repaired": "60957",
+  "device": "iPad15,7",
+  "account": "AnchoTwin",
+  "original_failure": {
+    "phase": "validate-catalogue",
+    "missing_art": 4,
+    "failures": 2,
+    "draw_requests": 0
+  },
+  "cause": "Cold artwork cache was required without download; default JPG was rejected by PNG-only content endpoint.",
+  "cache_repair": {
+    "device": "iPad15,7",
+    "files": [
+      {
+        "key": "dream_stage_default.jpg",
+        "bytes": 232227,
+        "sha256": "190c0bd538c4072d7954637730f81b65ed4d830e09fee7e277d1d72d6f3f3f71"
+      },
+      {
+        "key": "20023_scout_top.png",
+        "bytes": 262294,
+        "sha256": "599b9c622cd6ddd2a31fefdb3038f56148dbb0697d78f78fbe90b2bd0e503543"
+      }
+    ],
+    "save_files_unchanged": true,
+    "account_reset": false,
+    "formation_changed": false,
+    "draw_performed": false
+  },
+  "user_confirmed_tutorial_banner_and_scout": true,
+  "free_weapon_delivery": {
+    "mode": "tutorial-equipment-v1",
+    "count": 1,
+    "cost": 0,
+    "server_acknowledged": true
+  },
+  "backend": {
+    "function_version": 14,
+    "assets": [
+      {
+        "key": "dream_stage_default.jpg",
+        "status": 200,
+        "mime_type": "image/jpeg",
+        "bytes": 232227,
+        "sha256": "190c0bd538c4072d7954637730f81b65ed4d830e09fee7e277d1d72d6f3f3f71"
+      },
+      {
+        "key": "20023_scout_top.png",
+        "status": 200,
+        "mime_type": "image/png",
+        "bytes": 262294,
+        "sha256": "599b9c622cd6ddd2a31fefdb3038f56148dbb0697d78f78fbe90b2bd0e503543"
+      }
+    ],
+    "head_verified": true,
+    "invalid_paths_rejected": true,
+    "android_png_manifest_unchanged": true,
+    "manifest_assets": 12,
+    "account_or_formation_changed": false
+  },
+  "native_update": {
+    "source_prepared": true,
+    "compiled": false,
+    "apple_run": 42117348765,
+    "job": 127560416104,
+    "reason": "GitHub refused to start job because recent account payments failed or spending limit must increase.",
+    "new_ipa_created": false
+  },
+  "account_reset": false,
+  "formation_changed": false
+}
