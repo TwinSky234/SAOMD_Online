@@ -59,16 +59,16 @@ int main(){@autoreleasepool{
   require([reply[@"transaction"][@"phase"] isEqual:@"RECEIPT"]&&[reply[@"transaction"][@"receipt"][@"balance"] isEqual:@75]&&[reply[@"current_profile"][@"player"][@"diamonds"] isEqual:@92]);
   client=[[SAOBackendClient alloc]initWithVault:vault sender:send journalDirectory:root];finished=NO;
   [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(!error&&posts==2&&charges==1&&gets==3);
-  finished=NO;[client acknowledgeScoutDraw:receipt[@"draw_id"] nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error);
-  finished=NO;[client recordScoutNativeProfile:after nativeRoster:newNative formationDigest:catalog requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error);
-  finished=NO;[client recordScoutNativeProfile:after nativeRoster:@[native(1001,700,1),native(35001,900,96)] formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error);
+  finished=NO;[client acknowledgeScoutDraw:receipt[@"draw_id"] nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error!=nil);
+  finished=NO;[client recordScoutNativeProfile:after nativeRoster:newNative formationDigest:catalog requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error!=nil);
+  finished=NO;[client recordScoutNativeProfile:after nativeRoster:@[native(1001,700,1),native(35001,900,96)] formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error!=nil);
   finished=NO;[client recordScoutNativeProfile:after nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(!error);
   finished=NO;[client acknowledgeScoutDraw:receipt[@"draw_id"] nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(!error&&[reply[@"acknowledged"] boolValue]);
   client=[[SAOBackendClient alloc]initWithVault:vault sender:send journalDirectory:root];finished=NO;
   [client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(!error&&[reply[@"delivered"] boolValue]&&posts==2&&gets==3&&charges==1);
   // A new draw is possible only via a new explicit prepare after delivery.
   finished=NO;[client prepareScoutSelection:selection before:after nativeRoster:newNative formationDigest:formation completion:complete];waitFor(^BOOL{return finished;});require(!error&&![reply[@"request_key"] isEqual:key]&&posts==2);
-  finished=NO;[client acknowledgeScoutDraw:receipt[@"draw_id"] nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error);
+  finished=NO;[client acknowledgeScoutDraw:receipt[@"draw_id"] nativeRoster:newNative formationDigest:formation requestKey:key completion:complete];waitFor(^BOOL{return finished;});require(error!=nil);
   SAOScoutJournal *journal=[[SAOScoutJournal alloc]initWithDirectory:root];NSError *wrong=nil;require(![journal snapshotForOwner:@"33333333-3333-4333-8333-333333333333" error:&wrong]&&wrong);
   NSDictionary *originalOwner=[vault.record copy];vault.record=@{@"player_id":@"33333333-3333-4333-8333-333333333333",@"player_code":@"SAO-BBBBBBBBBBBBBBBBBBBB",@"credential":originalOwner[@"credential"]};
   finished=NO;[client recoverScoutWithCompletion:complete];waitFor(^BOOL{return finished;});require(error&&posts==2&&gets==3);vault.record=originalOwner;
