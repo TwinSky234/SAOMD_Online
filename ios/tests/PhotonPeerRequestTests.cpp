@@ -11,6 +11,11 @@ int main(){using namespace saomd;
  auto nul=std::string("users/123456789/profile");nul.push_back('\0');require(photonPeerRequest(nul).empty());
  std::string bulk="users/";for(unsigned i=0;i<64;++i){if(i)bulk+=',';bulk+=std::to_string(123456789+i);}bulk+="/profile";
  require(photonPeerRequest(bulk).empty()&&photonPeerRequest(bulk,64).size()==64&&photonPeerRequest(bulk,65).empty());
+ // The guest's initial request was measured at 31ef64. Its sibling
+ // callers use distinct continuations for the regular and party caches.
+ for(auto caller:{0x31d024,0x31de98,0x31ef64})require(originalCoopPeerProfileScene(0x4098c8,caller)&&!originalCoopPeerProfileScene(0x41e818,caller));
+ for(auto caller:{0x31cffc,0x31d2f0,0x31de30,0x31eec4})require(originalCoopPeerProfileScene(0x41e818,caller)&&!originalCoopPeerProfileScene(0x4098c8,caller));
+ require(!originalCoopPeerProfileScene(0x4098c8,0x273ce0)&&!originalCoopPeerProfileScene(0x4098c8,0x387ec4));
  alignas(8) unsigned char network[0x500]{};std::uint64_t entries[6]={123456789,1,987654321,2,111111111,3};
  put(network,0x298,std::uint8_t(5));put(network,0x380,std::uint32_t(1));put(network,0x3b8,std::uint64_t(123456789));put(network,0x3d0,std::uint64_t(987654321));
  put(network,0x2d0,reinterpret_cast<std::uintptr_t>(entries));put(network,0x2d8,reinterpret_cast<std::uintptr_t>(entries+6));put(network,0x2e0,reinterpret_cast<std::uintptr_t>(entries+6));

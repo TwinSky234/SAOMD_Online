@@ -95,7 +95,8 @@ struct Runtime {
   unsigned peerOfflineFallbacks=0,readyResets=0,readyChanges=0,playerNamePublicationFailures=0;std::string peerProfileFailure;
   NSArray *__strong lastPeerRequest=nil,*__strong lastPeerDelivery=nil;
   unsigned pendingPartyProfiles=0,partyProfileRetries=0,partyProfileTimeouts=0;
-  std::uintptr_t lastPeerOfflineCaller=0;
+  std::uintptr_t lastPeerOfflineCaller=0,lastPartyProfileCaller=0;
+  unsigned partyProfilesBeforeSlots=0;
   Constructor originalConstructor=nullptr;Connect originalConnect=nullptr;Region originalRegion=nullptr;
   Properties originalProperties=nullptr;Publish originalPublish=nullptr;Actor originalActor=nullptr;
   saomd::CoopPeerFetch originalPeerProfiles=nullptr;
@@ -481,15 +482,16 @@ std::uint64_t actor(void *network,std::int32_t number){
   if(result<0){++r->rejected;return 0;}return translated;
 }
 bool deliverPeerProfiles(Runtime *r,void *driver,std::uint64_t uid,const std::vector<std::uint64_t> &ids,
-    const saomd::CoopPeerReply &callback,bool progress,bool backups,void *network,void *sdk,bool town){
-  bool called=false;
+    const saomd::CoopPeerReply &callback,bool progress,bool backups,void *network,void *sdk,bool town,bool scene,bool partyCache){
+  bool called=false,accepted=false;
   try{
     if(!callback||!r->ready()||uid!=r->local||saomd::scoutRead<void *>(r->api,0x10)!=driver||
        saomd::scoutRead<std::uint32_t>(sdk,0x1b0)!=15||
        !static_cast<saomd::PhotonClientRoutes *>(r->routes)->ownsNativeIdentity({sdk,r->token(sdk)},r->api,r->local,r->local))
       throw std::invalid_argument("Peer request is outside the current native room");
     auto callable=saomd::scoutRead<const void *>(&callback,24);
-    if(!callable||saomd::scoutRead<std::uintptr_t>(callable,0)!=r->image+0x11b9888||saomd::scoutRead<const void *>(callable,8)!=r->api)
+    if(!callable||saomd::scoutRead<std::uintptr_t>(callable,0)!=r->image+(partyCache?0x11be9d8:0x11b9888)||
+       saomd::scoutRead<const void *>(callable,8)!=r->api)
       throw std::invalid_argument("Unexpected peer profile continuation");
     auto localUser=saomd::scoutRead<const void *>(r->api,0x60);auto selected=saomd::scoutRead<std::uint32_t>(localUser,0x90);
     NSDictionary *formation=[sao_read_original_formation_witness(r->image)copy];
@@ -497,8 +499,14 @@ bool deliverPeerProfiles(Runtime *r,void *driver,std::uint64_t uid,const std::ve
     auto f=r->playerProperties();
     auto master=reinterpret_cast<void *(*)()>(r->image+0x66409c)();if(!master)throw std::invalid_argument("Original masters unavailable");
     std::vector<saomd::PhotonPeerTeam> teams;
-    for(auto id:ids){auto number=town?saomd::photonRoomPeerActor(network,id,r->local):saomd::admittedPhotonActor(network,id,r->local);
-      if(!number&&!town)return false; // Host slot and actor map may arrive on different frames.
+    bool beforeSlots=false;
+    for(auto id:ids){
+      auto number=town?saomd::photonRoomPeerActor(network,id,r->local):saomd::admittedPhotonActor(network,id,r->local);
+      // Quest Board builds its request from the room's actor vector before
+      // host slots settle. This grants only profile rendering. The SDK room
+      // player, uid property and original UID-to-actor getter must still agree.
+      if(!number&&scene){number=saomd::photonRoomPeerActor(network,id,r->local);beforeSlots=number!=0||beforeSlots;}
+      if(!number&&!town)return false;
       if(!number)throw std::invalid_argument("Peer was not admitted");
       // Independent original lookups must agree with the bounded vector witness.
       if(reinterpret_cast<std::uint32_t(*)(const void *,std::uint64_t)>(r->image+0x10e560)(network,id)!=number)throw std::invalid_argument("Peer actor changed");
@@ -526,9 +534,14 @@ bool deliverPeerProfiles(Runtime *r,void *driver,std::uint64_t uid,const std::ve
       [delivered addObject:@{@"owner":@(team.owner),@"town":@(town),@"name_present":@(!team.name.empty()),@"characters":characters}];}
     if(!r->ready()||![sao_read_original_formation_witness(r->image)isEqual:formation])throw std::invalid_argument("Formation changed during peer load");
     saomd::deliverCoopPeerProfiles([&](std::vector<void *> *profiles,bool ok,const std::string &message){
-      if(called)throw std::runtime_error("Repeated peer callback");called=true;callback(profiles,ok,message);
+      if(called)throw std::runtime_error("Repeated peer callback");
+      called=true;accepted=ok&&profiles&&profiles->size()==teams.size();
+      callback(profiles,ok,message);
     },value.asMap(),reinterpret_cast<saomd::CoopPeerParser>(r->image+0x5b329c),progress,backups||!town,reinterpret_cast<void(*)()>(r->image+0x89140));
-    if(!called)throw std::runtime_error("Missing original peer callback");r->lastPeerDelivery=[delivered copy];r->peerProfileFailure.clear();++r->peerProfilesLoaded;if(town)++r->townProfiles;
+    if(!accepted)throw std::runtime_error("Original peer parser did not accept the complete roster");
+    r->lastPeerDelivery=[delivered copy];r->peerProfileFailure.clear();++r->peerProfilesLoaded;
+    if(town)++r->townProfiles;
+    if(beforeSlots)++r->partyProfilesBeforeSlots;
   }catch(const std::exception &error){r->peerProfileFailure=std::string(error.what()).substr(0,160);++r->rejected;if(!called&&callback)callback(nullptr,false,std::string());}
   catch(...){r->peerProfileFailure="unclassified-native-peer-exception";++r->rejected;if(!called&&callback)callback(nullptr,false,std::string());}
   return true;
@@ -539,20 +552,23 @@ struct PendingPartyProfile {
   std::uint64_t uid,roomGeneration,clientGeneration;
   std::vector<std::uint64_t> ids;
   saomd::CoopPeerReply callback;
-  bool progress,backups;
+  bool progress,backups,scene,partyCache;
 };
 void finishPartyProfile(Runtime *r,const std::shared_ptr<PendingPartyProfile> &request,unsigned attempts){
   Depth depth(r);
-  const auto sdk=request->sdk;
-  if(!r->controller.matches(request->roomGeneration)||r->token(sdk)!=request->clientGeneration){
+  if(!r->controller.matches(request->roomGeneration)||
+     (request->sdk&&r->token(request->sdk)!=request->clientGeneration)){
     --r->pendingPartyProfiles;
     return;
   }
-  auto network=static_cast<unsigned char *>(sdk)-8;
-  if(network[0x298]==5&&saomd::scoutRead<std::uint32_t>(sdk,0x1b0)==15&&
-     *reinterpret_cast<const std::string *>(network+0x2a0)==r->controller.room().room&&
-     deliverPeerProfiles(r,request->driver,request->uid,request->ids,request->callback,
-       request->progress,request->backups,network,sdk,false)){
+  for(const auto &entry:r->clients){
+    auto sdk=entry.first;
+    if((request->sdk&&request->sdk!=sdk)||!r->controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),entry.second))continue;
+    auto network=static_cast<unsigned char *>(sdk)-8;
+    if(saomd::scoutRead<std::uintptr_t>(network,0)!=r->image+0x1193bf8||network[0x298]!=5||
+       saomd::scoutRead<std::uint32_t>(sdk,0x1b0)!=15||*reinterpret_cast<const std::string *>(network+0x2a0)!=r->controller.room().room)continue;
+    if(!deliverPeerProfiles(r,request->driver,request->uid,request->ids,request->callback,
+       request->progress,request->backups,network,sdk,false,request->scene,request->partyCache))continue;
     --r->pendingPartyProfiles;
     return;
   }
@@ -572,15 +588,31 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
     saomd::CoopPeerReply callback,bool progress,bool backups,bool third,bool fourth,bool fifth){
   auto r=replacement();Depth depth(r);auto ids=saomd::photonPeerRequest(uri,64);
   auto original=[&]{r->originalPeerProfiles(driver,uri,key,uid,std::move(callback),progress,backups,third,fourth,fifth);};
+  const auto dispatcher=caller()-r->image;
+  const bool partyCache=dispatcher==0x41e818;
   if(!NSThread.isMainThread||ids.empty()||std::find(ids.begin(),ids.end(),r->local)!=ids.end()||
-     caller()!=r->image+0x4098c8){original();return;}
+     (dispatcher!=0x4098c8&&!partyCache)){original();return;}
   // The original GameApi dispatcher has a frame record at x29. Its saved LR
   // identifies the PartyNetwork request even before the SDK actor map is ready.
   auto context=gum_interceptor_get_current_invocation()->cpu_context;
   const bool dispatcherFrame=context&&context->fp>=context->sp&&context->fp-context->sp==0x160;
   auto requestCaller=dispatcherFrame?saomd::scoutRead<std::uintptr_t>(reinterpret_cast<const void *>(context->fp),8):0;
-  const bool lobbyRequest=requestCaller==r->image+0x387ec4;
+  const auto source=requestCaller>=r->image?requestCaller-r->image:0;
+  const bool scene=saomd::originalCoopPeerProfileScene(dispatcher,source);
+  const bool lobbyRequest=scene||(!partyCache&&source==0x387ec4);
+  if(partyCache&&!scene){original();return;}
   NSMutableArray *requested=[NSMutableArray array];for(auto id:ids)[requested addObject:@(id)];r->lastPeerRequest=[requested copy];
+  auto queuePartyProfile=[&](void *sdk,std::uint64_t generation){
+    if(!callback)return;
+    if(r->pendingPartyProfiles>=8||uid!=r->local||!r->ready()||saomd::scoutRead<void *>(r->api,0x10)!=driver){
+      callback(nullptr,false,std::string());return;
+    }
+    r->lastPartyProfileCaller=source;
+    auto request=std::make_shared<PendingPartyProfile>(PendingPartyProfile{
+      driver,sdk,uid,r->controller.generation(),generation,std::move(ids),std::move(callback),progress,backups,scene,partyCache});
+    ++r->pendingPartyProfiles;
+    finishPartyProfile(r,request,40);
+  };
   bool pendingTown=false;
   void *townNetwork=nullptr,*townSDK=nullptr;
   for(const auto &entry:r->clients){
@@ -590,14 +622,7 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
     if(table==r->image+0x1193bf8&&r->controller.active()&&
        r->controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),entry.second)&&
        (lobbyRequest||saomd::photonPeerRequestBelongsToRoom(network,ids))){
-      if(!callback)return;
-      if(r->pendingPartyProfiles>=8||uid!=r->local||!r->ready()||saomd::scoutRead<void *>(r->api,0x10)!=driver){
-        callback(nullptr,false,std::string());return;
-      }
-      auto request=std::make_shared<PendingPartyProfile>(PendingPartyProfile{
-        driver,sdk,uid,r->controller.generation(),entry.second,std::move(ids),std::move(callback),progress,backups});
-      ++r->pendingPartyProfiles;
-      finishPartyProfile(r,request,20);
+      queuePartyProfile(sdk,entry.second);
       return;
     }
     if(lobbyRequest||table!=r->image+0x1099788||network[0x298]!=5)continue;
@@ -610,17 +635,21 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
     });
     if(snapshots){townNetwork=network;townSDK=sdk;}
   }
-  if(townNetwork){
-    deliverPeerProfiles(r,driver,uid,ids,callback,progress,backups,townNetwork,townSDK,true);
+  if(lobbyRequest&&r->controller.active()){
+    queuePartyProfile(nullptr,0);
     return;
   }
-  if(pendingTown||lobbyRequest){
+  if(townNetwork){
+    deliverPeerProfiles(r,driver,uid,ids,callback,progress,backups,townNetwork,townSDK,true,false,false);
+    return;
+  }
+  if(pendingTown||(!scene&&lobbyRequest)){
     r->peerProfileFailure="waiting-for-live-peer-profile";
     if(callback)callback(nullptr,false,std::string());
     return;
   }
   ++r->peerOfflineFallbacks;r->peerProfileFailure="no-admitted-room-offline-fallback";
-  r->lastPeerOfflineCaller=requestCaller>=r->image&&requestCaller-r->image<0xdb0000?requestCaller-r->image:0;
+  r->lastPeerOfflineCaller=source<0xdb0000?source:0;
   original();
 }
 void searchParty(void *driver,const std::string &uri,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,saomd::CoopSearchReply callback){
@@ -974,6 +1003,7 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
     @"peer_team_publications":@(r->peerTeamsPublished),@"peer_profile_consumer_installed":@(r->active),@"peer_profiles_loaded":@(r->peerProfilesLoaded),
     @"player_name_publication_failures":@(r->playerNamePublicationFailures),@"original_ready_resets":@(r->readyResets),@"original_ready_changes":@(r->readyChanges),
     @"peer_offline_fallbacks":@(r->peerOfflineFallbacks),@"last_peer_offline_caller":@(r->lastPeerOfflineCaller),
+    @"last_party_profile_caller":@(r->lastPartyProfileCaller),@"party_profiles_before_slots":@(r->partyProfilesBeforeSlots),
     @"pending_party_profiles":@(r->pendingPartyProfiles),@"party_profile_retries":@(r->partyProfileRetries),@"party_profile_timeouts":@(r->partyProfileTimeouts),
     @"peer_profile_failure":[NSString stringWithUTF8String:r->peerProfileFailure.c_str()]?:@"",
     @"last_peer_request":r->lastPeerRequest?:@[],@"last_peer_delivery":r->lastPeerDelivery?:@[],
