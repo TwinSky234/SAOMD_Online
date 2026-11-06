@@ -12,6 +12,14 @@ struct PhotonPacketFunctions {
   std::uint64_t (*sender)(const void *); // ORIGINAL message-view getter (table **)
   bool valid()const{return construct&&destroy&&put&&find&&type&&dimensions&&sender;}
 };
+// A verified private Party room uses the same native and Photon user ID.
+// Its SDK envelope already carries the actor, and key 2 belongs to each
+// message schema. Keep the native packet intact in both directions.
+inline bool originalOwnedPartyPackets(bool party, unsigned networkState, unsigned sdkState,
+    std::uint64_t local, std::uint32_t wire) noexcept {
+  return party && networkState == 5 && sdkState == 15 &&
+    local == wire && wire >= 100000000 && wire <= INT32_MAX;
+}
 class PhotonPacketIdentity final {
   PhotonPacketFunctions f;
   struct Object {
@@ -25,13 +33,6 @@ class PhotonPacketIdentity final {
 public:
   enum class Decision {Block=-1,PassThrough=0,Translated=1,AlreadyTranslated=2};
   explicit PhotonPacketIdentity(PhotonPacketFunctions functions):f(functions){if(!f.valid())throw std::invalid_argument("Original packet functions unavailable");}
-  // Original build609 battle serializers at 1b3adc and 1b5bb0 use
-  // event-specific fields and omit key 2. Their Photon envelope carries
-  // the source actor. Only admit these shapes in a verified co-op room.
-  bool isOriginalSenderlessBattlePacket(const void *packet,unsigned messageType)const{
-    const std::uint8_t senderKey=2;
-    return packet&&(messageType==0x10||messageType==0x49)&&!f.find(packet,&senderKey);
-  }
   Decision translateOwnedSender(void *packet,std::uint64_t local,std::uint32_t wire){
     return translate(packet,local,wire,wire);
   }
