@@ -34,28 +34,43 @@ def check(binary,snapshot):
             m.u.reg_write(UC_ARM64_REG_X4,0);m.u.reg_write(UC_ARM64_REG_X5,size);m.u.reg_write(UC_ARM64_REG_X6,1)
             m.call(0x7738a0,dest,source,kind,0)
         m.call(0x773214,table,objectKey,objectValue);m.call(0x773a40,objectKey);m.call(0x773a40,objectValue)
+    # The original batch can contain senderless battle packets alongside a
+    # load acknowledgement whose original sender is required by the reader.
+    for index,constructor,args in [
+        (1,0x1b5bb0,(7,)), (2,0x1b3adc,(7,0,m.heap+0xd100,0,0)), (3,0x1b1924,(123456789,)),
+    ]:
+        m.call(0x772e78,table+72*index);m.put(view,'<Q',table+72*index)
+        m.call(constructor,view,*args)
     m.put(client+8,'<Q',vtable);m.put(vtable+0xe8,'<Q',trap)
     m.put(m.stack+0x1f000,'<I',0)
     for reg in [UC_ARM64_REG_X4,UC_ARM64_REG_X5,UC_ARM64_REG_X6,UC_ARM64_REG_X7]:m.u.reg_write(reg,0)
     m.call(0x799e9c,options,0,0,0)
     registers=[UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3,UC_ARM64_REG_X4,UC_ARM64_REG_X5]
-    for reg,n in zip(registers,[client,0,table,1,1,options]):m.u.reg_write(reg,n)
+    for reg,n in zip(registers,[client,0,table,4,1,options]):m.u.reg_write(reg,n)
     m.u.reg_write(UC_ARM64_REG_SP,m.stack+0x1f000);m.u.reg_write(UC_ARM64_REG_X30,m.stop)
     m.u.emu_start(m.base+0x10d538,m.stop,count=1000000)
     assert m.u.reg_read(UC_ARM64_REG_PC)==trap
     assert m.u.reg_read(UC_ARM64_REG_X0)==client+8 and m.u.reg_read(UC_ARM64_REG_X1)==0 and m.u.reg_read(UC_ARM64_REG_X3)==1
     packetObject=m.u.reg_read(UC_ARM64_REG_X2);context=m.u.context_save();stack=m.stack;m.stack-=0x10000
     assert m.call(0x7739e4,packetObject)==0x68 and m.call(0x773a04,packetObject)==1
-    sizes=m.call(0x773a0c,packetObject);assert m.read(sizes,'<h')[0]==1
+    sizes=m.call(0x773a0c,packetObject);assert m.read(sizes,'<h')[0]==4
     holder=m.call(0x10da60,packetObject);array=m.read(holder,'<Q')[0];m.put(view,'<Q',array)
     assert m.call(0x1b7030,view)==123456789 and m.call(0x1b2a28,view,4)==987654321
+    m.put(key,'<B',2)
+    for index,kind,expects_sender in [(1,0x49,False),(2,0x10,False),(3,0x43,True)]:
+        packet=array+72*index;m.put(view,'<Q',packet)
+        assert m.call(0x1b7028,view)==kind
+        assert bool(m.call(0x1b1844,packet,key))==expects_sender
+        if expects_sender:assert m.call(0x1b7030,view)==123456789
     m.stack=stack;m.u.context_restore(context);pause=False;m.u.emu_start(trap,m.stop,count=1000000)
     assert m.u.reg_read(UC_ARM64_REG_PC)==m.stop and m.u.reg_read(UC_ARM64_REG_X0)==1 and sent==[True]
     m.put(view,'<Q',table);assert m.call(0x1b7030,view)==123456789 and m.call(0x1b2a28,view,4)==987654321
-    m.call(0x799ed4,options);m.call(0x772e7c,table)
+    m.call(0x799ed4,options)
+    for index in range(4):m.call(0x772e7c,table+72*index)
     assert set(m.allocations)==m.frees
     return dict(native_sha256=NATIVE_SHA,original_send_wrapper='0x10d538',original_sdk_wrapper='0x10ea2c',
-        SDK_this_adjustment=8,array_type=0x68,array_dimensions=1,packet_table_bytes=72,packet_count=1,
+        SDK_this_adjustment=8,array_type=0x68,array_dimensions=1,packet_table_bytes=72,packet_count=4,
+        original_senderless_types=[0x49,0x10],load_ack_type=0x43,
         original_sender=123456789,unrelated_field=987654321,source_table_preserved=True,original_cleanup_all_buffers_freed=True,
         modeled=sorted(m.modeled),actual_socket_or_account_or_formation_access=False,physical_device_test=False)
 

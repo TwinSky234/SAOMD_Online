@@ -36,6 +36,16 @@ saomd::PhotonPacketFunctions packetFunctions(std::uintptr_t image){
     reinterpret_cast<unsigned (*)(const void *)>(image+0x7739e4),reinterpret_cast<unsigned (*)(const void *)>(image+0x773a04),
     reinterpret_cast<std::uint64_t (*)(const void *)>(image+0x1b7030)};
 }
+bool isSenderlessBattlePacket(const unsigned char *network,const void *packet,
+    std::uintptr_t image,std::uint64_t local,std::uint32_t wire,const saomd::PhotonPacketIdentity &identity){
+  if(local!=wire)return false;
+  std::uintptr_t table=0;std::uint32_t sdkState=0;
+  std::memcpy(&table,network,sizeof(table));
+  std::memcpy(&sdkState,network+8+0x1b0,sizeof(sdkState));
+  if(table!=image+0x1193bf8||sdkState!=15)return false;
+  const auto type=reinterpret_cast<unsigned(*)(const void *)>(image+0x1b7028)(&packet);
+  return identity.isOriginalSenderlessBattlePacket(packet,type);
+}
 }
 extern "C" bool sao_private_photon_functions(std::uintptr_t image,saomd::PhotonFunctions *out) noexcept {
  if(!image||!out||!NSThread.isMainThread)return false;try{*out=photonFunctions(image);return true;}catch(...){return false;}
@@ -138,7 +148,9 @@ extern "C" int sao_translate_photon_owned_sender(void *registry,void *client,std
     if(!routes->ownsNativeIdentity({client,generation},api,local,wire))return -1;
     const auto *network=static_cast<const unsigned char *>(client)-8;
     if(network[0x298]!=5)return -1; // actual original game room state
-    return static_cast<int>(saomd::PhotonPacketIdentity(packetFunctions(image)).translateOwnedSender(packet,local,wire));
+    saomd::PhotonPacketIdentity packetIdentity(packetFunctions(image));
+    if(isSenderlessBattlePacket(network,packet,image,local,wire,packetIdentity))return 0;
+    return static_cast<int>(packetIdentity.translateOwnedSender(packet,local,wire));
   }catch(...){return -1;}
 }
 extern "C" int sao_translate_private_party_actor(void *registry,void *client,std::uint64_t generation,
@@ -171,8 +183,13 @@ extern "C" int sao_prepare_photon_incoming_packet(void *registry,void *client,st
     auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();if(!api)return -1;
     std::uint64_t local=0;std::memcpy(&local,static_cast<unsigned char *>(api)+0x80,8);
     auto wire=SAOMultiplayerWireUserID(identity,owner);
-    if(!routes->ownsNativeIdentity({client,generation},api,local,wire)||*(static_cast<const unsigned char *>(client)-8+0x298)!=5)return -1;
+    const auto *network=static_cast<const unsigned char *>(client)-8;
+    if(!routes->ownsNativeIdentity({client,generation},api,local,wire)||network[0x298]!=5)return -1;
     auto objects=packetFunctions(image);const void *view=packet;const std::uint8_t key=2;auto field=objects.find(packet,&key);
+    if(!field&&actorUserID>=100000000&&actorUserID<=INT32_MAX&&
+       isSenderlessBattlePacket(network,packet,image,local,wire,saomd::PhotonPacketIdentity(objects))){
+      *translated=packet;return 0;
+    }
     if(!field||objects.type(field)!=0x6c||objects.dimensions(field)!=0)return -1;
     if(local!=wire&&local>=100000000&&local<=INT32_MAX)return -1;
     // The network actor mapping is independent of sender data in the packet.

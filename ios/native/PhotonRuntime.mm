@@ -101,7 +101,8 @@ struct Runtime {
   Ready originalReady=nullptr;
   saomd::CoopUpdateDriver originalUpdate=nullptr;
   Send originalSend=nullptr;unsigned outgoingPackets=0,incomingPackets=0,frames=0,reconnectObservations=0;
-  unsigned battleLoadSent=0,battleLoadReceived=0,battleSendRejected=0,battleReceiveRejected=0;
+  unsigned battleLoadSent=0,battleLoadReceived=0,battleLoadBlocked=0,battleLoadSDKRefused=0;
+  unsigned battleSendRejected=0,battleReceiveRejected=0;
   unsigned lastBattleSendRejection=0,lastBattleReceiveRejection=0;
   Runtime(GumInterceptor *g,std::uintptr_t b,SAOBackendClient *c,SAOStartupLedger *l,NSDictionary *id,
       NSDictionary *profile,NSArray *mapping,BOOL(^p)(void)):
@@ -664,7 +665,12 @@ bool send(void *sdk,std::uint8_t code,const void *packets,std::int16_t count,boo
   unsigned loadAcknowledgements=0;
   for(int i=0;i<count;++i){auto packet=const_cast<unsigned char *>(static_cast<const unsigned char *>(packets))+i*72;
     if(sao_translate_photon_owned_sender(r->routes,sdk,token,r->identity,r->owner,packet,r->image)<0){
-      if(party){++r->battleSendRejected;r->lastBattleSendRejection=r->packetType(packet);}
+      if(party){
+        ++r->battleSendRejected;r->lastBattleSendRejection=r->packetType(packet);
+        // The native queue is cleared even when this whole batch is refused.
+        r->battleLoadBlocked+=loadAcknowledgements;
+        for(int j=i;j<count;++j)if(r->packetType(static_cast<const unsigned char *>(packets)+j*72)==0x43)++r->battleLoadBlocked;
+      }
       ++r->rejected;return false;
     }
     if(party&&r->packetType(packet)==0x43)++loadAcknowledgements;
@@ -672,6 +678,7 @@ bool send(void *sdk,std::uint8_t code,const void *packets,std::int16_t count,boo
   }
   auto accepted=r->originalSend(sdk,code,packets,count,reliable,options);
   if(accepted){r->outgoingPackets+=count;r->battleLoadSent+=loadAcknowledgements;}
+  else r->battleLoadSDKRefused+=loadAcknowledgements;
   return accepted;
 }
 void entered(GumInvocationContext *ctx,gpointer data){
@@ -899,6 +906,7 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
     @"original_departure_ack_hook_installed":@(r->active),@"departure_acknowledgements":@(r->departureAcknowledged.size()),
     @"battle_packet_hooks_installed":@(r->active),@"outgoing_packets":@(r->outgoingPackets),@"incoming_packets":@(r->incomingPackets),
     @"battle_load_packets_sent":@(r->battleLoadSent),@"battle_load_packets_received":@(r->battleLoadReceived),
+    @"battle_load_packets_blocked":@(r->battleLoadBlocked),@"battle_load_packets_sdk_refused":@(r->battleLoadSDKRefused),
     @"battle_send_packet_rejections":@(r->battleSendRejected),@"battle_receive_packet_rejections":@(r->battleReceiveRejected),
     @"last_battle_send_packet_rejection_type":@(r->lastBattleSendRejection),@"last_battle_receive_packet_rejection_type":@(r->lastBattleReceiveRejection),
     @"original_frames":@(r->frames),@"ended_connection_observations":@(r->reconnectObservations),

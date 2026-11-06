@@ -33,7 +33,10 @@ int main(){using Identity=saomd::PhotonPacketIdentity;using D=Identity::Decision
   require(identity.translateOwnedSender(&packet,1,123456789)==D::AlreadyTranslated&&constructs==2);
   packet.sender=999999999;require(identity.translateOwnedSender(&packet,1,123456789)==D::PassThrough&&packet.sender==999999999&&constructs==2);
   packet.sender=0;packet.present=false;require(identity.translateOwnedSender(&packet,0,123456789)==D::Block&&constructs==2);
+  require(identity.isOriginalSenderlessBattlePacket(&packet,0x10)&&identity.isOriginalSenderlessBattlePacket(&packet,0x49));
+  require(!identity.isOriginalSenderlessBattlePacket(&packet,0x43)&&!identity.isOriginalSenderlessBattlePacket(&packet,0x04));
   packet.present=true;packet.field.dimensions=1;require(identity.translateOwnedSender(&packet,0,123456789)==D::Block&&constructs==2);
+  require(!identity.isOriginalSenderlessBattlePacket(&packet,0x49));
   packet.field.dimensions=0;packet.field.type=0x69;require(identity.translateOwnedSender(&packet,0,123456789)==D::Block&&constructs==2);
   packet.field.type=0x6c;require(identity.translateOwnedSender(&packet,0,123456789)==D::Translated&&packet.other==77&&live==0);
   for(auto wire:{0u,99999999u,2147483648u})require(identity.translateOwnedSender(&packet,0,wire)==D::Block);
