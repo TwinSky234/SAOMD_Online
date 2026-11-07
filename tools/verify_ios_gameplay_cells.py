@@ -10,7 +10,10 @@ from unicorn.arm64_const import *
 from verify_ios_character_hydration import Machine,NATIVE_SHA
 from verify_ios_coop_host_party import native_map
 
-def verify_evolution(binary,snapshot,ipa):
+def verify_evolution_case(binary,snapshot,ipa,rarity):
+ iron_sword=rarity==1
+ master=1100021 if iron_sword else 3101662
+ cost=4320 if iron_sword else 8640
  m=Machine(binary,snapshot,ipa)
  canary=m.allocate(8);m.put(canary,'<Q',0x13579bdf2468ace0);m.put(m.base+0x1090768,'<Q',canary)
  user=m.allocate(0x158);m.call(0x2ad7c,user,77);m.put(user+0x90,'<I',2)
@@ -20,7 +23,9 @@ def verify_evolution(binary,snapshot,ipa):
  m.u.mem_write(name,event+b'\0');m.put(m.base+0x137df18,'<Q',name)
  carrier=m.allocate(48);functor=m.allocate(16);table=m.allocate(64);response=m.allocate(4);trap=m.stack+0x300
  m.put(carrier+0x28,'<Q',functor);m.put(functor,'<Q',table);m.put(table+48,'<Q',trap);m.put(response,'<i',200)
- requests=[];events=[]
+ requests=[];events=[];ui=[]
+ popup_event=m.allocate(1);confirmed_event=m.allocate(1)
+ m.put(m.base+0x137ee88,'<Q',popup_event);m.put(m.base+0x137e878,'<Q',confirmed_event)
  def fields(root):
   result={};node=m.read(root+16,'<Q')[0]
   while node:
@@ -48,34 +53,68 @@ def verify_evolution(binary,snapshot,ipa):
    body['material_item']=[fields(value) for value,entry_kind in vector if entry_kind==11];assert len(body['material_item'])==len(vector)
    callback=m.read(u.reg_read(UC_ARM64_REG_X5)+24,'<Q')[0]
    requests.append((m.string_bytes(u.reg_read(UC_ARM64_REG_X1)).decode(),body,m.read(callback,'<Q')[0]-m.base));m.finish_host();return
-  if off in (0x89150,0xd3f8,0x40291c):m.finish_host()
+  if off==0xd2d8:
+   name=u.reg_read(UC_ARM64_REG_X1);payload=u.reg_read(UC_ARM64_REG_X0)
+   assert name in (popup_event,confirmed_event)
+   ui.append((name,m.read(payload+0x24,'<I')[0] if name==popup_event else m.read(payload,'<B')[0]))
+   m.finish_host();return
+  if off in (0x688978,0x689760,0x89150,0xd3f8,0x40291c):m.finish_host()
  m.u.hook_add(UC_HOOK_CODE,hook)
  prices=[m.call(0x56c378,rarity) for rarity in range(1,5)];assert prices==[4320,8640,16300,32600]
  assert [m.call(0x56cac4,rarity)-1 for rarity in range(1,6)]==[1,2,3,4,-1]
  payload={'gold':10000,'diamond':82,'item':[{'id':10002,'master_item_id':10002,'amount':1}],
-  'equipment':[{'id':777,'master_equipment_id':3101662,'level':20,'favorite':1},{'id':778,'master_equipment_id':3101662,'level':1,'favorite':0}],
+  'equipment':[{'id':777,'master_equipment_id':master,'level':10 if iron_sword else 20,'favorite':1},{'id':778,'master_equipment_id':master,'level':1,'favorite':0}],
   'title':[],'received_gift_count':0,'cannot_receive_gifts':[]}
  m.call(0x5b549c,carrier,0,native_map(m,payload),response)
  selected=m.allocate(4);m.put(selected,'<I',778)
- vector=m.allocate(24);m.put(vector,'<QQQ',selected,selected+4,selected+4)
- layer=m.allocate(0x760);m.put(layer+0x70c,'<I',777);m.put(layer+0x710,'<QQQ',selected,selected+4,selected+4)
+ layer=m.allocate(0x760);m.put(layer,'<Q',m.base+0x11b26f0)
+ m.put(layer+0x70c,'<I',777);m.put(layer+0x710,'<QQQ',selected,selected+4,selected+4)
+ m.put(layer+0x728,'<B',1);m.put(layer+0x740,'<B',1)
  tree=layer+0x748;m.put(tree,'<QQQ',tree+8,0,0)
- assert m.call(0x3ea668,layer)==0
- pair=m.allocate(8);m.put(pair,'<ii',10002,1);m.call(0x360c00,tree,pair,pair)
+ if not iron_sword:
+  assert m.call(0x3ea668,layer)==0
+  pair=m.allocate(8);m.put(pair,'<ii',10002,1);m.call(0x360c00,tree,pair,pair)
  assert m.call(0x3ea668,layer)==1
- m.u.reg_write(UC_ARM64_REG_X4,0);m.call(0x4080c0,m.api,777,vector,tree)
- assert requests==[('equipment/evolve',{'base_equipment_id':('777',9),'material_equipment':([(778,3)],10),
-  'material_item':[{'master_item_id':(10002,3),'amount':(1,3)}],'use_diamond':(0,8)},0x11b9668)]
+ m.call(0x3ea51c,layer,0,2)
+ assert ui==[(popup_event,2)]
+ confirmation=m.allocate(16);m.put(confirmation+8,'<Q',layer)
+ m.call(0x3ea92c,confirmation)
+ assert ui[-1]==(confirmed_event,0)
+
+ # Model the UI event's delivery to the original controller, then execute
+ # the controller and the real request builder using the selected materials.
+ controller=m.allocate(0x358);m.put(controller+0x318,'<I',777)
+ m.put(controller+0x320,'<QQQ',selected,selected+4,selected+4)
+ m.call(0x3ea224,controller+0x338,tree)
+ event_wrapper=m.allocate(0x28);flag=m.allocate(1);m.put(event_wrapper+0x20,'<Q',flag)
+ m.call(0x16f90c,controller,event_wrapper)
+ expected_items=[] if iron_sword else [{'master_item_id':(10002,3),'amount':(1,3)}]
+ expected=('equipment/evolve',{'base_equipment_id':('777',9),'material_equipment':([(778,3)],10),
+  'material_item':expected_items,'use_diamond':(0,8)},0x11b9668)
+ assert requests==[expected],(requests,expected)
+ requests.clear()
+ # Submit the same selection directly after the original dialog.
+ m.u.reg_write(UC_ARM64_REG_X4,0)
+ m.call(0x4080c0,m.api,777,layer+0x710,tree)
+ assert requests==[expected],(requests,expected)
  gear=m.call(0x406910,m.api,777)
  closure=m.allocate(48);m.put(closure,'<QQQQQIB',m.base+0x11b9668,m.api,selected,selected+4,selected+4,777,0)
  ok=m.allocate(1);m.put(ok,'<B',1)
- m.call(0x42b710,closure,native_map(m,{'gold_cost':8640,'remain_items':{'master_item_id':10002,'amount':0}}),ok,response)
- assert m.call(0x406910,m.api,777)==gear and m.read(gear+8,'<III')==(777,1,3101663)
- assert m.call(0x406910,m.api,778)==0 and m.call(0x3ff610,m.api,10002)==0
- assert m.call(0xcc74,user+0xc0)==1360 and events==[(777,1)]
+ reply={'gold_cost':cost}
+ if not iron_sword:reply['remain_items']={'master_item_id':10002,'amount':0}
+ m.call(0x42b710,closure,native_map(m,reply),ok,response)
+ assert m.call(0x406910,m.api,777)==gear and m.read(gear+8,'<III')==(777,1,master+1)
+ assert m.call(0x406910,m.api,778)==0
+ assert bool(m.call(0x3ff610,m.api,10002))==iron_sword
+ assert m.call(0xcc74,user+0xc0)==10000-cost and events==[(777,1)]
  assert m.read(m.api+0x620,'<i')[0]==82 and m.read(user+0x90,'<I')[0]==2
+ return {'rarity':rarity,'col_spent':cost,'copy_consumed':True,'ingot_consumed':not iron_sword,'confirmation_verified':True}
+
+def verify_evolution(binary,snapshot,ipa):
+ cases=[verify_evolution_case(binary,snapshot,ipa,rarity) for rarity in (1,2)]
  return {'native_sha256':NATIVE_SHA,'equipment_evolution_builder':'0x4080c0','equipment_evolution_consumer':'0x42b710',
-  'prices':prices,'same_owned_id':True,'original_material_gate':True,'materials_consumed':True,'formation_preserved':True}
+  'prices':[4320,8640,16300,32600],'same_owned_id':True,'original_material_gate':True,'materials_consumed':True,'formation_preserved':True,
+  'cases':cases}
 
 def verify(binary,snapshot,ipa):
  m=Machine(binary,snapshot,ipa)

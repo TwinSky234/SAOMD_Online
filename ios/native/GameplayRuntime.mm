@@ -27,11 +27,16 @@ using MapReply=std::function<void(const saomd::NativeValueMap &,bool,int32_t)>;
 using Strengthen=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,MapReply,bool);
 using Sell=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,MapReply);
 using Evolve=Sell;
+using EvolutionConfirmation=void(*)(void *);
 NSError *failure(){return [NSError errorWithDomain:@"org.saomd.gameplay" code:1 userInfo:nil];}
 bool integer(id n,long long low=0,long long high=INT32_MAX){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;}
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner;BOOL(^__strong current)(void);
  Strengthen original=nullptr;Sell originalSell=nullptr;Evolve originalEvolve=nullptr;bool busy=false,restartRequired=false,inBattle=false;unsigned requests=0,deliveries=0,recoveries=0,failures=0;NSString *__strong phase=@"idle";NSTimer *__strong timer;
+ EvolutionConfirmation originalEvolutionConfirmation=nullptr;
+ bool evolutionTrace=false,evolutionBaseEligible=false;
+ unsigned evolutionTaps=0,evolutionConfirms=0,evolutionRouted=0,evolutionBuilds=0,evolutionDrivers=0;
+ NSString *__strong evolutionPhase=@"idle";GumInvocationListener *evolutionListeners[2]={};
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
  NSDictionary *snapshot(){if(!valid())return nil;return SAONativeProfileSnapshot(image,api(),SAONativeAppDefaults(image));}
@@ -148,6 +153,54 @@ struct Runtime {
  void recover(){if(busy||!valid()||restartRequired||inBattle)return;@try{try{auto p=pending();if(p){++recoveries;perform(p,{},^(NSDictionary *,NSError *){});}else{auto w=SAOGameplayWitness(snapshot(),YES);for(NSDictionary *a in w[@"attributes"]){BOOL zero=YES;for(NSNumber *n in a[@"active"])if(n.unsignedIntValue)zero=NO;if(zero){ability([a[@"id"]unsignedIntValue],@[],{},^(NSDictionary *,NSError *error){if(!error)dispatch_async(dispatch_get_main_queue(),^{recover();});});break;}}}}catch(...){++failures;}}@catch(NSException *){++failures;}}
 };
 Runtime *installed=nullptr;
+void observeEvolutionTap(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ if(!NSThread.isMainThread||reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,2))!=2)return;
+ auto layer=gum_invocation_context_get_nth_argument(ctx,0);if(!layer)return;
+ ++r->evolutionTaps;r->evolutionBaseEligible=saomd::scoutRead<uint8_t>(layer,0x728)!=0;
+}
+void confirmEvolution(void *confirmation){
+ auto r=installed;
+ if(!r||!r->originalEvolutionConfirmation)return;
+ auto original=r->originalEvolutionConfirmation;
+ if(!NSThread.isMainThread){original(confirmation);return;}
+ ++r->evolutionConfirms;
+ auto layer=confirmation?saomd::scoutRead<void *>(confirmation,8):nullptr;
+ if(!layer||saomd::scoutRead<uintptr_t>(layer,0)!=r->image+0x11b26f0||!r->valid()||r->inBattle||
+    !saomd::scoutRead<uint8_t>(layer,0x728)||!saomd::scoutRead<uint8_t>(layer,0x740)||
+    !reinterpret_cast<bool(*)(void *)>(r->image+0x3ea668)(layer)){
+  original(confirmation);return;
+ }
+ // The original confirmation has already closed. Use the selected materials
+ // on this layer directly, so submission does not rely on UseDiamondEvent
+ // reaching the original controller. Keep its Diamond branch on the stock path.
+ auto base=saomd::scoutRead<uint32_t>(layer,0x70c);
+ if(!base){original(confirmation);return;}
+ auto bytes=static_cast<const unsigned char *>(layer);
+ ++r->evolutionRouted;
+ using BuildRequest=void(*)(void *,uint32_t,const void *,const void *,bool);
+ reinterpret_cast<BuildRequest>(r->image+0x4080c0)(r->api(),base,bytes+0x710,bytes+0x748,false);
+}
+void observeEvolutionBuild(GumInvocationContext *,gpointer data){
+ if(NSThread.isMainThread)++static_cast<Runtime *>(data)->evolutionBuilds;
+}
+bool installEvolutionTrace(Runtime *r){
+ const uintptr_t sites[]={0x3ea51c,0x4080c0};
+ const auto callbacks={observeEvolutionTap,observeEvolutionBuild};
+ unsigned i=0;
+ gum_interceptor_begin_transaction(r->gum);
+ for(auto cb:callbacks){
+  auto listener=gum_make_call_listener(cb,nullptr,r,nullptr);
+  if(!listener||gum_interceptor_attach(r->gum,reinterpret_cast<void *>(r->image+sites[i]),listener,nullptr)!=GUM_ATTACH_OK){
+   if(listener)g_object_unref(listener);
+   for(unsigned j=0;j<i;++j){gum_interceptor_detach(r->gum,r->evolutionListeners[j]);g_object_unref(r->evolutionListeners[j]);r->evolutionListeners[j]=nullptr;}
+   gum_interceptor_end_transaction(r->gum);return false;
+  }
+  r->evolutionListeners[i++]=listener;
+ }
+ gum_interceptor_end_transaction(r->gum);
+ return true;
+}
 void strengthen(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,MapReply reply,bool extra){
  auto r=installed;if(!r)return;
  const bool tutorial=prefix=="equipment/tutorial-strengthen";
@@ -189,21 +242,28 @@ void sell(void *driver,const std::string &prefix,const std::string &key,uint64_t
 }
 void evolve(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,MapReply reply){
  auto r=installed;if(!r)return;
+ if(NSThread.isMainThread){++r->evolutionDrivers;r->evolutionPhase=@"driver"; }
  if(prefix!="equipment/evolve"||!r->valid()||driver!=saomd::scoutRead<void *>(r->api(),0x10)||uid!=saomd::scoutRead<uint64_t>(r->api(),0x80)){
+  if(NSThread.isMainThread)r->evolutionPhase=@"driver-context-rejected";
   r->originalEvolve(driver,prefix,key,uid,body,std::move(reply));return;
  }
  @try{try{
+  r->evolutionPhase=@"retaining-callback";
   auto retained=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+0x11b9668));
+  r->evolutionPhase=@"reading-selection";
   auto input=saomd::nativeJSONDictionary(body);auto raw=input[@"base_equipment_id"],copies=input[@"material_equipment"],items=input[@"material_item"];
   if(![raw isKindOfClass:NSString.class]||![copies isKindOfClass:NSArray.class]||[copies count]>4||
      ![items isKindOfClass:NSArray.class]||[items count]>1||![input[@"use_diamond"]isEqual:@NO])throw std::runtime_error("Invalid evolution selection");
   NSScanner *scanner=[NSScanner scannerWithString:raw];long long base=0;
   if(![scanner scanLongLong:&base]||!scanner.isAtEnd||base<1||base>INT32_MAX)throw std::runtime_error("Invalid evolution base identity");
+  r->evolutionPhase=@"reading-inventory";
   auto before=SAOGameplayWitness(r->snapshot());if(!before||r->inBattle)throw std::runtime_error("Equipment evolution is unavailable");
   auto request=@{@"version":@1,@"request_key":NSUUID.UUID.UUIDString.lowercaseString,@"operation":@"evolve-equipment",@"before":before,
    @"selection":@{@"equipment_id":@(base),@"material_equipment":copies,@"material_item":items,@"use_diamond":@NO}};
   auto applied=std::make_shared<bool>(false);
+  r->evolutionPhase=@"submitting";
   r->perform(request,[applied](NSDictionary *){*applied=true;},^(NSDictionary *,NSError *error){
+   if(r->valid())r->evolutionPhase=error?@"settlement-failed":@"settled";
    if(error&&!*applied&&r->valid()&&!r->restartRequired){saomd::NativeValueMap empty;retained->invoke<const saomd::NativeValueMap &,bool,int32_t>(empty,false,-1);}
   });
  }catch(...){reply(body,false,-1);}}@catch(NSException *){reply(body,false,-1);}
@@ -226,6 +286,16 @@ extern "C" void *sao_install_gameplay_runtime(void *gum,uintptr_t image,SAOBacke
  }
  r->original=reinterpret_cast<Strengthen>(original);r->originalSell=reinterpret_cast<Sell>(originalSell);r->originalEvolve=reinterpret_cast<Evolve>(originalEvolve);installed=r;
  gum_interceptor_end_transaction(r->gum);
+ GumReplaceOptions confirmationOptions{};confirmationOptions.replacement_data=r;gpointer originalConfirmation=nullptr;
+ gum_interceptor_begin_transaction(r->gum);
+ auto confirmationStatus=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x3ea92c),
+  reinterpret_cast<void *>(confirmEvolution),&originalConfirmation,&confirmationOptions);
+ if(confirmationStatus==GUM_REPLACE_OK&&originalConfirmation)
+  r->originalEvolutionConfirmation=reinterpret_cast<EvolutionConfirmation>(originalConfirmation);
+ else if(confirmationStatus==GUM_REPLACE_OK)
+  gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x3ea92c));
+ gum_interceptor_end_transaction(r->gum);
+ r->evolutionTrace=installEvolutionTrace(r);
  r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];return r;
 }
 extern "C" NSDictionary *sao_gameplay_quest_context(void){auto r=installed;if(!r||!r->valid())return nil;r->inBattle=true;
@@ -282,7 +352,10 @@ extern "C" void sao_settle_gameplay_quest(NSDictionary *row,SAOReply completion)
   r->perform(request,{},completion);
  }catch(...){completion(nil,failure());}}@catch(NSException *){completion(nil,failure());}}
 extern "C" NSDictionary *sao_gameplay_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"requests":@(r->requests),@"deliveries":@(r->deliveries),@"recoveries":@(r->recoveries),@"failures":@(r->failures),@"phase":r->phase,@"busy":@(r->busy),@"in_battle":@(r->inBattle),@"restart_required":@(r->restartRequired)};}
+ return @{@"active":@YES,@"requests":@(r->requests),@"deliveries":@(r->deliveries),@"recoveries":@(r->recoveries),@"failures":@(r->failures),@"phase":r->phase,@"busy":@(r->busy),@"in_battle":@(r->inBattle),@"restart_required":@(r->restartRequired),
+  @"evolution":@{@"trace_active":@(r->evolutionTrace),@"taps":@(r->evolutionTaps),@"base_eligible":@(r->evolutionBaseEligible),
+   @"confirm_hook_active":@(r->originalEvolutionConfirmation!=nullptr),@"confirmations":@(r->evolutionConfirms),
+   @"routed_confirmations":@(r->evolutionRouted),@"request_builds":@(r->evolutionBuilds),@"driver_calls":@(r->evolutionDrivers),@"phase":r->evolutionPhase}};}
 extern "C" NSArray<NSNumber *> *sao_native_quest_result_drops(const void *result,uintptr_t image){
  uintptr_t begin=0,end=0;
  if(!resultDrops(result,image,begin,end)||begin==end)return nil;
