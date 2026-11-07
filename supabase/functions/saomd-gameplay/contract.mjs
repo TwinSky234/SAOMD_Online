@@ -38,14 +38,25 @@ export function validateRequest(input){
  }else throw Error('Unsupported gameplay operation');
  return structuredClone({...input,before});
 }
+export function gameplayItemBaseline(before,saved,hasWallet,operation){
+ const native=new Map(before.map(row=>[row.master_item_id,row.amount]));
+ if(hasWallet&&operation==='quest'){
+  const authoritative=new Map(saved.map(row=>[row.master_item_id,row.amount]));
+  need(before.every(row=>row.amount<=(authoritative.get(row.master_item_id)??0)),'Material balance changed');
+  return saved;
+ }
+ need((!hasWallet||saved.length===before.length)&&saved.every(row=>native.get(row.master_item_id)===row.amount),'Material balance changed');
+ return before;
+}
 // The service supplies authenticated, hash-pinned masters and a completed owned
 // rank-run receipt. A request cannot choose an EXP amount, drop table or item ID.
-export function planQuest(request,run,masters,random){
+export function planQuest(request,run,masters,random,startingItems=request.before.items){
  validateRequest(request);need(request.operation==='quest'&&run&&run.run_id===request.request_key&&uuid(run.player_id),'Owned completed run required');
  const {quest,difficulty,outcome}=run;need(integer(quest,1)&&integer(difficulty,1,255)&&['success','failed','give_up'].includes(outcome),'Invalid completed run');
  need(masters.quest.quest_id===quest&&masters.quest.difficulty===difficulty&&integer(masters.quest.clear_character_exp)&&integer(masters.quest.clear_gold),'Original clear reward missing');
  const before=request.before,after=structuredClone(before),awards={gold:0,diamond:0,character_exp:0,characters:[],chests:[],unresolved:[]};
- if(outcome!=='success')return {before,after,awards,policy:GAMEPLAY_POLICY};
+ after.items=structuredClone(startingItems);
+ if(outcome!=='success'){validateWitness(after);return {before,after,awards,policy:GAMEPLAY_POLICY};}
  awards.gold=masters.quest.clear_gold;awards.character_exp=masters.quest.clear_character_exp;
  for(const id of request.selection.party){const row=after.characters.find(r=>r.id===id),master=masters.characters.get(row.master_character_id);
   need(master&&master.id===row.master_character_id,'Original character unavailable');const cap=masters.characterCaps.find(r=>r.rarity===master.rarity)?.max_level;

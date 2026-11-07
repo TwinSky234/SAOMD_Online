@@ -1,5 +1,5 @@
 import packed from './original-runtime.json' with {type:'json'};
-import {need,same,resolveDefeated} from './contract.mjs';
+import {need,same,resolveDefeated,gameplayItemBaseline} from './contract.mjs';
 need(packed.encoding==='gzip-base64'&&packed.uncompressed_bytes>0&&packed.uncompressed_bytes<4194304,'Invalid runtime master container');
 const stream=new Blob([Uint8Array.from(atob(packed.data),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
 const raw=new Uint8Array(await new Response(stream).arrayBuffer());need(raw.length===packed.uncompressed_bytes,'Runtime master length changed');
@@ -45,11 +45,11 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
    else await tx`insert into saomd.gameplay_wallets(player_id,gold,legacy_witness) values(${player},${before.gold},${tx.json(before)})`;
    const inventory=await tx`select i.character_id,i.level,g.exp from saomd.inventory i left join saomd.character_growth g on g.player_id=i.player_id and g.character_id=i.character_id where i.player_id=${player}`;
    need(inventory.length===before.characters.length&&inventory.every(r=>before.characters.some(c=>c.master_character_id===Number(r.character_id)&&c.level===Number(r.level)&&(r.exp===null||c.exp===Number(r.exp)))),'Owned character progress changed');
-   const items=await tx`select item_id,amount from saomd.item_inventory where player_id=${player} and amount>0`;
-   need((!wallet||items.length===before.items.length)&&items.every(r=>before.items.some(i=>i.master_item_id===Number(r.item_id)&&i.amount===Number(r.amount))),'Material balance changed');
+   const items=await tx`select item_id,amount from saomd.item_inventory where player_id=${player} and amount>0 order by item_id`;
+   const startingItems=gameplayItemBaseline(before.items,items.map(r=>({master_item_id:Number(r.item_id),amount:Number(r.amount)})),!!wallet,operation);
    const gear=await tx`select native_id,master_equipment_id,level from saomd.weapon_scout_inventory where player_id=${player} and retired_at is null`;
    need(gear.every(r=>before.equipment.some(e=>e.id===r.native_id&&e.master_equipment_id===Number(r.master_equipment_id)&&e.level===r.level)),'Owned equipment changed');
-   const itemMasters=await masters(tx,'item',before.items.map(r=>r.master_item_id));need(itemMasters.size===before.items.length,'Unknown legacy material');
+   const itemMasters=await masters(tx,'item',startingItems.map(r=>r.master_item_id));need(itemMasters.size===startingItems.length,'Unknown saved material');
    const gearMasters=await masters(tx,'equipment',before.equipment.map(r=>r.master_equipment_id));need(before.equipment.every(r=>gearMasters.has(r.master_equipment_id)),'Unknown legacy equipment');
    // Import only a native legacy object's first observation. Retired IDs never
    // become owned again, and the old Scout allocator still sees their maximum.
@@ -58,6 +58,7 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
    if(before.attributes){const saved=await tx`select character_id,state from saomd.character_abilities where player_id=${player}`;
     for(const row of saved){const character=before.characters.find(c=>c.master_character_id===Number(row.character_id)),value=before.attributes.find(a=>a.id===character?.id);
      need(value&&same(value.active,row.state.active)&&same(value.passive,row.state.passive)&&same(value.values,row.state.values),'Native ability state changed');}}
+   return startingItems;
   },
   verifyExchangeFunds:async(player,offer)=>{
    const rows=await tx`select item_id,amount from saomd.item_inventory where player_id=${player} and item_id in (${offer.cost.id},${offer.reward.id})`;

@@ -17,11 +17,11 @@ export async function settleGameplay(store,player,input,randomForRun){
    need(same(old.request,request)||acknowledgedQuest,'Saved gameplay request changed');return {...old,replayed:true};
   }
   need(!await tx.pending(player),'Previous reward delivery is pending');
-  await tx.verifyAndSeed(player,request.before,owner,request.operation);
+  const startingItems=await tx.verifyAndSeed(player,request.before,owner,request.operation);
   let plan;
   if(request.operation==='quest'){
    const run=await tx.completedRun(player,request.selection.run_id);need(run?.player_id===player,'Completed owned quest required');
-   const master=await tx.questMasters(run,request);plan=planQuest(request,run,master,randomForRun(run));
+   const master=await tx.questMasters(run,request);plan=planQuest(request,run,master,randomForRun(run),startingItems);
    // Quest settlement only credits diamonds. Native UI snapshots may predate
    // an objective/gift credit, so retain the locked server balance and add only
    // this receipt's chest delta. Never treat a stale native wallet as a debit.

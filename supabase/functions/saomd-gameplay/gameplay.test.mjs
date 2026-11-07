@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {validateRequest,planQuest,planStrengthen,same} from './contract.mjs';
+import {validateRequest,planQuest,planStrengthen,same,gameplayItemBaseline} from './contract.mjs';
 import {settleGameplay,cancelStrengthen} from './settlement.mjs';import {questRandom} from './rolls.mjs';
 const owner='00000000-0000-4000-8000-000000000001',run='00000000-0000-4000-8000-000000000002';
 const witness=()=>({native_owner:'100000838',formation_digest:'a'.repeat(64),gold:1000,diamond:125,capacity:200,
@@ -19,7 +19,11 @@ function store(initial=witness()){let state={value:structuredClone(initial),rece
  transaction:async f=>{let unlock;const next=new Promise(r=>unlock=r),prior=tail;tail=next;await prior;const before=structuredClone(state);
   try{return await f({lockPlayer:async p=>p===owner?{registered:true,native_owner:state.value.native_owner,diamonds:db.serverDiamonds}:null,
    receipt:async(p,k)=>state.receipts[k],pending:async()=>state.pending,
-   verifyAndSeed:async(p,b)=>{assert(same(state.value,b),'State changed');},completedRun:async(p,k)=>p===owner&&k===run?completed():null,
+   verifyAndSeed:async(p,b,_owner,operation)=>{
+    if(!db.savedItems){assert(same(state.value,b),'State changed');return;}
+    assert(same({...state.value,items:b.items},b),'State changed');
+    return gameplayItemBaseline(b.items,db.savedItems,true,operation);
+   },completedRun:async(p,k)=>p===owner&&k===run?completed():null,
    verifyExchangeFunds:async(p,offer)=>{assert.equal(p,owner);assert(db.serverStardust>=offer.cost.amount,'Not enough server-saved Stardust');},
    tutorialStrengthenEligible:async(p,id)=>p===owner&&db.tutorialEligible&&state.value.equipment.some(r=>r.id===id&&r.level===1)&&
     !Object.values(state.receipts).some(r=>r.awards?.tutorial_upgrade),
@@ -30,6 +34,18 @@ function store(initial=witness()){let state={value:structuredClone(initial),rece
    insertCancellation:async(p,r)=>{state.receipts[r.request_key]=structuredClone({...r,acknowledged:true});}
   });}catch(e){state=before;throw e;}finally{unlock();}}
  };return db;}
+test('a stale quest inventory recovers saved materials and credits the new drops once',async()=>{
+ const req=request();req.selection.native_drops=[1010101];
+ const db=store(req.before);
+ db.savedItems=[{master_item_id:1001,amount:5},{master_item_id:1002,amount:4}];
+ const submit=()=>settleGameplay(db,owner,req,questRandom);
+ const [r,replay]=await Promise.all([submit(),submit()]);
+ assert.deepEqual(r.before.items,[{master_item_id:1001,amount:2}]);
+ assert.deepEqual(r.after.items,[{master_item_id:1001,amount:8},{master_item_id:1002,amount:4}]);
+ assert.equal(replay.replayed,true);assert.equal(db.snapshot().commits,1);
+ assert.throws(()=>gameplayItemBaseline(req.before.items,db.savedItems,true,'strengthen'),/Material balance changed/);
+ assert.throws(()=>gameplayItemBaseline([{master_item_id:1001,amount:6}],db.savedItems,true,'quest'),/Material balance changed/);
+});
 test('original Iron Sword tutorial is free once, without changing the party or inventory balances',async()=>{
  const before=witness();before.equipment.push({...before.equipment[0],id:8});
  const req={version:1,request_key:run,operation:'strengthen',before,selection:{equipment_id:7,level:10,use_diamond:false}};
