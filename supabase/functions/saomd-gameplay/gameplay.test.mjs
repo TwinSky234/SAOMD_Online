@@ -48,24 +48,54 @@ test('observed drops settle their exact eligible contents once without another r
  assert.deepEqual(first.after.items,req.before.items);
  assert.deepEqual(first.after.assignments,req.before.assignments);
  assert.deepEqual(first.awards.chests.flatMap(row=>row.contents.map(content=>content.content_id)),[1010201,1010202]);
- assert.deepEqual(first.awards.unresolved.map(row=>row.reason),['native-drop-not-in-defeated-enemy-pool','native-drop-exceeds-eligible-buckets','unrecovered-reward-definition-or-type']);
+ assert.deepEqual(first.awards.unresolved.map(row=>row.reason),['native-drop-exceeds-eligible-buckets','native-drop-not-in-defeated-enemy-pool','unrecovered-reward-definition-or-type']);
  assert.equal(first.after.equipment[1].master_equipment_id,1100031);
  assert.deepEqual(replay.after,first.after);
 });
-test('native drop matching handles overlapping buckets and excludes the wrong difficulty',()=>{
+test('different observed groups can share a bucket but repeats require an eligible encounter',()=>{
  const req=request(),fixture=masters(),stage=fixture.stages[0];
  req.selection.defeated.push({stage_id:stage.id,enemy_id:2});
- req.selection.native_drops=[1010101,1010201];
+ req.selection.native_drops=[1010101,1010201,1010101,1010201];
  stage.f009.push({difficulty:1,local_enemy_id:2,enemy_id:1020098,drop_id:2},{difficulty:2,local_enemy_id:3,enemy_id:1020097,drop_id:1});
  fixture.drops.set(2,{id:2,contents:[{f001:[{reward_group_id:10101,drop_rate:10000}]}]});
  const plan=()=>planQuest(req,completed(),fixture,()=>{throw Error('Native evidence must not roll');});
- assert.deepEqual(plan().awards.chests.map(row=>[row.local_enemy_id,row.reward_group_id]),[[1,10102],[2,10101]]);
+ const result=plan();
+ assert.deepEqual(result.awards.chests.map(row=>[row.local_enemy_id,row.reward_group_id]),[[1,10101],[1,10102],[2,10101]]);
+ assert.deepEqual(result.awards.unresolved,[{reward_group_id:10102,reason:'native-drop-exceeds-eligible-buckets'}]);
  req.selection.defeated=[{stage_id:stage.id,enemy_id:3}];
  assert.equal(plan().awards.chests.length,0);
  req.selection.native_drops=[];
  assert.equal(plan().awards.chests.length,0);
  req.selection.native_drops=[false];
  assert.throws(plan,/Invalid native drop evidence/);
+});
+test('all observed groups from a nine-enemy run settle with their original quantities',()=>{
+ const req=request(),fixture=masters(),stage=fixture.stages[0];
+ const pools=[[2,6,6,2],[1,2,6,1],[3,1,11,1]];
+ req.selection.defeated=[];
+ req.selection.native_drops=[];
+ stage.f009=[];
+ for(const [dropId,enemies,groups,amount] of pools){
+  const contents=[{f001:[]}];
+  fixture.drops.set(dropId,{id:dropId,contents});
+  const ids=[];
+  for(let n=1;n<=groups;++n){
+   const group=dropId*100+n,content=group*100+1;
+   contents[0].f001.push({reward_group_id:group,drop_rate:500});
+   fixture.rewards.set(group,{group_id:group,contents:[{content_id:content,reward_type:1,reward_id:1001,amount}]});
+   ids.push(content);
+  }
+  for(let n=0;n<enemies;++n){
+   const enemy=stage.f009.length+1;
+   stage.f009.push({difficulty:1,local_enemy_id:enemy,drop_id:dropId});
+   req.selection.defeated.push({stage_id:stage.id,enemy_id:enemy});
+   req.selection.native_drops.push(...ids);
+  }
+ }
+ const result=planQuest(req,completed(),fixture,()=>{throw Error('Native evidence must not roll');});
+ assert.equal(result.awards.chests.length,59);
+ assert.equal(result.after.items[0].amount-req.before.items[0].amount,95);
+ assert.deepEqual(result.awards.unresolved,[]);
 });
 test('unverified limit-break EXP does not block other party members or drop delivery',async()=>{
  const req=request(),unverified=req.before.characters[0];

@@ -80,21 +80,22 @@ export function planQuest(request,run,masters,random){
  after.gold+=awards.gold;after.diamond+=awards.diamond;need(integer(after.gold)&&integer(after.diamond),'Reward wallet overflow');after.items=[...item].sort((a,b)=>a[0]-b[0]).map(([master_item_id,amount])=>({master_item_id,amount}));
  validateWitness(after);return {before,after,awards,policy:GAMEPLAY_POLICY};
 }
-// Match each observed reward group occurrence to one eligible enemy bucket.
-// Quantities and item IDs come exclusively from the pinned reward master.
+// A native enemy can emit several different groups from the same bucket.
+// Bound repeats by the eligible encounters for that group. Quantities and
+// item IDs still come exclusively from the pinned reward master.
 function matchNativeDrops(evidence,defeated,masters,difficulty){
- const buckets=[],choices=new Map(),catalog=new Map();
+ const choices=new Map(),catalog=new Map();
  for(const {stage_id,enemy_id} of defeated){
   const stage=masters.stages.find(row=>row.id===stage_id);
   const enemy=stage.f009.find(row=>row.difficulty===difficulty&&row.local_enemy_id===enemy_id);
   const drop=masters.drops.get(enemy.drop_id);
   for(const [bucket,row] of (drop?.contents??[]).entries()){
-   const index=buckets.push({stage_id,local_enemy_id:enemy_id,drop_id:drop.id,bucket})-1;
+   const source={stage_id,local_enemy_id:enemy_id,drop_id:drop.id,bucket};
    for(const groupId of new Set(row.f001.filter(row=>row.drop_rate>0).map(row=>row.reward_group_id))){
     const group=masters.rewards.get(groupId);
     if(!group)continue;
     if(!choices.has(groupId))choices.set(groupId,[]);
-    choices.get(groupId).push(index);
+    choices.get(groupId).push(source);
     for(const entry of group.contents){
      const previous=catalog.get(entry.content_id);
      if(previous===undefined)catalog.set(entry.content_id,{groupId,entry});
@@ -107,25 +108,18 @@ function matchNativeDrops(evidence,defeated,masters,difficulty){
  for(const id of evidence){
   const found=catalog.get(id);
   if(!found){unresolved.push({content_id:id,reason:'native-drop-not-in-defeated-enemy-pool'});continue;}
-  const {groupId,entry}=found,index=counts.get(id)??0;
+  const {groupId,entry}=found,index=counts.get(id)??0,source=choices.get(groupId)[index];
+  if(!source){unresolved.push({reward_group_id:groupId,reason:'native-drop-exceeds-eligible-buckets'});continue;}
   counts.set(id,index+1);
   if(!instances.has(groupId))instances.set(groupId,[]);
   const group=instances.get(groupId);
-  if(index===group.length)group.push({groupId,contents:[]});
+  if(index===group.length){
+   const chest={...source,reward_group_id:groupId,contents:[]};
+   group.push(chest);
+   chests.push(chest);
+  }
   group[index].contents.push({content_id:id,type:entry.reward_type,id:entry.reward_id,amount:entry.amount});
  }
- const assignments=new Map();
- function assign(reward,seen){
-  for(const index of choices.get(reward.groupId)){
-   if(seen.has(index))continue;
-   seen.add(index);
-   if(!assignments.has(index)||assign(assignments.get(index),seen)){assignments.set(index,reward);return true;}
-  }
-  return false;
- }
- for(const group of instances.values())for(const reward of group)
-  if(!assign(reward,new Set()))unresolved.push({reward_group_id:reward.groupId,reason:'native-drop-exceeds-eligible-buckets'});
- for(const [index,reward] of assignments)chests.push({...buckets[index],reward_group_id:reward.groupId,contents:reward.contents});
  return {chests,unresolved};
 }
 export function resolveDefeated(rows,stages,difficulty){
