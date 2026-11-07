@@ -49,6 +49,61 @@ def verify_panel(binary, snapshot):
     return {'missing_child_fault': '0x9f5430', 'registered_child_opened': True}
 
 
+def verify_event_top(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    scene = machine.allocate(0x350)
+    children = machine.allocate(8)
+    state = machine.allocate(0xb0)
+    event_data = machine.allocate(0x30)
+    event_rows = machine.allocate(16)
+    machine.put(scene, '<Q', machine.base + 0x10c0850)
+    machine.put(event_rows, '<QQ', event_data, event_data + 8)
+    shown = []
+
+    # Leave the original event routing, factory allocation, vtable install,
+    # child lookup and visibility logic intact. Supply the native service/UI
+    # boundaries used by the code under test.
+    returns = {
+        0x10b3c: state, 0x900c: 460401, 0x412e74: event_rows,
+        0x40a6a8: event_data, 0x4d83e4: 0, 0x664b2c: 1,
+        0x554060: event_data, 0x688978: event_data, 0x2c466c: 1,
+    }
+
+    def hook(cpu, pc, size, _):
+        offset = pc - machine.base
+        if offset == 0x2c5c54:
+            shown.append(cpu.reg_read(UC_ARM64_REG_X0))
+        elif offset in returns:
+            cpu.reg_write(UC_ARM64_REG_X0, returns[offset])
+        elif offset not in (0xa47970, 0xb6a9d8, 0x4159a4, 0x68b3dc):
+            return
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    try:
+        machine.call(0xad928, scene)
+    except AssertionError as failure:
+        cause = failure.__cause__
+        assert cause and cause.errno == UC_ERR_READ_UNMAPPED
+        assert machine.u.reg_read(UC_ARM64_REG_PC) == machine.base + 0xadfbc
+    else:
+        raise AssertionError('The missing event top should reproduce the iPad crash')
+
+    panel = machine.call(0xaadf4)
+    assert machine.read(panel, '<Q') == (machine.base + 0x1155da8,)
+    machine.call(0x9f5438, panel, 0)
+    machine.put(panel + 0x1b0, '<I', 0x32c)
+    machine.put(children, '<Q', panel)
+    machine.put(scene + 0x188, '<QQ', children, children + 8)
+    machine.call(0xad928, scene)
+    assert shown == [panel]
+    assert machine.read(scene + 0x318, '<I') == (0x32c,)
+    assert machine.read(panel + 0x211, '<B') == (1,)
+    return {'missing_child_fault': '0xadfbc', 'original_factory': '0xaadf4',
+            'event_top_opened': True}
+
+
 def native_map(machine, fields):
     address = machine.allocate(40)
     machine.put(address + 32, '<f', 1)
@@ -130,4 +185,5 @@ if __name__ == '__main__':
     parser.add_argument('snapshot', type=Path)
     args = parser.parse_args()
     print(json.dumps({'panel': verify_panel(args.binary, args.snapshot),
+                      'event_top': verify_event_top(args.binary, args.snapshot),
                       'board': verify_board(args.binary, args.snapshot)}, indent=2))
