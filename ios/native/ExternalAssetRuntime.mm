@@ -1,4 +1,5 @@
 #include "ExternalAssetRuntime.h"
+#include "DiamondShopProducts.hpp"
 #import "../backend/SAOExternalAssets.h"
 #import "../backend/SAOScoutArt.h"
 #import "../backend/SAOStartupFileMap.h"
@@ -41,6 +42,18 @@ void downloadLeaving(GumInvocationContext *ctx,gpointer){
  if(sao_download_screen_leaving(downloadScreen,gum_invocation_context_get_nth_argument(ctx,0))){downloadToken=0;++downloadExits;}
 }
 constexpr auto manifestSHA="c901e381b815b93f37b60a19f26a8ef5798c23bcd5676a33b3679d8571b8b4ea";
+NSString *nativeDiamondArtPath(NSString *logical) {
+ if(![logical hasPrefix:@"images/diamond_shop/"])return nil;
+ NSString *file=logical.lastPathComponent;
+ for(const auto &offer:saomd::diamondShopOffers){
+  BOOL list=[file isEqualToString:[NSString stringWithUTF8String:offer.art]]&&
+   [logical isEqualToString:[@"images/diamond_shop/list_ver_1_16/" stringByAppendingString:file]];
+  BOOL banner=offer.banner&&[file isEqualToString:[NSString stringWithUTF8String:offer.banner]]&&
+   [logical isEqualToString:[@"images/diamond_shop/package_banner/" stringByAppendingString:file]];
+  if(list||banner)return [NSBundle.mainBundle pathForResource:file.stringByDeletingPathExtension ofType:@"png" inDirectory:logical.stringByDeletingLastPathComponent];
+ }
+ return nil;
+}
 struct Invocation{std::string *replacement;};
 void enter(GumInvocationContext *ctx,gpointer){
  auto call=static_cast<Invocation *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(Invocation)));call->replacement=nullptr;
@@ -52,7 +65,7 @@ void enter(GumInvocationContext *ctx,gpointer){
   auto name=static_cast<const std::string *>(gum_invocation_context_get_nth_argument(ctx,1));
   if(!name||name->empty()||name->size()>4096||name->find('\0')!=std::string::npos)return;
   NSString *logical=[[NSString alloc]initWithBytes:name->data()length:name->size()encoding:NSUTF8StringEncoding];
-  NSString *path=[startupFiles pathForOriginalName:logical]?:SAOScoutArtOriginalPath(logical)?:[assets pathForName:logical];if(!path)return;NSData *utf8=[path dataUsingEncoding:NSUTF8StringEncoding];
+  NSString *path=[startupFiles pathForOriginalName:logical]?:SAOScoutArtOriginalPath(logical)?:nativeDiamondArtPath(logical)?:[assets pathForName:logical];if(!path)return;NSData *utf8=[path dataUsingEncoding:NSUTF8StringEncoding];
   call->replacement=new std::string(static_cast<const char *>(utf8.bytes),utf8.length);
   gum_invocation_context_replace_nth_argument(ctx,1,call->replacement);
  }catch(...){}}@catch(NSException *e){}}

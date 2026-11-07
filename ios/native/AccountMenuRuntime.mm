@@ -3,6 +3,7 @@
 #include "OwnedFooterUI.hpp"
 #include "PublicNoticePage.h"
 #include "FreeShopPage.h"
+#include "DiamondShopProducts.hpp"
 #include "NativeJSON.hpp"
 #include "NativeFormationData.hpp"
 #include "WalletRefreshEpoch.hpp"
@@ -95,7 +96,11 @@ struct Runtime {
  std::map<std::uint32_t,bool> releaseResults;
  std::array<GumInvocationListener *,3> footerListeners{};std::array<FooterTag,3> footerTags{};
  GumInvocationListener *bannerLookupListener=nullptr;std::map<std::pair<unsigned,unsigned>,std::unique_ptr<saomd::TownScoutBanner>> routedBanners;unsigned routedClicks=0;
- GumInvocationListener *bannerListener=nullptr;unsigned shopEntries=0,shopOpens=0,shopFailures=0,walletRefreshes=0;
+ GumInvocationListener *bannerListener=nullptr;
+ void (*originalShopQuery)()=nullptr;
+ std::vector<saomd::DiamondShopProduct>(*originalShopProducts)(void *,void *)=nullptr;
+ void (*originalShopPurchase)(void *,const std::string &)=nullptr;
+ unsigned shopEntries=0,shopOpens=0,shopFailures=0,walletRefreshes=0,shopLists=0,shopCheckouts=0;
  saomd::TownBannerSnapshots bannerSnapshots;unsigned bannerSnapshotCopies=0,bannerSnapshotFailures=0;
  NSDictionary *__strong promoCacheOwner=nil;std::vector<saomd::TownBannerRecord> promoCache;
  unsigned bannerCacheUses=0,bannerEmptyInputs=0,bannerLastInputCount=0,bannerLastDisplayCount=0;
@@ -281,20 +286,12 @@ void leaveBanner(GumInvocationContext *ctx,gpointer data){
  // initWidget613830/6138cc. Darwin libc++ supplies the native std::function ABI.
  auto button=reinterpret_cast<void *(*)(void *,const void *,const void *,std::ptrdiff_t)>(r->image+0xdaf4cc)(shop,reinterpret_cast<void *>(r->image+0x12a6168),reinterpret_cast<void *>(r->image+0x10f7b08),0);
  if(!button)return;NSDictionary *owner=[r->client existingPublicOwner:nil];if(!owner)return;
- std::function<void(void *,int)> touch=[r,owner](void *,int event){
+ if(!r->originalShopQuery||!r->originalShopProducts||!r->originalShopPurchase)return;
+ std::function<void(void *,int)> touch=[r,owner](void *node,int event){
   if(event!=2||!NSThread.isMainThread||!r->current()||![[r->client existingPublicOwner:nil]isEqual:owner])return;
-  auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();if(!api)return;
-  auto user=saomd::scoutRead<const void *>(api,0x60);auto wire=saomd::scoutRead<std::uint64_t>(api,0x80);if(!user||!wire)return;
-  __block saomd::WalletRefreshEpoch walletEpoch{saomd::scoutRead<std::int32_t>(api,0x620)};
-  BOOL(^current)(void)=^BOOL{return NSThread.isMainThread&&r->current()&&[[r->client existingPublicOwner:nil]isEqual:owner]&&reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()==api&&saomd::scoutRead<const void *>(api,0x60)==user&&saomd::scoutRead<std::uint64_t>(api,0x80)==wire;};
-  BOOL(^wallet)(NSInteger)=^BOOL(NSInteger amount){
-   if(!current()||amount<0||amount>INT32_MAX||!walletEpoch.unchanged(saomd::scoutRead<std::int32_t>(api,0x620)))return NO;
-   NSDictionary *formation=sao_read_original_formation_witness(r->image);if(!formation)return NO;
-   reinterpret_cast<void(*)(void *,std::int32_t)>(r->image+0x407734)(api,static_cast<std::int32_t>(amount));
-   BOOL ok=current()&&walletEpoch.confirm(saomd::scoutRead<std::int32_t>(api,0x620),static_cast<std::int32_t>(amount))&&[formation isEqual:sao_read_original_formation_witness(r->image)];
-   if(ok)++r->walletRefreshes;return ok;
-  };
-  if(sao_present_free_shop(r->client,current,wallet))++r->shopOpens;else ++r->shopFailures;
+  // Dispatch the game's OpenDiamondShop event through its actual Town handler.
+  reinterpret_cast<void(*)(void *,void *,const int *)>(r->image+0x6181e4)(nullptr,node,&event);
+  ++r->shopOpens;
  };
  reinterpret_cast<void(*)(void *,const std::function<void(void *,int)> &)>(r->image+0x946380)(button,touch);
  auto table=saomd::scoutRead<const std::uintptr_t *>(button,0);reinterpret_cast<void(*)(void *,bool)>(table[0x568/8])(button,true);
@@ -302,6 +299,57 @@ void leaveBanner(GumInvocationContext *ctx,gpointer data){
  r->refreshStoryProgress();bool mission=r->release(1);
  if(r->storyProgress&&[r->storyOwner isEqual:owner])mission=[r->storyProgress[@"missionUnlocked"]boolValue];
  visible(find("mission_base"),mission);
+}
+void shopCheckout(Runtime *r,void *api,NSString *product){
+ NSDictionary *owner=[r->client existingPublicOwner:nil];
+ auto user=api?saomd::scoutRead<const void *>(api,0x60):nullptr;
+ auto wire=api?saomd::scoutRead<std::uint64_t>(api,0x80):0;
+ if(!owner||!user||!wire){++r->shopFailures;return;}
+ __block saomd::WalletRefreshEpoch epoch{saomd::scoutRead<std::int32_t>(api,0x620)};
+ BOOL(^current)(void)=^BOOL{
+  return NSThread.isMainThread&&r->current()&&[[r->client existingPublicOwner:nil]isEqual:owner]&&
+   reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)()==api&&
+   saomd::scoutRead<const void *>(api,0x60)==user&&saomd::scoutRead<std::uint64_t>(api,0x80)==wire;
+ };
+ BOOL(^wallet)(NSInteger)=^BOOL(NSInteger amount){
+  if(!current()||amount<0||amount>INT32_MAX||!epoch.unchanged(saomd::scoutRead<std::int32_t>(api,0x620)))return NO;
+  NSDictionary *formation=sao_read_original_formation_witness(r->image);if(!formation)return NO;
+  reinterpret_cast<void(*)(void *,std::int32_t)>(r->image+0x407734)(api,static_cast<std::int32_t>(amount));
+  BOOL ok=current()&&epoch.confirm(saomd::scoutRead<std::int32_t>(api,0x620),static_cast<std::int32_t>(amount))&&
+   [formation isEqual:sao_read_original_formation_witness(r->image)];
+  if(ok)++r->walletRefreshes;
+  return ok;
+ };
+ sao_run_free_checkout(r->client,product,current,wallet);
+}
+void shopQuery(){
+ auto r=context();
+ if(!NSThread.isMainThread||!r->current()||![r->client existingPublicOwner:nil]){r->originalShopQuery();return;}
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+ if(!api){r->originalShopQuery();return;}
+ // Pair the original spinner with the ordinary product-list event. Its listener
+ // still copies, sorts and renders the products using DiamondShopUI.
+ reinterpret_cast<void(*)()>(r->image+0x89140)();
+ const std::string eventName="GameApiEvent::queryProductListEventName";
+ reinterpret_cast<void(*)(void *,const std::string &,void *,bool,bool)>(r->image+0x3fe04c)(api,eventName,nullptr,true,false);
+ shopCheckout(r,api,nil);
+}
+std::vector<saomd::DiamondShopProduct> shopProducts(void *ui,void *event){
+ auto r=context();
+ if(!NSThread.isMainThread||!ui||saomd::scoutRead<std::uintptr_t>(ui,0)!=r->image+0x11eb698||
+    !r->current()||![r->client existingPublicOwner:nil])return r->originalShopProducts(ui,event);
+ ++r->shopLists;
+ return saomd::diamondShopProducts();
+}
+void shopPurchase(void *api,const std::string &sku){
+ auto r=context();auto offer=saomd::diamondShopOffer(sku);
+ if(!offer){r->originalShopPurchase(api,sku);return;}
+ // Native Confirm started the StoreKit spinner. End it before handing off to
+ // hosted checkout. Delivery is still decided by the server receipt.
+ reinterpret_cast<void(*)()>(r->image+0x89150)();
+ if(!NSThread.isMainThread||!r->current()||![r->client existingPublicOwner:nil]){++r->shopFailures;return;}
+ ++r->shopCheckouts;
+ shopCheckout(r,api,[NSString stringWithUTF8String:offer->checkout]);
 }
 void observeFooterTouch(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);if(!NSThread.isMainThread||!r->current()||reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,2))!=2)return;
@@ -518,6 +566,25 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
    if(writeOK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dfebc));
   }
  }
+ if(ok){
+  const std::array<std::uintptr_t,3> shopSites{0x4db0c4,0x4db7d0,0x41452c};
+  const std::array<void *,3> callbacks{reinterpret_cast<void *>(shopQuery),reinterpret_cast<void *>(shopProducts),reinterpret_cast<void *>(shopPurchase)};
+  std::array<gpointer,3> original{};
+  unsigned installedCount=0;
+  for(unsigned i=0;i<shopSites.size();++i){
+   if(gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+shopSites[i]),callbacks[i],&original[i],&options)!=GUM_REPLACE_OK)break;
+   ++installedCount;
+   if(!original[i])break;
+  }
+  if(installedCount==shopSites.size()&&original.back()){
+   r->originalShopQuery=reinterpret_cast<decltype(r->originalShopQuery)>(original[0]);
+   r->originalShopProducts=reinterpret_cast<decltype(r->originalShopProducts)>(original[1]);
+   r->originalShopPurchase=reinterpret_cast<decltype(r->originalShopPurchase)>(original[2]);
+  }else{
+   while(installedCount)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+shopSites[--installedCount]));
+   ++r->shopFailures;
+  }
+ }
  if(!ok&&r->bannerLookupListener)gum_interceptor_detach(r->gum,r->bannerLookupListener);
  if(!ok&&r->bannerListener)gum_interceptor_detach(r->gum,r->bannerListener);
  if(!ok)for(auto listener:r->footerListeners)if(listener)gum_interceptor_detach(r->gum,listener);
@@ -536,7 +603,7 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  state[@"town_banner_snapshots"]=@(r->bannerSnapshots.size());state[@"town_banner_snapshot_copies"]=@(r->bannerSnapshotCopies);state[@"town_banner_snapshot_failures"]=@(r->bannerSnapshotFailures);
  state[@"town_banner_cache_uses"]=@(r->bannerCacheUses);state[@"town_banner_empty_inputs"]=@(r->bannerEmptyInputs);state[@"town_banner_last_input_count"]=@(r->bannerLastInputCount);state[@"town_banner_last_display_count"]=@(r->bannerLastDisplayCount);
  state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
- state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
+ state[@"shop_hook_active"]=@(r->originalShopQuery&&r->originalShopProducts&&r->originalShopPurchase);state[@"native_shop_lists"]=@(r->shopLists);state[@"native_shop_checkouts"]=@(r->shopCheckouts);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
  state[@"exchange_shop_hook_active"]=@(r->originalExchangeList&&r->originalExchangeWrite);
  state[@"exchange_shop_lists"]=@(r->exchangeLists);state[@"exchange_shop_writes"]=@(r->exchangeWrites);state[@"exchange_shop_failures"]=@(r->exchangeFailures);
  state[@"quest_progress"]=sao_quest_progress_runtime_status(r->quests);
