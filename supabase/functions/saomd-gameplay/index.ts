@@ -2,6 +2,7 @@ import postgres from 'postgres';
 import {gameplayStore} from './store.mjs';
 import {settleGameplay,cancelStrengthen} from './settlement.mjs';
 import {questRandom} from './rolls.mjs';
+import {exchangeOffers} from './exchange.mjs';
 import {need,uuid,same,validateWitness,integer} from './contract.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,
  types:{bigint:{to:20,from:[20],serialize:String,parse:(s:string)=>{const n=Number(s);need(Number.isSafeInteger(n),'Integer range');return n;}}}});
@@ -14,6 +15,7 @@ export async function handler(req:Request){try{
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(authorization.slice(7))))).map(x=>x.toString(16).padStart(2,'0')).join('');
  const users=await sql`select id,player_code from saomd.players where token_sha256=${hash}`;if(users.length!==1)return reply({error:'Authentication required'},401);
  const owner=users[0].id;need(users[0].player_code,'Registered account required');const path=new URL(req.url).pathname.split('/saomd-gameplay').pop();
+ if(path==='/exchange-offers'&&req.method==='GET')return reply({version:1,build:555,scope:'registered-gameplay-exchange-offers',player_id:owner,offers:exchangeOffers});
  if(path==='/execute'&&req.method==='POST')return reply(await settleGameplay(gameplayStore(sql),owner,await body(req),questRandom));
  if(path==='/cancel-strengthen'&&req.method==='POST')return reply(await cancelStrengthen(gameplayStore(sql),owner,await body(req)));
  if(path==='/ability-profile'&&req.method==='POST'){

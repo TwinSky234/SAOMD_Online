@@ -1,5 +1,6 @@
 import {need,validateRequest,same,planQuest,planStrengthen} from './contract.mjs';
 import {planAbility} from './ability.mjs';
+import {planExchange} from './exchange.mjs';
 // Adapter transactions must lock the existing player first. Receipt, balances
 // and growth commit together; a lost HTTP reply never causes a second roll.
 export async function settleGameplay(store,player,input,randomForRun){
@@ -28,6 +29,10 @@ export async function settleGameplay(store,player,input,randomForRun){
     const diamond=owner.diamonds+plan.awards.diamond;need(diamond>=0&&diamond<=2147483647,'Reward wallet overflow');plan.after.diamond=diamond;
    }
   }else if(request.operation==='ability'){const model=await tx.abilityMasters(request,player);plan=planAbility(request,model.masters,model.state);}
+  else if(request.operation==='exchange'){
+   plan=planExchange(request);
+   await tx.verifyExchangeFunds(player,plan.awards.offer);
+  }
   else plan=planStrengthen(request,await tx.strengthenMasters(request));
   const receipt={version:1,build:555,scope:'registered-gameplay-reply',player_id:player,request_key:request.request_key,
    operation:request.operation,request,...plan,formation_changes:false};
@@ -40,7 +45,7 @@ export async function settleGameplay(store,player,input,randomForRun){
 // HTTP request with that key can never consume materials after cancellation.
 // Committed rewards are never cancelled, even when their HTTP reply was lost.
 export async function cancelStrengthen(store,player,input){
- const request=validateRequest(input);need(['strengthen','ability'].includes(request.operation),'Only uncommitted upgrades may be cancelled');
+ const request=validateRequest(input);need(['strengthen','ability','exchange'].includes(request.operation),'Only uncommitted upgrades and exchanges may be cancelled');
  return store.transaction(async tx=>{
   const owner=await tx.lockPlayer(player);need(owner?.registered&&owner.native_owner===request.before.native_owner,'Owned native account required');
   const old=await tx.receipt(player,request.request_key);if(old)need(same(old.request,request),'Saved gameplay request changed');

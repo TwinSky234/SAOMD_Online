@@ -66,7 +66,7 @@ struct Runtime {
   [client executeGameplay:request completion:^(NSDictionary *receipt,NSError *error){@try{try{
    if(error||!valid()||!SAOValidGameplayReceipt(receipt,owner[@"player_id"])){
     phase=@"pending-server";++failures;
-    if(valid()&&([request[@"operation"]isEqual:@"strengthen"]||[request[@"operation"]isEqual:@"ability"])){
+    if(valid()&&([request[@"operation"]isEqual:@"strengthen"]||[request[@"operation"]isEqual:@"ability"]||[request[@"operation"]isEqual:@"exchange"])){
      [client cancelUncommittedStrengthen:request completion:^(NSDictionary *cancel,NSError *cancelError){
       @try{try{if(!cancelError&&valid()&&[cancel[@"cancelled"]isEqual:@YES]&&clear(request[@"request_key"]))phase=@"idle";}catch(...){++failures;}}@catch(NSException *){++failures;}
       busy=false;completion(nil,error?:failure());
@@ -131,6 +131,22 @@ extern "C" NSDictionary *sao_gameplay_quest_context(void){auto r=installed;if(!r
   if(!party.count||party.count>3)return nil;return @{@"player_id":r->owner[@"player_id"],@"party":party,@"formation_digest":f[@"formation_digest"]};
  }catch(...){return nil;}}@catch(NSException *){return nil;}}
 extern "C" BOOL sao_gameplay_delivery_pending(void){auto r=installed;if(!r||!r->valid())return NO;@try{try{return r->busy||r->restartRequired||r->pending()!=nil;}catch(...){return YES;}}@catch(NSException *){return YES;}}
+extern "C" NSNumber *sao_gameplay_exchange_balance(void){
+ auto r=installed;if(!r||!r->valid())return nil;
+ @try{try{auto witness=SAOGameplayWitness(r->snapshot());if(!witness)return nil;
+  for(NSDictionary *row in witness[@"items"])if([row[@"master_item_id"]isEqual:@13002])return row[@"amount"];
+  return @0;
+ }catch(...){return nil;}}@catch(NSException *){return nil;}
+}
+extern "C" void sao_perform_gameplay_exchange(NSNumber *offer,SAOReply completion){
+ auto r=installed;if(!r||!r->valid()||r->inBattle||!integer(offer,12001,12007)||sao_gameplay_delivery_pending()){completion(nil,failure());return;}
+ @try{try{
+  auto before=SAOGameplayWitness(r->snapshot());
+  if(!before||[sao_gameplay_exchange_balance()intValue]<100){completion(nil,failure());return;}
+  auto request=@{@"version":@1,@"request_key":NSUUID.UUID.UUIDString.lowercaseString,@"operation":@"exchange",@"before":before,@"selection":@{@"offer_id":offer}};
+  r->perform(request,{},completion);
+ }catch(...){completion(nil,failure());}}@catch(NSException *){completion(nil,failure());}
+}
 extern "C" void sao_settle_gameplay_quest(NSDictionary *row,SAOReply completion){auto r=installed;if(!r||!r->valid()){completion(nil,failure());return;}
  r->inBattle=false;
  auto context=row[@"gameplay_context"];if(!context){completion(@{@"legacy_run_skipped":@YES},nil);return;}

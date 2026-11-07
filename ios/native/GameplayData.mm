@@ -61,6 +61,19 @@ BOOL SAOValidGameplayReceipt(NSDictionary *r,NSString *owner){@try{
    if([old[@"id"]isEqual:s[@"character_id"]]){found=YES;for(NSString *key in @[@"active",@"passive",@"values"])for(NSUInteger i=0;i<[old[key]count];++i)if([now[key][i]longLongValue]<[old[key][i]longLongValue])return NO;}
    else if(![old isEqual:now])return NO;}if(!found)return NO;
   for(NSDictionary *now in b[@"items"]){auto old=find(a[@"items"],@"master_item_id",now[@"master_item_id"]);if(!old||[old[@"amount"]longLongValue]<[now[@"amount"]longLongValue])return NO;}
+ }else if([r[@"operation"]isEqual:@"exchange"]){
+  auto id=s[@"offer_id"],offer=r[@"awards"][@"offer"];
+  if(!number(id,12001,12007)||![offer[@"id"]isEqual:id]||![offer[@"reward"][@"id"]isEqual:id]||
+     ![offer[@"reward"][@"amount"]isEqual:@10]||![offer[@"cost"][@"id"]isEqual:@13002]||![offer[@"cost"][@"amount"]isEqual:@100])return NO;
+  for(NSString *key in @[@"characters",@"equipment",@"gold",@"diamond"])if(![a[key]isEqual:b[key]])return NO;
+  NSMutableDictionary *expected=[NSMutableDictionary dictionary];
+  for(NSDictionary *item in a[@"items"])expected[item[@"master_item_id"]]=item[@"amount"];
+  long long dust=[expected[@13002]longLongValue]-100,medallions=[expected[id]longLongValue]+10;
+  if(dust<0||medallions>INT32_MAX)return NO;
+  if(dust)expected[@13002]=@(dust);else [expected removeObjectForKey:@13002];
+  expected[id]=@(medallions);
+  if(expected.count!=[b[@"items"]count])return NO;
+  for(NSDictionary *item in b[@"items"])if(![expected[item[@"master_item_id"]]isEqual:item[@"amount"]])return NO;
  }else return NO;
  if(![r[@"operation"]isEqual:@"ability"]&&![a[@"attributes"]isEqual:b[@"attributes"]]&&(a[@"attributes"]||b[@"attributes"]))return NO;
  return YES;

@@ -14,12 +14,13 @@ const masters=()=>({quest:{quest_id:1001001,difficulty:1,clear_gold:297,clear_ch
  rewards:new Map([[10101,{group_id:10101,contents:[{content_id:1010101,reward_type:1,reward_id:1001,amount:3}]}],
  [10102,{group_id:10102,contents:[{content_id:1010201,reward_type:2,reward_id:1100031,amount:1}]}]]),
  items:new Map([[1001,{master_item_id:1001}]]),equipment:new Map([[1100031,{id:1100031}]]),maxEquipmentId:102});
-function store(){let state={value:witness(),receipts:{},pending:null,commits:0},tail=Promise.resolve();const db={fail:false,serverDiamonds:125,
+function store(initial=witness()){let state={value:structuredClone(initial),receipts:{},pending:null,commits:0},tail=Promise.resolve();const db={fail:false,serverDiamonds:125,serverStardust:0,
  snapshot:()=>structuredClone(state),ack:()=>{state.receipts[state.pending].acknowledged=true;state.pending=null;},
  transaction:async f=>{let unlock;const next=new Promise(r=>unlock=r),prior=tail;tail=next;await prior;const before=structuredClone(state);
   try{return await f({lockPlayer:async p=>p===owner?{registered:true,native_owner:state.value.native_owner,diamonds:db.serverDiamonds}:null,
    receipt:async(p,k)=>state.receipts[k],pending:async()=>state.pending,
    verifyAndSeed:async(p,b)=>{assert(same(state.value,b),'State changed');},completedRun:async(p,k)=>p===owner&&k===run?completed():null,
+   verifyExchangeFunds:async(p,offer)=>{assert.equal(p,owner);assert(db.serverStardust>=offer.cost.amount,'Not enough server-saved Stardust');},
    questMasters:async()=>masters(),strengthenMasters:async()=>({equipment:{id:1100021,rarity:1,strengthen_item_group_id:11},
     prices:{rarity:1,strengthen_prices:[{level:2,rarity:1,price:350}]},materials:{item_group_id:11,strenghten_items:[{level:2,master_item_id:1001,amount:1}]},maxLevel:10}),
    saveState:async(p,r)=>{state.value=structuredClone(r.after);++state.commits;},
@@ -32,6 +33,27 @@ test('quest settles original EXP/Col/items together without replacing party or a
  assert.equal(r.after.gold,1297);assert.equal(r.after.diamond,125);assert.equal(r.after.characters[0].level,2);assert.equal(r.after.characters[0].exp,0);
  assert.equal(r.after.items[0].amount,5);assert.deepEqual(r.after.equipment,req.before.equipment);assert.deepEqual(r.after.assignments,req.before.assignments);assert.deepEqual(req,before);
  assert.equal(db.snapshot().commits,1);assert.equal(r.formation_changes,false);
+});
+test('exchange uses the pinned price once and preserves the party on concurrent retries',async()=>{
+ const req={version:1,request_key:run,operation:'exchange',before:witness(),selection:{offer_id:12004}};
+ req.before.items.push({master_item_id:12004,amount:5},{master_item_id:13002,amount:100});
+ const db=store(req.before);db.serverStardust=100;
+ const settle=()=>settleGameplay(db,owner,req,()=>{throw Error('Exchange must not roll');});
+ const results=await Promise.all([settle(),settle()]);
+ assert.equal(db.snapshot().commits,1);
+ assert.equal(results.filter(result=>result.replayed).length,1);
+ assert.deepEqual(results[0].after,{...req.before,items:[{master_item_id:1001,amount:2},{master_item_id:12004,amount:15}]});
+ assert.equal((await cancelStrengthen(db,owner,req)).cancelled,false);
+});
+test('exchange rejects fabricated Stardust and rolls back a failed receipt',async()=>{
+ const req={version:1,request_key:run,operation:'exchange',before:witness(),selection:{offer_id:12004}};
+ req.before.items.push({master_item_id:13002,amount:100});
+ const db=store(req.before),initial=db.snapshot();
+ await assert.rejects(settleGameplay(db,owner,req),/server-saved Stardust/);
+ assert.deepEqual(db.snapshot(),initial);
+ db.serverStardust=100;db.fail=true;
+ await assert.rejects(settleGameplay(db,owner,req),/Simulated DB write failure/);
+ assert.deepEqual(db.snapshot(),initial);
 });
 test('quest receipt retains a newer server wallet and retries never remove its existing credit',async()=>{
  const db=store();db.serverDiamonds=137;const req=request();

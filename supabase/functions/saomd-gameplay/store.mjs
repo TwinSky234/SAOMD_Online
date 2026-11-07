@@ -59,6 +59,13 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
     for(const row of saved){const character=before.characters.find(c=>c.master_character_id===Number(row.character_id)),value=before.attributes.find(a=>a.id===character?.id);
      need(value&&same(value.active,row.state.active)&&same(value.passive,row.state.passive)&&same(value.values,row.state.values),'Native ability state changed');}}
   },
+  verifyExchangeFunds:async(player,offer)=>{
+   const rows=await tx`select item_id,amount from saomd.item_inventory where player_id=${player} and item_id in (${offer.cost.id},${offer.reward.id})`;
+   const balance=id=>Number(rows.find(r=>Number(r.item_id)===id)?.amount??0);
+   need(balance(offer.cost.id)>=offer.cost.amount,'Not enough server-saved Stardust (Medium)');
+   const itemMasters=await masters(tx,'item',[offer.cost.id,offer.reward.id]);
+   need(itemMasters.get(offer.cost.id)?.name===offer.cost.name&&itemMasters.get(offer.reward.id)?.name===offer.reward.name,'Original exchange items unavailable');
+  },
   completedRun:async(player,key)=>{const r=(await tx`select quest_id,difficulty,receipt,drop_seed from saomd.quest_rank_runs where player_id=${player} and run_id=${key} and completed_at is not null`)[0];
    if(!r?.receipt)return null;need(r.receipt.player_id===player&&r.receipt.run_id===key&&r.receipt.identity.quest_id===Number(r.quest_id)&&r.receipt.identity.difficulty===Number(r.difficulty),'Rank completion proof changed');
    return {player_id:player,run_id:key,quest:Number(r.quest_id),difficulty:Number(r.difficulty),outcome:r.receipt.identity.outcome,drop_seed:r.drop_seed};},

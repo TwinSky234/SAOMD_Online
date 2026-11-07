@@ -7,6 +7,8 @@ void *sao_install_gameplay_runtime(void *gum,uintptr_t image,SAOBackendClient *c
 NSDictionary *sao_gameplay_runtime_status(void *runtime);
 NSDictionary *sao_gameplay_quest_context(void);
 BOOL sao_gameplay_delivery_pending(void);
+NSNumber *sao_gameplay_exchange_balance(void);
+void sao_perform_gameplay_exchange(NSNumber *offer,SAOReply completion);
 void sao_settle_gameplay_quest(NSDictionary *row,SAOReply completion);
 BOOL sao_commit_gameplay_profile(NSDictionary *profile);
 BOOL sao_project_gameplay_result(void *result,uintptr_t image,NSDictionary *receipt);

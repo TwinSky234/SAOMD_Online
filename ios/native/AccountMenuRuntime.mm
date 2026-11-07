@@ -3,6 +3,7 @@
 #include "OwnedFooterUI.hpp"
 #include "PublicNoticePage.h"
 #include "FreeShopPage.h"
+#include "ExchangeShopPage.h"
 #include "NativeFormationData.hpp"
 #include "WalletRefreshEpoch.hpp"
 #include "QuestProgressRuntime.h"
@@ -64,6 +65,7 @@ struct BannerLookupCall {std::uint32_t id;bool eligible;};
 struct Runtime {
  GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;SAOStartupLedger *__strong tutorialLedger;BOOL(^__strong current)(void);
  void (*notice)(void *)=nullptr;unsigned noticeOpens=0,noticeFailures=0,footerTouchEnds=0;std::map<int,unsigned> footerTouchTags;
+ void (*exchangeShop)(void *)=nullptr;unsigned exchangeOpens=0;
  Read<ScoutReply> scout=nullptr;Read<MissionReply> mission=nullptr;GiftRead gift=nullptr;
  Read<saomd::BannerReply> originalPromos=nullptr;bool promoPending=false;CFAbsoluteTime promoReadAt=0;unsigned promoReads=0,promoFailures=0;
  void refreshTownPromos(){
@@ -129,6 +131,14 @@ constexpr std::array<std::uintptr_t,14> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e
 Runtime *installed=nullptr;
 Runtime *context(){auto c=gum_interceptor_get_current_invocation();return c?static_cast<Runtime *>(gum_invocation_context_get_replacement_data(c)):nullptr;}
 void notice(void *closure){auto r=context();if(!r->current()||!closure||saomd::scoutRead<std::uintptr_t>(closure,0)!=r->image+0x12703b8){r->notice(closure);return;}if(sao_present_public_notice_page())++r->noticeOpens;else ++r->noticeFailures;}
+void exchangeShop(void *closure){
+ auto r=context();
+ if(!NSThread.isMainThread||!r->current()||!closure||saomd::scoutRead<std::uintptr_t>(closure,0)!=r->image+0x1270948){r->exchangeShop(closure);return;}
+ NSDictionary *owner=[r->client existingPublicOwner:nil];
+ if(owner&&SAOPresentExchangeShop(r->client,^BOOL{
+  return r->current()&&[[r->client existingPublicOwner:nil]isEqual:owner];
+ }))++r->exchangeOpens;
+}
 void enterBannerLookup(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);auto call=static_cast<BannerLookupCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(BannerLookupCall)));
  call->eligible=NSThread.isMainThread&&r->current()&&reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(ctx))==r->image+0x617100;
@@ -417,6 +427,11 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  }
  if(ok){r->bannerListener=gum_make_call_listener(enterBanner,leaveBanner,r,nullptr);ok=r->bannerListener&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x61377c),r->bannerListener,nullptr)==GUM_ATTACH_OK;}
  if(ok){r->bannerLookupListener=gum_make_call_listener(enterBannerLookup,leaveBannerLookup,r,nullptr);ok=r->bannerLookupListener&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x4383a4),r->bannerLookupListener,nullptr)==GUM_ATTACH_OK;}
+ if(ok){
+  gpointer original=nullptr;
+  if(gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x70b3b0),reinterpret_cast<void *>(exchangeShop),&original,&options)==GUM_REPLACE_OK)
+   r->exchangeShop=reinterpret_cast<void(*)(void *)>(original);
+ }
  if(!ok&&r->bannerLookupListener)gum_interceptor_detach(r->gum,r->bannerLookupListener);
  if(!ok&&r->bannerListener)gum_interceptor_detach(r->gum,r->bannerListener);
  if(!ok)for(auto listener:r->footerListeners)if(listener)gum_interceptor_detach(r->gum,listener);
@@ -436,6 +451,7 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  state[@"town_banner_cache_uses"]=@(r->bannerCacheUses);state[@"town_banner_empty_inputs"]=@(r->bannerEmptyInputs);state[@"town_banner_last_input_count"]=@(r->bannerLastInputCount);state[@"town_banner_last_display_count"]=@(r->bannerLastDisplayCount);
  state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
  state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
+ state[@"exchange_shop_hook_active"]=@(r->exchangeShop!=nullptr);state[@"exchange_shop_opens"]=@(r->exchangeOpens);
  state[@"quest_progress"]=sao_quest_progress_runtime_status(r->quests);
  state[@"quest_rank"]=sao_quest_rank_runtime_status(r->rank);
  state[@"gameplay"]=sao_gameplay_runtime_status(r->gameplay);state[@"skills"]=sao_skill_runtime_status(nullptr);

@@ -330,14 +330,15 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 - (void)completeQuestRank:(NSDictionary *)selection completion:(SAOReply)completion{[self questRank:selection complete:YES completion:completion];}
 - (void)gameplayPath:(NSString *)path body:(NSDictionary *)body completion:(SAOReply)completion {
  BOOL ability=[path isEqual:@"/saomd-gameplay/ability-profile"],pending=[path isEqual:@"/saomd-gameplay/pending"],execute=[path isEqual:@"/saomd-gameplay/execute"],ack=[path isEqual:@"/saomd-gameplay/ack"],cancel=[path isEqual:@"/saomd-gameplay/cancel-strengthen"];
+ BOOL exchange=[path isEqual:@"/saomd-gameplay/exchange-offers"],read=pending||exchange;
  NSDictionary *frozen=body?weaponInput(body):nil;
- if((!ability&&!pending&&!execute&&!ack&&!cancel)||(!pending&&!frozen)){[self finish:completion reply:nil error:failure(128)];return;}
+ if((!ability&&!read&&!execute&&!ack&&!cancel)||(!read&&!frozen)){[self finish:completion reply:nil error:failure(128)];return;}
  dispatch_async(_queue,^{NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
   if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
-  [self sendPath:path method:pending?@"GET":@"POST" body:frozen credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *problem){
-   NSString *scope=ability?@"registered-gameplay-ability-profile":pending?@"registered-gameplay-pending":(execute?@"registered-gameplay-reply":(cancel?@"registered-gameplay-cancelled":@"registered-gameplay-ack"));
+  [self sendPath:path method:read?@"GET":@"POST" body:frozen credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *problem){
+   NSString *scope=exchange?@"registered-gameplay-exchange-offers":ability?@"registered-gameplay-ability-profile":pending?@"registered-gameplay-pending":(execute?@"registered-gameplay-reply":(cancel?@"registered-gameplay-cancelled":@"registered-gameplay-ack"));
    if(!problem&&(![reply[@"version"]isEqual:@1]||![reply[@"build"]isEqual:@555]||![reply[@"scope"]isEqual:scope]||![reply[@"player_id"]isEqual:owner[@"player_id"]]||
-    (!pending&&!ability&&![reply[@"request_key"]isEqual:frozen[@"request_key"]])||(ack&&![reply[@"acknowledged"]isEqual:@YES])||
+    (!read&&!ability&&![reply[@"request_key"]isEqual:frozen[@"request_key"]])||(ack&&![reply[@"acknowledged"]isEqual:@YES])||
     (pending&&(![reply[@"pending"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)reply[@"pending"])!=CFBooleanGetTypeID()))||
     (cancel&&(![reply[@"cancelled"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)reply[@"cancelled"])!=CFBooleanGetTypeID()))))problem=failure(128);
    [self finish:completion reply:problem?nil:reply error:problem];
@@ -346,6 +347,7 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 }
 - (void)abilityProfile:(NSNumber *)master completion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/ability-profile" body:@{@"master_character_id":master}completion:completion];}
 - (void)executeGameplay:(NSDictionary *)request completion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/execute" body:request completion:completion];}
+- (void)exchangeOffersWithCompletion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/exchange-offers" body:nil completion:completion];}
 - (void)cancelUncommittedStrengthen:(NSDictionary *)request completion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/cancel-strengthen" body:request completion:completion];}
 - (void)pendingGameplayWithCompletion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/pending" body:nil completion:completion];}
 - (void)acknowledgeGameplay:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion{

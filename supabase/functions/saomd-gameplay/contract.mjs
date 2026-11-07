@@ -32,6 +32,8 @@ export function validateRequest(input){
   need(exact(s,'equipment_id,level,use_diamond')&&integer(s.equipment_id,1)&&integer(s.level,2,1000)&&s.use_diamond===false,'Only original material strengthening is supported');
  }else if(input.operation==='ability'){
   need(exact(s,'character_id,node_ids')&&before.attributes&&integer(s.character_id,1)&&before.characters.some(r=>r.id===s.character_id)&&Array.isArray(s.node_ids)&&s.node_ids.length<=100&&new Set(s.node_ids).size===s.node_ids.length&&s.node_ids.every(n=>integer(n,1)),'Invalid ability selection');
+ }else if(input.operation==='exchange'){
+  need(exact(s,'offer_id')&&!before.attributes&&integer(s.offer_id,12001,12007),'Invalid exchange selection');
  }else throw Error('Unsupported gameplay operation');
  return structuredClone({...input,before});
 }
