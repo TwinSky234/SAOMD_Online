@@ -51,7 +51,11 @@ inline std::vector<DiamondShopProduct> diamondShopProducts(){
  for(const auto &offer:diamondShopOffers){
   DiamondShopProduct row;
   row.id=offer.sku;row.name=offer.name;row.description=offer.description;
-  row.art=offer.art;row.displayPrice="S$0.00";row.currency="SGD";
+  // The native renderer takes the substring after the last slash. A bare
+  // filename yields an empty string and the row fails the artwork check.
+  row.art="images/diamond_shop/list_ver_1_16/";
+  row.art+=offer.art;
+  row.displayPrice="S$0.00";row.currency="SGD";
   products.push_back(std::move(row));
  }
  return products;

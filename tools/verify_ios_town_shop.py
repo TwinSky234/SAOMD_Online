@@ -56,6 +56,17 @@ def verify(path):
  assert ins(0xa070cc,24)==[
      ('ldr','x8, [x20]'),('ldr','x9, [x8, #0x38]'),('add','x8, sp, #8'),
      ('mov','x0, x20'),('mov','x1, x19'),('blr','x9')]
+ # The row takes a substring of the product's artwork path. A basename
+ # alone uses the length as the start index, so all such rows are skipped.
+ assert ins(0x10f5b0,12)==[('add','x1, x0, #0x58'),('mov','x0, x8'),('b','#0xdaf088')]
+ assert ins(0x4dbde0,28)==[
+     ('cmn','x19, #1'),('b.eq','#0x4dbdf4'),('mov','w20, #0'),
+     ('add','x2, x19, #1'),('b','#0x4dbe1c'),('add','x8, sp, #0x98'),('mov','x0, x23')]
+ assert ins(0x4dbe14,28)==[
+     ('mov','w20, #1'),('ldr','x2, [sp, #0xa0]'),('sub','x0, x29, #0xc0'),
+     ('add','x1, sp, #0x50'),('add','x4, sp, #0x50'),('mov','x3, #-1'),('bl','#0xdaf094')]
+ fmt=b'images/diamond_shop/list_ver_1_16/{}\0'
+ assert data(0xfacd4e,len(fmt))==fmt
  return dict(native_sha256=hashlib.sha256(raw).hexdigest(),widget_init='0x61377c',town_layouts=[1,3],quest_layout_untouched=2,original_widget_touch_assignment='0x946380',original_wallet_setter='0x407734',wallet_field_only='0x620',storekit_restore_gate='0x4eaba4',native_list_completion='0x4db0dc',native_product_assignment='0x43c4fc',native_list_renderer='0x4dbb94',native_list_item='0xa2a254',original_mission_setup_retained=True,account_and_formation_accessed=False,physical_ui_test=False)
 
 if __name__=='__main__':

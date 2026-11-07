@@ -50,7 +50,10 @@ NSString *nativeDiamondArtPath(NSString *logical) {
    [logical isEqualToString:[@"images/diamond_shop/list_ver_1_16/" stringByAppendingString:file]];
   BOOL banner=offer.banner&&[file isEqualToString:[NSString stringWithUTF8String:offer.banner]]&&
    [logical isEqualToString:[@"images/diamond_shop/package_banner/" stringByAppendingString:file]];
-  if(list||banner)return [NSBundle.mainBundle pathForResource:file.stringByDeletingPathExtension ofType:@"png" inDirectory:logical.stringByDeletingLastPathComponent];
+  if(list||banner){
+   NSString *path=[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:logical].path;
+   return [NSFileManager.defaultManager isReadableFileAtPath:path]?path:nil;
+  }
  }
  return nil;
 }
