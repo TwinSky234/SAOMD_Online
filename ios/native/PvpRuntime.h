@@ -8,6 +8,9 @@ extern "C" {
 #endif
 void sao_install_pvp_runtime(void *interceptor,uintptr_t image);
 void sao_bind_pvp_backend(SAOBackendClient *client);
+uint64_t sao_pvp_room_peer(const void *network, uint64_t local);
+void sao_pvp_observe_room(const void *network, uint64_t local, BOOL sdkJoined);
+void sao_pvp_room_disconnected(const void *network);
 NSDictionary *sao_pvp_runtime_status(void);
 #ifdef __cplusplus
 }

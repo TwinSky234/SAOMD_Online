@@ -604,7 +604,7 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
     if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
     owner=[owner copy];__block BOOL completed=NO;
-    [self sendPath:@"/saomd-pvp/matchmaking" method:@"POST" body:request credential:owner[@"credential"]
+    [self sendPath:@"/saomd-pvp/battle" method:@"POST" body:request credential:owner[@"credential"]
       completion:^(NSDictionary *reply,NSError *requestError){
         if(completed)return;
         completed=YES;

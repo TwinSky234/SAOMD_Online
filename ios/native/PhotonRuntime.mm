@@ -1,4 +1,5 @@
 #include "PhotonRuntime.h"
+#include "PvpRuntime.h"
 #include "PhotonPrelude.hpp"
 #include "PhotonDiagnosticText.hpp"
 #include "PhotonTownSnapshot.hpp"
@@ -363,10 +364,13 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
   if(decision!=1){r->connectFailure="route-phase";++r->rejected;return false;}
   auto network=static_cast<unsigned char *>(self)-8;
   bool partyNetwork=saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1193bf8;
+  bool pvp=partyNetwork&&network[0x324]==2&&network[0x481];
   bool lobby=partyNetwork&&saomd::privateCoopLobby(r->controller.active(),r->controller.pending(),reinterpret_cast<const std::string *>(network+0x2a0)->empty());
   if(lobby)++r->lobbyConnects;
-  if(partyNetwork&&((!lobby&&(!r->controller.active()||*reinterpret_cast<const std::string *>(network+0x2a0)!=r->controller.room().room))||
-     (r->controller.active()&&!r->controller.observeNativeAttempt(r->controller.generation(),reinterpret_cast<std::uintptr_t>(self),generation)))){
+  bool wrongRoom=pvp?(r->controller.active()||r->controller.pending()||!sao_pvp_room_peer(network,r->local)):
+    partyNetwork&&((!lobby&&(!r->controller.active()||*reinterpret_cast<const std::string *>(network+0x2a0)!=r->controller.room().room))||
+     (r->controller.active()&&!r->controller.observeNativeAttempt(r->controller.generation(),reinterpret_cast<std::uintptr_t>(self),generation)));
+  if(wrongRoom){
     r->connectFailure="controller-room-context";++r->rejected;sao_observe_photon_client_return(r->routes,self,generation,0,false);return false;
   }
   if(!r->publishPlayerName(self))++r->playerNamePublicationFailures;
@@ -380,6 +384,10 @@ bool connect(void *self,const void *auth,const void *nickname,const void *server
   // property before any new private party can inherit the previous value.
   if(partyNetwork){r->originalReady(network,false);++r->readyResets;}
   bool accepted=r->originalConnect(self,args.authentication,args.nickname,args.nameServer,args.serverType);
+  if(pvp){
+    sao_pvp_observe_room(network,r->local,NO);
+    if(!accepted)sao_pvp_room_disconnected(network);
+  }
   r->connectFailure=accepted?"":"sdk-refused";
   if(accepted)++r->acceptedConnects;else ++r->refusedConnects;
   sao_observe_photon_client_return(r->routes,self,generation,0,accepted);return accepted;
@@ -553,20 +561,24 @@ struct PendingPartyProfile {
   std::vector<std::uint64_t> ids;
   saomd::CoopPeerReply callback;
   bool progress,backups,scene,partyCache;
+  std::uint64_t pvpPeer=0;
 };
 void finishPartyProfile(Runtime *r,const std::shared_ptr<PendingPartyProfile> &request,unsigned attempts){
   Depth depth(r);
-  if(!r->controller.matches(request->roomGeneration)||
+  if((!request->pvpPeer&&!r->controller.matches(request->roomGeneration))||
      (request->sdk&&r->token(request->sdk)!=request->clientGeneration)){
     --r->pendingPartyProfiles;
     return;
   }
   for(const auto &entry:r->clients){
     auto sdk=entry.first;
-    if((request->sdk&&request->sdk!=sdk)||!r->controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),entry.second))continue;
+    if(request->sdk&&request->sdk!=sdk)continue;
     auto network=static_cast<unsigned char *>(sdk)-8;
+    bool sameRoom=request->pvpPeer?sao_pvp_room_peer(network,r->local)==request->pvpPeer:
+      r->controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),entry.second)&&
+      *reinterpret_cast<const std::string *>(network+0x2a0)==r->controller.room().room;
     if(saomd::scoutRead<std::uintptr_t>(network,0)!=r->image+0x1193bf8||network[0x298]!=5||
-       saomd::scoutRead<std::uint32_t>(sdk,0x1b0)!=15||*reinterpret_cast<const std::string *>(network+0x2a0)!=r->controller.room().room)continue;
+       saomd::scoutRead<std::uint32_t>(sdk,0x1b0)!=15||!sameRoom)continue;
     if(!deliverPeerProfiles(r,request->driver,request->uid,request->ids,request->callback,
        request->progress,request->backups,network,sdk,false,request->scene,request->partyCache))continue;
     --r->pendingPartyProfiles;
@@ -600,6 +612,23 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
   const auto source=requestCaller>=r->image?requestCaller-r->image:0;
   const bool scene=saomd::originalCoopPeerProfileScene(dispatcher,source);
   const bool lobbyRequest=scene||(!partyCache&&source==0x387ec4);
+  if(!partyCache&&source==0x6d499c){
+    for(const auto &entry:r->clients){
+      auto sdk=entry.first;
+      auto network=static_cast<unsigned char *>(sdk)-8;
+      auto peer=sao_pvp_room_peer(network,r->local);
+      if(!peer||ids.size()!=1||ids.front()!=peer||!callback||!r->ready()||
+         uid!=r->local||saomd::scoutRead<void *>(r->api,0x10)!=driver)continue;
+      if(r->pendingPartyProfiles>=8)break;
+      auto request=std::make_shared<PendingPartyProfile>(PendingPartyProfile{
+        driver,sdk,uid,0,entry.second,std::move(ids),std::move(callback),progress,backups,true,false,peer});
+      ++r->pendingPartyProfiles;
+      finishPartyProfile(r,request,40);
+      return;
+    }
+    if(callback)callback(nullptr,false,std::string());
+    return;
+  }
   if(partyCache&&!scene){original();return;}
   NSMutableArray *requested=[NSMutableArray array];for(auto id:ids)[requested addObject:@(id)];r->lastPeerRequest=[requested copy];
   auto queuePartyProfile=[&](void *sdk,std::uint64_t generation){
@@ -841,7 +870,11 @@ void entered(GumInvocationContext *ctx,gpointer data){
         ++r->connectionReturns;r->lastConnectError=status;if(status)++r->connectionFailures;
         r->lastConnectMessage=saomd::originalPhotonErrorText(gum_invocation_context_get_nth_argument(ctx,2));
         if(sao_observe_photon_client_return(r->routes,invocation->object,invocation->generation,1,status)&&status==0){++r->connected;r->connectionsSeen.insert(invocation->object);r->departureAcknowledged.erase(invocation->object);r->endedClients.erase(invocation->object);}
-      }else{++r->disconnectReturns;sao_observe_photon_client_return(r->routes,invocation->object,invocation->generation,2,0);}
+      }else{
+        ++r->disconnectReturns;
+        sao_pvp_room_disconnected(object);
+        sao_observe_photon_client_return(r->routes,invocation->object,invocation->generation,2,0);
+      }
     }
   }
 }
@@ -855,6 +888,9 @@ void left(GumInvocationContext *ctx,gpointer data){
     if(!sao_observe_photon_message_destructed(r->messages,invocation->object,invocation->generation))++r->rejected;
   }else if(tag->kind==Listen::Frame&&invocation->generation&&r->token(invocation->object)==invocation->generation){
     auto sdk=invocation->object;auto network=static_cast<unsigned char *>(sdk)-8;
+    if(!r->controller.active()&&!r->controller.pending()&&network[0x298]==5&&
+       saomd::scoutRead<std::uint32_t>(sdk,0x1b0)==15)
+      sao_pvp_observe_room(network,r->local,YES);
     if(saomd::scoutRead<std::uintptr_t>(network,0)==r->image+0x1099788&&network[0x298]!=5)r->clearTown(sdk);
     auto sdkState=saomd::scoutRead<std::uint32_t>(sdk,0x1b0);if(sdkState<r->observedSDKStates.size())++r->observedSDKStates[sdkState];
     // Original frame already ran (including its state machine and peer dispatch).
@@ -876,6 +912,7 @@ void left(GumInvocationContext *ctx,gpointer data){
     if(!r->parents.empty()&&r->parents.back().network==invocation->object)r->parents.pop_back();
   }else if(tag->kind==Listen::Destructor){
     if(invocation->generation&&sao_observe_photon_client_destructed(r->routes,invocation->object,invocation->generation)){
+      sao_pvp_room_disconnected(static_cast<unsigned char *>(invocation->object)-8);
       r->closeDirectorySession(r->controller.originalClientDestroyed(reinterpret_cast<std::uintptr_t>(invocation->object),invocation->generation));
       r->retire(invocation->object,invocation->generation);
     }else r->denied.erase(invocation->object);

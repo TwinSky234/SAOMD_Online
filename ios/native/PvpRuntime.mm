@@ -2,26 +2,15 @@
 #include "ExternalAssetRuntime.h"
 #include "NativeCallback.hpp"
 #include "ScoutRoster.hpp"
-#include "NativeValue.hpp"
+#include "NativeJSON.hpp"
+#include "NativeUserInfo.hpp"
+#include "PhotonDiagnosticText.hpp"
+#include "PhotonTownSnapshot.hpp"
 #include "frida-gum.h"
 #import "../backend/SAOBackendClient.h"
-#import <UIKit/UIKit.h>
 #import <dispatch/dispatch.h>
 #include <array>
 #include <memory>
-
-@interface SAOFourthBoBSearch : NSObject
-@property(nonatomic,strong) SAOBackendClient *client;
-@property(nonatomic,copy) NSDictionary *owner;
-@property(nonatomic,strong) NSUUID *session;
-@property(nonatomic,weak) UIAlertController *alert;
-@property(nonatomic) uint64_t userID;
-@property(nonatomic) NSTimeInterval deadline;
-@property(nonatomic) BOOL paired;
-@property(nonatomic) BOOL closed;
-- (void)request:(NSString *)action;
-- (void)close;
-@end
 
 namespace {
 struct PvpRequestSite {
@@ -52,8 +41,33 @@ unsigned pvpSelectionRestored=0,pvpSelectionUnavailable=0;
 unsigned pvpTopRestored=0,pvpTopUnavailable=0;
 int pvpSelectionHook=-999;
 SAOBackendClient *__strong pvpBackend;
-SAOFourthBoBSearch *__strong activeSearch;
-unsigned pvpSearches=0,pvpPairs=0,pvpSearchFailures=0;
+constexpr std::uint32_t battleQuest=4604001;
+constexpr std::uint8_t battleDifficulty=2;
+void *launchingScene=nullptr;
+unsigned pvpSearches=0,pvpPairs=0,pvpSearchFailures=0,pvpRoomReports=0,pvpDepartures=0;
+
+struct Battle {
+ SAOBackendClient *__strong client;
+ NSDictionary *__strong owner;
+ NSUUID *__strong session;
+ void *scene;
+ std::uint64_t local,peer=0;
+ std::uint32_t ticket=0;
+ std::string key,name;
+ NSTimeInterval expires, nextRoomReport=0;
+ bool host=false, boardDelivered=false, roomReported=false, reportPending=false;
+ const void *network=nullptr;
+ std::shared_ptr<saomd::NativeCallback> matchReply;
+
+ Battle(SAOBackendClient *c,NSDictionary *o,void *s,std::uint64_t uid,
+        std::shared_ptr<saomd::NativeCallback> reply):
+    client(c),owner(o),session(NSUUID.UUID),scene(s),local(uid),
+    expires(NSProcessInfo.processInfo.systemUptime+23),matchReply(std::move(reply)){
+  reinterpret_cast<void(*)(void *)>(pvpImage+0xb6a9a4)(scene);
+ }
+ ~Battle(){reinterpret_cast<void(*)(void *)>(pvpImage+0xb6a9b4)(scene);}
+};
+std::shared_ptr<Battle> activeBattle;
 
 bool isFourthBulletOfBullets() {
  auto state=reinterpret_cast<unsigned char *(*)()>(pvpImage+0x10b3c)();
@@ -67,54 +81,122 @@ bool samePlayer(SAOBackendClient *client,NSDictionary *owner,uint64_t userID) {
  return api&&saomd::scoutRead<uint64_t>(api,0x80)==userID;
 }
 
-UIViewController *pvpPresenter() {
- for(UIScene *scene in UIApplication.sharedApplication.connectedScenes){
-  if(scene.activationState!=UISceneActivationStateForegroundActive||![scene isKindOfClass:UIWindowScene.class])continue;
-  for(UIWindow *window in ((UIWindowScene *)scene).windows)
-   if(window.isKeyWindow&&!window.rootViewController.presentedViewController)return window.rootViewController;
- }
- return nil;
+const void *apiNow(){return reinterpret_cast<void *(*)()>(pvpImage+0x3fbe0c)();}
+bool ownsBattle(const Battle &battle) {
+ return samePlayer(battle.client,battle.owner,battle.local);
+}
+bool waitingScene(const Battle &battle) {
+ if(!isFourthBulletOfBullets()||!ownsBattle(battle)||
+    saomd::scoutRead<std::uint32_t>(battle.scene,0x318)!=pvpMatchingTag)return false;
+ auto panel=reinterpret_cast<void *(*)(void *,std::uint32_t)>(pvpImage+0x9f57ac)(battle.scene,pvpMatchingTag);
+ return panel&&saomd::scoutRead<std::uint8_t>(panel,0x211);
+}
+bool joinedReservedRoom(const Battle &battle,const void *network) {
+ auto sdk=static_cast<const unsigned char *>(network)+8;
+ auto room=saomd::scoutRead<const unsigned char *>(sdk,0xd0);
+ return room&&saomd::scoutRead<std::uint32_t>(sdk,0x1b0)==15&&
+   saomd::scoutRead<std::uint8_t>(network,0x298)==5&&
+   saomd::originalPhotonErrorText(room+8)==battle.name;
 }
 
-void previewMatchmaking() {
- if(activeSearch)return;
- UIViewController *root=pvpPresenter();
- if(!root)return;
- auto api=reinterpret_cast<void *(*)()>(pvpImage+0x3fbe0c)();
- auto userID=api?saomd::scoutRead<uint64_t>(api,0x80):0;
- NSDictionary *owner=[pvpBackend existingPublicOwner:nil];
- bool ready=samePlayer(pvpBackend,owner,userID)&&!saomd::scoutRead<const void *>(api,0xb8);
- UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"The 4th Bullet of Bullets"
-  message:ready?@"Looking for another player...":@"Matchmaking requires an online profile outside a co-op party."
-  preferredStyle:UIAlertControllerStyleAlert];
- if(ready){
-  SAOFourthBoBSearch *search=[SAOFourthBoBSearch new];
-  search.client=pvpBackend;
-  search.owner=owner;
-  search.userID=userID;
-  search.session=NSUUID.UUID;
-  search.alert=alert;
-  search.deadline=NSProcessInfo.processInfo.systemUptime+60;
-  activeSearch=search;
-  [alert addAction:[UIAlertAction actionWithTitle:@"Close" style:UIAlertActionStyleCancel handler:^(UIAlertAction *){[search close];}]];
-  ++pvpSearches;
-  [root presentViewController:alert animated:YES completion:^{[search request:@"match"];}];
- }else{
-  [alert addAction:[UIAlertAction actionWithTitle:@"Close" style:UIAlertActionStyleCancel handler:nil]];
-  [root presentViewController:alert animated:YES completion:nil];
- }
+void retire(std::shared_ptr<Battle> battle,NSString *action) {
+ if(!battle||activeBattle!=battle)return;
+ activeBattle.reset();
+ if(ownsBattle(*battle))
+  [battle->client requestFourthBoB:action session:battle->session completion:^(NSDictionary *,NSError *){}];
+}
+void failureReply(const saomd::NativeCallback &reply) {
+ const saomd::NativeValueMap empty;
+ reply.invoke<const saomd::NativeValueMap &,bool,std::int32_t>(empty,false,-1);
+}
+void boardReply(const Battle &battle,const saomd::NativeCallback &reply,unsigned status) {
+ auto data=saomd::nativeJSONMap(@{@"data":@{
+  @"id":@(battle.ticket),@"user_id":@(battle.local),@"pvp_rank":@1,@"status":@(status),
+  @"room_name":@(battle.name.c_str()),@"room_key":@(battle.key.c_str()),@"master_event_id":@(fourthBulletOfBullets),
+  @"quest_key":@(battleQuest),@"quest_level":@(battleDifficulty),
+  @"opponent_user_id":@(status==1?0:battle.peer),@"opponent_pvp_rank":@(status==1?0:1)}});
+ reply.invoke<const saomd::NativeValueMap &,bool,std::int32_t>(data.asMap(),true,200);
+}
+
+bool integer(id value,uint64_t min,uint64_t max) {
+ return [value isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)value)!=CFBooleanGetTypeID()&&
+  [value doubleValue]>=min&&[value doubleValue]<=max&&[value doubleValue]==[value unsignedLongLongValue];
+}
+bool boolean(id value) {
+ return [value isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)value)==CFBooleanGetTypeID();
+}
+bool ownedResponse(const Battle &battle,NSDictionary *reply) {
+ return [reply[@"protocol"]isEqual:@1]&&[reply[@"event_id"]isEqual:@460401]&&
+   [reply[@"user_id"]isEqual:@(battle.local)];
+}
+
+void search(const std::shared_ptr<Battle> &battle,NSString *action) {
+ if(activeBattle!=battle)return;
+ if(!waitingScene(*battle)){retire(battle,@"cancel");return;}
+ [battle->client requestFourthBoB:action session:battle->session completion:^(NSDictionary *response,NSError *error){
+  if(activeBattle!=battle){
+   // An in-flight initial create can arrive after a local Back tap.
+   if([action isEqual:@"match"]&&ownsBattle(*battle))
+    [battle->client requestFourthBoB:@"cancel" session:battle->session completion:^(NSDictionary *,NSError *){}];
+   return;
+  }
+  if(!waitingScene(*battle)){retire(battle,@"cancel");return;}
+  try{
+   bool valid=!error&&ownedResponse(*battle,response);
+   id state=response[@"state"];
+   bool wait=valid&&[state isEqual:@"waiting"];
+   if(valid&&[state isEqual:@"paired"]){
+    id peer=response[@"opponent_user_id"],ticket=response[@"id"],key=response[@"room_key"];
+    id host=response[@"host"],ready=response[@"host_room_ready"];
+    NSUUID *room=[key isKindOfClass:NSString.class]?[[NSUUID alloc]initWithUUIDString:key]:nil;
+    if(room&&integer(peer,100000000,INT32_MAX)&&[peer unsignedLongLongValue]!=battle->local&&
+       integer(ticket,1,INT32_MAX)&&boolean(host)&&boolean(ready)){
+     wait=![host boolValue]&&![ready boolValue];
+     if(!wait&&NSProcessInfo.processInfo.systemUptime<battle->expires){
+      if(saomd::scoutRead<const void *>(apiNow(),0xb8))throw std::runtime_error("Party already active");
+      battle->peer=[peer unsignedLongLongValue];battle->ticket=[ticket unsignedIntValue];
+      battle->host=[host boolValue];battle->key=room.UUIDString.lowercaseString.UTF8String;
+      battle->name="bob-"+battle->key;
+      battle->boardDelivered=true;++pvpPairs;
+      auto reply=std::move(battle->matchReply);
+      boardReply(*battle,*reply,battle->host?1:4);
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW,35*NSEC_PER_SEC),dispatch_get_main_queue(),^{
+       if(activeBattle!=battle)return;
+       if(!battle->network||!joinedReservedRoom(*battle,battle->network)||
+          !saomd::photonRoomPeerActor(battle->network,battle->peer,battle->local))
+        retire(battle,@"cancel");
+      });
+      return;
+     }
+    }
+   }
+   if(wait&&NSProcessInfo.processInfo.systemUptime<battle->expires){
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,NSEC_PER_SEC),dispatch_get_main_queue(),^{search(battle,@"poll");});
+    return;
+   }
+  }catch(...){++pvpRejectedCallbacks;}
+  ++pvpSearchFailures;
+  auto reply=std::move(battle->matchReply);
+  retire(battle,@"cancel");
+  if(reply)try{failureReply(*reply);}catch(...){++pvpRejectedCallbacks;}
+ }];
 }
 
 void selectPeriodPanel(void *scene,std::uint32_t tag,std::uintptr_t context) {
- if(!NSThread.isMainThread||!scene||(tag!=multiSelectionTag&&tag!=pvpTopTag&&tag!=pvpMatchingTag)||
-    saomd::scoutRead<std::uintptr_t>(scene,0)!=pvpImage+periodSceneVtable){
+ if(!NSThread.isMainThread||!scene||saomd::scoutRead<std::uintptr_t>(scene,0)!=pvpImage+periodSceneVtable){
   originalSelectPanel(scene,tag,context);
   return;
  }
- if(tag==pvpMatchingTag){
-  // The normal event button enters tag 0x32d. Keep the original selection
-  // open while testing live pairing. Native Photon battle admission is separate.
-  if(isFourthBulletOfBullets()&&pvpBackend){previewMatchmaking();return;}
+ if(activeBattle&&activeBattle->scene==scene&&tag!=pvpMatchingTag&&!activeBattle->boardDelivered)
+  retire(activeBattle,@"cancel");
+ if(tag==pvpMatchingTag&&isFourthBulletOfBullets()&&pvpBackend){
+  if(activeBattle)return;
+  launchingScene=scene;
+  originalSelectPanel(scene,tag,context);
+  launchingScene=nullptr;
+  return;
+ }
+ if(tag!=multiSelectionTag&&tag!=pvpTopTag){
   originalSelectPanel(scene,tag,context);
   return;
  }
@@ -150,8 +232,8 @@ void selectPeriodPanel(void *scene,std::uint32_t tag,std::uintptr_t context) {
  originalSelectPanel(scene,tag,context);
 }
 
-void unavailablePvp(void *,const std::string &,const std::string &,std::uint64_t,
-                    const saomd::NativeValueMap &,const void *callback) {
+void pvpRequest(void *driver,const std::string &uri,const std::string &,std::uint64_t uid,
+                const saomd::NativeValueMap &body,const void *callback) {
  auto context=gum_interceptor_get_current_invocation();
  auto site=context?static_cast<const PvpRequestSite *>(gum_invocation_context_get_replacement_data(context)):nullptr;
  if(!site||!pvpImage||!NSThread.isMainThread)return;
@@ -160,70 +242,112 @@ void unavailablePvp(void *,const std::string &,const std::string &,std::uint64_t
   auto reply=std::make_shared<saomd::NativeCallback>(callback,expected);
   auto closure=saomd::scoutRead<const void *>(callback,0x18);
   auto api=saomd::scoutRead<const void *>(closure,8);
-  auto currentApi=reinterpret_cast<void *(*)()>(pvpImage+0x3fbe0c);
-  if(!api||api!=currentApi()){++pvpRejectedCallbacks;return;}
-  bool npc=site->npcProfile;
-  // RealDriver replies asynchronously. Let the original UI finish installing
-  // its listeners before invoking the verified failure branch.
+  if(!api||api!=apiNow()){++pvpRejectedCallbacks;return;}
+  auto caller=reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(context))-pvpImage;
+  if(uid==saomd::scoutRead<uint64_t>(api,0x80)&&driver==saomd::scoutRead<const void *>(api,0x10)&&isFourthBulletOfBullets()){
+   auto fields=saomd::nativeJSONDictionary(body);
+   if([fields[@"master_event_id"]isEqual:@460401]){
+    if(site->entry==0x1e0a94&&caller==0x41ad24&&uri=="pvp-board"&&launchingScene&&!activeBattle&&pvpBackend&&
+       !saomd::scoutRead<const void *>(api,0xb8)){
+     auto owner=[pvpBackend existingPublicOwner:nil];
+     if(samePlayer(pvpBackend,owner,uid)){
+      auto battle=std::make_shared<Battle>(pvpBackend,owner,launchingScene,uid,reply);
+      activeBattle=battle;++pvpSearches;
+      dispatch_async(dispatch_get_main_queue(),^{search(battle,@"match");});
+      return;
+     }
+    }
+    auto battle=activeBattle;
+    if(battle&&uid==battle->local&&ownsBattle(*battle)){
+     bool update=site->entry==0x1e0a98&&caller==0x41b0cc&&battle->boardDelivered&&
+       uri=="pvp-board/"+std::to_string(battle->ticket);
+     if(update&&[fields[@"status"]isEqual:@2])retire(battle,@"cancel");
+     if(site->entry==0x1e0a9c&&caller==0x41b294&&uri=="pvp-board/cancel-matching"){
+      retire(battle,@"cancel");
+      dispatch_async(dispatch_get_main_queue(),^{
+       if(api==apiNow()&&ownsBattle(*battle))try{
+        const saomd::NativeValueMap empty;
+        reply->invoke<const saomd::NativeValueMap &,bool,std::int32_t>(empty,true,200);
+       }catch(...){++pvpRejectedCallbacks;}
+      });
+      return;
+     }
+     if(update&&battle->host&&battle->network&&[fields[@"status"]isEqual:@3]&&
+        sao_pvp_room_peer(battle->network,uid)==battle->peer&&joinedReservedRoom(*battle,battle->network)&&
+        saomd::photonRoomPeerActor(battle->network,battle->peer,uid)){
+      dispatch_async(dispatch_get_main_queue(),^{
+       if(activeBattle!=battle||api!=apiNow()||!ownsBattle(*battle))return;
+       try{
+        if(sao_pvp_room_peer(battle->network,uid)==battle->peer&&joinedReservedRoom(*battle,battle->network)&&
+           saomd::photonRoomPeerActor(battle->network,battle->peer,uid))
+         boardReply(*battle,*reply,3);
+        else failureReply(*reply);
+       }catch(...){++pvpRejectedCallbacks;}
+      });
+      return;
+     }
+    }
+   }
+  }
+  const bool npc=site->npcProfile;
   dispatch_async(dispatch_get_main_queue(),^{
-   if(api!=currentApi())return;
+   if(api!=apiNow())return;
    try{
     if(npc){
      const std::string reason;
      reply->invoke<void *,bool,const std::string &>(nullptr,false,reason);
-    }else{
-     const saomd::NativeValueMap empty;
-     reply->invoke<const saomd::NativeValueMap &,bool,std::int32_t>(empty,false,-1);
-    }
+    }else failureReply(*reply);
     ++pvpUnavailableReplies;
    }catch(...){++pvpRejectedCallbacks;}
   });
  }catch(...){++pvpRejectedCallbacks;}
 }
-
 }
 
-@implementation SAOFourthBoBSearch
-- (void)close {
- if(self.closed)return;
- self.closed=YES;
- if(activeSearch==self)activeSearch=nil;
- if(samePlayer(self.client,self.owner,self.userID))
-  [self.client requestFourthBoB:self.paired?@"finish":@"cancel" session:self.session completion:^(NSDictionary *,NSError *){}];
+extern "C" uint64_t sao_pvp_room_peer(const void *network,uint64_t local) {
+ if(!NSThread.isMainThread||!network)return 0;
+ auto battle=activeBattle;
+ if(!battle||!battle->boardDelivered||battle->local!=local||
+    (battle->network&&battle->network!=network)||!ownsBattle(*battle))return 0;
+ try{
+  auto bytes=static_cast<const unsigned char *>(network);
+  if(saomd::scoutRead<std::uintptr_t>(network,0)!=pvpImage+0x1193bf8||bytes[0x324]!=2||!bytes[0x481]||
+     bool(bytes[0x321])!=battle->host||saomd::scoutRead<uint32_t>(network,0x334)!=battleQuest||
+     bytes[0x338]!=battleDifficulty||saomd::readNativeDarwinString(bytes+0x2a0)!=battle->name||
+     saomd::readNativeDarwinString(bytes+0x340)!=battle->key)return 0;
+  return battle->peer;
+ }catch(...){return 0;}
 }
-- (void)request:(NSString *)action {
- if(self.closed)return;
- if(!samePlayer(self.client,self.owner,self.userID)||!self.alert.presentingViewController){[self close];return;}
- [self.client requestFourthBoB:action session:self.session completion:^(NSDictionary *reply,NSError *error){
-  if(self.closed){
-   if([action isEqual:@"match"]&&samePlayer(self.client,self.owner,self.userID))
-    [self.client requestFourthBoB:@"cancel" session:self.session completion:^(NSDictionary *,NSError *){}];
-   return;
+
+extern "C" void sao_pvp_observe_room(const void *network,uint64_t local,BOOL sdkJoined) {
+ if(!NSThread.isMainThread)return;
+ auto battle=activeBattle;
+ if(!battle||!sao_pvp_room_peer(network,local))return;
+ battle->network=network;
+ if(!sdkJoined||battle->roomReported||battle->reportPending||!joinedReservedRoom(*battle,network))return;
+ auto now=NSProcessInfo.processInfo.systemUptime;
+ if(now<battle->nextRoomReport)return;
+ battle->reportPending=true;
+ battle->nextRoomReport=now+1;
+ [battle->client requestFourthBoB:(battle->host?@"room_ready":@"room_joined") session:battle->session completion:^(NSDictionary *reply,NSError *error){
+  if(activeBattle!=battle)return;
+  battle->reportPending=false;
+  if(!error&&ownedResponse(*battle,reply)&&[reply[@"id"]isEqual:@(battle->ticket)]&&
+     [reply[@"room_key"]isEqual:@(battle->key.c_str())]&&
+     [reply[battle->host?@"host_room_ready":@"guest_room_joined"]isEqual:@YES]){
+   battle->roomReported=true;++pvpRoomReports;
   }
-  if(!samePlayer(self.client,self.owner,self.userID)||!self.alert.presentingViewController){[self close];return;}
-  id state=reply[@"state"];
-  BOOL valid=!error&&[reply[@"protocol"]isEqual:@1]&&[reply[@"event_id"]isEqual:@460401]&&[reply[@"user_id"]isEqual:@(self.userID)];
-  if(valid&&[state isEqual:@"paired"]){
-   id wire=reply[@"opponent_user_id"],key=reply[@"room_key"];
-   uint64_t peer=[wire isKindOfClass:NSNumber.class]?[wire unsignedLongLongValue]:0;
-   NSUUID *room=[key isKindOfClass:NSString.class]?[[NSUUID alloc]initWithUUIDString:key]:nil;
-   if(room&&peer>=100000000&&peer<=INT32_MAX&&peer!=self.userID){
-    self.paired=YES;
-    ++pvpPairs;
-    NSString *code=[room.UUIDString substringFromIndex:30];
-    self.alert.message=[NSString stringWithFormat:@"Matched with player %llu. Match code %@. Battle entry is disabled in this test.",(unsigned long long)peer,code];
-    return;
-   }
-  }
-  if(valid&&[state isEqual:@"waiting"]&&NSProcessInfo.processInfo.systemUptime<self.deadline){
-   dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{[self request:@"poll"];});
-   return;
-  }
-  ++pvpSearchFailures;
-  self.alert.message=valid&&[state isEqual:@"waiting"]?@"No opponent joined in time. Close and try again.":@"Matchmaking is unavailable. Close and try again.";
  }];
 }
-@end
+
+extern "C" void sao_pvp_room_disconnected(const void *network) {
+ if(!NSThread.isMainThread)return;
+ auto battle=activeBattle;
+ if(battle&&battle->network==network){
+  ++pvpDepartures;
+  retire(battle,battle->roomReported?@"finish":@"cancel");
+ }
+}
 
 extern "C" void sao_bind_pvp_backend(SAOBackendClient *client) {
  if(NSThread.isMainThread)pvpBackend=client;
@@ -239,7 +363,7 @@ extern "C" void sao_install_pvp_runtime(void *interceptor,std::uintptr_t image) 
   GumReplaceOptions options{};
   options.replacement_data=const_cast<PvpRequestSite *>(&site);
   auto target=reinterpret_cast<void *>(image+site.entry);
-  auto result=gum_interceptor_replace(gum,target,reinterpret_cast<void *>(unavailablePvp),nullptr,&options);
+  auto result=gum_interceptor_replace(gum,target,reinterpret_cast<void *>(pvpRequest),nullptr,&options);
   if(result!=GUM_REPLACE_OK){
    pvpHookError=(int)result;
    break;
@@ -271,5 +395,5 @@ extern "C" NSDictionary *sao_pvp_runtime_status(void) {
           @"selection_hook":@(pvpSelectionHook),@"selection_restored":@(pvpSelectionRestored),
           @"top_restored":@(pvpTopRestored),@"top_unavailable":@(pvpTopUnavailable),
           @"selection_unavailable":@(pvpSelectionUnavailable),@"searches":@(pvpSearches),
-          @"pairs":@(pvpPairs),@"search_failures":@(pvpSearchFailures)};
+          @"pairs":@(pvpPairs),@"search_failures":@(pvpSearchFailures),@"room_reports":@(pvpRoomReports),@"departures":@(pvpDepartures)};
 }
