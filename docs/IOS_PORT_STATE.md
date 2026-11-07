@@ -88,6 +88,17 @@ dispatch their original failure callbacks on the main queue. The ARM64 callback
 test reached the native error event once for each request. Live matchmaking,
 arena admission, and result reporting still need a working server contract.
 
+An earlier iPhone crash at `0x9f5430` has a precise native reproduction.
+`PeriodScene::init` skips the original `QuestMultiSelectionUI` child in
+offline mode. The event's panel selector dereferences that absent child
+for tag `0x32b`. The iOS candidate creates and attaches only that original
+child for event 460401, after checking the layout and its atlases. With the
+child attached, the ARM64 harness reaches the original show transition and
+records the selected tag. The harness also verifies the original match and
+poll callbacks project the same host and guest slot order from synthetic
+boards. The current Photon transport still admits co-op directory rooms
+only, so that callback proof does not establish a live PvP battle.
+
 The optional historical master pack from the archived original 1.42.93 CDN
 download adds NEW Shadowy Castle and NEW Castle of Mirage. It has no enemy
 vectors across 1,200 standard floors. Four floors in PIRATES of ALO and

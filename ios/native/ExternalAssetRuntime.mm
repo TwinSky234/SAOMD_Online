@@ -119,6 +119,15 @@ extern "C" void sao_install_external_assets(void *interceptor,uintptr_t image){@
    gum_interceptor_end_transaction(gum);
  }
 }}
+extern "C" BOOL sao_original_pvp_selection_resources_ready(void){
+ if(!NSThread.isMainThread||attached!=GUM_ATTACH_OK||!assets)return NO;
+ for(NSString *name in @[@"ui/quest/quest_multi_select_s.csb",@"ui/quest/quest_s.plist",
+                         @"ui/quest/quest_s.png",@"ui/common_atlas_s/common_atlas_s.plist",
+                         @"ui/common_atlas_s/common_atlas_s.png"]){
+  if(![assets pathForName:name])return NO;
+ }
+ return YES;
+}
 extern "C" NSString *sao_original_startup_resource_path(NSString *logical){return NSThread.isMainThread?[startupFiles pathForOriginalName:logical]:nil;}
 extern "C" BOOL sao_prepare_original_touch_guide(uintptr_t image){@try{try{
  if(!NSThread.isMainThread||!image||image!=downloadImage||attached!=GUM_ATTACH_OK||!assets)return NO;

@@ -1,0 +1,133 @@
+"""Exercise the original build609 PvP panel and match-board paths with synthetic state."""
+import argparse
+import json
+from pathlib import Path
+
+from unicorn import UC_HOOK_CODE, UC_ERR_READ_UNMAPPED
+from unicorn.arm64_const import (
+    UC_ARM64_REG_PC, UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X3,
+    UC_ARM64_REG_X8,
+)
+from verify_ios_character_hydration import Machine
+
+
+def verify_panel(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    scene, child, children = (machine.allocate(size) for size in (0x350, 0x740, 8))
+    machine.put(scene, '<Q', machine.base + 0x10c0850)
+    machine.put(child, '<Q', machine.base + 0x10c7728)
+    machine.put(child + 0x1b0, '<I', 0x32b)
+    shown = []
+
+    def hook(cpu, pc, size, _):
+        offset = pc - machine.base
+        if offset == 0x453a54:
+            shown.append(cpu.reg_read(UC_ARM64_REG_X0))
+        elif offset in (0x10b3c, 0x20b60, 0x1c9bc):
+            cpu.reg_write(UC_ARM64_REG_X0, 0)
+        else:
+            return
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    try:
+        machine.call(0xadac8, scene, 0x32b, 0)
+    except AssertionError as failure:
+        cause = failure.__cause__
+        assert cause and cause.errno == UC_ERR_READ_UNMAPPED
+        assert machine.u.reg_read(UC_ARM64_REG_PC) == machine.base + 0x9f5430
+    else:
+        raise AssertionError('Missing original panel should reproduce the null dereference')
+
+    machine.put(children, '<Q', child)
+    machine.put(scene + 0x188, '<QQ', children, children + 8)
+    machine.call(0xadac8, scene, 0x32b, 0)
+    assert shown == [child]
+    assert machine.read(scene + 0x318, '<I') == (0x32b,)
+    assert machine.read(child + 0x211, '<B') == (1,)
+    return {'missing_child_fault': '0x9f5430', 'registered_child_opened': True}
+
+
+def native_map(machine, fields):
+    address = machine.allocate(40)
+    machine.put(address + 32, '<f', 1)
+    key = machine.allocate(24)
+    for name, (tag, value) in fields.items():
+        machine.string(key, name.encode())
+        cell = machine.call(0x16014, address, key)
+        if tag == 9:
+            string = machine.allocate(24)
+            machine.string(string, value.encode())
+            value = string
+        machine.put(cell, '<Qi4x', value, tag)
+    return address
+
+
+def verify_board(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    host, guest = 100000111, 100000222
+    local_board = machine.allocate(0x70)
+    wrapper, ok, code = (machine.allocate(size) for size in (16, 8, 8))
+    machine.put(wrapper + 8, '<Q', machine.api)
+    machine.put(ok, '<B', 1)
+    machine.put(code, '<i', 200)
+    observed = []
+
+    def hook(cpu, pc, size, _):
+        offset = pc - machine.base
+        if offset == 0x4026a4:
+            observed.append(cpu.reg_read(UC_ARM64_REG_X3))
+        elif offset == 0x19e58:
+            # The validated quest master lives outside this reply contract.
+            machine.put(cpu.reg_read(UC_ARM64_REG_X0) + 0x80, '<I', cpu.reg_read(UC_ARM64_REG_X1))
+        elif offset == 0xbbac6c:
+            machine.string(cpu.reg_read(UC_ARM64_REG_X8), b'fixture')
+        elif offset not in (0x40223c, 0x402528, 0xbbb428):
+            return
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+
+    def payload(user, rival, status):
+        row = native_map(machine, {
+            'id': (3, 71), 'user_id': (5, user), 'pvp_rank': (3, 5),
+            'status': (3, status), 'room_name': (9, 'test-room'), 'room_key': (9, 'test-key'),
+            'master_event_id': (3, 460401), 'quest_key': (3, 4604001), 'quest_level': (3, 1),
+            'opponent_user_id': (5, rival), 'opponent_pvp_rank': (3, 0 if not rival else 5),
+        })
+        return native_map(machine, {'data': (11, row)})
+
+    machine.call(0x443884, wrapper, payload(host, 0, 1), ok, code)
+    board = machine.read(machine.api + 0xb48, '<Q')[0]
+    assert machine.read(board + 0x14, '<B') == (1,)
+    assert machine.read(board + 0x64, '<B') == (1,)
+    party = machine.read(machine.api + 0xb8, '<Q')[0]
+    assert machine.read(party + 0xa0, '<Q') == (host,)
+
+    machine.call(0x443d58, wrapper, payload(host, guest, 3), ok, code)
+    assert machine.read(machine.api + 0xb48, '<Q') == (board,)
+    assert machine.read(board + 0x14, '<B') == (3,)
+    assert machine.read(party + 0xa0, '<QQ') == (host, guest)
+    assert machine.string_bytes(party + 0x38) == b'test-room'
+    assert machine.string_bytes(party + 0x50) == b'test-key'
+
+    machine.call(0xc8848, local_board, machine.map(machine.lookup(payload(guest, host, 3), 'data')))
+    machine.put(machine.api + 0xb48, '<Q', local_board)
+    machine.put(machine.api + 0xb8, '<Q', 0)
+    machine.call(0x443d58, wrapper, payload(guest, host, 3), ok, code)
+    guest_party = machine.read(machine.api + 0xb8, '<Q')[0]
+    assert guest_party and machine.read(guest_party + 0xa0, '<QQ') == (host, guest)
+    assert observed == [1, 1, 1]
+    return {'host_board_created': True, 'host_poll_kept_host_slot': True,
+            'guest_poll_created_matching_roster': True}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('binary', type=Path)
+    parser.add_argument('snapshot', type=Path)
+    args = parser.parse_args()
+    print(json.dumps({'panel': verify_panel(args.binary, args.snapshot),
+                      'board': verify_board(args.binary, args.snapshot)}, indent=2))
