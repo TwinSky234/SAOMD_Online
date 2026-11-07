@@ -14,6 +14,8 @@
 #include "StartupRuntime.h"
 #include "NativeFormation.hpp"
 #include "NativeEquipment.hpp"
+#include <algorithm>
+#include <iterator>
 #include <map>
 #include "ScoutListDelivery.hpp"
 #include "MissionDelivery.hpp"
@@ -108,6 +110,7 @@ struct Runtime {
  void *skill=nullptr;
  GumInvocationListener *partyUIListener=nullptr,*partyCardListener=nullptr;
  unsigned partiesAdded=0,partyEdits=0,partyCheckpointFailures=0,enhanceButtons=0,attributeButtons=0;
+ unsigned assistFlagsRestored=0,assistEligibilityFailures=0;
  unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
  std::array<bool,14> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
  NSDictionary *__strong storyProgress=nil,*__strong storyOwner=nil;
@@ -158,6 +161,58 @@ void *ownedPartyApi(Runtime *r){
 }
 auto partyRoster(Runtime *r,const void *api){
  return saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(r->image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(r->image+0xcc74));
+}
+unsigned flatFieldOffset(const unsigned char *table,unsigned index){
+ auto vtable=table-saomd::scoutRead<int32_t>(table,0);
+ auto field=4+2*index;
+ return field+2<=saomd::scoutRead<uint16_t>(vtable,0)?saomd::scoutRead<uint16_t>(vtable,field):0;
+}
+bool hasSetAssistSkill(const unsigned char *slots){
+ // Original slot_skill.bin entries named Set Assist Effect, joined via
+ // character_slot_skill.bin. An Assist Arrival Effect alone is insufficient.
+ constexpr uint32_t setAssist[]{3000101,3000102,3000201,3000202,3000203,3000301,3000302,3000401,
+  3000402,3000501,3000502,3000601,3000602,3000604,3000701,3000702};
+ if(!slots)return false;
+ auto count=saomd::scoutRead<uint32_t>(slots,0);
+ if(count>64)return false;
+ for(uint32_t i=0;i<count;++i){
+  auto entry=slots+4+4*i;
+  auto table=entry+saomd::scoutRead<uint32_t>(entry,0);
+  auto skill=flatFieldOffset(table,3);
+  if(skill&&std::binary_search(std::begin(setAssist),std::end(setAssist),saomd::scoutRead<uint32_t>(table,skill)))return true;
+ }
+ return false;
+}
+bool hasAssistSwordSkill(const unsigned char *master){
+ // The restoration covers the documented four-star and higher candidates
+ // that have a third sword skill in the original character master.
+ auto rarity=flatFieldOffset(master,1),skills=flatFieldOffset(master,35);
+ if(!rarity||saomd::scoutRead<uint8_t>(master,rarity)<4||!skills)return false;
+ auto cell=master+skills;
+ auto vector=cell+saomd::scoutRead<uint32_t>(cell,0);
+ return saomd::scoutRead<uint32_t>(vector,0)>=3&&saomd::scoutRead<uint32_t>(vector,12)!=0;
+}
+void restoreAssistEligibility(Runtime *r,const void *api){
+ @try{try{
+  auto masterCatalog=reinterpret_cast<void *(*)()>(r->image+0x66409c)();
+  if(!masterCatalog)return;
+  auto findSlots=reinterpret_cast<const unsigned char *(*)(void *,uint32_t)>(r->image+0x1d7fe4);
+  for(const auto &row:partyRoster(r,api)){
+   auto master=saomd::scoutRead<const unsigned char *>(row.object,8);
+   if(!master)continue;
+   auto id=flatFieldOffset(master,0);
+   if(!id||saomd::scoutRead<uint32_t>(master,id)!=row.master)continue;
+   auto restore=[&](size_t offset,bool eligible){
+    if(!eligible||saomd::scoutRead<uint32_t>(row.object,offset)!=0)return;
+    const uint32_t enabled=1;
+    auto object=const_cast<unsigned char *>(static_cast<const unsigned char *>(row.object));
+    std::memcpy(object+offset,&enabled,sizeof(enabled));
+    ++r->assistFlagsRestored;
+   };
+   restore(0x7e8,hasSetAssistSkill(findSlots(masterCatalog,row.master)));
+   restore(0x7ec,hasAssistSwordSkill(master));
+  }
+ }catch(...){++r->assistEligibilityFailures;}}@catch(NSException *){++r->assistEligibilityFailures;}
 }
 void checkpointParty(Runtime *r){
  if(!sao_checkpoint_owned_party())++r->partyCheckpointFailures;
@@ -216,6 +271,7 @@ void enterPartyUI(GumInvocationContext *ctx,gpointer data){
  call->object=layer;
  @try{try{
   if(auto api=ownedPartyApi(r)){
+   restoreAssistEligibility(r,api);
    auto count=r->partiesAdded;seedParties(r,api);
    if(r->partiesAdded!=count)dispatch_async(dispatch_get_main_queue(),^{checkpointParty(r);});
   }
@@ -538,6 +594,7 @@ void partyRead(void *driver,const std::string &,const std::string &,std::uint64_
  auto closure=saomd::scoutRead<const void *>(&reply,24);
  bool valid=r->valid(driver,uid)&&closure&&saomd::scoutRead<std::uintptr_t>(closure,0)==r->image+0x11b89b8&&saomd::scoutRead<const void *>(closure,8)==api&&r->inventory(api);
  if(valid){
+  restoreAssistEligibility(r,api);
   // Original4277f8 explicitly skips vector assignment for these exact native
   // registry addresses. The following inventory utility is intercepted below
   // to avoid the offline equipment consumer's destructive400988 refresh.
@@ -791,6 +848,7 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@19,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@(r->hooks[12]),@"draw_phase":r->drawPhase,@"draw_requests":@(r->drawRequests),@"draw_deliveries":@(r->drawDeliveries),@"draw_failures":@(r->drawFailures),@"shop_hook_active":@NO}mutableCopy];
  state[@"party_growth_ui"]=@{@"active":@(r->originalPartyEdit!=nullptr),@"added_formations":@(r->partiesAdded),
   @"saved_edits":@(r->partyEdits),@"checkpoint_failures":@(r->partyCheckpointFailures),@"enhance_buttons":@(r->enhanceButtons),
+  @"assist_flags_restored":@(r->assistFlagsRestored),@"assist_eligibility_failures":@(r->assistEligibilityFailures),
   @"attribute_buttons":@(r->attributeButtons)};
  state[@"town_scout_routed_clicks"]=@(r->routedClicks);state[@"town_scout_route_hook"]=@(r->bannerLookupListener!=nullptr);
  state[@"town_promo_reads"]=@(r->promoReads);state[@"town_promo_failures"]=@(r->promoFailures);state[@"town_promo_pending"]=@(r->promoPending);

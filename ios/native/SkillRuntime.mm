@@ -10,7 +10,9 @@
 #include "AbilityBoardDelivery.hpp"
 #include "frida-gum.h"
 #include <algorithm>
+#include <iterator>
 #include <memory>
+#include <vector>
 namespace {
 using BoardReply=std::function<void(void *,bool)>;
 using AbilityReply=std::function<void(int32_t,const saomd::NativeValueVector &,const saomd::NativeValueMap &,const saomd::NativeValueVector &,const saomd::NativeValueVector &,int32_t,bool,int32_t)>;
@@ -19,6 +21,7 @@ struct BulkClosure {void *a=nullptr,*b=nullptr;BulkReply completion;};
 using Bulk=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,BulkReply);
 using Fetch=void(*)(void *,const std::string &,const std::string &,uint64_t,BoardReply);
 using Update=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,AbilityReply);
+using BulkPreview=void(*)(void *,const std::vector<void *> &);
 struct AbilityClosure {void *a=nullptr,*b=nullptr;AbilityReply completion;};
 static_assert(sizeof(AbilityClosure)==48);
 // The original offline initializer obtains this FlatBuffer vector from
@@ -33,6 +36,7 @@ uint32_t slotField(const unsigned char *table,unsigned index){
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner;BOOL(^__strong current)(void);
  Fetch originalFetch=nullptr;Update originalUpdate=nullptr;Bulk originalBulk=nullptr;unsigned fetches=0,unlocks=0,failures=0;NSString *__strong fetchPhase=@"idle";NSInteger fetchErrorCode=0;
+ BulkPreview originalBulkPreview=nullptr;unsigned bulkPreviewsRepaired=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(void *driver,uint64_t uid){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner]&&driver==saomd::scoutRead<void *>(api(),0x10)&&uid==saomd::scoutRead<uint64_t>(api(),0x80);}
  void seedSlots(uint32_t characterID=0){
@@ -66,6 +70,27 @@ struct Runtime {
  uint32_t target(const void *reply){auto f=saomd::scoutRead<void *>(reply,24);if(saomd::scoutRead<void *>(f,8)!=api())throw std::runtime_error("Ability callback owner changed");auto id=saomd::scoutRead<uint32_t>(f,16);if(!character(id))throw std::runtime_error("Unowned ability character");return id;}
 };
 Runtime *installed=nullptr;
+void bulkPreview(void *layer,const std::vector<void *> &nodes){
+ auto r=installed;
+ auto isSwordSkill=reinterpret_cast<bool(*)(const void *)>(r->image+0x7458f8);
+ auto isGlobalSwordSkill=[isSwordSkill](const void *node){
+  if(!isSwordSkill(node))return false;
+  auto vtable=saomd::scoutRead<const uintptr_t *>(node,0);
+  auto skillSlot=reinterpret_cast<uint32_t(*)(const void *)>(vtable[0x550/8]);
+  return skillSlot(node)==0;
+ };
+ if(!NSThread.isMainThread||!r->current()||std::none_of(nodes.begin(),nodes.end(),isGlobalSwordSkill)){
+  r->originalBulkPreview(layer,nodes);
+  return;
+ }
+ // The native preview has only three per-sword-skill rows. A global
+ // upgrade's zero slot has no row. Keep it in the real purchase selection.
+ std::vector<void *> preview;
+ preview.reserve(nodes.size());
+ std::remove_copy_if(nodes.begin(),nodes.end(),std::back_inserter(preview),isGlobalSwordSkill);
+ ++r->bulkPreviewsRepaired;
+ r->originalBulkPreview(layer,preview);
+}
 void fetch(void *driver,const std::string &a,const std::string &b,uint64_t uid,BoardReply reply){auto r=installed;if(!r)return;
  if(!r->valid(driver,uid)){r->originalFetch(driver,a,b,uid,std::move(reply));return;}
  std::shared_ptr<saomd::AbilityBoardDelivery> held;
@@ -115,12 +140,21 @@ void bulk(void *driver,const std::string &a,const std::string &b,uint64_t uid,co
 extern "C" void *sao_install_skill_runtime(void *gum,uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
  if(installed)return installed;if(!gum||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
  auto r=new Runtime;r->image=image;r->gum=static_cast<GumInterceptor *>(gum);r->client=client;r->owner=[client existingPublicOwner:nil];r->current=[current copy];installed=r;
- GumReplaceOptions options{};options.replacement_data=r;gpointer f=nullptr,u=nullptr,b=nullptr;gum_interceptor_begin_transaction(r->gum);
+ GumReplaceOptions options{};options.replacement_data=r;gpointer f=nullptr,u=nullptr,b=nullptr,p=nullptr;gum_interceptor_begin_transaction(r->gum);
  auto fs=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1dcb74),reinterpret_cast<void *>(fetch),&f,&options);
- auto us=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1dcf0c),reinterpret_cast<void *>(update),&u,&options);auto bs=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1e0ca8),reinterpret_cast<void *>(bulk),&b,&options);gum_interceptor_end_transaction(r->gum);
- if(fs!=GUM_REPLACE_OK||us!=GUM_REPLACE_OK||bs!=GUM_REPLACE_OK||!f||!u||!b){if(fs==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dcb74));if(us==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dcf0c));if(bs==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1e0ca8));installed=nullptr;delete r;return nullptr;}
+ auto us=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1dcf0c),reinterpret_cast<void *>(update),&u,&options);auto bs=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1e0ca8),reinterpret_cast<void *>(bulk),&b,&options);
+ auto ps=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x5d4e8),reinterpret_cast<void *>(bulkPreview),&p,&options);
+ if(fs!=GUM_REPLACE_OK||us!=GUM_REPLACE_OK||bs!=GUM_REPLACE_OK||ps!=GUM_REPLACE_OK||!f||!u||!b||!p){
+  if(fs==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dcb74));
+  if(us==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dcf0c));
+  if(bs==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1e0ca8));
+  if(ps==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x5d4e8));
+  gum_interceptor_end_transaction(r->gum);installed=nullptr;delete r;return nullptr;
+ }
  r->originalBulk=reinterpret_cast<Bulk>(b);r->originalFetch=reinterpret_cast<Fetch>(f);r->originalUpdate=reinterpret_cast<Update>(u);
+ r->originalBulkPreview=reinterpret_cast<BulkPreview>(p);
+ gum_interceptor_end_transaction(r->gum);
  dispatch_async(dispatch_get_main_queue(),^{@try{try{r->seedSlots();}catch(...){++r->failures;}}@catch(NSException *){++r->failures;}});
  return r;
 }
-extern "C" NSDictionary *sao_skill_runtime_status(void *runtime){auto r=runtime?static_cast<Runtime *>(runtime):installed;if(!r||r!=installed)return @{@"active":@NO};return @{@"active":@YES,@"fetches":@(r->fetches),@"fetch_phase":r->fetchPhase,@"fetch_error_code":@(r->fetchErrorCode),@"unlocks":@(r->unlocks),@"failures":@(r->failures)};}
+extern "C" NSDictionary *sao_skill_runtime_status(void *runtime){auto r=runtime?static_cast<Runtime *>(runtime):installed;if(!r||r!=installed)return @{@"active":@NO};return @{@"active":@YES,@"fetches":@(r->fetches),@"fetch_phase":r->fetchPhase,@"fetch_error_code":@(r->fetchErrorCode),@"unlocks":@(r->unlocks),@"failures":@(r->failures),@"bulk_previews_repaired":@(r->bulkPreviewsRepaired)};}

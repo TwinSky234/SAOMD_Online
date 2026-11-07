@@ -28,6 +28,7 @@ HOOKS={'equipment_evolution_tap':0x3ea51c,'equipment_evolution_confirmation':0x3
     'owned_town_shop_widget':0x61377c,'owned_footer_ui_init':0xf8d08,'owned_footer_layer_enter':0x4fbdb0,
     'owned_party_read':0x1d8200,'owned_inventory_read':0x4032c8,'menu_scene_availability_observer':0x690dc0,
     'owned_party_edit':0x1d854c,'owned_party_growth_ui':0x175b68,'owned_party_attribute_button':0x748890,
+    'owned_ability_bulk_preview':0x5d4e8,
     'current_party_acknowledgement':0x1dcb20,'owned_feature_presence':0x4fd7ac,
     'town_scout_target_route':0x4383a4,'town_promo_driver':0x1df8f8,'scout_catalog_driver':0x1dea4c,'scout_draw_driver':0x1dea54,'mission_list_driver':0x1df4dc,
     'gift_list_driver':0x1dd07c,'mission_claim_driver':0x1df4e0,
