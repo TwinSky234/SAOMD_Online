@@ -18,7 +18,18 @@ def verify_evolution_case(binary,snapshot,ipa,rarity):
  canary=m.allocate(8);m.put(canary,'<Q',0x13579bdf2468ace0);m.put(m.base+0x1090768,'<Q',canary)
  user=m.allocate(0x158);m.call(0x2ad7c,user,77);m.put(user+0x90,'<I',2)
  m.put(m.api+0x60,'<Q',user);m.put(m.api+0x80,'<Q',77);m.put(m.api+0x620,'<i',82)
- driver=m.allocate(8);m.put(driver,'<Q',m.base+0x112af58);m.put(m.api+0x10,'<Q',driver)
+ # Execute the actual offline-driver allocation branch in GameApi::instance.
+ # Starting the vtable three entries later would select the Favorite stub.
+ def capture_driver(u,address,size,_):
+  u.reg_write(UC_ARM64_REG_X0,u.reg_read(UC_ARM64_REG_X19))
+  u.reg_write(UC_ARM64_REG_PC,m.stop)
+ done=m.base+0x3fbeb0
+ capture=m.u.hook_add(UC_HOOK_CODE,capture_driver,begin=done,end=done)
+ driver=m.call(0x3fbe60)
+ m.u.hook_del(capture)
+ assert m.read(driver,'<Q')==(m.base+0x112af40,)
+ assert m.read(m.base+0x112af40+0x138,'<Q')==(m.base+0x1d92c0,)
+ m.put(m.api+0x10,'<Q',driver)
  event=b'GameApiEvent::evolveEquipmentEventName';name=m.allocate(len(event)+1)
  m.u.mem_write(name,event+b'\0');m.put(m.base+0x137df18,'<Q',name)
  carrier=m.allocate(48);functor=m.allocate(16);table=m.allocate(64);response=m.allocate(4);trap=m.stack+0x300
@@ -47,7 +58,7 @@ def verify_evolution_case(binary,snapshot,ipa,rarity):
   if off==0x50194:
    assert m.read(u.reg_read(UC_ARM64_REG_X0),'<4s')[0]==b'{0}\0'
    value=m.read(u.reg_read(UC_ARM64_REG_X2),'<I')[0];m.string(u.reg_read(UC_ARM64_REG_X8),str(value).encode());m.finish_host();return
-  if off==0x1d8e80:
+  if off==0x1d92c0:
    assert u.reg_read(UC_ARM64_REG_X0)==driver and u.reg_read(UC_ARM64_REG_X3)==77
    body=fields(u.reg_read(UC_ARM64_REG_X4));vector,kind=body['material_item'];assert kind==10
    body['material_item']=[fields(value) for value,entry_kind in vector if entry_kind==11];assert len(body['material_item'])==len(vector)

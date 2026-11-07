@@ -273,7 +273,7 @@ extern "C" void *sao_install_gameplay_runtime(void *gum,uintptr_t image,SAOBacke
  if(installed)return installed;if(!gum||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
  auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(gum);r->image=image;r->client=client;r->current=[current copy];r->owner=[client existingPublicOwner:nil];
  GumReplaceOptions options{};options.replacement_data=r;gpointer original=nullptr,originalSell=nullptr,originalEvolve=nullptr;
- auto strengthenSite=reinterpret_cast<void *>(image+0x1d8e7c),saleSite=reinterpret_cast<void *>(image+0x1d8e78),evolveSite=reinterpret_cast<void *>(image+0x1d8e80);
+ auto strengthenSite=reinterpret_cast<void *>(image+0x1d8e7c),saleSite=reinterpret_cast<void *>(image+0x1d8e78),evolveSite=reinterpret_cast<void *>(image+0x1d92c0);
  gum_interceptor_begin_transaction(r->gum);
  auto status=gum_interceptor_replace(r->gum,strengthenSite,reinterpret_cast<void *>(strengthen),&original,&options);
  auto saleStatus=gum_interceptor_replace(r->gum,saleSite,reinterpret_cast<void *>(sell),&originalSell,&options);

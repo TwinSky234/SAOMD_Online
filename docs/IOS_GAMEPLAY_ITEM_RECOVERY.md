@@ -50,7 +50,7 @@ level-up flow before it is described as verified official behavior.
 ## Native verification and release boundary
 
 The original offline equipment sell, strengthen and evolve drivers at `1d8e78`,
-`1d8e7c` and `1d8e80` are empty returns. Recovering their definitions therefore
+`1d8e7c` and `1d92c0` are empty returns. Recovering their definitions therefore
 does not by itself make these actions function.
 
 `tools/verify_ios_gameplay_cells.py` executes the original ARM64 code with the
