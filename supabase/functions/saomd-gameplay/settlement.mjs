@@ -1,4 +1,4 @@
-import {need,validateRequest,same,planQuest,planStrengthen} from './contract.mjs';
+import {need,validateRequest,same,planQuest,planStrengthen,isTutorialStrengthen} from './contract.mjs';
 import {planAbility} from './ability.mjs';
 import {planExchange} from './exchange.mjs';
 // Adapter transactions must lock the existing player first. Receipt, balances
@@ -33,7 +33,11 @@ export async function settleGameplay(store,player,input,randomForRun){
    plan=planExchange(request);
    await tx.verifyExchangeFunds(player,plan.awards.offer);
   }
-  else plan=planStrengthen(request,await tx.strengthenMasters(request));
+  else {
+   const masters=await tx.strengthenMasters(request);
+   const tutorial=isTutorialStrengthen(request)&&await tx.tutorialStrengthenEligible(player,request.selection.equipment_id);
+   plan=planStrengthen(request,masters,tutorial);
+  }
   const receipt={version:1,build:555,scope:'registered-gameplay-reply',player_id:player,request_key:request.request_key,
    operation:request.operation,request,...plan,formation_changes:false};
   need(receipt.before.formation_digest===receipt.after.formation_digest&&same(receipt.before.assignments,receipt.after.assignments),'Gameplay must preserve formations and assignments');

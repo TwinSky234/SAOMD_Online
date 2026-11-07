@@ -85,6 +85,16 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
    const equipment=(await masters(tx,'equipment',[gear.master_equipment_id])).get(gear.master_equipment_id);need(equipment,'Original equipment missing');
    return {equipment,prices:(await masters(tx,'equipment_strengthen_price',[equipment.rarity])).get(equipment.rarity),
     materials:(await masters(tx,'equipment_strengthen_item',[equipment.strengthen_item_group_id])).get(equipment.strengthen_item_group_id),maxLevel:original.equipmentCaps.find(r=>r.rarity===equipment.rarity)?.max_level};},
+  // Test69 uses the same request shape for both native upgrade routes. Require
+  // server-owned early progress and the exact tutorial upgrade, once per owner.
+  tutorialStrengthenEligible:async(player,equipmentId)=>(await tx`select
+   exists(select 1 from saomd.registered_starter_grants where player_id=${player})
+   and exists(select 1 from saomd.tutorial_scout_claims where player_id=${player})
+   and exists(select 1 from saomd.story_quest_clears where player_id=${player} and quest_id=1001001 and clear_kind='battle')
+   and exists(select 1 from saomd.weapon_scout_inventory where player_id=${player} and native_id=${equipmentId}
+    and master_equipment_id=1100021 and level=1 and retired_at is null)
+   and not exists(select 1 from saomd.gameplay_receipts where player_id=${player} and operation='strengthen'
+    and receipt#>>'{awards,tutorial_upgrade}'='true') as eligible`)[0].eligible,
   abilityMasters:async(request,player)=>{
    const c=request.before.characters.find(r=>r.id===request.selection.character_id),character=(await masters(tx,'character',[c.master_character_id])).get(c.master_character_id);need(character,'Original character missing');
    const board=(await masters(tx,'ability_board_node',[character.ability_board_id])).get(character.ability_board_id);need(board,'Original ability board missing');

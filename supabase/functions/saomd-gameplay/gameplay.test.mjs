@@ -14,20 +14,44 @@ const masters=()=>({quest:{quest_id:1001001,difficulty:1,clear_gold:297,clear_ch
  rewards:new Map([[10101,{group_id:10101,contents:[{content_id:1010101,reward_type:1,reward_id:1001,amount:3}]}],
  [10102,{group_id:10102,contents:[{content_id:1010201,reward_type:2,reward_id:1100031,amount:1}]}]]),
  items:new Map([[1001,{master_item_id:1001}]]),equipment:new Map([[1100031,{id:1100031}]]),maxEquipmentId:102});
-function store(initial=witness()){let state={value:structuredClone(initial),receipts:{},pending:null,commits:0},tail=Promise.resolve();const db={fail:false,serverDiamonds:125,serverStardust:0,
+function store(initial=witness()){let state={value:structuredClone(initial),receipts:{},pending:null,commits:0},tail=Promise.resolve();const db={fail:false,serverDiamonds:125,serverStardust:0,tutorialEligible:false,
  snapshot:()=>structuredClone(state),ack:()=>{state.receipts[state.pending].acknowledged=true;state.pending=null;},
  transaction:async f=>{let unlock;const next=new Promise(r=>unlock=r),prior=tail;tail=next;await prior;const before=structuredClone(state);
   try{return await f({lockPlayer:async p=>p===owner?{registered:true,native_owner:state.value.native_owner,diamonds:db.serverDiamonds}:null,
    receipt:async(p,k)=>state.receipts[k],pending:async()=>state.pending,
    verifyAndSeed:async(p,b)=>{assert(same(state.value,b),'State changed');},completedRun:async(p,k)=>p===owner&&k===run?completed():null,
    verifyExchangeFunds:async(p,offer)=>{assert.equal(p,owner);assert(db.serverStardust>=offer.cost.amount,'Not enough server-saved Stardust');},
+   tutorialStrengthenEligible:async(p,id)=>p===owner&&db.tutorialEligible&&state.value.equipment.some(r=>r.id===id&&r.level===1)&&
+    !Object.values(state.receipts).some(r=>r.awards?.tutorial_upgrade),
    questMasters:async()=>masters(),strengthenMasters:async()=>({equipment:{id:1100021,rarity:1,strengthen_item_group_id:11},
-    prices:{rarity:1,strengthen_prices:[{level:2,rarity:1,price:350}]},materials:{item_group_id:11,strenghten_items:[{level:2,master_item_id:1001,amount:1}]},maxLevel:10}),
+    prices:{rarity:1,strengthen_prices:Array.from({length:9},(_,i)=>({level:i+2,rarity:1,price:350*(i+1)}))},materials:{item_group_id:11,strenghten_items:[{level:2,master_item_id:1001,amount:1}]},maxLevel:10}),
    saveState:async(p,r)=>{state.value=structuredClone(r.after);++state.commits;},
    insertReceipt:async(p,r)=>{if(db.fail)throw Error('Simulated DB write failure');state.receipts[r.request_key]=structuredClone(r);state.pending=r.request_key;},
    insertCancellation:async(p,r)=>{state.receipts[r.request_key]=structuredClone({...r,acknowledged:true});}
   });}catch(e){state=before;throw e;}finally{unlock();}}
  };return db;}
+test('original Iron Sword tutorial is free once, without changing the party or inventory balances',async()=>{
+ const before=witness();before.equipment.push({...before.equipment[0],id:8});
+ const req={version:1,request_key:run,operation:'strengthen',before,selection:{equipment_id:7,level:10,use_diamond:false}};
+ const db=store(before);
+ const submit=input=>settleGameplay(db,owner,input,questRandom);
+ await assert.rejects(submit(req),/Not enough Col/);
+ db.tutorialEligible=true;db.fail=true;
+ await assert.rejects(submit(req),/Simulated DB write failure/);
+ assert.deepEqual(db.snapshot().value,before);
+ db.fail=false;
+ const [r,replay]=await Promise.all([submit(req),submit(req)]);
+ assert.equal(r.awards.tutorial_upgrade,true);
+ assert.equal(r.native.new_level,10);assert.equal(r.native.gold_cost,0);
+ assert.equal(r.after.gold,before.gold);assert.equal(r.after.diamond,before.diamond);
+ assert.deepEqual(r.after.items,before.items);assert.deepEqual(r.after.assignments,before.assignments);
+ assert.equal(r.after.formation_digest,before.formation_digest);
+ assert.deepEqual(r.after.equipment,[{...before.equipment[0],level:10},before.equipment[1]]);
+ assert.equal(replay.replayed,true);assert.equal(db.snapshot().commits,1);
+ db.ack();
+ await assert.rejects(submit({...req,request_key:'00000000-0000-4000-8000-000000000003',before:r.after,selection:{...req.selection,equipment_id:8}}),/Not enough Col/);
+ assert.equal(db.snapshot().commits,1);
+});
 test('quest settles original EXP/Col/items together without replacing party or assignments',async()=>{
  const db=store(),req=request(),before=structuredClone(req),r=await settleGameplay(db,owner,req,()=>()=>0);
  assert.equal(r.after.gold,1297);assert.equal(r.after.diamond,125);assert.equal(r.after.characters[0].level,2);assert.equal(r.after.characters[0].exp,0);

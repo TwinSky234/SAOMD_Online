@@ -134,10 +134,17 @@ export function resolveDefeated(rows,stages,difficulty){
  }
  return {defeated,unresolved};
 }
-export function planStrengthen(request,masters){
+export function isTutorialStrengthen(request){
+ const {equipment_id,level}=request.selection;
+ return level===10&&request.before.equipment.some(r=>r.id===equipment_id&&r.master_equipment_id===1100021&&r.level===1);
+}
+export function planStrengthen(request,masters,tutorial=false){
  validateRequest(request);need(request.operation==='strengthen','Invalid equipment operation');const before=request.before,after=structuredClone(before),s=request.selection;
  const gear=after.equipment.find(r=>r.id===s.equipment_id);need(gear,'Owned equipment required');
  const plan=equipmentUpgrade(gear,s.level,masters.equipment,masters.prices,masters.materials,masters.maxLevel);
+ // Build609's separate tutorial UI displays zero Col and uses the guide's
+ // level-1 Iron Sword. Only the transaction's one-time eligibility can waive costs.
+ if(tutorial){need(isTutorialStrengthen(request),'Unexpected tutorial upgrade');plan.gold_cost=0;plan.items=[];}
  const paid=consumeMaterials(after.gold,plan,after.items);after.gold=paid.gold;after.items=paid.items.filter(r=>r.amount>0);Object.assign(gear,plan.equipment);validateWitness(after);
- return {before,after,policy:GAMEPLAY_POLICY,awards:{gold_cost:plan.gold_cost,items:plan.items},native:{new_level:s.level,gold_cost:plan.gold_cost,super_success_count:0,total_diamond:after.diamond,remain_items:paid.items}};
+ return {before,after,policy:GAMEPLAY_POLICY,awards:{gold_cost:plan.gold_cost,items:plan.items,...(tutorial?{tutorial_upgrade:true}:{})},native:{new_level:s.level,gold_cost:plan.gold_cost,super_success_count:0,total_diamond:after.diamond,remain_items:paid.items}};
 }
