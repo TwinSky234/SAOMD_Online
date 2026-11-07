@@ -37,7 +37,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
     NSDictionary *enrollment=SAOTutorialScoutEnrollment(ledger,owner);
     void(^load)(NSDictionary *)=^(NSDictionary *tutorial){
     scoutPhase=@"catalogue-request";
-    [client readPath:@"/saomd-api/v1/scout/catalog" completion:^(NSDictionary *catalog,NSError *error){
+    [client readPath:@"/saomd-api/v1/scout/catalog?capability=step_up_v1" completion:^(NSDictionary *catalog,NSError *error){
       try{
         if(error||!current()){scoutPhase=error?@"catalogue-request-failed":@"stale-screen";++scoutFailures;reply->fail();return;}
         // Optional weapon capability: a missing/disabled endpoint does not
@@ -104,7 +104,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
             // the UI; resolve only through the signed/hash-verified art cache.
             NSMutableDictionary *aliases=[NSMutableDictionary dictionary];
             for(NSDictionary *banner in posters){
-              auto name=reinterpret_cast<std::string(*)(std::uint32_t,std::uint32_t)>(image+0x1fc264)([banner[@"clientId"]unsignedIntValue],0);
+              auto name=reinterpret_cast<std::string(*)(std::uint32_t,std::uint32_t)>(image+0x1fc264)([banner[@"clientId"]unsignedIntValue],[banner[@"stepUp"][@"step"]unsignedIntValue]);
               NSString *logical=[[NSString alloc]initWithBytes:name.data()length:name.size()encoding:NSUTF8StringEncoding];
               NSString *key=banner[@"art"][@"key"];
               if(!logical||!key||aliases[logical]||!SAOScoutArtPath(key)){scoutPhase=@"poster-alias-rejected";++scoutFailures;reply->fail();return;}

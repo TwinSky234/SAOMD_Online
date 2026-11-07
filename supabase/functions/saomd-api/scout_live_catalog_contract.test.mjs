@@ -109,3 +109,30 @@ test('live menu keeps Dream Stage first and exposes every supplied scheduled nor
  assert.equal(out.banners[1].catalogDigest,records[1].digest);
  assert.equal(out.banners[2].art.key,'20012_scout_top.png');
 });
+import {readFileSync} from 'node:fs';
+import {registeredStepUpCatalogFromRows,STEP_UP_CLIENT_BASE,STEP_UP_PILOT_ID}
+ from './scout_live_catalog_contract.mjs';
+import {slotPool} from './step_up.mjs';
+
+test('archive Step-Up offers eleven pulls, advances quotes, and guarantees only the featured pair',()=>{
+ const fixture=JSON.parse(readFileSync(new URL(
+  '../../../catalog/step_up_pilot/promised_sword_21181_personal_v2.json',import.meta.url)));
+ const {side_options,...step_rules}=fixture.step_rules;
+ const source=banner({id:STEP_UP_PILOT_ID,registered_live_draw_enabled:true,step_rules});
+ const fallback=banner({registered_live_draw_enabled:true});
+ const pool=fixture.pool.map(row=>({...row,character_id:row.id}));
+ const plans=Array.from({length:7},(_,i)=>registeredStepUpCatalogFromRows(fallback,source,pool,i));
+ assert.deepEqual(plans.map(x=>x.display.prices),[125,250,200,250,250,250,250].map(cost=>[{count:11,cost}]));
+ assert.deepEqual(plans.map(x=>x.display.stepUp.step),[1,2,3,4,5,6,6]);
+ assert.deepEqual(plans.map(x=>x.display.clientId),[1,2,3,4,5,6,7].map(i=>STEP_UP_CLIENT_BASE+i));
+ assert.equal(new Set(plans.map(x=>sha(x.canonical))).size,plans.length);
+ assert.equal(plans[4].plan.guaranteed_count,1);
+ assert.equal(slotPool(plans[4].plan,9).length,591);
+ assert.deepEqual(slotPool(plans[4].plan,10).map(row=>row.character_id),[16005,26006]);
+ const percent=plan=>100*plan.pool.reduce((sum,row)=>sum+(row.rarity===6?row.weight:0),0)/
+  plan.pool.reduce((sum,row)=>sum+row.weight,0);
+ assert.ok(Math.abs(percent(plans[0].plan)-3)<0.001);
+ assert.ok(Math.abs(percent(plans[2].plan)-4.5)<0.001);
+ assert.ok(Math.abs(percent(plans[5].plan)-6)<0.001);
+ assert.throws(()=>registeredStepUpCatalogFromRows(banner(),source,pool,0));
+});

@@ -291,7 +291,7 @@ extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScou
             return live()&&resourcesReady(selection)&&draw->deliver(transaction[@"receipt"],selection,transaction[@"before"],profile,transaction[@"native_before"],mapping);
           } completion:completion];return;
       }
-    [client readPath:@"/saomd-api/v1/scout/catalog" completion:^(NSDictionary *catalog,NSError *catalogError){
+    [client readPath:@"/saomd-api/v1/scout/catalog?capability=step_up_v1" completion:^(NSDictionary *catalog,NSError *catalogError){
       if(catalogError||!live()){completion(nil,catalogError?:unavailable());return;}
       NSDictionary *selection=nil;
       try{NSMutableDictionary *resolved=[inputs[0]mutableCopy];for(NSDictionary *banner in catalog[@"banners"]){

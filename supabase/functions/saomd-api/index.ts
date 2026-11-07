@@ -3,7 +3,7 @@ import {normalPlan, normalRules} from "./historical_rules.mjs";
 import postgres from "postgres";
 import {ownedProfileFromRows, mayMergeOfflineRoster} from "./owned_profile_contract.mjs";
 import {validatePartyChange, validateFavoriteChange, requireOwnedMasters} from "./formation_contract.mjs";
-import {DEFAULT_ID,defaultScoutCatalogFromRows,scheduledScoutCatalogFromRows,composeLiveScoutMenu} from "./scout_live_catalog_contract.mjs";
+import {DEFAULT_ID,defaultScoutCatalogFromRows,scheduledScoutCatalogFromRows,composeLiveScoutMenu,STEP_UP_PILOT_ID,registeredStepUpCatalogFromRows} from "./scout_live_catalog_contract.mjs";
 import {computeStoryProgress,validateStoryClearRequest,validateStoryMasterRequest,validateMainStoryClear} from "./story_progression.mjs";
 import {validateTownPresenceInput} from "./town_presence_contract.mjs";
 import {validateProfileName,profileNameDecision} from "./profile_name_contract.mjs";
@@ -37,6 +37,22 @@ function pick(pool:postgres.Row[]){
 function planStep(rules:unknown, completed:number, pool:postgres.Row[]) {
  try { return stepPlan(rules,completed,pool); }
  catch { return fail(409,"Incomplete or invalid step-up configuration; draw disabled"); }
+}
+async function registeredStepUpRecord(db: any, user: string, fallback: any) {
+ const [source]=await db`select b.*,21181 as pilot_source_id from saomd.banners b where b.id=${STEP_UP_PILOT_ID}
+  and b.active and b.registered_live_draw_enabled and b.starts_at<=now() and b.ends_at>now()
+  and exists (select 1 from saomd.content_assets a where a.path='banner-preview/21181_scout_top_s.png'
+    and a.active and a.data is not null) for share of b`;
+ if(!source)return null;
+ const pool=await db`select p.character_id,p.weight,c.rarity,c.name,c.attribute
+  from saomd.banner_pool p join saomd.characters c on c.id=p.character_id
+  where p.banner_id=${source.id} order by p.character_id for share of p`;
+ const [{n}]=await db`select count(*) as n from saomd.draws where player_id=${user} and banner_id=${DEFAULT_ID}
+  and response->>'scheduled_source_banner_id'=${source.id} and response ? 'step_up'`;
+ try {
+  const bundle=registeredStepUpCatalogFromRows(fallback,source,pool,Number(n));
+  return {source,pool,bundle,digest:await digest(JSON.stringify(bundle.canonical))};
+ }catch{return null;}
 }
 function sameRuleRequest(a:any,b:any){
  if(a==null||b==null)return a==null&&b==null;
@@ -410,7 +426,7 @@ Deno.serve(async req=>{
      and b.step_rules is null and b.draw_options is not null
      and exists (
        select 1 from saomd.content_assets a
-       where a.path=('banner-preview/'||b.historical_art_file)
+       where a.path='banner-preview/21181_scout_top_s.png'
          and a.active and a.data is not null
      )
      order by b.starts_at desc,b.id asc limit 128`;
@@ -424,9 +440,14 @@ Deno.serve(async req=>{
      records.push({bundle,digest:await digest(JSON.stringify(bundle.canonical))});
     }catch{}
    }
-   const menuDigest=await digest(JSON.stringify(records.map(r=>r.bundle.canonical)));
    const rollout=await sql`select enabled,max_count from saomd.registered_scout_rollout
      where player_id=${user}`;
+   if(url.searchParams.get('capability')==='step_up_v1'&&records.length<128&&
+      rollout[0]?.enabled===true&&Number(rollout[0].max_count)===11){
+    const pilot=await registeredStepUpRecord(sql,user,gates[0]);
+    if(pilot)records.push(pilot);
+   }
+   const menuDigest=await digest(JSON.stringify(records.map(r=>r.bundle.canonical)));
    const baseCatalog=composeLiveScoutMenu(records,menuDigest);
    const pilotEnabled=baseCatalog.drawsEnabled===true&&
      rollout.length===1&&rollout[0].enabled===true;
@@ -550,6 +571,7 @@ Deno.serve(async req=>{
      return old[0].response;
     }
     let banner:any,pool:postgres.Row[],catalogueCost:number|null=null;
+    let registeredStepPlan=null;
     let scheduledSourceBannerId:string|null=null,scheduledSourceTargetId:number|null=null;
     if(catalogDigest!==null){
      if(bannerId!==DEFAULT_ID)fail(409,"Catalogue revision not supported for this banner");
@@ -588,17 +610,21 @@ Deno.serve(async req=>{
         digest:await digest(JSON.stringify(bundle.canonical))});
       }catch{}
      }
+     const pilot=count===11&&!candidates.some(x=>x.digest===catalogDigest)?await registeredStepUpRecord(tx,user,gates[0]):null;
+     if(pilot)candidates.push(pilot);
      const selected=candidates.find(x=>x.digest===catalogDigest);
      if(!selected)fail(409,"Scout catalogue changed; reopen before draw");
      banner=selected.source??gates[0];pool=selected.pool;
      scheduledSourceBannerId=selected.source?String(selected.source.id):null;
      scheduledSourceTargetId=selected.source&&
-       Number.isSafeInteger(Number(selected.source.historical_source_id))?
-       Number(selected.source.historical_source_id):null;
+       Number.isSafeInteger(Number(selected.source.pilot_source_id??selected.source.historical_source_id))?
+       Number(selected.source.pilot_source_id??selected.source.historical_source_id):null;
      const option=selected.bundle.display.prices.find((x:any)=>x.count===count);
      if(!option)fail(409,"Requested Scout count is unavailable");
      catalogueCost=Number(option.cost);
+     registeredStepPlan=selected.bundle.plan??null;
     }else{
+     if(bannerId===STEP_UP_PILOT_ID)fail(409,"Use the registered Step-Up test catalogue");
      const banners=await tx`select * from saomd.banners where id=${bannerId} and active and
        (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback')
        and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) for share`;
@@ -609,7 +635,7 @@ Deno.serve(async req=>{
        where banner_id=${bannerId} order by character_id for share of p`;
      if(!pool.length)fail(409,"Banner pool is empty");
     }
-    let stepPlanValue=null,stepSide=null,historical=null,cost:number;
+    let stepPlanValue=registeredStepPlan,stepSide=null,historical=null,cost:number;
     if(catalogueCost!==null){
      if(ruleRequest)fail(409,"Scheduled live Scout is already bound by catalogue digest");
      cost=catalogueCost;

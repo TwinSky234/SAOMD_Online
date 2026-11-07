@@ -21,8 +21,15 @@ NSDictionary *SAOScoutCatalogData(NSDictionary *c,NSDictionary *images){
     require([b isKindOfClass:NSDictionary.class]);NSNumber *client=b[@"clientId"];integer(client,1,INT32_MAX);
     require(![ids containsObject:client]);[ids addObject:client];
     require(digest(b[@"catalogDigest"]) && ![digests containsObject:b[@"catalogDigest"]]);[digests addObject:b[@"catalogDigest"]];
-    require([b[@"backendBannerId"] isEqual:@"personal-client555"] && [b[@"mode"] isEqual:@"normal"] &&
+    const bool stepUp=[b[@"mode"] isEqual:@"step_up"];
+    require([b[@"backendBannerId"] isEqual:@"personal-client555"] && (stepUp || [b[@"mode"] isEqual:@"normal"]) &&
       [b[@"drawsEnabled"] isEqual:enabled] && [b[@"isDefault"] isEqual:@(order==0)]);
+    auto step=stepUp?integer(b[@"stepUp"][@"step"],1,6):0;
+    if(stepUp){
+      auto sequence=integer(b[@"stepUp"][@"sequence"],1,100000);
+      require(order>0&&maximum==11&&[client longLongValue]==1600000000+sequence&&
+        [b[@"scheduledSourceBannerId"]isEqual:@"personal-stepup-archive-21181-v3"]);
+    }
     integer(b[@"displayOrder"],order,order);if(!order)integer(client,555001,555001);else require(![client isEqual:@555001]);
     for(NSString *field in @[@"name",@"description"])require([b[field] isKindOfClass:NSString.class] && [b[field] length] <= ([field isEqual:@"name"]?96:255));
     require([b[@"name"] length]>0);
@@ -39,15 +46,16 @@ NSDictionary *SAOScoutCatalogData(NSDictionary *c,NSDictionary *images){
       require(![masters containsObject:row[@"characterId"]]);[masters addObject:row[@"characterId"]];
       integer(row[@"rarity"],1,6);weight+=integer(row[@"weight"],1,INT32_MAX);require(weight<=INT32_MAX);}
     integer(b[@"poolCount"],[pool count],[pool count]);integer(b[@"totalWeight"],weight,weight);
-    id prices=b[@"prices"];require([prices isKindOfClass:NSArray.class] && [prices count]==2);
+    id prices=b[@"prices"];require([prices isKindOfClass:NSArray.class] && [prices count]==(stepUp?1:2));
     NSMutableArray *nativePrices=[NSMutableArray array];NSUInteger i=0;
-    for(id option in prices){require([option isKindOfClass:NSDictionary.class]);integer(option[@"count"],i?11:1,i?11:1);integer(option[@"cost"],1,INT32_MAX);
+    for(id option in prices){require([option isKindOfClass:NSDictionary.class]);int count=(stepUp||i)?11:1;
+      integer(option[@"count"],count,count);integer(option[@"cost"],1,INT32_MAX);
       [nativePrices addObject:@{@"consume_type":@1,@"consume_master_item_id":@0,@"remain_limit_count":@0,
-        @"count_type":@(i?2:1),@"price":option[@"cost"],@"bonus_item_id":@0}];++i;}
+        @"count_type":@(count==11?2:1),@"price":option[@"cost"],@"bonus_item_id":@0}];++i;}
     [list addObject:@{@"info":@{@"id":client,@"type":@2,@"name":b[@"name"],@"description":b[@"description"],
       // Build609's original Lottery parser reads this from info while
       // constructing each price button. It never reads preview_image_path.
-      @"button_image_path":image,@"opened_at":@0,@"closed_at":@2147483647,@"step":@0,@"step_type":@[],@"label_image":@[]},
+      @"button_image_path":image,@"opened_at":@0,@"closed_at":@2147483647,@"step":@(step),@"step_type":stepUp?@[@1]:@[],@"label_image":@[]},
       @"item":@[],@"price_list":nativePrices}];++order;
   }
   return @{@"lottery_list":list,@"function_lock":@[]};

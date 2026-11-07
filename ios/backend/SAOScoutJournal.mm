@@ -43,11 +43,20 @@ void selection(NSDictionary *s,bool tutorial){
 }
 void receipt(NSDictionary *r,NSDictionary *state,bool tutorial){
   if(tutorial){saomd::tutorialScoutReceipt(r,state[@"before"]);return;}
-  keys(r,@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results"]);
+  keys(r,@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results",@"step_up"]);
   NSDictionary *s=state[@"selection"];require(uuid(r[@"draw_id"])&&[r[@"banner_id"] isEqual:@"personal-client555"]&&[r[@"expected_catalog_digest"] isEqual:s[@"catalog_digest"]]);
   integer(r[@"cost"],1,INT32_MAX);integer(r[@"balance"],0,INT32_MAX);
   require([r[@"cost"] isEqual:s[@"cost"]]&&[state[@"before"][@"player"][@"diamonds"] longLongValue]-[r[@"cost"] longLongValue]==[r[@"balance"] longLongValue]);
   NSArray *results=r[@"results"];require([results isKindOfClass:NSArray.class]&&results.count==[s[@"count"] unsignedIntegerValue]);
+  auto client=integer(s[@"client_id"],1,INT32_MAX);
+  bool stepUp=client>1600000000&&client<=1600100000;
+  if(stepUp){
+    NSDictionary *step=r[@"step_up"];keys(step,@[@"request",@"step",@"sequence",@"revision"]);
+    require([step[@"request"]isEqual:NSNull.null]&&[r[@"scheduled_source_banner_id"]isEqual:@"personal-stepup-archive-21181-v3"]);
+    integer(step[@"sequence"],client-1600000000,client-1600000000);
+    integer(step[@"revision"],1,INT32_MAX);
+    if(integer(step[@"step"],1,6)==5)require([@[@16005,@26006]containsObject:[results lastObject][@"character_id"]]);
+  }else require(!r[@"step_up"]);
   NSMutableDictionary *counts=[NSMutableDictionary dictionary],*rarities=[NSMutableDictionary dictionary];
   for(id row in state[@"before"][@"inventory"])counts[row[@"character_id"]]=row[@"copies"];
   for(id row in s[@"pool"])rarities[row[@"characterId"]]=row[@"rarity"];

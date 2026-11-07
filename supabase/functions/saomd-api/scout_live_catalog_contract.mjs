@@ -1,3 +1,5 @@
+import {stepPlan} from "./step_up.mjs";
+
 /* Stable build-555 in-game Scout catalogue v2.
  *
  * One original client slot (555001) is populated from Supabase on EVERY Scout
@@ -161,6 +163,34 @@ export function scheduledScoutCatalogFromRows(banner,pool,scheduled){
  const clientId=scheduledScoutClientId(scheduled.historical_source_id);
  return {canonical:{...bundle.canonical,clientId},
   display:{...bundle.display,clientId,isDefault:false}};
+}
+// Separate from ordinary rotations. The ID changes with each confirmed
+// step, so an old native price button cannot select the next quote by accident.
+export const STEP_UP_PILOT_ID='personal-stepup-archive-21181-v3';
+export const STEP_UP_CLIENT_BASE=1_600_000_000;
+export function registeredStepUpCatalogFromRows(fallback, banner, pool, completed){
+ if(banner?.id!==STEP_UP_PILOT_ID||banner.active!==true||banner.provenance!=='personal'||
+    banner.registered_live_draw_enabled!==true||fallback.registered_live_draw_enabled!==true||
+    !exactText(banner.name,96)||!int(completed,0,99999))
+  fail('step-up pilot unavailable');
+ const plan=stepPlan(banner.step_rules,completed,pool);
+ if(!plan||plan.count!==11||plan.side_options.length||!int(plan.cost,1,0x7fffffff))
+  fail('unsupported step-up layout');
+ const base=defaultScoutCatalogFromRows(fallback,plan.pool,null);
+ const clientId=STEP_UP_CLIENT_BASE+plan.sequence;
+ const prices=[{count:plan.count,cost:plan.cost}];
+ const stepUp={step:plan.step,sequence:plan.sequence,revision:plan.revision,
+  guaranteedCount:plan.guaranteed_count,guaranteedIds:plan.guaranteed.map(row=>row.character_id).sort((a,b)=>a-b)};
+ return {
+  canonical:{...base.canonical,clientId,name:banner.name,selectedSourceBannerId:banner.id,
+   selectedSourceTargetId:21181,selectedRulesRevision:plan.revision,costPerPull:null,
+   elevenCost:plan.cost,artKey:'21181_scout_top_s.png',stepUp},
+  display:{...base.display,clientId,isDefault:false,mode:'step_up',name:banner.name,
+   scheduledSourceBannerId:banner.id,scheduledSourceTargetId:21181,stepUp,prices,
+   description:'Archive test. Reopen Scout after each draw to load the next step.',
+   art:{kind:'scheduled-original',key:'21181_scout_top_s.png'}},
+  plan
+ };
 }
 export function composeLiveScoutMenu(records,menuDigest){
  if(!Array.isArray(records)||records.length<1||records.length>128||

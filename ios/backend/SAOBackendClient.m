@@ -297,7 +297,7 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
   });
 }
 - (void)readPath:(NSString *)path completion:(SAOReply)completion {
-  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-rank/profile", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
+  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-rank/profile", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-api/v1/scout/catalog?capability=step_up_v1", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
   if (![allowed containsObject:path]) { [self finish:completion reply:nil error:failure(114)]; return; }
   dispatch_async(_queue, ^{
     NSError *error = nil; NSDictionary *owner = [self->_vault load:&error];
