@@ -6,6 +6,7 @@
 #include "NativeFormationData.hpp"
 #include "NativeUserInfo.hpp"
 #include "PhotonDiagnosticText.hpp"
+#include "PhotonPeerRequest.hpp"
 #include "PhotonTownSnapshot.hpp"
 #include "frida-gum.h"
 #import "../backend/SAOBackendClient.h"
@@ -47,6 +48,8 @@ constexpr std::uint32_t battleQuest=4604001;
 constexpr std::uint8_t battleDifficulty=2;
 void *launchingScene=nullptr;
 unsigned pvpSearches=0,pvpPairs=0,pvpSearchFailures=0,pvpRoomReports=0,pvpDepartures=0;
+unsigned pvpAvailabilityRequests=0,pvpAvailabilityAcknowledgements=0;
+std::uint32_t pvpLastUnavailableSite=0,pvpLastUnavailableStatus=0;
 
 struct Battle {
  SAOBackendClient *__strong client;
@@ -111,6 +114,12 @@ bool joinedReservedRoom(const Battle &battle,const void *network) {
  return room&&saomd::scoutRead<std::uint32_t>(sdk,0x1b0)==15&&
    saomd::scoutRead<std::uint8_t>(network,0x298)==5&&
    saomd::originalPhotonErrorText(room+8)==battle.name;
+}
+bool arenaEntryAvailable(const Battle &battle,const void *api) {
+ auto network=battle.network;
+ return network&&sao_pvp_room_peer(network,battle.local)==battle.peer&&joinedReservedRoom(battle,network)&&
+   saomd::admittedPhotonActor(network,battle.peer,battle.local)&&
+   reinterpret_cast<const void *(*)(const void *,std::uint32_t,std::uint8_t)>(pvpImage+0x4004e8)(api,battleQuest,battleDifficulty);
 }
 
 void retire(std::shared_ptr<Battle> battle,NSString *action) {
@@ -276,6 +285,20 @@ void pvpRequest(void *driver,const std::string &uri,const std::string &,std::uin
     }
     auto battle=activeBattle;
     if(battle&&uid==battle->local&&ownsBattle(*battle)){
+     // The native Ready sequence asks for availability before the host advances the board to status 3.
+     if(site->entry==0x1e0aa4&&caller==0x41b680&&uri=="pvp-board/available"){
+      ++pvpAvailabilityRequests;
+      dispatch_async(dispatch_get_main_queue(),^{
+       if(activeBattle!=battle||api!=apiNow()||!ownsBattle(*battle))return;
+       try{
+        if(!arenaEntryAvailable(*battle,api)){failureReply(*reply);return;}
+        const saomd::NativeValueMap empty;
+        reply->invoke<const saomd::NativeValueMap &,bool,std::int32_t>(empty,true,200);
+        ++pvpAvailabilityAcknowledgements;
+       }catch(...){++pvpRejectedCallbacks;}
+      });
+      return;
+     }
      bool update=site->entry==0x1e0a98&&caller==0x41b0cc&&battle->boardDelivered&&
        uri=="pvp-board/"+std::to_string(battle->ticket);
      if(update&&[fields[@"status"]isEqual:@2])retire(battle,@"cancel");
@@ -289,6 +312,8 @@ void pvpRequest(void *driver,const std::string &uri,const std::string &,std::uin
       });
       return;
      }
+     if(update&&integer(fields[@"status"],0,UINT8_MAX))
+      pvpLastUnavailableStatus=[fields[@"status"] unsignedIntValue];
      if(update&&battle->host&&battle->network&&[fields[@"status"]isEqual:@3]&&
         sao_pvp_room_peer(battle->network,uid)==battle->peer&&joinedReservedRoom(*battle,battle->network)&&
         saomd::photonRoomPeerActor(battle->network,battle->peer,uid)){
@@ -307,6 +332,7 @@ void pvpRequest(void *driver,const std::string &uri,const std::string &,std::uin
    }
   }
   const bool npc=site->npcProfile;
+  pvpLastUnavailableSite=static_cast<std::uint32_t>(site->entry);
   dispatch_async(dispatch_get_main_queue(),^{
    if(api!=apiNow())return;
    try{
@@ -413,6 +439,8 @@ extern "C" void sao_install_pvp_runtime(void *interceptor,std::uintptr_t image) 
 extern "C" NSDictionary *sao_pvp_runtime_status(void) {
  return @{@"hooks":@(pvpHooks),@"install_error":@(pvpHookError),
           @"unavailable_replies":@(pvpUnavailableReplies),@"rejected_callbacks":@(pvpRejectedCallbacks),
+          @"last_unavailable_site":@(pvpLastUnavailableSite),@"last_unavailable_board_status":@(pvpLastUnavailableStatus),
+          @"arena_availability_requests":@(pvpAvailabilityRequests),@"arena_availability_acknowledgements":@(pvpAvailabilityAcknowledgements),
           @"selection_hook":@(pvpSelectionHook),@"selection_restored":@(pvpSelectionRestored),
           @"top_restored":@(pvpTopRestored),@"top_unavailable":@(pvpTopUnavailable),
           @"selection_unavailable":@(pvpSelectionUnavailable),@"searches":@(pvpSearches),

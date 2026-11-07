@@ -490,7 +490,7 @@ std::uint64_t actor(void *network,std::int32_t number){
   if(result<0){++r->rejected;return 0;}return translated;
 }
 bool deliverPeerProfiles(Runtime *r,void *driver,std::uint64_t uid,const std::vector<std::uint64_t> &ids,
-    const saomd::CoopPeerReply &callback,bool progress,bool backups,void *network,void *sdk,bool town,bool scene,bool partyCache){
+    const saomd::CoopPeerReply &callback,bool progress,bool backups,void *network,void *sdk,bool town,bool scene,bool partyCache,bool pvp=false){
   bool called=false,accepted=false;
   try{
     if(!callback||!r->ready()||uid!=r->local||saomd::scoutRead<void *>(r->api,0x10)!=driver||
@@ -533,6 +533,7 @@ bool deliverPeerProfiles(Runtime *r,void *driver,std::uint64_t uid,const std::ve
           throw std::invalid_argument("Town peer name checksum pending");}
       else if(!saomd::readPhotonPeerTeam(f,table,id,team))return false;
       else team.name=r->peerName(table);
+      if(pvp&&team.name.empty())return false;
       for(auto c:team.characters)if(c.id&&!reinterpret_cast<const void *(*)(void *,std::uint32_t)>(r->image+0x554c8)(master,c.master))throw std::invalid_argument("Peer master absent");
       teams.push_back(team);
     }
@@ -582,7 +583,7 @@ void finishPartyProfile(Runtime *r,std::shared_ptr<PendingPartyProfile> request,
     if(saomd::scoutRead<std::uintptr_t>(network,0)!=r->image+0x1193bf8||network[0x298]!=5||
        saomd::scoutRead<std::uint32_t>(sdk,0x1b0)!=15||!sameRoom)continue;
     if(!deliverPeerProfiles(r,request->driver,request->uid,request->ids,request->callback,
-       request->progress,request->backups,network,sdk,false,request->scene,request->partyCache))continue;
+       request->progress,request->backups,network,sdk,false,request->scene,request->partyCache,request->pvpPeer!=0))continue;
     --r->pendingPartyProfiles;
     return;
   }
@@ -614,7 +615,7 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
   const auto source=requestCaller>=r->image?requestCaller-r->image:0;
   const bool scene=saomd::originalCoopPeerProfileScene(dispatcher,source);
   const bool lobbyRequest=scene||(!partyCache&&source==0x387ec4);
-  if(!partyCache&&source==0x6d499c){
+  if(saomd::originalPvpPeerProfileScene(dispatcher,source)){
     for(const auto &entry:r->clients){
       auto sdk=entry.first;
       auto network=static_cast<unsigned char *>(sdk)-8;
@@ -622,6 +623,8 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
       if(!peer||ids.size()!=1||ids.front()!=peer||!callback||!r->ready()||
          uid!=r->local||saomd::scoutRead<void *>(r->api,0x10)!=driver)continue;
       if(r->pendingPartyProfiles>=8)break;
+      r->lastPeerRequest=@[@(peer)];
+      r->lastPartyProfileCaller=source;
       auto request=std::make_shared<PendingPartyProfile>(PendingPartyProfile{
         driver,sdk,uid,0,entry.second,std::move(ids),std::move(callback),progress,backups,true,false,
         peer,*reinterpret_cast<const std::string *>(network+0x2a0)});

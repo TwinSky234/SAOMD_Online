@@ -308,6 +308,69 @@ def verify_match_launch(binary, snapshot):
     return {'original_match_panel_opened': True, 'native_driver_dispatched': True}
 
 
+def verify_live_handoff(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    local, peer = 100000111, 100000222
+    scene, vtable, network, event, packet, result = (
+        machine.allocate(size) for size in (0x350, 0x170, 0x500, 0x30, 0x20, 0x10)
+    )
+    machine.put(scene, '<Q', vtable)
+    machine.put(vtable + 0x168, '<Q', machine.base + 0x125dc)
+    machine.put(machine.api + 0x80, '<Q', local)
+    machine.put(network + 0x3b8, '<Q', local)
+    machine.put(network + 0x3d0, '<Q', peer)
+    requests, updates = [], []
+    sender = peer
+
+    def hook(cpu, pc, size, _):
+        offset = pc - machine.base
+        x0, x1 = (cpu.reg_read(reg) for reg in (UC_ARM64_REG_X0, UC_ARM64_REG_X1))
+        if offset in (0x125dc, 0x10e464):
+            cpu.reg_write(UC_ARM64_REG_X0, 1)
+        elif offset == 0x1b7028:
+            assert x0 == packet
+            cpu.reg_write(UC_ARM64_REG_X0, 0x35)
+        elif offset == 0x1b7030:
+            cpu.reg_write(UC_ARM64_REG_X0, sender)
+        elif offset == 0x38454c:
+            cpu.reg_write(UC_ARM64_REG_X0, network)
+        elif offset == 0x4093c0:
+            assert x0 == machine.api
+            ids = machine.read(x1, '<Q')[0]
+            requests.append((cpu.reg_read(UC_ARM64_REG_LR) - machine.base, machine.read(ids, '<Q')[0]))
+        elif offset == 0x4026a4:
+            assert machine.string_bytes(x1) == b'GameApiEvent::availablePvpEventName'
+            machine.put(event + 0x20, '<Q', result)
+            machine.put(result + 8, '<B', cpu.reg_read(UC_ARM64_REG_X3))
+        elif offset == 0x38b550:
+            assert x0 == network
+            updates.append('host-board-update')
+        elif offset != 0x89150:
+            return
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    machine.put(event + 0x20, '<Q', result)
+    machine.put(result + 8, '<Q', packet)
+    machine.call(0x6d5418, scene, event)
+    sender = local
+    machine.call(0x6d5418, scene, event)
+    sender = 100000333
+    machine.call(0x6d5418, scene, event)
+    assert requests == [(0x6d54d0, peer)]
+
+    wrapper, ok, code = (machine.allocate(size) for size in (16, 8, 8))
+    machine.put(wrapper + 8, '<Q', machine.api)
+    for accepted in (0, 1):
+        machine.put(ok, '<B', accepted)
+        machine.put(code, '<i', 200 if accepted else -1)
+        machine.call(0x4444c8, wrapper, native_map(machine, {}), ok, code)
+        machine.call(0x6d5630, scene, event)
+        assert len(updates) == accepted
+    return {'refresh_uses_slotted_opponent': True, 'availability_success_advances_host_board': True}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('binary', type=Path)
@@ -317,4 +380,5 @@ if __name__ == '__main__':
                       'event_top': verify_event_top(args.binary, args.snapshot),
                       'match_launch': verify_match_launch(args.binary, args.snapshot),
                       'board': verify_board(args.binary, args.snapshot),
-                      'battle_room': verify_battle_room(args.binary, args.snapshot)}, indent=2))
+                      'battle_room': verify_battle_room(args.binary, args.snapshot),
+                      'live_handoff': verify_live_handoff(args.binary, args.snapshot)}, indent=2))
