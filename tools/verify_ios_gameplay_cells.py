@@ -45,7 +45,7 @@ def verify(binary,snapshot,ipa):
   'title':[],'received_gift_count':0,'cannot_receive_gifts':[]}
  carrier=m.allocate(48);functor=m.allocate(16);table=m.allocate(64);response=m.allocate(4);trap=m.stack+0x300
  m.put(carrier+0x28,'<Q',functor);m.put(functor,'<Q',table);m.put(table+48,'<Q',trap);m.put(response,'<i',200)
- calls=[];strengthen_events=[];strengthen_requests=[]
+ calls=[];strengthen_events=[];strengthen_requests=[];sale_requests=[];sale_events=[]
  driver=m.allocate(8)
  m.put(driver,'<Q',m.base+0x112af40)
  m.put(m.api+0x10,'<Q',driver)
@@ -55,7 +55,9 @@ def verify(binary,snapshot,ipa):
    reward=m.read(u.reg_read(UC_ARM64_REG_X1),'<Q')[0];assert reward
    calls.append(reward);u.reg_write(UC_ARM64_REG_X0,m.api);u.reg_write(UC_ARM64_REG_X1,reward);u.reg_write(UC_ARM64_REG_PC,m.base+0x409d80);return
   if off==0x4026a4:
-   strengthen_events.append(u.reg_read(UC_ARM64_REG_X3));m.finish_host();return
+   event=m.string_bytes(u.reg_read(UC_ARM64_REG_X1))
+   events=sale_events if event==b'GameApiEvent::sellEquipmentEventName' else strengthen_events
+   events.append(u.reg_read(UC_ARM64_REG_X3));m.finish_host();return
   if off==0x50194:
    # Model formatting the owned integer ID. The original builder still
    # encodes the request map, route string and completion object.
@@ -76,6 +78,23 @@ def verify(binary,snapshot,ipa):
    callback=m.read(u.reg_read(UC_ARM64_REG_X5)+24,'<Q')[0]
    strengthen_requests.append((path,fields,m.read(callback,'<Q')[0]-m.base))
    m.finish_host();return
+  if off==0x1d8e78:
+   assert u.reg_read(UC_ARM64_REG_X0)==driver and u.reg_read(UC_ARM64_REG_X3)==77
+   path=m.string_bytes(u.reg_read(UC_ARM64_REG_X1)).decode()
+   node=m.read(u.reg_read(UC_ARM64_REG_X4)+16,'<Q')[0]
+   assert m.string_bytes(node+16)==b'equipment_id' and m.read(node,'<Q')[0]==0
+   vector,kind=m.read(node+40,'<Qi');assert kind==10
+   begin,end,_=m.read(vector,'<QQQ')
+   ids=[m.read(entry,'<Qi') for entry in range(begin,end,16)]
+   callback=m.read(u.reg_read(UC_ARM64_REG_X5)+24,'<Q')[0]
+   sale_requests.append((path,ids,m.read(callback,'<Q')[0]-m.base))
+   m.finish_host();return
+  if off==0xdaf7f0:
+   value=bytearray();address=u.reg_read(UC_ARM64_REG_X0)
+   while byte:=m.read(address+len(value),'<B')[0]:
+    assert 48<=byte<=57 and len(value)<10
+    value.append(byte)
+   u.reg_write(UC_ARM64_REG_X0,int(value));m.finish_host();return
   if off in (0x89150,0xd3f8,0x40291c):m.finish_host()
  m.u.hook_add(UC_HOOK_CODE,hook)
  m.call(0x5b549c,carrier,0,native_map(m,payload),response)
@@ -108,6 +127,18 @@ def verify(binary,snapshot,ipa):
  m.call(0x406d40,m.api,strengthen_map,1,200)
  assert m.read(gear+12,'<I')[0]==2 and m.call(0xcc74,user+0xc0)==500, (m.read(gear+8,'<III'),m.call(0xcc74,user+0xc0),strengthen_events)
  assert m.call(0xcc74,item+8)==1 and strengthen_events==[1]
+ assert m.call(0x56cad0,101,1,1)==101 and m.call(0x56cad0,101,10,1)==146
+ keep=dict(payload['equipment'][0],id=778)
+ m.call(0x5b549c,carrier,0,native_map(m,dict(payload,gold=500,item=[],equipment=[keep])),response)
+ selected=m.allocate(4);m.put(selected,'<I',777)
+ selection=m.allocate(24);m.put(selection,'<QQQ',selected,selected+4,selected+4)
+ m.call(0x405980,m.api,selection)
+ assert sale_requests==[('equipment/sell',[(777,3)],0x11b9248)]
+ sale=m.allocate(16);m.put(sale,'<QQ',m.base+0x11b9248,m.api)
+ ok=m.allocate(1);m.put(ok,'<B',1)
+ m.call(0x42a12c,sale,native_map(m,{'sold':['777'],'totalGold':146}),ok,response)
+ assert m.call(0x406910,m.api,777)==0 and m.call(0x406910,m.api,778)!=0
+ assert m.call(0xcc74,user+0xc0)==646 and sale_events==[1]
  result=m.allocate(0x330);m.call(0x1e0d58,result);drop=m.allocate(8);m.put(drop,'<II',10101,1010101);m.call(0x599080,result,drop)
  b,e,c=m.read(result+0xa8,'<QQQ');assert e-b==8 and m.read(b,'<II')==(10101,1010101)
  # Original DummyDriver writes ownerUID at+0 and native characterID at+8.
@@ -127,6 +158,7 @@ def verify(binary,snapshot,ipa):
   'original_zero_col_setter':'0x1d670c','original_chest_append':'0x599080','original_party_copy':'0x599440',
   'original_strengthen_consumer':'0x406d40','strengthen_col_not_debited_twice':True,'strengthen_absolute_materials_verified':True,
   'original_tutorial_strengthen_request':'0x4074d8','original_tutorial_strengthen_callback':'0x11b93e0',
+  'original_sale_pricing':'0x56cad0','original_sale_consumer':'0x42a12c','original_sale_request_verified':True,
   'original_level_up_tree_insert':'0x360c00','original_party_record_bytes':48,'level_up_entries':[[2,100],[3,110]],
   'formation_2_preserved':True,'account_or_phone_accessed':False}
 if __name__=='__main__':

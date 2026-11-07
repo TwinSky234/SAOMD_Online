@@ -31,6 +31,9 @@ export function validateRequest(input){
   if(s.native_drops!==undefined)need(Array.isArray(s.native_drops)&&s.native_drops.length<=512&&s.native_drops.every(id=>integer(id,1)),'Invalid native drop evidence');
  }else if(input.operation==='strengthen'){
   need(exact(s,'equipment_id,level,use_diamond')&&integer(s.equipment_id,1)&&integer(s.level,2,1000)&&s.use_diamond===false,'Only original material strengthening is supported');
+ }else if(input.operation==='sell-equipment'){
+  need(exact(s,'equipment_ids')&&!before.attributes&&Array.isArray(s.equipment_ids)&&s.equipment_ids.length>0&&s.equipment_ids.length<=200&&
+   s.equipment_ids.every(id=>integer(id,1))&&new Set(s.equipment_ids).size===s.equipment_ids.length,'Invalid equipment sale selection');
  }else if(input.operation==='ability'){
   need(exact(s,'character_id,node_ids')&&before.attributes&&integer(s.character_id,1)&&before.characters.some(r=>r.id===s.character_id)&&Array.isArray(s.node_ids)&&s.node_ids.length<=100&&new Set(s.node_ids).size===s.node_ids.length&&s.node_ids.every(n=>integer(n,1)),'Invalid ability selection');
  }else if(input.operation==='exchange'){
@@ -158,4 +161,22 @@ export function planStrengthen(request,masters,tutorial=false){
  if(tutorial){need(isTutorialStrengthen(request),'Unexpected tutorial upgrade');plan.gold_cost=0;plan.items=[];}
  const paid=consumeMaterials(after.gold,plan,after.items);after.gold=paid.gold;after.items=paid.items.filter(r=>r.amount>0);Object.assign(gear,plan.equipment);validateWitness(after);
  return {before,after,policy:GAMEPLAY_POLICY,awards:{gold_cost:plan.gold_cost,items:plan.items,...(tutorial?{tutorial_upgrade:true}:{})},native:{new_level:s.level,gold_cost:plan.gold_cost,super_success_count:0,total_diamond:after.diamond,remain_items:paid.items}};
+}
+export function planEquipmentSale(request,masters){
+ validateRequest(request);need(request.operation==='sell-equipment','Invalid equipment sale');
+ const {before,selection}=request,after=structuredClone(before),sold=new Set(selection.equipment_ids);
+ const equipped=new Set(before.assignments.flatMap(row=>row.equipment));
+ const f32=Math.fround,perLevel=f32(0.05);
+ let gold=0;
+ for(const id of sold){
+  const gear=before.equipment.find(row=>row.id===id);
+  need(gear&&!gear.favorite&&!equipped.has(id),'Equipment must be owned, unequipped and unfavorited');
+  const master=masters.get(gear.master_equipment_id),base=master?.base_selling_price;
+  need(master?.id===gear.master_equipment_id&&integer(base,0,0xffffffff)&&integer(base*(gear.level-1),0,0xffffffff),'Original selling price unavailable');
+  // Build609 0x56cad0 uses separate single-precision multiply and add.
+  gold+=Math.floor(f32(f32(base)+f32(f32(base*(gear.level-1))*perLevel)));
+ }
+ after.gold+=gold;need(integer(after.gold),'Sale would exceed the Col limit');
+ after.equipment=after.equipment.filter(row=>!sold.has(row.id));validateWitness(after);
+ return {before,after,policy:GAMEPLAY_POLICY,awards:{gold,equipment_ids:[...sold]},native:{sold:[...sold].map(String),totalGold:gold}};
 }

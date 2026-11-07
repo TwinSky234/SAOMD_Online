@@ -55,6 +55,18 @@ BOOL SAOValidGameplayReceipt(NSDictionary *r,NSString *owner){@try{
    if([old[@"id"]isEqual:s[@"equipment_id"]]){if(![now[@"level"]isEqual:s[@"level"]]||[now[@"level"]intValue]<=[old[@"level"]intValue]||![now[@"master_equipment_id"]isEqual:old[@"master_equipment_id"]]||![now[@"favorite"]isEqual:old[@"favorite"]])return NO;found=YES;}
    else if(![old isEqual:now])return NO;}
   if(!found)return NO;for(NSDictionary *now in b[@"items"]){auto old=find(a[@"items"],@"master_item_id",now[@"master_item_id"]);if(!old||[old[@"amount"]longLongValue]<[now[@"amount"]longLongValue])return NO;}
+ }else if([r[@"operation"]isEqual:@"sell-equipment"]){
+  NSArray *ids=s[@"equipment_ids"],*sold=r[@"native"][@"sold"];auto gold=r[@"native"][@"totalGold"];
+  if(!exact(s,@"equipment_ids")||![ids isKindOfClass:NSArray.class]||!ids.count||ids.count>200||![sold isKindOfClass:NSArray.class]||sold.count!=ids.count||
+     [NSSet setWithArray:ids].count!=ids.count||!number(gold)||[b[@"gold"]longLongValue]-[a[@"gold"]longLongValue]!=[gold longLongValue]||
+     [b[@"equipment"]count]+ids.count!=[a[@"equipment"]count])return NO;
+  for(NSString *key in @[@"characters",@"items",@"diamond"])if(![a[key]isEqual:b[key]])return NO;
+  for(NSUInteger i=0;i<ids.count;++i){
+   NSNumber *id=ids[i];if(!number(id,1)||![[id stringValue]isEqual:sold[i]])return NO;
+   auto gear=find(a[@"equipment"],@"id",id);if(!gear||[gear[@"favorite"]boolValue])return NO;
+  }
+  for(NSDictionary *gear in b[@"equipment"])
+   if([ids containsObject:gear[@"id"]]||![gear isEqual:find(a[@"equipment"],@"id",gear[@"id"])])return NO;
  }else if([r[@"operation"]isEqual:@"ability"]){
   if(!a[@"attributes"]||![a[@"characters"]isEqual:b[@"characters"]]||![a[@"equipment"]isEqual:b[@"equipment"]]||![a[@"gold"]isEqual:b[@"gold"]]||![a[@"diamond"]isEqual:b[@"diamond"]]||!number(s[@"character_id"],1)||![s[@"node_ids"]isKindOfClass:NSArray.class]||[s[@"node_ids"]count]>100)return NO;
   BOOL found=NO;for(NSDictionary *old in a[@"attributes"]){auto now=find(b[@"attributes"],@"id",old[@"id"]);if(!now)return NO;

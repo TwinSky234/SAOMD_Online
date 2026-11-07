@@ -27,6 +27,7 @@ function store(initial=witness()){let state={value:structuredClone(initial),rece
    verifyExchangeFunds:async(p,offer)=>{assert.equal(p,owner);assert(db.serverStardust>=offer.cost.amount,'Not enough server-saved Stardust');},
    tutorialStrengthenEligible:async(p,id)=>p===owner&&db.tutorialEligible&&state.value.equipment.some(r=>r.id===id&&r.level===1)&&
     !Object.values(state.receipts).some(r=>r.awards?.tutorial_upgrade),
+   saleMasters:async()=>new Map([[1100021,{id:1100021,base_selling_price:101}]]),
    questMasters:async()=>masters(),strengthenMasters:async()=>({equipment:{id:1100021,rarity:1,strengthen_item_group_id:11},
     prices:{rarity:1,strengthen_prices:Array.from({length:9},(_,i)=>({level:i+2,rarity:1,price:350*(i+1)}))},materials:{item_group_id:11,strenghten_items:[{level:2,master_item_id:1001,amount:1}]},maxLevel:10}),
    saveState:async(p,r)=>{state.value=structuredClone(r.after);++state.commits;},
@@ -67,6 +68,29 @@ test('original Iron Sword tutorial is free once, without changing the party or i
  db.ack();
  await assert.rejects(submit({...req,request_key:'00000000-0000-4000-8000-000000000003',before:r.after,selection:{...req.selection,equipment_id:8}}),/Not enough Col/);
  assert.equal(db.snapshot().commits,1);
+});
+test('equipment sale uses the native level adjustment, protects equipped and favorite gear, and credits once',async()=>{
+ const before=witness();
+ before.equipment[0].favorite=false;
+ before.equipment.push({...before.equipment[0],id:8,level:10},{...before.equipment[0],id:9},{...before.equipment[0],id:10,favorite:true});
+ const db=store(before);
+ const req={version:1,request_key:run,operation:'sell-equipment',before,selection:{equipment_ids:[8,9]}};
+ const submit=ids=>settleGameplay(db,owner,{...req,selection:{equipment_ids:ids}},questRandom);
+ await assert.rejects(submit([7]),/unequipped and unfavorited/);
+ await assert.rejects(submit([8,8]),/Invalid equipment sale selection/);
+ await assert.rejects(submit([10]),/unequipped and unfavorited/);
+ await assert.rejects(submit([11]),/unequipped and unfavorited/);
+ db.fail=true;
+ await assert.rejects(submit([8,9]),/Simulated DB write failure/);
+ assert.deepEqual(db.snapshot().value,before);
+ db.fail=false;
+ const [r,replay]=await Promise.all([submit([8,9]),submit([8,9])]);
+ assert.deepEqual(r.native,{sold:['8','9'],totalGold:247});
+ assert.equal(r.after.gold,1247);assert.equal(r.after.diamond,before.diamond);
+ assert.deepEqual(r.after.equipment,[before.equipment[0],before.equipment[3]]);
+ assert.deepEqual(r.after.assignments,before.assignments);assert.deepEqual(r.after.items,before.items);
+ assert.equal(r.after.formation_digest,before.formation_digest);
+ assert.equal(replay.replayed,true);assert.equal(db.snapshot().commits,1);
 });
 test('quest settles original EXP/Col/items together without replacing party or assignments',async()=>{
  const db=store(),req=request(),before=structuredClone(req),r=await settleGameplay(db,owner,req,()=>()=>0);
