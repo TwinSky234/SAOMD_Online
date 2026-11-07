@@ -1,5 +1,6 @@
 #import "../backend/SAOBackendClient.h"
 #include "ScoutCatalog.hpp"
+#include "ScoutDrawData.hpp"
 #include "WeaponScoutCatalog.hpp"
 #include "ScoutListDelivery.hpp"
 #include "NativeJSON.hpp"
@@ -37,9 +38,15 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
     NSDictionary *enrollment=SAOTutorialScoutEnrollment(ledger,owner);
     void(^load)(NSDictionary *)=^(NSDictionary *tutorial){
     scoutPhase=@"catalogue-request";
-    [client readPath:@"/saomd-api/v1/scout/catalog?capability=step_up_v1" completion:^(NSDictionary *catalog,NSError *error){
+    [client readPath:@"/saomd-api/v1/scout/catalog?capability=step_up_v1" completion:^(NSDictionary *liveCatalog,NSError *error){
       try{
         if(error||!current()){scoutPhase=error?@"catalogue-request-failed":@"stale-screen";++scoutFailures;reply->fail();return;}
+        [client pendingScoutWithCompletion:^(NSDictionary *pendingScout,NSError *pendingError){
+         try{
+        if(!current()){++scoutFailures;reply->fail();return;}
+        NSDictionary *transaction=pendingError?nil:pendingScout[@"transaction"];
+        BOOL resumeStepUp=SAOScoutPendingStepUp(transaction);
+        NSDictionary *catalog=SAOScoutCatalogForPendingStepUp(liveCatalog,transaction);
         // Optional weapon capability: a missing/disabled endpoint does not
         // hide the existing character menu. Draws still revalidate the owner
         // gate, signed pool, funds, resources and native delivery path.
@@ -97,7 +104,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
                [n doubleValue]<0||[n doubleValue]>INT32_MAX||[n doubleValue]!=[n longLongValue]){scoutPhase=@"wallet-rejected";++scoutFailures;reply->fail();return;}
             // Original setter stores only the wallet and emits its change
             // event. Raw memory stores leave already-created labels stale.
-            reinterpret_cast<void(*)(void *,std::int32_t)>(image+0x407734)(api,[n intValue]);
+            if(!resumeStepUp)reinterpret_cast<void(*)(void *,std::int32_t)>(image+0x407734)(api,[n intValue]);
             // TopLotteryUI ignores info.button_image_path for the central
             // poster. It derives a filename from lottery ID/step at1fc264.
             // Register that EXACT original output before the parser notifies
@@ -119,6 +126,8 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
         }];
          }catch(...){++scoutFailures;reply->fail();}
         });
+         }catch(...){++scoutFailures;reply->fail();}
+        }];
          }catch(...){++scoutFailures;reply->fail();}
         }];
       }catch(...){++scoutFailures;reply->fail();}

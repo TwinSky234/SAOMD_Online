@@ -59,7 +59,8 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
   for(id row in transaction[@"native_before"])keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
   for(id row in mapping)keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
   if(!tutorial){
-    allowed(transaction[@"receipt"],@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results"]);
+    allowed(transaction[@"receipt"],@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results",@"step_up"]);
+    if(transaction[@"receipt"][@"step_up"])need(SAOScoutPendingStepUp(transaction));
     for(id row in transaction[@"receipt"][@"results"])allowed(row,@[@"character_id",@"name",@"rarity",@"attribute",@"copies",@"is_new",@"replace_item_id",@"replace_item_amount"]);
   }
   need([before[@"roster"] isEqual:roster(transaction[@"before"],transaction[@"native_before"])]);

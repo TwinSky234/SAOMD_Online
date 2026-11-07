@@ -51,11 +51,7 @@ void receipt(NSDictionary *r,NSDictionary *state,bool tutorial){
   auto client=integer(s[@"client_id"],1,INT32_MAX);
   bool stepUp=client>1600000000&&client<=1600100000;
   if(stepUp){
-    NSDictionary *step=r[@"step_up"];keys(step,@[@"request",@"step",@"sequence",@"revision"]);
-    require([step[@"request"]isEqual:NSNull.null]&&[r[@"scheduled_source_banner_id"]isEqual:@"personal-stepup-archive-21181-v3"]);
-    integer(step[@"sequence"],client-1600000000,client-1600000000);
-    integer(step[@"revision"],1,INT32_MAX);
-    if(integer(step[@"step"],1,6)==5)require([@[@16005,@26006]containsObject:[results lastObject][@"character_id"]]);
+    require(SAOScoutStepUpReceipt(r,s));
   }else require(!r[@"step_up"]);
   NSMutableDictionary *counts=[NSMutableDictionary dictionary],*rarities=[NSMutableDictionary dictionary];
   for(id row in state[@"before"][@"inventory"])counts[row[@"character_id"]]=row[@"copies"];

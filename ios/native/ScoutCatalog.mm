@@ -1,11 +1,36 @@
 #include "ScoutCatalog.hpp"
 #include <stdexcept>
+#include "ScoutDrawData.hpp"
 static void require(bool value){if(!value)throw std::invalid_argument("Invalid registered Scout catalogue");}
 static long long integer(id n,long long low,long long high){
   require([n isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID() &&
     [n doubleValue]>=low && [n doubleValue]<=high && [n doubleValue]==[n longLongValue]);return [n longLongValue];
 }
 static bool digest(id value){return [value isKindOfClass:NSString.class] && [value rangeOfString:@"^[a-f0-9]{64}$" options:NSRegularExpressionSearch].location!=NSNotFound;}
+NSDictionary *SAOScoutCatalogForPendingStepUp(NSDictionary *catalog,NSDictionary *transaction){
+  if(!SAOScoutPendingStepUp(transaction))return catalog;
+  NSDictionary *selection=transaction[@"selection"],*step=transaction[@"receipt"][@"step_up"];
+  NSMutableArray *pool=[NSMutableArray array];
+  for(NSDictionary *row in selection[@"pool"]){
+    NSMutableDictionary *entry=[row mutableCopy];entry[@"weight"]=@1;[pool addObject:entry];
+  }
+  // This is a saved-result button, never a quote sent to the draw endpoint.
+  NSMutableArray *banners=[NSMutableArray array];
+  for(NSDictionary *banner in catalog[@"banners"]){
+    if([banner[@"mode"]isEqual:@"step_up"])continue;
+    NSMutableDictionary *row=[banner mutableCopy];row[@"displayOrder"]=@(banners.count);[banners addObject:row];
+  }
+  if(![catalog[@"drawsEnabled"]boolValue]||![catalog[@"pilotMaxCount"]isEqual:@11])return catalog;
+  [banners addObject:@{@"backendBannerId":@"personal-client555",@"clientId":selection[@"client_id"],
+    @"catalogDigest":selection[@"catalog_digest"],@"mode":@"step_up",@"stepUp":step,
+    @"drawsEnabled":@YES,@"isDefault":@NO,@"displayOrder":@(banners.count),
+    @"name":@"Resume Promised Sword Scout",@"description":@"Your saved result is ready to collect.",
+    @"scheduledSourceBannerId":@"personal-stepup-archive-21181-v3",
+    @"art":@{@"kind":@"scheduled-original",@"key":@"21181_scout_top_s.png"},
+    @"pool":pool,@"poolCount":@(pool.count),@"totalWeight":@(pool.count),
+    @"prices":@[@{@"count":@11,@"cost":@0}],@"savedStepUpResult":@YES}];
+  NSMutableDictionary *next=[catalog mutableCopy];next[@"banners"]=banners;return next;
+}
 NSDictionary *SAOScoutCatalogData(NSDictionary *c,NSDictionary *images){
   require([c isKindOfClass:NSDictionary.class] && [images isKindOfClass:NSDictionary.class]);
   require([c[@"scope"] isEqual:@"registered-live-scout-catalog"] && [c[@"defaultBannerId"] isEqual:@"personal-client555"] &&
@@ -49,7 +74,9 @@ NSDictionary *SAOScoutCatalogData(NSDictionary *c,NSDictionary *images){
     id prices=b[@"prices"];require([prices isKindOfClass:NSArray.class] && [prices count]==(stepUp?1:2));
     NSMutableArray *nativePrices=[NSMutableArray array];NSUInteger i=0;
     for(id option in prices){require([option isKindOfClass:NSDictionary.class]);int count=(stepUp||i)?11:1;
-      integer(option[@"count"],count,count);integer(option[@"cost"],1,INT32_MAX);
+      integer(option[@"count"],count,count);
+      if(stepUp&&[b[@"savedStepUpResult"]isEqual:@YES])integer(option[@"cost"],0,0);
+      else integer(option[@"cost"],1,INT32_MAX);
       [nativePrices addObject:@{@"consume_type":@1,@"consume_master_item_id":@0,@"remain_limit_count":@0,
         @"count_type":@(count==11?2:1),@"price":option[@"cost"],@"bonus_item_id":@0}];++i;}
     [list addObject:@{@"info":@{@"id":client,@"type":@2,@"name":b[@"name"],@"description":b[@"description"],
@@ -66,7 +93,7 @@ NSDictionary *SAOScoutSelectionData(NSDictionary *catalog,NSDictionary *images,N
   require((count==1||count==11)&&[catalog[@"drawsEnabled"] boolValue]&&count<=[catalog[@"pilotMaxCount"] unsignedIntValue]);
   NSDictionary *chosen=nil;
   for(NSDictionary *banner in catalog[@"banners"])if([banner[@"clientId"] unsignedIntValue]==client){require(!chosen);chosen=banner;}
-  require(chosen!=nil);
+  require(chosen!=nil&&![chosen[@"savedStepUpResult"]isEqual:@YES]);
   NSNumber *cost=nil;for(NSDictionary *price in chosen[@"prices"])if([price[@"count"] unsignedIntValue]==count)cost=price[@"cost"];
   require(cost!=nil);NSMutableArray *pool=[NSMutableArray array];
   NSArray *rows=chosen[@"pool"]?:catalog[@"pool"];

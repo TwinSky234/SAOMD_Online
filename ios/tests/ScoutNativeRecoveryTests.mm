@@ -20,6 +20,7 @@ int main(){@autoreleasepool{
     require(![NSFileManager.defaultManager fileExistsAtPath:root.path]);
     NSMutableArray *inventory=[NSMutableArray arrayWithObject:row(1001,700,80,1)];
     NSMutableArray *oldNative=[NSMutableArray arrayWithObject:mapping(1001,700,41)];
+    BOOL stepUp=!duplicate;
     if(duplicate){[inventory addObject:row(35001,900,20,1)];[oldNative addObject:mapping(35001,900,96)];}
     NSDictionary *before=@{@"version":@1,@"build":@555,@"scope":@"registered-owned-profile",@"complete":@YES,
       @"player":@{@"id":owner,@"diamonds":@100},@"formation_revision":@2,@"favorite_character_id":NSNull.null,
@@ -30,11 +31,35 @@ int main(){@autoreleasepool{
     NSDictionary *receipt=@{@"draw_id":@"22222222-2222-4222-8222-222222222222",@"banner_id":@"personal-client555",@"expected_catalog_digest":digest,
       @"cost":@25,@"balance":@75,@"results":@[@{@"character_id":@35001,@"rarity":@5,@"copies":duplicate?@2:@1,@"is_new":@(!duplicate),
         @"replace_item_id":duplicate?@2003:@0,@"replace_item_amount":duplicate?@50:@0}]};
+    NSDictionary *selection=@{@"owner":owner,@"client_id":@555001,@"catalog_digest":digest,@"cost":@25,@"count":@1,
+      @"pool":@[@{@"characterId":@35001,@"rarity":@5}]};
+    if(stepUp){
+      NSMutableArray *rolls=[NSMutableArray array];
+      for(int copies=1;copies<=11;++copies)
+        [rolls addObject:@{@"character_id":@35001,@"rarity":@5,@"copies":@(copies),@"is_new":@(copies==1),
+          @"replace_item_id":copies==1?@0:@2003,@"replace_item_amount":copies==1?@0:@50}];
+      after[@"inventory"]=@[row(1001,700,80,1),row(35001,900,1,11)];
+      NSMutableDictionary *saved=[receipt mutableCopy];
+      [saved addEntriesFromDictionary:@{@"cost":@8,@"balance":@92,@"results":rolls,
+        @"scheduled_source_banner_id":@"personal-stepup-archive-21181-v3",@"scheduled_source_target_id":@21181,
+        @"step_up":@{@"request":NSNull.null,@"step":@1,@"sequence":@1,@"revision":@1}}];receipt=saved;
+      NSMutableDictionary *selected=[selection mutableCopy];
+      [selected addEntriesFromDictionary:@{@"cost":@8,@"count":@11,@"client_id":@1600000001}];selection=selected;
+    }
     NSString *key=@"scout_33333333-3333-4333-8333-333333333333";
     NSDictionary *transaction=@{@"schema":@1,@"owner":owner,@"request_key":key,@"phase":@"RECEIPT",@"formation_digest":digest,
-      @"selection":@{@"owner":owner,@"client_id":@555001,@"catalog_digest":digest,@"cost":@25,@"count":@1,@"pool":@[@{@"characterId":@35001,@"rarity":@5}]},
+      @"selection":selection,
       @"before":before,@"native_before":oldNative,@"receipt":receipt};
     NSDictionary *nativeBefore=observed(NO,duplicate,digest),*nativeComplete=observed(YES,duplicate,digest);NSError *error=nil;
+    if(stepUp){
+      NSMutableDictionary *complete=[nativeComplete mutableCopy];
+      complete[@"items"]=@[@{@"master_item_id":@2003,@"amount":@500}];nativeComplete=complete;
+      NSMutableDictionary *bad=[transaction mutableCopy],*wrong=[receipt mutableCopy];
+      wrong[@"step_up"]=@{@"request":NSNull.null,@"step":@2,@"sequence":@2,@"revision":@1};
+      bad[@"receipt"]=wrong;
+      require(![journal prepareTransaction:bad profile:after nativeMapping:nativeAfter observed:nativeBefore error:&error]&&error);
+      error=nil;
+    }
     NSMutableDictionary *unscoped=[transaction mutableCopy];unscoped[@"credential"]=@"not-allowed-in-native-intent";
     require(![journal prepareTransaction:unscoped profile:after nativeMapping:nativeAfter observed:nativeBefore error:&error]&&error);
     error=nil;

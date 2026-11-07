@@ -68,7 +68,7 @@ public:
   require([gameplayWitness(receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]]);auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
   NSError *error=nil;auto saved=[journal readOwner:owner_ enrollment:enrollment_ error:&error];return !error&&[saved[@"backend_profile"]isEqual:profile]&&[SAOGameplayWitness(saved,receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]];
  }
- NSDictionary *load(NSDictionary *server,NSDictionary *identity,BOOL(^activate)(NSDictionary *),NSDictionary *weaponTransaction=nil,NSDictionary *weaponProjection=nil,NSDictionary *gameplayReceipt=nil){
+ NSDictionary *load(NSDictionary *server,NSDictionary *identity,BOOL(^activate)(NSDictionary *),NSDictionary *weaponTransaction=nil,NSDictionary *weaponProjection=nil,NSDictionary *gameplayReceipt=nil,NSDictionary *scoutTransaction=nil){
   stage_=10;require(current()&&SAOValidMultiplayerIdentity(identity,owner_));const std::uint64_t wire=SAOMultiplayerWireUserID(identity,owner_);
   require(initial_<=1||initial_==wire);if(initial_<=1)callback_.bindWireID(wire);
   stage_=20;auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
@@ -93,7 +93,19 @@ public:
   if(gameplayReceipt){stage_=23;require(checkpoint&&!weaponTransaction&&SAOValidGameplayReceipt(gameplayReceipt,owner_[@"player_id"]));checkpoint=SAOGameplayProjectCheckpoint(checkpoint,gameplayReceipt,owner_[@"player_id"]);require(checkpoint!=nil);}
   NSDictionary *preferences=SAONativeAppDefaults(image_);require(preferences!=nil);
   NSDictionary *resume=nil;BOOL migration=checkpoint==nil;
-  if(checkpoint){stage_=30;resume=SAOMergeProfileResume(checkpoint,server,identity,owner_);}
+  if(checkpoint){
+   stage_=30;resume=SAOMergeProfileResume(checkpoint,server,identity,owner_);
+   if(!resume&&!weaponTransaction&&!gameplayReceipt&&SAOScoutPendingStepUp(scoutTransaction)){
+    // Verify the full server receipt before restoring its pre-delivery roster
+    // locally. The saved Scout callback applies the receipt exactly once.
+    auto previous=scoutTransaction[@"before"],mapping=scoutTransaction[@"native_before"];
+    SAOScoutDrawData(scoutTransaction[@"receipt"],scoutTransaction[@"selection"],previous,server,
+                     mapping,SAOScoutNativeMapping(mapping,server));
+    require([[NSSet setWithArray:checkpoint[@"mapping"]]isEqual:[NSSet setWithArray:mapping]]);
+    server=previous;
+    resume=SAOMergeProfileResume(checkpoint,server,identity,owner_);
+   }
+  }
   else{stage_=40;
    // One-time Test3 migration is bounded to the independently authenticated,
    // still-pristine starter. NEVER replay a consumed grant or reset a changed
@@ -192,11 +204,14 @@ extern "C" bool sao_request_owned_profile_resume(SAOBackendClient *client,SAOSta
    [client pendingGameplayWithCompletion:^(NSDictionary *pendingGameplay,NSError *gameplayError){
    if(gameplayError){action->fail();completion(nil,gameplayError);return;}
    NSDictionary *receipt=[pendingGameplay[@"pending"]isEqual:@YES]?pendingGameplay[@"receipt"]:nil;
+   [client pendingScoutWithCompletion:^(NSDictionary *pendingScout,NSError *scoutError){
+   NSDictionary *scoutTransaction=scoutError?nil:pendingScout[@"transaction"];
    [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){if(error){action->fail();completion(nil,error);return;}
    [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){NSDictionary *reply=nil;
-    if(!identityError)@try{try{reply=action->load(profile,identity,activate,nil,nil,receipt);if(receipt&&!action->verifyGameplayCheckpoint(receipt,profile))reply=nil;}catch(...){reply=nil;}}@catch(NSException *e){reply=nil;}
+    if(!identityError)@try{try{reply=action->load(profile,identity,activate,nil,nil,receipt,scoutTransaction);if(receipt&&!action->verifyGameplayCheckpoint(receipt,profile))reply=nil;}catch(...){reply=nil;}}@catch(NSException *e){reply=nil;}
     if(reply&&receipt){[client acknowledgeGameplay:receipt[@"request_key"]witness:receipt[@"after"]completion:^(NSDictionary *,NSError *ackError){completion(ackError?nil:reply,ackError);}];return;}
     if(!reply)action->fail();completion(reply,reply?nil:(identityError?:failure(action->failureCode())));
+   }];
    }];
    }];
    }];

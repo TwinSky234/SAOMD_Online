@@ -47,6 +47,26 @@ NSArray *SAOScoutNativeMapping(NSArray *before,NSDictionary *profile){
     [result addObject:@{@"character_id":@(row.master),@"backend_owned_id":@(row.backend),@"native_user_id":@(row.native)}];
   return result;
 }
+bool SAOScoutStepUpReceipt(NSDictionary *r,NSDictionary *s){
+  id step=r[@"step_up"];
+  if(![step isKindOfClass:NSDictionary.class]||[step count]!=4||
+     ![step[@"request"]isEqual:NSNull.null]||
+     ![r[@"scheduled_source_banner_id"]isEqual:@"personal-stepup-archive-21181-v3"]||
+     ![r[@"scheduled_source_target_id"]isEqual:@21181]||![s[@"count"]isEqual:@11])return false;
+  try{
+    auto sequence=number(step[@"sequence"],1,100000);
+    number(s[@"client_id"],1600000000+sequence,1600000000+sequence);
+    number(step[@"revision"],1,INT32_MAX);
+    auto index=sequence<6?sequence:6;
+    number(step[@"step"],index,index);
+    return index!=5||([r[@"results"]isKindOfClass:NSArray.class]&&
+      [@[@16005,@26006]containsObject:[r[@"results"]lastObject][@"character_id"]]);
+  }catch(...){return false;}
+}
+bool SAOScoutPendingStepUp(NSDictionary *transaction){
+  return ([@[@"RECEIPT",@"HYDRATED"]containsObject:transaction[@"phase"]])&&
+    SAOScoutStepUpReceipt(transaction[@"receipt"],transaction[@"selection"]);
+}
 NSDictionary *SAOScoutDrawData(NSDictionary *r,NSDictionary *s,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
   require([r isKindOfClass:NSDictionary.class]&&[s isKindOfClass:NSDictionary.class]);
   require(pattern(r[@"draw_id"],@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&[r[@"banner_id"] isEqual:@"personal-client555"]);

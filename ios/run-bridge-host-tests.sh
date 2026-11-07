@@ -7,7 +7,7 @@ xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAO
 artifacts/ios-bridge/scout-art-download-tests | tee artifacts/ios-bridge/scout-art-download-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/tests/ScoutArtworkPlanTests.mm -framework Foundation -o artifacts/ios-bridge/scout-artwork-plan-tests
 artifacts/ios-bridge/scout-artwork-plan-tests | tee artifacts/ios-bridge/scout-artwork-plan-tests.txt
-xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/TownPromoData.mm ios/native/ScoutCatalog.mm ios/tests/TownPromoTests.mm -framework Foundation -o artifacts/ios-bridge/town-promo-tests
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/TownPromoData.mm ios/native/ScoutCatalog.mm ios/native/ScoutDrawData.mm ios/tests/TownPromoTests.mm -framework Foundation -o artifacts/ios-bridge/town-promo-tests
 artifacts/ios-bridge/town-promo-tests | tee artifacts/ios-bridge/town-promo-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/TownBannerSnapshotTests.cpp -o artifacts/ios-bridge/town-banner-snapshot-tests
 artifacts/ios-bridge/town-banner-snapshot-tests | tee artifacts/ios-bridge/town-banner-snapshot-tests.txt
@@ -145,7 +145,7 @@ artifacts/ios-bridge/claim-native-journal-tests | tee artifacts/ios-bridge/claim
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/native/ClaimData.mm ios/native/NativeJSON.mm ios/tests/ClaimDataTests.mm \
   -framework Foundation -o artifacts/ios-bridge/claim-data-tests
 artifacts/ios-bridge/claim-data-tests | tee artifacts/ios-bridge/claim-data-tests.txt
-xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -fno-sanitize=function ios/native/ScoutCatalog.mm ios/tests/ScoutTests.mm \
+xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -fno-sanitize=function ios/native/ScoutCatalog.mm ios/native/ScoutDrawData.mm ios/tests/ScoutTests.mm \
   -framework Foundation -o artifacts/ios-bridge/scout-tests
 artifacts/ios-bridge/scout-tests | tee artifacts/ios-bridge/scout-tests.txt
 xcrun clang++ -std=c++17 -fobjc-arc -fblocks -O2 -fsanitize=address,undefined -fno-sanitize=function ios/native/ScoutDrawData.mm ios/tests/ScoutDrawTests.mm \
