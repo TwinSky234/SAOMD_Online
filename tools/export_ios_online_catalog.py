@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'tools')]
 from flatbuffer import Decoder
+from ccz import decode as decode_ccz
 HASHES={
  'stage':'afa80380e46061d10eb3c3fcad5ae46fe407ba582fd6b416fb7e773e43fcd22d',
  'drop':'9a6f743c91f080b26ac4e73ea797d87029391a8b6cf50a6893495eff9cdb88de',
@@ -17,6 +18,80 @@ HASHES={
  'event_pvp_rank_condition':'9a6ec89d1fd4a884d4519c0058e98b4b117ef5f9032445042d724ed2f870aae2',
  'event_pvp_rank_first_reach_reward':'8666d0806001bd6999fbb7ad015af50e7270c342622df39677c11f63595a9422',
 }
+
+HISTORICAL_HASHES = {
+    'stage': '301a0b4256a866d0532dd3919376aca74205a46c5293cdcd1a9c9ce3147b2f86',
+    'event': '30e65577b5537fc7d0317d6d29796f48ea0d5fad95370e23660a27dd73785573',
+    'event_quest_2': '92fdcff2b738cb1646e273f38266215b30c9f95cb48ae4874128b480e47b0a21',
+    'tower': 'bbfef4a4d5d11994026af1dbc9a9a4ed2d3b3ea42e82d555dcb8110f073feaf2',
+    'tower_floor': 'bbfef4a4d5d11994026af1dbc9a9a4ed2d3b3ea42e82d555dcb8110f073feaf2',
+}
+
+
+def master_schema(name):
+    schema = json.loads((ROOT / 'fb' / (name + '.schema')).read_text())
+    if name == 'stage':
+        # Keep original slot indexes and known scalar/reference fields.
+        fields = {'root': {1}, 'quest_info': {0, 1, 2}, 'stage': {0, 1, 2, 3, 9, 26}}
+        for kind in schema['types']:
+            selected = fields.get(kind['name'])
+            if selected is not None:
+                for index, field in enumerate(kind['fields']):
+                    if index not in selected:
+                        field['type'] = None
+    if name == 'quest':
+        schema['types'][0]['fields'][1]['type'] = None
+    if name == 'quest_level':
+        schema['types'][2]['fields'][13]['type'] = None
+    return schema
+
+
+def historical_floor_catalog(pack, current):
+    tables = {}
+    with zipfile.ZipFile(pack) as archive:
+        for name, expected in HISTORICAL_HASHES.items():
+            raw = archive.read(f'data/{name}.bin')
+            if hashlib.sha256(raw).hexdigest() != expected:
+                raise ValueError(f'Original 1.42.93 master mismatch: {name}')
+            if name not in ('tower', 'tower_floor'):
+                tables[name] = Decoder(decode_ccz(raw), master_schema(name)).decode()['items']
+
+    links = by_id(tables['event_quest_2'], 'id')
+    stages = by_id(tables['stage'], 'quest_id')
+    dungeons = []
+    for event in tables['event']:
+        if event['type'] not in (7, 11, 17):
+            continue
+        event_id = event['id']
+        floors = []
+        for link in links[event_id]['quests']:
+            quest_id = link['quest_id']
+            if link['event_id'] != event_id:
+                raise ValueError(f'Foreign historical quest: {event_id}/{quest_id}')
+            for stage in stages.get(quest_id, {}).get('stages', []):
+                if stage['quest_id'] != quest_id:
+                    raise ValueError(f'Foreign historical stage: {stage["id"]}')
+                if stage['floor'] > 0:
+                    floors.append(stage)
+        floors.sort(key=lambda row: row['floor'])
+        if event['type'] == 7 and [row['floor'] for row in floors] != list(range(1, 101)):
+            raise ValueError(f'Historical standard dungeon {event_id} must contain 100 floors')
+        dungeons.append({
+            'event_id': event_id,
+            'name': event['name'],
+            'type_raw': event['type'],
+            'floors_without_archived_enemies': [row['floor'] for row in floors if not row['f009']],
+            'floors_with_archived_enemies_raw': [row for row in floors if row['f009']],
+        })
+    return {
+        'version': '1.42.93',
+        'source_hashes': HISTORICAL_HASHES,
+        'absent_from_ios_event_definitions': sorted(
+            {event['event_id'] for event in dungeons} - {event['event_id'] for event in current}
+        ),
+        'dungeons': dungeons,
+    }
+
 
 def by_id(rows, key):
     index = {row[key]: row for row in rows}
@@ -98,24 +173,20 @@ def event_modes(tables, events, stages):
     }
 
 
-def export(ipa,out):
+def export(ipa,out,historical_pack=None):
  tables={}
  with zipfile.ZipFile(ipa) as archive:
   paths=set(archive.namelist())
   for name,expected in HASHES.items():
    raw=archive.read('Payload/QAGL.app/en/data/'+name+'.bin')
    if hashlib.sha256(raw).hexdigest()!=expected:raise ValueError('Original master mismatch: '+name)
-   schema=json.loads((ROOT/'fb'/(name+'.schema')).read_text())
+   schema=master_schema(name)
    if name=='stage':
-    # The complete historical schema includes unresolved nested fields. Select
-    # only independently established scalar/reference fields, keeping indexes.
-    keep={'root':{1},'quest_info':{0,1,2},'stage':{0,1,2,3,9,26},'Table_2':{0,1,5,7,9,13,14,15,16,20,21,22}}
-    for kind in schema['types']:
-     if kind['name'] in keep:
-      for index,field in enumerate(kind['fields']):
-       if index not in keep[kind['name']]:field['type']=None
-   if name=='quest':schema['types'][0]['fields'][1]['type']=None
-   if name=='quest_level':schema['types'][2]['fields'][13]['type']=None
+    # Preserve the existing public catalogue columns.
+    enemy_fields={0,1,5,7,9,13,14,15,16,20,21,22}
+    enemy_schema=next(kind for kind in schema['types'] if kind['name']=='Table_2')
+    for index,field in enumerate(enemy_schema['fields']):
+     if index not in enemy_fields:field['type']=None
    tables[name]=Decoder(raw,schema).decode()
   quests=tables['stage']['items'];floors=[];stages=defaultdict(list);seen=set();enemy_count=0
   drops={r['id'] for r in tables['drop']['drops']};missing_drops=set()
@@ -140,12 +211,21 @@ def export(ipa,out):
         'drops_raw':tables['drop']['drops'],'reward_groups':tables['reward_content']['items'],'floor_rewards_raw':tables['event_floor_reward'],
         'unresolved_drop_ids':sorted(missing_drops),'rng_semantics_verified':False,'live_grants_enabled':False,
         'limits':['A positive floor field alone does not classify an event as FCE.','No community database ID is used as an original game ID.','Raw drop_rate is not an independently verified probability.','Boss/spawn enum semantics are preserved, not guessed.','Event reward records are not per-run drops.','Empty enemy lists indicate missing encounter data, not clearable floors.']}
+ if historical_pack:
+  graph['historical_floor_archive']=historical_floor_catalog(historical_pack,modes['dungeons'])
  out.write_text(json.dumps(graph,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
  return {'source_hashes':HASHES,'stage_quests':len(quests),'stages':len(seen),'enemy_records':enemy_count,'positive_floor_stages':len(floors),'event_records':len(events),'event_quest_groups':len(tables['event_quest_2']['items']),'drop_groups':len(drops),'unresolved_drop_ids':sorted(missing_drops),'output_sha256':hashlib.sha256(out.read_bytes()).hexdigest(),
          'bullet_of_bullets_events':len(modes['bullet_of_bullets']),
          'dungeons':len(modes['dungeons']),
          'dungeon_floors_without_archived_enemies':sum(len(event['floors_without_archived_enemies']) for event in modes['dungeons']),
          'account_or_formation_accessed':False,'live_grants_enabled':False}
-if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('ipa',type=Path);p.add_argument('--out',type=Path,required=True);p.add_argument('--report',type=Path,required=True);a=p.parse_args()
- report=export(a.ipa,a.out);a.report.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
+if __name__ == '__main__':
+ parser = argparse.ArgumentParser()
+ parser.add_argument('ipa', type=Path)
+ parser.add_argument('--out', type=Path, required=True)
+ parser.add_argument('--report', type=Path, required=True)
+ parser.add_argument('--historical-master-pack', type=Path, help='Original 1.42.93 1_1003.zip')
+ args = parser.parse_args()
+ report = export(args.ipa, args.out, args.historical_master_pack)
+ args.report.write_text(json.dumps(report, indent=2) + '\n')
+ print(json.dumps(report, indent=2))

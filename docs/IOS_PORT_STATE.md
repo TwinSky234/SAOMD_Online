@@ -81,6 +81,20 @@ establish the cause. The offline PvP availability and matchmaking driver
 slots return without calling their callbacks. The catalogue alone does not
 enable matchmaking, floors, or reward grants.
 
+The PvP candidate resolves the two missing layout textures through the original
+hash-checked black pixel in the asset cache. This is a neutral fallback while
+the game loads event art. Five previously silent offline PvP requests now
+dispatch their original failure callbacks on the main queue. The ARM64 callback
+test reached the native error event once for each request. Live matchmaking,
+arena admission, and result reporting still need a working server contract.
+
+The optional historical master pack from the archived original 1.42.93 CDN
+download adds NEW Shadowy Castle and NEW Castle of Mirage. It has no enemy
+vectors across 1,200 standard floors. Four floors in PIRATES of ALO and
+Nibelungen Purgatory have 63 original encounter rows in total. The exporter
+preserves their exact enemy fields and keeps the historical revision separate
+from the iOS catalogue. No historical rows are injected into gameplay.
+
 ### Quest completion and objective gifts — source candidate, not installed
 
 Source c1c2e6f added observed save/ack/result main-story completion, an owner-bound

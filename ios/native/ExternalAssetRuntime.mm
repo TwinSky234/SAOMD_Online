@@ -7,6 +7,7 @@
 #include "PrivateOnlineImage.hpp"
 #include "DownloadScreenService.hpp"
 #include "ScoutRoster.hpp"
+#include "PvpRuntime.h"
 #include <string>
 namespace {
 SAOExternalAssets *__strong assets;GumInvocationListener *listener;int attached=-999;bool enabled=false;
@@ -57,6 +58,20 @@ NSString *nativeDiamondArtPath(NSString *logical) {
  }
  return nil;
 }
+// The released PvP layouts still reference these two authoring textures.
+NSString *pvpLayoutFallback(NSString *logical) {
+ if([logical hasPrefix:@"en/"])logical=[logical substringFromIndex:3];
+ if(![logical isEqualToString:@"test/test_pvp_banner.png"]&&
+    ![logical isEqualToString:@"test/test_pvp_bg.png"])return nil;
+ NSURL *bundle=NSBundle.mainBundle.resourceURL;
+ for(NSString *name in @[[@"en/" stringByAppendingString:logical],logical]){
+  if([NSFileManager.defaultManager isReadableFileAtPath:[bundle URLByAppendingPathComponent:name].path])return nil;
+ }
+ // Use the original solid pixel as a neutral texture while the event assigns
+ // its own art. Resolve it through the same hash-checked archive as other art.
+ return [assets pathForName:@"images/background/8014/black.png"];
+}
+
 struct Invocation{std::string *replacement;};
 void enter(GumInvocationContext *ctx,gpointer){
  auto call=static_cast<Invocation *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(Invocation)));call->replacement=nullptr;
@@ -68,7 +83,7 @@ void enter(GumInvocationContext *ctx,gpointer){
   auto name=static_cast<const std::string *>(gum_invocation_context_get_nth_argument(ctx,1));
   if(!name||name->empty()||name->size()>4096||name->find('\0')!=std::string::npos)return;
   NSString *logical=[[NSString alloc]initWithBytes:name->data()length:name->size()encoding:NSUTF8StringEncoding];
-  NSString *path=[startupFiles pathForOriginalName:logical]?:SAOScoutArtOriginalPath(logical)?:nativeDiamondArtPath(logical)?:[assets pathForName:logical];if(!path)return;NSData *utf8=[path dataUsingEncoding:NSUTF8StringEncoding];
+  NSString *path=[startupFiles pathForOriginalName:logical]?:SAOScoutArtOriginalPath(logical)?:nativeDiamondArtPath(logical)?:[assets pathForName:logical]?:pvpLayoutFallback(logical);if(!path)return;NSData *utf8=[path dataUsingEncoding:NSUTF8StringEncoding];
   call->replacement=new std::string(static_cast<const char *>(utf8.bytes),utf8.length);
   gum_invocation_context_replace_nth_argument(ctx,1,call->replacement);
  }catch(...){}}@catch(NSException *e){}}
@@ -85,6 +100,7 @@ extern "C" void sao_install_external_assets(void *interceptor,uintptr_t image){@
  listener=gum_make_call_listener(enter,leave,nullptr,nullptr);attached=gum_interceptor_attach(static_cast<GumInterceptor *>(interceptor),reinterpret_cast<void *>(image+0xa05e24),listener,nullptr);
  if(attached!=GUM_ATTACH_OK){g_object_unref(listener);listener=nullptr;assets=nil;}
  if(attached==GUM_ATTACH_OK){
+   sao_install_pvp_runtime(interceptor,image);
    downloadImage=image;downloadScreen=sao_create_download_screen(image);
    downloadEnterListener=gum_make_call_listener(downloadEntering,downloadEntered,nullptr,nullptr);
    downloadExitListener=gum_make_call_listener(downloadLeaving,nullptr,nullptr,nullptr);
@@ -135,6 +151,7 @@ extern "C" NSDictionary *sao_external_assets_status(void){return @{@"enabled":@(
  @"resolver_mode":attached==GUM_ATTACH_OK?(assets?@"archive-and-pinned-ui":@"pinned-ui-only"):@"unavailable",
  @"cache":assets?[assets status]:@{@"ready":@NO},@"startup_ui":startupResourceStatus?:@{@"state":@"not-requested"},
  @"touch_guide":@{@"state":touchGuideState?:@"not-requested",@"legacy_loads":@(touchGuideLoads)},
+ @"pvp_requests":sao_pvp_runtime_status(),
  @"original_download_screen":@{@"entry_attach":@(downloadEnterAttach),@"exit_attach":@(downloadExitAttach),@"entries":@(downloadEntries),@"exits":@(downloadExits),@"progress_updates":@(downloadUpdates),@"active":@(downloadToken!=0)}};}
 extern "C" void sao_prepare_fresh_startup_ui(SAOStartupLedger *ledger,NSString *owner,
     BOOL (^current)(void),void (^completion)(BOOL,NSError *)){
