@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "source_repository": "TwinSky234/SAOMD_Online",
+  "source_branch": "codex/personal-backend",
+  "source_commit": "3a45d358ebe810e5c03904fe4c6411a1345795c0",
+  "archive": "saomd-ios-source.zip",
+  "archive_sha256": "8bec340b7ef3c85b6b143794424b57d1bbe596b6542f749400ec54bd970e4ef8",
+  "scope": "iOS bridge source and synthetic tests only",
+  "game_binaries_included": false,
+  "credentials_included": false
+}

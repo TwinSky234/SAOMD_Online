@@ -1,62 +1,53 @@
-name: SAOMD iOS hook toolchain
+name: SAOMD iOS source build
 on:
   push:
-    branches: [codex/personal-backend]
-    paths: ['ios/**', '.github/workflows/ios-build.yml']
+    branches: [codex/ios-test72-macos]
+    paths: ['saomd-ios-source.zip']
   workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Canonical SAOMD source commit
+        required: true
+        default: 3a45d358ebe810e5c03904fe4c6411a1345795c0
+      archive_sha256:
+        description: Exported source archive SHA256
+        required: true
+        default: 8bec340b7ef3c85b6b143794424b57d1bbe596b6542f749400ec54bd970e4ef8
 permissions:
   contents: write
 jobs:
-  windows-grafter:
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - name: Validate isolated profile-name and formation contracts
-        run: node --test tests/profile_name_contract.test.mjs tests/formation_contract.test.mjs tests/owned_profile_contract.test.mjs tests/mission_catalog.test.mjs supabase/functions/_shared/reconstructed_rank.test.mjs
-      - name: Download and verify official Windows Gum devkit
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force vendor/gum, artifacts/windows-grafter | Out-Null
-          Invoke-WebRequest https://github.com/frida/frida/releases/download/17.24.3/frida-gum-devkit-17.24.3-windows-x86_64.tar.xz -OutFile vendor/gum/devkit.tar.xz
-          if ((Get-FileHash vendor/gum/devkit.tar.xz -Algorithm SHA256).Hash.ToLowerInvariant() -ne '772e192de02b25713ce98649813e5512f7ccb8f388a700bd904976923d2aa6c8') { throw 'Devkit hash mismatch' }
-          tar -xf vendor/gum/devkit.tar.xz -C vendor/gum
-      - name: Compile Windows native Mach-O preparation tool
-        shell: pwsh
-        run: |
-          $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          if (!$vs) { throw 'MSVC toolchain unavailable' }
-          $vc = Join-Path $vs 'VC/Auxiliary/Build/vcvars64.bat'
-          $compile = 'cl /nologo /MT /O2 /std:c11 /DGUM_STATIC /Ivendor/gum ios/graft_windows.c vendor/gum/frida-gum.lib /Fe:artifacts/windows-grafter/saomd-graft.exe /link /LIBPATH:vendor/gum advapi32.lib ole32.lib shell32.lib user32.lib /OPT:REF /INCREMENTAL:NO'
-          cmd /c "`"$vc`" && $compile"
-          if ($LASTEXITCODE -ne 0) { throw 'Windows grafter compilation failed' }
-          & artifacts/windows-grafter/saomd-graft.exe --help
-          if ($LASTEXITCODE -ne 0) { throw 'Grafter launch failed' }
-          $hash = (Get-FileHash artifacts/windows-grafter/saomd-graft.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          @{sha256=$hash; frida_version='17.24.3'; game_binary_tested=$false} | ConvertTo-Json | Set-Content artifacts/windows-grafter/build-manifest.json
-      - name: Retain tool in private SAOMD Release storage
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          Invoke-WebRequest https://raw.githubusercontent.com/frida/frida-gum/17.24.3/COPYING -OutFile artifacts/windows-grafter/FRIDA-LICENSE.txt
-          $tag = "ios-windows-tool-$env:GITHUB_RUN_ID"
-          gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --prerelease --title "Windows iOS preparation tool $env:GITHUB_RUN_ID" --notes 'AI-assisted Windows wrapper around Frida Gum 17.24.3. Diagnostic toolchain only. No game binaries, credentials or account data included.'
-          if ($LASTEXITCODE -ne 0) { throw 'Could not create build release' }
-          gh release upload $tag artifacts/windows-grafter/* --repo $env:GITHUB_REPOSITORY
-          if ($LASTEXITCODE -ne 0) { throw 'Could not retain Windows tool' }
   iphone-bridge:
-    runs-on: xcode-27
-    timeout-minutes: 15
+    runs-on: macos-26
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - name: Compile ARM64 device bridge without Apple credentials
+      - name: Verify pinned SAOMD source snapshot
+        env:
+          EXPECTED_COMMIT: ${{ inputs.source_commit || '3a45d358ebe810e5c03904fe4c6411a1345795c0' }}
+          EXPECTED_SHA256: ${{ inputs.archive_sha256 || '8bec340b7ef3c85b6b143794424b57d1bbe596b6542f749400ec54bd970e4ef8' }}
+        run: |
+          python3 - <<'PYVERIFY'
+          import hashlib,json,os,pathlib,re,zipfile
+          p=pathlib.Path('saomd-ios-source.zip')
+          m=json.loads(pathlib.Path('source-manifest.json').read_text())
+          assert re.fullmatch('[a-f0-9]{40}',os.environ['EXPECTED_COMMIT'])
+          assert re.fullmatch('[a-f0-9]{64}',os.environ['EXPECTED_SHA256'])
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==m['archive_sha256']==os.environ['EXPECTED_SHA256']
+          assert m['source_commit']==os.environ['EXPECTED_COMMIT']
+          with zipfile.ZipFile(p) as z:
+            assert all(n.startswith('ios/') and '..' not in pathlib.PurePosixPath(n).parts for n in z.namelist())
+            assert b'\r' not in z.read('ios/build-bridge.sh')
+            z.extractall('.')
+          PYVERIFY
+      - name: Compile tests and ARM64 iPhone bridge
         run: bash ios/build-bridge.sh
-      - name: Retain native bridge in private SAOMD Release storage
+      - name: Retain bridge and test results
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl --fail --location --silent --show-error https://raw.githubusercontent.com/frida/frida-gum/17.24.3/COPYING -o artifacts/ios-bridge/FRIDA-LICENSE.txt
-          tag="ios-native-bridge-$GITHUB_RUN_ID"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "iOS native bridge $GITHUB_RUN_ID" --notes 'AI-assisted observation-only stock-iOS bootstrap. No online features, game binaries or account credentials included. Device validation pending.'
+          mkdir -p artifacts/ios-bridge
+          cp source-manifest.json artifacts/ios-bridge/source-manifest.json
+          tag="ios-source-build-$GITHUB_RUN_ID"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "SAOMD iOS source build $GITHUB_RUN_ID" --notes-file source-manifest.json
           gh release upload "$tag" artifacts/ios-bridge/* --repo "$GITHUB_REPOSITORY"
