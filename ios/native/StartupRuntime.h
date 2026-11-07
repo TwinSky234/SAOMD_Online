@@ -11,6 +11,7 @@ extern "C" {
 void *sao_install_startup_runtime(void *interceptor,uintptr_t image,SAOBackendClient *client,SAOStartupLedger *ledger);
 BOOL sao_uninstall_startup_runtime(void *runtime);
 NSDictionary *sao_startup_runtime_status(void *runtime);
+BOOL sao_checkpoint_owned_party(void);
 #ifdef __cplusplus
 }
 #endif

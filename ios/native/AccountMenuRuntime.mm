@@ -11,6 +11,7 @@
 #include "QuestRankRuntime.h"
 #include "GameplayRuntime.h"
 #include "SkillRuntime.h"
+#include "StartupRuntime.h"
 #include "NativeFormation.hpp"
 #include "NativeEquipment.hpp"
 #include <map>
@@ -90,7 +91,7 @@ struct Runtime {
  Draw originalDraw=nullptr;SAOScoutNativeJournal *__strong scoutJournal;
  bool drawBusy=false;unsigned drawRequests=0,drawDeliveries=0,drawFailures=0;NSString *__strong drawPhase=@"idle";
  std::array<Claim,3> claims{};PartySelect party=nullptr;Release release=nullptr;
- PartyRead partyRead=nullptr;CombinedRead combinedRead=nullptr;SceneAvailable sceneAvailable=nullptr;
+ PartyRead partyRead=nullptr;PartySelect originalPartyEdit=nullptr;CombinedRead combinedRead=nullptr;SceneAvailable sceneAvailable=nullptr;
  std::map<std::uint32_t,std::uint32_t> characterIDs,equipmentIDs;std::map<std::uint32_t,bool> scenes;
  unsigned partyReads=0,inventoryReads=0,inventoryRejections=0,ownedFeatureChecks=0;
  std::map<std::uint32_t,bool> releaseResults;
@@ -104,6 +105,9 @@ struct Runtime {
  NSDictionary *__strong promoCacheOwner=nil;std::vector<saomd::TownBannerRecord> promoCache;
  unsigned bannerCacheUses=0,bannerEmptyInputs=0,bannerLastInputCount=0,bannerLastDisplayCount=0;
  void *quests=nullptr,*rank=nullptr,*gameplay=nullptr;
+ void *skill=nullptr;
+ GumInvocationListener *partyUIListener=nullptr,*partyCardListener=nullptr;
+ unsigned partiesAdded=0,partyEdits=0,partyCheckpointFailures=0,enhanceButtons=0,attributeButtons=0;
  unsigned footerRefreshes=0,footerEntries=0,footerRejections=0;bool footerUpdating=false;
  std::array<bool,14> hooks{};unsigned reads=0,mutations=0,rejections=0,partyRequests=0,partyAcknowledgements=0,releaseChecks=0;
  NSDictionary *__strong storyProgress=nil,*__strong storyOwner=nil;
@@ -147,6 +151,105 @@ struct Runtime {
 constexpr std::array<std::uintptr_t,14> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e0,0x1df4e4,0x1dcb54,0x1dcb20,0x4fd7ac,0x1d8200,0x4032c8,0x690dc0,0x70a568,0x1dea54,0x1df8f8};
 Runtime *installed=nullptr;
 Runtime *context(){auto c=gum_interceptor_get_current_invocation();return c?static_cast<Runtime *>(gum_invocation_context_get_replacement_data(c)):nullptr;}
+void *ownedPartyApi(Runtime *r){
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+ if(!api||!r->valid(saomd::scoutRead<void *>(api,0x10),saomd::scoutRead<std::uint64_t>(api,0x80)))return nullptr;
+ return api;
+}
+auto partyRoster(Runtime *r,const void *api){
+ return saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(r->image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(r->image+0xcc74));
+}
+void checkpointParty(Runtime *r){
+ if(!sao_checkpoint_owned_party())++r->partyCheckpointFailures;
+}
+void seedParties(Runtime *r,void *api){
+ if(sao_gameplay_delivery_pending())return;
+ auto state=saomd::readNativeFormations(api,partyRoster(r,api));
+ auto missing=saomd::missingStandardFormations(state);
+ if(missing.empty())return;
+ // Allocate UserParty objects and their vector with the game's allocator.
+ // Retain the existing objects and selected ID, including any legacy slots.
+ auto alloc=reinterpret_cast<void *(*)(size_t)>(r->image+0xdaf400);
+ auto free=reinterpret_cast<void(*)(void *)>(r->image+0xdaf3d0);
+ using Model=std::unique_ptr<void,decltype(free)>;
+ std::vector<Model> additions;
+ for(auto id:missing){
+  Model row(alloc(0x28),free);
+  if(!row)throw std::bad_alloc();
+  std::memset(row.get(),0,0x28);
+  std::memcpy(row.get(),&id,4);
+  std::memcpy(static_cast<unsigned char *>(row.get())+8,&state.owner,8);
+  additions.push_back(std::move(row));
+ }
+ auto size=state.formations.size()+additions.size();
+ Model storage(alloc(size*sizeof(void *)),free);
+ if(!storage)throw std::bad_alloc();
+ auto begin=saomd::scoutRead<void **>(api,0xf8);
+ auto next=static_cast<void **>(storage.get());
+ std::copy_n(begin,state.formations.size(),next);
+ for(size_t i=0;i<additions.size();++i)next[state.formations.size()+i]=additions[i].get();
+ std::sort(next,next+size,[](const void *a,const void *b){return saomd::scoutRead<uint32_t>(a,0)<saomd::scoutRead<uint32_t>(b,0);});
+ std::array<void **,3> vector{next,next+size,next+size};
+ std::memcpy(static_cast<unsigned char *>(api)+0xf8,vector.data(),sizeof(vector));
+ storage.release();
+ for(auto &row:additions)row.release();
+ free(begin);
+ r->partiesAdded+=missing.size();
+}
+void *partyButton(Runtime *r,void *root,const char *name){
+ if(!root)return nullptr;
+ auto node=reinterpret_cast<void *(*)(void *,const std::string &)>(r->image+0x15a0ec)(root,std::string(name));
+ return node?reinterpret_cast<void *(*)(void *,const void *,const void *,ptrdiff_t)>(r->image+0xdaf4cc)(
+  node,reinterpret_cast<const void *>(r->image+0x12a6168),reinterpret_cast<const void *>(r->image+0x10f7b08),0):nullptr;
+}
+void enablePartyTouch(void *button){
+ auto vtable=saomd::scoutRead<const uintptr_t *>(button,0);
+ reinterpret_cast<void(*)(void *,bool)>(vtable[0x560/8])(button,true);
+}
+void enterPartyUI(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<FooterCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(FooterCall)));
+ call->object=nullptr;
+ if(!NSThread.isMainThread||!r->current()||gum_invocation_context_get_nth_argument(ctx,1))return;
+ auto layer=gum_invocation_context_get_nth_argument(ctx,0);
+ if(!layer||saomd::scoutRead<uintptr_t>(layer,0)!=r->image+0x110b768)return;
+ call->object=layer;
+ @try{try{
+  if(auto api=ownedPartyApi(r)){
+   auto count=r->partiesAdded;seedParties(r,api);
+   if(r->partiesAdded!=count)dispatch_async(dispatch_get_main_queue(),^{checkpointParty(r);});
+  }
+ }catch(...){++r->partyCheckpointFailures;}}@catch(NSException *){++r->partyCheckpointFailures;}
+}
+void leavePartyUI(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<FooterCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(FooterCall)));
+ if(!call->object||!gum_invocation_context_get_return_value(ctx)||!r->gameplay||!r->current())return;
+ if(auto button=partyButton(r,saomd::scoutRead<void *>(call->object,0x6c8),"button_character_item")){
+  enablePartyTouch(button);++r->enhanceButtons;
+ }
+}
+void enterPartyCard(GumInvocationContext *ctx,gpointer){
+ auto call=static_cast<FooterCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(FooterCall)));
+ call->object=NSThread.isMainThread?gum_invocation_context_get_nth_argument(ctx,0):nullptr;
+}
+void leavePartyCard(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<FooterCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(FooterCall)));
+ auto card=call->object;
+ if(!card||!r->skill||!r->current())return;
+ // The Party card's ability button already has the native board callback.
+ // Its offline renderer disables touch after attaching that callback.
+ auto callback=saomd::scoutRead<const void *>(card,0x488);
+ if(!callback||saomd::scoutRead<uintptr_t>(callback,0)!=r->image+0x110c000)return;
+ auto api=ownedPartyApi(r);
+ auto id=saomd::scoutRead<uint32_t>(card,0x464);
+ if(!api||!id||!reinterpret_cast<void *(*)(void *,uint32_t)>(r->image+0x405cc8)(api,id))return;
+ auto key=saomd::scoutRead<uint8_t>(card,0x462)?"button_ability_edit_1":"button_ability_edit";
+ if(auto button=partyButton(r,saomd::scoutRead<void *>(card,0x458),key)){
+  enablePartyTouch(button);++r->attributeButtons;
+ }
+}
 void notice(void *closure){auto r=context();if(!r->current()||!closure||saomd::scoutRead<std::uintptr_t>(closure,0)!=r->image+0x12703b8){r->notice(closure);return;}if(sao_present_public_notice_page())++r->noticeOpens;else ++r->noticeFailures;}
 void exchangeList(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,ExchangeListReply reply,bool connecting){
  auto r=context();
@@ -464,22 +567,72 @@ bool release(std::uint32_t id){
   if(r->storyProgress&&[r->storyOwner isEqual:[r->client existingPublicOwner:nil]])result=[r->storyProgress[@"missionUnlocked"]boolValue];}
  if(id<=32)r->releaseResults[id]=result;return result;
 }
-void party(void *driver,const std::string &,const std::string &,std::uint64_t uid,const saomd::NativeValueMap &,PartyReply reply,bool){
+void party(void *driver,const std::string &route,const std::string &,std::uint64_t uid,const saomd::NativeValueMap &body,PartyReply reply,bool){
  auto r=context();++r->partyRequests;bool accepted=false;
- if(r->valid(driver,uid)){
+ if(r->valid(driver,uid)&&route=="user/current-party"){
+  @try{try{
   auto closure=saomd::scoutRead<const void *>(&reply,24);
   if(closure&&saomd::scoutRead<std::uintptr_t>(closure,0)==r->image+0x11b8bb8){
    auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
-   auto user=saomd::scoutRead<const void *>(api,0x60);
-   accepted=user&&saomd::acknowledgeCurrentParty(true,true,saomd::scoutRead<const void *>(closure,8)==api,
-    uid,saomd::scoutRead<std::uint64_t>(user,0),saomd::scoutRead<std::uint32_t>(closure,0x10),saomd::scoutRead<std::uint32_t>(user,0x90));
+   auto state=saomd::readNativeFormations(api,partyRoster(r,api));
+   auto requested=saomd::scoutRead<uint32_t>(closure,0x10);
+   accepted=saomd::scoutRead<const void *>(closure,8)==api&&requested<=10&&
+     (requested==state.selected||!sao_gameplay_delivery_pending())&&
+     [saomd::nativeJSONDictionary(body)[@"party_id"] isEqual:@(requested)]&&saomd::selectableFormation(state,requested);
   }
+  }catch(...){accepted=false;}}@catch(NSException *){accepted=false;}
  }
  if(accepted)++r->partyAcknowledgements;else ++r->rejections;
- // The original callback performs its normal UI notification and writes only
- // the same selected ID. An unsupported selection reports failure, never hangs
- // or silently selects formation1. No backend or member mutation is issued.
  if(reply)reply(accepted,accepted?0:-1);
+ if(accepted)checkpointParty(r);
+}
+bool partyCell(id value,uint32_t expected){
+ return expected?[value isEqual:@(expected)]:(value==NSNull.null||[value isEqual:@0]);
+}
+bool validPartyEdit(Runtime *r,void *api,const void *draft,const saomd::NativeValueMap &body,bool select){
+ if(!draft)return false;
+ auto requested=saomd::scoutRead<uint32_t>(draft,0);
+ if(requested<1||requested>10)return false;
+ auto existing=reinterpret_cast<void *(*)(void *,uint32_t)>(r->image+0x4024a0)(api,requested);
+ if(!existing||existing==draft)return false;
+ auto roster=partyRoster(r,api);
+ auto state=saomd::readNativeFormations(api,roster);
+ auto draftOwner=saomd::scoutRead<uint64_t>(draft,8);
+ if(draftOwner&&draftOwner!=state.owner)return false;
+ NSDictionary *data=saomd::nativeJSONDictionary(body);
+ NSArray *slots=data[@"slot"];
+ if(![data[@"party_id"] isEqual:@(requested)]||![data[@"is_update_current_party"] isEqual:@(select)]||
+    ![slots isKindOfClass:NSArray.class]||slots.count!=3)return false;
+ std::unordered_set<uint32_t> owned,main,assist;
+ for(const auto &row:roster)owned.insert(row.id);
+ for(unsigned i=0;i<3;++i){
+  NSDictionary *slot=slots[i];if(![slot isKindOfClass:NSDictionary.class])return false;
+  auto character=saomd::scoutRead<uint32_t>(draft,0x10+4*i),helper=saomd::scoutRead<uint32_t>(draft,0x1c+4*i);
+  if(![slot[@"slot_id"] isEqual:@(i+1)]||!partyCell(slot[@"character_id"],character)||
+     !partyCell(slot[@"assist_character_id"],helper))return false;
+  if(character&&(!owned.count(character)||!main.insert(character).second))return false;
+  if(helper&&(!character||helper==character||!owned.count(helper)||!assist.insert(helper).second))return false;
+ }
+ return (!(select||requested==state.selected)||saomd::scoutRead<uint32_t>(draft,0x10))&&
+        std::none_of(assist.begin(),assist.end(),[&](auto id){return main.count(id);});
+}
+void partyEdit(void *driver,const std::string &route,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,PartyReply reply,bool report){
+ auto r=context();bool accepted=false;
+ @try{try{
+  if(r->valid(driver,uid)&&route=="party"&&!sao_gameplay_delivery_pending()){
+   auto api=ownedPartyApi(r);
+   auto closure=saomd::scoutRead<const void *>(&reply,24);
+   if(api&&closure&&saomd::scoutRead<uintptr_t>(closure,0)==r->image+0x11b8b38&&
+      saomd::scoutRead<const void *>(closure,8)==api){
+    accepted=validPartyEdit(r,api,saomd::scoutRead<const void *>(closure,0x10),body,saomd::scoutRead<uint8_t>(closure,0x18)!=0);
+   }
+  }
+ }catch(...){}}@catch(NSException *){}
+ if(!accepted){++r->rejections;if(reply)reply(false,-1);return;}
+ // The native write persists the three slots and feeds the original
+ // GameApi callback, which applies them to this one formation.
+ r->originalPartyEdit(driver,route,key,uid,body,std::move(reply),report);
+ ++r->partyEdits;checkpointParty(r);
 }
 void scout(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,ScoutReply reply){
  auto r=context();if(!r->valid(driver,uid)){++r->rejections;saomd::LotteryPointers rows;saomd::ScoutLocks locks;reply(rows,false,locks);return;}
@@ -579,6 +732,23 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  if(ok){r->bannerListener=gum_make_call_listener(enterBanner,leaveBanner,r,nullptr);ok=r->bannerListener&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x61377c),r->bannerListener,nullptr)==GUM_ATTACH_OK;}
  if(ok){r->bannerLookupListener=gum_make_call_listener(enterBannerLookup,leaveBannerLookup,r,nullptr);ok=r->bannerLookupListener&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x4383a4),r->bannerLookupListener,nullptr)==GUM_ATTACH_OK;}
  if(ok){
+  r->partyUIListener=gum_make_call_listener(enterPartyUI,leavePartyUI,r,nullptr);
+  r->partyCardListener=gum_make_call_listener(enterPartyCard,leavePartyCard,r,nullptr);
+  gpointer edit=nullptr;
+  auto editSite=reinterpret_cast<void *>(image+0x1d854c);
+  auto uiSite=reinterpret_cast<void *>(image+0x175b68);
+  auto cardSite=reinterpret_cast<void *>(image+0x748890);
+  bool write=gum_interceptor_replace(r->gum,editSite,reinterpret_cast<void *>(partyEdit),&edit,&options)==GUM_REPLACE_OK;
+  bool ui=r->partyUIListener&&gum_interceptor_attach(r->gum,uiSite,r->partyUIListener,nullptr)==GUM_ATTACH_OK;
+  bool card=r->partyCardListener&&gum_interceptor_attach(r->gum,cardSite,r->partyCardListener,nullptr)==GUM_ATTACH_OK;
+  if(write&&edit&&ui&&card)r->originalPartyEdit=reinterpret_cast<PartySelect>(edit);
+  else {
+   if(write)gum_interceptor_revert(r->gum,editSite);
+   if(ui)gum_interceptor_detach(r->gum,r->partyUIListener);
+   if(card)gum_interceptor_detach(r->gum,r->partyCardListener);
+  }
+ }
+ if(ok){
   gpointer read=nullptr,write=nullptr;
   bool listOK=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1dfeb0),reinterpret_cast<void *>(exchangeList),&read,&options)==GUM_REPLACE_OK&&read;
   bool writeOK=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1dfebc),reinterpret_cast<void *>(exchangeWrite),&write,&options)==GUM_REPLACE_OK&&write;
@@ -610,7 +780,7 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  if(!ok&&r->bannerListener)gum_interceptor_detach(r->gum,r->bannerListener);
  if(!ok)for(auto listener:r->footerListeners)if(listener)gum_interceptor_detach(r->gum,listener);
  if(!ok)for(unsigned i=0;i<sites.size();++i)if(r->hooks[i])gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+sites[i]));
- gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);if(r->bannerListener)g_object_unref(r->bannerListener);if(r->bannerLookupListener)g_object_unref(r->bannerLookupListener);delete r;return nullptr;}installed=r;r->gameplay=sao_install_gameplay_runtime(interceptor,image,client,current);sao_install_skill_runtime(interceptor,image,client,current);r->quests=sao_install_quest_progress_runtime(interceptor,image,client,current);r->rank=sao_install_quest_rank_runtime(interceptor,image,client,current);dispatch_async(dispatch_get_main_queue(),^{r->refreshTownPromos();});return r;
+ gum_interceptor_end_transaction(r->gum);if(!ok){for(auto listener:r->footerListeners)if(listener)g_object_unref(listener);if(r->bannerListener)g_object_unref(r->bannerListener);if(r->bannerLookupListener)g_object_unref(r->bannerLookupListener);delete r;return nullptr;}installed=r;r->gameplay=sao_install_gameplay_runtime(interceptor,image,client,current);r->skill=sao_install_skill_runtime(interceptor,image,client,current);r->quests=sao_install_quest_progress_runtime(interceptor,image,client,current);r->rank=sao_install_quest_rank_runtime(interceptor,image,client,current);dispatch_async(dispatch_get_main_queue(),^{r->refreshTownPromos();});return r;
 }
 extern "C" BOOL sao_account_menu_adopt_verified_roster(void *value){
  auto r=static_cast<Runtime *>(value);if(!r||r!=installed||!NSThread.isMainThread||!r->current())return NO;
@@ -619,6 +789,9 @@ extern "C" BOOL sao_account_menu_adopt_verified_roster(void *value){
 extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r)return @{@"active":@NO};
  NSMutableDictionary *state=[@{@"active":@YES,@"hooks":@19,@"notice_opens":@(r->noticeOpens),@"notice_failures":@(r->noticeFailures),@"footer_touch_ends":@(r->footerTouchEnds),@"footer_refreshes":@(r->footerRefreshes),@"footer_entries_restored":@(r->footerEntries),@"footer_rejections":@(r->footerRejections),@"party_reads":@(r->partyReads),@"inventory_reads":@(r->inventoryReads),@"inventory_rejections":@(r->inventoryRejections),@"party_requests":@(r->partyRequests),@"party_acknowledgements":@(r->partyAcknowledgements),@"feature_checks":@(r->releaseChecks),@"owned_feature_checks":@(r->ownedFeatureChecks),@"reads":@(r->reads),@"claim_requests":@(r->mutations),@"rejections":@(r->rejections),@"draw_hook_active":@(r->hooks[12]),@"draw_phase":r->drawPhase,@"draw_requests":@(r->drawRequests),@"draw_deliveries":@(r->drawDeliveries),@"draw_failures":@(r->drawFailures),@"shop_hook_active":@NO}mutableCopy];
+ state[@"party_growth_ui"]=@{@"active":@(r->originalPartyEdit!=nullptr),@"added_formations":@(r->partiesAdded),
+  @"saved_edits":@(r->partyEdits),@"checkpoint_failures":@(r->partyCheckpointFailures),@"enhance_buttons":@(r->enhanceButtons),
+  @"attribute_buttons":@(r->attributeButtons)};
  state[@"town_scout_routed_clicks"]=@(r->routedClicks);state[@"town_scout_route_hook"]=@(r->bannerLookupListener!=nullptr);
  state[@"town_promo_reads"]=@(r->promoReads);state[@"town_promo_failures"]=@(r->promoFailures);state[@"town_promo_pending"]=@(r->promoPending);
  state[@"town_banner_snapshots"]=@(r->bannerSnapshots.size());state[@"town_banner_snapshot_copies"]=@(r->bannerSnapshotCopies);state[@"town_banner_snapshot_failures"]=@(r->bannerSnapshotFailures);

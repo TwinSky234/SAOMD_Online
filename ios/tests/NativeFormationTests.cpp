@@ -16,6 +16,12 @@ int main(){
  auto before=std::vector<unsigned char>(api,api+sizeof(api)),beforeUser=std::vector<unsigned char>(user,user+sizeof(user));
  auto state=read();require(state.owner==77&&state.selected==2&&state.formations.size()==2);
  require(state.formations[0].id==1&&state.formations[1].id==2&&state.formations[1].characters[0]==8&&state.formations[1].characters[1]==7&&state.formations[1].assists[0]==9);
+ require(saomd::missingStandardFormations(state)==std::vector<std::uint32_t>({3,4,5}));
+ require(saomd::selectableFormation(state,1)&&saomd::selectableFormation(state,2)&&!saomd::selectableFormation(state,3));
+ state.formations.push_back({3,{},{}});
+ require(saomd::missingStandardFormations(state)==std::vector<std::uint32_t>({4,5})&&!saomd::selectableFormation(state,3));
+ state.formations.back().characters[0]=9;
+ require(saomd::selectableFormation(state,3)&&state.selected==2&&state.formations[1].assists[0]==9);
  require(before==std::vector<unsigned char>(api,api+sizeof(api))&&beforeUser==std::vector<unsigned char>(user,user+sizeof(user)));
  put(user,0x90,std::uint32_t(3));reject([&]{read();});put(user,0x90,std::uint32_t(2));
  put(two,0x10,std::uint32_t(0));reject([&]{read();});put(two,0x10,std::uint32_t(8));

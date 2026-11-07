@@ -500,6 +500,13 @@ extern "C" BOOL sao_commit_gameplay_profile(NSDictionary *profile){@try{try{
  auto r=installed;if(!ownedNetworkContext(r)||![profile[@"player"][@"id"]isEqual:[r->client existingPublicOwner:nil][@"player_id"]])return NO;
  return commitScoutProfile(r,profile);
  }catch(...){return NO;}}@catch(NSException *){return NO;}}
+extern "C" BOOL sao_checkpoint_owned_party(void){
+ auto r=installed;
+ if(!r||!NSThread.isMainThread)return NO;
+ auto writes=r->checkpointWrites;
+ checkpoint(r);
+ return r->checkpointWrites!=writes;
+}
 extern "C" NSDictionary *sao_startup_runtime_status(void *runtime){
   auto r=static_cast<StartupRuntime *>(runtime);if(!r||r!=installed||!NSThread.isMainThread)return nil;
   return @{@"hooks_installed":@(r->active),@"registration_replies":@(r->registrationReplies),@"user_info_replies":@(r->profileReplies),

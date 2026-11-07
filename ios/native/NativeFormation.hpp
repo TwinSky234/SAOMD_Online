@@ -5,6 +5,16 @@
 namespace saomd {
 struct NativeFormationRow {std::uint32_t id;std::array<std::uint32_t,3> characters,assists;};
 struct NativeFormationState {std::uint64_t owner;std::uint32_t selected;std::vector<NativeFormationRow> formations;};
+inline std::vector<std::uint32_t> missingStandardFormations(const NativeFormationState &state){
+  std::vector<std::uint32_t> missing;
+  for(std::uint32_t id=1;id<=5;++id)
+    if(std::none_of(state.formations.begin(),state.formations.end(),[id](const auto &row){return row.id==id;}))
+      missing.push_back(id);
+  return missing;
+}
+inline bool selectableFormation(const NativeFormationState &state,std::uint32_t id){
+  return std::any_of(state.formations.begin(),state.formations.end(),[id](const auto &row){return row.id==id&&row.characters[0]!=0;});
+}
 // Read-only build609 layouts: GameApi fetchUserParties callback4277f8 writes
 // its normal party vector at+f8; UserInfo's selected ID is+90. DummyDriver
 // loads it from OfflinePartyId. Original UserParty setters139df8/13a224 use
