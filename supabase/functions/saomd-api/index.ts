@@ -474,7 +474,7 @@ Deno.serve(async req=>{
          }:null};
      })});
   }
-  if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) order by id`);
+  if(method==="GET"&&path==="/v1/banners")return response(await sql`select * from saomd.banners where id<>${STEP_UP_PILOT_ID} and active and (provenance='personal' or (provenance in ('historical_verified','personal_standard_fallback') and starts_at is not null and ends_at is not null and starts_at<=now() and ends_at>now())) order by id`);
   if(method==="GET"&&path==="/v1/historical-banners"){
    const banners=await sql`select id,name,provenance,historical_source_id,historical_art_file,draw_options,step_rules,
     extract(epoch from starts_at)::double precision as starts_at_epoch,
