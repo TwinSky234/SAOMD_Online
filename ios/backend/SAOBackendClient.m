@@ -358,6 +358,27 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
 - (void)acknowledgeGameplay:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion{
  if(!key||!witness){[self finish:completion reply:nil error:failure(128)];return;}[self gameplayPath:@"/saomd-gameplay/ack" body:@{@"request_key":key,@"witness":witness}completion:completion];
 }
+- (void)saveEstablishedName:(NSString *)name expectedName:(NSString *)previous owner:(NSString *)player completion:(SAOReply)completion {
+  dispatch_async(_queue, ^{
+    NSDictionary *owner=[self->_vault load:nil];
+    if(!validOwner(owner)||![owner[@"player_id"]isEqual:player]||!name.length||!previous.length||
+       [self->_activeMutations containsObject:@"startup-name"]){
+      [self finish:completion reply:nil error:failure(160)];return;
+    }
+    [self->_activeMutations addObject:@"startup-name"];
+    NSDictionary *body=@{@"protocol":@1,@"build":@(ContractBuild),@"display_name":name,@"expected_name":previous};
+    __block BOOL received=NO;
+    [self sendPath:@"/saomd-api/v1/profile/name" method:@"POST" body:body credential:owner[@"credential"] completion:^(NSDictionary *receipt,NSError *error){
+      if(received)return;received=YES;
+      [self->_activeMutations removeObject:@"startup-name"];
+      BOOL saved=!error&&[[self->_vault load:nil]isEqual:owner]&&
+        [receipt[@"scope"]isEqual:@"registered-profile-name"]&&[receipt[@"version"]isEqual:@1]&&
+        [receipt[@"build"]isEqual:@(ContractBuild)]&&[receipt[@"confirmed"]isEqual:@YES]&&
+        [receipt[@"player_id"]isEqual:player]&&[receipt[@"display_name"]isEqual:name];
+      [self finishCoop:completion owner:owner reply:saved?receipt:nil error:saved?nil:(error?:failure(164))];
+    }];
+  });
+}
 - (void)saveFreshStartupName:(NSString *)name owner:(NSString *)player ledger:(SAOStartupLedger *)ledger completion:(SAOReply)completion {
   dispatch_async(_queue, ^{
     NSDictionary *owner=[self->_vault load:nil];

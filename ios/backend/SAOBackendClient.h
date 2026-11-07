@@ -38,6 +38,7 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 - (void)registerFreshPlayerWithLedger:(SAOStartupLedger *)ledger completion:(SAOReply)completion;
 // Fresh enrollment only: freeze expected/name before HTTP; confirm through a
 // subsequent owned-profile read. No generic rename or formation merge path.
+- (void)saveEstablishedName:(NSString *)name expectedName:(NSString *)previous owner:(NSString *)player completion:(SAOReply)completion;
 - (void)saveFreshStartupName:(NSString *)name owner:(NSString *)owner ledger:(SAOStartupLedger *)ledger completion:(SAOReply)completion;
 - (void)readPath:(NSString *)path completion:(SAOReply)completion;
 - (void)startQuestRank:(NSDictionary *)selection completion:(SAOReply)completion;

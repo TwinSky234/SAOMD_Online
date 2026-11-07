@@ -34,6 +34,27 @@ test('quest settles original EXP/Col/items together without replacing party or a
  assert.equal(r.after.items[0].amount,5);assert.deepEqual(r.after.equipment,req.before.equipment);assert.deepEqual(r.after.assignments,req.before.assignments);assert.deepEqual(req,before);
  assert.equal(db.snapshot().commits,1);assert.equal(r.formation_changes,false);
 });
+test('unverified limit-break EXP does not block other party members or drop delivery',async()=>{
+ const req=request(),unverified=req.before.characters[0];
+ unverified.limit_break=1;
+ req.before.characters.push({id:97,master_character_id:11002,level:1,exp:0,max_exp:0,limit_break:0});
+ req.selection.party.push(97);
+ req.before.assignments.push({character_id:97,equipment:[0,0,0]});
+ const fixture=masters();
+ fixture.characters.set(11002,{id:11002,rarity:1});
+ const db=store(req.before);
+ const transaction=db.transaction;
+ db.transaction=f=>transaction(tx=>f({...tx,questMasters:async()=>fixture}));
+ const settle=()=>settleGameplay(db,owner,req,()=>()=>0);
+ const [first,replay]=await Promise.all([settle(),settle()]);
+ assert.equal(first.after.items[0].amount,5);
+ assert.equal(first.after.gold,1297);
+ assert.deepEqual(first.after.characters[0],unverified);
+ assert.equal(first.after.characters[1].level,2);
+ assert.deepEqual(first.awards.unresolved,[{character_id:11001,reason:'limit-break-exp-cap-unverified'}]);
+ assert.deepEqual(replay.after,first.after);
+ assert.equal(db.snapshot().commits,1);
+});
 test('exchange uses the pinned price once and preserves the party on concurrent retries',async()=>{
  const req={version:1,request_key:run,operation:'exchange',before:witness(),selection:{offer_id:12004}};
  req.before.items.push({master_item_id:12004,amount:5},{master_item_id:13002,amount:100});
@@ -91,10 +112,10 @@ test('receipt write failure rolls back all balances and levels',async()=>{
  const db=store(),before=db.snapshot();db.fail=true;await assert.rejects(settleGameplay(db,owner,request(),()=>()=>0));assert.deepEqual(db.snapshot(),before);
  db.fail=false;await settleGameplay(db,owner,request(),()=>()=>0);assert.equal(db.snapshot().commits,1);
 });
-test('owner mismatch, unowned party and unrecovered limit-break cap do not mutate',async()=>{
+test('owner mismatch and unowned party do not mutate',async()=>{
  const db=store(),before=db.snapshot();await assert.rejects(settleGameplay(db,'00000000-0000-4000-8000-000000000003',request(),()=>()=>0));
  const req=request();req.selection.party=[1000];assert.throws(()=>validateRequest(req));
- const lb=request();lb.before.characters[0].limit_break=1;assert.throws(()=>planQuest(lb,completed(),masters(),()=>0));assert.deepEqual(db.snapshot(),before);
+ assert.deepEqual(db.snapshot(),before);
 });
 test('equipment drops allocate beyond retired IDs and preserve favorite equipped gear',()=>{
  const r=planQuest(request(),completed(),masters(),()=>5000);assert.equal(r.after.equipment[1].id,103);assert.equal(r.after.equipment[1].master_equipment_id,1100031);assert.equal(r.after.equipment[0].favorite,true);

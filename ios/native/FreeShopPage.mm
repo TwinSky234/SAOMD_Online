@@ -1,4 +1,5 @@
 #import "FreeShopPage.h"
+#import "GameplayRuntime.h"
 #import <UIKit/UIKit.h>
 #import <SafariServices/SafariServices.h>
 
@@ -53,12 +54,16 @@ UIViewController *checkoutPresenter() {
 - (void)receive:(NSDictionary *)receipt {
  // Use the authoritative balance. A concurrent award or Scout can change it
  // after the checkout was credited, so never add a pack amount locally.
- [self.client readPath:@"/saomd-api/v1/me" completion:^(NSDictionary *profile,NSError *error){
+ [self.client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){
   if(![self owned]){self.busy=NO;return;}
-  NSNumber *balance=profile[@"diamonds"];
-  BOOL valid=!error&&[profile[@"id"]isEqual:self.owner[@"player_id"]]&&[balance isKindOfClass:NSNumber.class]&&
+  NSDictionary *player=profile[@"player"];
+  NSNumber *balance=[player isKindOfClass:NSDictionary.class]?player[@"diamonds"]:nil;
+  BOOL valid=!error&&[profile[@"scope"]isEqual:@"registered-owned-profile"]&&[profile[@"complete"]isEqual:@YES]&&
+   [balance isKindOfClass:NSNumber.class]&&[player[@"id"]isEqual:self.owner[@"player_id"]]&&
    CFGetTypeID((__bridge CFTypeRef)balance)!=CFBooleanGetTypeID()&&balance.doubleValue==balance.longLongValue&&balance.longLongValue>=0&&balance.longLongValue<=INT32_MAX;
-  if(!valid||!self.wallet(balance.integerValue)){
+  // Keep the receipt recoverable until the native wallet and owned-profile
+  // checkpoint both contain the server-confirmed balance.
+  if(!valid||!self.wallet(balance.integerValue)||!sao_commit_gameplay_profile(profile)){
    self.busy=NO;[self message:@"Order saved. Reopen the Diamond Shop to update your balance." title:@"Diamond Shop"];return;
   }
   [self.client acknowledgeFreeDiamondCheckout:receipt[@"ios_session_id"] completion:^(NSDictionary *ack,NSError *failure){

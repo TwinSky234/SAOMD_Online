@@ -10,6 +10,10 @@ NSString *digest(NSDictionary *r){NSData *b=[NSJSONSerialization dataWithJSONObj
 bool canonical(NSURL *p){return p.isFileURL&&[p.URLByResolvingSymlinksInPath.path isEqual:p.URLByStandardizingPath.path];}
 id merge(id before,id local,id server){if([server isEqual:before])return local;if([local isEqual:before]||[local isEqual:server])return server;return nil;}
 void require(bool ok){if(!ok)throw std::invalid_argument("Owned resume conflict");}
+bool walletAmount(id n){
+ return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&
+  [n longLongValue]>=0&&[n longLongValue]<=INT32_MAX&&[n doubleValue]==[n longLongValue];
+}
 }
 @implementation SAOProfileResumeCheckpoint {NSURL *_file;}
 - (instancetype)initWithURL:(NSURL *)file{if((self=[super init])){if(!canonical(file))return nil;_file=file;}return self;}
@@ -66,7 +70,15 @@ NSDictionary *SAOMergeProfileResume(NSDictionary *snapshot,NSDictionary *server,
  for(NSArray *pair in @[@[@"name",@"display_name"],@[@"rank",@"rank"],@[@"rank_point",@"rank_exp"]]){
   id value=merge(base[@"player"][pair[1]],info[pair[0]],server[@"player"][pair[1]]);require(value!=nil);info[pair[0]]=value;
  }
- id wallet=merge(base[@"player"][@"diamonds"],snapshot[@"wallet"],server[@"player"][@"diamonds"]);require([wallet isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)wallet)!=CFBooleanGetTypeID()&&[wallet longLongValue]>=0&&[wallet longLongValue]<=INT32_MAX&&[wallet doubleValue]==[wallet longLongValue]);
+ id priorWallet=base[@"player"][@"diamonds"],localWallet=snapshot[@"wallet"],serverWallet=server[@"player"][@"diamonds"];
+ id wallet=merge(priorWallet,localWallet,serverWallet);
+ // An older native checkpoint could capture zero during wallet refresh. An
+ // independently authenticated credit above the previously saved balance
+ // supersedes that zero. Preserve conflicts for nonzero local divergences.
+ if(!wallet&&walletAmount(priorWallet)&&walletAmount(localWallet)&&walletAmount(serverWallet)&&
+    [localWallet longLongValue]==0&&[priorWallet longLongValue]>0&&[serverWallet longLongValue]>[priorWallet longLongValue])
+  wallet=serverWallet;
+ require(walletAmount(wallet));
  NSMutableDictionary *nativeByMaster=[NSMutableDictionary dictionary],*baseByMaster=[NSMutableDictionary dictionary];
  for(NSDictionary *row in next[@"character"])nativeByMaster[row[@"master_character_id"]]=row;
  for(NSDictionary *row in base[@"inventory"])baseByMaster[row[@"character_id"]]=row;

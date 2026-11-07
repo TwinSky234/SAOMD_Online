@@ -62,7 +62,7 @@ struct StartupRuntime {
   GumInvocationListener *profileEvent=nullptr,*introOffline=nullptr;unsigned introPreferenceReads=0;
   NSDictionary *__strong lastTutorialRequest;NSDictionary *__strong lastTutorialFailure;unsigned preOwnerIntroAdmissions=0;
   std::atomic<unsigned> depth{0};unsigned pending=0,registrationReplies=0,profileReplies=0,nameReplies=0,failures=0;
-  std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false;
+  std::uint64_t generation=0;bool active=false,registrationHook=false,profileHook=false,nameHook=false,establishedNameBusy=false;
   void *photon=nullptr;void *menus=nullptr;NSDictionary *__strong ownedBinding;
   NSTimer *__strong checkpointTimer;id __strong backgroundObserver;unsigned checkpointWrites=0,checkpointFailures=0,aliasRequests=0,characterEvents=0,deferredCharacterEvents=0;
   NSString *__strong lastProfilePath;NSString *__strong lastErrorDomain;NSInteger lastErrorCode=0;
@@ -384,7 +384,25 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
 void name(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,NameReply callback){
   auto r=current();Depth depth(r);
   NSDictionary *state=[r->ledger freshRegistrationState];
-  if(!r->context(driver,uid)||![state[@"phase"]isEqual:@"ACCOUNT_BOUND"]){r->originalName(driver,prefix,key,uid,body,std::move(callback));return;}
+  if(!r->context(driver,uid)){r->originalName(driver,prefix,key,uid,body,std::move(callback));return;}
+  BOOL named=[state[@"phase"]isEqual:@"COMPLETE"]||([state[@"phase"]isEqual:@"ACCOUNT_BOUND"]&&[state[@"verified_name"] length]);
+  if(named&&ownedNetworkContext(r)){
+    if(r->establishedNameBusy)return;
+    r->establishedNameBusy=true;++r->pending;
+    NSDictionary *bound=[r->client existingPublicOwner:nil];
+    bool started=sao_save_original_established_name(r->client,bound[@"player_id"],&callback,r->image,
+      ^BOOL{return r->context(driver,uid)&&ownedNetworkContext(r)&&[[r->client existingPublicOwner:nil]isEqual:bound];},
+      ^(BOOL applied){
+        r->establishedNameBusy=false;--r->pending;
+        if(applied){++r->nameReplies;checkpoint(r);}else ++r->failures;
+      });
+    if(!started){
+      r->establishedNameBusy=false;--r->pending;++r->failures;
+      sao_report_original_established_name_failure(r->image);
+    }
+    return;
+  }
+  if(![state[@"phase"]isEqual:@"ACCOUNT_BOUND"]){r->originalName(driver,prefix,key,uid,body,std::move(callback));return;}
   NSString *owner=[r->client existingPublicOwner:nil][@"player_id"];
   if(!owner){++r->failures;return;} // Native false also writes the name: never use it as an error reply.
   auto generation=++r->generation;++r->pending;

@@ -27,6 +27,12 @@ int main(){@autoreleasepool{
  auto spent=clone(snapshot);spent[@"wallet"]=@3;
  require([SAOMergeProfileResume(spent,server,identity,owner)[@"wallet"]isEqual:@3]);
  require(SAOMergeProfileResume(spent,topup,identity,owner)==nil);
+ auto staleWallet=clone(snapshot);staleWallet[@"wallet"]=@0;
+ auto recoveredWallet=SAOMergeProfileResume(staleWallet,topup,identity,owner);
+ require([recoveredWallet[@"wallet"]isEqual:@10]&&[recoveredWallet[@"payload"]isEqual:payload]);
+ require([SAOMergeProfileResume(staleWallet,server,identity,owner)[@"wallet"]isEqual:@0]);
+ auto invalidWallet=clone(topup);invalidWallet[@"player"][@"diamonds"]=@YES;
+ require(SAOMergeProfileResume(staleWallet,invalidWallet,identity,owner)==nil);
  auto renamed=clone(server);renamed[@"player"][@"display_name"]=@"Renamed";
  require([SAOMergeProfileResume(snapshot,renamed,identity,owner)[@"payload"][@"user"][@"info"][@"name"]isEqual:@"Renamed"]);
  auto changed=clone(server);changed[@"formation_revision"]=@2;require(SAOMergeProfileResume(snapshot,changed,identity,owner)==nil);

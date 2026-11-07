@@ -57,9 +57,9 @@ public:
       throw std::invalid_argument("Name/comment context changed");
   }
   NSString *requested(){return [[NSString alloc]initWithBytes:name.data() length:name.size() encoding:NSUTF8StringEncoding];}
-  bool apply(NSDictionary *profile,NSString *owner){
-    NSString *saved=profile[@"player"][@"display_name"];
-    if(!NSThread.isMainThread||![profile[@"player"][@"id"] isEqual:owner]||![saved isEqual:requested()]||
+  NSString *expected(){return [[NSString alloc] initWithBytes:previous.data() length:previous.size() encoding:NSUTF8StringEncoding];}
+  bool applySavedName(NSString *saved){
+    if(!NSThread.isMainThread||![saved isEqual:requested()]||
       reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api||saomd::scoutRead<const void *>(api,0x60)!=user||
       (user?(previous!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+8)||
        comment!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20)):!saomd::emptyStartupProfile(api)))return false;
@@ -90,7 +90,7 @@ extern "C" bool sao_save_original_startup_name_guarded(SAOBackendClient *client,
       BOOL applied=NO;
       if(!error&&current()&&[[client existingPublicOwner:nil][@"player_id"] isEqual:owner]&&
         [[ledger snapshotForOwner:owner][@"phase"] isEqual:@"ACCOUNT_BOUND"]){
-        try{applied=pending->apply(profile,owner);}catch(...){applied=NO;}
+        try{applied=[profile[@"player"][@"id"]isEqual:owner]&&pending->applySavedName(profile[@"player"][@"display_name"]);}catch(...){applied=NO;}
       }
       completion(applied,error?:(!applied?[NSError errorWithDomain:@"org.saomd.startup.name" code:1 userInfo:nil]:nil));
     }];return true;
@@ -99,4 +99,34 @@ extern "C" bool sao_save_original_startup_name_guarded(SAOBackendClient *client,
 extern "C" bool sao_save_original_startup_name(SAOBackendClient *client,SAOStartupLedger *ledger,NSString *owner,
     const void *container,std::uintptr_t image,void (^completion)(BOOL,NSError *)) noexcept {
   return sao_save_original_startup_name_guarded(client,ledger,owner,container,image,^BOOL{return YES;},completion);
+}
+extern "C" bool sao_save_original_established_name(SAOBackendClient *client,NSString *owner,
+    const void *container,std::uintptr_t image,BOOL(^current)(void),void(^completion)(BOOL)) noexcept {
+  if(!client||!owner||!container||!image||!current||!completion||!NSThread.isMainThread||!current())return false;
+  try{
+    auto pending=std::shared_ptr<CapturedName>(new CapturedName(container,image,false),[](CapturedName *p){
+      if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
+    });
+    NSString *name=pending->requested(),*previous=pending->expected();
+    if(!name||!previous.length)return false;
+    [client saveEstablishedName:name expectedName:previous owner:owner completion:^(NSDictionary *receipt,NSError *error){
+      if(!current()||![[client existingPublicOwner:nil][@"player_id"]isEqual:owner]){completion(NO);return;}
+      BOOL applied=NO;
+      try{applied=!error&&pending->applySavedName(receipt[@"display_name"]);}catch(...){}
+      if(!applied)sao_report_original_established_name_failure(image);
+      completion(applied);
+    }];
+    return true;
+  }catch(...){return false;}
+}
+extern "C" void sao_report_original_established_name_failure(std::uintptr_t image) noexcept {
+  try{
+    auto api=reinterpret_cast<void *(*)()>(image+0x3fbe0c)();
+    auto user=api?saomd::scoutRead<const void *>(api,0x60):nullptr;
+    if(!user)return;
+    // Emit the native error event directly. The original reply object writes
+    // both strings even when its success flag is false.
+    const std::string event="GameApiEvent::editUserInformation",message;
+    reinterpret_cast<void(*)(void *,const std::string &,const void *,bool,bool,const std::string &,std::int32_t)>(image+0x4026a4)(api,event,user,false,false,message,500);
+  }catch(...){}
 }

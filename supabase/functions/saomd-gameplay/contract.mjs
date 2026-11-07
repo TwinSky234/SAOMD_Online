@@ -48,14 +48,18 @@ export function planQuest(request,run,masters,random){
  awards.gold=masters.quest.clear_gold;awards.character_exp=masters.quest.clear_character_exp;
  for(const id of request.selection.party){const row=after.characters.find(r=>r.id===id),master=masters.characters.get(row.master_character_id);
   need(master&&master.id===row.master_character_id,'Original character unavailable');const cap=masters.characterCaps.find(r=>r.rarity===master.rarity)?.max_level;
-  need(row.limit_break===0,'Limit-break level cap requires original verification');
+  if(row.limit_break!==0){
+   awards.unresolved.push({character_id:row.master_character_id,reason:'limit-break-exp-cap-unverified'});
+   continue;
+  }
   const next=characterExperience(row,awards.character_exp,masters.levels,cap);awards.characters.push({id,master_character_id:row.master_character_id,before:structuredClone(row),after:{...row,level:next.level,exp:next.exp,max_exp:next.max_exp},increased_level:next.increased_level,
    increased_level_exp:next.increased_level.map(level=>({level,exp:masters.levels.find(r=>r.level===level).max_exp}))});
   Object.assign(row,{level:next.level,exp:next.exp,max_exp:next.max_exp});
  }
+ if(!awards.characters.length)awards.character_exp=0;
  const proof=resolveDefeated(request.selection.defeated,masters.stages,difficulty);
  const chest=questChestPlan(quest,difficulty,masters.stages,masters.drops,masters.rewards,random,proof.defeated);
- awards.unresolved=[...proof.unresolved,...chest.unresolved];awards.chests=[];
+ awards.unresolved.push(...proof.unresolved,...chest.unresolved);
  for(const row of chest.chests){const valid=row.contents.every(c=>c.type===1?masters.items.has(c.id):c.type===2?masters.equipment.has(c.id):c.type===3);
   if(valid)awards.chests.push(row);else awards.unresolved.push({reward_group_id:row.reward_group_id,reason:'unrecovered-reward-definition-or-type'});}
  const item=new Map(after.items.map(r=>[r.master_item_id,r.amount]));let nextId=Math.max(masters.maxEquipmentId??0,...after.equipment.map(r=>r.id),0);
