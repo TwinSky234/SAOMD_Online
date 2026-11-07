@@ -43,10 +43,13 @@ using SelectPeriodPanel=void(*)(void *,std::uint32_t,std::uintptr_t);
 SelectPeriodPanel originalSelectPanel=nullptr;
 constexpr std::uintptr_t periodSceneVtable=0x10c0850;
 constexpr std::uintptr_t multiSelectionVtable=0x10c7728;
+constexpr std::uintptr_t pvpTopVtable=0x1155da8;
 constexpr std::uint32_t fourthBulletOfBullets=460401;
 constexpr std::uint32_t multiSelectionTag=0x32b;
+constexpr std::uint32_t pvpTopTag=0x32c;
 constexpr std::uint32_t pvpMatchingTag=0x32d;
 unsigned pvpSelectionRestored=0,pvpSelectionUnavailable=0;
+unsigned pvpTopRestored=0,pvpTopUnavailable=0;
 int pvpSelectionHook=-999;
 SAOBackendClient *__strong pvpBackend;
 SAOFourthBoBSearch *__strong activeSearch;
@@ -103,7 +106,7 @@ void previewMatchmaking() {
 }
 
 void selectPeriodPanel(void *scene,std::uint32_t tag,std::uintptr_t context) {
- if(!NSThread.isMainThread||!scene||(tag!=multiSelectionTag&&tag!=pvpMatchingTag)||
+ if(!NSThread.isMainThread||!scene||(tag!=multiSelectionTag&&tag!=pvpTopTag&&tag!=pvpMatchingTag)||
     saomd::scoutRead<std::uintptr_t>(scene,0)!=pvpImage+periodSceneVtable){
   originalSelectPanel(scene,tag,context);
   return;
@@ -115,27 +118,33 @@ void selectPeriodPanel(void *scene,std::uint32_t tag,std::uintptr_t context) {
   originalSelectPanel(scene,tag,context);
   return;
  }
+ const bool top=tag==pvpTopTag;
+ const auto vtable=pvpImage+(top?pvpTopVtable:multiSelectionVtable);
+ auto &restored=top?pvpTopRestored:pvpSelectionRestored;
+ auto &unavailable=top?pvpTopUnavailable:pvpSelectionUnavailable;
  const auto childForTag=reinterpret_cast<void *(*)(void *,std::uint32_t)>(pvpImage+0x9f57ac);
  auto child=childForTag(scene,tag);
  if(!child){
   // PeriodScene::init skips this child in the offline build. Reproduce only
   // its own create/hide/attach sequence and keep the other offline gates.
   try{
-   if(isFourthBulletOfBullets()&&sao_original_pvp_selection_resources_ready()){
-    auto selection=reinterpret_cast<void *(*)()>(pvpImage+0xab048)();
-    if(selection&&saomd::scoutRead<std::uintptr_t>(selection,0)==pvpImage+multiSelectionVtable){
-     reinterpret_cast<void (*)(void *,bool)>(pvpImage+0x9f5438)(selection,false);
-     reinterpret_cast<void (*)(void *,void *,std::int32_t,std::uint32_t)>(pvpImage+0x9f612c)(scene,selection,700,tag);
+   if(isFourthBulletOfBullets()&&(top?sao_original_pvp_top_resources_ready():sao_original_pvp_selection_resources_ready())){
+    // PeriodScene::init creates tag 0x32c with factory aadf4 at z-order 0,
+    // and tag 0x32b with factory ab048 at z-order 700.
+    auto panel=reinterpret_cast<void *(*)()>(pvpImage+(top?0xaadf4:0xab048))();
+    if(panel&&saomd::scoutRead<std::uintptr_t>(panel,0)==vtable){
+     reinterpret_cast<void (*)(void *,bool)>(pvpImage+0x9f5438)(panel,false);
+     reinterpret_cast<void (*)(void *,void *,std::int32_t,std::uint32_t)>(pvpImage+0x9f612c)(scene,panel,top?0:700,tag);
      child=childForTag(scene,tag);
-     if(child==selection)++pvpSelectionRestored;
+     if(child==panel)++restored;
     }
    }
   }catch(...){child=nullptr;}
  }
- if(!child||saomd::scoutRead<std::uintptr_t>(child,0)!=pvpImage+multiSelectionVtable){
+ if(!child||saomd::scoutRead<std::uintptr_t>(child,0)!=vtable){
   // The original function dereferences the target before deciding whether
   // to animate it. Keep the current panel when construction is unavailable.
-  ++pvpSelectionUnavailable;
+  ++unavailable;
   return;
  }
  originalSelectPanel(scene,tag,context);
@@ -260,6 +269,7 @@ extern "C" NSDictionary *sao_pvp_runtime_status(void) {
  return @{@"hooks":@(pvpHooks),@"install_error":@(pvpHookError),
           @"unavailable_replies":@(pvpUnavailableReplies),@"rejected_callbacks":@(pvpRejectedCallbacks),
           @"selection_hook":@(pvpSelectionHook),@"selection_restored":@(pvpSelectionRestored),
+          @"top_restored":@(pvpTopRestored),@"top_unavailable":@(pvpTopUnavailable),
           @"selection_unavailable":@(pvpSelectionUnavailable),@"searches":@(pvpSearches),
           @"pairs":@(pvpPairs),@"search_failures":@(pvpSearchFailures)};
 }
