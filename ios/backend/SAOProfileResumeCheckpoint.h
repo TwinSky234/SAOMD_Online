@@ -12,4 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 // Merge only validated same-owner cloud changes; conflicting wallet/progress is refused.
 NSDictionary * _Nullable SAOMergeProfileResume(NSDictionary *snapshot,NSDictionary *server,NSDictionary *identity,NSDictionary *owner);
+// Cold resume for a committed Step-Up whose native reward delivery is pending.
+NSDictionary * _Nullable SAOMergeProfileResumeBeforeStepUp(NSDictionary *snapshot,NSDictionary *server,
+ NSDictionary *identity,NSDictionary *owner,NSDictionary *transaction);
 NS_ASSUME_NONNULL_END

@@ -96,14 +96,9 @@ public:
   if(checkpoint){
    stage_=30;resume=SAOMergeProfileResume(checkpoint,server,identity,owner_);
    if(!resume&&!weaponTransaction&&!gameplayReceipt&&SAOScoutPendingStepUp(scoutTransaction)){
-    // Verify the full server receipt before restoring its pre-delivery roster
-    // locally. The saved Scout callback applies the receipt exactly once.
-    auto previous=scoutTransaction[@"before"],mapping=scoutTransaction[@"native_before"];
-    SAOScoutDrawData(scoutTransaction[@"receipt"],scoutTransaction[@"selection"],previous,server,
-                     mapping,SAOScoutNativeMapping(mapping,server));
-    require([[NSSet setWithArray:checkpoint[@"mapping"]]isEqual:[NSSet setWithArray:mapping]]);
-    server=previous;
-    resume=SAOMergeProfileResume(checkpoint,server,identity,owner_);
+    stage_=31;
+    resume=SAOMergeProfileResumeBeforeStepUp(checkpoint,server,identity,owner_,scoutTransaction);
+    if(resume)server=resume[@"backend_profile"];
    }
   }
   else{stage_=40;

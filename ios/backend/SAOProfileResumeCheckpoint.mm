@@ -83,3 +83,26 @@ NSDictionary *SAOMergeProfileResume(NSDictionary *snapshot,NSDictionary *server,
  runtimeProfile[@"player"]=player;runtimeProfile[@"inventory"]=runtimeRows;
  return @{@"payload":next,@"wallet":wallet,@"mapping":mapping,@"identity":identity,@"backend_profile":server,@"runtime_profile":runtimeProfile,@"preferences":snapshot[@"preferences"]?:@{},@"formation":snapshot[@"formation"]?:@{}};
  }catch(...){return nil;}}@catch(NSException *e){return nil;}}
+
+NSDictionary *SAOMergeProfileResumeBeforeStepUp(NSDictionary *snapshot,NSDictionary *server,
+ NSDictionary *identity,NSDictionary *owner,NSDictionary *transaction){@try{try{
+  require(SAOScoutPendingStepUp(transaction)&&[transaction[@"owner"]isEqual:owner[@"player_id"]]&&
+    [snapshot[@"formation"][@"formation_digest"]isEqual:transaction[@"formation_digest"]]);
+  NSDictionary *previous=transaction[@"before"],*receipt=transaction[@"receipt"];
+  NSArray *mapping=transaction[@"native_before"];
+  require([[NSSet setWithArray:snapshot[@"mapping"]]isEqual:[NSSet setWithArray:mapping]]);
+  SAOScoutDrawData(receipt,transaction[@"selection"],previous,server,mapping,SAOScoutNativeMapping(mapping,server));
+
+  // The authenticated wallet already includes the charge. Only the roster
+  // must wait for the original reward callback. A wallet refresh may already
+  // have reached the local checkpoint before the callback was interrupted.
+  id localWallet=snapshot[@"wallet"];
+  require([localWallet isEqual:previous[@"player"][@"diamonds"]]||
+    [localWallet isEqual:receipt[@"balance"]]||
+    [localWallet isEqual:server[@"player"][@"diamonds"]]);
+  NSMutableDictionary *projected=[server mutableCopy];
+  projected[@"inventory"]=previous[@"inventory"];
+  NSMutableDictionary *local=[snapshot mutableCopy];
+  local[@"wallet"]=server[@"player"][@"diamonds"];
+  return SAOMergeProfileResume(local,projected,identity,owner);
+ }catch(...){return nil;}}@catch(NSException *e){return nil;}}

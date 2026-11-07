@@ -33,6 +33,38 @@ int main(){@autoreleasepool{
  auto rank=clone(server);rank[@"player"][@"rank"]=@5;require(SAOMergeProfileResume(snapshot,rank,identity,owner)==nil);
  auto other=clone(owner);other[@"player_id"]=@"33333333-3333-4333-8333-333333333333";require(SAOMergeProfileResume(snapshot,server,identity,other)==nil);
  auto wire=clone(identity);wire[@"native_user_id"]=@"123456790";require(SAOMergeProfileResume(snapshot,server,wire,owner)==nil);
+ // Regression: the failed Scout refreshed the native wallet before login.
+ // Its checkpoint's previous backend snapshot was still at zero.
+ NSString *formation=[@"a" stringByPaddingToLength:64 withString:@"a" startingAtIndex:0];
+ auto checkpoint=clone(snapshot);checkpoint[@"wallet"]=@622;checkpoint[@"backend_profile"][@"player"][@"diamonds"]=@0;
+ checkpoint[@"formation"]=@{@"formation_digest":formation};
+ auto prior=clone(server);prior[@"player"][@"diamonds"]=@747;
+ auto settled=clone(prior);settled[@"player"][@"diamonds"]=@622;
+ [settled[@"inventory"]addObject:@{@"character_id":@16005,@"backend_owned_id":@90,@"copies":@11,@"level":@1,@"rarity":@6}];
+ NSMutableArray *results=[NSMutableArray array];
+ for(int copy=1;copy<=11;++copy)
+  [results addObject:@{@"character_id":@16005,@"rarity":@6,@"copies":@(copy),@"is_new":@(copy==1),
+    @"replace_item_id":copy==1?@0:@2501,@"replace_item_amount":copy==1?@0:@100}];
+ NSDictionary *transaction=@{@"owner":uuid,@"phase":@"RECEIPT",@"formation_digest":formation,
+  @"before":prior,@"native_before":checkpoint[@"mapping"],
+  @"selection":@{@"owner":uuid,@"client_id":@1600000001,@"catalog_digest":formation,@"count":@11,@"cost":@125,
+    @"pool":@[@{@"characterId":@16005,@"rarity":@6}]},
+  @"receipt":@{@"draw_id":enrollment,@"banner_id":@"personal-client555",@"expected_catalog_digest":formation,
+    @"scheduled_source_banner_id":@"personal-stepup-archive-21181-v3",@"scheduled_source_target_id":@21181,
+    @"step_up":@{@"request":NSNull.null,@"step":@1,@"sequence":@1,@"revision":@1},@"cost":@125,@"balance":@622,@"results":results}};
+ require(SAOMergeProfileResume(checkpoint,prior,identity,owner)==nil);
+ require(SAOMergeProfileResume(checkpoint,settled,identity,owner)==nil);
+ auto recovery=SAOMergeProfileResumeBeforeStepUp(checkpoint,settled,identity,owner,transaction);
+ require([recovery[@"wallet"]isEqual:@622]&&[recovery[@"payload"]isEqual:payload]);
+ require([recovery[@"backend_profile"][@"inventory"]isEqual:prior[@"inventory"]]);
+ require([recovery[@"backend_profile"][@"party"]isEqual:settled[@"party"]]);
+ checkpoint[@"wallet"]=@747;
+ require([SAOMergeProfileResumeBeforeStepUp(checkpoint,settled,identity,owner,transaction)[@"wallet"]isEqual:@622]);
+ checkpoint[@"wallet"]=@999;
+ require(SAOMergeProfileResumeBeforeStepUp(checkpoint,settled,identity,owner,transaction)==nil);
+ checkpoint[@"wallet"]=@622;
+ auto tampered=clone(transaction);tampered[@"formation_digest"]=@"wrong";
+ require(SAOMergeProfileResumeBeforeStepUp(checkpoint,settled,identity,owner,tampered)==nil);
  NSURL *directory=[[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES].URLByResolvingSymlinksInPath URLByAppendingPathComponent:NSUUID.UUID.UUIDString];
  NSURL *file=[directory URLByAppendingPathComponent:@"resume.json"];auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:file];
  require([journal readOwner:owner enrollment:enrollment error:nil]==nil);
