@@ -75,5 +75,30 @@ int main(){@autoreleasepool{
  invalid=copy(ability);invalid[@"after"][@"characters"][0][@"level"]=@50;need(!SAOValidGameplayReceipt(invalid,f[@"owner"]));
  invalid=copy(ability);invalid[@"after"][@"attributes"][0][@"active"]=@[@1,@1,@YES];need(!SAOValidGameplayReceipt(invalid,f[@"owner"]));
  invalid=copy(ability);invalid[@"after"][@"attributes"][0][@"id"]=@100;need(!SAOValidGameplayReceipt(invalid,f[@"owner"]));
+ auto potionSnapshot=copy(snapshot);[potionSnapshot[@"payload"][@"item"]addObject:@{@"master_item_id":@3001,@"amount":@1}];
+ auto potion=copy(quest);potion[@"operation"]=@"potion";potion[@"before"]=SAOGameplayWitness(potionSnapshot);potion[@"after"]=copy(potion[@"before"]);
+ [potion[@"after"][@"items"]removeLastObject];potion[@"after"][@"characters"][0][@"exp"]=@31;
+ potion[@"native"]=@{@"characters":@[@{@"character_id":@96,@"level":@1,@"exp":@31,@"max_exp":potion[@"after"][@"characters"][0][@"max_exp"]}],
+   @"item":@{@"master_item_id":@3001,@"amount":@0}};
+ potion[@"request"]=@{@"version":@1,@"request_key":potion[@"request_key"],@"operation":@"potion",@"before":potion[@"before"],
+   @"selection":@{@"item_id":@3001,@"consumption":@[@{@"character_id":@96,@"amount":@1}]}};
+ auto enhanced=SAOGameplayProjectCheckpoint(potionSnapshot,potion,f[@"owner"]);need(enhanced!=nil);
+ need([enhanced[@"formation"]isEqual:potionSnapshot[@"formation"]]);need([SAOGameplayReceiptWitness(enhanced,potion)isEqual:potion[@"after"]]);
+ auto badPotion=copy(potion);badPotion[@"native"][@"item"][@"amount"]=@1;need(!SAOValidGameplayReceipt(badPotion,f[@"owner"]));
+
+ auto slotSnapshot=copy(snapshot);slotSnapshot[@"payload"][@"character"][0][@"slot_skill"]=@[@{@"slot":@1,@"master_slot_skill_id":@11001,@"level":@0,@"max_level":@10}];
+ auto slot=copy(quest);slot[@"operation"]=@"skill-slot";
+ NSDictionary *selection=@{@"character_id":@96,@"slot":@1,@"choose_master_item_id":@0};
+ slot[@"before"]=SAOGameplayWitness(slotSnapshot,NO,selection);slot[@"after"]=copy(slot[@"before"]);
+ slot[@"after"][@"slot_skill"][@"level"]=@1;slot[@"after"][@"items"][0][@"amount"]=@1;
+ slot[@"native"]=@{@"data":@{@"character_id":@96,@"slot":@1,@"level":@1,@"item":@[@{@"master_item_id":@1001,@"amount":@1}]}};
+ slot[@"request"]=@{@"version":@1,@"request_key":slot[@"request_key"],@"operation":@"skill-slot",@"before":slot[@"before"],@"selection":selection};
+ auto upgradedSlot=SAOGameplayProjectCheckpoint(slotSnapshot,slot,f[@"owner"]);need(upgradedSlot!=nil);
+ need([SAOGameplayReceiptWitness(upgradedSlot,slot)isEqual:slot[@"after"]]);
+ need([upgradedSlot[@"formation"]isEqual:slotSnapshot[@"formation"]]);
+ need([SAOGameplayProjectCheckpoint(upgradedSlot,slot,f[@"owner"])isEqual:upgradedSlot]);
+ auto preSeed=copy(slotSnapshot);preSeed[@"payload"][@"character"][0][@"slot_skill"]=@[];
+ need([SAOGameplayProjectCheckpoint(preSeed,slot,f[@"owner"])isEqual:upgradedSlot]);
+ auto badSlot=copy(slot);badSlot[@"after"][@"slot_skill"][@"master_slot_skill_id"]=@12001;need(!SAOValidGameplayReceipt(badSlot,f[@"owner"]));
  printf("PASS: %u gameplay owner, native receipt, restart projection and formation/metadata preservation assertions.\n",checks);
 }return 0;}

@@ -6,6 +6,8 @@ const raw=new Uint8Array(await new Response(stream).arrayBuffer());need(raw.leng
 const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw))).map(n=>n.toString(16).padStart(2,'0')).join('');
 need(digest===packed.uncompressed_sha256,'Runtime master digest changed');const original=JSON.parse(new TextDecoder().decode(raw));
 export const SOURCES={quest_level:'a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc',
+ character_slot_skill:'2b7c529071a8428517b86ddafa34086b6f49dc5c837b32850ec3ca877f8594dc',
+ slot_skill:'e9c9eb30607d4d0762aa248cfa65b1c8993653fa66be38d1e00b728a425a2b39',
  character:'9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf',
  item:'8f6bdcdf0a1862e0348ab60dbbe2280853523b29803a6b2429a1ccf970a395e9',
  equipment:'749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb',
@@ -22,7 +24,7 @@ need(original.source_sha256.stage==='afa80380e46061d10eb3c3fcad5ae46fe407ba582fd
 const stages=new Map(original.stages.map(q=>[q.quest_id,q.stages]));
 async function masters(tx,source,ids){
  const keys=[...new Set(ids)].map(String);if(!keys.length)return new Map();need(SOURCES[source],'Unpinned original master');
- const field={quest_level:'quest_id',item:'master_item_id',reward_content:'group_id',equipment_strengthen_item:'item_group_id',equipment_strengthen_price:'rarity',equipment_evolve_price:'rarity',ability_board_node:'ability_board_id',ability_board_normal_node:'character_id',ability_board_necessary_item:'node_id'}[source]??'id';
+ const field={quest_level:'quest_id',slot_skill:'slot_skill_id',item:'master_item_id',reward_content:'group_id',equipment_strengthen_item:'item_group_id',equipment_strengthen_price:'rarity',equipment_evolve_price:'rarity',ability_board_node:'ability_board_id',ability_board_normal_node:'character_id',ability_board_necessary_item:'node_id'}[source]??'id';
  // Several original tables have no generic record_key in the old importer.
  // Use their verified schema identity, not a null key or an arbitrary row.
  const rows=await tx`select m.payload->>${field} as key,m.payload,s.source_sha256 from saomd.master_records m join saomd.asset_sources s on s.name=m.source_name
@@ -106,6 +108,23 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
     price:(await masters(tx,'equipment_evolve_price',[equipment.rarity])).get(equipment.rarity),
     maxLevel:original.equipmentCaps.find(row=>row.rarity===equipment.rarity)?.max_level,
     items:await masters(tx,'item',material_item.map(row=>row.master_item_id))};
+  },
+  potionMasters:async request=>{
+   const characters=request.selection.consumption.map(({character_id})=>request.before.characters.find(c=>c.id===character_id).master_character_id);
+   const potion=(await masters(tx,'item',[request.selection.item_id])).get(request.selection.item_id);
+   return {potion,characters:await masters(tx,'character',characters),levels:original.levels,characterCaps:original.characterCaps};
+  },
+  skillSlotMasters:async(player,request)=>{
+   const slot=request.before.slot_skill;
+   const master=request.before.characters.find(c=>c.id===slot.character_id).master_character_id;
+   const slots=(await masters(tx,'character_slot_skill',[master])).get(master);
+   const skill=(await masters(tx,'slot_skill',[slot.master_slot_skill_id])).get(slot.master_slot_skill_id);
+   // Receipts are immutable and serialize with the player lock. Do not seed a
+   // paid slot level from a client assertion or alter the ordinary ability board.
+   const saved=(await tx`select receipt#>>'{after,slot_skill,level}' as level from saomd.gameplay_receipts where player_id=${player}
+    and operation='skill-slot' and receipt#>>'{awards,master_character_id}'=${String(master)} and receipt#>>'{awards,slot}'=${String(slot.slot)}
+    order by created_at desc limit 1`)[0];
+   return {slots,skill,savedLevel:Number(saved?.level??0)};
   },
   abilityMasters:async(request,player)=>{
    const c=request.before.characters.find(r=>r.id===request.selection.character_id),character=(await masters(tx,'character',[c.master_character_id])).get(c.master_character_id);need(character,'Original character missing');

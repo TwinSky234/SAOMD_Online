@@ -2,11 +2,11 @@ import {characterExperience,equipmentUpgrade,consumeMaterials,questChestPlan,GAM
 export const need=(ok,message)=>{if(!ok)throw Error(message);};
 export const integer=(n,min=0,max=2147483647)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 export const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(s);
-const exact=(row,keys)=>row&&typeof row==='object'&&!Array.isArray(row)&&Object.keys(row).sort().join(',')===keys.split(',').sort().join(',');
+export const exact=(row,keys)=>row&&typeof row==='object'&&!Array.isArray(row)&&Object.keys(row).sort().join(',')===keys.split(',').sort().join(',');
 export const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 function canonical(value){if(Array.isArray(value))return value.map(canonical);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));return value;}
 export function validateWitness(input){
- need(exact(input,'native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments')||exact(input,'native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments,attributes'),'Invalid gameplay witness');
+ need(exact(input,'native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments')||exact(input,'native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments,attributes')||exact(input,'native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments,slot_skill'),'Invalid gameplay witness');
  need(typeof input.native_owner==='string'&&/^[1-9][0-9]{0,14}$/.test(input.native_owner)&&Number.isSafeInteger(Number(input.native_owner)),'Invalid native owner');
  need(typeof input.formation_digest==='string'&&/^[a-f0-9]{64}$/.test(input.formation_digest)&&integer(input.gold)&&integer(input.diamond)&&integer(input.capacity,1,10000),'Invalid native balance');
  const sorted=(rows,key,bound)=>{need(Array.isArray(rows)&&rows.length<=bound,'Invalid native rows');let prior=0;for(const r of rows){need(r&&integer(r[key],1)&&r[key]>prior,'Duplicate or unordered native identity');prior=r[key];}};
@@ -20,11 +20,14 @@ export function validateWitness(input){
  if(input.attributes){sorted(input.attributes,'id',10000);need(input.attributes.length===input.characters.length,'Incomplete native attributes');
   for(const r of input.attributes)need(exact(r,'id,active,passive,values')&&chars.has(r.id)&&Array.isArray(r.active)&&r.active.length===3&&r.active.every(n=>integer(n,0,100))&&
    Array.isArray(r.passive)&&r.passive.length===3&&r.passive.every(n=>integer(n,0,4294967295))&&Array.isArray(r.values)&&r.values.length===10&&r.values.every(n=>integer(n)),'Invalid native attributes');}
+ if('slot_skill' in input){const slot=input.slot_skill;need(exact(slot,'character_id,slot,master_slot_skill_id,level,max_level')&&chars.has(slot.character_id)&&integer(slot.slot,1,100)&&
+  integer(slot.master_slot_skill_id,1,4294967295)&&integer(slot.max_level,1,100)&&integer(slot.level,0,slot.max_level),'Invalid owned skill slot');}
  return structuredClone(input);
 }
 export function validateRequest(input){
  need(exact(input,'version,request_key,operation,before,selection')&&input.version===1&&uuid(input.request_key),'Invalid gameplay request');
  const before=validateWitness(input.before),s=input.selection;
+ need((input.operation==='skill-slot')===!!before.slot_skill,'Unexpected skill slot witness');
  if(input.operation==='quest'){
   need((exact(s,'run_id,party,defeated')||exact(s,'run_id,party,defeated,native_drops'))&&s.run_id===input.request_key&&Array.isArray(s.party)&&s.party.length>0&&s.party.length<=3&&new Set(s.party).size===s.party.length&&s.party.every(id=>before.characters.some(r=>r.id===id)),'Invalid deployed party');
   need(Array.isArray(s.defeated)&&s.defeated.length<=10000&&s.defeated.every(r=>exact(r,'stage_id,enemy_id')&&integer(r.stage_id)&&integer(r.enemy_id,1)),'Invalid defeated enemies');
@@ -42,6 +45,14 @@ export function validateRequest(input){
    'Invalid equipment evolution selection');
  }else if(input.operation==='ability'){
   need(exact(s,'character_id,node_ids')&&before.attributes&&integer(s.character_id,1)&&before.characters.some(r=>r.id===s.character_id)&&Array.isArray(s.node_ids)&&s.node_ids.length<=100&&new Set(s.node_ids).size===s.node_ids.length&&s.node_ids.every(n=>integer(n,1)),'Invalid ability selection');
+ }else if(input.operation==='potion'){
+  need(exact(s,'item_id,consumption')&&!before.attributes&&integer(s.item_id,3001,3003)&&Array.isArray(s.consumption)&&
+   s.consumption.length>0&&s.consumption.length<=1000&&new Set(s.consumption.map(row=>row?.character_id)).size===s.consumption.length&&
+   s.consumption.every(row=>exact(row,'character_id,amount')&&before.characters.some(c=>c.id===row.character_id)&&integer(row.amount,1)),
+   'Invalid EXP potion selection');
+ }else if(input.operation==='skill-slot'){
+  need(exact(s,'character_id,slot,choose_master_item_id')&&before.slot_skill?.character_id===s.character_id&&
+   before.slot_skill.slot===s.slot&&integer(s.choose_master_item_id),'Invalid skill slot selection');
  }else if(input.operation==='exchange'){
   need(exact(s,'offer_id')&&!before.attributes&&integer(s.offer_id,12001,12007),'Invalid exchange selection');
  }else throw Error('Unsupported gameplay operation');

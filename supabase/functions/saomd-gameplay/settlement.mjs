@@ -1,4 +1,5 @@
 import {need,validateRequest,same,planQuest,planStrengthen,isTutorialStrengthen,planEquipmentSale,planEquipmentEvolution} from './contract.mjs';
+import {planPotion,planSkillSlot} from './character-upgrade.mjs';
 import {planAbility} from './ability.mjs';
 import {planExchange} from './exchange.mjs';
 // Adapter transactions must lock the existing player first. Receipt, balances
@@ -35,6 +36,8 @@ export async function settleGameplay(store,player,input,randomForRun){
   }
   else if(request.operation==='sell-equipment')plan=planEquipmentSale(request,await tx.saleMasters(request));
   else if(request.operation==='evolve-equipment')plan=planEquipmentEvolution(request,await tx.evolutionMasters(request));
+  else if(request.operation==='potion')plan=planPotion(request,await tx.potionMasters(request));
+  else if(request.operation==='skill-slot'){const model=await tx.skillSlotMasters(player,request);plan=planSkillSlot(request,model,model.savedLevel);}
   else {
    const masters=await tx.strengthenMasters(request);
    const tutorial=isTutorialStrengthen(request)&&await tx.tutorialStrengthenEligible(player,request.selection.equipment_id);
@@ -51,7 +54,7 @@ export async function settleGameplay(store,player,input,randomForRun){
 // HTTP request with that key can never consume materials after cancellation.
 // Committed rewards are never cancelled, even when their HTTP reply was lost.
 export async function cancelStrengthen(store,player,input){
- const request=validateRequest(input);need(['strengthen','ability','exchange','sell-equipment','evolve-equipment'].includes(request.operation),'Only uncommitted inventory operations may be cancelled');
+ const request=validateRequest(input);need(['strengthen','ability','exchange','sell-equipment','evolve-equipment','potion','skill-slot'].includes(request.operation),'Only uncommitted inventory operations may be cancelled');
  return store.transaction(async tx=>{
   const owner=await tx.lockPlayer(player);need(owner?.registered&&owner.native_owner===request.before.native_owner,'Owned native account required');
   const old=await tx.receipt(player,request.request_key);if(old)need(same(old.request,request),'Saved gameplay request changed');

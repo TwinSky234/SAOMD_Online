@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {validateRequest,planQuest,planStrengthen,planEquipmentEvolution,same,gameplayItemBaseline} from './contract.mjs';
+import {planPotion,planSkillSlot} from './character-upgrade.mjs';
 import {settleGameplay,cancelStrengthen} from './settlement.mjs';import {questRandom} from './rolls.mjs';
 const owner='00000000-0000-4000-8000-000000000001',run='00000000-0000-4000-8000-000000000002';
 const witness=()=>({native_owner:'100000838',formation_digest:'a'.repeat(64),gold:1000,diamond:125,capacity:200,
@@ -295,4 +296,46 @@ test('new operation waits for the previous native checkpoint acknowledgement',as
  const db=store(),r=await settleGameplay(db,owner,request(),()=>()=>0);
  const req={version:1,request_key:'00000000-0000-4000-8000-000000000003',operation:'strengthen',before:r.after,selection:{equipment_id:7,level:2,use_diamond:false}};
  await assert.rejects(settleGameplay(db,owner,req,()=>()=>0));db.ack();await settleGameplay(db,owner,req,()=>()=>0);assert.equal(db.snapshot().commits,2);
+});
+
+test('EXP potion pays one inventory debit across multiple owned characters and replays once',async()=>{
+ const before=witness();
+ before.characters.push({...before.characters[0],id:97,master_character_id:12001},{...before.characters[0],id:98,master_character_id:12002});
+ before.assignments.push({character_id:97,equipment:[0,0,0]},{character_id:98,equipment:[0,0,0]});
+ before.items.push({master_item_id:3001,amount:2});
+ const req={version:1,request_key:run,operation:'potion',before,selection:{item_id:3001,consumption:[{character_id:96,amount:1},{character_id:97,amount:1}]}};
+ const model={...masters(),potion:{master_item_id:3001,f001:3,item_type:10,value:310}};
+ model.characters.set(12001,{id:12001,rarity:1});
+ const db=store(before),tx=db.transaction;
+ db.transaction=fn=>tx(ops=>fn({...ops,potionMasters:async()=>model}));
+ const execute=()=>settleGameplay(db,owner,req,questRandom);
+ db.fail=true;await assert.rejects(execute(),/Simulated DB write failure/);assert.deepEqual(db.snapshot().value,before);
+ db.fail=false;const [r,replay]=await Promise.all([execute(),execute()]);
+ assert.equal(replay.replayed,true);assert.equal(db.snapshot().commits,1);
+ assert.deepEqual(r.native,{characters:[{character_id:96,level:3,exp:0,max_exp:0},{character_id:97,level:3,exp:0,max_exp:0}],item:{master_item_id:3001,amount:0}});
+ assert.deepEqual(r.after.characters[2],before.characters[2]);assert.deepEqual(r.after.items,[before.items[0]]);
+ for(const key of ['formation_digest','assignments','equipment','gold','diamond'])assert.deepEqual(r.after[key],before[key]);
+ assert.throws(()=>planPotion({...req,selection:{...req.selection,consumption:[{character_id:96,amount:3}]}},model),/Not enough upgrade materials/);
+ assert.throws(()=>planPotion({...req,selection:{...req.selection,consumption:[{character_id:96,amount:1},{character_id:96,amount:1}]}},model),/Invalid EXP potion selection/);
+});
+
+test('skill-slot claim consumes the original fixed materials and one selected alternative',async()=>{
+ const before=witness();before.slot_skill={character_id:96,slot:1,master_slot_skill_id:11001,level:0,max_level:10};
+ before.items=[{master_item_id:1001,amount:2},{master_item_id:12001,amount:1},{master_item_id:12002,amount:3}];
+ const req={version:1,request_key:run,operation:'skill-slot',before,selection:{character_id:96,slot:1,choose_master_item_id:12001}};
+ const model={slots:{id:11001,slot_skills:[{index:1,skill:11001,max_level:10}]},savedLevel:0,skill:{slot_skill_id:11001,levels:[{
+  level:1,required_character_rarity:0,f011:0,f013:0,f014:0,
+  required_consumables:[{item_id:1001,amount:1,selectable:0},{item_id:12001,amount:1,selectable:1},{item_id:12002,amount:2,selectable:1}]
+ }]}};
+ assert.throws(()=>planSkillSlot(req,model,1),/Owned skill slot or level changed/);
+ assert.throws(()=>planSkillSlot({...req,selection:{...req.selection,choose_master_item_id:0}},model,0),/Select an original slot material/);
+ const db=store(before),tx=db.transaction;
+ db.transaction=fn=>tx(ops=>fn({...ops,skillSlotMasters:async()=>model}));
+ const submit=()=>settleGameplay(db,owner,req,questRandom);
+ const [r,replay]=await Promise.all([submit(),submit()]);
+ assert.equal(replay.replayed,true);assert.equal(db.snapshot().commits,1);
+ assert.deepEqual(r.after.slot_skill,{...before.slot_skill,level:1});
+ assert.deepEqual(r.native.data,{character_id:96,slot:1,level:1,item:[{master_item_id:1001,amount:1},{master_item_id:12001,amount:1}]});
+ assert.deepEqual(r.after.items,[{master_item_id:1001,amount:1},before.items[2]]);
+ for(const key of ['formation_digest','assignments','characters','equipment','gold','diamond'])assert.deepEqual(r.after[key],before[key]);
 });

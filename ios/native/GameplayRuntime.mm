@@ -27,12 +27,17 @@ using MapReply=std::function<void(const saomd::NativeValueMap &,bool,int32_t)>;
 using Strengthen=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,MapReply,bool);
 using Sell=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,MapReply);
 using Evolve=Sell;
+struct PotionCharacters {const void *begin,*end,*capacity;};
+using PotionReply=std::function<void(bool,const PotionCharacters &,uint32_t,int32_t,int32_t)>;
+using Potion=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,PotionReply);
+using SlotReply=std::function<void(uint32_t,uint32_t,int32_t,const saomd::NativeValueVector &,bool,int32_t)>;
+using Slot=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,int32_t,SlotReply);
 using EvolutionConfirmation=void(*)(void *);
 NSError *failure(){return [NSError errorWithDomain:@"org.saomd.gameplay" code:1 userInfo:nil];}
 bool integer(id n,long long low=0,long long high=INT32_MAX){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;}
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner;BOOL(^__strong current)(void);
- Strengthen original=nullptr;Sell originalSell=nullptr;Evolve originalEvolve=nullptr;bool busy=false,restartRequired=false,inBattle=false;unsigned requests=0,deliveries=0,recoveries=0,failures=0;NSString *__strong phase=@"idle";NSTimer *__strong timer;
+ Strengthen original=nullptr;Sell originalSell=nullptr;Evolve originalEvolve=nullptr;Potion originalPotion=nullptr;Slot originalSlot=nullptr;bool busy=false,restartRequired=false,inBattle=false;unsigned requests=0,deliveries=0,recoveries=0,failures=0;NSString *__strong phase=@"idle";NSTimer *__strong timer;
  EvolutionConfirmation originalEvolutionConfirmation=nullptr;
  bool evolutionTrace=false,evolutionBaseEligible=false;
  unsigned evolutionTaps=0,evolutionConfirms=0,evolutionRouted=0,evolutionBuilds=0,evolutionDrivers=0;
@@ -60,7 +65,7 @@ struct Runtime {
  }
  bool apply(NSDictionary *receipt){
   auto before=snapshot();auto projected=SAOGameplayProjectCheckpoint(before,receipt,owner[@"player_id"]);if(!projected)return false;
-  if([SAOGameplayWitness(before,receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]])return true;
+  if([SAOGameplayReceiptWitness(before,receipt)isEqual:receipt[@"after"]])return true;
   if([receipt[@"operation"]isEqual:@"sell-equipment"]){
    // The original sale consumer removes these objects, adds the Col delta
    // and notifies the Sell screen. Its closure only captures GameApi, so
@@ -105,9 +110,12 @@ struct Runtime {
     for(NSUInteger i=0;i<3;++i){reinterpret_cast<void(*)(void *,uint32_t)>(image+0xb9a0)(object+0x330+i*40,[a[@"active"][i]unsignedIntValue]);reinterpret_cast<void(*)(void *,uint32_t)>(image+0x2b754)(object+0x3a8+i*40,[a[@"passive"][i]unsignedIntValue]);}
     for(NSUInteger i=0;i<10;++i)setter(object+0xc8+i*40,[a[@"values"][i]intValue]);changed=true;
    }
+   auto slot=receipt[@"after"][@"slot_skill"];
+   if([slot[@"character_id"]unsignedIntValue]==row.id)
+    reinterpret_cast<void(*)(void *,uint32_t,int32_t)>(image+0x231d5c)(object,[slot[@"slot"]unsignedIntValue],[slot[@"level"]intValue]);
    if(changed||gearChanged)for(auto offset:{0x2306cc,0x2307b4,0x230a60})reinterpret_cast<void(*)(void *)>(image+offset)(object);
   }
-  auto observed=snapshot();return [SAOGameplayWitness(observed,receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]]&&[observed[@"payload"]isEqual:projected[@"payload"]];
+  auto observed=snapshot();return [SAOGameplayReceiptWitness(observed,receipt)isEqual:receipt[@"after"]]&&[observed[@"payload"]isEqual:projected[@"payload"]];
  }
  void perform(NSDictionary *request,std::function<void(NSDictionary *)> deliver,SAOReply completion){
   if(busy||!valid()||restartRequired){completion(nil,failure());return;}busy=true;phase=@"saving-request";
@@ -116,7 +124,7 @@ struct Runtime {
   [client executeGameplay:request completion:^(NSDictionary *receipt,NSError *error){@try{try{
    if(error||!valid()||!SAOValidGameplayReceipt(receipt,owner[@"player_id"])){
     phase=@"pending-server";++failures;
-    if(valid()&&[@[@"strengthen",@"ability",@"exchange",@"sell-equipment",@"evolve-equipment"]containsObject:request[@"operation"]]){
+    if(valid()&&[@[@"strengthen",@"ability",@"exchange",@"sell-equipment",@"evolve-equipment",@"potion",@"skill-slot"]containsObject:request[@"operation"]]){
      [client cancelUncommittedStrengthen:request completion:^(NSDictionary *cancel,NSError *cancelError){
       @try{try{if(!cancelError&&valid()&&[cancel[@"cancelled"]isEqual:@YES]&&clear(request[@"request_key"]))phase=@"idle";}catch(...){++failures;}}@catch(NSException *){++failures;}
       busy=false;completion(nil,error?:failure());
@@ -124,14 +132,14 @@ struct Runtime {
     }else {busy=false;completion(nil,error?:failure());}return;
    }
    if([receipt[@"acknowledged"]isEqual:@YES]){if(!clear(request[@"request_key"]))throw std::runtime_error("Gameplay journal clear failed");busy=false;phase=@"idle";completion(receipt,nil);return;}
-   auto observed=SAOGameplayWitness(snapshot(),receipt[@"before"][@"attributes"]!=nil);if(!SAOGameplayMatchesBefore(observed,receipt)&&![observed isEqual:receipt[@"after"]])throw std::runtime_error("Gameplay native state changed");
+   auto observed=SAOGameplayReceiptWitness(snapshot(),receipt);if(!SAOGameplayMatchesBefore(observed,receipt)&&![observed isEqual:receipt[@"after"]])throw std::runtime_error("Gameplay native state changed");
    phase=@"applying";
    if(!apply(receipt)){restartRequired=true;throw std::runtime_error("Original resource application failed");}
    // The original strengthening callback consumes a delta. Models are already
    // authoritative after application, so deliver a zero-cost/no-op update to
    // dismiss its UI while retaining the exact final gear and material balances.
    if(*delivered)(*delivered)(receipt);
-   if(![SAOGameplayWitness(snapshot(),receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]]){restartRequired=true;throw std::runtime_error("Native consumer changed reward state");}
+   if(![SAOGameplayReceiptWitness(snapshot(),receipt)isEqual:receipt[@"after"]]){restartRequired=true;throw std::runtime_error("Native consumer changed reward state");}
    phase=@"checkpointing";
    [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *readError){@try{try{
     if(readError||!valid()||!sao_commit_gameplay_profile(profile)){busy=false;++failures;phase=@"pending-checkpoint";completion(nil,readError?:failure());return;}
@@ -268,23 +276,86 @@ void evolve(void *driver,const std::string &prefix,const std::string &key,uint64
   });
  }catch(...){reply(body,false,-1);}}@catch(NSException *){reply(body,false,-1);}
 }
+void potion(void *driver,const std::string &route,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,PotionReply reply){
+ auto r=installed;if(!r)return;
+ if(route!="item/consume/add-exp-character"||!r->valid()||driver!=saomd::scoutRead<void *>(r->api(),0x10)||uid!=saomd::scoutRead<uint64_t>(r->api(),0x80)){
+  r->originalPotion(driver,route,key,uid,body,std::move(reply));return;
+ }
+ @try{try{
+  auto held=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+0x11ba568));
+  auto input=saomd::nativeJSONDictionary(body);
+  if(!integer(input[@"item_id"],3001,3003)||![input[@"consumption"]isKindOfClass:NSArray.class]||r->inBattle)throw std::runtime_error("Invalid EXP potion request");
+  auto before=SAOGameplayWitness(r->snapshot());if(!before)throw std::runtime_error("Invalid EXP potion witness");
+  auto selection=@{@"item_id":input[@"item_id"],@"consumption":input[@"consumption"]};
+  auto request=@{@"version":@1,@"request_key":NSUUID.UUID.UUIDString.lowercaseString,@"operation":@"potion",@"before":before,@"selection":selection};
+  auto done=std::make_shared<bool>(false);
+  r->perform(request,[r,held,done](NSDictionary *receipt){
+   // The original parser constructs the native Character vector. Its
+   // consumer receives absolute EXP and potion quantities, so replay is safe.
+   struct Closure {void *a=nullptr,*b=nullptr;PotionReply completion;};static_assert(sizeof(Closure)==48);
+   Closure closure;unsigned calls=0;
+   closure.completion=[&](bool ok,const PotionCharacters &characters,uint32_t item,int32_t amount,int32_t status){
+    if(++calls!=1||!ok||status!=200)throw std::runtime_error("Original EXP potion parser rejected");
+    *done=true;held->invoke<bool,const PotionCharacters &,uint32_t,int32_t,int32_t>(true,characters,item,amount,status);
+   };
+   auto map=saomd::nativeJSONMap(receipt[@"native"]);int32_t status=200;
+   reinterpret_cast<saomd::ClaimParser>(r->image+0x5bed7c)(&closure,nullptr,&map.asMap(),&status);
+   if(calls!=1)throw std::runtime_error("Original EXP potion result missing");
+  },^(NSDictionary *,NSError *error){
+   if(error&&!*done&&r->valid()&&!r->restartRequired){PotionCharacters empty{};held->invoke<bool,const PotionCharacters &,uint32_t,int32_t,int32_t>(false,empty,0,0,-1);}
+  });
+ }catch(...){PotionCharacters empty{};reply(false,empty,0,0,-1);}}@catch(NSException *){PotionCharacters empty{};reply(false,empty,0,0,-1);}
+}
+void skillSlot(void *driver,const std::string &route,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,int32_t mode,SlotReply reply){
+ auto r=installed;if(!r)return;
+ if(route.find("/slot-skill/")==std::string::npos||!r->valid()||driver!=saomd::scoutRead<void *>(r->api(),0x10)||uid!=saomd::scoutRead<uint64_t>(r->api(),0x80)){
+  r->originalSlot(driver,route,key,uid,body,mode,std::move(reply));return;
+ }
+ uint32_t slot=0;
+ @try{try{
+  auto held=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+0x11ba338));
+  auto input=saomd::nativeJSONDictionary(body);auto character=input[@"character_id"],index=input[@"slot"],choice=input[@"choose_master_item_id"]?:@0;
+  if(!integer(character,1)||!integer(index,1,100)||!integer(choice)||r->inBattle)throw std::runtime_error("Invalid skill slot request");
+  slot=[index unsignedIntValue];
+  auto selection=@{@"character_id":character,@"slot":index,@"choose_master_item_id":choice};
+  auto before=SAOGameplayWitness(r->snapshot(),NO,selection);if(!before)throw std::runtime_error("Invalid owned skill slot witness");
+  auto request=@{@"version":@1,@"request_key":NSUUID.UUID.UUIDString.lowercaseString,@"operation":@"skill-slot",@"before":before,@"selection":selection};
+  auto done=std::make_shared<bool>(false);
+  r->perform(request,[held,done](NSDictionary *receipt){
+   auto result=receipt[@"native"][@"data"];saomd::NativeValueVector consumed;
+   // The receipt already debited materials and set the level. The original
+   // callback refreshes the slot and dismisses the connecting indicator.
+   *done=true;held->invoke<uint32_t,uint32_t,int32_t,const saomd::NativeValueVector &,bool,int32_t>(
+    [result[@"character_id"]unsignedIntValue],[result[@"slot"]unsignedIntValue],[result[@"level"]intValue],consumed,true,200);
+  },^(NSDictionary *,NSError *error){
+   if(error&&!*done&&r->valid()&&!r->restartRequired){saomd::NativeValueVector empty;held->invoke<uint32_t,uint32_t,int32_t,const saomd::NativeValueVector &,bool,int32_t>(0,slot,0,empty,false,-1);}
+  });
+ }catch(...){saomd::NativeValueVector empty;reply(0,slot,0,empty,false,-1);}}@catch(NSException *){saomd::NativeValueVector empty;reply(0,slot,0,empty,false,-1);}
+}
+
 }
 extern "C" void *sao_install_gameplay_runtime(void *gum,uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
  if(installed)return installed;if(!gum||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
  auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(gum);r->image=image;r->client=client;r->current=[current copy];r->owner=[client existingPublicOwner:nil];
- GumReplaceOptions options{};options.replacement_data=r;gpointer original=nullptr,originalSell=nullptr,originalEvolve=nullptr;
+ GumReplaceOptions options{};options.replacement_data=r;gpointer original=nullptr,originalSell=nullptr,originalEvolve=nullptr,originalPotion=nullptr,originalSlot=nullptr;
  auto strengthenSite=reinterpret_cast<void *>(image+0x1d8e7c),saleSite=reinterpret_cast<void *>(image+0x1d8e78),evolveSite=reinterpret_cast<void *>(image+0x1d92c0);
  gum_interceptor_begin_transaction(r->gum);
  auto status=gum_interceptor_replace(r->gum,strengthenSite,reinterpret_cast<void *>(strengthen),&original,&options);
  auto saleStatus=gum_interceptor_replace(r->gum,saleSite,reinterpret_cast<void *>(sell),&originalSell,&options);
+ auto potionSite=reinterpret_cast<void *>(image+0x1dd770),slotSite=reinterpret_cast<void *>(image+0x1dcf1c);
+ auto potionStatus=gum_interceptor_replace(r->gum,potionSite,reinterpret_cast<void *>(potion),&originalPotion,&options);
+ auto slotStatus=gum_interceptor_replace(r->gum,slotSite,reinterpret_cast<void *>(skillSlot),&originalSlot,&options);
  auto evolveStatus=gum_interceptor_replace(r->gum,evolveSite,reinterpret_cast<void *>(evolve),&originalEvolve,&options);
- if(status!=GUM_REPLACE_OK||!original||saleStatus!=GUM_REPLACE_OK||!originalSell||evolveStatus!=GUM_REPLACE_OK||!originalEvolve){
+ if(status!=GUM_REPLACE_OK||!original||saleStatus!=GUM_REPLACE_OK||!originalSell||evolveStatus!=GUM_REPLACE_OK||!originalEvolve||potionStatus!=GUM_REPLACE_OK||!originalPotion||slotStatus!=GUM_REPLACE_OK||!originalSlot){
   if(status==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,strengthenSite);
   if(saleStatus==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,saleSite);
   if(evolveStatus==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,evolveSite);
+  if(potionStatus==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,potionSite);
+  if(slotStatus==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,slotSite);
   gum_interceptor_end_transaction(r->gum);delete r;return nullptr;
  }
- r->original=reinterpret_cast<Strengthen>(original);r->originalSell=reinterpret_cast<Sell>(originalSell);r->originalEvolve=reinterpret_cast<Evolve>(originalEvolve);installed=r;
+ r->original=reinterpret_cast<Strengthen>(original);r->originalSell=reinterpret_cast<Sell>(originalSell);r->originalEvolve=reinterpret_cast<Evolve>(originalEvolve);
+ r->originalPotion=reinterpret_cast<Potion>(originalPotion);r->originalSlot=reinterpret_cast<Slot>(originalSlot);installed=r;
  gum_interceptor_end_transaction(r->gum);
  GumReplaceOptions confirmationOptions{};confirmationOptions.replacement_data=r;gpointer originalConfirmation=nullptr;
  gum_interceptor_begin_transaction(r->gum);

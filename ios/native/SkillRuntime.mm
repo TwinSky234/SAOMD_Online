@@ -6,8 +6,10 @@
 #include "ScoutRoster.hpp"
 #include "NativeJSON.hpp"
 #include "ClaimDelivery.hpp"
+#include "CharacterHydrationState.hpp"
 #include "AbilityBoardDelivery.hpp"
 #include "frida-gum.h"
+#include <algorithm>
 #include <memory>
 namespace {
 using BoardReply=std::function<void(void *,bool)>;
@@ -19,11 +21,47 @@ using Fetch=void(*)(void *,const std::string &,const std::string &,uint64_t,Boar
 using Update=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,AbilityReply);
 struct AbilityClosure {void *a=nullptr,*b=nullptr;AbilityReply completion;};
 static_assert(sizeof(AbilityClosure)==48);
+// The original offline initializer obtains this FlatBuffer vector from
+// character_slot_skill.bin. Use the same lookup and preserve earned levels.
+uint32_t slotField(const unsigned char *table,unsigned index){
+ auto vtable=table-saomd::scoutRead<int32_t>(table,0);
+ const size_t field=4+2*index;
+ if(saomd::scoutRead<uint16_t>(vtable,0)<field+2)return 0;
+ auto offset=saomd::scoutRead<uint16_t>(vtable,field);
+ return offset?saomd::scoutRead<uint32_t>(table,offset):0;
+}
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner;BOOL(^__strong current)(void);
  Fetch originalFetch=nullptr;Update originalUpdate=nullptr;Bulk originalBulk=nullptr;unsigned fetches=0,unlocks=0,failures=0;NSString *__strong fetchPhase=@"idle";NSInteger fetchErrorCode=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(void *driver,uint64_t uid){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner]&&driver==saomd::scoutRead<void *>(api(),0x10)&&uid==saomd::scoutRead<uint64_t>(api(),0x80);}
+ void seedSlots(uint32_t characterID=0){
+  if(!NSThread.isMainThread||!current()||![[client existingPublicOwner:nil]isEqual:owner])return;
+  auto getMaster=reinterpret_cast<void *(*)()>(image+0x66409c);
+  auto findSlots=reinterpret_cast<const unsigned char *(*)(void *,uint32_t)>(image+0x1d7fe4);
+  auto masterID=reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c);
+  auto roster=saomd::readScoutRoster(api(),masterID,reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+  for(const auto &character:roster){
+   if(characterID&&character.id!=characterID)continue;
+   auto definitions=findSlots(getMaster(),character.master);if(!definitions)continue;
+   auto count=saomd::scoutRead<uint32_t>(definitions,0);if(!count||count>64)continue;
+   auto state=saomd::readCharacterHydrationState(character.object,masterID);
+   auto originalSize=state.slots.size();
+   for(uint32_t i=0;i<count;++i){
+    auto entry=definitions+4+4*i;
+    auto table=entry+saomd::scoutRead<uint32_t>(entry,0);
+    auto slot=slotField(table,2),skill=slotField(table,3),cap=slotField(table,4);
+    if(!slot||slot>100||!skill||!cap||cap>100)throw std::runtime_error("Invalid original skill slot definition");
+    if(std::none_of(state.slots.begin(),state.slots.end(),[slot](const auto &saved){return saved.slot==slot;}))
+     state.slots.push_back({slot,skill,0,static_cast<int32_t>(cap)});
+   }
+   if(state.slots.size()==originalSize)continue;
+   std::sort(state.slots.begin(),state.slots.end(),[](const auto &a,const auto &b){return a.slot<b.slot;});
+   auto slots=saomd::characterHydrationOverlay(state);
+   reinterpret_cast<void(*)(void *,const saomd::NativeValueVector *)>(image+0x231d90)(
+    const_cast<void *>(character.object),&slots.at("slot_skill").asVector());
+  }
+ }
  NSDictionary *character(uint32_t id){auto s=SAONativeProfileSnapshot(image,api(),SAONativeAppDefaults(image));for(NSDictionary *c in s[@"payload"][@"character"])if([c[@"id"]unsignedIntValue]==id)return c;return nil;}
  uint32_t target(const void *reply){auto f=saomd::scoutRead<void *>(reply,24);if(saomd::scoutRead<void *>(f,8)!=api())throw std::runtime_error("Ability callback owner changed");auto id=saomd::scoutRead<uint32_t>(f,16);if(!character(id))throw std::runtime_error("Unowned ability character");return id;}
 };
@@ -31,7 +69,7 @@ Runtime *installed=nullptr;
 void fetch(void *driver,const std::string &a,const std::string &b,uint64_t uid,BoardReply reply){auto r=installed;if(!r)return;
  if(!r->valid(driver,uid)){r->originalFetch(driver,a,b,uid,std::move(reply));return;}
  std::shared_ptr<saomd::AbilityBoardDelivery> held;
- @try{try{held=std::make_shared<saomd::AbilityBoardDelivery>(&reply,reinterpret_cast<void *>(r->image+0x11ba068));auto characterID=r->target(&reply);auto c=r->character(characterID);++r->fetches;r->fetchErrorCode=0;
+ @try{try{held=std::make_shared<saomd::AbilityBoardDelivery>(&reply,reinterpret_cast<void *>(r->image+0x11ba068));auto characterID=r->target(&reply);r->seedSlots(characterID);auto c=r->character(characterID);++r->fetches;r->fetchErrorCode=0;
   auto load=^{r->fetchPhase=@"loading-saved-board";[r->client abilityProfile:c[@"master_character_id"]completion:^(NSDictionary *response,NSError *error){@try{try{
    if(held->consumed())return;if(error||!r->valid(driver,uid)||![response[@"master_character_id"]isEqual:c[@"master_character_id"]]||![response[@"native"]isKindOfClass:NSDictionary.class]){r->fetchErrorCode=error.code;throw std::runtime_error("Ability progress unavailable");}
    r->fetchPhase=@"decoding-original-board";auto value=saomd::nativeJSONMap(response[@"native"]);
@@ -81,6 +119,8 @@ extern "C" void *sao_install_skill_runtime(void *gum,uintptr_t image,SAOBackendC
  auto fs=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1dcb74),reinterpret_cast<void *>(fetch),&f,&options);
  auto us=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1dcf0c),reinterpret_cast<void *>(update),&u,&options);auto bs=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1e0ca8),reinterpret_cast<void *>(bulk),&b,&options);gum_interceptor_end_transaction(r->gum);
  if(fs!=GUM_REPLACE_OK||us!=GUM_REPLACE_OK||bs!=GUM_REPLACE_OK||!f||!u||!b){if(fs==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dcb74));if(us==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dcf0c));if(bs==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1e0ca8));installed=nullptr;delete r;return nullptr;}
- r->originalBulk=reinterpret_cast<Bulk>(b);r->originalFetch=reinterpret_cast<Fetch>(f);r->originalUpdate=reinterpret_cast<Update>(u);return r;
+ r->originalBulk=reinterpret_cast<Bulk>(b);r->originalFetch=reinterpret_cast<Fetch>(f);r->originalUpdate=reinterpret_cast<Update>(u);
+ dispatch_async(dispatch_get_main_queue(),^{@try{try{r->seedSlots();}catch(...){++r->failures;}}@catch(NSException *){++r->failures;}});
+ return r;
 }
 extern "C" NSDictionary *sao_skill_runtime_status(void *runtime){auto r=runtime?static_cast<Runtime *>(runtime):installed;if(!r||r!=installed)return @{@"active":@NO};return @{@"active":@YES,@"fetches":@(r->fetches),@"fetch_phase":r->fetchPhase,@"fetch_error_code":@(r->fetchErrorCode),@"unlocks":@(r->unlocks),@"failures":@(r->failures)};}

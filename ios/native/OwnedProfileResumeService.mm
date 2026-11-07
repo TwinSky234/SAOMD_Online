@@ -63,10 +63,10 @@ public:
   NSError *error=nil;auto saved=[journal readOwner:owner_ enrollment:enrollment_ error:&error];
   return !error&&saved&&[saved[@"backend_profile"]isEqual:profile]&&[SAOWeaponScoutWitness(saved)isEqual:expected];
  }
- NSDictionary *gameplayWitness(BOOL attributes){require(sameOwner()&&reinterpret_cast<void *(*)()>(image_+0x3fbe0c)()==api_);return SAOGameplayWitness(SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_)),attributes);}
+ NSDictionary *gameplayWitness(NSDictionary *receipt){require(sameOwner()&&reinterpret_cast<void *(*)()>(image_+0x3fbe0c)()==api_);return SAOGameplayReceiptWitness(SAONativeProfileSnapshot(image_,api_,SAONativeAppDefaults(image_)),receipt);}
  bool verifyGameplayCheckpoint(NSDictionary *receipt,NSDictionary *profile){
-  require([gameplayWitness(receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]]);auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
-  NSError *error=nil;auto saved=[journal readOwner:owner_ enrollment:enrollment_ error:&error];return !error&&[saved[@"backend_profile"]isEqual:profile]&&[SAOGameplayWitness(saved,receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]];
+  require([gameplayWitness(receipt)isEqual:receipt[@"after"]]);auto journal=[[SAOProfileResumeCheckpoint alloc]initWithURL:SAOProfileStateURL(@"owned-profile-resume-v1.json")];
+  NSError *error=nil;auto saved=[journal readOwner:owner_ enrollment:enrollment_ error:&error];return !error&&[saved[@"backend_profile"]isEqual:profile]&&[SAOGameplayReceiptWitness(saved,receipt)isEqual:receipt[@"after"]];
  }
  NSDictionary *load(NSDictionary *server,NSDictionary *identity,BOOL(^activate)(NSDictionary *),NSDictionary *weaponTransaction=nil,NSDictionary *weaponProjection=nil,NSDictionary *gameplayReceipt=nil,NSDictionary *scoutTransaction=nil,NSArray *savedMaterials=nil){
   stage_=10;require(current()&&SAOValidMultiplayerIdentity(identity,owner_));const std::uint64_t wire=SAOMultiplayerWireUserID(identity,owner_);
