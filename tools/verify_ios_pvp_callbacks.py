@@ -179,6 +179,79 @@ def verify_board(binary, snapshot):
             'guest_poll_created_matching_roster': True}
 
 
+def verify_battle_room(binary, snapshot):
+    identities = (100000111, 100000222)
+    key = 'e3bf5481-7158-4cdf-ade7-cfc87e59f9a4'
+    name = 'bob-' + key
+    paths = []
+    for host in (True, False):
+        machine = Machine(binary, snapshot, None)
+        machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+        network = machine.allocate(0x500)
+        local_state = machine.allocate(0x300)
+        layer = machine.allocate(0x350)
+        node = machine.allocate(0x20)
+        wrapper, ok, code = (machine.allocate(size) for size in (16, 8, 8))
+        machine.put(wrapper + 8, '<Q', machine.api)
+        machine.put(ok, '<B', 1)
+        machine.put(code, '<i', 200)
+        local, opponent = identities if host else identities[::-1]
+        machine.put(machine.api + 0x80, '<Q', local)
+        observed = []
+
+        def hook(cpu, pc, size, _):
+            offset = pc - machine.base
+            x0, x1 = (cpu.reg_read(reg) for reg in (UC_ARM64_REG_X0, UC_ARM64_REG_X1))
+            if offset == 0x38454c:
+                cpu.reg_write(UC_ARM64_REG_X0, network)
+            elif offset == 0x10b3c:
+                cpu.reg_write(UC_ARM64_REG_X0, local_state)
+            elif offset == 0x3fdecc:
+                cpu.reg_write(UC_ARM64_REG_X0, 1)
+            elif offset in (0x125dc, 0x20b84):
+                cpu.reg_write(UC_ARM64_REG_X0, 0)
+            elif offset in (0x15a0ec, 0xafc174):
+                cpu.reg_write(UC_ARM64_REG_X0, node)
+            elif offset == 0x47334:
+                machine.put(x0, '<QQQ', 0, 0, 0)
+            elif offset == 0x19e58:
+                machine.put(x0 + 0x80, '<I', x1)
+            elif offset == 0xbbac6c:
+                machine.string(cpu.reg_read(UC_ARM64_REG_X8), b'fixture')
+            elif offset == 0xdaf01c:
+                data = bytearray()
+                while (byte := machine.read(x1 + len(data), '<B')[0]):
+                    data.append(byte)
+                    assert len(data) < 100
+                machine.string(x0, bytes(data))
+            elif offset in (0x384920, 0x384f84):
+                observed.append('create' if offset == 0x384920 else 'join')
+            elif offset not in (0x40223c, 0x402528, 0x4026a4, 0xbbb428, 0x3885fc, 0xd2d8, 0x38b1fc):
+                return
+            machine.finish_host()
+
+        machine.u.hook_add(UC_HOOK_CODE, hook)
+        row = native_map(machine, {
+            'id': (3, 71), 'user_id': (5, local), 'pvp_rank': (3, 1),
+            'status': (3, 1 if host else 4), 'room_name': (9, name), 'room_key': (9, key),
+            'master_event_id': (3, 460401), 'quest_key': (3, 4604001), 'quest_level': (3, 2),
+            'opponent_user_id': (5, opponent), 'opponent_pvp_rank': (3, 1),
+        })
+        machine.call(0x443884, wrapper, native_map(machine, {'data': (11, row)}), ok, code)
+        party = machine.read(machine.api + 0xb8, '<Q')[0]
+        assert machine.read(party + 0xa0, '<QQ') == (identities[0], 0 if host else identities[1])
+        machine.call(0x6d3948, layer, 0)
+        assert machine.read(network + 0x321, '<B') == (int(host),)
+        assert machine.read(network + 0x324, '<B') == (2,)
+        assert machine.read(network + 0x334, '<IB') == (4604001, 2)
+        assert machine.string_bytes(network + 0x2a0) == name.encode()
+        assert machine.string_bytes(network + 0x340) == key.encode()
+        machine.call(0x384e6c, network)
+        assert observed == ['create' if host else 'join']
+        paths.extend(observed)
+    return {'room_paths': paths, 'shared_room': True, 'native_pvp_mode': 2}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('binary', type=Path)
@@ -186,4 +259,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     print(json.dumps({'panel': verify_panel(args.binary, args.snapshot),
                       'event_top': verify_event_top(args.binary, args.snapshot),
-                      'board': verify_board(args.binary, args.snapshot)}, indent=2))
+                      'board': verify_board(args.binary, args.snapshot),
+                      'battle_room': verify_battle_room(args.binary, args.snapshot)}, indent=2))
