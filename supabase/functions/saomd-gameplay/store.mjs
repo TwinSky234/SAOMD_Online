@@ -12,6 +12,7 @@ export const SOURCES={quest_level:'a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d937
  drop:'9a6f743c91f080b26ac4e73ea797d87029391a8b6cf50a6893495eff9cdb88de',
  reward_content:'16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf',
  equipment_strengthen_price:'f69c111550cac44b62414ab9d4e620098be0b17c4cac95912f48bebbf8524381',
+ equipment_evolve_price:'ff62f449356b64e5040677773df3158934bba62df88db52fa792e9f98da788df',
  equipment_strengthen_item:'cecf5d1cdcff8aa6aae2cfc66620a175d8a8dae2aa581f97101f00d6987a3d89',
  ability_board_node:'4b67a9c93a77d809c753bf660dba890ba72ccc8de5057f756ea40a4b048d934c',
  ability_board_normal_node:'ae8ccf2074eaf870653bf89ff63837b937a7ce3368e6447bd543d1edb0eb89dd',
@@ -21,7 +22,7 @@ need(original.source_sha256.stage==='afa80380e46061d10eb3c3fcad5ae46fe407ba582fd
 const stages=new Map(original.stages.map(q=>[q.quest_id,q.stages]));
 async function masters(tx,source,ids){
  const keys=[...new Set(ids)].map(String);if(!keys.length)return new Map();need(SOURCES[source],'Unpinned original master');
- const field={quest_level:'quest_id',item:'master_item_id',reward_content:'group_id',equipment_strengthen_item:'item_group_id',equipment_strengthen_price:'rarity',ability_board_node:'ability_board_id',ability_board_normal_node:'character_id',ability_board_necessary_item:'node_id'}[source]??'id';
+ const field={quest_level:'quest_id',item:'master_item_id',reward_content:'group_id',equipment_strengthen_item:'item_group_id',equipment_strengthen_price:'rarity',equipment_evolve_price:'rarity',ability_board_node:'ability_board_id',ability_board_normal_node:'character_id',ability_board_necessary_item:'node_id'}[source]??'id';
  // Several original tables have no generic record_key in the old importer.
  // Use their verified schema identity, not a null key or an arbitrary row.
  const rows=await tx`select m.payload->>${field} as key,m.payload,s.source_sha256 from saomd.master_records m join saomd.asset_sources s on s.name=m.source_name
@@ -98,6 +99,14 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
     and receipt#>>'{awards,tutorial_upgrade}'='true') as eligible`)[0].eligible,
   saleMasters:request=>masters(tx,'equipment',request.before.equipment
    .filter(r=>request.selection.equipment_ids.includes(r.id)).map(r=>r.master_equipment_id)),
+  evolutionMasters:async request=>{
+   const {equipment_id,material_item}=request.selection,gear=request.before.equipment.find(row=>row.id===equipment_id);need(gear,'Owned equipment required');
+   const equipment=(await masters(tx,'equipment',[gear.master_equipment_id])).get(gear.master_equipment_id);need(equipment,'Original equipment missing');
+   return {equipment,target:(await masters(tx,'equipment',[equipment.evolution_master_equipment_id])).get(equipment.evolution_master_equipment_id),
+    price:(await masters(tx,'equipment_evolve_price',[equipment.rarity])).get(equipment.rarity),
+    maxLevel:original.equipmentCaps.find(row=>row.rarity===equipment.rarity)?.max_level,
+    items:await masters(tx,'item',material_item.map(row=>row.master_item_id))};
+  },
   abilityMasters:async(request,player)=>{
    const c=request.before.characters.find(r=>r.id===request.selection.character_id),character=(await masters(tx,'character',[c.master_character_id])).get(c.master_character_id);need(character,'Original character missing');
    const board=(await masters(tx,'ability_board_node',[character.ability_board_id])).get(character.ability_board_id);need(board,'Original ability board missing');
@@ -115,13 +124,20 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
   },
   saveState:async(player,receipt,owner)=>{
    const {before,after}=receipt;
-   if(receipt.operation==='sell-equipment'){
-    const ids=receipt.request.selection.equipment_ids;
+   const selection=receipt.request.selection;
+   if(receipt.operation==='sell-equipment'||receipt.operation==='evolve-equipment'){
+    const ids=receipt.operation==='sell-equipment'?selection.equipment_ids:selection.material_equipment;
     // A sale can retire existing server ownership, never seed a new item
     // from the very same request that claims its Col payout.
-    const retired=await tx`update saomd.weapon_scout_inventory set retired_at=now()
-     where player_id=${player} and native_id=any(${ids}) and retired_at is null returning native_id`;
+    const retired=ids.length?await tx`update saomd.weapon_scout_inventory set retired_at=now()
+     where player_id=${player} and native_id=any(${ids}) and retired_at is null returning native_id`:[];
     need(retired.length===ids.length,'Equipment ownership is not saved yet');
+   }
+   if(receipt.operation==='evolve-equipment'){
+    const id=selection.equipment_id,old=before.equipment.find(row=>row.id===id),next=after.equipment.find(row=>row.id===id);
+    const updated=await tx`update saomd.weapon_scout_inventory set master_equipment_id=${next.master_equipment_id},level=${next.level}
+     where player_id=${player} and native_id=${id} and master_equipment_id=${old.master_equipment_id} and retired_at is null returning native_id`;
+    need(updated.length===1,'Base equipment ownership is not saved yet');
    }
    await tx`update saomd.gameplay_wallets set gold=${after.gold},updated_at=now() where player_id=${player}`;
    if(after.diamond!==owner.diamonds){const updated=await tx`update saomd.players set diamonds=${after.diamond} where id=${player} and diamonds=${owner.diamonds} returning id`;need(updated.length===1,'Diamond balance changed');}

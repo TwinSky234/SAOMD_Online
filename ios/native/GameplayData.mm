@@ -67,6 +67,29 @@ BOOL SAOValidGameplayReceipt(NSDictionary *r,NSString *owner){@try{
   }
   for(NSDictionary *gear in b[@"equipment"])
    if([ids containsObject:gear[@"id"]]||![gear isEqual:find(a[@"equipment"],@"id",gear[@"id"])])return NO;
+ }else if([r[@"operation"]isEqual:@"evolve-equipment"]){
+  auto base=s[@"equipment_id"],cost=r[@"native"][@"gold_cost"],remaining=r[@"native"][@"remain_items"];
+  NSArray *copies=s[@"material_equipment"],*items=s[@"material_item"];
+  if(!exact(s,@"equipment_id,material_equipment,material_item,use_diamond")||!number(base,1)||![s[@"use_diamond"]isEqual:@NO]||
+     ![copies isKindOfClass:NSArray.class]||copies.count>4||[NSSet setWithArray:copies].count!=copies.count||[copies containsObject:base]||
+     ![items isKindOfClass:NSArray.class]||items.count>1||!number(cost,1)||[a[@"gold"]longLongValue]-[b[@"gold"]longLongValue]!=[cost longLongValue]||
+     [b[@"equipment"]count]+copies.count!=[a[@"equipment"]count])return NO;
+  for(NSString *key in @[@"characters",@"diamond"])if(![a[key]isEqual:b[key]])return NO;
+  auto old=find(a[@"equipment"],@"id",base),evolved=find(b[@"equipment"],@"id",base);
+  if(!old||!evolved||[old[@"master_equipment_id"]isEqual:evolved[@"master_equipment_id"]]||![evolved[@"level"]isEqual:@1]||
+     ![old[@"favorite"]isEqual:evolved[@"favorite"]]||![r[@"awards"][@"equipment_id"]isEqual:base]||
+     ![r[@"awards"][@"master_equipment_id"]isEqual:evolved[@"master_equipment_id"]])return NO;
+  for(id copy in copies){auto gear=find(a[@"equipment"],@"id",copy);
+   if(!number(copy,1)||!gear||[gear[@"favorite"]boolValue]||![gear[@"master_equipment_id"]isEqual:old[@"master_equipment_id"]]||find(b[@"equipment"],@"id",copy))return NO;}
+  for(NSDictionary *gear in b[@"equipment"])if(![gear[@"id"]isEqual:base]&&![gear isEqual:find(a[@"equipment"],@"id",gear[@"id"])])return NO;
+  NSMutableArray *expected=[a[@"items"]mutableCopy];
+  if(items.count){auto spent=items[0],item=spent[@"master_item_id"];auto original=find(expected,@"master_item_id",item);
+   if(!exact(spent,@"master_item_id,amount")||!number(item,1)||!number(spent[@"amount"],1,4)||!original||!exact(remaining,@"master_item_id,amount"))return NO;
+   long long amount=[original[@"amount"]longLongValue]-[spent[@"amount"]longLongValue];
+   if(amount<0||![remaining[@"master_item_id"]isEqual:item]||!number(remaining[@"amount"])||![remaining[@"amount"]isEqual:@(amount)])return NO;
+   NSUInteger index=[expected indexOfObject:original];if(amount)expected[index]=remaining;else [expected removeObjectAtIndex:index];
+  }else if(remaining)return NO;
+  if(![expected isEqual:b[@"items"]]||(!copies.count&&!items.count))return NO;
  }else if([r[@"operation"]isEqual:@"ability"]){
   if(!a[@"attributes"]||![a[@"characters"]isEqual:b[@"characters"]]||![a[@"equipment"]isEqual:b[@"equipment"]]||![a[@"gold"]isEqual:b[@"gold"]]||![a[@"diamond"]isEqual:b[@"diamond"]]||!number(s[@"character_id"],1)||![s[@"node_ids"]isKindOfClass:NSArray.class]||[s[@"node_ids"]count]>100)return NO;
   BOOL found=NO;for(NSDictionary *old in a[@"attributes"]){auto now=find(b[@"attributes"],@"id",old[@"id"]);if(!now)return NO;

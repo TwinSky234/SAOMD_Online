@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {validateRequest,planQuest,planStrengthen,same,gameplayItemBaseline} from './contract.mjs';
+import {validateRequest,planQuest,planStrengthen,planEquipmentEvolution,same,gameplayItemBaseline} from './contract.mjs';
 import {settleGameplay,cancelStrengthen} from './settlement.mjs';import {questRandom} from './rolls.mjs';
 const owner='00000000-0000-4000-8000-000000000001',run='00000000-0000-4000-8000-000000000002';
 const witness=()=>({native_owner:'100000838',formation_digest:'a'.repeat(64),gold:1000,diamond:125,capacity:200,
@@ -90,6 +90,37 @@ test('equipment sale uses the native level adjustment, protects equipped and fav
  assert.deepEqual(r.after.equipment,[before.equipment[0],before.equipment[3]]);
  assert.deepEqual(r.after.assignments,before.assignments);assert.deepEqual(r.after.items,before.items);
  assert.equal(r.after.formation_digest,before.formation_digest);
+ assert.equal(replay.replayed,true);assert.equal(db.snapshot().commits,1);
+});
+test('evolution spends the native recipe once and keeps the base identity and formation',async()=>{
+ const before=witness();before.gold=10000;before.items=[{master_item_id:10002,amount:1}];
+ const base={id:7,master_equipment_id:3101662,level:20,favorite:true};
+ before.equipment=[base,{...base,id:8,level:1,favorite:false},{...base,id:9,level:1}];
+ const request={version:1,request_key:run,operation:'evolve-equipment',before,selection:{equipment_id:7,
+  material_equipment:[8],material_item:[{master_item_id:10002,amount:1}],use_diamond:false}};
+ const equipment={id:3101662,category:3,type:31,rarity:2,max_rarity:4,evolution_master_equipment_id:3101663,f022:0};
+ const original={equipment,target:{...equipment,id:3101663,rarity:3},price:{rarity:2,price:8640},maxLevel:20,
+  items:new Map([[10002,{master_item_id:10002,f001:10,value:2,f011:0}]])};
+ const db=store(before),transaction=db.transaction;
+ db.transaction=fn=>transaction(tx=>fn({...tx,evolutionMasters:async()=>original}));
+ const submit=()=>settleGameplay(db,owner,request,questRandom);
+ const verify=(selection={},witness={},masters={})=>planEquipmentEvolution({...request,selection:{...request.selection,...selection},before:{...before,...witness}},{...original,...masters});
+ assert.throws(()=>verify({material_equipment:[9]}),/unfavorited/);
+ assert.throws(()=>verify({},{assignments:[{character_id:96,equipment:[7,8,0]}]}),/unequipped/);
+ assert.throws(()=>verify({material_equipment:[7]}),/Invalid equipment evolution selection/);
+ assert.throws(()=>verify({material_equipment:[]}),/Incorrect number/);
+ assert.throws(()=>verify({},{gold:8639}),/Not enough Col/);
+ assert.throws(()=>verify({},{items:[]}),/Not enough upgrade materials/);
+ assert.throws(()=>verify({},{},{maxLevel:21}),/maximum level/);
+ assert.throws(()=>verify({},{},{items:new Map([[10002,{...original.items.get(10002),f011:1}]])}),/Ingot is incompatible/);
+ assert.throws(()=>verify({use_diamond:true}),/Invalid equipment evolution selection/);
+ db.fail=true;await assert.rejects(submit(),/Simulated DB write failure/);assert.deepEqual(db.snapshot().value,before);
+ db.fail=false;
+ const [receipt,replay]=await Promise.all([submit(),submit()]);
+ assert.equal(receipt.after.gold,1360);assert.equal(receipt.after.diamond,125);
+ assert.deepEqual(receipt.after.equipment,[{...base,master_equipment_id:3101663,level:1},before.equipment[2]]);
+ assert.deepEqual(receipt.after.items,[]);assert.deepEqual(receipt.native,{gold_cost:8640,remain_items:{master_item_id:10002,amount:0}});
+ assert.deepEqual(receipt.after.assignments,before.assignments);assert.equal(receipt.after.formation_digest,before.formation_digest);
  assert.equal(replay.replayed,true);assert.equal(db.snapshot().commits,1);
 });
 test('quest settles original EXP/Col/items together without replacing party or assignments',async()=>{

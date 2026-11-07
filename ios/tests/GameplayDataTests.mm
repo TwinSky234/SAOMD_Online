@@ -37,6 +37,21 @@ int main(){@autoreleasepool{
  need([SAOGameplayProjectCheckpoint(sold,sale,f[@"owner"])isEqual:sold]);
  auto wrongSale=copy(sale);wrongSale[@"native"][@"sold"]=@[@"901"];need(!SAOValidGameplayReceipt(wrongSale,f[@"owner"]));
  wrongSale=copy(sale);wrongSale[@"native"][@"totalGold"]=@147;need(!SAOValidGameplayReceipt(wrongSale,f[@"owner"]));
+ auto evolutionSnapshot=copy(saleSnapshot);
+ evolutionSnapshot[@"payload"][@"equipment"][0][@"level"]=@10;
+ evolutionSnapshot[@"payload"][@"user"][@"info"][@"gold"]=@5000;
+ auto evolutionBefore=SAOGameplayWitness(evolutionSnapshot);auto evolution=copy(sale);evolution[@"operation"]=@"evolve-equipment";
+ evolution[@"before"]=evolutionBefore;evolution[@"after"]=copy(evolutionBefore);
+ auto base=evolutionBefore[@"equipment"][0][@"id"];
+ evolution[@"after"][@"equipment"][0][@"master_equipment_id"]=@1100022;evolution[@"after"][@"equipment"][0][@"level"]=@1;
+ [evolution[@"after"][@"equipment"]removeLastObject];evolution[@"after"][@"gold"]=@680;
+ evolution[@"request"]=@{@"version":@1,@"request_key":evolution[@"request_key"],@"operation":@"evolve-equipment",@"before":evolutionBefore,
+  @"selection":@{@"equipment_id":base,@"material_equipment":@[@900],@"material_item":@[],@"use_diamond":@NO}};
+ evolution[@"native"]=@{@"gold_cost":@4320};evolution[@"awards"]=@{@"equipment_id":base,@"master_equipment_id":@1100022};
+ auto evolved=SAOGameplayProjectCheckpoint(evolutionSnapshot,evolution,f[@"owner"]);need(evolved!=nil);
+ need([SAOGameplayWitness(evolved)isEqual:evolution[@"after"]]);need([evolved[@"formation"]isEqual:evolutionSnapshot[@"formation"]]);
+ need([SAOGameplayProjectCheckpoint(evolved,evolution,f[@"owner"])isEqual:evolved]);
+ auto badEvolution=copy(evolution);badEvolution[@"after"][@"equipment"][0][@"favorite"]=@NO;need(!SAOValidGameplayReceipt(badEvolution,f[@"owner"]));
  for(NSString *key in @[@"player_id",@"scope",@"policy",@"request_key"]){auto bad=copy(quest);bad[key]=@"foreign";need(!SAOValidGameplayReceipt(bad,f[@"owner"]));}
  auto moved=copy(snapshot);moved[@"formation"][@"formation_digest"]=[@"b" stringByPaddingToLength:64 withString:@"b" startingAtIndex:0];need(!SAOGameplayProjectCheckpoint(moved,quest,f[@"owner"]));
  auto changed=copy(quest);changed[@"after"][@"characters"][0][@"master_character_id"]=@35001;need(!SAOValidGameplayReceipt(changed,f[@"owner"]));

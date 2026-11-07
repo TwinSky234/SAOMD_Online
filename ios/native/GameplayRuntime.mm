@@ -7,6 +7,7 @@
 #include "ClaimDelivery.hpp"
 #include "NativeEquipment.hpp"
 #include "frida-gum.h"
+#include <cstddef>
 #include <memory>
 #include <functional>
 namespace {
@@ -25,11 +26,12 @@ bool resultDrops(const void *result,uintptr_t image,uintptr_t &begin,uintptr_t &
 using MapReply=std::function<void(const saomd::NativeValueMap &,bool,int32_t)>;
 using Strengthen=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,MapReply,bool);
 using Sell=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,MapReply);
+using Evolve=Sell;
 NSError *failure(){return [NSError errorWithDomain:@"org.saomd.gameplay" code:1 userInfo:nil];}
 bool integer(id n,long long low=0,long long high=INT32_MAX){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;}
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner;BOOL(^__strong current)(void);
- Strengthen original=nullptr;Sell originalSell=nullptr;bool busy=false,restartRequired=false,inBattle=false;unsigned requests=0,deliveries=0,recoveries=0,failures=0;NSString *__strong phase=@"idle";NSTimer *__strong timer;
+ Strengthen original=nullptr;Sell originalSell=nullptr;Evolve originalEvolve=nullptr;bool busy=false,restartRequired=false,inBattle=false;unsigned requests=0,deliveries=0,recoveries=0,failures=0;NSString *__strong phase=@"idle";NSTimer *__strong timer;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
  NSDictionary *snapshot(){if(!valid())return nil;return SAONativeProfileSnapshot(image,api(),SAONativeAppDefaults(image));}
@@ -58,6 +60,21 @@ struct Runtime {
    auto value=saomd::nativeJSONMap(receipt[@"native"]);bool ok=true;int32_t response=200;
    using Invoke=void(*)(SaleClosure *,const saomd::NativeValueMap &,bool *,int32_t *);
    reinterpret_cast<Invoke>(image+0x42a12c)(&closure,value.asMap(),&ok,&response);
+   auto observed=snapshot();
+   return [SAOGameplayWitness(observed)isEqual:receipt[@"after"]]&&[observed[@"payload"]isEqual:projected[@"payload"]];
+  }
+  if([receipt[@"operation"]isEqual:@"evolve-equipment"]){
+   // Recreate the original owned closure. Its vector contains only the
+   // consumed copies, and the base keeps its native ID and assignment.
+   struct EvolutionClosure {uintptr_t vtable;void *game;const uint32_t *begin,*end,*capacity;uint32_t base;bool diamonds;};
+   static_assert(offsetof(EvolutionClosure,base)==0x28&&offsetof(EvolutionClosure,diamonds)==0x2c);
+   auto selection=receipt[@"request"][@"selection"];std::vector<uint32_t> copies;
+   for(NSNumber *id in selection[@"material_equipment"])copies.push_back(id.unsignedIntValue);
+   auto end=copies.empty()?copies.data():copies.data()+copies.size();
+   EvolutionClosure closure{image+0x11b9668,api(),copies.data(),end,end,[selection[@"equipment_id"]unsignedIntValue],false};
+   auto value=saomd::nativeJSONMap(receipt[@"native"]);bool ok=true;int32_t response=200;
+   using Invoke=void(*)(EvolutionClosure *,const saomd::NativeValueMap &,bool *,int32_t *);
+   reinterpret_cast<Invoke>(image+0x42b710)(&closure,value.asMap(),&ok,&response);
    auto observed=snapshot();
    return [SAOGameplayWitness(observed)isEqual:receipt[@"after"]]&&[observed[@"payload"]isEqual:projected[@"payload"]];
   }
@@ -91,7 +108,7 @@ struct Runtime {
   [client executeGameplay:request completion:^(NSDictionary *receipt,NSError *error){@try{try{
    if(error||!valid()||!SAOValidGameplayReceipt(receipt,owner[@"player_id"])){
     phase=@"pending-server";++failures;
-    if(valid()&&([request[@"operation"]isEqual:@"strengthen"]||[request[@"operation"]isEqual:@"ability"]||[request[@"operation"]isEqual:@"exchange"]||[request[@"operation"]isEqual:@"sell-equipment"])){
+    if(valid()&&[@[@"strengthen",@"ability",@"exchange",@"sell-equipment",@"evolve-equipment"]containsObject:request[@"operation"]]){
      [client cancelUncommittedStrengthen:request completion:^(NSDictionary *cancel,NSError *cancelError){
       @try{try{if(!cancelError&&valid()&&[cancel[@"cancelled"]isEqual:@YES]&&clear(request[@"request_key"]))phase=@"idle";}catch(...){++failures;}}@catch(NSException *){++failures;}
       busy=false;completion(nil,error?:failure());
@@ -167,21 +184,44 @@ void sell(void *driver,const std::string &prefix,const std::string &key,uint64_t
   });
  }catch(...){reply(body,false,-1);}}@catch(NSException *){reply(body,false,-1);}
 }
+void evolve(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,MapReply reply){
+ auto r=installed;if(!r)return;
+ if(prefix!="equipment/evolve"||!r->valid()||driver!=saomd::scoutRead<void *>(r->api(),0x10)||uid!=saomd::scoutRead<uint64_t>(r->api(),0x80)){
+  r->originalEvolve(driver,prefix,key,uid,body,std::move(reply));return;
+ }
+ @try{try{
+  auto retained=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+0x11b9668));
+  auto input=saomd::nativeJSONDictionary(body);auto raw=input[@"base_equipment_id"],copies=input[@"material_equipment"],items=input[@"material_item"];
+  if(![raw isKindOfClass:NSString.class]||![copies isKindOfClass:NSArray.class]||[copies count]>4||
+     ![items isKindOfClass:NSArray.class]||[items count]>1||![input[@"use_diamond"]isEqual:@NO])throw std::runtime_error("Invalid evolution selection");
+  NSScanner *scanner=[NSScanner scannerWithString:raw];long long base=0;
+  if(![scanner scanLongLong:&base]||!scanner.isAtEnd||base<1||base>INT32_MAX)throw std::runtime_error("Invalid evolution base identity");
+  auto before=SAOGameplayWitness(r->snapshot());if(!before||r->inBattle)throw std::runtime_error("Equipment evolution is unavailable");
+  auto request=@{@"version":@1,@"request_key":NSUUID.UUID.UUIDString.lowercaseString,@"operation":@"evolve-equipment",@"before":before,
+   @"selection":@{@"equipment_id":@(base),@"material_equipment":copies,@"material_item":items,@"use_diamond":@NO}};
+  auto applied=std::make_shared<bool>(false);
+  r->perform(request,[applied](NSDictionary *){*applied=true;},^(NSDictionary *,NSError *error){
+   if(error&&!*applied&&r->valid()&&!r->restartRequired){saomd::NativeValueMap empty;retained->invoke<const saomd::NativeValueMap &,bool,int32_t>(empty,false,-1);}
+  });
+ }catch(...){reply(body,false,-1);}}@catch(NSException *){reply(body,false,-1);}
+}
 }
 extern "C" void *sao_install_gameplay_runtime(void *gum,uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
  if(installed)return installed;if(!gum||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
  auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(gum);r->image=image;r->client=client;r->current=[current copy];r->owner=[client existingPublicOwner:nil];
- GumReplaceOptions options{};options.replacement_data=r;gpointer original=nullptr,originalSell=nullptr;
- auto strengthenSite=reinterpret_cast<void *>(image+0x1d8e7c),saleSite=reinterpret_cast<void *>(image+0x1d8e78);
+ GumReplaceOptions options{};options.replacement_data=r;gpointer original=nullptr,originalSell=nullptr,originalEvolve=nullptr;
+ auto strengthenSite=reinterpret_cast<void *>(image+0x1d8e7c),saleSite=reinterpret_cast<void *>(image+0x1d8e78),evolveSite=reinterpret_cast<void *>(image+0x1d8e80);
  gum_interceptor_begin_transaction(r->gum);
  auto status=gum_interceptor_replace(r->gum,strengthenSite,reinterpret_cast<void *>(strengthen),&original,&options);
  auto saleStatus=gum_interceptor_replace(r->gum,saleSite,reinterpret_cast<void *>(sell),&originalSell,&options);
- if(status!=GUM_REPLACE_OK||!original||saleStatus!=GUM_REPLACE_OK||!originalSell){
+ auto evolveStatus=gum_interceptor_replace(r->gum,evolveSite,reinterpret_cast<void *>(evolve),&originalEvolve,&options);
+ if(status!=GUM_REPLACE_OK||!original||saleStatus!=GUM_REPLACE_OK||!originalSell||evolveStatus!=GUM_REPLACE_OK||!originalEvolve){
   if(status==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,strengthenSite);
   if(saleStatus==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,saleSite);
+  if(evolveStatus==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,evolveSite);
   gum_interceptor_end_transaction(r->gum);delete r;return nullptr;
  }
- r->original=reinterpret_cast<Strengthen>(original);r->originalSell=reinterpret_cast<Sell>(originalSell);installed=r;
+ r->original=reinterpret_cast<Strengthen>(original);r->originalSell=reinterpret_cast<Sell>(originalSell);r->originalEvolve=reinterpret_cast<Evolve>(originalEvolve);installed=r;
  gum_interceptor_end_transaction(r->gum);
  r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];return r;
 }

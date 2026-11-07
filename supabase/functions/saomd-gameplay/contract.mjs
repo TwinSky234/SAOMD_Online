@@ -34,6 +34,12 @@ export function validateRequest(input){
  }else if(input.operation==='sell-equipment'){
   need(exact(s,'equipment_ids')&&!before.attributes&&Array.isArray(s.equipment_ids)&&s.equipment_ids.length>0&&s.equipment_ids.length<=200&&
    s.equipment_ids.every(id=>integer(id,1))&&new Set(s.equipment_ids).size===s.equipment_ids.length,'Invalid equipment sale selection');
+ }else if(input.operation==='evolve-equipment'){
+  need(exact(s,'equipment_id,material_equipment,material_item,use_diamond')&&!before.attributes&&integer(s.equipment_id,1)&&s.use_diamond===false&&
+   Array.isArray(s.material_equipment)&&s.material_equipment.length<=4&&s.material_equipment.every(id=>integer(id,1)&&id!==s.equipment_id)&&
+   new Set(s.material_equipment).size===s.material_equipment.length&&Array.isArray(s.material_item)&&s.material_item.length<=1&&
+   s.material_item.every(row=>exact(row,'master_item_id,amount')&&integer(row.master_item_id,1)&&integer(row.amount,1,4)),
+   'Invalid equipment evolution selection');
  }else if(input.operation==='ability'){
   need(exact(s,'character_id,node_ids')&&before.attributes&&integer(s.character_id,1)&&before.characters.some(r=>r.id===s.character_id)&&Array.isArray(s.node_ids)&&s.node_ids.length<=100&&new Set(s.node_ids).size===s.node_ids.length&&s.node_ids.every(n=>integer(n,1)),'Invalid ability selection');
  }else if(input.operation==='exchange'){
@@ -179,4 +185,34 @@ export function planEquipmentSale(request,masters){
  after.gold+=gold;need(integer(after.gold),'Sale would exceed the Col limit');
  after.equipment=after.equipment.filter(row=>!sold.has(row.id));validateWitness(after);
  return {before,after,policy:GAMEPLAY_POLICY,awards:{gold,equipment_ids:[...sold]},native:{sold:[...sold].map(String),totalGold:gold}};
+}
+export function planEquipmentEvolution(request,masters){
+ validateRequest(request);need(request.operation==='evolve-equipment','Invalid equipment evolution');
+ const {before,selection:s}=request,after=structuredClone(before);
+ const {equipment:base,target,price,maxLevel,items}=masters;
+ const gear=after.equipment.find(row=>row.id===s.equipment_id);
+ need(gear&&base?.id===gear.master_equipment_id&&integer(base.rarity,1,4)&&integer(base.max_rarity,base.rarity+1,5)&&
+  integer(base.evolution_master_equipment_id,1)&&target?.id===base.evolution_master_equipment_id&&target.rarity===base.rarity+1&&
+  target.category===base.category&&target.type===base.type&&price?.rarity===base.rarity&&integer(price.price,1),
+  'Original equipment evolution unavailable');
+ need(integer(maxLevel,1,1000)&&gear.level>=maxLevel,'Base equipment must be at its maximum level');
+ const consumed=new Set(s.material_equipment),equipped=new Set(before.assignments.flatMap(row=>row.equipment));
+ for(const id of consumed){
+  const material=before.equipment.find(row=>row.id===id);
+  need(material?.master_equipment_id===base.id&&!material.favorite&&!equipped.has(id),'Evolution copies must match the base and be unequipped and unfavorited');
+ }
+ const [material]=s.material_item;
+ if(material){const item=items.get(material.master_item_id);
+  need(item?.master_item_id===material.master_item_id&&item.f001===10&&item.value===base.rarity&&item.f011===base.f022,
+   'Ingot is incompatible with the original equipment');}
+ // The native eligibility check counts each matching copy and each ingot as
+ // one material. The total for R1 through R4 equals the base rarity.
+ need(consumed.size+(material?.amount??0)===base.rarity,'Incorrect number of evolution materials');
+ const paid=consumeMaterials(before.gold,{gold_cost:price.price,items:s.material_item},before.items);
+ gear.master_equipment_id=target.id;gear.level=1;
+ after.gold=paid.gold;after.items=paid.items.filter(row=>row.amount>0);
+ after.equipment=after.equipment.filter(row=>!consumed.has(row.id));validateWitness(after);
+ const remaining=material?paid.items.find(row=>row.master_item_id===material.master_item_id):null;
+ return {before,after,policy:GAMEPLAY_POLICY,awards:{equipment_id:gear.id,master_equipment_id:target.id},
+  native:{gold_cost:price.price,...(remaining?{remain_items:remaining}:{})}};
 }

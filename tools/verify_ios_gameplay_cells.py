@@ -10,6 +10,73 @@ from unicorn.arm64_const import *
 from verify_ios_character_hydration import Machine,NATIVE_SHA
 from verify_ios_coop_host_party import native_map
 
+def verify_evolution(binary,snapshot,ipa):
+ m=Machine(binary,snapshot,ipa)
+ canary=m.allocate(8);m.put(canary,'<Q',0x13579bdf2468ace0);m.put(m.base+0x1090768,'<Q',canary)
+ user=m.allocate(0x158);m.call(0x2ad7c,user,77);m.put(user+0x90,'<I',2)
+ m.put(m.api+0x60,'<Q',user);m.put(m.api+0x80,'<Q',77);m.put(m.api+0x620,'<i',82)
+ driver=m.allocate(8);m.put(driver,'<Q',m.base+0x112af58);m.put(m.api+0x10,'<Q',driver)
+ event=b'GameApiEvent::evolveEquipmentEventName';name=m.allocate(len(event)+1)
+ m.u.mem_write(name,event+b'\0');m.put(m.base+0x137df18,'<Q',name)
+ carrier=m.allocate(48);functor=m.allocate(16);table=m.allocate(64);response=m.allocate(4);trap=m.stack+0x300
+ m.put(carrier+0x28,'<Q',functor);m.put(functor,'<Q',table);m.put(table+48,'<Q',trap);m.put(response,'<i',200)
+ requests=[];events=[]
+ def fields(root):
+  result={};node=m.read(root+16,'<Q')[0]
+  while node:
+   key=m.string_bytes(node+16).decode();value,kind=m.read(node+40,'<Qi')
+   if kind==9:value=m.string_bytes(value).decode()
+   elif kind==8:value&=255
+   elif kind==10:
+    start,end,_=m.read(value,'<QQQ');value=[m.read(entry,'<Qi') for entry in range(start,end,16)]
+   result[key]=(value,kind);node=m.read(node,'<Q')[0]
+  return result
+ def hook(u,address,size,_):
+  off=address-m.base
+  if address==trap:
+   reward=m.read(u.reg_read(UC_ARM64_REG_X1),'<Q')[0];assert reward
+   u.reg_write(UC_ARM64_REG_X0,m.api);u.reg_write(UC_ARM64_REG_X1,reward);u.reg_write(UC_ARM64_REG_PC,m.base+0x409d80);return
+  if off==0x4026a4:
+   assert m.string_bytes(u.reg_read(UC_ARM64_REG_X1))==event
+   p=u.reg_read(UC_ARM64_REG_X2);events.append((m.read(p,'<I')[0],u.reg_read(UC_ARM64_REG_X3)));m.finish_host();return
+  if off==0x50194:
+   assert m.read(u.reg_read(UC_ARM64_REG_X0),'<4s')[0]==b'{0}\0'
+   value=m.read(u.reg_read(UC_ARM64_REG_X2),'<I')[0];m.string(u.reg_read(UC_ARM64_REG_X8),str(value).encode());m.finish_host();return
+  if off==0x1d8e80:
+   assert u.reg_read(UC_ARM64_REG_X0)==driver and u.reg_read(UC_ARM64_REG_X3)==77
+   body=fields(u.reg_read(UC_ARM64_REG_X4));vector,kind=body['material_item'];assert kind==10
+   body['material_item']=[fields(value) for value,entry_kind in vector if entry_kind==11];assert len(body['material_item'])==len(vector)
+   callback=m.read(u.reg_read(UC_ARM64_REG_X5)+24,'<Q')[0]
+   requests.append((m.string_bytes(u.reg_read(UC_ARM64_REG_X1)).decode(),body,m.read(callback,'<Q')[0]-m.base));m.finish_host();return
+  if off in (0x89150,0xd3f8,0x40291c):m.finish_host()
+ m.u.hook_add(UC_HOOK_CODE,hook)
+ prices=[m.call(0x56c378,rarity) for rarity in range(1,5)];assert prices==[4320,8640,16300,32600]
+ assert [m.call(0x56cac4,rarity)-1 for rarity in range(1,6)]==[1,2,3,4,-1]
+ payload={'gold':10000,'diamond':82,'item':[{'id':10002,'master_item_id':10002,'amount':1}],
+  'equipment':[{'id':777,'master_equipment_id':3101662,'level':20,'favorite':1},{'id':778,'master_equipment_id':3101662,'level':1,'favorite':0}],
+  'title':[],'received_gift_count':0,'cannot_receive_gifts':[]}
+ m.call(0x5b549c,carrier,0,native_map(m,payload),response)
+ selected=m.allocate(4);m.put(selected,'<I',778)
+ vector=m.allocate(24);m.put(vector,'<QQQ',selected,selected+4,selected+4)
+ layer=m.allocate(0x760);m.put(layer+0x70c,'<I',777);m.put(layer+0x710,'<QQQ',selected,selected+4,selected+4)
+ tree=layer+0x748;m.put(tree,'<QQQ',tree+8,0,0)
+ assert m.call(0x3ea668,layer)==0
+ pair=m.allocate(8);m.put(pair,'<ii',10002,1);m.call(0x360c00,tree,pair,pair)
+ assert m.call(0x3ea668,layer)==1
+ m.u.reg_write(UC_ARM64_REG_X4,0);m.call(0x4080c0,m.api,777,vector,tree)
+ assert requests==[('equipment/evolve',{'base_equipment_id':('777',9),'material_equipment':([(778,3)],10),
+  'material_item':[{'master_item_id':(10002,3),'amount':(1,3)}],'use_diamond':(0,8)},0x11b9668)]
+ gear=m.call(0x406910,m.api,777)
+ closure=m.allocate(48);m.put(closure,'<QQQQQIB',m.base+0x11b9668,m.api,selected,selected+4,selected+4,777,0)
+ ok=m.allocate(1);m.put(ok,'<B',1)
+ m.call(0x42b710,closure,native_map(m,{'gold_cost':8640,'remain_items':{'master_item_id':10002,'amount':0}}),ok,response)
+ assert m.call(0x406910,m.api,777)==gear and m.read(gear+8,'<III')==(777,1,3101663)
+ assert m.call(0x406910,m.api,778)==0 and m.call(0x3ff610,m.api,10002)==0
+ assert m.call(0xcc74,user+0xc0)==1360 and events==[(777,1)]
+ assert m.read(m.api+0x620,'<i')[0]==82 and m.read(user+0x90,'<I')[0]==2
+ return {'native_sha256':NATIVE_SHA,'equipment_evolution_builder':'0x4080c0','equipment_evolution_consumer':'0x42b710',
+  'prices':prices,'same_owned_id':True,'original_material_gate':True,'materials_consumed':True,'formation_preserved':True}
+
 def verify(binary,snapshot,ipa):
  m=Machine(binary,snapshot,ipa)
  canary=m.allocate(8)
@@ -162,5 +229,5 @@ def verify(binary,snapshot,ipa):
   'original_level_up_tree_insert':'0x360c00','original_party_record_bytes':48,'level_up_entries':[[2,100],[3,110]],
   'formation_2_preserved':True,'account_or_phone_accessed':False}
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('ipa',type=Path);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
- result=verify(a.binary,a.snapshot,a.ipa);a.out.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
+ p=argparse.ArgumentParser();p.add_argument('binary',type=Path);p.add_argument('snapshot',type=Path);p.add_argument('ipa',type=Path);p.add_argument('--out',type=Path,required=True);p.add_argument('--evolution-only',action='store_true');a=p.parse_args()
+ result=(verify_evolution if a.evolution_only else verify)(a.binary,a.snapshot,a.ipa);a.out.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
