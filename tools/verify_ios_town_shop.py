@@ -23,7 +23,21 @@ def verify(path):
  assert ('bl','#0x6148e8')in ins(0x613a70,40)
  for at,text in [(0xfb149b,b'announce_base'),(0xfb14a9,b'mission_base'),(0xfb14cd,b'diamond_shop_base'),(0xf997f8,b'banner_base_town')]:assert data(at,len(text)+1)==text+b'\0'
  assert ins(0x613b70,24)==[('cmp','w21, #1'),('b.eq','#0x613d74'),('cmp','w21, #2'),('b.eq','#0x613c5c'),('cmp','w21, #3'),('b.ne','#0x61451c')]
- return dict(native_sha256=hashlib.sha256(raw).hexdigest(),widget_init='0x61377c',town_layouts=[1,3],quest_layout_untouched=2,original_widget_touch_assignment='0x946380',original_wallet_setter='0x407734',wallet_field_only='0x620',original_mission_setup_retained=True,account_and_formation_accessed=False,physical_ui_test=False)
+ # The initial shop actually invokes the StoreKit restore vtable before
+ # reaching either ticket query. Pin the closure types and the native result ABI.
+ assert ptr(0x11efce8+0xb0)==0x4eaba4
+ assert ptr(0x11ec0f0+0x30)==0x4dd794 and ptr(0x11ec270+0x30)==0x4ddc4c
+ assert ins(0x4dae58,40)==[
+     ('adrp','x8, #0x11ec000'),('add','x8, x8, #0xf0'),('stp','x8, x19, [sp, #0x40]'),
+     ('add','x8, sp, #0x40'),('str','x8, [sp, #0x58]'),
+     ('adrp','x8, #0x11ec000'),('add','x8, x8, #0x270'),('stp','x8, x19, [sp, #0x20]'),
+     ('add','x20, sp, #0x20'),('str','x20, [sp, #0x38]')]
+ assert ins(0x4dae84,16)==[('ldr','x8, [x8, #0xb0]'),('add','x1, sp, #0x40'),('add','x2, sp, #0x20'),('blr','x8')]
+ assert ins(0x4db110,32)==[
+     ('bl','#0x89150'),('ldr','x21, [x20, #0x20]'),('cbz','x21, #0x4db428'),
+     ('ldrb','w8, [x21, #8]'),('cbz','w8, #0x4db17c'),('add','x8, sp, #0x40'),
+     ('mov','x1, x20'),('bl','#0x4db7d0')]
+ return dict(native_sha256=hashlib.sha256(raw).hexdigest(),widget_init='0x61377c',town_layouts=[1,3],quest_layout_untouched=2,original_widget_touch_assignment='0x946380',original_wallet_setter='0x407734',wallet_field_only='0x620',storekit_restore_gate='0x4eaba4',native_list_completion='0x4db0dc',original_mission_setup_retained=True,account_and_formation_accessed=False,physical_ui_test=False)
 
 if __name__=='__main__':
  a=argparse.ArgumentParser();a.add_argument('binary',type=Path);a.add_argument('--out',type=Path,required=True);o=a.parse_args();r=verify(o.binary);o.out.write_text(json.dumps(r,indent=2)+'\n');print('PASS: original Shop widget/touch ABI, native wallet event and Town-only layouts pinned; no save or device access.')
