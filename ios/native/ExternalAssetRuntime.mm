@@ -137,6 +137,16 @@ extern "C" BOOL sao_original_pvp_top_resources_ready(void){
  }
  return YES;
 }
+extern "C" BOOL sao_original_pvp_matching_resources_ready(void){
+ if(!NSThread.isMainThread||attached!=GUM_ATTACH_OK||!assets)return NO;
+ for(NSString *name in @[@"ui/quest/quest_pvp_matching.csb",@"ui/quest/quest_pvp_party_widget.csb",
+                         @"ui/quest/quest_pvp.plist",@"ui/quest/quest_pvp.png",
+                         @"ss/ui/ui_pvp_matching_monitor_noise/ui_pvp_matching_monitor_noise.ssbp",
+                         @"ss/ui/ui_pvp_matching_monitor_noise/ui_pvp_matching_monitor_noise.png"]){
+  if(![assets pathForName:name])return NO;
+ }
+ return YES;
+}
 extern "C" NSString *sao_original_startup_resource_path(NSString *logical){return NSThread.isMainThread?[startupFiles pathForOriginalName:logical]:nil;}
 extern "C" BOOL sao_prepare_original_touch_guide(uintptr_t image){@try{try{
  if(!NSThread.isMainThread||!image||image!=downloadImage||attached!=GUM_ATTACH_OK||!assets)return NO;

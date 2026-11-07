@@ -13,6 +13,7 @@ void sao_prepare_scout_resources(void (^completion)(BOOL ready));
 BOOL sao_scout_resources_ready(void);
 BOOL sao_original_pvp_selection_resources_ready(void);
 BOOL sao_original_pvp_top_resources_ready(void);
+BOOL sao_original_pvp_matching_resources_ready(void);
 NSString *sao_original_startup_resource_path(NSString *logical);
 // Register the verified legacy guide animation before an original guide plays
 // "tap". This loads UI resources only; it never writes tutorial/save state.

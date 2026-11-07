@@ -3,6 +3,7 @@
 #include "NativeCallback.hpp"
 #include "ScoutRoster.hpp"
 #include "NativeJSON.hpp"
+#include "NativeFormationData.hpp"
 #include "NativeUserInfo.hpp"
 #include "PhotonDiagnosticText.hpp"
 #include "PhotonTownSnapshot.hpp"
@@ -33,6 +34,7 @@ SelectPeriodPanel originalSelectPanel=nullptr;
 constexpr std::uintptr_t periodSceneVtable=0x10c0850;
 constexpr std::uintptr_t multiSelectionVtable=0x10c7728;
 constexpr std::uintptr_t pvpTopVtable=0x1155da8;
+constexpr std::uintptr_t pvpMatchingVtable=0x125c550;
 constexpr std::uint32_t fourthBulletOfBullets=460401;
 constexpr std::uint32_t multiSelectionTag=0x32b;
 constexpr std::uint32_t pvpTopTag=0x32c;
@@ -90,6 +92,18 @@ bool waitingScene(const Battle &battle) {
     saomd::scoutRead<std::uint32_t>(battle.scene,0x318)!=pvpMatchingTag)return false;
  auto panel=reinterpret_cast<void *(*)(void *,std::uint32_t)>(pvpImage+0x9f57ac)(battle.scene,pvpMatchingTag);
  return panel&&saomd::scoutRead<std::uint8_t>(panel,0x211);
+}
+bool prepareMatchingPanel(void *scene) {
+ auto child=reinterpret_cast<void *(*)(void *,std::uint32_t)>(pvpImage+0x9f57ac);
+ auto panel=child(scene,pvpMatchingTag);
+ if(!panel){
+  if(!child(scene,0x320)||!sao_original_pvp_matching_resources_ready())return false;
+  panel=reinterpret_cast<void *(*)()>(pvpImage+0xaea14)();
+  if(!panel||saomd::scoutRead<std::uintptr_t>(panel,0)!=pvpImage+pvpMatchingVtable)return false;
+  reinterpret_cast<void (*)(void *,bool)>(pvpImage+0x9f5438)(panel,false);
+  reinterpret_cast<void (*)(void *,void *,std::int32_t,std::uint32_t)>(pvpImage+0x9f612c)(scene,panel,0,pvpMatchingTag);
+ }
+ return child(scene,pvpMatchingTag)==panel&&saomd::scoutRead<std::uintptr_t>(panel,0)==pvpImage+pvpMatchingVtable;
 }
 bool joinedReservedRoom(const Battle &battle,const void *network) {
  auto sdk=static_cast<const unsigned char *>(network)+8;
@@ -191,8 +205,11 @@ void selectPeriodPanel(void *scene,std::uint32_t tag,std::uintptr_t context) {
   retire(activeBattle,@"cancel");
  if(tag==pvpMatchingTag&&isFourthBulletOfBullets()&&pvpBackend){
   if(activeBattle)return;
-  launchingScene=scene;
-  originalSelectPanel(scene,tag,context);
+  try{
+   if(!sao_read_original_formation_witness(pvpImage)||!prepareMatchingPanel(scene)){++pvpSearchFailures;return;}
+   launchingScene=scene;
+   originalSelectPanel(scene,tag,context);
+  }catch(...){++pvpSearchFailures;}
   launchingScene=nullptr;
   return;
  }
