@@ -4,9 +4,24 @@
 #include "ScoutRoster.hpp"
 #include "NativeValue.hpp"
 #include "frida-gum.h"
+#import "../backend/SAOBackendClient.h"
+#import <UIKit/UIKit.h>
 #import <dispatch/dispatch.h>
 #include <array>
 #include <memory>
+
+@interface SAOFourthBoBSearch : NSObject
+@property(nonatomic,strong) SAOBackendClient *client;
+@property(nonatomic,copy) NSDictionary *owner;
+@property(nonatomic,strong) NSUUID *session;
+@property(nonatomic,weak) UIAlertController *alert;
+@property(nonatomic) uint64_t userID;
+@property(nonatomic) NSTimeInterval deadline;
+@property(nonatomic) BOOL paired;
+@property(nonatomic) BOOL closed;
+- (void)request:(NSString *)action;
+- (void)close;
+@end
 
 namespace {
 struct PvpRequestSite {
@@ -30,12 +45,73 @@ constexpr std::uintptr_t periodSceneVtable=0x10c0850;
 constexpr std::uintptr_t multiSelectionVtable=0x10c7728;
 constexpr std::uint32_t fourthBulletOfBullets=460401;
 constexpr std::uint32_t multiSelectionTag=0x32b;
+constexpr std::uint32_t pvpMatchingTag=0x32d;
 unsigned pvpSelectionRestored=0,pvpSelectionUnavailable=0;
 int pvpSelectionHook=-999;
+SAOBackendClient *__strong pvpBackend;
+SAOFourthBoBSearch *__strong activeSearch;
+unsigned pvpSearches=0,pvpPairs=0,pvpSearchFailures=0;
+
+bool isFourthBulletOfBullets() {
+ auto state=reinterpret_cast<unsigned char *(*)()>(pvpImage+0x10b3c)();
+ auto eventId=reinterpret_cast<std::uint32_t (*)(const void *)>(pvpImage+0x900c);
+ return state&&eventId(state+0x88)==fourthBulletOfBullets;
+}
+
+bool samePlayer(SAOBackendClient *client,NSDictionary *owner,uint64_t userID) {
+ if(!owner||userID<100000000||userID>INT32_MAX||![[client existingPublicOwner:nil]isEqual:owner])return false;
+ auto api=reinterpret_cast<void *(*)()>(pvpImage+0x3fbe0c)();
+ return api&&saomd::scoutRead<uint64_t>(api,0x80)==userID;
+}
+
+UIViewController *pvpPresenter() {
+ for(UIScene *scene in UIApplication.sharedApplication.connectedScenes){
+  if(scene.activationState!=UISceneActivationStateForegroundActive||![scene isKindOfClass:UIWindowScene.class])continue;
+  for(UIWindow *window in ((UIWindowScene *)scene).windows)
+   if(window.isKeyWindow&&!window.rootViewController.presentedViewController)return window.rootViewController;
+ }
+ return nil;
+}
+
+void previewMatchmaking() {
+ if(activeSearch)return;
+ UIViewController *root=pvpPresenter();
+ if(!root)return;
+ auto api=reinterpret_cast<void *(*)()>(pvpImage+0x3fbe0c)();
+ auto userID=api?saomd::scoutRead<uint64_t>(api,0x80):0;
+ NSDictionary *owner=[pvpBackend existingPublicOwner:nil];
+ bool ready=samePlayer(pvpBackend,owner,userID)&&!saomd::scoutRead<const void *>(api,0xb8);
+ UIAlertController *alert=[UIAlertController alertControllerWithTitle:@"The 4th Bullet of Bullets"
+  message:ready?@"Looking for another player...":@"Matchmaking requires an online profile outside a co-op party."
+  preferredStyle:UIAlertControllerStyleAlert];
+ if(ready){
+  SAOFourthBoBSearch *search=[SAOFourthBoBSearch new];
+  search.client=pvpBackend;
+  search.owner=owner;
+  search.userID=userID;
+  search.session=NSUUID.UUID;
+  search.alert=alert;
+  search.deadline=NSProcessInfo.processInfo.systemUptime+60;
+  activeSearch=search;
+  [alert addAction:[UIAlertAction actionWithTitle:@"Close" style:UIAlertActionStyleCancel handler:^(UIAlertAction *){[search close];}]];
+  ++pvpSearches;
+  [root presentViewController:alert animated:YES completion:^{[search request:@"match"];}];
+ }else{
+  [alert addAction:[UIAlertAction actionWithTitle:@"Close" style:UIAlertActionStyleCancel handler:nil]];
+  [root presentViewController:alert animated:YES completion:nil];
+ }
+}
 
 void selectPeriodPanel(void *scene,std::uint32_t tag,std::uintptr_t context) {
- if(!NSThread.isMainThread||!scene||tag!=multiSelectionTag||
+ if(!NSThread.isMainThread||!scene||(tag!=multiSelectionTag&&tag!=pvpMatchingTag)||
     saomd::scoutRead<std::uintptr_t>(scene,0)!=pvpImage+periodSceneVtable){
+  originalSelectPanel(scene,tag,context);
+  return;
+ }
+ if(tag==pvpMatchingTag){
+  // The normal event button enters tag 0x32d. Keep the original selection
+  // open while testing live pairing. Native Photon battle admission is separate.
+  if(isFourthBulletOfBullets()&&pvpBackend){previewMatchmaking();return;}
   originalSelectPanel(scene,tag,context);
   return;
  }
@@ -45,9 +121,7 @@ void selectPeriodPanel(void *scene,std::uint32_t tag,std::uintptr_t context) {
   // PeriodScene::init skips this child in the offline build. Reproduce only
   // its own create/hide/attach sequence and keep the other offline gates.
   try{
-   auto state=reinterpret_cast<unsigned char *(*)()>(pvpImage+0x10b3c)();
-   auto eventId=reinterpret_cast<std::uint32_t (*)(const void *)>(pvpImage+0x900c);
-   if(state&&eventId(state+0x88)==fourthBulletOfBullets&&sao_original_pvp_selection_resources_ready()){
+   if(isFourthBulletOfBullets()&&sao_original_pvp_selection_resources_ready()){
     auto selection=reinterpret_cast<void *(*)()>(pvpImage+0xab048)();
     if(selection&&saomd::scoutRead<std::uintptr_t>(selection,0)==pvpImage+multiSelectionVtable){
      reinterpret_cast<void (*)(void *,bool)>(pvpImage+0x9f5438)(selection,false);
@@ -100,6 +174,52 @@ void unavailablePvp(void *,const std::string &,const std::string &,std::uint64_t
 
 }
 
+@implementation SAOFourthBoBSearch
+- (void)close {
+ if(self.closed)return;
+ self.closed=YES;
+ if(activeSearch==self)activeSearch=nil;
+ if(samePlayer(self.client,self.owner,self.userID))
+  [self.client requestFourthBoB:self.paired?@"finish":@"cancel" session:self.session completion:^(NSDictionary *,NSError *){}];
+}
+- (void)request:(NSString *)action {
+ if(self.closed)return;
+ if(!samePlayer(self.client,self.owner,self.userID)||!self.alert.presentingViewController){[self close];return;}
+ [self.client requestFourthBoB:action session:self.session completion:^(NSDictionary *reply,NSError *error){
+  if(self.closed){
+   if([action isEqual:@"match"]&&samePlayer(self.client,self.owner,self.userID))
+    [self.client requestFourthBoB:@"cancel" session:self.session completion:^(NSDictionary *,NSError *){}];
+   return;
+  }
+  if(!samePlayer(self.client,self.owner,self.userID)||!self.alert.presentingViewController){[self close];return;}
+  id state=reply[@"state"];
+  BOOL valid=!error&&[reply[@"protocol"]isEqual:@1]&&[reply[@"event_id"]isEqual:@460401]&&[reply[@"user_id"]isEqual:@(self.userID)];
+  if(valid&&[state isEqual:@"paired"]){
+   id wire=reply[@"opponent_user_id"],key=reply[@"room_key"];
+   uint64_t peer=[wire isKindOfClass:NSNumber.class]?[wire unsignedLongLongValue]:0;
+   NSUUID *room=[key isKindOfClass:NSString.class]?[[NSUUID alloc]initWithUUIDString:key]:nil;
+   if(room&&peer>=100000000&&peer<=INT32_MAX&&peer!=self.userID){
+    self.paired=YES;
+    ++pvpPairs;
+    NSString *code=[room.UUIDString substringFromIndex:30];
+    self.alert.message=[NSString stringWithFormat:@"Matched with player %llu. Match code %@. Battle entry is disabled in this test.",(unsigned long long)peer,code];
+    return;
+   }
+  }
+  if(valid&&[state isEqual:@"waiting"]&&NSProcessInfo.processInfo.systemUptime<self.deadline){
+   dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{[self request:@"poll"];});
+   return;
+  }
+  ++pvpSearchFailures;
+  self.alert.message=valid&&[state isEqual:@"waiting"]?@"No opponent joined in time. Close and try again.":@"Matchmaking is unavailable. Close and try again.";
+ }];
+}
+@end
+
+extern "C" void sao_bind_pvp_backend(SAOBackendClient *client) {
+ if(NSThread.isMainThread)pvpBackend=client;
+}
+
 extern "C" void sao_install_pvp_runtime(void *interceptor,std::uintptr_t image) {
  if(!interceptor||!image||pvpHooks)return;
  auto gum=static_cast<GumInterceptor *>(interceptor);
@@ -140,5 +260,6 @@ extern "C" NSDictionary *sao_pvp_runtime_status(void) {
  return @{@"hooks":@(pvpHooks),@"install_error":@(pvpHookError),
           @"unavailable_replies":@(pvpUnavailableReplies),@"rejected_callbacks":@(pvpRejectedCallbacks),
           @"selection_hook":@(pvpSelectionHook),@"selection_restored":@(pvpSelectionRestored),
-          @"selection_unavailable":@(pvpSelectionUnavailable)};
+          @"selection_unavailable":@(pvpSelectionUnavailable),@"searches":@(pvpSearches),
+          @"pairs":@(pvpPairs),@"search_failures":@(pvpSearchFailures)};
 }

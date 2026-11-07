@@ -2,6 +2,7 @@
 #include "PrivateOnlineImage.hpp"
 #include "StartupRuntime.h"
 #include "PhotonPrelude.hpp"
+#include "PvpRuntime.h"
 #import "../backend/SAOPrivateOnlineBootstrap.h"
 #import "../backend/SAOStartupSaveInspection.h"
 namespace {
@@ -58,7 +59,9 @@ extern "C" void sao_bootstrap_private_online(void *interceptor,uintptr_t image,N
     ^BOOL(SAOBackendClient *candidate,SAOStartupLedger *candidateLedger){
      sao_install_photon_prelude(interceptor,image);
      runtime=sao_install_startup_runtime(interceptor,image,candidate,candidateLedger);
-     if(!runtime)return NO;client=candidate;ledger=candidateLedger;return YES;
+     if(!runtime)return NO;client=candidate;ledger=candidateLedger;
+     sao_bind_pvp_backend(client);
+     return YES;
     });
    if(resetApplied){NSMutableDictionary *result=[status mutableCopy];result[@"explicit_reset_applied"]=@YES;result[@"old_credential_archived_in_keychain"]=@YES;status=result;}
   }catch(...){status=@{@"reason":@"bootstrap-exception",@"startup_hooks_active":@NO};}}

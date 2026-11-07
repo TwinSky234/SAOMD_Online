@@ -597,6 +597,21 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
     }];
   });
 }
+- (void)requestFourthBoB:(NSString *)action session:(NSUUID *)session completion:(SAOReply)completion {
+  NSDictionary *request=@{@"protocol":@1,@"event_id":@460401,@"action":[action copy],
+    @"session_id":session.UUIDString.lowercaseString};
+  dispatch_async(_queue,^{
+    NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+    if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+    owner=[owner copy];__block BOOL completed=NO;
+    [self sendPath:@"/saomd-pvp/matchmaking" method:@"POST" body:request credential:owner[@"credential"]
+      completion:^(NSDictionary *reply,NSError *requestError){
+        if(completed)return;
+        completed=YES;
+        [self finishCoop:completion owner:owner reply:reply error:requestError];
+      }];
+  });
+}
 - (BOOL)scoutOwnerStillCurrent:(NSDictionary *)owner {
   NSError *error=nil;NSDictionary *current=[_vault load:&error];
   return !error&&validOwner(current)&&[current isEqual:owner];
