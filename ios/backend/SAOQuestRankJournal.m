@@ -4,6 +4,11 @@
 #import <math.h>
 static NSError *invalidRankRun(void){return [NSError errorWithDomain:@"org.saomd.quest-rank" code:1 userInfo:nil];}
 static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;}
+static BOOL validDrops(NSArray *drops){
+ if(![drops isKindOfClass:NSArray.class]||drops.count>512)return NO;
+ for(id entry in drops)if(!number(entry,1,INT32_MAX))return NO;
+ return YES;
+}
 @implementation SAOQuestRankJournal {NSURL *_file;NSString *_owner;}
 - (instancetype)initWithURL:(NSURL *)file owner:(NSString *)owner{if((self=[super init])){if(!file.isFileURL||![[NSUUID alloc]initWithUUIDString:owner])return nil;_file=file;_owner=[owner copy];}return self;}
 - (NSMutableDictionary *)read:(NSError **)error{
@@ -14,6 +19,7 @@ static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NS
  BOOL ok=[state isKindOfClass:NSMutableDictionary.class]&&[state[@"schema"]isEqual:@1]&&[state[@"player_id"]isEqual:_owner]&&[state[@"runs"]isKindOfClass:NSMutableArray.class]&&[state[@"runs"]count]<=1000;
  NSMutableSet *seen=[NSMutableSet set];if(ok)for(id row in state[@"runs"]){
   if(![row isKindOfClass:NSDictionary.class]||!SAOValidQuestRankStart(row[@"start"])||[seen containsObject:row[@"start"][@"run_id"]]||
+   (row[@"save"]&&(![row[@"save"]isKindOfClass:NSDictionary.class]||(row[@"save"][@"native_drops"]&&!validDrops(row[@"save"][@"native_drops"]))))||
    (row[@"completion"]&&(!SAOValidQuestRankCompletion(row[@"completion"])||![row[@"completion"][@"run_id"]isEqual:row[@"start"][@"run_id"]]))){ok=NO;break;}
   [seen addObject:row[@"start"][@"run_id"]];
  }
@@ -49,6 +55,9 @@ static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NS
 }
 - (NSDictionary *)current:(NSError **)error{NSMutableDictionary *state=[self read:error];for(NSDictionary *row in state[@"runs"])if([row[@"start"][@"run_id"]isEqual:state[@"current"]])return row;return nil;}
 - (BOOL)observeSave:(NSDictionary *)save error:(NSError **)error{
+ return [self observeSave:save nativeDrops:nil error:error];
+}
+- (BOOL)observeSave:(NSDictionary *)save nativeDrops:(NSArray<NSNumber *> *)drops error:(NSError **)error{
  NSMutableDictionary *state=[self read:error];if(!state)return NO;
  for(NSMutableDictionary *row in state[@"runs"])if([row[@"start"][@"run_id"]isEqual:state[@"current"]]){
   if(row[@"completion"])return YES;
@@ -64,10 +73,16 @@ static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NS
     if(defeated.count<10000)[defeated addObject:@{@"stage_id":stageID,@"enemy_id":enemy[@"id"]}];
    }
   }
-  row[@"save"]=@{@"last_stage_id":stage,@"elapsed_time":seconds,@"quest_clear":clear,@"defeated":defeated};return [self write:state error:error];
+  NSMutableDictionary *record=[@{@"last_stage_id":stage,@"elapsed_time":seconds,@"quest_clear":clear,@"defeated":defeated}mutableCopy];
+  if(validDrops(drops))record[@"native_drops"]=[drops copy];
+  else if(row[@"save"][@"native_drops"])record[@"native_drops"]=row[@"save"][@"native_drops"];
+  row[@"save"]=record;return [self write:state error:error];
  }return NO;
 }
 - (NSDictionary *)completeQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty elapsed:(NSNumber *)elapsed error:(NSError **)error{
+ return [self completeQuest:quest difficulty:difficulty elapsed:elapsed nativeDrops:nil error:error];
+}
+- (NSDictionary *)completeQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty elapsed:(NSNumber *)elapsed nativeDrops:(NSArray<NSNumber *> *)drops error:(NSError **)error{
  NSMutableDictionary *state=[self read:error];if(!state)return nil;
  for(NSMutableDictionary *row in state[@"runs"])if([row[@"start"][@"run_id"]isEqual:state[@"current"]]){
   if(![row[@"start"][@"quest_id"]isEqual:quest]||![row[@"start"][@"difficulty"]isEqual:difficulty])return nil;
@@ -75,6 +90,11 @@ static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NS
   if(!save||!isfinite([elapsed doubleValue])||fabs(seconds-[elapsed doubleValue])>0.1)return nil;
   NSDictionary *completion=@{@"run_id":row[@"start"][@"run_id"],@"outcome":[save[@"quest_clear"]boolValue]?@"success":@"failed",@"duration_ms":@((long long)llround(seconds*1000))};
   if(!SAOValidQuestRankCompletion(completion)||(row[@"completion"]&&![row[@"completion"]isEqual:completion]))return nil;
+  if(!row[@"completion"]&&validDrops(drops)){
+   NSMutableDictionary *confirmed=[save mutableCopy];
+   confirmed[@"native_drops"]=[drops copy];
+   row[@"save"]=confirmed;
+  }
   row[@"completion"]=completion;return [self write:state error:error]?[row copy]:nil;
  }return nil;
 }

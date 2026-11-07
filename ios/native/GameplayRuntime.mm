@@ -10,6 +10,18 @@
 #include <memory>
 #include <functional>
 namespace {
+constexpr size_t resultDropVector=0xa8;
+struct ResultDrop {uint32_t group,content;};
+bool resultDrops(const void *result,uintptr_t image,uintptr_t &begin,uintptr_t &end){
+ if(!result||saomd::scoutRead<uintptr_t>(result,0)!=image+0x112b5a0)return false;
+ begin=saomd::scoutRead<uintptr_t>(result,resultDropVector);
+ end=saomd::scoutRead<uintptr_t>(result,resultDropVector+8);
+ auto capacity=saomd::scoutRead<uintptr_t>(result,resultDropVector+16);
+ if(!begin)return !end&&!capacity;
+ return !(begin%alignof(ResultDrop))&&begin<=end&&end<=capacity&&
+  (end-begin)%sizeof(ResultDrop)==0&&(capacity-begin)%sizeof(ResultDrop)==0&&
+  (end-begin)/sizeof(ResultDrop)<=512;
+}
 using MapReply=std::function<void(const saomd::NativeValueMap &,bool,int32_t)>;
 using Strengthen=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,MapReply,bool);
 NSError *failure(){return [NSError errorWithDomain:@"org.saomd.gameplay" code:1 userInfo:nil];}
@@ -154,13 +166,27 @@ extern "C" void sao_settle_gameplay_quest(NSDictionary *row,SAOReply completion)
   if(![context[@"player_id"]isEqual:r->owner[@"player_id"]])throw std::runtime_error("Quest owner changed");auto prior=r->pending();NSDictionary *request=nil;
   if(prior){if(![prior[@"request_key"]isEqual:row[@"start"][@"run_id"]])throw std::runtime_error("Previous gameplay request pending");request=prior;}
   else {auto before=SAOGameplayWitness(r->snapshot());if(!before)throw std::runtime_error("Quest party unavailable");
-   request=@{@"version":@1,@"request_key":row[@"start"][@"run_id"],@"operation":@"quest",@"before":before,@"selection":@{@"run_id":row[@"start"][@"run_id"],@"party":context[@"party"],@"defeated":row[@"save"][@"defeated"]?:@[]}};}
+   NSMutableDictionary *selection=[@{@"run_id":row[@"start"][@"run_id"],@"party":context[@"party"],@"defeated":row[@"save"][@"defeated"]?:@[]}mutableCopy];
+   if(row[@"save"][@"native_drops"])selection[@"native_drops"]=row[@"save"][@"native_drops"];
+   request=@{@"version":@1,@"request_key":row[@"start"][@"run_id"],@"operation":@"quest",@"before":before,@"selection":selection};}
   r->perform(request,{},completion);
  }catch(...){completion(nil,failure());}}@catch(NSException *){completion(nil,failure());}}
 extern "C" NSDictionary *sao_gameplay_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
  return @{@"active":@YES,@"requests":@(r->requests),@"deliveries":@(r->deliveries),@"recoveries":@(r->recoveries),@"failures":@(r->failures),@"phase":r->phase,@"busy":@(r->busy),@"in_battle":@(r->inBattle),@"restart_required":@(r->restartRequired)};}
+extern "C" NSArray<NSNumber *> *sao_native_quest_result_drops(const void *result,uintptr_t image){
+ uintptr_t begin=0,end=0;
+ if(!resultDrops(result,image,begin,end)||begin==end)return nil;
+ NSMutableArray<NSNumber *> *ids=[NSMutableArray arrayWithCapacity:(end-begin)/sizeof(ResultDrop)];
+ for(auto p=begin;p<end;p+=sizeof(ResultDrop)){
+  auto row=saomd::scoutRead<ResultDrop>(reinterpret_cast<const void *>(p),0);
+  if(!row.group||!row.content||row.content>INT32_MAX)return nil;
+  [ids addObject:@(row.content)];
+ }
+ return [ids copy];
+}
 extern "C" BOOL sao_project_gameplay_result(void *result,uintptr_t image,NSDictionary *r){@try{try{
- if(!result||saomd::scoutRead<uintptr_t>(result,0)!=image+0x112b5a0||![r[@"operation"]isEqual:@"quest"]||!SAOValidGameplayReceipt(r,r[@"player_id"]))return NO;
+ uintptr_t dropBegin=0,dropEnd=0;
+ if(!resultDrops(result,image,dropBegin,dropEnd)||![r[@"operation"]isEqual:@"quest"]||!SAOValidGameplayReceipt(r,r[@"player_id"]))return NO;
  auto awards=r[@"awards"];int32_t xp=[awards[@"character_exp"]intValue],gold=[awards[@"gold"]intValue];std::memcpy(static_cast<unsigned char *>(result)+0x84,&xp,4);std::memcpy(static_cast<unsigned char *>(result)+0x88,&gold,4);
  for(auto pair:{std::pair<size_t,NSString *>{0x130,@"before"},{0x148,@"after"}}){auto b=saomd::scoutRead<uintptr_t>(result,pair.first),e=saomd::scoutRead<uintptr_t>(result,pair.first+8),cap=saomd::scoutRead<uintptr_t>(result,pair.first+16);
   if(e<b||cap<e||(e-b)%48||(e-b)/48>3)return NO;
@@ -172,7 +198,10 @@ extern "C" BOOL sao_project_gameplay_result(void *result,uintptr_t image,NSDicti
    }
   }
  }
- for(NSDictionary *chest in awards[@"chests"])for(NSDictionary *item in chest[@"contents"]){uint32_t fields[]={[chest[@"reward_group_id"]unsignedIntValue],[item[@"content_id"]unsignedIntValue]};reinterpret_cast<void(*)(void *,const void *)>(image+0x599080)(result,fields);}
+ // The result vector contains trivial pairs. Keep its allocation and rebuild
+ // its visible rows from the exact same receipt that updated inventory.
+ if(r[@"request"][@"selection"][@"native_drops"])std::memcpy(static_cast<unsigned char *>(result)+resultDropVector+8,&dropBegin,sizeof(dropBegin));
+ for(NSDictionary *chest in awards[@"chests"])for(NSDictionary *item in chest[@"contents"]){ResultDrop drop{[chest[@"reward_group_id"]unsignedIntValue],[item[@"content_id"]unsignedIntValue]};reinterpret_cast<void(*)(void *,const void *)>(image+0x599080)(result,&drop);}
  return YES;
  }catch(...){return NO;}}@catch(NSException *){return NO;}}
 

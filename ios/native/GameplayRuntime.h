@@ -12,6 +12,7 @@ void sao_perform_gameplay_exchange(NSNumber *offer,SAOReply completion);
 void sao_settle_gameplay_quest(NSDictionary *row,SAOReply completion);
 BOOL sao_commit_gameplay_profile(NSDictionary *profile);
 BOOL sao_project_gameplay_result(void *result,uintptr_t image,NSDictionary *receipt);
+NSArray<NSNumber *> *sao_native_quest_result_drops(const void *result,uintptr_t image);
 #ifdef __cplusplus
 }
 #endif

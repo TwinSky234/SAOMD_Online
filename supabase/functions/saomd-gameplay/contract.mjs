@@ -26,8 +26,9 @@ export function validateRequest(input){
  need(exact(input,'version,request_key,operation,before,selection')&&input.version===1&&uuid(input.request_key),'Invalid gameplay request');
  const before=validateWitness(input.before),s=input.selection;
  if(input.operation==='quest'){
-  need(exact(s,'run_id,party,defeated')&&s.run_id===input.request_key&&Array.isArray(s.party)&&s.party.length>0&&s.party.length<=3&&new Set(s.party).size===s.party.length&&s.party.every(id=>before.characters.some(r=>r.id===id)),'Invalid deployed party');
+  need((exact(s,'run_id,party,defeated')||exact(s,'run_id,party,defeated,native_drops'))&&s.run_id===input.request_key&&Array.isArray(s.party)&&s.party.length>0&&s.party.length<=3&&new Set(s.party).size===s.party.length&&s.party.every(id=>before.characters.some(r=>r.id===id)),'Invalid deployed party');
   need(Array.isArray(s.defeated)&&s.defeated.length<=10000&&s.defeated.every(r=>exact(r,'stage_id,enemy_id')&&integer(r.stage_id)&&integer(r.enemy_id,1)),'Invalid defeated enemies');
+  if(s.native_drops!==undefined)need(Array.isArray(s.native_drops)&&s.native_drops.length<=512&&s.native_drops.every(id=>integer(id,1)),'Invalid native drop evidence');
  }else if(input.operation==='strengthen'){
   need(exact(s,'equipment_id,level,use_diamond')&&integer(s.equipment_id,1)&&integer(s.level,2,1000)&&s.use_diamond===false,'Only original material strengthening is supported');
  }else if(input.operation==='ability'){
@@ -58,20 +59,74 @@ export function planQuest(request,run,masters,random){
  }
  if(!awards.characters.length)awards.character_exp=0;
  const proof=resolveDefeated(request.selection.defeated,masters.stages,difficulty);
- const chest=questChestPlan(quest,difficulty,masters.stages,masters.drops,masters.rewards,random,proof.defeated);
+ const chest=request.selection.native_drops===undefined
+  ? questChestPlan(quest,difficulty,masters.stages,masters.drops,masters.rewards,random,proof.defeated)
+  : matchNativeDrops(request.selection.native_drops,proof.defeated,masters,difficulty);
  awards.unresolved.push(...proof.unresolved,...chest.unresolved);
- for(const row of chest.chests){const valid=row.contents.every(c=>c.type===1?masters.items.has(c.id):c.type===2?masters.equipment.has(c.id):c.type===3);
-  if(valid)awards.chests.push(row);else awards.unresolved.push({reward_group_id:row.reward_group_id,reason:'unrecovered-reward-definition-or-type'});}
  const item=new Map(after.items.map(r=>[r.master_item_id,r.amount]));let nextId=Math.max(masters.maxEquipmentId??0,...after.equipment.map(r=>r.id),0);
- for(const chest of awards.chests)for(const content of chest.contents){
-  if(content.type===1){need(masters.items.has(content.id),'Original reward item unavailable');const amount=(item.get(content.id)??0)+content.amount;need(integer(amount),'Material overflow');item.set(content.id,amount);}
-  else if(content.type===2){need(masters.equipment.has(content.id),'Original reward equipment unavailable');need(after.equipment.length+content.amount<=after.capacity,'Equipment bag is full');
-   for(let n=0;n<content.amount;++n){need(integer(++nextId,1),'Equipment identity exhausted');after.equipment.push({id:nextId,master_equipment_id:content.id,level:1,favorite:false});}}
-  else if(content.type===3){awards.diamond+=content.amount;need(integer(awards.diamond),'Diamond overflow');}
-  else awards.unresolved.push({reward_group_id:chest.reward_group_id,content_id:content.content_id,reward_type:content.type});
+ for(const source of chest.chests){
+  const contents=[];
+  for(const content of source.contents){
+   if(content.type===1&&masters.items.has(content.id)){const amount=(item.get(content.id)??0)+content.amount;need(integer(amount),'Material overflow');item.set(content.id,amount);}
+   else if(content.type===2&&masters.equipment.has(content.id)){need(after.equipment.length+content.amount<=after.capacity,'Equipment bag is full');
+    for(let n=0;n<content.amount;++n){need(integer(++nextId,1),'Equipment identity exhausted');after.equipment.push({id:nextId,master_equipment_id:content.id,level:1,favorite:false});}}
+   else if(content.type===3&&content.id===0){awards.diamond+=content.amount;need(integer(awards.diamond),'Diamond overflow');}
+   else if(content.type===4&&content.id===0){awards.gold+=content.amount;need(integer(awards.gold),'Reward Col overflow');}
+   else {awards.unresolved.push({reward_group_id:source.reward_group_id,content_id:content.content_id,reward_type:content.type,reason:'unrecovered-reward-definition-or-type'});continue;}
+   contents.push(content);
+  }
+  if(contents.length)awards.chests.push({...source,contents});
  }
  after.gold+=awards.gold;after.diamond+=awards.diamond;need(integer(after.gold)&&integer(after.diamond),'Reward wallet overflow');after.items=[...item].sort((a,b)=>a[0]-b[0]).map(([master_item_id,amount])=>({master_item_id,amount}));
  validateWitness(after);return {before,after,awards,policy:GAMEPLAY_POLICY};
+}
+// Match each observed reward group occurrence to one eligible enemy bucket.
+// Quantities and item IDs come exclusively from the pinned reward master.
+function matchNativeDrops(evidence,defeated,masters,difficulty){
+ const buckets=[],choices=new Map(),catalog=new Map();
+ for(const {stage_id,enemy_id} of defeated){
+  const stage=masters.stages.find(row=>row.id===stage_id);
+  const enemy=stage.f009.find(row=>row.difficulty===difficulty&&row.local_enemy_id===enemy_id);
+  const drop=masters.drops.get(enemy.drop_id);
+  for(const [bucket,row] of (drop?.contents??[]).entries()){
+   const index=buckets.push({stage_id,local_enemy_id:enemy_id,drop_id:drop.id,bucket})-1;
+   for(const groupId of new Set(row.f001.filter(row=>row.drop_rate>0).map(row=>row.reward_group_id))){
+    const group=masters.rewards.get(groupId);
+    if(!group)continue;
+    if(!choices.has(groupId))choices.set(groupId,[]);
+    choices.get(groupId).push(index);
+    for(const entry of group.contents){
+     const previous=catalog.get(entry.content_id);
+     if(previous===undefined)catalog.set(entry.content_id,{groupId,entry});
+     else if(previous?.groupId!==groupId)catalog.set(entry.content_id,null);
+    }
+   }
+  }
+ }
+ const chests=[],unresolved=[],counts=new Map(),instances=new Map();
+ for(const id of evidence){
+  const found=catalog.get(id);
+  if(!found){unresolved.push({content_id:id,reason:'native-drop-not-in-defeated-enemy-pool'});continue;}
+  const {groupId,entry}=found,index=counts.get(id)??0;
+  counts.set(id,index+1);
+  if(!instances.has(groupId))instances.set(groupId,[]);
+  const group=instances.get(groupId);
+  if(index===group.length)group.push({groupId,contents:[]});
+  group[index].contents.push({content_id:id,type:entry.reward_type,id:entry.reward_id,amount:entry.amount});
+ }
+ const assignments=new Map();
+ function assign(reward,seen){
+  for(const index of choices.get(reward.groupId)){
+   if(seen.has(index))continue;
+   seen.add(index);
+   if(!assignments.has(index)||assign(assignments.get(index),seen)){assignments.set(index,reward);return true;}
+  }
+  return false;
+ }
+ for(const group of instances.values())for(const reward of group)
+  if(!assign(reward,new Set()))unresolved.push({reward_group_id:reward.groupId,reason:'native-drop-exceeds-eligible-buckets'});
+ for(const [index,reward] of assignments)chests.push({...buckets[index],reward_group_id:reward.groupId,contents:reward.contents});
+ return {chests,unresolved};
 }
 export function resolveDefeated(rows,stages,difficulty){
  const defeated=[],unresolved=[],seen=new Set();

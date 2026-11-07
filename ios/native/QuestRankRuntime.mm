@@ -12,9 +12,12 @@
 namespace {
 using Reply=std::function<void(void *,bool,const std::string &)>;
 using Fetch=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,Reply);
+constexpr uintptr_t dropFactory=0x3a92a8,dropFactoryCaller=0x3a9a0c,dropVtable=0x11b0a68;
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner,*__strong rank;
  SAOQuestRankJournal *__strong journal;BOOL(^__strong current)(void);Fetch original=nullptr;GumInvocationListener *start=nullptr;
+ GumInvocationListener *drop=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
+ unsigned dropSpawns=0,nativeDropResults=0;
  NSTimer *__strong timer;bool busy=false;unsigned starts=0,results=0,awards=0,replays=0,failures=0,projections=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
@@ -58,9 +61,28 @@ void start(GumInvocationContext *ctx,gpointer data){auto r=static_cast<Runtime *
   auto map=saomd::nativeJSONDictionary(*static_cast<const saomd::NativeValueMap *>(body));
   auto q=map[@"quest_key"],d=map[@"level"];
   if(![q isKindOfClass:NSNumber.class]||![d isKindOfClass:NSNumber.class]||!saomd::questRewardMaster([q unsignedIntValue],[d unsignedIntValue]))return;
+  r->nativeDrops=nil;
   auto selection=[r->journal beginQuest:q difficulty:d gameplayContext:sao_gameplay_quest_context() error:nil];if(!selection){++r->failures;return;}++r->starts;
+  r->nativeDrops=[NSMutableArray array];
   [r->client startQuestRank:selection completion:^(NSDictionary *,NSError *error){if(error)++r->failures;}];
  }catch(...){++r->failures;}}@catch(NSException *){++r->failures;}
+}
+void dropEnter(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto id=static_cast<uint32_t *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(uint32_t)));
+ *id=0;
+ if(!NSThread.isMainThread||!r->nativeDrops||reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx))!=r->image+dropFactoryCaller)return;
+ auto arg=reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1));
+ if(arg>0&&arg<=INT32_MAX)*id=static_cast<uint32_t>(arg);
+}
+void dropLeave(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto id=*static_cast<uint32_t *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(uint32_t)));
+ if(!id||!r->nativeDrops||!r->valid())return;
+ auto object=gum_invocation_context_get_return_value(ctx);
+ if(!object||saomd::scoutRead<uintptr_t>(object,0)!=r->image+dropVtable)return;
+ if(r->nativeDrops.count<512)[r->nativeDrops addObject:@(id)];
+ ++r->dropSpawns;
 }
 void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,Reply originalReply){
  auto ctx=gum_interceptor_get_current_invocation();auto r=static_cast<Runtime *>(gum_invocation_context_get_replacement_data(ctx));
@@ -73,7 +95,9 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
   if(!r->valid()||r->api()!=api||saomd::scoutRead<uint64_t>(api,0x80)!=uid||saomd::scoutRead<const void *>(api,0x60)!=user)return;
   if(!ok||!result||saomd::scoutRead<uintptr_t>(result,0)!=r->image+0x112b5a0){retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
   ++r->results;auto q=@(saomd::scoutRead<uint32_t>(result,0x68)),d=@(saomd::scoutRead<uint8_t>(result,0x6c)),elapsed=@(saomd::scoutRead<float>(result,0x70));
-  NSDictionary *row=[r->journal completeQuest:q difficulty:d elapsed:elapsed error:nil];
+  auto drops=sao_native_quest_result_drops(result,r->image);
+  NSDictionary *row=[r->journal completeQuest:q difficulty:d elapsed:elapsed nativeDrops:drops error:nil];
+  if(row&&[row[@"save"][@"native_drops"]count])++r->nativeDropResults;
   if(!row||r->busy){auto view=r->fallback();if(view&&SAOProjectQuestRankResult(result,r->image,view,view))++r->projections;retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
   r->busy=true;auto heldMessage=std::make_shared<std::string>(message);
   r->settle(row,^(NSDictionary *reply,NSError *error){
@@ -87,7 +111,11 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
  r->original(driver,prefix,key,uid,body,std::move(adapted));
 }
 }
-extern "C" void sao_observe_quest_rank_save(NSDictionary *value){auto r=installed;if(r&&r->valid())[r->journal observeSave:value error:nil];}
+extern "C" void sao_observe_quest_rank_save(NSDictionary *value){
+ auto r=installed;if(!r||!r->valid())return;
+ NSArray *drops=r->nativeDrops.count?[r->nativeDrops copy]:nil;
+ if([r->journal observeSave:value nativeDrops:drops error:nil])r->nativeDrops=nil;
+}
 extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
  if(installed)return installed;if(!gum||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
  auto r=new Runtime;r->gum=static_cast<GumInterceptor *>(gum);r->image=image;r->client=client;r->current=[current copy];r->owner=[client existingPublicOwner:nil];
@@ -96,11 +124,14 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
  GumReplaceOptions options{};options.replacement_data=r;gpointer trampoline=nullptr;
  gum_interceptor_begin_transaction(r->gum);auto status=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1d5630),reinterpret_cast<void *>(fetch),&trampoline,&options);
  r->original=reinterpret_cast<Fetch>(trampoline);r->start=gum_make_call_listener(start,nullptr,r,nullptr);
- bool ok=status==GUM_REPLACE_OK&&r->original&&r->journal&&r->start&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x3ff2b8),r->start,nullptr)==GUM_ATTACH_OK;
- if(!ok){if(r->start)gum_interceptor_detach(r->gum,r->start);if(status==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d5630));}
- gum_interceptor_end_transaction(r->gum);if(!ok){if(r->start)g_object_unref(r->start);delete r;return nullptr;}
+ r->drop=gum_make_call_listener(dropEnter,dropLeave,r,nullptr);
+ bool ok=status==GUM_REPLACE_OK&&r->original&&r->journal&&r->start&&r->drop&&
+  gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x3ff2b8),r->start,nullptr)==GUM_ATTACH_OK&&
+  gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+dropFactory),r->drop,nullptr)==GUM_ATTACH_OK;
+ if(!ok){if(r->start)gum_interceptor_detach(r->gum,r->start);if(r->drop)gum_interceptor_detach(r->gum,r->drop);if(status==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d5630));}
+ gum_interceptor_end_transaction(r->gum);if(!ok){if(r->start)g_object_unref(r->start);if(r->drop)g_object_unref(r->drop);delete r;return nullptr;}
  installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{r->recover();});return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }
