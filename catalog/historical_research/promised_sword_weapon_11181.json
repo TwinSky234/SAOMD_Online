@@ -1,0 +1,38 @@
+{
+  "source_target_id": 11181,
+  "title": "Promised Sword Weapons",
+  "status": "staged-reconstruction-awaiting-native-step-up-delivery",
+  "art": {
+    "zip_path": "118/11181_weapon_top_s.png",
+    "sha256": "24de591e39253934c98782c41ffa93ab2ac3353221226266526eaf3986818a12"
+  },
+  "featured_r4": [
+    {"equipment_id": 1101554, "name": "Black Trainee Sword R4"},
+    {"equipment_id": 1101564, "name": "Platinous Oak R4"}
+  ],
+  "artwork_confirms": {
+    "count": 11,
+    "step_1_cost": 100,
+    "step_3_r4_multiplier": 2,
+    "all_r4_from_featured_roster": true
+  },
+  "staged_rules": {
+    "count": 11,
+    "repeat_from": 1,
+    "rarity_order": [2, 3, 4],
+    "steps": [
+      {"step": 1, "cost": 100, "basis_points": [7100, 2500, 400]},
+      {"step": 2, "cost": 150, "basis_points": [7100, 2500, 400]},
+      {"step": 3, "cost": 150, "basis_points": [6700, 2500, 800]}
+    ],
+    "within_tier": "uniform",
+    "lower_tiers": "archived-start-dash-weapons-v1",
+    "guaranteed_rarity": null
+  },
+  "evidence": [
+    "Original ZIP artwork and original iOS equipment masters",
+    "S-argo_Data_v2 Banners.xml banner 161 uses weapon type 1",
+    "S-argo WeaponScout/StepUp.java type 1 returns to step 1 after step 3 and draws the Step 3 rate increase from R2",
+    "Unprinted base odds, lower tiers, standard price and absence of a guarantee are archive reconstruction choices"
+  ]
+}
