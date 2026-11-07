@@ -154,6 +154,11 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 - (void)registerWithEnrollment:(SAOStartupLedger * _Nullable)ledger completion:(SAOReply)completion;
 - (BOOL)weaponScoutPending:(NSString *)owner;
 @end
+static NSInteger freeCheckoutPackAmount(NSString *product) {
+  if(![product isKindOfClass:NSString.class])return 0;
+  return [@{@"md-5":@5,@"md-25":@25,@"md-50":@50,@"md-125":@125,@"md-250":@250,
+    @"md-360":@360,@"md-700":@700,@"bundle-9502901":@75,@"bundle-9500901":@175,@"bundle-9502601":@450}[product] integerValue];
+}
 @implementation SAOBackendClient {
   id<SAOAccountVault> _vault;
   SAOSend _sender;

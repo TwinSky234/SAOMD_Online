@@ -1,7 +1,7 @@
 // Included inside SAOBackendClient's implementation to reuse its bounded,
 // redirect-free sender, serial queue and protected request journal.
 - (void)startFreeDiamondCheckout:(NSString *)product completion:(SAOReply)completion {
-  if(![@[@"md-5",@"md-25",@"md-50",@"md-125",@"md-250",@"md-360",@"md-700"] containsObject:product]){
+  if(!freeCheckoutPackAmount(product)){
     [self finish:completion reply:nil error:failure(150)];return;
   }
   [self freeCheckout:product acknowledge:nil completion:completion];
@@ -29,7 +29,7 @@
       if(error||![value isKindOfClass:NSMutableDictionary.class]||![value[@"schema"] isEqual:@1]||
          ![value[@"player_id"] isEqual:owner[@"player_id"]]||
          !matches(value[@"request_key"],@"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")||
-         ![@[@"md-5",@"md-25",@"md-50",@"md-125",@"md-250",@"md-360",@"md-700"] containsObject:value[@"product_id"]]||
+         !freeCheckoutPackAmount(value[@"product_id"])||
          (value[@"session_id"]&&!matches(value[@"session_id"],@"cs_live_[A-Za-z0-9]{10,200}"))){
         [self finish:completion reply:nil error:failure(152)];return;
       }
@@ -68,7 +68,7 @@
         if(valid&&[reply[@"status"] isEqual:@"expired"])record[@"terminal"]=@"expired";
       }else if([reply[@"scope"] isEqual:@"registered-live-zero-diamond-claim"]){
         NSNumber *wallet=reply[@"diamonds"],*credited=reply[@"credited"];
-        NSInteger amount=[[record[@"product_id"] substringFromIndex:3]integerValue];
+        NSInteger amount=freeCheckoutPackAmount(record[@"product_id"]);
         valid=[reply[@"product_id"] isEqual:record[@"product_id"]]&&[wallet isKindOfClass:NSNumber.class]&&
           CFGetTypeID((__bridge CFTypeRef)wallet)!=CFBooleanGetTypeID()&&wallet.doubleValue==wallet.longLongValue&&wallet.longLongValue>=0&&wallet.longLongValue<=INT32_MAX&&
           [credited isKindOfClass:NSNumber.class]&&credited.integerValue==amount&&credited.doubleValue==amount&&

@@ -3,7 +3,7 @@
 #include "OwnedFooterUI.hpp"
 #include "PublicNoticePage.h"
 #include "FreeShopPage.h"
-#include "ExchangeShopPage.h"
+#include "NativeJSON.hpp"
 #include "NativeFormationData.hpp"
 #include "WalletRefreshEpoch.hpp"
 #include "QuestProgressRuntime.h"
@@ -57,6 +57,17 @@ using ClaimReply=std::function<void(void *,bool,std::int32_t)>;
 template<class Reply>using Read=void(*)(void *,const std::string &,const std::string &,std::uint64_t,Reply);
 using GiftRead=void(*)(void *,const std::string &,const std::string &,std::uint64_t,bool,GiftReply);
 using Claim=void(*)(void *,const std::string &,const std::string &,std::uint64_t,const saomd::NativeValueMap &,ClaimReply);
+using ExchangeList=std::vector<void *>;
+using ExchangeListReply=std::function<void(const ExchangeList *,bool)>;
+using ExchangeReply=std::function<void(const saomd::NativeValueMap &,bool,std::int32_t)>;
+using ExchangeRead=void(*)(void *,const std::string &,const std::string &,std::uint64_t,ExchangeListReply,bool);
+using ExchangeWrite=void(*)(void *,const std::string &,const std::string &,std::uint64_t,const saomd::NativeValueMap &,ExchangeReply,bool);
+struct ExchangeListParser {
+ void *unusedVTable=nullptr;
+ ExchangeListReply completion;
+ bool connecting=false;
+};
+static_assert(offsetof(ExchangeListParser,connecting)==0x28);
 struct Runtime;
 struct FooterTag {Runtime *runtime;bool init;};
 struct FooterCall {void *object;};
@@ -65,7 +76,9 @@ struct BannerLookupCall {std::uint32_t id;bool eligible;};
 struct Runtime {
  GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;SAOStartupLedger *__strong tutorialLedger;BOOL(^__strong current)(void);
  void (*notice)(void *)=nullptr;unsigned noticeOpens=0,noticeFailures=0,footerTouchEnds=0;std::map<int,unsigned> footerTouchTags;
- void (*exchangeShop)(void *)=nullptr;unsigned exchangeOpens=0;
+ ExchangeRead originalExchangeList=nullptr;
+ ExchangeWrite originalExchangeWrite=nullptr;
+ unsigned exchangeLists=0,exchangeWrites=0,exchangeFailures=0;
  Read<ScoutReply> scout=nullptr;Read<MissionReply> mission=nullptr;GiftRead gift=nullptr;
  Read<saomd::BannerReply> originalPromos=nullptr;bool promoPending=false;CFAbsoluteTime promoReadAt=0;unsigned promoReads=0,promoFailures=0;
  void refreshTownPromos(){
@@ -131,13 +144,81 @@ constexpr std::array<std::uintptr_t,14> sites{0x1dea4c,0x1df4dc,0x1dd07c,0x1df4e
 Runtime *installed=nullptr;
 Runtime *context(){auto c=gum_interceptor_get_current_invocation();return c?static_cast<Runtime *>(gum_invocation_context_get_replacement_data(c)):nullptr;}
 void notice(void *closure){auto r=context();if(!r->current()||!closure||saomd::scoutRead<std::uintptr_t>(closure,0)!=r->image+0x12703b8){r->notice(closure);return;}if(sao_present_public_notice_page())++r->noticeOpens;else ++r->noticeFailures;}
-void exchangeShop(void *closure){
+void exchangeList(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,ExchangeListReply reply,bool connecting){
  auto r=context();
- if(!NSThread.isMainThread||!r->current()||!closure||saomd::scoutRead<std::uintptr_t>(closure,0)!=r->image+0x1270948){r->exchangeShop(closure);return;}
- NSDictionary *owner=[r->client existingPublicOwner:nil];
- if(owner&&SAOPresentExchangeShop(r->client,^BOOL{
-  return r->current()&&[[r->client existingPublicOwner:nil]isEqual:owner];
- }))++r->exchangeOpens;
+ if(!r->valid(driver,uid)){r->originalExchangeList(driver,prefix,key,uid,std::move(reply),connecting);return;}
+ if(!reply)return;
+ auto callback=std::make_shared<ExchangeListReply>(std::move(reply));
+ [r->client exchangeOffersWithCompletion:^(NSDictionary *response,NSError *error){
+  if(!r->valid(driver,uid))return;
+  id offers=response[@"offers"];
+  if(error||![offers isKindOfClass:NSArray.class]||[offers count]>7){++r->exchangeFailures;(*callback)(nullptr,false);return;}
+  NSMutableArray *rows=[NSMutableArray arrayWithCapacity:[offers count]];
+  NSMutableSet *seen=[NSMutableSet set];
+  @try{
+   for(NSDictionary *offer in offers){
+    NSNumber *identity=offer[@"id"];
+    NSInteger idValue=identity.integerValue;
+    if(![identity isKindOfClass:NSNumber.class]||![identity isEqual:@(idValue)]||idValue<12001||idValue>12007||
+       [seen containsObject:identity]||![offer[@"reward"][@"id"]isEqual:identity]||![offer[@"reward"][@"amount"]isEqual:@10]||
+       ![offer[@"cost"][@"id"]isEqual:@13002]||![offer[@"cost"][@"amount"]isEqual:@100]){
+     ++r->exchangeFailures;(*callback)(nullptr,false);return;
+    }
+    [seen addObject:identity];
+    [rows addObject:@{@"id":identity,@"master_reward_group_id":@(910618+idValue-12001),
+     @"master_exchange_necessary_item_group_id":@13002010,@"limit_count":@(-1),@"used_count":@0,
+     @"master_event_id":@0,@"exchange_necessary_item_count":@1,@"end_time":@0}];
+   }
+  }@catch(NSException *){++r->exchangeFailures;(*callback)(nullptr,false);return;}
+  ExchangeListParser parser;
+  unsigned called=0;
+  parser.completion=[&](const ExchangeList *result,bool ok){
+   ++called;
+   // Original GameApi takes ownership of the item objects. The parser
+   // releases only the temporary vector storage after this callback.
+   (*callback)(result,ok);
+  };
+  try{
+   auto payload=saomd::nativeJSONMap(@{@"data":rows});
+   int32_t status=200;
+   reinterpret_cast<void(*)(void *,void *,const saomd::NativeValueMap *,const int32_t *)>(r->image+0x5d803c)(&parser,nullptr,&payload.asMap(),&status);
+   if(called==1)++r->exchangeLists;else if(!called){++r->exchangeFailures;(*callback)(nullptr,false);}
+  }catch(...){++r->exchangeFailures;if(!called)(*callback)(nullptr,false);}
+ }];
+}
+bool currentExchangeOffer(Runtime *r,NSNumber *identity){
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+ if(!api)return false;
+ auto first=saomd::scoutRead<void *const *>(api,0x930);
+ auto end=saomd::scoutRead<void *const *>(api,0x938);
+ auto beginAddress=reinterpret_cast<std::uintptr_t>(first),endAddress=reinterpret_cast<std::uintptr_t>(end);
+ if(!first||endAddress<beginAddress||(endAddress-beginAddress)%sizeof(void *)||endAddress-beginAddress>64*sizeof(void *))return false;
+ for(auto item=first;item!=end;++item)if(*item&&saomd::scoutRead<std::uint32_t>(*item,0)==identity.unsignedIntValue)return true;
+ return false;
+}
+void exchangeWrite(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,ExchangeReply reply,bool connecting){
+ auto r=context();
+ if(!r->valid(driver,uid)){r->originalExchangeWrite(driver,prefix,key,uid,body,std::move(reply),connecting);return;}
+ if(!reply)return;
+ NSNumber *identity=nil;
+ @try{try{
+  auto request=saomd::nativeJSONDictionary(body);
+  identity=request[@"master_exchangeable_item_id"];
+  id selected=request[@"exchange_item_ids"];
+  if(![identity isKindOfClass:NSNumber.class]||identity.integerValue<12001||identity.integerValue>12007||
+     (selected&&(![selected isKindOfClass:NSArray.class]||[selected count])))identity=nil;
+ }catch(...){identity=nil;}}@catch(NSException *){identity=nil;}
+ auto response=std::make_shared<ExchangeReply>(std::move(reply));
+ if(!identity||!currentExchangeOffer(r,identity)){saomd::NativeValueMap empty;(*response)(empty,false,409);++r->exchangeFailures;return;}
+ sao_perform_gameplay_exchange(identity,^(NSDictionary *receipt,NSError *error){
+  if(!r->valid(driver,uid))return;
+  saomd::NativeValueMap empty;
+  // Gameplay already applied the authoritative item checkpoint. The stock
+  // success consumer advances its offer counter and emits the UI event.
+  const bool applied=!error&&[receipt[@"awards"][@"offer"][@"id"]isEqual:identity]&&currentExchangeOffer(r,identity);
+  if(applied)++r->exchangeWrites;else ++r->exchangeFailures;
+  (*response)(empty,applied,applied?200:409);
+ });
 }
 void enterBannerLookup(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);auto call=static_cast<BannerLookupCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(BannerLookupCall)));
@@ -428,9 +509,14 @@ extern "C" void *sao_install_account_menu_runtime(void *interceptor,std::uintptr
  if(ok){r->bannerListener=gum_make_call_listener(enterBanner,leaveBanner,r,nullptr);ok=r->bannerListener&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x61377c),r->bannerListener,nullptr)==GUM_ATTACH_OK;}
  if(ok){r->bannerLookupListener=gum_make_call_listener(enterBannerLookup,leaveBannerLookup,r,nullptr);ok=r->bannerLookupListener&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x4383a4),r->bannerLookupListener,nullptr)==GUM_ATTACH_OK;}
  if(ok){
-  gpointer original=nullptr;
-  if(gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x70b3b0),reinterpret_cast<void *>(exchangeShop),&original,&options)==GUM_REPLACE_OK)
-   r->exchangeShop=reinterpret_cast<void(*)(void *)>(original);
+  gpointer read=nullptr,write=nullptr;
+  bool listOK=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1dfeb0),reinterpret_cast<void *>(exchangeList),&read,&options)==GUM_REPLACE_OK&&read;
+  bool writeOK=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x1dfebc),reinterpret_cast<void *>(exchangeWrite),&write,&options)==GUM_REPLACE_OK&&write;
+  if(listOK&&writeOK){r->originalExchangeList=reinterpret_cast<ExchangeRead>(read);r->originalExchangeWrite=reinterpret_cast<ExchangeWrite>(write);}
+  else {
+   if(listOK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dfeb0));
+   if(writeOK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1dfebc));
+  }
  }
  if(!ok&&r->bannerLookupListener)gum_interceptor_detach(r->gum,r->bannerLookupListener);
  if(!ok&&r->bannerListener)gum_interceptor_detach(r->gum,r->bannerListener);
@@ -451,7 +537,8 @@ extern "C" NSDictionary *sao_account_menu_runtime_status(void *value){
  state[@"town_banner_cache_uses"]=@(r->bannerCacheUses);state[@"town_banner_empty_inputs"]=@(r->bannerEmptyInputs);state[@"town_banner_last_input_count"]=@(r->bannerLastInputCount);state[@"town_banner_last_display_count"]=@(r->bannerLastDisplayCount);
  state[@"story_progress_reads"]=@(r->storyReads);state[@"story_progress_failures"]=@(r->storyFailures);
  state[@"shop_hook_active"]=@(r->bannerListener!=nullptr);state[@"shop_entries_restored"]=@(r->shopEntries);state[@"shop_opens"]=@(r->shopOpens);state[@"shop_failures"]=@(r->shopFailures);state[@"shop_wallet_refreshes"]=@(r->walletRefreshes);
- state[@"exchange_shop_hook_active"]=@(r->exchangeShop!=nullptr);state[@"exchange_shop_opens"]=@(r->exchangeOpens);
+ state[@"exchange_shop_hook_active"]=@(r->originalExchangeList&&r->originalExchangeWrite);
+ state[@"exchange_shop_lists"]=@(r->exchangeLists);state[@"exchange_shop_writes"]=@(r->exchangeWrites);state[@"exchange_shop_failures"]=@(r->exchangeFailures);
  state[@"quest_progress"]=sao_quest_progress_runtime_status(r->quests);
  state[@"quest_rank"]=sao_quest_rank_runtime_status(r->rank);
  state[@"gameplay"]=sao_gameplay_runtime_status(r->gameplay);state[@"skills"]=sao_skill_runtime_status(nullptr);

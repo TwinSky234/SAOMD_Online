@@ -49,14 +49,15 @@ test('checkout URL must use the actual Stripe-hosted HTTPS origin',()=>{
  for(const url of ['https://checkout.stripe.com.evil.test/c/pay/x','http://checkout.stripe.com/c/pay/x','https://user:pass@checkout.stripe.com/c/pay/x','https://checkout.stripe.com:444/c/pay/x','https://checkout.stripe.com/other'])assert.throws(()=>checkoutURL(url));
 });
 function database(){
- const data={wallet:10,ledger:[],otherWallet:70,formation:{selected:2,members:[1,2,0]}};let tail=Promise.resolve();let writes=0;
- return {data,get writes(){return writes;},begin(fn){const job=tail.then(async()=>{
+ const data={wallet:10,ledger:[],gifts:[],otherWallet:70,formation:{selected:2,members:[1,2,0]}};let tail=Promise.resolve();let writes=0;
+ return {data,failGift:false,get writes(){return writes;},begin(fn){const job=tail.then(async()=>{
   const before=structuredClone(data);
   const tx=async(parts,...v)=>{const q=parts.join('?').replace(/\s+/g,' ').trim();
    if(q.startsWith('select diamonds')){assert.match(q,/for update$/);assert.equal(v[0],alice);return [{diamonds:data.wallet}];}
    if(q.startsWith('select id,delta,reason'))return data.ledger.filter(x=>x.player===v[0]&&x.key===v[1]);
    if(q.startsWith('update saomd.players set diamonds=')){assert.equal(v[1],alice);data.wallet=v[0];++writes;return [];}
    if(q.startsWith('insert into saomd.currency_ledger')){data.ledger.push({id:v[0],player:v[1],delta:v[2],balance_after:v[3],reason:v[4],key:v[5]});return [];}
+   if(q.startsWith('insert into saomd.gifts')){if(this.failGift)throw Error('Gift write failed');data.gifts.push({player:v[0],key:v[1],item:v[2],amount:v[3]});return [];}
    throw Error('Unexpected SQL');
   };
   try{return await fn(tx);}catch(e){Object.assign(data,before);throw e;}
@@ -67,6 +68,14 @@ test('concurrent webhook/status fulfillment credits only once and preserves form
  const replies=await Promise.all(Array.from({length:8},()=>creditConfirmedOrder(db,order(),alice)));
  assert.equal(db.data.wallet,35);assert.equal(db.data.ledger.length,1);assert.equal(db.writes,1);
  assert.equal(replies.filter(r=>!r.replayed).length,1);assert.deepEqual(db.data.formation,formation);assert.equal(db.data.otherWallet,70);
+});
+test('original bundle bonus and diamonds commit together and replay only once',async()=>{
+ const db=database(),session=order();session.metadata.product_id='bundle-9500901';
+ db.failGift=true;await assert.rejects(creditConfirmedOrder(db,session,alice),/Gift write failed/);
+ assert.equal(db.data.wallet,10);assert.deepEqual(db.data.ledger,[]);assert.deepEqual(db.data.gifts,[]);
+ db.failGift=false;await Promise.all([creditConfirmedOrder(db,session,alice),creditConfirmedOrder(db,session,alice)]);
+ assert.equal(db.data.wallet,185);assert.equal(db.data.ledger.length,1);
+ assert.deepEqual(db.data.gifts.map(x=>[x.player,x.item,x.amount]),[[alice,20002,10],[alice,21001,10]]);
 });
 test('replacement session after Stripe idempotency expiry still cannot double-grant',async()=>{
  const db=database();await creditConfirmedOrder(db,order());db.data.wallet=12;

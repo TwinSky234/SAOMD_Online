@@ -1,8 +1,15 @@
-// Free hosted orders only. These historical pack amounts are not an exact
-// recovered original SKU/price catalogue. No client may supply a price.
-export const PACKS=Object.freeze([5,25,50,125,250,360,700].map(diamonds=>Object.freeze({
+// Prices are fixed at zero by the private server. Standard quantities come
+// from the original English Diamond A–G cards. Promo amounts come from the
+// matching original artwork and reward_content group in diamond_package.bin.
+const standard=[5,25,50,125,250,360,700].map(diamonds=>Object.freeze({
  id:`md-${diamonds}`,name:`Memory Diamonds x${diamonds}`,diamonds,cost:0,currency:'sgd'
-})));
+}));
+const bundles=[
+ {id:'bundle-9502901',name:'Rainbow Essence Pack',diamonds:75,bonus:[[12050,3]]},
+ {id:'bundle-9500901',name:'New Year Great Pack Special',diamonds:175,bonus:[[20002,10],[21001,10]]},
+ {id:'bundle-9502601',name:'Almighty S. H. Crystal 50 Pack',diamonds:450,bonus:[[2500,50]]}
+].map(pack=>Object.freeze({...pack,cost:0,currency:'sgd',bonus:Object.freeze(pack.bonus.map(row=>Object.freeze(row)))}));
+export const PACKS=Object.freeze([...standard,...bundles]);
 const requireValue=(ok,message)=>{if(!ok)throw Error(message);};
 export const validUUID=v=>typeof v==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(v);
 export const validSessionID=v=>typeof v==='string'&&/^cs_live_[A-Za-z0-9]{10,200}$/.test(v);
