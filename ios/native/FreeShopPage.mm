@@ -48,9 +48,9 @@ static UIColor *shopBackground(void) {return [UIColor colorWithRed:0.07 green:0.
 }
 - (void)layoutSubviews {
  [super layoutSubviews];
- CGFloat width=MIN(CGRectGetWidth(self.contentView.bounds)-20,560);
- CGFloat left=(CGRectGetWidth(self.contentView.bounds)-width)*0.5;
- CGFloat height=CGRectGetHeight(self.contentView.bounds);
+ CGFloat width=MIN(self.contentView.bounds.size.width-20,560);
+ CGFloat left=(self.contentView.bounds.size.width-width)*0.5;
+ CGFloat height=self.contentView.bounds.size.height;
  self.art.frame=CGRectMake(left,0,width,height-(self.banner?36:0));
  CGFloat priceWidth=MIN(100,width*0.26);
  CGFloat priceHeight=self.banner?28:MAX(19,MIN(28,height*0.28));
@@ -105,8 +105,8 @@ static UIColor *shopBackground(void) {return [UIColor colorWithRed:0.07 green:0.
 }
 - (CGFloat)tableView:(UITableView *)table heightForRowAtIndexPath:(NSIndexPath *)index {
  if(self.pending)return 54;
- CGFloat width=MIN(CGRectGetWidth(table.bounds)-20,560);
- return index.section==0?width*320.0/680.0+36:width*0.32+4;
+ CGFloat width=MIN(table.bounds.size.width-20,560);
+ return index.section==0?width*320.0/680.0+36:width*247.0/730.0+4;
 }
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)index {
  UITableViewCell *cell;
