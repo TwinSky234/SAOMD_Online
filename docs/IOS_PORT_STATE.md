@@ -50,7 +50,7 @@ database adapter or native rank update. Existing rank/EXP is preserved; no
 account or formation has been written. The older verified-only question below
 is resolved for rank thresholds only, not EXP sharing or drop roll semantics.
 
-`export_ios_online_catalog.py` reads six hash-pinned IPA masters and bypasses
+`export_ios_online_catalog.py` reads hash-pinned IPA masters and bypasses
 unresolved stage schema fields instead of guessing their types. It recovered
 4,829 stage quest groups,6,766 stages,16,805 enemy rows,1,423 positive-floor
 stages,835 event/banner rows,687 event-quest groups and1,532 raw drop groups.
@@ -60,6 +60,26 @@ local original-online-catalog.json is evidence data, not an enabled drop engine
 or a new gameplay resource pack. No speculative loot or community-ID mapping
 was activated. macOS build access and the native integration work listed below
 remain outstanding; there is no new compiled IPA.
+
+### Bullet of Bullets and Floor Clearing archive audit
+
+The catalogue now links three Bullet of Bullets event definitions to their
+quest, stage, rank, and first-reach reward records. The 4th event has ten
+quests, 20 stages with enemy records, and 21 rank reward milestones. The
+3rd event has rank tables but no event definition in this archive.
+
+Ten standard Floor Clearing events contain floors 1 through 100 and their
+milestone rewards. Every one of these 1,000 floor records lacks its enemy
+vector. The Android asset pack in the repository has the same stage master SHA-256 as
+the iOS archive. Historical enemy names establish floor associations where
+available but leave encounter counts, spawn order, and positions unresolved.
+
+On Test 78, the 4th event banner, native PvP layout, and sprite atlas are on
+the phone. The layout also requests two missing legacy test sprites. The
+reported close produced no new crash stack, so the asset lookups do not
+establish the cause. The offline PvP availability and matchmaking driver
+slots return without calling their callbacks. The catalogue alone does not
+enable matchmaking, floors, or reward grants.
 
 ### Quest completion and objective gifts — source candidate, not installed
 
