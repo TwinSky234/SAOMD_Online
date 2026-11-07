@@ -40,6 +40,23 @@ export function validatePool(source) {
   // Freeze caller-owned mutable data before it can become a priced catalogue.
   return JSON.parse(JSON.stringify(source));
 }
+// Reuse the original signed lower tiers and the documented archive rates.
+// An R4 in this rotation is one of the five advertised Wind weapons.
+export async function windRotation(base, row) {
+  if (row?.id !== 'archived-refreshing-wind-weapons-10031-v1' || row.clientId !== 1555101 ||
+      row.art?.kind !== 'scheduled-original' || row.art?.key !== '10031_weapon_top_s.png' ||
+      !Array.isArray(row.featured) || row.featured.length !== 5) reject('Invalid Wind rotation', 409);
+  const start = Date.parse(row.startsAt), end = Date.parse(row.endsAt);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start ||
+      row.featured.some(w => w.rarity !== 4 || w.category !== 1 || !int(w.equipmentId,1,2147483647) || !w.name.endsWith(' R4')) ||
+      new Set(row.featured.map(w=>w.equipmentId)).size !== 5) reject('Invalid Wind rotation entries',409);
+  const groups = [...base.groups.slice(0,2), {...base.groups[2],weapons:row.featured}];
+  const source = {...base,...row,groups};
+  return {source,digest:await sha256(source),start,end};
+}
+export function weaponRotationState(rotation, now) {
+  return now < rotation.start ? 'upcoming' : now < rotation.end ? 'active' : 'ended';
+}
 export function validateDraw(input) {
   const tutorial = input?.mode === 'tutorial-equipment-v1';
   fields(input, ['version', 'build', 'request_key', 'catalog_digest', 'count', 'expected_balance', 'native_owner', 'formation_digest', 'character_digest', 'equipment_capacity', 'equipment', ...(tutorial ? ['mode'] : [])]);
@@ -94,16 +111,22 @@ export async function drawWeapon(tx, owner, request, catalogue, fingerprint, ran
     if (old.fingerprint !== fingerprint) reject('Request key was used for a different draw', 409);
     return old.receipt;
   }
-  if (await tx.pendingDraw(owner)) reject('Previous weapon delivery is pending', 409);
   const tutorial = request.mode === 'tutorial-equipment-v1';
+  if (request.catalog_digest !== catalogue.digest) reject('Weapon catalogue changed', 409);
+  if (String(player.native_owner) !== request.native_owner) reject('Native owner mismatch', 409);
+  const rotationState=catalogue.rotationState?.();
+  if (rotationState === 'ended' && !tutorial) {
+    return {scope:'registered-weapon-rotation-ended',owner,request_key:request.request_key,catalog_digest:catalogue.digest};
+  }
+  if (rotationState === 'upcoming' || (tutorial && rotationState))
+    reject('Weapon rotation unavailable',409);
+  if (await tx.pendingDraw(owner)) reject('Previous weapon delivery is pending', 409);
   if (tutorial) {
     if (!await tx.tutorialEligible(owner) || await tx.tutorialClaimed(owner)) reject('Equipment tutorial unavailable or already claimed', 409);
   } else {
     const gate = await tx.rollout(owner);
     if (gate?.enabled !== true || ![1, 11].includes(gate.max_count) || request.count > gate.max_count) reject('Weapon delivery is not activated', 409);
   }
-  if (request.catalog_digest !== catalogue.digest) reject('Weapon catalogue changed', 409);
-  if (String(player.native_owner) !== request.native_owner) reject('Native owner mismatch', 409);
   if (player.diamonds !== request.expected_balance) reject('Wallet changed; refresh before drawing', 409);
   const cost = tutorial ? 0 : (request.count === 1 ? 15 : 150);
   if (player.diamonds < cost) reject('Not enough diamonds', 409);

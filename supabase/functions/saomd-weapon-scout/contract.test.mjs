@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validatePool, validateDraw, sha256, drawWeapon, acknowledgeWeapon, pickWeapon, randomBelow} from './contract.mjs';
+import {validatePool, validateDraw, sha256, drawWeapon, acknowledgeWeapon, pickWeapon, randomBelow, windRotation, weaponRotationState} from './contract.mjs';
 const raw = JSON.parse(readFileSync(new URL('./archive.json', import.meta.url)));
 const source = validatePool(raw), catalogue = {source, digest: await sha256(source)};
 const owner = '12345678-1234-1234-1234-123456789abc';
@@ -130,4 +130,29 @@ test('strict request and archive validation reject ambiguous or injected fields'
     {equipment: [{id: 8, master_equipment_id: 1100011, level: 0, favorite: false}]},
     {equipment: [{id: 8, master_equipment_id: 1100011, level: 1, favorite: false}, {id: 8, master_equipment_id: 1100011, level: 1, favorite: false}]}]) assert.throws(() => validateDraw(request(extra)));
   const bad = structuredClone(source);bad.groups[0].weapons[0].equipmentId = bad.groups[1].weapons[0].equipmentId;assert.throws(() => validatePool(bad));
+});
+
+test('Wind rotation uses exactly the featured R4s, and an ended rotation can only replay a committed draw', async ()=>{
+ const row=JSON.parse(readFileSync(new URL('./wind.json',import.meta.url)));
+ const rotation=await windRotation(source,row);
+ assert.equal(rotation.digest,'c6b9a61ca8fdae78bbcd5e6d2365e2dcdf96a1b3db20c5d721808727b4e00eea');
+ assert.deepEqual(rotation.source.groups[2].weapons.map(w=>w.equipmentId),[1100264,1300184,1400214,1500194,1800184]);
+ assert.equal(weaponRotationState(rotation,rotation.start-1),'upcoming');
+ assert.equal(weaponRotationState(rotation,rotation.start),'active');
+ assert.equal(weaponRotationState(rotation,rotation.end),'ended');
+ const db=new Database(), r=request({count:11,catalog_digest:rotation.digest});
+ let state='active';
+ const signed={...rotation,rotationState:()=>state};
+ let roll=0;
+ const receipt=await submit(db,r,signed,()=>roll++%2===0?9600:0);
+ assert.ok(receipt.results.every(x=>x.master_equipment_id===1100264));
+ assert.equal(receipt.cost,150);
+ state='ended';
+ assert.deepEqual(await submit(db,r,signed),receipt);
+ const stale=request({catalog_digest:rotation.digest,expected_balance:350});
+ assert.equal((await submit(db,stale,signed)).scope,'registered-weapon-rotation-ended');
+ assert.equal(db.state.debits,1);
+ assert.equal(db.state.gear.length,11);
+ state='upcoming';
+ await assert.rejects(submit(new Database(),stale,signed),/rotation unavailable/);
 });

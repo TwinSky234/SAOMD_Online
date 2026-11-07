@@ -3,6 +3,9 @@
 namespace saomd {
 // Authorized archive reconstruction, not verified original server rules.
 inline constexpr const char *ArchivedWeaponCatalogueDigest="7e63e1436c431c52283161dc44aef698fe335ad29601fe9d5fc49629676d2795";
+inline constexpr std::uint32_t WindWeaponClientId=1555101;
+inline constexpr const char *WindWeaponCatalogueDigest="c6b9a61ca8fdae78bbcd5e6d2365e2dcdf96a1b3db20c5d721808727b4e00eea";
+inline constexpr const char *WindWeaponArtwork="10031_weapon_top_s.png";
 struct ArchivedWeaponMaster {std::uint32_t master,rarity;};
 inline constexpr ArchivedWeaponMaster ArchivedWeaponMasters[]={
  {1100082,2},
@@ -69,7 +72,12 @@ inline constexpr ArchivedWeaponMaster ArchivedWeaponMasters[]={
  {4000053,3},
  {4100042,2},
 };
-inline bool archivedWeaponMatches(std::uint32_t master,std::uint32_t rarity){
+inline constexpr ArchivedWeaponMaster WindWeaponMasters[]={{1100264,4},{1300184,4},{1400214,4},{1500194,4},{1800184,4}};
+inline bool archivedWeaponMatches(std::uint32_t master,std::uint32_t rarity,bool wind=false){
+ if(wind&&rarity==4){
+  for(const auto &row:WindWeaponMasters)if(row.master==master)return true;
+  return false;
+ }
  for(const auto &row:ArchivedWeaponMasters)if(row.master==master)return row.rarity==rarity;
  return false;
 }

@@ -18,12 +18,13 @@ NSString *hash(NSDictionary *value){NSData *data=[NSJSONSerialization dataWithJS
 NSError *failure(){return [NSError errorWithDomain:@"org.saomd.weapon-scout-recovery" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Weapon delivery is pending; saved account and equipment preserved"}];}
 void equipment(id rows,NSInteger capacity){require([rows isKindOfClass:NSArray.class]&&[rows count]<=capacity);long long last=0;
  for(id row in rows){keys(row,@[@"id",@"master_equipment_id",@"level",@"favorite"]);last=integer(row[@"id"],last+1,INT32_MAX);integer(row[@"master_equipment_id"],1,INT32_MAX);integer(row[@"level"],1,1000);require(boolean(row[@"favorite"]));}}
+bool windRequest(NSDictionary *r){return [r[@"catalog_digest"]isEqual:[NSString stringWithUTF8String:saomd::WindWeaponCatalogueDigest]];}
 void request(NSDictionary *r){
  BOOL tutorial=[r[@"mode"]isEqual:@"tutorial-equipment-v1"];
  NSMutableArray *expected=[@[@"version",@"build",@"request_key",@"catalog_digest",@"count",@"expected_balance",@"native_owner",@"formation_digest",@"character_digest",@"equipment_capacity",@"equipment"]mutableCopy];
  if(tutorial)[expected addObject:@"mode"];keys(r,expected);
  integer(r[@"version"],1,1);integer(r[@"build"],555,555);require(uuid(r[@"request_key"]));
- require([r[@"catalog_digest"]isEqual:[NSString stringWithUTF8String:saomd::ArchivedWeaponCatalogueDigest]]);
+ require([r[@"catalog_digest"]isEqual:[NSString stringWithUTF8String:saomd::ArchivedWeaponCatalogueDigest]]||(!tutorial&&windRequest(r)));
  auto count=integer(r[@"count"],1,tutorial?1:11);require(count==1||count==11);integer(r[@"expected_balance"],tutorial?0:(count==1?15:150),INT32_MAX);
  nativeOwner(r[@"native_owner"]);require(digest(r[@"formation_digest"])&&digest(r[@"character_digest"]));
  auto capacity=integer(r[@"equipment_capacity"],1,10000);equipment(r[@"equipment"],capacity);require([r[@"equipment"]count]+count<=capacity);
@@ -43,7 +44,7 @@ NSDictionary *after(NSDictionary *r,NSDictionary *receipt,NSString *owner){
  for(id row in receipt[@"results"]){keys(row,@[@"native_id",@"master_equipment_id",@"rarity",@"level",@"favorite"]);
   auto id=integer(row[@"native_id"],last+1,first?INT32_MAX:last+1);first=false;last=id;
   auto master=integer(row[@"master_equipment_id"],1,INT32_MAX),rarity=integer(row[@"rarity"],2,4);
-  require(saomd::archivedWeaponMatches(static_cast<std::uint32_t>(master),static_cast<std::uint32_t>(rarity)));
+  require(saomd::archivedWeaponMatches(static_cast<std::uint32_t>(master),static_cast<std::uint32_t>(rarity),windRequest(r)));
   integer(row[@"level"],1,1);require(boolean(row[@"favorite"])&&![row[@"favorite"]boolValue]);
   [rows addObject:@{@"id":@(id),@"master_equipment_id":@(master),@"level":@1,@"favorite":@NO}];
  }
@@ -104,6 +105,14 @@ NSDictionary *SAOWeaponScoutExpectedWitness(NSDictionary *r,NSDictionary *receip
  r=freeze(r);request(r);require(uuid(owner));NSError *readError=nil;NSDictionary *old=[self read:owner error:&readError];require(!readError&&(!old||[old[@"phase"]isEqual:@"DELIVERED"]));
  NSDictionary *s=@{@"schema":@1,@"owner":owner,@"phase":@"REQUESTED",@"request":r};if(![self write:s error:error])return nil;return [self read:owner error:error];
  }catch(...){if(error)*error=failure();return nil;}}}
+- (BOOL)discardEndedRotation:(NSDictionary *)reply owner:(NSString *)owner error:(NSError **)error{@synchronized(SAOWeaponScoutJournal.class){try{
+ auto saved=[self read:error];auto request=saved[@"request"];
+ keys(reply,@[@"scope",@"owner",@"request_key",@"catalog_digest"]);
+ require([saved[@"owner"]isEqual:owner]&&[saved[@"phase"]isEqual:@"REQUESTED"]&&windRequest(request)&&
+   [reply[@"scope"]isEqual:@"registered-weapon-rotation-ended"]&&[reply[@"owner"]isEqual:owner]&&
+   [reply[@"request_key"]isEqual:request[@"request_key"]]&&[reply[@"catalog_digest"]isEqual:request[@"catalog_digest"]]);
+ return [NSFileManager.defaultManager removeItemAtURL:_file error:error];
+ }catch(...){if(error)*error=failure();return NO;}}}
 - (BOOL)recordReceipt:(NSDictionary *)receipt owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error{@synchronized(SAOWeaponScoutJournal.class){try{
  receipt=freeze(receipt);NSDictionary *s=[self read:owner error:error];require(s&&[s[@"request"][@"request_key"]isEqual:key]);after(s[@"request"],receipt,owner);
  if(s[@"receipt"]){require([s[@"receipt"]isEqual:receipt]);return YES;}

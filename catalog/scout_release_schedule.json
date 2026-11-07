@@ -10,8 +10,8 @@
     },
     "20011": {
       "name": "Start Dash Scout — Launch Event",
-      "starts_at": null,
-      "ends_at": null
+      "starts_at": "2026-11-14T00:00:00+08:00",
+      "ends_at": "2026-11-21T00:00:00+08:00"
     },
     "20012": {
       "name": "Start Dash Scout — SAO Saga Rate-Up",
@@ -55,8 +55,8 @@
     },
     "20033": {
       "name": "Refreshing Wind Bonds — All Wind Characters",
-      "starts_at": null,
-      "ends_at": null
+      "starts_at": "2026-11-07T19:00:00+08:00",
+      "ends_at": "2026-11-14T00:00:00+08:00"
     },
     "20034": {
       "name": "Refreshing Wind Bonds — Asuna 4x Rate-Up",

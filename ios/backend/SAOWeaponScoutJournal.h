@@ -6,6 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithDirectory:(NSURL *)directory;
 - (nullable NSDictionary *)snapshotForOwner:(NSString *)owner error:(NSError **)error;
 - (nullable NSDictionary *)prepareRequest:(NSDictionary *)request owner:(NSString *)owner error:(NSError **)error;
+- (BOOL)discardEndedRotation:(NSDictionary *)reply owner:(NSString *)owner error:(NSError **)error;
 - (BOOL)recordReceipt:(NSDictionary *)receipt owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error;
 - (nullable NSString *)decisionForOwner:(NSString *)owner requestKey:(NSString *)key witness:(NSDictionary *)witness error:(NSError **)error;
 - (BOOL)beginApplyingOwner:(NSString *)owner requestKey:(NSString *)key witness:(NSDictionary *)witness error:(NSError **)error;

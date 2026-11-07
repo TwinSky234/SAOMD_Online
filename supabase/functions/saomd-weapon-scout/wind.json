@@ -1,0 +1,48 @@
+{
+  "id": "archived-refreshing-wind-weapons-10031-v1",
+  "title": "Refreshing Wind Bonds Weapons",
+  "clientId": 1555101,
+  "startsAt": "2026-11-07T19:00:00+08:00",
+  "endsAt": "2026-11-14T00:00:00+08:00",
+  "art": {
+    "kind": "scheduled-original",
+    "key": "10031_weapon_top_s.png"
+  },
+  "sources": [
+    "lottery.zip / 003/10031_weapon_top_s.png",
+    "Original iOS equipment master",
+    "S-argo archive banner 5"
+  ],
+  "featured": [
+    {
+      "equipmentId": 1100264,
+      "rarity": 4,
+      "category": 1,
+      "name": "Storm Slicer R4"
+    },
+    {
+      "equipmentId": 1300184,
+      "rarity": 4,
+      "category": 1,
+      "name": "Ventus Cyclone Sword R4"
+    },
+    {
+      "equipmentId": 1400214,
+      "rarity": 4,
+      "category": 1,
+      "name": "Butterfly Wing R4"
+    },
+    {
+      "equipmentId": 1500194,
+      "rarity": 4,
+      "category": 1,
+      "name": "Hurricane Breaker R4"
+    },
+    {
+      "equipmentId": 1800184,
+      "rarity": 4,
+      "category": 1,
+      "name": "Wind of Grace R4"
+    }
+  ]
+}

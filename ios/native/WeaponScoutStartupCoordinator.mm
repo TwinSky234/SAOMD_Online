@@ -19,6 +19,7 @@ NSError *pending(){return [NSError errorWithDomain:@"org.saomd.weapon-startup-re
  [client recoverWeaponScoutWithCompletion:^(NSDictionary *reply,NSError *error){
   @try{try{
    if(error||!current()){finish(nil,error?:pending());return;}
+   if([reply[@"rotation_ended"]isEqual:@YES]){finish(reply,nil);return;}
    NSDictionary *transaction=reply[@"transaction"],*request=transaction[@"request"],*profile=reply[@"current_profile"];
    NSDictionary *expected=SAOWeaponScoutExpectedWitness(request,transaction[@"receipt"],owner[@"player_id"]);
    if(![transaction[@"owner"]isEqual:owner[@"player_id"]]||!expected||!profile)throw std::invalid_argument("Invalid pending weapon receipt");

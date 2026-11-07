@@ -725,6 +725,11 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
     [self sendPath:@"/saomd-weapon-scout/draw" method:@"POST" body:s[@"request"]credential:owner[@"credential"]completion:^(NSDictionary *receipt,NSError *requestError){
       if(responded)return;responded=YES;
       NSError *saveError=nil;
+      if(!requestError&&[receipt[@"scope"]isEqual:@"registered-weapon-rotation-ended"]&&[self weaponOwnerStillCurrent:owner]){
+        BOOL cleared=[self->_weaponScoutJournal discardEndedRotation:receipt owner:owner[@"player_id"]error:&saveError];
+        [self->_activeMutations removeObject:@"weapon-scout-transaction"];
+        [self finish:completion reply:cleared?@{@"pending":@NO,@"rotation_ended":@YES}:nil error:cleared?nil:(saveError?:failure(284))];return;
+      }
       if(requestError||![self weaponOwnerStillCurrent:owner]||![self->_weaponScoutJournal recordReceipt:receipt owner:owner[@"player_id"]requestKey:s[@"request"][@"request_key"]error:&saveError]){
         [self->_activeMutations removeObject:@"weapon-scout-transaction"];[self finish:completion reply:nil error:requestError?:saveError?:failure(284)];return;
       }

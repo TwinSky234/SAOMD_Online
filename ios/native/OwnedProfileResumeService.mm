@@ -183,19 +183,7 @@ extern "C" bool sao_request_owned_profile_resume(SAOBackendClient *client,SAOSta
  BOOL(^before)(void),BOOL(^adopted)(std::uint64_t),BOOL(^activate)(NSDictionary *),SAOReply completion) noexcept{
  if(!client||!ledger||!container||!image||!driver||!before||!adopted||!activate||!completion||!NSThread.isMainThread)return false;
  try{auto action=std::shared_ptr<ResumeAction>(new ResumeAction(client,ledger,container,image,driver,initial,before,adopted),[](ResumeAction *p){if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});});
-  [client pendingWeaponScoutWithCompletion:^(NSDictionary *pending,NSError *pendingError){
-   if(pendingError){action->fail();completion(nil,pendingError);return;}
-   if([pending[@"pending"]isEqual:@YES]){
-    [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){
-     if(identityError){action->fail();completion(nil,identityError);return;}
-     auto coordinator=[SAOWeaponScoutStartupCoordinator new];
-     [coordinator resumeWithClient:client readCheckpoint:^NSDictionary *{return action->weaponCheckpoint();}
-      load:^NSDictionary *(NSDictionary *projected,NSDictionary *transaction,NSDictionary *profile){return action->load(profile,identity,activate,transaction,projected);}
-      readWitness:^NSDictionary *{return action->weaponWitness();}
-      verifyCheckpoint:^BOOL(NSDictionary *expected,NSDictionary *profile){return action->verifyWeaponCheckpoint(expected,profile);}
-      completion:^(NSDictionary *reply,NSError *error){if(!reply)action->fail();completion(reply,error);}];
-    }];return;
-   }
+  void(^resumeOrdinary)(void)=^{
    [client pendingGameplayWithCompletion:^(NSDictionary *pendingGameplay,NSError *gameplayError){
    if(gameplayError){action->fail();completion(nil,gameplayError);return;}
    NSDictionary *receipt=[pendingGameplay[@"pending"]isEqual:@YES]?pendingGameplay[@"receipt"]:nil;
@@ -210,6 +198,24 @@ extern "C" bool sao_request_owned_profile_resume(SAOBackendClient *client,SAOSta
    }];
    }];
    }];
+  };
+  [client pendingWeaponScoutWithCompletion:^(NSDictionary *pending,NSError *pendingError){
+   if(pendingError){action->fail();completion(nil,pendingError);return;}
+   if([pending[@"pending"]isEqual:@YES]){
+    [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){
+     if(identityError){action->fail();completion(nil,identityError);return;}
+     auto coordinator=[SAOWeaponScoutStartupCoordinator new];
+     [coordinator resumeWithClient:client readCheckpoint:^NSDictionary *{return action->weaponCheckpoint();}
+      load:^NSDictionary *(NSDictionary *projected,NSDictionary *transaction,NSDictionary *profile){return action->load(profile,identity,activate,transaction,projected);}
+      readWitness:^NSDictionary *{return action->weaponWitness();}
+      verifyCheckpoint:^BOOL(NSDictionary *expected,NSDictionary *profile){return action->verifyWeaponCheckpoint(expected,profile);}
+      completion:^(NSDictionary *reply,NSError *error){
+       if(!error&&[reply[@"rotation_ended"]isEqual:@YES]){resumeOrdinary();return;}
+       if(!reply)action->fail();completion(reply,error);
+      }];
+    }];return;
+   }
+   resumeOrdinary();
   }];return true;
  }catch(...){return false;}
 }

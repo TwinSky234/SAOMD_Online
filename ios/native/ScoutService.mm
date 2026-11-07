@@ -56,7 +56,10 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
         ++scoutLists;
         auto manager=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(image),0x139d758);
         bool equipmentGuide=enrollment&&manager&&saomd::scoutRead<std::uint32_t>(manager,0x18)==15;
-        auto keys=SAOScoutArtworkPlan(catalog,equipmentGuide);
+        NSMutableArray *keys=[SAOScoutArtworkPlan(catalog,equipmentGuide)mutableCopy];
+        NSDictionary *wind=weapon[@"rotation"];
+        NSString *windKey=!equipmentGuide&&!weaponError&&SAOWeaponScoutIsWind(wind,owner)?wind[@"art"][@"key"]:nil;
+        if(windKey&&![keys containsObject:windKey])[keys addObject:windKey];
         for(NSString *key in keys)if(!SAOScoutArtPath(key))++scoutMissingArt;
         scoutPhase=@"download-art";
         SAOScoutArtPrepareKeys(keys,current,^(NSDictionary *paths,NSError *artError){
@@ -79,7 +82,12 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
           auto entry=equipmentGuide?SAOEquipmentTutorialCatalogData(weapon,owner,resolved):SAOWeaponScoutCatalogData(weapon,owner,resolved);
           if(entry){NSMutableArray *list=equipmentGuide?[NSMutableArray array]:[native[@"lottery_list"]mutableCopy];[list addObject:entry];native[@"lottery_list"]=list;
            if(equipmentGuide)[posters removeAllObjects];
-           [posters addObject:@{@"clientId":equipmentGuide?@555105:@555101,@"art":weapon[@"art"]}];}
+           [posters addObject:@{@"clientId":equipmentGuide?@555105:@555101,@"art":weapon[@"art"]}];
+           if(windKey&&list.count<128){
+            auto rotated=SAOWeaponScoutCatalogData(wind,owner,resolved);
+            if(rotated){[list addObject:rotated];[posters addObject:@{@"clientId":wind[@"clientId"],@"art":wind[@"art"]}];}
+           }
+          }
           else if(equipmentGuide)throw std::invalid_argument("Free equipment tutorial unavailable");
          }catch(...){if(equipmentGuide){++scoutFailures;scoutPhase=@"equipment-tutorial-unavailable";reply->fail();return;}}
         }

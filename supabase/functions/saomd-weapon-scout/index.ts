@@ -1,12 +1,14 @@
 import postgres from 'postgres';
 import archive from './archive.json' with {type: 'json'};
-import {WeaponScoutError, validatePool, validateDraw, sha256, drawWeapon, acknowledgeWeapon, validateAcknowledgement, uuid} from './contract.mjs';
+import wind from './wind.json' with {type: 'json'};
+import {WeaponScoutError, validatePool, validateDraw, sha256, drawWeapon, acknowledgeWeapon, validateAcknowledgement, uuid, windRotation, weaponRotationState} from './contract.mjs';
 // Existing SAOMD uses private opaque bearer credentials rather than Auth JWTs.
 // Deploy with platform JWT verification disabled ONLY for this authenticated
 // handler; every route except health resolves the token hash to its own player.
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, {prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,
   types:{bigint:{to:20,from:[20],serialize:String,parse:(s:string)=>{const n=Number(s);if(!Number.isSafeInteger(n))throw Error('Integer outside JSON range');return n;}}}});
 const source = validatePool(archive), catalogue = {source,digest:await sha256(source)};
+const rotation = await windRotation(source,wind);
 const json = (data:unknown,status=200) => new Response(JSON.stringify(data), {status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 const fail = (status:number,message:string):never => {throw new WeaponScoutError(status,message);};
 async function body(req:Request) {
@@ -57,14 +59,25 @@ Deno.serve(async req=>{try{
     const gate=(await sql`select enabled,max_count from saomd.weapon_scout_rollout where player_id=${owner}`)[0];
     const tutorial=transaction(sql);
     const eligible=await tutorial.tutorialEligible(owner),claimed=await tutorial.tutorialClaimed(owner);
+    const maxCount=gate?.enabled===true?Number(gate.max_count):0;
+    const prices=[{count:1,cost:15},{count:11,cost:150}];
+    const selected=maxCount>0&&weaponRotationState(rotation,Date.now())==='active';
     return json({version:1,build:555,scope:'registered-weapon-scout-catalog',owner,clientId:555101,catalogDigest:catalogue.digest,
-      name:source.title,ruleStatus:source.ruleStatus,drawsEnabled:gate?.enabled===true,maxCount:gate?.enabled===true?Number(gate.max_count):0,
-      prices:[{count:1,cost:15},{count:11,cost:150}],art:{kind:'bundled-default',key:'dream_stage_default.jpg'},groups:source.groups,
+      name:source.title,ruleStatus:source.ruleStatus,drawsEnabled:maxCount>0,maxCount,
+      prices,art:{kind:'bundled-default',key:'dream_stage_default.jpg'},groups:source.groups,
+      ...(selected?{rotation:{version:1,build:555,scope:'registered-weapon-scout-catalog',owner,
+        clientId:rotation.source.clientId,catalogDigest:rotation.digest,name:rotation.source.title,ruleStatus:source.ruleStatus,
+        drawsEnabled:true,maxCount,prices,art:rotation.source.art,groups:rotation.source.groups}}:{}),
       tutorial:{version:1,mode:'tutorial-equipment-v1',clientId:555105,type:5,cost:0,eligible,claimed,ruleStatus:source.ruleStatus}});
   }
   if(path==='/draw'&&req.method==='POST'){
     const request=validateDraw(await body(req)),fingerprint=await sha256(request);
-    const receipt=await sql.begin(async tx=>{await tx`set local statement_timeout='5s'`;return drawWeapon(transaction(tx),owner,request,catalogue,fingerprint);});
+    const receipt=await sql.begin(async tx=>{
+      await tx`set local statement_timeout='5s'`;
+      const selected=request.catalog_digest===rotation.digest?
+        {...rotation,rotationState:()=>weaponRotationState(rotation,Date.now())}:catalogue;
+      return drawWeapon(transaction(tx),owner,request,selected,fingerprint);
+    });
     return json(receipt);
   }
   if((path==='/pending'||path==='/status')&&req.method==='GET'){

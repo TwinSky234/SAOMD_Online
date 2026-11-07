@@ -23,7 +23,7 @@ public:
   auto target=saomd::scoutRead<const void *>(container,24);api=saomd::scoutRead<void *>(target,8);
   auto type=saomd::scoutRead<std::uint32_t>(target,0x10),banner=saomd::scoutRead<std::uint32_t>(target,0x14),kind=saomd::scoutRead<std::uint32_t>(target,0x18);
   tutorial=type==5&&banner==555105&&kind==1;this->banner=banner;route=type;
-  if((!tutorial&&(type!=1||banner!=555101||(kind!=1&&kind!=2)))||!api||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api)
+  if((!tutorial&&(type!=1||(banner!=555101&&banner!=saomd::WindWeaponClientId)||(kind!=1&&kind!=2)))||!api||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api)
     throw std::invalid_argument("Unsupported weapon selection");
   if(tutorial){auto manager=saomd::scoutRead<const void *>(reinterpret_cast<void *>(image),0x139d758);
    if(!manager||saomd::scoutRead<std::uint32_t>(manager,0x18)!=15)throw std::invalid_argument("Equipment tutorial is not active");}
@@ -35,7 +35,10 @@ public:
  void fail(){if(live())callback_.fail(reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c));}
  NSDictionary *read()const{if(!live())return nil;return SAOWeaponScoutWitness(SAONativeProfileSnapshot(image,api,SAONativeAppDefaults(image)));}
  bool mastersReady()const{if(!live())return false;auto master=reinterpret_cast<void *(*)()>(image+0x66409c)();if(!master)return false;
-  for(auto row:saomd::ArchivedWeaponMasters)if(!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image+0xca94)(master,row.master))return false;return true;}
+  auto find=reinterpret_cast<void *(*)(void *,std::uint32_t)>(image+0xca94);
+  for(auto row:saomd::ArchivedWeaponMasters)if(!find(master,row.master))return false;
+  if(banner==saomd::WindWeaponClientId)for(auto row:saomd::WindWeaponMasters)if(!find(master,row.master))return false;
+  return true;}
  bool deliver(NSDictionary *tx){
   auto observed=read();if(!observed||[tx[@"request"][@"count"] unsignedIntValue]!=count||tutorial!=[tx[@"request"][@"mode"]isEqual:@"tutorial-equipment-v1"])return false;
   // The original result consumer dereferences its selected Lottery. Never
@@ -83,6 +86,7 @@ extern "C" bool sao_request_original_weapon_draw(SAOBackendClient *client,const 
    // A recovered grant cannot replay the original equipment consumer merely
    // for animation. Release the pending UI through its failure continuation.
    if(!error&&[result[@"ui_resume_required"]boolValue]&&draw->tutorial){try{if(!draw->resume(result[@"transaction"]))error=unavailable();}catch(...){error=unavailable();}}
+   if([result[@"rotation_ended"]isEqual:@YES])error=unavailable();
    if(error||([result[@"ui_resume_required"] boolValue]&&!draw->tutorial))try{draw->fail();}catch(...){}completion(result,error);};
   BOOL(^live)(void)=^BOOL{return NSThread.isMainThread&&current()&&draw->live()&&owner&&[[client existingPublicOwner:nil] isEqual:owner];};
   if(!commit||!live()||!resourcesReady()||!draw->mastersReady()){finish(nil,unavailable());return true;}
@@ -97,12 +101,16 @@ extern "C" bool sao_request_original_weapon_draw(SAOBackendClient *client,const 
     if(draw->tutorial&&[pending[@"transaction"][@"phase"]isEqual:@"DELIVERED"]&&[pending[@"transaction"][@"request"][@"mode"]isEqual:@"tutorial-equipment-v1"]){
      finish(@{@"ui_resume_required":@YES,@"transaction":pending[@"transaction"]},nil);return;}
     if([pending[@"pending"] boolValue]){
-     if([pending[@"transaction"][@"request"][@"count"] unsignedIntValue]!=draw->count){finish(nil,unavailable());return;}
+     auto request=pending[@"transaction"][@"request"];
+     auto expected=draw->banner==saomd::WindWeaponClientId?saomd::WindWeaponCatalogueDigest:saomd::ArchivedWeaponCatalogueDigest;
+     if([request[@"count"]unsignedIntValue]!=draw->count||
+        ![request[@"catalog_digest"]isEqual:[NSString stringWithUTF8String:expected]]){finish(nil,unavailable());return;}
      recover();return;
     }
-    [client readPath:@"/saomd-weapon-scout/catalog" completion:^(NSDictionary *catalog,NSError *catalogError){
+    [client readPath:@"/saomd-weapon-scout/catalog" completion:^(NSDictionary *baseCatalog,NSError *catalogError){
      @try{try{
-      if(catalogError||!live()||(draw->tutorial?(!SAOEquipmentTutorialCatalogReady(catalog,owner[@"player_id"])||[catalog[@"tutorial"][@"claimed"]boolValue]):!SAOWeaponScoutCatalogReady(catalog,owner[@"player_id"],draw->count))){finish(nil,catalogError?:unavailable());return;}
+      NSDictionary *catalog=draw->banner==saomd::WindWeaponClientId?baseCatalog[@"rotation"]:baseCatalog;
+      if(catalogError||![catalog[@"clientId"]isEqual:@(draw->tutorial?555101:draw->banner)]||!live()||(draw->tutorial?(!SAOEquipmentTutorialCatalogReady(catalog,owner[@"player_id"])||[catalog[@"tutorial"][@"claimed"]boolValue]):!SAOWeaponScoutCatalogReady(catalog,owner[@"player_id"],draw->count))){finish(nil,catalogError?:unavailable());return;}
       NSDictionary *w=draw->read();if(!w||!resourcesReady()||!live())throw std::invalid_argument("Weapon preflight changed");
       NSMutableDictionary *request=[w mutableCopy];request[@"expected_balance"]=w[@"wallet"];[request removeObjectForKey:@"wallet"];
       request[@"version"]=@1;request[@"build"]=@555;request[@"request_key"]=NSUUID.UUID.UUIDString.lowercaseString;
