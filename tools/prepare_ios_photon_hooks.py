@@ -14,7 +14,7 @@ import lief
 from normalize_ios_graft import normalize
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
-HOOKS={'original_diamond_shop_restore':0x4eaba4,'original_diamond_shop_products':0x4db7d0,'original_diamond_shop_purchase':0x41452c,
+HOOKS={'original_diamond_shop_restore':0x4eaba4,'original_diamond_shop_purchase':0x41452c,
     'owned_ability_bulk':0x1e0ca8,'owned_ability_fetch':0x1dcb74,'owned_ability_update':0x1dcf0c,'owned_equipment_strengthen_driver':0x1d8e7c,'original_rank_quest_start':0x3ff2b8,'owned_quest_rank_result':0x1d5630,'chapter_tutorial_selection_observer':0x50ffe8,'chapter_tutorial_click_observer':0x50ffb4,
     'original_download_layer_enter':0x8644c,'original_download_layer_exit':0x86c20,
     'main_story_quest_number_presentation':0x2d8150,

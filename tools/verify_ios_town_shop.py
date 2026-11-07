@@ -37,7 +37,26 @@ def verify(path):
      ('bl','#0x89150'),('ldr','x21, [x20, #0x20]'),('cbz','x21, #0x4db428'),
      ('ldrb','w8, [x21, #8]'),('cbz','w8, #0x4db17c'),('add','x8, sp, #0x40'),
      ('mov','x1, x20'),('bl','#0x4db7d0')]
- return dict(native_sha256=hashlib.sha256(raw).hexdigest(),widget_init='0x61377c',town_layouts=[1,3],quest_layout_untouched=2,original_widget_touch_assignment='0x946380',original_wallet_setter='0x407734',wallet_field_only='0x620',storekit_restore_gate='0x4eaba4',native_list_completion='0x4db0dc',original_mission_setup_retained=True,account_and_formation_accessed=False,physical_ui_test=False)
+ # The builder receives the event in x1 and its result in x8. The
+ # spinner call clobbers x0 before the builder and the original never sets it.
+ assert ins(0x4db7f0,20)[-2:]==[('ldr','x8, [x1, #0x20]'),('cbz','x8, #0x4db9fc')]
+ assert ins(0x4db148,40)==[
+     ('mov','x1, x8'),('bl','#0x4de004'),('add','x0, x19, #0x718'),
+     ('add','x8, sp, #0x40'),('cmp','x0, x8'),('b.eq','#0x4db168'),
+     ('ldp','x1, x2, [sp, #0x40]'),('bl','#0x43c4fc'),('mov','x0, x19'),('bl','#0x4dbb94')]
+ assert ins(0x4dbbd0,4)==[('ldr','x0, [x0, #0x710]')]
+ assert ins(0x4dc870,8)==[('mov','x1, x26'),('bl','#0xa29da8')]
+ assert ins(0xa2a254,28)==[
+     ('tbnz','x1, #0x3f, #0xa2a274'),('ldr','x9, [x0, #0x790]'),
+     ('ldr','x8, [x0, #0x788]'),('sub','x9, x9, x8'),('cmp','x1, x9, asr #3'),
+     ('b.ge','#0xa2a274'),('ldr','x0, [x8, x1, lsl #3]')]
+ # The same FileUtils the renderer uses resolves relative Shop images through
+ # the installed archive/bundle resolver before deciding whether a row exists.
+ assert ptr(0x12c0928+0xe8)==0xa07084 and ptr(0x12c0928+0x38)==0xa05e24
+ assert ins(0xa070cc,24)==[
+     ('ldr','x8, [x20]'),('ldr','x9, [x8, #0x38]'),('add','x8, sp, #8'),
+     ('mov','x0, x20'),('mov','x1, x19'),('blr','x9')]
+ return dict(native_sha256=hashlib.sha256(raw).hexdigest(),widget_init='0x61377c',town_layouts=[1,3],quest_layout_untouched=2,original_widget_touch_assignment='0x946380',original_wallet_setter='0x407734',wallet_field_only='0x620',storekit_restore_gate='0x4eaba4',native_list_completion='0x4db0dc',native_product_assignment='0x43c4fc',native_list_renderer='0x4dbb94',native_list_item='0xa2a254',original_mission_setup_retained=True,account_and_formation_accessed=False,physical_ui_test=False)
 
 if __name__=='__main__':
  a=argparse.ArgumentParser();a.add_argument('binary',type=Path);a.add_argument('--out',type=Path,required=True);o=a.parse_args();r=verify(o.binary);o.out.write_text(json.dumps(r,indent=2)+'\n');print('PASS: original Shop widget/touch ABI, native wallet event and Town-only layouts pinned; no save or device access.')
