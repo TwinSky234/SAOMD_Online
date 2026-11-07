@@ -562,11 +562,13 @@ struct PendingPartyProfile {
   saomd::CoopPeerReply callback;
   bool progress,backups,scene,partyCache;
   std::uint64_t pvpPeer=0;
+  std::string pvpRoom;
 };
-void finishPartyProfile(Runtime *r,const std::shared_ptr<PendingPartyProfile> &request,unsigned attempts){
+void finishPartyProfile(Runtime *r,std::shared_ptr<PendingPartyProfile> request,unsigned attempts){
   Depth depth(r);
   if((!request->pvpPeer&&!r->controller.matches(request->roomGeneration))||
-     (request->sdk&&r->token(request->sdk)!=request->clientGeneration)){
+     (request->sdk&&r->token(request->sdk)!=request->clientGeneration)||
+     (request->pvpPeer&&sao_pvp_room_peer(static_cast<unsigned char *>(request->sdk)-8,r->local)!=request->pvpPeer)){
     --r->pendingPartyProfiles;
     return;
   }
@@ -574,7 +576,7 @@ void finishPartyProfile(Runtime *r,const std::shared_ptr<PendingPartyProfile> &r
     auto sdk=entry.first;
     if(request->sdk&&request->sdk!=sdk)continue;
     auto network=static_cast<unsigned char *>(sdk)-8;
-    bool sameRoom=request->pvpPeer?sao_pvp_room_peer(network,r->local)==request->pvpPeer:
+    bool sameRoom=request->pvpPeer?*reinterpret_cast<const std::string *>(network+0x2a0)==request->pvpRoom:
       r->controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),entry.second)&&
       *reinterpret_cast<const std::string *>(network+0x2a0)==r->controller.room().room;
     if(saomd::scoutRead<std::uintptr_t>(network,0)!=r->image+0x1193bf8||network[0x298]!=5||
@@ -621,7 +623,8 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
          uid!=r->local||saomd::scoutRead<void *>(r->api,0x10)!=driver)continue;
       if(r->pendingPartyProfiles>=8)break;
       auto request=std::make_shared<PendingPartyProfile>(PendingPartyProfile{
-        driver,sdk,uid,0,entry.second,std::move(ids),std::move(callback),progress,backups,true,false,peer});
+        driver,sdk,uid,0,entry.second,std::move(ids),std::move(callback),progress,backups,true,false,
+        peer,*reinterpret_cast<const std::string *>(network+0x2a0)});
       ++r->pendingPartyProfiles;
       finishPartyProfile(r,request,40);
       return;

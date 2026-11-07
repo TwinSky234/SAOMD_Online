@@ -11,6 +11,7 @@ void sao_bind_pvp_backend(SAOBackendClient *client);
 uint64_t sao_pvp_room_peer(const void *network, uint64_t local);
 void sao_pvp_observe_room(const void *network, uint64_t local, BOOL sdkJoined);
 void sao_pvp_room_disconnected(const void *network);
+BOOL sao_pvp_is_battle_test_quest(uint32_t quest);
 NSDictionary *sao_pvp_runtime_status(void);
 #ifdef __cplusplus
 }

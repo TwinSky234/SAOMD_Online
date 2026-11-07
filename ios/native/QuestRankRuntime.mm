@@ -1,4 +1,5 @@
 #include "QuestRankRuntime.h"
+#include "PvpRuntime.h"
 #include "QuestRankData.hpp"
 #include "GameplayRuntime.h"
 #include "NativeJSON.hpp"
@@ -62,6 +63,7 @@ void start(GumInvocationContext *ctx,gpointer data){auto r=static_cast<Runtime *
   auto q=map[@"quest_key"],d=map[@"level"];
   if(![q isKindOfClass:NSNumber.class]||![d isKindOfClass:NSNumber.class]||!saomd::questRewardMaster([q unsignedIntValue],[d unsignedIntValue]))return;
   r->nativeDrops=nil;
+  if(sao_pvp_is_battle_test_quest([q unsignedIntValue]))return;
   auto selection=[r->journal beginQuest:q difficulty:d gameplayContext:sao_gameplay_quest_context() error:nil];if(!selection){++r->failures;return;}++r->starts;
   r->nativeDrops=[NSMutableArray array];
   [r->client startQuestRank:selection completion:^(NSDictionary *,NSError *error){if(error)++r->failures;}];
@@ -95,6 +97,7 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
   if(!r->valid()||r->api()!=api||saomd::scoutRead<uint64_t>(api,0x80)!=uid||saomd::scoutRead<const void *>(api,0x60)!=user)return;
   if(!ok||!result||saomd::scoutRead<uintptr_t>(result,0)!=r->image+0x112b5a0){retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
   ++r->results;auto q=@(saomd::scoutRead<uint32_t>(result,0x68)),d=@(saomd::scoutRead<uint8_t>(result,0x6c)),elapsed=@(saomd::scoutRead<float>(result,0x70));
+  if(sao_pvp_is_battle_test_quest(q.unsignedIntValue)){retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
   auto drops=sao_native_quest_result_drops(result,r->image);
   NSDictionary *row=[r->journal completeQuest:q difficulty:d elapsed:elapsed nativeDrops:drops error:nil];
   if(row&&[row[@"save"][@"native_drops"]count])++r->nativeDropResults;

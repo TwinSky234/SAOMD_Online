@@ -144,7 +144,7 @@ bool ownedResponse(const Battle &battle,NSDictionary *reply) {
    [reply[@"user_id"]isEqual:@(battle.local)];
 }
 
-void search(const std::shared_ptr<Battle> &battle,NSString *action) {
+void search(std::shared_ptr<Battle> battle,NSString *action) {
  if(activeBattle!=battle)return;
  if(!waitingScene(*battle)){retire(battle,@"cancel");return;}
  [battle->client requestFourthBoB:action session:battle->session completion:^(NSDictionary *response,NSError *error){
@@ -364,6 +364,10 @@ extern "C" void sao_pvp_room_disconnected(const void *network) {
   ++pvpDepartures;
   retire(battle,battle->roomReported?@"finish":@"cancel");
  }
+}
+
+extern "C" BOOL sao_pvp_is_battle_test_quest(uint32_t quest) {
+ return quest==battleQuest;
 }
 
 extern "C" void sao_bind_pvp_backend(SAOBackendClient *client) {
