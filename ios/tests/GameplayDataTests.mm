@@ -52,6 +52,13 @@ int main(){@autoreleasepool{
  need([SAOGameplayWitness(evolved)isEqual:evolution[@"after"]]);need([evolved[@"formation"]isEqual:evolutionSnapshot[@"formation"]]);
  need([SAOGameplayProjectCheckpoint(evolved,evolution,f[@"owner"])isEqual:evolved]);
  auto badEvolution=copy(evolution);badEvolution[@"after"][@"equipment"][0][@"favorite"]=@NO;need(!SAOValidGameplayReceipt(badEvolution,f[@"owner"]));
+ NSArray *savedMaterials=@[@{@"master_item_id":@1001,@"amount":@92},@{@"master_item_id":@50004,@"amount":@1000}];
+ NSArray *incompleteMaterials=@[savedMaterials[1],@{@"master_item_id":@3001,@"amount":@0}];
+ auto recoveredMaterials=SAOGameplayMaterialRecovery(incompleteMaterials,savedMaterials);
+ need([recoveredMaterials isEqual:@[incompleteMaterials[0],incompleteMaterials[1],savedMaterials[0]]]);
+ need([SAOGameplayMaterialRecovery(recoveredMaterials,savedMaterials)isEqual:recoveredMaterials]);
+ need(!SAOGameplayMaterialRecovery(@[@{@"master_item_id":@1001,@"amount":@93}],savedMaterials));
+ need(!SAOGameplayMaterialRecovery(@[savedMaterials[0],savedMaterials[0]],savedMaterials));
  for(NSString *key in @[@"player_id",@"scope",@"policy",@"request_key"]){auto bad=copy(quest);bad[key]=@"foreign";need(!SAOValidGameplayReceipt(bad,f[@"owner"]));}
  auto moved=copy(snapshot);moved[@"formation"][@"formation_digest"]=[@"b" stringByPaddingToLength:64 withString:@"b" startingAtIndex:0];need(!SAOGameplayProjectCheckpoint(moved,quest,f[@"owner"]));
  auto changed=copy(quest);changed[@"after"][@"characters"][0][@"master_character_id"]=@35001;need(!SAOValidGameplayReceipt(changed,f[@"owner"]));

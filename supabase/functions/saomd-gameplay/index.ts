@@ -24,8 +24,13 @@ export async function handler(req:Request){try{
   return reply({version:1,build:555,scope:'registered-gameplay-ability-profile',player_id:owner,master_character_id:b.master_character_id,native});
  }
  if(path==='/pending'&&req.method==='GET'){
-  const rows=await sql`select receipt from saomd.gameplay_receipts where player_id=${owner} and acknowledged_at is null order by created_at limit 1`;
-  return reply({version:1,build:555,scope:'registered-gameplay-pending',player_id:owner,pending:rows.length>0,receipt:rows[0]?.receipt??null});
+  const [state]=await sql`select
+    (select receipt from saomd.gameplay_receipts where player_id=${owner} and acknowledged_at is null order by created_at limit 1) as receipt,
+    exists(select 1 from saomd.gameplay_wallets where player_id=${owner}) as initialized,
+    (select coalesce(jsonb_agg(jsonb_build_object('master_item_id',item_id,'amount',amount) order by item_id),'[]')
+     from saomd.item_inventory where player_id=${owner} and amount>0) as items`;
+  return reply({version:1,build:555,scope:'registered-gameplay-pending',player_id:owner,pending:!!state.receipt,receipt:state.receipt,
+   ...(!state.receipt&&state.initialized?{saved_materials:state.items}:{})});
  }
  if(path==='/ack'&&req.method==='POST'){
   const b=await body(req);need(b&&Object.keys(b).sort().join(',')==='request_key,witness'&&uuid(b.request_key),'Invalid gameplay acknowledgement');const witness=validateWitness(b.witness);

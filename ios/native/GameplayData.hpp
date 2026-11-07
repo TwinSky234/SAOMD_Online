@@ -6,3 +6,4 @@ BOOL SAOValidGameplayReceipt(NSDictionary *receipt,NSString *owner);
 BOOL SAOGameplayMatchesBefore(NSDictionary *witness,NSDictionary *validatedReceipt);
 NSDictionary *SAOGameplayProjectCheckpoint(NSDictionary *snapshot,NSDictionary *receipt,NSString *owner);
 NSDictionary *SAOGameplayResourcePayload(NSDictionary *receipt);
+NSArray *SAOGameplayMaterialRecovery(NSArray *local,NSArray *saved);

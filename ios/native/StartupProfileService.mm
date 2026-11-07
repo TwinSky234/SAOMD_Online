@@ -15,6 +15,7 @@
 #include "OwnedProfileResumeService.hpp"
 #include "NativeProfileSnapshot.hpp"
 #include "NativeAppDefaults.hpp"
+#include "GameplayRuntime.h"
 #import "StartupOwnedBinding.h"
 #import "../backend/SAOFreshOwnedImportJournal.h"
 #import "../backend/SAOProfileResumeCheckpoint.h"
@@ -243,8 +244,16 @@ extern "C" bool sao_request_original_startup_profile(SAOBackendClient *client,SA
       if(!started){action->fail();completion(nil,[NSError errorWithDomain:@"org.saomd.startup.profile" code:action->failureCode() userInfo:nil]);}return;
       }
       [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *failure){
+        void(^load)(void)=^{
         bool started=false;if(!failure)try{started=action->load(profile,identity,activateCoop,completion);}catch(...){started=false;}
         if(!started){action->fail();completion(nil,failure?:[NSError errorWithDomain:@"org.saomd.startup.profile" code:action->failureCode() userInfo:nil]);}
+        };
+        auto witness=failure?nil:sao_gameplay_material_refresh_witness();
+        if(!witness){load();return;}
+        [client pendingGameplayWithCompletion:^(NSDictionary *state,NSError *error){
+          if(!error&&action->current()&&[state[@"pending"]isEqual:@NO])sao_refresh_saved_gameplay_materials(state[@"saved_materials"],witness);
+          load();
+        }];
       }];
     }];return true;
   }catch(...){return false;}

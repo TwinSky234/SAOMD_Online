@@ -48,6 +48,11 @@ struct Runtime {
    [raw writeToURL:url options:NSDataWritingAtomic|NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication error:nil];
  }
  bool clear(NSString *key){auto p=pending();return !p||([p[@"request_key"]isEqual:key]&&[NSFileManager.defaultManager removeItemAtURL:file() error:nil]);}
+ bool applyResources(NSDictionary *body){
+  auto value=saomd::nativeJSONMap(body);unsigned calls=0;
+  saomd::ClaimHTTPClosure closure;closure.completion=[&](void *reward,bool ok,int32_t response){if(++calls!=1||!reward||!ok||response!=200)throw std::runtime_error("Invalid original reward result");reinterpret_cast<void(*)(void *,void *)>(image+0x409d80)(api(),reward);};
+  int32_t response=200;reinterpret_cast<void(*)()>(image+0x89140)();reinterpret_cast<saomd::ClaimParser>(image+0x5b549c)(&closure,nullptr,&value.asMap(),&response);return calls==1;
+ }
  bool apply(NSDictionary *receipt){
   auto before=snapshot();auto projected=SAOGameplayProjectCheckpoint(before,receipt,owner[@"player_id"]);if(!projected)return false;
   if([SAOGameplayWitness(before,receipt[@"before"][@"attributes"]!=nil)isEqual:receipt[@"after"]])return true;
@@ -78,9 +83,7 @@ struct Runtime {
    auto observed=snapshot();
    return [SAOGameplayWitness(observed)isEqual:receipt[@"after"]]&&[observed[@"payload"]isEqual:projected[@"payload"]];
   }
-  auto body=SAOGameplayResourcePayload(receipt);if(!body)return false;auto value=saomd::nativeJSONMap(body);unsigned calls=0;
-  saomd::ClaimHTTPClosure closure;closure.completion=[&](void *reward,bool ok,int32_t response){if(++calls!=1||!reward||!ok||response!=200)throw std::runtime_error("Invalid original reward result");reinterpret_cast<void(*)(void *,void *)>(image+0x409d80)(api(),reward);};
-  int32_t response=200;reinterpret_cast<void(*)()>(image+0x89140)();reinterpret_cast<saomd::ClaimParser>(image+0x5b549c)(&closure,nullptr,&value.asMap(),&response);if(calls!=1)return false;
+  auto body=SAOGameplayResourcePayload(receipt);if(!body||!applyResources(body))return false;
   auto number=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74);auto setter=reinterpret_cast<void(*)(void *,int32_t)>(image+0x28680);
   auto user=saomd::scoutRead<void *>(api(),0x60);if(![receipt[@"after"][@"gold"]intValue])reinterpret_cast<void(*)(void *,int32_t)>(image+0x1d670c)(user,0);
   if(saomd::scoutRead<int32_t>(api(),0x620)!=[receipt[@"after"][@"diamond"]intValue])reinterpret_cast<void(*)(void *,int32_t)>(image+0x407734)(api(),[receipt[@"after"][@"diamond"]intValue]);
@@ -231,6 +234,25 @@ extern "C" NSDictionary *sao_gameplay_quest_context(void){auto r=installed;if(!r
   if(!party.count||party.count>3)return nil;return @{@"player_id":r->owner[@"player_id"],@"party":party,@"formation_digest":f[@"formation_digest"]};
  }catch(...){return nil;}}@catch(NSException *){return nil;}}
 extern "C" BOOL sao_gameplay_delivery_pending(void){auto r=installed;if(!r||!r->valid())return NO;@try{try{return r->busy||r->restartRequired||r->pending()!=nil;}catch(...){return YES;}}@catch(NSException *){return YES;}}
+extern "C" NSDictionary *sao_gameplay_material_refresh_witness(void){
+ auto r=installed;if(!r||!r->valid()||r->inBattle||sao_gameplay_delivery_pending())return nil;
+ @try{try{return SAOGameplayWitness(r->snapshot());}catch(...){return nil;}}@catch(NSException *){return nil;}
+}
+extern "C" void sao_refresh_saved_gameplay_materials(NSArray *saved,NSDictionary *witness){
+ auto r=installed;if(!r||!saved||!witness||![sao_gameplay_material_refresh_witness()isEqual:witness])return;
+ @try{try{
+  auto before=r->snapshot();NSArray *local=before[@"payload"][@"item"],*restored=SAOGameplayMaterialRecovery(local,saved);
+  if(!restored||[local isEqual:restored])return;
+  NSMutableDictionary *counts=[NSMutableDictionary dictionary];
+  for(NSDictionary *row in local)counts[row[@"master_item_id"]]=row[@"amount"];
+  NSMutableArray *changes=[NSMutableArray array];
+  for(NSDictionary *row in restored){id key=row[@"master_item_id"],amount=row[@"amount"];
+   if(![counts[key]isEqual:amount])[changes addObject:@{@"id":key,@"master_item_id":key,@"amount":amount}];}
+  if(!r->applyResources(@{@"gold":@0,@"diamond":@0,@"item":changes,@"equipment":@[],@"title":@[],@"received_gift_count":@0,@"cannot_receive_gifts":@[]}))return;
+  auto after=r->snapshot();auto payload=[before[@"payload"]mutableCopy];payload[@"item"]=restored;
+  if(![after[@"payload"]isEqual:payload]||![after[@"wallet"]isEqual:before[@"wallet"]]||![after[@"formation"]isEqual:before[@"formation"]])++r->failures;
+ }catch(...){++r->failures;}}@catch(NSException *){++r->failures;}
+}
 extern "C" NSNumber *sao_gameplay_exchange_balance(void){
  auto r=installed;if(!r||!r->valid())return nil;
  @try{try{auto witness=SAOGameplayWitness(r->snapshot());if(!witness)return nil;

@@ -139,3 +139,17 @@ NSDictionary *SAOGameplayResourcePayload(NSDictionary *r){@try{
  for(NSDictionary *row in r[@"after"][@"items"])[items addObject:@{@"id":row[@"master_item_id"],@"master_item_id":row[@"master_item_id"],@"amount":row[@"amount"]}];
  return @{@"gold":r[@"after"][@"gold"],@"diamond":r[@"after"][@"diamond"],@"item":items,@"equipment":gear,@"title":@[],@"received_gift_count":@0,@"cannot_receive_gifts":@[]};
  }@catch(NSException *){return nil;}}
+
+NSArray *SAOGameplayMaterialRecovery(NSArray *local,NSArray *saved){@try{
+ if(![local isKindOfClass:NSArray.class]||local.count>10000||!rows(saved,@"master_item_id",10000))return nil;
+ NSMutableDictionary *remote=[NSMutableDictionary dictionary];NSMutableSet *seen=[NSMutableSet set];NSMutableArray *merged=[NSMutableArray array];
+ for(NSDictionary *item in saved){if(!exact(item,@"master_item_id,amount")||!number(item[@"amount"],1))return nil;remote[item[@"master_item_id"]]=item;}
+ for(NSDictionary *item in local){
+  if(!exact(item,@"master_item_id,amount")||!number(item[@"master_item_id"],1)||!number(item[@"amount"]))return nil;
+  id key=item[@"master_item_id"],verified=remote[key];
+  if([seen containsObject:key]||[item[@"amount"]longLongValue]>[verified[@"amount"]longLongValue])return nil;
+  [seen addObject:key];[merged addObject:verified?:item]; // Keep order and zero-balance guide objects.
+ }
+ for(NSDictionary *item in saved)if(![seen containsObject:item[@"master_item_id"]])[merged addObject:item];
+ return merged.count<=10000?merged:nil;
+ }@catch(NSException *){return nil;}}
