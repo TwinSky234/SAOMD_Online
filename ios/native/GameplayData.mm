@@ -78,8 +78,17 @@ BOOL SAOValidGameplayReceipt(NSDictionary *r,NSString *owner){@try{
  if(![r[@"operation"]isEqual:@"ability"]&&![a[@"attributes"]isEqual:b[@"attributes"]]&&(a[@"attributes"]||b[@"attributes"]))return NO;
  return YES;
  }@catch(NSException *){return NO;}}
+BOOL SAOGameplayMatchesBefore(NSDictionary *current,NSDictionary *r){
+ NSDictionary *before=r[@"before"];
+ if([current isEqual:before])return YES;
+ // A quest only adds diamonds. Its frozen request can predate a wallet
+ // refresh, while the rest of the exact native witness is still current.
+ if(![r[@"operation"]isEqual:@"quest"]||!number(current[@"diamond"],[before[@"diamond"]longLongValue],[r[@"after"][@"diamond"]longLongValue]))return NO;
+ NSMutableDictionary *comparison=[current mutableCopy];comparison[@"diamond"]=before[@"diamond"];
+ return [comparison isEqual:before];
+}
 NSDictionary *SAOGameplayProjectCheckpoint(NSDictionary *snapshot,NSDictionary *r,NSString *owner){@try{
- if(!SAOValidGameplayReceipt(r,owner))return nil;auto current=SAOGameplayWitness(snapshot,r[@"before"][@"attributes"]!=nil);if([current isEqual:r[@"after"]])return snapshot;if(![current isEqual:r[@"before"]])return nil;
+ if(!SAOValidGameplayReceipt(r,owner))return nil;auto current=SAOGameplayWitness(snapshot,r[@"before"][@"attributes"]!=nil);if([current isEqual:r[@"after"]])return snapshot;if(!SAOGameplayMatchesBefore(current,r))return nil;
  NSMutableDictionary *copy=copyJSON(snapshot);id payload=copy[@"payload"],after=r[@"after"];
  for(NSMutableDictionary *row in payload[@"character"]){auto next=find(after[@"characters"],@"id",row[@"id"]);if(!next)return nil;for(NSString *key in @[@"level",@"exp",@"max_exp"])row[key]=next[key];if(after[@"attributes"]){auto a=find(after[@"attributes"],@"id",row[@"id"]);if(!a)return nil;row[@"native_active_skill_levels"]=a[@"active"];row[@"native_passive_skill_status"]=a[@"passive"];row[@"native_ability_values"]=a[@"values"];
  for(NSArray *spec in @[@[@"active_skill",@"level",@"active"],@[@"passive_skill",@"status",@"passive"]]){id records=row[spec[0]];if(records){if(![records isKindOfClass:NSArray.class]||[records count]>3)return nil;for(NSUInteger i=0;i<[records count];++i)records[i][spec[1]]=a[spec[2]][i];}}

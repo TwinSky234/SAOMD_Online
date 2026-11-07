@@ -86,7 +86,7 @@ struct Runtime {
     }else {busy=false;completion(nil,error?:failure());}return;
    }
    if([receipt[@"acknowledged"]isEqual:@YES]){if(!clear(request[@"request_key"]))throw std::runtime_error("Gameplay journal clear failed");busy=false;phase=@"idle";completion(receipt,nil);return;}
-   auto observed=SAOGameplayWitness(snapshot(),receipt[@"before"][@"attributes"]!=nil);if(![observed isEqual:receipt[@"before"]]&&![observed isEqual:receipt[@"after"]])throw std::runtime_error("Gameplay native state changed");
+   auto observed=SAOGameplayWitness(snapshot(),receipt[@"before"][@"attributes"]!=nil);if(!SAOGameplayMatchesBefore(observed,receipt)&&![observed isEqual:receipt[@"after"]])throw std::runtime_error("Gameplay native state changed");
    phase=@"applying";
    if(!apply(receipt)){restartRequired=true;throw std::runtime_error("Original resource application failed");}
    // The original strengthening callback consumes a delta. Models are already

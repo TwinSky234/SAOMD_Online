@@ -16,8 +16,15 @@ int main(){@autoreleasepool{
   need([after[@"payload"][@"character"][0][key]isEqual:snapshot[@"payload"][@"character"][0][key]]);
  need([after[@"payload"][@"item"][0]isEqual:@{@"master_item_id":@1002,@"amount":@0}]);
  need([SAOGameplayProjectCheckpoint(after,quest,f[@"owner"])isEqual:after]);
+ auto staleQuest=copy(quest);staleQuest[@"before"][@"diamond"]=@0;staleQuest[@"request"][@"before"][@"diamond"]=@0;
+ need(SAOValidGameplayReceipt(staleQuest,f[@"owner"]));need(SAOGameplayMatchesBefore(witness,staleQuest));
+ need([SAOGameplayProjectCheckpoint(snapshot,staleQuest,f[@"owner"])isEqual:after]);
+ auto newerWallet=copy(snapshot);newerWallet[@"wallet"]=@126;need(!SAOGameplayProjectCheckpoint(newerWallet,staleQuest,f[@"owner"]));
+ auto changedInventory=copy(snapshot);changedInventory[@"payload"][@"item"][0][@"amount"]=@1;
+ need(!SAOGameplayProjectCheckpoint(changedInventory,staleQuest,f[@"owner"]));
  auto payload=SAOGameplayResourcePayload(quest);need(payload!=nil);need([payload[@"equipment"]count]==0);need([payload[@"gold"]isEqual:@1297]);need([payload[@"diamond"]isEqual:@125]);need([payload[@"received_gift_count"]isEqual:@0]);
  auto upgraded=SAOGameplayProjectCheckpoint(after,f[@"strengthen"],f[@"owner"]);need(upgraded!=nil);need([upgraded[@"payload"][@"equipment"][0][@"level"]isEqual:@2]);need([upgraded[@"payload"][@"equipment"][0][@"favorite"]isEqual:@YES]);need([upgraded[@"formation"]isEqual:snapshot[@"formation"]]);
+ auto staleSpend=copy(after);staleSpend[@"wallet"]=@0;need(!SAOGameplayProjectCheckpoint(staleSpend,f[@"strengthen"],f[@"owner"]));
  need([upgraded[@"payload"][@"user"][@"info"][@"gold"]isEqual:@947]);need([upgraded[@"payload"][@"character"]isEqual:after[@"payload"][@"character"]]);
  for(NSString *key in @[@"player_id",@"scope",@"policy",@"request_key"]){auto bad=copy(quest);bad[key]=@"foreign";need(!SAOValidGameplayReceipt(bad,f[@"owner"]));}
  auto moved=copy(snapshot);moved[@"formation"][@"formation_digest"]=[@"b" stringByPaddingToLength:64 withString:@"b" startingAtIndex:0];need(!SAOGameplayProjectCheckpoint(moved,quest,f[@"owner"]));
