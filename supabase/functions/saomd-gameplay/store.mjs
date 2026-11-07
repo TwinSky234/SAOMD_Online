@@ -117,14 +117,11 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
    const {before,after}=receipt;
    if(receipt.operation==='sell-equipment'){
     const ids=receipt.request.selection.equipment_ids;
-    const retired=await tx`insert into saomd.weapon_scout_inventory(player_id,native_id,master_equipment_id,draw_id,level,favorite,origin,retired_at)
-     select ${player}::uuid,x.id,x.master_equipment_id,null,x.level,x.favorite,'legacy',now()
-     from jsonb_to_recordset(${tx.json(before.equipment.filter(r=>ids.includes(r.id)))})
-      as x(id integer,master_equipment_id bigint,level integer,favorite boolean)
-     on conflict(player_id,native_id) do update set retired_at=excluded.retired_at
-      where weapon_scout_inventory.retired_at is null
-     returning native_id`;
-    need(retired.length===ids.length,'Equipment sale ownership changed');
+    // A sale can retire existing server ownership, never seed a new item
+    // from the very same request that claims its Col payout.
+    const retired=await tx`update saomd.weapon_scout_inventory set retired_at=now()
+     where player_id=${player} and native_id=any(${ids}) and retired_at is null returning native_id`;
+    need(retired.length===ids.length,'Equipment ownership is not saved yet');
    }
    await tx`update saomd.gameplay_wallets set gold=${after.gold},updated_at=now() where player_id=${player}`;
    if(after.diamond!==owner.diamonds){const updated=await tx`update saomd.players set diamonds=${after.diamond} where id=${player} and diamonds=${owner.diamonds} returning id`;need(updated.length===1,'Diamond balance changed');}
