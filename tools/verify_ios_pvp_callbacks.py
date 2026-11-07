@@ -5,8 +5,8 @@ from pathlib import Path
 
 from unicorn import UC_HOOK_CODE, UC_ERR_READ_UNMAPPED
 from unicorn.arm64_const import (
-    UC_ARM64_REG_PC, UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X3,
-    UC_ARM64_REG_X8,
+    UC_ARM64_REG_LR, UC_ARM64_REG_PC, UC_ARM64_REG_X0, UC_ARM64_REG_X1,
+    UC_ARM64_REG_X3, UC_ARM64_REG_X5, UC_ARM64_REG_X8,
 )
 from verify_ios_character_hydration import Machine
 
@@ -252,6 +252,62 @@ def verify_battle_room(binary, snapshot):
     return {'room_paths': paths, 'shared_room': True, 'native_pvp_mode': 2}
 
 
+def verify_match_launch(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    scene, root, children = (machine.allocate(size) for size in (0x350, 0x240, 16))
+    state, network, driver, ui_table, director = (
+        machine.allocate(size) for size in (0xb0, 0x500, 32, 0x570, 0xb0)
+    )
+    machine.put(scene, '<Q', machine.base + 0x10c0850)
+    machine.put(root, '<Q', ui_table)
+    machine.put(ui_table + 0x160, '<Q', machine.base + 0x9f5438)
+    machine.put(ui_table + 0x560, '<Q', machine.base + 0x9f5438)
+    machine.put(root + 0x1b0, '<I', 0x320)
+    machine.put(driver, '<Q', machine.base + 0x112af40)
+    machine.put(machine.api + 0x10, '<Q', driver)
+    machine.put(machine.api + 0x80, '<Q', 100000111)
+    requests = []
+
+    def hook(cpu, pc, size, _):
+        offset = pc - machine.base
+        if offset == 0x1e0a94:
+            x0, x1, x3, x5, lr = (cpu.reg_read(r) for r in (
+                UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X3,
+                UC_ARM64_REG_X5, UC_ARM64_REG_LR,
+            ))
+            assert x0 == driver and x3 == 100000111 and lr == machine.base + 0x41ad24
+            assert machine.string_bytes(x1) == b'pvp-board'
+            callback = machine.read(x5 + 24, '<Q')[0]
+            assert machine.read(callback, '<QQ') == (machine.base + 0x11bde98, machine.api)
+            requests.append('pvp-board')
+        elif offset == 0xbbac6c:
+            machine.string(cpu.reg_read(UC_ARM64_REG_X8), b'fixture')
+        elif offset in (0x6d1618, 0x38454c, 0x10b3c, 0x900c, 0x6d5abc, 0x9ccc70):
+            value = {0x6d1618: 1, 0x38454c: network, 0x10b3c: state,
+                     0x900c: 460401, 0x6d5abc: 0, 0x9ccc70: director}[offset]
+            cpu.reg_write(UC_ARM64_REG_X0, value)
+        elif offset not in (0xa47970, 0xb6a9d8, 0x409af8, 0x6d36f8, 0x3885fc,
+                            0x9f6dd4, 0x6d8620, 0xd3f8, 0x997090, 0xbbb428):
+            return
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    panel = machine.call(0xaea14)
+    assert machine.read(panel, '<Q') == (machine.base + 0x125c550,)
+    machine.call(0x9f5438, panel, 0)
+    machine.put(panel + 0x1b0, '<I', 0x32d)
+    machine.put(panel + 0x320, '<Q', root)
+    machine.put(children, '<QQ', root, panel)
+    machine.put(scene + 0x188, '<QQ', children, children + 16)
+    machine.call(0xadac8, scene, 0x32d, 0)
+    assert requests == ['pvp-board']
+    assert machine.read(scene + 0x318, '<I') == (0x32d,)
+    assert machine.read(panel + 0x211, '<B') == (1,)
+    assert machine.read(network + 0x481, '<B') == (1,)
+    return {'original_match_panel_opened': True, 'native_driver_dispatched': True}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('binary', type=Path)
@@ -259,5 +315,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     print(json.dumps({'panel': verify_panel(args.binary, args.snapshot),
                       'event_top': verify_event_top(args.binary, args.snapshot),
+                      'match_launch': verify_match_launch(args.binary, args.snapshot),
                       'board': verify_board(args.binary, args.snapshot),
                       'battle_room': verify_battle_room(args.binary, args.snapshot)}, indent=2))
