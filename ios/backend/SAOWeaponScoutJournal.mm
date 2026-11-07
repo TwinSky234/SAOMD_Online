@@ -106,7 +106,7 @@ NSDictionary *SAOWeaponScoutExpectedWitness(NSDictionary *r,NSDictionary *receip
  NSDictionary *s=@{@"schema":@1,@"owner":owner,@"phase":@"REQUESTED",@"request":r};if(![self write:s error:error])return nil;return [self read:owner error:error];
  }catch(...){if(error)*error=failure();return nil;}}}
 - (BOOL)discardEndedRotation:(NSDictionary *)reply owner:(NSString *)owner error:(NSError **)error{@synchronized(SAOWeaponScoutJournal.class){try{
- auto saved=[self read:error];auto request=saved[@"request"];
+ auto saved=[self read:owner error:error];auto request=saved[@"request"];
  keys(reply,@[@"scope",@"owner",@"request_key",@"catalog_digest"]);
  require([saved[@"owner"]isEqual:owner]&&[saved[@"phase"]isEqual:@"REQUESTED"]&&windRequest(request)&&
    [reply[@"scope"]isEqual:@"registered-weapon-rotation-ended"]&&[reply[@"owner"]isEqual:owner]&&

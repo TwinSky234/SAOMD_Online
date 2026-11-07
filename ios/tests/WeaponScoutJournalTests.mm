@@ -69,5 +69,18 @@ int main(){@autoreleasepool{
  assert([fm removeItemAtURL:base error:nil]);
  assert(!SAOWeaponScoutRequestFingerprint(changed(f[@"request"],@"equipment_capacity",@1)));
  assert(!SAOWeaponScoutRequestFingerprint(changed(f[@"request"],@"native_owner",@"18446744073709551616")));
+ NSURL *windDirectory=[base URLByAppendingPathComponent:@"wind-recovery" isDirectory:YES];
+ auto windJournal=[[SAOWeaponScoutJournal alloc]initWithDirectory:windDirectory];
+ NSString *windDigest=@"c6b9a61ca8fdae78bbcd5e6d2365e2dcdf96a1b3db20c5d721808727b4e00eea";
+ NSDictionary *wind=changed(f[@"request"],@"catalog_digest",windDigest);
+ assert([windJournal prepareRequest:wind owner:owner error:nil]);
+ NSDictionary *ended=@{@"scope":@"registered-weapon-rotation-ended",@"owner":owner,@"request_key":key,@"catalog_digest":windDigest};
+ assert(![windJournal discardEndedRotation:changed(ended,@"request_key",@"33333333-3333-3333-3333-333333333333")owner:owner error:nil]);
+ assert([[windJournal snapshotForOwner:owner error:nil][@"phase"]isEqual:@"REQUESTED"]);
+ assert([windJournal discardEndedRotation:ended owner:owner error:nil]);
+ assert(![windJournal snapshotForOwner:owner error:nil]);
+ assert([windJournal prepareRequest:f[@"request"]owner:owner error:nil]);
+ assert(![windJournal discardEndedRotation:ended owner:owner error:nil]);
+ assert([fm removeItemAtURL:base error:nil]);
  puts("PASS: weapon receipt journal persists request/apply/checkpoint/ack recovery, verifies server hashes and blocks replay, partial state and owner changes.");
 }return 0;}
