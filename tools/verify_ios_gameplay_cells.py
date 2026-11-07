@@ -12,6 +12,9 @@ from verify_ios_coop_host_party import native_map
 
 def verify(binary,snapshot,ipa):
  m=Machine(binary,snapshot,ipa)
+ canary=m.allocate(8)
+ m.put(canary,'<Q',0x13579bdf2468ace0)
+ m.put(m.base+0x1090768,'<Q',canary)
  character=m.allocate(0x830);m.call(0x2b0a4,character);m.put(character+0x68,'<Q',77)
  root=m.map(m.lookup(m.snapshot['map'],'scout_draw'));data=m.map(m.lookup(root,'data'))
  base=m.map(m.read(m.read(m.lookup(data,'items'),'<Q')[0],'<Q')[0]);m.call(0x23216c,character,base)
@@ -42,7 +45,10 @@ def verify(binary,snapshot,ipa):
   'title':[],'received_gift_count':0,'cannot_receive_gifts':[]}
  carrier=m.allocate(48);functor=m.allocate(16);table=m.allocate(64);response=m.allocate(4);trap=m.stack+0x300
  m.put(carrier+0x28,'<Q',functor);m.put(functor,'<Q',table);m.put(table+48,'<Q',trap);m.put(response,'<i',200)
- calls=[];strengthen_events=[]
+ calls=[];strengthen_events=[];strengthen_requests=[]
+ driver=m.allocate(8)
+ m.put(driver,'<Q',m.base+0x112af40)
+ m.put(m.api+0x10,'<Q',driver)
  def hook(u,address,size,_):
   off=address-m.base
   if address==trap:
@@ -50,6 +56,26 @@ def verify(binary,snapshot,ipa):
    calls.append(reward);u.reg_write(UC_ARM64_REG_X0,m.api);u.reg_write(UC_ARM64_REG_X1,reward);u.reg_write(UC_ARM64_REG_PC,m.base+0x409d80);return
   if off==0x4026a4:
    strengthen_events.append(u.reg_read(UC_ARM64_REG_X3));m.finish_host();return
+  if off==0x50194:
+   # Model formatting the owned integer ID. The original builder still
+   # encodes the request map, route string and completion object.
+   assert m.read(u.reg_read(UC_ARM64_REG_X0),'<4s')[0]==b'{0}\0'
+   equipment_id=m.read(u.reg_read(UC_ARM64_REG_X2),'<I')[0]
+   m.string(u.reg_read(UC_ARM64_REG_X8),str(equipment_id).encode())
+   m.finish_host();return
+  if off==0x1d8e7c:
+   assert u.reg_read(UC_ARM64_REG_X0)==driver and u.reg_read(UC_ARM64_REG_X3)==77
+   path=m.string_bytes(u.reg_read(UC_ARM64_REG_X1)).decode()
+   node=m.read(u.reg_read(UC_ARM64_REG_X4)+16,'<Q')[0]
+   fields={}
+   while node:
+    name=m.string_bytes(node+16).decode()
+    value,kind=m.read(node+40,'<Qi')
+    fields[name]=(m.string_bytes(value).decode() if kind==9 else value,kind)
+    node=m.read(node,'<Q')[0]
+   callback=m.read(u.reg_read(UC_ARM64_REG_X5)+24,'<Q')[0]
+   strengthen_requests.append((path,fields,m.read(callback,'<Q')[0]-m.base))
+   m.finish_host();return
   if off in (0x89150,0xd3f8,0x40291c):m.finish_host()
  m.u.hook_add(UC_HOOK_CODE,hook)
  m.call(0x5b549c,carrier,0,native_map(m,payload),response)
@@ -60,6 +86,16 @@ def verify(binary,snapshot,ipa):
  assert m.read(gear+8,'<iIi')[:2]==(777,1) # id, level; master is at+10
  assert m.read(gear+0x10,'<I')[0]==1100021
  assert m.read(user+0x90,'<I')[0]==2
+ layer=m.allocate(0xa54)
+ m.put(layer+0x718,'<I',777)
+ m.put(layer+0xa50,'<I',2)
+ m.call(0xc271c,layer,0)
+ m.call(0x739f70,layer)
+ assert len(strengthen_requests)==2
+ normal,tutorial=strengthen_requests
+ assert normal[0]=='equipment/strengthen' and normal[2]==0x11b9348
+ assert tutorial==('equipment/tutorial-strengthen',{'equipment_id':('777',9),'level':(2,2)},0x11b93e0)
+ assert normal[1].pop('use_diamond')[0]==0 and normal[1]==tutorial[1]
  m.call(0x1d670c,user,0);assert m.call(0xcc74,user+0xc0)==0
  # Execute the original strengthening response consumer, not just the decoder.
  # The runtime has already paid the saved Col cost, so its callback reports a
@@ -90,6 +126,7 @@ def verify(binary,snapshot,ipa):
   'items_and_equipment_constructed':True,'character_metadata_and_skills_preserved':True,
   'original_zero_col_setter':'0x1d670c','original_chest_append':'0x599080','original_party_copy':'0x599440',
   'original_strengthen_consumer':'0x406d40','strengthen_col_not_debited_twice':True,'strengthen_absolute_materials_verified':True,
+  'original_tutorial_strengthen_request':'0x4074d8','original_tutorial_strengthen_callback':'0x11b93e0',
   'original_level_up_tree_insert':'0x360c00','original_party_record_bytes':48,'level_up_entries':[[2,100],[3,110]],
   'formation_2_preserved':True,'account_or_phone_accessed':False}
 if __name__=='__main__':

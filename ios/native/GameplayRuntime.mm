@@ -116,10 +116,17 @@ struct Runtime {
 };
 Runtime *installed=nullptr;
 void strengthen(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,MapReply reply,bool extra){
- auto r=installed;if(!r)return;if(!r->valid()||driver!=saomd::scoutRead<void *>(r->api(),0x10)||uid!=saomd::scoutRead<uint64_t>(r->api(),0x80)){r->original(driver,prefix,key,uid,body,std::move(reply),extra);return;}
+ auto r=installed;if(!r)return;
+ const bool tutorial=prefix=="equipment/tutorial-strengthen";
+ if((!tutorial&&prefix!="equipment/strengthen")||!r->valid()||driver!=saomd::scoutRead<void *>(r->api(),0x10)||uid!=saomd::scoutRead<uint64_t>(r->api(),0x80)){
+  r->original(driver,prefix,key,uid,body,std::move(reply),extra);return;
+ }
  std::shared_ptr<saomd::NativeCallback> retained;auto did=std::make_shared<bool>(false);
  @try{try{
-  retained=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+0x11b9348));auto input=saomd::nativeJSONDictionary(body);
+  // Both routes call the same native result consumer, but use separate callback
+  // tables. The tutorial sends only the owned gear ID and target level.
+  const auto callbackTable=tutorial?0x11b93e0:0x11b9348;
+  retained=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+callbackTable));auto input=saomd::nativeJSONDictionary(body);
   auto id=input[@"equipment_id"],level=input[@"level"],diamond=input[@"use_diamond"];
   if(![id isKindOfClass:NSString.class]||![id length]||!integer(level,2,1000)||[diamond boolValue])throw std::runtime_error("Unsupported strengthen request");
   NSScanner *scanner=[NSScanner scannerWithString:id];long long equipment=0;if(![scanner scanLongLong:&equipment]||!scanner.isAtEnd||equipment<1||equipment>INT32_MAX)throw std::runtime_error("Invalid equipment identity");
