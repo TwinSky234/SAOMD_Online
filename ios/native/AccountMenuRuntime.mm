@@ -196,6 +196,7 @@ void restoreAssistEligibility(Runtime *r,const void *api){
  @try{try{
   auto masterCatalog=reinterpret_cast<void *(*)()>(r->image+0x66409c)();
   if(!masterCatalog)return;
+  auto findCharacter=reinterpret_cast<const unsigned char *(*)(void *,uint32_t)>(r->image+0x554c8);
   auto findSlots=reinterpret_cast<const unsigned char *(*)(void *,uint32_t)>(r->image+0x1d7fe4);
   for(const auto &row:partyRoster(r,api)){
    auto master=saomd::scoutRead<const unsigned char *>(row.object,8);
@@ -209,7 +210,15 @@ void restoreAssistEligibility(Runtime *r,const void *api){
     std::memcpy(object+offset,&enabled,sizeof(enabled));
     ++r->assistFlagsRestored;
    };
-   restore(0x7e8,hasSetAssistSkill(findSlots(masterCatalog,row.master)));
+   // The original skill-slot loader uses the linked character's slots
+   // when evolution_character_id resolves to a character master.
+   auto skillMaster=row.master;
+   auto evolution=flatFieldOffset(master,68);
+   if(evolution){
+    auto linked=saomd::scoutRead<uint32_t>(master,evolution);
+    if(linked&&findCharacter(masterCatalog,linked))skillMaster=linked;
+   }
+   restore(0x7e8,hasSetAssistSkill(findSlots(masterCatalog,skillMaster)));
    restore(0x7ec,hasAssistSwordSkill(master));
   }
  }catch(...){++r->assistEligibilityFailures;}}@catch(NSException *){++r->assistEligibilityFailures;}
