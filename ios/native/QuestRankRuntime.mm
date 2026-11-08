@@ -19,8 +19,8 @@ struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner,*__strong rank;
  SAOQuestRankJournal *__strong journal;BOOL(^__strong current)(void);Fetch original=nullptr;GumInvocationListener *start=nullptr;
  GumInvocationListener *drop=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
- unsigned dropSpawns=0,nativeDropResults=0,pvpResultsUnavailable=0;
- NSTimer *__strong timer;bool busy=false;unsigned starts=0,results=0,awards=0,replays=0,failures=0,projections=0;
+ unsigned dropSpawns=0,nativeDropResults=0,pvpResultsUnavailable=0,rankingAttempts=0,rankingSaved=0,rankingFailures=0;
+ NSTimer *__strong timer;bool busy=false,rankingBusy=false;unsigned starts=0,results=0,awards=0,replays=0,failures=0,projections=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
  bool accept(NSDictionary *reply){
@@ -28,6 +28,11 @@ struct Runtime {
   if([rank isEqual:reply[@"current"]])return true;
   if(!sao_commit_quest_rank_profile(reply))return false;
   rank=reply[@"current"];return true;
+ }
+ void finishSettlement(NSDictionary *row,NSDictionary *reply,NSDictionary *gameplay,NSError *error,SAOReply done){
+  if(!error&&![journal delivered:row[@"start"][@"run_id"] error:nil])error=[NSError errorWithDomain:@"org.saomd.rank-checkpoint" code:1 userInfo:nil];
+  if(!error){++awards;if([reply[@"receipt"][@"replayed"]boolValue])++replays;}else ++failures;
+  NSMutableDictionary *combined=[reply mutableCopy];if(gameplay[@"scope"])combined[@"gameplay"]=gameplay;done(combined,error);
  }
  void settle(NSDictionary *row,SAOReply done){
   [client startQuestRank:row[@"start"] completion:^(NSDictionary *started,NSError *error){
@@ -37,14 +42,24 @@ struct Runtime {
     if(failure){++failures;done(reply,failure);return;}
     sao_settle_gameplay_quest(row,^(NSDictionary *gameplay,NSError *deliveryError){
      if(!deliveryError)sao_record_extra_quest_clear(reply,gameplay);
-     if(!deliveryError&&![journal delivered:row[@"start"][@"run_id"] error:nil])deliveryError=[NSError errorWithDomain:@"org.saomd.rank-checkpoint" code:1 userInfo:nil];
-     if(!deliveryError){++awards;if([reply[@"receipt"][@"replayed"]boolValue])++replays;}else ++failures;
-     NSMutableDictionary *combined=[reply mutableCopy];if(gameplay[@"scope"])combined[@"gameplay"]=gameplay;done(combined,deliveryError);
+     finishSettlement(row,reply,gameplay,deliveryError,done);
+     if(!deliveryError&&row[@"ranking"])flushRanking();
     });
    }];
   }];
  }
+ void flushRanking(){
+  if(rankingBusy||!valid())return;
+  auto row=[journal pendingRanking:nil].firstObject;if(!row)return;
+  rankingBusy=true;++rankingAttempts;auto run=row[@"start"][@"run_id"];
+  [client saveRankingResult:run evidence:row[@"ranking"] completion:^(NSDictionary *reply,NSError *error){
+   rankingBusy=false;if(!valid())return;
+   if(error||![journal deliveredRanking:run error:nil]){++rankingFailures;return;}
+   if([reply[@"result"]isKindOfClass:NSDictionary.class])++rankingSaved;
+  }];
+ }
  void recover(){
+  flushRanking();
   if(busy||!valid())return;busy=true;
   NSError *error=nil;auto pending=[journal pending:&error];
   if(error||!pending){busy=false;++failures;return;}
@@ -115,7 +130,9 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
   ++r->results;auto q=@(saomd::scoutRead<uint32_t>(result,0x68)),d=@(saomd::scoutRead<uint8_t>(result,0x6c)),elapsed=@(saomd::scoutRead<float>(result,0x70));
   if(sao_pvp_is_battle_test_quest(q.unsignedIntValue)){retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
   auto drops=sao_native_quest_result_drops(result,r->image);
-  NSDictionary *row=[r->journal completeQuest:q difficulty:d elapsed:elapsed nativeDrops:drops error:nil];
+  // Original result parser stores the event at +0x1b8 and drop_event_point at +0x290.
+  auto event=saomd::scoutRead<uint32_t>(result,0x1b8),points=saomd::scoutRead<uint32_t>(result,0x290);
+  NSDictionary *row=[r->journal completeQuest:q difficulty:d elapsed:elapsed nativeDrops:drops eventID:event eventPoints:points error:nil];
   if(row&&[row[@"save"][@"native_drops"]count])++r->nativeDropResults;
   if(!row||r->busy){auto view=r->fallback();if(view&&SAOProjectQuestRankResult(result,r->image,view,view))++r->projections;retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
   r->busy=true;auto heldMessage=std::make_shared<std::string>(message);
@@ -152,5 +169,5 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
  installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{r->recover();});return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"ranking_saved":@(r->rankingSaved),@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }

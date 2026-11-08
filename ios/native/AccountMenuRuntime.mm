@@ -797,7 +797,7 @@ void eventNotice(const void *event,const char *channel){
   case 0x2c59b8: case 0x2c5a0c: // button_pvp_rule
   case 0x2ea12c: case 0x2ea180: // button_event_detail
   case 0x2ea86c: case 0x2ea8c0: // button_event_detail on alternate layouts
-   if(NSThread.isMainThread&&r->current()&&sao_present_event_notice_page(selectedEvent(r),NO)){
+   if(NSThread.isMainThread&&r->current()&&sao_present_ranked_event_notice(selectedEvent(r),r->client)){
     ++r->eventNoticeOpens;return;
    }
    break;

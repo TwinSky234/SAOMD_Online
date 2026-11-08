@@ -1,5 +1,6 @@
 import postgres from 'postgres';
 import {rankView,lockedPlayer,readState,masterFor,settleRank,readExtraQuestProgress} from './rank_store.mjs';
+import {readRankingEvent,saveRankingResult,validRankingEvidence,queueRankingRewards} from './ranking_event_store.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,
  types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error('Integer range');return n;}}}});
 const response=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -17,6 +18,26 @@ Deno.serve(async req=>{try{
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token.slice(7))))).map(x=>x.toString(16).padStart(2,'0')).join('');
  const users=await sql`select id from saomd.players where token_sha256=${hash}`;if(users.length!==1)return response({error:'Authentication required'},401);
  const player=users[0].id,path=new URL(req.url).pathname.split('/saomd-rank').pop();
+ const event=path?.match(/^\/ranking\/(\d{1,10})$/);
+ if(req.method==='GET'&&event){
+  const id=Number(event[1]);need(id>0&&id<=4294967295,'Invalid event');
+  const row=await readRankingEvent(sql,player,id);
+  return row?response(row):response({error:'Ranking event unavailable'},404);
+ }
+ if(req.method==='POST'&&path==='/ranking-rewards'){
+  const b=await body(req);need(Object.keys(b).join(',')==='event_id'&&Number.isSafeInteger(b.event_id)&&b.event_id>0&&b.event_id<=4294967295,'Invalid event');
+  const queued=await sql.begin(async tx=>{await lockedPlayer(tx,player);return queueRankingRewards(tx,player,b.event_id);});
+  return response({version:1,scope:'registered-ranking-rewards',player_id:player,event_id:b.event_id,queued});
+ }
+ if(req.method==='POST'&&path==='/ranking-result'){
+  const b=await body(req);
+  need(Object.keys(b).sort().join(',')==='evidence,run_id'&&uuid(b.run_id)&&validRankingEvidence(b.evidence),'Invalid ranking evidence');
+  const result=await sql.begin(async tx=>{
+   await lockedPlayer(tx,player);
+   return saveRankingResult(tx,player,b.run_id,b.evidence);
+  });
+  return response({version:1,scope:'registered-ranking-event-result',player_id:player,run_id:b.run_id,result});
+ }
  if(req.method==='GET'&&path==='/extra-progress')return response({
   version:1,scope:'registered-extra-quest-progress',player_id:player,clears:await readExtraQuestProgress(sql,player)
  });

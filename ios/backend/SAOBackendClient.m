@@ -321,6 +321,41 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
     }];
   });
 }
+- (void)readRankingEvent:(uint32_t)event completion:(SAOReply)completion {
+ if(!event){[self finish:completion reply:nil error:failure(128)];return;}
+ NSString *path=[NSString stringWithFormat:@"/saomd-rank/ranking/%u",event];
+ dispatch_async(_queue, ^{
+  NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+  if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+  [self sendPath:path method:@"GET" body:nil credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *requestError){
+   if(!requestError&&(![reply[@"scope"]isEqual:@"registered-ranking-event"]||![reply[@"player_id"]isEqual:owner[@"player_id"]]||![reply[@"event_id"]isEqual:@(event)]))requestError=failure(128);
+   [self finish:completion reply:requestError?nil:reply error:requestError];
+  }];
+ });
+}
+- (void)queueRankingRewards:(uint32_t)event completion:(SAOReply)completion {
+ if(!event){[self finish:completion reply:nil error:failure(128)];return;}
+ dispatch_async(_queue, ^{
+  NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+  if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+  [self sendPath:@"/saomd-rank/ranking-rewards" method:@"POST" body:@{@"event_id":@(event)} credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *requestError){
+   if(!requestError&&(![reply[@"scope"]isEqual:@"registered-ranking-rewards"]||![reply[@"player_id"]isEqual:owner[@"player_id"]]||![reply[@"event_id"]isEqual:@(event)]))requestError=failure(128);
+   [self finish:completion reply:requestError?nil:reply error:requestError];
+  }];
+ });
+}
+- (void)saveRankingResult:(NSString *)run evidence:(NSDictionary *)evidence completion:(SAOReply)completion {
+ if(![[NSUUID alloc]initWithUUIDString:run]||![evidence isKindOfClass:NSDictionary.class]){[self finish:completion reply:nil error:failure(128)];return;}
+ NSDictionary *body=@{@"run_id":[run copy],@"evidence":[evidence copy]};
+ dispatch_async(_queue, ^{
+  NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+  if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+  [self sendPath:@"/saomd-rank/ranking-result" method:@"POST" body:body credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *requestError){
+   if(!requestError&&(![reply[@"scope"]isEqual:@"registered-ranking-event-result"]||![reply[@"player_id"]isEqual:owner[@"player_id"]]||![reply[@"run_id"]isEqual:run]))requestError=failure(128);
+   [self finish:completion reply:requestError?nil:reply error:requestError];
+  }];
+ });
+}
 - (void)questRank:(NSDictionary *)selection complete:(BOOL)complete completion:(SAOReply)completion{
  if(!(complete?SAOValidQuestRankCompletion(selection):SAOValidQuestRankStart(selection))){[self finish:completion reply:nil error:failure(128)];return;}
  NSDictionary *frozen=weaponInput(selection);

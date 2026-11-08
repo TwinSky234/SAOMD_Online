@@ -14,6 +14,12 @@ static BOOL validObjectiveEvidence(id evidence){
  id all=evidence[@"all_enemies_defeated"];
  return [all isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)all)==CFBooleanGetTypeID();
 }
+static BOOL pendingRanking(NSDictionary *row){return row[@"ranking"]&&![row[@"ranking_delivered"]isEqual:@YES];}
+static BOOL validCombatScore(id score){
+ return [score isKindOfClass:NSDictionary.class]&&[score count]==3&&
+  number(score[@"enemy_damage"],1,INT32_MAX)&&number(score[@"player_damage"],0,INT32_MAX)&&
+  number(score[@"native_score"],0,INT32_MAX);
+}
 @implementation SAOQuestRankJournal {NSURL *_file;NSString *_owner;}
 - (instancetype)initWithURL:(NSURL *)file owner:(NSString *)owner{if((self=[super init])){if(!file.isFileURL||![[NSUUID alloc]initWithUUIDString:owner])return nil;_file=file;_owner=[owner copy];}return self;}
 - (NSMutableDictionary *)read:(NSError **)error{
@@ -25,7 +31,10 @@ static BOOL validObjectiveEvidence(id evidence){
  NSMutableSet *seen=[NSMutableSet set];if(ok)for(id row in state[@"runs"]){
   if(![row isKindOfClass:NSDictionary.class]||!SAOValidQuestRankStart(row[@"start"])||[seen containsObject:row[@"start"][@"run_id"]]||
    (row[@"save"]&&(![row[@"save"]isKindOfClass:NSDictionary.class]||(row[@"save"][@"native_drops"]&&!validDrops(row[@"save"][@"native_drops"]))||
-    (row[@"save"][@"objective_evidence"]&&!validObjectiveEvidence(row[@"save"][@"objective_evidence"]))))||
+    (row[@"save"][@"objective_evidence"]&&!validObjectiveEvidence(row[@"save"][@"objective_evidence"]))||
+    (row[@"save"][@"combat_score"]&&!validCombatScore(row[@"save"][@"combat_score"]))))||
+   (row[@"ranking"]&&(![row[@"ranking"]isKindOfClass:NSDictionary.class]||!number(row[@"ranking"][@"event_id"],1,UINT32_MAX)||
+    !number(row[@"ranking"][@"event_points"],0,1000000)))||
    (row[@"completion"]&&(!SAOValidQuestRankCompletion(row[@"completion"])||![row[@"completion"][@"run_id"]isEqual:row[@"start"][@"run_id"]]))){ok=NO;break;}
   [seen addObject:row[@"start"][@"run_id"]];
  }
@@ -34,7 +43,7 @@ static BOOL validObjectiveEvidence(id evidence){
 - (BOOL)write:(NSDictionary *)state error:(NSError **)error{
  NSData *data=[NSJSONSerialization dataWithJSONObject:state options:NSJSONWritingSortedKeys error:error];
  while(data.length>1048576&&[state[@"runs"]count]>1){NSMutableArray *runs=state[@"runs"];NSUInteger found=NSNotFound;
-  for(NSUInteger i=0;i<runs.count;++i){NSDictionary *row=runs[i];if(![row[@"start"][@"run_id"]isEqual:state[@"current"]]&&(!row[@"completion"]||[row[@"delivered"]isEqual:@YES])){found=i;break;}}
+  for(NSUInteger i=0;i<runs.count;++i){NSDictionary *row=runs[i];if(![row[@"start"][@"run_id"]isEqual:state[@"current"]]&&(!row[@"completion"]||([row[@"delivered"]isEqual:@YES]&&!pendingRanking(row)))){found=i;break;}}
   if(found==NSNotFound)break;[runs removeObjectAtIndex:found];data=[NSJSONSerialization dataWithJSONObject:state options:NSJSONWritingSortedKeys error:error];
  }
  if(!data||data.length>1048576||![NSFileManager.defaultManager createDirectoryAtURL:_file.URLByDeletingLastPathComponent withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:error])return NO;
@@ -51,7 +60,7 @@ static BOOL validObjectiveEvidence(id evidence){
  NSDictionary *start=@{@"run_id":NSUUID.UUID.UUIDString.lowercaseString,@"quest_id":quest,@"difficulty":difficulty};if(!SAOValidQuestRankStart(start)){if(error)*error=invalidRankRun();return nil;}
  NSMutableDictionary *state=[self read:error];if(!state)return nil;NSMutableArray *rows=state[@"runs"];
  // Only completed+delivered or abandoned uncompleted entries can be retired.
- while(rows.count>=1000){id row=rows.firstObject;if(row[@"completion"]&&![row[@"delivered"]isEqual:@YES]){if(error)*error=invalidRankRun();return nil;}[rows removeObjectAtIndex:0];}
+ while(rows.count>=1000){id row=rows.firstObject;if(row[@"completion"]&&(![row[@"delivered"]isEqual:@YES]||pendingRanking(row))){if(error)*error=invalidRankRun();return nil;}[rows removeObjectAtIndex:0];}
  NSMutableDictionary *row=[@{@"start":start}mutableCopy];if(context){
   if(![context isKindOfClass:NSDictionary.class]||![context[@"player_id"]isEqual:_owner]||![context[@"party"]isKindOfClass:NSArray.class]||[context[@"party"]count]<1||[context[@"party"]count]>3){if(error)*error=invalidRankRun();return nil;}
   row[@"gameplay_context"]=context;
@@ -86,6 +95,9 @@ static BOOL validObjectiveEvidence(id evidence){
   }
   NSMutableDictionary *record=[@{@"last_stage_id":stage,@"elapsed_time":seconds,@"quest_clear":clear,@"defeated":defeated}mutableCopy];
   if(number(save[@"dead_count"],0,1000))record[@"objective_evidence"]=@{@"deaths":save[@"dead_count"],@"all_enemies_defeated":allDefeated&&sawEnemy?@YES:@NO};
+  NSDictionary *score=save[@"enemy_damage"]&&save[@"player_damage"]&&save[@"event_score"]?
+   @{@"enemy_damage":save[@"enemy_damage"],@"player_damage":save[@"player_damage"],@"native_score":save[@"event_score"]}:nil;
+  if(validCombatScore(score))record[@"combat_score"]=score;
   if(validDrops(drops))record[@"native_drops"]=[drops copy];
   else if(row[@"save"][@"native_drops"])record[@"native_drops"]=row[@"save"][@"native_drops"];
   row[@"save"]=record;return [self write:state error:error];
@@ -95,6 +107,9 @@ static BOOL validObjectiveEvidence(id evidence){
  return [self completeQuest:quest difficulty:difficulty elapsed:elapsed nativeDrops:nil error:error];
 }
 - (NSDictionary *)completeQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty elapsed:(NSNumber *)elapsed nativeDrops:(NSArray<NSNumber *> *)drops error:(NSError **)error{
+ return [self completeQuest:quest difficulty:difficulty elapsed:elapsed nativeDrops:drops eventID:0 eventPoints:0 error:error];
+}
+- (NSDictionary *)completeQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty elapsed:(NSNumber *)elapsed nativeDrops:(NSArray<NSNumber *> *)drops eventID:(uint32_t)event eventPoints:(uint32_t)points error:(NSError **)error{
  NSMutableDictionary *state=[self read:error];if(!state)return nil;
  for(NSMutableDictionary *row in state[@"runs"])if([row[@"start"][@"run_id"]isEqual:state[@"current"]]){
   if(![row[@"start"][@"quest_id"]isEqual:quest]||![row[@"start"][@"difficulty"]isEqual:difficulty])return nil;
@@ -107,9 +122,24 @@ static BOOL validObjectiveEvidence(id evidence){
    confirmed[@"native_drops"]=[drops copy];
    row[@"save"]=confirmed;
   }
+  if(!row[@"completion"]&&event&&points<=1000000&&[save[@"quest_clear"]boolValue]&&validCombatScore(save[@"combat_score"])){
+   NSMutableDictionary *ranking=[save[@"combat_score"]mutableCopy];
+   ranking[@"event_id"]=@(event);ranking[@"event_points"]=@(points);row[@"ranking"]=ranking;
+  }
   row[@"completion"]=completion;return [self write:state error:error]?[row copy]:nil;
  }return nil;
 }
 - (NSArray *)pending:(NSError **)error{NSMutableDictionary *state=[self read:error];if(!state)return nil;NSMutableArray *out=[NSMutableArray array];for(NSDictionary *row in state[@"runs"])if(row[@"completion"]&&![row[@"delivered"]isEqual:@YES])[out addObject:row];return out;}
+- (NSArray *)pendingRanking:(NSError **)error {
+ NSMutableDictionary *state=[self read:error];if(!state)return nil;NSMutableArray *out=[NSMutableArray array];
+ for(NSDictionary *row in state[@"runs"])if([row[@"delivered"]isEqual:@YES]&&pendingRanking(row))[out addObject:row];
+ return out;
+}
+- (BOOL)deliveredRanking:(NSString *)run error:(NSError **)error {
+ NSMutableDictionary *state=[self read:error];if(!state)return NO;
+ for(NSMutableDictionary *row in state[@"runs"])if([row[@"start"][@"run_id"]isEqual:run]&&[row[@"delivered"]isEqual:@YES]&&row[@"ranking"]){
+  row[@"ranking_delivered"]=@YES;return [self write:state error:error];
+ }return NO;
+}
 - (BOOL)delivered:(NSString *)run error:(NSError **)error{NSMutableDictionary *state=[self read:error];if(!state)return NO;for(NSMutableDictionary *row in state[@"runs"])if([row[@"start"][@"run_id"]isEqual:run]&&row[@"completion"]){row[@"delivered"]=@YES;return [self write:state error:error];}return NO;}
 @end
