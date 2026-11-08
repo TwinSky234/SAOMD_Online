@@ -371,6 +371,41 @@ def verify_live_handoff(binary, snapshot):
     return {'refresh_uses_slotted_opponent': True, 'availability_success_advances_host_board': True}
 
 
+def verify_battle_profile_refresh(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    local, peer = 100000111, 100000222
+    gameplay, network, members = (machine.allocate(size) for size in (0x300, 0x500, 16))
+    machine.put(machine.api + 0x80, '<Q', local)
+    machine.put(gameplay + 0x2d1, '<B', 1)
+    machine.put(network + 0x4b0, '<QQ', members, members + 16)
+    machine.put(members, '<QQ', local, peer)
+    requests = []
+
+    def hook(cpu, pc, size, _):
+        offset = pc - machine.base
+        if offset == 0x10b3c:
+            cpu.reg_write(UC_ARM64_REG_X0, gameplay)
+        elif offset == 0x38454c:
+            cpu.reg_write(UC_ARM64_REG_X0, network)
+        elif offset == 0x900c:
+            cpu.reg_write(UC_ARM64_REG_X0, 4604001)
+        elif offset in (0x66409c, 0x1390c):
+            cpu.reg_write(UC_ARM64_REG_X0, 0)
+        elif offset == 0x4093c0:
+            assert cpu.reg_read(UC_ARM64_REG_X0) == machine.api
+            begin, end = machine.read(cpu.reg_read(UC_ARM64_REG_X1), '<QQ')
+            assert end - begin == 16
+            requests.append((cpu.reg_read(UC_ARM64_REG_LR) - machine.base, machine.read(begin, '<QQ')))
+        else:
+            return
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    machine.call(0x6bef68, 0, 0)
+    assert requests == [(0x6bf168, (local, peer))]
+    return {'native_battle_refresh_uses_retained_room_members': True}
+
+
 def verify_unavailable_result(binary, snapshot):
     machine = Machine(binary, snapshot, None)
     machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
@@ -459,6 +494,7 @@ if __name__ == '__main__':
                       'board': verify_board(args.binary, args.snapshot),
                       'battle_room': verify_battle_room(args.binary, args.snapshot),
                       'live_handoff': verify_live_handoff(args.binary, args.snapshot),
+                      'battle_profile_refresh': verify_battle_profile_refresh(args.binary, args.snapshot),
                       'unavailable_result': verify_unavailable_result(args.binary, args.snapshot),
                       'battle_save_dispatch': verify_battle_save_dispatch(args.binary, args.snapshot),
                       'bob_result_fields': verify_bob_result_fields(args.binary, args.snapshot)}, indent=2))

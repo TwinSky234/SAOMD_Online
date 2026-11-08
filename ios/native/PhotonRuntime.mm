@@ -615,7 +615,8 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
   const auto source=requestCaller>=r->image?requestCaller-r->image:0;
   const bool scene=saomd::originalCoopPeerProfileScene(dispatcher,source);
   const bool lobbyRequest=scene||(!partyCache&&source==0x387ec4);
-  if(saomd::originalPvpPeerProfileScene(dispatcher,source)){
+  const bool pvpBattle=source==0x6bf168&&sao_pvp_is_battle_result_context(r->image);
+  if(saomd::originalPvpPeerProfileScene(dispatcher,source,pvpBattle)){
     for(const auto &entry:r->clients){
       auto sdk=entry.first;
       auto network=static_cast<unsigned char *>(sdk)-8;
