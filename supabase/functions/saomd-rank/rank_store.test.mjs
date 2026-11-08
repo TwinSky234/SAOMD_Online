@@ -48,9 +48,11 @@ test('original lower-case Extra Quest battle tags can earn rank EXP',async()=>{
  const db=store();
  db.data.run.quest_id=4001091;
  db.data.master.type='quest';
+ db.data.master.world_id=9001;
  db.data.master.payload.levels=[{quest_id:4001091,difficulty:1,clear_rank_exp:60}];
  const result=await settleRank(db,owner,run,{outcome:'success',duration_ms:15000});
  assert.equal(result.receipt.awarded,60);
+ assert.equal(result.extra_quest,true);
  db.data.master.type='story';
  await assert.rejects(settleRank(db,owner,run,{outcome:'success',duration_ms:15000}),/Original battle master unavailable/);
 });

@@ -12,6 +12,10 @@
 namespace {
 struct Runtime;
 struct Tag {Runtime *runtime;unsigned kind;};
+bool extraNumber(id n,long long low,long long high){
+ return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&
+  [n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;
+}
 struct Runtime {
  GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;BOOL(^__strong current)(void);
  NSDictionary *__strong owner,*__strong progress;SAOQuestClearQueue *__strong queue;
@@ -21,10 +25,49 @@ struct Runtime {
  unsigned observed=0,acknowledged=0,matched=0,stories=0,submitted=0,saved=0,projections=0,rejections=0,failures=0,objectiveDeliveries=0;
  unsigned chapterLabels=0,lastChapter=0,lastDifficulty=0,lastEarned=0,lastTotal=0;
  unsigned questLabels=0,lastQuestLabel=0,chapterAvailabilityRepairs=0,chapterGuideEntries=0,chapterGuideClicks=0,chapterGuideTargetRetries=0,chapterGuideTargetRecoveries=0;
+ std::map<std::pair<std::uint32_t,unsigned>,saomd::ExtraQuestClear> extraClears;
+ bool extraLoaded=false;unsigned extraProjected=0;
  NSDictionary *__strong chapterGuideObservation;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(void *a=nullptr){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner]&&(!a||api()==a);}
  bool closure(const void *c,std::uintptr_t table){return c&&saomd::scoutRead<std::uintptr_t>(c,0)==image+table&&valid(saomd::scoutRead<void *>(c,8));}
+ bool acceptExtra(NSDictionary *reply){
+  @try{
+   auto rows=reply[@"clears"];
+   if(![reply[@"scope"]isEqual:@"registered-extra-quest-progress"]||![reply[@"player_id"]isEqual:owner[@"player_id"]]||
+      ![reply[@"version"]isEqual:@1]||![rows isKindOfClass:NSArray.class]||[rows count]>7000)return false;
+   decltype(extraClears) fresh;
+   for(id row in rows){
+    if(![row isKindOfClass:NSDictionary.class]||!extraNumber(row[@"quest_id"],1,21474836)||
+       !extraNumber(row[@"difficulty"],1,255)||!extraNumber(row[@"best_duration_ms"],1,86400000)||!extraNumber(row[@"trophies"],0,7))return false;
+    auto key=std::make_pair([row[@"quest_id"]unsignedIntValue],[row[@"difficulty"]unsignedIntValue]);
+    if(!fresh.emplace(key,saomd::ExtraQuestClear{[row[@"best_duration_ms"]unsignedIntValue],[row[@"trophies"]unsignedIntValue]}).second)return false;
+   }
+   for(const auto &entry:fresh)extraClears[entry.first].merge(entry.second);
+   return true;
+  }@catch(NSException *){return false;}
+ }
+ void fetchExtra(){
+  if(!valid()||extraLoaded)return;
+  [client readPath:@"/saomd-rank/extra-progress" completion:^(NSDictionary *reply,NSError *error){
+   if(!valid())return;
+   extraLoaded=!error&&acceptExtra(reply);
+   if(!extraLoaded)dispatch_after(dispatch_time(DISPATCH_TIME_NOW,15*NSEC_PER_SEC),dispatch_get_main_queue(),^{fetchExtra();});
+  }];
+ }
+ void projectExtra(std::uint32_t quest,unsigned difficulty){
+  auto it=extraClears.find({quest,difficulty});if(it==extraClears.end())return;
+  auto master=saomd::questRewardMaster(quest,difficulty);if(!master)return;
+  auto a=api();if(!a)return;
+  auto record=reinterpret_cast<void *(*)(void *,std::uint32_t,unsigned)>(image+0x3ff004)(a,quest,difficulty);
+  auto best=saomd::originalQuestRank(*master,it->second.bestMilliseconds/1000.0);
+  if(saomd::projectExtraQuestLevel(record,quest,difficulty,it->second,best,[this](void *tree,std::uint8_t slot){
+   const auto *key=&slot;std::uintptr_t scratch=0;
+   // The original quest parser uses this Darwin map insertion for each trophy byte.
+   return reinterpret_cast<unsigned char *(*)(void *,const std::uint8_t *,const void *,const std::uint8_t **,void *)>(image+0x2772c)(
+    tree,&slot,reinterpret_cast<const void *>(image+0xee2b08),&key,&scratch);
+  }))++extraProjected;
+ }
  void retry(){if(retryQueued||!valid())return;retryQueued=true;auto delay=backoff;backoff=std::min(30u,backoff+5);
   dispatch_after(dispatch_time(DISPATCH_TIME_NOW,static_cast<int64_t>(delay)*NSEC_PER_SEC),dispatch_get_main_queue(),^{retryQueued=false;if(valid())tick();});}
  bool accept(NSDictionary *reply){
@@ -206,8 +249,11 @@ void observe(GumInvocationContext *ctx,gpointer data){
   auto call=static_cast<QuestLabelInvocation *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(QuestLabelInvocation)));call->widget=nullptr;
   auto widget=gum_invocation_context_get_nth_argument(ctx,0);auto quest=reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1));
   auto difficulty=reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_nth_argument(ctx,2));
-  if(r->valid()&&widget&&quest<=UINT32_MAX&&saomd::storyQuestMaster(static_cast<std::uint32_t>(quest))&&difficulty>=1&&difficulty<=2&&
-   saomd::scoutRead<std::uintptr_t>(widget,0)==r->image+0x11598e0){call->widget=widget;call->quest=static_cast<std::uint32_t>(quest);call->difficulty=static_cast<unsigned>(difficulty);}return;
+  if(r->valid()&&widget&&quest<=UINT32_MAX&&difficulty>=1&&difficulty<=255&&saomd::scoutRead<std::uintptr_t>(widget,0)==r->image+0x11598e0){
+   if(saomd::storyQuestMaster(static_cast<std::uint32_t>(quest))){
+    if(difficulty<=2){call->widget=widget;call->quest=static_cast<std::uint32_t>(quest);call->difficulty=static_cast<unsigned>(difficulty);}
+   }else{try{r->projectExtra(static_cast<std::uint32_t>(quest),static_cast<unsigned>(difficulty));}catch(...){++r->rejections;}}
+  }return;
  }
  if(tag->kind==6){
   auto call=static_cast<ChapterInvocation *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(ChapterInvocation)));call->widget=nullptr;
@@ -263,9 +309,26 @@ extern "C" void *sao_install_quest_progress_runtime(void *interceptor,std::uintp
  constexpr std::array<std::uintptr_t,10> sites{0x3ff82c,0x424bcc,0x424d9c,0x4133f0,0x421660,0x4242f4,0x163c8c,0x2d8150,0x50ffe8,0x50ffb4};bool ok=true;gum_interceptor_begin_transaction(r->gum);
  for(unsigned i=0;i<sites.size()&&ok;++i){r->tags[i]={r,i};r->listeners[i]=gum_make_call_listener(i==9?observeChapterGuide:observe,i==8?observeChapterGuide:(i==6?presentChapter:(i==7?presentQuestNumber:nullptr)),&r->tags[i],nullptr);ok=r->listeners[i]&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+sites[i]),r->listeners[i],nullptr)==GUM_ATTACH_OK;}
  if(!ok)for(auto listener:r->listeners)if(listener)gum_interceptor_detach(r->gum,listener);gum_interceptor_end_transaction(r->gum);
- if(!ok){for(auto listener:r->listeners)if(listener)g_object_unref(listener);delete r;return nullptr;}installed=r;dispatch_async(dispatch_get_main_queue(),^{r->tick();});return r;
+ if(!ok){for(auto listener:r->listeners)if(listener)g_object_unref(listener);delete r;return nullptr;}installed=r;dispatch_async(dispatch_get_main_queue(),^{r->fetchExtra();r->tick();});return r;
+}
+extern "C" void sao_record_extra_quest_clear(NSDictionary *rankReply,NSDictionary *gameplay){
+ auto r=installed;if(!r||!r->valid())return;
+ @try{
+  auto identity=rankReply[@"receipt"][@"identity"];
+  if(![rankReply[@"extra_quest"]isEqual:@YES]||![identity[@"outcome"]isEqual:@"success"]||
+     ![rankReply[@"player_id"]isEqual:r->owner[@"player_id"]]||![gameplay[@"player_id"]isEqual:r->owner[@"player_id"]]||
+     ![gameplay[@"request_key"]isEqual:rankReply[@"run_id"]]||
+     !extraNumber(identity[@"quest_id"],1,21474836)||!extraNumber(identity[@"difficulty"],1,255)||
+     !extraNumber(identity[@"duration_ms"],1,86400000))return;
+  unsigned mask=0;
+  for(NSDictionary *bonus in gameplay[@"awards"][@"quest_bonuses"])
+   if(extraNumber(bonus[@"slot"],1,3))mask|=1u<<([bonus[@"slot"]unsignedIntValue]-1);
+  auto key=std::make_pair([identity[@"quest_id"]unsignedIntValue],[identity[@"difficulty"]unsignedIntValue]);
+  r->extraClears[key].merge({[identity[@"duration_ms"]unsignedIntValue],mask});
+ }@catch(NSException *){++r->rejections;}
 }
 extern "C" NSDictionary *sao_quest_progress_runtime_status(void *value){
  auto r=static_cast<Runtime *>(value);if(!r||!NSThread.isMainThread)return @{@"active":@NO};
- return @{@"chapter_guide_target_retries":@(r->chapterGuideTargetRetries),@"chapter_guide_target_recoveries":@(r->chapterGuideTargetRecoveries),@"chapter_availability_repairs":@(r->chapterAvailabilityRepairs),@"chapter_guide_entries":@(r->chapterGuideEntries),@"chapter_guide_clicks":@(r->chapterGuideClicks),@"chapter_guide_observation":r->chapterGuideObservation?:@{},@"quest_number_labels":@(r->questLabels),@"last_quest_number":@(r->lastQuestLabel),@"chapter_labels":@(r->chapterLabels),@"last_chapter":@(r->lastChapter),@"last_difficulty":@(r->lastDifficulty),@"last_earned":@(r->lastEarned),@"last_total":@(r->lastTotal),@"active":@YES,@"save_observations":@(r->observed),@"save_acknowledgements":@(r->acknowledged),@"matched_results":@(r->matched),@"story_completions":@(r->stories),@"queued":@(r->submitted),@"saved":@(r->saved),@"projected_rows":@(r->projections),@"objective_gift_deliveries":@(r->objectiveDeliveries),@"rejections":@(r->rejections),@"failures":@(r->failures),@"pending_http":@(r->busy),@"progress_loaded":@(r->progress!=nil),@"direct_wallet_rewards_granted":@NO};
+ return @{@"extra_progress_loaded":@(r->extraLoaded),@"extra_saved_clears":@(r->extraClears.size()),@"extra_projected_rows":@(r->extraProjected),
+ @"chapter_guide_target_retries":@(r->chapterGuideTargetRetries),@"chapter_guide_target_recoveries":@(r->chapterGuideTargetRecoveries),@"chapter_availability_repairs":@(r->chapterAvailabilityRepairs),@"chapter_guide_entries":@(r->chapterGuideEntries),@"chapter_guide_clicks":@(r->chapterGuideClicks),@"chapter_guide_observation":r->chapterGuideObservation?:@{},@"quest_number_labels":@(r->questLabels),@"last_quest_number":@(r->lastQuestLabel),@"chapter_labels":@(r->chapterLabels),@"last_chapter":@(r->lastChapter),@"last_difficulty":@(r->lastDifficulty),@"last_earned":@(r->lastEarned),@"last_total":@(r->lastTotal),@"active":@YES,@"save_observations":@(r->observed),@"save_acknowledgements":@(r->acknowledged),@"matched_results":@(r->matched),@"story_completions":@(r->stories),@"queued":@(r->submitted),@"saved":@(r->saved),@"projected_rows":@(r->projections),@"objective_gift_deliveries":@(r->objectiveDeliveries),@"rejections":@(r->rejections),@"failures":@(r->failures),@"pending_http":@(r->busy),@"progress_loaded":@(r->progress!=nil),@"direct_wallet_rewards_granted":@NO};
 }

@@ -304,7 +304,7 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
   });
 }
 - (void)readPath:(NSString *)path completion:(SAOReply)completion {
-  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-rank/profile", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-api/v1/scout/catalog?capability=step_up_v1", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
+  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-rank/profile", @"/saomd-rank/extra-progress", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-api/v1/scout/catalog?capability=step_up_v1", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
   if (![allowed containsObject:path]) { [self finish:completion reply:nil error:failure(114)]; return; }
   dispatch_async(_queue, ^{
     NSError *error = nil; NSDictionary *owner = [self->_vault load:&error];
@@ -313,7 +313,7 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
       id responseOwner = reply[@"player_id"] ?: reply[@"playerId"];
       if ([reply[@"player"] isKindOfClass:NSDictionary.class]) responseOwner = reply[@"player"][@"id"];
       if ([path isEqual:@"/saomd-api/v1/me"]) responseOwner = reply[@"id"];
-      BOOL ownerRequired = [@[@"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-tutorial-scout/catalog"] containsObject:path];
+      BOOL ownerRequired = [@[@"/saomd-rank/extra-progress", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-tutorial-scout/catalog"] containsObject:path];
       if ((responseOwner || ownerRequired) && ![responseOwner isEqual:owner[@"player_id"]]) requestError = failure(116);
       if ([path isEqual:@"/saomd-api/v1/story/progress"] && !requestError && !SAOValidStoryProgress(reply,owner[@"player_id"])) requestError = failure(128);
       if ([path isEqual:@"/saomd-rank/profile"]&&!requestError&&!SAOValidQuestRankReply(reply,owner[@"player_id"]))requestError=failure(128);

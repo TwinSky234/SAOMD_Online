@@ -52,6 +52,24 @@ int main(){
  state.clearedStages.insert(100100101);trophy.id=3;assert(saomd::projectStoryLevels(&rows,state)==1&&trophy.clear==0); // unproved all-enemies slot
  trophy.id=4;horunka[5]=0;saved=horunka;try{saomd::projectStoryLevels(&rows,state);assert(false);}catch(const std::invalid_argument &){}
  assert(horunka==saved&&trophy.clear==0); // malformed trophy cannot partly unlock the row
+ saomd::ExtraQuestClear extra{91000,3};extra.merge({120000,4});extra.merge({86000,0});
+ assert(extra.bestMilliseconds==86000&&extra.trophies==7);
+ auto eventTree=reinterpret_cast<TrophyTree *>(event.data()+0x20);
+ Trophy eventTrophy,extraTrophies[2];
+ eventTrophy.id=1;eventTrophy.parent=reinterpret_cast<std::uintptr_t>(eventTree)+8;
+ eventTree->begin=eventTree->root=&eventTrophy;eventTree->count=1;
+ event[0x19]=3;auto oldStatus=event[5];
+ auto insert=[&](void *owner,std::uint8_t slot)->unsigned char *{
+  assert(owner==eventTree&&slot>=2&&slot<=3);
+  auto &node=extraTrophies[slot-2];node.id=slot;return reinterpret_cast<unsigned char *>(&node);
+ };
+ assert(!saomd::projectExtraQuestLevel(event.data(),4202021,2,extra,1,insert));
+ assert(!saomd::projectExtraQuestLevel(horunka.data(),1001001,1,extra,1,insert));
+ assert(saomd::projectExtraQuestLevel(event.data(),4202021,1,extra,1,insert));
+ assert(event[0x19]==1&&event[5]==oldStatus&&saomd::scoutRead<std::int32_t>(event.data(),12)==1);
+ assert(eventTrophy.clear==1&&extraTrophies[0].clear==1&&extraTrophies[1].clear==1);
+ auto completedEvent=event;
+ assert(saomd::projectExtraQuestLevel(event.data(),4202021,1,extra,3,insert)&&event==completedEvent);
  saomd::StoryProjection empty;auto totals=saomd::chapterTrophies(1001,1,empty);
  assert(totals.known&&totals.earned==0&&totals.total==3);
  totals=saomd::chapterTrophies(1002,1,empty);assert(totals.known&&totals.earned==0&&totals.total==18); // no template 12/20

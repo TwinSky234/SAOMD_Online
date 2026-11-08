@@ -1,4 +1,5 @@
 #include "QuestRankRuntime.h"
+#include "QuestProgressRuntime.h"
 #include "PvpRuntime.h"
 #include "QuestRankData.hpp"
 #include "GameplayRuntime.h"
@@ -35,6 +36,7 @@ struct Runtime {
     if(!failure&&!accept(reply))failure=[NSError errorWithDomain:@"org.saomd.rank-checkpoint" code:1 userInfo:nil];
     if(failure){++failures;done(reply,failure);return;}
     sao_settle_gameplay_quest(row,^(NSDictionary *gameplay,NSError *deliveryError){
+     if(!deliveryError)sao_record_extra_quest_clear(reply,gameplay);
      if(!deliveryError&&![journal delivered:row[@"start"][@"run_id"] error:nil])deliveryError=[NSError errorWithDomain:@"org.saomd.rank-checkpoint" code:1 userInfo:nil];
      if(!deliveryError){++awards;if([reply[@"receipt"][@"replayed"]boolValue])++replays;}else ++failures;
      NSMutableDictionary *combined=[reply mutableCopy];if(gameplay[@"scope"])combined[@"gameplay"]=gameplay;done(combined,deliveryError);

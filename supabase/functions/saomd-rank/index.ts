@@ -1,5 +1,5 @@
 import postgres from 'postgres';
-import {rankView,lockedPlayer,readState,masterFor,settleRank} from './rank_store.mjs';
+import {rankView,lockedPlayer,readState,masterFor,settleRank,readExtraQuestProgress} from './rank_store.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,
  types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error('Integer range');return n;}}}});
 const response=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -17,6 +17,9 @@ Deno.serve(async req=>{try{
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token.slice(7))))).map(x=>x.toString(16).padStart(2,'0')).join('');
  const users=await sql`select id from saomd.players where token_sha256=${hash}`;if(users.length!==1)return response({error:'Authentication required'},401);
  const player=users[0].id,path=new URL(req.url).pathname.split('/saomd-rank').pop();
+ if(req.method==='GET'&&path==='/extra-progress')return response({
+  version:1,scope:'registered-extra-quest-progress',player_id:player,clears:await readExtraQuestProgress(sql,player)
+ });
  if(req.method==='GET'&&path==='/profile')return response(await sql.begin(async tx=>{
   const existing=await lockedPlayer(tx,player);return {version:1,build:555,scope:'registered-quest-rank',player_id:player,
    current:rankView(await readState(tx,player,existing)),formation_changes:false};

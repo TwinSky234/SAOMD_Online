@@ -9,7 +9,7 @@ export function rankView(state){
   necessary_rank_point:rankCost(state.rank)??0};
 }
 export async function masterFor(tx,quest,difficulty){
- const rows=await tx`select m.payload,s.source_sha256,q.payload->>'type' as type
+ const rows=await tx`select m.payload,s.source_sha256,q.payload->>'type' as type,q.world_id
  from saomd.master_records m join saomd.asset_sources s on s.name=m.source_name
  join saomd.quests q on q.id=${quest} and q.source_name='quest'
  where m.source_name='quest_level' and m.collection='items' and m.record_key=${String(quest)}`;
@@ -18,7 +18,19 @@ export async function masterFor(tx,quest,difficulty){
  const found=levels.filter(r=>r.quest_id===quest&&r.difficulty===difficulty);
  need(found.length>0&&found.every(r=>r.clear_rank_exp===found[0].clear_rank_exp),'Ambiguous original EXP');
  const exp=found[0].clear_rank_exp;need(Number.isSafeInteger(exp)&&exp>=0&&exp<=1000000000,'Original EXP missing');
- return {source:'original-quest-level',sha256:MASTER_SHA,quest_id:quest,difficulty,rank_exp:exp};
+ return {source:'original-quest-level',sha256:MASTER_SHA,quest_id:quest,difficulty,rank_exp:exp,extra_quest:Number(rows[0].world_id)===9001};
+}
+export async function readExtraQuestProgress(sql,player){
+ return sql`select r.quest_id::integer,r.difficulty::integer,
+   min((r.receipt#>>'{identity,duration_ms}')::integer) as best_duration_ms,
+   coalesce(bit_or(case bonus->>'slot' when '1' then 1 when '2' then 2 when '3' then 4 end),0) as trophies
+  from saomd.quest_rank_runs r
+  join saomd.quests q on q.id=r.quest_id and q.source_name='quest' and q.world_id=9001
+  left join saomd.gameplay_receipts g on g.player_id=r.player_id and g.request_key=r.run_id and g.operation='quest'
+  left join lateral jsonb_array_elements(g.receipt#>'{awards,quest_bonuses}') bonus on true
+  where r.player_id=${player} and r.completed_at is not null
+   and r.receipt#>>'{identity,outcome}'='success'
+  group by r.quest_id,r.difficulty order by r.quest_id,r.difficulty`;
 }
 export async function lockedPlayer(tx,player){
  const rows=await tx`select p.id,p.player_code,g.player_rank as rank,g.rank_exp
@@ -58,6 +70,6 @@ export async function settleRank(sql,player,run,completion){
    }
   })},player,run,completion,master);
   const current=rankView(await readState(tx,player,await lockedPlayer(tx,player)));
-  return {version:1,build:555,scope:'registered-quest-rank',player_id:player,run_id:run,receipt,current,formation_changes:false};
+  return {version:1,build:555,scope:'registered-quest-rank',player_id:player,run_id:run,receipt,current,extra_quest:master.extra_quest,formation_changes:false};
  });
 }

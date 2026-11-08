@@ -2,6 +2,7 @@
 #include "NativeQuestProgress.hpp"
 #include "StoryQuestCatalog.hpp"
 #include "QuestRewardCatalog.hpp"
+#include <array>
 #include <set>
 #include <map>
 namespace saomd {
@@ -56,6 +57,37 @@ inline unsigned projectStoryLevels(const void *vector,const StoryProjection &sta
  return static_cast<unsigned>(edits.size());
 }
 inline unsigned projectStoryLevelTree(const void *tree,const StoryProjection &state){unsigned n=0;for(auto node:nativeQuestTree(tree,4096))n+=projectStoryLevels(static_cast<const unsigned char *>(node)+0x38,state);return n;}
+struct ExtraQuestClear {
+ unsigned bestMilliseconds=0,trophies=0;
+ void merge(ExtraQuestClear other){
+  if(!bestMilliseconds||(other.bestMilliseconds&&other.bestMilliseconds<bestMilliseconds))bestMilliseconds=other.bestMilliseconds;
+  trophies|=other.trophies;
+ }
+};
+template<typename InsertTrophy>
+inline bool projectExtraQuestLevel(void *object,std::uint32_t quest,unsigned level,const ExtraQuestClear &proof,
+                                   unsigned bestRank,InsertTrophy insertTrophy){
+ if(!object||!quest||!level||level>255||storyQuestMaster(quest)||!proof.bestMilliseconds||proof.trophies>7||bestRank>4||
+    scoutRead<std::uint32_t>(object,0)!=quest||scoutRead<std::uint8_t>(object,4)!=level)return false;
+ auto bytes=static_cast<unsigned char *>(object);
+ auto plays=scoutRead<std::int32_t>(bytes,8),clears=scoutRead<std::int32_t>(bytes,12);
+ if(plays<0||clears<0)return false;
+ auto tree=bytes+0x20;
+ std::array<unsigned char *,3> trophies{};
+ for(auto node:nativeQuestTree(tree,3)){
+  auto slot=scoutRead<std::uint8_t>(node,0x19);
+  if(slot<1||slot>3||trophies[slot-1]||scoutRead<std::uint8_t>(node,0x1a)>1)return false;
+  trophies[slot-1]=const_cast<unsigned char *>(static_cast<const unsigned char *>(node));
+ }
+ for(unsigned i=0;i<trophies.size();++i)if(proof.trophies&(1u<<i)){
+  if(!trophies[i])trophies[i]=insertTrophy(tree,static_cast<std::uint8_t>(i+1));
+  if(trophies[i]&&trophies[i][0x19]==i+1)trophies[i][0x1a]=1;
+ }
+ plays=std::max(1,plays);clears=std::max(1,clears);
+ std::memcpy(bytes+8,&plays,4);std::memcpy(bytes+12,&clears,4);
+ auto rank=bytes[0x19];if(bestRank&&(!rank||rank>bestRank))bytes[0x19]=static_cast<unsigned char>(bestRank);
+ return true;
+}
 inline bool chapterPlayable(std::uint32_t world,std::uint32_t chapter,unsigned level,const StoryProjection &state){
  for(auto q:StoryQuestMasters)if(q.world==world&&q.chapter==chapter&&state.stages.count(q.quest*10+level))return true;return false;
 }
