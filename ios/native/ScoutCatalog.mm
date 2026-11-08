@@ -79,6 +79,8 @@ NSDictionary *SAOScoutCatalogData(NSDictionary *c,NSDictionary *images){
       else integer(option[@"cost"],1,INT32_MAX);
       [nativePrices addObject:@{@"consume_type":@1,@"consume_master_item_id":@0,@"remain_limit_count":@0,
         @"count_type":@(count==11?2:1),@"price":option[@"cost"],@"bonus_item_id":@0}];++i;}
+    // Validate the permanent server row for compatibility, but keep it out of the in-game rotation.
+    if(bundled&&[client isEqual:@555001]){++order;continue;}
     [list addObject:@{@"info":@{@"id":client,@"type":@2,@"name":b[@"name"],@"description":b[@"description"],
       // Build609's original Lottery parser reads this from info while
       // constructing each price button. It never reads preview_image_path.

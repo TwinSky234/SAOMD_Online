@@ -16,10 +16,17 @@ int main(){@autoreleasepool{
     @"refresh":@"on-every-scout-open",@"catalogDigest":digest,@"drawsEnabled":@NO,@"pilotMaxCount":@0,@"banners":@[banner]};
   NSDictionary *images=@{@"dream_stage_default.jpg":@"/private/verified/banners/default.jpg"};
   NSDictionary *native=SAOScoutCatalogData(catalog,images);
-  require([native[@"lottery_list"] count]==1);require([native[@"lottery_list"][0][@"info"][@"type"] isEqual:@2]);
-  require([native[@"lottery_list"][0][@"price_list"][1][@"price"] isEqual:@250]);
-  require([native[@"lottery_list"][0][@"info"][@"button_image_path"] isEqual:images[@"dream_stage_default.jpg"]]);
-  require(native[@"lottery_list"][0][@"info"][@"preview_image_path"]==nil);
+  require([native[@"lottery_list"] count]==0);
+  NSMutableDictionary *scheduled=[banner mutableCopy];
+  [scheduled addEntriesFromDictionary:@{@"clientId":@600025,@"displayOrder":@1,@"isDefault":@NO,
+    @"catalogDigest":[@"b" stringByPaddingToLength:64 withString:@"b" startingAtIndex:0],
+    @"art":@{@"kind":@"scheduled-original",@"key":@"20023_scout_top.png"}}];
+  NSMutableDictionary *rotating=[catalog mutableCopy];rotating[@"banners"]=@[banner,scheduled];
+  NSMutableDictionary *rotatingImages=[images mutableCopy];rotatingImages[@"20023_scout_top.png"]=@"/private/verified/banners/20023.png";
+  NSArray *rotation=SAOScoutCatalogData(rotating,rotatingImages)[@"lottery_list"];
+  require(rotation.count==1&&[rotation[0][@"info"][@"id"]isEqual:@600025]);
+  require([rotation[0][@"info"][@"button_image_path"]isEqual:rotatingImages[@"20023_scout_top.png"]]);
+  require([rotation[0][@"price_list"][1][@"price"]isEqual:@250]);
   require([native[@"function_lock"] count]==0);
   for(NSDictionary *change in @[@{@"build":@609},@{@"catalogDigest":@"bad"},@{@"pilotMaxCount":@11},@{@"banners":@[]}]){
     NSMutableDictionary *bad=[catalog mutableCopy];[bad addEntriesFromDictionary:change];bool stopped=false;

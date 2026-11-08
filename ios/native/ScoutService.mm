@@ -119,6 +119,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
             // the UI; resolve only through the signed/hash-verified art cache.
             NSMutableDictionary *aliases=[NSMutableDictionary dictionary];
             for(NSDictionary *banner in posters){
+              if([banner[@"clientId"]isEqual:@555001]&&[banner[@"art"][@"kind"]isEqual:@"bundled-default"])continue;
               auto name=reinterpret_cast<std::string(*)(std::uint32_t,std::uint32_t)>(image+0x1fc264)([banner[@"clientId"]unsignedIntValue],[banner[@"stepUp"][@"step"]unsignedIntValue]);
               NSString *logical=[[NSString alloc]initWithBytes:name.data()length:name.size()encoding:NSUTF8StringEncoding];
               NSString *key=banner[@"art"][@"key"];
