@@ -9,17 +9,24 @@
 #include "QuestRewardCatalog.hpp"
 #import "../backend/SAOQuestRankJournal.h"
 #include "frida-gum.h"
+#include <algorithm>
 #include <functional>
 #include <memory>
 namespace {
 using Reply=std::function<void(void *,bool,const std::string &)>;
 using Fetch=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,Reply);
+constexpr std::uint32_t pilotRankingEvent=402702;
+constexpr uintptr_t extraListSort=0x30d994, extraListSortCaller=0x30ac18, eventListRowVtable=0x112b738;
+struct ExtraListRow {const void *event;std::uint32_t sortKeys[4];};
+static_assert(sizeof(ExtraListRow)==24);
+struct ExtraListSort {ExtraListRow *begin;ExtraListRow *end;};
 constexpr uintptr_t dropFactory=0x3a92a8,dropFactoryCaller=0x3a9a0c,dropVtable=0x11b0a68;
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner,*__strong rank;
  SAOQuestRankJournal *__strong journal;BOOL(^__strong current)(void);Fetch original=nullptr;GumInvocationListener *start=nullptr;
- GumInvocationListener *drop=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
+ GumInvocationListener *drop=nullptr,*featuredEvent=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
  unsigned dropSpawns=0,nativeDropResults=0,pvpResultsUnavailable=0,rankingAttempts=0,rankingSaved=0,rankingFailures=0;
+ NSTimeInterval pilotUntil=0,nextPilotRead=0;unsigned featuredEventPromotions=0;
  NSTimer *__strong timer;bool busy=false,rankingBusy=false;unsigned starts=0,results=0,awards=0,replays=0,failures=0,projections=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
@@ -58,7 +65,23 @@ struct Runtime {
    if([reply[@"result"]isKindOfClass:NSDictionary.class])++rankingSaved;
   }];
  }
+ bool pilotOpen(){return pilotUntil>NSProcessInfo.processInfo.systemUptime;}
+ void refreshPilot(){
+  auto now=NSProcessInfo.processInfo.systemUptime;
+  if(!featuredEvent||!valid()||now<nextPilotRead)return;
+  nextPilotRead=now+60;
+  [client readRankingEvent:pilotRankingEvent completion:^(NSDictionary *reply,NSError *error){
+   if(!valid()||error)return;
+   auto season=reply[@"season"];
+   pilotUntil=0;
+   if(![reply[@"ep_source"]isEqual:@"pilot-50-per-clear"]||![season isKindOfClass:NSDictionary.class]||
+      ![season[@"open"]isEqual:@YES]||![season[@"seconds_left"]isKindOfClass:NSNumber.class])return;
+   auto seconds=[season[@"seconds_left"]integerValue];
+   if(seconds>0&&seconds<=259200)pilotUntil=NSProcessInfo.processInfo.systemUptime+seconds;
+  }];
+ }
  void recover(){
+  refreshPilot();
   flushRanking();
   if(busy||!valid())return;busy=true;
   NSError *error=nil;auto pending=[journal pending:&error];
@@ -74,6 +97,32 @@ struct Runtime {
  }
 };
 Runtime *installed=nullptr;
+// Only the Extra Quest list's sort call carries these 24-byte original rows.
+void eventSortEnter(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<ExtraListSort *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(ExtraListSort)));
+ *call={};
+ if(reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx))!=r->image+extraListSortCaller||
+    !r->pilotOpen()||!r->valid())return;
+ auto begin=reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,0));
+ auto end=reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1));
+ if(!begin||begin%alignof(ExtraListRow)||end<=begin||(end-begin)%sizeof(ExtraListRow)||
+    (end-begin)/sizeof(ExtraListRow)>1024)return;
+ *call={reinterpret_cast<ExtraListRow *>(begin),reinterpret_cast<ExtraListRow *>(end)};
+}
+void eventSortLeave(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<ExtraListSort *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(ExtraListSort)));
+ if(!call->begin)return;
+ auto row=std::find_if(call->begin,call->end,[r](const ExtraListRow &entry){
+  return entry.event&&saomd::scoutRead<uintptr_t>(entry.event,0)==r->image+eventListRowVtable&&
+   saomd::scoutRead<std::uint32_t>(entry.event,8)==pilotRankingEvent;
+ });
+ if(row!=call->begin&&row!=call->end){
+  std::rotate(call->begin,row,row+1);
+  ++r->featuredEventPromotions;
+ }
+}
 void start(GumInvocationContext *ctx,gpointer data){auto r=static_cast<Runtime *>(data);if(!r->valid()||gum_invocation_context_get_nth_argument(ctx,0)!=r->api())return;
  @try{try{auto body=gum_invocation_context_get_nth_argument(ctx,1);if(!body)return;
   auto map=saomd::nativeJSONDictionary(*static_cast<const saomd::NativeValueMap *>(body));
@@ -166,8 +215,12 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
   gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+dropFactory),r->drop,nullptr)==GUM_ATTACH_OK;
  if(!ok){if(r->start)gum_interceptor_detach(r->gum,r->start);if(r->drop)gum_interceptor_detach(r->gum,r->drop);if(status==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x1d5630));}
  gum_interceptor_end_transaction(r->gum);if(!ok){if(r->start)g_object_unref(r->start);if(r->drop)g_object_unref(r->drop);delete r;return nullptr;}
+ r->featuredEvent=gum_make_call_listener(eventSortEnter,eventSortLeave,r,nullptr);
+ if(r->featuredEvent&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+extraListSort),r->featuredEvent,nullptr)!=GUM_ATTACH_OK){
+  g_object_unref(r->featuredEvent);r->featuredEvent=nullptr;
+ }
  installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{r->recover();});return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"ranking_saved":@(r->rankingSaved),@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }

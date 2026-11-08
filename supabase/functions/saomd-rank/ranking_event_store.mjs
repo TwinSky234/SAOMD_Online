@@ -87,7 +87,8 @@ async function season(tx, event) {
     source_sha256, starts_at, ends_at from saomd.ios_content_packs
   where kind='ranking' and original_content_id=${event} order by id, revision desc
  )
- select id, revision, starts_at, ends_at, (statement_timestamp() < ends_at) as open
+ select id, revision, starts_at, ends_at, (statement_timestamp() < ends_at) as open,
+   greatest(0,floor(extract(epoch from ends_at-statement_timestamp())))::integer as seconds_left
  from latest where status='published' and enabled and dependencies_verified and source_sha256=${hashes.event_quest_score}
  and starts_at <= statement_timestamp() order by starts_at desc, id limit 1`)[0];
 }

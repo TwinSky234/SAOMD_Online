@@ -72,10 +72,12 @@ static NSString *rankHTML(id value){
   else{
    [html appendFormat:@"<h2>%@</h2>",rankHTML(reply[@"name"])];
    NSDictionary *season=[reply[@"season"]isKindOfClass:NSDictionary.class]?reply[@"season"]:nil;
+   BOOL pilot=[reply[@"ep_source"]isEqual:@"pilot-50-per-clear"];
    if(season&&page.rewardButton)page.navigationItem.rightBarButtonItems=@[page.refreshButton,page.rankingButton,page.rewardButton];
    if(!season)[html appendString:@"<p>No ranking season is scheduled.</p>"];
+   else if(pilot)[html appendString:@"<p>Clear Samurai Soul (Int.) for 50 EP. The faster clear ranks higher. The first clear earns both milestones.</p>"];
    else [html appendString:[season[@"open"]boolValue]?@"<p>Ranking is open</p><p>Private scoring uses the archived time bonus and the battle’s damage totals. EP shown here comes from drops.</p>":@"<p>Final standings</p>"];
-   [html appendString:@"<table><tr><th>Place</th><th>Player</th><th>Score</th><th>Drop EP</th></tr>"];
+   [html appendFormat:@"<table><tr><th>Place</th><th>Player</th><th>Score</th><th>%@</th></tr>",pilot?@"EP":@"Drop EP"];
    for(NSDictionary *row in reply[@"rows"]){
     [html appendFormat:@"<tr class='%@'><td>%@</td><td>%@</td><td>%@</td><td>%@</td></tr>",
      [row[@"mine"]boolValue]?@"mine":@"",rankHTML(row[@"place"]),rankHTML(row[@"name"]),rankHTML(row[@"score"]),rankHTML(row[@"event_points"])];

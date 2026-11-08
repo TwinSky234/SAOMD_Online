@@ -22,7 +22,7 @@ HOOKS={'event_notice_dispatch':0xd2d8,'pvp_rewards_button':0x2c5a68,'pvp_matchin
     'original_diamond_shop_restore':0x4eaba4,'original_diamond_shop_purchase':0x41452c,'quest_battle_drop_factory':0x3a92a8,
     'owned_skill_slot':0x1dcf1c,'owned_exp_potion':0x1dd770,'owned_ability_bulk':0x1e0ca8,'owned_ability_fetch':0x1dcb74,'owned_ability_update':0x1dcf0c,'owned_equipment_sell_driver':0x1d8e78,'owned_equipment_strengthen_driver':0x1d8e7c,'owned_equipment_evolve_driver':0x1d92c0,'original_rank_quest_start':0x3ff2b8,'owned_quest_rank_result':0x1d5630,'chapter_tutorial_selection_observer':0x50ffe8,'chapter_tutorial_click_observer':0x50ffb4,
     'original_download_layer_enter':0x8644c,'original_download_layer_exit':0x86c20,
-    'main_story_quest_number_presentation':0x2d8150,
+    'main_story_quest_number_presentation':0x2d8150,'extra_quest_featured_ranking':0x30d994,
     'chapter_difficulty_presentation':0x163c8c,
     'quest_save_observer':0x3ff82c,'quest_save_ack':0x424bcc,'quest_result_match':0x424d9c,
     'story_completion_observer':0x4133f0,'story_world_projection':0x421660,'story_level_projection':0x4242f4,
