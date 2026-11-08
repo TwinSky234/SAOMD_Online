@@ -12,15 +12,24 @@ export const exchangeOffers = elements.map((element,index) => ({
  cost:material
 }));
 
+// The original single Essence group is 910617. Its archived monthly price
+// matches original cost group 13002100 (1,000 Stardust Medium).
+export const rainbowEssenceOffer = {
+ id:12050,
+ reward:{id:12050,name:'Rainbow Essence',amount:1},
+ cost:{...material,amount:1000}
+};
+
 export function planExchange(request){
- const offer=exchangeOffers.find(row=>row.id===request.selection.offer_id);
+ const offer=request.selection.offer_id===rainbowEssenceOffer.id
+  ?rainbowEssenceOffer:exchangeOffers.find(row=>row.id===request.selection.offer_id);
  need(offer,'Unknown exchange offer');
  const {before}=request,after=structuredClone(before);
  const items=new Map(after.items.map(row=>[row.master_item_id,row.amount]));
  const remaining=(items.get(offer.cost.id)??0)-offer.cost.amount;
  need(remaining>=0,'Not enough Stardust (Medium)');
  const quantity=(items.get(offer.reward.id)??0)+offer.reward.amount;
- need(integer(quantity,1),'Medallion inventory is full');
+ need(integer(quantity,1),'Exchange item inventory is full');
  if(remaining)items.set(offer.cost.id,remaining);else items.delete(offer.cost.id);
  items.set(offer.reward.id,quantity);
  after.items=[...items].sort((a,b)=>a[0]-b[0]).map(([master_item_id,amount])=>({master_item_id,amount}));

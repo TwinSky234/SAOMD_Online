@@ -35,7 +35,12 @@ void validate(NSDictionary *r){
 - (NSDictionary *)prepareOwner:(NSString *)owner key:(NSString *)key kind:(NSString *)kind selection:(NSArray *)selection all:(BOOL)all receipt:(NSDictionary *)receipt before:(NSDictionary *)before error:(NSError **)error{
  @synchronized(SAOClaimNativeJournal.class){try{
   NSError *readError=nil;NSDictionary *old=[self readOwner:owner key:key error:&readError];need(!readError);
-  if(old){need([old[@"kind"]isEqual:kind]&&[old[@"selection"]isEqual:selection]&&[old[@"all"]isEqual:@(all)]&&[old[@"receipt"]isEqual:receipt]);return old;}
+  if(old){
+   NSMutableDictionary *saved=[old[@"receipt"] mutableCopy],*incoming=[receipt mutableCopy];
+   [saved removeObjectForKey:@"replayed"];[incoming removeObjectForKey:@"replayed"];
+   need([old[@"kind"]isEqual:kind]&&[old[@"selection"]isEqual:selection]&&[old[@"all"]isEqual:@(all)]&&[saved isEqual:incoming]);
+   return old;
+  }
   auto canonical=SAOClaimWitness(before),expected=SAOClaimExpectedWitness(receipt,kind,selection,all,canonical);
   NSDictionary *record=@{@"schema":@1,@"scope":@"build609-native-claim-intent",@"owner":owner,@"request_key":key,@"kind":kind,@"selection":selection,@"all":@(all),@"receipt":receipt,@"before":canonical,@"expected":expected};validate(record);
   NSData *payload=[NSJSONSerialization dataWithJSONObject:record options:NSJSONWritingSortedKeys error:&readError];need(payload&&payload.length<=4194304);

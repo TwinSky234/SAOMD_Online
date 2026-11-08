@@ -22,7 +22,7 @@ Deno.serve(async(req:Request)=>{
   if(users.length!==1)return json({error:'Registered account required'},401);
   let value;try{value=await read(req);}catch{return json({error:'Invalid request'},422);}
   try{return json({version:1,build:555,scope:'registered-mission-gift-reply',player_id:users[0].id,
-   request_key:value.request_key??null,...await action(sql,users[0].id,value,catalog,objectives),formation_changes:false});}
+   request_key:value.request_key??null,...await action(sql,users[0].id,value,catalog,objectives,new Date(),req.headers.get("X-SAOMD-Gift-Col")==="1"),formation_changes:false});}
   catch{return json({error:'Mission or gift request not accepted; retain any existing claim key'},409);}
  }catch{return json({error:'Service unavailable'},503);}
 });

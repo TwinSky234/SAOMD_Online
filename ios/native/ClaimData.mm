@@ -21,12 +21,16 @@ NSDictionary *SAOClaimNativeData(NSDictionary *reply,NSString *kind,NSArray *sel
   if(!all && selection.count!=1)throw std::invalid_argument("Single claim selection missing");
   NSDictionary *source=reply[@"current"];
   if(![source isKindOfClass:NSDictionary.class])throw std::invalid_argument("Missing current claim rewards");
-  for(id key in source)if(![@[@"diamond",@"item",@"title"] containsObject:key])
+  for(id key in source)if(![@[@"diamond",@"item",@"title",@"gold"] containsObject:key])
     throw std::invalid_argument("Unsupported reward/profile field");
   number(source[@"diamond"],0,INT32_MAX);
   NSNumber *wallet=reply[@"ios_authoritative_diamonds"];number(wallet,0,INT32_MAX);
   number(reply[@"received_diamonds"],0,INT32_MAX);
   NSMutableDictionary *current=[@{@"diamond":wallet} mutableCopy];
+  if(source[@"gold"]){
+    if(![kind isEqual:@"gifts"]||!received.count)throw std::invalid_argument("Unexpected Col claim");
+    number(source[@"gold"],1,INT32_MAX);current[@"gold"]=source[@"gold"];
+  }
   id freshItems=reply[@"ios_authoritative_items"];
   if(![freshItems isKindOfClass:NSArray.class] || [freshItems count]>512)
     throw std::invalid_argument("Missing authoritative item quantities");
@@ -78,13 +82,16 @@ static void claimNeed(bool value){if(!value)throw std::invalid_argument("Native 
 static void claimKeys(id value,NSArray *keys){claimNeed([value isKindOfClass:NSDictionary.class]&&[value count]==keys.count);for(id key in value)claimNeed([keys containsObject:key]);}
 static NSArray *claimSorted(NSArray *rows,NSString *key){return [rows sortedArrayUsingDescriptors:@[[NSSortDescriptor sortDescriptorWithKey:key ascending:YES]]];}
 NSDictionary *SAOClaimWitness(NSDictionary *s){
- claimKeys(s,@[@"native_owner",@"formation_digest",@"wallet",@"items",@"titles",@"normal_missions",@"daily_missions",@"gift_count"]);
+ NSArray *fields=@[@"native_owner",@"formation_digest",@"wallet",@"items",@"titles",@"normal_missions",@"daily_missions",@"gift_count"];
+ claimNeed([s isKindOfClass:NSDictionary.class]);
+ claimKeys(s,s[@"gold"]?[fields arrayByAddingObject:@"gold"]:fields);
  NSString *owner=s[@"native_owner"],*formation=s[@"formation_digest"];
  claimNeed([owner isKindOfClass:NSString.class]&&[owner rangeOfString:@"^(0|[1-9][0-9]{0,19})$" options:NSRegularExpressionSearch].location!=NSNotFound);
  claimNeed(owner.length<20||[owner compare:@"18446744073709551615"]!=NSOrderedDescending);
  claimNeed([formation isKindOfClass:NSString.class]&&[formation rangeOfString:@"^[a-f0-9]{64}$" options:NSRegularExpressionSearch].location!=NSNotFound);
  number(s[@"wallet"],0,INT32_MAX);number(s[@"gift_count"],0,INT32_MAX);
  NSMutableDictionary *out=[@{@"native_owner":[owner copy],@"formation_digest":[formation copy],@"wallet":s[@"wallet"],@"gift_count":s[@"gift_count"]}mutableCopy];
+ if(s[@"gold"]){number(s[@"gold"],0,INT32_MAX);out[@"gold"]=s[@"gold"];}
  for(NSString *group in @[@"items",@"titles",@"normal_missions",@"daily_missions"]){
   NSArray *rows=s[group];claimNeed([rows isKindOfClass:NSArray.class]&&rows.count<=10000);NSMutableArray *copy=[NSMutableArray array];NSMutableSet *seen=[NSMutableSet set];
   NSString *idKey=[group isEqual:@"items"]?@"master_item_id":@"id";
@@ -104,6 +111,7 @@ NSDictionary *SAOClaimExpectedWitness(NSDictionary *reply,NSString *kind,NSArray
  NSDictionary *before=SAOClaimWitness(source),*native=SAOClaimNativeData(reply,kind,selection,all);
  NSDictionary *rewards=[kind isEqual:@"gifts"]?native:native[@"received_rewards"];
  NSMutableDictionary *after=[before mutableCopy];after[@"wallet"]=rewards[@"diamond"];
+ if(rewards[@"gold"]){claimNeed(before[@"gold"]!=nil);after[@"gold"]=rewards[@"gold"];}
  NSMutableDictionary *items=[NSMutableDictionary dictionary];for(NSDictionary *row in before[@"items"])items[row[@"master_item_id"]]=row;
  for(NSDictionary *row in rewards[@"item"])items[row[@"master_item_id"]]=@{@"master_item_id":row[@"master_item_id"],@"amount":row[@"amount"]};
  after[@"items"]=items.allValues;

@@ -42,11 +42,12 @@ const baseHeaders = {
   "cache-control": "no-store"
 };
 
-function html(body: string, status = 200) {
+function html(body: string, status = 200, banner?: string) {
   const h = new Headers();
   h.set("content-type", "text/html; charset=utf-8");
   h.set("cache-control", "no-store");
   h.set("content-disposition", "inline");
+  if (banner && /^images\/event\/[a-z0-9_/-]+\.png$/i.test(banner)) h.set("X-SAOMD-Event-Banner", banner);
   return new Response(
     new Blob([body], { type: "text/html; charset=utf-8" }),
     { status, headers: h }
@@ -63,7 +64,7 @@ function json(data: unknown, status = 200) {
   });
 }
 
-const shell = (title: string, content: string) => `<!doctype html>
+const shell = (title: string, content: string, header = "Notices") => `<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -79,11 +80,12 @@ html,body{margin:0;padding:0;background:#f4f4f4;color:#34383d;font-family:Arial,
 .tag{display:inline-block;background:#e7f7f5;color:#178b82;border-radius:2px;padding:2px 6px;margin-right:6px;text-transform:uppercase;font-size:10px;font-weight:700}
 .body{background:#fff;border:1px solid #d8dcdf;border-radius:3px;padding:16px;line-height:1.55;white-space:pre-wrap}
 .back{display:inline-block;margin:0 0 10px;color:#178b82;text-decoration:none;font-weight:700}
+nav{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap}nav a{flex:1;text-align:center;padding:12px 8px;background:#fff;border:1px solid #ccc;color:#34383d;text-decoration:none;font-weight:bold}nav a[aria-current]{background:#f9a817;color:#191919}details{margin:8px 0;background:#fff;border:1px solid #ccc;padding:12px}summary{font-weight:bold}ul{padding-left:22px}li{margin:5px 0}
 .empty{background:#fff;border:1px solid #d8dcdf;border-radius:3px;padding:20px;text-align:center;color:#77818a}
 img.notice{display:block;max-width:100%;height:auto;margin:0 0 12px}
 </style>
 </head>
-<body><div class="header">Notices</div><div class="wrap">${content}</div></body>
+<body><div class="header">${esc(header)}</div><div class="wrap">${content}</div></body>
 </html>`;
 
 async function activeNotices() {
@@ -151,6 +153,86 @@ Deno.serve(async (req: Request) => {
         </a>`;
       }).join("") : '<div class="empty">There are no active notices right now.</div>';
       return html(shell("Notices", cards));
+    }
+
+    if (path === "/event-detail") {
+      const id = url.searchParams.get("id") ?? "";
+      const tab = url.searchParams.get("tab") ?? "rules";
+      if (!/^[1-9][0-9]{0,9}$/.test(id) || Number(id) > 2147483647 ||
+          !["rules", "first", "final"].includes(tab) ||
+          [...url.searchParams].length !== (url.searchParams.has("tab") ? 2 : 1)) {
+        return html(shell("Event", '<div class="empty">Event not found.</div>', "Event Details"), 404);
+      }
+      const [master] = await sql`
+        select payload->>'name' as title, payload->>'banner_image' as banner
+        from saomd.master_records
+        where source_name='event' and record_key=${id} and payload->>'id'=${id}
+        limit 1
+      `;
+      const event = master ?? (id === "460301" ? { title: "The 3rd Bullet of Bullets", banner: "images/event/4603/4603_banner.png" } : null);
+      if (!event?.title) return html(shell("Event", '<div class="empty">Event not found.</div>', "Event Details"), 404);
+      const season = ({460102: 460101, 460202: 460201, 460402: 460401} as Record<string, number>)[id] ?? Number(id);
+      const archivedBoB = [460101, 460201, 460301, 460401].includes(season);
+      if (!archivedBoB && tab !== "rules") return html(shell("Event", '<div class="empty">Reward page not found.</div>', "Event Details"), 404);
+
+      const tabs = archivedBoB ? '<nav aria-label="Event details">' + [
+        ["rules", "Rules"], ["first", "First BoB Rank Reward"], ["final", "Final BoB Rank Reward"],
+      ].map(([key, label]) => `<a href="event-detail?id=${id}&amp;tab=${key}"${tab === key ? ' aria-current="page"' : ''}>${label}</a>`).join("") + "</nav>" : "";
+      let content = "";
+      if (tab === "first") {
+        const rows = await sql`
+          select r.rank, r.reward_type, r.amount, r.description,
+            coalesce(item.payload->>'name', title.payload->>'name') as reward_name
+          from saomd.bob_first_rank_rewards(${season}::integer) r
+          left join saomd.master_records item on r.reward_type=1 and item.source_name='item'
+            and item.payload->>'master_item_id'=r.reward_id::text
+          left join saomd.master_records title on r.reward_type=101 and title.source_name='title'
+            and title.record_key=r.reward_id::text
+          order by r.rank, r.content_id
+        `;
+        const milestones = new Map<number, string[]>();
+        for (const row of rows) {
+          const label = row.reward_type === 4 ? "Col" : row.reward_type === 3 ? "Memory Diamonds" : row.reward_name;
+          const reward = label
+            ? `${Number(row.amount).toLocaleString("en-US")} × ${label}`
+            : row.description;
+          const list = milestones.get(row.rank) ?? [];
+          list.push(`<li>${esc(reward)}</li>`);
+          milestones.set(row.rank, list);
+        }
+        content = '<p>Rewards for reaching each BoB rank for the first time.</p>' +
+          [...milestones].map(([rank, rows]) => `<details open><summary>BoB Rank ${rank}</summary><ul>${rows.join("")}</ul></details>`).join("");
+      } else if (tab === "final") {
+        if (season === 460101) {
+          // These four brackets are visible in the first-season reference.
+          const brackets = [["96–100",50,500000],["91–95",45,450000],["81–90",40,400000],["71–80",35,350000]];
+          content = '<p>Recovered first-season brackets. The remaining prizes and material names are still being verified.</p>' +
+            brackets.map(([rank, diamonds, col]) => `<div class="card"><strong>BoB Rank ${rank}</strong><ul><li>Memory Diamonds ×${diamonds}</li><li>${Number(col).toLocaleString("en-US")} Col</li></ul></div>`).join("");
+        } else {
+          content = '<p class="empty">The original final-rank reward table for this season has yet to be recovered.</p>';
+        }
+      } else {
+        content = archivedBoB
+          ? '<h2>Rules</h2><div class="body">Bullet of Bullets is a timed match against one other player. Compete for the higher score before time runs out. The First BoB Rank Reward tab lists the prizes for reaching each rank.</div>'
+          : '<h2>Event Details</h2><p class="empty">The original rules notice for this event has yet to be recovered.</p>';
+        if (season === 460401) content += '<p>On this server, three crowns advance one BoB rank. Earned milestones are delivered through Gift Box. Col rewards appear once the game has saved a Col balance.</p>';
+        const quests = await sql`
+          select q.name, q.payload->>'description' as description, q.payload->>'clear_conditions' as goal
+          from saomd.master_records e
+          cross join lateral jsonb_to_recordset(e.payload->'quests') as x(quest_id bigint, event_id integer)
+          join saomd.quests q on q.id=x.quest_id
+          where e.source_name='event_quest_2' and e.record_key=${String(season)} and x.event_id=${season}
+          order by q.id limit 40
+        `;
+        if (quests.length) {
+          content += "<h2>Quest Details</h2>" + quests.map(q =>
+            `<details><summary>${esc(q.name)}</summary><p class="body">${esc(String(q.description ?? "").replaceAll("\\n", "\n"))}</p>` +
+            (q.goal ? `<p><strong>Goal</strong> ${esc(q.goal)}</p>` : "") + "</details>"
+          ).join("");
+        }
+      }
+      return html(shell(event.title, `<div class="card"><!--saomd-event-banner--><div class="title">${esc(event.title)}</div></div>${tabs}${content}`,
+        archivedBoB ? "Bullet of Bullets" : "Event Details"), 200, event.banner);
     }
 
     if (path === "/announcement-detail") {

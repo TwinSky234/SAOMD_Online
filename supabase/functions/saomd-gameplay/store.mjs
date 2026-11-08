@@ -1,3 +1,4 @@
+import {rainbowEssenceOffer} from './exchange.mjs';
 import packed from './original-runtime.json' with {type:'json'};
 import {need,same,resolveDefeated,gameplayItemBaseline} from './contract.mjs';
 need(packed.encoding==='gzip-base64'&&packed.uncompressed_bytes>0&&packed.uncompressed_bytes<4194304,'Invalid runtime master container');
@@ -32,6 +33,19 @@ async function masters(tx,source,ids){
  need(rows.every(r=>r.source_sha256===SOURCES[source])&&new Set(rows.map(r=>r.key)).size===rows.length,'Original master source changed');
  return new Map(rows.map(r=>[Number(r.key),r.payload]));
 }
+export async function rainbowEssenceState(sql,player){
+ const [row]=await sql`
+  with calendar as (select date_trunc('month', now() at time zone 'Asia/Singapore') as month_start)
+  select exists(
+   select 1 from saomd.gameplay_receipts where player_id=${player}
+    and operation='exchange' and receipt->>'scope'='registered-gameplay-reply'
+    and receipt->'request'->'selection'->>'offer_id'='12050'
+    and created_at >= (calendar.month_start at time zone 'Asia/Singapore')
+  )::integer as used_count,
+  extract(epoch from ((calendar.month_start + interval '1 month') at time zone 'Asia/Singapore'))::bigint as end_time
+  from calendar`;
+ return {used_count:row.used_count,end_time:row.end_time};
+}
 export function gameplayStore(sql){return {transaction:callback=>sql.begin(async tx=>{
  await tx`set local statement_timeout='10s'`;
  return callback({
@@ -64,6 +78,10 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
    return startingItems;
   },
   verifyExchangeFunds:async(player,offer)=>{
+   if(offer.id===rainbowEssenceOffer.id){
+    const state=await rainbowEssenceState(tx,player);
+    need(state.used_count===0,'Rainbow Essence already exchanged this month');
+   }
    const rows=await tx`select item_id,amount from saomd.item_inventory where player_id=${player} and item_id in (${offer.cost.id},${offer.reward.id})`;
    const balance=id=>Number(rows.find(r=>Number(r.item_id)===id)?.amount??0);
    need(balance(offer.cost.id)>=offer.cost.amount,'Not enough server-saved Stardust (Medium)');

@@ -2,6 +2,18 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {validateRequest,planQuest,planStrengthen,planEquipmentEvolution,same,gameplayItemBaseline} from './contract.mjs';
 import {planPotion,planSkillSlot} from './character-upgrade.mjs';
 import {settleGameplay,cancelStrengthen} from './settlement.mjs';import {questRandom} from './rolls.mjs';
+import {exchangeOffers,planExchange} from './exchange.mjs';
+test('Rainbow Essence is an opted-in offer and uses its own exact price',()=>{
+ const before=witness();
+ before.items.push({master_item_id:13002,amount:1000});
+ assert.equal(exchangeOffers.some(row=>row.id===12050),false);
+ const request={version:1,request_key:run,operation:'exchange',before,selection:{offer_id:12050}};
+ const plan=planExchange(validateRequest(request));
+ assert.deepEqual(plan.after.items,[{master_item_id:1001,amount:2},{master_item_id:12050,amount:1}]);
+ assert.equal(plan.after.formation_digest,before.formation_digest);
+ before.items[1].amount=999;
+ assert.throws(()=>planExchange(validateRequest(request)),/Not enough Stardust/);
+});
 const owner='00000000-0000-4000-8000-000000000001',run='00000000-0000-4000-8000-000000000002';
 const witness=()=>({native_owner:'100000838',formation_digest:'a'.repeat(64),gold:1000,diamond:125,capacity:200,
  characters:[{id:96,master_character_id:11001,level:1,exp:0,max_exp:0,limit_break:0}],

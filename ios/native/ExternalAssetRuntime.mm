@@ -147,6 +147,11 @@ extern "C" BOOL sao_original_pvp_matching_resources_ready(void){
  }
  return YES;
 }
+extern "C" NSString *sao_original_event_banner_path(NSString *logical){
+ if(!NSThread.isMainThread||![logical hasPrefix:@"images/event/"]||
+    [logical rangeOfString:@"^images/event/([A-Za-z0-9_ -]+/)*[A-Za-z0-9_ -]+[.]png$" options:NSRegularExpressionSearch].location==NSNotFound)return nil;
+ return [assets pathForName:logical]?:[assets pathForName:[@"en/" stringByAppendingString:logical]];
+}
 extern "C" NSString *sao_original_startup_resource_path(NSString *logical){return NSThread.isMainThread?[startupFiles pathForOriginalName:logical]:nil;}
 extern "C" BOOL sao_prepare_original_touch_guide(uintptr_t image){@try{try{
  if(!NSThread.isMainThread||!image||image!=downloadImage||attached!=GUM_ATTACH_OK||!assets)return NO;

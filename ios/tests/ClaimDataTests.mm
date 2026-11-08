@@ -23,6 +23,13 @@ int main(){@autoreleasepool{
   }
   NSMutableDictionary *gift=[receipt mutableCopy];gift[@"kind"]=@"gifts";gift[@"received_gift_count"]=@1;gift[@"cannot_receive_gifts"]=@[];
   NSDictionary *g=SAOClaimNativeData(gift,@"gifts",@[@1001],YES);require([g[@"received_gift_count"] isEqual:@1] && !g[@"received_rewards"]);
+  NSMutableDictionary *withCol=[gift mutableCopy],*colRewards=[gift[@"current"] mutableCopy];
+  colRewards[@"gold"]=@50125;withCol[@"current"]=colRewards;
+  require([SAOClaimNativeData(withCol,@"gifts",@[@1001],YES)[@"gold"]isEqual:@50125]);
+  NSDictionary *before=@{@"native_owner":@"77",@"formation_digest":[@"" stringByPaddingToLength:64 withString:@"a" startingAtIndex:0],
+    @"wallet":@19,@"gold":@125,@"gift_count":@1,@"items":@[],@"titles":@[],@"normal_missions":@[],@"daily_missions":@[]};
+  NSDictionary *after=SAOClaimExpectedWitness(withCol,@"gifts",@[@1001],YES,before);
+  require([after[@"gold"]isEqual:@50125]&&[after[@"formation_digest"]isEqual:before[@"formation_digest"]]&&[after[@"gift_count"]isEqual:@0]);
   bool missingRejected=false;try{SAOClaimNativeData(gift,@"gifts",@[@1001,@1002],YES);}catch(const std::invalid_argument&){missingRejected=true;}require(missingRejected);
   gift[@"cannot_receive_gifts"]=@[@1002];require(SAOClaimNativeData(gift,@"gifts",@[@1001,@1002],YES)!=nil);
   gift[@"cannot_receive_gifts"]=@[@1001];bool rejected=false;

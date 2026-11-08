@@ -5,6 +5,7 @@
 #include "ClaimDelivery.hpp"
 #include "ClaimData.hpp"
 #include "NativeJSON.hpp"
+#include "ScoutRoster.hpp"
 #include <memory>
 namespace {bool applyingClaim=false;struct ClaimOperation {ClaimOperation(){if(applyingClaim)throw std::runtime_error("Native claim reentered");applyingClaim=true;}~ClaimOperation(){applyingClaim=false;}};}
 
@@ -39,7 +40,15 @@ extern "C" bool sao_request_original_claim(SAOBackendClient *client,const void *
       std::memcpy(&nowOwner,static_cast<const unsigned char *>(api)+0x80,8);std::memcpy(&selected,static_cast<const unsigned char *>(user)+0x90,4);
       return nowOwner==nativeOwner&&selected==formation;
     };
-    NSDictionary *before=SAOClaimWitness(sao_read_original_claim_witness(image));
+    NSDictionary *(^witness)(BOOL)=^NSDictionary *(BOOL col){
+      NSDictionary *native=sao_read_original_claim_witness(image);
+      if(!col||!native)return native;
+      auto number=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74);
+      NSMutableDictionary *withCol=[native mutableCopy];
+      withCol[@"gold"]=@(number(static_cast<const unsigned char *>(user)+0xc0));
+      return withCol;
+    };
+    NSDictionary *before=SAOClaimWitness(witness([kind isEqual:@"gifts"]));
     NSString *support=NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask,YES).firstObject;if(!support)return false;
     support=[NSURL fileURLWithPath:support isDirectory:YES].URLByResolvingSymlinksInPath.path;
     auto journal=[[SAOClaimNativeJournal alloc]initWithDirectory:[NSURL fileURLWithPath:[support stringByAppendingPathComponent:@"SAOMDNativeClaimIntents"] isDirectory:YES]];
@@ -68,10 +77,13 @@ extern "C" bool sao_request_original_claim(SAOBackendClient *client,const void *
           // Missing original title masters must not reach native UI consumers.
           if([rewards[@"title"]count]){auto master=reinterpret_cast<void *(*)()>(image+0x66409c)();if(!master){delivery->fail();return;}
             for(NSDictionary *title in rewards[@"title"])if(!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image+0xb65c)(master,[title[@"master_title_id"]unsignedIntValue])){delivery->fail();return;}}
+          BOOL hasCol=rewards[@"gold"]!=nil;
+          NSMutableDictionary *initial=[before mutableCopy];
+          if(!hasCol)[initial removeObjectForKey:@"gold"];
           NSError *journalError=nil;
-          NSDictionary *intent=[journal prepareOwner:owner[@"player_id"] key:reply[@"ios_request_key"] kind:kind selection:selection all:all receipt:reply before:before error:&journalError];
+          NSDictionary *intent=[journal prepareOwner:owner[@"player_id"] key:reply[@"ios_request_key"] kind:kind selection:selection all:all receipt:reply before:initial error:&journalError];
           if(!intent||!sameContext()){delivery->fail();return;}
-          NSString *decision=[journal decision:intent observed:sao_read_original_claim_witness(image) error:&journalError];
+          NSString *decision=[journal decision:intent observed:witness(hasCol) error:&journalError];
           if(!decision){delivery->fail();return;}
           if([decision isEqual:@"apply"]){
             auto data=saomd::nativeJSONMap(native);
@@ -81,7 +93,7 @@ extern "C" bool sao_request_original_claim(SAOBackendClient *client,const void *
             // The separate UI-only continuation must not apply rewards again.
             if(!resume||!resume(reply)){delivery->fail();return;}
           }
-          if(!sameContext()||![[journal decision:intent observed:sao_read_original_claim_witness(image) error:&journalError]isEqual:@"confirm"])return;
+          if(!sameContext()||![[journal decision:intent observed:witness(hasCol) error:&journalError]isEqual:@"confirm"])return;
           [client acknowledgePath:@"/saomd-missions/action" requestKey:reply[@"ios_request_key"]
             completion:^(NSDictionary *ack,NSError *ackError){
               // A failed acknowledgement stays on disk. Never issue a new

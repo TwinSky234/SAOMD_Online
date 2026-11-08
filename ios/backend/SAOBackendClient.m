@@ -206,6 +206,8 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
   NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
   request.HTTPMethod = method; request.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
   [request setValue:@"application/json" forHTTPHeaderField:@"Accept"];
+  if ([path isEqual:@"/saomd-gameplay/exchange-offers"]) [request setValue:@"2" forHTTPHeaderField:@"X-SAOMD-Exchange-Catalog"];
+  if ([path isEqual:@"/saomd-missions/action"]) [request setValue:@"1" forHTTPHeaderField:@"X-SAOMD-Gift-Col"];
   if (token) [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
   if (body) {
     NSData *data = [NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];

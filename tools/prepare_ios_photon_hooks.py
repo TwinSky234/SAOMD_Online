@@ -14,7 +14,7 @@ import lief
 from normalize_ios_graft import normalize
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
-HOOKS={'pvp_matching':0x1e0a94,'pvp_poll':0x1e0a98,'pvp_cancel':0x1e0a9c,
+HOOKS={'event_notice_dispatch':0xd2d8,'pvp_rewards_button':0x2c5a68,'pvp_matching':0x1e0a94,'pvp_poll':0x1e0a98,'pvp_cancel':0x1e0a9c,
     'pvp_npc_profile':0x1e0aa0,'pvp_available':0x1e0aa4,'pvp_select_period_panel':0xadac8,'pvp_battle_save_observer':0x40e5a4,
     'pvp_lobby_crowns':0x6d88c8,'pvp_result_crowns':0xe00d8,
     'pvp_result_exp_finish':0x2bc900,'pvp_result_exp_show':0x2bcc48,'pvp_battle_skill_rows':0x1a03f0,

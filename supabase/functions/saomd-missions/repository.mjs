@@ -22,18 +22,20 @@ async function wallet(tx,player){
  if(p.length!==1)throw Error('Account unavailable');return Number(p[0].diamonds);
 }
 async function applyRewards(tx,player,rewards,key,balance){
- const items=[],titles=[];let delta=0;
+ const items=new Map(),titles=[];let delta=0,col=0;
  for(const r of rewards){
   if(r.reward_type===3)delta+=r.amount;
+  else if(r.reward_type===4)col+=r.amount;
   else if(r.reward_type===101){
-   await tx`insert into saomd.player_titles(player_id,title_id) values(${player},${r.reward_id}) on conflict do nothing`;
-   titles.push({id:r.reward_id,master_title_id:r.reward_id});
+   const inserted=await tx`insert into saomd.player_titles(player_id,title_id) values(${player},${r.reward_id})
+    on conflict do nothing returning title_id`;
+   if(inserted.length)titles.push({id:r.reward_id,master_title_id:r.reward_id});
   }else if(r.reward_type===1){
    const rows=await tx`insert into saomd.item_inventory(player_id,item_id,amount) values(${player},${r.reward_id},${r.amount})
     on conflict(player_id,item_id) do update set amount=saomd.item_inventory.amount+excluded.amount,updated_at=now()
     returning item_id,amount`;
    if(Number(rows[0].amount)>2147483647)throw Error('Item capacity');
-   items.push({id:Number(rows[0].item_id),master_item_id:Number(rows[0].item_id),amount:Number(rows[0].amount)});
+   items.set(r.reward_id,{id:Number(rows[0].item_id),master_item_id:Number(rows[0].item_id),amount:Number(rows[0].amount)});
   }else throw Error('Unsupported reward type');
  }
  if(!Number.isSafeInteger(balance+delta)||balance+delta>2147483647)throw Error('Wallet capacity');
@@ -42,9 +44,16 @@ async function applyRewards(tx,player,rewards,key,balance){
   await tx`insert into saomd.currency_ledger(id,player_id,delta,balance_after,reason,request_key)
    values(${crypto.randomUUID()},${player},${delta},${balance},'mission-gift-reward',${'mission-gift:'+key})`;
  }
- return {diamond:balance,item:items,title:titles};
+ const current={diamond:balance,item:[...items.values()],title:titles};
+ if(col){
+  const rows=await tx`update saomd.gameplay_wallets set gold=gold+${col},updated_at=now()
+   where player_id=${player} and gold+${col}<=2147483647 returning gold`;
+  if(rows.length!==1)throw Error('Col wallet unavailable');
+  current.gold=Number(rows[0].gold);
+ }
+ return current;
 }
-export async function action(sql,player,v,catalog,objectives,now=new Date()){
+export async function action(sql,player,v,catalog,objectives,now=new Date(),supportsCol=false){
  return sql.begin(async tx=>{
   const balance=await wallet(tx,player);const state=await readState(tx,player,catalog,now);
   if(v.operation==='list')return {operation:'list',...state.rows,day:state.window.day,reset_at:state.window.end,diamonds:balance};
@@ -81,10 +90,18 @@ export async function action(sql,player,v,catalog,objectives,now=new Date()){
    }
    return {operation:'bonus',accepted:true};
   }
+  let allowCol=false;
+  if(supportsCol&&(v.operation==='gifts'||v.kind==='gifts')){
+   const [walletReady]=await tx`select
+    exists(select 1 from saomd.gameplay_wallets where player_id=${player}) and
+    not exists(select 1 from saomd.gameplay_receipts where player_id=${player} and acknowledged_at is null) as ready`;
+   allowCol=walletReady.ready;
+  }
   if(v.operation==='gifts'){
+   await tx`select saomd.queue_fourth_bob_gifts(${player}::uuid)`;
    const pending=await tx`select id,reason_id,reward_type,reward_id,amount,expires_at from saomd.gifts
-    where player_id=${player} and claimed_at is null and (expires_at is null or expires_at>${now}) order by id limit 100 offset ${v.page*100}`;
-   const total=await tx`select count(*)::integer as n from saomd.gifts where player_id=${player} and claimed_at is null and (expires_at is null or expires_at>${now})`;
+    where player_id=${player} and claimed_at is null and (expires_at is null or expires_at>${now}) and (reward_type<>4 or ${allowCol}) order by id limit 100 offset ${v.page*100}`;
+   const total=await tx`select count(*)::integer as n from saomd.gifts where player_id=${player} and claimed_at is null and (expires_at is null or expires_at>${now}) and (reward_type<>4 or ${allowCol})`;
    return {operation:'gifts',diamonds:balance,count:Number(total[0].n),data:pending.map(r=>({id:Number(r.id),master_reason_id:Number(r.reason_id),type:Number(r.reward_type),
     item_id:Number(r.reward_id),level:1,amount:Number(r.amount),expire_date:r.expires_at?Math.floor(new Date(r.expires_at).getTime()/1000):-1}))};
   }
@@ -95,7 +112,14 @@ export async function action(sql,player,v,catalog,objectives,now=new Date()){
     if(prior[0].request.kind!==fingerprint.kind||JSON.stringify(prior[0].request.ids)!==JSON.stringify(fingerprint.ids))throw Error('Claim key conflict');
    }
    const credited=await tx`select coalesce(sum(delta),0)::integer as amount from saomd.currency_ledger where player_id=${player} and request_key=${'mission-gift:'+v.request_key} and reason='mission-gift-reward'`;
-   return {...prior[0].response,current:{...prior[0].response.current,diamond:balance},received_diamonds:Number(credited[0].amount),replayed:true};
+   const current={...prior[0].response.current,diamond:balance};
+   if(current.gold!==undefined){
+    if(!supportsCol)throw Error('Updated Gift Box required');
+    const [saved]=await tx`select gold from saomd.gameplay_wallets where player_id=${player}`;
+    if(!saved)throw Error('Col wallet unavailable');
+    current.gold=Number(saved.gold);
+   }
+   return {...prior[0].response,current,received_diamonds:Number(credited[0].amount),replayed:true};
   }
   const rewards=[],ids=[];
   if(v.kind==='gifts'){
@@ -103,6 +127,7 @@ export async function action(sql,player,v,catalog,objectives,now=new Date()){
    // broaden a stale single-item request into a claim of newly arriving gifts.
    const gifts=v.ids.length?await tx`select id,reward_type,reward_id,amount from saomd.gifts where player_id=${player}
     and id in ${tx(v.ids)} and claimed_at is null and (expires_at is null or expires_at>${now}) order by id for update`:[];
+   if(!allowCol&&gifts.some(g=>Number(g.reward_type)===4))throw Error('Col delivery unavailable');
    for(const g of gifts){rewards.push({reward_type:Number(g.reward_type),reward_id:Number(g.reward_id),amount:Number(g.amount)});ids.push(Number(g.id));}
    if(ids.length)await tx`update saomd.gifts set claimed_at=${now} where player_id=${player} and id in ${tx(ids)}`;
   }else{
