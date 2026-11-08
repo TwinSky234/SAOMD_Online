@@ -32,11 +32,20 @@ async function readAction(req: Request, battle: boolean) {
       typeof body.session_id !== 'string' || !uuid.test(body.session_id)) {
     throw Error('Invalid matchmaking request');
   }
-  if (body.action === 'result' && (!int32(body.id, 1) || typeof body.room_key !== 'string' ||
-      !uuid.test(body.room_key) || body.stage_id !== 460400102 || !int32(body.elapsed_ms, 1, 900000) ||
-      !int32(body.damage_dealt) || !int32(body.damage_taken) ||
-      !int32(body.opponent_damage_dealt) || !int32(body.opponent_damage_taken))) {
-    throw Error('Invalid battle result');
+  if (body.action === 'result') {
+    if (!int32(body.id, 1) || typeof body.room_key !== 'string' || !uuid.test(body.room_key) ||
+        body.stage_id !== 460400102 || !int32(body.elapsed_ms, 1, 900000)) throw Error('Invalid battle result');
+    const raw = [body.damage_dealt, body.damage_taken, body.opponent_damage_dealt, body.opponent_damage_taken];
+    const native = [body.native_score, body.opponent_native_score];
+    // Native HUD scores already include the deduction. The same transaction
+    // compares these final scores from the two authenticated match reports.
+    if (raw.every(value => value === undefined) && native.every(value => int32(value))) {
+      body.damage_dealt = body.native_score;
+      body.opponent_damage_dealt = body.opponent_native_score;
+      body.damage_taken = body.opponent_damage_taken = 0;
+    } else if (!native.every(value => value === undefined) || !raw.every(value => int32(value))) {
+      throw Error('Invalid battle scores');
+    }
   }
   return body;
 }

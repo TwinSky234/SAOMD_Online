@@ -12,7 +12,6 @@
 #import "../backend/SAOBackendClient.h"
 #import <dispatch/dispatch.h>
 #include <array>
-#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <memory>
@@ -56,6 +55,7 @@ std::uint32_t pvpLastUnavailableSite=0,pvpLastUnavailableStatus=0;
 unsigned pvpSaveObservations=0;
 unsigned pvpResultDeliveries=0,pvpResultFailures=0,pvpResultRequests=0;
 NSDictionary *__strong pvpLastSave;
+NSString *__strong pvpResultEvidenceStatus;
 GumInvocationListener *pvpSaveListener=nullptr;
 bool pvpSoloSaveObserved=false,pvpMultiSaveObserved=false;
 
@@ -145,24 +145,40 @@ void observeBattleSave(GumInvocationContext *context,gpointer) {
   }
   ++pvpSaveObservations;
   pvpLastSave=[evidence copy];
-  if(!multi||battle->resultEvidence||![evidence[@"quest_clear"] isEqual:@1]||
+  if(battle->resultEvidence)return;
+  pvpResultEvidenceStatus=@"ineligible-clear";
+  if(!multi||![evidence[@"quest_clear"] isEqual:@1]||
      ![evidence[@"mode"] isEqual:@2]||![evidence[@"last_stage_id"] isEqual:@460400102]||
      ![evidence[@"is_crash"] isEqual:@0]||![evidence[@"is_resume"] isEqual:@NO])return;
+  pvpResultEvidenceStatus=@"invalid-clear-roster";
   auto roster=fields[@"room_user_id_list_on_clear"];
   if(![roster isKindOfClass:NSArray.class]||[roster count]!=2||
      ![roster containsObject:@(battle->local)]||![roster containsObject:@(battle->peer)]||
      ![evidence[@"player_exist_count"] isEqual:@2]||![evidence[@"stage_status_count"] isEqual:@2])return;
+  pvpResultEvidenceStatus=@"invalid-battle-stats";
   auto local=evidence[@"local"],peer=evidence[@"opponent"];
-  auto dealt=local[@"enemy_damage_amount"],received=local[@"player_damage_amount"];
-  auto opponentDealt=peer[@"enemy_damage_amount"],opponentReceived=peer[@"player_damage_amount"];
+  auto dealt=local[@"enemy_damage_amount"],opponentDealt=peer[@"enemy_damage_amount"];
   auto elapsed=[evidence[@"elapsed_time"] doubleValue];
-  if(!integer(dealt,0,INT32_MAX)||!integer(received,0,INT32_MAX)||
-     !integer(opponentDealt,0,INT32_MAX)||!integer(opponentReceived,0,INT32_MAX)||elapsed<0.001||elapsed>900)return;
+  if(!integer(dealt,0,INT32_MAX)||!integer(opponentDealt,0,INT32_MAX)||elapsed<0.001||elapsed>900)return;
+  // The original one-on-one BoB HUD uses this getter for both players. The
+  // save's player_exist rows omit damage taken, but this getter reads both
+  // counters directly, applies the native coefficients and clamps at zero.
+  auto gameplay=reinterpret_cast<const void *(*)()>(pvpImage+0x10b3c)();
+  if(!gameplay)return;
+  auto damage=reinterpret_cast<uint64_t(*)(const void *,uint64_t)>(pvpImage+0x21b5c);
+  if(damage(gameplay,battle->local)!=[dealt unsignedLongLongValue]||
+     damage(gameplay,battle->peer)!=[opponentDealt unsignedLongLongValue])return;
+  auto score=reinterpret_cast<uint64_t(*)(const void *,uint64_t)>(pvpImage+0x21d94);
+  const auto localScore=score(gameplay,battle->local),opponentScore=score(gameplay,battle->peer);
+  if(localScore>INT32_MAX||opponentScore>INT32_MAX)return;
+  evidence[@"native_score"]=@(localScore);
+  evidence[@"opponent_native_score"]=@(opponentScore);
+  pvpLastSave=[evidence copy];
   battle->resultEvidence=@{@"id":@(battle->ticket),@"room_key":@(battle->key.c_str()),
       @"stage_id":evidence[@"last_stage_id"],@"elapsed_ms":@(std::llround(elapsed*1000)),
-      @"damage_dealt":dealt,@"damage_taken":received,
-      @"opponent_damage_dealt":opponentDealt,@"opponent_damage_taken":opponentReceived};
+      @"native_score":@(localScore),@"opponent_native_score":@(opponentScore)};
   resultBattle=battle;
+  pvpResultEvidenceStatus=@"ready";
  }catch(...){++pvpRejectedCallbacks;}
 }
 bool waitingScene(const Battle &battle) {
@@ -297,8 +313,8 @@ void requestResult(std::shared_ptr<Battle> battle,void *api,const void *user,
   const bool valid=!error&&ownedResponse(*battle,response);
   auto state=response[@"state"];
   auto evidence=battle->resultEvidence;
-  const int score=std::max(0,[evidence[@"damage_dealt"]intValue]-[evidence[@"damage_taken"]intValue]);
-  const int peerScore=std::max(0,[evidence[@"opponent_damage_dealt"]intValue]-[evidence[@"opponent_damage_taken"]intValue]);
+  const int score=[evidence[@"native_score"]intValue];
+  const int peerScore=[evidence[@"opponent_native_score"]intValue];
   if(valid&&[state isEqual:@"settled"]&&
      [response[@"id"]isEqual:@(battle->ticket)]&&[response[@"room_key"]isEqual:@(battle->key.c_str())]&&
      [response[@"opponent_user_id"]isEqual:@(battle->peer)]&&
@@ -454,6 +470,7 @@ void pvpRequest(void *driver,const std::string &uri,const std::string &,std::uin
      if(samePlayer(pvpBackend,owner,uid)){
       auto battle=std::make_shared<Battle>(pvpBackend,owner,launchingScene,uid,reply);
       resultBattle.reset();
+      pvpResultEvidenceStatus=nil;
       activeBattle=battle;++pvpSearches;
       dispatch_async(dispatch_get_main_queue(),^{search(battle,@"match");});
       return;
@@ -656,6 +673,7 @@ extern "C" NSDictionary *sao_pvp_runtime_status(void) {
           @"solo_save_observer":@(pvpSoloSaveObserved),@"multi_save_observer":@(pvpMultiSaveObserved),
           @"battle_save_observations":@(pvpSaveObservations),@"last_battle_save":pvpLastSave?:@{},
           @"result_evidence_ready":@(resultBattle&&resultBattle->resultEvidence!=nil),
+          @"result_evidence_status":pvpResultEvidenceStatus?:@"not-observed",
           @"result_requests":@(pvpResultRequests),@"result_deliveries":@(pvpResultDeliveries),
           @"result_failures":@(pvpResultFailures),
           @"selection_hook":@(pvpSelectionHook),@"selection_restored":@(pvpSelectionRestored),

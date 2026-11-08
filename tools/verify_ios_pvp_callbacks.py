@@ -507,6 +507,35 @@ def verify_bob_result_fields(binary, snapshot):
             'original_result_callback_cached_and_released': True}
 
 
+def verify_bob_hud_scores(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    gameplay = machine.allocate(0xc30)
+    left, right = (machine.allocate(0x88) for _ in range(2))
+    local, peer = 100000111, 100000222
+    machine.put(gameplay + 0x960, '<Q', left)
+    machine.put(left + 8, '<Q', right)
+    machine.put(left + 0x20, '<Q', local)
+    machine.put(right + 0x20, '<Q', peer)
+    machine.put(gameplay + 0x770, '<QQ', 20000, 10000)
+    # Model only the encoded-number getter. The original HUD score function
+    # performs UID lookup, coefficient application, subtraction and clamping.
+    values = {left + 0x28: 500, left + 0x58: 20, right + 0x28: 60, right + 0x58: 50}
+
+    def hook(cpu, pc, size, _):
+        if pc - machine.base != 0x2dda4:
+            return
+        address = cpu.reg_read(UC_ARM64_REG_X0)
+        cpu.reg_write(UC_ARM64_REG_X0, values[address])
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    assert machine.call(0x21b5c, gameplay, local) == 500
+    assert machine.call(0x21b5c, gameplay, peer) == 60
+    assert machine.call(0x21d94, gameplay, local) == 460
+    assert machine.call(0x21d94, gameplay, peer) == 0
+    return {'original_hud_scores_use_both_damage_counters': True}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('binary', type=Path)
@@ -521,4 +550,5 @@ if __name__ == '__main__':
                       'battle_profile_refresh': verify_battle_profile_refresh(args.binary, args.snapshot),
                       'unavailable_result': verify_unavailable_result(args.binary, args.snapshot),
                       'battle_save_dispatch': verify_battle_save_dispatch(args.binary, args.snapshot),
-                      'bob_result_fields': verify_bob_result_fields(args.binary, args.snapshot)}, indent=2))
+                      'bob_result_fields': verify_bob_result_fields(args.binary, args.snapshot),
+                      'bob_hud_scores': verify_bob_hud_scores(args.binary, args.snapshot)}, indent=2))
