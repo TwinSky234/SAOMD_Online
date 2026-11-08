@@ -18,7 +18,7 @@ struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner,*__strong rank;
  SAOQuestRankJournal *__strong journal;BOOL(^__strong current)(void);Fetch original=nullptr;GumInvocationListener *start=nullptr;
  GumInvocationListener *drop=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
- unsigned dropSpawns=0,nativeDropResults=0;
+ unsigned dropSpawns=0,nativeDropResults=0,pvpResultsUnavailable=0;
  NSTimer *__strong timer;bool busy=false;unsigned starts=0,results=0,awards=0,replays=0,failures=0,projections=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
@@ -89,6 +89,20 @@ void dropLeave(GumInvocationContext *ctx,gpointer data){
 void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,const saomd::NativeValueMap &body,Reply originalReply){
  auto ctx=gum_interceptor_get_current_invocation();auto r=static_cast<Runtime *>(gum_invocation_context_get_replacement_data(ctx));
  if(!r)return;
+ if(prefix=="quest/result"&&sao_pvp_is_battle_result_context(r->image)){
+  // The offline result builder dereferences a quest drop list that this arena
+  // has no entry for. Let the original GameApi callback report unavailability
+  // until a verified PvP result can be delivered.
+  auto api=r->api();
+  auto callable=saomd::scoutRead<const void *>(&originalReply,24);
+  if(api&&callable&&saomd::scoutRead<std::uintptr_t>(callable,0)==r->image+0x11b8108&&
+     saomd::scoutRead<const void *>(callable,8)==api&&saomd::scoutRead<std::uint64_t>(api,0x80)==uid&&
+     saomd::scoutRead<void *>(api,0x10)==driver){
+   ++r->pvpResultsUnavailable;
+   originalReply(nullptr,false,"Bullet of Bullets results are unavailable.");
+   return;
+  }
+ }
  if(!r->valid()||!driver||saomd::scoutRead<void *>(r->api(),0x10)!=driver||saomd::scoutRead<uint64_t>(r->api(),0x80)!=uid){r->original(driver,prefix,key,uid,body,std::move(originalReply));return;}
  std::shared_ptr<saomd::NativeCallback> retained;
  try{retained=std::make_shared<saomd::NativeCallback>(&originalReply,reinterpret_cast<void *>(r->image+0x11b8108));}catch(...){r->original(driver,prefix,key,uid,body,std::move(originalReply));return;}
@@ -136,5 +150,5 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
  installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{r->recover();});return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }

@@ -15,7 +15,7 @@ from normalize_ios_graft import normalize
 
 SHA='30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 HOOKS={'pvp_matching':0x1e0a94,'pvp_poll':0x1e0a98,'pvp_cancel':0x1e0a9c,
-    'pvp_npc_profile':0x1e0aa0,'pvp_available':0x1e0aa4,'pvp_select_period_panel':0xadac8,
+    'pvp_npc_profile':0x1e0aa0,'pvp_available':0x1e0aa4,'pvp_select_period_panel':0xadac8,'pvp_battle_save_observer':0x40e5a4,
     'equipment_evolution_tap':0x3ea51c,'equipment_evolution_confirmation':0x3ea92c,'equipment_evolution_request_builder':0x4080c0,
     'original_diamond_shop_restore':0x4eaba4,'original_diamond_shop_purchase':0x41452c,'quest_battle_drop_factory':0x3a92a8,
     'owned_skill_slot':0x1dcf1c,'owned_exp_potion':0x1dd770,'owned_ability_bulk':0x1e0ca8,'owned_ability_fetch':0x1dcb74,'owned_ability_update':0x1dcf0c,'owned_equipment_sell_driver':0x1d8e78,'owned_equipment_strengthen_driver':0x1d8e7c,'owned_equipment_evolve_driver':0x1d92c0,'original_rank_quest_start':0x3ff2b8,'owned_quest_rank_result':0x1d5630,'chapter_tutorial_selection_observer':0x50ffe8,'chapter_tutorial_click_observer':0x50ffb4,

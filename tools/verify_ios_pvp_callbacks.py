@@ -6,7 +6,7 @@ from pathlib import Path
 from unicorn import UC_HOOK_CODE, UC_ERR_READ_UNMAPPED
 from unicorn.arm64_const import (
     UC_ARM64_REG_LR, UC_ARM64_REG_PC, UC_ARM64_REG_X0, UC_ARM64_REG_X1,
-    UC_ARM64_REG_X3, UC_ARM64_REG_X5, UC_ARM64_REG_X8,
+    UC_ARM64_REG_X2, UC_ARM64_REG_X3, UC_ARM64_REG_X5, UC_ARM64_REG_X8,
 )
 from verify_ios_character_hydration import Machine
 
@@ -371,6 +371,62 @@ def verify_live_handoff(binary, snapshot):
     return {'refresh_uses_slotted_opponent': True, 'availability_success_advances_host_board': True}
 
 
+def verify_unavailable_result(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    wrapper, result, ok, message = (machine.allocate(size) for size in (24, 8, 8, 24))
+    machine.put(wrapper + 8, '<Q', machine.api)
+    machine.put(result, '<Q', 0)
+    machine.put(ok, '<B', 0)
+    machine.string(message, b'Results unavailable')
+    delivered = []
+
+    def hook(cpu, pc, size, _):
+        if pc - machine.base != 0x4026a4:
+            return
+        event, data, success = (
+            cpu.reg_read(reg) for reg in (UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3)
+        )
+        delivered.append((machine.string_bytes(event), data, success))
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    machine.call(0x424d9c, wrapper, result, ok, message)
+    assert len(delivered) == 1 and b'QuestResult' in delivered[0][0]
+    assert delivered[0][1:] == (0, 0)
+    assert machine.read(machine.api + 0x50, '<Q') == (0,)
+    return {'unavailable_result_uses_native_error_event': True, 'no_result_cached': True}
+
+
+def verify_battle_save_dispatch(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    gameplay = machine.allocate(0xa80)
+    machine.put(gameplay + 0x2d1, '<B', 1)
+    seen = []
+    clear = 1
+
+    def hook(cpu, pc, size, _):
+        offset = pc - machine.base
+        if offset == 0x2e244:
+            cpu.reg_write(UC_ARM64_REG_X0, clear)
+        elif offset == 0x40ad98:
+            cpu.reg_write(UC_ARM64_REG_X0, 0)
+        elif offset in (0x3ff82c, 0x40e5a4):
+            caller = cpu.reg_read(UC_ARM64_REG_LR) - machine.base
+            seen.append((offset, caller))
+        elif offset not in (0x19d4c, 0x19fd8, 0x2d48c):
+            return
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    machine.call(0x19c88, gameplay)
+    clear = 3
+    machine.call(0x19c88, gameplay)
+    assert seen == [(0x40e5a4, 0x19d1c), (0x3ff82c, 0x19d0c)]
+    return {'native_multi_and_solo_save_sites': True}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('binary', type=Path)
@@ -381,4 +437,6 @@ if __name__ == '__main__':
                       'match_launch': verify_match_launch(args.binary, args.snapshot),
                       'board': verify_board(args.binary, args.snapshot),
                       'battle_room': verify_battle_room(args.binary, args.snapshot),
-                      'live_handoff': verify_live_handoff(args.binary, args.snapshot)}, indent=2))
+                      'live_handoff': verify_live_handoff(args.binary, args.snapshot),
+                      'unavailable_result': verify_unavailable_result(args.binary, args.snapshot),
+                      'battle_save_dispatch': verify_battle_save_dispatch(args.binary, args.snapshot)}, indent=2))

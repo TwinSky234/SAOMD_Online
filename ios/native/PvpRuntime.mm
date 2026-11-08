@@ -12,6 +12,7 @@
 #import "../backend/SAOBackendClient.h"
 #import <dispatch/dispatch.h>
 #include <array>
+#include <cmath>
 #include <memory>
 
 namespace {
@@ -50,6 +51,10 @@ void *launchingScene=nullptr;
 unsigned pvpSearches=0,pvpPairs=0,pvpSearchFailures=0,pvpRoomReports=0,pvpDepartures=0;
 unsigned pvpAvailabilityRequests=0,pvpAvailabilityAcknowledgements=0;
 std::uint32_t pvpLastUnavailableSite=0,pvpLastUnavailableStatus=0;
+unsigned pvpSaveObservations=0;
+NSDictionary *__strong pvpLastSave;
+GumInvocationListener *pvpSaveListener=nullptr;
+bool pvpSoloSaveObserved=false,pvpMultiSaveObserved=false;
 
 struct Battle {
  SAOBackendClient *__strong client;
@@ -89,6 +94,47 @@ bool samePlayer(SAOBackendClient *client,NSDictionary *owner,uint64_t userID) {
 const void *apiNow(){return reinterpret_cast<void *(*)()>(pvpImage+0x3fbe0c)();}
 bool ownsBattle(const Battle &battle) {
  return samePlayer(battle.client,battle.owner,battle.local);
+}
+
+void observeBattleSave(GumInvocationContext *context,gpointer) {
+ if(!NSThread.isMainThread||!sao_pvp_is_battle_result_context(pvpImage))return;
+ const auto caller=reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(context))-pvpImage;
+ if(caller!=0x19d0c&&caller!=0x19d1c)return;
+ auto battle=activeBattle;
+ auto api=gum_invocation_context_get_nth_argument(context,0);
+ auto body=static_cast<const saomd::NativeValueMap *>(gum_invocation_context_get_nth_argument(context,1));
+ if(!battle||!battle->boardDelivered||!battle->network||!api||api!=apiNow()||!body||!ownsBattle(*battle))return;
+ try{
+  auto fields=saomd::nativeJSONDictionary(*body);
+  const bool multi=caller==0x19d1c;
+  NSMutableDictionary *evidence=[@{@"route":multi?@"quest/multi/save":@"quest/save",
+     @"host":@(battle->host),@"room_reported":@(battle->roomReported)} mutableCopy];
+  for(NSString *key in @[@"quest_clear",@"elapsed_time",@"limit_time",@"dead_count",@"last_stage_id",@"mode",
+     @"enemy_damage_amount",@"player_damage_amount",@"is_crash",@"is_resume"]){
+   id value=fields[key];
+   if([value isKindOfClass:NSNumber.class]&&std::isfinite([value doubleValue]))evidence[key]=value;
+  }
+  for(NSString *key in @[@"room_user_id_list_on_clear",@"cooperative_party",@"player_exist",@"stage_status"]){
+   id value=fields[key];
+   if([value isKindOfClass:NSArray.class])evidence[[key stringByAppendingString:@"_count"]]=@([value count]);
+  }
+  if([fields[@"player_exist"] isKindOfClass:NSArray.class]){
+   for(id participant in fields[@"player_exist"]){
+    if(![participant isKindOfClass:NSDictionary.class])continue;
+    id user=participant[@"user_id"];
+    NSString *slot=[user isEqual:@(battle->local)]?@"local":[user isEqual:@(battle->peer)]?@"opponent":nil;
+    if(!slot)continue;
+    NSMutableDictionary *observed=[NSMutableDictionary dictionary];
+    for(NSString *key in @[@"status",@"is_last_attack",@"enemy_damage_amount",@"parry_count"]){
+     id value=participant[key];
+     if([value isKindOfClass:NSNumber.class]&&std::isfinite([value doubleValue]))observed[key]=value;
+    }
+    evidence[slot]=observed;
+   }
+  }
+  ++pvpSaveObservations;
+  pvpLastSave=[evidence copy];
+ }catch(...){++pvpRejectedCallbacks;}
 }
 bool waitingScene(const Battle &battle) {
  if(!isFourthBulletOfBullets()||!ownsBattle(battle)||
@@ -396,6 +442,15 @@ extern "C" BOOL sao_pvp_is_battle_test_quest(uint32_t quest) {
  return quest==battleQuest;
 }
 
+extern "C" BOOL sao_pvp_is_battle_result_context(uintptr_t image) {
+ if(!image||!NSThread.isMainThread)return NO;
+ auto state=reinterpret_cast<const unsigned char *(*)()>(image+0x10b3c)();
+ auto readId=reinterpret_cast<std::uint32_t(*)(const void *)>(image+0x900c);
+ auto readDifficulty=reinterpret_cast<std::uint8_t(*)(const void *)>(image+0xac34);
+ return state&&readId(state+0x88)==fourthBulletOfBullets&&
+   readId(state+0x1a0)==battleQuest&&readDifficulty(state+0x1c8)==battleDifficulty;
+}
+
 extern "C" void sao_bind_pvp_backend(SAOBackendClient *client) {
  if(NSThread.isMainThread)pvpBackend=client;
 }
@@ -422,6 +477,11 @@ extern "C" void sao_install_pvp_runtime(void *interceptor,std::uintptr_t image) 
    gum_interceptor_revert(gum,reinterpret_cast<void *>(image+pvpRequestSites[index].entry));
   pvpHooks=0;
  }
+ pvpSaveListener=gum_make_call_listener(observeBattleSave,nullptr,nullptr,nullptr);
+ if(pvpSaveListener){
+  pvpSoloSaveObserved=gum_interceptor_attach(gum,reinterpret_cast<void *>(image+0x3ff82c),pvpSaveListener,nullptr)==GUM_ATTACH_OK;
+  pvpMultiSaveObserved=gum_interceptor_attach(gum,reinterpret_cast<void *>(image+0x40e5a4),pvpSaveListener,nullptr)==GUM_ATTACH_OK;
+ }
  auto panelTarget=reinterpret_cast<void *>(image+0xadac8);
  GumReplaceOptions panelOptions{};
  gpointer originalPanel=nullptr;
@@ -441,6 +501,8 @@ extern "C" NSDictionary *sao_pvp_runtime_status(void) {
           @"unavailable_replies":@(pvpUnavailableReplies),@"rejected_callbacks":@(pvpRejectedCallbacks),
           @"last_unavailable_site":@(pvpLastUnavailableSite),@"last_unavailable_board_status":@(pvpLastUnavailableStatus),
           @"arena_availability_requests":@(pvpAvailabilityRequests),@"arena_availability_acknowledgements":@(pvpAvailabilityAcknowledgements),
+          @"solo_save_observer":@(pvpSoloSaveObserved),@"multi_save_observer":@(pvpMultiSaveObserved),
+          @"battle_save_observations":@(pvpSaveObservations),@"last_battle_save":pvpLastSave?:@{},
           @"selection_hook":@(pvpSelectionHook),@"selection_restored":@(pvpSelectionRestored),
           @"top_restored":@(pvpTopRestored),@"top_unavailable":@(pvpTopUnavailable),
           @"selection_unavailable":@(pvpSelectionUnavailable),@"searches":@(pvpSearches),
