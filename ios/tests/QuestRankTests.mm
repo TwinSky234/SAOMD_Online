@@ -58,5 +58,22 @@ int main(){@autoreleasepool{
  need(saomd::scoutRead<int32_t>(result,0xc0)==1&&saomd::scoutRead<int32_t>(result,0xc4)==45&&saomd::scoutRead<int32_t>(result,0xc8)==90);
  need(saomd::scoutRead<int32_t>(result,0xf8)==2&&saomd::scoutRead<int32_t>(result,0xfc)==93&&saomd::scoutRead<int32_t>(result,0x100)==270);
  need(!SAOProjectQuestRankResult(result,image+4,before,after));need(!SAOProjectQuestRankResult(result,image,nil,after));
+ auto put=[&](size_t offset,auto value){std::memcpy(result+offset,&value,sizeof(value));};
+ put(0x68,uint32_t{4027011});put(0x6c,uint8_t{1});put(0x70,12.5f);put(0x1b8,uint32_t{402702});
+ need(!saomd::pilotRankingClear(result,image,402701101,2,0,false));
+ need(!saomd::pilotRankingClear(result,image,402701101,3,0,false));
+ need(!saomd::pilotRankingClear(result,image,402701101,1,0,true));
+ need(!saomd::pilotRankingClear(result,image,400109101,1,0,false));
+ auto native=[reopened beginQuest:@4027011 difficulty:@1 gameplayContext:context error:&error];
+ auto witness=saomd::pilotRankingClear(result,image,402701101,1,0,false);
+ need(witness&&[reopened observeSave:witness nativeDrops:@[@1010101] error:&error]);
+ auto receipt=[reopened completeObservedClear:native[@"run_id"] error:&error];
+ need([receipt[@"completion"][@"duration_ms"]isEqual:@12500]&&[receipt[@"completion"][@"outcome"]isEqual:@"success"]);
+ need([receipt[@"save"][@"defeated"]isEqual:@[@{@"stage_id":@402701101,@"enemy_id":@2}]]);
+ need([receipt[@"save"][@"objective_evidence"]isEqual:@{@"deaths":@0,@"all_enemies_defeated":@YES}]);
+ need(![reopened completeObservedClear:native[@"run_id"] error:&error]);
+ put(0x1b8,uint32_t{400100});need(!saomd::pilotRankingClear(result,image,402701101,1,0,false));
+ put(0x1b8,uint32_t{402702});put(0x70,-1.0f);
+ need(!saomd::pilotRankingClear(result,image,402701101,1,0,false));
  printf("PASS: %u run identity, durable completion, owner isolation, retry, failure and rank-only result assertions.\n",checks);
 }return 0;}

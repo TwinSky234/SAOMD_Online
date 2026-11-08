@@ -59,7 +59,7 @@ assert struct.unpack_from('<II',data)==(0xfeedfacf,0x100000c)
 report={'mode':'diagnostic-only','frida_version':'17.24.3','sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'hook_offsets':['0x32a320','0x140858'],'on_device_verified':False,'online_features_enabled':False,'network_access':False,'save_writes':False}
 report['host_tests_passed']=sys.argv[1]=='true'
 hooks=re.findall(r'@"(0x[0-9a-f]+)"',pathlib.Path('ios/backend/SAOPrivateOnlineBootstrap.m').read_text())
-assert len(hooks)==len(set(hooks))==104
+assert len(hooks)==len(set(hooks))==107
 report['private_online_bootstrap']={'capability_version':1,'required_bundle_identifier':'org.saomd.revival.private','accepted_private_bundle_identifiers':['org.saomd.revival.private','org.saomd.revival.private.signfix1','org.saomd.revival.private.startup3'],'iloader_team_suffix_supported':True,'required_hook_offsets':hooks,'info_fragment_sha256':hashlib.sha256(pathlib.Path('ios/PrivateOnlineInfo.plist').read_bytes()).hexdigest(),'diagnostic_bundle_enabled':False,'private_bundle_auto_enable':True,'explicit_info_opt_in_required':False,'info_override_supported':True,'startup_activation':'before-native-startup','photon_activation':'after-verified-native-owned-profile','registration_trigger':'native-profile-action','full_same_owner_resume':False,'same_owner_roster_checkpoint':True,'retained_native_profile_refresh':True,'physical_resume_verified':False,'profile_success_independent_of_sdk':True,'multiplayer_install_diagnostics':True,'original_registration_marker':1}
 p.with_suffix('.json').write_text(json.dumps(report,indent=2)+'\n')
 PY

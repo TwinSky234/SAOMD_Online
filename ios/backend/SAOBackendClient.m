@@ -322,8 +322,12 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
   });
 }
 - (void)readRankingEvent:(uint32_t)event completion:(SAOReply)completion {
- if(!event){[self finish:completion reply:nil error:failure(128)];return;}
+ [self readRankingEvent:event run:nil completion:completion];
+}
+- (void)readRankingEvent:(uint32_t)event run:(NSString *)run completion:(SAOReply)completion {
+ if(!event||(run&&!matches(run,@"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"))){[self finish:completion reply:nil error:failure(128)];return;}
  NSString *path=[NSString stringWithFormat:@"/saomd-rank/ranking/%u",event];
+ if(run)path=[path stringByAppendingFormat:@"?run_id=%@",run];
  dispatch_async(_queue, ^{
   NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
   if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}

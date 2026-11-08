@@ -108,7 +108,7 @@ async function rewardContents(tx, rewards) {
 // The pilot is ranked by a time score on one quest. Both score and EP come
 // from already acknowledged clears, so every player competes under one rule,
 // including when the offline client omits event combat/EP fields.
-async function pilotStandings(tx, window, rule, player) {
+async function pilotStandings(tx, window, rule, player, requestedRun = null) {
  return tx`with completed as (
   select r.player_id, r.run_id, r.completed_at, (r.receipt#>>'{identity,duration_ms}')::integer as duration_ms
   from saomd.quest_rank_runs r
@@ -131,28 +131,51 @@ async function pilotStandings(tx, window, rule, player) {
     (row_number() over(order by duration_ms,completed_at,run_id,player_id))::integer as place
   from best where attempt=1
  )
- select s.place, p.display_name as name, s.score, s.event_points, s.duration_ms,
-   (s.player_id=${player}) as mine
+ select s.place, p.display_name as name, s.score::integer, s.event_points::integer, s.duration_ms,
+   (select count(*)::integer from standings) as group_size,
+   coalesce(g.player_rank,1)::integer as user_rank, m.native_user_id::integer,
+   ${rule.clear_score}::integer as clear_bonus, (s.score-${rule.clear_score}::integer)::integer as time_bonus,
+   (s.player_id=${player}) as mine,
+   case when s.player_id=${player} then (
+     select jsonb_build_object('run_id',c.run_id,'duration_ms',c.duration_ms,'earned_ep',${rankingPilot.ep}::integer,
+       'clear_bonus',${rule.clear_score}::integer,'time_bonus', ${rule.clear_max_time_bonus}::bigint *
+        greatest(0,${rule.clear_bonus_time * 1000}::integer-c.duration_ms)/${rule.clear_bonus_time * 1000}::integer,
+       'previous_best_ms', prior.duration_ms,
+       'previous_time_bonus', ${rule.clear_max_time_bonus}::bigint *
+        greatest(0,${rule.clear_bonus_time * 1000}::integer-prior.duration_ms)/${rule.clear_bonus_time * 1000}::integer)
+     from completed c left join lateral (
+       select min(b.duration_ms) as duration_ms from completed b where b.player_id=c.player_id
+        and b.duration_ms between 1 and 86400000 and (b.completed_at,b.run_id)<(c.completed_at,c.run_id)
+     ) prior on true
+     where c.player_id=s.player_id and c.run_id=${requestedRun}::uuid and c.duration_ms between 1 and 86400000
+   ) end as requested_attempt
  from standings s join saomd.players p on p.id=s.player_id
+ left join saomd.player_progress g on g.player_id=p.id
+ left join saomd.multiplayer_identities m on m.player_id=p.id
  where s.place<=50 or s.player_id=${player}
  order by s.place`;
 }
 
-export async function readRankingEvent(tx, player, id) {
+export async function readRankingEvent(tx, player, id, requestedRun = null) {
  const event = await originalEvent(tx, id);
  if (!event) return null;
  const scheduled = await season(tx, id);
  const pilot = pilotRule(event, scheduled);
  const window = scheduled?.id===rankingPilot.pack&&!pilot ? null : scheduled;
- const rows = pilot ? await pilotStandings(tx, window, pilot, player) : window ? await tx`select s.place::integer, p.display_name as name, s.score,
+ const rows = pilot ? await pilotStandings(tx, window, pilot, player, requestedRun) : window ? await tx`select s.place::integer, p.display_name as name, s.score,
    s.total_ep as event_points, s.duration_ms, (s.player_id=${player}) as mine
   from saomd.ranking_event_standings s join saomd.players p on p.id=s.player_id
   where s.pack_id=${window.id} and s.revision=${window.revision} and (s.place<=50 or s.player_id=${player})
   order by s.place` : [];
  const rewards = seasonRewards(event, pilot);
  const byGroup = await rewardContents(tx, rewards);
+ const mine = rows.find(row => row.mine);
+ const attempt = mine?.requested_attempt ?? null;
+ const publicRows = pilot ? rows.map(({requested_attempt, ...row}) => row) : rows;
  return {version:1, scope:'registered-ranking-event', player_id:player, event_id:id, name:event.master.name,
-  mode:event.master.type, ep_source:pilot?'pilot-50-per-clear':'native-drop-event-point', season:window ?? null, rows, my_result:rows.find(row => row.mine) ?? null,
+  mode:event.master.type, ep_source:pilot?'pilot-50-per-clear':'native-drop-event-point', season:window ?? null, rows:publicRows, my_result:publicRows.find(row => row.mine) ?? null,
+  ...(pilot ? {requested_attempt:attempt, quest_id:pilot.quest_id, difficulty:pilot.quest_difficulty,
+    placement_preview:event.rewards.filter(r=>r.kind==='place')} : {}),
   milestones:rewards.map(r => ({...r, rewards:byGroup.get(r.group) ?? []}))};
 }
 

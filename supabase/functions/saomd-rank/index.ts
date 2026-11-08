@@ -21,7 +21,9 @@ Deno.serve(async req=>{try{
  const event=path?.match(/^\/ranking\/(\d{1,10})$/);
  if(req.method==='GET'&&event){
   const id=Number(event[1]);need(id>0&&id<=4294967295,'Invalid event');
-  const row=await readRankingEvent(sql,player,id);
+  const run=new URL(req.url).searchParams.get('run_id');
+  need(run===null||uuid(run),'Invalid run identity');
+  const row=await readRankingEvent(sql,player,id,run);
   return row?response(row):response({error:'Ranking event unavailable'},404);
  }
  if(req.method==='POST'&&path==='/ranking-rewards'){

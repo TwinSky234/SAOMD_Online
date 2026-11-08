@@ -1,7 +1,6 @@
 #include "QuestRankRuntime.h"
 #include "QuestProgressRuntime.h"
 #include "PvpRuntime.h"
-#include "PublicNoticePage.h"
 #include "QuestRankData.hpp"
 #include "GameplayRuntime.h"
 #include "NativeJSON.hpp"
@@ -13,12 +12,37 @@
 #include <algorithm>
 #include <functional>
 #include <memory>
+#include <new>
+#include <vector>
 namespace {
 using Reply=std::function<void(void *,bool,const std::string &)>;
 using Fetch=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,Reply);
-using RankingTouch=void(*)(void *,void *,unsigned);
-constexpr std::uint32_t pilotRankingEvent=402702,pilotQuest=4027011,pilotStage=402701101;
-constexpr uintptr_t rankingTouch=0x2ea36c, multiSave=0x40e5a4;
+using RankingRows=std::vector<void *>;
+using RankingReply=std::function<void(RankingRows *,bool,int)>;
+using RankingFetch=void(*)(void *,const std::string &,const std::string &,uint64_t,uint32_t,const saomd::NativeValueMap &,RankingReply);
+struct PlacementReward {
+ uint32_t id,event,rewardGroup;
+ uint8_t type,reserved[3];
+ uint32_t highRank,lowRank,changeUI;
+};
+static_assert(sizeof(PlacementReward)==28);
+using PlacementRewards=std::vector<PlacementReward>;
+using RankingRewards=const PlacementRewards *(*)(void *,uint32_t);
+struct EventPointReward {
+ uint32_t rewardGroup,event,target;
+ uint32_t reserved0;
+ uint64_t totalPoints;
+ uint32_t content,reserved1;
+};
+static_assert(sizeof(EventPointReward)==32);
+using EventPointRewards=std::vector<EventPointReward>;
+using ReadEventPoints=EventPointRewards(*)(uint32_t);
+using saomd::pilotRankingEvent;
+using saomd::pilotRankingQuest;
+using saomd::pilotRankingStage;
+constexpr uintptr_t rankingFetch=0x1dee0c, rankingRewards=0x4100dc, rankingLoaded=0x62d8e8;
+constexpr uintptr_t eventPointRewards=0xf4040, multiSave=0x40e5a4;
+constexpr uintptr_t scoreVtable=0x112b870;
 constexpr uintptr_t extraListSort=0x30d994, extraListSortCaller=0x30ac18, eventListRowVtable=0x112b738;
 struct ExtraListRow {const void *event;std::uint32_t sortKeys[4];};
 static_assert(sizeof(ExtraListRow)==24);
@@ -27,13 +51,22 @@ constexpr uintptr_t dropFactory=0x3a92a8,dropFactoryCaller=0x3a9a0c,dropVtable=0
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner,*__strong rank;
  SAOQuestRankJournal *__strong journal;BOOL(^__strong current)(void);Fetch original=nullptr;GumInvocationListener *start=nullptr;
- RankingTouch originalRankingTouch=nullptr;
- GumInvocationListener *rankingSave=nullptr;
+ RankingFetch originalRankingFetch=nullptr;
+ RankingRewards originalRankingRewards=nullptr;
+ ReadEventPoints originalEventPointRewards=nullptr;
+ PlacementRewards placementRewards;
+ EventPointRewards pointRewards;
+ GumInvocationListener *rankingSave=nullptr,*rankingPanel=nullptr;
  unsigned rankingSaveObserved=0,rankingSaveRejected=0,rankingFallback=0,rankingBoardOpens=0;
+ unsigned rankingResultWitnesses=0,rankingResultAccepted=0;
+ unsigned rankingResultProjections=0;
+ NSDictionary *__strong rankingResultTrace=nil;
  GumInvocationListener *drop=nullptr,*featuredEvent=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
  unsigned dropSpawns=0,nativeDropResults=0,pvpResultsUnavailable=0,rankingAttempts=0,rankingSaved=0,rankingFailures=0;
  NSTimeInterval pilotUntil=0,nextPilotRead=0;unsigned featuredEventPromotions=0;
- NSTimer *__strong timer;bool busy=false,rankingBusy=false;unsigned starts=0,results=0,awards=0,replays=0,failures=0,projections=0;
+ uint32_t rewardsQueuedThrough=0;
+ bool rewardQueueBusy=false;
+ NSTimer *__strong timer;bool busy=false,profileBusy=false,rankingBusy=false;unsigned starts=0,results=0,awards=0,replays=0,failures=0,projections=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
  bool accept(NSDictionary *reply){
@@ -71,9 +104,38 @@ struct Runtime {
    if([reply[@"result"]isKindOfClass:NSDictionary.class])++rankingSaved;
   }];
  }
+ const unsigned char *gameplayState(){
+  return reinterpret_cast<const unsigned char *(*)()>(image+0x10b3c)();
+ }
  std::uint32_t selectedEvent(){
-  auto state=reinterpret_cast<const unsigned char *(*)()>(image+0x10b3c)();
+  auto state=gameplayState();
   return state?reinterpret_cast<std::uint32_t(*)(const void *)>(image+0x900c)(state+0x88):0;
+ }
+ bool pilotSelection(const unsigned char *state){
+  auto id=reinterpret_cast<uint32_t(*)(const void *)>(image+0x900c);
+  auto level=reinterpret_cast<uint8_t(*)(const void *)>(image+0xac34);
+  return state&&id(state+0x88)==pilotRankingEvent&&id(state+0x1a0)==pilotRankingQuest&&level(state+0x1c8)==1;
+ }
+ NSDictionary *observePilotResult(const void *result,NSString *run,NSArray *resultDrops){
+  auto row=[journal current:nil];auto selection=row[@"start"];
+  if(!run||![selection[@"run_id"]isEqual:run]||row[@"completion"]||
+     ![selection[@"quest_id"]isEqual:@(pilotRankingQuest)]||![selection[@"difficulty"]isEqual:@1])return nil;
+  auto state=gameplayState();
+  if(!pilotSelection(state))return nil;
+  auto stage=reinterpret_cast<uint32_t(*)(const void *)>(image+0x900c)(state+0x128);
+  // The original GameplayInfo serializer uses these same fields for quest_clear,
+  // dead_count, last_stage_id and is_crash. The returned rank grade is time-only.
+  auto clear=reinterpret_cast<uint8_t(*)(const void *)>(image+0x2e244)(state+0x5e0);
+  auto deaths=reinterpret_cast<uint32_t(*)(const void *)>(image+0xcc74)(state+0x608);
+  bool crashed=saomd::scoutRead<uint8_t>(state,0x94e)!=0;
+  ++rankingResultWitnesses;
+  rankingResultTrace=@{@"clear":@(clear),@"stage":@(stage),@"crashed":@(crashed)};
+  auto witness=saomd::pilotRankingClear(result,image,stage,clear,deaths,crashed);
+  auto drops=resultDrops?:[nativeDrops copy];
+  if(!witness||![journal observeSave:witness nativeDrops:drops error:nil])return nil;
+  auto completed=[journal completeObservedClear:run error:nil];
+  if(completed){++rankingResultAccepted;nativeDrops=nil;}
+  return completed;
  }
  void observeSave(NSDictionary *value,bool multi){
   if(!valid())return;
@@ -84,16 +146,14 @@ struct Runtime {
   }
   auto row=[journal current:nil];
   auto selection=row[@"start"];
-  if(![selection[@"quest_id"]isEqual:@(pilotQuest)]||![selection[@"difficulty"]isEqual:@1]||row[@"completion"])return;
+  if(!pilotSelection(gameplayState())||![selection[@"quest_id"]isEqual:@(pilotRankingQuest)]||
+     ![selection[@"difficulty"]isEqual:@1]||row[@"completion"])return;
   ++rankingSaveObserved;
-  if(![value[@"quest_key"]isEqual:@(pilotQuest)]||![value[@"quest_level"]isEqual:@1]){
-   ++rankingSaveRejected;return;
-  }
   // The native save can omit the stage ID for this single-stage event.
   auto stage=value[@"last_stage_id"];
-  if(stage&&![stage isEqual:@0]&&![stage isEqual:@(pilotStage)]){++rankingSaveRejected;return;}
+  if(stage&&![stage isEqual:@0]&&![stage isEqual:@(pilotRankingStage)]){++rankingSaveRejected;return;}
   auto witness=[value mutableCopy];
-  witness[@"last_stage_id"]=@(pilotStage);
+  witness[@"last_stage_id"]=@(pilotRankingStage);
   if([value[@"quest_clear"]isEqual:@1])witness[@"ranking_native_clear"]=@YES;
   if(![journal observeSave:witness nativeDrops:drops error:nil]){++rankingSaveRejected;return;}
   nativeDrops=nil;
@@ -113,6 +173,54 @@ struct Runtime {
   auto row=[journal current:nil];completeObservedClear(row[@"start"][@"run_id"]);
  }
  bool pilotOpen(){return pilotUntil>NSProcessInfo.processInfo.systemUptime;}
+ bool pilotReply(NSDictionary *reply){
+  return [reply[@"ep_source"]isEqual:@"pilot-50-per-clear"]&&
+   [reply[@"event_id"]isEqual:@(pilotRankingEvent)]&&[reply[@"quest_id"]isEqual:@(pilotRankingQuest)]&&
+   [reply[@"difficulty"]isEqual:@1]&&[reply[@"player_id"]isEqual:owner[@"player_id"]];
+ }
+ void queuePilotRewards(uint32_t points){
+  if(points<=rewardsQueuedThrough||rewardQueueBusy)return;
+  rewardQueueBusy=true;
+  [client queueRankingRewards:pilotRankingEvent completion:^(NSDictionary *,NSError *error){
+   rewardQueueBusy=false;
+   if(!valid())return;
+   if(error)++rankingFailures;else rewardsQueuedThrough=points;
+  }];
+ }
+ void updatePilotView(NSDictionary *reply){
+  if(!pilotReply(reply))return;
+  auto mine=[reply[@"my_result"]isKindOfClass:NSDictionary.class]?reply[@"my_result"]:nil;
+  auto total=[mine[@"event_points"]unsignedIntValue];
+  auto event=reinterpret_cast<unsigned char *(*)(void *,uint32_t)>(image+0x40a6a8)(api(),pilotRankingEvent);
+  if(event){
+   uint32_t fields[]={ [mine[@"place"]unsignedIntValue],[mine[@"group_size"]unsignedIntValue],[mine[@"score"]unsignedIntValue] };
+   std::memcpy(event+0x64,&total,sizeof(total));
+   std::memcpy(event+0x6c,fields,sizeof(fields));
+   const float percentage=0;
+   std::memcpy(event+0x8c,&percentage,sizeof(percentage));
+  }
+  PlacementRewards tiers;
+  for(NSDictionary *row in reply[@"placement_preview"]){
+   auto id=static_cast<uint32_t>([row[@"key"]intValue]),group=[row[@"group"]unsignedIntValue];
+   auto first=[row[@"target"]unsignedIntValue],last=[row[@"maximum"]unsignedIntValue];
+   if(id&&group&&first&&last>=first&&tiers.size()<64)
+    tiers.push_back({id,pilotRankingEvent,group,[row[@"bracket"]unsignedCharValue],{},first,last,0});
+  }
+  placementRewards=std::move(tiers);
+  EventPointRewards points;
+  for(NSDictionary *milestone in reply[@"milestones"]){
+   if(![milestone[@"kind"]isEqual:@"ep"])continue;
+   auto group=[milestone[@"group"]unsignedIntValue],target=[milestone[@"target"]unsignedIntValue];
+   for(NSDictionary *reward in milestone[@"rewards"]){
+    auto content=[reward[@"content_id"]unsignedIntValue];
+    if(group&&target&&content&&points.size()<1024)
+     points.push_back({group,pilotRankingEvent,target,0,total,content,0});
+   }
+  }
+  std::stable_sort(points.begin(),points.end(),[](auto a,auto b){return a.target<b.target;});
+  pointRewards=std::move(points);
+  queuePilotRewards(total);
+ }
  void refreshPilot(){
   auto now=NSProcessInfo.processInfo.systemUptime;
   if(!featuredEvent||!valid()||now<nextPilotRead)return;
@@ -121,10 +229,10 @@ struct Runtime {
    if(!valid()||error)return;
    auto season=reply[@"season"];
    pilotUntil=0;
-   if(![reply[@"ep_source"]isEqual:@"pilot-50-per-clear"]||![season isKindOfClass:NSDictionary.class]||
+   if(!pilotReply(reply)||![season isKindOfClass:NSDictionary.class]||
       ![season[@"open"]isEqual:@YES]||![season[@"seconds_left"]isKindOfClass:NSNumber.class])return;
    auto seconds=[season[@"seconds_left"]integerValue];
-   if(seconds>0&&seconds<=259200)pilotUntil=NSProcessInfo.processInfo.systemUptime+seconds;
+   if(seconds>0&&seconds<=259200){pilotUntil=NSProcessInfo.processInfo.systemUptime+seconds;updatePilotView(reply);}
   }];
  }
  void recover(){
@@ -134,7 +242,11 @@ struct Runtime {
   NSError *error=nil;auto pending=[journal pending:&error];
   if(error||!pending){busy=false;++failures;return;}
   if(pending.count){settle(pending.firstObject,^(NSDictionary *,NSError *){busy=false;});return;}
-  [client readPath:@"/saomd-rank/profile" completion:^(NSDictionary *reply,NSError *failure){busy=false;if(failure||!accept(reply))++failures;}];
+  busy=false;if(profileBusy)return;profileBusy=true;auto observedAwards=awards;
+  [client readPath:@"/saomd-rank/profile" completion:^(NSDictionary *reply,NSError *failure){
+   profileBusy=false;if(busy||observedAwards!=awards)return;
+   if(failure||!accept(reply))++failures;
+  }];
  }
  NSDictionary *fallback(){
   if(rank)return rank;
@@ -144,16 +256,116 @@ struct Runtime {
  }
 };
 Runtime *installed=nullptr;
-void openRanking(void *panel,void *sender,unsigned touch){
+void deleteScore(uintptr_t image,void *row){
+ reinterpret_cast<void(*)(void *)>(image+0x47fca4)(row);
+ ::operator delete(row);
+}
+void *makeScore(uintptr_t image,NSDictionary *row){
+ auto native=saomd::nativeJSONMap(row);
+ auto record=::operator new(0x130,std::nothrow);
+ if(!record)throw std::bad_alloc();
+ std::memset(record,0,0x130);
+ auto vtable=image+scoreVtable;std::memcpy(record,&vtable,sizeof(vtable));
+ std::memcpy(static_cast<unsigned char *>(record)+0x44,&pilotRankingEvent,sizeof(pilotRankingEvent));
+ try{reinterpret_cast<void(*)(void *,const saomd::NativeValueMap &)>(image+0x47fd2c)(record,native.asMap());}
+ catch(...){deleteScore(image,record);throw;}
+ return record;
+}
+NSDictionary *scoreRow(NSDictionary *player,uint64_t uid,NSDictionary *run,uint32_t position){
+ return @{@"user_id":@(uid),@"user_rank":player[@"user_rank"]?:@1,@"user_name":player[@"name"]?:@"",
+  @"ranking_position":@(position),@"score":@([run[@"clear_bonus"]longLongValue]+[run[@"time_bonus"]longLongValue]),
+  @"quest_key":@(pilotRankingQuest),@"quest_level":@1,@"elapsed_time":@([run[@"duration_ms"]doubleValue]/1000.0),
+  @"damage_score":@0,@"clear_bonus":run[@"clear_bonus"]?:@0,@"time_bonus":run[@"time_bonus"]?:@0};
+}
+bool projectRankingResult(Runtime *r,void *result,NSDictionary *reply,NSString *run,uint64_t uid){
+ if(!r->pilotReply(reply)||![reply[@"requested_attempt"]isKindOfClass:NSDictionary.class]||
+    ![reply[@"my_result"]isKindOfClass:NSDictionary.class]||
+    ![reply[@"requested_attempt"][@"run_id"]isEqual:run])return false;
+ NSDictionary *attempt=reply[@"requested_attempt"],*mine=reply[@"my_result"];
+ uint32_t gained=[attempt[@"earned_ep"]unsignedIntValue],total=[mine[@"event_points"]unsignedIntValue];
+ if(!gained||gained>total)return false;
+ auto fields=static_cast<unsigned char *>(result);
+ if(saomd::scoutRead<void *>(result,0x200)||saomd::scoutRead<void *>(result,0x208))return false;
+ void *current=nullptr,*previous=nullptr;
+ @try{try{
+  r->updatePilotView(reply);
+  auto place=[mine[@"place"]unsignedIntValue];
+  current=makeScore(r->image,scoreRow(mine,uid,attempt,place));
+  auto prior=[attempt[@"previous_best_ms"]isKindOfClass:NSNumber.class]?[attempt[@"previous_best_ms"]unsignedIntValue]:0;
+  // A zero rank represents the original first-record state.
+  NSDictionary *before=prior?@{@"duration_ms":@(prior),@"clear_bonus":attempt[@"clear_bonus"],
+   @"time_bonus":[attempt[@"previous_time_bonus"]isKindOfClass:NSNumber.class]?attempt[@"previous_time_bonus"]:@0}:@{};
+  previous=makeScore(r->image,scoreRow(mine,uid,before,prior?place:0));
+ }catch(...){if(current)deleteScore(r->image,current);if(previous)deleteScore(r->image,previous);return false;}}
+ @catch(NSException *){if(current)deleteScore(r->image,current);if(previous)deleteScore(r->image,previous);return false;}
+ std::memcpy(fields+0x200,&current,sizeof(current));
+ std::memcpy(fields+0x208,&previous,sizeof(previous));
+ const uint32_t eventPoints[]={total,gained,gained};
+ std::memcpy(fields+0x1bc,eventPoints,sizeof(eventPoints));
+ const float multiplier=1;
+ std::memcpy(fields+0x1f4,&multiplier,sizeof(multiplier));
+ return true;
+}
+void fetchRankings(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,
+                   uint32_t event,const saomd::NativeValueMap &body,RankingReply originalReply){
  auto ctx=gum_interceptor_get_current_invocation();
  auto r=static_cast<Runtime *>(gum_invocation_context_get_replacement_data(ctx));
- if(touch==2&&panel&&r->valid()&&r->selectedEvent()==pilotRankingEvent&&
-    !saomd::scoutRead<std::uint8_t>(panel,0x2e8)){
-  auto vtable=saomd::scoutRead<const unsigned char *>(panel,0);
-  auto enabled=saomd::scoutRead<bool(*)(void *)>(vtable,0x168);
-  if(enabled(panel)&&sao_present_event_ranking(pilotRankingEvent,r->client)){++r->rankingBoardOpens;return;}
+ auto api=r->api();
+ auto call=saomd::scoutRead<const void *>(&originalReply,24);
+ if(event!=pilotRankingEvent||!r->valid()||!api||!call||
+    saomd::scoutRead<uintptr_t>(call,0)!=r->image+0x11bae98||
+    saomd::scoutRead<void *>(call,8)!=api||saomd::scoutRead<uint32_t>(call,16)!=event||
+    saomd::scoutRead<void *>(api,0x10)!=driver||saomd::scoutRead<uint64_t>(api,0x80)!=uid){
+  r->originalRankingFetch(driver,prefix,key,uid,event,body,std::move(originalReply));return;
  }
- r->originalRankingTouch(panel,sender,touch);
+ RankingRows empty;
+ try{
+  auto range=saomd::nativeJSONDictionary(body);
+  auto first=std::max<uint64_t>(1,[range[@"offset"]unsignedLongLongValue]+1);
+  auto count=std::clamp([range[@"limit"]unsignedIntValue],1u,50u);
+  auto retained=std::make_shared<saomd::NativeCallback>(&originalReply,reinterpret_cast<void *>(r->image+0x11bae98));
+  ++r->rankingBoardOpens;
+  [r->client readRankingEvent:event completion:^(NSDictionary *reply,NSError *error){
+   if(!r->valid()||r->api()!=api||saomd::scoutRead<uint64_t>(api,0x80)!=uid)return;
+   RankingRows rows;
+   @try{try{
+    if(!error&&r->pilotReply(reply)){
+     r->updatePilotView(reply);
+     rows.reserve(50);
+     for(NSDictionary *player in reply[@"rows"]){
+      auto place=[player[@"place"]unsignedIntValue];
+      if(place<first||place-first>=count)continue;
+      auto ownerId=[player[@"mine"]boolValue]?uid:
+       ([player[@"native_user_id"]isKindOfClass:NSNumber.class]?[player[@"native_user_id"]unsignedLongLongValue]:0);
+      rows.push_back(makeScore(r->image,scoreRow(player,ownerId,player,place)));
+     }
+    }
+   }catch(...){for(auto row:rows)deleteScore(r->image,row);rows.clear();}}
+   @catch(NSException *){for(auto row:rows)deleteScore(r->image,row);rows.clear();}
+   // The original callback takes ownership of the records in its event cache.
+   retained->invoke<RankingRows *,bool,int>(&rows,true,200);
+  }];
+ }catch(...){originalReply(&empty,true,200);}
+}
+const PlacementRewards *readRankingRewards(void *api,uint32_t event){
+ auto ctx=gum_interceptor_get_current_invocation();
+ auto r=static_cast<Runtime *>(gum_invocation_context_get_replacement_data(ctx));
+ if(event==pilotRankingEvent&&r->valid()&&!r->placementRewards.empty())return &r->placementRewards;
+ return r->originalRankingRewards(api,event);
+}
+EventPointRewards readEventPoints(uint32_t event){
+ auto ctx=gum_interceptor_get_current_invocation();
+ auto r=static_cast<Runtime *>(gum_invocation_context_get_replacement_data(ctx));
+ auto rows=r->originalEventPointRewards(event);
+ if(rows.empty()&&event==pilotRankingEvent&&r->valid())return r->pointRewards;
+ return rows;
+}
+void refreshRankingPanel(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto panel=gum_invocation_context_get_nth_argument(ctx,0);
+ if(r->valid()&&r->selectedEvent()==pilotRankingEvent&&panel&&
+    saomd::scoutRead<uintptr_t>(panel,0)==r->image+0x1232918)
+  reinterpret_cast<void(*)(void *)>(r->image+0x62dc54)(panel);
 }
 void observeRankingMultiSave(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
@@ -242,7 +454,9 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
  std::shared_ptr<saomd::NativeCallback> retained;
  try{retained=std::make_shared<saomd::NativeCallback>(&originalReply,reinterpret_cast<void *>(r->image+0x11b8108));}catch(...){r->original(driver,prefix,key,uid,body,std::move(originalReply));return;}
  auto api=r->api();auto user=saomd::scoutRead<const void *>(api,0x60);
- Reply adapted=[r,retained,api,user,uid](void *result,bool ok,const std::string &message){
+ NSString *pilotRun=prefix=="quest/result"&&r->pilotSelection(r->gameplayState())?
+  [r->journal current:nil][@"start"][@"run_id"]:nil;
+ Reply adapted=[r,retained,api,user,uid,pilotRun](void *result,bool ok,const std::string &message){
   if(!r->valid()||r->api()!=api||saomd::scoutRead<uint64_t>(api,0x80)!=uid||saomd::scoutRead<const void *>(api,0x60)!=user)return;
   if(!ok||!result||saomd::scoutRead<uintptr_t>(result,0)!=r->image+0x112b5a0){retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
   ++r->results;auto q=@(saomd::scoutRead<uint32_t>(result,0x68)),d=@(saomd::scoutRead<uint8_t>(result,0x6c)),elapsed=@(saomd::scoutRead<float>(result,0x70));
@@ -251,14 +465,27 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
   // Original result parser stores the event at +0x1b8 and drop_event_point at +0x290.
   auto event=saomd::scoutRead<uint32_t>(result,0x1b8),points=saomd::scoutRead<uint32_t>(result,0x290);
   NSDictionary *row=[r->journal completeQuest:q difficulty:d elapsed:elapsed nativeDrops:drops eventID:event eventPoints:points error:nil];
+  if(!row&&pilotRun&&event==pilotRankingEvent)row=r->observePilotResult(result,pilotRun,drops);
   if(row&&[row[@"save"][@"native_drops"]count])++r->nativeDropResults;
   if(!row||r->busy){auto view=r->fallback();if(view&&SAOProjectQuestRankResult(result,r->image,view,view))++r->projections;retained->invoke<void *,bool,const std::string &>(result,ok,message);return;}
   r->busy=true;auto heldMessage=std::make_shared<std::string>(message);
   r->settle(row,^(NSDictionary *reply,NSError *error){
-   r->busy=false;if(!r->valid()||r->api()!=api||saomd::scoutRead<const void *>(api,0x60)!=user)return;
+   if(!r->valid()||r->api()!=api||saomd::scoutRead<const void *>(api,0x60)!=user){r->busy=false;return;}
    auto receipt=error?nil:reply[@"receipt"];auto view=r->fallback();
    if(SAOProjectQuestRankResult(result,r->image,receipt?receipt[@"before"]:view,receipt?receipt[@"after"]:view))++r->projections;
    if(!error&&reply[@"gameplay"])sao_project_gameplay_result(result,r->image,reply[@"gameplay"]);
+   if(!error&&pilotRun&&event==pilotRankingEvent){
+    [r->client readRankingEvent:event run:pilotRun completion:^(NSDictionary *ranking,NSError *rankingError){
+     r->busy=false;
+     if(!r->valid()||r->api()!=api||saomd::scoutRead<const void *>(api,0x60)!=user)return;
+     if(!rankingError&&projectRankingResult(r,result,ranking,pilotRun,uid)){
+      ++r->rankingResultProjections;
+     }else ++r->rankingFailures;
+     retained->invoke<void *,bool,const std::string &>(result,ok,*heldMessage);
+    }];
+    return;
+   }
+   r->busy=false;
    retained->invoke<void *,bool,const std::string &>(result,error?false:ok,error?std::string("Reward delivery is pending. Please reconnect and reopen the game."):*heldMessage);
   });
  };
@@ -292,13 +519,29 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
   g_object_unref(r->rankingSave);r->rankingSave=nullptr;
  }
  gpointer rankingTrampoline=nullptr;
- auto rankingTarget=reinterpret_cast<void *>(image+rankingTouch);
- if(gum_interceptor_replace(r->gum,rankingTarget,reinterpret_cast<void *>(openRanking),&rankingTrampoline,&options)==GUM_REPLACE_OK){
-  r->originalRankingTouch=reinterpret_cast<RankingTouch>(rankingTrampoline);
-  if(!r->originalRankingTouch)gum_interceptor_revert(r->gum,rankingTarget);
+ auto rankingTarget=reinterpret_cast<void *>(image+rankingFetch);
+ if(gum_interceptor_replace(r->gum,rankingTarget,reinterpret_cast<void *>(fetchRankings),&rankingTrampoline,&options)==GUM_REPLACE_OK){
+  r->originalRankingFetch=reinterpret_cast<RankingFetch>(rankingTrampoline);
+  if(!r->originalRankingFetch)gum_interceptor_revert(r->gum,rankingTarget);
+ }
+ gpointer rewardTrampoline=nullptr;
+ auto rewardTarget=reinterpret_cast<void *>(image+rankingRewards);
+ if(gum_interceptor_replace(r->gum,rewardTarget,reinterpret_cast<void *>(readRankingRewards),&rewardTrampoline,&options)==GUM_REPLACE_OK){
+  r->originalRankingRewards=reinterpret_cast<RankingRewards>(rewardTrampoline);
+  if(!r->originalRankingRewards)gum_interceptor_revert(r->gum,rewardTarget);
+ }
+ gpointer pointsTrampoline=nullptr;
+ auto pointsTarget=reinterpret_cast<void *>(image+eventPointRewards);
+ if(gum_interceptor_replace(r->gum,pointsTarget,reinterpret_cast<void *>(readEventPoints),&pointsTrampoline,&options)==GUM_REPLACE_OK){
+  r->originalEventPointRewards=reinterpret_cast<ReadEventPoints>(pointsTrampoline);
+  if(!r->originalEventPointRewards)gum_interceptor_revert(r->gum,pointsTarget);
+ }
+ r->rankingPanel=gum_make_call_listener(refreshRankingPanel,nullptr,r,nullptr);
+ if(r->rankingPanel&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+rankingLoaded),r->rankingPanel,nullptr)!=GUM_ATTACH_OK){
+  g_object_unref(r->rankingPanel);r->rankingPanel=nullptr;
  }
  installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{if(r->valid())r->recoverInterruptedRankingSave();r->recover();});return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingTouch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }

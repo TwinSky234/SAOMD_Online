@@ -16,3 +16,22 @@ inline bool SAOProjectQuestRankResult(void *result,uintptr_t image,NSDictionary 
  auto put=[&](size_t offset,NSDictionary *v){int32_t fields[]={[v[@"rank"]intValue],[v[@"rank_point"]intValue],[v[@"necessary_rank_point"]intValue]};std::memcpy(static_cast<unsigned char *>(result)+offset,fields,sizeof(fields));};
  put(0xc0,a);put(0xf8,b);return true;
 }
+
+// Original OS Episode 0 Ranking / Samurai Soul (Int.) has one stage with
+// one enemy (local ID 2) and a Defeat All Enemies goal. The native clear flag
+// proves that encounter even when the offline result route skips quest/save.
+namespace saomd {
+inline constexpr uint32_t pilotRankingEvent=402702,pilotRankingQuest=4027011,pilotRankingStage=402701101;
+inline NSDictionary *pilotRankingClear(const void *result,uintptr_t image,uint32_t stage,unsigned clear,unsigned deaths,bool crashed){
+ if(!result||scoutRead<uintptr_t>(result,0)!=image+0x112b5a0||
+    scoutRead<uint32_t>(result,0x1b8)!=pilotRankingEvent||scoutRead<uint32_t>(result,0x68)!=pilotRankingQuest||
+    scoutRead<uint8_t>(result,0x6c)!=1||(stage&&stage!=pilotRankingStage)||clear!=1||crashed)return nil;
+ auto seconds=scoutRead<float>(result,0x70);
+ if(!(seconds>0&&seconds<=86400))return nil;
+ NSMutableDictionary *witness=[@{@"last_stage_id":@(pilotRankingStage),@"elapsed_time":@(seconds),
+  @"quest_clear":@1,@"ranking_native_clear":@YES,@"stage_status":@[
+  @{@"id":@(pilotRankingStage),@"enemy_status":@[@{@"id":@2,@"hp":@0}]}]}mutableCopy];
+ if(deaths<=1000)witness[@"dead_count"]=@(deaths);
+ return witness;
+}
+}
