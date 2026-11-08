@@ -60,6 +60,8 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
         NSDictionary *wind=weapon[@"rotation"];
         NSString *windKey=!equipmentGuide&&!weaponError&&SAOWeaponScoutIsWind(wind,owner)?wind[@"art"][@"key"]:nil;
         if(windKey&&![keys containsObject:windKey])[keys addObject:windKey];
+        NSString *startDashKey=@"10011_weapon_top_s.png";
+        NSString *startDashPath=equipmentGuide?nil:SAOScoutArtPath(startDashKey);
         for(NSString *key in keys)if(!SAOScoutArtPath(key))++scoutMissingArt;
         scoutPhase=@"download-art";
         SAOScoutArtPrepareKeys(keys,current,^(NSDictionary *paths,NSError *artError){
@@ -67,6 +69,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
         if(artError||!current()){scoutPhase=@"art-download-failed";++scoutFailures;reply->fail();return;}
         NSMutableDictionary *resolved=[images mutableCopy];
         [resolved addEntriesFromDictionary:paths];
+        if(startDashPath)resolved[startDashKey]=startDashPath;
         scoutPhase=@"validate-catalogue";
         NSMutableDictionary *native=equipmentGuide?[@{@"lottery_list":@[],@"function_lock":@[]}mutableCopy]:[SAOScoutCatalogData(catalog,resolved)mutableCopy];
         if(tutorial){
@@ -76,14 +79,20 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
           NSMutableArray *rows=[native[@"lottery_list"]mutableCopy];[rows addObject:entry];native[@"lottery_list"]=rows;
         }
         NSMutableArray *posters=equipmentGuide?[NSMutableArray array]:[catalog[@"banners"]mutableCopy];
-        if(equipmentGuide||windKey){
+        if(equipmentGuide&&(weaponError||!weapon)){
+         ++scoutFailures;scoutPhase=@"equipment-tutorial-unavailable";reply->fail();return;
+        }
+        NSArray *weaponCatalogs=equipmentGuide?@[weapon]:
+          (!weaponError&&weapon?(windKey?@[weapon,wind]:@[weapon]):@[]);
+        for(NSDictionary *weaponCatalog in weaponCatalogs){
          try{
-          if(equipmentGuide&&(weaponError||!weapon))throw std::invalid_argument("Free equipment tutorial request failed");
-          auto entry=equipmentGuide?SAOEquipmentTutorialCatalogData(weapon,owner,resolved):SAOWeaponScoutCatalogData(wind,owner,resolved);
+          auto entry=equipmentGuide?SAOEquipmentTutorialCatalogData(weaponCatalog,owner,resolved):SAOWeaponScoutCatalogData(weaponCatalog,owner,resolved);
           NSMutableArray *list=[native[@"lottery_list"]mutableCopy];
           if(entry&&list.count<128){
            [list addObject:entry];native[@"lottery_list"]=list;
-           [posters addObject:@{@"clientId":entry[@"info"][@"id"],@"art":(equipmentGuide?weapon:wind)[@"art"]}];
+           NSDictionary *art=weaponCatalog[@"art"];
+           if([entry[@"info"][@"id"]isEqual:@555101])art=@{@"key":startDashKey};
+           [posters addObject:@{@"clientId":entry[@"info"][@"id"],@"art":art}];
           }
           else if(equipmentGuide)throw std::invalid_argument("Free equipment tutorial unavailable");
          }catch(...){if(equipmentGuide){++scoutFailures;scoutPhase=@"equipment-tutorial-unavailable";reply->fail();return;}}

@@ -57,7 +57,8 @@ NSDictionary *SAOEquipmentTutorialCatalogData(NSDictionary *c,NSString *owner,NS
 NSDictionary *SAOWeaponScoutCatalogData(NSDictionary *c,NSString *owner,NSDictionary *images){
  unsigned maximum=validate(c,owner);if(!maximum)return nil;
  bool wind=[c[@"clientId"]isEqual:@(saomd::WindWeaponClientId)];
- require([images isKindOfClass:NSDictionary.class]);NSString *path=images[c[@"art"][@"key"]];
+ NSString *artKey=wind?c[@"art"][@"key"]:@"10011_weapon_top_s.png";
+ require([images isKindOfClass:NSDictionary.class]);NSString *path=images[artKey];
  require([path isKindOfClass:NSString.class]&&path.isAbsolutePath&&path.length<=4096&&[path isEqual:path.stringByStandardizingPath]&&[path rangeOfString:@"://"].location==NSNotFound);
  NSMutableArray *prices=[NSMutableArray array];
  for(unsigned count:{1u,11u})if(count<=maximum)[prices addObject:@{@"consume_type":@1,@"consume_master_item_id":@0,@"remain_limit_count":@0,

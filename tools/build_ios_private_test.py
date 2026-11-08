@@ -154,6 +154,8 @@ def main():
         replacements = {'QAGL': patched, 'Info.plist': plistlib.dumps(info),
                         'Frameworks/SaomdBridge.dylib': bridge,
                         'FRIDA-LICENSE.txt': (Path(__file__).resolve().parents[1] / 'ios/FRIDA-LICENSE.txt').read_bytes()}
+        artwork = Path(__file__).resolve().parents[1] / 'ios/data/10011_weapon_top_s.png'
+        replacements[artwork.name] = artwork.read_bytes()
         if args.scout_art_manifest:
             art = json.loads(args.scout_art_manifest.read_bytes())
             assert art['schema'] == 1 and art['version'] == 'ios-scout-art-1' and len(art['files']) <= 2048
@@ -195,6 +197,7 @@ def main():
             assert plistlib.loads(output.read(PREFIX + 'Info.plist'))['CFBundleIdentifier'] == IDENTIFIER
             assert output.read(PREFIX + 'QAGL') == patched
             assert output.read(PREFIX + 'Frameworks/SaomdBridge.dylib') == bridge
+            assert output.read(PREFIX + artwork.name) == artwork.read_bytes()
         manifest['resource_files_preserved'] = len(expected)
         digest = hashlib.sha256()
         with args.out.open('rb') as stream:
