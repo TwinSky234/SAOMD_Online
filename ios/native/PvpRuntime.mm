@@ -65,6 +65,7 @@ FinishExp originalFinishExp=nullptr;
 NSDictionary *__strong pvpLastSave;
 NSString *__strong pvpResultEvidenceStatus;
 GumInvocationListener *pvpSaveListener=nullptr;
+std::array<GumInvocationListener *,4> pvpUiListeners{};
 bool pvpSoloSaveObserved=false,pvpMultiSaveObserved=false;
 
 struct Battle {
@@ -873,15 +874,21 @@ extern "C" void sao_install_pvp_runtime(void *interceptor,std::uintptr_t image) 
   gum_interceptor_revert(gum,panelTarget);
   pvpSelectionHook=-999;
  }
- auto attach=[&](std::uintptr_t offset,GumInvocationCallback enter,GumInvocationCallback leave){
+ auto attach=[&](GumInvocationListener *&slot,std::uintptr_t offset,
+                 GumInvocationCallback enter,GumInvocationCallback leave){
+  if(slot)return true;
   auto listener=gum_make_call_listener(enter,leave,nullptr,nullptr);
   if(!listener)return false;
-  const bool ok=gum_interceptor_attach(gum,reinterpret_cast<void *>(image+offset),listener,nullptr)==GUM_ATTACH_OK;
-  g_object_unref(listener);
-  return ok;
+  if(gum_interceptor_attach(gum,reinterpret_cast<void *>(image+offset),listener,nullptr)!=GUM_ATTACH_OK){
+   g_object_unref(listener);
+   return false;
+  }
+  // Gum borrows the listener. Keep our reference for the installed hook's lifetime.
+  slot=listener;
+  return true;
  };
- pvpScoreCrownHook=attach(0xe00d8,nullptr,useScoreCrownCount);
- pvpLobbyCrownHook=attach(0x6d88c8,useLobbyCrownCount,nullptr);
+ pvpScoreCrownHook=attach(pvpUiListeners[0],0xe00d8,nullptr,useScoreCrownCount);
+ pvpLobbyCrownHook=attach(pvpUiListeners[1],0x6d88c8,useLobbyCrownCount,nullptr);
  auto finishTarget=reinterpret_cast<void *>(image+0x2bc900);
  GumReplaceOptions finishOptions{};
  gpointer finishOriginal=nullptr;
@@ -890,8 +897,8 @@ extern "C" void sao_install_pvp_runtime(void *interceptor,std::uintptr_t image) 
   if(finishOriginal)originalFinishExp=reinterpret_cast<FinishExp>(finishOriginal);
   else gum_interceptor_revert(gum,finishTarget);
  }
- if(originalFinishExp)pvpExpShowHook=attach(0x2bcc48,rememberExpLayer,revealBoBContinue);
- pvpSkillOrderHook=attach(0x1a03f0,orderBoBSkillRows,nullptr);
+ if(originalFinishExp)pvpExpShowHook=attach(pvpUiListeners[2],0x2bcc48,rememberExpLayer,revealBoBContinue);
+ pvpSkillOrderHook=attach(pvpUiListeners[3],0x1a03f0,orderBoBSkillRows,nullptr);
  gum_interceptor_end_transaction(gum);
 }
 
