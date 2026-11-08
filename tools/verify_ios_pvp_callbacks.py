@@ -374,11 +374,13 @@ def verify_live_handoff(binary, snapshot):
 def verify_battle_profile_refresh(binary, snapshot):
     machine = Machine(binary, snapshot, None)
     local, peer = 100000111, 100000222
-    gameplay, network, members = (machine.allocate(size) for size in (0x300, 0x500, 16))
+    gameplay, network, members, sortie = (machine.allocate(size) for size in (0xba0, 0x500, 16, 8))
     machine.put(machine.api + 0x80, '<Q', local)
     machine.put(gameplay + 0x2d1, '<B', 1)
     machine.put(network + 0x4b0, '<QQ', members, members + 16)
     machine.put(members, '<QQ', local, peer)
+    machine.put(gameplay + 0xb90, '<QQ', sortie, sortie + 8)
+    machine.put(sortie, '<Q', peer)
     requests = []
 
     def hook(cpu, pc, size, _):
@@ -391,19 +393,52 @@ def verify_battle_profile_refresh(binary, snapshot):
             cpu.reg_write(UC_ARM64_REG_X0, 4604001)
         elif offset in (0x66409c, 0x1390c):
             cpu.reg_write(UC_ARM64_REG_X0, 0)
-        elif offset == 0x4093c0:
+        elif offset in (0x4093c0, 0x41e4cc):
             assert cpu.reg_read(UC_ARM64_REG_X0) == machine.api
             begin, end = machine.read(cpu.reg_read(UC_ARM64_REG_X1), '<QQ')
-            assert end - begin == 16
-            requests.append((cpu.reg_read(UC_ARM64_REG_LR) - machine.base, machine.read(begin, '<QQ')))
+            size = 2 if offset == 0x4093c0 else 1
+            assert end - begin == size * 8
+            requests.append((cpu.reg_read(UC_ARM64_REG_LR) - machine.base, machine.read(begin, '<' + 'Q' * size)))
         else:
             return
         machine.finish_host()
 
     machine.u.hook_add(UC_HOOK_CODE, hook)
     machine.call(0x6bef68, 0, 0)
-    assert requests == [(0x6bf168, (local, peer))]
-    return {'native_battle_refresh_uses_retained_room_members': True}
+    machine.call(0x6bf2ac, 0)
+    assert requests == [(0x6bf168, (local, peer)), (0x6bf378, (peer,))]
+    return {'native_battle_refresh_uses_retained_room_members': True,
+            'sortie_refresh_uses_separate_profile_cache': True}
+
+
+def verify_load_scene_profile_reply(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    scene, event, response = (machine.allocate(size) for size in (0x400, 0x28, 16))
+    machine.put(event + 0x20, '<Q', response)
+    calls = []
+
+    def hook(cpu, pc, size, _):
+        offset = pc - machine.base
+        if offset == 0x6bf424:
+            calls.append(cpu.reg_read(UC_ARM64_REG_X2))
+        elif offset == 0x6ba288:
+            calls.append('advance')
+        else:
+            return
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    for consumer in (0x6b7c68, 0x6b9410):
+        machine.put(scene + 0x314, '<I', 0)
+        machine.put(response + 8, '<B', 0)
+        machine.call(consumer, scene, event)
+        machine.put(scene + 0x314, '<I', 1)
+        machine.put(response + 8, '<B', 1)
+        machine.call(consumer, scene, event)
+        assert machine.read(scene + 0x314, '<I') == (0,)
+    assert calls == [100104, 'advance', 100104, 'advance']
+    return {'successful_profile_callbacks_advance_both_load_paths': True}
 
 
 def verify_unavailable_result(binary, snapshot):
@@ -548,6 +583,7 @@ if __name__ == '__main__':
                       'battle_room': verify_battle_room(args.binary, args.snapshot),
                       'live_handoff': verify_live_handoff(args.binary, args.snapshot),
                       'battle_profile_refresh': verify_battle_profile_refresh(args.binary, args.snapshot),
+                      'load_scene_profile_reply': verify_load_scene_profile_reply(args.binary, args.snapshot),
                       'unavailable_result': verify_unavailable_result(args.binary, args.snapshot),
                       'battle_save_dispatch': verify_battle_save_dispatch(args.binary, args.snapshot),
                       'bob_result_fields': verify_bob_result_fields(args.binary, args.snapshot),

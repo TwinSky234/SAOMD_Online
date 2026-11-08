@@ -18,5 +18,8 @@ NSDictionary *sao_pvp_runtime_status(void);
 }
 #include <functional>
 #include <string>
+namespace saomd { struct PhotonPeerTeam; }
 bool sao_pvp_fetch_result(void *api, const std::function<void(void *,bool,const std::string &)> &reply);
+void sao_pvp_remember_peer_team(const void *network, uint64_t local, const saomd::PhotonPeerTeam &team);
+bool sao_pvp_completed_peer_team(const void *api, uint64_t local, uint64_t peer, saomd::PhotonPeerTeam &team);
 #endif

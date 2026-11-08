@@ -29,8 +29,12 @@ inline bool originalCoopPeerProfileScene(std::uintptr_t dispatcher,std::uintptr_
 }
 // The first two calls are PvP-specific. The battle loader also refreshes
 // profiles, but shares that call site with other quests.
+inline bool originalPvpBattlePeerProfileScene(std::uintptr_t dispatcher,std::uintptr_t caller){
+ return (dispatcher==0x4098c8&&caller==0x6bf168)||(dispatcher==0x41e818&&caller==0x6bf378);
+}
 inline bool originalPvpPeerProfileScene(std::uintptr_t dispatcher,std::uintptr_t caller,bool pvpBattle=false){
- return dispatcher==0x4098c8&&(caller==0x6d499c||caller==0x6d54d0||(caller==0x6bf168&&pvpBattle));
+ return (dispatcher==0x4098c8&&(caller==0x6d499c||caller==0x6d54d0))||
+   (pvpBattle&&originalPvpBattlePeerProfileScene(dispatcher,caller));
 }
 // Scope classification only, not admission. A mixed Town/party bulk request
 // belongs to the existing Town path rather than becoming a failed co-op load.

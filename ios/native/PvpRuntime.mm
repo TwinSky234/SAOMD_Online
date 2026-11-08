@@ -73,6 +73,8 @@ struct Battle {
  const void *network=nullptr;
  std::shared_ptr<saomd::NativeCallback> matchReply;
  NSDictionary *__strong resultEvidence=nil,*__strong settledResult=nil;
+ saomd::PhotonPeerTeam peerTeam;
+ NSTimeInterval completedAt=0;
  bool resultPending=false;
  void *nativeResult=nullptr;
 
@@ -178,6 +180,7 @@ void observeBattleSave(GumInvocationContext *context,gpointer) {
       @"stage_id":evidence[@"last_stage_id"],@"elapsed_ms":@(std::llround(elapsed*1000)),
       @"native_score":@(localScore),@"opponent_native_score":@(opponentScore)};
   resultBattle=battle;
+  battle->completedAt=NSProcessInfo.processInfo.systemUptime;
   pvpResultEvidenceStatus=@"ready";
  }catch(...){++pvpRejectedCallbacks;}
 }
@@ -553,6 +556,21 @@ extern "C" uint64_t sao_pvp_room_peer(const void *network,uint64_t local) {
      saomd::readNativeDarwinString(bytes+0x340)!=battle->key)return 0;
   return battle->peer;
  }catch(...){return 0;}
+}
+
+void sao_pvp_remember_peer_team(const void *network,uint64_t local,const saomd::PhotonPeerTeam &team) {
+ if(!NSThread.isMainThread||!team.valid()||team.name.empty()||sao_pvp_room_peer(network,local)!=team.owner)return;
+ activeBattle->peerTeam=team;
+}
+
+bool sao_pvp_completed_peer_team(const void *api,uint64_t local,uint64_t peer,saomd::PhotonPeerTeam &team) {
+ if(!NSThread.isMainThread||!api||!sao_pvp_is_battle_result_context(pvpImage))return false;
+ auto battle=resultBattle;
+ if(!battle||!battle->resultEvidence||battle->local!=local||battle->peer!=peer||
+    battle->peerTeam.owner!=peer||!battle->peerTeam.valid()||battle->peerTeam.name.empty()||
+    NSProcessInfo.processInfo.systemUptime-battle->completedAt>180||api!=apiNow()||!ownsBattle(*battle))return false;
+ team=battle->peerTeam;
+ return true;
 }
 
 extern "C" void sao_pvp_observe_room(const void *network,uint64_t local,BOOL sdkJoined) {
