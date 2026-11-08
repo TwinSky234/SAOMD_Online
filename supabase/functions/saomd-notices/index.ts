@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import postgres from "npm:postgres@3.4.9";
+import { noticeTheme } from "./notice-theme.ts";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
   prepare: false,
@@ -42,9 +43,10 @@ const baseHeaders = {
   "cache-control": "no-store"
 };
 
-const archivedEventNotices = new Map<string, {title: string; body: string[]; source: string}>([
+const archivedEventNotices = new Map<string, {title: string; date: string; body: string[]; source: string}>([
   ["702401", {
     title: "The guys are performing in Memory Defrag!",
+    date: "2017-09-06",
     body: [
       "The original announcement introduced a special quest featuring Yoshitsugu Matsuoka and Nobunaga Shimazaki, the voices of Kirito and Eugeo, as bosses. The event opened on September 6, 2017 at 06:00 UTC.",
       "The Master missions awarded the 5-star CM Memorial Kirito. Memorial Medallions could drop on EX, Master and Master +1. The notice also listed Void and Water Medallion drops.",
@@ -57,9 +59,9 @@ const archivedEventNotices = new Map<string, {title: string; body: string[]; sou
 function archivedNotice(id: string) {
   const notice = archivedEventNotices.get(id);
   if (!notice) return "";
-  return `<h2>Archived Event Notice</h2><div class="body"><strong>${esc(notice.title)}</strong>` +
+  return `<h2>${esc(notice.title)}</h2><h3>Archived Event Notice</h3>` +
     notice.body.map(paragraph => `<p>${esc(paragraph)}</p>`).join("") +
-    `<p class="meta" data-archive-source="${esc(notice.source)}">Source: Original in-game notice preserved by the Wayback Machine.</p></div>`;
+    `<p class="meta" data-archive-source="${esc(notice.source)}">Source: Original in-game notice preserved by the Wayback Machine.</p>`;
 }
 
 function html(body: string, status = 200, banner?: string) {
@@ -84,37 +86,61 @@ function json(data: unknown, status = 200) {
   });
 }
 
-const shell = (title: string, content: string, header = "Notices") => `<!doctype html>
-<html>
+const shell = (title: string, content: string) => `<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no">
 <title>${esc(title)}</title>
-<style>
-html,body{margin:0;padding:0;background:#f4f4f4;color:#34383d;font-family:Arial,"Noto Sans",sans-serif}
-.header{background:#28b9ad;color:white;padding:14px 16px;font-size:20px;font-weight:700}
-.wrap{padding:10px}
-.card{display:block;background:#fff;border:1px solid #d8dcdf;border-radius:3px;margin:0 0 10px;padding:13px 14px;text-decoration:none;color:#34383d;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.title{font-size:17px;font-weight:700;margin-bottom:7px}
-.meta{font-size:12px;color:#7b858d}
-.tag{display:inline-block;background:#e7f7f5;color:#178b82;border-radius:2px;padding:2px 6px;margin-right:6px;text-transform:uppercase;font-size:10px;font-weight:700}
-.body{background:#fff;border:1px solid #d8dcdf;border-radius:3px;padding:16px;line-height:1.55;white-space:pre-wrap}
-.back{display:inline-block;margin:0 0 10px;color:#178b82;text-decoration:none;font-weight:700}
-nav{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap}nav a{flex:1;text-align:center;padding:12px 8px;background:#fff;border:1px solid #ccc;color:#34383d;text-decoration:none;font-weight:bold}nav a[aria-current]{background:#f9a817;color:#191919}details{margin:8px 0;background:#fff;border:1px solid #ccc;padding:12px}summary{font-weight:bold}ul{padding-left:22px}li{margin:5px 0}
-.empty{background:#fff;border:1px solid #d8dcdf;border-radius:3px;padding:20px;text-align:center;color:#77818a}
-img.notice{display:block;max-width:100%;height:auto;margin:0 0 12px}
-</style>
+<style>${noticeTheme}</style>
 </head>
-<body><div class="header">${esc(header)}</div><div class="wrap">${content}</div></body>
+<body><main class="notice-page">${content}</main></body>
 </html>`;
 
-async function activeNotices() {
+function detailPage(title: string, content: string, returnTo = "announcement") {
+  return shell(title, `<article class="notice-detail"><h1>${esc(title)}</h1><div class="notice-detail-body">${content}</div></article>
+    <a class="notice-back" href="${esc(returnTo)}">Back</a>`);
+}
+
+function noticeTabs(label: string, links: [string, string, boolean][], extraClass = "") {
+  return `<nav class="notice-tabs ${extraClass}" aria-label="${label}">` + links.map(([href, title, active]) =>
+    `<a href="${esc(href)}"${active ? ' aria-current="page"' : ""}>${esc(title)}</a>`
+  ).join("") + "</nav>";
+}
+
+function noticeCard(href: string, title: string, date: string, category: string, period = "", image = "") {
+  const badge = category === "maintenance" ? "maintenance" : category === "update" ? "update" : "info";
+  return `<a class="notice-entry" href="${esc(href)}">
+    <div class="notice-date"><span class="notice-badge ${badge}" role="img" aria-label="${badge}"></span><time datetime="${esc(date)}">${esc(date)}</time></div>
+    <div class="notice-entry-body">${image ? `<img class="notice" src="${esc(image)}" alt="">` : ""}
+    <h2>${esc(title)}</h2>${period ? `<p class="period">${esc(period)}</p>` : ""}</div>
+  </a>`;
+}
+
+const postedDate = (value: string | Date) => new Date(value).toISOString().slice(0, 10);
+const scheduledPeriod = (start: unknown, end: unknown) =>
+  end ? `${fmt(start)} – ${fmt(end)} (SGT)` : `From ${fmt(start)} (SGT)`;
+
+function noticeBody(text: string) {
+  return text.trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).map(section => {
+    const [first, ...rest] = section.split(/\r?\n/);
+    if (/^[\p{L}][^:<>]{0,59}:$/u.test(first.trim())) {
+      const heading = `<h3>${esc(first.trim().slice(0, -1))}</h3>`;
+      return heading + (rest.length ? `<p class="notice-copy">${esc(rest.join("\n"))}</p>` : "");
+    }
+    return `<p class="notice-copy">${esc(section)}</p>`;
+  }).join("");
+}
+
+async function activeNotices(bug: boolean | null = null) {
   return await sql`
     select id,title,body_text,category,starts_at,ends_at,pinned,image_url
     from saomd.notices
     where published=true
       and starts_at <= now()
       and (ends_at is null or ends_at > now())
+      and (${bug}::boolean is null or (category = 'bug') = ${bug}::boolean)
     order by pinned desc, starts_at desc, id desc
     limit 100
   `;
@@ -159,23 +185,22 @@ Deno.serve(async (req: Request) => {
     }
 
     if (path === "/" || path === "/announcement") {
-      const rows = await activeNotices();
-      const cards = rows.length ? rows.map((r: any) => {
-        const period = r.ends_at
-          ? `${fmt(r.starts_at)} – ${fmt(r.ends_at)}`
-          : `From ${fmt(r.starts_at)}`;
-        const img = r.image_url
-          ? `<img class="notice" src="${esc(r.image_url)}" alt="">`
-          : "";
-        return `<a class="card" href="announcement-detail?id=${encodeURIComponent(String(r.id))}">
-          ${img}<div class="title">${esc(r.title)}</div>
-          <div class="meta"><span class="tag">${esc(r.category)}</span>${esc(period)}</div>
-        </a>`;
-      }).join("") : '<div class="empty">There are no active notices right now.</div>';
-      const archive = [...archivedEventNotices].map(([id, notice]) =>
-        `<a class="card" href="event-detail?id=${id}"><div class="title">${esc(notice.title)}</div><span class="tag">Archive</span></a>`
+      const bug = url.searchParams.get("tab") === "bug";
+      const rows = await activeNotices(bug);
+      const tabs = noticeTabs("Notices", [
+        ["announcement", "Announcement", !bug],
+        ["announcement?tab=bug", "Bug", bug],
+      ]);
+      const cards = rows.map(r => noticeCard(
+        `announcement-detail?id=${r.id}`, r.title, postedDate(r.starts_at), r.category,
+        r.image_url ? scheduledPeriod(r.starts_at, r.ends_at) : "", r.image_url
+      )).join("");
+      const archive = bug ? "" : [...archivedEventNotices].map(([id, notice]) =>
+        noticeCard(`event-detail?id=${id}`, notice.title, notice.date, "event")
       ).join("");
-      return html(shell("Notices", cards + (archive ? "<h2>Archived Event Notices</h2>" + archive : "")));
+      return html(shell("Notices", tabs + '<div class="notice-list">' +
+        (cards || `<p class="empty">There are no active ${bug ? "bug notices" : "announcements"} right now.</p>`) +
+        (archive ? '<h2 class="archive-heading">Archived Event Notices</h2>' + archive : "") + "</div>"));
     }
 
     if (path === "/event-detail") {
@@ -184,7 +209,7 @@ Deno.serve(async (req: Request) => {
       if (!/^[1-9][0-9]{0,9}$/.test(id) || Number(id) > 2147483647 ||
           !["rules", "first", "final"].includes(tab) ||
           [...url.searchParams].length !== (url.searchParams.has("tab") ? 2 : 1)) {
-        return html(shell("Event", '<div class="empty">Event not found.</div>', "Event Details"), 404);
+        return html(detailPage("Event Details", '<p class="empty">Event not found.</p>'), 404);
       }
       const [master] = await sql`
         select payload->>'name' as title, payload->>'banner_image' as banner
@@ -193,14 +218,14 @@ Deno.serve(async (req: Request) => {
         limit 1
       `;
       const event = master ?? (id === "460301" ? { title: "The 3rd Bullet of Bullets", banner: "images/event/4603/4603_banner.png" } : null);
-      if (!event?.title) return html(shell("Event", '<div class="empty">Event not found.</div>', "Event Details"), 404);
+      if (!event?.title) return html(detailPage("Event Details", '<p class="empty">Event not found.</p>'), 404);
       const season = ({460102: 460101, 460202: 460201, 460402: 460401} as Record<string, number>)[id] ?? Number(id);
       const archivedBoB = [460101, 460201, 460301, 460401].includes(season);
-      if (!archivedBoB && tab !== "rules") return html(shell("Event", '<div class="empty">Reward page not found.</div>', "Event Details"), 404);
+      if (!archivedBoB && tab !== "rules") return html(detailPage("Event Details", '<p class="empty">Reward page not found.</p>'), 404);
 
-      const tabs = archivedBoB ? '<nav aria-label="Event details">' + [
-        ["rules", "Rules"], ["first", "First BoB Rank Reward"], ["final", "Final BoB Rank Reward"],
-      ].map(([key, label]) => `<a href="event-detail?id=${id}&amp;tab=${key}"${tab === key ? ' aria-current="page"' : ''}>${label}</a>`).join("") + "</nav>" : "";
+      const tabs = archivedBoB ? noticeTabs("Event details", [
+        ["rules", "Rules"], ["final", "Final BoB Rank Reward"], ["first", "First BoB Rank Reward"],
+      ].map(([key, label]) => [`event-detail?id=${id}&tab=${key}`, label, tab === key]), "reward-tabs") : "";
       let content = "";
       if (tab === "first") {
         const rows = await sql`
@@ -258,7 +283,7 @@ Deno.serve(async (req: Request) => {
         }
       } else {
         content = archivedBoB
-          ? '<h2>Rules</h2><div class="body">Bullet of Bullets is a timed match against one other player. Compete for the higher score before time runs out. The First BoB Rank Reward tab lists the prizes for reaching each rank.</div>'
+          ? '<h2>Rules</h2><p>Bullet of Bullets is a timed match against one other player. Compete for the higher score before time runs out. The First BoB Rank Reward tab lists the prizes for reaching each rank.</p>'
           : archivedNotice(id) || '<h2>Event Details</h2><p class="empty">The original rules notice for this event has yet to be recovered.</p>';
         if (season === 460401) content += '<p>Original event dates: July 21–August 4, 2020.</p><p>On this server, three crowns advance one BoB rank. Earned milestones are delivered through Gift Box. Col rewards appear once the game has saved a Col balance.</p>';
         const quests = await sql`
@@ -271,18 +296,17 @@ Deno.serve(async (req: Request) => {
         `;
         if (quests.length) {
           content += "<h2>Quest Details</h2>" + quests.map(q =>
-            `<details><summary>${esc(q.name)}</summary><p class="body">${esc(String(q.description ?? "").replaceAll("\\n", "\n"))}</p>` +
+            `<details><summary>${esc(q.name)}</summary><p class="notice-copy">${esc(String(q.description ?? "").replaceAll("\\n", "\n"))}</p>` +
             (q.goal ? `<p><strong>Goal</strong> ${esc(q.goal)}</p>` : "") + "</details>"
           ).join("");
         }
       }
-      return html(shell(event.title, `<div class="card"><!--saomd-event-banner--><div class="title">${esc(event.title)}</div></div>${tabs}${content}`,
-        archivedBoB ? "Bullet of Bullets" : "Event Details"), 200, event.banner);
+      return html(detailPage(event.title, `<!--saomd-event-banner-->${tabs}${content}`), 200, event.banner);
     }
 
     if (path === "/announcement-detail") {
       const id = Number(url.searchParams.get("id"));
-      if (!Number.isSafeInteger(id) || id < 1) return html(shell("Notice", '<div class="empty">Notice not found.</div>'), 404);
+      if (!Number.isSafeInteger(id) || id < 1) return html(detailPage("Out of Date Notice", '<p class="empty">Notice not found.</p>'), 404);
       const rows = await sql`
         select id,title,body_text,category,starts_at,ends_at,pinned,image_url
         from saomd.notices
@@ -292,15 +316,12 @@ Deno.serve(async (req: Request) => {
           and (ends_at is null or ends_at > now())
         limit 1
       `;
-      if (!rows.length) return html(shell("Notice", '<a class="back" href="announcement">← Back</a><div class="empty">Notice not found or no longer active.</div>'), 404);
-      const r: any = rows[0];
+      if (!rows.length) return html(detailPage("Out of Date Notice", '<p class="empty">Notice not found or no longer active.</p>'), 404);
+      const r = rows[0];
       const img = r.image_url ? `<img class="notice" src="${esc(r.image_url)}" alt="">` : "";
-      const period = r.ends_at ? `${fmt(r.starts_at)} – ${fmt(r.ends_at)}` : `From ${fmt(r.starts_at)}`;
-      return html(shell(String(r.title),
-        `<a class="back" href="announcement">← Back</a>
-         <div class="card"><div class="title">${esc(r.title)}</div>
-         <div class="meta"><span class="tag">${esc(r.category)}</span>${esc(period)}</div></div>
-         <div class="body">${img}${esc(r.body_text)}</div>`));
+      return html(detailPage(r.title,
+        `${img}<p class="period">${esc(scheduledPeriod(r.starts_at, r.ends_at))}</p>
+         ${noticeBody(r.body_text)}`, r.category === "bug" ? "announcement?tab=bug" : "announcement"));
     }
 
     return json({ error: "Not found" }, 404);
