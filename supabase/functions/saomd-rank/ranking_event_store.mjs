@@ -8,6 +8,27 @@ const hashes = {
  reward_content: '16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf'
 };
 const int = (value, low, high) => Number.isSafeInteger(value) && value >= low && value <= high;
+export const rankingPilot = {
+ event:402702, pack:'ranking-os-episode-0-pilot', revision:1, quest:4027011, difficulty:1,
+ ep:50, scoreRewardGroup:3001901, scoreRewardTarget:20000
+};
+function pilotRule(event, window) {
+ if (event.master.id !== rankingPilot.event || window?.id !== rankingPilot.pack ||
+     window.revision !== rankingPilot.revision) return null;
+ const rules = event.scores.filter(r => r.event_id === rankingPilot.event &&
+  r.quest_id === rankingPilot.quest && r.quest_difficulty === rankingPilot.difficulty);
+ const [rule] = rules;
+ return rules.length === 1 && rule.clear_score === rankingPilot.scoreRewardTarget &&
+  rule.clear_max_time_bonus === 180000 && rule.clear_bonus_time === 120 &&
+  event.quests.some(q => q.event_id === rankingPilot.event && q.quest_id === rankingPilot.quest) ? rule : null;
+}
+function seasonRewards(event, pilot) {
+ return pilot ? [
+  ...event.rewards.filter(r => r.kind !== 'place'),
+  {kind:'score', key:'pilot-first', target:rankingPilot.scoreRewardTarget, group:rankingPilot.scoreRewardGroup}
+ ] : event.rewards;
+}
+
 export function validRankingEvidence(e) {
  return e && Object.keys(e).sort().join(',') === 'enemy_damage,event_id,event_points,native_score,player_damage'
   && int(e.event_id, 1, 4294967295) && int(e.event_points, 0, 1000000)
@@ -83,19 +104,55 @@ async function rewardContents(tx, rewards) {
  return byGroup;
 }
 
+// The pilot is ranked by a time score on one quest. Both score and EP come
+// from already acknowledged clears, so every player competes under one rule,
+// including when the offline client omits event combat/EP fields.
+async function pilotStandings(tx, window, rule, player) {
+ return tx`with completed as (
+  select r.player_id, r.run_id, r.completed_at, (r.receipt#>>'{identity,duration_ms}')::integer as duration_ms
+  from saomd.quest_rank_runs r
+  join saomd.gameplay_receipts g on g.player_id=r.player_id and g.request_key=r.run_id and g.operation='quest'
+  join saomd.players p on p.id=r.player_id and p.player_code is not null
+  where r.quest_id=${rule.quest_id} and r.difficulty=${rule.quest_difficulty}
+    and r.started_at>=${window.starts_at} and r.completed_at<${window.ends_at}
+    and g.acknowledged_at>=r.completed_at and g.acknowledged_at<${window.ends_at}
+    and r.receipt#>>'{identity,outcome}'='success'
+    and r.receipt#>>'{identity,quest_id}'=r.quest_id::text
+    and r.receipt#>>'{identity,difficulty}'=r.difficulty::text
+ ), best as (
+  select *, count(*) over(partition by player_id)*${rankingPilot.ep}::bigint as event_points,
+    row_number() over(partition by player_id order by duration_ms,completed_at,run_id) as attempt
+  from completed where duration_ms between 1 and 86400000
+ ), standings as (
+  select player_id, duration_ms, event_points,
+    (${rule.clear_score}::bigint + ${rule.clear_max_time_bonus}::bigint *
+      greatest(0,${rule.clear_bonus_time * 1000}::integer-duration_ms)/${rule.clear_bonus_time * 1000}::integer) as score,
+    (row_number() over(order by duration_ms,completed_at,run_id,player_id))::integer as place
+  from best where attempt=1
+ )
+ select s.place, p.display_name as name, s.score, s.event_points, s.duration_ms,
+   (s.player_id=${player}) as mine
+ from standings s join saomd.players p on p.id=s.player_id
+ where s.place<=50 or s.player_id=${player}
+ order by s.place`;
+}
+
 export async function readRankingEvent(tx, player, id) {
  const event = await originalEvent(tx, id);
  if (!event) return null;
- const window = await season(tx, id);
- const rows = window ? await tx`select s.place::integer, p.display_name as name, s.score,
+ const scheduled = await season(tx, id);
+ const pilot = pilotRule(event, scheduled);
+ const window = scheduled?.id===rankingPilot.pack&&!pilot ? null : scheduled;
+ const rows = pilot ? await pilotStandings(tx, window, pilot, player) : window ? await tx`select s.place::integer, p.display_name as name, s.score,
    s.total_ep as event_points, s.duration_ms, (s.player_id=${player}) as mine
   from saomd.ranking_event_standings s join saomd.players p on p.id=s.player_id
   where s.pack_id=${window.id} and s.revision=${window.revision} and (s.place<=50 or s.player_id=${player})
   order by s.place` : [];
- const byGroup = await rewardContents(tx, event.rewards);
+ const rewards = seasonRewards(event, pilot);
+ const byGroup = await rewardContents(tx, rewards);
  return {version:1, scope:'registered-ranking-event', player_id:player, event_id:id, name:event.master.name,
-  mode:event.master.type, ep_source:'native-drop-event-point', season:window ?? null, rows, my_result:rows.find(row => row.mine) ?? null,
-  milestones:event.rewards.map(r => ({...r, rewards:byGroup.get(r.group) ?? []}))};
+  mode:event.master.type, ep_source:pilot?'pilot-50-per-clear':'native-drop-event-point', season:window ?? null, rows, my_result:rows.find(row => row.mine) ?? null,
+  milestones:rewards.map(r => ({...r, rewards:byGroup.get(r.group) ?? []}))};
 }
 
 export async function saveRankingResult(tx, player, run, evidence) {
@@ -108,7 +165,7 @@ export async function saveRankingResult(tx, player, run, evidence) {
  const event = await originalEvent(tx, evidence.event_id);
  if (!event || ![3,6].includes(event.master.type)) return null;
  const window = await season(tx, evidence.event_id);
- if (!window?.open) return null;
+ if (!window?.open || window.id===rankingPilot.pack) return null;
  const locked = (await tx`select enabled and status='published' and clock_timestamp()<ends_at as open
   from saomd.ios_content_packs where id=${window.id} and revision=${window.revision} for share`)[0];
  if (!locked?.open) return null;
@@ -140,12 +197,13 @@ export async function saveRankingResult(tx, player, run, evidence) {
 
 export function eligibleRankingMilestones(milestones, standing, closed) {
  if (!standing) return [];
- const ep = milestones.filter(r => r.kind === 'ep' && standing.total_ep >= r.target);
+ const immediate = milestones.filter(r => (r.kind === 'ep' && standing.total_ep >= r.target) ||
+  (r.kind === 'score' && r.key === 'pilot-first' && standing.score >= r.target));
  // Bracket 3 is the ordinary placement table. Other original tables encode
  // team/percent conditions and stay visible in the archive without a payout.
  const placement = closed ? milestones.filter(r => r.kind === 'place' && r.bracket === 3 &&
    standing.place >= r.target && standing.place <= r.maximum) : [];
- return placement.length === 1 ? [...ep, placement[0]] : ep;
+ return placement.length === 1 ? [...immediate, placement[0]] : immediate;
 }
 
 export async function queueRankingRewards(tx, player, id) {
@@ -157,9 +215,12 @@ export async function queueRankingRewards(tx, player, id) {
  const state = (await tx`select enabled and status='published' as enabled, clock_timestamp()>=ends_at as closed
   from saomd.ios_content_packs where id=${window.id} and revision=${window.revision} for update`)[0];
  if (!state?.enabled) return 0;
- const standing = (await tx`select place, total_ep from saomd.ranking_event_standings
+ const pilot = pilotRule(event, window);
+ if (window.id===rankingPilot.pack && !pilot) return 0;
+ const standing = pilot ? (await pilotStandings(tx, window, pilot, player)).find(row => row.mine) : (await tx`select place, total_ep from saomd.ranking_event_standings
   where pack_id=${window.id} and revision=${window.revision} and player_id=${player}`)[0];
- const milestones = eligibleRankingMilestones(event.rewards, standing, state.closed);
+ const milestones = eligibleRankingMilestones(seasonRewards(event, pilot),
+  pilot && standing ? {...standing,total_ep:standing.event_points} : standing, state.closed);
  const contents = await rewardContents(tx, milestones);
  const gifts = milestones.flatMap(row => (contents.get(row.group) ?? []).filter(r =>
    [1,3,4,101].includes(r.type) && int(r.content_id, 1, 4294967295) &&
