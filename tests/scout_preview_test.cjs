@@ -25,6 +25,7 @@ function setup(live = null, historical = null) {
     SAOMDNativeCodec: {create: () => ({})},
     SAOMDNativeLottery: {create: () => ({deliverList: (...args) => {calls.push(args); return args[2].length}})},
     NativeCallback: function(fn) {return fn},
+    NativeFunction: function() {return () => {}},
     Interceptor: {replace(p, fn){replacements.set(p.n, fn)}, revert(){}, attach(p, h) {
       hooks.set(p.n, h); return {detach(){hooks.delete(p.n)}};
     }}
@@ -123,16 +124,14 @@ test('historical artwork preview delivers three entries and never routes a draw'
   assert.equal(s.events.at(-1).event,'scout-preview-draw-disabled');
 });
 
-test('Dream Stage is first and permanent with zero or many scheduled banners', () => {
+test('Dream Stage stays hidden with zero or many scheduled banners', () => {
   for(const count of [0,25]) {
     const live={refresh(){},decorateHistorical:entries=>entries,dispose(){}};
     const x=setup(live,Array.from({length:count},(_,i)=>({info:{id:600000+i}})));
     x.replacements.get(0xdecce0)(x.ptr(1),105);
     const entries=x.calls[0][2];
-    assert.equal(entries.length,count+1);
-    assert.equal(entries[0].info.id,555001);
-    assert.equal(entries[0].info.name,'Dream Stage Collaboration');
-    assert.deepEqual(Array.from(entries[0].price_list,p=>p.price),[25,275]);
+    assert.equal(entries.length,count);
+    assert.equal(entries.some(entry=>entry.info.id===555001),false);
   }
 });
 test('live historical entry routes only when backend capability enables it', () => {
@@ -167,7 +166,6 @@ test('registered synchronous direct-JNI preview delivers all dynamic banners onl
   const x=setup(live);
   x.replacements.get(0xdecce0)(x.ptr(1),105);
   assert.equal(x.calls.length,1,'build555 must receive one initial list delivery');
-  assert.equal(x.calls[0][2].length,3);
-  assert.deepEqual(Array.from(x.calls[0][2],e=>e.info.id),[555001,720023,720091]);
+  assert.deepEqual(Array.from(x.calls[0][2],e=>e.info.id),[720023,720091]);
   assert.equal(x.events.some(e=>e.event==='scout-r4-readonly-placeholder-delivered'),false);
 });

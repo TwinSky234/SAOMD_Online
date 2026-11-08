@@ -142,7 +142,7 @@ globalThis.SAOMDNativeLottery = (() => {
       if (gameApi.isNull() || !Number.isInteger(requestType)) throw Error('invalid list target');
       // Live callers supply the scheduled rotation without a paging limit.
       // Keep a generous structural bound for malformed input.
-      if (!Array.isArray(entries) || entries.length < 1 || entries.length > 1024)
+      if (!Array.isArray(entries) || entries.length > 1024)
         throw Error('invalid banner count');
       const driver = gameApi.add(0x10).readPointer();
       if (driver.isNull() || !driver.readPointer().equals(base.add(0x2203158))) throw Error('expected DummyDriver');
@@ -155,7 +155,7 @@ globalThis.SAOMDNativeLottery = (() => {
       const owners = [];
       try {
         for (const entry of entries) owners.push(parse(entry));
-        const pointers = Memory.alloc(owners.length * 8);
+        const pointers = owners.length ? Memory.alloc(owners.length * 8) : ptr(0);
         owners.forEach((owner, index) => pointers.add(index * 8).writePointer(owner.pointer));
         const vector = Memory.alloc(24);
         vector.writePointer(pointers);

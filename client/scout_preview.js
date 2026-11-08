@@ -78,13 +78,14 @@ globalThis.SAOMDScoutPreview = (() => {
           try { send(playerState.capture(api)); }
           catch (error) { send({event: 'scout-preview-player-state-failed', reason: String(error.message)}); }
         }
+        const scheduledEntries=()=>live.bannerEntries().filter(entry=>entry.info.id!==555001);
         const deliverLiveList=()=>{
           // This must be invoked ONLY from the original Cocos GL thread.
           // The Java background worker uses the audited v0.5a
           // Cocos2dxHelper.runOnGLThread(Runnable) method for completion.
           let entries;
           if(live&&globalThis.SAOMDR5RegisteredScoutMode){
-            entries=live.bannerEntries();
+            entries=scheduledEntries();
             if(bannerImages&&typeof bannerImages.setDynamic==='function')
               for(const entry of entries)
                 if(entry?.info?.preview_image_path)
@@ -92,7 +93,7 @@ globalThis.SAOMDScoutPreview = (() => {
           }else{
             const historical = globalThis.SAOMDHistoricalBanners || [];
             const visibleHistorical = live ? live.decorateHistorical(historical) : historical;
-            entries = live ? [banner, ...visibleHistorical] :
+            entries = live ? visibleHistorical.filter(entry=>entry.info.id!==555001) :
               (visibleHistorical.length ? visibleHistorical : [banner]);
           }
           const count = adapter.deliverList(api, requestType, entries);
@@ -116,7 +117,7 @@ globalThis.SAOMDScoutPreview = (() => {
                   return;
                 }
                 try{
-                  const dynamic=live.bannerEntries();
+                  const dynamic=scheduledEntries();
                   diag('scout-r520-live-list-count-'+dynamic.length);
                   for(const entry of dynamic)
                     if(entry&&entry.info&&Number.isInteger(entry.info.id))
@@ -138,9 +139,9 @@ globalThis.SAOMDScoutPreview = (() => {
             // Only genuinely asynchronous/cold-cache environments receive the
             // safe local shell. Target BlueStacks should have callbackFired
             // and liveDelivered before refreshAsync returns, yielding exactly
-            // ONE list delivery containing default + scheduled entries.
+            // ONE list delivery containing the scheduled entries.
             if(!callbackFired||!liveDelivered){
-              const placeholderCount=adapter.deliverList(api,requestType,[banner]);
+              const placeholderCount=adapter.deliverList(api,requestType,[]);
               diag('scout-r4-readonly-placeholder-delivered');
               send({event:'scout-r4-readonly-placeholder-delivered',
                 count:placeholderCount,requestType,drawsEnabled:false});
@@ -154,7 +155,7 @@ globalThis.SAOMDScoutPreview = (() => {
           // R4 normally renders its placeholder before scheduling HTTPS above.
           diag('scout-readonly-list-failed');
           try{
-            const count=adapter.deliverList(api,requestType,[banner]);
+            const count=adapter.deliverList(api,requestType,live?[]:[banner]);
             diag('scout-readonly-fallback-list-delivered');
             send({event:'scout-preview-readonly-fallback-list-delivered',
               count,requestType,drawsEnabled:false});

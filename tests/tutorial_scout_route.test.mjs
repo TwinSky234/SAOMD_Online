@@ -50,3 +50,27 @@ test('enabled reconstruction handles tutorial list and draw without touching ori
   assert.equal(handled.length,1);assert.deepEqual(original,[]);assert.deepEqual(paid,[]);
  }
 });
+
+test('registered Scout hides Dream Stage and shows an empty rotation when no scheduled Scout is available',()=>{
+  const start=source.indexOf('      const originalTutorialList =');
+  const end=source.indexOf("      }, 'void', ['pointer', 'int']));",start);
+  assert.ok(start>0&&end>start);
+  const defaultBanner={info:{id:555001}}, scheduled={info:{id:600025}};
+  for(const [entries,expected,error] of [
+    [[defaultBanner,scheduled],[600025],null],
+    [[defaultBanner],[],null],
+    [[defaultBanner],[],new Error('unavailable')],
+  ]){
+    let callback;
+    const calls=[];
+    vm.runInNewContext(source.slice(start,end)+" }, 'void', ['pointer','int']));",{
+      base:{add:offset=>offset}, NativeFunction:function(){return ()=>{};}, NativeCallback:function(fn){return fn;},
+      replace:(_address,fn)=>{callback=fn;}, playerState:null, bannerImages:null,
+      live:{bannerEntries:()=>entries,refreshAsync:(_api,done)=>done(error)},
+      SAOMDR5RegisteredScoutMode:true, diag:()=>{}, send:()=>{},
+      adapter:{deliverList:(_api,_type,rows)=>{calls.push(Array.from(rows,row=>row.info.id));return rows.length;}},
+    });
+    callback({},2);
+    assert.deepEqual(calls,[expected]);
+  }
+});
