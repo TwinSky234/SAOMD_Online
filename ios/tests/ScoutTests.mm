@@ -14,7 +14,7 @@ int main(){@autoreleasepool{
     @"pool":@[@{@"characterId":@35001,@"weight":@100,@"rarity":@5}],@"prices":@[@{@"count":@1,@"cost":@25},@{@"count":@11,@"cost":@250}]};
   NSDictionary *catalog=@{@"scope":@"registered-live-scout-catalog",@"version":@1,@"build":@555,@"defaultBannerId":@"personal-client555",@"defaultClientId":@555001,
     @"refresh":@"on-every-scout-open",@"catalogDigest":digest,@"drawsEnabled":@NO,@"pilotMaxCount":@0,@"banners":@[banner]};
-  NSDictionary *images=@{@"dream_stage_default.jpg":@"/private/verified/banners/default.jpg"};
+  NSDictionary *images=@{};
   NSDictionary *native=SAOScoutCatalogData(catalog,images);
   require([native[@"lottery_list"] count]==0);
   NSMutableDictionary *scheduled=[banner mutableCopy];
@@ -36,7 +36,7 @@ int main(){@autoreleasepool{
     NSMutableDictionary *bad=[banner mutableCopy];[bad addEntriesFromDictionary:change];NSMutableDictionary *root=[catalog mutableCopy];root[@"banners"]=@[bad];bool stopped=false;
     try{SAOScoutCatalogData(root,images);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
   }
-  bool stopped=false;try{SAOScoutCatalogData(catalog,@{@"dream_stage_default.jpg":@"https://untrusted.invalid/banner.png"});}catch(const std::invalid_argument&){stopped=true;}require(stopped);
+  bool stopped=false;try{SAOScoutCatalogData(rotating,@{@"20023_scout_top.png":@"https://untrusted.invalid/banner.png"});}catch(const std::invalid_argument&){stopped=true;}require(stopped);
   NSString *owner=@"11111111-1111-4111-8111-111111111111";
   stopped=false;try{SAOScoutSelectionData(catalog,images,owner,555001,1);}catch(const std::invalid_argument&){stopped=true;}require(stopped);
   NSMutableDictionary *enabledBanner=[banner mutableCopy];enabledBanner[@"drawsEnabled"]=@YES;

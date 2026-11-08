@@ -76,22 +76,18 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
           NSMutableArray *rows=[native[@"lottery_list"]mutableCopy];[rows addObject:entry];native[@"lottery_list"]=rows;
         }
         NSMutableArray *posters=equipmentGuide?[NSMutableArray array]:[catalog[@"banners"]mutableCopy];
-        if(!weaponError&&weapon){
+        if(equipmentGuide||windKey){
          try{
-          if(!resolved[@"dream_stage_default.jpg"]){NSString *path=SAOScoutArtPath(@"dream_stage_default.jpg");if(path)resolved[@"dream_stage_default.jpg"]=path;}
-          auto entry=equipmentGuide?SAOEquipmentTutorialCatalogData(weapon,owner,resolved):SAOWeaponScoutCatalogData(weapon,owner,resolved);
-          if(entry){NSMutableArray *list=equipmentGuide?[NSMutableArray array]:[native[@"lottery_list"]mutableCopy];[list addObject:entry];native[@"lottery_list"]=list;
-           if(equipmentGuide)[posters removeAllObjects];
-           [posters addObject:@{@"clientId":equipmentGuide?@555105:@555101,@"art":weapon[@"art"]}];
-           if(windKey&&list.count<128){
-            auto rotated=SAOWeaponScoutCatalogData(wind,owner,resolved);
-            if(rotated){[list addObject:rotated];[posters addObject:@{@"clientId":wind[@"clientId"],@"art":wind[@"art"]}];}
-           }
+          if(equipmentGuide&&(weaponError||!weapon))throw std::invalid_argument("Free equipment tutorial request failed");
+          auto entry=equipmentGuide?SAOEquipmentTutorialCatalogData(weapon,owner,resolved):SAOWeaponScoutCatalogData(wind,owner,resolved);
+          NSMutableArray *list=[native[@"lottery_list"]mutableCopy];
+          if(entry&&list.count<128){
+           [list addObject:entry];native[@"lottery_list"]=list;
+           [posters addObject:@{@"clientId":entry[@"info"][@"id"],@"art":(equipmentGuide?weapon:wind)[@"art"]}];
           }
           else if(equipmentGuide)throw std::invalid_argument("Free equipment tutorial unavailable");
          }catch(...){if(equipmentGuide){++scoutFailures;scoutPhase=@"equipment-tutorial-unavailable";reply->fail();return;}}
         }
-        else if(equipmentGuide){++scoutFailures;scoutPhase=@"equipment-tutorial-request-failed";reply->fail();return;}
         // Scout refresh must not clear the account's original progression locks.
         NSMutableArray *locks=[NSMutableArray array];NSDictionary *preferences=SAONativeAppDefaults(image);
         if(!preferences){scoutPhase=@"preferences-unavailable";++scoutFailures;reply->fail();return;}

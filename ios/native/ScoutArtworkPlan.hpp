@@ -14,9 +14,9 @@ inline NSArray *SAOScoutArtworkPlan(NSDictionary *catalog,bool equipmentGuide){
   id key=row[@"art"][@"key"];
   if(![key isKindOfClass:NSString.class]||[key rangeOfString:@"^[A-Za-z0-9_.-]+\\.(png|jpg)$" options:NSRegularExpressionSearch].location==NSNotFound)
    throw std::invalid_argument("Invalid Scout artwork key");
+  if([row[@"clientId"]isEqual:@555001]&&[row[@"art"][@"kind"]isEqual:@"bundled-default"]&&
+     [key isEqual:@"dream_stage_default.jpg"])continue;
   if(![keys containsObject:key])[keys addObject:key];
  }
- // Shared by the permanent character and reconstructed weapon banners.
- if(![keys containsObject:@"dream_stage_default.jpg"])[keys addObject:@"dream_stage_default.jpg"];
  return [keys copy];
 }

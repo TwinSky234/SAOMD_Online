@@ -62,9 +62,7 @@ NSDictionary *SAOScoutCatalogData(NSDictionary *c,NSDictionary *images){
     bool bundled=[art[@"kind"] isEqual:@"bundled-default"] && [key isEqual:@"dream_stage_default.jpg"];
     bool scheduled=[art[@"kind"] isEqual:@"scheduled-original"] && [key isKindOfClass:NSString.class] &&
       [key rangeOfString:@"^[A-Za-z0-9_.-]+\\.png$" options:NSRegularExpressionSearch].location!=NSNotFound;
-    require(bundled||scheduled);NSString *image=images[key];
-    require([image isKindOfClass:NSString.class] && image.isAbsolutePath && image.length<=4096 &&
-      [image isEqual:image.stringByStandardizingPath] && [image rangeOfString:@"://"].location==NSNotFound);
+    require(bundled||scheduled);
     id pool=b[@"pool"]?:([banners count]==1?c[@"pool"]:nil);require([pool isKindOfClass:NSArray.class] && [pool count]>0 && [pool count]<=4096);
     NSMutableSet *masters=[NSMutableSet set];long long weight=0;
     for(id row in pool){require([row isKindOfClass:NSDictionary.class]);integer(row[@"characterId"],1,INT32_MAX);
@@ -81,6 +79,9 @@ NSDictionary *SAOScoutCatalogData(NSDictionary *c,NSDictionary *images){
         @"count_type":@(count==11?2:1),@"price":option[@"cost"],@"bonus_item_id":@0}];++i;}
     // Validate the permanent server row for compatibility, but keep it out of the in-game rotation.
     if(bundled&&[client isEqual:@555001]){++order;continue;}
+    NSString *image=images[key];
+    require([image isKindOfClass:NSString.class] && image.isAbsolutePath && image.length<=4096 &&
+      [image isEqual:image.stringByStandardizingPath] && [image rangeOfString:@"://"].location==NSNotFound);
     [list addObject:@{@"info":@{@"id":client,@"type":@2,@"name":b[@"name"],@"description":b[@"description"],
       // Build609's original Lottery parser reads this from info while
       // constructing each price button. It never reads preview_image_path.
