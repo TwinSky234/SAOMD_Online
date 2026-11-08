@@ -3,6 +3,7 @@ import {validateRequest,planQuest,planStrengthen,planEquipmentEvolution,same,gam
 import {planPotion,planSkillSlot} from './character-upgrade.mjs';
 import {settleGameplay,cancelStrengthen} from './settlement.mjs';import {questRandom} from './rolls.mjs';
 import {exchangeOffers,planExchange} from './exchange.mjs';
+import {earnedExtraQuestBonuses} from './quest-bonuses.mjs';
 test('Rainbow Essence is an opted-in offer and uses its own exact price',()=>{
  const before=witness();
  before.items.push({master_item_id:13002,amount:1000});
@@ -40,6 +41,34 @@ const masters=()=>({quest:{quest_id:1001001,difficulty:1,clear_gold:297,clear_ch
  rewards:new Map([[10101,{group_id:10101,contents:[{content_id:1010101,reward_type:1,reward_id:1001,amount:3}]}],
  [10102,{group_id:10102,contents:[{content_id:1010201,reward_type:2,reward_id:1100031,amount:1}]}]]),
  items:new Map([[1001,{master_item_id:1001}]]),equipment:new Map([[1100031,{id:1100031}]]),maxEquipmentId:102});
+test('Extra Quest clear pays original first-clear and earned objectives together with drops and EXP',()=>{
+ const run={...completed(),quest:4001091,world_id:9001,duration_ms:120000};
+ const model=masters();
+ model.quest={quest_id:run.quest,difficulty:1,clear_gold:954,clear_character_exp:228,
+  bonus_missions_id:1,clear_s_rank_time:120,clear_a_rank_time:150,clear_b_rank_time:180};
+ model.stages[0].id=400109101;model.stages[0].quest_id=run.quest;
+ const req=request();
+ req.selection.defeated=[{stage_id:400109101,enemy_id:1}];
+ req.selection.native_drops=[1010101];
+ req.selection.objective_evidence={deaths:0,all_enemies_defeated:true};
+ const groups=earnedExtraQuestBonuses(run,model.quest,req.selection.objective_evidence,new Set());
+ assert.deepEqual(groups.map(b=>b.slot),[0,1,2,3]);
+ model.questBonuses=groups.map(b=>({...b,contents:[{content_id:b.reward_group_id*100+1,type:3,id:0,amount:b.slot?1:2}]}));
+ const plan=planQuest(req,run,model,questRandom(run));
+ assert.equal(plan.awards.character_exp,228);
+ assert.equal(plan.after.characters[0].level,3);
+ assert.equal(plan.awards.gold,954);
+ assert.equal(plan.after.items[0].amount,5);
+ assert.equal(plan.awards.diamond,5);
+ assert.deepEqual(plan.awards.quest_bonuses.map(b=>b.slot),[0,1,2,3]);
+ assert.equal(plan.after.formation_digest,plan.before.formation_digest);
+ assert.deepEqual(plan.after.assignments,plan.before.assignments);
+ assert.deepEqual(earnedExtraQuestBonuses(run,model.quest,req.selection.objective_evidence,new Set([0,1,2,3])),[]);
+ assert.deepEqual(earnedExtraQuestBonuses({...run,duration_ms:120001},model.quest,undefined,new Set([0])),[]);
+ assert.deepEqual(earnedExtraQuestBonuses({...run,outcome:'give_up'},model.quest,req.selection.objective_evidence,new Set()),[]);
+ assert.deepEqual(earnedExtraQuestBonuses({...run,world_id:1001},model.quest,req.selection.objective_evidence,new Set()),[]);
+ assert.throws(()=>validateRequest({...req,selection:{...req.selection,objective_evidence:{deaths:0,all_enemies_defeated:1}}}),/Invalid objective evidence/);
+});
 function store(initial=witness()){let state={value:structuredClone(initial),receipts:{},pending:null,commits:0},tail=Promise.resolve();const db={fail:false,serverDiamonds:125,serverStardust:0,tutorialEligible:false,
  snapshot:()=>structuredClone(state),ack:()=>{state.receipts[state.pending].acknowledged=true;state.pending=null;},
  transaction:async f=>{let unlock;const next=new Promise(r=>unlock=r),prior=tail;tail=next;await prior;const before=structuredClone(state);

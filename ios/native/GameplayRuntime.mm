@@ -420,6 +420,7 @@ extern "C" void sao_settle_gameplay_quest(NSDictionary *row,SAOReply completion)
   else {auto before=SAOGameplayWitness(r->snapshot());if(!before)throw std::runtime_error("Quest party unavailable");
    NSMutableDictionary *selection=[@{@"run_id":row[@"start"][@"run_id"],@"party":context[@"party"],@"defeated":row[@"save"][@"defeated"]?:@[]}mutableCopy];
    if(row[@"save"][@"native_drops"])selection[@"native_drops"]=row[@"save"][@"native_drops"];
+   if(row[@"save"][@"objective_evidence"])selection[@"objective_evidence"]=row[@"save"][@"objective_evidence"];
    request=@{@"version":@1,@"request_key":row[@"start"][@"run_id"],@"operation":@"quest",@"before":before,@"selection":selection};}
   r->perform(request,{},completion);
  }catch(...){completion(nil,failure());}}@catch(NSException *){completion(nil,failure());}}
@@ -457,6 +458,7 @@ extern "C" BOOL sao_project_gameplay_result(void *result,uintptr_t image,NSDicti
  // its visible rows from the exact same receipt that updated inventory.
  if(r[@"request"][@"selection"][@"native_drops"])std::memcpy(static_cast<unsigned char *>(result)+resultDropVector+8,&dropBegin,sizeof(dropBegin));
  for(NSDictionary *chest in awards[@"chests"])for(NSDictionary *item in chest[@"contents"]){ResultDrop drop{[chest[@"reward_group_id"]unsignedIntValue],[item[@"content_id"]unsignedIntValue]};reinterpret_cast<void(*)(void *,const void *)>(image+0x599080)(result,&drop);}
+ for(NSDictionary *bonus in awards[@"quest_bonuses"])for(NSDictionary *item in bonus[@"contents"]){ResultDrop drop{[bonus[@"reward_group_id"]unsignedIntValue],[item[@"content_id"]unsignedIntValue]};reinterpret_cast<void(*)(void *,const void *)>(image+0x599080)(result,&drop);}
  return YES;
  }catch(...){return NO;}}@catch(NSException *){return NO;}}
 

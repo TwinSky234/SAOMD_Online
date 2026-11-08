@@ -44,3 +44,13 @@ test('master lookup rejects changed source, client EXP and ambiguous duplicate a
  db.data.master.source_sha256=MASTER_SHA;db.data.master.payload.levels.push({quest_id:1001001,difficulty:1,clear_rank_exp:999});
  await assert.rejects(settleRank(db,owner,run,{outcome:'success',duration_ms:1}));assert.equal(db.data.state,null);
 });
+test('original lower-case Extra Quest battle tags can earn rank EXP',async()=>{
+ const db=store();
+ db.data.run.quest_id=4001091;
+ db.data.master.type='quest';
+ db.data.master.payload.levels=[{quest_id:4001091,difficulty:1,clear_rank_exp:60}];
+ const result=await settleRank(db,owner,run,{outcome:'success',duration_ms:15000});
+ assert.equal(result.receipt.awarded,60);
+ db.data.master.type='story';
+ await assert.rejects(settleRank(db,owner,run,{outcome:'success',duration_ms:15000}),/Original battle master unavailable/);
+});

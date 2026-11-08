@@ -9,6 +9,11 @@ static BOOL validDrops(NSArray *drops){
  for(id entry in drops)if(!number(entry,1,INT32_MAX))return NO;
  return YES;
 }
+static BOOL validObjectiveEvidence(id evidence){
+ if(![evidence isKindOfClass:NSDictionary.class]||[evidence count]!=2||!number(evidence[@"deaths"],0,1000))return NO;
+ id all=evidence[@"all_enemies_defeated"];
+ return [all isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)all)==CFBooleanGetTypeID();
+}
 @implementation SAOQuestRankJournal {NSURL *_file;NSString *_owner;}
 - (instancetype)initWithURL:(NSURL *)file owner:(NSString *)owner{if((self=[super init])){if(!file.isFileURL||![[NSUUID alloc]initWithUUIDString:owner])return nil;_file=file;_owner=[owner copy];}return self;}
 - (NSMutableDictionary *)read:(NSError **)error{
@@ -19,7 +24,8 @@ static BOOL validDrops(NSArray *drops){
  BOOL ok=[state isKindOfClass:NSMutableDictionary.class]&&[state[@"schema"]isEqual:@1]&&[state[@"player_id"]isEqual:_owner]&&[state[@"runs"]isKindOfClass:NSMutableArray.class]&&[state[@"runs"]count]<=1000;
  NSMutableSet *seen=[NSMutableSet set];if(ok)for(id row in state[@"runs"]){
   if(![row isKindOfClass:NSDictionary.class]||!SAOValidQuestRankStart(row[@"start"])||[seen containsObject:row[@"start"][@"run_id"]]||
-   (row[@"save"]&&(![row[@"save"]isKindOfClass:NSDictionary.class]||(row[@"save"][@"native_drops"]&&!validDrops(row[@"save"][@"native_drops"]))))||
+   (row[@"save"]&&(![row[@"save"]isKindOfClass:NSDictionary.class]||(row[@"save"][@"native_drops"]&&!validDrops(row[@"save"][@"native_drops"]))||
+    (row[@"save"][@"objective_evidence"]&&!validObjectiveEvidence(row[@"save"][@"objective_evidence"]))))||
    (row[@"completion"]&&(!SAOValidQuestRankCompletion(row[@"completion"])||![row[@"completion"][@"run_id"]isEqual:row[@"start"][@"run_id"]]))){ok=NO;break;}
   [seen addObject:row[@"start"][@"run_id"]];
  }
@@ -65,15 +71,21 @@ static BOOL validDrops(NSArray *drops){
   if(!number(stage,1,INT32_MAX)||[stage longLongValue]/100!=[row[@"start"][@"quest_id"]longLongValue]||
    ![clear isKindOfClass:NSNumber.class]||[clear doubleValue]!=[clear intValue]||[clear intValue]<0||[clear intValue]>1||![seconds isKindOfClass:NSNumber.class]||!isfinite([seconds doubleValue])||[seconds doubleValue]<=0||[seconds doubleValue]>86400){if(error)*error=invalidRankRun();return NO;}
   NSMutableArray *defeated=[NSMutableArray array];NSMutableSet *seen=[NSMutableSet set];id stages=save[@"stage_status"];
-  if([stages isKindOfClass:NSArray.class]&&[stages count]<=1000)for(id part in stages){if(![part isKindOfClass:NSDictionary.class])continue;
+  BOOL validStages=[stages isKindOfClass:NSArray.class]&&[stages count]>0&&[stages count]<=1000;
+  BOOL allDefeated=validStages,sawEnemy=NO;
+  if(validStages)for(id part in stages){if(![part isKindOfClass:NSDictionary.class]){allDefeated=NO;continue;}
    id stageID=part[@"id"]?:part[@"stage_id"];if(!number(stageID,1,INT32_MAX))stageID=@0;id enemies=part[@"enemy_status"];
-   if(![enemies isKindOfClass:NSArray.class]||[enemies count]>10000)continue;
-   for(id enemy in enemies)if([enemy isKindOfClass:NSDictionary.class]&&number(enemy[@"id"],1,INT32_MAX)&&number(enemy[@"hp"],INT32_MIN,0)){
+   if(![enemies isKindOfClass:NSArray.class]||[enemies count]>10000){allDefeated=NO;continue;}
+   for(id enemy in enemies){
+    sawEnemy=YES;
+    if(![enemy isKindOfClass:NSDictionary.class]||!number(enemy[@"hp"],INT32_MIN,0)){allDefeated=NO;continue;}
+    if(!number(enemy[@"id"],1,INT32_MAX))continue;
     NSString *key=[NSString stringWithFormat:@"%@:%@",stageID,enemy[@"id"]];if([seen containsObject:key])continue;[seen addObject:key];
     if(defeated.count<10000)[defeated addObject:@{@"stage_id":stageID,@"enemy_id":enemy[@"id"]}];
    }
   }
   NSMutableDictionary *record=[@{@"last_stage_id":stage,@"elapsed_time":seconds,@"quest_clear":clear,@"defeated":defeated}mutableCopy];
+  if(number(save[@"dead_count"],0,1000))record[@"objective_evidence"]=@{@"deaths":save[@"dead_count"],@"all_enemies_defeated":allDefeated&&sawEnemy?@YES:@NO};
   if(validDrops(drops))record[@"native_drops"]=[drops copy];
   else if(row[@"save"][@"native_drops"])record[@"native_drops"]=row[@"save"][@"native_drops"];
   row[@"save"]=record;return [self write:state error:error];

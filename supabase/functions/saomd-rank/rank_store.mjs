@@ -13,7 +13,7 @@ export async function masterFor(tx,quest,difficulty){
  from saomd.master_records m join saomd.asset_sources s on s.name=m.source_name
  join saomd.quests q on q.id=${quest} and q.source_name='quest'
  where m.source_name='quest_level' and m.collection='items' and m.record_key=${String(quest)}`;
- need(rows.length===1&&rows[0].source_sha256===MASTER_SHA&&rows[0].type==='Quest','Original battle master unavailable');
+ need(rows.length===1&&rows[0].source_sha256===MASTER_SHA&&['Quest','quest'].includes(rows[0].type),'Original battle master unavailable');
  const levels=rows[0].payload?.levels;need(Array.isArray(levels),'Original difficulty missing');
  const found=levels.filter(r=>r.quest_id===quest&&r.difficulty===difficulty);
  need(found.length>0&&found.every(r=>r.clear_rank_exp===found[0].clear_rank_exp),'Ambiguous original EXP');

@@ -29,9 +29,16 @@ export function validateRequest(input){
  const before=validateWitness(input.before),s=input.selection;
  need((input.operation==='skill-slot')===!!before.slot_skill,'Unexpected skill slot witness');
  if(input.operation==='quest'){
-  need((exact(s,'run_id,party,defeated')||exact(s,'run_id,party,defeated,native_drops'))&&s.run_id===input.request_key&&Array.isArray(s.party)&&s.party.length>0&&s.party.length<=3&&new Set(s.party).size===s.party.length&&s.party.every(id=>before.characters.some(r=>r.id===id)),'Invalid deployed party');
+  const fields=['run_id','party','defeated'];
+  if(s?.native_drops!==undefined)fields.push('native_drops');
+  if(s?.objective_evidence!==undefined)fields.push('objective_evidence');
+  need(exact(s,fields.join(','))&&s.run_id===input.request_key&&Array.isArray(s.party)&&s.party.length>0&&s.party.length<=3&&new Set(s.party).size===s.party.length&&s.party.every(id=>before.characters.some(r=>r.id===id)),'Invalid deployed party');
   need(Array.isArray(s.defeated)&&s.defeated.length<=10000&&s.defeated.every(r=>exact(r,'stage_id,enemy_id')&&integer(r.stage_id)&&integer(r.enemy_id,1)),'Invalid defeated enemies');
   if(s.native_drops!==undefined)need(Array.isArray(s.native_drops)&&s.native_drops.length<=512&&s.native_drops.every(id=>integer(id,1)),'Invalid native drop evidence');
+  if(s.objective_evidence!==undefined){
+   const e=s.objective_evidence;
+   need(exact(e,'deaths,all_enemies_defeated')&&integer(e.deaths,0,1000)&&typeof e.all_enemies_defeated==='boolean','Invalid objective evidence');
+  }
  }else if(input.operation==='strengthen'){
   need(exact(s,'equipment_id,level,use_diamond')&&integer(s.equipment_id,1)&&integer(s.level,2,1000)&&s.use_diamond===false,'Only original material strengthening is supported');
  }else if(input.operation==='sell-equipment'){
@@ -96,7 +103,7 @@ export function planQuest(request,run,masters,random,startingItems=request.befor
   : matchNativeDrops(request.selection.native_drops,proof.defeated,masters,difficulty);
  awards.unresolved.push(...proof.unresolved,...chest.unresolved);
  const item=new Map(after.items.map(r=>[r.master_item_id,r.amount]));let nextId=Math.max(masters.maxEquipmentId??0,...after.equipment.map(r=>r.id),0);
- for(const source of chest.chests){
+ for(const source of [...chest.chests,...(masters.questBonuses??[])]){
   const contents=[];
   for(const content of source.contents){
    if(content.type===1&&masters.items.has(content.id)){const amount=(item.get(content.id)??0)+content.amount;need(integer(amount),'Material overflow');item.set(content.id,amount);}
@@ -107,7 +114,11 @@ export function planQuest(request,run,masters,random,startingItems=request.befor
    else {awards.unresolved.push({reward_group_id:source.reward_group_id,content_id:content.content_id,reward_type:content.type,reason:'unrecovered-reward-definition-or-type'});continue;}
    contents.push(content);
   }
-  if(contents.length)awards.chests.push({...source,contents});
+  if(source.slot===undefined){if(contents.length)awards.chests.push({...source,contents});}
+  else if(contents.length){
+   awards.quest_bonuses??=[];
+   awards.quest_bonuses.push({...source,contents});
+  }
  }
  after.gold+=awards.gold;after.diamond+=awards.diamond;need(integer(after.gold)&&integer(after.diamond),'Reward wallet overflow');after.items=[...item].sort((a,b)=>a[0]-b[0]).map(([master_item_id,amount])=>({master_item_id,amount}));
  validateWitness(after);return {before,after,awards,policy:GAMEPLAY_POLICY};

@@ -14,7 +14,7 @@ HASHES = {
  'character_max_level_rarity': '1493e33581d9783541adb0b01900d95027fecfe111a37f655ce4726dff867c7b',
 }
 
-def build(ipa, header):
+def build(ipa, header, bonus_json=None):
  tables = {}
  with zipfile.ZipFile(ipa) as archive:
   for name, digest in HASHES.items():
@@ -66,9 +66,21 @@ inline constexpr std::uint32_t CharacterLevelMasterExp[]={
 inline constexpr std::uint32_t CharacterBaseRarityCaps[]={0,'''+','.join(str(r['max_level']) for r in sorted(tables['character_max_level_rarity'],key=lambda r:r['rarity']))+'''};
 }
 '''
- header.write_text(text, newline='\n')
+ if header is not None: header.write_text(text, newline='\n')
+ if bonus_json is not None:
+  bonus_json.write_text(json.dumps({
+   'sources': {name: HASHES[name] for name in ('bonus_mission', 'bonus_mission_contents')},
+   'groups': {group: sorted([
+    [row['slot'], contents[row['bonus_mission_contents_id']]['bonus_mission_type'] if row['slot'] else 0,
+     contents[row['bonus_mission_contents_id']]['condition'] if row['slot'] else 0, row['reward_group_id']]
+    for row in rows
+   ]) for group, rows in sorted(groups.items())},
+  }, separators=(',', ':'))+'\n', encoding='utf8')
  return dict(source_entries=len(levels),difficulties=len(rows),identical_reward_duplicates=duplicates,character_levels=len(tables['character_level']),sources=HASHES,header_sha256=hashlib.sha256(text.encode()).hexdigest(),player_data_accessed=False,rewards_granted=False)
 
 if __name__ == '__main__':
- parser=argparse.ArgumentParser();parser.add_argument('ipa',type=Path);parser.add_argument('--header',type=Path,required=True)
- args=parser.parse_args();print(json.dumps(build(args.ipa,args.header),indent=2))
+ parser=argparse.ArgumentParser();parser.add_argument('ipa',type=Path);parser.add_argument('--header',type=Path)
+ parser.add_argument('--bonus-json',type=Path)
+ args=parser.parse_args()
+ if not (args.header or args.bonus_json): parser.error('choose --header and/or --bonus-json')
+ print(json.dumps(build(args.ipa,args.header,args.bonus_json),indent=2))

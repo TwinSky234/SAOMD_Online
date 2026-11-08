@@ -1,6 +1,7 @@
 import {rainbowEssenceOffer} from './exchange.mjs';
 import packed from './original-runtime.json' with {type:'json'};
 import {need,same,resolveDefeated,gameplayItemBaseline} from './contract.mjs';
+import {earnedExtraQuestBonuses} from './quest-bonuses.mjs';
 need(packed.encoding==='gzip-base64'&&packed.uncompressed_bytes>0&&packed.uncompressed_bytes<4194304,'Invalid runtime master container');
 const stream=new Blob([Uint8Array.from(atob(packed.data),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
 const raw=new Uint8Array(await new Response(stream).arrayBuffer());need(raw.length===packed.uncompressed_bytes,'Runtime master length changed');
@@ -88,20 +89,33 @@ export function gameplayStore(sql){return {transaction:callback=>sql.begin(async
    const itemMasters=await masters(tx,'item',[offer.cost.id,offer.reward.id]);
    need(itemMasters.get(offer.cost.id)?.name===offer.cost.name&&itemMasters.get(offer.reward.id)?.name===offer.reward.name,'Original exchange items unavailable');
   },
-  completedRun:async(player,key)=>{const r=(await tx`select quest_id,difficulty,receipt,drop_seed from saomd.quest_rank_runs where player_id=${player} and run_id=${key} and completed_at is not null`)[0];
+  completedRun:async(player,key)=>{const r=(await tx`select r.quest_id,r.difficulty,r.receipt,r.drop_seed,q.world_id from saomd.quest_rank_runs r
+   join saomd.quests q on q.id=r.quest_id where r.player_id=${player} and r.run_id=${key} and r.completed_at is not null`)[0];
    if(!r?.receipt)return null;need(r.receipt.player_id===player&&r.receipt.run_id===key&&r.receipt.identity.quest_id===Number(r.quest_id)&&r.receipt.identity.difficulty===Number(r.difficulty),'Rank completion proof changed');
-   return {player_id:player,run_id:key,quest:Number(r.quest_id),difficulty:Number(r.difficulty),outcome:r.receipt.identity.outcome,drop_seed:r.drop_seed};},
+   return {player_id:player,run_id:key,quest:Number(r.quest_id),difficulty:Number(r.difficulty),world_id:Number(r.world_id),
+    outcome:r.receipt.identity.outcome,duration_ms:r.receipt.identity.duration_ms,drop_seed:r.drop_seed};},
   questMasters:async(run,request)=>{
    const q=(await masters(tx,'quest_level',[run.quest])).get(run.quest),levels=q?.levels.filter(r=>r.difficulty===run.difficulty&&r.quest_id===run.quest);
    need(levels?.length&&levels.every(r=>r.clear_character_exp===levels[0].clear_character_exp&&r.clear_gold===levels[0].clear_gold),'Original quest reward ambiguous');
-   const stage=stages.get(run.quest);need(stage,'Original quest stages unavailable');
+   const stage=stages.get(run.quest)??[];
    const dropIds=[];for(const kill of resolveDefeated(request.selection.defeated,stage,run.difficulty).defeated){const s=stage.find(r=>r.id===kill.stage_id),enemy=s.f009.find(r=>r.difficulty===run.difficulty&&r.local_enemy_id===kill.enemy_id);if(enemy.drop_id)dropIds.push(enemy.drop_id);}
    const drops=await masters(tx,'drop',dropIds),groups=[];for(const d of drops.values())for(const b of d.contents)for(const r of b.f001)if(r.drop_rate>0)groups.push(r.reward_group_id);
-   const rewards=await masters(tx,'reward_content',groups),items=[],equipment=[];for(const g of rewards.values())for(const c of g.contents){if(c.reward_type===1)items.push(c.reward_id);if(c.reward_type===2)equipment.push(c.reward_id);}
+   // The player lock serializes different runs of the same difficulty.
+   const paid=run.world_id===9001&&run.outcome==='success'?await tx`select distinct (bonus->>'slot')::integer as slot
+    from saomd.quest_rank_runs r join saomd.gameplay_receipts g on g.player_id=r.player_id and g.request_key=r.run_id
+    cross join lateral jsonb_array_elements(g.receipt#>'{awards,quest_bonuses}') bonus
+    where r.player_id=${run.player_id} and r.quest_id=${run.quest} and r.difficulty=${run.difficulty} and g.operation='quest'`:[];
+   const bonuses=earnedExtraQuestBonuses(run,levels[0],request.selection.objective_evidence,new Set(paid.map(r=>r.slot)));
+   const rewards=await masters(tx,'reward_content',[...groups,...bonuses.map(r=>r.reward_group_id)]),items=[],equipment=[];
+   for(const g of rewards.values())for(const c of g.contents){if(c.reward_type===1)items.push(c.reward_id);if(c.reward_type===2)equipment.push(c.reward_id);}
+   const questBonuses=bonuses.flatMap(b=>{
+    const contents=rewards.get(b.reward_group_id)?.contents;
+    return contents?.length?[{...b,contents:contents.map(c=>({content_id:c.content_id,type:c.reward_type,id:c.reward_id,amount:c.amount}))}]:[];
+   });
    const maximum=Number((await tx`select coalesce(max(native_id),0) as n from saomd.weapon_scout_inventory where player_id=${run.player_id}`)[0].n);
    return {quest:levels[0],stages:stage,levels:original.levels,characterCaps:original.characterCaps,
     characters:await masters(tx,'character',request.before.characters.filter(r=>request.selection.party.includes(r.id)).map(r=>r.master_character_id)),
-    drops,rewards,items:await masters(tx,'item',items),equipment:await masters(tx,'equipment',equipment),maxEquipmentId:maximum};
+    drops,rewards,questBonuses,items:await masters(tx,'item',items),equipment:await masters(tx,'equipment',equipment),maxEquipmentId:maximum};
   },
   strengthenMasters:async request=>{const gear=request.before.equipment.find(r=>r.id===request.selection.equipment_id);need(gear,'Owned equipment required');
    const equipment=(await masters(tx,'equipment',[gear.master_equipment_id])).get(gear.master_equipment_id);need(equipment,'Original equipment missing');
