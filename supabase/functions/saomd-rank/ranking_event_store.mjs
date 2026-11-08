@@ -115,7 +115,7 @@ export async function saveRankingResult(tx, player, run, evidence) {
  const owned = (await tx`select r.quest_id, r.difficulty, r.completed_at,
     (r.receipt#>>'{identity,duration_ms}')::integer as elapsed
    from saomd.quest_rank_runs r join saomd.gameplay_receipts g
-     on g.player_id=r.player_id and g.request_key=r.run_id and g.operation='quest'
+     on g.player_id=r.player_id and g.request_key=r.run_id and g.operation='quest' and g.acknowledged_at is not null
    where r.player_id=${player} and r.run_id=${run} and r.started_at>=${window.starts_at}
      and r.completed_at<${window.ends_at} and r.receipt#>>'{identity,outcome}'='success'`)[0];
  if (!owned || !event.quests.some(q => q.quest_id === owned.quest_id)) return null;
