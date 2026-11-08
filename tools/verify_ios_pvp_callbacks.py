@@ -1,12 +1,15 @@
 """Exercise the original build609 PvP panel and match-board paths with synthetic state."""
 import argparse
 import json
+import math
+import struct
 from pathlib import Path
 
 from unicorn import UC_HOOK_CODE, UC_ERR_READ_UNMAPPED
 from unicorn.arm64_const import (
     UC_ARM64_REG_LR, UC_ARM64_REG_PC, UC_ARM64_REG_X0, UC_ARM64_REG_X1,
     UC_ARM64_REG_X2, UC_ARM64_REG_X3, UC_ARM64_REG_X5, UC_ARM64_REG_X8,
+    UC_ARM64_REG_X19, UC_ARM64_REG_S0,
 )
 from verify_ios_character_hydration import Machine
 
@@ -571,6 +574,60 @@ def verify_bob_hud_scores(binary, snapshot):
     return {'original_hud_scores_use_both_damage_counters': True}
 
 
+def verify_bob_result_scene(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    scene, result, gameplay, record = (
+        machine.allocate(size) for size in (0x3b0, 0x330, 0xa80, 64)
+    )
+    master = record + 16
+    machine.put(record, '<4H', 8, 16, 0, 8)
+    machine.put(master, '<i', 16)
+    machine.put(master + 8, '<B', 12)  # Original one-on-one event category.
+    machine.call(0x1e0d58, result)
+    machine.put(result + 0x64, '<B', 2)
+    machine.put(result + 0x68, '<I', 4604001)
+    machine.put(result + 0x1e0, '<B', 1)
+    gauge = machine.allocate(0x300)
+    display_values = []
+    transitions = []
+
+    def hook(cpu, pc, size, _):
+        offset = pc - machine.base
+        returns = {0x3ffad4: result, 0x10b3c: gameplay, 0x900c: 460401,
+                   0x66409c: machine.api, 0x20380: master, 0x5407c0: machine.api,
+                   0x54ad28: 0, 0x540628: 0, 0x208e4: 0}
+        if offset in returns:
+            cpu.reg_write(UC_ARM64_REG_X0, returns[offset])
+        elif offset in (0x730a64, 0x7310fc):
+            transitions.append((offset, cpu.reg_read(UC_ARM64_REG_X0)))
+            if offset == 0x730a64:
+                assert cpu.reg_read(UC_ARM64_REG_X1) == result
+        elif offset == 0x666b68:
+            display_values.append(struct.unpack('<f', struct.pack('<I', cpu.reg_read(UC_ARM64_REG_S0)))[0])
+        else:
+            return
+        machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    machine.call(0x72dafc, scene)
+    machine.call(0x72e8f4, scene)
+    assert transitions == [(0x730a64, scene), (0x7310fc, scene)], transitions
+
+    # Execute the native rank gauge arithmetic with the old empty snapshots
+    # and with the same saved rank before and after the match.
+    for rank, total, threshold in ((0, 0, 0), (6, 1206, 1500)):
+        machine.put(result + 0xc0, '<iii', rank, total, threshold)
+        machine.put(result + 0xf8, '<iii', rank, total, threshold)
+        machine.put(gauge + 0x2b8, '<ii', *machine.read(result + 0xc4, '<ii'))
+        machine.u.reg_write(UC_ARM64_REG_X19, gauge)
+        machine.call(0x666b44)
+    assert math.isnan(display_values[0]), display_values
+    assert math.isclose(display_values[1], 80.4, abs_tol=0.001), display_values
+    return {'original_score_and_continue_dispatch': True, 'empty_rank_gauge_is_nan': True,
+            'rank_gauge_with_saved_profile_is_finite': True}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('binary', type=Path)
@@ -587,4 +644,5 @@ if __name__ == '__main__':
                       'unavailable_result': verify_unavailable_result(args.binary, args.snapshot),
                       'battle_save_dispatch': verify_battle_save_dispatch(args.binary, args.snapshot),
                       'bob_result_fields': verify_bob_result_fields(args.binary, args.snapshot),
+                      'bob_result_scene': verify_bob_result_scene(args.binary, args.snapshot),
                       'bob_hud_scores': verify_bob_hud_scores(args.binary, args.snapshot)}, indent=2))

@@ -23,6 +23,8 @@ int main(){using namespace saomd;
  require(!originalPvpPeerProfileScene(0x4098c8,0x6bf168,false)&&!originalPvpPeerProfileScene(0x41e818,0x6bf168,true));
  require(originalPvpPeerProfileScene(0x41e818,0x6bf378,true));
  require(!originalPvpPeerProfileScene(0x41e818,0x6bf378,false)&&!originalPvpPeerProfileScene(0x4098c8,0x6bf378,true));
+ require(originalPvpPeerProfileScene(0x4098c8,0x731c88,true));
+ require(!originalPvpPeerProfileScene(0x4098c8,0x731c88,false)&&!originalPvpPeerProfileScene(0x41e818,0x731c88,true));
  alignas(8) unsigned char network[0x500]{};std::uint64_t entries[6]={123456789,1,987654321,2,111111111,3};
  put(network,0x298,std::uint8_t(5));put(network,0x380,std::uint32_t(1));put(network,0x3b8,std::uint64_t(123456789));put(network,0x3d0,std::uint64_t(987654321));
  put(network,0x2d0,reinterpret_cast<std::uintptr_t>(entries));put(network,0x2d8,reinterpret_cast<std::uintptr_t>(entries+6));put(network,0x2e0,reinterpret_cast<std::uintptr_t>(entries+6));

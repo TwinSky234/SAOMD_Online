@@ -27,10 +27,11 @@ inline bool originalCoopPeerProfileScene(std::uintptr_t dispatcher,std::uintptr_
  if(dispatcher==0x41e818)return caller==0x31cffc||caller==0x31d2f0||caller==0x31de30||caller==0x31eec4;
  return false;
 }
-// The first two calls are PvP-specific. The battle loader also refreshes
-// profiles, but shares that call site with other quests.
+// Battle loading and result screens share these call sites with other quests.
+// The caller must also verify the active BoB event and arena.
 inline bool originalPvpBattlePeerProfileScene(std::uintptr_t dispatcher,std::uintptr_t caller){
- return (dispatcher==0x4098c8&&caller==0x6bf168)||(dispatcher==0x41e818&&caller==0x6bf378);
+ return (dispatcher==0x4098c8&&(caller==0x6bf168||caller==0x731c88))||
+   (dispatcher==0x41e818&&caller==0x6bf378);
 }
 inline bool originalPvpPeerProfileScene(std::uintptr_t dispatcher,std::uintptr_t caller,bool pvpBattle=false){
  return (dispatcher==0x4098c8&&(caller==0x6d499c||caller==0x6d54d0))||

@@ -11,6 +11,7 @@
 #include "frida-gum.h"
 #import "../backend/SAOBackendClient.h"
 #import <dispatch/dispatch.h>
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstring>
@@ -75,7 +76,7 @@ struct Battle {
  NSDictionary *__strong resultEvidence=nil,*__strong settledResult=nil;
  saomd::PhotonPeerTeam peerTeam;
  NSTimeInterval completedAt=0;
- bool resultPending=false;
+ bool resultPending=false,localAlive=false;
  void *nativeResult=nullptr;
 
  Battle(SAOBackendClient *c,NSDictionary *o,void *s,std::uint64_t uid,
@@ -176,6 +177,7 @@ void observeBattleSave(GumInvocationContext *context,gpointer) {
   evidence[@"native_score"]=@(localScore);
   evidence[@"opponent_native_score"]=@(opponentScore);
   pvpLastSave=[evidence copy];
+  battle->localAlive=[local[@"status"] isEqual:@1];
   battle->resultEvidence=@{@"id":@(battle->ticket),@"room_key":@(battle->key.c_str()),
       @"stage_id":evidence[@"last_stage_id"],@"elapsed_ms":@(std::llround(elapsed*1000)),
       @"native_score":@(localScore),@"opponent_native_score":@(opponentScore)};
@@ -263,12 +265,17 @@ void *cachedResult(const void *api) {
  return nullptr;
 }
 
-void *makeBattleResult(const Battle &battle) {
+void *makeBattleResult(const Battle &battle,const void *api) {
  auto receipt=battle.settledResult;
  auto payload=saomd::nativeJSONMap(@{@"master_event_id":@(fourthBulletOfBullets),
    @"pvp_result":@{@"result":receipt[@"result"],@"score":receipt[@"score"],
    @"star":receipt[@"star"],@"pvp_rank":receipt[@"pvp_rank"],@"opponent_result":receipt[@"opponent_result"],
    @"opponent_score":receipt[@"opponent_score"],@"opponent_user_id":@(battle.peer)}});
+ // The original solo PvP score layer also initializes the shared EXP layer.
+ // Its first gauge calculation divides by the past user's rank threshold.
+ // Carry the current player rank into both snapshots without awarding EXP.
+ const auto player=saomd::readNativeUserInfo(api,reinterpret_cast<saomd::ScoutLevelGetter>(pvpImage+0xcc74));
+ const int32_t rankFields[]={player.rank,player.rankPoint,std::max({1,player.rankPoint,player.necessaryRankPoint})};
  auto allocatorContext=saomd::scoutRead<void *>(reinterpret_cast<const void *>(pvpImage+0x1090538),0);
  auto result=reinterpret_cast<unsigned char *(*)(size_t,void *)>(pvpImage+0xdaf40c)(0x330,allocatorContext);
  if(!result)return nullptr;
@@ -276,10 +283,14 @@ void *makeBattleResult(const Battle &battle) {
  reinterpret_cast<void(*)(void *)>(pvpImage+0x1e0d58)(result);
  auto put=[&](size_t offset,auto value){std::memcpy(result+offset,&value,sizeof(value));};
  put(0x60,battle.ticket);
+ put(0x64,std::uint8_t{2}); // Original ResultScene multiplayer type.
  put(0x68,battleQuest);
  put(0x6c,battleDifficulty);
  put(0x70,static_cast<float>([battle.resultEvidence[@"elapsed_ms"]doubleValue]/1000));
+ std::memcpy(result+0xc0,rankFields,sizeof(rankFields)); // past_user
+ std::memcpy(result+0xf8,rankFields,sizeof(rankFields)); // after_user
  put(0x1b8,fourthBulletOfBullets);
+ put(0x1e0,std::uint8_t{battle.localAlive}); // is_alive, independent of the BoB winner.
  try{
   reinterpret_cast<void(*)(void *,const saomd::NativeValueMap *)>(pvpImage+0x3fa3c8)(result,&payload.asMap());
  }catch(...){
@@ -295,7 +306,7 @@ void presentResult(Battle &battle,void *api,const saomd::NativeCallback &reply) 
  try{
   result=cachedResult(api);
   if(result&&result!=battle.nativeResult)throw std::runtime_error("Other quest result is cached");
-  if(!result)result=makeBattleResult(battle);
+  if(!result)result=makeBattleResult(battle,api);
   if(!result)throw std::runtime_error("Unable to construct BoB result");
   battle.nativeResult=result;
   reply.invoke<void *,bool,const std::string &>(result,true,std::string());
