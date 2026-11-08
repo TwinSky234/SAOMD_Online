@@ -59,7 +59,7 @@ function archivedNotice(id: string) {
   if (!notice) return "";
   return `<h2>Archived Event Notice</h2><div class="body"><strong>${esc(notice.title)}</strong>` +
     notice.body.map(paragraph => `<p>${esc(paragraph)}</p>`).join("") +
-    `<p><a href="${esc(notice.source)}">Original notice (Wayback Machine)</a></p></div>`;
+    `<p class="meta" data-archive-source="${esc(notice.source)}">Source: Original in-game notice preserved by the Wayback Machine.</p></div>`;
 }
 
 function html(body: string, status = 200, banner?: string) {
@@ -172,7 +172,10 @@ Deno.serve(async (req: Request) => {
           <div class="meta"><span class="tag">${esc(r.category)}</span>${esc(period)}</div>
         </a>`;
       }).join("") : '<div class="empty">There are no active notices right now.</div>';
-      return html(shell("Notices", cards));
+      const archive = [...archivedEventNotices].map(([id, notice]) =>
+        `<a class="card" href="event-detail?id=${id}"><div class="title">${esc(notice.title)}</div><span class="tag">Archive</span></a>`
+      ).join("");
+      return html(shell("Notices", cards + (archive ? "<h2>Archived Event Notices</h2>" + archive : "")));
     }
 
     if (path === "/event-detail") {
