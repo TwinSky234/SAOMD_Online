@@ -1,4 +1,5 @@
 #include "GameplayData.hpp"
+#include "ItemExchangeOffer.hpp"
 namespace {
 bool number(id n,long long low=0,long long high=INT32_MAX){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;}
 bool exact(id r,NSString *keys){if(![r isKindOfClass:NSDictionary.class])return false;auto a=[[r allKeys]sortedArrayUsingSelector:@selector(compare:)];return [a isEqual:[[keys componentsSeparatedByString:@","]sortedArrayUsingSelector:@selector(compare:)]];}
@@ -152,9 +153,9 @@ BOOL SAOValidGameplayReceipt(NSDictionary *r,NSString *owner){@try{
   for(NSString *key in @[@"character_id",@"slot",@"master_slot_skill_id",@"max_level"])if(![next[key]isEqual:old[key]])return NO;
  }else if([r[@"operation"]isEqual:@"exchange"]){
   auto id=s[@"offer_id"],offer=r[@"awards"][@"offer"];
-  bool essence=number(id,12050,12050);
-  int quantity=essence?1:10,cost=essence?1000:100;
-  if(!(essence||number(id,12001,12007))||![offer[@"id"]isEqual:id]||![offer[@"reward"][@"id"]isEqual:id]||
+  const auto spec=saomd::itemExchangeOffer(id);
+  const int quantity=spec.quantity,cost=spec.cost;
+  if(!quantity||![offer[@"id"]isEqual:id]||![offer[@"reward"][@"id"]isEqual:id]||
      ![offer[@"reward"][@"amount"]isEqual:@(quantity)]||![offer[@"cost"][@"id"]isEqual:@13002]||![offer[@"cost"][@"amount"]isEqual:@(cost)])return NO;
   for(NSString *key in @[@"characters",@"equipment",@"gold",@"diamond"])if(![a[key]isEqual:b[key]])return NO;
   NSMutableDictionary *expected=[NSMutableDictionary dictionary];

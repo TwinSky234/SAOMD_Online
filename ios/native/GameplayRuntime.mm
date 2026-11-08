@@ -1,5 +1,6 @@
 #include "GameplayRuntime.h"
 #include "GameplayData.hpp"
+#include "ItemExchangeOffer.hpp"
 #include "NativeProfileSnapshot.hpp"
 #include "NativeAppDefaults.hpp"
 #include "NativeJSON.hpp"
@@ -402,7 +403,7 @@ extern "C" NSNumber *sao_gameplay_exchange_balance(void){
  }catch(...){return nil;}}@catch(NSException *){return nil;}
 }
 extern "C" void sao_perform_gameplay_exchange(NSNumber *offer,SAOReply completion){
- auto r=installed;if(!r||!r->valid()||r->inBattle||!(integer(offer,12001,12007)||integer(offer,12050,12050))||sao_gameplay_delivery_pending()){completion(nil,failure());return;}
+ auto r=installed;if(!r||!r->valid()||r->inBattle||!saomd::itemExchangeOffer(offer).quantity||sao_gameplay_delivery_pending()){completion(nil,failure());return;}
  @try{try{
   auto before=SAOGameplayWitness(r->snapshot());
   if(!before||[sao_gameplay_exchange_balance()intValue]<100){completion(nil,failure());return;}

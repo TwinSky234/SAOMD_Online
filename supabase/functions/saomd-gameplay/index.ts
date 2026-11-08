@@ -2,7 +2,7 @@ import postgres from 'postgres';
 import {gameplayStore,rainbowEssenceState} from './store.mjs';
 import {settleGameplay,cancelStrengthen} from './settlement.mjs';
 import {questRandom} from './rolls.mjs';
-import {exchangeOffers,rainbowEssenceOffer} from './exchange.mjs';
+import {exchangeOffers,rainbowEssenceOffer,expBoostOffer,colBoostOffer} from './exchange.mjs';
 import {need,uuid,same,validateWitness,integer} from './contract.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,
  types:{bigint:{to:20,from:[20],serialize:String,parse:(s:string)=>{const n=Number(s);need(Number.isSafeInteger(n),'Integer range');return n;}}}});
@@ -16,8 +16,10 @@ export async function handler(req:Request){try{
  const users=await sql`select id,player_code from saomd.players where token_sha256=${hash}`;if(users.length!==1)return reply({error:'Authentication required'},401);
  const owner=users[0].id;need(users[0].player_code,'Registered account required');const path=new URL(req.url).pathname.split('/saomd-gameplay').pop();
  if(path==='/exchange-offers'&&req.method==='GET'){
-  const offers=req.headers.get('X-SAOMD-Exchange-Catalog')==='2'
-   ?[...exchangeOffers,{...rainbowEssenceOffer,...await rainbowEssenceState(sql,owner)}]:exchangeOffers;
+  const catalog=req.headers.get('X-SAOMD-Exchange-Catalog');
+  const offers=[...exchangeOffers];
+  if(catalog==='2'||catalog==='3')offers.push({...rainbowEssenceOffer,...await rainbowEssenceState(sql,owner)});
+  if(catalog==='3')offers.push(expBoostOffer,colBoostOffer);
   return reply({version:1,build:555,scope:'registered-gameplay-exchange-offers',player_id:owner,offers});
  }
  if(path==='/execute'&&req.method==='POST')return reply(await settleGameplay(gameplayStore(sql),owner,await body(req),questRandom));

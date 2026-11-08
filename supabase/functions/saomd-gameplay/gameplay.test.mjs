@@ -18,6 +18,19 @@ const owner='00000000-0000-4000-8000-000000000001',run='00000000-0000-4000-8000-
 const witness=()=>({native_owner:'100000838',formation_digest:'a'.repeat(64),gold:1000,diamond:125,capacity:200,
  characters:[{id:96,master_character_id:11001,level:1,exp:0,max_exp:0,limit_break:0}],
  items:[{master_item_id:1001,amount:2}],equipment:[{id:7,master_equipment_id:1100021,level:1,favorite:true}],assignments:[{character_id:96,equipment:[7,0,0]}]});
+test('Archived boosts add one item and only spend their original Stardust price',()=>{
+ for(const offer_id of [4001,5001]){
+ const before=witness();
+ before.items.push({master_item_id:offer_id,amount:2},{master_item_id:13002,amount:251});
+ const request={version:1,request_key:run,operation:'exchange',before,selection:{offer_id}};
+ assert.equal(exchangeOffers.some(row=>row.id===offer_id),false);
+ assert.deepEqual(planExchange(validateRequest(request)).after,{
+  ...before,items:[before.items[0],{master_item_id:offer_id,amount:3},{master_item_id:13002,amount:1}]
+ });
+ before.items[2].amount=249;
+ assert.throws(()=>planExchange(validateRequest(request)),/Not enough Stardust/);
+ }
+});
 const request=()=>({version:1,request_key:run,operation:'quest',before:witness(),selection:{run_id:run,party:[96],defeated:[{stage_id:100100101,enemy_id:1}]}});
 const completed=()=>({player_id:owner,run_id:run,quest:1001001,difficulty:1,outcome:'success',drop_seed:'00000000-0000-4000-8000-000000000099'});
 const masters=()=>({quest:{quest_id:1001001,difficulty:1,clear_gold:297,clear_character_exp:100},

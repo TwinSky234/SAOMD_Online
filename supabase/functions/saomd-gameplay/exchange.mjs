@@ -20,9 +20,24 @@ export const rainbowEssenceOffer = {
  cost:{...material,amount:1000}
 };
 
+// The archived shop guide lists 250 Stardust (Medium). Original cost
+// group 13002025 and one-item reward group 9706801 agree with that offer.
+export const expBoostOffer = {
+ id:4001,
+ reward:{id:4001,name:'EXP Boost (2x)',amount:1},
+ cost:{...material,amount:250}
+};
+
+export const colBoostOffer = {
+ id:5001,
+ reward:{id:5001,name:'Col & Item Boost x 2',amount:1},
+ cost:{...material,amount:250}
+};
+
+const supportedOffers = [...exchangeOffers,rainbowEssenceOffer,expBoostOffer,colBoostOffer];
+
 export function planExchange(request){
- const offer=request.selection.offer_id===rainbowEssenceOffer.id
-  ?rainbowEssenceOffer:exchangeOffers.find(row=>row.id===request.selection.offer_id);
+ const offer=supportedOffers.find(row=>row.id===request.selection.offer_id);
  need(offer,'Unknown exchange offer');
  const {before}=request,after=structuredClone(before);
  const items=new Map(after.items.map(row=>[row.master_item_id,row.amount]));

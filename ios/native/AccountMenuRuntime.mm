@@ -10,6 +10,7 @@
 #include "QuestProgressRuntime.h"
 #include "QuestRankRuntime.h"
 #include "GameplayRuntime.h"
+#include "ItemExchangeOffer.hpp"
 #include "SkillRuntime.h"
 #include "StartupRuntime.h"
 #include "NativeFormation.hpp"
@@ -329,27 +330,25 @@ void exchangeList(void *driver,const std::string &prefix,const std::string &key,
  [r->client exchangeOffersWithCompletion:^(NSDictionary *response,NSError *error){
   if(!r->valid(driver,uid))return;
   id offers=response[@"offers"];
-  if(error||![offers isKindOfClass:NSArray.class]||[offers count]>8){++r->exchangeFailures;(*callback)(nullptr,false);return;}
+  if(error||![offers isKindOfClass:NSArray.class]||[offers count]>10){++r->exchangeFailures;(*callback)(nullptr,false);return;}
   NSMutableArray *rows=[NSMutableArray arrayWithCapacity:[offers count]];
   NSMutableSet *seen=[NSMutableSet set];
   @try{
    for(NSDictionary *offer in offers){
     NSNumber *identity=offer[@"id"];
-    NSInteger idValue=identity.integerValue;
-    bool essence=idValue==12050;
+    const auto spec=saomd::itemExchangeOffer(identity);
     auto used=offer[@"used_count"],end=offer[@"end_time"];
-    if(![identity isKindOfClass:NSNumber.class]||![identity isEqual:@(idValue)]||
-       (!essence&&(idValue<12001||idValue>12007))||[seen containsObject:identity]||
-       ![offer[@"reward"][@"id"]isEqual:identity]||![offer[@"reward"][@"amount"]isEqual:(essence?@1:@10)]||
-       ![offer[@"cost"][@"id"]isEqual:@13002]||![offer[@"cost"][@"amount"]isEqual:(essence?@1000:@100)]||
-       (essence&&(!([used isEqual:@0]||[used isEqual:@1])||![end isKindOfClass:NSNumber.class]||
+    if(!spec.quantity||[seen containsObject:identity]||
+       ![offer[@"reward"][@"id"]isEqual:identity]||![offer[@"reward"][@"amount"]isEqual:@(spec.quantity)]||
+       ![offer[@"cost"][@"id"]isEqual:@13002]||![offer[@"cost"][@"amount"]isEqual:@(spec.cost)]||
+       (spec.monthly&&(!([used isEqual:@0]||[used isEqual:@1])||![end isKindOfClass:NSNumber.class]||
          [end longLongValue]<=0||[end longLongValue]>INT32_MAX||![end isEqual:@([end longLongValue])]))) {
      ++r->exchangeFailures;(*callback)(nullptr,false);return;
     }
     [seen addObject:identity];
-    [rows addObject:@{@"id":identity,@"master_reward_group_id":@(essence?910617:910618+idValue-12001),
-     @"master_exchange_necessary_item_group_id":@(essence?13002100:13002010),@"limit_count":@(essence?1:-1),@"used_count":essence?used:@0,
-     @"master_event_id":@0,@"exchange_necessary_item_count":@1,@"end_time":essence?end:@0}];
+    [rows addObject:@{@"id":identity,@"master_reward_group_id":@(spec.rewardGroup),
+     @"master_exchange_necessary_item_group_id":@(spec.costGroup),@"limit_count":@(spec.monthly?1:-1),@"used_count":spec.monthly?used:@0,
+     @"master_event_id":@0,@"exchange_necessary_item_count":@1,@"end_time":spec.monthly?end:@0}];
    }
   }@catch(NSException *){++r->exchangeFailures;(*callback)(nullptr,false);return;}
   ExchangeListParser parser;
@@ -387,7 +386,7 @@ void exchangeWrite(void *driver,const std::string &prefix,const std::string &key
   auto request=saomd::nativeJSONDictionary(body);
   identity=request[@"master_exchangeable_item_id"];
   id selected=request[@"exchange_item_ids"];
-  if(![identity isKindOfClass:NSNumber.class]||(![identity isEqual:@12050]&&(identity.integerValue<12001||identity.integerValue>12007))||
+  if(!saomd::itemExchangeOffer(identity).quantity||
      (selected&&(![selected isKindOfClass:NSArray.class]||[selected count])))identity=nil;
  }catch(...){identity=nil;}}@catch(NSException *){identity=nil;}
  auto response=std::make_shared<ExchangeReply>(std::move(reply));

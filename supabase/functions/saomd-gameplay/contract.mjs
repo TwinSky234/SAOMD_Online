@@ -54,7 +54,8 @@ export function validateRequest(input){
   need(exact(s,'character_id,slot,choose_master_item_id')&&before.slot_skill?.character_id===s.character_id&&
    before.slot_skill.slot===s.slot&&integer(s.choose_master_item_id),'Invalid skill slot selection');
  }else if(input.operation==='exchange'){
-  need(exact(s,'offer_id')&&!before.attributes&&(integer(s.offer_id,12001,12007)||s.offer_id===12050),'Invalid exchange selection');
+  need(exact(s,'offer_id')&&!before.attributes&&
+    (integer(s.offer_id,12001,12007)||[12050,4001,5001].includes(s.offer_id)),'Invalid exchange selection');
  }else throw Error('Unsupported gameplay operation');
  return structuredClone({...input,before});
 }
