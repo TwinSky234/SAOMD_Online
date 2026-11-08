@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/BattleSkillHudTests.cpp -o artifacts/ios-bridge/battle-skill-hud-tests
+artifacts/ios-bridge/battle-skill-hud-tests | tee artifacts/ios-bridge/battle-skill-hud-tests.txt
 xcrun clang++ -std=c++17 -O2 -fsanitize=address,undefined ios/tests/StartupTutorialGateTests.cpp -o artifacts/ios-bridge/startup-tutorial-gate-tests
 artifacts/ios-bridge/startup-tutorial-gate-tests | tee artifacts/ios-bridge/startup-tutorial-gate-tests.txt
 xcrun clang -fobjc-arc -fblocks -O2 -fsanitize=address,undefined ios/backend/SAOScoutArt.m ios/backend/SAOScoutArtDownload.m ios/tests/ScoutArtDownloadTests.m -framework Foundation -o artifacts/ios-bridge/scout-art-download-tests

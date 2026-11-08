@@ -1,4 +1,5 @@
 #include "PvpRuntime.h"
+#include "BattleSkillHud.hpp"
 #include "ExternalAssetRuntime.h"
 #include "NativeCallback.hpp"
 #include "ScoutRoster.hpp"
@@ -59,7 +60,7 @@ unsigned pvpResultDeliveries=0,pvpResultFailures=0,pvpResultRequests=0;
 unsigned pvpRankRefreshes=0,pvpExpCompletions=0;
 std::uint64_t pvpRankRefreshGeneration=0;
 bool pvpScoreCrownHook=false,pvpLobbyCrownHook=false,pvpExpShowHook=false,pvpSkillOrderHook=false;
-unsigned pvpSkillReorders=0;
+unsigned pvpSkillFrames=0,pvpSkillReorders=0;
 using FinishExp=void(*)(void *);
 FinishExp originalFinishExp=nullptr;
 NSDictionary *__strong pvpLastSave;
@@ -368,80 +369,23 @@ void revealBoBContinue(GumInvocationContext *ctx,gpointer) {
   finishBoBExp(layer);
 }
 
-struct HudPoint {float x,y;};
-
-template<typename Fn> Fn hudMethod(const void *node,std::size_t offset) {
- return saomd::scoutRead<Fn>(saomd::scoutRead<const void *>(node,0),offset);
-}
-
 void orderBoBSkillRows(GumInvocationContext *ctx,gpointer) {
- if(!sao_pvp_is_battle_result_context(pvpImage)||!activeBattle||!activeBattle->boardDelivered)return;
+ if(!NSThread.isMainThread||!isFourthBulletOfBullets())return;
  auto widget=static_cast<unsigned char *>(gum_invocation_context_get_nth_argument(ctx,0));
  if(!widget||saomd::scoutRead<std::uintptr_t>(widget,0)!=pvpImage+0x11173c8)return;
  auto controller=reinterpret_cast<void *(*)()>(pvpImage+0x5407c0)();
  auto player=controller?reinterpret_cast<void *(*)(void *)>(pvpImage+0x54563c)(controller):nullptr;
  if(!player)return;
 
- // Native rows carry their original touch callbacks and skill slot numbers.
- // Move the row's UI and its animation anchor together. The same widget
- // resolves the locally controlled character on either player's device.
- constexpr std::array<std::size_t,6> nodes{{0x320,0x2d8,0x308,0x338,0x350,0x368}};
- using Parent=void *(*)(void *);
- using Position=const HudPoint &(*)(void *);
- using SetPosition=void(*)(void *,const HudPoint &);
- auto parentOf=[](void *node){return hudMethod<Parent>(node,0x238)(node);};
- std::array<std::array<void *,nodes.size()>,3> roots{};
- std::array<HudPoint,3> anchors{};
+ // Use the same cost getter as the native MP label for the active character.
  std::array<unsigned,3> mp{};
- auto firstButton=saomd::scoutRead<void *>(widget,nodes.front());
- if(!firstButton)return;
- auto rowParent=parentOf(firstButton);
- if(!rowParent)return;
- for(unsigned slot=0;slot<anchors.size();++slot){
-  anchors[slot]=saomd::scoutRead<HudPoint>(widget,0x2c0+8*slot);
-  if(!std::isfinite(anchors[slot].x)||!std::isfinite(anchors[slot].y))return;
-  auto skill=hudMethod<unsigned(*)(void *,unsigned)>(player,0x818)(player,slot);
-  auto level=hudMethod<unsigned(*)(void *,unsigned)>(player,0x820)(player,slot);
-  mp[slot]=skill&&level?hudMethod<unsigned(*)(void *,unsigned,bool)>(player,0x828)(player,slot,false):UINT32_MAX;
+ for(unsigned slot=0;slot<mp.size();++slot){
+  auto skill=saomd::battleHudMethod<unsigned(*)(void *,unsigned)>(player,0x818)(player,slot);
+  auto level=saomd::battleHudMethod<unsigned(*)(void *,unsigned)>(player,0x820)(player,slot);
+  mp[slot]=skill&&level?saomd::battleHudMethod<unsigned(*)(void *,unsigned,bool)>(player,0x828)(player,slot,false):UINT32_MAX;
  }
- auto lanes=anchors;
- std::sort(lanes.begin(),lanes.end(),[](HudPoint a,HudPoint b){return a.y>b.y;});
- if(lanes[0].y==lanes[1].y||lanes[1].y==lanes[2].y)return;
- std::array<unsigned,3> order{0,1,2};
- std::sort(order.begin(),order.end(),[&](unsigned a,unsigned b){
-  return mp[a]!=mp[b]?mp[a]<mp[b]:anchors[a].y>anchors[b].y;
- });
- if(anchors[order[0]].y==lanes[0].y&&anchors[order[1]].y==lanes[1].y)return;
- for(unsigned slot=0;slot<anchors.size();++slot){
-  for(unsigned part=0;part<nodes.size();++part){
-   auto node=saomd::scoutRead<void *>(widget,nodes[part]+8*slot);
-   if(!node)continue;
-   for(unsigned depth=0;depth<8;++depth){
-    auto parent=parentOf(node);
-    if(!parent) return;
-    if(parent==rowParent)break;
-    node=parent;
-   }
-   if(parentOf(node)!=rowParent)return;
-   for(unsigned previous=0;previous<slot;++previous)
-    if(std::find(roots[previous].begin(),roots[previous].end(),node)!=roots[previous].end())return;
-   if(std::find(roots[slot].begin(),roots[slot].end(),node)==roots[slot].end())roots[slot][part]=node;
-  }
- }
- for(unsigned lane=0;lane<lanes.size();++lane){
-  const auto slot=order[lane];
-  auto from=anchors[slot],to=lanes[lane];
-  for(auto node:roots[slot]){
-   if(!node)continue;
-   auto point=hudMethod<Position>(node,0xa8)(node);
-   point.x+=to.x-from.x;
-   point.y+=to.y-from.y;
-   hudMethod<SetPosition>(node,0x98)(node,point);
-  }
-  std::memcpy(widget+0x2c0+8*slot,&to,sizeof(to));
- }
- widget[0x380]=1; // Rebuild the native animations around the reordered lanes.
- ++pvpSkillReorders;
+ ++pvpSkillFrames;
+ if(saomd::orderBattleSkillHud(widget,mp))++pvpSkillReorders;
 }
 
 void *makeBattleResult(const Battle &battle,const void *api) {
@@ -915,7 +859,7 @@ extern "C" NSDictionary *sao_pvp_runtime_status(void) {
           @"result_failures":@(pvpResultFailures),
           @"rank_refreshes":@(pvpRankRefreshes),@"score_crown_hook":@(pvpScoreCrownHook),
           @"lobby_crown_hook":@(pvpLobbyCrownHook),@"exp_show_hook":@(pvpExpShowHook),@"exp_completions":@(pvpExpCompletions),
-          @"skill_order_hook":@(pvpSkillOrderHook),@"skill_reorders":@(pvpSkillReorders),
+          @"skill_order_hook":@(pvpSkillOrderHook),@"skill_frames":@(pvpSkillFrames),@"skill_reorders":@(pvpSkillReorders),
           @"selection_hook":@(pvpSelectionHook),@"selection_restored":@(pvpSelectionRestored),
           @"top_restored":@(pvpTopRestored),@"top_unavailable":@(pvpTopUnavailable),
           @"selection_unavailable":@(pvpSelectionUnavailable),@"searches":@(pvpSearches),
