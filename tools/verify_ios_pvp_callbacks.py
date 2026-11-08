@@ -427,6 +427,27 @@ def verify_battle_save_dispatch(binary, snapshot):
     return {'native_multi_and_solo_save_sites': True}
 
 
+def verify_bob_result_fields(binary, snapshot):
+    machine = Machine(binary, snapshot, None)
+    machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
+    result = machine.allocate(0x330)
+    machine.call(0x1e0d58, result)
+    opponent = 100000222
+    pvp = native_map(machine, {
+        'result': (8, 1), 'score': (5, 987654), 'star': (3, 2), 'pvp_rank': (3, 7),
+        'opponent_result': (8, 0), 'opponent_score': (5, 654321),
+        'opponent_user_id': (5, opponent),
+    })
+    payload = native_map(machine, {'master_event_id': (3, 460401), 'pvp_result': (11, pvp)})
+    machine.call(0x3fa3c8, result, payload)
+    actual = machine.read(result + 0x2c8, '<IB3xQiiB7xQQ')
+    assert actual == (
+        460401, 1, 987654, 2, 7, 0, 654321, opponent
+    ), actual
+    return {'native_result_fields': ['result', 'score', 'star', 'pvp_rank',
+                                      'opponent_result', 'opponent_score', 'opponent_user_id']}
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('binary', type=Path)
@@ -439,4 +460,5 @@ if __name__ == '__main__':
                       'battle_room': verify_battle_room(args.binary, args.snapshot),
                       'live_handoff': verify_live_handoff(args.binary, args.snapshot),
                       'unavailable_result': verify_unavailable_result(args.binary, args.snapshot),
-                      'battle_save_dispatch': verify_battle_save_dispatch(args.binary, args.snapshot)}, indent=2))
+                      'battle_save_dispatch': verify_battle_save_dispatch(args.binary, args.snapshot),
+                      'bob_result_fields': verify_bob_result_fields(args.binary, args.snapshot)}, indent=2))
