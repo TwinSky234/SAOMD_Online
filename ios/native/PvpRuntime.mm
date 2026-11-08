@@ -40,6 +40,7 @@ constexpr std::uintptr_t multiSelectionVtable=0x10c7728;
 constexpr std::uintptr_t pvpTopVtable=0x1155da8;
 constexpr std::uintptr_t pvpMatchingVtable=0x125c550;
 constexpr std::uint32_t fourthBulletOfBullets=460401;
+constexpr unsigned crownsPerRank=3;
 constexpr std::uint32_t multiSelectionTag=0x32b;
 constexpr std::uint32_t pvpTopTag=0x32c;
 constexpr std::uint32_t pvpMatchingTag=0x32d;
@@ -55,6 +56,12 @@ unsigned pvpAvailabilityRequests=0,pvpAvailabilityAcknowledgements=0;
 std::uint32_t pvpLastUnavailableSite=0,pvpLastUnavailableStatus=0;
 unsigned pvpSaveObservations=0;
 unsigned pvpResultDeliveries=0,pvpResultFailures=0,pvpResultRequests=0;
+unsigned pvpRankRefreshes=0,pvpExpCompletions=0;
+std::uint64_t pvpRankRefreshGeneration=0;
+bool pvpScoreCrownHook=false,pvpLobbyCrownHook=false,pvpExpShowHook=false,pvpSkillOrderHook=false;
+unsigned pvpSkillReorders=0;
+using FinishExp=void(*)(void *);
+FinishExp originalFinishExp=nullptr;
 NSDictionary *__strong pvpLastSave;
 NSString *__strong pvpResultEvidenceStatus;
 GumInvocationListener *pvpSaveListener=nullptr;
@@ -67,7 +74,7 @@ struct Battle {
  void *scene;
  std::uint64_t local,peer=0;
  std::uint32_t ticket=0;
- unsigned localRank=1,peerRank=1;
+ unsigned localRank=1,localStars=0,peerRank=1;
  std::string key,name;
  NSTimeInterval expires, nextRoomReport=0;
  bool host=false, boardDelivered=false, roomReported=false, reportPending=false;
@@ -77,7 +84,7 @@ struct Battle {
  saomd::PhotonPeerTeam peerTeam;
  NSTimeInterval completedAt=0;
  bool resultPending=false,localAlive=false;
- void *nativeResult=nullptr;
+ void *nativeResult=nullptr,*finishedExpLayer=nullptr;
 
  Battle(SAOBackendClient *c,NSDictionary *o,void *s,std::uint64_t uid,
         std::shared_ptr<saomd::NativeCallback> reply):
@@ -108,6 +115,46 @@ bool samePlayer(SAOBackendClient *client,NSDictionary *owner,uint64_t userID) {
 const void *apiNow(){return reinterpret_cast<void *(*)()>(pvpImage+0x3fbe0c)();}
 bool ownsBattle(const Battle &battle) {
  return samePlayer(battle.client,battle.owner,battle.local);
+}
+
+bool applyBoBRank(const void *api,unsigned rank,unsigned stars) {
+ auto findEvent=reinterpret_cast<unsigned char *(*)(const void *,std::uint32_t)>(pvpImage+0x40a6a8);
+ auto event=findEvent(api,fourthBulletOfBullets);
+ if(!event||saomd::scoutRead<std::uint32_t>(event,8)!=fourthBulletOfBullets)return false;
+ std::memcpy(event+0xdc,&rank,sizeof(rank));
+ std::memcpy(event+0xe4,&stars,sizeof(stars));
+ return true;
+}
+
+void refreshLobbyRank(void *scene,void *panel) {
+ auto client=pvpBackend;
+ auto api=apiNow();
+ if(!client||!api)return;
+ auto owner=[client existingPublicOwner:nil];
+ auto uid=saomd::scoutRead<std::uint64_t>(api,0x80);
+ if(!samePlayer(client,owner,uid))return;
+ auto battle=resultBattle;
+ if(battle&&battle->local==uid&&battle->settledResult&&ownsBattle(*battle))
+  applyBoBRank(api,[battle->settledResult[@"pvp_rank"] unsignedIntValue],[battle->settledResult[@"star"] unsignedIntValue]);
+ const auto generation=++pvpRankRefreshGeneration;
+ reinterpret_cast<void(*)(void *)>(pvpImage+0xb6a9a4)(scene);
+ const std::shared_ptr<void> sceneRef(scene,[](void *value){
+  reinterpret_cast<void(*)(void *)>(pvpImage+0xb6a9b4)(value);
+ });
+ [client requestFourthBoB:@"rank" session:NSUUID.UUID completion:^(NSDictionary *reply,NSError *error){
+  if(error||generation!=pvpRankRefreshGeneration||api!=apiNow()||!samePlayer(client,owner,uid)||
+     !isFourthBulletOfBullets()||![reply[@"protocol"]isEqual:@1]||
+     ![reply[@"event_id"]isEqual:@(fourthBulletOfBullets)]||![reply[@"user_id"]isEqual:@(uid)]||
+     !integer(reply[@"pvp_rank"],1,100)||!integer(reply[@"star"],0,crownsPerRank-1))return;
+  auto retainedScene=sceneRef.get();
+  if(saomd::scoutRead<std::uint32_t>(retainedScene,0x318)!=pvpTopTag||
+     reinterpret_cast<void *(*)(void *,std::uint32_t)>(pvpImage+0x9f57ac)(retainedScene,pvpTopTag)!=panel||
+     !saomd::scoutRead<std::uint8_t>(panel,0x211))return;
+  if(applyBoBRank(api,[reply[@"pvp_rank"] unsignedIntValue],[reply[@"star"] unsignedIntValue])){
+   reinterpret_cast<void(*)(void *)>(pvpImage+0x2c5c54)(panel);
+   ++pvpRankRefreshes;
+  }
+ }];
 }
 
 void observeBattleSave(GumInvocationContext *context,gpointer) {
@@ -265,6 +312,137 @@ void *cachedResult(const void *api) {
  return nullptr;
 }
 
+std::shared_ptr<Battle> displayedBattleResult() {
+ if(!NSThread.isMainThread||!sao_pvp_is_battle_result_context(pvpImage))return {};
+ auto battle=resultBattle;
+ auto api=apiNow();
+ if(!battle||!api||!battle->nativeResult||!battle->settledResult||
+    cachedResult(api)!=battle->nativeResult||!ownsBattle(*battle))return {};
+ return battle;
+}
+
+std::uintptr_t nativeCaller(GumInvocationContext *ctx) {
+ return reinterpret_cast<std::uintptr_t>(gum_invocation_context_get_return_address(ctx))-pvpImage;
+}
+
+void useScoreCrownCount(GumInvocationContext *ctx,gpointer) {
+ if(nativeCaller(ctx)==0xdef8c&&displayedBattleResult())
+  gum_invocation_context_replace_return_value(ctx,GUINT_TO_POINTER(crownsPerRank));
+}
+
+void useLobbyCrownCount(GumInvocationContext *ctx,gpointer) {
+ if(nativeCaller(ctx)!=0x2c637c||!NSThread.isMainThread||!isFourthBulletOfBullets()||!pvpBackend)return;
+ auto api=apiNow();
+ if(api&&samePlayer(pvpBackend,[pvpBackend existingPublicOwner:nil],saomd::scoutRead<std::uint64_t>(api,0x80)))
+  gum_invocation_context_replace_nth_argument(ctx,1,GUINT_TO_POINTER(crownsPerRank));
+}
+
+bool isBoBExpLayer(const void *layer) {
+ return layer&&saomd::scoutRead<std::uintptr_t>(layer,0)==pvpImage+0x1152fb0;
+}
+
+void finishBoBExp(void *layer) {
+ auto battle=isBoBExpLayer(layer)?displayedBattleResult():nullptr;
+ if(battle){
+  if(battle->finishedExpLayer==layer)return;
+  battle->finishedExpLayer=layer;
+  ++pvpExpCompletions;
+ }
+ originalFinishExp(layer);
+}
+
+void rememberExpLayer(GumInvocationContext *ctx,gpointer) {
+ auto layer=static_cast<void **>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(void *)));
+ *layer=nativeCaller(ctx)==0x72e53c?gum_invocation_context_get_nth_argument(ctx,0):nullptr;
+}
+
+void revealBoBContinue(GumInvocationContext *ctx,gpointer) {
+ auto layer=*static_cast<void **>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(void *)));
+ if(!originalFinishExp||!isBoBExpLayer(layer))return;
+ auto battle=displayedBattleResult();
+ if(!battle)return;
+ auto result=battle->nativeResult;
+ if(!saomd::scoutRead<std::uint32_t>(result,0x80)&&!saomd::scoutRead<std::uint32_t>(result,0x84)&&
+    saomd::scoutRead<const void *>(result,0x130)==saomd::scoutRead<const void *>(result,0x138))
+  finishBoBExp(layer);
+}
+
+struct HudPoint {float x,y;};
+
+template<typename Fn> Fn hudMethod(const void *node,std::size_t offset) {
+ return saomd::scoutRead<Fn>(saomd::scoutRead<const void *>(node,0),offset);
+}
+
+void orderBoBSkillRows(GumInvocationContext *ctx,gpointer) {
+ if(!sao_pvp_is_battle_result_context(pvpImage)||!activeBattle||!activeBattle->boardDelivered)return;
+ auto widget=static_cast<unsigned char *>(gum_invocation_context_get_nth_argument(ctx,0));
+ if(!widget||saomd::scoutRead<std::uintptr_t>(widget,0)!=pvpImage+0x11173c8)return;
+ auto controller=reinterpret_cast<void *(*)()>(pvpImage+0x5407c0)();
+ auto player=controller?reinterpret_cast<void *(*)(void *)>(pvpImage+0x54563c)(controller):nullptr;
+ if(!player)return;
+
+ // Native rows carry their original touch callbacks and skill slot numbers.
+ // Move the row's UI and its animation anchor together. The same widget
+ // resolves the locally controlled character on either player's device.
+ constexpr std::array<std::size_t,6> nodes{{0x320,0x2d8,0x308,0x338,0x350,0x368}};
+ using Parent=void *(*)(void *);
+ using Position=const HudPoint &(*)(void *);
+ using SetPosition=void(*)(void *,const HudPoint &);
+ auto parentOf=[](void *node){return hudMethod<Parent>(node,0x238)(node);};
+ std::array<std::array<void *,nodes.size()>,3> roots{};
+ std::array<HudPoint,3> anchors{};
+ std::array<unsigned,3> mp{};
+ auto firstButton=saomd::scoutRead<void *>(widget,nodes.front());
+ if(!firstButton)return;
+ auto rowParent=parentOf(firstButton);
+ if(!rowParent)return;
+ for(unsigned slot=0;slot<anchors.size();++slot){
+  anchors[slot]=saomd::scoutRead<HudPoint>(widget,0x2c0+8*slot);
+  if(!std::isfinite(anchors[slot].x)||!std::isfinite(anchors[slot].y))return;
+  auto skill=hudMethod<unsigned(*)(void *,unsigned)>(player,0x818)(player,slot);
+  auto level=hudMethod<unsigned(*)(void *,unsigned)>(player,0x820)(player,slot);
+  mp[slot]=skill&&level?hudMethod<unsigned(*)(void *,unsigned,bool)>(player,0x828)(player,slot,false):UINT32_MAX;
+ }
+ auto lanes=anchors;
+ std::sort(lanes.begin(),lanes.end(),[](HudPoint a,HudPoint b){return a.y>b.y;});
+ if(lanes[0].y==lanes[1].y||lanes[1].y==lanes[2].y)return;
+ std::array<unsigned,3> order{0,1,2};
+ std::sort(order.begin(),order.end(),[&](unsigned a,unsigned b){
+  return mp[a]!=mp[b]?mp[a]<mp[b]:anchors[a].y>anchors[b].y;
+ });
+ if(anchors[order[0]].y==lanes[0].y&&anchors[order[1]].y==lanes[1].y)return;
+ for(unsigned slot=0;slot<anchors.size();++slot){
+  for(unsigned part=0;part<nodes.size();++part){
+   auto node=saomd::scoutRead<void *>(widget,nodes[part]+8*slot);
+   if(!node)continue;
+   for(unsigned depth=0;depth<8;++depth){
+    auto parent=parentOf(node);
+    if(!parent) return;
+    if(parent==rowParent)break;
+    node=parent;
+   }
+   if(parentOf(node)!=rowParent)return;
+   for(unsigned previous=0;previous<slot;++previous)
+    if(std::find(roots[previous].begin(),roots[previous].end(),node)!=roots[previous].end())return;
+   if(std::find(roots[slot].begin(),roots[slot].end(),node)==roots[slot].end())roots[slot][part]=node;
+  }
+ }
+ for(unsigned lane=0;lane<lanes.size();++lane){
+  const auto slot=order[lane];
+  auto from=anchors[slot],to=lanes[lane];
+  for(auto node:roots[slot]){
+   if(!node)continue;
+   auto point=hudMethod<Position>(node,0xa8)(node);
+   point.x+=to.x-from.x;
+   point.y+=to.y-from.y;
+   hudMethod<SetPosition>(node,0x98)(node,point);
+  }
+  std::memcpy(widget+0x2c0+8*slot,&to,sizeof(to));
+ }
+ widget[0x380]=1; // Rebuild the native animations around the reordered lanes.
+ ++pvpSkillReorders;
+}
+
 void *makeBattleResult(const Battle &battle,const void *api) {
  auto receipt=battle.settledResult;
  auto payload=saomd::nativeJSONMap(@{@"master_event_id":@(fourthBulletOfBullets),
@@ -308,6 +486,7 @@ void presentResult(Battle &battle,void *api,const saomd::NativeCallback &reply) 
   if(result&&result!=battle.nativeResult)throw std::runtime_error("Other quest result is cached");
   if(!result)result=makeBattleResult(battle,api);
   if(!result)throw std::runtime_error("Unable to construct BoB result");
+  if(!battle.nativeResult)applyBoBRank(api,battle.localRank,battle.localStars);
   battle.nativeResult=result;
   reply.invoke<void *,bool,const std::string &>(result,true,std::string());
   ++pvpResultDeliveries;
@@ -335,7 +514,7 @@ void requestResult(std::shared_ptr<Battle> battle,void *api,const void *user,
      [response[@"score"]isEqual:@(score)]&&[response[@"opponent_score"]isEqual:@(peerScore)]&&
      boolean(response[@"result"])&&boolean(response[@"opponent_result"])&&
      [response[@"result"]boolValue]==(score>peerScore)&&[response[@"opponent_result"]boolValue]==(peerScore>score)&&
-     integer(response[@"pvp_rank"],1,100)&&integer(response[@"star"],0,2)){
+     integer(response[@"pvp_rank"],1,100)&&integer(response[@"star"],0,crownsPerRank-1)){
    battle->settledResult=[response copy];
    battle->resultPending=false;
    presentResult(*battle,api,*reply);
@@ -376,13 +555,15 @@ void search(std::shared_ptr<Battle> battle,NSString *action) {
     id host=response[@"host"],ready=response[@"host_room_ready"];
     NSUUID *room=[key isKindOfClass:NSString.class]?[[NSUUID alloc]initWithUUIDString:key]:nil;
     if(room&&integer(peer,100000000,INT32_MAX)&&[peer unsignedLongLongValue]!=battle->local&&
-       integer(ticket,1,INT32_MAX)&&boolean(host)&&boolean(ready)){
+       integer(ticket,1,INT32_MAX)&&boolean(host)&&boolean(ready)&&
+       integer(response[@"pvp_rank"],1,100)&&integer(response[@"star"],0,crownsPerRank-1)){
      wait=![host boolValue]&&![ready boolValue];
      if(!wait&&NSProcessInfo.processInfo.systemUptime<battle->expires){
       if(saomd::scoutRead<const void *>(apiNow(),0xb8))throw std::runtime_error("Party already active");
       battle->peer=[peer unsignedLongLongValue];battle->ticket=[ticket unsignedIntValue];
       battle->host=[host boolValue];battle->key=room.UUIDString.lowercaseString.UTF8String;
-      if(integer(response[@"pvp_rank"],1,100))battle->localRank=[response[@"pvp_rank"] unsignedIntValue];
+      battle->localRank=[response[@"pvp_rank"] unsignedIntValue];
+      battle->localStars=[response[@"star"] unsignedIntValue];
       if(integer(response[@"opponent_pvp_rank"],1,100))battle->peerRank=[response[@"opponent_pvp_rank"] unsignedIntValue];
       battle->name="bob-"+battle->key;
       battle->boardDelivered=true;++pvpPairs;
@@ -461,6 +642,7 @@ void selectPeriodPanel(void *scene,std::uint32_t tag,std::uintptr_t context) {
   return;
  }
  originalSelectPanel(scene,tag,context);
+ if(top&&isFourthBulletOfBullets())refreshLobbyRank(scene,child);
 }
 
 void pvpRequest(void *driver,const std::string &uri,const std::string &,std::uint64_t uid,
@@ -691,6 +873,25 @@ extern "C" void sao_install_pvp_runtime(void *interceptor,std::uintptr_t image) 
   gum_interceptor_revert(gum,panelTarget);
   pvpSelectionHook=-999;
  }
+ auto attach=[&](std::uintptr_t offset,GumInvocationCallback enter,GumInvocationCallback leave){
+  auto listener=gum_make_call_listener(enter,leave,nullptr,nullptr);
+  if(!listener)return false;
+  const bool ok=gum_interceptor_attach(gum,reinterpret_cast<void *>(image+offset),listener,nullptr)==GUM_ATTACH_OK;
+  g_object_unref(listener);
+  return ok;
+ };
+ pvpScoreCrownHook=attach(0xe00d8,nullptr,useScoreCrownCount);
+ pvpLobbyCrownHook=attach(0x6d88c8,useLobbyCrownCount,nullptr);
+ auto finishTarget=reinterpret_cast<void *>(image+0x2bc900);
+ GumReplaceOptions finishOptions{};
+ gpointer finishOriginal=nullptr;
+ if(gum_interceptor_replace(gum,finishTarget,reinterpret_cast<void *>(finishBoBExp),
+                            &finishOriginal,&finishOptions)==GUM_REPLACE_OK){
+  if(finishOriginal)originalFinishExp=reinterpret_cast<FinishExp>(finishOriginal);
+  else gum_interceptor_revert(gum,finishTarget);
+ }
+ if(originalFinishExp)pvpExpShowHook=attach(0x2bcc48,rememberExpLayer,revealBoBContinue);
+ pvpSkillOrderHook=attach(0x1a03f0,orderBoBSkillRows,nullptr);
  gum_interceptor_end_transaction(gum);
 }
 
@@ -705,6 +906,9 @@ extern "C" NSDictionary *sao_pvp_runtime_status(void) {
           @"result_evidence_status":pvpResultEvidenceStatus?:@"not-observed",
           @"result_requests":@(pvpResultRequests),@"result_deliveries":@(pvpResultDeliveries),
           @"result_failures":@(pvpResultFailures),
+          @"rank_refreshes":@(pvpRankRefreshes),@"score_crown_hook":@(pvpScoreCrownHook),
+          @"lobby_crown_hook":@(pvpLobbyCrownHook),@"exp_show_hook":@(pvpExpShowHook),@"exp_completions":@(pvpExpCompletions),
+          @"skill_order_hook":@(pvpSkillOrderHook),@"skill_reorders":@(pvpSkillReorders),
           @"selection_hook":@(pvpSelectionHook),@"selection_restored":@(pvpSelectionRestored),
           @"top_restored":@(pvpTopRestored),@"top_unavailable":@(pvpTopUnavailable),
           @"selection_unavailable":@(pvpSelectionUnavailable),@"searches":@(pvpSearches),

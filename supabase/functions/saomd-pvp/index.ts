@@ -28,7 +28,7 @@ async function readAction(req: Request, battle: boolean) {
   }
   const body = JSON.parse(new TextDecoder().decode(bytes.subarray(0, length)));
   if (body?.protocol !== 1 || body.event_id !== eventId ||
-      !['match', 'poll', 'cancel', 'finish', ...(battle ? ['room_ready', 'room_joined', 'result'] : [])].includes(body.action) ||
+      !['match', 'poll', 'cancel', 'finish', ...(battle ? ['room_ready', 'room_joined', 'result', 'rank'] : [])].includes(body.action) ||
       typeof body.session_id !== 'string' || !uuid.test(body.session_id)) {
     throw Error('Invalid matchmaking request');
   }
@@ -71,6 +71,15 @@ Deno.serve(async (req) => {
       where p.token_sha256 = ${hash} and p.player_code is not null`;
     if (!owner || owner.native_user_id < 100000000) return json({ error: 'Mapped account required' }, 401);
     const scope = { protocol: 1, event_id: eventId, user_id: owner.native_user_id };
+    if (action.action === 'rank') {
+      const [rank] = await sql`select
+        1 + coalesce(r.stars, 0) / 3 as pvp_rank,
+        coalesce(r.stars, 0) % 3 as star
+        from saomd.players p left join saomd.fourth_bob_ranks r on r.player_id = p.id
+        where p.id = ${owner.id}`;
+      if (!rank) return json({ error: 'BoB rank unavailable' }, 404);
+      return json({ ...scope, ...rank });
+    }
     if (action.action === 'result') {
       const [row] = await sql`select saomd.fourth_bob_result(${owner.id}::uuid, ${action.session_id}::uuid,
         ${action.id}::integer, ${action.room_key}::uuid, ${action.stage_id}::integer,
@@ -87,9 +96,12 @@ Deno.serve(async (req) => {
     if (!row.ticket) return json({ error: 'Matchmaking session unavailable' }, 409);
     if (battle && row.ticket.state === 'paired') {
       const [rank] = await sql`select
-        1 + coalesce((select stars from saomd.fourth_bob_ranks where player_id = ${owner.id}), 0) / 3 as pvp_rank,
+        1 + coalesce(r.stars, 0) / 3 as pvp_rank,
+        coalesce(r.stars, 0) % 3 as star,
         1 + coalesce((select r.stars from saomd.fourth_bob_ranks r join saomd.multiplayer_identities i
-          on i.player_id = r.player_id where i.native_user_id = ${row.ticket.opponent_user_id}::bigint), 0) / 3 as opponent_pvp_rank`;
+          on i.player_id = r.player_id where i.native_user_id = ${row.ticket.opponent_user_id}::bigint), 0) / 3 as opponent_pvp_rank
+        from saomd.players p left join saomd.fourth_bob_ranks r on r.player_id = p.id
+        where p.id = ${owner.id}`;
       return json({ ...scope, ...row.ticket, ...rank });
     }
     return json({ ...scope, ...row.ticket });
