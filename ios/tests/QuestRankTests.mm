@@ -65,12 +65,16 @@ int main(){@autoreleasepool{
  need(!saomd::pilotRankingClear(result,image,402701101,1,0,true));
  need(!saomd::pilotRankingClear(result,image,400109101,1,0,false));
  auto native=[reopened beginQuest:@4027011 difficulty:@1 gameplayContext:context error:&error];
- auto witness=saomd::pilotRankingClear(result,image,402701101,1,0,false);
+ auto witness=[saomd::pilotRankingClear(result,image,402701101,1,0,false) mutableCopy];
+ witness[@"ranking_event_id"]=@402702;
+ witness[@"enemy_damage"]=@14200;witness[@"player_damage"]=@1440;witness[@"event_score"]=@12760;
  need(witness&&[reopened observeSave:witness nativeDrops:@[@1010101] error:&error]);
  auto receipt=[reopened completeObservedClear:native[@"run_id"] error:&error];
  need([receipt[@"completion"][@"duration_ms"]isEqual:@12500]&&[receipt[@"completion"][@"outcome"]isEqual:@"success"]);
  need([receipt[@"save"][@"defeated"]isEqual:@[@{@"stage_id":@402701101,@"enemy_id":@2}]]);
  need([receipt[@"save"][@"objective_evidence"]isEqual:@{@"deaths":@0,@"all_enemies_defeated":@YES}]);
+ need([receipt[@"ranking"]isEqual:@{@"event_id":@402702,@"event_points":@0,
+  @"enemy_damage":@14200,@"player_damage":@1440,@"native_score":@12760}]);
  need(![reopened completeObservedClear:native[@"run_id"] error:&error]);
  put(0x1b8,uint32_t{400100});need(!saomd::pilotRankingClear(result,image,402701101,1,0,false));
  put(0x1b8,uint32_t{402702});put(0x70,-1.0f);

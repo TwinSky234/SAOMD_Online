@@ -81,6 +81,10 @@ static void record_status(void) {
   }
 }
 
+void sao_record_bridge_diagnostics(void) {
+  if (NSThread.isMainThread) record_status();
+}
+
 static void observe(GumInvocationContext *context, gpointer data) {
   (void) context;
   unsigned slot = (unsigned)(uintptr_t)data;

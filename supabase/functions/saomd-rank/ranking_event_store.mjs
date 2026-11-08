@@ -38,7 +38,7 @@ export function validRankingEvidence(e) {
 // Preserve the damage component calculated by the pinned native battle code.
 // The elapsed-time component is a reconstruction from the archived ceiling
 // and cutoff. Seasons opt into this policy explicitly in the content plan.
-export function eventScore(rule, elapsedMs, evidence) {
+function scoreParts(rule, elapsedMs, evidence) {
  if (!validRankingEvidence(evidence) || !int(elapsedMs, 1, 86400000) ||
    !['clear_score','clear_max_time_bonus','clear_bonus_time','received_damage_multiplier','dealt_damage_multiplier']
      .every(key => int(rule[key], 0, 4294967295))) return null;
@@ -50,7 +50,10 @@ export function eventScore(rule, elapsedMs, evidence) {
  const damage = dealt * BigInt(rule.dealt_damage_multiplier) / 10000n - penalty;
  const score = BigInt(rule.clear_score) + time + (damage > 0n ? damage : 0n);
  if (score > 2147483647n) return null;
- return Number(score);
+ return {score:Number(score), damageScore:Number(damage > 0n ? damage : 0n)};
+}
+export function eventScore(rule, elapsedMs, evidence) {
+ return scoreParts(rule, elapsedMs, evidence)?.score ?? null;
 }
 
 function rewardRows(event, originals) {
@@ -105,49 +108,54 @@ async function rewardContents(tx, rewards) {
  return byGroup;
 }
 
-// The pilot is ranked by a time score on one quest. Both score and EP come
-// from already acknowledged clears, so every player competes under one rule,
-// including when the offline client omits event combat/EP fields.
+// Retain the clear and time score on earlier clients' acknowledged clears.
+// Combat is available only when the matching attempt has native counters.
 async function pilotStandings(tx, window, rule, player, requestedRun = null) {
  return tx`with completed as (
-  select r.player_id, r.run_id, r.completed_at, (r.receipt#>>'{identity,duration_ms}')::integer as duration_ms
+  select r.player_id, r.run_id, r.completed_at, (r.receipt#>>'{identity,duration_ms}')::integer as duration_ms,
+    a.score as verified_score, a.damage_dealt, a.damage_taken, a.damage_score,
+    g.receipt#>'{awards,characters}' as deployed_characters
   from saomd.quest_rank_runs r
   join saomd.gameplay_receipts g on g.player_id=r.player_id and g.request_key=r.run_id and g.operation='quest'
   join saomd.players p on p.id=r.player_id and p.player_code is not null
+  left join saomd.ranking_event_attempts a on a.player_id=r.player_id and a.run_id=r.run_id
+    and a.pack_id=${window.id} and a.revision=${window.revision} and a.damage_dealt is not null
   where r.quest_id=${rule.quest_id} and r.difficulty=${rule.quest_difficulty}
     and r.started_at>=${window.starts_at} and r.completed_at<${window.ends_at}
     and g.acknowledged_at>=r.completed_at and g.acknowledged_at<${window.ends_at}
     and r.receipt#>>'{identity,outcome}'='success'
     and r.receipt#>>'{identity,quest_id}'=r.quest_id::text
     and r.receipt#>>'{identity,difficulty}'=r.difficulty::text
+ ), timed as (
+  select *, (${rule.clear_max_time_bonus}::bigint *
+     greatest(0,${rule.clear_bonus_time * 1000}::integer-duration_ms)/${rule.clear_bonus_time * 1000}::integer)::integer as time_bonus
+  from completed where duration_ms between 1 and 86400000
+ ), scored as (
+  select *, coalesce(verified_score,${rule.clear_score}::integer+time_bonus) as score from timed
  ), best as (
   select *, count(*) over(partition by player_id)*${rankingPilot.ep}::bigint as event_points,
-    row_number() over(partition by player_id order by duration_ms,completed_at,run_id) as attempt
-  from completed where duration_ms between 1 and 86400000
+    row_number() over(partition by player_id order by score desc,duration_ms,completed_at,run_id) as attempt
+  from scored
  ), standings as (
-  select player_id, duration_ms, event_points,
-    (${rule.clear_score}::bigint + ${rule.clear_max_time_bonus}::bigint *
-      greatest(0,${rule.clear_bonus_time * 1000}::integer-duration_ms)/${rule.clear_bonus_time * 1000}::integer) as score,
-    (row_number() over(order by duration_ms,completed_at,run_id,player_id))::integer as place
+  select *,
+    (row_number() over(order by score desc,duration_ms,completed_at,run_id,player_id))::integer as place
   from best where attempt=1
  )
  select s.place, p.display_name as name, s.score::integer, s.event_points::integer, s.duration_ms,
    (select count(*)::integer from standings) as group_size,
    coalesce(g.player_rank,1)::integer as user_rank, m.native_user_id::integer,
-   ${rule.clear_score}::integer as clear_bonus, (s.score-${rule.clear_score}::integer)::integer as time_bonus,
+   ${rule.clear_score}::integer as clear_bonus, s.time_bonus, s.damage_dealt, s.damage_taken, s.damage_score,
+   (select jsonb_agg(jsonb_build_object('master_character_id',c.value->'master_character_id',
+      'level',c.value#>'{before,level}') order by c.slot)
+    from jsonb_array_elements(case when jsonb_typeof(s.deployed_characters)='array'
+      then s.deployed_characters else '[]'::jsonb end) with ordinality c(value,slot)
+    where c.slot<=3) as characters,
    (s.player_id=${player}) as mine,
    case when s.player_id=${player} then (
      select jsonb_build_object('run_id',c.run_id,'duration_ms',c.duration_ms,'earned_ep',${rankingPilot.ep}::integer,
-       'clear_bonus',${rule.clear_score}::integer,'time_bonus', ${rule.clear_max_time_bonus}::bigint *
-        greatest(0,${rule.clear_bonus_time * 1000}::integer-c.duration_ms)/${rule.clear_bonus_time * 1000}::integer,
-       'previous_best_ms', prior.duration_ms,
-       'previous_time_bonus', ${rule.clear_max_time_bonus}::bigint *
-        greatest(0,${rule.clear_bonus_time * 1000}::integer-prior.duration_ms)/${rule.clear_bonus_time * 1000}::integer)
-     from completed c left join lateral (
-       select min(b.duration_ms) as duration_ms from completed b where b.player_id=c.player_id
-        and b.duration_ms between 1 and 86400000 and (b.completed_at,b.run_id)<(c.completed_at,c.run_id)
-     ) prior on true
-     where c.player_id=s.player_id and c.run_id=${requestedRun}::uuid and c.duration_ms between 1 and 86400000
+       'clear_bonus',${rule.clear_score}::integer,'time_bonus',c.time_bonus,'score',c.score,
+       'damage_dealt',c.damage_dealt,'damage_taken',c.damage_taken,'damage_score',c.damage_score)
+     from scored c where c.player_id=s.player_id and c.run_id=${requestedRun}::uuid
    ) end as requested_attempt
  from standings s join saomd.players p on p.id=s.player_id
  left join saomd.player_progress g on g.player_id=p.id
@@ -189,7 +197,9 @@ export async function saveRankingResult(tx, player, run, evidence) {
  const event = await originalEvent(tx, evidence.event_id);
  if (!event || ![3,6].includes(event.master.type)) return null;
  const window = await season(tx, evidence.event_id);
- if (!window?.open || window.id===rankingPilot.pack) return null;
+ if (!window?.open) return null;
+ const pilot=pilotRule(event,window);
+ if(window.id===rankingPilot.pack&&!pilot)return null;
  const locked = (await tx`select enabled and status='published' and clock_timestamp()<ends_at as open
   from saomd.ios_content_packs where id=${window.id} and revision=${window.revision} for share`)[0];
  if (!locked?.open) return null;
@@ -198,19 +208,23 @@ export async function saveRankingResult(tx, player, run, evidence) {
    from saomd.quest_rank_runs r join saomd.gameplay_receipts g
      on g.player_id=r.player_id and g.request_key=r.run_id and g.operation='quest' and g.acknowledged_at is not null
    where r.player_id=${player} and r.run_id=${run} and r.started_at>=${window.starts_at}
-     and r.completed_at<${window.ends_at} and r.receipt#>>'{identity,outcome}'='success'`)[0];
+     and r.completed_at<${window.ends_at} and g.acknowledged_at>=r.completed_at
+     and g.acknowledged_at<${window.ends_at} and r.receipt#>>'{identity,outcome}'='success'`)[0];
  if (!owned || !event.quests.some(q => q.quest_id === owned.quest_id)) return null;
+ if(pilot&&(pilot.quest_id!==owned.quest_id||pilot.quest_difficulty!==owned.difficulty))return null;
  const rules = event.scores.filter(q => q.event_id === evidence.event_id &&
   q.quest_id === owned.quest_id && q.quest_difficulty === owned.difficulty);
  if (rules.length !== 1) return null;
- const score = eventScore(rules[0], owned.elapsed, evidence);
- if (score === null) return null;
+ const score = scoreParts(rules[0], owned.elapsed, evidence);
+ if (!score) return null;
+ const points = pilot ? rankingPilot.ep : evidence.event_points;
  // Ranking uses only a matched settlement; the older practice endpoint
  // cannot create a row here. Retried native callbacks never count EP twice.
  await tx`insert into saomd.ranking_event_attempts(player_id, run_id, pack_id, revision,
-    score, event_points, duration_ms, finished_at)
-  select ${player}, ${run}, p.id, p.revision, ${score}, ${evidence.event_points},
-    ${owned.elapsed}, ${owned.completed_at} from saomd.ios_content_packs p
+    score, event_points, duration_ms, finished_at, damage_dealt, damage_taken, damage_score)
+  select ${player}, ${run}, p.id, p.revision, ${score.score}, ${points},
+    ${owned.elapsed}, ${owned.completed_at}, ${evidence.enemy_damage}, ${evidence.player_damage}, ${score.damageScore}
+  from saomd.ios_content_packs p
   where p.id=${window.id} and p.revision=${window.revision} and p.enabled and p.status='published'
     and clock_timestamp()<p.ends_at
   on conflict(player_id,run_id) do nothing`;

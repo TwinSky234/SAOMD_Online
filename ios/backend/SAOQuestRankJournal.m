@@ -94,7 +94,10 @@ static BOOL validCombatScore(id score){
    }
   }
   NSMutableDictionary *record=[@{@"last_stage_id":stage,@"elapsed_time":seconds,@"quest_clear":clear,@"defeated":defeated}mutableCopy];
-  if([save[@"ranking_native_clear"]isEqual:@YES]&&[clear isEqual:@1])record[@"ranking_native_clear"]=@YES;
+  if([save[@"ranking_native_clear"]isEqual:@YES]&&[clear isEqual:@1]){
+   record[@"ranking_native_clear"]=@YES;
+   if(number(save[@"ranking_event_id"],1,UINT32_MAX))record[@"ranking_event_id"]=save[@"ranking_event_id"];
+  }
   if(number(save[@"dead_count"],0,1000))record[@"objective_evidence"]=@{@"deaths":save[@"dead_count"],@"all_enemies_defeated":allDefeated&&sawEnemy?@YES:@NO};
   NSDictionary *score=save[@"enemy_damage"]&&save[@"player_damage"]&&save[@"event_score"]?
    @{@"enemy_damage":save[@"enemy_damage"],@"player_damage":save[@"player_damage"],@"native_score":save[@"event_score"]}:nil;
@@ -134,7 +137,8 @@ static BOOL validCombatScore(id score){
  NSDictionary *row=[self current:error];
  NSDictionary *start=row[@"start"],*save=row[@"save"];
  if(!run||![start[@"run_id"]isEqual:run]||row[@"completion"]||![save[@"ranking_native_clear"]isEqual:@YES]||![save[@"quest_clear"]isEqual:@1])return nil;
- return [self completeQuest:start[@"quest_id"] difficulty:start[@"difficulty"] elapsed:save[@"elapsed_time"] error:error];
+ return [self completeQuest:start[@"quest_id"] difficulty:start[@"difficulty"] elapsed:save[@"elapsed_time"]
+  nativeDrops:nil eventID:[save[@"ranking_event_id"]unsignedIntValue] eventPoints:0 error:error];
 }
 - (NSArray *)pending:(NSError **)error{NSMutableDictionary *state=[self read:error];if(!state)return nil;NSMutableArray *out=[NSMutableArray array];for(NSDictionary *row in state[@"runs"])if(row[@"completion"]&&![row[@"delivered"]isEqual:@YES])[out addObject:row];return out;}
 - (NSArray *)pendingRanking:(NSError **)error {
