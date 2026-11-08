@@ -10,6 +10,7 @@
 - (NSDictionary *)completeQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty elapsed:(NSNumber *)elapsed error:(NSError **)error;
 - (NSDictionary *)completeQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty elapsed:(NSNumber *)elapsed nativeDrops:(NSArray<NSNumber *> *)drops error:(NSError **)error;
 - (NSDictionary *)completeQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty elapsed:(NSNumber *)elapsed nativeDrops:(NSArray<NSNumber *> *)drops eventID:(uint32_t)event eventPoints:(uint32_t)points error:(NSError **)error;
+- (NSDictionary *)completeObservedClear:(NSString *)run error:(NSError **)error;
 - (NSArray *)pending:(NSError **)error;
 - (NSArray *)pendingRanking:(NSError **)error;
 - (BOOL)deliveredRanking:(NSString *)run error:(NSError **)error;

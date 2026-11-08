@@ -34,6 +34,16 @@ int main(){@autoreleasepool{
  need([[afterSave completeQuest:@1001001 difficulty:@1 elapsed:@15 nativeDrops:@[@1010101] error:&error]isEqual:rewardRun]);
  need([rewardRun[@"save"][@"defeated"]isEqual:@[@{@"stage_id":@100100101,@"enemy_id":@1}]]);
  need([rewardRun[@"save"][@"objective_evidence"]isEqual:@{@"deaths":@0,@"all_enemies_defeated":@NO}]);
+ auto ranking=[reopened beginQuest:@4027011 difficulty:@1 gameplayContext:context error:&error];
+ need(ranking!=nil&&![reopened completeObservedClear:ranking[@"run_id"] error:&error]);
+ need([reopened observeSave:@{@"last_stage_id":@402701101,@"elapsed_time":@11.125,@"quest_clear":@0} error:&error]);
+ need(![reopened completeObservedClear:ranking[@"run_id"] error:&error]);
+ need([reopened observeSave:@{@"last_stage_id":@402701101,@"elapsed_time":@11.125,@"quest_clear":@1,@"ranking_native_clear":@YES} nativeDrops:@[@1010101] error:&error]);
+ need(![reopened completeObservedClear:second[@"run_id"] error:&error]);
+ auto savedRanking=[reopened completeObservedClear:ranking[@"run_id"] error:&error];
+ need([savedRanking[@"completion"][@"duration_ms"]isEqual:@11125]&&[savedRanking[@"completion"][@"outcome"]isEqual:@"success"]);
+ need([savedRanking[@"save"][@"native_drops"]isEqual:@[@1010101]]);
+ need(![reopened completeObservedClear:ranking[@"run_id"] error:&error]);
  for(NSDictionary *bad in @[@{@"run_id":first[@"run_id"],@"quest_id":@YES,@"difficulty":@1},@{@"run_id":first[@"run_id"],@"quest_id":@1001001,@"difficulty":@1,@"rank_exp":@999}])need(!SAOValidQuestRankStart(bad));
  NSDictionary *before=@{@"policy":@"private-rank-estimate-v1",@"rank":@1,@"rank_exp":@45,@"exp_into_rank":@45,@"necessary_rank_point":@90};
  NSDictionary *after=@{@"policy":@"private-rank-estimate-v1",@"rank":@2,@"rank_exp":@93,@"exp_into_rank":@3,@"necessary_rank_point":@180};
