@@ -12,7 +12,9 @@
 #import "../backend/SAOBackendClient.h"
 #import <dispatch/dispatch.h>
 #include <array>
+#include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <memory>
 
 namespace {
@@ -52,6 +54,7 @@ unsigned pvpSearches=0,pvpPairs=0,pvpSearchFailures=0,pvpRoomReports=0,pvpDepart
 unsigned pvpAvailabilityRequests=0,pvpAvailabilityAcknowledgements=0;
 std::uint32_t pvpLastUnavailableSite=0,pvpLastUnavailableStatus=0;
 unsigned pvpSaveObservations=0;
+unsigned pvpResultDeliveries=0,pvpResultFailures=0,pvpResultRequests=0;
 NSDictionary *__strong pvpLastSave;
 GumInvocationListener *pvpSaveListener=nullptr;
 bool pvpSoloSaveObserved=false,pvpMultiSaveObserved=false;
@@ -63,11 +66,15 @@ struct Battle {
  void *scene;
  std::uint64_t local,peer=0;
  std::uint32_t ticket=0;
+ unsigned localRank=1,peerRank=1;
  std::string key,name;
  NSTimeInterval expires, nextRoomReport=0;
  bool host=false, boardDelivered=false, roomReported=false, reportPending=false;
  const void *network=nullptr;
  std::shared_ptr<saomd::NativeCallback> matchReply;
+ NSDictionary *__strong resultEvidence=nil,*__strong settledResult=nil;
+ bool resultPending=false;
+ void *nativeResult=nullptr;
 
  Battle(SAOBackendClient *c,NSDictionary *o,void *s,std::uint64_t uid,
         std::shared_ptr<saomd::NativeCallback> reply):
@@ -78,6 +85,10 @@ struct Battle {
  ~Battle(){reinterpret_cast<void(*)(void *)>(pvpImage+0xb6a9b4)(scene);}
 };
 std::shared_ptr<Battle> activeBattle;
+std::shared_ptr<Battle> resultBattle;
+
+bool integer(id value,uint64_t min,uint64_t max);
+bool boolean(id value);
 
 bool isFourthBulletOfBullets() {
  auto state=reinterpret_cast<unsigned char *(*)()>(pvpImage+0x10b3c)();
@@ -125,7 +136,7 @@ void observeBattleSave(GumInvocationContext *context,gpointer) {
     NSString *slot=[user isEqual:@(battle->local)]?@"local":[user isEqual:@(battle->peer)]?@"opponent":nil;
     if(!slot)continue;
     NSMutableDictionary *observed=[NSMutableDictionary dictionary];
-    for(NSString *key in @[@"status",@"is_last_attack",@"enemy_damage_amount",@"parry_count"]){
+    for(NSString *key in @[@"status",@"is_last_attack",@"enemy_damage_amount",@"player_damage_amount",@"parry_count"]){
      id value=participant[key];
      if([value isKindOfClass:NSNumber.class]&&std::isfinite([value doubleValue]))observed[key]=value;
     }
@@ -134,6 +145,24 @@ void observeBattleSave(GumInvocationContext *context,gpointer) {
   }
   ++pvpSaveObservations;
   pvpLastSave=[evidence copy];
+  if(!multi||battle->resultEvidence||![evidence[@"quest_clear"] isEqual:@1]||
+     ![evidence[@"mode"] isEqual:@2]||![evidence[@"last_stage_id"] isEqual:@460400102]||
+     ![evidence[@"is_crash"] isEqual:@0]||![evidence[@"is_resume"] isEqual:@NO])return;
+  auto roster=fields[@"room_user_id_list_on_clear"];
+  if(![roster isKindOfClass:NSArray.class]||[roster count]!=2||
+     ![roster containsObject:@(battle->local)]||![roster containsObject:@(battle->peer)]||
+     ![evidence[@"player_exist_count"] isEqual:@2]||![evidence[@"stage_status_count"] isEqual:@2])return;
+  auto local=evidence[@"local"],peer=evidence[@"opponent"];
+  auto dealt=local[@"enemy_damage_amount"],received=local[@"player_damage_amount"];
+  auto opponentDealt=peer[@"enemy_damage_amount"],opponentReceived=peer[@"player_damage_amount"];
+  auto elapsed=[evidence[@"elapsed_time"] doubleValue];
+  if(!integer(dealt,0,INT32_MAX)||!integer(received,0,INT32_MAX)||
+     !integer(opponentDealt,0,INT32_MAX)||!integer(opponentReceived,0,INT32_MAX)||elapsed<0.001||elapsed>900)return;
+  battle->resultEvidence=@{@"id":@(battle->ticket),@"room_key":@(battle->key.c_str()),
+      @"stage_id":evidence[@"last_stage_id"],@"elapsed_ms":@(std::llround(elapsed*1000)),
+      @"damage_dealt":dealt,@"damage_taken":received,
+      @"opponent_damage_dealt":opponentDealt,@"opponent_damage_taken":opponentReceived};
+  resultBattle=battle;
  }catch(...){++pvpRejectedCallbacks;}
 }
 bool waitingScene(const Battle &battle) {
@@ -180,10 +209,10 @@ void failureReply(const saomd::NativeCallback &reply) {
 }
 void boardReply(const Battle &battle,const saomd::NativeCallback &reply,unsigned status) {
  auto data=saomd::nativeJSONMap(@{@"data":@{
-  @"id":@(battle.ticket),@"user_id":@(battle.local),@"pvp_rank":@1,@"status":@(status),
+  @"id":@(battle.ticket),@"user_id":@(battle.local),@"pvp_rank":@(battle.localRank),@"status":@(status),
   @"room_name":@(battle.name.c_str()),@"room_key":@(battle.key.c_str()),@"master_event_id":@(fourthBulletOfBullets),
   @"quest_key":@(battleQuest),@"quest_level":@(battleDifficulty),
-  @"opponent_user_id":@(status==1?0:battle.peer),@"opponent_pvp_rank":@(status==1?0:1)}});
+  @"opponent_user_id":@(status==1?0:battle.peer),@"opponent_pvp_rank":@(status==1?0:battle.peerRank)}});
  reply.invoke<const saomd::NativeValueMap &,bool,std::int32_t>(data.asMap(),true,200);
 }
 
@@ -197,6 +226,104 @@ bool boolean(id value) {
 bool ownedResponse(const Battle &battle,NSDictionary *reply) {
  return [reply[@"protocol"]isEqual:@1]&&[reply[@"event_id"]isEqual:@460401]&&
    [reply[@"user_id"]isEqual:@(battle.local)];
+}
+
+bool resultContext(const std::shared_ptr<Battle> &battle,const void *api,const void *user) {
+ return resultBattle==battle&&api==apiNow()&&saomd::scoutRead<const void *>(api,0x60)==user&&
+   ownsBattle(*battle)&&sao_pvp_is_battle_result_context(pvpImage);
+}
+
+// GameApi's result callback transfers the object into its cache at key zero.
+// A retry can reuse that pointer while the cache still owns it.
+void *cachedResult(const void *api) {
+ auto node=saomd::scoutRead<const void *>(api,0x50);
+ for(unsigned i=0;node&&i<64;++i){
+  if(!saomd::scoutRead<uint32_t>(node,0x20))return saomd::scoutRead<void *>(node,0x28);
+  node=saomd::scoutRead<const void *>(node,0);
+ }
+ return nullptr;
+}
+
+void *makeBattleResult(const Battle &battle) {
+ auto receipt=battle.settledResult;
+ auto payload=saomd::nativeJSONMap(@{@"master_event_id":@(fourthBulletOfBullets),
+   @"pvp_result":@{@"result":receipt[@"result"],@"score":receipt[@"score"],
+   @"star":receipt[@"star"],@"pvp_rank":receipt[@"pvp_rank"],@"opponent_result":receipt[@"opponent_result"],
+   @"opponent_score":receipt[@"opponent_score"],@"opponent_user_id":@(battle.peer)}});
+ auto allocatorContext=saomd::scoutRead<void *>(reinterpret_cast<const void *>(pvpImage+0x1090538),0);
+ auto result=reinterpret_cast<unsigned char *(*)(size_t,void *)>(pvpImage+0xdaf40c)(0x330,allocatorContext);
+ if(!result)return nullptr;
+ std::memset(result,0,0x330);
+ reinterpret_cast<void(*)(void *)>(pvpImage+0x1e0d58)(result);
+ auto put=[&](size_t offset,auto value){std::memcpy(result+offset,&value,sizeof(value));};
+ put(0x60,battle.ticket);
+ put(0x68,battleQuest);
+ put(0x6c,battleDifficulty);
+ put(0x70,static_cast<float>([battle.resultEvidence[@"elapsed_ms"]doubleValue]/1000));
+ put(0x1b8,fourthBulletOfBullets);
+ try{
+  reinterpret_cast<void(*)(void *,const saomd::NativeValueMap *)>(pvpImage+0x3fa3c8)(result,&payload.asMap());
+ }catch(...){
+  reinterpret_cast<void(*)(void *)>(pvpImage+0x3f9f60)(result);
+  reinterpret_cast<void(*)(void *)>(pvpImage+0xdaf3d0)(result);
+  throw;
+ }
+ return result;
+}
+
+void presentResult(Battle &battle,void *api,const saomd::NativeCallback &reply) {
+ void *result=nullptr;
+ try{
+  result=cachedResult(api);
+  if(result&&result!=battle.nativeResult)throw std::runtime_error("Other quest result is cached");
+  if(!result)result=makeBattleResult(battle);
+  if(!result)throw std::runtime_error("Unable to construct BoB result");
+  battle.nativeResult=result;
+  reply.invoke<void *,bool,const std::string &>(result,true,std::string());
+  ++pvpResultDeliveries;
+ }catch(...){
+  ++pvpResultFailures;
+  if(!result||result!=battle.nativeResult){
+   try{reply.invoke<void *,bool,const std::string &>(nullptr,false,"Could not open the Bullet of Bullets result.");}catch(...){}
+  }
+ }
+}
+
+void requestResult(std::shared_ptr<Battle> battle,void *api,const void *user,
+                   std::shared_ptr<saomd::NativeCallback> reply,NSTimeInterval deadline) {
+ if(!resultContext(battle,api,user)){battle->resultPending=false;return;}
+ [battle->client submitFourthBoBResult:battle->resultEvidence session:battle->session completion:^(NSDictionary *response,NSError *error){
+  if(!resultContext(battle,api,user)){battle->resultPending=false;return;}
+  const bool valid=!error&&ownedResponse(*battle,response);
+  auto state=response[@"state"];
+  auto evidence=battle->resultEvidence;
+  const int score=std::max(0,[evidence[@"damage_dealt"]intValue]-[evidence[@"damage_taken"]intValue]);
+  const int peerScore=std::max(0,[evidence[@"opponent_damage_dealt"]intValue]-[evidence[@"opponent_damage_taken"]intValue]);
+  if(valid&&[state isEqual:@"settled"]&&
+     [response[@"id"]isEqual:@(battle->ticket)]&&[response[@"room_key"]isEqual:@(battle->key.c_str())]&&
+     [response[@"opponent_user_id"]isEqual:@(battle->peer)]&&
+     [response[@"score"]isEqual:@(score)]&&[response[@"opponent_score"]isEqual:@(peerScore)]&&
+     boolean(response[@"result"])&&boolean(response[@"opponent_result"])&&
+     [response[@"result"]boolValue]==(score>peerScore)&&[response[@"opponent_result"]boolValue]==(peerScore>score)&&
+     integer(response[@"pvp_rank"],1,100)&&integer(response[@"star"],0,2)){
+   battle->settledResult=[response copy];
+   battle->resultPending=false;
+   presentResult(*battle,api,*reply);
+   return;
+  }
+  if((error||(valid&&[state isEqual:@"waiting"]))&&NSProcessInfo.processInfo.systemUptime<deadline){
+   dispatch_after(dispatch_time(DISPATCH_TIME_NOW,NSEC_PER_SEC),dispatch_get_main_queue(),^{
+    requestResult(battle,api,user,reply,deadline);
+   });
+   return;
+  }
+  battle->resultPending=false;
+  ++pvpResultFailures;
+  const std::string message=valid&&[state isEqual:@"disputed"]?
+    "The two Bullet of Bullets scores did not agree. Rank was not changed.":
+    "Still waiting for both Bullet of Bullets results.";
+  try{reply->invoke<void *,bool,const std::string &>(nullptr,false,message);}catch(...){++pvpRejectedCallbacks;}
+ }];
 }
 
 void search(std::shared_ptr<Battle> battle,NSString *action) {
@@ -225,6 +352,8 @@ void search(std::shared_ptr<Battle> battle,NSString *action) {
       if(saomd::scoutRead<const void *>(apiNow(),0xb8))throw std::runtime_error("Party already active");
       battle->peer=[peer unsignedLongLongValue];battle->ticket=[ticket unsignedIntValue];
       battle->host=[host boolValue];battle->key=room.UUIDString.lowercaseString.UTF8String;
+      if(integer(response[@"pvp_rank"],1,100))battle->localRank=[response[@"pvp_rank"] unsignedIntValue];
+      if(integer(response[@"opponent_pvp_rank"],1,100))battle->peerRank=[response[@"opponent_pvp_rank"] unsignedIntValue];
       battle->name="bob-"+battle->key;
       battle->boardDelivered=true;++pvpPairs;
       auto reply=std::move(battle->matchReply);
@@ -324,6 +453,7 @@ void pvpRequest(void *driver,const std::string &uri,const std::string &,std::uin
      auto owner=[pvpBackend existingPublicOwner:nil];
      if(samePlayer(pvpBackend,owner,uid)){
       auto battle=std::make_shared<Battle>(pvpBackend,owner,launchingScene,uid,reply);
+      resultBattle.reset();
       activeBattle=battle;++pvpSearches;
       dispatch_async(dispatch_get_main_queue(),^{search(battle,@"match");});
       return;
@@ -451,6 +581,28 @@ extern "C" BOOL sao_pvp_is_battle_result_context(uintptr_t image) {
    readId(state+0x1a0)==battleQuest&&readDifficulty(state+0x1c8)==battleDifficulty;
 }
 
+bool sao_pvp_fetch_result(void *api,const std::function<void(void *,bool,const std::string &)> &reply) {
+ auto battle=resultBattle;
+ if(!battle||!api||!battle->resultEvidence)return false;
+ auto user=saomd::scoutRead<const void *>(api,0x60);
+ if(!user||!resultContext(battle,api,user))return false;
+ // Native retries target the same GameApi event while this request is pending.
+ if(battle->resultPending)return true;
+ try{
+  auto callback=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<const void *>(pvpImage+0x11b8108));
+  ++pvpResultRequests;
+  if(battle->settledResult){
+   presentResult(*battle,api,*callback);
+  }else{
+   battle->resultPending=true;
+   dispatch_async(dispatch_get_main_queue(),^{
+    requestResult(battle,api,user,callback,NSProcessInfo.processInfo.systemUptime+25);
+   });
+  }
+  return true;
+ }catch(...){++pvpResultFailures;return false;}
+}
+
 extern "C" void sao_bind_pvp_backend(SAOBackendClient *client) {
  if(NSThread.isMainThread)pvpBackend=client;
 }
@@ -503,6 +655,9 @@ extern "C" NSDictionary *sao_pvp_runtime_status(void) {
           @"arena_availability_requests":@(pvpAvailabilityRequests),@"arena_availability_acknowledgements":@(pvpAvailabilityAcknowledgements),
           @"solo_save_observer":@(pvpSoloSaveObserved),@"multi_save_observer":@(pvpMultiSaveObserved),
           @"battle_save_observations":@(pvpSaveObservations),@"last_battle_save":pvpLastSave?:@{},
+          @"result_evidence_ready":@(resultBattle&&resultBattle->resultEvidence!=nil),
+          @"result_requests":@(pvpResultRequests),@"result_deliveries":@(pvpResultDeliveries),
+          @"result_failures":@(pvpResultFailures),
           @"selection_hook":@(pvpSelectionHook),@"selection_restored":@(pvpSelectionRestored),
           @"top_restored":@(pvpTopRestored),@"top_unavailable":@(pvpTopUnavailable),
           @"selection_unavailable":@(pvpSelectionUnavailable),@"searches":@(pvpSearches),

@@ -90,14 +90,14 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
  auto ctx=gum_interceptor_get_current_invocation();auto r=static_cast<Runtime *>(gum_invocation_context_get_replacement_data(ctx));
  if(!r)return;
  if(prefix=="quest/result"&&sao_pvp_is_battle_result_context(r->image)){
-  // The offline result builder dereferences a quest drop list that this arena
-  // has no entry for. Let the original GameApi callback report unavailability
-  // until a verified PvP result can be delivered.
+  // The offline quest builder expects a drop list that this arena lacks.
+  // Send the dedicated PvP result through the original GameApi callback.
   auto api=r->api();
   auto callable=saomd::scoutRead<const void *>(&originalReply,24);
   if(api&&callable&&saomd::scoutRead<std::uintptr_t>(callable,0)==r->image+0x11b8108&&
      saomd::scoutRead<const void *>(callable,8)==api&&saomd::scoutRead<std::uint64_t>(api,0x80)==uid&&
      saomd::scoutRead<void *>(api,0x10)==driver){
+   if(sao_pvp_fetch_result(api,originalReply))return;
    ++r->pvpResultsUnavailable;
    originalReply(nullptr,false,"Bullet of Bullets results are unavailable.");
    return;

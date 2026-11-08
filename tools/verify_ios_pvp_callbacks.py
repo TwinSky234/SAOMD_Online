@@ -465,22 +465,46 @@ def verify_battle_save_dispatch(binary, snapshot):
 def verify_bob_result_fields(binary, snapshot):
     machine = Machine(binary, snapshot, None)
     machine.put(machine.base + 0x1090768, '<Q', machine.allocate(8))
-    result = machine.allocate(0x330)
+    machine.put(machine.api + 0x48, '<QQQ', machine.api + 0x50, 0, 0)
+    result, wrapper, argument, ok, message = (
+        machine.allocate(size) for size in (0x330, 16, 8, 8, 24)
+    )
     machine.call(0x1e0d58, result)
+    machine.put(result + 0x60, '<I4xIB3xf', 913, 4604001, 2, 63.979)
+    machine.put(result + 0x1b8, '<I', 460401)
     opponent = 100000222
     pvp = native_map(machine, {
-        'result': (8, 1), 'score': (5, 987654), 'star': (3, 2), 'pvp_rank': (3, 7),
-        'opponent_result': (8, 0), 'opponent_score': (5, 654321),
-        'opponent_user_id': (5, opponent),
+        'result': (8, 1), 'score': (2, 987654), 'star': (2, 2), 'pvp_rank': (2, 7),
+        'opponent_result': (8, 0), 'opponent_score': (2, 654321),
+        'opponent_user_id': (2, opponent),
     })
-    payload = native_map(machine, {'master_event_id': (3, 460401), 'pvp_result': (11, pvp)})
+    payload = native_map(machine, {'master_event_id': (2, 460401), 'pvp_result': (11, pvp)})
     machine.call(0x3fa3c8, result, payload)
     actual = machine.read(result + 0x2c8, '<IB3xQiiB7xQQ')
     assert actual == (
         460401, 1, 987654, 2, 7, 0, 654321, opponent
     ), actual
+    delivered = []
+
+    def hook(cpu, pc, size, _):
+        if pc - machine.base == 0x4026a4:
+            delivered.append(tuple(cpu.reg_read(reg) for reg in (UC_ARM64_REG_X2, UC_ARM64_REG_X3)))
+            machine.finish_host()
+
+    machine.u.hook_add(UC_HOOK_CODE, hook)
+    machine.put(wrapper + 8, '<Q', machine.api)
+    machine.put(argument, '<Q', result)
+    machine.put(ok, '<B', 1)
+    machine.call(0x424d9c, wrapper, argument, ok, message)
+    machine.call(0x424d9c, wrapper, argument, ok, message)
+    assert delivered == [(result, 1), (result, 1)]
+    _, root, count = machine.read(machine.api + 0x48, '<QQQ')
+    assert count == 1 and machine.read(root + 0x28, '<Q') == (result,)
+    machine.call(0x400a04, machine.api)
+    assert result in machine.frees
     return {'native_result_fields': ['result', 'score', 'star', 'pvp_rank',
-                                      'opponent_result', 'opponent_score', 'opponent_user_id']}
+                                      'opponent_result', 'opponent_score', 'opponent_user_id'],
+            'original_result_callback_cached_and_released': True}
 
 
 if __name__ == '__main__':

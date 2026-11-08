@@ -66,6 +66,7 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 - (void)ensureMultiplayerIdentityWithCompletion:(SAOReply)completion;
 - (void)requestCoopDirectory:(NSDictionary *)request completion:(SAOReply)completion;
 - (void)requestFourthBoB:(NSString *)action session:(NSUUID *)session completion:(SAOReply)completion;
+- (void)submitFourthBoBResult:(NSDictionary *)evidence session:(NSUUID *)session completion:(SAOReply)completion;
 // Called only by an explicit native Scout action after verified roster/resource
 // preflight. Preparing saves the operation BEFORE any HTTP draw is submitted.
 - (void)prepareScoutSelection:(NSDictionary *)selection before:(NSDictionary *)profile nativeRoster:(NSArray *)native

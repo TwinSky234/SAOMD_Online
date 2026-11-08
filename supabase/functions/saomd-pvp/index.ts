@@ -4,6 +4,9 @@ const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, {
   prepare: false, max: 1, idle_timeout: 10, connect_timeout: 10, max_lifetime: 60,
 });
 const eventId = 460401;
+const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+const int32 = (value: unknown, min = 0, max = 2147483647): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), {
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
@@ -25,10 +28,15 @@ async function readAction(req: Request, battle: boolean) {
   }
   const body = JSON.parse(new TextDecoder().decode(bytes.subarray(0, length)));
   if (body?.protocol !== 1 || body.event_id !== eventId ||
-      !['match', 'poll', 'cancel', 'finish', ...(battle ? ['room_ready', 'room_joined'] : [])].includes(body.action) ||
-      typeof body.session_id !== 'string' ||
-      !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(body.session_id)) {
+      !['match', 'poll', 'cancel', 'finish', ...(battle ? ['room_ready', 'room_joined', 'result'] : [])].includes(body.action) ||
+      typeof body.session_id !== 'string' || !uuid.test(body.session_id)) {
     throw Error('Invalid matchmaking request');
+  }
+  if (body.action === 'result' && (!int32(body.id, 1) || typeof body.room_key !== 'string' ||
+      !uuid.test(body.room_key) || body.stage_id !== 460400102 || !int32(body.elapsed_ms, 1, 900000) ||
+      !int32(body.damage_dealt) || !int32(body.damage_taken) ||
+      !int32(body.opponent_damage_dealt) || !int32(body.opponent_damage_taken))) {
+    throw Error('Invalid battle result');
   }
   return body;
 }
@@ -54,12 +62,27 @@ Deno.serve(async (req) => {
       where p.token_sha256 = ${hash} and p.player_code is not null`;
     if (!owner || owner.native_user_id < 100000000) return json({ error: 'Mapped account required' }, 401);
     const scope = { protocol: 1, event_id: eventId, user_id: owner.native_user_id };
+    if (action.action === 'result') {
+      const [row] = await sql`select saomd.fourth_bob_result(${owner.id}::uuid, ${action.session_id}::uuid,
+        ${action.id}::integer, ${action.room_key}::uuid, ${action.stage_id}::integer,
+        ${action.elapsed_ms}::integer, ${action.damage_dealt}::integer, ${action.damage_taken}::integer,
+        ${action.opponent_damage_dealt}::integer, ${action.opponent_damage_taken}::integer) as result`;
+      if (!row.result) return json({ error: 'Battle result unavailable' }, 409);
+      return json({ ...scope, ...row.result });
+    }
     const args = [owner.id, action.session_id, action.action];
     const query = battle
       ? 'select saomd.fourth_bob_battle_ticket($1::uuid, $2::uuid, $3::text) as ticket'
       : 'select saomd.fourth_bob_ticket($1::uuid, $2::uuid, $3::text) as ticket';
     const [row] = await sql.unsafe(query, args);
     if (!row.ticket) return json({ error: 'Matchmaking session unavailable' }, 409);
+    if (battle && row.ticket.state === 'paired') {
+      const [rank] = await sql`select
+        1 + coalesce((select stars from saomd.fourth_bob_ranks where player_id = ${owner.id}), 0) / 3 as pvp_rank,
+        1 + coalesce((select r.stars from saomd.fourth_bob_ranks r join saomd.multiplayer_identities i
+          on i.player_id = r.player_id where i.native_user_id = ${row.ticket.opponent_user_id}::bigint), 0) / 3 as opponent_pvp_rank`;
+      return json({ ...scope, ...row.ticket, ...rank });
+    }
     return json({ ...scope, ...row.ticket });
   } catch {
     return json({ error: 'Matchmaking unavailable' }, 503);

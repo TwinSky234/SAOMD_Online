@@ -598,8 +598,15 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
   });
 }
 - (void)requestFourthBoB:(NSString *)action session:(NSUUID *)session completion:(SAOReply)completion {
-  NSDictionary *request=@{@"protocol":@1,@"event_id":@460401,@"action":[action copy],
-    @"session_id":session.UUIDString.lowercaseString};
+  [self sendFourthBoB:@{} action:action session:session completion:completion];
+}
+- (void)submitFourthBoBResult:(NSDictionary *)evidence session:(NSUUID *)session completion:(SAOReply)completion {
+  [self sendFourthBoB:evidence action:@"result" session:session completion:completion];
+}
+- (void)sendFourthBoB:(NSDictionary *)evidence action:(NSString *)action session:(NSUUID *)session completion:(SAOReply)completion {
+  NSMutableDictionary *request=[evidence mutableCopy];
+  [request addEntriesFromDictionary:@{@"protocol":@1,@"event_id":@460401,@"action":[action copy],
+    @"session_id":session.UUIDString.lowercaseString}];
   dispatch_async(_queue,^{
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
     if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}

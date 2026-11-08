@@ -16,4 +16,7 @@ BOOL sao_pvp_is_battle_result_context(uintptr_t image);
 NSDictionary *sao_pvp_runtime_status(void);
 #ifdef __cplusplus
 }
+#include <functional>
+#include <string>
+bool sao_pvp_fetch_result(void *api, const std::function<void(void *,bool,const std::string &)> &reply);
 #endif
