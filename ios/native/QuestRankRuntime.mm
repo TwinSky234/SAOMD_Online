@@ -527,7 +527,7 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
       retained->invoke<void *,bool,const std::string &>(result,ok,*heldMessage);
       r->rankingResultPhase=@"game-result-callback-returned";sao_record_bridge_diagnostics();
      }];
-    }];
+    });
     return;
    }
    r->busy=false;
