@@ -369,13 +369,15 @@ void revealBoBContinue(GumInvocationContext *ctx,gpointer) {
   finishBoBExp(layer);
 }
 
-void orderBoBSkillRows(GumInvocationContext *ctx,gpointer) {
- if(!NSThread.isMainThread||!isFourthBulletOfBullets())return;
+void orderBattleSkillRows(GumInvocationContext *ctx,gpointer) {
+ if(!NSThread.isMainThread)return;
  auto widget=static_cast<unsigned char *>(gum_invocation_context_get_nth_argument(ctx,0));
  if(!widget||saomd::scoutRead<std::uintptr_t>(widget,0)!=pvpImage+0x11173c8)return;
  auto controller=reinterpret_cast<void *(*)()>(pvpImage+0x5407c0)();
  auto player=controller?reinterpret_cast<void *(*)(void *)>(pvpImage+0x54563c)(controller):nullptr;
- if(!player)return;
+ // The opening battle's scripted prompts target the original button positions.
+ constexpr std::uintptr_t tutorialPlayerVtable=0x1286dd0;
+ if(!player||saomd::scoutRead<std::uintptr_t>(player,0)==pvpImage+tutorialPlayerVtable)return;
 
  // Use the same cost getter as the native MP label for the active character.
  std::array<unsigned,3> mp{};
@@ -842,7 +844,7 @@ extern "C" void sao_install_pvp_runtime(void *interceptor,std::uintptr_t image) 
   else gum_interceptor_revert(gum,finishTarget);
  }
  if(originalFinishExp)pvpExpShowHook=attach(pvpUiListeners[2],0x2bcc48,rememberExpLayer,revealBoBContinue);
- pvpSkillOrderHook=attach(pvpUiListeners[3],0x1a03f0,orderBoBSkillRows,nullptr);
+ pvpSkillOrderHook=attach(pvpUiListeners[3],0x1a03f0,orderBattleSkillRows,nullptr);
  gum_interceptor_end_transaction(gum);
 }
 
