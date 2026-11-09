@@ -29,6 +29,22 @@ int main(){@autoreleasepool{
   require([data[@"data"][@"remain_resource"] isEqual:@82]);require([data[@"data"][@"items"][0][@"user_data_id"] isEqual:@96]);
   require([data[@"data"][@"items"][0][@"master_data_id"] isEqual:@35001]);require([data[@"data"] count]==2);
   require([before[@"formation_revision"] isEqual:@2]&&[after[@"formation_revision"] isEqual:@2]);
+  auto medalUnit=[row(34004,901,1,1)mutableCopy];medalUnit[@"rarity"]=@4;
+  auto medalAfter=[before mutableCopy];medalAfter[@"inventory"]=@[row(1001,700,80,1),medalUnit];
+  auto medalSelection=@{@"owner":owner,@"client_id":@110087,@"count":@1,@"cost":@10,
+   @"medal":@{@"id":@60023,@"revision":@1,@"before":@12},@"pool":@[@{@"characterId":@34004,@"rarity":@4}]};
+  auto medalReceipt=@{@"scope":@"registered-medal-scout",@"player_id":owner,@"draw_id":receipt[@"draw_id"],@"banner_id":@110087,
+   @"revision":@1,@"cost":@10,@"medal_id":@60023,@"medals_before":@12,@"medals_after":@2,@"diamonds":@100,
+   @"result":@{@"character_id":@34004,@"rarity":@4,@"copies":@1,@"is_new":@YES,@"replace_item_id":@0,@"replace_item_amount":@0}};
+  auto medalIDs=@[mapping(1001,700,41),mapping(34004,901,96)];
+  auto medalData=convert(medalReceipt,medalSelection,medalAfter,medalIDs);
+  require([medalData[@"data"][@"remain_resource"]isEqual:@2]);
+  require([medalData[@"data"][@"items"][0][@"user_data_id"]isEqual:@96]);
+  require([medalData[@"data"][@"items"][0][@"item_type"]isEqual:@5]);
+  for(NSDictionary *change in @[@{@"medal_id":@60022},@{@"medals_after":@12},@{@"diamonds":@90},@{@"revision":@2}]){
+   auto bad=[medalReceipt mutableCopy];[bad addEntriesFromDictionary:change];bool denied=false;
+   try{convert(bad,medalSelection,medalAfter,medalIDs);}catch(const std::invalid_argument&){denied=true;}require(denied);
+  }
   for(NSDictionary *change in @[@{@"expected_catalog_digest":@"bad"},@{@"cost":@0},@{@"balance":@100},@{@"results":@[]},
     @{@"results":@[@{@"character_id":@35001,@"rarity":@5,@"copies":@1,@"is_new":@NO,@"replace_item_id":@0,@"replace_item_amount":@0}]}]){
     NSMutableDictionary *bad=[receipt mutableCopy];[bad addEntriesFromDictionary:change];bool stopped=false;

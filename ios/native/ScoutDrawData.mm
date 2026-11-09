@@ -1,5 +1,6 @@
 #include "ScoutDrawData.hpp"
 #include "ScoutStableIDs.hpp"
+#include "MedalScoutData.hpp"
 #include <stdexcept>
 static void require(bool b){if(!b)throw std::invalid_argument("Scout receipt/owned roster mismatch");}
 static long long number(id n,long long low,long long high){
@@ -69,23 +70,31 @@ bool SAOScoutPendingStepUp(NSDictionary *transaction){
 }
 NSDictionary *SAOScoutDrawData(NSDictionary *r,NSDictionary *s,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
   require([r isKindOfClass:NSDictionary.class]&&[s isKindOfClass:NSDictionary.class]);
-  require(pattern(r[@"draw_id"],@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&[r[@"banner_id"] isEqual:@"personal-client555"]);
-  require(pattern(s[@"catalog_digest"],@"^[a-f0-9]{64}$")&&[s[@"catalog_digest"] isEqual:r[@"expected_catalog_digest"]]);
+  const bool medal=s[@"medal"]!=nil;
+  require(pattern(r[@"draw_id"],@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$"));
+  if(medal)require(SAOMedalReceipt(r,s));
+  else{
+   require([r[@"banner_id"]isEqual:@"personal-client555"]&&pattern(s[@"catalog_digest"],@"^[a-f0-9]{64}$")&&
+    [s[@"catalog_digest"]isEqual:r[@"expected_catalog_digest"]]);
+   number(r[@"balance"],0,INT32_MAX);
+  }
   long long count=number(s[@"count"],1,11);require(count==1||count==11);number(s[@"client_id"],1,INT32_MAX);
-  number(s[@"cost"],1,INT32_MAX);number(r[@"cost"],1,INT32_MAX);require([r[@"cost"] isEqual:s[@"cost"]]);number(r[@"balance"],0,INT32_MAX);
+  number(s[@"cost"],1,INT32_MAX);number(r[@"cost"],1,INT32_MAX);require([r[@"cost"] isEqual:s[@"cost"]]);
   NSArray *pool=s[@"pool"];require([pool isKindOfClass:NSArray.class]&&pool.count>0&&pool.count<=4096);
   NSMutableDictionary *rarities=[NSMutableDictionary dictionary];
   for(id entry in pool){require([entry isKindOfClass:NSDictionary.class]);number(entry[@"characterId"],1,INT32_MAX);number(entry[@"rarity"],1,6);
     require(!rarities[entry[@"characterId"]]);rarities[entry[@"characterId"]]=entry[@"rarity"];}
   NSDictionary *old=inventory(before),*now=inventory(after),*oldIDs=nativeIDs(nativeBefore,old),*nowIDs=nativeIDs(nativeAfter,now);
-  require([before[@"player"][@"diamonds"] longLongValue]-[s[@"cost"] longLongValue]==[r[@"balance"] longLongValue]);
+  if(medal)require(count==1&&[before[@"player"][@"diamonds"]isEqual:r[@"diamonds"]]&&
+    [after[@"player"][@"diamonds"]isEqual:r[@"diamonds"]]);
+  else require([before[@"player"][@"diamonds"] longLongValue]-[s[@"cost"] longLongValue]==[r[@"balance"] longLongValue]);
   require([before[@"player"][@"id"] isEqual:after[@"player"][@"id"]]&&[s[@"owner"] isEqual:after[@"player"][@"id"]]);
   // Refreshes may change the wallet. They must not replace formation/members.
   require([before[@"formation_revision"] isEqual:after[@"formation_revision"]]&&[before[@"party"] isEqual:after[@"party"]]&&
     [before[@"favorite_character_id"] isEqual:after[@"favorite_character_id"]]);
   for(NSNumber *master in old)require(now[master]&&[old[master][@"backend_owned_id"] isEqual:now[master][@"backend_owned_id"]]&&
     [old[master][@"level"] isEqual:now[master][@"level"]]&&[oldIDs[master] isEqual:nowIDs[master]]);
-  NSArray *results=r[@"results"];require([results isKindOfClass:NSArray.class]&&results.count==count);
+  NSArray *results=medal?@[r[@"result"]]:r[@"results"];require([results isKindOfClass:NSArray.class]&&results.count==count);
   NSMutableDictionary *copies=[NSMutableDictionary dictionary];for(NSNumber *master in old)copies[master]=old[master][@"copies"];
   NSMutableArray *items=[NSMutableArray array];
   for(id result in results){require([result isKindOfClass:NSDictionary.class]);NSNumber *master=result[@"character_id"];number(master,1,INT32_MAX);
@@ -97,12 +106,12 @@ NSDictionary *SAOScoutDrawData(NSDictionary *r,NSDictionary *s,NSDictionary *bef
     if(!old[master])number(own[@"level"],1,1);
     copies[master]=result[@"copies"];
     [items addObject:@{@"master_data_id":master,@"master_character_id":master,@"user_data_id":nowIDs[master],@"id":nowIDs[master],
-      @"character_replace_item_id":@(replace),@"replace_item_amount":@(amount),@"item_type":@1,@"amount":@1,@"total":result[@"copies"],
+      @"character_replace_item_id":@(replace),@"replace_item_amount":@(amount),@"item_type":@(medal?5:1),@"amount":@1,@"total":result[@"copies"],
       @"animation_rarity":result[@"rarity"],@"level":own[@"level"],@"is_new":result[@"is_new"],@"is_evolution":@NO}];
   }
   require(copies.count==now.count);for(NSNumber *master in now)require([copies[master] isEqual:now[master][@"copies"]]);
   // Only original LotteryResult fields; never any profile/formation payload.
-  return @{@"data":@{@"items":items,@"remain_resource":after[@"player"][@"diamonds"]}};
+  return @{@"data":@{@"items":items,@"remain_resource":medal?r[@"medals_after"]:after[@"player"][@"diamonds"]}};
 }
 NSDictionary *SAOTutorialScoutDrawData(NSDictionary *r,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
   require([r isKindOfClass:NSDictionary.class]&&[r[@"scope"]isEqual:@"reconstructed-free-tutorial-scout"]&&

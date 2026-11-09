@@ -305,7 +305,8 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
 }
 - (void)readPath:(NSString *)path completion:(SAOReply)completion {
   NSSet *allowed = [NSSet setWithArray:@[@"/saomd-rank/profile", @"/saomd-rank/extra-progress", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-api/v1/scout/catalog?capability=step_up_v1", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
-  if (![allowed containsObject:path] && !matches(path,@"^/saomd-rank/ranking/catalog[?]build=[1-9][0-9]{0,7}$")) {
+  BOOL medalCatalog=matches(path,@"^/saomd-medal-scout/catalog[?]build=[1-9][0-9]{0,7}$");
+  if (![allowed containsObject:path] && !medalCatalog && !matches(path,@"^/saomd-rank/ranking/catalog[?]build=[1-9][0-9]{0,7}$")) {
     [self finish:completion reply:nil error:failure(114)]; return;
   }
   dispatch_async(_queue, ^{
@@ -316,7 +317,7 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
       if ([reply[@"player"] isKindOfClass:NSDictionary.class]) responseOwner = reply[@"player"][@"id"];
       if ([path isEqual:@"/saomd-api/v1/me"]) responseOwner = reply[@"id"];
       BOOL ownerRequired = [@[@"/saomd-rank/extra-progress", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-tutorial-scout/catalog"] containsObject:path];
-      if ((responseOwner || ownerRequired) && ![responseOwner isEqual:owner[@"player_id"]]) requestError = failure(116);
+      if ((responseOwner || ownerRequired || medalCatalog) && ![responseOwner isEqual:owner[@"player_id"]]) requestError = failure(116);
       if ([path isEqual:@"/saomd-api/v1/story/progress"] && !requestError && !SAOValidStoryProgress(reply,owner[@"player_id"])) requestError = failure(128);
       if ([path isEqual:@"/saomd-rank/profile"]&&!requestError&&!SAOValidQuestRankReply(reply,owner[@"player_id"]))requestError=failure(128);
       [self finish:completion reply:requestError ? nil : reply error:requestError];
@@ -716,9 +717,19 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
     if([record[@"phase"] isEqual:@"DELIVERED"]){[self finish:completion reply:@{@"pending":@NO,@"delivered":@YES,@"draw_id":record[@"receipt"][@"draw_id"]} error:nil];return;}
     [self->_activeMutations addObject:@"scout-transaction"];
     if(![record[@"phase"] isEqual:@"REQUESTED"]){[self refreshScoutRecord:record owner:owner completion:completion];return;}
-    NSDictionary *s=record[@"selection"],*body=@{@"banner_id":@"personal-client555",@"count":s[@"count"],@"request_key":record[@"request_key"],@"expected_catalog_digest":s[@"catalog_digest"]};
-    [self sendPath:@"/saomd-api/v1/gacha/draw" method:@"POST" body:body credential:owner[@"credential"] completion:^(NSDictionary *receipt,NSError *requestError){
+    NSDictionary *s=record[@"selection"],*body=nil;
+    NSString *path=@"/saomd-api/v1/gacha/draw";
+    if(s[@"medal"]){
+      NSDictionary *medal=s[@"medal"];body=@{@"banner_id":s[@"client_id"],@"request_key":record[@"request_key"],@"revision":medal[@"revision"],@"expected_medals":medal[@"before"]};
+      path=[@"/saomd-medal-scout/draw?build=" stringByAppendingString:NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"]?:@"0"];
+    }else body=@{@"banner_id":@"personal-client555",@"count":s[@"count"],@"request_key":record[@"request_key"],@"expected_catalog_digest":s[@"catalog_digest"]};
+    [self sendPath:path method:@"POST" body:body credential:owner[@"credential"] completion:^(NSDictionary *receipt,NSError *requestError){
       NSError *saveError=nil;
+      if(s[@"medal"]&&!requestError&&[receipt[@"scope"]isEqual:@"registered-medal-scout"]&&[receipt[@"declined"]isEqual:@YES]&&
+         [receipt[@"player_id"]isEqual:owner[@"player_id"]]&&[receipt[@"request_key"]isEqual:record[@"request_key"]]&&[self scoutOwnerStillCurrent:owner]){
+        [self->_scoutJournal discardDeclinedMedalSelectionForOwner:owner[@"player_id"] requestKey:record[@"request_key"] error:&saveError];
+        [self->_activeMutations removeObject:@"scout-transaction"];[self finish:completion reply:nil error:saveError?:failure(137)];return;
+      }
       if(requestError||![self scoutOwnerStillCurrent:owner]||![self->_scoutJournal recordReceipt:receipt owner:owner[@"player_id"] requestKey:record[@"request_key"] error:&saveError]){
         [self->_activeMutations removeObject:@"scout-transaction"];[self finish:completion reply:nil error:requestError?:saveError?:failure(137)];return;
       }

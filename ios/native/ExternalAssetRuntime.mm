@@ -1,5 +1,6 @@
 #include "ExternalAssetRuntime.h"
 #include "DiamondShopProducts.hpp"
+#include "MedalScoutData.hpp"
 #import "../backend/SAOExternalAssets.h"
 #import "../backend/SAOScoutArt.h"
 #import "../backend/SAOStartupFileMap.h"
@@ -83,7 +84,9 @@ void enter(GumInvocationContext *ctx,gpointer){
   auto name=static_cast<const std::string *>(gum_invocation_context_get_nth_argument(ctx,1));
   if(!name||name->empty()||name->size()>4096||name->find('\0')!=std::string::npos)return;
   NSString *logical=[[NSString alloc]initWithBytes:name->data()length:name->size()encoding:NSUTF8StringEncoding];
-  NSString *path=[startupFiles pathForOriginalName:logical]?:SAOScoutArtOriginalPath(logical)?:nativeDiamondArtPath(logical)?:[assets pathForName:logical]?:pvpLayoutFallback(logical);if(!path)return;NSData *utf8=[path dataUsingEncoding:NSUTF8StringEncoding];
+  NSString *medal=[logical hasPrefix:@"images/lottery/medal/"]||[logical hasPrefix:@"en/images/lottery/medal/"]?
+   SAOMedalArtwork(logical.lastPathComponent):nil;
+  NSString *path=[startupFiles pathForOriginalName:logical]?:SAOScoutArtOriginalPath(logical)?:nativeDiamondArtPath(logical)?:medal?:[assets pathForName:logical]?:pvpLayoutFallback(logical);if(!path)return;NSData *utf8=[path dataUsingEncoding:NSUTF8StringEncoding];
   call->replacement=new std::string(static_cast<const char *>(utf8.bytes),utf8.length);
   gum_invocation_context_replace_nth_argument(ctx,1,call->replacement);
  }catch(...){}}@catch(NSException *e){}}

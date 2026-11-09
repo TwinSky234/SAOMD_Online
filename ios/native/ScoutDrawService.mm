@@ -8,6 +8,7 @@
 #include "NativeEquipment.hpp"
 #include "NativeEquipmentData.hpp"
 #include "ScoutCatalog.hpp"
+#include "MedalScoutData.hpp"
 #import "TutorialScoutCoordinator.h"
 #include "TutorialScoutContract.hpp"
 #include "TutorialScoutScreens.hpp"
@@ -48,8 +49,8 @@ public:
     std::memcpy(&banner,static_cast<const unsigned char *>(original)+0x14,4);
     if(!api||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api)throw std::invalid_argument("Scout API owner changed");
     auto type=saomd::scoutRead<std::uint32_t>(original,0x10),countType=saomd::scoutRead<std::uint32_t>(original,0x18);
-    route=tutorial?4:2;
-    if(type!=route||(tutorial?(banner!=4005||countType!=1):(countType!=1&&countType!=2)))throw std::invalid_argument("Unsupported Scout selection");
+    route=tutorial?4:type==11&&SAOMedalForScout(@(banner))?11:2;
+    if(type!=route||(tutorial?(banner!=4005||countType!=1):route==11?countType!=1:(countType!=1&&countType!=2)))throw std::invalid_argument("Unsupported Scout selection");
     count=countType==1?1:11;uid=saomd::scoutRead<std::uint64_t>(api,0x80);user=saomd::scoutRead<const void *>(api,0x60);
     if(!uid||!user)throw std::invalid_argument("Scout native owner unavailable");
   }
@@ -72,7 +73,8 @@ public:
     return found;
   }
   bool deliver(NSDictionary *receipt,NSDictionary *selection,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
-    if(route!=2||![selection[@"client_id"]isEqual:@(banner)]||![selection[@"count"]isEqual:@(count)]||!selectedLottery())return false;
+    if((route!=2&&route!=11)||((route==11)!=(selection[@"medal"]!=nil))||![selection[@"client_id"]isEqual:@(banner)]||
+       ![selection[@"count"]isEqual:@(count)]||!selectedLottery())return false;
     return applyBody(SAOScoutDrawData(receipt,selection,before,after,nativeBefore,nativeAfter),before,after,nativeBefore,nativeAfter);
   }
   bool deliverTutorial(NSDictionary *receipt,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
@@ -280,7 +282,8 @@ extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScou
       if([pending[@"pending"]boolValue]){
         NSDictionary *saved=pending[@"transaction"],*selection=saved[@"selection"];
         if(![saved[@"owner"]isEqual:owner[@"player_id"]]||![saved[@"formation_digest"]isEqual:formation]||
-           [selection[@"client_id"]unsignedIntValue]!=draw->banner||[selection[@"count"]unsignedIntValue]!=draw->count||!resourcesReady(selection)){
+           [selection[@"client_id"]unsignedIntValue]!=draw->banner||[selection[@"count"]unsignedIntValue]!=draw->count||
+           ((draw->route==11)!=(selection[@"medal"]!=nil))||!resourcesReady(selection)){
           completion(nil,unavailable());return;
         }
         SAOScoutNativeCoordinator *coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:journal];coordinator.profileReady=scoutProfileCommit;
@@ -291,12 +294,26 @@ extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScou
             return live()&&resourcesReady(selection)&&draw->deliver(transaction[@"receipt"],selection,transaction[@"before"],profile,transaction[@"native_before"],mapping);
           } completion:completion];return;
       }
-    [client readPath:@"/saomd-api/v1/scout/catalog?capability=step_up_v1" completion:^(NSDictionary *catalog,NSError *catalogError){
+    [client readPath:draw->route==11?SAOMedalCatalogPath():@"/saomd-api/v1/scout/catalog?capability=step_up_v1" completion:^(NSDictionary *catalog,NSError *catalogError){
       if(catalogError||!live()){completion(nil,catalogError?:unavailable());return;}
       NSDictionary *selection=nil;
-      try{NSMutableDictionary *resolved=[inputs[0]mutableCopy];for(NSDictionary *banner in catalog[@"banners"]){
+      try{
+        if(draw->route==11){
+         if(![catalog[@"scope"]isEqual:@"registered-medal-scout"])throw std::invalid_argument("Medal Scout catalog unavailable");
+         for(NSDictionary *entry in catalog[@"banners"])if([entry[@"id"]isEqual:@(draw->banner)]){
+          selection=SAOMedalScoutSelection(entry,owner[@"player_id"]);break;
+         }
+         auto medal=selection[@"medal"];auto witness=sao_read_captured_scout_witness(draw.get(),formation);
+         bool matchesBalance=false;
+         for(NSDictionary *row in witness[@"items"])
+          if([row[@"master_item_id"]isEqual:medal[@"id"]]&&[row[@"amount"]isEqual:medal[@"before"]])matchesBalance=true;
+         if(!selection||[medal[@"before"]unsignedIntValue]<10||!matchesBalance||!draw->selectedLottery())
+          throw std::invalid_argument("Medal Scout balance mismatch");
+        }else{
+         NSMutableDictionary *resolved=[inputs[0]mutableCopy];for(NSDictionary *banner in catalog[@"banners"]){
           NSString *key=banner[@"art"][@"key"],*path=SAOScoutArtPath(key);if(path)resolved[key]=path;}
-        selection=SAOScoutSelectionData(catalog,resolved,owner[@"player_id"],draw->banner,draw->count);
+         selection=SAOScoutSelectionData(catalog,resolved,owner[@"player_id"],draw->banner,draw->count);
+        }
         if(!resourcesReady(selection)||!live())throw std::invalid_argument("Scout resources unavailable");
       }catch(...){completion(nil,unavailable());return;}
       [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *before,NSError *profileError){

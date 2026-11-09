@@ -10,6 +10,7 @@
 #include "TutorialScoutScreens.hpp"
 #include "ExternalAssetRuntime.h"
 #include "ScoutArtworkPlan.hpp"
+#include "MedalScoutData.hpp"
 #include <memory>
 static NSString *scoutPhase=@"not-requested";
 static unsigned scoutLists=0,scoutMissingArt=0,scoutFailures=0;
@@ -36,7 +37,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
     NSDictionary *images=[localImages copy];
     NSString *owner=[[client existingPublicOwner:nil][@"player_id"]copy];
     NSDictionary *enrollment=SAOTutorialScoutEnrollment(ledger,owner);
-    void(^load)(NSDictionary *)=^(NSDictionary *tutorial){
+    void(^load)(NSDictionary *,NSDictionary *)=^(NSDictionary *tutorial,NSDictionary *medalCatalog){
     scoutPhase=@"catalogue-request";
     [client readPath:@"/saomd-api/v1/scout/catalog?capability=step_up_v1" completion:^(NSDictionary *liveCatalog,NSError *error){
       try{
@@ -97,6 +98,23 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
           else if(equipmentGuide)throw std::invalid_argument("Free equipment tutorial unavailable");
          }catch(...){if(equipmentGuide){++scoutFailures;scoutPhase=@"equipment-tutorial-unavailable";reply->fail();return;}}
         }
+        if(!equipmentGuide&&!tutorial&&[medalCatalog[@"scope"]isEqual:@"registered-medal-scout"]&&
+           [medalCatalog[@"player_id"]isEqual:owner]&&[medalCatalog[@"banners"]isKindOfClass:NSArray.class]&&
+           [medalCatalog[@"banners"]count]<=3){
+          auto rows=[native[@"lottery_list"]mutableCopy];NSMutableSet *seen=[NSMutableSet set];
+          for(NSDictionary *entry in medalCatalog[@"banners"]){
+           auto selection=SAOMedalScoutSelection(entry,owner);
+           if(!selection||[seen containsObject:entry[@"id"]]||rows.count>=128||![entry[@"name"]isKindOfClass:NSString.class])continue;
+           auto path=SAOMedalArtwork(entry[@"artwork"]);if(!path)continue;
+           [seen addObject:entry[@"id"]];
+           [rows addObject:@{@"info":@{@"id":entry[@"id"],@"type":@11,@"name":entry[@"name"],
+            @"description":@"Sword Dance Medal Scout. Reconstructed rates.",
+            @"button_image_path":path,@"opened_at":@0,@"closed_at":@2147483647,@"step":@0,@"step_type":@[],@"label_image":@[]},
+            @"item":@[],@"price_list":@[@{@"consume_type":@11,@"consume_master_item_id":entry[@"medal_id"],
+             @"remain_limit_count":@0,@"count_type":@1,@"price":@10,@"bonus_item_id":@0}]}];
+          }
+          native[@"lottery_list"]=rows;
+        }
         // Scout refresh must not clear the account's original progression locks.
         NSMutableArray *locks=[NSMutableArray array];NSDictionary *preferences=SAONativeAppDefaults(image);
         if(!preferences){scoutPhase=@"preferences-unavailable";++scoutFailures;reply->fail();return;}
@@ -147,6 +165,12 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
       }catch(...){++scoutFailures;reply->fail();}
     }];
     };
+    void(^loadOrdinary)(void)=^{
+      [client readPath:SAOMedalCatalogPath() completion:^(NSDictionary *medal,NSError *error){
+        if(!current()){++scoutFailures;reply->fail();return;}
+        load(nil,error?nil:medal);
+      }];
+    };
     // Eligible beginners receive ONLY the mandatory free draw. Do not fetch
     // paid/weapon catalogues, pending paid transactions or a wallet merely to
     // construct this zero-cost guide; those serial calls also delayed entry.
@@ -155,7 +179,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
       try{
        auto manager=saomd::scoutRead<const void *>(reinterpret_cast<const void *>(image),0x139d758);
        auto guide=manager?saomd::scoutRead<std::uint32_t>(manager,0x18):0;
-       if(!SAOTutorialScoutGuideOnly(tutorial,guide)){load(nil);return;}
+       if(!SAOTutorialScoutGuideOnly(tutorial,guide)){loadOrdinary();return;}
        if(![SAOTutorialScoutEnrollment(ledger,owner)[@"enrollment"]isEqual:enrollment[@"enrollment"]])
         throw std::invalid_argument("Stale beginner guide");
        NSString *poster=sao_original_startup_resource_path(@"images/lottery/image_lottery_tutorial_4005_s.png");
@@ -171,7 +195,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
         [SAOTutorialScoutEnrollment(ledger,owner)[@"enrollment"]isEqual:enrollment[@"enrollment"]];},^(BOOL ready,NSError *error){
           if(!ready||error||!current()){++scoutFailures;scoutPhase=@"tutorial-art-pending";reply->fail();return;}readTutorial();
         });
-    }else load(nil);
+    }else loadOrdinary();
     return true;
   }catch(...){return false;}
 }

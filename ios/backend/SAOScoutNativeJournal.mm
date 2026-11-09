@@ -54,11 +54,13 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
     body=SAOTutorialScoutDrawData(transaction[@"receipt"],transaction[@"before"],after,transaction[@"native_before"],mapping);
   }else body=SAOScoutDrawData(transaction[@"receipt"],transaction[@"selection"],transaction[@"before"],after,transaction[@"native_before"],mapping);
   number(transaction[@"schema"],1,1);profileFields(transaction[@"before"]);profileFields(after);
-  keys(transaction[@"selection"],tutorial?@[@"owner",@"client_id",@"revision",@"cost",@"count",@"pool"]:@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"]);
+  NSDictionary *medal=transaction[@"selection"][@"medal"];
+  keys(transaction[@"selection"],tutorial?@[@"owner",@"client_id",@"revision",@"cost",@"count",@"pool"]:
+   medal?@[@"owner",@"client_id",@"cost",@"count",@"pool",@"medal"]:@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"]);
   for(id row in transaction[@"selection"][@"pool"])keys(row,@[@"characterId",@"rarity"]);
   for(id row in transaction[@"native_before"])keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
   for(id row in mapping)keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
-  if(!tutorial){
+  if(!tutorial&&!medal){
     allowed(transaction[@"receipt"],@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results",@"step_up"]);
     if(transaction[@"receipt"][@"step_up"])need(SAOScoutPendingStepUp(transaction));
     for(id row in transaction[@"receipt"][@"results"])allowed(row,@[@"character_id",@"name",@"rarity",@"attribute",@"copies",@"is_new",@"replace_item_id",@"replace_item_amount"]);
@@ -66,6 +68,10 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
   need([before[@"roster"] isEqual:roster(transaction[@"before"],transaction[@"native_before"])]);
   NSMutableDictionary *amounts=[NSMutableDictionary dictionary];
   for(NSDictionary *row in before[@"items"])amounts[row[@"master_item_id"]]=row[@"amount"];
+  if(medal){
+   auto id=medal[@"id"];
+   need([amounts[id]isEqual:medal[@"before"]]);amounts[id]=transaction[@"receipt"][@"medals_after"];
+  }
   for(NSDictionary *item in body[@"data"][@"items"]){NSNumber *id=item[@"character_replace_item_id"];auto amount=[item[@"replace_item_amount"] longLongValue];
     if(amount){auto total=[amounts[id] longLongValue]+amount;need(total<=INT32_MAX);amounts[id]=@(total);}}
   NSMutableArray *items=[NSMutableArray array];for(NSNumber *id in amounts)[items addObject:@{@"master_item_id":id,@"amount":amounts[id]}];

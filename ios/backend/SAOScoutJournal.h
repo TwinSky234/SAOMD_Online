@@ -11,6 +11,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable NSDictionary *)prepareTutorialBefore:(NSDictionary *)before nativeRoster:(NSArray *)native
     witness:(NSDictionary *)witness formationDigest:(NSString *)formation error:(NSError **)error;
 - (BOOL)recordReceipt:(NSDictionary *)receipt owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error;
+- (BOOL)discardDeclinedMedalSelectionForOwner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error;
 - (BOOL)recordTutorialReceipt:(NSDictionary *)receipt transportKey:(NSString *)transportKey
     owner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error;
 - (BOOL)recordHydratedProfile:(NSDictionary *)after nativeRoster:(NSArray *)native formationDigest:(NSString *)formation

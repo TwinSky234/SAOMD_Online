@@ -1,6 +1,7 @@
 #import "SAOScoutJournal.h"
 #import <TargetConditionals.h>
 #include "../native/ScoutDrawData.hpp"
+#include "../native/MedalScoutData.hpp"
 #include "../native/TutorialScoutContract.hpp"
 #include <stdexcept>
 namespace {
@@ -36,18 +37,30 @@ void profile(NSDictionary *p,NSString *owner,NSArray *native){
 }
 void selection(NSDictionary *s,bool tutorial){
   if(tutorial){require([s isKindOfClass:NSDictionary.class]&&uuid(s[@"owner"])&&[s isEqual:saomd::tutorialScoutSelection(s[@"owner"])]);return;}
-  keys(s,@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"]);require(uuid(s[@"owner"])&&digest(s[@"catalog_digest"]));
+  keys(s,@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool",@"medal"]);require(uuid(s[@"owner"]));
+  if(s[@"medal"]){
+   keys(s[@"medal"],@[@"id",@"revision",@"before"]);
+   require(!s[@"catalog_digest"]&&[SAOMedalForScout(s[@"client_id"])isEqual:s[@"medal"][@"id"]]&&[s[@"cost"]isEqual:@10]&&[s[@"count"]isEqual:@1]);
+   integer(s[@"medal"][@"before"],10,INT32_MAX);integer(s[@"medal"][@"revision"],1,INT32_MAX);
+  }else require(digest(s[@"catalog_digest"]));
   integer(s[@"client_id"],1,INT32_MAX);integer(s[@"cost"],1,INT32_MAX);auto count=integer(s[@"count"],1,11);require(count==1||count==11);
   id pool=s[@"pool"];require([pool isKindOfClass:NSArray.class]&&[pool count]>0&&[pool count]<=4096);NSMutableSet *ids=[NSMutableSet set];
   for(id r in pool){keys(r,@[@"characterId",@"rarity"]);integer(r[@"characterId"],1,INT32_MAX);integer(r[@"rarity"],1,6);require(![ids containsObject:r[@"characterId"]]);[ids addObject:r[@"characterId"]];}
 }
 void receipt(NSDictionary *r,NSDictionary *state,bool tutorial){
   if(tutorial){saomd::tutorialScoutReceipt(r,state[@"before"]);return;}
-  keys(r,@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results",@"step_up"]);
-  NSDictionary *s=state[@"selection"];require(uuid(r[@"draw_id"])&&[r[@"banner_id"] isEqual:@"personal-client555"]&&[r[@"expected_catalog_digest"] isEqual:s[@"catalog_digest"]]);
-  integer(r[@"cost"],1,INT32_MAX);integer(r[@"balance"],0,INT32_MAX);
-  require([r[@"cost"] isEqual:s[@"cost"]]&&[state[@"before"][@"player"][@"diamonds"] longLongValue]-[r[@"cost"] longLongValue]==[r[@"balance"] longLongValue]);
-  NSArray *results=r[@"results"];require([results isKindOfClass:NSArray.class]&&results.count==[s[@"count"] unsignedIntegerValue]);
+  NSDictionary *s=state[@"selection"];require(uuid(r[@"draw_id"]));NSArray *results=nil;
+  if(s[@"medal"]){
+   keys(r,@[@"scope",@"player_id",@"draw_id",@"banner_id",@"revision",@"cost",@"medal_id",@"medals_before",@"medals_after",@"diamonds",@"result"]);
+   require(SAOMedalReceipt(r,s)&&[state[@"before"][@"player"][@"diamonds"]isEqual:r[@"diamonds"]]);results=@[r[@"result"]];
+  }else{
+   keys(r,@[@"draw_id",@"banner_id",@"cost",@"balance",@"expected_catalog_digest",@"scheduled_source_banner_id",@"scheduled_source_target_id",@"results",@"step_up"]);
+   require([r[@"banner_id"]isEqual:@"personal-client555"]&&[r[@"expected_catalog_digest"]isEqual:s[@"catalog_digest"]]);
+   integer(r[@"cost"],1,INT32_MAX);integer(r[@"balance"],0,INT32_MAX);
+   require([r[@"cost"] isEqual:s[@"cost"]]&&[state[@"before"][@"player"][@"diamonds"] longLongValue]-[r[@"cost"] longLongValue]==[r[@"balance"] longLongValue]);
+   results=r[@"results"];
+  }
+  require([results isKindOfClass:NSArray.class]&&results.count==[s[@"count"] unsignedIntegerValue]);
   auto client=integer(s[@"client_id"],1,INT32_MAX);
   bool stepUp=client>1600000000&&client<=1600100000;
   if(stepUp){
@@ -66,11 +79,13 @@ void receipt(NSDictionary *r,NSDictionary *state,bool tutorial){
 }
 void state(NSDictionary *s,NSString *owner,bool tutorial){
   keys(s,tutorial?@[@"schema",@"owner",@"request_key",@"phase",@"selection",@"before",@"native_before",@"formation_digest",@"receipt",@"after",@"native_after",@"transport_key",@"native_witness"]:@[@"schema",@"owner",@"request_key",@"phase",@"selection",@"before",@"native_before",@"formation_digest",@"receipt",@"after",@"native_after"]);
-  integer(s[@"schema"],1,1);require(uuid(owner)&&[s[@"owner"] isEqual:owner]&&match(s[@"request_key"],tutorial?@"^tutorial_scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$":@"^scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&digest(s[@"formation_digest"]));
+  NSString *prefix=tutorial?@"tutorial_scout_":s[@"selection"][@"medal"]?@"medal_":@"scout_";
+  NSString *keyPattern=[NSString stringWithFormat:@"^%@[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$",prefix];
+  integer(s[@"schema"],1,1);require(uuid(owner)&&[s[@"owner"] isEqual:owner]&&match(s[@"request_key"],keyPattern)&&digest(s[@"formation_digest"]));
   selection(s[@"selection"],tutorial);require([s[@"selection"][@"owner"] isEqual:owner]);profile(s[@"before"],owner,s[@"native_before"]);
   if(tutorial){NSArray *inventory=s[@"before"][@"inventory"];require(inventory.count==1&&[inventory[0][@"character_id"]isEqual:@11001]&&[inventory[0][@"rarity"]isEqual:@1]&&[inventory[0][@"copies"]isEqual:@1]);
     saomd::tutorialScoutBeforeWitness(s[@"before"],s[@"native_before"],s[@"native_witness"],s[@"formation_digest"]);}
-  require([s[@"before"][@"player"][@"diamonds"] longLongValue]>=[s[@"selection"][@"cost"] longLongValue]);
+  require(s[@"selection"][@"medal"]||[s[@"before"][@"player"][@"diamonds"] longLongValue]>=[s[@"selection"][@"cost"] longLongValue]);
   NSString *phase=s[@"phase"];require([@[@"REQUESTED",@"RECEIPT",@"HYDRATED",@"DELIVERED"] containsObject:phase]);
   if([phase isEqual:@"REQUESTED"]){require(!s[@"receipt"]&&!s[@"after"]&&!s[@"native_after"]&&!s[@"transport_key"]);return;}
   if(tutorial)require(uuid(s[@"transport_key"]));
@@ -114,7 +129,7 @@ void state(NSDictionary *s,NSString *owner,bool tutorial){
     require(!_tutorial);
     selection(s,_tutorial);NSError *readError=nil;NSDictionary *old=[self read:s[@"owner"] error:&readError];require(!readError&&(!old||(!_tutorial&&[old[@"phase"] isEqual:@"DELIVERED"])));
     NSDictionary *next=@{@"schema":@1,@"owner":s[@"owner"],@"selection":s,@"before":before,@"native_before":native,@"formation_digest":formation,
-      @"request_key":[(_tutorial?@"tutorial_scout_":@"scout_") stringByAppendingString:NSUUID.UUID.UUIDString.lowercaseString],@"phase":@"REQUESTED"};
+      @"request_key":[(_tutorial?@"tutorial_scout_":s[@"medal"]?@"medal_":@"scout_") stringByAppendingString:NSUUID.UUID.UUIDString.lowercaseString],@"phase":@"REQUESTED"};
     if(![self write:next error:error])return nil;return [self read:s[@"owner"] error:error];
   }catch(...){if(error)*error=failure();return nil;}}
 }
@@ -160,5 +175,12 @@ void state(NSDictionary *s,NSString *owner,bool tutorial){
     if([old[@"phase"] isEqual:@"DELIVERED"])return YES;
     NSMutableDictionary *next=[old mutableCopy];next[@"phase"]=@"DELIVERED";return [self write:next error:error];
   }catch(...){if(error)*error=failure();return NO;}}
+}
+- (BOOL)discardDeclinedMedalSelectionForOwner:(NSString *)owner requestKey:(NSString *)key error:(NSError **)error {
+ @synchronized(SAOScoutJournal.class){try{
+  NSDictionary *record=[self snapshotForOwner:owner error:error];
+  require(!_tutorial&&[record[@"phase"]isEqual:@"REQUESTED"]&&record[@"selection"][@"medal"]&&[record[@"request_key"]isEqual:key]);
+  return [NSFileManager.defaultManager removeItemAtURL:_file error:error];
+ }catch(...){if(error)*error=failure();return NO;}}
 }
 @end
