@@ -24,7 +24,7 @@ function pilotRule(event, window) {
 }
 function seasonRewards(event, pilot) {
  return pilot ? [
-  ...event.rewards.filter(r => r.kind !== 'place'),
+  ...event.rewards,
   {kind:'score', key:'pilot-first', target:rankingPilot.scoreRewardTarget, group:rankingPilot.scoreRewardGroup}
  ] : event.rewards;
 }
@@ -141,9 +141,11 @@ export async function readRankingCatalog(tx, build) {
 
 // Retain the clear and time score on earlier clients' acknowledged clears.
 // Combat is available only when the matching attempt has native counters.
-async function pilotStandings(tx, window, rule, player, requestedRun = null) {
- return tx`with completed as (
+async function pilotStandings(tx, window, rule, player, requestedRun = null, event = null) {
+ const rows = await tx`with completed as (
   select r.player_id, r.run_id, r.completed_at, (r.receipt#>>'{identity,duration_ms}')::integer as duration_ms,
+    r.quest_id, r.difficulty,
+    coalesce(a.event_points,${rankingPilot.ep}::integer) as earned_ep,
     a.score as verified_score, a.damage_dealt, a.damage_taken, a.damage_score,
     g.receipt#>'{awards,characters}' as deployed_characters
   from saomd.quest_rank_runs r
@@ -151,7 +153,7 @@ async function pilotStandings(tx, window, rule, player, requestedRun = null) {
   join saomd.players p on p.id=r.player_id and p.player_code is not null
   left join saomd.ranking_event_attempts a on a.player_id=r.player_id and a.run_id=r.run_id
     and a.pack_id=${window.id} and a.revision=${window.revision} and a.damage_dealt is not null
-  where r.quest_id=${rule.quest_id} and r.difficulty=${rule.quest_difficulty}
+  where ((r.quest_id=${rule.quest_id} and r.difficulty=${rule.quest_difficulty}) or a.score is not null)
     and r.started_at>=${window.starts_at} and r.completed_at<${window.ends_at}
     and g.acknowledged_at>=r.completed_at and g.acknowledged_at<${window.ends_at}
     and r.receipt#>>'{identity,outcome}'='success'
@@ -164,7 +166,7 @@ async function pilotStandings(tx, window, rule, player, requestedRun = null) {
  ), scored as (
   select *, coalesce(verified_score,${rule.clear_score}::integer+time_bonus) as score from timed
  ), best as (
-  select *, count(*) over(partition by player_id)*${rankingPilot.ep}::bigint as event_points,
+  select *, sum(earned_ep) over(partition by player_id) as event_points,
     row_number() over(partition by player_id order by score desc,duration_ms,completed_at,run_id) as attempt
   from scored
  ), standings as (
@@ -172,7 +174,7 @@ async function pilotStandings(tx, window, rule, player, requestedRun = null) {
     (row_number() over(order by score desc,duration_ms,completed_at,run_id,player_id))::integer as place
   from best where attempt=1
  )
- select s.place, p.display_name as name, s.score::integer, s.event_points::integer, s.duration_ms,
+ select s.place, p.display_name as name, s.score::integer, s.event_points::integer, s.duration_ms,s.quest_id,s.difficulty,
    (select count(*)::integer from standings) as group_size,
    coalesce(g.player_rank,1)::integer as user_rank, m.native_user_id::integer,
    ${rule.clear_score}::integer as clear_bonus, s.time_bonus, s.damage_dealt, s.damage_taken, s.damage_score,
@@ -183,7 +185,8 @@ async function pilotStandings(tx, window, rule, player, requestedRun = null) {
     where c.slot<=3) as characters,
    (s.player_id=${player}) as mine,
    case when s.player_id=${player} then (
-     select jsonb_build_object('run_id',c.run_id,'duration_ms',c.duration_ms,'earned_ep',${rankingPilot.ep}::integer,
+     select jsonb_build_object('run_id',c.run_id,'duration_ms',c.duration_ms,'earned_ep',c.earned_ep,
+       'quest_id',c.quest_id,'difficulty',c.difficulty,
        'clear_bonus',${rule.clear_score}::integer,'time_bonus',c.time_bonus,'score',c.score,
        'damage_dealt',c.damage_dealt,'damage_taken',c.damage_taken,'damage_score',c.damage_score)
      from scored c where c.player_id=s.player_id and c.run_id=${requestedRun}::uuid
@@ -193,6 +196,17 @@ async function pilotStandings(tx, window, rule, player, requestedRun = null) {
  left join saomd.multiplayer_identities m on m.player_id=p.id
  where s.place<=50 or s.player_id=${player}
  order by s.place`;
+ return event ? withRankingBonuses(event,rows) : rows;
+}
+
+function withRankingBonuses(event, rows) {
+ const withBonuses = row => {
+  const rule = event.scores.find(q => q.quest_id===row.quest_id && q.quest_difficulty===row.difficulty);
+  return rule ? {...row,clear_bonus:rule.clear_score,
+   time_bonus:Math.max(0,row.score-rule.clear_score-(row.damage_score??0))} : row;
+ };
+ return rows.map(row=>({...withBonuses(row),
+  requested_attempt:row.requested_attempt?withBonuses(row.requested_attempt):null}));
 }
 
 async function rankingStandings(tx, window, event, player, requestedRun) {
@@ -229,13 +243,7 @@ async function rankingStandings(tx, window, event, player, requestedRun) {
  left join saomd.gameplay_receipts g on g.player_id=s.player_id and g.request_key=s.run_id and g.operation='quest'
  where s.place<=50 or s.player_id=${player}
  order by s.place`;
- const withBonuses = row => {
-  const rule = event.scores.find(q => q.quest_id===row.quest_id && q.quest_difficulty===row.difficulty);
-  return rule ? {...row,clear_bonus:rule.clear_score,
-   time_bonus:Math.max(0,row.score-rule.clear_score-(row.damage_score??0))} : row;
- };
- return rows.map(row=>({...withBonuses(row),
-  requested_attempt:row.requested_attempt?withBonuses(row.requested_attempt):null}));
+ return withRankingBonuses(event,rows);
 }
 
 export async function readRankingEvent(tx, player, id, requestedRun = null) {
@@ -244,7 +252,7 @@ export async function readRankingEvent(tx, player, id, requestedRun = null) {
  const scheduled = await season(tx, id);
  const pilot = pilotRule(event, scheduled);
  const window = scheduled?.id===rankingPilot.pack&&!pilot ? null : scheduled;
- const rows = pilot ? await pilotStandings(tx, window, pilot, player, requestedRun) :
+ const rows = pilot ? await pilotStandings(tx, window, pilot, player, requestedRun,event) :
   window ? await rankingStandings(tx, window, event, player, requestedRun) : [];
  const rewards = seasonRewards(event, pilot);
  const byGroup = await rewardContents(tx, rewards);
@@ -282,13 +290,13 @@ export async function saveRankingResult(tx, player, run, evidence) {
      and r.completed_at<${window.ends_at} and g.acknowledged_at>=r.completed_at
      and g.acknowledged_at<${window.ends_at} and r.receipt#>>'{identity,outcome}'='success'`)[0];
  if (!owned || !event.quests.some(q => q.quest_id === owned.quest_id)) return null;
- if(pilot&&(pilot.quest_id!==owned.quest_id||pilot.quest_difficulty!==owned.difficulty))return null;
  const rules = event.scores.filter(q => q.event_id === evidence.event_id &&
   q.quest_id === owned.quest_id && q.quest_difficulty === owned.difficulty);
  if (rules.length !== 1) return null;
  const score = scoreParts(rules[0], owned.elapsed, evidence);
  if (!score) return null;
- const points = pilot ? rankingPilot.ep : evidence.event_points;
+ const legacyPilotQuest=pilot&&pilot.quest_id===owned.quest_id&&pilot.quest_difficulty===owned.difficulty;
+ const points = legacyPilotQuest ? rankingPilot.ep : evidence.event_points;
  // Ranking uses only a matched settlement; the older practice endpoint
  // cannot create a row here. Retried native callbacks never count EP twice.
  await tx`insert into saomd.ranking_event_attempts(player_id, run_id, pack_id, revision,

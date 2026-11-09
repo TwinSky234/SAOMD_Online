@@ -158,8 +158,6 @@ struct Runtime {
  }
  NSDictionary *rankingRule(uint32_t event,uint32_t quest,uint32_t difficulty){
   if(!rankingAvailable(event))return nil;
-  if(event==pilotRankingEvent&&[rankingCatalog[@(event)][@"pack_id"]isEqual:@"ranking-os-episode-0-pilot"]&&
-     (quest!=pilotRankingQuest||difficulty!=1))return nil;
   for(NSDictionary *rule in rankingCatalog[@(event)][@"rules"]){
    if([rule[@"event_id"]isEqual:@(event)]&&[rule[@"quest_id"]isEqual:@(quest)]&&
       [rule[@"quest_difficulty"]isEqual:@(difficulty)])return rule;
@@ -191,8 +189,7 @@ struct Runtime {
        [rule[@"dealt_damage_multiplier"]isKindOfClass:NSNumber.class]&&
        [rule[@"received_damage_multiplier"]isKindOfClass:NSNumber.class])
      [checked addObject:rule];
-    if(checked.count)catalog[event]=@{@"rules":checked,@"until":@(now+[seconds doubleValue]),
-      @"pack_id":entry[@"pack_id"]?:@""};
+    if(checked.count)catalog[event]=@{@"rules":checked,@"until":@(now+[seconds doubleValue])};
    }
    rankingCatalog=catalog;
   }];
