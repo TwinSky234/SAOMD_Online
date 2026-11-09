@@ -323,19 +323,18 @@ export function eligibleRankingMilestones(milestones, standing, closed) {
  return placement.length === 1 ? [...immediate, placement[0]] : immediate;
 }
 
-async function queueSeasonRewards(tx, player, window, placementOnly) {
+async function queueSeasonRewards(tx, player, window, requireClosed) {
  const event = await originalEvent(tx, window.original_content_id);
  if (!event || ![3,6].includes(event.master.type)) return 0;
  // Wait for any last in-flight score before using the final placement.
  const state = (await tx`select enabled and status='published' as enabled, clock_timestamp()>=ends_at as closed
   from saomd.ios_content_packs where id=${window.id} and revision=${window.revision} for update`)[0];
- if (!state?.enabled || (placementOnly && !state.closed)) return 0;
+ if (!state?.enabled || (requireClosed && !state.closed)) return 0;
  const pilot = pilotRule(event, window);
  if (window.id===rankingPilot.pack && !pilot) return 0;
  const standing = pilot ? (await pilotStandings(tx, window, pilot, player)).find(row => row.mine) : (await tx`select place, total_ep from saomd.ranking_event_standings
   where pack_id=${window.id} and revision=${window.revision} and player_id=${player}`)[0];
- const rewards = seasonRewards(event, pilot);
- const milestones = eligibleRankingMilestones(placementOnly ? rewards.filter(r=>r.kind==='place') : rewards,
+ const milestones = eligibleRankingMilestones(seasonRewards(event, pilot),
   pilot && standing ? {...standing,total_ep:standing.event_points} : standing, state.closed);
  const contents = await rewardContents(tx, milestones);
  const gifts = milestones.flatMap(row => (contents.get(row.group) ?? []).filter(r =>
