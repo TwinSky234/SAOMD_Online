@@ -14,13 +14,13 @@ static NSDictionary *observed(BOOL applied,BOOL duplicate,NSString *formation){
 }
 int main(){@autoreleasepool{
   NSString *owner=@"11111111-1111-4111-8111-111111111111",*digest=[@"a" stringByPaddingToLength:64 withString:@"a" startingAtIndex:0];
-  for(NSNumber *duplicateFlag in @[@NO,@YES]){BOOL duplicate=duplicateFlag.boolValue;
+  for(NSNumber *kind in @[@0,@1,@2]){BOOL duplicate=[kind isEqual:@1],medal=[kind isEqual:@2];
     NSURL *root=[NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:[@"saomd-native-scout-" stringByAppendingString:NSUUID.UUID.UUIDString]]];
     SAOScoutNativeJournal *journal=[[SAOScoutNativeJournal alloc]initWithDirectory:root];
     require(![NSFileManager.defaultManager fileExistsAtPath:root.path]);
     NSMutableArray *inventory=[NSMutableArray arrayWithObject:row(1001,700,80,1)];
     NSMutableArray *oldNative=[NSMutableArray arrayWithObject:mapping(1001,700,41)];
-    BOOL stepUp=!duplicate;
+    BOOL stepUp=!duplicate&&!medal;
     if(duplicate){[inventory addObject:row(35001,900,20,1)];[oldNative addObject:mapping(35001,900,96)];}
     NSDictionary *before=@{@"version":@1,@"build":@555,@"scope":@"registered-owned-profile",@"complete":@YES,
       @"player":@{@"id":owner,@"diamonds":@100},@"formation_revision":@2,@"favorite_character_id":NSNull.null,
@@ -47,10 +47,29 @@ int main(){@autoreleasepool{
       [selected addEntriesFromDictionary:@{@"cost":@8,@"count":@11,@"client_id":@1600000001}];selection=selected;
     }
     NSString *key=@"scout_33333333-3333-4333-8333-333333333333";
+    NSDictionary *nativeBefore=observed(NO,duplicate,digest),*nativeComplete=observed(YES,duplicate,digest);
+    if(medal){
+      key=@"medal_33333333-3333-4333-8333-333333333333";
+      NSMutableDictionary *unit=[row(35001,900,1,1)mutableCopy];unit[@"rarity"]=@4;
+      after[@"player"]=before[@"player"];after[@"inventory"]=@[row(1001,700,80,1),unit];
+      selection=@{@"owner":owner,@"client_id":@110087,@"cost":@10,@"count":@1,
+        @"medal":@{@"id":@60023,@"revision":@1,@"before":@10},@"pool":@[@{@"characterId":@35001,@"rarity":@4}]};
+      receipt=@{@"scope":@"registered-medal-scout",@"player_id":owner,@"draw_id":receipt[@"draw_id"],@"banner_id":@110087,
+        @"cost":@10,@"medal_id":@60023,@"revision":@1,@"medals_before":@10,@"medals_after":@0,@"diamonds":@100,
+        @"result":@{@"character_id":@35001,@"rarity":@4,@"copies":@1,@"is_new":@YES,@"replace_item_id":@0,@"replace_item_amount":@0}};
+      NSMutableDictionary *initial=[nativeBefore mutableCopy],*complete=[nativeComplete mutableCopy];
+      initial[@"items"]=@[@{@"master_item_id":@60023,@"amount":@10}];nativeBefore=initial;
+      complete[@"wallet"]=@100;nativeComplete=complete;
+    }
     NSDictionary *transaction=@{@"schema":@1,@"owner":owner,@"request_key":key,@"phase":@"RECEIPT",@"formation_digest":digest,
       @"selection":selection,
       @"before":before,@"native_before":oldNative,@"receipt":receipt};
-    NSDictionary *nativeBefore=observed(NO,duplicate,digest),*nativeComplete=observed(YES,duplicate,digest);NSError *error=nil;
+    NSError *error=nil;
+    if(medal){
+      NSMutableDictionary *wrongKey=[transaction mutableCopy];wrongKey[@"request_key"]=@"scout_33333333-3333-4333-8333-333333333333";
+      require(![journal prepareTransaction:wrongKey profile:after nativeMapping:nativeAfter observed:nativeBefore error:&error]&&error);
+      error=nil;
+    }
     if(stepUp){
       NSMutableDictionary *complete=[nativeComplete mutableCopy];
       complete[@"items"]=@[@{@"master_item_id":@2003,@"amount":@500}];nativeComplete=complete;
@@ -71,9 +90,10 @@ int main(){@autoreleasepool{
     // Restart before native callback: original before state can be applied.
     journal=[[SAOScoutNativeJournal alloc]initWithDirectory:root];
     require([[journal decisionForOwner:owner requestKey:key observed:nativeBefore error:&error] isEqual:@"apply"]&&!error);
-    // Crash halfway through (wallet replaced, reward/character still absent)
+    // Crash halfway through (currency spent, reward/character still absent)
     // must never be treated as a completed operation or replay permission.
-    NSMutableDictionary *partial=[nativeBefore mutableCopy];partial[@"wallet"]=@92;
+    NSMutableDictionary *partial=[nativeBefore mutableCopy];
+    if(medal)partial[@"items"]=@[];else partial[@"wallet"]=@92;
     error=nil;require(![journal decisionForOwner:owner requestKey:key observed:partial error:&error]&&error);
     error=nil;require(![journal confirmForOwner:owner requestKey:key observed:partial error:&error]&&error);
     // Same key cannot replace its original witnesses after a restart.

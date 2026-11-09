@@ -40,9 +40,13 @@ NSArray *roster(NSDictionary *profile,NSArray *mapping){
 }
 NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *mapping,NSDictionary *before,bool tutorial){
   keys(transaction,@[@"schema",@"owner",@"request_key",@"phase",@"selection",@"before",@"native_before",@"formation_digest",@"receipt"]);
-  need([transaction isKindOfClass:NSDictionary.class]&&[transaction[@"phase"] isEqual:@"RECEIPT"]&&
-    [transaction[@"selection"] isKindOfClass:NSDictionary.class]&&
-    pattern(transaction[@"request_key"],tutorial?@"^tutorial_scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$":@"^scout_[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")&&
+  NSDictionary *selection=transaction[@"selection"];
+  need([selection isKindOfClass:NSDictionary.class]);
+  NSDictionary *medal=selection[@"medal"];
+  NSString *prefix=tutorial?@"tutorial_scout_":medal?@"medal_":@"scout_";
+  NSString *keyPattern=[NSString stringWithFormat:@"^%@[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$",prefix];
+  need([transaction[@"phase"] isEqual:@"RECEIPT"]&&
+    pattern(transaction[@"request_key"],keyPattern)&&
     [transaction[@"owner"] isEqual:transaction[@"selection"][@"owner"]]&&
     [transaction[@"formation_digest"] isEqual:before[@"formation_digest"]]);
   // Validate receipt, backend owner, costs, sequential copies, stable old IDs,
@@ -54,7 +58,6 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
     body=SAOTutorialScoutDrawData(transaction[@"receipt"],transaction[@"before"],after,transaction[@"native_before"],mapping);
   }else body=SAOScoutDrawData(transaction[@"receipt"],transaction[@"selection"],transaction[@"before"],after,transaction[@"native_before"],mapping);
   number(transaction[@"schema"],1,1);profileFields(transaction[@"before"]);profileFields(after);
-  NSDictionary *medal=transaction[@"selection"][@"medal"];
   keys(transaction[@"selection"],tutorial?@[@"owner",@"client_id",@"revision",@"cost",@"count",@"pool"]:
    medal?@[@"owner",@"client_id",@"cost",@"count",@"pool",@"medal"]:@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"]);
   for(id row in transaction[@"selection"][@"pool"])keys(row,@[@"characterId",@"rarity"]);
