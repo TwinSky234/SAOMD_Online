@@ -44,7 +44,8 @@ using saomd::pilotRankingQuest;
 using saomd::pilotRankingStage;
 constexpr uintptr_t rankingFetch=0x1dee0c, rankingRewards=0x4100dc, rankingLoaded=0x62d8e8;
 constexpr uintptr_t eventPointRewards=0xf4040, multiSave=0x40e5a4;
-constexpr uintptr_t rankingPalette=0x51dff0, rankingRowPaletteCaller=0x51e374;
+constexpr uintptr_t rankingPalette=0x51dff0, rankingRowPaletteCaller=0x51e374, nativeRankingPalettes=0x15584d0;
+constexpr size_t rankingPaletteBytes=0x24;
 constexpr uintptr_t scoreVtable=0x112b870;
 constexpr uintptr_t scoreWidgetFactory=0x49475c, resultWidgetCaller=0xc416c;
 constexpr uintptr_t showScoreAnimation=0x496bec, setScoreState=0x494ffc, scoreWidgetVtable=0x11dc4d0;
@@ -53,6 +54,7 @@ constexpr uintptr_t extraListSort=0x30d994, extraListSortCaller=0x30ac18, eventL
 struct ExtraListRow {const void *event;std::uint32_t sortKeys[4];};
 static_assert(sizeof(ExtraListRow)==24);
 struct ExtraListSort {ExtraListRow *begin;ExtraListRow *end;};
+struct PodiumPalette {void *output;const void *original;};
 constexpr uintptr_t dropFactory=0x3a92a8,dropFactoryCaller=0x3a9a0c,dropVtable=0x11b0a68;
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner,*__strong rank;
@@ -449,16 +451,31 @@ void showResultScore(void *widget){
  }
  r->originalShowScore(widget);
 }
-void restorePodiumPalette(GumInvocationContext *ctx,gpointer data){
+void selectPodiumPalette(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<PodiumPalette *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(PodiumPalette)));
+ *call={};
  if(!NSThread.isMainThread||!r->current()||
     reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx))!=r->image+rankingRowPaletteCaller||
     reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,0))!=pilotRankingEvent)return;
  auto place=reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1));
- if(place<1||place>3||!gum_invocation_context_get_nth_argument(ctx,2))return;
- // The local-row palette overrides the podium art. The row's green owner
- // outline is rendered separately by comparing the score record's user ID.
- gum_invocation_context_replace_nth_argument(ctx,2,nullptr);
+ if(place<1||place>3||!ctx->cpu_context->x[8])return;
+ // Build609 returns the palette through AArch64's indirect-result register.
+ // The first three original records carry the matching row art and badges.
+ auto table=reinterpret_cast<const void *>(r->image+nativeRankingPalettes);
+ auto begin=saomd::scoutRead<uintptr_t>(table,0),end=saomd::scoutRead<uintptr_t>(table,8);
+ if(!begin||end<begin||end-begin<3*rankingPaletteBytes)return;
+ auto palette=reinterpret_cast<const void *>(begin+(place-1)*rankingPaletteBytes);
+ if(saomd::scoutRead<uint32_t>(palette,0)!=place||saomd::scoutRead<uint32_t>(palette,4)!=place)return;
+ *call={reinterpret_cast<void *>(ctx->cpu_context->x[8]),palette};
+}
+void restorePodiumPalette(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<const PodiumPalette *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(PodiumPalette)));
+ if(!call->output)return;
+ // Render the exact podium palette after the game's reward-tier and
+ // personal-row fallbacks. The green owner outline is rendered separately.
+ std::memcpy(call->output,call->original,rankingPaletteBytes);
  ++r->podiumPaletteRows;
 }
 void observeRankingMultiSave(GumInvocationContext *ctx,gpointer data){
@@ -655,7 +672,7 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
    r->scoreWidgetMode=nullptr;
   }
  }
- r->podiumPalette=gum_make_call_listener(restorePodiumPalette,nullptr,r,nullptr);
+ r->podiumPalette=gum_make_call_listener(selectPodiumPalette,restorePodiumPalette,r,nullptr);
  if(r->podiumPalette&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+rankingPalette),r->podiumPalette,nullptr)!=GUM_ATTACH_OK){
   g_object_unref(r->podiumPalette);r->podiumPalette=nullptr;
  }
