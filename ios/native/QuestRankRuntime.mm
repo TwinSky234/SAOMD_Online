@@ -532,8 +532,8 @@ void verifyPodiumTexture(GumInvocationContext *ctx,gpointer data){
  delete call->filename;
  auto sprite=saomd::scoutRead<const void *>(call->renderer,0x2e8);
  // Original Scale9Sprite stores the inner Sprite here. Sprite::getTexture
- // reads its texture pointer at 0x328.
- if(!sprite||saomd::scoutRead<const void *>(sprite,0x328)!=call->texture)++r->podiumTextureFailures;
+ // reads its texture pointer at 0x2c8.
+ if(!sprite||saomd::scoutRead<const void *>(sprite,0x2c8)!=call->texture)++r->podiumTextureFailures;
  else if(call->badge)++r->podiumBadges;
  else ++r->podiumBackgrounds;
 }
