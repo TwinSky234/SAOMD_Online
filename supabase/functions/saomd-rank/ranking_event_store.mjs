@@ -44,13 +44,14 @@ function scoreParts(rule, elapsedMs, evidence) {
      .every(key => int(rule[key], 0, 4294967295))) return null;
  const dealt = BigInt(evidence.enemy_damage), taken = BigInt(evidence.player_damage);
  const penalty = taken * BigInt(rule.received_damage_multiplier) / 10000n;
- if ((dealt > penalty ? dealt - penalty : 0n) !== BigInt(evidence.native_score)) return null;
+ const credited = dealt * BigInt(rule.dealt_damage_multiplier) / 10000n;
+ const damage = credited > penalty ? credited - penalty : 0n;
+ if (damage !== BigInt(evidence.native_score)) return null;
  const cutoff = BigInt(rule.clear_bonus_time) * 1000n;
  const time = cutoff > elapsedMs ? BigInt(rule.clear_max_time_bonus) * (cutoff - BigInt(elapsedMs)) / cutoff : 0n;
- const damage = dealt * BigInt(rule.dealt_damage_multiplier) / 10000n - penalty;
- const score = BigInt(rule.clear_score) + time + (damage > 0n ? damage : 0n);
+ const score = BigInt(rule.clear_score) + time + damage;
  if (score > 2147483647n) return null;
- return {score:Number(score), damageScore:Number(damage > 0n ? damage : 0n)};
+ return {score:Number(score), damageScore:Number(damage)};
 }
 export function eventScore(rule, elapsedMs, evidence) {
  return scoreParts(rule, elapsedMs, evidence)?.score ?? null;
@@ -106,6 +107,36 @@ async function rewardContents(tx, rewards) {
   content_id:c.content_id, id:c.reward_id, type:c.reward_type, amount:c.amount, name:c.description
  }))]));
  return byGroup;
+}
+
+// Each published season selects its own master. A quest ID may occur in
+// multiple events, so the client must retain the event ID alongside it.
+export async function readRankingCatalog(tx, build) {
+ return tx`with latest as (
+  select distinct on (id) id, revision, original_content_id, status, enabled,
+    dependencies_verified, source_sha256, min_client_build, max_client_build, starts_at, ends_at
+  from saomd.ios_content_packs where kind='ranking' order by id, revision desc
+ ), active as (
+  select distinct on (original_content_id) * from latest where status='published' and enabled
+    and dependencies_verified and source_sha256=${hashes.event_quest_score}
+    and ${build} between min_client_build and max_client_build
+    and starts_at<=statement_timestamp() and ends_at>statement_timestamp()
+  order by original_content_id, starts_at desc, id
+ )
+ select p.original_content_id::integer as event_id, p.id as pack_id, p.revision,
+   greatest(0,floor(extract(epoch from p.ends_at-statement_timestamp())))::integer as seconds_left,
+   e.payload->>'banner_image' as banner, e.payload->>'top_image' as top,
+   e.payload->>'store_label' as store_label,
+   (e.payload->>'type')::integer as mode, q.payload->'quest_scores' as rules
+ from active p
+ join saomd.master_records e on e.source_name='event' and e.collection='items'
+   and e.record_key=p.original_content_id::text
+ join saomd.asset_sources es on es.name=e.source_name and es.source_sha256=${hashes.event}
+ join saomd.master_records q on q.source_name='event_quest_score' and q.collection='items'
+   and q.record_key=p.original_content_id::text
+ join saomd.asset_sources qs on qs.name=q.source_name and qs.source_sha256=${hashes.event_quest_score}
+ where e.payload->>'is_ranking'='1' and e.payload->>'type' in ('3','6')
+ order by event_id`;
 }
 
 // Retain the clear and time score on earlier clients' acknowledged clears.
@@ -164,26 +195,66 @@ async function pilotStandings(tx, window, rule, player, requestedRun = null) {
  order by s.place`;
 }
 
+async function rankingStandings(tx, window, event, player, requestedRun) {
+ const rows = await tx`with scored as (
+  select a.*, r.quest_id, r.difficulty,
+    sum(a.event_points) over(partition by a.player_id) as total_ep,
+    row_number() over(partition by a.player_id order by a.score desc,a.duration_ms,a.finished_at,a.run_id) as best
+  from saomd.ranking_event_attempts a
+  join saomd.quest_rank_runs r on r.player_id=a.player_id and r.run_id=a.run_id
+  where a.pack_id=${window.id} and a.revision=${window.revision}
+ ), standings as (
+  select s.*, count(*) over()::integer as group_size,
+    row_number() over(order by s.score desc,s.duration_ms,s.finished_at,s.run_id,s.player_id)::integer as place
+  from scored s where s.best=1
+ )
+ select s.place, s.group_size, p.display_name as name, s.score, s.total_ep as event_points,
+   s.duration_ms, s.quest_id, s.difficulty, s.damage_dealt, s.damage_taken, s.damage_score,
+   coalesce(progress.player_rank,1)::integer as user_rank, m.native_user_id::integer,
+   (s.player_id=${player}) as mine,
+   (select jsonb_agg(jsonb_build_object('master_character_id',c.value->'master_character_id',
+      'level',c.value#>'{before,level}') order by c.slot)
+    from jsonb_array_elements(case when jsonb_typeof(g.receipt#>'{awards,characters}')='array'
+      then g.receipt#>'{awards,characters}' else '[]'::jsonb end) with ordinality c(value,slot)
+    where c.slot<=3) as characters,
+   case when s.player_id=${player} then (
+     select jsonb_build_object('run_id',a.run_id,'duration_ms',a.duration_ms,'earned_ep',a.event_points,
+       'quest_id',a.quest_id,'difficulty',a.difficulty,'score',a.score,'damage_dealt',a.damage_dealt,
+       'damage_taken',a.damage_taken,'damage_score',a.damage_score)
+     from scored a where a.player_id=s.player_id and a.run_id=${requestedRun}::uuid
+   ) end as requested_attempt
+ from standings s join saomd.players p on p.id=s.player_id
+ left join saomd.player_progress progress on progress.player_id=s.player_id
+ left join saomd.multiplayer_identities m on m.player_id=s.player_id
+ left join saomd.gameplay_receipts g on g.player_id=s.player_id and g.request_key=s.run_id and g.operation='quest'
+ where s.place<=50 or s.player_id=${player}
+ order by s.place`;
+ const withBonuses = row => {
+  const rule = event.scores.find(q => q.quest_id===row.quest_id && q.quest_difficulty===row.difficulty);
+  return rule ? {...row,clear_bonus:rule.clear_score,
+   time_bonus:Math.max(0,row.score-rule.clear_score-(row.damage_score??0))} : row;
+ };
+ return rows.map(row=>({...withBonuses(row),
+  requested_attempt:row.requested_attempt?withBonuses(row.requested_attempt):null}));
+}
+
 export async function readRankingEvent(tx, player, id, requestedRun = null) {
  const event = await originalEvent(tx, id);
  if (!event) return null;
  const scheduled = await season(tx, id);
  const pilot = pilotRule(event, scheduled);
  const window = scheduled?.id===rankingPilot.pack&&!pilot ? null : scheduled;
- const rows = pilot ? await pilotStandings(tx, window, pilot, player, requestedRun) : window ? await tx`select s.place::integer, p.display_name as name, s.score,
-   s.total_ep as event_points, s.duration_ms, (s.player_id=${player}) as mine
-  from saomd.ranking_event_standings s join saomd.players p on p.id=s.player_id
-  where s.pack_id=${window.id} and s.revision=${window.revision} and (s.place<=50 or s.player_id=${player})
-  order by s.place` : [];
+ const rows = pilot ? await pilotStandings(tx, window, pilot, player, requestedRun) :
+  window ? await rankingStandings(tx, window, event, player, requestedRun) : [];
  const rewards = seasonRewards(event, pilot);
  const byGroup = await rewardContents(tx, rewards);
  const mine = rows.find(row => row.mine);
  const attempt = mine?.requested_attempt ?? null;
- const publicRows = pilot ? rows.map(({requested_attempt, ...row}) => row) : rows;
+ const publicRows = rows.map(({requested_attempt, ...row}) => row);
  return {version:1, scope:'registered-ranking-event', player_id:player, event_id:id, name:event.master.name,
   mode:event.master.type, ep_source:pilot?'pilot-50-per-clear':'native-drop-event-point', season:window ?? null, rows:publicRows, my_result:publicRows.find(row => row.mine) ?? null,
-  ...(pilot ? {requested_attempt:attempt, quest_id:pilot.quest_id, difficulty:pilot.quest_difficulty,
-    placement_preview:event.rewards.filter(r=>r.kind==='place')} : {}),
+  requested_attempt:attempt, placement_preview:event.rewards.filter(r=>r.kind==='place'),
+  ...(pilot ? {quest_id:pilot.quest_id, difficulty:pilot.quest_difficulty} : {}),
   milestones:rewards.map(r => ({...r, rewards:byGroup.get(r.group) ?? []}))};
 }
 

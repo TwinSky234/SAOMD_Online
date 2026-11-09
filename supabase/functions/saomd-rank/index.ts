@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import {rankView,lockedPlayer,readState,masterFor,settleRank,readExtraQuestProgress} from './rank_store.mjs';
-import {readRankingEvent,saveRankingResult,validRankingEvidence,queueRankingRewards} from './ranking_event_store.mjs';
+import {readRankingCatalog,readRankingEvent,saveRankingResult,validRankingEvidence,queueRankingRewards} from './ranking_event_store.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,
  types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error('Integer range');return n;}}}});
 const response=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -18,6 +18,11 @@ Deno.serve(async req=>{try{
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token.slice(7))))).map(x=>x.toString(16).padStart(2,'0')).join('');
  const users=await sql`select id from saomd.players where token_sha256=${hash}`;if(users.length!==1)return response({error:'Authentication required'},401);
  const player=users[0].id,path=new URL(req.url).pathname.split('/saomd-rank').pop();
+ if(req.method==='GET'&&path==='/ranking/catalog'){
+  const params=new URL(req.url).searchParams,build=params.get('build');
+  need(params.size===1&&build&&/^\d{1,8}$/.test(build)&&Number(build)>0,'Invalid ranking build');
+  return response({version:1,scope:'registered-ranking-catalog',player_id:player,events:await readRankingCatalog(sql,Number(build))});
+ }
  const event=path?.match(/^\/ranking\/(\d{1,10})$/);
  if(req.method==='GET'&&event){
   const id=Number(event[1]);need(id>0&&id<=4294967295,'Invalid event');
