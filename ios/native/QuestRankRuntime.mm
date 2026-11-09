@@ -85,6 +85,7 @@ struct Runtime {
  unsigned podiumPaletteRows=0, staticScoreWidgets=0, staticScoreShows=0;
  unsigned podiumBackgrounds=0,podiumBadges=0;
  unsigned podiumRewardPalettes=0,podiumRewardBackgrounds=0,podiumRewardBadges=0;
+ unsigned podiumRewardStandardBackgrounds=0;
  unsigned podiumArtworkMissing=0,podiumDecodeFailures=0,podiumSpriteFailures=0,podiumBindingFailures=0;
  NSDictionary *__strong rankingResultTrace=nil;
  NSString *__strong rankingResultPhase=nil;
@@ -466,12 +467,16 @@ void showResultScore(void *widget){
  }
  r->originalShowScore(widget);
 }
-uint32_t rewardPodiumPlace(GumInvocationContext *ctx){
+const void *placementRewardRow(GumInvocationContext *ctx){
  // All three reward calls retain the same 32-byte reward row in x26.
  // The last four bytes are the selected event ID added by the list builder.
  auto row=reinterpret_cast<const void *>(ctx->cpu_context->x[26]);
  if(!row||saomd::scoutRead<uint32_t>(row,0x1c)!=pilotRankingEvent||
-    saomd::scoutRead<uint8_t>(row,0xc)!=3)return 0;
+    saomd::scoutRead<uint8_t>(row,0xc)!=3)return nullptr;
+ return row;
+}
+uint32_t rewardPodiumPlace(const void *row){
+ if(!row)return 0;
  auto place=saomd::scoutRead<uint32_t>(row,0x10);
  return place>=1&&place<=3&&place==saomd::scoutRead<uint32_t>(row,0x14)?place:0;
 }
@@ -484,7 +489,7 @@ void selectPodiumPalette(GumInvocationContext *ctx,gpointer data){
  if((!reward&&caller!=r->image+rankingRowPaletteCaller)||!NSThread.isMainThread||!r->current()||
     reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,0))!=pilotRankingEvent)return;
  auto place=reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1));
- if(place<1||place>3||!ctx->cpu_context->x[8]||(reward&&rewardPodiumPlace(ctx)!=place))return;
+ if(place<1||place>3||!ctx->cpu_context->x[8]||(reward&&rewardPodiumPlace(placementRewardRow(ctx))!=place))return;
  // Build609 returns the palette through AArch64's indirect-result register.
  // The first three original records carry the matching row art and badges.
  auto table=reinterpret_cast<const void *>(r->image+nativeRankingPalettes);
@@ -543,18 +548,31 @@ void loadPodiumTexture(GumInvocationContext *ctx,gpointer data){
  const bool reward=caller==r->image+rewardRowTextureCaller||caller==r->image+rewardBadgeTextureCaller;
  if((!reward&&caller!=r->image+rowTextureCaller&&caller!=r->image+badgeTextureCaller)||
     !NSThread.isMainThread||!r->current()||gum_invocation_context_get_nth_argument(ctx,2))return;
+ const bool badge=caller==r->image+badgeTextureCaller||caller==r->image+rewardBadgeTextureCaller;
  uint32_t place;
  if(reward){
-  place=rewardPodiumPlace(ctx);
+  auto row=placementRewardRow(ctx);
+  if(!row)return;
+  place=rewardPodiumPlace(row);
+  if(badge&&!place){
+   // Follow the stock badge selected by the original placement palette.
+   auto name=static_cast<const std::string *>(gum_invocation_context_get_nth_argument(ctx,1));
+   if(!name)return;
+   if(*name=="images/event/ranking/badge/image_ranking_badge_04.png")place=4;
+   else if(*name=="images/event/ranking/badge/image_ranking_badge_05.png")place=5;
+   else if(*name=="images/event/ranking/badge/image_ranking_badge_06.png")place=6;
+   else return;
+  }
+  // Standard tiers use artwork 00. Bind it explicitly on recycled rows,
+  // since the game's file loader can leave the previous podium art in place.
  }else{
   // The group leaderboard calls retain their EventHighScore in x28.
   auto score=reinterpret_cast<const void *>(ctx->cpu_context->x[28]);
   if(!score||saomd::scoutRead<uintptr_t>(score,0)!=r->image+scoreVtable||
      saomd::scoutRead<uint32_t>(score,0x44)!=pilotRankingEvent)return;
   place=saomd::scoutRead<uint32_t>(score,0x34);
+  if(place<1||place>3)return;
  }
- if(place<1||place>3)return;
- const bool badge=caller==r->image+badgeTextureCaller||caller==r->image+rewardBadgeTextureCaller;
  auto widget=gum_invocation_context_get_nth_argument(ctx,0);
  if(!widget)return;
  auto renderer=saomd::scoutRead<void *>(widget,badge?0x470:0x458);
@@ -581,7 +599,10 @@ void loadPodiumTexture(GumInvocationContext *ctx,gpointer data){
    std::memcpy(static_cast<unsigned char *>(widget)+0x478,&localTexture,sizeof(localTexture));
    if(reward)++r->podiumRewardBadges;
    else ++r->podiumBadges;
-  }else if(reward)++r->podiumRewardBackgrounds;
+  }else if(reward){
+   ++r->podiumRewardBackgrounds;
+   if(!place)++r->podiumRewardStandardBackgrounds;
+  }
   else ++r->podiumBackgrounds;
   // Keep the original sizing and layout update. An empty filename makes
   // the pending loadTexture call return before it can replace this texture.
@@ -802,5 +823,5 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
  installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{if(r->valid())r->recoverInterruptedRankingSave();r->recover();});return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"podium_texture_hook":@(r->podiumTextures!=nullptr),@"podium_reward_palette_rows":@(r->podiumRewardPalettes),@"podium_reward_backgrounds_bound":@(r->podiumRewardBackgrounds),@"podium_reward_badges_bound":@(r->podiumRewardBadges),@"podium_backgrounds_bound":@(r->podiumBackgrounds),@"podium_badges_bound":@(r->podiumBadges),@"podium_artwork_missing":@(r->podiumArtworkMissing),@"podium_decode_failures":@(r->podiumDecodeFailures),@"podium_sprite_failures":@(r->podiumSpriteFailures),@"podium_binding_failures":@(r->podiumBindingFailures),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"podium_texture_hook":@(r->podiumTextures!=nullptr),@"podium_reward_palette_rows":@(r->podiumRewardPalettes),@"podium_reward_backgrounds_bound":@(r->podiumRewardBackgrounds),@"podium_reward_standard_backgrounds_bound":@(r->podiumRewardStandardBackgrounds),@"podium_reward_badges_bound":@(r->podiumRewardBadges),@"podium_backgrounds_bound":@(r->podiumBackgrounds),@"podium_badges_bound":@(r->podiumBadges),@"podium_artwork_missing":@(r->podiumArtworkMissing),@"podium_decode_failures":@(r->podiumDecodeFailures),@"podium_sprite_failures":@(r->podiumSpriteFailures),@"podium_binding_failures":@(r->podiumBindingFailures),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }
