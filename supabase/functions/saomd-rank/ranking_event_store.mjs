@@ -323,20 +323,19 @@ export function eligibleRankingMilestones(milestones, standing, closed) {
  return placement.length === 1 ? [...immediate, placement[0]] : immediate;
 }
 
-export async function queueRankingRewards(tx, player, id) {
- const event = await originalEvent(tx, id);
+async function queueSeasonRewards(tx, player, window, placementOnly) {
+ const event = await originalEvent(tx, window.original_content_id);
  if (!event || ![3,6].includes(event.master.type)) return 0;
- const window = await season(tx, id);
- if (!window) return 0;
  // Wait for any last in-flight score before using the final placement.
  const state = (await tx`select enabled and status='published' as enabled, clock_timestamp()>=ends_at as closed
   from saomd.ios_content_packs where id=${window.id} and revision=${window.revision} for update`)[0];
- if (!state?.enabled) return 0;
+ if (!state?.enabled || (placementOnly && !state.closed)) return 0;
  const pilot = pilotRule(event, window);
  if (window.id===rankingPilot.pack && !pilot) return 0;
  const standing = pilot ? (await pilotStandings(tx, window, pilot, player)).find(row => row.mine) : (await tx`select place, total_ep from saomd.ranking_event_standings
   where pack_id=${window.id} and revision=${window.revision} and player_id=${player}`)[0];
- const milestones = eligibleRankingMilestones(seasonRewards(event, pilot),
+ const rewards = seasonRewards(event, pilot);
+ const milestones = eligibleRankingMilestones(placementOnly ? rewards.filter(r=>r.kind==='place') : rewards,
   pilot && standing ? {...standing,total_ep:standing.event_points} : standing, state.closed);
  const contents = await rewardContents(tx, milestones);
  const gifts = milestones.flatMap(row => (contents.get(row.group) ?? []).filter(r =>
@@ -351,4 +350,34 @@ export async function queueRankingRewards(tx, player, id) {
   from jsonb_to_recordset(${tx.json(gifts)}) as g(source_key text,reason_id integer,reward_type smallint,reward_id bigint,amount bigint)
   on conflict(player_id,source_key) do nothing returning id`;
  return inserted.length;
+}
+
+export async function queueRankingRewards(tx, player, id) {
+ const window = await season(tx, id);
+ return window ? queueSeasonRewards(tx, player, {...window,original_content_id:id},false) : 0;
+}
+
+export async function queueClosedRankingRewards(tx, player) {
+ const windows = await tx`with latest as (
+  select distinct on (id) id,revision,original_content_id::integer,starts_at,ends_at,
+    status,enabled,dependencies_verified,source_sha256
+  from saomd.ios_content_packs where kind='ranking' order by id,revision desc
+ )
+ select p.id,p.revision,p.original_content_id,p.starts_at,p.ends_at
+ from latest p
+ where p.status='published' and p.enabled and p.dependencies_verified and p.source_sha256=${hashes.event_quest_score}
+  and p.ends_at<=statement_timestamp()
+  and (exists(select 1 from saomd.ranking_event_attempts a
+    where (a.pack_id,a.revision,a.player_id)=(p.id,p.revision,${player}))
+   or (p.id=${rankingPilot.pack} and p.revision=${rankingPilot.revision} and exists(
+    select 1 from saomd.quest_rank_runs r where r.player_id=${player}
+     and r.quest_id=${rankingPilot.quest} and r.difficulty=${rankingPilot.difficulty}
+     and r.started_at>=p.starts_at and r.completed_at<p.ends_at
+     and r.receipt#>>'{identity,outcome}'='success')))
+  and not exists(select 1 from saomd.gifts g where g.player_id=${player}
+   and starts_with(g.source_key,'ranking:'||p.id||':'||p.revision||':place:'))
+ order by p.id,p.revision`;
+ let count=0;
+ for(const window of windows)count+=await queueSeasonRewards(tx,player,window,true);
+ return count;
 }

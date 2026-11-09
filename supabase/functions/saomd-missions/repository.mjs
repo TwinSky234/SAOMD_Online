@@ -1,4 +1,5 @@
 import {dayWindow,missionRows,rewardRows} from './contract.mjs';
+import {queueClosedRankingRewards} from '../saomd-rank/ranking_event_store.mjs';
 
 export async function readState(tx,player,catalog,now){
  const w=dayWindow(now);
@@ -99,6 +100,10 @@ export async function action(sql,player,v,catalog,objectives,now=new Date(),supp
   }
   if(v.operation==='gifts'){
    await tx`select saomd.queue_fourth_bob_gifts(${player}::uuid)`;
+   if(v.page===0){
+    try{await tx.savepoint(rankingTx=>queueClosedRankingRewards(rankingTx,player));}
+    catch{console.warn('Closed ranking rewards could not be queued');}
+   }
    const pending=await tx`select id,reason_id,reward_type,reward_id,amount,expires_at from saomd.gifts
     where player_id=${player} and claimed_at is null and (expires_at is null or expires_at>${now}) and (reward_type<>4 or ${allowCol}) order by id limit 100 offset ${v.page*100}`;
    const total=await tx`select count(*)::integer as n from saomd.gifts where player_id=${player} and claimed_at is null and (expires_at is null or expires_at>${now}) and (reward_type<>4 or ${allowCol})`;
