@@ -52,7 +52,8 @@ constexpr uintptr_t scale9Vtable=0x12b3958;
 constexpr uintptr_t directorInstance=0x9ccc70, directorTextureCache=0x9ce69c;
 constexpr uintptr_t textureCacheFind=0xa4b318, cacheDecodedTexture=0xa4a9d0;
 constexpr uintptr_t imageConstruct=0x93b9ec, imageDecode=0x93bb7c, releaseRef=0xb6a9b4;
-constexpr uintptr_t applyScale9Texture=0xab68b8, finishRowTexture=0xa64ec8, finishBadgeTexture=0xb3f4a8;
+constexpr uintptr_t applyScale9Texture=0xab6b68, defaultTextureRect=0x155b550;
+constexpr uintptr_t finishRowTexture=0xa64ec8, finishBadgeTexture=0xb3f4a8;
 constexpr uintptr_t scoreVtable=0x112b870;
 constexpr uintptr_t scoreWidgetFactory=0x49475c, resultWidgetCaller=0xc416c;
 constexpr uintptr_t showScoreAnimation=0x496bec, setScoreState=0x494ffc, scoreWidgetVtable=0x11dc4d0;
@@ -536,7 +537,9 @@ void loadPodiumTexture(GumInvocationContext *ctx,gpointer data){
  @try{try{
   auto texture=decodePodiumTexture(r,badge,place);
   if(!texture)return;
-  reinterpret_cast<void(*)(void *,const void *)>(r->image+applyScale9Texture)(renderer,texture);
+  // The original file initializer uses this same Texture2D overload.
+  auto rect=reinterpret_cast<const void *>(r->image+defaultTextureRect);
+  reinterpret_cast<bool(*)(void *,const void *,const void *,const void *)>(r->image+applyScale9Texture)(renderer,texture,rect,rect);
   auto sprite=saomd::scoutRead<const void *>(renderer,0x2e8);
   if(!sprite||saomd::scoutRead<const void *>(sprite,0x2c8)!=texture){++r->podiumBindingFailures;return;}
   if(badge){
