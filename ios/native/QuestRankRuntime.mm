@@ -10,6 +10,7 @@
 #import "../backend/SAOQuestRankJournal.h"
 #include "frida-gum.h"
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <memory>
 #include <new>
@@ -52,7 +53,8 @@ constexpr uintptr_t scale9Vtable=0x12b3958;
 constexpr uintptr_t directorInstance=0x9ccc70, directorTextureCache=0x9ce69c;
 constexpr uintptr_t textureCacheFind=0xa4b318, cacheDecodedTexture=0xa4a9d0;
 constexpr uintptr_t imageConstruct=0x93b9ec, imageDecode=0x93bb7c, releaseRef=0xb6a9b4;
-constexpr uintptr_t applyScale9Texture=0xab6b68, defaultTextureRect=0x155b550;
+constexpr uintptr_t spriteFromTexture=0xa96694, spriteTexture=0xa972d8;
+constexpr uintptr_t applyScale9Sprite=0xab695c, defaultTextureRect=0x155b550;
 constexpr uintptr_t finishRowTexture=0xa64ec8, finishBadgeTexture=0xb3f4a8;
 constexpr uintptr_t scoreVtable=0x112b870;
 constexpr uintptr_t scoreWidgetFactory=0x49475c, resultWidgetCaller=0xc416c;
@@ -80,7 +82,7 @@ struct Runtime {
  unsigned rankingResultProjections=0;
  unsigned podiumPaletteRows=0, staticScoreWidgets=0, staticScoreShows=0;
  unsigned podiumBackgrounds=0,podiumBadges=0;
- unsigned podiumArtworkMissing=0,podiumDecodeFailures=0,podiumBindingFailures=0;
+ unsigned podiumArtworkMissing=0,podiumDecodeFailures=0,podiumSpriteFailures=0,podiumBindingFailures=0;
  NSDictionary *__strong rankingResultTrace=nil;
  NSString *__strong rankingResultPhase=nil;
  GumInvocationListener *drop=nullptr,*featuredEvent=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
@@ -537,11 +539,19 @@ void loadPodiumTexture(GumInvocationContext *ctx,gpointer data){
  @try{try{
   auto texture=decodePodiumTexture(r,badge,place);
   if(!texture)return;
-  // The original file initializer uses this same Texture2D overload.
+  auto director=reinterpret_cast<const void *(*)()>(r->image+directorInstance)();
+  const float scale=director?saomd::scoutRead<float>(director,0x1b0):0;
+  if(!std::isfinite(scale)||scale<=0){++r->podiumSpriteFailures;return;}
+  // The texture reports pixel dimensions. The stock sprite factory takes points.
+  const float frame[]={0,0,saomd::scoutRead<float>(texture,0x24)/scale,saomd::scoutRead<float>(texture,0x28)/scale};
+  if(!std::isfinite(frame[2])||!std::isfinite(frame[3])||frame[2]<=0||frame[3]<=0){++r->podiumSpriteFailures;return;}
+  auto getTexture=reinterpret_cast<const void *(*)(const void *)>(r->image+spriteTexture);
+  auto sprite=reinterpret_cast<const void *(*)(const void *,const float *,bool)>(r->image+spriteFromTexture)(texture,frame,false);
+  if(!sprite||getTexture(sprite)!=texture){++r->podiumSpriteFailures;return;}
   auto rect=reinterpret_cast<const void *>(r->image+defaultTextureRect);
-  reinterpret_cast<bool(*)(void *,const void *,const void *,const void *)>(r->image+applyScale9Texture)(renderer,texture,rect,rect);
-  auto sprite=saomd::scoutRead<const void *>(renderer,0x2e8);
-  if(!sprite||saomd::scoutRead<const void *>(sprite,0x2c8)!=texture){++r->podiumBindingFailures;return;}
+  reinterpret_cast<bool(*)(void *,const void *,const void *,const void *)>(r->image+applyScale9Sprite)(renderer,sprite,rect,rect);
+  auto inner=saomd::scoutRead<const void *>(renderer,0x2e8);
+  if(!inner||getTexture(inner)!=texture){++r->podiumBindingFailures;return;}
   if(badge){
    uint32_t localTexture=0;
    std::memcpy(static_cast<unsigned char *>(widget)+0x478,&localTexture,sizeof(localTexture));
@@ -766,5 +776,5 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
  installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{if(r->valid())r->recoverInterruptedRankingSave();r->recover();});return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"podium_texture_hook":@(r->podiumTextures!=nullptr),@"podium_backgrounds_bound":@(r->podiumBackgrounds),@"podium_badges_bound":@(r->podiumBadges),@"podium_artwork_missing":@(r->podiumArtworkMissing),@"podium_decode_failures":@(r->podiumDecodeFailures),@"podium_binding_failures":@(r->podiumBindingFailures),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"podium_texture_hook":@(r->podiumTextures!=nullptr),@"podium_backgrounds_bound":@(r->podiumBackgrounds),@"podium_badges_bound":@(r->podiumBadges),@"podium_artwork_missing":@(r->podiumArtworkMissing),@"podium_decode_failures":@(r->podiumDecodeFailures),@"podium_sprite_failures":@(r->podiumSpriteFailures),@"podium_binding_failures":@(r->podiumBindingFailures),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }
