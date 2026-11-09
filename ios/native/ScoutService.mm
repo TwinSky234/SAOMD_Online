@@ -101,7 +101,7 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
         if(!equipmentGuide&&!tutorial&&[medalCatalog[@"scope"]isEqual:@"registered-medal-scout"]&&
            [medalCatalog[@"player_id"]isEqual:owner]&&[medalCatalog[@"banners"]isKindOfClass:NSArray.class]&&
            [medalCatalog[@"banners"]count]<=3){
-          auto rows=[native[@"lottery_list"]mutableCopy];NSMutableSet *seen=[NSMutableSet set];
+          NSMutableArray *rows=[native[@"lottery_list"]mutableCopy];NSMutableSet *seen=[NSMutableSet set];
           for(NSDictionary *entry in medalCatalog[@"banners"]){
            auto selection=SAOMedalScoutSelection(entry,owner);
            if(!selection||[seen containsObject:entry[@"id"]]||rows.count>=128||![entry[@"name"]isKindOfClass:NSString.class])continue;
