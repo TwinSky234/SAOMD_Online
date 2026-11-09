@@ -3,6 +3,7 @@
 #include "PvpRuntime.h"
 #include "QuestRankData.hpp"
 #include "GameplayRuntime.h"
+#include "ExternalAssetRuntime.h"
 #include "NativeJSON.hpp"
 #include "NativeCallback.hpp"
 #include "NativeUserInfo.hpp"
@@ -46,6 +47,10 @@ constexpr uintptr_t rankingFetch=0x1dee0c, rankingRewards=0x4100dc, rankingLoade
 constexpr uintptr_t eventPointRewards=0xf4040, multiSave=0x40e5a4;
 constexpr uintptr_t rankingPalette=0x51dff0, rankingRowPaletteCaller=0x51e374, nativeRankingPalettes=0x15584d0;
 constexpr size_t rankingPaletteBytes=0x24;
+constexpr uintptr_t rowTexture=0xa64d78, badgeTexture=0xb3f3f0;
+constexpr uintptr_t rowTextureCaller=0x51e7d0, badgeTextureCaller=0x51e60c;
+constexpr uintptr_t scale9Vtable=0x12b3958;
+constexpr uintptr_t directorInstance=0x9ccc70, directorTextureCache=0x9ce69c, addTextureFromFile=0xa4a810;
 constexpr uintptr_t scoreVtable=0x112b870;
 constexpr uintptr_t scoreWidgetFactory=0x49475c, resultWidgetCaller=0xc416c;
 constexpr uintptr_t showScoreAnimation=0x496bec, setScoreState=0x494ffc, scoreWidgetVtable=0x11dc4d0;
@@ -55,6 +60,12 @@ struct ExtraListRow {const void *event;std::uint32_t sortKeys[4];};
 static_assert(sizeof(ExtraListRow)==24);
 struct ExtraListSort {ExtraListRow *begin;ExtraListRow *end;};
 struct PodiumPalette {void *output;const void *original;};
+struct PodiumTexture {
+ std::string *filename;
+ const void *renderer;
+ const void *texture;
+ bool badge;
+};
 constexpr uintptr_t dropFactory=0x3a92a8,dropFactoryCaller=0x3a9a0c,dropVtable=0x11b0a68;
 struct Runtime {
  uintptr_t image;GumInterceptor *gum;SAOBackendClient *__strong client;NSDictionary *__strong owner,*__strong rank;
@@ -66,11 +77,12 @@ struct Runtime {
  const void *presentedScore=nullptr;
  PlacementRewards placementRewards;
  EventPointRewards pointRewards;
- GumInvocationListener *rankingSave=nullptr,*rankingPanel=nullptr,*podiumPalette=nullptr,*scoreWidgetMode=nullptr;
+ GumInvocationListener *rankingSave=nullptr,*rankingPanel=nullptr,*podiumPalette=nullptr,*scoreWidgetMode=nullptr,*podiumTextures=nullptr;
  unsigned rankingSaveObserved=0,rankingSaveRejected=0,rankingFallback=0,rankingBoardOpens=0;
  unsigned rankingResultWitnesses=0,rankingResultAccepted=0;
  unsigned rankingResultProjections=0;
  unsigned podiumPaletteRows=0, staticScoreWidgets=0, staticScoreShows=0;
+ unsigned podiumBackgrounds=0,podiumBadges=0,podiumTextureFailures=0;
  NSDictionary *__strong rankingResultTrace=nil;
  NSString *__strong rankingResultPhase=nil;
  GumInvocationListener *drop=nullptr,*featuredEvent=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
@@ -478,6 +490,53 @@ void restorePodiumPalette(GumInvocationContext *ctx,gpointer data){
  std::memcpy(call->output,call->original,rankingPaletteBytes);
  ++r->podiumPaletteRows;
 }
+void loadPodiumTexture(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<PodiumTexture *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(PodiumTexture)));
+ *call={};
+ const auto caller=reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx));
+ if((caller!=r->image+rowTextureCaller&&caller!=r->image+badgeTextureCaller)||
+    !NSThread.isMainThread||!r->current()||gum_invocation_context_get_nth_argument(ctx,2))return;
+ // Both calls keep the original EventHighScore in x28.
+ auto score=reinterpret_cast<const void *>(ctx->cpu_context->x[28]);
+ if(!score||saomd::scoutRead<uintptr_t>(score,0)!=r->image+scoreVtable||
+    saomd::scoutRead<uint32_t>(score,0x44)!=pilotRankingEvent)return;
+ auto place=saomd::scoutRead<uint32_t>(score,0x34);
+ if(place<1||place>3)return;
+ const bool badge=caller==r->image+badgeTextureCaller;
+ auto widget=gum_invocation_context_get_nth_argument(ctx,0);
+ if(!widget)return;
+ auto renderer=saomd::scoutRead<const void *>(widget,badge?0x470:0x458);
+ if(!renderer||saomd::scoutRead<uintptr_t>(renderer,0)!=r->image+scale9Vtable)return;
+ @try{try{
+  NSString *format=badge?@"images/event/ranking/badge/image_ranking_badge_%02u.png":
+   @"images/event/ranking/list_ranking/button_ranking_list_%02u.png";
+  NSString *path=sao_original_event_banner_path([NSString stringWithFormat:format,place]);
+  const char *utf8=path.fileSystemRepresentation;
+  if(!utf8){++r->podiumTextureFailures;return;}
+  auto filename=std::make_unique<std::string>(utf8);
+  auto director=reinterpret_cast<void *(*)()>(r->image+directorInstance)();
+  auto cache=director?reinterpret_cast<void *(*)(void *)>(r->image+directorTextureCache)(director):nullptr;
+  auto texture=cache?reinterpret_cast<const void *(*)(void *,const std::string &)>(r->image+addTextureFromFile)(cache,*filename):nullptr;
+  if(!texture){++r->podiumTextureFailures;return;}
+  // Keep the verified absolute path alive for the original loadTexture call.
+  *call={filename.release(),renderer,texture,badge};
+  gum_invocation_context_replace_nth_argument(ctx,1,call->filename);
+ }catch(...){++r->podiumTextureFailures;}}
+ @catch(NSException *){++r->podiumTextureFailures;}
+}
+void verifyPodiumTexture(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<PodiumTexture *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(PodiumTexture)));
+ if(!call->filename)return;
+ delete call->filename;
+ auto sprite=saomd::scoutRead<const void *>(call->renderer,0x2e8);
+ // Original Scale9Sprite stores the inner Sprite here. Sprite::getTexture
+ // reads its texture pointer at 0x328.
+ if(!sprite||saomd::scoutRead<const void *>(sprite,0x328)!=call->texture)++r->podiumTextureFailures;
+ else if(call->badge)++r->podiumBadges;
+ else ++r->podiumBackgrounds;
+}
 void observeRankingMultiSave(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
  if(!r->valid()||r->selectedEvent()!=pilotRankingEvent||
@@ -676,8 +735,18 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
  if(r->podiumPalette&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+rankingPalette),r->podiumPalette,nullptr)!=GUM_ATTACH_OK){
   g_object_unref(r->podiumPalette);r->podiumPalette=nullptr;
  }
+ r->podiumTextures=gum_make_call_listener(loadPodiumTexture,verifyPodiumTexture,r,nullptr);
+ if(r->podiumTextures){
+  gum_interceptor_begin_transaction(r->gum);
+  if(gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+rowTexture),r->podiumTextures,nullptr)!=GUM_ATTACH_OK||
+     gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+badgeTexture),r->podiumTextures,nullptr)!=GUM_ATTACH_OK){
+   gum_interceptor_detach(r->gum,r->podiumTextures);
+   g_object_unref(r->podiumTextures);r->podiumTextures=nullptr;
+  }
+  gum_interceptor_end_transaction(r->gum);
+ }
  installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{if(r->valid())r->recoverInterruptedRankingSave();r->recover();});return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"podium_texture_hook":@(r->podiumTextures!=nullptr),@"podium_backgrounds_bound":@(r->podiumBackgrounds),@"podium_badges_bound":@(r->podiumBadges),@"podium_texture_failures":@(r->podiumTextureFailures),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }
