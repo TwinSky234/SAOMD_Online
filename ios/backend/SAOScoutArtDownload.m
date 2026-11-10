@@ -58,8 +58,8 @@ static NSError *unavailable(void){return [NSError errorWithDomain:@"org.saomd.sc
 }
 - (void)prepareKeys:(NSArray *)keys current:(BOOL(^)(void))current progress:(SAOResourceProgress)progress completion:(void (^)(NSDictionary *,NSError *))completion{
  if(!completion)return;
- // Scout permits up to128 active entries plus its shared default artwork.
- if(!NSThread.isMainThread||!current||![keys isKindOfClass:NSArray.class]||keys.count>129){completion(nil,unavailable());return;}
+ // Allow the active Scout catalog, one weapon rotation, and three medal posters.
+ if(!NSThread.isMainThread||!current||![keys isKindOfClass:NSArray.class]||keys.count>132){completion(nil,unavailable());return;}
  keys=[keys copy];NSMutableSet *seen=[NSMutableSet set];for(id key in keys){if(!keyOK(key)||!_files[key]||[seen containsObject:key]){completion(nil,unavailable());return;}[seen addObject:key];}
  NSMutableDictionary *paths=[NSMutableDictionary dictionary];NSMutableArray *missing=[NSMutableArray array];
  NSUInteger total=0;

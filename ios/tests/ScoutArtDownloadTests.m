@@ -56,12 +56,12 @@ int main(){@autoreleasepool{
   ++manySends;assert(limit==3);done(200,bytes,nil);
  }];assert(many);assert(prepare(many,manyKeys,current,YES).count==17&&manySends==17);
  assert(prepare(many,manyKeys,current,YES).count==17&&manySends==17);
- NSMutableArray *oversized=[NSMutableArray array];for(unsigned i=0;i<130;++i)[oversized addObject:@"0.png"];
+ NSMutableArray *oversized=[NSMutableArray array];for(unsigned i=0;i<133;++i)[oversized addObject:@"0.png"];
  prepare(many,oversized,current,NO);assert(manySends==17);
  NSArray *progress=progressFor(many,@[@"0.png",@"110085_medal_top.png"],current);
  assert(manySends==18&&progress.count==2);
- assert([progress[0]isEqual:@{@"downloaded_files":@0,@"total_download_files":@1,@"downloaded_bytes":@0,@"total_download_bytes":@3}]);
- assert([progress[1]isEqual:@{@"downloaded_files":@1,@"total_download_files":@1,@"downloaded_bytes":@3,@"total_download_bytes":@3}]);
+ assert(([progress[0]isEqual:@{@"downloaded_files":@0,@"total_download_files":@1,@"downloaded_bytes":@0,@"total_download_bytes":@3}]));
+ assert(([progress[1]isEqual:@{@"downloaded_files":@1,@"total_download_files":@1,@"downloaded_bytes":@3,@"total_download_bytes":@3}]));
  assert([fm removeItemAtURL:base error:nil]);
  puts("PASS: selective artwork download verifies pins, reuses cache, rejects stale owners/traversal/symlinks and writes no save data.");
 }return 0;}

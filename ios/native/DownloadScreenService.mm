@@ -6,6 +6,7 @@
 namespace {
 template<class T>T read(const void *p,std::size_t offset){T value{};std::memcpy(&value,static_cast<const unsigned char *>(p)+offset,sizeof(value));return value;}
 using Screen=saomd::DownloadScreenProgress;
+void *scoutProgressUI=nullptr;
 // Shared state has no owned scene. Destroy invalidates before HTTP blocks die.
 struct DownloadScreenHandle {std::shared_ptr<Screen> state;};
 Screen::Registration registration(std::uintptr_t image){
@@ -22,7 +23,8 @@ void *runningScene(std::uintptr_t image){
 }
 }
 extern "C" void *sao_open_download_progress(std::uintptr_t image) noexcept {
-  if(!NSThread.isMainThread||!image)return nullptr;
+  if(!NSThread.isMainThread||!image||scoutProgressUI)return nullptr;
+  void *retained=nullptr;
   try{
     if(registration(image))return nullptr;
     auto scene=runningScene(image);if(!scene)return nullptr;
@@ -31,11 +33,16 @@ extern "C" void *sao_open_download_progress(std::uintptr_t image) noexcept {
     // The native factory autoreleases its result. Hold a reference until the
     // transfer finishes, even if the scene leaves before the reply arrives.
     reinterpret_cast<void (*)(void *)>(image+0xb6a9a4)(ui);
+    retained=ui;
     auto vtable=read<void *>(scene,0);
     auto add=read<void (*)(void *,void *,int,const std::string &)>(vtable,0x208);
     add(scene,ui,10000,std::string("SAOMDResourceDownload"));
+    scoutProgressUI=ui;
     return ui;
-  }catch(...){return nullptr;}
+  }catch(...){
+    if(retained)reinterpret_cast<void (*)(void *)>(image+0xb6a9b4)(retained);
+    return nullptr;
+  }
 }
 extern "C" void sao_update_download_progress(std::uintptr_t image,void *ui,NSDictionary *p) noexcept {
   if(!NSThread.isMainThread||!ui||!image)return;
@@ -52,7 +59,8 @@ extern "C" void sao_update_download_progress(std::uintptr_t image,void *ui,NSDic
   }catch(...){}
 }
 extern "C" void sao_close_download_progress(std::uintptr_t image,void *ui) noexcept {
-  if(!NSThread.isMainThread||!ui||!image)return;
+  if(!NSThread.isMainThread||!ui||ui!=scoutProgressUI||!image)return;
+  scoutProgressUI=nullptr;
   reinterpret_cast<void (*)(void *)>(image+0x9f6310)(ui);
   reinterpret_cast<void (*)(void *)>(image+0xb6a9b4)(ui);
 }
