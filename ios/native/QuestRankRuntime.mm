@@ -51,6 +51,7 @@ constexpr uintptr_t rankingPalette=0x51dff0, rankingRowPaletteCaller=0x51e374, n
 constexpr uintptr_t rewardRowPaletteCaller=0xe200c, rewardRowTextureCaller=0xe2644, rewardBadgeTextureCaller=0xe2258;
 constexpr size_t rankingPaletteBytes=0x24;
 constexpr uintptr_t rowTexture=0xa64d78, badgeTexture=0xb3f3f0;
+constexpr uintptr_t scoutScale9FileTexture=0xab6b68, scoutButtonTextureReturn=0xb0ddec, scoutImageTextureReturn=0xb3f454;
 constexpr uintptr_t rowTextureCaller=0x51e7d0, badgeTextureCaller=0x51e60c;
 constexpr uintptr_t scale9Vtable=0x12b3958;
 constexpr uintptr_t directorInstance=0x9ccc70, directorTextureCache=0x9ce69c;
@@ -86,7 +87,7 @@ struct Runtime {
  std::unordered_map<uint32_t,RankingEventView> rankingViews;
  NSDictionary<NSNumber *,NSDictionary *> *__strong rankingCatalog=nil;
  NSTimeInterval nextRankingCatalogRead=0;
- GumInvocationListener *rankingSave=nullptr,*rankingPanel=nullptr,*podiumPalette=nullptr,*scoreWidgetMode=nullptr,*podiumTextures=nullptr;
+ GumInvocationListener *rankingSave=nullptr,*rankingPanel=nullptr,*podiumPalette=nullptr,*scoreWidgetMode=nullptr,*podiumTextures=nullptr,*medalTextures=nullptr;
  unsigned rankingSaveObserved=0,rankingSaveRejected=0,rankingFallback=0,rankingBoardOpens=0;
  unsigned rankingResultWitnesses=0,rankingResultAccepted=0;
  unsigned rankingResultProjections=0;
@@ -667,37 +668,44 @@ bool bindLocalTexture(Runtime *r,void *renderer,const void *texture,unsigned &sp
  if(!inner||getTexture(inner)!=texture){++bindingFailures;return false;}
  return true;
 }
-void loadMedalPoster(Runtime *r,GumInvocationContext *ctx){
+struct MedalTextureCall {void *renderer;unsigned poster;};
+void identifyMedalTexture(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<MedalTextureCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(MedalTextureCall)));
+ *call={};
+ const auto caller=reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx));
+ if(!NSThread.isMainThread||
+    (caller!=r->image+scoutButtonTextureReturn&&caller!=r->image+scoutImageTextureReturn))return;
  auto name=static_cast<const std::string *>(gum_invocation_context_get_nth_argument(ctx,1));
- auto widget=gum_invocation_context_get_nth_argument(ctx,0);
- if(!name||!widget||gum_invocation_context_get_nth_argument(ctx,2))return;
- // Original Medal Scout ImageView. Limit direct decoding to the published
- // poster names and the exact caller, so the global texture hook stays stock.
- if(*name!="images/lottery/medal/110085_medal_top.png"&&
-    *name!="images/lottery/medal/110086_medal_top.png"&&
-    *name!="images/lottery/medal/110087_medal_top.png")return;
- auto renderer=saomd::scoutRead<void *>(widget,0x470);
- if(!renderer||saomd::scoutRead<uintptr_t>(renderer,0)!=r->image+scale9Vtable)return;
- NSString *logical=[NSString stringWithUTF8String:name->c_str()];
- NSString *path=SAOScoutArtOriginalPath(logical)?:SAOScoutArtPath(logical.lastPathComponent);
+ auto renderer=gum_invocation_context_get_nth_argument(ctx,0);
+ if(!name||!renderer||saomd::scoutRead<uintptr_t>(renderer,0)!=r->image+scale9Vtable)return;
+ // The original Medal Scout has both Button and ImageView posters. They
+ // share Scale9Sprite's file loader, then update their own layout afterward.
+ if(*name=="images/lottery/medal/110085_medal_top.png")*call={renderer,110085};
+ else if(*name=="images/lottery/medal/110086_medal_top.png")*call={renderer,110086};
+ else if(*name=="images/lottery/medal/110087_medal_top.png")*call={renderer,110087};
+}
+void bindMedalTexture(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<const MedalTextureCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(MedalTextureCall)));
+ if(!call->renderer)return;
  auto &failures=r->medalPosterFailures;
- auto texture=decodeLocalTexture(r,"SAOMDMedal/"+*name,path,512*1024,failures,failures);
- if(!texture||!bindLocalTexture(r,renderer,texture,failures,failures))return;
- uint32_t localTexture=0;
- std::memcpy(static_cast<unsigned char *>(widget)+0x478,&localTexture,sizeof(localTexture));
- reinterpret_cast<void(*)(void *)>(r->image+finishBadgeTexture)(widget);
- static const std::string empty;
- gum_invocation_context_replace_nth_argument(ctx,1,const_cast<std::string *>(&empty));
- ++r->medalPosterBindings;
+ @try{try{
+  NSString *key=[NSString stringWithFormat:@"%u_medal_top.png",call->poster];
+  std::string cacheKey="SAOMDMedal/";
+  cacheKey+=key.UTF8String;
+  // Resolve the signed artwork key directly. The process-local filename map
+  // may not be populated when the first Scout widgets open after a relaunch.
+  auto texture=decodeLocalTexture(r,cacheKey,SAOScoutArtPath(key),512*1024,failures,failures);
+  if(!texture||!bindLocalTexture(r,call->renderer,texture,failures,failures))return;
+  gum_invocation_context_replace_return_value(ctx,GUINT_TO_POINTER(1));
+  ++r->medalPosterBindings;
+ }catch(...){++failures;}}
+ @catch(NSException *){++failures;}
 }
 void loadPodiumTexture(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
  const auto caller=reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx));
- if(caller==r->image+0x20cfb8&&NSThread.isMainThread){
-  @try{try{loadMedalPoster(r,ctx);}catch(...){++r->medalPosterFailures;}}
-  @catch(NSException *){++r->medalPosterFailures;}
-  return;
- }
  const bool reward=caller==r->image+rewardRowTextureCaller||caller==r->image+rewardBadgeTextureCaller;
  if((!reward&&caller!=r->image+rowTextureCaller&&caller!=r->image+badgeTextureCaller)||
     !NSThread.isMainThread||!r->current()||gum_invocation_context_get_nth_argument(ctx,2))return;
@@ -965,8 +973,12 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
   }
   gum_interceptor_end_transaction(r->gum);
  }
+ r->medalTextures=gum_make_call_listener(identifyMedalTexture,bindMedalTexture,r,nullptr);
+ if(r->medalTextures&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+scoutScale9FileTexture),r->medalTextures,nullptr)!=GUM_ATTACH_OK){
+  g_object_unref(r->medalTextures);r->medalTextures=nullptr;
+ }
  installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{if(r->valid())r->recoverInterruptedRankingSave();r->recover();});return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"podium_texture_hook":@(r->podiumTextures!=nullptr),@"medal_poster_bindings":@(r->medalPosterBindings),@"medal_poster_failures":@(r->medalPosterFailures),@"podium_reward_palette_rows":@(r->podiumRewardPalettes),@"podium_reward_backgrounds_bound":@(r->podiumRewardBackgrounds),@"podium_reward_standard_backgrounds_bound":@(r->podiumRewardStandardBackgrounds),@"podium_reward_badges_bound":@(r->podiumRewardBadges),@"podium_backgrounds_bound":@(r->podiumBackgrounds),@"podium_badges_bound":@(r->podiumBadges),@"podium_artwork_missing":@(r->podiumArtworkMissing),@"podium_decode_failures":@(r->podiumDecodeFailures),@"podium_sprite_failures":@(r->podiumSpriteFailures),@"podium_binding_failures":@(r->podiumBindingFailures),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"podium_texture_hook":@(r->podiumTextures!=nullptr),@"medal_poster_hook":@(r->medalTextures!=nullptr),@"medal_poster_bindings":@(r->medalPosterBindings),@"medal_poster_failures":@(r->medalPosterFailures),@"podium_reward_palette_rows":@(r->podiumRewardPalettes),@"podium_reward_backgrounds_bound":@(r->podiumRewardBackgrounds),@"podium_reward_standard_backgrounds_bound":@(r->podiumRewardStandardBackgrounds),@"podium_reward_badges_bound":@(r->podiumRewardBadges),@"podium_backgrounds_bound":@(r->podiumBackgrounds),@"podium_badges_bound":@(r->podiumBadges),@"podium_artwork_missing":@(r->podiumArtworkMissing),@"podium_decode_failures":@(r->podiumDecodeFailures),@"podium_sprite_failures":@(r->podiumSpriteFailures),@"podium_binding_failures":@(r->podiumBindingFailures),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }

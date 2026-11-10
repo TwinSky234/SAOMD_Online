@@ -39,7 +39,7 @@ HOOKS={'event_notice_dispatch':0xd2d8,'pvp_rewards_button':0x2c5a68,'pvp_matchin
     'town_scout_target_route':0x4383a4,'town_promo_driver':0x1df8f8,'scout_catalog_driver':0x1dea4c,'scout_draw_driver':0x1dea54,'mission_list_driver':0x1df4dc,
     'gift_list_driver':0x1dd07c,'mission_claim_driver':0x1df4e0,
     'mission_claim_all_driver':0x1df4e4,'gift_claim_driver':0x1dcb54,
-    'persistent_resource_filename':0xa05e24,
+    'persistent_resource_filename':0xa05e24,'medal_scout_scale9_file_texture':0xab6b68,
     'startup_observer':0x32a320,'town_observer':0x140858,
     'original_startup_scene_transition':0x228ae8,'original_intro_update_observer':0x721558,
     'startup_registration_driver':0x1d6490,'startup_profile_driver':0x1d6780,

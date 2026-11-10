@@ -62,6 +62,13 @@ int main(){@autoreleasepool{
  assert(manySends==18&&progress.count==2);
  assert(([progress[0]isEqual:@{@"downloaded_files":@0,@"total_download_files":@1,@"downloaded_bytes":@0,@"total_download_bytes":@3}]));
  assert(([progress[1]isEqual:@{@"downloaded_files":@1,@"total_download_files":@1,@"downloaded_bytes":@3,@"total_download_bytes":@3}]));
+ // A fresh store models a process restart with no in-memory verification.
+ SAOScoutArtStore *reopened=[[SAOScoutArtStore alloc]initWithManifest:manyManifest
+  root:[base URLByAppendingPathComponent:@"many"] sender:^(NSURL *url,NSUInteger limit,void(^done)(NSInteger,NSData *,NSError *)){
+   assert(NO && "Cached Medal Scout poster must survive a restart");
+  }];
+ assert(reopened&&progressFor(reopened,@[@"110085_medal_top.png"],current).count==0);
+ assert([[NSData dataWithContentsOfFile:[reopened pathForKey:@"110085_medal_top.png"]]isEqual:bytes]);
  assert([fm removeItemAtURL:base error:nil]);
  puts("PASS: selective artwork download verifies pins, reuses cache, rejects stale owners/traversal/symlinks and writes no save data.");
 }return 0;}
