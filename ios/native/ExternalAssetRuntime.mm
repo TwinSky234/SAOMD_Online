@@ -240,6 +240,14 @@ extern "C" void sao_prepare_fresh_startup_ui(SAOStartupLedger *ledger,NSString *
  }];
 }
 extern "C" BOOL sao_scout_resources_ready(void){return NSThread.isMainThread&&scoutReady;}
+extern "C" BOOL sao_original_download_ui_resources_ready(void){
+ if(!NSThread.isMainThread||attached!=GUM_ATTACH_OK)return NO;
+ for(NSString *name in @[@"ui/download/download_s.csb",@"ui/download/download_bar_s.csb",@"ui/download/download_s.plist",
+  @"ui/download/download_s.png",@"fonts/progress_bar_number.fnt",@"fonts/progress_bar_number.png",
+  @"ui/common_atlas_s/common_atlas_s.plist",@"ui/common_atlas_s/common_atlas_s.png"])
+  if(![startupFiles pathForOriginalName:name]&&![assets pathForName:name])return NO;
+ return YES;
+}
 extern "C" void sao_prepare_scout_resources(void (^completion)(BOOL)){
  if(!NSThread.isMainThread||!completion)return;
  if(scoutReady||!assets){completion(scoutReady);return;}

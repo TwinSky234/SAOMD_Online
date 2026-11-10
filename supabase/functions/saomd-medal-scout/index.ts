@@ -9,6 +9,26 @@ const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status
  'Content-Type':'application/json','Cache-Control':'no-store'
 }});
 const whole=(v:unknown,min:number)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=2147483647;
+const artwork = {
+ '110085_medal_top.png': ['b6e41873768efc6e6dfa124e8b9ec31e22789279499f36993694dc63e92b2adf',259269],
+ '110086_medal_top.png': ['cec9fe1e98989f1679a3799fa881ae8313d9c7351753261cca4baf87bc8c7389',255738],
+ '110087_medal_top.png': ['2420c1834dba9bcf0a88d644cd60beb4a5b755286cc3ff24ea543ed52905c229',225882],
+} as const;
+async function readArtwork(url:URL) {
+ const name=url.searchParams.get('name');
+ if(url.searchParams.size!==1||!name||!Object.hasOwn(artwork,name))return reply({error:'Unknown artwork'},404);
+ const [digest,size]=artwork[name as keyof typeof artwork];
+ const storage=Deno.env.get('SUPABASE_URL'), key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+ if(!storage||!key)throw Error('Artwork storage unavailable');
+ const asset=await fetch(`${storage}/storage/v1/object/authenticated/saomd-scout-archive/lottery/${digest}/medal/${name}`,{
+  headers:{Authorization:`Bearer ${key}`,apikey:key},redirect:'error',signal:AbortSignal.timeout(10000),
+ });
+ if(!asset.ok||Number(asset.headers.get('Content-Length'))!==size){await asset.body?.cancel();throw Error('Missing pinned artwork');}
+ const bytes=await asset.arrayBuffer();
+ const checksum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(n=>n.toString(16).padStart(2,'0')).join('');
+ if(bytes.byteLength!==size||checksum!==digest)throw Error('Artwork integrity mismatch');
+ return new Response(bytes,{headers:{'Content-Type':'image/png','Content-Length':String(size),'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
+}
 async function requestBody(req:Request){
  const reader=req.body?.getReader();
  if(!reader)throw new MedalScoutError('Missing draw request');
@@ -30,6 +50,7 @@ async function requestBody(req:Request){
 Deno.serve(async req=>{
  try{
   const url=new URL(req.url),path=url.pathname.split('/saomd-medal-scout').pop();
+  if(path==='/art'&&req.method==='GET')return await readArtwork(url);
   if(!((path==='/catalog'&&req.method==='GET')||(path==='/draw'&&req.method==='POST')))return reply({error:'Unknown route'},404);
   const token=req.headers.get('Authorization')??'';
   if(!/^Bearer [A-Za-z0-9_-]{43}$/.test(token))return reply({error:'Registered account required'},401);

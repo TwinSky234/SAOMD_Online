@@ -1,5 +1,6 @@
 #pragma once
 #import <Foundation/Foundation.h>
+#import "../backend/SAOScoutArt.h"
 
 inline NSNumber *SAOMedalForScout(id banner) {
  if(![banner isKindOfClass:NSNumber.class])return nil;
@@ -11,7 +12,7 @@ inline bool SAOMedalNumber(id value,long long min) {
 }
 inline NSString *SAOMedalArtwork(id name) {
  if(![@[@"110085_medal_top.png",@"110086_medal_top.png",@"110087_medal_top.png"]containsObject:name])return nil;
- return [NSBundle.mainBundle pathForResource:[name stringByDeletingPathExtension] ofType:@"png" inDirectory:@"SAOMDMedal"];
+ return SAOScoutArtPath(name);
 }
 inline NSString *SAOMedalCatalogPath() {
  return [@"/saomd-medal-scout/catalog?build=" stringByAppendingString:NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"]?:@"0"];
@@ -23,7 +24,7 @@ inline NSDictionary *SAOMedalScoutSelection(NSDictionary *entry,NSString *owner)
  if(!medal||![medal isEqual:entry[@"medal_id"]]||!SAOMedalNumber(balance,0)||!SAOMedalNumber(revision,1)||
     ![entry[@"cost"]isEqual:@10]||![entry[@"ruleset"]isEqual:@"sword-dance-reconstruction-v1"])return nil;
  auto art=[NSString stringWithFormat:@"%@_medal_top.png",banner];
- if(![art isEqual:entry[@"artwork"]]||!SAOMedalArtwork(art))return nil;
+ if(![art isEqual:entry[@"artwork"]])return nil;
  NSArray *units=entry[@"pool"];if(![units isKindOfClass:NSArray.class]||units.count<2||units.count>12)return nil;
  NSMutableArray *pool=[NSMutableArray array];NSMutableSet *ids=[NSMutableSet set];long long total=0;
  for(id unit in units){

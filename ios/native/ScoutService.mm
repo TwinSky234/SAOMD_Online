@@ -11,6 +11,7 @@
 #include "ExternalAssetRuntime.h"
 #include "ScoutArtworkPlan.hpp"
 #include "MedalScoutData.hpp"
+#include "DownloadScreenService.hpp"
 #include <memory>
 static NSString *scoutPhase=@"not-requested";
 static unsigned scoutLists=0,scoutMissingArt=0,scoutFailures=0;
@@ -63,13 +64,29 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
         if(windKey&&![keys containsObject:windKey])[keys addObject:windKey];
         NSString *startDashKey=@"10011_weapon_top_s.png";
         NSString *startDashPath=equipmentGuide?nil:SAOScoutArtPath(startDashKey);
+        NSArray *medalRows=!equipmentGuide&&!tutorial&&[medalCatalog[@"scope"]isEqual:@"registered-medal-scout"]&&
+           [medalCatalog[@"player_id"]isEqual:owner]&&[medalCatalog[@"banners"]isKindOfClass:NSArray.class]&&
+           [medalCatalog[@"banners"]count]<=3?medalCatalog[@"banners"]:@[];
+        for(NSDictionary *entry in medalRows)
+          if(SAOMedalScoutSelection(entry,owner)&&![keys containsObject:entry[@"artwork"]])[keys addObject:entry[@"artwork"]];
         for(NSString *key in keys)if(!SAOScoutArtPath(key))++scoutMissingArt;
         scoutPhase=@"download-art";
-        SAOScoutArtPrepareKeys(keys,current,^(NSDictionary *paths,NSError *artError){
+        __block void *downloadUI=nullptr;
+        SAOScoutArtPrepareKeysWithProgress(keys,current,^(NSDictionary *progress){
+          if(![progress[@"downloaded_files"]unsignedIntegerValue]&&sao_original_download_ui_resources_ready())
+            downloadUI=sao_open_download_progress(image);
+          sao_update_download_progress(image,downloadUI,progress);
+        },^(NSDictionary *paths,NSError *artError){
+        sao_close_download_progress(image,downloadUI);
          try{
-        if(artError||!current()){scoutPhase=@"art-download-failed";++scoutFailures;reply->fail();return;}
+        if(!current()){scoutPhase=@"art-download-failed";++scoutFailures;reply->fail();return;}
         NSMutableDictionary *resolved=[images mutableCopy];
-        [resolved addEntriesFromDictionary:paths];
+        if(!artError)[resolved addEntriesFromDictionary:paths];
+        else for(NSString *key in keys){
+          NSString *verified=SAOScoutArtPath(key);
+          if(!verified){scoutPhase=@"art-download-failed";++scoutFailures;reply->fail();return;}
+          resolved[key]=verified;
+        }
         if(startDashPath)resolved[startDashKey]=startDashPath;
         scoutPhase=@"validate-catalogue";
         NSMutableDictionary *native=equipmentGuide?[@{@"lottery_list":@[],@"function_lock":@[]}mutableCopy]:[SAOScoutCatalogData(catalog,resolved)mutableCopy];
@@ -98,15 +115,14 @@ extern "C" bool sao_request_original_scout_list(SAOBackendClient *client,const v
           else if(equipmentGuide)throw std::invalid_argument("Free equipment tutorial unavailable");
          }catch(...){if(equipmentGuide){++scoutFailures;scoutPhase=@"equipment-tutorial-unavailable";reply->fail();return;}}
         }
-        if(!equipmentGuide&&!tutorial&&[medalCatalog[@"scope"]isEqual:@"registered-medal-scout"]&&
-           [medalCatalog[@"player_id"]isEqual:owner]&&[medalCatalog[@"banners"]isKindOfClass:NSArray.class]&&
-           [medalCatalog[@"banners"]count]<=3){
+        if(medalRows.count){
           NSMutableArray *rows=[native[@"lottery_list"]mutableCopy];NSMutableSet *seen=[NSMutableSet set];
-          for(NSDictionary *entry in medalCatalog[@"banners"]){
+          for(NSDictionary *entry in medalRows){
            auto selection=SAOMedalScoutSelection(entry,owner);
            if(!selection||[seen containsObject:entry[@"id"]]||rows.count>=128||![entry[@"name"]isKindOfClass:NSString.class])continue;
            auto path=SAOMedalArtwork(entry[@"artwork"]);if(!path)continue;
            [seen addObject:entry[@"id"]];
+           [posters addObject:@{@"clientId":entry[@"id"],@"art":@{@"key":entry[@"artwork"]}}];
            [rows addObject:@{@"info":@{@"id":entry[@"id"],@"type":@11,@"name":entry[@"name"],
             @"description":@"Sword Dance Medal Scout. Reconstructed rates.",
             @"button_image_path":path,@"opened_at":@0,@"closed_at":@2147483647,@"step":@0,@"step_type":@[],@"label_image":@[]},

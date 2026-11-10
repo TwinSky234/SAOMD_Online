@@ -34,7 +34,7 @@ NSURL *SAOScoutArtCacheRoot(NSURL *support){
  // Application Support is still rejected, as are redirected individual files.
  return [expected.path isEqual:resolved.path]?resolved:nil;
 }
-NSString *SAOScoutArtPath(NSString *key){
+static NSString *cachedScoutArtPath(NSString *key){
  if(![key isKindOfClass:NSString.class]||[key rangeOfString:@"^[A-Za-z0-9_.-]+\\.(png|jpg)$" options:NSRegularExpressionSearch].location==NSNotFound)return nil;
  if([key isEqual:@"10011_weapon_top_s.png"])
   return [NSBundle.mainBundle pathForResource:@"10011_weapon_top_s" ofType:@"png"];
@@ -59,4 +59,10 @@ NSString *SAOScoutArtPath(NSString *key){
   }
   return url.path;
  }
+}
+NSString *SAOScoutArtPath(NSString *key){
+ NSString *cached=cachedScoutArtPath(key);
+ if(cached||![key isKindOfClass:NSString.class]||
+   [key rangeOfString:@"^11008[5-7]_medal_top[.]png$" options:NSRegularExpressionSearch].location==NSNotFound)return cached;
+ return [NSBundle.mainBundle pathForResource:key.stringByDeletingPathExtension ofType:@"png" inDirectory:@"SAOMDMedal"];
 }

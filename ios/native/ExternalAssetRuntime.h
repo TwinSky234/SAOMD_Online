@@ -10,6 +10,7 @@ void sao_install_external_assets(void *interceptor,uintptr_t image);
 #ifdef __OBJC__
 NSDictionary *sao_external_assets_status(void);
 void sao_prepare_scout_resources(void (^completion)(BOOL ready));
+BOOL sao_original_download_ui_resources_ready(void);
 BOOL sao_scout_resources_ready(void);
 BOOL sao_original_pvp_selection_resources_ready(void);
 BOOL sao_original_pvp_top_resources_ready(void);

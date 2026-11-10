@@ -2,6 +2,7 @@
 #include "DownloadScreenProgress.hpp"
 #include <memory>
 #include <cstring>
+#include <string>
 namespace {
 template<class T>T read(const void *p,std::size_t offset){T value{};std::memcpy(&value,static_cast<const unsigned char *>(p)+offset,sizeof(value));return value;}
 using Screen=saomd::DownloadScreenProgress;
@@ -15,6 +16,45 @@ Screen::Registration registration(std::uintptr_t image){
   if(read<std::uintptr_t>(layer,0)!=image+0x10b4f30)return {};
   return {callable,layer,read<void *>(layer,0x2d8),read<std::uint8_t>(layer,0x2e8)==0};
 }
+void *runningScene(std::uintptr_t image){
+  auto director=reinterpret_cast<void *(*)()>(image+0x9ccc70)();
+  return director&&!read<void *>(director,0x170)?read<void *>(director,0x168):nullptr;
+}
+}
+extern "C" void *sao_open_download_progress(std::uintptr_t image) noexcept {
+  if(!NSThread.isMainThread||!image)return nullptr;
+  try{
+    if(registration(image))return nullptr;
+    auto scene=runningScene(image);if(!scene)return nullptr;
+    auto ui=reinterpret_cast<void *(*)()>(image+0x86a00)();
+    if(!ui||read<std::uintptr_t>(ui,0)!=image+0x10baa18)return nullptr;
+    // The native factory autoreleases its result. Hold a reference until the
+    // transfer finishes, even if the scene leaves before the reply arrives.
+    reinterpret_cast<void (*)(void *)>(image+0xb6a9a4)(ui);
+    auto vtable=read<void *>(scene,0);
+    auto add=read<void (*)(void *,void *,int,const std::string &)>(vtable,0x208);
+    add(scene,ui,10000,std::string("SAOMDResourceDownload"));
+    return ui;
+  }catch(...){return nullptr;}
+}
+extern "C" void sao_update_download_progress(std::uintptr_t image,void *ui,NSDictionary *p) noexcept {
+  if(!NSThread.isMainThread||!ui||!image)return;
+  try{
+    auto scene=runningScene(image);
+    if(!scene||read<void *>(ui,0x1a0)!=scene)return;
+    auto count=[p[@"total_download_files"] unsignedIntValue];
+    auto done=[p[@"downloaded_files"] unsignedIntValue];
+    auto size=[p[@"total_download_bytes"] unsignedLongLongValue];
+    auto bytes=[p[@"downloaded_bytes"] unsignedLongLongValue];
+    if(!count||count>INT32_MAX||done>count||!size||bytes>size)return;
+    reinterpret_cast<void (*)(void *,std::int32_t,std::int32_t,float)>(image+0x939e8)(ui,done,count,
+      static_cast<float>(100.0*static_cast<double>(bytes)/static_cast<double>(size)));
+  }catch(...){}
+}
+extern "C" void sao_close_download_progress(std::uintptr_t image,void *ui) noexcept {
+  if(!NSThread.isMainThread||!ui||!image)return;
+  reinterpret_cast<void (*)(void *)>(image+0x9f6310)(ui);
+  reinterpret_cast<void (*)(void *)>(image+0xb6a9b4)(ui);
 }
 extern "C" void *sao_create_download_screen(std::uintptr_t image) noexcept {
   if(!NSThread.isMainThread||!image)return nullptr;

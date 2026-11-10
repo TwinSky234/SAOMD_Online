@@ -54,17 +54,37 @@ static NSError *unavailable(void){return [NSError errorWithDomain:@"org.saomd.sc
  return file.path;
 }}
 - (void)prepareKeys:(NSArray *)keys current:(BOOL(^)(void))current completion:(void (^)(NSDictionary *,NSError *))completion{
+ [self prepareKeys:keys current:current progress:nil completion:completion];
+}
+- (void)prepareKeys:(NSArray *)keys current:(BOOL(^)(void))current progress:(SAOResourceProgress)progress completion:(void (^)(NSDictionary *,NSError *))completion{
  if(!completion)return;
  // Scout permits up to128 active entries plus its shared default artwork.
  if(!NSThread.isMainThread||!current||![keys isKindOfClass:NSArray.class]||keys.count>129){completion(nil,unavailable());return;}
  keys=[keys copy];NSMutableSet *seen=[NSMutableSet set];for(id key in keys){if(!keyOK(key)||!_files[key]||[seen containsObject:key]){completion(nil,unavailable());return;}[seen addObject:key];}
- NSMutableDictionary *paths=[NSMutableDictionary dictionary];__block void(^step)(NSUInteger);
+ NSMutableDictionary *paths=[NSMutableDictionary dictionary];NSMutableArray *missing=[NSMutableArray array];
+ NSUInteger total=0;
+ for(NSString *key in keys){
+  NSString *cached=[self pathForKey:key];
+  if(cached)paths[key]=cached;
+  else{[missing addObject:key];total+=[_files[key][@"bytes"] unsignedIntegerValue];}
+ }
+ __block NSUInteger received=0;
+ void(^report)(NSUInteger)=^(NSUInteger done){
+  if(progress&&missing.count)progress(@{@"downloaded_files":@(done),@"total_download_files":@(missing.count),
+    @"downloaded_bytes":@(received),@"total_download_bytes":@(total)});
+ };
+ __block void(^step)(NSUInteger);
  void(^finish)(NSDictionary *,NSError *)=^(NSDictionary *result,NSError *error){step=nil;completion(result,error);};
  step=^(NSUInteger index){
-  if(!current()){finish(nil,unavailable());return;}if(index==keys.count){finish([paths copy],nil);return;}
-  NSString *key=keys[index],*cached=[self pathForKey:key];if(cached){paths[key]=cached;step(index+1);return;}
-  NSDictionary *pin=self->_files[key];NSURLComponents *url=[NSURLComponents componentsWithString:@"https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-content/asset"];
-  url.queryItems=@[[NSURLQueryItem queryItemWithName:@"path" value:[@"banner-preview/"stringByAppendingString:key]]];
+  if(!current()){finish(nil,unavailable());return;}
+  report(index);
+  if(index==missing.count){finish([paths copy],nil);return;}
+  NSString *key=missing[index];
+  NSDictionary *pin=self->_files[key];BOOL medal=[key rangeOfString:@"^11008[5-7]_medal_top[.]png$" options:NSRegularExpressionSearch].location!=NSNotFound;
+  NSURLComponents *url=[NSURLComponents componentsWithString:medal?
+   @"https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-medal-scout/art":
+   @"https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-content/asset"];
+  url.queryItems=@[[NSURLQueryItem queryItemWithName:medal?@"name":@"path" value:medal?key:[@"banner-preview/"stringByAppendingString:key]]];
   self->_send(url.URL,[pin[@"bytes"]unsignedIntegerValue],^(NSInteger status,NSData *data,NSError *error){
    dispatch_async(dispatch_get_main_queue(),^{
     if(!current()||error||status!=200||![data isKindOfClass:NSData.class]||data.length!=[pin[@"bytes"]unsignedIntegerValue]||![hash(data)isEqual:pin[@"sha256"]]){finish(nil,error?:unavailable());return;}
@@ -72,7 +92,7 @@ static NSError *unavailable(void){return [NSError errorWithDomain:@"org.saomd.sc
     if(![self->_root.path isEqual:self->_root.URLByResolvingSymlinksInPath.path]||![file.path isEqual:file.URLByResolvingSymlinksInPath.path]){finish(nil,unavailable());return;}
     NSDictionary *existing=[fm attributesOfItemAtPath:file.path error:nil];if(existing&&![existing[NSFileType]isEqual:NSFileTypeRegular]){finish(nil,unavailable());return;}
     NSError *writeError=nil;if(![fm createDirectoryAtURL:self->_root withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions:@0700} error:&writeError]||![data writeToURL:file options:NSDataWritingAtomic error:&writeError]){finish(nil,writeError?:unavailable());return;}
-    [file setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];NSString *path=[self pathForKey:key];if(!path){finish(nil,unavailable());return;}paths[key]=path;step(index+1);
+    [file setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];NSString *path=[self pathForKey:key];if(!path){finish(nil,unavailable());return;}paths[key]=path;received+=data.length;step(index+1);
    });
   });
  };
@@ -80,10 +100,13 @@ static NSError *unavailable(void){return [NSError errorWithDomain:@"org.saomd.sc
 }
 @end
 void SAOScoutArtPrepareKeys(NSArray *keys,BOOL(^current)(void),void(^completion)(NSDictionary *,NSError *)){
+ SAOScoutArtPrepareKeysWithProgress(keys,current,nil,completion);
+}
+void SAOScoutArtPrepareKeysWithProgress(NSArray *keys,BOOL(^current)(void),SAOResourceProgress progress,void(^completion)(NSDictionary *,NSError *)){
  static SAOScoutArtStore *value;static dispatch_once_t once;dispatch_once(&once,^{
   NSData *data=[NSData dataWithContentsOfURL:[NSBundle.mainBundle.bundleURL URLByAppendingPathComponent:@"SAOMDScoutArt.json"]];
   NSURL *root=SAOScoutArtCacheRoot([NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject);
   value=[[SAOScoutArtStore alloc]initWithManifest:data root:root sender:nil];
  });
- if(value)[value prepareKeys:keys current:current completion:completion];else if(completion)completion(nil,unavailable());
+ if(value)[value prepareKeys:keys current:current progress:progress completion:completion];else if(completion)completion(nil,unavailable());
 }
