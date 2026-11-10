@@ -1,6 +1,7 @@
 import postgres from 'postgres';
 import {rankView,lockedPlayer,readState,masterFor,settleRank,readExtraQuestProgress} from './rank_store.mjs';
 import {readRankingCatalog,readRankingEvent,saveRankingResult,validRankingEvidence,queueRankingRewards} from './ranking_event_store.mjs';
+import {ExtraQuestUnavailable,readExtraQuestEvents,requireScheduledExtraQuest,requireUnusedDailyQuest} from './extra_quest_schedule.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,
  types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error('Integer range');return n;}}}});
 const response=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
@@ -21,7 +22,9 @@ Deno.serve(async req=>{try{
  if(req.method==='GET'&&path==='/ranking/catalog'){
   const params=new URL(req.url).searchParams,build=params.get('build');
   need(params.size===1&&build&&/^\d{1,8}$/.test(build)&&Number(build)>0,'Invalid ranking build');
-  return response({version:1,scope:'registered-ranking-catalog',player_id:player,events:await readRankingCatalog(sql,Number(build))});
+  const events=await readRankingCatalog(sql,Number(build));
+  return response({version:1,scope:'registered-ranking-catalog',player_id:player,events,
+   ...(Number(build)>=61020 ? {extra_quests:await readExtraQuestEvents(sql,Number(build),player,events)} : {})});
  }
  const event=path?.match(/^\/ranking\/(\d{1,10})$/);
  if(req.method==='GET'&&event){
@@ -54,10 +57,20 @@ Deno.serve(async req=>{try{
  }));
  need(req.method==='POST'&&(path==='/start'||path==='/complete'),'Unsupported operation');const b=await body(req);
  need(uuid(b.run_id),'Invalid run identity');
+ try{
  if(path==='/start'){
   need(Object.keys(b).sort().join(',')==='difficulty,quest_id,run_id'&&Number.isSafeInteger(b.quest_id)&&b.quest_id>0&&b.quest_id<=21474836&&Number.isSafeInteger(b.difficulty)&&b.difficulty>=1&&b.difficulty<=255,'Invalid original quest selection');
   return response(await sql.begin(async tx=>{
-   const existing=await lockedPlayer(tx,player);await masterFor(tx,b.quest_id,b.difficulty);
+   const existing=await lockedPlayer(tx,player);
+   const master=await masterFor(tx,b.quest_id,b.difficulty);
+   const [previous]=await tx`select quest_id,difficulty from saomd.quest_rank_runs where player_id=${player} and run_id=${b.run_id}`;
+   if(!previous&&master.extra_quest){
+    const [clock]=await tx`select statement_timestamp() as server_time`;
+    const build=new URL(req.url).searchParams.get('build');
+    await requireUnusedDailyQuest(tx,player,b.run_id,b.quest_id,clock.server_time);
+    if(build&&/^\d{1,8}$/.test(build)&&Number(build)>=61020)
+     await requireScheduledExtraQuest(tx,player,b.quest_id,Number(build),readRankingCatalog);
+   }
    // Main-story prerequisites remain authoritative; rank never clears a quest.
    const gate=await tx`select (m.payload->>'required_cleared_quest')::bigint as required from saomd.master_records m
     join saomd.quests q on q.id=${b.quest_id} and q.world_id in (1001,1002,1003)
@@ -73,4 +86,8 @@ Deno.serve(async req=>{try{
  }
  need(Object.keys(b).sort().join(',')==='duration_ms,outcome,run_id','Unexpected completion fields');
  return response(await settleRank(sql,player,b.run_id,{duration_ms:b.duration_ms,outcome:b.outcome}));
+ }catch(e){
+  if(!(e instanceof ExtraQuestUnavailable))throw e;
+  return response({scope:'registered-extra-quest-denial',player_id:player,run_id:b.run_id,message:e.message});
+ }
  }catch(e){console.warn('rank operation rejected');return response({error:e instanceof Error?e.message:'Rank operation unavailable'},409);}});

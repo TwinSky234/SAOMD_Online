@@ -3,6 +3,7 @@
 #include "PvpRuntime.h"
 #include "QuestRankData.hpp"
 #include "GameplayRuntime.h"
+#include "ExternalAssetRuntime.h"
 #include "NativeJSON.hpp"
 #include "NativeCallback.hpp"
 #include "NativeUserInfo.hpp"
@@ -64,10 +65,11 @@ constexpr uintptr_t scoreVtable=0x112b870;
 constexpr uintptr_t scoreWidgetFactory=0x49475c, resultWidgetCaller=0xc416c;
 constexpr uintptr_t showScoreAnimation=0x496bec, setScoreState=0x494ffc, scoreWidgetVtable=0x11dc4d0;
 constexpr uint32_t scoreContinueState=13;
-constexpr uintptr_t extraListSort=0x30d994, extraListSortCaller=0x30ac18, eventListRowVtable=0x112b738;
+constexpr uintptr_t extraListSort=0x30d994, extraListSortCaller=0x30ac18, extraListCountCaller=0x30b564, eventListRowVtable=0x112b738;
 struct ExtraListRow {const void *event;std::uint32_t sortKeys[4];};
 static_assert(sizeof(ExtraListRow)==24);
-struct ExtraListSort {ExtraListRow *begin;ExtraListRow *end;};
+struct ExtraListSort {ExtraListRow **end;ExtraListRow *begin;};
+bool extraQuestDenied(NSError *error){return [error.domain isEqual:@"org.saomd.extra-quest-denied"];}
 struct PodiumPalette {void *output;const void *original;bool reward;};
 enum class PodiumArt { leaderboard, reward, badge };
 struct RankingEventView {
@@ -86,6 +88,7 @@ struct Runtime {
  const void *presentedScore=nullptr;
  std::unordered_map<uint32_t,RankingEventView> rankingViews;
  NSDictionary<NSNumber *,NSDictionary *> *__strong rankingCatalog=nil;
+ NSDictionary<NSNumber *,NSNumber *> *__strong extraQuestSchedule=nil;
  NSTimeInterval nextRankingCatalogRead=0;
  GumInvocationListener *rankingSave=nullptr,*rankingPanel=nullptr,*podiumPalette=nullptr,*scoreWidgetMode=nullptr,*podiumTextures=nullptr,*medalTextures=nullptr;
  unsigned rankingSaveObserved=0,rankingSaveRejected=0,rankingFallback=0,rankingBoardOpens=0;
@@ -120,8 +123,10 @@ struct Runtime {
  }
  void settle(NSDictionary *row,SAOReply done){
   [client startQuestRank:row[@"start"] completion:^(NSDictionary *started,NSError *error){
+   if(valid()&&extraQuestDenied(error)){rejectExtraQuest(row,error,done);return;}
    if(error||!valid()){done(nil,error?:[NSError errorWithDomain:@"org.saomd.rank-context" code:1 userInfo:nil]);return;}
    [client completeQuestRank:row[@"completion"] completion:^(NSDictionary *reply,NSError *failure){
+    if(valid()&&extraQuestDenied(failure)){rejectExtraQuest(row,failure,done);return;}
     if(!failure&&!accept(reply))failure=[NSError errorWithDomain:@"org.saomd.rank-checkpoint" code:1 userInfo:nil];
     if(failure){++failures;done(reply,failure);return;}
     sao_settle_gameplay_quest(row,^(NSDictionary *gameplay,NSError *deliveryError){
@@ -130,6 +135,11 @@ struct Runtime {
     });
    }];
   }];
+ }
+ void rejectExtraQuest(NSDictionary *row,NSError *error,SAOReply done){
+  if(![journal discardDeniedRun:row[@"start"][@"run_id"] error:nil])++failures;
+  nextRankingCatalogRead=0;refreshRankingCatalog();
+  done(nil,error);
  }
  void flushRanking(){
   if(rankingBusy||!valid())return;
@@ -170,7 +180,7 @@ struct Runtime {
  void refreshRankingCatalog(){
   auto now=NSProcessInfo.processInfo.systemUptime;
   if(!valid()||now<nextRankingCatalogRead)return;
-  nextRankingCatalogRead=now+60;
+  nextRankingCatalogRead=now+30;
   auto build=NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"];
   if(![build isKindOfClass:NSString.class])return;
   auto path=[@"/saomd-rank/ranking/catalog?build=" stringByAppendingString:build];
@@ -195,7 +205,34 @@ struct Runtime {
     if(checked.count)catalog[event]=@{@"rules":checked,@"until":@(now+[seconds doubleValue])};
    }
    rankingCatalog=catalog;
+   auto extra=reply[@"extra_quests"];
+   auto rows=[extra isKindOfClass:NSDictionary.class]?extra[@"events"]:nil;
+   if(![rows isKindOfClass:NSArray.class]||[rows count]>512)return;
+   auto used=extra[@"daily_used"];
+   if(![used isKindOfClass:NSArray.class]||[used count]>13)return;
+   NSMutableDictionary *scheduled=[NSMutableDictionary dictionary];
+   for(id entry in rows){
+    if(![entry isKindOfClass:NSDictionary.class])continue;
+    id event=entry[@"event_id"], seconds=entry[@"seconds_left"], banner=entry[@"banner"], top=entry[@"top"];
+    if(![event isKindOfClass:NSNumber.class]||![event unsignedIntValue]||
+       ![seconds isKindOfClass:NSNumber.class]||[seconds doubleValue]<=0||[seconds doubleValue]>604800||
+       ![banner isKindOfClass:NSString.class]||![top isKindOfClass:NSString.class])continue;
+    if(([banner length]&&!sao_original_event_banner_path(banner))||([top length]&&!sao_original_event_banner_path(top)))continue;
+    bool crystals=[event isEqual:@40011801], cubes=[event isEqual:@40011901];
+    if(crystals||cubes){
+     bool complete=true;
+     for(unsigned quest=crystals?4001121:4001181;quest<=(crystals?4001171:4001241);quest+=10)
+      if(![used containsObject:@(quest)]){complete=false;break;}
+     if(complete)continue;
+    }
+    scheduled[event]=@(now+[seconds doubleValue]);
+   }
+   extraQuestSchedule=[scheduled copy];
   }];
+ }
+ bool showExtraQuestEvent(uint32_t event){
+  if(extraQuestSchedule)return [extraQuestSchedule[@(event)]doubleValue]>NSProcessInfo.processInfo.systemUptime;
+  return event==40010901||event==40011001||event==40011101;
  }
  bool pilotSelection(const unsigned char *state){
   auto id=reinterpret_cast<uint32_t(*)(const void *)>(image+0x900c);
@@ -771,25 +808,37 @@ void observeRankingMultiSave(GumInvocationContext *ctx,gpointer data){
  @try{try{r->observeSave(saomd::nativeJSONDictionary(*body),true);}catch(...){++r->rankingSaveRejected;}}
  @catch(NSException *){++r->rankingSaveRejected;}
 }
-// Only the Extra Quest list's sort call carries these 24-byte original rows.
+// Both original callers place their three-pointer row vector at comparator +24.
 void eventSortEnter(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
  auto call=static_cast<ExtraListSort *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(ExtraListSort)));
  *call={};
- if(reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx))!=r->image+extraListSortCaller||
-    (!r->pilotOpen()&&!r->rankingCatalog.count)||!r->valid())return;
+ auto caller=reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx));
+ if((caller!=r->image+extraListSortCaller&&caller!=r->image+extraListCountCaller)||!r->valid())return;
+ r->refreshRankingCatalog();
  auto begin=reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,0));
  auto end=reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1));
  if(!begin||begin%alignof(ExtraListRow)||end<=begin||(end-begin)%sizeof(ExtraListRow)||
     (end-begin)/sizeof(ExtraListRow)>1024)return;
- *call={reinterpret_cast<ExtraListRow *>(begin),reinterpret_cast<ExtraListRow *>(end)};
+ auto compare=static_cast<unsigned char *>(gum_invocation_context_get_nth_argument(ctx,2));
+ if(!compare)return;
+ auto vector=reinterpret_cast<ExtraListRow **>(compare+24);
+ if(reinterpret_cast<uintptr_t>(vector[0])!=begin||reinterpret_cast<uintptr_t>(vector[1])!=end||
+    reinterpret_cast<uintptr_t>(vector[2])<end)return;
+ *call={vector+1,vector[0]};
 }
 void eventSortLeave(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
  auto call=static_cast<ExtraListSort *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(ExtraListSort)));
  if(!call->begin)return;
+ auto end=*call->end;
+ auto retained=std::remove_if(call->begin,end,[r](const ExtraListRow &row){
+  return row.event&&saomd::scoutRead<uintptr_t>(row.event,0)==r->image+eventListRowVtable&&
+   !r->showExtraQuestEvent(saomd::scoutRead<uint32_t>(row.event,8));
+ });
+ *call->end=retained;
  auto next=call->begin;
- for(auto row=call->begin;row!=call->end;++row){
+ for(auto row=call->begin;row!=retained;++row){
   if(!row->event||saomd::scoutRead<uintptr_t>(row->event,0)!=r->image+eventListRowVtable||
      !r->rankingAvailable(saomd::scoutRead<uint32_t>(row->event,8)))continue;
   if(row!=next){std::rotate(next,row,row+1);++r->featuredEventPromotions;}
@@ -892,7 +941,9 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
     return;
    }
    r->busy=false;
-   retained->invoke<void *,bool,const std::string &>(result,error?false:ok,error?std::string("Reward delivery is pending. Please reconnect and reopen the game."):*heldMessage);
+   auto failure=extraQuestDenied(error)?std::string(error.localizedDescription.UTF8String):
+    std::string("Reward delivery is pending. Please reconnect and reopen the game.");
+   retained->invoke<void *,bool,const std::string &>(result,error?false:ok,error?failure:*heldMessage);
   });
  };
  r->original(driver,prefix,key,uid,body,std::move(adapted));

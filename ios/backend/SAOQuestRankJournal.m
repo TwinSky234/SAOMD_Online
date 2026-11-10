@@ -153,4 +153,15 @@ static BOOL validCombatScore(id score){
  }return NO;
 }
 - (BOOL)delivered:(NSString *)run error:(NSError **)error{NSMutableDictionary *state=[self read:error];if(!state)return NO;for(NSMutableDictionary *row in state[@"runs"])if([row[@"start"][@"run_id"]isEqual:run]&&row[@"completion"]){row[@"delivered"]=@YES;return [self write:state error:error];}return NO;}
+- (BOOL)discardDeniedRun:(NSString *)run error:(NSError **)error{
+ NSMutableDictionary *state=[self read:error];if(!state)return NO;
+ NSMutableArray *rows=state[@"runs"];
+ NSUInteger index=[rows indexOfObjectPassingTest:^BOOL(id row,NSUInteger i,BOOL *stop){
+  return [row[@"start"][@"run_id"]isEqual:run]&&row[@"completion"]&&![row[@"delivered"]isEqual:@YES];
+ }];
+ if(index==NSNotFound)return NO;
+ [rows removeObjectAtIndex:index];
+ if([state[@"current"]isEqual:run])[state removeObjectForKey:@"current"];
+ return [self write:state error:error];
+}
 @end

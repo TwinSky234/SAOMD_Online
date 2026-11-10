@@ -15,4 +15,5 @@
 - (NSArray *)pendingRanking:(NSError **)error;
 - (BOOL)deliveredRanking:(NSString *)run error:(NSError **)error;
 - (BOOL)delivered:(NSString *)run error:(NSError **)error;
+- (BOOL)discardDeniedRun:(NSString *)run error:(NSError **)error;
 @end

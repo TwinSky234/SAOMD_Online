@@ -368,7 +368,16 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
  NSDictionary *frozen=weaponInput(selection);
  dispatch_async(_queue,^{NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
   if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
-  [self sendPath:complete?@"/saomd-rank/complete":@"/saomd-rank/start" method:@"POST" body:frozen credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *failureError){
+  NSString *path=complete?@"/saomd-rank/complete":@"/saomd-rank/start";
+  NSString *build=NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"];
+  if(!complete&&matches(build,@"^[1-9][0-9]{0,7}$"))path=[path stringByAppendingFormat:@"?build=%@",build];
+  [self sendPath:path method:@"POST" body:frozen credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *failureError){
+   if(!failureError&&[reply[@"scope"]isEqual:@"registered-extra-quest-denial"]&&
+      [reply[@"player_id"]isEqual:owner[@"player_id"]]&&[reply[@"run_id"]isEqual:frozen[@"run_id"]]&&
+      [@[@"This daily Extra Quest was already cleared",@"This Extra Quest is outside its schedule"] containsObject:reply[@"message"]]){
+    [self finish:completion reply:nil error:[NSError errorWithDomain:@"org.saomd.extra-quest-denied" code:1 userInfo:@{NSLocalizedDescriptionKey:reply[@"message"]}]];
+    return;
+   }
    if(!failureError&&(!SAOValidQuestRankReply(reply,owner[@"player_id"])||![reply[@"run_id"]isEqual:frozen[@"run_id"]]||
     (complete?reply[@"receipt"]==nil:![reply[@"started"]isEqual:@YES])))failureError=failure(128);
    [self finish:completion reply:failureError?nil:reply error:failureError];
