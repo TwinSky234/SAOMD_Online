@@ -326,3 +326,16 @@ and passes124 compiled reader plus124 trampoline cases at the62 prepared
 sites. Evidence is in `ios-tutorial-scout-screen-validation.json` and
 `ios-tutorial-result-event-native-regression.json`. No replacement IPA was
 installed during this batch.
+# Publishing event and ranking banners
+
+Stage the verified pack revision and its file manifest as a draft. Run
+`python tools/publish_ios_event.py PACK_ID REVISION ORIGINAL_IPA` with the
+same database connection used for publishing Scout content. Add `--dry-run`
+to verify the publish and roll back the writes.
+
+The command resolves the original banner from the event master, verifies the
+IPA bytes against the staged manifest, and publishes the artwork and pack
+in one transaction. The public Events feed picks up the artwork automatically.
+The database rejects new public event and ranking revisions whose original
+banner is missing. Supply the original master and matching file for events
+with incomplete archived records.
