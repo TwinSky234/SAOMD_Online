@@ -1,5 +1,9 @@
 # SAOMD_Online
 
+## SAOMD_Revive iOS build 61115
+
+Use the [Mac compilation handoff](docs/IOS_61115_MAC_HANDOFF.md) to build the regular online iPhone app and verify its IPA. The [conversation archive](docs/handoff/saomd-conversation/README.md) records the restoration work and device test history.
+
 Personal-use SAO Memory Defrag data recovery and backend work.
 
 **Status:** the Supabase database and custom Edge API are live, and the restored build555 Android client is now substantially integrated beyond the original offline baseline. Scout/ownership/story work is documented in `docs/PROJECT_STATE.md`. The original Town **MULTI** button now opens the game's original multiplayer Quest Board; **Form Co-op Party** reaches original event and quest/difficulty selection. The current multiplayer blocker is at **Now Connecting**, before confirmed Photon room creation. Current verified device/runtime milestone remains **P4.48.60**. **P4.48.61 is now prepared as a read-only Menu + Town Shop mapping probe** before any activation patch. See `docs/P44861_MENU_SHOP_PROBE.md`; multiplayer/Photon work is temporarily paused.

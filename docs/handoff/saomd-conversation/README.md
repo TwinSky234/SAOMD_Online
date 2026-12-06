@@ -2,9 +2,9 @@
 
 ## Start here
 
-[Download SAOMD_Revive.ipa — build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view)
+The current request is to compile the regular online SAOMD_Revive build 61115 on the Mac. Follow the [Mac compilation handoff](../../IOS_61115_MAC_HANDOFF.md) for the source, required app inputs, compile commands, and IPA verification.
 
-This is the IPA to use on the Mac. Sign and install it on the iPhone using the existing iLoader setup.
+[Reference ready-made SAOMD_Revive.ipa — build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view)
 
 ## Conversation archive
 
