@@ -151,7 +151,7 @@ The episode is wired into the Quest shortcut, and the iOS build compiled. I’m 
 
 ## Codex · 2026-11-29 17:37 SGT
 
-[Download SAOMD_Revive 61115](C:/Users/chio1/Documents/Codex/2026-10-17/referenced-chatgpt-conversation-this-is-an/outputs/ios-release-61115/SAOMD_Revive.ipa) · 36.9 MB
+[Download SAOMD_Revive 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view) · 36.9 MB
 
 Added **Underworld: Echoes at the Ferry**, an original dialogue episode featuring Eugeo and Eydis with their *Unleash Blading* portraits. [Eugeo artwork](https://saoub.fanadata.com/characters/2) · [Eydis artwork](https://saoub.fanadata.com/characters/205)
 
@@ -262,7 +262,7 @@ I verified that SAOMD_Revive build 61115 is visible in Drive. The Windows upload
 
 The Windows backup is running in your private Google Drive account, **twinsky1234@gmail.com**.
 
-- [Windows Codex workspace](https://drive.google.com/drive/folders/1y5UZDnJcUzOercITToqHAzhAg0YMjvCo) — All **235 workspace IPAs** have been copied into Drive’s upload queue. I verified [SAOMD_Revive build 61115](https://drive.google.com/drive/folders/1W6vIwKNWcbsFmBSWstZFKWQtopDOGD1N) is already online. The rest of the **71.3 GB** workspace is still uploading. Windows checks for new and changed files every 30 minutes.
+- [Windows Codex workspace](https://drive.google.com/drive/folders/1y5UZDnJcUzOercITToqHAzhAg0YMjvCo) — All **235 workspace IPAs** have been copied into Drive’s upload queue. I verified [SAOMD_Revive build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view) is already online. The rest of the **71.3 GB** workspace is still uploading. Windows checks for new and changed files every 30 minutes.
 - [Windows Codex chats](https://drive.google.com/drive/folders/14F2xKemgixmNsMWXJ3U1rszb-PxWur2e) — **28 readable transcripts** and **65 images** are online. Windows no longer had the originals for 63 image references. The transcript backup refreshes every 15 minutes.
 - [Extra IPAs from Downloads](https://drive.google.com/drive/folders/115Ue2Q7wv6XIwUg0S2wvYQaWk9pDJhiJ) — **13 additional installers** uploaded and verified.
 
@@ -286,16 +286,7 @@ The source archive is on Drive. I’m uploading the matching build inputs and ch
 
 ## Codex · 2026-12-06 05:10 SGT
 
-The latest complete Mac build handoff is in your private Google Drive under [SAOMD_Revive build 61115](https://drive.google.com/drive/folders/1W6vIwKNWcbsFmBSWstZFKWQtopDOGD1N).
-
-Download both ZIPs on your Mac:
-
-- [Mac source](https://drive.google.com/file/d/13pP_G1wR73DfpVuabD7jl9YIKADZgcrQ/view) — the latest working source, including the local changes missing from GitHub.
-- [Build inputs](https://drive.google.com/file/d/1xvUbgpvX-SYVi1YZw6ooB_xZv67BXl2N/view) — the base IPA, compiled bridge, assets, and packaging files.
-
-Extract both into the same location, then open the merged `SAOMD_Revive-61115` folder in Codex on your Mac and start with **`START-HERE-MAC.md`**. The ready-made IPA is also in the Drive folder.
-
-I verified that the two archives reproduce every file inside the released IPA using the supplied bridge. Compiling the bridge on the Mac still needs its first run.
+_Superseded build instructions removed. Current Mac reference_ [SAOMD_Revive.ipa — build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view).
 
 ## User · 2026-12-06 05:11 SGT
 
@@ -303,20 +294,7 @@ ok what exactly do i tell codex on my mac to use those two ZIPs, build 61115 and
 
 ## Codex · 2026-12-06 05:11 SGT
 
-Paste this into a **local Codex chat on your Mac** after downloading both ZIPs from [the build 61115 Drive folder](https://drive.google.com/drive/folders/1W6vIwKNWcbsFmBSWstZFKWQtopDOGD1N).
-
-:::writing{variant="standard" id="61115" title="Prompt for Codex on your Mac"}
-Build and verify **SAOMD_Revive 61115** on this Mac using `SAOMD_Revive-61115-Mac-source.zip` and `SAOMD_Revive-61115-build-inputs.zip`. Look for both in Downloads. Verify their SHA-256 hashes before extracting them into the same new local folder.
-
-- Mac source ZIP — `754c2d6b3151184f5d65536c69b2336c04b39cd6b5f779e5051e70080c4a3375`
-- Build inputs ZIP — `171dd59a74f686ed7b92115c49f8d85599dfee57977a3f31aaa7ffafc9d775b3`
-
-Read `START-HERE-MAC.md`. Use the exact 61115 compiler snapshot under `reference/61115-compiler` and run `bash ios/build-bridge.macos.sh --device-only` with Xcode’s iPhoneOS SDK. In a scratch copy, put the newly compiled `SaomdBridge.dylib` and `SaomdBridge.json` in `outputs/ios-release-61115/bridge-release`, then run the included `package.py` with the dependencies listed in the guide.
-
-Verify that the IPA passes the ZIP integrity check, that its display name is `SAOMD_Revive`, that its build number is `61115`, and that the embedded bridge’s SHA-256 matches the bridge compiled on this Mac. Run the bundled packaging verification and report its results.
-
-Give me the final IPA’s full path, size, and SHA-256. Report compilation, packaging verification, and any on-device testing separately. If the Mac compile fails, show the error and report the build as incomplete.
-:::
+_Superseded build instructions removed. Current Mac reference_ [SAOMD_Revive.ipa — build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view).
 
 ## User · 2026-12-06 05:21 SGT
 
@@ -330,7 +308,7 @@ I’ll check which GitHub branch is current and whether it includes the full 611
 
 The GitHub branch is [TwinSky234/SAOMD_Online → codex/final-event-standings](https://github.com/TwinSky234/SAOMD_Online/tree/codex/final-event-standings).
 
-The final 61115 changes haven’t been pushed there. The complete build source and inputs are in the [61115 Google Drive folder](https://drive.google.com/drive/folders/1W6vIwKNWcbsFmBSWstZFKWQtopDOGD1N).
+The final 61115 changes haven’t been pushed there. The ready-made IPA is available as [SAOMD_Revive build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view).
 
 ## User · 2026-12-06 05:27 SGT
 
@@ -346,13 +324,7 @@ The bundle’s checksums pass, including Frida and all 11 macOS wheels. I’ll f
 
 ## Codex · 2026-12-06 05:30 SGT
 
-Uploaded the [offline Mac dependency bundle for SAOMD_Revive 61115](https://drive.google.com/file/d/1zwzni0_aCjgy5qYOPe2hAlk3yz8K4BcW/view) to your private Google Drive.
-
-The ZIP includes Frida Gum 17.24.3 for iOS ARM64, LIEF 0.17.0, Capstone 5.0.9, Unicorn 2.1.4, and `build-offline.sh`. I verified every bundled file and confirmed that the Python packages resolve offline on Apple Silicon and Intel for CPython 3.11–3.14. The uploaded ZIP’s checksum matches the local copy. [Frida release](https://github.com/frida/frida/releases/tag/17.24.3) · [LIEF](https://pypi.org/project/lief/0.17.0/) · [Capstone](https://pypi.org/project/capstone/5.0.9/) · [Unicorn](https://pypi.org/project/unicorn/2.1.4/)
-
-**ZIP SHA-256** `f603a7060dd3cb0170f9d90e7404ed7031f06a181d8024edf336093f1b8295aa`
-
-On your Mac, open `START-HERE-OFFLINE.md` and point the script at the merged `SAOMD_Revive-61115` folder. Xcode with the iPhoneOS SDK and Python must already be installed. The native Mac compile is still untested.
+_Superseded build instructions removed. Current Mac reference_ [SAOMD_Revive.ipa — build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view).
 
 ## User · 2026-12-06 05:31 SGT
 
@@ -360,21 +332,7 @@ ok what exactly do i tell codex on my mac now to use all three ZIPs, build 61115
 
 ## Codex · 2026-12-06 05:31 SGT
 
-Download all three ZIPs from your [build 61115 Drive folder](https://drive.google.com/drive/folders/1W6vIwKNWcbsFmBSWstZFKWQtopDOGD1N), then paste this into Codex on your Mac.
-
-:::writing{variant="standard" id="61115" title="Prompt for Codex on your Mac"}
-Build and verify **SAOMD_Revive 61115** entirely offline. Find these three ZIPs in `~/Downloads` and verify their SHA-256 hashes before extracting them:
-
-- `SAOMD_Revive-61115-Mac-source.zip` — `754c2d6b3151184f5d65536c69b2336c04b39cd6b5f779e5051e70080c4a3375`
-- `SAOMD_Revive-61115-build-inputs.zip` — `171dd59a74f686ed7b92115c49f8d85599dfee57977a3f31aaa7ffafc9d775b3`
-- `SAOMD_Revive-61115-offline-Mac-dependencies.zip` — `f603a7060dd3cb0170f9d90e7404ed7031f06a181d8024edf336093f1b8295aa`
-
-Extract the first two ZIPs into the same new local directory so they merge into `SAOMD_Revive-61115`. Extract the dependency ZIP beside that folder. Read `START-HERE-OFFLINE.md`, then run `bash build-offline.sh "/full/path/to/SAOMD_Revive-61115"` from the extracted dependency folder. Use the Mac’s installed Xcode iPhoneOS SDK and CPython 3.11–3.14. Keep the build offline and package the bridge freshly compiled on this Mac.
-
-Verify the unsigned IPA’s ZIP integrity, its display name `SAOMD_Revive`, its build number `61115`, and that the embedded bridge’s SHA-256 matches the freshly compiled bridge. Confirm that the bundled verifier passes all **159 hooks and 318 trampoline cases**.
-
-Give me the final IPA’s full path, size, and SHA-256. Report compilation, IPA verification, and device testing separately. If a dependency is missing or any check fails, show the exact error and report the build as incomplete.
-:::
+_Superseded build instructions removed. Current Mac reference_ [SAOMD_Revive.ipa — build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view).
 
 ## User · 2026-12-06 05:34 SGT
 
@@ -386,7 +344,7 @@ I’ll check what Xcode needs to install the IPA on your iPhone.
 
 ## Codex · 2026-12-06 05:34 SGT
 
-Yes, **after signing it**. The offline build produces an unsigned IPA. Once it’s signed and provisioned for your iPhone, you can connect the phone to your Mac and install it through Xcode’s **Device Hub**. [Apple’s device installation guide](https://developer.apple.com/documentation/xcode/managing-apps-on-devices)
+Yes, **after signing it**. The ready-made 61115 IPA is unsigned. Once it’s signed and provisioned for your iPhone, you can connect the phone to your Mac and install it through Xcode’s **Device Hub**. [Apple’s device installation guide](https://developer.apple.com/documentation/xcode/managing-apps-on-devices)
 
 You can also use the same iLoader setup you used for earlier builds to sign and install the new IPA.
 
@@ -396,11 +354,7 @@ but what this offline build does
 
 ## Codex · 2026-12-06 05:35 SGT
 
-The offline build lets your Mac **rebuild SAOMD_Revive 61115 without internet access** once you have the three ZIPs, Xcode, and Python.
-
-It compiles the 61115 bridge from source, packages it with the base app and assets into a fresh IPA, and checks the package. The IPA is unsigned, so signing is a separate step before installation.
-
-“Offline” refers to **how the IPA is built**. The installed game still connects to your server for online features and resource downloads.
+_Superseded build instructions removed. Current Mac reference_ [SAOMD_Revive.ipa — build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view).
 
 ## User · 2026-12-06 22:59 SGT
 
@@ -416,7 +370,7 @@ The branch is staged with the client, backend, and Mac build files. I kept two o
 
 ## Codex · 2026-12-06 23:03 SGT
 
-Pushed and verified the latest source on the private [codex/mac-build-61115 branch](https://github.com/TwinSky234/SAOMD_Online/tree/codex/mac-build-61115). Open the [Mac build guide](https://github.com/TwinSky234/SAOMD_Online/blob/codex/mac-build-61115/docs/IOS_61115_MAC_HANDOFF.md) for the offline build steps and links to the release ZIPs.
+Pushed and verified the latest source on the private [codex/mac-build-61115 branch](https://github.com/TwinSky234/SAOMD_Online/tree/codex/mac-build-61115). The current Mac reference is [SAOMD_Revive.ipa — build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view).
 
 Two player-specific preview scripts stayed local. **507 of 509 tests passed**. The two existing failures expect 113 missions in a catalog that now contains 125.
 
@@ -430,7 +384,7 @@ I’ll verify the ready-made IPA here and give you the file directly.
 
 ## Codex · 2026-12-06 23:04 SGT
 
-[Download SAOMD_Revive.ipa — build 61115](C:/Users/chio1/Documents/Codex/2026-10-17/referenced-chatgpt-conversation-this-is-an/outputs/ios-release-61115/SAOMD_Revive.ipa)
+[Download SAOMD_Revive.ipa — build 61115](https://drive.google.com/file/d/1OTAhYkwmjjXn2pS-7b8wSGJehOT710m0/view)
 
 This is the ready-made IPA for your regular online game. Use iLoader to sign and install it as before. I verified the file integrity and build number. This build still needs an iPhone test.
 
