@@ -51,7 +51,7 @@ The app's runtime service configuration comes from its Info.plist and bootstrap 
 
 ## iPhone Simulator compatibility
 
-The current build produces an IPA for a physical iPhone or iPad. It cannot produce the full game for Xcode's iPhone Simulator from the committed inputs.
+The standard build command produces an IPA for a physical iPhone or iPad. A supported full-game Simulator rebuild is blocked by the missing original game-engine source. A separate binary-conversion experiment is described below; its runtime compatibility has not been established.
 
 The binary audit on 7 December 2026 found the following in the prepared 61114 app and the released 61115 app.
 
@@ -65,7 +65,25 @@ Neither native image contains an iOS Simulator platform 7 build or an x86_64 sli
 
 The repository contains the restoration bridge source and prepared game executable. It has no original game-engine source or Xcode app project that can rebuild that executable for Simulator. Switching the bridge's SDK or changing the app's platform metadata would leave this dependency unresolved. The existing macOS host tests exercise individual restoration components and do not launch the full game.
 
-A full Simulator port requires an authorized Simulator-compatible game executable and its dependencies, or the original game-engine source and dependencies to build against the `iphonesimulator` SDK. It would then need separate hook-offset verification, packaging and gameplay tests on a Mac. Until those inputs exist, compile 61115 using the documented script and test the signed IPA on a physical iPhone or iPad. Simulator support has not been implemented or verified.
+A supported Simulator rebuild requires an authorized Simulator-compatible game executable and its dependencies, or the original game-engine source and dependencies to build against the `iphonesimulator` SDK. The [source and archive search](IOS_SIMULATOR_SOURCE_SEARCH.md) found neither among the examined public projects and local archives. This does not establish that no private developer build exists.
+
+### Experimental Apple silicon Simulator trial
+
+ARM64 device binaries can sometimes be converted for an Apple silicon Simulator, as demonstrated by [Simforge](https://github.com/EthanArbuckle/simforge) and [Bogo's investigation](https://bogo.wtf/arm64-to-sim-dylibs.html). The experiment here uses Apple's `vtool` on a copied executable. It does not run those third-party conversion programs.
+
+On an Apple M-series Mac, with full Xcode and an installed iOS Simulator runtime, run:
+
+~~~bash
+bash tools/build_ios_61115_simulator_macos.sh
+~~~
+
+The command verifies the committed release inputs, works in a new directory under `artifacts/`, compiles the restoration bridge using the `iphonesimulator` SDK and official Frida 17.24.3 ARM64 Simulator Gum library, and runs the existing hook-reader/trampoline packaging checks. It then prepares a copied app, converts the copied game executable's platform load command, sets Simulator app metadata, and ad-hoc signs the copy. A separate verification step checks that code, section locations, entry points and dependencies are preserved. The normal iPhone build command and its pinned release inputs are retained unchanged.
+
+The script prints the candidate `.app` path and the manual `simctl` commands for installation and launch on the chosen Simulator. It does not install or launch the app automatically. Its intermediate IPA is only a packaging input and is not a physical-device release. The final Simulator `.app` is an experimental candidate, not a verified replacement for the device IPA.
+
+The helper's portable copy and binary-integrity checks can run on Windows. Native compilation, Apple's platform conversion and signing, Simulator installation, and actual gameplay must run on the Mac. The script's completion only establishes the structural checks it reports. It does not establish a working title screen, tutorial, Town, audio, downloads, account transfer or multiplayer.
+
+The game executable links legacy frameworks including OpenGLES, OpenAL, iAd and AssetsLibrary. Missing Simulator frameworks or symbols, device-specific runtime assumptions, and Frida graft-reader differences can still prevent startup. Preserve `compile.log`, `package.log`, the generated app manifest and verification report. If launching fails, capture the Simulator crash report and its missing-library or symbol message before deciding what needs porting. Keep the existing accounts, saves, party formations and backend settings unchanged during the trial.
 
 ## Verification and output
 
