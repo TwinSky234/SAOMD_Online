@@ -1,0 +1,61 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "snapshot_sha256": "e60e3387733fd6d4c70df40879624eb4087f5e47fb3372a6bad361a5ecd9658e",
+  "physical_device_test": false,
+  "real_claim_consumer_test": false,
+  "cases": [
+    {
+      "kind": "normal_claim",
+      "parser": "0x5cb484",
+      "callbacks": [
+        {
+          "code": 200,
+          "diamond": 19
+        }
+      ],
+      "modeled": [
+        "allocation",
+        "free",
+        "request_log",
+        "singleton_master_pointer",
+        "string_constructor"
+      ],
+      "borrowed_data_not_freed": true
+    },
+    {
+      "kind": "normal_claim",
+      "parser": "0x5cc3b4",
+      "callbacks": [
+        {
+          "code": 200,
+          "diamond": 19
+        }
+      ],
+      "modeled": [
+        "allocation",
+        "free",
+        "request_log",
+        "singleton_master_pointer",
+        "string_constructor"
+      ],
+      "borrowed_data_not_freed": true
+    },
+    {
+      "kind": "gift_claim",
+      "parser": "0x5b549c",
+      "callbacks": [
+        {
+          "code": 200,
+          "diamond": 19
+        }
+      ],
+      "modeled": [
+        "allocation",
+        "free",
+        "request_log",
+        "singleton_master_pointer"
+      ],
+      "borrowed_data_not_freed": true
+    }
+  ]
+}

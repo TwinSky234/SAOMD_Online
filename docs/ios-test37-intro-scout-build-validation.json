@@ -1,0 +1,29 @@
+{
+  "source_commit": "6c97840c27d7cc9b6b2a08c1d67d24bf7e918146",
+  "build_run": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41446529484",
+  "macos_build_and_tests_passed": true,
+  "build_version": "60941",
+  "ipa_bytes": 15820849,
+  "ipa_sha256": "8506f268362e5554e95479086568761122cdf3571fc63feb61f717c162ff6a9a",
+  "bridge_sha256": "61c3b391ac4c3f2a97c837b4a4c68e51b3da47feca1263a810ea0df00851ecf9",
+  "compiled_reader_cases": 126,
+  "compiled_trampoline_cases": 126,
+  "required_hook_sites": 63,
+  "original_sections_preserved_except_hook_words": true,
+  "explicit_account_reset_included": false,
+  "phone_test_pending": true,
+  "account_and_formation_untouched": true,
+  "scout_preflight": {
+    "files": 191,
+    "bytes": 18512143,
+    "previous_files": 41905,
+    "previous_bytes": 3329810499,
+    "all_files_still_verified_on_use": true
+  },
+  "result_screen_only_database_grant_implemented": false,
+  "pending": [
+    "Physical Name Entry / opening battle routing",
+    "Physical beginner-only guide and draw timing",
+    "Versioned reservation/finalization protocol for result-screen-only grant"
+  ]
+}

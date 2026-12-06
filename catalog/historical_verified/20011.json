@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "id": "historical-start-dash-20011-v1",
+  "name": "Start Dash Scout (launch 20011)",
+  "source_target_id": 20011,
+  "art_file": "20011_scout_top.png",
+  "rules_note": "Verified Start Dash source target 20011. Direct extraction of original 20011_scout_top.png confirms Start Dash artwork. Single 25 MD and 11x 250 MD enabled; launch pool/rates retained.",
+  "active": true,
+  "mode": "normal",
+  "sources": [
+    "device capture 2026-09-26: sourceTargetId 20011 / 20011_scout_top.png",
+    "decoded banner.json record id 1 -> source target 20011",
+    "Fanadata banner archive 1: Start Dash",
+    "GameFAQs Jan 2017 full scoutable character list / launch generic banner rates",
+    "S-argo historical simulator: normal character Scout single 25 / multi 250",
+    "GameFAQs contemporaneous explanation: 11x gives 11 chances for price of 10"
+  ],
+  "pool": [
+    {
+      "character_id": 12001,
+      "weight": 1846
+    },
+    {
+      "character_id": 12002,
+      "weight": 1846
+    },
+    {
+      "character_id": 12003,
+      "weight": 1846
+    },
+    {
+      "character_id": 12004,
+      "weight": 1846
+    },
+    {
+      "character_id": 12005,
+      "weight": 1846
+    },
+    {
+      "character_id": 12006,
+      "weight": 1846
+    },
+    {
+      "character_id": 13001,
+      "weight": 455
+    },
+    {
+      "character_id": 13002,
+      "weight": 455
+    },
+    {
+      "character_id": 13003,
+      "weight": 455
+    },
+    {
+      "character_id": 13004,
+      "weight": 455
+    },
+    {
+      "character_id": 13005,
+      "weight": 455
+    },
+    {
+      "character_id": 13006,
+      "weight": 455
+    },
+    {
+      "character_id": 13007,
+      "weight": 455
+    },
+    {
+      "character_id": 13008,
+      "weight": 455
+    },
+    {
+      "character_id": 13009,
+      "weight": 455
+    },
+    {
+      "character_id": 14001,
+      "weight": 168
+    },
+    {
+      "character_id": 22001,
+      "weight": 1846
+    },
+    {
+      "character_id": 22002,
+      "weight": 1846
+    },
+    {
+      "character_id": 23001,
+      "weight": 455
+    },
+    {
+      "character_id": 23002,
+      "weight": 455
+    },
+    {
+      "character_id": 24001,
+      "weight": 168
+    },
+    {
+      "character_id": 24002,
+      "weight": 168
+    },
+    {
+      "character_id": 24003,
+      "weight": 168
+    },
+    {
+      "character_id": 24004,
+      "weight": 168
+    },
+    {
+      "character_id": 34001,
+      "weight": 168
+    },
+    {
+      "character_id": 62001,
+      "weight": 1846
+    },
+    {
+      "character_id": 62002,
+      "weight": 1846
+    },
+    {
+      "character_id": 62003,
+      "weight": 1846
+    },
+    {
+      "character_id": 63001,
+      "weight": 455
+    },
+    {
+      "character_id": 63002,
+      "weight": 455
+    },
+    {
+      "character_id": 63003,
+      "weight": 455
+    },
+    {
+      "character_id": 63004,
+      "weight": 455
+    },
+    {
+      "character_id": 64001,
+      "weight": 168
+    },
+    {
+      "character_id": 82001,
+      "weight": 1846
+    },
+    {
+      "character_id": 82002,
+      "weight": 1846
+    },
+    {
+      "character_id": 82003,
+      "weight": 1846
+    },
+    {
+      "character_id": 82004,
+      "weight": 1846
+    },
+    {
+      "character_id": 83001,
+      "weight": 455
+    },
+    {
+      "character_id": 83002,
+      "weight": 455
+    },
+    {
+      "character_id": 83003,
+      "weight": 455
+    },
+    {
+      "character_id": 84001,
+      "weight": 168
+    },
+    {
+      "character_id": 84002,
+      "weight": 168
+    },
+    {
+      "character_id": 92001,
+      "weight": 1846
+    },
+    {
+      "character_id": 92002,
+      "weight": 1846
+    },
+    {
+      "character_id": 92003,
+      "weight": 1846
+    },
+    {
+      "character_id": 93001,
+      "weight": 455
+    },
+    {
+      "character_id": 94001,
+      "weight": 168
+    },
+    {
+      "character_id": 102001,
+      "weight": 1846
+    },
+    {
+      "character_id": 102002,
+      "weight": 1846
+    },
+    {
+      "character_id": 103001,
+      "weight": 455
+    },
+    {
+      "character_id": 103002,
+      "weight": 455
+    },
+    {
+      "character_id": 104001,
+      "weight": 168
+    },
+    {
+      "character_id": 122001,
+      "weight": 1846
+    },
+    {
+      "character_id": 123001,
+      "weight": 455
+    },
+    {
+      "character_id": 124001,
+      "weight": 168
+    },
+    {
+      "character_id": 143001,
+      "weight": 455
+    },
+    {
+      "character_id": 143002,
+      "weight": 455
+    },
+    {
+      "character_id": 143003,
+      "weight": 455
+    },
+    {
+      "character_id": 143004,
+      "weight": 455
+    },
+    {
+      "character_id": 163001,
+      "weight": 455
+    },
+    {
+      "character_id": 163002,
+      "weight": 455
+    },
+    {
+      "character_id": 163003,
+      "weight": 455
+    },
+    {
+      "character_id": 163004,
+      "weight": 455
+    },
+    {
+      "character_id": 164001,
+      "weight": 168
+    }
+  ],
+  "draw_options": {
+    "revision": 2,
+    "options": [
+      {
+        "cost": 25,
+        "count": 1
+      },
+      {
+        "cost": 250,
+        "count": 11
+      }
+    ]
+  }
+}

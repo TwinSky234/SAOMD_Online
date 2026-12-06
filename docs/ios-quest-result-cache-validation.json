@@ -1,0 +1,22 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "constructor": "0x1e0d58",
+  "consumer": "0x424d9c",
+  "cleanup": "0x400a04",
+  "original_cache_key": 0,
+  "original_success_events": 2,
+  "original_failure_events": 1,
+  "failed_null_result_leaves_existing_cache": true,
+  "same_pointer_retry_single_cache_entry": true,
+  "result_and_tree_node_released": true,
+  "selected_formation": 2,
+  "selected_formation_unchanged": true,
+  "raw_party_result_invoked": false,
+  "rewards_invented": false,
+  "actual_runtime_activated": false,
+  "physical_device_test": false,
+  "modeled": [
+    "allocation",
+    "free"
+  ]
+}

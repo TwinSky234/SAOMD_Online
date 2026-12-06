@@ -1,0 +1,52 @@
+{
+  "source_target_id": 10041,
+  "title": "VR World Halloween Party Weapons",
+  "artwork": "lottery.zip/004/10041_weapon_top_s.png",
+  "evidence": "Every named featured weapon matches the original equipment master by weapon type, maximum ATK, and maximum critical chance.",
+  "featured_r4": [
+    {
+      "equipment_id": 1200134,
+      "name": "Solar Repulsor & Devil Silencer R4",
+      "rarity": 4,
+      "max_atk": 1514,
+      "max_crit": 919
+    },
+    {
+      "equipment_id": 1300274,
+      "name": "Treat Hunter R4",
+      "rarity": 4,
+      "max_atk": 1453,
+      "max_crit": 864
+    },
+    {
+      "equipment_id": 1400224,
+      "name": "Black Cat R4",
+      "rarity": 4,
+      "max_atk": 1391,
+      "max_crit": 958
+    },
+    {
+      "equipment_id": 1500204,
+      "name": "Pumpkin Hammer R4",
+      "rarity": 4,
+      "max_atk": 1446,
+      "max_crit": 829
+    },
+    {
+      "equipment_id": 1500214,
+      "name": "Devil's Slave R4",
+      "rarity": 4,
+      "max_atk": 1244,
+      "max_crit": 1159
+    },
+    {
+      "equipment_id": 1700164,
+      "name": "Devil's Spread R4",
+      "rarity": 4,
+      "max_atk": 1395,
+      "max_crit": 986
+    }
+  ],
+  "original_draw_odds_recovered": false,
+  "status": "featured roster recovered; Test161 pins accepted weapon catalogues and requires a client update for this banner"
+}

@@ -1,0 +1,58 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_requests": [
+    {
+      "uri": "quest-board",
+      "uid": 123456789,
+      "fields": {
+        "user_slot3_lock": 0,
+        "master_event_id": 0,
+        "user_slot1_lock": 0,
+        "assets_version": "original-assets-version",
+        "level": 1,
+        "user_slot2_lock": 0,
+        "comment": "Hello",
+        "quest_key": 4202021
+      },
+      "callback_vtable": "0x11b9998",
+      "return_address": "0x40ac74"
+    },
+    {
+      "uri": "quest-board/join",
+      "uid": 123456789,
+      "fields": {
+        "assets_version": "original-assets-version",
+        "id": 43463
+      },
+      "callback_vtable": "0x11b9d58",
+      "return_address": "0x40c264"
+    },
+    {
+      "uri": "quest-board/join",
+      "uid": 123456789,
+      "fields": {
+        "assets_version": "original-assets-version",
+        "room_key": "43463"
+      },
+      "callback_vtable": "0x11b9e68",
+      "return_address": "0x40c464"
+    },
+    {
+      "uri": "quest-board/party/search",
+      "uid": 123456789,
+      "fields": {},
+      "callback_vtable": "0x11b9cc8",
+      "return_address": "0x40c048"
+    }
+  ],
+  "GameApi_unchanged": true,
+  "modeled": [
+    "libc/allocation/C_string_assignment",
+    "AssetsVersion_preference",
+    "dyld_empty_ValueMap",
+    "driver_request_boundary"
+  ],
+  "controller_hooks_installed": false,
+  "actual_network": false,
+  "actual_account_or_formation_access": false
+}

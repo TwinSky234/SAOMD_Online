@@ -1,0 +1,38 @@
+{
+  "source_commit": "b9b2bcbf2c1c135cf5f9586398979b4d900f58c7",
+  "run": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41635225963",
+  "job": "125914619529",
+  "compile_and_host_tests": "passed",
+  "job_duration": "3m55s",
+  "bridge_sha256": "c6aeb1bf05d8e3217a117c9dc0fbc5879360717dfc6dd50149ab3da59993a541",
+  "bridge_bytes": 12372464,
+  "source_archive_sha256": "31f2cf7aa0bc4f04c01b792f795cab7936d67a06fb0e16b750823763889b6dac",
+  "equipment_edge_version": 2,
+  "equipment_contract_tests": 11,
+  "isolated_live_equipment_api": "passed; temporary account removed and credential revoked",
+  "original_native_regressions": {
+    "legacy_touch_guide_loader": true,
+    "name_acknowledgement": true,
+    "tutorial_start_clear_requests": 38,
+    "tutorial_clear_getter_cases": 80,
+    "startup_continuation_cases": 8,
+    "purchase_restore_branch_isolation": true,
+    "compiled_reader_cases": 132,
+    "compiled_trampoline_cases": 132
+  },
+  "actual_phone_resource_hashes": true,
+  "physical_full_tutorial_verified": false,
+  "release_ready": false,
+  "new_ipa_packaged": true,
+  "remaining": [
+    "Fresh name entry accepts and persists the chosen name",
+    "Opening Asuna battle and story reach the next original guide",
+    "Exactly one free character beginner draw delivers and resumes after restart",
+    "Party and Chapter1 guides accept real input and advance without clear failures",
+    "Separate original type5 free equipment draw delivers once and completes tutorial15",
+    "Restart at each handoff resumes without repeating completed grants or locking input"
+  ],
+  "implementation_modified_existing_user_accounts": false,
+  "requested_iphone_account_reset": true,
+  "other_accounts_and_formations_unchanged": true
+}

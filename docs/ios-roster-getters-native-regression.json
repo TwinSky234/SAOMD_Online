@@ -1,0 +1,35 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_getters_executed": true,
+  "physical_device_test": false,
+  "cases": [
+    {
+      "getter": "0x900c",
+      "expected": 35001,
+      "tampered": false,
+      "aborted": false,
+      "storage_unchanged": true
+    },
+    {
+      "getter": "0xcc74",
+      "expected": 80,
+      "tampered": false,
+      "aborted": false,
+      "storage_unchanged": true
+    },
+    {
+      "getter": "0xcc74",
+      "expected": 1,
+      "tampered": false,
+      "aborted": false,
+      "storage_unchanged": true
+    },
+    {
+      "getter": "0x900c",
+      "expected": 35001,
+      "tampered": true,
+      "aborted": true,
+      "storage_unchanged": true
+    }
+  ]
+}

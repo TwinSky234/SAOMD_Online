@@ -1,0 +1,40 @@
+{
+  "tested_app_build": "60912",
+  "crash_time_sgt": "2026-10-27 17:00:02",
+  "exception": "EXC_BAD_ACCESS/SIGSEGV",
+  "fault_address": "0x98",
+  "bridge_uuid": "b80ba0ff-d4d8-3b6c-9914-dd0441fdfb04",
+  "bridge_sha256": "13be575083727d875a65600933266b96fb233e24f5cd8ac193b7bc85b77cc1da",
+  "top_frames": [
+    {
+      "function": "ownedNetworkContext",
+      "offset": "0x18c7c4"
+    },
+    {
+      "function": "Photon Runtime::ready",
+      "offset": "0x195550"
+    },
+    {
+      "function": "Photon construct",
+      "offset": "0x18f428"
+    }
+  ],
+  "invalid_runtime_argument": "0x30",
+  "original_escaping_block": [
+    "ldr x8, [x0, #0x20]",
+    "ldr x0, [x8]",
+    "b ownedNetworkContext"
+  ],
+  "cause": "Copied Objective-C proof block retained the enclosing temporary C++ installer lambda reference; later invocation dereferenced reused stack storage.",
+  "fix": "Create copied value-bound context proof before entering installer lambda; capture proof and runtime by value.",
+  "post_crash_checkpoint": {
+    "valid": true,
+    "owned_roster_count": 1,
+    "selected_formation_matches_preference": true,
+    "wallet_unchanged": true
+  },
+  "accounts_or_formations_changed_during_investigation": false,
+  "private_crash_reports_uploaded": false,
+  "replacement_source": "ac53dd4b5814b5bfad07982d797e70efb524a9f8",
+  "physical_fix_verified": false
+}

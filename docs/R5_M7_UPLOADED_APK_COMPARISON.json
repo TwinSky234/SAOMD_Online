@@ -1,0 +1,26 @@
+{
+  "scope": "uploaded-before-after-arm64-offline-comparison",
+  "before_sha256": "af6a24925b07c5b9f96c2b15cf68b87bddb06333576176c3015ca329762f5413",
+  "after_sha256": "29de567dca024090f6abf9c424f60ba5a6b541a7ec5cc8f6ea67bbdcb17a6db3",
+  "only_changed_payload_member": "lib/arm64-v8a/libsaomd_boot.js.so",
+  "gadget_version_embedded": "17.18.0",
+  "m6_selected_executable": "/node_modules/@frida/base64-js/index.js",
+  "m6_init_markers_present_in_linux_17_18_smoke": false,
+  "m6_smoke_exit": 0,
+  "m7_raw_agent_loader_smoke": {
+    "scope": "linux-x86_64-qjs-script-mode-only",
+    "frida_version": "17.18.0",
+    "gadget_sha256": "21594a4807fb00a598417c79c54f82eda32a0ebf74742702f4a0114dc0ebb295",
+    "agent_sha256": "3eea054789fb4ea90a2c66893ca10e1555daad10553a089c610257806e0970be",
+    "java_iife_sha256": "d5638f3398c0c4cedb48f0af5f891fc3fee9aabce275818b336a26ae9bc1ff1b",
+    "actual_gadget_init_called": true,
+    "actual_java_bundle_evaluated": true,
+    "android_tested": false,
+    "native_level1_verified": false,
+    "full_owned_roster_implemented": false,
+    "ready_for_user_apk_install": false
+  },
+  "android_game_tested": false,
+  "full_owned_native_roster_implemented": false,
+  "ready_for_complete_install": false
+}

@@ -1,0 +1,37 @@
+{
+  "source_hashes": {
+    "stage": "afa80380e46061d10eb3c3fcad5ae46fe407ba582fd6b416fb7e773e43fcd22d",
+    "drop": "9a6f743c91f080b26ac4e73ea797d87029391a8b6cf50a6893495eff9cdb88de",
+    "event": "99751baab5b92c6437f659423e7b0ed27bfcabe5d3219eba1d92d71545337873",
+    "event_quest_2": "8dd51db8cc2c222992e270eb32485b1737a9623200e3cd6b3b4d17860c4b45c4",
+    "event_floor_reward": "ae029a3bc327ed8e8211eb4200966edb72f98c0dd48c0acd1435bd08b0239352",
+    "reward_content": "16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf"
+  },
+  "stage_quests": 4829,
+  "stages": 6766,
+  "enemy_records": 16805,
+  "positive_floor_stages": 1423,
+  "event_records": 835,
+  "event_quest_groups": 687,
+  "drop_groups": 1532,
+  "unresolved_drop_ids": [
+    4160201,
+    4160301,
+    4160401,
+    4160501,
+    4160701,
+    4160801,
+    4162001,
+    4162002,
+    4162003,
+    4162004,
+    4200201,
+    4200301,
+    4200501,
+    4200701,
+    8007005
+  ],
+  "output_sha256": "635a9a0a86ca035bcc734567310491f2224163265c6342ab374c336efbf10ba3",
+  "account_or_formation_accessed": false,
+  "live_grants_enabled": false
+}

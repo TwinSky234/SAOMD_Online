@@ -1,0 +1,22 @@
+{
+  "source_commit": "d484496b4269a440b524c9fffbd1f48a33cbdada",
+  "macos_run": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41376387873",
+  "ipa_sha256": "22c1292cd717b5f05ae5d656cb836a4db8aeff0e56b436d6577585010ae2cc67",
+  "ipa_bytes": 15815185,
+  "bridge_sha256": "c12d260235cb5b0c772f35e9e67216ffef1407c277a15bdee741c56c40568af5",
+  "backend_assertions": 106,
+  "save_inspection_assertions": 74,
+  "compiled_reader_cases": 124,
+  "compiled_trampoline_cases": 124,
+  "zip_integrity_verified": true,
+  "backed_up_iphone_account_deleted": true,
+  "other_account_core_tables_unchanged_in_transaction": 26,
+  "active_native_save_backed_up_and_quarantined": true,
+  "static_resource_caches_preserved": [
+    "ios-v8-en-1",
+    "ios-scout-art-1"
+  ],
+  "keychain_reset_pending_revised_ipa_install": true,
+  "keychain_archive_device_verified": false,
+  "fresh_player_tutorial_device_verified": false
+}

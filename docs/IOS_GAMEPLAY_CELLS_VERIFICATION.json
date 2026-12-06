@@ -1,0 +1,37 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_character_setters": [
+    "0x28680"
+  ],
+  "original_stat_recalculation": [
+    "0x2306cc",
+    "0x2307b4",
+    "0x230a60"
+  ],
+  "level": 2,
+  "exp": 17,
+  "original_reward_parser": "0x5b549c",
+  "original_resource_consumer": "0x409d80",
+  "items_and_equipment_constructed": true,
+  "character_metadata_and_skills_preserved": true,
+  "original_zero_col_setter": "0x1d670c",
+  "original_chest_append": "0x599080",
+  "original_party_copy": "0x599440",
+  "original_strengthen_consumer": "0x406d40",
+  "strengthen_col_not_debited_twice": true,
+  "strengthen_absolute_materials_verified": true,
+  "original_level_up_tree_insert": "0x360c00",
+  "original_party_record_bytes": 48,
+  "level_up_entries": [
+    [
+      2,
+      100
+    ],
+    [
+      3,
+      110
+    ]
+  ],
+  "formation_2_preserved": true,
+  "account_or_phone_accessed": false
+}

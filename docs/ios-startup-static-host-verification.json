@@ -1,0 +1,127 @@
+{
+  "scope": "ios-startup-static-ui-host-verification",
+  "files": [
+    {
+      "path": "fonts/DFP-KaKouGothic-W5.ttf",
+      "bytes": 1312021,
+      "sha256": "8d602070b04d0361f60b4c98685da17122bfdbfd766d389cf36faa3d7b0fbd63",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "fonts/SAOFont-Regular_v1.ttf",
+      "bytes": 5802,
+      "sha256": "0a995357369cf43c596501dd60bffaeebf312a1eae8f6297215404c075773db1",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "fonts/progress_bar_number.fnt",
+      "bytes": 469,
+      "sha256": "f2da1dda035bba6dd809b7b43352c2cae44505c729e0ec3bd0d39d11ea102071",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "fonts/progress_bar_number.png",
+      "bytes": 2979,
+      "sha256": "80ec26f237d915aaea5a62d74a4a1fd3a2fbcf5db5a4e29c92377f0c375a0970",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/common_atlas_s/common_atlas_s.plist",
+      "bytes": 3212,
+      "sha256": "ecfba25e4d7791134e45e416f8a8ba92346dd064a6b1f793b7bf2cb19c8cb8d1",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/common_atlas_s/common_atlas_s.png",
+      "bytes": 895061,
+      "sha256": "02b119ff195a61a04aa210dde65109b7f63fbdc6b16f4b3717edd95a145b6506",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/download/download_bar_s.csb",
+      "bytes": 1274,
+      "sha256": "10514cc47251f9f57c3977f0dffcd6807a04b7fa063b18c2bbd7cccb6c97fc78",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/download/download_s.csb",
+      "bytes": 1736,
+      "sha256": "439ab455ca3e1c8ad3c31b193bf160b704752824a6890104fe6a3a1ffc50796c",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/download/download_s.plist",
+      "bytes": 583,
+      "sha256": "e449ebddd4ba4b43af11d5b4d9f97b9c56d0ea1f915fa35e6b4ff004ec6b8667",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/download/download_s.png",
+      "bytes": 22185,
+      "sha256": "8f02acf03edc2aa8584e7cdff5fe4610cb7340a9895fc6c7d097a2a416a83f0b",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/name_input/name_input_s.csb",
+      "bytes": 2223,
+      "sha256": "7906d06a42ce4ba8511202c9ea117b7601dbe92ce16a9faecac7e093cdaf79ca",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/name_input/name_input_s.plist",
+      "bytes": 400,
+      "sha256": "7231745b28ca4f7072a733b86bc52a57419eb9c77bebf005427be11a7928717b",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/name_input/name_input_s.png",
+      "bytes": 4863,
+      "sha256": "f4a002e022e345bb3d95bbe815fb24e65f74e3d1223a185a54938078c6914d63",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/tips/tips_middle_s.csb",
+      "bytes": 2367,
+      "sha256": "9573ebabbcdc93541c697a207ae556aa10d081d00cf14acd7b4083579dfc8420",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/tips/tips_s.plist",
+      "bytes": 400,
+      "sha256": "819f6a0215919095c56c7c507671bf2cdcfaacefbf7dc081ffbadf455f9ffec4",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/tips/tips_s.png",
+      "bytes": 371,
+      "sha256": "a728a9360ce084d3e5f4ebfa1e3e41bed422c12edd18c24b09bfe193f75dc99a",
+      "http_status": 200,
+      "hash_matches": true
+    },
+    {
+      "path": "ui/tips/tips_small_s.csb",
+      "bytes": 1515,
+      "sha256": "fd126f78f77fa4f225fcfd2727933239c170afffe9c1f9db9d54906077ac2c07",
+      "http_status": 200,
+      "hash_matches": true
+    }
+  ],
+  "total_bytes": 2257461,
+  "native_pins_match_audit": true,
+  "account_or_formation_accessed": false
+}

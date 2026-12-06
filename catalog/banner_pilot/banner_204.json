@@ -1,0 +1,24 @@
+{
+  "archive_id": 204,
+  "name": "Defiant June Bride",
+  "source": "https://saomd.fanadata.com/banners/204",
+  "image_source": "https://saomd.fanadata.com/assets/banners/en/banner_204.jpg",
+  "image_sha256": "622d17d1950589f67f04177dd1517c5ad7bbc77590d54b6fe381e112add06197",
+  "started_at": "2021-05-30T00:00:00Z",
+  "ended_at": "2021-06-30T00:00:00Z",
+  "characters": [
+    {
+      "master_id": 146029,
+      "name": "Carefree Bride",
+      "person": "Eydis"
+    },
+    {
+      "master_id": 186026,
+      "name": "Determined Bride",
+      "person": "Alice"
+    }
+  ],
+  "membership_scope": "archive-associated characters, not verified full lottery pool",
+  "rates": null,
+  "draws_enabled": false
+}

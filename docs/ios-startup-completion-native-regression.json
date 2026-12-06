@@ -1,0 +1,36 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "bound_callback_vtable": "0x1174470",
+  "bound_invoke": "0x32ff24",
+  "native_event_names": {
+    "metadata": "DownloadEvent::finishManifestMasterDownloadEventName",
+    "assets": "DownloadEvent::finishDownloadEventName"
+  },
+  "cases": [
+    {
+      "method": "0x32d36c",
+      "before_phase": 18,
+      "after_phase": 19,
+      "overlay_flag_cleared": true,
+      "other_scene_bytes_unchanged": true,
+      "duplicate_invalidation_suppressed": true
+    },
+    {
+      "method": "0x32d338",
+      "before_phase": 20,
+      "after_phase": 21,
+      "overlay_flag_cleared": true,
+      "other_scene_bytes_unchanged": true,
+      "duplicate_invalidation_suppressed": true
+    }
+  ],
+  "modeled": [
+    "DownloadModule_singleton",
+    "dyld_stack_guard_binding",
+    "master_singleton",
+    "observe_scene_invalidation_event"
+  ],
+  "physical_device_test": false,
+  "global_offline_flag_modified": false,
+  "release_manifest_or_account_accessed": false
+}

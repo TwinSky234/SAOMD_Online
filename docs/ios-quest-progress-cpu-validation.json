@@ -1,0 +1,79 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "synthetic_snapshot_sha256": "38d7365548b059ce2ff68eac1310cbe1725cc275aba28cbc1907c3d458de197c",
+  "original_parser": "0x59a82c",
+  "cache_key": "1_1_1",
+  "records": [
+    {
+      "quest_key": 7,
+      "level": 1,
+      "playable": true,
+      "play_count": 3,
+      "clear_count": 2,
+      "play_count_in_day": 1,
+      "clear_rank": 2,
+      "objectives": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "quest_key": 8,
+      "level": 2,
+      "playable": true,
+      "play_count": 1,
+      "clear_count": 0,
+      "play_count_in_day": 1,
+      "clear_rank": 2,
+      "objectives": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    }
+  ],
+  "synthetic_legacy_fixture_field_upgrade": true,
+  "modeled": [
+    "allocation",
+    "free",
+    "libc_bsearch_with_original_comparator",
+    "libcxx_string_constructor",
+    "libcxx_string_copy_or_assign",
+    "master_singleton",
+    "memcmp",
+    "memcpy",
+    "original_IPA_file_IO",
+    "three_integer_cache_key_format",
+    "unused_response_logging"
+  ],
+  "loaded_masters": {
+    "8": {
+      "address": 551903297536,
+      "bytes": 3904164,
+      "name": "data/quest.bin",
+      "sha256": "c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b"
+    }
+  },
+  "physical_device_test": false,
+  "account_or_formation_accessed": false,
+  "original_success_callback_invoked": false
+}

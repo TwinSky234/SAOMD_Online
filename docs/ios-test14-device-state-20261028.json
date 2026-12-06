@@ -1,0 +1,19 @@
+{
+  "app_build": "60916",
+  "revision": "cached-inventory-callback-v7",
+  "user_confirmed_party_and_quest_open": true,
+  "user_confirmed_remaining_visible_padlock_icons": true,
+  "inventory_reads": 6,
+  "inventory_rejections": 0,
+  "character_completion_events": 6,
+  "deferred_character_completion_events": 6,
+  "native_coop_state": 1,
+  "native_function_locks_all_clear": true,
+  "release_6_and_8_available": true,
+  "native_clients": 1,
+  "native_connect_successes": 0,
+  "created_rooms": 0,
+  "joined_rooms": 0,
+  "received_read_only_over_USB": true,
+  "account_identifiers_omitted": true
+}

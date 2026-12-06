@@ -1,0 +1,485 @@
+{
+  "synthetic": true,
+  "owner": "00000000-0000-4000-8000-000000000001",
+  "snapshot": {
+    "payload": {
+      "user": {
+        "info": {
+          "id": 100000838,
+          "current_party_id": 2,
+          "gold": 1000,
+          "max_equipment_count": 200,
+          "name": "Synthetic"
+        },
+        "data": {}
+      },
+      "character": [
+        {
+          "id": 96,
+          "master_character_id": 11001,
+          "level": 1,
+          "exp": 0,
+          "max_exp": 0,
+          "unlocked_limit_break_node_count": 0,
+          "native_ability_values": [
+            17,
+            18,
+            19
+          ],
+          "native_active_skill_levels": [
+            1,
+            0,
+            0
+          ],
+          "slot_skill": [
+            {
+              "slot": 1,
+              "master_slot_skill_id": 0,
+              "level": 0
+            }
+          ],
+          "sortie_status": [
+            {
+              "quest_key": 17,
+              "used_count": 2
+            }
+          ],
+          "content": [
+            {
+              "slot_id": 1,
+              "equipment_id": 7
+            },
+            {
+              "slot_id": 2,
+              "equipment_id": 0
+            },
+            {
+              "slot_id": 3,
+              "equipment_id": 0
+            }
+          ]
+        }
+      ],
+      "party": [
+        {
+          "party_id": 2,
+          "info": [
+            {
+              "slot_id": 1,
+              "character_id": 96
+            }
+          ]
+        }
+      ],
+      "extra_party": [],
+      "equipment": [
+        {
+          "id": 7,
+          "master_equipment_id": 1100021,
+          "level": 1,
+          "favorite": true
+        }
+      ],
+      "item": [
+        {
+          "master_item_id": 1002,
+          "amount": 0
+        },
+        {
+          "master_item_id": 1001,
+          "amount": 2
+        }
+      ],
+      "title": [],
+      "function_lock": []
+    },
+    "wallet": 125,
+    "preferences": {
+      "OfflinePartyId": 2,
+      "tutorial_step_1": 1
+    },
+    "formation": {
+      "native_owner": "100000838",
+      "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "selected_formation": 2,
+      "formations": [
+        {
+          "id": 2,
+          "characters": [
+            96,
+            0,
+            0
+          ],
+          "assists": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "quest": {
+    "version": 1,
+    "build": 555,
+    "scope": "registered-gameplay-reply",
+    "player_id": "00000000-0000-4000-8000-000000000001",
+    "request_key": "00000000-0000-4000-8000-000000000002",
+    "operation": "quest",
+    "request": {
+      "version": 1,
+      "request_key": "00000000-0000-4000-8000-000000000002",
+      "operation": "quest",
+      "before": {
+        "native_owner": "100000838",
+        "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gold": 1000,
+        "diamond": 125,
+        "capacity": 200,
+        "characters": [
+          {
+            "id": 96,
+            "master_character_id": 11001,
+            "level": 1,
+            "exp": 0,
+            "max_exp": 0,
+            "limit_break": 0
+          }
+        ],
+        "items": [
+          {
+            "master_item_id": 1001,
+            "amount": 2
+          }
+        ],
+        "equipment": [
+          {
+            "id": 7,
+            "master_equipment_id": 1100021,
+            "level": 1,
+            "favorite": true
+          }
+        ],
+        "assignments": [
+          {
+            "character_id": 96,
+            "equipment": [
+              7,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "selection": {
+        "run_id": "00000000-0000-4000-8000-000000000002",
+        "party": [
+          96
+        ],
+        "defeated": [
+          {
+            "stage_id": 100100101,
+            "enemy_id": 1
+          }
+        ]
+      }
+    },
+    "before": {
+      "native_owner": "100000838",
+      "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "gold": 1000,
+      "diamond": 125,
+      "capacity": 200,
+      "characters": [
+        {
+          "id": 96,
+          "master_character_id": 11001,
+          "level": 1,
+          "exp": 0,
+          "max_exp": 0,
+          "limit_break": 0
+        }
+      ],
+      "items": [
+        {
+          "master_item_id": 1001,
+          "amount": 2
+        }
+      ],
+      "equipment": [
+        {
+          "id": 7,
+          "master_equipment_id": 1100021,
+          "level": 1,
+          "favorite": true
+        }
+      ],
+      "assignments": [
+        {
+          "character_id": 96,
+          "equipment": [
+            7,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "after": {
+      "native_owner": "100000838",
+      "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "gold": 1297,
+      "diamond": 125,
+      "capacity": 200,
+      "characters": [
+        {
+          "id": 96,
+          "master_character_id": 11001,
+          "level": 2,
+          "exp": 0,
+          "max_exp": 110,
+          "limit_break": 0
+        }
+      ],
+      "items": [
+        {
+          "master_item_id": 1001,
+          "amount": 6
+        }
+      ],
+      "equipment": [
+        {
+          "id": 7,
+          "master_equipment_id": 1100021,
+          "level": 1,
+          "favorite": true
+        }
+      ],
+      "assignments": [
+        {
+          "character_id": 96,
+          "equipment": [
+            7,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "awards": {
+      "gold": 297,
+      "diamond": 0,
+      "character_exp": 100,
+      "characters": [
+        {
+          "id": 96,
+          "master_character_id": 11001,
+          "before": {
+            "id": 96,
+            "master_character_id": 11001,
+            "level": 1,
+            "exp": 0,
+            "max_exp": 0,
+            "limit_break": 0
+          },
+          "after": {
+            "id": 96,
+            "master_character_id": 11001,
+            "level": 2,
+            "exp": 0,
+            "max_exp": 110,
+            "limit_break": 0
+          },
+          "increased_level": [
+            2
+          ],
+          "increased_level_exp": [
+            {
+              "level": 2,
+              "exp": 100
+            }
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "stage_id": 100100101,
+          "local_enemy_id": 1,
+          "drop_id": 1010101,
+          "bucket": 0,
+          "reward_group_id": 1010101,
+          "contents": [
+            {
+              "content_id": 101010101,
+              "type": 1,
+              "id": 1001,
+              "amount": 4
+            }
+          ]
+        }
+      ],
+      "unresolved": []
+    },
+    "policy": "private-gameplay-v1",
+    "formation_changes": false
+  },
+  "strengthen": {
+    "version": 1,
+    "build": 555,
+    "scope": "registered-gameplay-reply",
+    "player_id": "00000000-0000-4000-8000-000000000001",
+    "request_key": "00000000-0000-4000-8000-000000000003",
+    "operation": "strengthen",
+    "request": {
+      "version": 1,
+      "request_key": "00000000-0000-4000-8000-000000000003",
+      "operation": "strengthen",
+      "before": {
+        "native_owner": "100000838",
+        "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "gold": 1297,
+        "diamond": 125,
+        "capacity": 200,
+        "characters": [
+          {
+            "id": 96,
+            "master_character_id": 11001,
+            "level": 2,
+            "exp": 0,
+            "max_exp": 110,
+            "limit_break": 0
+          }
+        ],
+        "items": [
+          {
+            "master_item_id": 1001,
+            "amount": 6
+          }
+        ],
+        "equipment": [
+          {
+            "id": 7,
+            "master_equipment_id": 1100021,
+            "level": 1,
+            "favorite": true
+          }
+        ],
+        "assignments": [
+          {
+            "character_id": 96,
+            "equipment": [
+              7,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "selection": {
+        "equipment_id": 7,
+        "level": 2,
+        "use_diamond": false
+      }
+    },
+    "before": {
+      "native_owner": "100000838",
+      "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "gold": 1297,
+      "diamond": 125,
+      "capacity": 200,
+      "characters": [
+        {
+          "id": 96,
+          "master_character_id": 11001,
+          "level": 2,
+          "exp": 0,
+          "max_exp": 110,
+          "limit_break": 0
+        }
+      ],
+      "items": [
+        {
+          "master_item_id": 1001,
+          "amount": 6
+        }
+      ],
+      "equipment": [
+        {
+          "id": 7,
+          "master_equipment_id": 1100021,
+          "level": 1,
+          "favorite": true
+        }
+      ],
+      "assignments": [
+        {
+          "character_id": 96,
+          "equipment": [
+            7,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "after": {
+      "native_owner": "100000838",
+      "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "gold": 947,
+      "diamond": 125,
+      "capacity": 200,
+      "characters": [
+        {
+          "id": 96,
+          "master_character_id": 11001,
+          "level": 2,
+          "exp": 0,
+          "max_exp": 110,
+          "limit_break": 0
+        }
+      ],
+      "items": [
+        {
+          "master_item_id": 1001,
+          "amount": 6
+        }
+      ],
+      "equipment": [
+        {
+          "id": 7,
+          "master_equipment_id": 1100021,
+          "level": 2,
+          "favorite": true
+        }
+      ],
+      "assignments": [
+        {
+          "character_id": 96,
+          "equipment": [
+            7,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "policy": "private-gameplay-v1",
+    "awards": {
+      "gold_cost": 350,
+      "items": []
+    },
+    "native": {
+      "new_level": 2,
+      "gold_cost": 350,
+      "super_success_count": 0,
+      "total_diamond": 125,
+      "remain_items": [
+        {
+          "master_item_id": 1001,
+          "amount": 6
+        }
+      ]
+    },
+    "formation_changes": false
+  }
+}

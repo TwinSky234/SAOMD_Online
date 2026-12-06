@@ -1,0 +1,26 @@
+{
+  "complete": true,
+  "files": 41905,
+  "bytes": 3329810499,
+  "manifest_sha256": "c901e381b815b93f37b60a19f26a8ef5798c23bcd5676a33b3679d8571b8b4ea",
+  "build": "60956",
+  "model": "iPad15,7",
+  "critical_files_verified": [
+    "en/data/character.bin",
+    "en/data/active_skill.bin",
+    "en/data/stage.bin",
+    "en/ui/title/title.csb",
+    "en/ss/others/common/touch_guide_s/touch_guide.ssbp",
+    "en/sound/sao5_10_gacha_01.ogg",
+    "en/ui/lottery/character_lottery_result_item_s.csb",
+    "en/ss/others/character_lottery_s/character_lottery.ssbp",
+    "en/ss/others/equipment_lottery_s/equipment_lottery.ssbp"
+  ],
+  "free_bytes_after": 22013120512,
+  "account_or_formation_changed": false,
+  "scope": "ipad-test51-one-time-resource-provisioning",
+  "readback_samples": 45,
+  "copied_bytes": 3329810499,
+  "game_launched_by_setup": false,
+  "physical_startup_verified": false
+}

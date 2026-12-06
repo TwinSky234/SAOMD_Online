@@ -1,0 +1,149 @@
+name: P4.36 Android gateway source compile (no APK)
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - 'android/java/org/cocos2dx/lib/SaomdStandaloneIdentity.java'
+      - 'android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java'
+      - 'tools/r5_m8_gateway_dex_contract.py'
+      - 'tools/build_r5_m8_base_copy.py'
+      - '.github/workflows/r5-scout-gateway-compile.yml'
+  workflow_dispatch:
+jobs:
+  compile-noninstallable-source:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Use runner Android SDK directly; do not request removed SDK 'tools' package
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if ! test -f "$SDK_ROOT/platforms/android-35/android.jar"; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/16.0/bin/sdkmanager"
+            if ! test -x "$SDKMANAGER"; then
+              SDKMANAGER="$(command -v sdkmanager)"
+            fi
+            test -x "$SDKMANAGER"
+            set +o pipefail
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" >/dev/null
+            result=${PIPESTATUS[1]}
+            set -o pipefail
+            test "$result" = 0
+          fi
+          test -f "$SDK_ROOT/platforms/android-35/android.jar"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+      - name: Compile one-time Android private Scout gateway against actual Android API
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/saomd-scout-android-source
+          # Critical: compile ONLY the NEW class. The installed v0.5a
+          # SaomdStandaloneIdentity and Profile classes have different
+          # historical binaries/ABIs from any repo-side source and MUST NOT
+          # be rebuilt, replaced, or packaged again.
+          javac -source 8 -target 8 \
+            -cp "$ANDROID_HOME/platforms/android-35/android.jar" \
+            -d /tmp/saomd-scout-android-source \
+            android/java/org/cocos2dx/lib/SaomdStandaloneScoutGateway.java
+          test ! -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneIdentity.class
+          test -f /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway.class
+          test -f '/tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask.class'
+          test -f '/tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway$ContentSyncTask.class'
+          test -f '/tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway$StoryNetworkTask.class'
+          echo "PASS: NEW gateway-only compile, pinned signed original v0.5a Identity/Profile explicitly excluded. NO APK, installation or backend draws."
+      - name: Assemble ONLY new gateway into independent ART classes2.dex (never rebuild original classes.dex)
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          D8="$(find "$SDK_ROOT/build-tools" -mindepth 2 -maxdepth 2 -type f -name d8 2>/dev/null | sort -V | tail -1)"
+          if ! test -x "$D8"; then
+            MANAGER="$SDK_ROOT/cmdline-tools/16.0/bin/sdkmanager"
+            if ! test -x "$MANAGER"; then MANAGER="$(command -v sdkmanager)"; fi
+            set +o pipefail
+            yes | "$MANAGER" --sdk_root="$SDK_ROOT" "build-tools;35.0.0" >/dev/null
+            result=${PIPESTATUS[1]}
+            set -o pipefail
+            test "$result" = 0
+            D8="$SDK_ROOT/build-tools/35.0.0/d8"
+          fi
+          mkdir -p /tmp/saomd-p436-extra-dex
+          "$D8" --release --min-api 28 \
+            --lib "$SDK_ROOT/platforms/android-35/android.jar" \
+            --output /tmp/saomd-p436-extra-dex \
+            /tmp/saomd-scout-android-source/org/cocos2dx/lib/SaomdStandaloneScoutGateway*.class
+          test -s /tmp/saomd-p436-extra-dex/classes.dex
+          mv /tmp/saomd-p436-extra-dex/classes.dex /tmp/saomd-p436-extra-dex/classes2.dex
+          sha256sum /tmp/saomd-p436-extra-dex/classes2.dex
+          python - <<'PY'
+          from pathlib import Path
+          from tools.r5_m8_gateway_dex_contract import inspect_gateway_dex
+          inspected=inspect_gateway_dex(
+            Path('/tmp/saomd-p436-extra-dex/classes2.dex').read_bytes())
+          assert set(inspected['classDefinitions'])=={
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ScoutNetworkTask;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$OriginalVerifierProbeTask;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$AuthenticatedOwnedProof;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$ContentSyncTask;',
+            'Lorg/cocos2dx/lib/SaomdStandaloneScoutGateway$StoryNetworkTask;'
+          }
+          print('PASS: isolated classes2.dex verified:',inspected['size'],
+                'bytes SHA256',inspected['sha256'])
+          PY
+          sha256sum /tmp/saomd-p436-extra-dex/classes2.dex > /tmp/saomd-p436-extra-dex/classes2.sha256
+          {
+            echo "github_sha=$GITHUB_SHA"
+            echo "github_run_id=$GITHUB_RUN_ID"
+          } > /tmp/saomd-p436-extra-dex/build-provenance.txt
+          echo "PASS: private M8 Scout gateway+nonblocking worker isolated in NEW classes2.dex. Original signed v0.5a classes.dex NEVER loaded, modified or uploaded."
+      - name: Publish deterministic P4.36 gateway DEX into branch
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          mkdir -p generated/p436
+          built_sha="$(sha256sum /tmp/saomd-p436-extra-dex/classes2.dex | awk '{print $1}')"
+          current_sha=""
+          if test -f generated/p436/classes2.dex; then
+            current_sha="$(sha256sum generated/p436/classes2.dex | awk '{print $1}')"
+          fi
+          if test "$built_sha" = "$current_sha"; then
+            echo "PASS: deterministic P4.36 gateway DEX already current ($built_sha)."
+            echo "No provenance-only commit is created, avoiding concurrent push races."
+          else
+            cp /tmp/saomd-p436-extra-dex/classes2.dex generated/p436/classes2.dex
+            cp /tmp/saomd-p436-extra-dex/classes2.sha256 generated/p436/classes2.sha256
+            {
+              echo "source_sha=$GITHUB_SHA"
+              echo "source_run_id=$GITHUB_RUN_ID"
+              echo "scope=P4.36-story-sync-gateway-dex"
+            } > generated/p436/provenance.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add generated/p436/classes2.dex generated/p436/classes2.sha256 generated/p436/provenance.txt
+            git commit -m "Publish P4.36 story-sync gateway DEX"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: P4.36-STORY-GATEWAY-EXTRA-DEX-NO-ORIGINAL-GAME
+          path: |
+            /tmp/saomd-p436-extra-dex/classes2.dex
+            /tmp/saomd-p436-extra-dex/classes2.sha256
+            /tmp/saomd-p436-extra-dex/build-provenance.txt
+          retention-days: 7
+      - name: Publish successful M8 gateway DEX run locator on push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state=success \
+            -f context='saomd/m8-gateway-dex-artifact' \
+            -f description='P4.36 isolated classes2.dex artifact ready' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

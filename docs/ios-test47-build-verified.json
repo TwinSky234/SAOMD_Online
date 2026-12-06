@@ -1,0 +1,117 @@
+{
+  "candidate": "Test47-WeaponTutorial",
+  "build": "60952",
+  "source_commit": "2a85bc898a0df8ec2dc77d10d3ef42112a76454e",
+  "apple_build_run": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41651018278",
+  "bridge_sha256": "c2e0dff954703809730caa3a5b30e77b1202b63fb8fe5e6b3c066efdd1281ba0",
+  "ipa_sha256": "6f3a14875c977d98cd1dcc33a20f8c45f9ae5ae075701473be65dd2dd356e24a",
+  "ipa_bytes": 16580602,
+  "ipa_filename": "SAOMD-iOS-Test47-WeaponTutorial-unsigned.ipa",
+  "compiled_reader_cases": 132,
+  "compiled_trampoline_cases": 132,
+  "graft_sites": 66,
+  "executable_unchanged_from_test46": true,
+  "same_bundle": true,
+  "reset_marker": false,
+  "original_result_routing": {
+    "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+    "master_equipment_id": 1300103,
+    "cases": [
+      {
+        "item_type": 1,
+        "result_display": "0x1f59a4",
+        "animation_null_item_lookup": true,
+        "equipment_text": null
+      },
+      {
+        "item_type": 2,
+        "result_display": "0x1f51d8",
+        "animation_null_item_lookup": false,
+        "equipment_text": {
+          "bytes": 28,
+          "sha256": "48dd7e02cf492c469dc88e43362d9b20a831dc92d0201ac512dfad4a152163fa"
+        }
+      }
+    ],
+    "original_equipment_guide_clear_write": [
+      15,
+      1
+    ],
+    "original_final_step": 1,
+    "masters": [
+      {
+        "address": 554856087552,
+        "bytes": 116136,
+        "name": "data/item.bin",
+        "sha256": "8f6bdcdf0a1862e0348ab60dbbe2280853523b29803a6b2429a1ccf970a395e9"
+      },
+      {
+        "address": 554587652096,
+        "bytes": 588272,
+        "name": "data/equipment.bin",
+        "sha256": "749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb"
+      }
+    ],
+    "modeled": [
+      "base result handler",
+      "borrowed first item",
+      "libc_bsearch_with_original_comparator",
+      "master_singleton",
+      "original_IPA_file_IO",
+      "preference write boundary",
+      "result display/render boundary"
+    ],
+    "account_or_formation_accessed": false,
+    "physical_device_verified": false
+  },
+  "original_draw_parser": {
+    "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+    "parser": "0x5c453c",
+    "real_account_used": false,
+    "network": false,
+    "physical_device_verified": false,
+    "cases": [
+      {
+        "count": 1,
+        "result_stride": 88,
+        "retained_maps_verified": true,
+        "callback_count": 1,
+        "account_memory_unchanged": true,
+        "modeled": [
+          "allocation",
+          "free",
+          "libcxx_next_prime",
+          "libcxx_string_constructor",
+          "libcxx_string_copy_or_assign",
+          "memcmp"
+        ]
+      },
+      {
+        "count": 11,
+        "result_stride": 88,
+        "retained_maps_verified": true,
+        "callback_count": 1,
+        "account_memory_unchanged": true,
+        "modeled": [
+          "allocation",
+          "free",
+          "libcxx_next_prime",
+          "libcxx_string_constructor",
+          "libcxx_string_copy_or_assign",
+          "memcmp"
+        ]
+      }
+    ]
+  },
+  "host_tests": {
+    "weapon-scout-draw-data-tests.txt": "PASS: weapon native result conversion validates receipt and exact before-state; replay and changed ownership/inventory are refused.",
+    "weapon-scout-witness-tests.txt": "PASS: verified tutorial15 completion survives a zero step counter; foreign, unfinished and mismatched rewards refused. Weapon witnesses and 1/11 startup projections preserve formations, characters, items, titles and existing gear.",
+    "weapon-scout-journal-tests.txt": "PASS: weapon receipt journal persists request/apply/checkpoint/ack recovery, verifies server hashes and blocks replay, partial state and owner changes.",
+    "weapon-scout-coordinator-tests.txt": "PASS: weapon native coordinator requires intent, exact readback and full checkpoint before ACK; callback/checkpoint/ACK interruption recovery never re-applies gear.",
+    "tutorial-state-tests.txt": "PASS: 14 original tutorial row shape, version/step, completed-ID consistency and active-guide checks."
+  },
+  "account_reset_performed": false,
+  "formation_changes_performed": false,
+  "new_reward_granted_by_agent": false,
+  "physical_animation_and_town_reentry_verified": false
+}

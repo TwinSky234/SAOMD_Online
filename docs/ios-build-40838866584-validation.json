@@ -1,0 +1,18 @@
+{
+  "source_commit": "b69c4968ec15e5c3b18b04b5f3b6262f5c1b2f5f",
+  "run": 40838866584,
+  "job": 123330104253,
+  "macos_programs_passed": 79,
+  "photon_route_assertions": 16492,
+  "bridge_sha256": "27042a59ff6bdde2e46a11de47effe3e441cc142d49280973d91e8be325be72a",
+  "ipa_sha256": "a25fe261764147dbfa16c769f5b67e3ee1d64e69fa9c35c18d4eda620e8eec2c",
+  "ipa_bytes": 15575920,
+  "signed_sites": 43,
+  "contexts": 86,
+  "native_first_network_transition": [
+    1,
+    9
+  ],
+  "actual_live_coop_verified": false,
+  "account_or_formation_changed": false
+}

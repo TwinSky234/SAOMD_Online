@@ -1,0 +1,367 @@
+{
+  "verification": "actual-compiled-iOS-reader",
+  "bridge_sha256": "8114de1f0205e934070fb75ad321c86f2f92346cce1a53d3b27dc59892d0a3ec",
+  "original_graft_sha256": "a70b64e0d269fb56fd9069664281996f37ee721477114bbf29ec1950e1be72e1",
+  "normalized_graft_sha256": "e6b03632704570ec478402e5f0eb7178afdd30db905daaa703490683498f7679",
+  "cases": [
+    {
+      "layout": "windows24",
+      "offset": "0x10c6e8",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x10d8c8",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x10dab0",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x10db98",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x140858",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x1d6490",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x1d6780",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x1d7274",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x32a320",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x38545c",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x790650",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x790a34",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x790dac",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x7925d8",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x79ad3c",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x10c6e8",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x10d8c8",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x10dab0",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x10db98",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x140858",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x1d6490",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x1d6780",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x1d7274",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x32a320",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x38545c",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x790650",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x790a34",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x790dac",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x7925d8",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x79ad3c",
+      "reader_stride": 20,
+      "found": true
+    }
+  ],
+  "trampoline_cases": [
+    {
+      "offset": "0x10c6e8",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x10c6e8",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x10d8c8",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x10d8c8",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x10dab0",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x10dab0",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x10db98",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x10db98",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x140858",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x140858",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x1d6490",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x1d6490",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x1d6780",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x1d6780",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x1d7274",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x1d7274",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x32a320",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x32a320",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x38545c",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x38545c",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x790650",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x790650",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x790a34",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x790a34",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x790dac",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x790dac",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x7925d8",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x7925d8",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x79ad3c",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x79ad3c",
+      "phase": "leave",
+      "context_delivered": true
+    }
+  ],
+  "normalization": [
+    {
+      "segment": "__FRIDA_DATA0",
+      "abi": 1,
+      "count": 15,
+      "host_stride": 24,
+      "ios_stride": 20,
+      "offsets": [
+        "0x10c6e8",
+        "0x10d8c8",
+        "0x10dab0",
+        "0x10db98",
+        "0x140858",
+        "0x1d6490",
+        "0x1d6780",
+        "0x1d7274",
+        "0x32a320",
+        "0x38545c",
+        "0x790650",
+        "0x790a34",
+        "0x790dac",
+        "0x7925d8",
+        "0x79ad3c"
+      ]
+    }
+  ],
+  "device_verified": false
+}

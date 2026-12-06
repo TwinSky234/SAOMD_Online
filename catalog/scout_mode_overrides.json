@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "note": "Explicit mode classifications used by the automatic personal restoration. These classify presentation/mechanics only; they do not claim historical rates.",
+  "entries": {
+    "20281": {
+      "mode": "step_up",
+      "reason": "Raindrops Concerto recovered artwork explicitly says Step-up Scout."
+    },
+    "20291": {
+      "mode": "step_up",
+      "reason": "Tropical Dream recovered artwork explicitly says Step-up Scout."
+    },
+    "20294": {
+      "mode": "step_up",
+      "reason": "Tropical Dream recovered artwork explicitly says Step-up Scout."
+    },
+    "20296": {
+      "mode": "step_up",
+      "reason": "Tropical Dream recovered artwork explicitly says Step-up Scout."
+    },
+    "20311": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21182 artwork."
+    },
+    "20371": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21183 artwork."
+    },
+    "20401": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21184 artwork."
+    },
+    "20421": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21185 artwork."
+    },
+    "20431": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21186 artwork."
+    },
+    "20551": {
+      "mode": "step_up",
+      "reason": "Manually identified as Step-Up from original recovered White Christmas — Footsteps in the Snow Scout artwork."
+    },
+    "20561": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21187 artwork."
+    },
+    "20591": {
+      "mode": "step_up",
+      "reason": "Starry Night Fairy Santa recovered artwork explicitly says Step-up Scout."
+    },
+    "21001": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21188 artwork."
+    },
+    "21041": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21189 artwork."
+    },
+    "21181": {
+      "mode": "step_up",
+      "reason": "Device-tested v3.3.1 Promised Sword Step-Up pilot on recovered 21181 artwork."
+    }
+  }
+}

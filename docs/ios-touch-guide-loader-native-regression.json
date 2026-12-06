@@ -1,0 +1,29 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "ssbp_bytes": 17732,
+  "ssbp_version": 2,
+  "legacy_loader": "0xabfd20",
+  "original_resource_lookup": true,
+  "tap_animation_found": true,
+  "player_data_binding": true,
+  "duplicate_load_reused": true,
+  "native_account_memory_unchanged": true,
+  "physical_device_test": false,
+  "modeled": [
+    "Cocos_Ref_base_constructor",
+    "Cocos_reference_ownership",
+    "FileUtils_singleton",
+    "absolute_path_resolution",
+    "allocation",
+    "free",
+    "libc_format_pack_animation_name",
+    "libcxx_char_pointer_assignment",
+    "libcxx_string_copy_or_assign",
+    "memcmp",
+    "memcpy",
+    "memset",
+    "pinned_CCZ_file_inflate_boundary",
+    "renderer_player_reset_boundary",
+    "strlen"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_startup_callback": "0x3300bc",
+  "offline_destination": "Town/label2",
+  "recovered_initialization_destination": "InitializeScene/label3",
+  "name_factory": "0x72227c",
+  "name_cases": [
+    {
+      "native_name_gate": false,
+      "name_factory_called": false,
+      "next_phase": 12,
+      "other_scene_bytes_unchanged": true
+    },
+    {
+      "native_name_gate": true,
+      "name_factory_called": true,
+      "next_phase": 13,
+      "other_scene_bytes_unchanged": true
+    }
+  ],
+  "purchase_restore_cases": [
+    {
+      "offline": true,
+      "next_phase": 26,
+      "StoreKit_restore_called": false
+    },
+    {
+      "offline": false,
+      "next_phase": 15,
+      "StoreKit_restore_called": true
+    }
+  ],
+  "chapter_override_cases": [
+    {
+      "offline": true,
+      "saved_playable": false,
+      "displayed_playable": true
+    },
+    {
+      "offline": true,
+      "saved_playable": true,
+      "displayed_playable": true
+    },
+    {
+      "offline": false,
+      "saved_playable": false,
+      "displayed_playable": false
+    },
+    {
+      "offline": false,
+      "saved_playable": true,
+      "displayed_playable": true
+    }
+  ],
+  "deferred_scene_ref_balance_verified": true,
+  "modeled": [
+    "base_scene_update",
+    "chapter_master_singleton",
+    "master_singleton",
+    "observe_InitializeScene_factory",
+    "observe_InputNameLayer_factory",
+    "observe_StoreKit_restore_boundary",
+    "observe_native_add_child",
+    "observe_original_chapter_setter",
+    "observe_original_offline_continuation",
+    "observe_original_scene_request",
+    "purchase_manager_singleton",
+    "scoped_offline_predicate"
+  ],
+  "physical_device_test": false,
+  "accounts_or_formations_accessed": false
+}

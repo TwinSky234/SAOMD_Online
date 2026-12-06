@@ -1,0 +1,4793 @@
+{
+  "scope": "static-offline-roster-candidate",
+  "device_verified": false,
+  "characters": [
+    {
+      "native_id": 1,
+      "character_id": 36011,
+      "level": 100
+    },
+    {
+      "native_id": 2,
+      "character_id": 36004,
+      "level": 100
+    },
+    {
+      "native_id": 3,
+      "character_id": 16017,
+      "level": 100
+    },
+    {
+      "native_id": 4,
+      "character_id": 36018,
+      "level": 100
+    },
+    {
+      "native_id": 5,
+      "character_id": 35009,
+      "level": 100
+    },
+    {
+      "native_id": 6,
+      "character_id": 36005,
+      "level": 100
+    },
+    {
+      "native_id": 7,
+      "character_id": 66024,
+      "level": 100
+    },
+    {
+      "native_id": 8,
+      "character_id": 66040,
+      "level": 100
+    },
+    {
+      "native_id": 9,
+      "character_id": 66053,
+      "level": 100
+    },
+    {
+      "native_id": 10,
+      "character_id": 26042,
+      "level": 100
+    },
+    {
+      "native_id": 11,
+      "character_id": 146027,
+      "level": 100
+    },
+    {
+      "native_id": 12,
+      "character_id": 665023,
+      "level": 100
+    },
+    {
+      "native_id": 13,
+      "character_id": 146016,
+      "level": 100
+    },
+    {
+      "native_id": 14,
+      "character_id": 126014,
+      "level": 100
+    },
+    {
+      "native_id": 15,
+      "character_id": 6145008,
+      "level": 100
+    },
+    {
+      "native_id": 16,
+      "character_id": 5144010,
+      "level": 100
+    },
+    {
+      "native_id": 17,
+      "character_id": 86020,
+      "level": 100
+    },
+    {
+      "native_id": 18,
+      "character_id": 86011,
+      "level": 100
+    },
+    {
+      "native_id": 19,
+      "character_id": 86016,
+      "level": 100
+    },
+    {
+      "native_id": 20,
+      "character_id": 106012,
+      "level": 100
+    },
+    {
+      "native_id": 21,
+      "character_id": 106007,
+      "level": 100
+    },
+    {
+      "native_id": 22,
+      "character_id": 106009,
+      "level": 100
+    },
+    {
+      "native_id": 23,
+      "character_id": 26043,
+      "level": 100
+    },
+    {
+      "native_id": 24,
+      "character_id": 26069,
+      "level": 100
+    },
+    {
+      "native_id": 25,
+      "character_id": 26056,
+      "level": 100
+    },
+    {
+      "native_id": 26,
+      "character_id": 26053,
+      "level": 100
+    },
+    {
+      "native_id": 27,
+      "character_id": 86009,
+      "level": 100
+    },
+    {
+      "native_id": 28,
+      "character_id": 186024,
+      "level": 100
+    },
+    {
+      "native_id": 29,
+      "character_id": 186015,
+      "level": 100
+    },
+    {
+      "native_id": 30,
+      "character_id": 26044,
+      "level": 100
+    },
+    {
+      "native_id": 31,
+      "character_id": 196006,
+      "level": 100
+    },
+    {
+      "native_id": 32,
+      "character_id": 95001,
+      "level": 100
+    },
+    {
+      "native_id": 33,
+      "character_id": 66045,
+      "level": 100
+    },
+    {
+      "native_id": 34,
+      "character_id": 186020,
+      "level": 100
+    },
+    {
+      "native_id": 35,
+      "character_id": 106015,
+      "level": 100
+    },
+    {
+      "native_id": 36,
+      "character_id": 195003,
+      "level": 100
+    },
+    {
+      "native_id": 37,
+      "character_id": 166006,
+      "level": 100
+    },
+    {
+      "native_id": 38,
+      "character_id": 26029,
+      "level": 100
+    },
+    {
+      "native_id": 39,
+      "character_id": 146020,
+      "level": 100
+    },
+    {
+      "native_id": 40,
+      "character_id": 86007,
+      "level": 100
+    },
+    {
+      "native_id": 41,
+      "character_id": 544001,
+      "level": 100
+    },
+    {
+      "native_id": 42,
+      "character_id": 46016,
+      "level": 100
+    },
+    {
+      "native_id": 43,
+      "character_id": 46020,
+      "level": 100
+    },
+    {
+      "native_id": 44,
+      "character_id": 5184005,
+      "level": 100
+    },
+    {
+      "native_id": 45,
+      "character_id": 26061,
+      "level": 100
+    },
+    {
+      "native_id": 46,
+      "character_id": 615012,
+      "level": 100
+    },
+    {
+      "native_id": 47,
+      "character_id": 16042,
+      "level": 100
+    },
+    {
+      "native_id": 48,
+      "character_id": 36014,
+      "level": 100
+    },
+    {
+      "native_id": 49,
+      "character_id": 196005,
+      "level": 100
+    },
+    {
+      "native_id": 50,
+      "character_id": 26070,
+      "level": 100
+    },
+    {
+      "native_id": 51,
+      "character_id": 186017,
+      "level": 100
+    },
+    {
+      "native_id": 52,
+      "character_id": 226011,
+      "level": 100
+    },
+    {
+      "native_id": 53,
+      "character_id": 186016,
+      "level": 100
+    },
+    {
+      "native_id": 54,
+      "character_id": 26008,
+      "level": 100
+    },
+    {
+      "native_id": 55,
+      "character_id": 66042,
+      "level": 100
+    },
+    {
+      "native_id": 56,
+      "character_id": 66034,
+      "level": 100
+    },
+    {
+      "native_id": 57,
+      "character_id": 26009,
+      "level": 100
+    },
+    {
+      "native_id": 58,
+      "character_id": 66043,
+      "level": 100
+    },
+    {
+      "native_id": 59,
+      "character_id": 86013,
+      "level": 100
+    },
+    {
+      "native_id": 60,
+      "character_id": 66017,
+      "level": 100
+    },
+    {
+      "native_id": 61,
+      "character_id": 66022,
+      "level": 100
+    },
+    {
+      "native_id": 62,
+      "character_id": 16021,
+      "level": 100
+    },
+    {
+      "native_id": 63,
+      "character_id": 166005,
+      "level": 100
+    },
+    {
+      "native_id": 64,
+      "character_id": 166008,
+      "level": 100
+    },
+    {
+      "native_id": 65,
+      "character_id": 66032,
+      "level": 100
+    },
+    {
+      "native_id": 66,
+      "character_id": 216002,
+      "level": 100
+    },
+    {
+      "native_id": 67,
+      "character_id": 225009,
+      "level": 100
+    },
+    {
+      "native_id": 68,
+      "character_id": 26060,
+      "level": 100
+    },
+    {
+      "native_id": 69,
+      "character_id": 86025,
+      "level": 100
+    },
+    {
+      "native_id": 70,
+      "character_id": 16026,
+      "level": 100
+    },
+    {
+      "native_id": 71,
+      "character_id": 11001,
+      "level": 70
+    },
+    {
+      "native_id": 72,
+      "character_id": 12001,
+      "level": 80
+    },
+    {
+      "native_id": 73,
+      "character_id": 12002,
+      "level": 80
+    },
+    {
+      "native_id": 74,
+      "character_id": 12003,
+      "level": 80
+    },
+    {
+      "native_id": 75,
+      "character_id": 12004,
+      "level": 80
+    },
+    {
+      "native_id": 76,
+      "character_id": 12005,
+      "level": 80
+    },
+    {
+      "native_id": 77,
+      "character_id": 12006,
+      "level": 80
+    },
+    {
+      "native_id": 78,
+      "character_id": 13001,
+      "level": 90
+    },
+    {
+      "native_id": 79,
+      "character_id": 13002,
+      "level": 90
+    },
+    {
+      "native_id": 80,
+      "character_id": 13003,
+      "level": 90
+    },
+    {
+      "native_id": 81,
+      "character_id": 13004,
+      "level": 90
+    },
+    {
+      "native_id": 82,
+      "character_id": 13005,
+      "level": 90
+    },
+    {
+      "native_id": 83,
+      "character_id": 13006,
+      "level": 90
+    },
+    {
+      "native_id": 84,
+      "character_id": 13007,
+      "level": 90
+    },
+    {
+      "native_id": 85,
+      "character_id": 13008,
+      "level": 90
+    },
+    {
+      "native_id": 86,
+      "character_id": 13009,
+      "level": 90
+    },
+    {
+      "native_id": 87,
+      "character_id": 14001,
+      "level": 100
+    },
+    {
+      "native_id": 88,
+      "character_id": 14002,
+      "level": 100
+    },
+    {
+      "native_id": 89,
+      "character_id": 14004,
+      "level": 100
+    },
+    {
+      "native_id": 90,
+      "character_id": 14006,
+      "level": 100
+    },
+    {
+      "native_id": 91,
+      "character_id": 14008,
+      "level": 100
+    },
+    {
+      "native_id": 92,
+      "character_id": 14015,
+      "level": 100
+    },
+    {
+      "native_id": 93,
+      "character_id": 14016,
+      "level": 100
+    },
+    {
+      "native_id": 94,
+      "character_id": 14017,
+      "level": 100
+    },
+    {
+      "native_id": 95,
+      "character_id": 14018,
+      "level": 100
+    },
+    {
+      "native_id": 96,
+      "character_id": 14019,
+      "level": 100
+    },
+    {
+      "native_id": 97,
+      "character_id": 14020,
+      "level": 100
+    },
+    {
+      "native_id": 98,
+      "character_id": 14021,
+      "level": 100
+    },
+    {
+      "native_id": 99,
+      "character_id": 14022,
+      "level": 100
+    },
+    {
+      "native_id": 100,
+      "character_id": 15001,
+      "level": 100
+    },
+    {
+      "native_id": 101,
+      "character_id": 15002,
+      "level": 100
+    },
+    {
+      "native_id": 102,
+      "character_id": 15003,
+      "level": 100
+    },
+    {
+      "native_id": 103,
+      "character_id": 15004,
+      "level": 100
+    },
+    {
+      "native_id": 104,
+      "character_id": 15005,
+      "level": 100
+    },
+    {
+      "native_id": 105,
+      "character_id": 15006,
+      "level": 100
+    },
+    {
+      "native_id": 106,
+      "character_id": 15007,
+      "level": 100
+    },
+    {
+      "native_id": 107,
+      "character_id": 15008,
+      "level": 100
+    },
+    {
+      "native_id": 108,
+      "character_id": 15009,
+      "level": 100
+    },
+    {
+      "native_id": 109,
+      "character_id": 15010,
+      "level": 100
+    },
+    {
+      "native_id": 110,
+      "character_id": 15011,
+      "level": 100
+    },
+    {
+      "native_id": 111,
+      "character_id": 15012,
+      "level": 100
+    },
+    {
+      "native_id": 112,
+      "character_id": 15014,
+      "level": 100
+    },
+    {
+      "native_id": 113,
+      "character_id": 15015,
+      "level": 100
+    },
+    {
+      "native_id": 114,
+      "character_id": 15016,
+      "level": 100
+    },
+    {
+      "native_id": 115,
+      "character_id": 15017,
+      "level": 100
+    },
+    {
+      "native_id": 116,
+      "character_id": 15018,
+      "level": 100
+    },
+    {
+      "native_id": 117,
+      "character_id": 15019,
+      "level": 100
+    },
+    {
+      "native_id": 118,
+      "character_id": 15020,
+      "level": 100
+    },
+    {
+      "native_id": 119,
+      "character_id": 15021,
+      "level": 100
+    },
+    {
+      "native_id": 120,
+      "character_id": 15032,
+      "level": 100
+    },
+    {
+      "native_id": 121,
+      "character_id": 16001,
+      "level": 100
+    },
+    {
+      "native_id": 122,
+      "character_id": 16002,
+      "level": 100
+    },
+    {
+      "native_id": 123,
+      "character_id": 16003,
+      "level": 100
+    },
+    {
+      "native_id": 124,
+      "character_id": 16004,
+      "level": 100
+    },
+    {
+      "native_id": 125,
+      "character_id": 16005,
+      "level": 100
+    },
+    {
+      "native_id": 126,
+      "character_id": 16006,
+      "level": 100
+    },
+    {
+      "native_id": 127,
+      "character_id": 16007,
+      "level": 100
+    },
+    {
+      "native_id": 128,
+      "character_id": 16008,
+      "level": 100
+    },
+    {
+      "native_id": 129,
+      "character_id": 16010,
+      "level": 100
+    },
+    {
+      "native_id": 130,
+      "character_id": 16011,
+      "level": 100
+    },
+    {
+      "native_id": 131,
+      "character_id": 16012,
+      "level": 100
+    },
+    {
+      "native_id": 132,
+      "character_id": 16013,
+      "level": 100
+    },
+    {
+      "native_id": 133,
+      "character_id": 16014,
+      "level": 100
+    },
+    {
+      "native_id": 134,
+      "character_id": 16015,
+      "level": 100
+    },
+    {
+      "native_id": 135,
+      "character_id": 16016,
+      "level": 100
+    },
+    {
+      "native_id": 136,
+      "character_id": 16018,
+      "level": 100
+    },
+    {
+      "native_id": 137,
+      "character_id": 16019,
+      "level": 100
+    },
+    {
+      "native_id": 138,
+      "character_id": 16020,
+      "level": 100
+    },
+    {
+      "native_id": 139,
+      "character_id": 16024,
+      "level": 100
+    },
+    {
+      "native_id": 140,
+      "character_id": 16025,
+      "level": 100
+    },
+    {
+      "native_id": 141,
+      "character_id": 16027,
+      "level": 100
+    },
+    {
+      "native_id": 142,
+      "character_id": 16028,
+      "level": 100
+    },
+    {
+      "native_id": 143,
+      "character_id": 16029,
+      "level": 100
+    },
+    {
+      "native_id": 144,
+      "character_id": 16030,
+      "level": 100
+    },
+    {
+      "native_id": 145,
+      "character_id": 16031,
+      "level": 100
+    },
+    {
+      "native_id": 146,
+      "character_id": 16032,
+      "level": 100
+    },
+    {
+      "native_id": 147,
+      "character_id": 16033,
+      "level": 100
+    },
+    {
+      "native_id": 148,
+      "character_id": 16035,
+      "level": 100
+    },
+    {
+      "native_id": 149,
+      "character_id": 16037,
+      "level": 100
+    },
+    {
+      "native_id": 150,
+      "character_id": 16040,
+      "level": 100
+    },
+    {
+      "native_id": 151,
+      "character_id": 22001,
+      "level": 80
+    },
+    {
+      "native_id": 152,
+      "character_id": 22002,
+      "level": 80
+    },
+    {
+      "native_id": 153,
+      "character_id": 23001,
+      "level": 90
+    },
+    {
+      "native_id": 154,
+      "character_id": 23002,
+      "level": 90
+    },
+    {
+      "native_id": 155,
+      "character_id": 24001,
+      "level": 100
+    },
+    {
+      "native_id": 156,
+      "character_id": 24002,
+      "level": 100
+    },
+    {
+      "native_id": 157,
+      "character_id": 24003,
+      "level": 100
+    },
+    {
+      "native_id": 158,
+      "character_id": 24004,
+      "level": 100
+    },
+    {
+      "native_id": 159,
+      "character_id": 24005,
+      "level": 100
+    },
+    {
+      "native_id": 160,
+      "character_id": 24006,
+      "level": 100
+    },
+    {
+      "native_id": 161,
+      "character_id": 24009,
+      "level": 100
+    },
+    {
+      "native_id": 162,
+      "character_id": 24010,
+      "level": 100
+    },
+    {
+      "native_id": 163,
+      "character_id": 24011,
+      "level": 100
+    },
+    {
+      "native_id": 164,
+      "character_id": 24012,
+      "level": 100
+    },
+    {
+      "native_id": 165,
+      "character_id": 24013,
+      "level": 100
+    },
+    {
+      "native_id": 166,
+      "character_id": 24014,
+      "level": 100
+    },
+    {
+      "native_id": 167,
+      "character_id": 24015,
+      "level": 100
+    },
+    {
+      "native_id": 168,
+      "character_id": 24016,
+      "level": 100
+    },
+    {
+      "native_id": 169,
+      "character_id": 24017,
+      "level": 100
+    },
+    {
+      "native_id": 170,
+      "character_id": 24018,
+      "level": 100
+    },
+    {
+      "native_id": 171,
+      "character_id": 24019,
+      "level": 100
+    },
+    {
+      "native_id": 172,
+      "character_id": 24024,
+      "level": 100
+    },
+    {
+      "native_id": 173,
+      "character_id": 24025,
+      "level": 100
+    },
+    {
+      "native_id": 174,
+      "character_id": 24026,
+      "level": 100
+    },
+    {
+      "native_id": 175,
+      "character_id": 24027,
+      "level": 100
+    },
+    {
+      "native_id": 176,
+      "character_id": 24028,
+      "level": 100
+    },
+    {
+      "native_id": 177,
+      "character_id": 24029,
+      "level": 100
+    },
+    {
+      "native_id": 178,
+      "character_id": 24030,
+      "level": 100
+    },
+    {
+      "native_id": 179,
+      "character_id": 24031,
+      "level": 100
+    },
+    {
+      "native_id": 180,
+      "character_id": 24033,
+      "level": 100
+    },
+    {
+      "native_id": 181,
+      "character_id": 24034,
+      "level": 100
+    },
+    {
+      "native_id": 182,
+      "character_id": 24035,
+      "level": 100
+    },
+    {
+      "native_id": 183,
+      "character_id": 24036,
+      "level": 100
+    },
+    {
+      "native_id": 184,
+      "character_id": 24037,
+      "level": 100
+    },
+    {
+      "native_id": 185,
+      "character_id": 24038,
+      "level": 100
+    },
+    {
+      "native_id": 186,
+      "character_id": 24039,
+      "level": 100
+    },
+    {
+      "native_id": 187,
+      "character_id": 24040,
+      "level": 100
+    },
+    {
+      "native_id": 188,
+      "character_id": 24041,
+      "level": 100
+    },
+    {
+      "native_id": 189,
+      "character_id": 24042,
+      "level": 100
+    },
+    {
+      "native_id": 190,
+      "character_id": 24043,
+      "level": 100
+    },
+    {
+      "native_id": 191,
+      "character_id": 24044,
+      "level": 100
+    },
+    {
+      "native_id": 192,
+      "character_id": 24046,
+      "level": 100
+    },
+    {
+      "native_id": 193,
+      "character_id": 24048,
+      "level": 100
+    },
+    {
+      "native_id": 194,
+      "character_id": 24049,
+      "level": 100
+    },
+    {
+      "native_id": 195,
+      "character_id": 24050,
+      "level": 100
+    },
+    {
+      "native_id": 196,
+      "character_id": 24051,
+      "level": 100
+    },
+    {
+      "native_id": 197,
+      "character_id": 25001,
+      "level": 100
+    },
+    {
+      "native_id": 198,
+      "character_id": 25002,
+      "level": 100
+    },
+    {
+      "native_id": 199,
+      "character_id": 25004,
+      "level": 100
+    },
+    {
+      "native_id": 200,
+      "character_id": 25005,
+      "level": 100
+    },
+    {
+      "native_id": 201,
+      "character_id": 25006,
+      "level": 100
+    },
+    {
+      "native_id": 202,
+      "character_id": 25007,
+      "level": 100
+    },
+    {
+      "native_id": 203,
+      "character_id": 25008,
+      "level": 100
+    },
+    {
+      "native_id": 204,
+      "character_id": 25009,
+      "level": 100
+    },
+    {
+      "native_id": 205,
+      "character_id": 25010,
+      "level": 100
+    },
+    {
+      "native_id": 206,
+      "character_id": 25011,
+      "level": 100
+    },
+    {
+      "native_id": 207,
+      "character_id": 25012,
+      "level": 100
+    },
+    {
+      "native_id": 208,
+      "character_id": 25013,
+      "level": 100
+    },
+    {
+      "native_id": 209,
+      "character_id": 25014,
+      "level": 100
+    },
+    {
+      "native_id": 210,
+      "character_id": 25015,
+      "level": 100
+    },
+    {
+      "native_id": 211,
+      "character_id": 25016,
+      "level": 100
+    },
+    {
+      "native_id": 212,
+      "character_id": 25019,
+      "level": 100
+    },
+    {
+      "native_id": 213,
+      "character_id": 25020,
+      "level": 100
+    },
+    {
+      "native_id": 214,
+      "character_id": 25021,
+      "level": 100
+    },
+    {
+      "native_id": 215,
+      "character_id": 25022,
+      "level": 100
+    },
+    {
+      "native_id": 216,
+      "character_id": 25023,
+      "level": 100
+    },
+    {
+      "native_id": 217,
+      "character_id": 25024,
+      "level": 100
+    },
+    {
+      "native_id": 218,
+      "character_id": 25025,
+      "level": 100
+    },
+    {
+      "native_id": 219,
+      "character_id": 25026,
+      "level": 100
+    },
+    {
+      "native_id": 220,
+      "character_id": 25027,
+      "level": 100
+    },
+    {
+      "native_id": 221,
+      "character_id": 25028,
+      "level": 100
+    },
+    {
+      "native_id": 222,
+      "character_id": 25029,
+      "level": 100
+    },
+    {
+      "native_id": 223,
+      "character_id": 25030,
+      "level": 100
+    },
+    {
+      "native_id": 224,
+      "character_id": 25031,
+      "level": 100
+    },
+    {
+      "native_id": 225,
+      "character_id": 25032,
+      "level": 100
+    },
+    {
+      "native_id": 226,
+      "character_id": 25033,
+      "level": 100
+    },
+    {
+      "native_id": 227,
+      "character_id": 25034,
+      "level": 100
+    },
+    {
+      "native_id": 228,
+      "character_id": 25035,
+      "level": 100
+    },
+    {
+      "native_id": 229,
+      "character_id": 25038,
+      "level": 100
+    },
+    {
+      "native_id": 230,
+      "character_id": 25045,
+      "level": 100
+    },
+    {
+      "native_id": 231,
+      "character_id": 25055,
+      "level": 100
+    },
+    {
+      "native_id": 232,
+      "character_id": 25056,
+      "level": 100
+    },
+    {
+      "native_id": 233,
+      "character_id": 26001,
+      "level": 100
+    },
+    {
+      "native_id": 234,
+      "character_id": 26002,
+      "level": 100
+    },
+    {
+      "native_id": 235,
+      "character_id": 26003,
+      "level": 100
+    },
+    {
+      "native_id": 236,
+      "character_id": 26004,
+      "level": 100
+    },
+    {
+      "native_id": 237,
+      "character_id": 26005,
+      "level": 100
+    },
+    {
+      "native_id": 238,
+      "character_id": 26006,
+      "level": 100
+    },
+    {
+      "native_id": 239,
+      "character_id": 26007,
+      "level": 100
+    },
+    {
+      "native_id": 240,
+      "character_id": 26010,
+      "level": 100
+    },
+    {
+      "native_id": 241,
+      "character_id": 26011,
+      "level": 100
+    },
+    {
+      "native_id": 242,
+      "character_id": 26012,
+      "level": 100
+    },
+    {
+      "native_id": 243,
+      "character_id": 26014,
+      "level": 100
+    },
+    {
+      "native_id": 244,
+      "character_id": 26016,
+      "level": 100
+    },
+    {
+      "native_id": 245,
+      "character_id": 26017,
+      "level": 100
+    },
+    {
+      "native_id": 246,
+      "character_id": 26018,
+      "level": 100
+    },
+    {
+      "native_id": 247,
+      "character_id": 26019,
+      "level": 100
+    },
+    {
+      "native_id": 248,
+      "character_id": 26020,
+      "level": 100
+    },
+    {
+      "native_id": 249,
+      "character_id": 26021,
+      "level": 100
+    },
+    {
+      "native_id": 250,
+      "character_id": 26022,
+      "level": 100
+    },
+    {
+      "native_id": 251,
+      "character_id": 26023,
+      "level": 100
+    },
+    {
+      "native_id": 252,
+      "character_id": 26024,
+      "level": 100
+    },
+    {
+      "native_id": 253,
+      "character_id": 26025,
+      "level": 100
+    },
+    {
+      "native_id": 254,
+      "character_id": 26026,
+      "level": 100
+    },
+    {
+      "native_id": 255,
+      "character_id": 26027,
+      "level": 100
+    },
+    {
+      "native_id": 256,
+      "character_id": 26028,
+      "level": 100
+    },
+    {
+      "native_id": 257,
+      "character_id": 26032,
+      "level": 100
+    },
+    {
+      "native_id": 258,
+      "character_id": 26033,
+      "level": 100
+    },
+    {
+      "native_id": 259,
+      "character_id": 26034,
+      "level": 100
+    },
+    {
+      "native_id": 260,
+      "character_id": 26035,
+      "level": 100
+    },
+    {
+      "native_id": 261,
+      "character_id": 26036,
+      "level": 100
+    },
+    {
+      "native_id": 262,
+      "character_id": 26037,
+      "level": 100
+    },
+    {
+      "native_id": 263,
+      "character_id": 26038,
+      "level": 100
+    },
+    {
+      "native_id": 264,
+      "character_id": 26039,
+      "level": 100
+    },
+    {
+      "native_id": 265,
+      "character_id": 26040,
+      "level": 100
+    },
+    {
+      "native_id": 266,
+      "character_id": 26041,
+      "level": 100
+    },
+    {
+      "native_id": 267,
+      "character_id": 26045,
+      "level": 100
+    },
+    {
+      "native_id": 268,
+      "character_id": 26046,
+      "level": 100
+    },
+    {
+      "native_id": 269,
+      "character_id": 26048,
+      "level": 100
+    },
+    {
+      "native_id": 270,
+      "character_id": 26049,
+      "level": 100
+    },
+    {
+      "native_id": 271,
+      "character_id": 26050,
+      "level": 100
+    },
+    {
+      "native_id": 272,
+      "character_id": 26051,
+      "level": 100
+    },
+    {
+      "native_id": 273,
+      "character_id": 26052,
+      "level": 100
+    },
+    {
+      "native_id": 274,
+      "character_id": 26054,
+      "level": 100
+    },
+    {
+      "native_id": 275,
+      "character_id": 26055,
+      "level": 100
+    },
+    {
+      "native_id": 276,
+      "character_id": 26057,
+      "level": 100
+    },
+    {
+      "native_id": 277,
+      "character_id": 26058,
+      "level": 100
+    },
+    {
+      "native_id": 278,
+      "character_id": 26059,
+      "level": 100
+    },
+    {
+      "native_id": 279,
+      "character_id": 26062,
+      "level": 100
+    },
+    {
+      "native_id": 280,
+      "character_id": 26067,
+      "level": 100
+    },
+    {
+      "native_id": 281,
+      "character_id": 34001,
+      "level": 100
+    },
+    {
+      "native_id": 282,
+      "character_id": 34002,
+      "level": 100
+    },
+    {
+      "native_id": 283,
+      "character_id": 34003,
+      "level": 100
+    },
+    {
+      "native_id": 284,
+      "character_id": 34004,
+      "level": 100
+    },
+    {
+      "native_id": 285,
+      "character_id": 34005,
+      "level": 100
+    },
+    {
+      "native_id": 286,
+      "character_id": 34007,
+      "level": 100
+    },
+    {
+      "native_id": 287,
+      "character_id": 34008,
+      "level": 100
+    },
+    {
+      "native_id": 288,
+      "character_id": 34009,
+      "level": 100
+    },
+    {
+      "native_id": 289,
+      "character_id": 35001,
+      "level": 100
+    },
+    {
+      "native_id": 290,
+      "character_id": 35002,
+      "level": 100
+    },
+    {
+      "native_id": 291,
+      "character_id": 35003,
+      "level": 100
+    },
+    {
+      "native_id": 292,
+      "character_id": 35004,
+      "level": 100
+    },
+    {
+      "native_id": 293,
+      "character_id": 35006,
+      "level": 100
+    },
+    {
+      "native_id": 294,
+      "character_id": 35008,
+      "level": 100
+    },
+    {
+      "native_id": 295,
+      "character_id": 36001,
+      "level": 100
+    },
+    {
+      "native_id": 296,
+      "character_id": 36002,
+      "level": 100
+    },
+    {
+      "native_id": 297,
+      "character_id": 36003,
+      "level": 100
+    },
+    {
+      "native_id": 298,
+      "character_id": 36006,
+      "level": 100
+    },
+    {
+      "native_id": 299,
+      "character_id": 36007,
+      "level": 100
+    },
+    {
+      "native_id": 300,
+      "character_id": 36008,
+      "level": 100
+    },
+    {
+      "native_id": 301,
+      "character_id": 36009,
+      "level": 100
+    },
+    {
+      "native_id": 302,
+      "character_id": 36010,
+      "level": 100
+    },
+    {
+      "native_id": 303,
+      "character_id": 36013,
+      "level": 100
+    },
+    {
+      "native_id": 304,
+      "character_id": 36015,
+      "level": 100
+    },
+    {
+      "native_id": 305,
+      "character_id": 36016,
+      "level": 100
+    },
+    {
+      "native_id": 306,
+      "character_id": 44001,
+      "level": 100
+    },
+    {
+      "native_id": 307,
+      "character_id": 44002,
+      "level": 100
+    },
+    {
+      "native_id": 308,
+      "character_id": 44003,
+      "level": 100
+    },
+    {
+      "native_id": 309,
+      "character_id": 44004,
+      "level": 100
+    },
+    {
+      "native_id": 310,
+      "character_id": 45001,
+      "level": 100
+    },
+    {
+      "native_id": 311,
+      "character_id": 45002,
+      "level": 100
+    },
+    {
+      "native_id": 312,
+      "character_id": 45003,
+      "level": 100
+    },
+    {
+      "native_id": 313,
+      "character_id": 45004,
+      "level": 100
+    },
+    {
+      "native_id": 314,
+      "character_id": 45005,
+      "level": 100
+    },
+    {
+      "native_id": 315,
+      "character_id": 45006,
+      "level": 100
+    },
+    {
+      "native_id": 316,
+      "character_id": 45010,
+      "level": 100
+    },
+    {
+      "native_id": 317,
+      "character_id": 45011,
+      "level": 100
+    },
+    {
+      "native_id": 318,
+      "character_id": 45012,
+      "level": 100
+    },
+    {
+      "native_id": 319,
+      "character_id": 45013,
+      "level": 100
+    },
+    {
+      "native_id": 320,
+      "character_id": 46001,
+      "level": 100
+    },
+    {
+      "native_id": 321,
+      "character_id": 46002,
+      "level": 100
+    },
+    {
+      "native_id": 322,
+      "character_id": 46003,
+      "level": 100
+    },
+    {
+      "native_id": 323,
+      "character_id": 46004,
+      "level": 100
+    },
+    {
+      "native_id": 324,
+      "character_id": 46005,
+      "level": 100
+    },
+    {
+      "native_id": 325,
+      "character_id": 46006,
+      "level": 100
+    },
+    {
+      "native_id": 326,
+      "character_id": 46008,
+      "level": 100
+    },
+    {
+      "native_id": 327,
+      "character_id": 46009,
+      "level": 100
+    },
+    {
+      "native_id": 328,
+      "character_id": 46010,
+      "level": 100
+    },
+    {
+      "native_id": 329,
+      "character_id": 46011,
+      "level": 100
+    },
+    {
+      "native_id": 330,
+      "character_id": 46012,
+      "level": 100
+    },
+    {
+      "native_id": 331,
+      "character_id": 46013,
+      "level": 100
+    },
+    {
+      "native_id": 332,
+      "character_id": 46014,
+      "level": 100
+    },
+    {
+      "native_id": 333,
+      "character_id": 46015,
+      "level": 100
+    },
+    {
+      "native_id": 334,
+      "character_id": 46017,
+      "level": 100
+    },
+    {
+      "native_id": 335,
+      "character_id": 46018,
+      "level": 100
+    },
+    {
+      "native_id": 336,
+      "character_id": 46019,
+      "level": 100
+    },
+    {
+      "native_id": 337,
+      "character_id": 46021,
+      "level": 100
+    },
+    {
+      "native_id": 338,
+      "character_id": 62001,
+      "level": 80
+    },
+    {
+      "native_id": 339,
+      "character_id": 62002,
+      "level": 80
+    },
+    {
+      "native_id": 340,
+      "character_id": 62003,
+      "level": 80
+    },
+    {
+      "native_id": 341,
+      "character_id": 63001,
+      "level": 90
+    },
+    {
+      "native_id": 342,
+      "character_id": 63002,
+      "level": 90
+    },
+    {
+      "native_id": 343,
+      "character_id": 63003,
+      "level": 90
+    },
+    {
+      "native_id": 344,
+      "character_id": 63004,
+      "level": 90
+    },
+    {
+      "native_id": 345,
+      "character_id": 64001,
+      "level": 100
+    },
+    {
+      "native_id": 346,
+      "character_id": 64002,
+      "level": 100
+    },
+    {
+      "native_id": 347,
+      "character_id": 64003,
+      "level": 100
+    },
+    {
+      "native_id": 348,
+      "character_id": 64004,
+      "level": 100
+    },
+    {
+      "native_id": 349,
+      "character_id": 64005,
+      "level": 100
+    },
+    {
+      "native_id": 350,
+      "character_id": 64006,
+      "level": 100
+    },
+    {
+      "native_id": 351,
+      "character_id": 64007,
+      "level": 100
+    },
+    {
+      "native_id": 352,
+      "character_id": 64008,
+      "level": 100
+    },
+    {
+      "native_id": 353,
+      "character_id": 64009,
+      "level": 100
+    },
+    {
+      "native_id": 354,
+      "character_id": 64010,
+      "level": 100
+    },
+    {
+      "native_id": 355,
+      "character_id": 64012,
+      "level": 100
+    },
+    {
+      "native_id": 356,
+      "character_id": 64015,
+      "level": 100
+    },
+    {
+      "native_id": 357,
+      "character_id": 64016,
+      "level": 100
+    },
+    {
+      "native_id": 358,
+      "character_id": 64017,
+      "level": 100
+    },
+    {
+      "native_id": 359,
+      "character_id": 64018,
+      "level": 100
+    },
+    {
+      "native_id": 360,
+      "character_id": 64019,
+      "level": 100
+    },
+    {
+      "native_id": 361,
+      "character_id": 64020,
+      "level": 100
+    },
+    {
+      "native_id": 362,
+      "character_id": 64021,
+      "level": 100
+    },
+    {
+      "native_id": 363,
+      "character_id": 64022,
+      "level": 100
+    },
+    {
+      "native_id": 364,
+      "character_id": 64024,
+      "level": 100
+    },
+    {
+      "native_id": 365,
+      "character_id": 64025,
+      "level": 100
+    },
+    {
+      "native_id": 366,
+      "character_id": 64026,
+      "level": 100
+    },
+    {
+      "native_id": 367,
+      "character_id": 64027,
+      "level": 100
+    },
+    {
+      "native_id": 368,
+      "character_id": 64028,
+      "level": 100
+    },
+    {
+      "native_id": 369,
+      "character_id": 64029,
+      "level": 100
+    },
+    {
+      "native_id": 370,
+      "character_id": 64030,
+      "level": 100
+    },
+    {
+      "native_id": 371,
+      "character_id": 64031,
+      "level": 100
+    },
+    {
+      "native_id": 372,
+      "character_id": 64032,
+      "level": 100
+    },
+    {
+      "native_id": 373,
+      "character_id": 64033,
+      "level": 100
+    },
+    {
+      "native_id": 374,
+      "character_id": 64034,
+      "level": 100
+    },
+    {
+      "native_id": 375,
+      "character_id": 64035,
+      "level": 100
+    },
+    {
+      "native_id": 376,
+      "character_id": 64036,
+      "level": 100
+    },
+    {
+      "native_id": 377,
+      "character_id": 64037,
+      "level": 100
+    },
+    {
+      "native_id": 378,
+      "character_id": 65001,
+      "level": 100
+    },
+    {
+      "native_id": 379,
+      "character_id": 65002,
+      "level": 100
+    },
+    {
+      "native_id": 380,
+      "character_id": 65003,
+      "level": 100
+    },
+    {
+      "native_id": 381,
+      "character_id": 65004,
+      "level": 100
+    },
+    {
+      "native_id": 382,
+      "character_id": 65005,
+      "level": 100
+    },
+    {
+      "native_id": 383,
+      "character_id": 65006,
+      "level": 100
+    },
+    {
+      "native_id": 384,
+      "character_id": 65007,
+      "level": 100
+    },
+    {
+      "native_id": 385,
+      "character_id": 65008,
+      "level": 100
+    },
+    {
+      "native_id": 386,
+      "character_id": 65009,
+      "level": 100
+    },
+    {
+      "native_id": 387,
+      "character_id": 65011,
+      "level": 100
+    },
+    {
+      "native_id": 388,
+      "character_id": 65012,
+      "level": 100
+    },
+    {
+      "native_id": 389,
+      "character_id": 65013,
+      "level": 100
+    },
+    {
+      "native_id": 390,
+      "character_id": 65014,
+      "level": 100
+    },
+    {
+      "native_id": 391,
+      "character_id": 65016,
+      "level": 100
+    },
+    {
+      "native_id": 392,
+      "character_id": 65018,
+      "level": 100
+    },
+    {
+      "native_id": 393,
+      "character_id": 65019,
+      "level": 100
+    },
+    {
+      "native_id": 394,
+      "character_id": 65020,
+      "level": 100
+    },
+    {
+      "native_id": 395,
+      "character_id": 65021,
+      "level": 100
+    },
+    {
+      "native_id": 396,
+      "character_id": 65022,
+      "level": 100
+    },
+    {
+      "native_id": 397,
+      "character_id": 65023,
+      "level": 100
+    },
+    {
+      "native_id": 398,
+      "character_id": 65024,
+      "level": 100
+    },
+    {
+      "native_id": 399,
+      "character_id": 65025,
+      "level": 100
+    },
+    {
+      "native_id": 400,
+      "character_id": 65026,
+      "level": 100
+    },
+    {
+      "native_id": 401,
+      "character_id": 65027,
+      "level": 100
+    },
+    {
+      "native_id": 402,
+      "character_id": 65028,
+      "level": 100
+    },
+    {
+      "native_id": 403,
+      "character_id": 65029,
+      "level": 100
+    },
+    {
+      "native_id": 404,
+      "character_id": 65030,
+      "level": 100
+    },
+    {
+      "native_id": 405,
+      "character_id": 65031,
+      "level": 100
+    },
+    {
+      "native_id": 406,
+      "character_id": 65032,
+      "level": 100
+    },
+    {
+      "native_id": 407,
+      "character_id": 65033,
+      "level": 100
+    },
+    {
+      "native_id": 408,
+      "character_id": 65035,
+      "level": 100
+    },
+    {
+      "native_id": 409,
+      "character_id": 65059,
+      "level": 100
+    },
+    {
+      "native_id": 410,
+      "character_id": 65060,
+      "level": 100
+    },
+    {
+      "native_id": 411,
+      "character_id": 66001,
+      "level": 100
+    },
+    {
+      "native_id": 412,
+      "character_id": 66002,
+      "level": 100
+    },
+    {
+      "native_id": 413,
+      "character_id": 66003,
+      "level": 100
+    },
+    {
+      "native_id": 414,
+      "character_id": 66004,
+      "level": 100
+    },
+    {
+      "native_id": 415,
+      "character_id": 66005,
+      "level": 100
+    },
+    {
+      "native_id": 416,
+      "character_id": 66006,
+      "level": 100
+    },
+    {
+      "native_id": 417,
+      "character_id": 66007,
+      "level": 100
+    },
+    {
+      "native_id": 418,
+      "character_id": 66008,
+      "level": 100
+    },
+    {
+      "native_id": 419,
+      "character_id": 66009,
+      "level": 100
+    },
+    {
+      "native_id": 420,
+      "character_id": 66010,
+      "level": 100
+    },
+    {
+      "native_id": 421,
+      "character_id": 66011,
+      "level": 100
+    },
+    {
+      "native_id": 422,
+      "character_id": 66012,
+      "level": 100
+    },
+    {
+      "native_id": 423,
+      "character_id": 66013,
+      "level": 100
+    },
+    {
+      "native_id": 424,
+      "character_id": 66014,
+      "level": 100
+    },
+    {
+      "native_id": 425,
+      "character_id": 66015,
+      "level": 100
+    },
+    {
+      "native_id": 426,
+      "character_id": 66016,
+      "level": 100
+    },
+    {
+      "native_id": 427,
+      "character_id": 66018,
+      "level": 100
+    },
+    {
+      "native_id": 428,
+      "character_id": 66021,
+      "level": 100
+    },
+    {
+      "native_id": 429,
+      "character_id": 66023,
+      "level": 100
+    },
+    {
+      "native_id": 430,
+      "character_id": 66025,
+      "level": 100
+    },
+    {
+      "native_id": 431,
+      "character_id": 66026,
+      "level": 100
+    },
+    {
+      "native_id": 432,
+      "character_id": 66027,
+      "level": 100
+    },
+    {
+      "native_id": 433,
+      "character_id": 66028,
+      "level": 100
+    },
+    {
+      "native_id": 434,
+      "character_id": 66029,
+      "level": 100
+    },
+    {
+      "native_id": 435,
+      "character_id": 66030,
+      "level": 100
+    },
+    {
+      "native_id": 436,
+      "character_id": 66031,
+      "level": 100
+    },
+    {
+      "native_id": 437,
+      "character_id": 66033,
+      "level": 100
+    },
+    {
+      "native_id": 438,
+      "character_id": 66035,
+      "level": 100
+    },
+    {
+      "native_id": 439,
+      "character_id": 66036,
+      "level": 100
+    },
+    {
+      "native_id": 440,
+      "character_id": 66037,
+      "level": 100
+    },
+    {
+      "native_id": 441,
+      "character_id": 66038,
+      "level": 100
+    },
+    {
+      "native_id": 442,
+      "character_id": 66039,
+      "level": 100
+    },
+    {
+      "native_id": 443,
+      "character_id": 66041,
+      "level": 100
+    },
+    {
+      "native_id": 444,
+      "character_id": 66044,
+      "level": 100
+    },
+    {
+      "native_id": 445,
+      "character_id": 66046,
+      "level": 100
+    },
+    {
+      "native_id": 446,
+      "character_id": 66047,
+      "level": 100
+    },
+    {
+      "native_id": 447,
+      "character_id": 66048,
+      "level": 100
+    },
+    {
+      "native_id": 448,
+      "character_id": 66049,
+      "level": 100
+    },
+    {
+      "native_id": 449,
+      "character_id": 66050,
+      "level": 100
+    },
+    {
+      "native_id": 450,
+      "character_id": 82001,
+      "level": 80
+    },
+    {
+      "native_id": 451,
+      "character_id": 82002,
+      "level": 80
+    },
+    {
+      "native_id": 452,
+      "character_id": 82003,
+      "level": 80
+    },
+    {
+      "native_id": 453,
+      "character_id": 82004,
+      "level": 80
+    },
+    {
+      "native_id": 454,
+      "character_id": 83001,
+      "level": 90
+    },
+    {
+      "native_id": 455,
+      "character_id": 83002,
+      "level": 90
+    },
+    {
+      "native_id": 456,
+      "character_id": 83003,
+      "level": 90
+    },
+    {
+      "native_id": 457,
+      "character_id": 84001,
+      "level": 100
+    },
+    {
+      "native_id": 458,
+      "character_id": 84002,
+      "level": 100
+    },
+    {
+      "native_id": 459,
+      "character_id": 84003,
+      "level": 100
+    },
+    {
+      "native_id": 460,
+      "character_id": 84004,
+      "level": 100
+    },
+    {
+      "native_id": 461,
+      "character_id": 84005,
+      "level": 100
+    },
+    {
+      "native_id": 462,
+      "character_id": 84006,
+      "level": 100
+    },
+    {
+      "native_id": 463,
+      "character_id": 84009,
+      "level": 100
+    },
+    {
+      "native_id": 464,
+      "character_id": 84010,
+      "level": 100
+    },
+    {
+      "native_id": 465,
+      "character_id": 84011,
+      "level": 100
+    },
+    {
+      "native_id": 466,
+      "character_id": 84012,
+      "level": 100
+    },
+    {
+      "native_id": 467,
+      "character_id": 84013,
+      "level": 100
+    },
+    {
+      "native_id": 468,
+      "character_id": 84014,
+      "level": 100
+    },
+    {
+      "native_id": 469,
+      "character_id": 84015,
+      "level": 100
+    },
+    {
+      "native_id": 470,
+      "character_id": 84016,
+      "level": 100
+    },
+    {
+      "native_id": 471,
+      "character_id": 84017,
+      "level": 100
+    },
+    {
+      "native_id": 472,
+      "character_id": 84018,
+      "level": 100
+    },
+    {
+      "native_id": 473,
+      "character_id": 84022,
+      "level": 100
+    },
+    {
+      "native_id": 474,
+      "character_id": 84023,
+      "level": 100
+    },
+    {
+      "native_id": 475,
+      "character_id": 84024,
+      "level": 100
+    },
+    {
+      "native_id": 476,
+      "character_id": 84025,
+      "level": 100
+    },
+    {
+      "native_id": 477,
+      "character_id": 84026,
+      "level": 100
+    },
+    {
+      "native_id": 478,
+      "character_id": 84027,
+      "level": 100
+    },
+    {
+      "native_id": 479,
+      "character_id": 84028,
+      "level": 100
+    },
+    {
+      "native_id": 480,
+      "character_id": 84029,
+      "level": 100
+    },
+    {
+      "native_id": 481,
+      "character_id": 84030,
+      "level": 100
+    },
+    {
+      "native_id": 482,
+      "character_id": 84031,
+      "level": 100
+    },
+    {
+      "native_id": 483,
+      "character_id": 84032,
+      "level": 100
+    },
+    {
+      "native_id": 484,
+      "character_id": 84033,
+      "level": 100
+    },
+    {
+      "native_id": 485,
+      "character_id": 84034,
+      "level": 100
+    },
+    {
+      "native_id": 486,
+      "character_id": 84035,
+      "level": 100
+    },
+    {
+      "native_id": 487,
+      "character_id": 84037,
+      "level": 100
+    },
+    {
+      "native_id": 488,
+      "character_id": 85001,
+      "level": 100
+    },
+    {
+      "native_id": 489,
+      "character_id": 85002,
+      "level": 100
+    },
+    {
+      "native_id": 490,
+      "character_id": 85003,
+      "level": 100
+    },
+    {
+      "native_id": 491,
+      "character_id": 85004,
+      "level": 100
+    },
+    {
+      "native_id": 492,
+      "character_id": 85005,
+      "level": 100
+    },
+    {
+      "native_id": 493,
+      "character_id": 85006,
+      "level": 100
+    },
+    {
+      "native_id": 494,
+      "character_id": 85007,
+      "level": 100
+    },
+    {
+      "native_id": 495,
+      "character_id": 85009,
+      "level": 100
+    },
+    {
+      "native_id": 496,
+      "character_id": 85010,
+      "level": 100
+    },
+    {
+      "native_id": 497,
+      "character_id": 85011,
+      "level": 100
+    },
+    {
+      "native_id": 498,
+      "character_id": 85012,
+      "level": 100
+    },
+    {
+      "native_id": 499,
+      "character_id": 85013,
+      "level": 100
+    },
+    {
+      "native_id": 500,
+      "character_id": 85014,
+      "level": 100
+    },
+    {
+      "native_id": 501,
+      "character_id": 85015,
+      "level": 100
+    },
+    {
+      "native_id": 502,
+      "character_id": 85016,
+      "level": 100
+    },
+    {
+      "native_id": 503,
+      "character_id": 85017,
+      "level": 100
+    },
+    {
+      "native_id": 504,
+      "character_id": 85018,
+      "level": 100
+    },
+    {
+      "native_id": 505,
+      "character_id": 85020,
+      "level": 100
+    },
+    {
+      "native_id": 506,
+      "character_id": 85028,
+      "level": 100
+    },
+    {
+      "native_id": 507,
+      "character_id": 86002,
+      "level": 100
+    },
+    {
+      "native_id": 508,
+      "character_id": 86003,
+      "level": 100
+    },
+    {
+      "native_id": 509,
+      "character_id": 86004,
+      "level": 100
+    },
+    {
+      "native_id": 510,
+      "character_id": 86005,
+      "level": 100
+    },
+    {
+      "native_id": 511,
+      "character_id": 86006,
+      "level": 100
+    },
+    {
+      "native_id": 512,
+      "character_id": 86008,
+      "level": 100
+    },
+    {
+      "native_id": 513,
+      "character_id": 86010,
+      "level": 100
+    },
+    {
+      "native_id": 514,
+      "character_id": 86014,
+      "level": 100
+    },
+    {
+      "native_id": 515,
+      "character_id": 86015,
+      "level": 100
+    },
+    {
+      "native_id": 516,
+      "character_id": 86017,
+      "level": 100
+    },
+    {
+      "native_id": 517,
+      "character_id": 86018,
+      "level": 100
+    },
+    {
+      "native_id": 518,
+      "character_id": 86019,
+      "level": 100
+    },
+    {
+      "native_id": 519,
+      "character_id": 86021,
+      "level": 100
+    },
+    {
+      "native_id": 520,
+      "character_id": 86022,
+      "level": 100
+    },
+    {
+      "native_id": 521,
+      "character_id": 86023,
+      "level": 100
+    },
+    {
+      "native_id": 522,
+      "character_id": 86024,
+      "level": 100
+    },
+    {
+      "native_id": 523,
+      "character_id": 86026,
+      "level": 100
+    },
+    {
+      "native_id": 524,
+      "character_id": 86027,
+      "level": 100
+    },
+    {
+      "native_id": 525,
+      "character_id": 86028,
+      "level": 100
+    },
+    {
+      "native_id": 526,
+      "character_id": 92001,
+      "level": 80
+    },
+    {
+      "native_id": 527,
+      "character_id": 92002,
+      "level": 80
+    },
+    {
+      "native_id": 528,
+      "character_id": 92003,
+      "level": 80
+    },
+    {
+      "native_id": 529,
+      "character_id": 93001,
+      "level": 90
+    },
+    {
+      "native_id": 530,
+      "character_id": 94001,
+      "level": 100
+    },
+    {
+      "native_id": 531,
+      "character_id": 94003,
+      "level": 100
+    },
+    {
+      "native_id": 532,
+      "character_id": 96001,
+      "level": 100
+    },
+    {
+      "native_id": 533,
+      "character_id": 102001,
+      "level": 80
+    },
+    {
+      "native_id": 534,
+      "character_id": 102002,
+      "level": 80
+    },
+    {
+      "native_id": 535,
+      "character_id": 103001,
+      "level": 90
+    },
+    {
+      "native_id": 536,
+      "character_id": 103002,
+      "level": 90
+    },
+    {
+      "native_id": 537,
+      "character_id": 104001,
+      "level": 100
+    },
+    {
+      "native_id": 538,
+      "character_id": 104002,
+      "level": 100
+    },
+    {
+      "native_id": 539,
+      "character_id": 104003,
+      "level": 100
+    },
+    {
+      "native_id": 540,
+      "character_id": 104004,
+      "level": 100
+    },
+    {
+      "native_id": 541,
+      "character_id": 104005,
+      "level": 100
+    },
+    {
+      "native_id": 542,
+      "character_id": 104006,
+      "level": 100
+    },
+    {
+      "native_id": 543,
+      "character_id": 104007,
+      "level": 100
+    },
+    {
+      "native_id": 544,
+      "character_id": 104009,
+      "level": 100
+    },
+    {
+      "native_id": 545,
+      "character_id": 104010,
+      "level": 100
+    },
+    {
+      "native_id": 546,
+      "character_id": 104011,
+      "level": 100
+    },
+    {
+      "native_id": 547,
+      "character_id": 104012,
+      "level": 100
+    },
+    {
+      "native_id": 548,
+      "character_id": 104013,
+      "level": 100
+    },
+    {
+      "native_id": 549,
+      "character_id": 104015,
+      "level": 100
+    },
+    {
+      "native_id": 550,
+      "character_id": 104016,
+      "level": 100
+    },
+    {
+      "native_id": 551,
+      "character_id": 104018,
+      "level": 100
+    },
+    {
+      "native_id": 552,
+      "character_id": 104019,
+      "level": 100
+    },
+    {
+      "native_id": 553,
+      "character_id": 104020,
+      "level": 100
+    },
+    {
+      "native_id": 554,
+      "character_id": 104021,
+      "level": 100
+    },
+    {
+      "native_id": 555,
+      "character_id": 104022,
+      "level": 100
+    },
+    {
+      "native_id": 556,
+      "character_id": 104023,
+      "level": 100
+    },
+    {
+      "native_id": 557,
+      "character_id": 104024,
+      "level": 100
+    },
+    {
+      "native_id": 558,
+      "character_id": 104025,
+      "level": 100
+    },
+    {
+      "native_id": 559,
+      "character_id": 104026,
+      "level": 100
+    },
+    {
+      "native_id": 560,
+      "character_id": 104027,
+      "level": 100
+    },
+    {
+      "native_id": 561,
+      "character_id": 104029,
+      "level": 100
+    },
+    {
+      "native_id": 562,
+      "character_id": 104030,
+      "level": 100
+    },
+    {
+      "native_id": 563,
+      "character_id": 104031,
+      "level": 100
+    },
+    {
+      "native_id": 564,
+      "character_id": 104032,
+      "level": 100
+    },
+    {
+      "native_id": 565,
+      "character_id": 105001,
+      "level": 100
+    },
+    {
+      "native_id": 566,
+      "character_id": 105002,
+      "level": 100
+    },
+    {
+      "native_id": 567,
+      "character_id": 105003,
+      "level": 100
+    },
+    {
+      "native_id": 568,
+      "character_id": 105004,
+      "level": 100
+    },
+    {
+      "native_id": 569,
+      "character_id": 105005,
+      "level": 100
+    },
+    {
+      "native_id": 570,
+      "character_id": 105007,
+      "level": 100
+    },
+    {
+      "native_id": 571,
+      "character_id": 105008,
+      "level": 100
+    },
+    {
+      "native_id": 572,
+      "character_id": 105009,
+      "level": 100
+    },
+    {
+      "native_id": 573,
+      "character_id": 105010,
+      "level": 100
+    },
+    {
+      "native_id": 574,
+      "character_id": 105011,
+      "level": 100
+    },
+    {
+      "native_id": 575,
+      "character_id": 105012,
+      "level": 100
+    },
+    {
+      "native_id": 576,
+      "character_id": 105013,
+      "level": 100
+    },
+    {
+      "native_id": 577,
+      "character_id": 105014,
+      "level": 100
+    },
+    {
+      "native_id": 578,
+      "character_id": 105016,
+      "level": 100
+    },
+    {
+      "native_id": 579,
+      "character_id": 105017,
+      "level": 100
+    },
+    {
+      "native_id": 580,
+      "character_id": 105020,
+      "level": 100
+    },
+    {
+      "native_id": 581,
+      "character_id": 105021,
+      "level": 100
+    },
+    {
+      "native_id": 582,
+      "character_id": 106002,
+      "level": 100
+    },
+    {
+      "native_id": 583,
+      "character_id": 106003,
+      "level": 100
+    },
+    {
+      "native_id": 584,
+      "character_id": 106004,
+      "level": 100
+    },
+    {
+      "native_id": 585,
+      "character_id": 106005,
+      "level": 100
+    },
+    {
+      "native_id": 586,
+      "character_id": 106008,
+      "level": 100
+    },
+    {
+      "native_id": 587,
+      "character_id": 106010,
+      "level": 100
+    },
+    {
+      "native_id": 588,
+      "character_id": 106011,
+      "level": 100
+    },
+    {
+      "native_id": 589,
+      "character_id": 106013,
+      "level": 100
+    },
+    {
+      "native_id": 590,
+      "character_id": 106014,
+      "level": 100
+    },
+    {
+      "native_id": 591,
+      "character_id": 122001,
+      "level": 80
+    },
+    {
+      "native_id": 592,
+      "character_id": 123001,
+      "level": 90
+    },
+    {
+      "native_id": 593,
+      "character_id": 124001,
+      "level": 100
+    },
+    {
+      "native_id": 594,
+      "character_id": 124002,
+      "level": 100
+    },
+    {
+      "native_id": 595,
+      "character_id": 124004,
+      "level": 100
+    },
+    {
+      "native_id": 596,
+      "character_id": 124005,
+      "level": 100
+    },
+    {
+      "native_id": 597,
+      "character_id": 124007,
+      "level": 100
+    },
+    {
+      "native_id": 598,
+      "character_id": 124009,
+      "level": 100
+    },
+    {
+      "native_id": 599,
+      "character_id": 124010,
+      "level": 100
+    },
+    {
+      "native_id": 600,
+      "character_id": 124011,
+      "level": 100
+    },
+    {
+      "native_id": 601,
+      "character_id": 124012,
+      "level": 100
+    },
+    {
+      "native_id": 602,
+      "character_id": 124013,
+      "level": 100
+    },
+    {
+      "native_id": 603,
+      "character_id": 124014,
+      "level": 100
+    },
+    {
+      "native_id": 604,
+      "character_id": 125001,
+      "level": 100
+    },
+    {
+      "native_id": 605,
+      "character_id": 125002,
+      "level": 100
+    },
+    {
+      "native_id": 606,
+      "character_id": 125005,
+      "level": 100
+    },
+    {
+      "native_id": 607,
+      "character_id": 125006,
+      "level": 100
+    },
+    {
+      "native_id": 608,
+      "character_id": 125007,
+      "level": 100
+    },
+    {
+      "native_id": 609,
+      "character_id": 125008,
+      "level": 100
+    },
+    {
+      "native_id": 610,
+      "character_id": 125009,
+      "level": 100
+    },
+    {
+      "native_id": 611,
+      "character_id": 126001,
+      "level": 100
+    },
+    {
+      "native_id": 612,
+      "character_id": 126003,
+      "level": 100
+    },
+    {
+      "native_id": 613,
+      "character_id": 126004,
+      "level": 100
+    },
+    {
+      "native_id": 614,
+      "character_id": 126005,
+      "level": 100
+    },
+    {
+      "native_id": 615,
+      "character_id": 126006,
+      "level": 100
+    },
+    {
+      "native_id": 616,
+      "character_id": 126007,
+      "level": 100
+    },
+    {
+      "native_id": 617,
+      "character_id": 126008,
+      "level": 100
+    },
+    {
+      "native_id": 618,
+      "character_id": 126009,
+      "level": 100
+    },
+    {
+      "native_id": 619,
+      "character_id": 126010,
+      "level": 100
+    },
+    {
+      "native_id": 620,
+      "character_id": 126011,
+      "level": 100
+    },
+    {
+      "native_id": 621,
+      "character_id": 126012,
+      "level": 100
+    },
+    {
+      "native_id": 622,
+      "character_id": 143001,
+      "level": 90
+    },
+    {
+      "native_id": 623,
+      "character_id": 143002,
+      "level": 90
+    },
+    {
+      "native_id": 624,
+      "character_id": 143003,
+      "level": 90
+    },
+    {
+      "native_id": 625,
+      "character_id": 143004,
+      "level": 90
+    },
+    {
+      "native_id": 626,
+      "character_id": 144001,
+      "level": 100
+    },
+    {
+      "native_id": 627,
+      "character_id": 144002,
+      "level": 100
+    },
+    {
+      "native_id": 628,
+      "character_id": 144004,
+      "level": 100
+    },
+    {
+      "native_id": 629,
+      "character_id": 144005,
+      "level": 100
+    },
+    {
+      "native_id": 630,
+      "character_id": 144006,
+      "level": 100
+    },
+    {
+      "native_id": 631,
+      "character_id": 144008,
+      "level": 100
+    },
+    {
+      "native_id": 632,
+      "character_id": 144009,
+      "level": 100
+    },
+    {
+      "native_id": 633,
+      "character_id": 144010,
+      "level": 100
+    },
+    {
+      "native_id": 634,
+      "character_id": 144011,
+      "level": 100
+    },
+    {
+      "native_id": 635,
+      "character_id": 144012,
+      "level": 100
+    },
+    {
+      "native_id": 636,
+      "character_id": 144013,
+      "level": 100
+    },
+    {
+      "native_id": 637,
+      "character_id": 144014,
+      "level": 100
+    },
+    {
+      "native_id": 638,
+      "character_id": 144015,
+      "level": 100
+    },
+    {
+      "native_id": 639,
+      "character_id": 145001,
+      "level": 100
+    },
+    {
+      "native_id": 640,
+      "character_id": 145002,
+      "level": 100
+    },
+    {
+      "native_id": 641,
+      "character_id": 145003,
+      "level": 100
+    },
+    {
+      "native_id": 642,
+      "character_id": 145004,
+      "level": 100
+    },
+    {
+      "native_id": 643,
+      "character_id": 145005,
+      "level": 100
+    },
+    {
+      "native_id": 644,
+      "character_id": 145006,
+      "level": 100
+    },
+    {
+      "native_id": 645,
+      "character_id": 145007,
+      "level": 100
+    },
+    {
+      "native_id": 646,
+      "character_id": 145008,
+      "level": 100
+    },
+    {
+      "native_id": 647,
+      "character_id": 145010,
+      "level": 100
+    },
+    {
+      "native_id": 648,
+      "character_id": 145013,
+      "level": 100
+    },
+    {
+      "native_id": 649,
+      "character_id": 145015,
+      "level": 100
+    },
+    {
+      "native_id": 650,
+      "character_id": 146001,
+      "level": 100
+    },
+    {
+      "native_id": 651,
+      "character_id": 146002,
+      "level": 100
+    },
+    {
+      "native_id": 652,
+      "character_id": 146003,
+      "level": 100
+    },
+    {
+      "native_id": 653,
+      "character_id": 146004,
+      "level": 100
+    },
+    {
+      "native_id": 654,
+      "character_id": 146005,
+      "level": 100
+    },
+    {
+      "native_id": 655,
+      "character_id": 146006,
+      "level": 100
+    },
+    {
+      "native_id": 656,
+      "character_id": 146007,
+      "level": 100
+    },
+    {
+      "native_id": 657,
+      "character_id": 146008,
+      "level": 100
+    },
+    {
+      "native_id": 658,
+      "character_id": 146009,
+      "level": 100
+    },
+    {
+      "native_id": 659,
+      "character_id": 146010,
+      "level": 100
+    },
+    {
+      "native_id": 660,
+      "character_id": 146012,
+      "level": 100
+    },
+    {
+      "native_id": 661,
+      "character_id": 146013,
+      "level": 100
+    },
+    {
+      "native_id": 662,
+      "character_id": 146014,
+      "level": 100
+    },
+    {
+      "native_id": 663,
+      "character_id": 146015,
+      "level": 100
+    },
+    {
+      "native_id": 664,
+      "character_id": 146017,
+      "level": 100
+    },
+    {
+      "native_id": 665,
+      "character_id": 146018,
+      "level": 100
+    },
+    {
+      "native_id": 666,
+      "character_id": 146021,
+      "level": 100
+    },
+    {
+      "native_id": 667,
+      "character_id": 146022,
+      "level": 100
+    },
+    {
+      "native_id": 668,
+      "character_id": 146023,
+      "level": 100
+    },
+    {
+      "native_id": 669,
+      "character_id": 146024,
+      "level": 100
+    },
+    {
+      "native_id": 670,
+      "character_id": 146025,
+      "level": 100
+    },
+    {
+      "native_id": 671,
+      "character_id": 146026,
+      "level": 100
+    },
+    {
+      "native_id": 672,
+      "character_id": 146028,
+      "level": 100
+    },
+    {
+      "native_id": 673,
+      "character_id": 146029,
+      "level": 100
+    },
+    {
+      "native_id": 674,
+      "character_id": 163001,
+      "level": 90
+    },
+    {
+      "native_id": 675,
+      "character_id": 163002,
+      "level": 90
+    },
+    {
+      "native_id": 676,
+      "character_id": 163003,
+      "level": 90
+    },
+    {
+      "native_id": 677,
+      "character_id": 163004,
+      "level": 90
+    },
+    {
+      "native_id": 678,
+      "character_id": 164001,
+      "level": 100
+    },
+    {
+      "native_id": 679,
+      "character_id": 164002,
+      "level": 100
+    },
+    {
+      "native_id": 680,
+      "character_id": 164003,
+      "level": 100
+    },
+    {
+      "native_id": 681,
+      "character_id": 164004,
+      "level": 100
+    },
+    {
+      "native_id": 682,
+      "character_id": 164005,
+      "level": 100
+    },
+    {
+      "native_id": 683,
+      "character_id": 164006,
+      "level": 100
+    },
+    {
+      "native_id": 684,
+      "character_id": 164007,
+      "level": 100
+    },
+    {
+      "native_id": 685,
+      "character_id": 164010,
+      "level": 100
+    },
+    {
+      "native_id": 686,
+      "character_id": 164011,
+      "level": 100
+    },
+    {
+      "native_id": 687,
+      "character_id": 164012,
+      "level": 100
+    },
+    {
+      "native_id": 688,
+      "character_id": 164013,
+      "level": 100
+    },
+    {
+      "native_id": 689,
+      "character_id": 164014,
+      "level": 100
+    },
+    {
+      "native_id": 690,
+      "character_id": 164016,
+      "level": 100
+    },
+    {
+      "native_id": 691,
+      "character_id": 164017,
+      "level": 100
+    },
+    {
+      "native_id": 692,
+      "character_id": 164018,
+      "level": 100
+    },
+    {
+      "native_id": 693,
+      "character_id": 165001,
+      "level": 100
+    },
+    {
+      "native_id": 694,
+      "character_id": 165002,
+      "level": 100
+    },
+    {
+      "native_id": 695,
+      "character_id": 165003,
+      "level": 100
+    },
+    {
+      "native_id": 696,
+      "character_id": 165004,
+      "level": 100
+    },
+    {
+      "native_id": 697,
+      "character_id": 165005,
+      "level": 100
+    },
+    {
+      "native_id": 698,
+      "character_id": 165006,
+      "level": 100
+    },
+    {
+      "native_id": 699,
+      "character_id": 165007,
+      "level": 100
+    },
+    {
+      "native_id": 700,
+      "character_id": 165008,
+      "level": 100
+    },
+    {
+      "native_id": 701,
+      "character_id": 165009,
+      "level": 100
+    },
+    {
+      "native_id": 702,
+      "character_id": 165010,
+      "level": 100
+    },
+    {
+      "native_id": 703,
+      "character_id": 165011,
+      "level": 100
+    },
+    {
+      "native_id": 704,
+      "character_id": 165012,
+      "level": 100
+    },
+    {
+      "native_id": 705,
+      "character_id": 165015,
+      "level": 100
+    },
+    {
+      "native_id": 706,
+      "character_id": 165019,
+      "level": 100
+    },
+    {
+      "native_id": 707,
+      "character_id": 165020,
+      "level": 100
+    },
+    {
+      "native_id": 708,
+      "character_id": 166001,
+      "level": 100
+    },
+    {
+      "native_id": 709,
+      "character_id": 166002,
+      "level": 100
+    },
+    {
+      "native_id": 710,
+      "character_id": 166004,
+      "level": 100
+    },
+    {
+      "native_id": 711,
+      "character_id": 166007,
+      "level": 100
+    },
+    {
+      "native_id": 712,
+      "character_id": 166009,
+      "level": 100
+    },
+    {
+      "native_id": 713,
+      "character_id": 166010,
+      "level": 100
+    },
+    {
+      "native_id": 714,
+      "character_id": 166011,
+      "level": 100
+    },
+    {
+      "native_id": 715,
+      "character_id": 166012,
+      "level": 100
+    },
+    {
+      "native_id": 716,
+      "character_id": 166013,
+      "level": 100
+    },
+    {
+      "native_id": 717,
+      "character_id": 166014,
+      "level": 100
+    },
+    {
+      "native_id": 718,
+      "character_id": 184001,
+      "level": 100
+    },
+    {
+      "native_id": 719,
+      "character_id": 184002,
+      "level": 100
+    },
+    {
+      "native_id": 720,
+      "character_id": 184003,
+      "level": 100
+    },
+    {
+      "native_id": 721,
+      "character_id": 184005,
+      "level": 100
+    },
+    {
+      "native_id": 722,
+      "character_id": 184006,
+      "level": 100
+    },
+    {
+      "native_id": 723,
+      "character_id": 184007,
+      "level": 100
+    },
+    {
+      "native_id": 724,
+      "character_id": 184008,
+      "level": 100
+    },
+    {
+      "native_id": 725,
+      "character_id": 184010,
+      "level": 100
+    },
+    {
+      "native_id": 726,
+      "character_id": 184011,
+      "level": 100
+    },
+    {
+      "native_id": 727,
+      "character_id": 184012,
+      "level": 100
+    },
+    {
+      "native_id": 728,
+      "character_id": 185001,
+      "level": 100
+    },
+    {
+      "native_id": 729,
+      "character_id": 185002,
+      "level": 100
+    },
+    {
+      "native_id": 730,
+      "character_id": 185003,
+      "level": 100
+    },
+    {
+      "native_id": 731,
+      "character_id": 185004,
+      "level": 100
+    },
+    {
+      "native_id": 732,
+      "character_id": 185005,
+      "level": 100
+    },
+    {
+      "native_id": 733,
+      "character_id": 185006,
+      "level": 100
+    },
+    {
+      "native_id": 734,
+      "character_id": 185007,
+      "level": 100
+    },
+    {
+      "native_id": 735,
+      "character_id": 185008,
+      "level": 100
+    },
+    {
+      "native_id": 736,
+      "character_id": 185009,
+      "level": 100
+    },
+    {
+      "native_id": 737,
+      "character_id": 185010,
+      "level": 100
+    },
+    {
+      "native_id": 738,
+      "character_id": 185011,
+      "level": 100
+    },
+    {
+      "native_id": 739,
+      "character_id": 185012,
+      "level": 100
+    },
+    {
+      "native_id": 740,
+      "character_id": 185013,
+      "level": 100
+    },
+    {
+      "native_id": 741,
+      "character_id": 185014,
+      "level": 100
+    },
+    {
+      "native_id": 742,
+      "character_id": 185015,
+      "level": 100
+    },
+    {
+      "native_id": 743,
+      "character_id": 185017,
+      "level": 100
+    },
+    {
+      "native_id": 744,
+      "character_id": 185018,
+      "level": 100
+    },
+    {
+      "native_id": 745,
+      "character_id": 186001,
+      "level": 100
+    },
+    {
+      "native_id": 746,
+      "character_id": 186002,
+      "level": 100
+    },
+    {
+      "native_id": 747,
+      "character_id": 186003,
+      "level": 100
+    },
+    {
+      "native_id": 748,
+      "character_id": 186004,
+      "level": 100
+    },
+    {
+      "native_id": 749,
+      "character_id": 186005,
+      "level": 100
+    },
+    {
+      "native_id": 750,
+      "character_id": 186006,
+      "level": 100
+    },
+    {
+      "native_id": 751,
+      "character_id": 186007,
+      "level": 100
+    },
+    {
+      "native_id": 752,
+      "character_id": 186008,
+      "level": 100
+    },
+    {
+      "native_id": 753,
+      "character_id": 186009,
+      "level": 100
+    },
+    {
+      "native_id": 754,
+      "character_id": 186010,
+      "level": 100
+    },
+    {
+      "native_id": 755,
+      "character_id": 186011,
+      "level": 100
+    },
+    {
+      "native_id": 756,
+      "character_id": 186012,
+      "level": 100
+    },
+    {
+      "native_id": 757,
+      "character_id": 186013,
+      "level": 100
+    },
+    {
+      "native_id": 758,
+      "character_id": 186014,
+      "level": 100
+    },
+    {
+      "native_id": 759,
+      "character_id": 186018,
+      "level": 100
+    },
+    {
+      "native_id": 760,
+      "character_id": 186019,
+      "level": 100
+    },
+    {
+      "native_id": 761,
+      "character_id": 186021,
+      "level": 100
+    },
+    {
+      "native_id": 762,
+      "character_id": 186022,
+      "level": 100
+    },
+    {
+      "native_id": 763,
+      "character_id": 186023,
+      "level": 100
+    },
+    {
+      "native_id": 764,
+      "character_id": 186025,
+      "level": 100
+    },
+    {
+      "native_id": 765,
+      "character_id": 186026,
+      "level": 100
+    },
+    {
+      "native_id": 766,
+      "character_id": 194001,
+      "level": 100
+    },
+    {
+      "native_id": 767,
+      "character_id": 195001,
+      "level": 100
+    },
+    {
+      "native_id": 768,
+      "character_id": 195002,
+      "level": 100
+    },
+    {
+      "native_id": 769,
+      "character_id": 196001,
+      "level": 100
+    },
+    {
+      "native_id": 770,
+      "character_id": 196002,
+      "level": 100
+    },
+    {
+      "native_id": 771,
+      "character_id": 196003,
+      "level": 100
+    },
+    {
+      "native_id": 772,
+      "character_id": 196004,
+      "level": 100
+    },
+    {
+      "native_id": 773,
+      "character_id": 216001,
+      "level": 100
+    },
+    {
+      "native_id": 774,
+      "character_id": 216003,
+      "level": 100
+    },
+    {
+      "native_id": 775,
+      "character_id": 224001,
+      "level": 100
+    },
+    {
+      "native_id": 776,
+      "character_id": 224002,
+      "level": 100
+    },
+    {
+      "native_id": 777,
+      "character_id": 224003,
+      "level": 100
+    },
+    {
+      "native_id": 778,
+      "character_id": 225001,
+      "level": 100
+    },
+    {
+      "native_id": 779,
+      "character_id": 225002,
+      "level": 100
+    },
+    {
+      "native_id": 780,
+      "character_id": 225003,
+      "level": 100
+    },
+    {
+      "native_id": 781,
+      "character_id": 225004,
+      "level": 100
+    },
+    {
+      "native_id": 782,
+      "character_id": 225005,
+      "level": 100
+    },
+    {
+      "native_id": 783,
+      "character_id": 225006,
+      "level": 100
+    },
+    {
+      "native_id": 784,
+      "character_id": 225010,
+      "level": 100
+    },
+    {
+      "native_id": 785,
+      "character_id": 225011,
+      "level": 100
+    },
+    {
+      "native_id": 786,
+      "character_id": 225012,
+      "level": 100
+    },
+    {
+      "native_id": 787,
+      "character_id": 225013,
+      "level": 100
+    },
+    {
+      "native_id": 788,
+      "character_id": 225014,
+      "level": 100
+    },
+    {
+      "native_id": 789,
+      "character_id": 225015,
+      "level": 100
+    },
+    {
+      "native_id": 790,
+      "character_id": 225016,
+      "level": 100
+    },
+    {
+      "native_id": 791,
+      "character_id": 225017,
+      "level": 100
+    },
+    {
+      "native_id": 792,
+      "character_id": 225019,
+      "level": 100
+    },
+    {
+      "native_id": 793,
+      "character_id": 225025,
+      "level": 100
+    },
+    {
+      "native_id": 794,
+      "character_id": 225027,
+      "level": 100
+    },
+    {
+      "native_id": 795,
+      "character_id": 225028,
+      "level": 100
+    },
+    {
+      "native_id": 796,
+      "character_id": 225039,
+      "level": 100
+    },
+    {
+      "native_id": 797,
+      "character_id": 226001,
+      "level": 100
+    },
+    {
+      "native_id": 798,
+      "character_id": 226002,
+      "level": 100
+    },
+    {
+      "native_id": 799,
+      "character_id": 226003,
+      "level": 100
+    },
+    {
+      "native_id": 800,
+      "character_id": 226004,
+      "level": 100
+    },
+    {
+      "native_id": 801,
+      "character_id": 226005,
+      "level": 100
+    },
+    {
+      "native_id": 802,
+      "character_id": 226006,
+      "level": 100
+    },
+    {
+      "native_id": 803,
+      "character_id": 226007,
+      "level": 100
+    },
+    {
+      "native_id": 804,
+      "character_id": 226008,
+      "level": 100
+    },
+    {
+      "native_id": 805,
+      "character_id": 226009,
+      "level": 100
+    },
+    {
+      "native_id": 806,
+      "character_id": 226010,
+      "level": 100
+    },
+    {
+      "native_id": 807,
+      "character_id": 514001,
+      "level": 100
+    },
+    {
+      "native_id": 808,
+      "character_id": 514006,
+      "level": 100
+    },
+    {
+      "native_id": 809,
+      "character_id": 514008,
+      "level": 100
+    },
+    {
+      "native_id": 810,
+      "character_id": 514015,
+      "level": 100
+    },
+    {
+      "native_id": 811,
+      "character_id": 524001,
+      "level": 100
+    },
+    {
+      "native_id": 812,
+      "character_id": 524002,
+      "level": 100
+    },
+    {
+      "native_id": 813,
+      "character_id": 524003,
+      "level": 100
+    },
+    {
+      "native_id": 814,
+      "character_id": 524004,
+      "level": 100
+    },
+    {
+      "native_id": 815,
+      "character_id": 524005,
+      "level": 100
+    },
+    {
+      "native_id": 816,
+      "character_id": 524014,
+      "level": 100
+    },
+    {
+      "native_id": 817,
+      "character_id": 524015,
+      "level": 100
+    },
+    {
+      "native_id": 818,
+      "character_id": 524016,
+      "level": 100
+    },
+    {
+      "native_id": 819,
+      "character_id": 524017,
+      "level": 100
+    },
+    {
+      "native_id": 820,
+      "character_id": 524018,
+      "level": 100
+    },
+    {
+      "native_id": 821,
+      "character_id": 524019,
+      "level": 100
+    },
+    {
+      "native_id": 822,
+      "character_id": 524028,
+      "level": 100
+    },
+    {
+      "native_id": 823,
+      "character_id": 524029,
+      "level": 100
+    },
+    {
+      "native_id": 824,
+      "character_id": 524030,
+      "level": 100
+    },
+    {
+      "native_id": 825,
+      "character_id": 524031,
+      "level": 100
+    },
+    {
+      "native_id": 826,
+      "character_id": 524033,
+      "level": 100
+    },
+    {
+      "native_id": 827,
+      "character_id": 524034,
+      "level": 100
+    },
+    {
+      "native_id": 828,
+      "character_id": 524035,
+      "level": 100
+    },
+    {
+      "native_id": 829,
+      "character_id": 524038,
+      "level": 100
+    },
+    {
+      "native_id": 830,
+      "character_id": 524042,
+      "level": 100
+    },
+    {
+      "native_id": 831,
+      "character_id": 526024,
+      "level": 100
+    },
+    {
+      "native_id": 832,
+      "character_id": 526050,
+      "level": 100
+    },
+    {
+      "native_id": 833,
+      "character_id": 526056,
+      "level": 100
+    },
+    {
+      "native_id": 834,
+      "character_id": 534001,
+      "level": 100
+    },
+    {
+      "native_id": 835,
+      "character_id": 534002,
+      "level": 100
+    },
+    {
+      "native_id": 836,
+      "character_id": 534004,
+      "level": 100
+    },
+    {
+      "native_id": 837,
+      "character_id": 534007,
+      "level": 100
+    },
+    {
+      "native_id": 838,
+      "character_id": 534008,
+      "level": 100
+    },
+    {
+      "native_id": 839,
+      "character_id": 544002,
+      "level": 100
+    },
+    {
+      "native_id": 840,
+      "character_id": 544003,
+      "level": 100
+    },
+    {
+      "native_id": 841,
+      "character_id": 564001,
+      "level": 100
+    },
+    {
+      "native_id": 842,
+      "character_id": 564005,
+      "level": 100
+    },
+    {
+      "native_id": 843,
+      "character_id": 564008,
+      "level": 100
+    },
+    {
+      "native_id": 844,
+      "character_id": 564010,
+      "level": 100
+    },
+    {
+      "native_id": 845,
+      "character_id": 564012,
+      "level": 100
+    },
+    {
+      "native_id": 846,
+      "character_id": 564018,
+      "level": 100
+    },
+    {
+      "native_id": 847,
+      "character_id": 564020,
+      "level": 100
+    },
+    {
+      "native_id": 848,
+      "character_id": 564022,
+      "level": 100
+    },
+    {
+      "native_id": 849,
+      "character_id": 564025,
+      "level": 100
+    },
+    {
+      "native_id": 850,
+      "character_id": 564026,
+      "level": 100
+    },
+    {
+      "native_id": 851,
+      "character_id": 564028,
+      "level": 100
+    },
+    {
+      "native_id": 852,
+      "character_id": 564029,
+      "level": 100
+    },
+    {
+      "native_id": 853,
+      "character_id": 564031,
+      "level": 100
+    },
+    {
+      "native_id": 854,
+      "character_id": 564032,
+      "level": 100
+    },
+    {
+      "native_id": 855,
+      "character_id": 564034,
+      "level": 100
+    },
+    {
+      "native_id": 856,
+      "character_id": 566015,
+      "level": 100
+    },
+    {
+      "native_id": 857,
+      "character_id": 584001,
+      "level": 100
+    },
+    {
+      "native_id": 858,
+      "character_id": 584002,
+      "level": 100
+    },
+    {
+      "native_id": 859,
+      "character_id": 584010,
+      "level": 100
+    },
+    {
+      "native_id": 860,
+      "character_id": 584015,
+      "level": 100
+    },
+    {
+      "native_id": 861,
+      "character_id": 584016,
+      "level": 100
+    },
+    {
+      "native_id": 862,
+      "character_id": 584017,
+      "level": 100
+    },
+    {
+      "native_id": 863,
+      "character_id": 584022,
+      "level": 100
+    },
+    {
+      "native_id": 864,
+      "character_id": 584024,
+      "level": 100
+    },
+    {
+      "native_id": 865,
+      "character_id": 584026,
+      "level": 100
+    },
+    {
+      "native_id": 866,
+      "character_id": 584027,
+      "level": 100
+    },
+    {
+      "native_id": 867,
+      "character_id": 584028,
+      "level": 100
+    },
+    {
+      "native_id": 868,
+      "character_id": 584032,
+      "level": 100
+    },
+    {
+      "native_id": 869,
+      "character_id": 584034,
+      "level": 100
+    },
+    {
+      "native_id": 870,
+      "character_id": 586026,
+      "level": 100
+    },
+    {
+      "native_id": 871,
+      "character_id": 594001,
+      "level": 100
+    },
+    {
+      "native_id": 872,
+      "character_id": 594003,
+      "level": 100
+    },
+    {
+      "native_id": 873,
+      "character_id": 615005,
+      "level": 100
+    },
+    {
+      "native_id": 874,
+      "character_id": 615011,
+      "level": 100
+    },
+    {
+      "native_id": 875,
+      "character_id": 625001,
+      "level": 100
+    },
+    {
+      "native_id": 876,
+      "character_id": 625023,
+      "level": 100
+    },
+    {
+      "native_id": 877,
+      "character_id": 625031,
+      "level": 100
+    },
+    {
+      "native_id": 878,
+      "character_id": 635001,
+      "level": 100
+    },
+    {
+      "native_id": 879,
+      "character_id": 635004,
+      "level": 100
+    },
+    {
+      "native_id": 880,
+      "character_id": 635008,
+      "level": 100
+    },
+    {
+      "native_id": 881,
+      "character_id": 645003,
+      "level": 100
+    },
+    {
+      "native_id": 882,
+      "character_id": 645004,
+      "level": 100
+    },
+    {
+      "native_id": 883,
+      "character_id": 645012,
+      "level": 100
+    },
+    {
+      "native_id": 884,
+      "character_id": 645013,
+      "level": 100
+    },
+    {
+      "native_id": 885,
+      "character_id": 665001,
+      "level": 100
+    },
+    {
+      "native_id": 886,
+      "character_id": 665020,
+      "level": 100
+    },
+    {
+      "native_id": 887,
+      "character_id": 665021,
+      "level": 100
+    },
+    {
+      "native_id": 888,
+      "character_id": 665028,
+      "level": 100
+    },
+    {
+      "native_id": 889,
+      "character_id": 665060,
+      "level": 100
+    },
+    {
+      "native_id": 890,
+      "character_id": 685001,
+      "level": 100
+    },
+    {
+      "native_id": 891,
+      "character_id": 685012,
+      "level": 100
+    },
+    {
+      "native_id": 892,
+      "character_id": 5104001,
+      "level": 100
+    },
+    {
+      "native_id": 893,
+      "character_id": 5104010,
+      "level": 100
+    },
+    {
+      "native_id": 894,
+      "character_id": 5104015,
+      "level": 100
+    },
+    {
+      "native_id": 895,
+      "character_id": 5104016,
+      "level": 100
+    },
+    {
+      "native_id": 896,
+      "character_id": 5104018,
+      "level": 100
+    },
+    {
+      "native_id": 897,
+      "character_id": 5104021,
+      "level": 100
+    },
+    {
+      "native_id": 898,
+      "character_id": 5104022,
+      "level": 100
+    },
+    {
+      "native_id": 899,
+      "character_id": 5104023,
+      "level": 100
+    },
+    {
+      "native_id": 900,
+      "character_id": 5104024,
+      "level": 100
+    },
+    {
+      "native_id": 901,
+      "character_id": 5104025,
+      "level": 100
+    },
+    {
+      "native_id": 902,
+      "character_id": 5104026,
+      "level": 100
+    },
+    {
+      "native_id": 903,
+      "character_id": 5104029,
+      "level": 100
+    },
+    {
+      "native_id": 904,
+      "character_id": 5124001,
+      "level": 100
+    },
+    {
+      "native_id": 905,
+      "character_id": 5124002,
+      "level": 100
+    },
+    {
+      "native_id": 906,
+      "character_id": 5124005,
+      "level": 100
+    },
+    {
+      "native_id": 907,
+      "character_id": 5124007,
+      "level": 100
+    },
+    {
+      "native_id": 908,
+      "character_id": 5124013,
+      "level": 100
+    },
+    {
+      "native_id": 909,
+      "character_id": 5144006,
+      "level": 100
+    },
+    {
+      "native_id": 910,
+      "character_id": 5144009,
+      "level": 100
+    },
+    {
+      "native_id": 911,
+      "character_id": 5144011,
+      "level": 100
+    },
+    {
+      "native_id": 912,
+      "character_id": 5144013,
+      "level": 100
+    },
+    {
+      "native_id": 913,
+      "character_id": 5164001,
+      "level": 100
+    },
+    {
+      "native_id": 914,
+      "character_id": 5164013,
+      "level": 100
+    },
+    {
+      "native_id": 915,
+      "character_id": 5164014,
+      "level": 100
+    },
+    {
+      "native_id": 916,
+      "character_id": 5164016,
+      "level": 100
+    },
+    {
+      "native_id": 917,
+      "character_id": 5164018,
+      "level": 100
+    },
+    {
+      "native_id": 918,
+      "character_id": 5184001,
+      "level": 100
+    },
+    {
+      "native_id": 919,
+      "character_id": 5184002,
+      "level": 100
+    },
+    {
+      "native_id": 920,
+      "character_id": 5184006,
+      "level": 100
+    },
+    {
+      "native_id": 921,
+      "character_id": 5226009,
+      "level": 100
+    },
+    {
+      "native_id": 922,
+      "character_id": 6105011,
+      "level": 100
+    },
+    {
+      "native_id": 923,
+      "character_id": 6105012,
+      "level": 100
+    },
+    {
+      "native_id": 924,
+      "character_id": 6145007,
+      "level": 100
+    },
+    {
+      "native_id": 925,
+      "character_id": 6145015,
+      "level": 100
+    },
+    {
+      "native_id": 926,
+      "character_id": 6146023,
+      "level": 100
+    },
+    {
+      "native_id": 927,
+      "character_id": 6165010,
+      "level": 100
+    },
+    {
+      "native_id": 928,
+      "character_id": 6185004,
+      "level": 100
+    },
+    {
+      "native_id": 929,
+      "character_id": 6185007,
+      "level": 100
+    },
+    {
+      "native_id": 930,
+      "character_id": 6195002,
+      "level": 100
+    },
+    {
+      "native_id": 931,
+      "character_id": 6225015,
+      "level": 100
+    },
+    {
+      "native_id": 932,
+      "character_id": 6225016,
+      "level": 100
+    },
+    {
+      "native_id": 933,
+      "character_id": 8014001,
+      "level": 100
+    },
+    {
+      "native_id": 934,
+      "character_id": 8061001,
+      "level": 70
+    },
+    {
+      "native_id": 935,
+      "character_id": 8062001,
+      "level": 80
+    },
+    {
+      "native_id": 936,
+      "character_id": 8063001,
+      "level": 90
+    },
+    {
+      "native_id": 937,
+      "character_id": 8083001,
+      "level": 90
+    },
+    {
+      "native_id": 938,
+      "character_id": 8084001,
+      "level": 100
+    },
+    {
+      "native_id": 939,
+      "character_id": 8104001,
+      "level": 100
+    },
+    {
+      "native_id": 940,
+      "character_id": 8164001,
+      "level": 100
+    },
+    {
+      "native_id": 941,
+      "character_id": 8164002,
+      "level": 100
+    },
+    {
+      "native_id": 942,
+      "character_id": 8264001,
+      "level": 100
+    },
+    {
+      "native_id": 943,
+      "character_id": 8364001,
+      "level": 100
+    },
+    {
+      "native_id": 944,
+      "character_id": 8464001,
+      "level": 100
+    },
+    {
+      "native_id": 945,
+      "character_id": 46022,
+      "level": 100
+    },
+    {
+      "native_id": 946,
+      "character_id": 9999991,
+      "level": 100
+    },
+    {
+      "native_id": 947,
+      "character_id": 9999990,
+      "level": 100
+    },
+    {
+      "native_id": 948,
+      "character_id": 36012,
+      "level": 100
+    },
+    {
+      "native_id": 949,
+      "character_id": 9999989,
+      "level": 100
+    },
+    {
+      "native_id": 950,
+      "character_id": 9999988,
+      "level": 100
+    },
+    {
+      "native_id": 951,
+      "character_id": 9999987,
+      "level": 100
+    },
+    {
+      "native_id": 952,
+      "character_id": 9999992,
+      "level": 100
+    }
+  ],
+  "skipped_missing_master_ids": [
+    8464002,
+    8464003
+  ],
+  "sources": {
+    "infinity_used_ids": {
+      "json_sha256": "26609bfec6e1bb7b7a4e085fc9e1430788ecfb5894fe54e3679a3233d3f5a6d2",
+      "bin_sha256": "8fb43e22d2f11d13733f5ef390ab7ba1a236c96f31f59cd6fd214de67db02cce"
+    },
+    "character": {
+      "json_sha256": "9af4b990cddc3d672e3345bd496aeb5b49d5e9fa8d7ec7f7d55bd0d069ea41b6",
+      "bin_sha256": "9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf"
+    },
+    "character_max_level_rarity": {
+      "json_sha256": "176b9bafa8101c2de6397600cbfe1f86d13b13277fbd4723898eba00e7f59aac",
+      "bin_sha256": "1493e33581d9783541adb0b01900d95027fecfe111a37f655ce4726dff867c7b"
+    }
+  },
+  "personal_pool_comparison": {
+    "pool_size": 899,
+    "already_in_offline_roster": 896,
+    "not_in_offline_roster": [
+      90272116,
+      99999996,
+      99999997
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "family": "Start Dash Scout",
+  "source_folder": "Extracted2/0_89001/images/lottery/001/",
+  "base_pool": {
+    "status": "verified_for_20011",
+    "character_count": 64,
+    "rarity_counts": {
+      "4_star": 13,
+      "3_star": 30,
+      "2_star": 21
+    },
+    "base_rarity_rates": {
+      "4_star": 0.04,
+      "3_star": 0.25,
+      "2_star": 0.71
+    },
+    "single_cost": 25,
+    "eleven_cost": 250
+  },
+  "variants": [
+    {
+      "source_target_id": 20011,
+      "art_file": "20011_scout_top.png",
+      "art_sha256": "a176f7d81150a0dae429cc18d3445354f19a7b5523b178f1558a362c3fa6be25",
+      "title": "Start Dash Scout — Launch Event",
+      "artwork_claim": "Featuring ★4 characters! Launch Event Scout",
+      "status": "playable_verified",
+      "backend_banner_id": "historical-start-dash-20011-v1"
+    },
+    {
+      "source_target_id": 20012,
+      "art_file": "20012_scout_top.png",
+      "art_sha256": "13a7212a85bc07c003e2ca96b1c07204962d9749ed9f259d4932f6176e944316",
+      "title": "Start Dash Scout — SAO Saga Rate-Up",
+      "artwork_claim": "SAO saga characters Increased Scout rates!",
+      "featured_four_star_ids": [
+        84001,
+        14001,
+        34001,
+        64001,
+        94001,
+        104001
+      ],
+      "featured_four_star_names": [
+        "[Dragon Tamer] Silica",
+        "[Furinkazan] Klein",
+        "[Black Swordsman] Kirito",
+        "[Lightning Flash] Asuna",
+        "[Brawny Axeman] Agil",
+        "[Mace Master] Lisbeth"
+      ],
+      "status": "identity_and_featured_group_verified_rates_pending",
+      "playable": false
+    },
+    {
+      "source_target_id": 20013,
+      "art_file": "20013_scout_top.png",
+      "art_sha256": "5169d5e255072a0c88d47930c59a016100a304311dfde7b806485077e866dd44",
+      "title": "Start Dash Scout — HF & LS Saga Rate-Up",
+      "artwork_claim": "HF & LS characters Increased Scout rates!",
+      "featured_four_star_ids": [
+        24003,
+        24004,
+        164001,
+        84002
+      ],
+      "featured_four_star_names": [
+        "[MHCP-002] Strea",
+        "[Multi-Wielder] Rain",
+        "[Star Scientist] Seven",
+        "[Treasure Hunter] Philia"
+      ],
+      "status": "identity_and_featured_group_verified_rates_pending",
+      "playable": false
+    },
+    {
+      "source_target_id": 20014,
+      "art_file": "20014_scout_top.png",
+      "art_sha256": "fda739b0155c9211696d4435ebfed3be03a15ca6f8063db48dca024ad2d3acd2",
+      "title": "Start Dash Scout — ALO & GGO Saga Rate-Up",
+      "artwork_claim": "ALO & GGO characters Increased Scout rates!",
+      "featured_four_star_ids": [
+        124001,
+        24002,
+        24001
+      ],
+      "featured_four_star_names": [
+        "[Goddess of Death] Sinon",
+        "[Zekken] Yuuki",
+        "[Storm Mage] Leafa"
+      ],
+      "status": "identity_and_featured_group_verified_rates_pending",
+      "playable": false
+    }
+  ],
+  "rate_up_evidence": {
+    "exact_weights_recovered": false,
+    "contemporaneous_observation": "A February 2017 player described rate-boosted Scout-featured characters as about 0.4-ish percent each.",
+    "safety_rule": "Do not activate 20012, 20013, or 20014 until exact featured/non-featured weights are independently verified."
+  },
+  "sources": [
+    {
+      "kind": "original_asset",
+      "detail": "Directly inspected recovered 20011-20014 scout_top artwork from the user's Extracted2 archive."
+    },
+    {
+      "kind": "decoded_banner_reference",
+      "detail": "catalog/recovered_banners.json contains source target records 20011-20014 and matching announcement image paths."
+    },
+    {
+      "kind": "historical_event_index",
+      "url": "https://sword-art-online-memory-defrag.fandom.com/wiki/Events",
+      "detail": "Lists Start Dash launch plus SAO, HF/LS and ALO/GGO increased-rate updates."
+    },
+    {
+      "kind": "contemporaneous_rate_observation",
+      "url": "https://www.pokecommunity.com/threads/sword-art-online-memory-defrag-literally-the-best-thing-to-come-out-of-the-franchise.388381/",
+      "detail": "Feb 8 2017 discussion reports rate-boosted Scout-featured characters at about 0.4-ish percent, but does not provide an exact formula."
+    }
+  ]
+}

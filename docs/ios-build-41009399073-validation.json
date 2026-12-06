@@ -1,0 +1,43 @@
+{
+  "source_commit": "25751e230e1e55c394f544ace3e306133ff2126e",
+  "run_id": 41009399073,
+  "job_id": 123911615849,
+  "build_commit": "728f78947959b43458738e328fc4e6e0ff64c423",
+  "conclusion": "success",
+  "programs": 81,
+  "room_route_checks": 30,
+  "bridge_sha256": "6b845341f98c6cf48b46950a5a91f305df6f6bab5ef86576e1da9253af295f38",
+  "ipa_bytes": 15578073,
+  "ipa_sha256": "ae5b81a18eeff0e3b2a8c29ec552c1a36dcbc58783ab84fbc059f639a9e85cc8",
+  "build": 60925,
+  "reader_sites": 44,
+  "reader_contexts": 88,
+  "phone_verified": false,
+  "android_search_repair": {
+    "installed": true,
+    "user_confirmed": true,
+    "original_directory_callback_completed": true,
+    "data_reset": false,
+    "engine_changed": false,
+    "preexisting_shared_preferences_backed_up": 10,
+    "unchanged_preferences_files": 7,
+    "remaining_differences": "Only Google/Facebook session/time telemetry and Smrtbeat telemetry keys",
+    "apk_sha256": "146d5ce406a6b7a5def94d7cf88e4bc5402ae6deb0e561233298d62dfef887cc"
+  },
+  "town_visibility": {
+    "profile_metadata_verified": true,
+    "correct_profile_loaded": true,
+    "two_native_player_objects": true,
+    "user_reports_avatar_invisible": true,
+    "position_protocol_fix_verified": false
+  },
+  "account_or_formation_keys_changed": false,
+  "live_coop_battle_verified": false,
+  "phone_installed": true,
+  "user_confirmed_features": [
+    "iOS party discoverable on Android",
+    "Same room and both players after joining",
+    "Guest Ready visible on host"
+  ],
+  "depart_user_result": "iOS left the party"
+}

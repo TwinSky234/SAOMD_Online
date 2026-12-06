@@ -1,0 +1,26 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_cached_utility": "0x4032c8",
+  "character_consumer": "0x4276bc",
+  "event_dispatcher": "0x4026a4",
+  "original_cached": {
+    "path": "scheduled-cocos-action",
+    "success": true,
+    "payload_is_original_character_registry": true
+  },
+  "test13_wrong_flag": {
+    "path": "immediate-dispatch",
+    "success": true,
+    "payload_is_original_character_registry": true
+  },
+  "test14_correct_flag": {
+    "path": "scheduled-cocos-action",
+    "success": true,
+    "payload_is_original_character_registry": true
+  },
+  "original_native_branch_executed": true,
+  "all_api_bytes_unchanged": true,
+  "ui_scheduler_execution_modeled": false,
+  "actual_save_or_network_io": false,
+  "physical_device_verified": false
+}

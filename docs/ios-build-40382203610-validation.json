@@ -1,0 +1,22 @@
+{
+  "source_commit": "b32a9e31e1d3ca95f8b813f5f09f159f03168748",
+  "source_archive_sha256": "2da09480e21800374c85a3f64504cab2b885e979b9a1a3672d0b65baa366a94e",
+  "mirror_commit": "eba6e32a316c7851dde034caba1412ebae7430f2",
+  "run": 40382203610,
+  "job": 121781102688,
+  "conclusion": "success",
+  "runner": "macos-15",
+  "pass_suites": 69,
+  "profile_resume_assertions": 25,
+  "retained_profile_assertions": 15,
+  "native_json_assertions": 18,
+  "bridge_bytes": 11156544,
+  "bridge_sha256": "dcf9ed00f2625444b66353e11decdf2ff7e89bebf27683f5d155609dba8320b1",
+  "physical_resume_verified": false,
+  "live_coop_verified": false,
+  "registered_accounts_verified": 5,
+  "database_accounts_or_formations_modified": false,
+  "private_phone_backup_uploaded": false,
+  "compiled_reader_contexts": 54,
+  "required_hook_count": 27
+}

@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "id": "historical-alo-reborn-20023-v1",
+  "name": "ALfheim Online Reborn (20023)",
+  "source_target_id": 20023,
+  "art_file": "20023_scout_top.png",
+  "rules_note": "Verified base ALO Reborn pilot. 69-character pool: 5 new 4-star + 13 existing 4-star + 30 3-star + 21 2-star. Overall 4/25/71; within 4-star new/existing split 40/60. Single 25, 11x 250.",
+  "active": true,
+  "mode": "normal",
+  "sources": [
+    "original recovered art: 20023_scout_top.png",
+    "Gamerch 2016-09-13/14 ALO Reborn notice: 4-star 4%, 3-star 25%, 2-star 71%; new 4-star group 40%, existing 4-star group 60%; single 25, 11x 250",
+    "GameFAQs early-era complete Scout list: five ALO Reborn 4-stars + thirteen prior 4-stars; 30 three-stars; 21 two-stars"
+  ],
+  "pool": [
+    {
+      "character_id": 12001,
+      "weight": 46150
+    },
+    {
+      "character_id": 12002,
+      "weight": 46150
+    },
+    {
+      "character_id": 12003,
+      "weight": 46150
+    },
+    {
+      "character_id": 12004,
+      "weight": 46150
+    },
+    {
+      "character_id": 12005,
+      "weight": 46150
+    },
+    {
+      "character_id": 12006,
+      "weight": 46150
+    },
+    {
+      "character_id": 13001,
+      "weight": 11375
+    },
+    {
+      "character_id": 13002,
+      "weight": 11375
+    },
+    {
+      "character_id": 13003,
+      "weight": 11375
+    },
+    {
+      "character_id": 13004,
+      "weight": 11375
+    },
+    {
+      "character_id": 13005,
+      "weight": 11375
+    },
+    {
+      "character_id": 13006,
+      "weight": 11375
+    },
+    {
+      "character_id": 13007,
+      "weight": 11375
+    },
+    {
+      "character_id": 13008,
+      "weight": 11375
+    },
+    {
+      "character_id": 13009,
+      "weight": 11375
+    },
+    {
+      "character_id": 14001,
+      "weight": 2520
+    },
+    {
+      "character_id": 22001,
+      "weight": 46150
+    },
+    {
+      "character_id": 22002,
+      "weight": 46150
+    },
+    {
+      "character_id": 23001,
+      "weight": 11375
+    },
+    {
+      "character_id": 23002,
+      "weight": 11375
+    },
+    {
+      "character_id": 24001,
+      "weight": 2520
+    },
+    {
+      "character_id": 24002,
+      "weight": 2520
+    },
+    {
+      "character_id": 24003,
+      "weight": 2520
+    },
+    {
+      "character_id": 24004,
+      "weight": 2520
+    },
+    {
+      "character_id": 34001,
+      "weight": 2520
+    },
+    {
+      "character_id": 34002,
+      "weight": 4368
+    },
+    {
+      "character_id": 62001,
+      "weight": 46150
+    },
+    {
+      "character_id": 62002,
+      "weight": 46150
+    },
+    {
+      "character_id": 62003,
+      "weight": 46150
+    },
+    {
+      "character_id": 63001,
+      "weight": 11375
+    },
+    {
+      "character_id": 63002,
+      "weight": 11375
+    },
+    {
+      "character_id": 63003,
+      "weight": 11375
+    },
+    {
+      "character_id": 63004,
+      "weight": 11375
+    },
+    {
+      "character_id": 64001,
+      "weight": 2520
+    },
+    {
+      "character_id": 82001,
+      "weight": 46150
+    },
+    {
+      "character_id": 82002,
+      "weight": 46150
+    },
+    {
+      "character_id": 82003,
+      "weight": 46150
+    },
+    {
+      "character_id": 82004,
+      "weight": 46150
+    },
+    {
+      "character_id": 83001,
+      "weight": 11375
+    },
+    {
+      "character_id": 83002,
+      "weight": 11375
+    },
+    {
+      "character_id": 83003,
+      "weight": 11375
+    },
+    {
+      "character_id": 84001,
+      "weight": 2520
+    },
+    {
+      "character_id": 84002,
+      "weight": 2520
+    },
+    {
+      "character_id": 84003,
+      "weight": 4368
+    },
+    {
+      "character_id": 92001,
+      "weight": 46150
+    },
+    {
+      "character_id": 92002,
+      "weight": 46150
+    },
+    {
+      "character_id": 92003,
+      "weight": 46150
+    },
+    {
+      "character_id": 93001,
+      "weight": 11375
+    },
+    {
+      "character_id": 94001,
+      "weight": 2520
+    },
+    {
+      "character_id": 102001,
+      "weight": 46150
+    },
+    {
+      "character_id": 102002,
+      "weight": 46150
+    },
+    {
+      "character_id": 103001,
+      "weight": 11375
+    },
+    {
+      "character_id": 103002,
+      "weight": 11375
+    },
+    {
+      "character_id": 104001,
+      "weight": 2520
+    },
+    {
+      "character_id": 104002,
+      "weight": 4368
+    },
+    {
+      "character_id": 122001,
+      "weight": 46150
+    },
+    {
+      "character_id": 123001,
+      "weight": 11375
+    },
+    {
+      "character_id": 124001,
+      "weight": 2520
+    },
+    {
+      "character_id": 143001,
+      "weight": 11375
+    },
+    {
+      "character_id": 143002,
+      "weight": 11375
+    },
+    {
+      "character_id": 143003,
+      "weight": 11375
+    },
+    {
+      "character_id": 143004,
+      "weight": 11375
+    },
+    {
+      "character_id": 144001,
+      "weight": 4368
+    },
+    {
+      "character_id": 163001,
+      "weight": 11375
+    },
+    {
+      "character_id": 163002,
+      "weight": 11375
+    },
+    {
+      "character_id": 163003,
+      "weight": 11375
+    },
+    {
+      "character_id": 163004,
+      "weight": 11375
+    },
+    {
+      "character_id": 164001,
+      "weight": 2520
+    },
+    {
+      "character_id": 164002,
+      "weight": 4368
+    }
+  ],
+  "draw_options": {
+    "revision": 1,
+    "options": [
+      {
+        "cost": 25,
+        "count": 1
+      },
+      {
+        "cost": 250,
+        "count": 11
+      }
+    ]
+  }
+}

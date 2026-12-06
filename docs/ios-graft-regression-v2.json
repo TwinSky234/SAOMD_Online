@@ -1,0 +1,68 @@
+{
+  "verification": "actual-compiled-iOS-reader",
+  "bridge_sha256": "8239ac94684e5c6fd1766a60e67e7bed1188ec0deb10233588b3f0e5ab3039f7",
+  "original_graft_sha256": "ef5192299ddd76640bfa9340b2bc847ff91b2212b27b05b47397e7313277d383",
+  "normalized_graft_sha256": "a2b0faf0f657ba41896e1360d7ac15331dd726f16e71c6bbd559f53559c99b9d",
+  "cases": [
+    {
+      "layout": "windows24",
+      "offset": "0x140858",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "windows24",
+      "offset": "0x32a320",
+      "reader_stride": 20,
+      "found": false
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x140858",
+      "reader_stride": 20,
+      "found": true
+    },
+    {
+      "layout": "darwin20",
+      "offset": "0x32a320",
+      "reader_stride": 20,
+      "found": true
+    }
+  ],
+  "trampoline_cases": [
+    {
+      "offset": "0x140858",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x140858",
+      "phase": "leave",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x32a320",
+      "phase": "enter",
+      "context_delivered": true
+    },
+    {
+      "offset": "0x32a320",
+      "phase": "leave",
+      "context_delivered": true
+    }
+  ],
+  "normalization": [
+    {
+      "segment": "__FRIDA_DATA0",
+      "abi": 1,
+      "count": 2,
+      "host_stride": 24,
+      "ios_stride": 20,
+      "offsets": [
+        "0x140858",
+        "0x32a320"
+      ]
+    }
+  ],
+  "device_verified": false
+}

@@ -1,0 +1,11 @@
+{
+  "compiler": "Zig 0.14.1 Clang C++17",
+  "target": "x86_64-windows-gnu",
+  "quest_reader_assertions": 25,
+  "quest_reader_undefined_behavior_sanitizer": true,
+  "tutorial_reader_assertions": 15,
+  "physical_device_test": false,
+  "new_foundation_serialization_archive_tests_run": false,
+  "hosted_build_blocked_by_actions_budget": 40208666692,
+  "account_or_formation_accessed": false
+}

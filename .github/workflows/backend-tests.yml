@@ -1,0 +1,198 @@
+name: Backend and converter tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: saomd_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:test-only@localhost:5432/saomd_test
+      ALLOW_TEST_DB_RESET: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Build automatic historical Scout research inventory
+        run: |
+          python tools/harvest_historical_research.py
+      - name: Build and test automatic historical Scout population
+        run: |
+          python tools/auto_historical_population.py
+      - name: Build personal standard fallback Scouts
+        run: |
+          python tools/build_standard_fallbacks.py
+      - name: Upload historical Scout population report
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-scout-population-report
+          path: |
+            generated/historical_research_report.json
+            generated/historical_research_report.csv
+            generated/historical_research_evidence/
+            generated/historical_population_report.json
+            generated/historical_population_report.csv
+            generated/historical_population_queue.json
+            generated/historical_verified_population.sql
+            generated/historical_auto_contracts/
+            generated/automatic_scout_population_report.json
+            generated/automatic_scout_population.sql
+            generated/automatic_scout_contracts/
+          retention-days: 14
+      - name: Build Live Scout overlay
+        if: github.event_name == 'push'
+        run: |
+          python tools/package_live_scout.py
+      - name: Upload Live Scout overlay
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-Live-Scout-v3.4.2-Database-Schedule
+          path: downloads/SAOMD-Live-Scout-v3.4.2-Database-Schedule.zip
+          retention-days: 14
+      - name: Check client probe and guarded diagnostic logic
+        run: |
+          node --check client/scout_probe.js
+          node --check client/scout_live.js
+          node --check client/scout_preview.js
+          node --check client/native_lottery.js
+          node --test tests/client_probe_test.cjs tests/scout_live_test.cjs tests/scout_preview_test.cjs tests/native_lottery_test.cjs tests/scout_visual_trace_test.cjs tests/historical_banner_images_test.cjs
+          node --test tests/historical_rules_test.mjs tests/step_up_test.mjs
+          node --test tests/bootstrap_contract.test.mjs
+          node --test tests/owned_profile_contract.test.mjs
+          node --test tests/registered_owned_roster_policy.test.mjs
+          # R5 source-only contracts. No Android install, account writes or Scout calls.
+          node --test tests/test_registered_owned_ui_projection.test.mjs tests/test_r5_owned_scene_contract.test.mjs tests/test_r5_scoped_pointer_projection.test.mjs tests/test_r5_verified_dual_view.test.mjs tests/test_r5_formation_action_plan.test.mjs tests/test_r5_formation_controller.test.mjs tests/test_r5_inventory_presentation.test.mjs tests/test_r5_scene_access_guard.test.mjs
+          node --check client/r5_original_native_reader_source.js
+          node --test tests/test_r5_native_identity_contract.test.mjs tests/test_r5_provenanced_dual_view.test.mjs tests/test_r5_original_native_reader_source.test.cjs tests/test_r5_original_native_reader_runtime_mock.test.cjs
+          # Combined Frida integration remains SOURCE ONLY until native/UI release gates pass.
+          node --check client/r5_original_v05a_bridge_source.js
+          node --check client/r5_combined_native_source_pilot.js
+          node --check tools/build_r5_integrated_source.mjs
+          node --test tests/test_r5_integrated_source_builder.test.mjs
+          node --test tests/test_r5_combined_native_runtime_mock.test.mjs
+          node --test tests/test_r5_native_formation_intent.test.mjs
+          node --test tests/test_r5_native_scene_view.test.mjs tests/test_r5_native_formation_commit_adapter.test.mjs
+          node --test tests/test_r5_original_kirito_stat_reference.test.mjs
+          node --test tests/test_r5_android_release_gate.test.mjs
+          node --check client/r5_kirito_only_dummy_bootstrap_pilot.js
+          node --test tests/test_r5_kirito_only_dummy_bootstrap_pilot.test.cjs
+
+          # K2 genuine original native protected starter Level, SOURCE ONLY:
+          # exact working K1 must be embedded byte-for-byte unchanged.
+          node --check client/r5_k2_native_starter_level_source.js
+          node --test tests/test_r5_k2_verified_starter_gate.test.mjs tests/test_r5_k2_native_level_mock.test.cjs
+          mkdir -p generated/r5k2
+          node tools/build_r5_k2_integrated_source.mjs --output generated/r5k2/r5_k2_native_verified_starter_candidate.js
+          node --check generated/r5k2/r5_k2_native_verified_starter_candidate.js
+          node --check client/r5_native_level_query_candidate_source.js
+          node --test tests/test_r5_native_level_query_candidate.test.mjs
+          mkdir -p /tmp/saomd-r5-source-only
+          node tools/build_r5_integrated_source.mjs --out /tmp/saomd-r5-source-only/r5_combined.js
+          node --check /tmp/saomd-r5-source-only/r5_combined.js
+      - name: Package single K1 Kirito-only source overlay (NO APK)
+        if: github.event_name == 'push'
+        run: |
+          python -m tools.package_r5_kirito_only_pilot
+      - name: Upload K1 single source overlay
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-R5-K1-KiritoOnly-Test-SOURCE
+          path: downloads/SAOMD-R5-K1-KiritoOnly-Test-SOURCE.zip
+          retention-days: 14
+      - name: Package K2 true protected native Level1 source overlay (NO APK)
+        if: github.event_name == 'push'
+        run: |
+          python -m tools.package_r5_k2_level1_source
+      - name: Upload K2 one-starter protected Level1 source overlay
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-R5-K2-OriginalNative-Level1-SOURCE
+          path: downloads/SAOMD-R5-K2-OriginalNative-Level1-SOURCE.zip
+          retention-days: 14
+      - name: Compile K2.1 standalone Frida17 Java bridge (SOURCE ONLY)
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p downloads/k21-stage
+          npm install --prefix . --no-save --no-audit --no-fund --ignore-scripts frida-compile@16.4.1 frida-java-bridge@7.0.13 @types/frida-gum@18.7.2
+          node tools/build_r5_k21_source.mjs --output downloads/k21-stage/entry.js
+          node_modules/.bin/frida-compile downloads/k21-stage/entry.js -o downloads/k21-stage/compiled.js -S -c
+          # Valid frida-compile output is the Frida VFS 📦 format, not Node JS.
+          python -m tools.package_r5_k21_level1_source
+      - name: Upload K2.1 compiled standalone Frida17 Java source FIX
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-R5-K21-Frida17-ProtectedLevel1-FIX-SOURCE
+          path: downloads/SAOMD-R5-K21-Frida17-ProtectedLevel1-FIX-SOURCE.zip
+          retention-days: 14
+      - name: Decode and verify the actual asset snapshot
+        run: |
+          python -m tools.decode_assets --allow-partial
+          python -m tools.check_report
+      - name: Extract original one-star Kirito catalogue stat structures (read only, no Level1 formula claim)
+        run: |
+          python tools/r5_original_character_reference.py \
+            --asset split_InstallTimeAssetPack/assets/character.bin \
+            --schema fb/character.schema \
+            --decoded decoded/character.json \
+            --manifest decoded/manifest.json \
+            --expected-reference docs/R5_R14_ORIGINAL_KIRITO11001_CATALOGUE_REFERENCE.json \
+            --output-json decoded/r5_original_kirito_catalogue.json
+      - name: Plan one-Kirito DummyDriver bootstrap from exact original tables (source only)
+        run: |
+          python -m tools.r5_slim_dummy_roster \
+            --decoded decoded \
+            --asset-dir split_InstallTimeAssetPack/assets \
+            --schema fb/infinity_used_ids.schema \
+            --output-json decoded/r5_slim_dummy_bootstrap_source.json \
+            --output-bin decoded/r5_slim_infinity_used_ids_candidate.bin
+      - name: Build master database export (no player data)
+        env:
+          DATABASE_URL: postgresql://postgres:test-only@localhost:5432/saomd_test
+        run: |
+          python - <<'PY'
+          from backend.db import connect
+          with connect() as db:
+              db.execute('TRUNCATE saomd.asset_sources,saomd.players,saomd.banners,saomd.ranking_events CASCADE')
+          PY
+          python -m backend.manage import-assets --allow-incomplete
+          python -m backend.manage seed-personal
+          docker exec "$(docker ps -q --filter ancestor=postgres:17)" pg_dump -U postgres -d saomd_test --schema=saomd --no-owner | gzip > decoded/saomd-master.sql.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saomd-personal-data
+          path: decoded/
+          retention-days: 14
+      - name: Typecheck hosted functions and test Edge API against PostgreSQL
+        env:
+          SUPABASE_DB_URL: postgresql://postgres:test-only@localhost:5432/saomd_test
+          EDGE_BASE_URL: http://127.0.0.1:8000
+        run: |
+          npm ci --prefix supabase/functions/saomd-api
+          npm ci --prefix supabase/functions/saomd-import
+          npx --yes deno@2.9.6 check --node-modules-dir=manual --config supabase/functions/saomd-import/deno.json supabase/functions/saomd-import/index.ts
+          npx --yes deno@2.9.6 check --node-modules-dir=manual --config supabase/functions/saomd-api/deno.json supabase/functions/saomd-api/index.ts
+          npx --yes deno@2.9.6 run --node-modules-dir=manual --allow-env --allow-net --config supabase/functions/saomd-api/deno.json supabase/functions/saomd-api/index.ts &
+          edge_pid=$!
+          trap 'kill "$edge_pid"' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health; then break; fi
+            sleep 1
+          done
+          python -m pytest tests/test_backend.py -q

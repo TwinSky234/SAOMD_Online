@@ -1,0 +1,1740 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_constructor_executed": true,
+  "original_full_hydrator_executed": true,
+  "duplicate_metadata": {
+    "groups": "0b0000000c000000",
+    "slots": "01000000000000000400000006000000",
+    "sorties": "07000000020000000100000058020000",
+    "colors": [
+      0
+    ],
+    "dungeon": [
+      123,
+      4,
+      1,
+      900
+    ]
+  },
+  "missing_metadata_regression_reproduced": true,
+  "owned_overlay_repeat_preserved": true,
+  "level80_master_stats": [
+    6069,
+    92,
+    1213,
+    0,
+    1779,
+    100,
+    2364,
+    110,
+    10000,
+    0
+  ],
+  "level80_duplicate_preserved": true,
+  "master_id": 35001,
+  "native_id": 96,
+  "level": 1,
+  "owner": 123456789,
+  "stats": [
+    1788,
+    92,
+    357,
+    0,
+    524,
+    100,
+    696,
+    110,
+    10000,
+    0
+  ],
+  "master_files": [
+    {
+      "address": 551097991168,
+      "bytes": 16772248,
+      "name": "data/character.bin",
+      "sha256": "9c943292b9e838e2824a8223e86486563cf320d61ba06d348c815d09cafcbbcf"
+    },
+    {
+      "address": 577404665856,
+      "bytes": 168,
+      "name": "data/character_max_level_rarity.bin",
+      "sha256": "1493e33581d9783541adb0b01900d95027fecfe111a37f655ce4726dff867c7b"
+    },
+    {
+      "address": 578478407680,
+      "bytes": 2088,
+      "name": "data/define.bin",
+      "sha256": "783959461ff504b4cf38a2f4ff090da72a23dbe648b5596f2e6fddcce62e4157"
+    },
+    {
+      "address": 590289567744,
+      "bytes": 2460,
+      "name": "data/character_color.bin",
+      "sha256": "eefd4fc1ec41654f0058970df20ae9d16f80efbf72aa136129d3c1e68cdb50df"
+    },
+    {
+      "address": 580625891328,
+      "bytes": 827068,
+      "name": "data/slot_skill.bin",
+      "sha256": "e9c9eb30607d4d0762aa248cfa65b1c8993653fa66be38d1e00b728a425a2b39"
+    }
+  ],
+  "modeled": [
+    "RNG_singleton",
+    "allocation",
+    "bounded_RNG",
+    "free",
+    "libc_bsearch_with_original_comparator",
+    "libm_powf",
+    "master_singleton",
+    "memcmp",
+    "memcpy",
+    "memmove",
+    "original_IPA_file_IO",
+    "strlen"
+  ],
+  "hydrator_fields": [
+    {
+      "key": "user_id",
+      "reader": "0x676a6c",
+      "fallback": 123456789
+    },
+    {
+      "key": "id",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_limit_break_node_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_ability_release_level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "selected_illustration_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "is_used_restricted_item",
+      "reader": "0x676b10",
+      "fallback": 0
+    },
+    {
+      "key": "evolution_master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_character_evolve_item_group_id",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "ability_hp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_defense",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mental",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_critical_chance",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_movement_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "active_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "passive_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "content",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "dungeon_status",
+      "reader": "0x676b88",
+      "fallback": null
+    },
+    {
+      "key": "master_event_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit_sortie_time",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "selectable_color_number",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "selected_color_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_main",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_assist",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "sortie_status",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "user_id",
+      "reader": "0x676a6c",
+      "fallback": 123456789
+    },
+    {
+      "key": "id",
+      "reader": "0x6769a8",
+      "fallback": 96
+    },
+    {
+      "key": "master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 35001
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_limit_break_node_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_ability_release_level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "selected_illustration_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "is_used_restricted_item",
+      "reader": "0x676b10",
+      "fallback": 0
+    },
+    {
+      "key": "evolution_master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_character_evolve_item_group_id",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "ability_hp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_defense",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mental",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_critical_chance",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_movement_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "active_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "passive_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_slot_skill_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "content",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "dungeon_status",
+      "reader": "0x676b88",
+      "fallback": null
+    },
+    {
+      "key": "master_event_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit_sortie_time",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "selectable_color_number",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "selected_color_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_main",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_assist",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "sortie_status",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "quest_key",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "user_id",
+      "reader": "0x676a6c",
+      "fallback": 123456789
+    },
+    {
+      "key": "id",
+      "reader": "0x6769a8",
+      "fallback": 96
+    },
+    {
+      "key": "master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 35001
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_limit_break_node_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_ability_release_level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "selected_illustration_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "is_used_restricted_item",
+      "reader": "0x676b10",
+      "fallback": 0
+    },
+    {
+      "key": "evolution_master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_character_evolve_item_group_id",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "ability_hp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_defense",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mental",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_critical_chance",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_movement_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "active_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "passive_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "content",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "dungeon_status",
+      "reader": "0x676b88",
+      "fallback": null
+    },
+    {
+      "key": "master_event_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit_sortie_time",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "selectable_color_number",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "selected_color_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_main",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_assist",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "sortie_status",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "user_id",
+      "reader": "0x676a6c",
+      "fallback": 123456789
+    },
+    {
+      "key": "id",
+      "reader": "0x6769a8",
+      "fallback": 96
+    },
+    {
+      "key": "master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 35001
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_limit_break_node_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_ability_release_level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "selected_illustration_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "is_used_restricted_item",
+      "reader": "0x676b10",
+      "fallback": 0
+    },
+    {
+      "key": "evolution_master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_character_evolve_item_group_id",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "ability_hp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_defense",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mental",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_critical_chance",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_movement_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "active_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "passive_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_slot_skill_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "content",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "dungeon_status",
+      "reader": "0x676b88",
+      "fallback": null
+    },
+    {
+      "key": "master_event_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit_sortie_time",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "selectable_color_number",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "selected_color_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_main",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_assist",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "sortie_status",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "quest_key",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "user_id",
+      "reader": "0x676a6c",
+      "fallback": 123456789
+    },
+    {
+      "key": "id",
+      "reader": "0x6769a8",
+      "fallback": 96
+    },
+    {
+      "key": "master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 35001
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_limit_break_node_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_ability_release_level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "selected_illustration_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "is_used_restricted_item",
+      "reader": "0x676b10",
+      "fallback": 0
+    },
+    {
+      "key": "evolution_master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_character_evolve_item_group_id",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "ability_hp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_defense",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mental",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_critical_chance",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_movement_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "active_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "passive_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_slot_skill_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "content",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "dungeon_status",
+      "reader": "0x676b88",
+      "fallback": null
+    },
+    {
+      "key": "master_event_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit_sortie_time",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "selectable_color_number",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "selected_color_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_main",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_assist",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "sortie_status",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "quest_key",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "user_id",
+      "reader": "0x676a6c",
+      "fallback": 123456789
+    },
+    {
+      "key": "id",
+      "reader": "0x6769a8",
+      "fallback": 96
+    },
+    {
+      "key": "master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 35001
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_limit_break_node_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_ability_release_level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "selected_illustration_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "is_used_restricted_item",
+      "reader": "0x676b10",
+      "fallback": 0
+    },
+    {
+      "key": "evolution_master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_character_evolve_item_group_id",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "ability_hp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_defense",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mental",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_critical_chance",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_movement_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "active_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "passive_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "content",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "dungeon_status",
+      "reader": "0x676b88",
+      "fallback": null
+    },
+    {
+      "key": "master_event_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit_sortie_time",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "selectable_color_number",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "selected_color_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_main",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_assist",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "sortie_status",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "user_id",
+      "reader": "0x676a6c",
+      "fallback": 123456789
+    },
+    {
+      "key": "id",
+      "reader": "0x6769a8",
+      "fallback": 96
+    },
+    {
+      "key": "master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 35001
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 80
+    },
+    {
+      "key": "exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_limit_break_node_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_ability_release_level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "selected_illustration_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "is_used_restricted_item",
+      "reader": "0x676b10",
+      "fallback": 0
+    },
+    {
+      "key": "evolution_master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_character_evolve_item_group_id",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "ability_hp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_defense",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mental",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_critical_chance",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_movement_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "active_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "passive_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_slot_skill_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "content",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "dungeon_status",
+      "reader": "0x676b88",
+      "fallback": null
+    },
+    {
+      "key": "master_event_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit_sortie_time",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "selectable_color_number",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "selected_color_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_main",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_assist",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "sortie_status",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "quest_key",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "user_id",
+      "reader": "0x676a6c",
+      "fallback": 123456789
+    },
+    {
+      "key": "id",
+      "reader": "0x6769a8",
+      "fallback": 96
+    },
+    {
+      "key": "master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 35001
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 80
+    },
+    {
+      "key": "exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_exp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_limit_break_node_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "unlocked_ability_release_level",
+      "reader": "0x6769a8",
+      "fallback": 1
+    },
+    {
+      "key": "selected_illustration_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "is_used_restricted_item",
+      "reader": "0x676b10",
+      "fallback": 0
+    },
+    {
+      "key": "evolution_master_character_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_character_evolve_item_group_id",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "ability_hp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mp",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_defense",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_mental",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_critical_chance",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_movement_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "ability_attack_speed",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "active_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "passive_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot_skill",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "slot",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "master_slot_skill_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "max_level",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "content",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "dungeon_status",
+      "reader": "0x676b88",
+      "fallback": null
+    },
+    {
+      "key": "master_event_id",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit_sortie_time",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "selectable_color_number",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "selected_color_number",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_main",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "condition_status_assist",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "sortie_status",
+      "reader": "0x676b50",
+      "fallback": null
+    },
+    {
+      "key": "quest_key",
+      "reader": "0x6769e8",
+      "fallback": 0
+    },
+    {
+      "key": "used_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "dead_count",
+      "reader": "0x6769a8",
+      "fallback": 0
+    },
+    {
+      "key": "limit",
+      "reader": "0x6769a8",
+      "fallback": 0
+    }
+  ],
+  "physical_device_test": false,
+  "account_or_formation_accessed": false
+}

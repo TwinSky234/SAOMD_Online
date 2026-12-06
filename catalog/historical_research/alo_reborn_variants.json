@@ -1,0 +1,276 @@
+{
+  "family": "ALfheim Online Reborn",
+  "source_folder": "Extracted2/0_89002/images/lottery/002/",
+  "status": "base_20023_playable_verified_rateup_variants_pending",
+  "variants": [
+    {
+      "source_target_id": 20021,
+      "art_file": "20021_scout_top.png",
+      "art_sha256": "d54814eed9efb2512208ff45c49695245ccd09418ded505908948a15b6081b0e",
+      "title": "ALfheim Online Reborn — Kirito & Asuna Rate-Up",
+      "artwork_claims": [
+        "Increased Scout rates for new characters!",
+        "Increased Scout rates for Kirito and Asuna!"
+      ],
+      "featured_four_star_ids": [
+        34002,
+        164002
+      ],
+      "featured_four_star_names": [
+        "[Skill Connect] Kirito",
+        "[Undine Healer] Asuna"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20022,
+      "art_file": "20022_scout_top.png",
+      "art_sha256": "92f80544e9ca93e7d8cff0fe5611ff09a557cbec73572b456e4d562d458d36c4",
+      "title": "ALfheim Online Reborn — Silica/Lisbeth/Sinon Rate-Up",
+      "artwork_claims": [
+        "Increased Scout rates for new characters!",
+        "Increased Scout rates for Silica, Lisbeth and Sinon!"
+      ],
+      "featured_four_star_ids": [
+        84003,
+        104002,
+        144001
+      ],
+      "featured_four_star_names": [
+        "[Fairy Dragon Tamer] Silica",
+        "[Fairy Blacksmith] Lisbeth",
+        "[Cool-Headed Sniper] Sinon"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20023,
+      "art_file": "20023_scout_top.png",
+      "art_sha256": "599b9c622cd6ddd2a31fefdb3038f56148db0697d78f78fbe90b2bd0e503543",
+      "title": "ALfheim Online Reborn — Water ALO Characters",
+      "artwork_claims": [
+        "Increased Scout rates for new characters!",
+        "Effective against the event boss, featuring water-elemental ALO saga characters!"
+      ],
+      "featured_four_star_ids": [
+        34002,
+        164002,
+        84003,
+        104002,
+        144001
+      ],
+      "featured_four_star_names": [
+        "[Skill Connect] Kirito",
+        "[Undine Healer] Asuna",
+        "[Fairy Dragon Tamer] Silica",
+        "[Fairy Blacksmith] Lisbeth",
+        "[Cool-Headed Sniper] Sinon"
+      ],
+      "playable": true,
+      "status": "playable_verified",
+      "backend_banner_id": "historical-alo-reborn-20023-v1",
+      "pool": {
+        "total_characters": 69,
+        "new_four_star_ids": [
+          34002,
+          164002,
+          84003,
+          104002,
+          144001
+        ],
+        "existing_four_star_count": 13,
+        "three_star_count": 30,
+        "two_star_count": 21,
+        "existing_four_star_ids": [
+          14001,
+          24001,
+          24002,
+          24003,
+          24004,
+          34001,
+          64001,
+          84001,
+          84002,
+          94001,
+          104001,
+          124001,
+          164001
+        ],
+        "three_star_ids": [
+          13001,
+          13002,
+          13003,
+          13004,
+          13005,
+          13006,
+          13007,
+          13008,
+          13009,
+          23001,
+          23002,
+          63001,
+          63002,
+          63003,
+          63004,
+          83001,
+          83002,
+          83003,
+          93001,
+          103001,
+          103002,
+          123001,
+          143001,
+          143002,
+          143003,
+          143004,
+          163001,
+          163002,
+          163003,
+          163004
+        ],
+        "two_star_ids": [
+          12001,
+          12002,
+          12003,
+          12004,
+          12005,
+          12006,
+          22001,
+          22002,
+          62001,
+          62002,
+          62003,
+          82001,
+          82002,
+          82003,
+          82004,
+          92001,
+          92002,
+          92003,
+          102001,
+          102002,
+          122001
+        ],
+        "character_ids": [
+          34002,
+          164002,
+          84003,
+          104002,
+          144001,
+          14001,
+          24001,
+          24002,
+          24003,
+          24004,
+          34001,
+          64001,
+          84001,
+          84002,
+          94001,
+          104001,
+          124001,
+          164001,
+          13001,
+          13002,
+          13003,
+          13004,
+          13005,
+          13006,
+          13007,
+          13008,
+          13009,
+          23001,
+          23002,
+          63001,
+          63002,
+          63003,
+          63004,
+          83001,
+          83002,
+          83003,
+          93001,
+          103001,
+          103002,
+          123001,
+          143001,
+          143002,
+          143003,
+          143004,
+          163001,
+          163002,
+          163003,
+          163004,
+          12001,
+          12002,
+          12003,
+          12004,
+          12005,
+          12006,
+          22001,
+          22002,
+          62001,
+          62002,
+          62003,
+          82001,
+          82002,
+          82003,
+          82004,
+          92001,
+          92002,
+          92003,
+          102001,
+          102002,
+          122001
+        ]
+      },
+      "rates": {
+        "four_star_total": 0.04,
+        "three_star_total": 0.25,
+        "two_star_total": 0.71,
+        "within_four_star": {
+          "new_group": 0.4,
+          "existing_group": 0.6
+        },
+        "per_character": {
+          "new_four_star": "0.32%",
+          "existing_four_star": "0.1846153846%",
+          "three_star": "0.8333333333%",
+          "two_star": "3.3809523810%"
+        },
+        "integer_weight_denominator": 1365000,
+        "integer_weights": {
+          "each_new_four_star": 4368,
+          "each_existing_four_star": 2520,
+          "each_three_star": 11375,
+          "each_two_star": 46150
+        }
+      },
+      "prices": {
+        "single": 25,
+        "eleven": 250
+      }
+    }
+  ],
+  "safety_rule": "20023 is activated only with its verified base new-vs-existing 4-star split. Keep 20021/20022 disabled until their extra rate-up redistribution is recovered exactly.",
+  "sources": [
+    {
+      "kind": "original_asset",
+      "detail": "Directly inspected recovered 20021-20023 scout_top artwork and 20021/20022 announcement banners from the user's Extracted2 archive."
+    },
+    {
+      "kind": "historical_event_index",
+      "url": "https://sword-art-online-memory-defrag.fandom.com/wiki/Events",
+      "detail": "Lists ALfheim Online Reborn Scout and its rate-up update among the historical gachas."
+    },
+    {
+      "kind": "contemporaneous_rates",
+      "url": "https://sao-memorydefrag.gamerch.com/%E9%96%8B%E5%82%AC%E4%B8%AD%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88",
+      "detail": "2016 ALO Reborn notice: single 25, 11x 250; 4-star 4%, 3-star 25%, 2-star 71%; within 4-star, new 40% and existing 60%."
+    },
+    {
+      "kind": "complete_early_roster",
+      "url": "https://gamefaqs.gamespot.com/boards/204771-sword-art-online-memory-defrag/74905630",
+      "detail": "Early full Scout list corroborates five ALO Reborn 4-stars plus the prior thirteen 4-stars, with the same 30 three-stars and 21 two-stars."
+    }
+  ]
+}

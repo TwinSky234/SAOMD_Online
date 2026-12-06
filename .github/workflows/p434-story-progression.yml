@@ -1,0 +1,117 @@
+name: P4.34 Story progression contract
+on:
+  push:
+    branches: [codex/personal-backend]
+    paths:
+      - 'client/p434_story_progression_contract.mjs'
+      - 'client/p434_quest_progress_probe.js'
+      - 'client/p434_quest_progress_autoprobe.js'
+      - 'client/p4341_quest_save_context_autoprobe.js'
+      - 'client/p435_quest21_mission_release.js'
+      - 'client/p4351_quest21_mission_release.js'
+      - 'client/p4352_quest21_mission_release.js'
+      - 'tools/build_p4352_quest21_mission_release_repair.py'
+      - 'tests/test_p4352_quest21_mission_release_repair.py'
+      - 'tools/m8/Prepare-SAOMD-P4.35.2-Quest21-Mission-Release.ps1'
+      - 'tools/m8/Install-SAOMD-P4.35.2-Quest21-Mission-Release.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.35.2-Quest21-Mission-Release.ps1'
+      - 'tools/build_p4351_quest21_mission_release_repair.py'
+      - 'tests/test_p4351_quest21_mission_release_repair.py'
+      - 'tools/m8/Prepare-SAOMD-P4.35.1-Quest21-Mission-Release.ps1'
+      - 'tools/m8/Install-SAOMD-P4.35.1-Quest21-Mission-Release.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.35.1-Quest21-Mission-Release.ps1'
+      - 'tools/build_p435_quest21_mission_release.py'
+      - 'tests/test_p435_quest21_mission_release.py'
+      - 'tools/m8/Prepare-SAOMD-P4.35-Quest21-Mission-Release.ps1'
+      - 'tools/m8/Install-SAOMD-P4.35-Quest21-Mission-Release.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.35-Quest21-Mission-Release.ps1'
+      - 'tools/build_p4341_quest_save_context_arm64.py'
+      - 'tests/test_p4341_quest_save_context.py'
+      - 'tools/m8/Prepare-SAOMD-P4.34.1-Quest-Save-Context.ps1'
+      - 'tools/m8/Install-SAOMD-P4.34.1-Quest-Save-Context.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.34.1-Quest-Save-Context.ps1'
+      - 'tools/build_p434_quest_autoprobe_arm64.py'
+      - 'tests/test_p434_quest_autoprobe.py'
+      - 'tools/m8/Prepare-SAOMD-P4.34-Quest-Autoprobe.ps1'
+      - 'tools/m8/Install-SAOMD-P4.34-Quest-Autoprobe.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.34-Quest-Autoprobe.ps1'
+      - 'tools/capture_client.py'
+      - 'tools/Connect-BridgeProbe.ps1'
+      - 'tools/m8/Collect-SAOMD-P4.34-Quest-Progression.ps1'
+      - 'tests/test_p434_story_progression.test.mjs'
+      - 'supabase/functions/saomd-api/story_progression.mjs'
+      - 'supabase/functions/saomd-api/story_progression.test.mjs'
+      - 'supabase/functions/saomd-api/index.ts'
+      - 'supabase/migrations/20261002152000_story_quest_progression.sql'
+      - '.github/workflows/p434-story-progression.yml'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Validate original quest prerequisite contract
+        run: |
+          node --check client/p434_story_progression_contract.mjs
+          node --check client/p434_quest_progress_probe.js
+          node --check client/p434_quest_progress_autoprobe.js
+          node --check client/p4341_quest_save_context_autoprobe.js
+          python -m py_compile tools/build_p4341_quest_save_context_arm64.py
+          python -m unittest tests.test_p4341_quest_save_context -v
+          node --check client/p435_quest21_mission_release.js
+          python -m py_compile tools/build_p435_quest21_mission_release.py
+          python -m unittest tests.test_p435_quest21_mission_release -v
+          node --check client/p4351_quest21_mission_release.js
+          python -m py_compile tools/build_p4351_quest21_mission_release_repair.py
+          python -m unittest tests.test_p4351_quest21_mission_release_repair -v
+          node --check client/p4352_quest21_mission_release.js
+          python -m py_compile tools/build_p4352_quest21_mission_release_repair.py
+          python -m unittest tests.test_p4352_quest21_mission_release_repair -v
+          python -m py_compile tools/build_p434_quest_autoprobe_arm64.py
+          python -m unittest tests.test_p434_quest_autoprobe -v
+          python -m py_compile tools/capture_client.py
+          node --test tests/test_p434_story_progression.test.mjs
+          node --check supabase/functions/saomd-api/story_progression.mjs
+          node --test supabase/functions/saomd-api/story_progression.test.mjs
+      - name: Parse P4.34 PowerShell helpers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach($path in @(
+            'tools/Connect-BridgeProbe.ps1',
+            'tools/m8/Collect-SAOMD-P4.34-Quest-Progression.ps1',
+            'tools/m8/Prepare-SAOMD-P4.34-Quest-Autoprobe.ps1',
+            'tools/m8/Install-SAOMD-P4.34-Quest-Autoprobe.ps1',
+            'tools/m8/Collect-SAOMD-P4.34-Quest-Autoprobe.ps1',
+            'tools/m8/Prepare-SAOMD-P4.34.1-Quest-Save-Context.ps1',
+            'tools/m8/Install-SAOMD-P4.34.1-Quest-Save-Context.ps1',
+            'tools/m8/Collect-SAOMD-P4.34.1-Quest-Save-Context.ps1',
+            'tools/m8/Prepare-SAOMD-P4.35-Quest21-Mission-Release.ps1',
+            'tools/m8/Install-SAOMD-P4.35-Quest21-Mission-Release.ps1',
+            'tools/m8/Collect-SAOMD-P4.35-Quest21-Mission-Release.ps1',
+            'tools/m8/Prepare-SAOMD-P4.35.1-Quest21-Mission-Release.ps1',
+            'tools/m8/Install-SAOMD-P4.35.1-Quest21-Mission-Release.ps1',
+            'tools/m8/Collect-SAOMD-P4.35.1-Quest21-Mission-Release.ps1',
+            'tools/m8/Prepare-SAOMD-P4.35.2-Quest21-Mission-Release.ps1',
+            'tools/m8/Install-SAOMD-P4.35.2-Quest21-Mission-Release.ps1',
+            'tools/m8/Collect-SAOMD-P4.35.2-Quest21-Mission-Release.ps1'
+          )){
+            $tokens=$null
+            $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $path),[ref]$tokens,[ref]$errors)
+            if($errors.Count -gt 0){ throw ($errors | Out-String) }
+            Write-Host ('PASS PowerShell parser: '+$path)
+          }
+      - name: Type-check P4.34 Edge API source
+        working-directory: supabase/functions/saomd-api
+        run: |
+          deno install
+          deno check index.ts

@@ -1,0 +1,133 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "native_build": 609,
+  "rows": [
+    {
+      "slot": 49,
+      "real_driver": "0x57d790",
+      "dummy_driver": "0x1dcb54",
+      "methods": [
+        "receiveGiftBox"
+      ],
+      "evidence": [
+        {
+          "instruction": "0x57d80c",
+          "callback_vtable": "0x1219ae0",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver14receiveGiftBoxERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvPNS2_18UserReceivedRewardEbNS2_13ResponseValueEEEEE4$_95NS7_ISV_EEFvPNSD_7network10HttpClientESO_SS_EEE"
+        },
+        {
+          "instruction": "0x57d858",
+          "callback_vtable": "0x1219b60",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver14receiveGiftBoxERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvPNS2_18UserReceivedRewardEbNS2_13ResponseValueEEEEE4$_96NS7_ISV_EEFvPNSD_7network10HttpClientESS_S9_EEE"
+        }
+      ],
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 65,
+      "real_driver": "0x5800ec",
+      "dummy_driver": "0x1dd07c",
+      "methods": [
+        "fetchUnreceivedGiftsPaging"
+      ],
+      "evidence": [
+        {
+          "instruction": "0x58017c",
+          "callback_vtable": "0x121aa60",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver26fetchUnreceivedGiftsPagingERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_ybNS_8functionIFvPNS_6vectorIPNS2_10UserRewardENS7_ISF_EEEEibSB_NS2_13ResponseValueEEEEE5$_125NS7_ISM_EEFvPN7cocos2d7network10HttpClientERKNS_13unordered_mapIS9_NSO_5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_ST_EEEEEESJ_EEE"
+        },
+        {
+          "instruction": "0x5801d0",
+          "callback_vtable": "0x121aae0",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver26fetchUnreceivedGiftsPagingERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_ybNS_8functionIFvPNS_6vectorIPNS2_10UserRewardENS7_ISF_EEEEibSB_NS2_13ResponseValueEEEEE5$_126NS7_ISM_EEFvPN7cocos2d7network10HttpClientESJ_S9_EEE"
+        }
+      ],
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 83,
+      "real_driver": "0x582d98",
+      "dummy_driver": "0x1dea4c",
+      "methods": [
+        "fetchLotteryActiveList"
+      ],
+      "evidence": [
+        {
+          "instruction": "0x582e20",
+          "callback_vtable": "0x121bb60",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver22fetchLotteryActiveListERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yNS_8functionIFvRKNS_6vectorIPNS2_7LotteryENS7_ISF_EEEEbRKNSD_IjNS7_IjEEEEEEEE5$_159NS7_ISQ_EEFvPN7cocos2d7network10HttpClientERKNS_13unordered_mapIS9_NSS_5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SX_EEEEEENS2_13ResponseValueEEEE"
+        },
+        {
+          "instruction": "0x582e6c",
+          "callback_vtable": "0x121bbe0",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver22fetchLotteryActiveListERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yNS_8functionIFvRKNS_6vectorIPNS2_7LotteryENS7_ISF_EEEEbRKNSD_IjNS7_IjEEEEEEEE5$_160NS7_ISQ_EEFvPN7cocos2d7network10HttpClientENS2_13ResponseValueES9_EEE"
+        }
+      ],
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 95,
+      "real_driver": "0x5850c8",
+      "dummy_driver": "0x1df4dc",
+      "methods": [
+        "fetchMission"
+      ],
+      "evidence": [
+        {
+          "instruction": "0x58514c",
+          "callback_vtable": "0x121c960",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver12fetchMissionERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yNS_8functionIFvPNS_6vectorIPNS2_7MissionENS7_ISF_EEEESI_SI_PNSD_IPNS2_12GuildMissionENS7_ISK_EEEEbEEEE5$_185NS7_ISQ_EEFvPN7cocos2d7network10HttpClientERKNS_13unordered_mapIS9_NSS_5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SX_EEEEEENS2_13ResponseValueEEEE"
+        },
+        {
+          "instruction": "0x585190",
+          "callback_vtable": "0x121c9e0",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver12fetchMissionERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yNS_8functionIFvPNS_6vectorIPNS2_7MissionENS7_ISF_EEEESI_SI_PNSD_IPNS2_12GuildMissionENS7_ISK_EEEEbEEEE5$_186NS7_ISQ_EEFvPN7cocos2d7network10HttpClientENS2_13ResponseValueES9_EEE"
+        }
+      ],
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 96,
+      "real_driver": "0x5853a8",
+      "dummy_driver": "0x1df4e0",
+      "methods": [
+        "receiveMissionReward"
+      ],
+      "evidence": [
+        {
+          "instruction": "0x585420",
+          "callback_vtable": "0x121ca60",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver20receiveMissionRewardERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvPNS2_13MissionRewardEbNS2_13ResponseValueEEEEE5$_187NS7_ISV_EEFvPNSD_7network10HttpClientESO_SS_EEE"
+        },
+        {
+          "instruction": "0x585464",
+          "callback_vtable": "0x121cae0",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver20receiveMissionRewardERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvPNS2_13MissionRewardEbNS2_13ResponseValueEEEEE5$_188NS7_ISV_EEFvPNSD_7network10HttpClientESS_S9_EEE"
+        }
+      ],
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 97,
+      "real_driver": "0x585664",
+      "dummy_driver": "0x1df4e4",
+      "methods": [
+        "receiveAllMissionReward"
+      ],
+      "evidence": [
+        {
+          "instruction": "0x5856dc",
+          "callback_vtable": "0x121cb60",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver23receiveAllMissionRewardERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvPNS2_13MissionRewardEbNS2_13ResponseValueEEEEE5$_189NS7_ISV_EEFvPNSD_7network10HttpClientESO_SS_EEE"
+        },
+        {
+          "instruction": "0x585720",
+          "callback_vtable": "0x121cbe0",
+          "rtti": "NSt3__110__function6__funcIZN8l_client10RealDriver23receiveAllMissionRewardERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEESB_yRKNS_13unordered_mapIS9_N7cocos2d5ValueENS_4hashIS9_EENS_8equal_toIS9_EENS7_INS_4pairISA_SE_EEEEEENS_8functionIFvPNS2_13MissionRewardEbNS2_13ResponseValueEEEEE5$_190NS7_ISV_EEFvPNSD_7network10HttpClientESS_S9_EEE"
+        }
+      ],
+      "confidence": "named-closure-reference"
+    }
+  ],
+  "runtime_validated": false
+}

@@ -1,0 +1,58 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_table_copy": "0x772f1c",
+  "original_table_destroy": "0x772e7c",
+  "original_sender_getter": "0x1b7030",
+  "original_message_constructor": "0x1b177c",
+  "original_message_destructor": "0x1b178c",
+  "constructor_return": "0x10d9cc",
+  "destructor_return": "0x10d9fc",
+  "native_message_bytes": 24,
+  "SDK_table_bytes": 72,
+  "cases": [
+    {
+      "wire": 123456789,
+      "local": 0,
+      "SDK_source_unchanged": true,
+      "other_field_unchanged": true,
+      "copy_independent": true,
+      "original_message_view_borrows_table": true,
+      "actor_user_id_preserved": true
+    },
+    {
+      "wire": 123456789,
+      "local": 1,
+      "SDK_source_unchanged": true,
+      "other_field_unchanged": true,
+      "copy_independent": true,
+      "original_message_view_borrows_table": true,
+      "actor_user_id_preserved": true
+    },
+    {
+      "wire": 123456789,
+      "local": 4294967297,
+      "SDK_source_unchanged": true,
+      "other_field_unchanged": true,
+      "copy_independent": true,
+      "original_message_view_borrows_table": true,
+      "actor_user_id_preserved": true
+    },
+    {
+      "wire": 123456789,
+      "local": 18446744073709551615,
+      "SDK_source_unchanged": true,
+      "other_field_unchanged": true,
+      "copy_independent": true,
+      "original_message_view_borrows_table": true,
+      "actor_user_id_preserved": true
+    }
+  ],
+  "all_owned_buffers_freed": true,
+  "modeled": [
+    "SDK_allocation",
+    "SDK_free"
+  ],
+  "physical_device_test": false,
+  "network_attempted": false,
+  "account_or_formation_accessed": false
+}

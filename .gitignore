@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.venv/
+decoded/
+*.log
+supabase/.temp/
+node_modules/
+
+# Private device diagnostics and large upload staging
+client-capture*.jsonl
+upload-parts/
+
+bluestacks-saomd-info*.json

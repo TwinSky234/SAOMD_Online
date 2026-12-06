@@ -1,0 +1,424 @@
+[
+  {
+    "id": "md-first-50",
+    "name": "Memory Diamond One-Time Offer A",
+    "diamonds": 50,
+    "limit": 1,
+    "bonus": []
+  },
+  {
+    "id": "md-first-400",
+    "name": "Memory Diamond One-Time Offer B",
+    "diamonds": 400,
+    "limit": 1,
+    "bonus": []
+  },
+  {
+    "id": "md-sale-175",
+    "name": "Memory Diamond Sale A",
+    "diamonds": 175,
+    "limit": 2,
+    "bonus": []
+  },
+  {
+    "id": "md-sale-450",
+    "name": "Memory Diamond Sale B",
+    "diamonds": 450,
+    "limit": 2,
+    "bonus": []
+  },
+  {
+    "id": "md-sale-650",
+    "name": "Memory Diamond Sale C",
+    "diamonds": 650,
+    "limit": 2,
+    "bonus": []
+  },
+  {
+    "id": "bundle-9500101",
+    "name": "The 1st Anniversary Memorial Pack",
+    "diamonds": 400,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30006,
+        10
+      ],
+      [
+        1,
+        12050,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9500201",
+    "name": "Happy Christmas Pack",
+    "diamonds": 400,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30012,
+        10
+      ],
+      [
+        1,
+        12050,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9500301",
+    "name": "New Year Limited Deal",
+    "diamonds": 800,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30013,
+        10
+      ],
+      [
+        1,
+        12050,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9500401",
+    "name": "The 2nd Anniversary Memorial Pack",
+    "diamonds": 400,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30040,
+        10
+      ],
+      [
+        1,
+        12050,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9500501",
+    "name": "Access Key Celebration Pack",
+    "diamonds": 200,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30041,
+        10
+      ],
+      [
+        1,
+        12050,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9500601",
+    "name": "Black Friday Special Pack",
+    "diamonds": 800,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        2500,
+        100
+      ],
+      [
+        1,
+        12050,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9500701",
+    "name": "Christmas Special Pack",
+    "diamonds": 850,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        2500,
+        100
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9500801",
+    "name": "New Year Great Pack Premium",
+    "diamonds": 450,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        2500,
+        100
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9501001",
+    "name": "New Year Great Pack Regular",
+    "diamonds": 75,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        12050,
+        3
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9501401",
+    "name": "Global 2nd Anniversary Special Pack",
+    "diamonds": 450,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30050,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9501501",
+    "name": "4 R6 Record Crystal Pack +1 Extra",
+    "diamonds": 450,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30050,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9501601",
+    "name": "R6 Character Record Crystal Pack Vol. 2",
+    "diamonds": 450,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30069,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9501701",
+    "name": "R6 Character Record Crystal Special Pack +1",
+    "diamonds": 450,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30069,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9501801",
+    "name": "3rd Anniversary Memorial Character Pack",
+    "diamonds": 400,
+    "limit": 2,
+    "bonus": [
+      [
+        1,
+        30071,
+        10
+      ],
+      [
+        1,
+        12050,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9501901",
+    "name": "3rd Anniversary Memorial Weapon Pack",
+    "diamonds": 200,
+    "limit": 2,
+    "bonus": [
+      [
+        1,
+        30072,
+        10
+      ],
+      [
+        1,
+        12050,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9502001",
+    "name": "5 R4 Weapon Record Crystals Pack",
+    "diamonds": 180,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30074,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9502101",
+    "name": "New Year Great Pack Special - Access Keys",
+    "diamonds": 175,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        50001,
+        2
+      ],
+      [
+        1,
+        50002,
+        2
+      ],
+      [
+        1,
+        50003,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9502201",
+    "name": "Global 3rd Anniversary Weapon Pack",
+    "diamonds": 200,
+    "limit": 2,
+    "bonus": [
+      [
+        1,
+        30083,
+        10
+      ],
+      [
+        1,
+        12050,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9502301",
+    "name": "4 R6 Character Record Crystals (Vol. 3) Pack",
+    "diamonds": 450,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30084,
+        4
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9502401",
+    "name": "4 R6 Character Record Crystals (Vol. 3) Special Pack +1",
+    "diamonds": 450,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        30084,
+        5
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9502501",
+    "name": "P5R Collab Special Pack",
+    "diamonds": 200,
+    "limit": 3,
+    "bonus": [
+      [
+        1,
+        30086,
+        10
+      ],
+      [
+        1,
+        12050,
+        1
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9502701",
+    "name": "Access Key Pack",
+    "diamonds": 175,
+    "limit": null,
+    "bonus": [
+      [
+        1,
+        50001,
+        2
+      ],
+      [
+        1,
+        50002,
+        2
+      ],
+      [
+        1,
+        50003,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9503101",
+    "name": "Beginners' Support Pack A",
+    "diamonds": 250,
+    "limit": 1,
+    "bonus": [
+      [
+        1,
+        30098,
+        10
+      ]
+    ]
+  },
+  {
+    "id": "bundle-9503201",
+    "name": "Beginners' Support Pack B",
+    "diamonds": 450,
+    "limit": 1,
+    "bonus": [
+      [
+        1,
+        30098,
+        10
+      ],
+      [
+        1,
+        30099,
+        10
+      ]
+    ]
+  }
+]

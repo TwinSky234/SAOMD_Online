@@ -1,0 +1,26 @@
+{
+  "scope": "ipad-test51-existing-account-scout-permissions",
+  "account_display_name": "AnchoTwin",
+  "identity_verified_from_installed_ipad_ledger": true,
+  "character_scout": {
+    "enabled": true,
+    "single": true,
+    "eleven": true
+  },
+  "weapon_scout": {
+    "enabled": true,
+    "single": true,
+    "eleven": true
+  },
+  "scheduled_character_banners_at_verification": 1,
+  "permanent_character_fallback_enabled": true,
+  "tutorial_claim_rules_changed": false,
+  "banner_schedules_changed": false,
+  "diamonds_before": 0,
+  "diamonds_after": 0,
+  "draw_performed": false,
+  "account_reset": false,
+  "formation_changed": false,
+  "requires_new_ipa": false,
+  "physical_draw_verified": false
+}

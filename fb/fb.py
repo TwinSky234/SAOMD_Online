@@ -578,7 +578,11 @@ def get_schema(args, fname):
     else:
         schema_file = os.path.basename(fname)
         schema_file = os.path.splitext(schema_file)[0] + ".schema"
-        schema_file = os.path.join(os.path.abspath(os.path.dirname(__file__)), "schema", schema_file)
+        base = os.path.abspath(os.path.dirname(__file__))
+        beside = os.path.join(base, schema_file)
+        schema_file = beside if os.path.isfile(beside) else os.path.join(base, "schema", schema_file)
+    if not os.path.isfile(schema_file):
+        raise FileNotFoundError(f"Schema not found: {schema_file}")
 
     return loadSchema(schema_file)
 
@@ -635,3 +639,4 @@ if __name__ == "__main__":
     if len(args.FILE) > 1 and args.dst_file:
         parser.error("OUTFILE is not allowed with multiple FILE")
     args.operation(args)
+

@@ -1,0 +1,31 @@
+{
+  "source_commit": "2a97316fa14ecede4eeb415bfa418caab9a4da29",
+  "build_repository_upload_commit": "f07d1f5d75d8c8bde550cd2ec18e4a78d5e7556a",
+  "source_zip_sha256": "ac494d2ae7b23f77cc8be7807761e208d0117cb628d8cfcdd4f670d395825ebd",
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41287971150",
+  "release_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/releases/tag/ios-source-build-41287971150",
+  "macos_host_tests_and_arm64_link_passed": true,
+  "bridge_sha256": "57a8ddc86d59ecd0fa121b7fefd3f4bda83f59aa92b1c42aceaa0b7dcd584d02",
+  "bridge_bytes": 12186696,
+  "signed_hook_count": 55,
+  "compiled_reader_layout_cases_passed": 110,
+  "compiled_reader_trampoline_cases_passed": 110,
+  "weapon_application_tests": {
+    "synthetic_only": true,
+    "intent_before_native_apply": true,
+    "exact_full_before_and_after_readback": true,
+    "full_checkpoint_before_ack": true,
+    "checkpoint_failure_no_ack": true,
+    "lost_ack_retry_without_reapply": true,
+    "applied_receipt_recovery_without_reapply": true,
+    "unproven_after_state_rejected": true,
+    "owner_changes_rejected": true,
+    "single_and_eleven_checkpoint_projection": true
+  },
+  "cold_start_projection_wired": false,
+  "weapon_catalogue_activated": false,
+  "weapon_backend_deployed": false,
+  "physical_device_verified": false,
+  "new_ipa_packaged": false,
+  "existing_accounts_or_formations_modified": false
+}

@@ -1,0 +1,28 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_forced_loop": "0xf9578..0xf971c",
+  "original_release_ids": [
+    2,
+    3,
+    4,
+    8,
+    6
+  ],
+  "lock_icons": {
+    "icon_lock_ability_board": true,
+    "icon_lock_home_blacksmith": true,
+    "icon_lock_coop_party": true,
+    "icon_lock_equipment_lottery": true
+  },
+  "buttons_touch_enabled": {
+    "button_home_blacksmith": false,
+    "button_coop_party": false
+  },
+  "game_api_release_predicate_consulted_by_loop": false,
+  "all_game_api_bytes_unchanged": true,
+  "ui_nodes_modeled": true,
+  "original_layer_child_tag1000_lookup_verified": true,
+  "layer_bytes_unchanged": true,
+  "actual_save_or_network_io": false,
+  "physical_ui_test": false
+}

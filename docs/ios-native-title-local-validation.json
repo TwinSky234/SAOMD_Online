@@ -1,0 +1,12 @@
+{
+  "date_sgt": "2026-10-26",
+  "compiler": "Zig 0.14.1 Clang C++17",
+  "target": "x86_64-windows-gnu",
+  "undefined_behavior_sanitizer": true,
+  "native_title_and_mission_status_assertions": 14,
+  "native_title_protected_getters_executed_separately": true,
+  "foundation_claim_journal_tests_run": false,
+  "new_device_sources_compiled": false,
+  "live_backend_or_account_accessed": false,
+  "accounts_or_formations_changed": false
+}

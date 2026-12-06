@@ -1,0 +1,40 @@
+{
+  "candidate": "Test50-QuestGrowth",
+  "build": 60955,
+  "source_commit": "35bfb447efdbdcf78d36aa9d0375884eac1917de",
+  "apple_build": {
+    "repository": "hihi9999yty-oss/saomd-ios-build",
+    "run": 41701960839,
+    "job": 126147259676,
+    "conclusion": "success",
+    "passed_suites": 103
+  },
+  "server_tests": 16,
+  "server_function_version": 2,
+  "schema_probe_rolled_back": true,
+  "live_gameplay_tables_empty_after_probe": true,
+  "unauthenticated_status": 401,
+  "wrong_credential_status": 401,
+  "native_cpu_verification": "IOS_GAMEPLAY_CELLS_VERIFICATION.json",
+  "bridge_sha256": "9d0cf5c87a613e4f94eee59826aff03eb9db192d35560f6072db41084599dffc",
+  "ipa_sha256": "6c99903aedb1dfef627ca621eb82952c0a9c86f435afefbb8528e5cea57f59c0",
+  "ipa_bytes": 16640072,
+  "hooks": 69,
+  "compiled_reader_cases": 138,
+  "trampoline_cases": 138,
+  "zip_entries_unchanged_except": [
+    "Info.plist",
+    "QAGL",
+    "Frameworks/SaomdBridge.dylib"
+  ],
+  "account_reset": false,
+  "formation_writes": false,
+  "physical_gameplay_verified": false,
+  "pending": [
+    "Physical quest reward/restart/strengthen check",
+    "Equipment evolution",
+    "Selling for Col",
+    "Native skill/ability unlock paths",
+    "Limit-break level caps"
+  ]
+}

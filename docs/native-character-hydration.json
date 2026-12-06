@@ -1,0 +1,780 @@
+{
+  "apk_sha256": "3bca0af7d4ef762ca7059a4acabd41add75501cf466a3e7ce3c1d8a68ec633e8",
+  "library_sha256": "71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952",
+  "scope": "Static evidence only; incomplete character schema, no APK patch or device test",
+  "draw_completion_callback": "0xe249ec",
+  "character_hydrator": "0xc70dd4",
+  "constructed_type_rtti": "N8l_client13UserCharacterE",
+  "fields": {
+    "user_id": {
+      "read": "0xc70e44",
+      "default": "current character owner at +0x68",
+      "type": "unverified 64-bit helper"
+    },
+    "id": {
+      "read": "0xc70e7c",
+      "default": "owned ID at +0x10",
+      "type": "signed 32-bit"
+    },
+    "master_character_id": {
+      "read": "0xc70ee0",
+      "default": "current master ID",
+      "type": "unsigned 32-bit"
+    },
+    "level": {
+      "read": "0xc70f38",
+      "default": "current level",
+      "type": "signed 32-bit"
+    }
+  },
+  "disassembly": {
+    "retained_result_map": [
+      {
+        "va": "0x1335e98",
+        "mnemonic": "sturb",
+        "operands": "wzr, [x29, #-0x88]"
+      },
+      {
+        "va": "0x1335e9c",
+        "mnemonic": "cmp",
+        "operands": "x21, x22"
+      },
+      {
+        "va": "0x1335ea0",
+        "mnemonic": "b.eq",
+        "operands": "#0x1335ebc"
+      },
+      {
+        "va": "0x1335ea4",
+        "mnemonic": "ldr",
+        "operands": "s0, [x22, #0x20]"
+      },
+      {
+        "va": "0x1335ea8",
+        "mnemonic": "stur",
+        "operands": "s0, [x29, #-0x90]"
+      },
+      {
+        "va": "0x1335eac",
+        "mnemonic": "ldr",
+        "operands": "x1, [x22, #0x10]"
+      },
+      {
+        "va": "0x1335eb0",
+        "mnemonic": "mov",
+        "operands": "x2, xzr"
+      },
+      {
+        "va": "0x1335eb4",
+        "mnemonic": "mov",
+        "operands": "x0, x21"
+      },
+      {
+        "va": "0x1335eb8",
+        "mnemonic": "bl",
+        "operands": "#0xc0553c"
+      },
+      {
+        "va": "0x1335ebc",
+        "mnemonic": "ldr",
+        "operands": "x22, [sp, #0x338]"
+      },
+      {
+        "va": "0x1335ec0",
+        "mnemonic": "ldr",
+        "operands": "x8, [sp, #0x340]"
+      },
+      {
+        "va": "0x1335ec4",
+        "mnemonic": "cmp",
+        "operands": "x22, x8"
+      },
+      {
+        "va": "0x1335ec8",
+        "mnemonic": "b.eq",
+        "operands": "#0x1335f04"
+      },
+      {
+        "va": "0x1335ecc",
+        "mnemonic": "cbz",
+        "operands": "x22, #0x1335f14"
+      },
+      {
+        "va": "0x1335ed0",
+        "mnemonic": "ldurh",
+        "operands": "w8, [x29, #-0xb8]"
+      },
+      {
+        "va": "0x1335ed4",
+        "mnemonic": "strh",
+        "operands": "w8, [x22, #0x20]"
+      },
+      {
+        "va": "0x1335ed8",
+        "mnemonic": "ldur",
+        "operands": "q0, [x29, #-0xc8]"
+      },
+      {
+        "va": "0x1335edc",
+        "mnemonic": "str",
+        "operands": "q0, [x22, #0x10]"
+      },
+      {
+        "va": "0x1335ee0",
+        "mnemonic": "ldur",
+        "operands": "q0, [x29, #-0xd8]"
+      },
+      {
+        "va": "0x1335ee4",
+        "mnemonic": "str",
+        "operands": "q0, [x22]"
+      },
+      {
+        "va": "0x1335ee8",
+        "mnemonic": "add",
+        "operands": "x0, x22, #0x28"
+      },
+      {
+        "va": "0x1335eec",
+        "mnemonic": "mov",
+        "operands": "x1, x21"
+      },
+      {
+        "va": "0x1335ef0",
+        "mnemonic": "bl",
+        "operands": "#0xb0c230"
+      }
+    ],
+    "owned_id_lookup": [
+      {
+        "va": "0xe24f20",
+        "mnemonic": "ldr",
+        "operands": "w8, [x19, #4]"
+      },
+      {
+        "va": "0xe24f24",
+        "mnemonic": "cbz",
+        "operands": "w8, #0xe250ec"
+      },
+      {
+        "va": "0xe24f28",
+        "mnemonic": "ldp",
+        "operands": "x9, x10, [x22, #0xe0]"
+      },
+      {
+        "va": "0xe24f2c",
+        "mnemonic": "cmp",
+        "operands": "x9, x10"
+      },
+      {
+        "va": "0xe24f30",
+        "mnemonic": "b.eq",
+        "operands": "#0xe24f4c"
+      },
+      {
+        "va": "0xe24f34",
+        "mnemonic": "ldr",
+        "operands": "x28, [x9], #8"
+      },
+      {
+        "va": "0xe24f38",
+        "mnemonic": "ldr",
+        "operands": "w11, [x28, #0x10]"
+      },
+      {
+        "va": "0xe24f3c",
+        "mnemonic": "cmp",
+        "operands": "w11, w8"
+      },
+      {
+        "va": "0xe24f40",
+        "mnemonic": "b.eq",
+        "operands": "#0xe2500c"
+      },
+      {
+        "va": "0xe24f44",
+        "mnemonic": "cmp",
+        "operands": "x10, x9"
+      },
+      {
+        "va": "0xe24f48",
+        "mnemonic": "b.ne",
+        "operands": "#0xe24f34"
+      },
+      {
+        "va": "0xe24f4c",
+        "mnemonic": "stur",
+        "operands": "xzr, [x29, #-0x80]"
+      },
+      {
+        "va": "0xe24f50",
+        "mnemonic": "mov",
+        "operands": "w0, #0x830"
+      },
+      {
+        "va": "0xe24f54",
+        "mnemonic": "mov",
+        "operands": "x1, x27"
+      },
+      {
+        "va": "0xe24f58",
+        "mnemonic": "bl",
+        "operands": "#0x96eb50"
+      },
+      {
+        "va": "0xe24f5c",
+        "mnemonic": "mov",
+        "operands": "x28, x0"
+      },
+      {
+        "va": "0xe24f60",
+        "mnemonic": "cbz",
+        "operands": "x28, #0xe25018"
+      },
+      {
+        "va": "0xe24f64",
+        "mnemonic": "mov",
+        "operands": "x0, x28"
+      },
+      {
+        "va": "0xe24f68",
+        "mnemonic": "bl",
+        "operands": "#0xb94afc"
+      },
+      {
+        "va": "0xe24f6c",
+        "mnemonic": "b",
+        "operands": "#0xe2501c"
+      }
+    ],
+    "seed_identity_then_hydrate": [
+      {
+        "va": "0xe250ac",
+        "mnemonic": "ldr",
+        "operands": "w8, [x19, #4]"
+      },
+      {
+        "va": "0xe250b0",
+        "mnemonic": "ldr",
+        "operands": "x9, [x28]"
+      },
+      {
+        "va": "0xe250b4",
+        "mnemonic": "str",
+        "operands": "w8, [x28, #0x10]"
+      },
+      {
+        "va": "0xe250b8",
+        "mnemonic": "ldr",
+        "operands": "x8, [x9, #0x10]"
+      },
+      {
+        "va": "0xe250bc",
+        "mnemonic": "ldr",
+        "operands": "w1, [x19]"
+      },
+      {
+        "va": "0xe250c0",
+        "mnemonic": "mov",
+        "operands": "x0, x28"
+      },
+      {
+        "va": "0xe250c4",
+        "mnemonic": "blr",
+        "operands": "x8"
+      },
+      {
+        "va": "0xe250c8",
+        "mnemonic": "ldr",
+        "operands": "x8, [sp, #0x48]"
+      },
+      {
+        "va": "0xe250cc",
+        "mnemonic": "str",
+        "operands": "x8, [x28, #0x68]"
+      },
+      {
+        "va": "0xe250d0",
+        "mnemonic": "mov",
+        "operands": "w1, #1"
+      },
+      {
+        "va": "0xe250d4",
+        "mnemonic": "mov",
+        "operands": "x0, x28"
+      },
+      {
+        "va": "0xe250d8",
+        "mnemonic": "bl",
+        "operands": "#0xc6f510"
+      },
+      {
+        "va": "0xe250dc",
+        "mnemonic": "add",
+        "operands": "x1, x19, #0x28"
+      },
+      {
+        "va": "0xe250e0",
+        "mnemonic": "mov",
+        "operands": "x0, x28"
+      },
+      {
+        "va": "0xe250e4",
+        "mnemonic": "bl",
+        "operands": "#0xc70dd4"
+      },
+      {
+        "va": "0xe250e8",
+        "mnemonic": "strb",
+        "operands": "w24, [x22, #0x61d]"
+      }
+    ],
+    "hydrator_identity_and_level": [
+      {
+        "va": "0xc70df4",
+        "mnemonic": "mov",
+        "operands": "x19, x0"
+      },
+      {
+        "va": "0xc70df8",
+        "mnemonic": "sub",
+        "operands": "x23, x29, #0xe0"
+      },
+      {
+        "va": "0xc70dfc",
+        "mnemonic": "adrp",
+        "operands": "x12, #0x2488000"
+      },
+      {
+        "va": "0xc70e00",
+        "mnemonic": "ldr",
+        "operands": "x12, [x12, #0xdc8]"
+      },
+      {
+        "va": "0xc70e04",
+        "mnemonic": "ldr",
+        "operands": "x12, [x12]"
+      },
+      {
+        "va": "0xc70e08",
+        "mnemonic": "mov",
+        "operands": "w8, #0xe"
+      },
+      {
+        "va": "0xc70e0c",
+        "mnemonic": "mov",
+        "operands": "w9, #0x64"
+      },
+      {
+        "va": "0xc70e10",
+        "mnemonic": "mov",
+        "operands": "w10, #0x695f"
+      },
+      {
+        "va": "0xc70e14",
+        "mnemonic": "mov",
+        "operands": "w11, #0x72650000"
+      },
+      {
+        "va": "0xc70e18",
+        "mnemonic": "movk",
+        "operands": "w11, #0x7375"
+      },
+      {
+        "va": "0xc70e1c",
+        "mnemonic": "str",
+        "operands": "x12, [sp, #0x38]"
+      },
+      {
+        "va": "0xc70e20",
+        "mnemonic": "sturb",
+        "operands": "w8, [x29, #-0x80]"
+      },
+      {
+        "va": "0xc70e24",
+        "mnemonic": "sturb",
+        "operands": "w9, [x29, #-0x79]"
+      },
+      {
+        "va": "0xc70e28",
+        "mnemonic": "sturh",
+        "operands": "w10, [x23, #0x65]"
+      },
+      {
+        "va": "0xc70e2c",
+        "mnemonic": "stur",
+        "operands": "w11, [x23, #0x61]"
+      },
+      {
+        "va": "0xc70e30",
+        "mnemonic": "sturb",
+        "operands": "wzr, [x29, #-0x78]"
+      },
+      {
+        "va": "0xc70e34",
+        "mnemonic": "ldr",
+        "operands": "x2, [x19, #0x68]"
+      },
+      {
+        "va": "0xc70e38",
+        "mnemonic": "mov",
+        "operands": "x26, x1"
+      },
+      {
+        "va": "0xc70e3c",
+        "mnemonic": "sub",
+        "operands": "x1, x29, #0x80"
+      },
+      {
+        "va": "0xc70e40",
+        "mnemonic": "mov",
+        "operands": "x0, x26"
+      },
+      {
+        "va": "0xc70e44",
+        "mnemonic": "bl",
+        "operands": "#0xfd0030"
+      },
+      {
+        "va": "0xc70e48",
+        "mnemonic": "str",
+        "operands": "x0, [x19, #0x68]"
+      },
+      {
+        "va": "0xc70e4c",
+        "mnemonic": "ldurb",
+        "operands": "w8, [x29, #-0x80]"
+      },
+      {
+        "va": "0xc70e50",
+        "mnemonic": "tbz",
+        "operands": "w8, #0, #0xc70e5c"
+      },
+      {
+        "va": "0xc70e54",
+        "mnemonic": "ldur",
+        "operands": "x0, [x29, #-0x70]"
+      },
+      {
+        "va": "0xc70e58",
+        "mnemonic": "bl",
+        "operands": "#0x97bf60"
+      },
+      {
+        "va": "0xc70e5c",
+        "mnemonic": "mov",
+        "operands": "w8, #4"
+      },
+      {
+        "va": "0xc70e60",
+        "mnemonic": "mov",
+        "operands": "w9, #0x6469"
+      },
+      {
+        "va": "0xc70e64",
+        "mnemonic": "sturb",
+        "operands": "w8, [x29, #-0x98]"
+      },
+      {
+        "va": "0xc70e68",
+        "mnemonic": "sturh",
+        "operands": "w9, [x23, #0x49]"
+      },
+      {
+        "va": "0xc70e6c",
+        "mnemonic": "sturb",
+        "operands": "wzr, [x29, #-0x95]"
+      },
+      {
+        "va": "0xc70e70",
+        "mnemonic": "ldr",
+        "operands": "w2, [x19, #0x10]"
+      },
+      {
+        "va": "0xc70e74",
+        "mnemonic": "sub",
+        "operands": "x1, x29, #0x98"
+      },
+      {
+        "va": "0xc70e78",
+        "mnemonic": "mov",
+        "operands": "x0, x26"
+      },
+      {
+        "va": "0xc70e7c",
+        "mnemonic": "bl",
+        "operands": "#0xfcff30"
+      },
+      {
+        "va": "0xc70e80",
+        "mnemonic": "str",
+        "operands": "w0, [x19, #0x10]"
+      },
+      {
+        "va": "0xc70e84",
+        "mnemonic": "ldurb",
+        "operands": "w8, [x29, #-0x98]"
+      },
+      {
+        "va": "0xc70e88",
+        "mnemonic": "tbz",
+        "operands": "w8, #0, #0xc70e94"
+      },
+      {
+        "va": "0xc70e8c",
+        "mnemonic": "ldur",
+        "operands": "x0, [x29, #-0x88]"
+      },
+      {
+        "va": "0xc70e90",
+        "mnemonic": "bl",
+        "operands": "#0x97bf60"
+      },
+      {
+        "va": "0xc70e94",
+        "mnemonic": "mov",
+        "operands": "x0, x19"
+      },
+      {
+        "va": "0xc70e98",
+        "mnemonic": "mov",
+        "operands": "w8, #0x26"
+      },
+      {
+        "va": "0xc70e9c",
+        "mnemonic": "mov",
+        "operands": "w9, #0x64"
+      },
+      {
+        "va": "0xc70ea0",
+        "mnemonic": "adrp",
+        "operands": "x10, #0x1b6d000"
+      },
+      {
+        "va": "0xc70ea4",
+        "mnemonic": "add",
+        "operands": "x10, x10, #0x65"
+      },
+      {
+        "va": "0xc70ea8",
+        "mnemonic": "ldr",
+        "operands": "x11, [x0], #0x18"
+      },
+      {
+        "va": "0xc70eac",
+        "mnemonic": "str",
+        "operands": "x0, [sp, #0x10]"
+      },
+      {
+        "va": "0xc70eb0",
+        "mnemonic": "ldr",
+        "operands": "q0, [x10]"
+      },
+      {
+        "va": "0xc70eb4",
+        "mnemonic": "ldr",
+        "operands": "x20, [x11, #0x10]"
+      },
+      {
+        "va": "0xc70eb8",
+        "mnemonic": "sturb",
+        "operands": "w8, [x29, #-0xb0]"
+      },
+      {
+        "va": "0xc70ebc",
+        "mnemonic": "sturb",
+        "operands": "w9, [x29, #-0x9d]"
+      },
+      {
+        "va": "0xc70ec0",
+        "mnemonic": "mov",
+        "operands": "w8, #0x695f"
+      },
+      {
+        "va": "0xc70ec4",
+        "mnemonic": "sturh",
+        "operands": "w8, [x23, #0x41]"
+      },
+      {
+        "va": "0xc70ec8",
+        "mnemonic": "stur",
+        "operands": "q0, [x23, #0x31]"
+      },
+      {
+        "va": "0xc70ecc",
+        "mnemonic": "sturb",
+        "operands": "wzr, [x29, #-0x9c]"
+      },
+      {
+        "va": "0xc70ed0",
+        "mnemonic": "bl",
+        "operands": "#0xb2c9d0"
+      },
+      {
+        "va": "0xc70ed4",
+        "mnemonic": "mov",
+        "operands": "w2, w0"
+      },
+      {
+        "va": "0xc70ed8",
+        "mnemonic": "sub",
+        "operands": "x1, x29, #0xb0"
+      },
+      {
+        "va": "0xc70edc",
+        "mnemonic": "mov",
+        "operands": "x0, x26"
+      },
+      {
+        "va": "0xc70ee0",
+        "mnemonic": "bl",
+        "operands": "#0xfcff70"
+      },
+      {
+        "va": "0xc70ee4",
+        "mnemonic": "mov",
+        "operands": "w1, w0"
+      },
+      {
+        "va": "0xc70ee8",
+        "mnemonic": "mov",
+        "operands": "x0, x19"
+      },
+      {
+        "va": "0xc70eec",
+        "mnemonic": "blr",
+        "operands": "x20"
+      },
+      {
+        "va": "0xc70ef0",
+        "mnemonic": "ldurb",
+        "operands": "w8, [x29, #-0xb0]"
+      },
+      {
+        "va": "0xc70ef4",
+        "mnemonic": "tbz",
+        "operands": "w8, #0, #0xc70f00"
+      },
+      {
+        "va": "0xc70ef8",
+        "mnemonic": "ldur",
+        "operands": "x0, [x29, #-0xa0]"
+      },
+      {
+        "va": "0xc70efc",
+        "mnemonic": "bl",
+        "operands": "#0x97bf60"
+      },
+      {
+        "va": "0xc70f00",
+        "mnemonic": "mov",
+        "operands": "w8, #0xa"
+      },
+      {
+        "va": "0xc70f04",
+        "mnemonic": "mov",
+        "operands": "w9, #0x6c"
+      },
+      {
+        "va": "0xc70f08",
+        "mnemonic": "mov",
+        "operands": "w10, #0x65760000"
+      },
+      {
+        "va": "0xc70f0c",
+        "mnemonic": "movk",
+        "operands": "w10, #0x656c"
+      },
+      {
+        "va": "0xc70f10",
+        "mnemonic": "sturb",
+        "operands": "w8, [x29, #-0xc8]"
+      },
+      {
+        "va": "0xc70f14",
+        "mnemonic": "sturb",
+        "operands": "w9, [x29, #-0xc3]"
+      },
+      {
+        "va": "0xc70f18",
+        "mnemonic": "stur",
+        "operands": "w10, [x23, #0x19]"
+      },
+      {
+        "va": "0xc70f1c",
+        "mnemonic": "sturb",
+        "operands": "wzr, [x29, #-0xc2]"
+      },
+      {
+        "va": "0xc70f20",
+        "mnemonic": "add",
+        "operands": "x22, x19, #0x70"
+      },
+      {
+        "va": "0xc70f24",
+        "mnemonic": "mov",
+        "operands": "x0, x22"
+      },
+      {
+        "va": "0xc70f28",
+        "mnemonic": "bl",
+        "operands": "#0xb2d224"
+      },
+      {
+        "va": "0xc70f2c",
+        "mnemonic": "mov",
+        "operands": "w2, w0"
+      },
+      {
+        "va": "0xc70f30",
+        "mnemonic": "sub",
+        "operands": "x1, x29, #0xc8"
+      },
+      {
+        "va": "0xc70f34",
+        "mnemonic": "mov",
+        "operands": "x0, x26"
+      },
+      {
+        "va": "0xc70f38",
+        "mnemonic": "bl",
+        "operands": "#0xfcff30"
+      },
+      {
+        "va": "0xc70f3c",
+        "mnemonic": "mov",
+        "operands": "w1, w0"
+      },
+      {
+        "va": "0xc70f40",
+        "mnemonic": "mov",
+        "operands": "x0, x22"
+      },
+      {
+        "va": "0xc70f44",
+        "mnemonic": "bl",
+        "operands": "#0xb383d8"
+      },
+      {
+        "va": "0xc70f48",
+        "mnemonic": "mov",
+        "operands": "x0, x19"
+      },
+      {
+        "va": "0xc70f4c",
+        "mnemonic": "bl",
+        "operands": "#0xc6f044"
+      },
+      {
+        "va": "0xc70f50",
+        "mnemonic": "mov",
+        "operands": "x0, x19"
+      },
+      {
+        "va": "0xc70f54",
+        "mnemonic": "bl",
+        "operands": "#0xc6f1c0"
+      }
+    ]
+  }
+}

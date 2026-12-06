@@ -1,0 +1,120 @@
+{
+  "source_commit": "8f2d71482663e3551a96865292ec1b6477d1af9d",
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41242990753",
+  "macos_host_tests_and_arm64_link_passed": true,
+  "bridge_sha256": "5a42a932ac65899e19fdcb9f107bc93351662edc657715ae059693aafd592691",
+  "bridge_bytes": 12142872,
+  "original_parser": {
+    "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+    "parser": "0x5c453c",
+    "real_account_used": false,
+    "network": false,
+    "physical_device_verified": false,
+    "cases": [
+      {
+        "count": 1,
+        "result_stride": 88,
+        "retained_maps_verified": true,
+        "callback_count": 1,
+        "account_memory_unchanged": true,
+        "modeled": [
+          "allocation",
+          "free",
+          "libcxx_next_prime",
+          "libcxx_string_constructor",
+          "libcxx_string_copy_or_assign",
+          "memcmp"
+        ]
+      },
+      {
+        "count": 11,
+        "result_stride": 88,
+        "retained_maps_verified": true,
+        "callback_count": 1,
+        "account_memory_unchanged": true,
+        "modeled": [
+          "allocation",
+          "free",
+          "libcxx_next_prime",
+          "libcxx_string_constructor",
+          "libcxx_string_copy_or_assign",
+          "memcmp"
+        ]
+      }
+    ]
+  },
+  "original_eleven_consumer": {
+    "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+    "consumer": "0x434230",
+    "lottery_type": 1,
+    "count": 11,
+    "equipment_native_ids": [
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106
+    ],
+    "equipment_master_id": 1100022,
+    "original_level": 1,
+    "wallet": 75,
+    "existing_equipment_and_characters_unchanged": true,
+    "result_event_count": 1,
+    "modeled": [
+      "RNG_singleton",
+      "allocation",
+      "bounded_RNG",
+      "empty_game_api_singleton",
+      "event_string_constructor",
+      "free",
+      "libc_bsearch_with_original_comparator",
+      "libcxx_string_copy_or_assign",
+      "libm_powf",
+      "master_singleton",
+      "memcpy",
+      "original_IPA_file_IO",
+      "result_event_dispatch",
+      "wallet_changed_event"
+    ],
+    "equipment_constructor_and_stats_executed": true,
+    "original_masters_loaded": [
+      {
+        "address": 554587652096,
+        "bytes": 588272,
+        "name": "data/equipment.bin",
+        "sha256": "749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb"
+      },
+      {
+        "address": 577673101312,
+        "bytes": 148,
+        "name": "data/equipment_max_level_rarity.bin",
+        "sha256": "14ec5ee27e34a2c8c9c0133d6135da1fa47c2e47a9ff24218cb0f8e3d5aaece2"
+      }
+    ],
+    "server_pool_available": false,
+    "physical_device_verified": false
+  },
+  "graft_reader_cases": 110,
+  "graft_trampoline_cases": 110,
+  "backend_contract_tests": 9,
+  "backend_test_store": "isolated serialized mock, not live PostgreSQL",
+  "real_account_used": false,
+  "formation_changed": false,
+  "weapon_rollout_enabled": false,
+  "backend_deployed": false,
+  "ipa_packaged": false,
+  "physical_device_verified": false,
+  "remaining": [
+    "native weapon witness and callback application coordinator",
+    "full checkpoint and startup recovery wiring",
+    "weapon catalogue and draw-hook activation",
+    "backend deployment and disabled-gate transaction validation",
+    "Town banner target navigation mapping and physical validation"
+  ]
+}

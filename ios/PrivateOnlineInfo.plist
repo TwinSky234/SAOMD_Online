@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+ <key>SAOMDPrivateOnline</key>
+ <dict>
+  <key>schema</key><integer>1</integer>
+  <key>enabled</key><true/>
+  <key>native_build</key><integer>609</integer>
+  <key>original_arm64_sha256</key><string>30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e</string>
+ </dict>
+</dict>
+</plist>

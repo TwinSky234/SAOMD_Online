@@ -1,0 +1,986 @@
+[
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/common/common_lottery_character_information.csb",
+    "source_sha256": "1e89f0d7a638016ca2cc42fc8cfb07f809e781a576645e482f83e5257c85dfb8",
+    "decoded_sha256": "82eeab8900d0b6ff534db9a84f6d7c3612e571044e4fac22396ae9bd7b302870",
+    "decoded_bytes": 29700,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/intruder/intruder_lottery_result_storage.csb",
+    "source_sha256": "413a3dc1838077e4516068b057f2cba9587f3116b52d620da830470dd4e1a9e7",
+    "decoded_sha256": "230af18722e5f3992ce877c419e03c955ac350463b5e55a9e220bb4b6518139c",
+    "decoded_bytes": 9560,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/bg_shop_algo.png",
+    "source_sha256": "7d5c7627117a01a42014ee89e65bf4c2051cb970d13b4facce972056a65ccfac",
+    "decoded_sha256": "c2944f8d88a8961517a8afea8d2304d3b0d8cb8d85c841169e875fe4bf6b02e1",
+    "decoded_bytes": 485743,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/bg_shop_egil.png",
+    "source_sha256": "fbd966e1726a606e5ddbff85e39a010268e11c86b73930e5b0a6944eb1e1fe09",
+    "decoded_sha256": "ee404bd462cd3496ed814e3e4874bdfb72a3b9fa1ed4c266c7945bedfecab7c8",
+    "decoded_bytes": 371762,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/bg_ui_013.png",
+    "source_sha256": "3a3c1990b17086b288b1299af6f080dbd5a67ac1eb873683c7bffb64ddeddd7d",
+    "decoded_sha256": "c3bf8ede184e4608d1fd1bae7a33e3a841bc5620645b708d8de9177aaa42e772",
+    "decoded_bytes": 530997,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_crystal.png",
+    "source_sha256": "a89cdfa061b008173c71a8392b538697d6d97e0dacaae0b58e2bdd04d24ab537",
+    "decoded_sha256": "0eaae26144cd367b72e4dfc20baf0dbe80594dd858417f5d06466cbcb5f14c72",
+    "decoded_bytes": 9420,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_crystal_scout.png",
+    "source_sha256": "6f19c5655a05cf12b0ddd5e6d2304652122cf2765312e7417d3ce19110cecdf5",
+    "decoded_sha256": "9562602230ec536a354ae698fbca61194f0f1dd235e7341bf0a5460875f98461",
+    "decoded_bytes": 21247,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_crystal_scout_failed.png",
+    "source_sha256": "218f002c6f3a21a9e82350c9f5b2fdaa104c147022c2d5f28654bdfa2b2fd8ba",
+    "decoded_sha256": "d2805ca792db5ce659345be08a57918215560f63034e594a70ef2d88b62f8b98",
+    "decoded_bytes": 28225,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_crystal_scout_touch.png",
+    "source_sha256": "50c4167affc589ed859ff630b4d931814c0dbf0e85509c8cad8a4874f1d44ffd",
+    "decoded_sha256": "b5332c6dd2fa282dfa2726461f75892afa794fe8bfa76be597c0dd8aab5ec79f",
+    "decoded_bytes": 27039,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery.png",
+    "source_sha256": "7054e066493b55ddc31a6642e6b0b416495525b28ebca49166356474266d8930",
+    "decoded_sha256": "20fbd81b4987e932abe963d9086ac52a074c3b4f44a6a0b8c77731c34b8aa96d",
+    "decoded_bytes": 10644,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_1_1.png",
+    "source_sha256": "af4865e774369c9c7d4ff3e536555b05a4233a80c0309cdefe13b5adef488437",
+    "decoded_sha256": "461446f86c376dcb550999fc19e7f9bb3b74c47376003424677199e7605f2faa",
+    "decoded_bytes": 18764,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_1_2.png",
+    "source_sha256": "91f339969bd7815c35dd55186a2404314cad56b7577484e914fdd9cb01876f52",
+    "decoded_sha256": "b9a5570ede369095911881a1bf14b692a98215757d670ecc84a5229ca8e3d42e",
+    "decoded_bytes": 18954,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_1_3.png",
+    "source_sha256": "07d396666421378f50b7f8c08e2a978232113580490090714f3feb369775644c",
+    "decoded_sha256": "36bbfb921ad8306feb364d323dc4e7796a2677e4b90e2e65cef1ba13a3937311",
+    "decoded_bytes": 11488,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_2_1.png",
+    "source_sha256": "1ff211fbdb206256d662cacebb6faa062f36def951177a12d44434919127def8",
+    "decoded_sha256": "241d313bfb89c18c6f556586f2e1ce224c7932af7de2dc40dc055c8a6756dbe3",
+    "decoded_bytes": 20274,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_2_2.png",
+    "source_sha256": "b12ee39c6252730164281b33b4b7b243ad2dec287279adff416d3e6227386b53",
+    "decoded_sha256": "f073c53b0b1ef0982153792c169aff3116a76bdf3059353580f42bfba64b8f16",
+    "decoded_bytes": 20073,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_2_3.png",
+    "source_sha256": "d659f4ab0850ff1986d57bad29167308ae6f2e4a1fb90d2fe03f91f258badd60",
+    "decoded_sha256": "895e42efe8edcc1bf85dfd64cd4381f1bf6898019723b2e731232fff59dfa061",
+    "decoded_bytes": 14019,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_3_1.png",
+    "source_sha256": "57d0cf9e054b14755888708df56a30c7cf44d1bf0772034052e6d89764025d3c",
+    "decoded_sha256": "dec41a9e757aa23ede5bd7578640f0c6129f981d82f5b44bc0bb29fb5f69a947",
+    "decoded_bytes": 18744,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_3_2.png",
+    "source_sha256": "b72e6b27c843a16de9a106fc2eaa64ba11fcb2dcac510dc18cc76320ee9cf1c4",
+    "decoded_sha256": "afe24ded4597a923a87a4d2033345b6e4d61dc96b753816b3fff5dbc4413e4bb",
+    "decoded_bytes": 18871,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_3_3.png",
+    "source_sha256": "3e28d110268f9663ae1b5f541c64837000d81337177a278b91d4976e2d8eb27a",
+    "decoded_sha256": "6f13b396a09b2fae2f7a166a0011faaaf8b1a40adba83c08190f12d01618da9c",
+    "decoded_bytes": 11795,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_4_1.png",
+    "source_sha256": "c27ac44c337f286c4d4a9e435a168cdaf93894bdd62a4de31ae5fa010feede0e",
+    "decoded_sha256": "fb5eca2303ebf35a38bed14ffac61cc040975ede046b5fa11736e02b4cef87ee",
+    "decoded_bytes": 20513,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_4_2.png",
+    "source_sha256": "2595d4dd20c956c23eb75ad2b68a0c447a13e03ea70dfaab81a30da79a94d013",
+    "decoded_sha256": "daebb18ec4df571714636a5ec9b1be799425ac6673a6312168b1150262dc9dfc",
+    "decoded_bytes": 21174,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_4_3.png",
+    "source_sha256": "bb208a06d17bb732b61d7fc9cbc9871b1fc29c969a6d274cc0ceef603dfb0aa7",
+    "decoded_sha256": "c2c907f6526d328d8de987ea56dbd62a8f12f21ffb5529820c252f0946164fb3",
+    "decoded_bytes": 14298,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_1_1.png",
+    "source_sha256": "01b5c1806c030a632b1ffb280b5ba323772291b75d9c9ec6e773f9b1942d33d6",
+    "decoded_sha256": "04399d6c4ed95be74373f84c219bd4b00b683f91c49e702fd912149c1259be3a",
+    "decoded_bytes": 15774,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_1_2.png",
+    "source_sha256": "eb46dcfad48a2ab9711da4bb048cf2c99572bd338a99e7c6b7a99aa36c2c7113",
+    "decoded_sha256": "e10ef73d342bcd2c5ff68d26c159108293892e09c97f6ff5c884a876f2ddb4a7",
+    "decoded_bytes": 11461,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_1_3.png",
+    "source_sha256": "12b99b1a116ab597c843222be0a7494c5aa9c7165b0d239ac3c3c523c6495efe",
+    "decoded_sha256": "5d7d65873f5107576eba038b6faabca3fadca6caca2027afc8dd127d6b4a706a",
+    "decoded_bytes": 11585,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_2_1.png",
+    "source_sha256": "42c3646c95dcc72d29806afc817b1a85e5fef699f1b4fcd150064261bc769bd8",
+    "decoded_sha256": "016a11263fd3310f0923ef7623cf7bcddf7eb7fc3526698d33c160d5a6d00055",
+    "decoded_bytes": 14938,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_2_2.png",
+    "source_sha256": "474f0fdede6d43bca14c2e4a9d9644692070e7da1908560add37a68a535f5717",
+    "decoded_sha256": "4d53daf788a6d88932aba6471a8bbc3be3ad6266939e5055648331df26b3c2e5",
+    "decoded_bytes": 12581,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_2_3.png",
+    "source_sha256": "3cca1e4080b5b093ec2c6f71a3bb2048d2f41e6ed51e8ffffdb9b6acb9bbade1",
+    "decoded_sha256": "73e6e8ff27c58ef53656fd2a1bede5d1e67f21874d26dd8e17e3adae34ffbfce",
+    "decoded_bytes": 12660,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_3_1.png",
+    "source_sha256": "b683aee9a4d0de050400fbe8822d38b9c12ca2c16f6d6977796b7c4ef447b8f6",
+    "decoded_sha256": "8abdd780e2e856c67d24ee66bfb94e2ccec3ff5f585182fc128a1d307b8a35aa",
+    "decoded_bytes": 16072,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_4_1.png",
+    "source_sha256": "81d49fbe046add8547f5354c639c3231c7c9deff2b43fbc89c14da7043219aa8",
+    "decoded_sha256": "7c855d3c48eb7135ab7a968753dd9a5d9e22168f34895ef75e073bff684e6431",
+    "decoded_bytes": 14827,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_5_1.png",
+    "source_sha256": "898efb937e0e89afd20811c3efb913db959bdaa576378845ad5a220259685842",
+    "decoded_sha256": "35835e821816f9befbb2259eb5b0f229bccca9a108077b95371aeeeb8a409ecf",
+    "decoded_bytes": 11520,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_event_6_1.png",
+    "source_sha256": "54fac29ab4e3d218c4f444025ed56e2247a622fbcca72eaa506637e77121d506",
+    "decoded_sha256": "e21cfe703597abfd6dde53c6f5e0b3654a8fec22b6d883d9def9c219567c75e8",
+    "decoded_bytes": 12132,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_medal_1.png",
+    "source_sha256": "a004146ab48619a83373f56dd67db5e7aa353f8391822aa28c4fb6fdcc48d847",
+    "decoded_sha256": "e8dd300d889ce558a8d5014ebcb214e06c6f8dea7e8bc31b705dc751852659c8",
+    "decoded_bytes": 19893,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_medal_2.png",
+    "source_sha256": "fe7f12d918882674515af86ee5d905329ff11c857fd918375ac88f2a31ad1cea",
+    "decoded_sha256": "74dad01178053ce38cefe3771bab27692ef61a2532fa1fc1d7a151f27cba026a",
+    "decoded_bytes": 20106,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_medal_3.png",
+    "source_sha256": "b4550fd5ffc6c096cb86561fc4fc1b50a982f8f33436c70317b8353b0dc5ff62",
+    "decoded_sha256": "6e6effc9660ebe81cab519873cf435db1a3d875e7ee17977ea669ad542b179af",
+    "decoded_bytes": 20980,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_medal_4.png",
+    "source_sha256": "23e3e8d11ef9bbde22bcd447253897e27f025861705c16b5ef734807c7e699a4",
+    "decoded_sha256": "fbd566f289c67b6d6e934f3a74402d6062aa62290a28c842316e85f95cf4e46d",
+    "decoded_bytes": 17538,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_medal_failed.png",
+    "source_sha256": "862c74cc0dba72f8d2b0132ee4a42c529e9462af303bbd83cb09051bd7b34b27",
+    "decoded_sha256": "3cb2dd02b4d212f7505d3539dc4db3a2cde17ba7e9687f92526bd9154cd5c8d0",
+    "decoded_bytes": 14017,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_medal_touch.png",
+    "source_sha256": "8d3638c4ba700a9c697a5a4a07b2c0e916c0f6dd6f824f6b9d3a6227ccf250d4",
+    "decoded_sha256": "9735243c9f14562121d6d5040be29b320ded53583830df157f878dc3765921eb",
+    "decoded_bytes": 21176,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_treasure_hunt_1.png",
+    "source_sha256": "45befda18417d2aafc0d1d0b56b31a49e6cac65e1d897e01f7717d30c16886cf",
+    "decoded_sha256": "b027d8c977ed19c61fa9fe4965d7106976ac29a7f6f3ba1fefb9c24755a9fd64",
+    "decoded_bytes": 21880,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_treasure_hunt_2.png",
+    "source_sha256": "fa4978ca336ca7fe2bba33a1b93d05ae586c7a75400058298b1bfabc0522da0e",
+    "decoded_sha256": "5092ba7a70251f15f2aa06e9372420ad84e9f7e2bd32538ef5d356c355a2a1cd",
+    "decoded_bytes": 22762,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_treasure_hunt_3.png",
+    "source_sha256": "bb39fd7ab4d45e8c3af901ca598e3d84549ae90fa81d55dd769eb380f126a408",
+    "decoded_sha256": "6ccc383bd85640a16452f56f5b660934104b0f130c32232ecf18fdce028e0e6d",
+    "decoded_bytes": 25987,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_treasure_hunt_equipment_1.png",
+    "source_sha256": "2bfe0605f0a0d9e5fd7b1a2ee1d70dde764821c16bf161bc1824671ac890d0fb",
+    "decoded_sha256": "d1cb719b856824615ad0ae072fa0ee5628878a00a20980e576ee58ba96aa8a10",
+    "decoded_bytes": 21788,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_treasure_hunt_equipment_2.png",
+    "source_sha256": "89d13020efde7e014eb87c8c93fc8dc2f4050f0be4e61db7c6462b0f793247c0",
+    "decoded_sha256": "e4eb61b40b384af0f0dea6eb650b5310c3e4c0fa9c4118f8c5c9fc3232e5396d",
+    "decoded_bytes": 20477,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_treasure_hunt_equipment_3.png",
+    "source_sha256": "9f790d59dfb8793e5305e1b7f92809d00aca2be4d8b5c84d5d12be7ad397af04",
+    "decoded_sha256": "86d58c45a4e17094ee784b954eaa05f1f18576f51cc3f7c2fcaa3da0a26a7485",
+    "decoded_bytes": 24787,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_treasure_hunt_item_1.png",
+    "source_sha256": "31ff378595627eb330fb56ce6a16fd76f16486f2a3db28563d5a06e726cd68c0",
+    "decoded_sha256": "5450c435aeafbf7cfb9cd4180ba5b3515fba7d23ba3348fa75b5b05b18e0d884",
+    "decoded_bytes": 21503,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_treasure_hunt_item_2.png",
+    "source_sha256": "7829eba7b0cb7575cc19e21fb5ac94c49d68e0e7607be7b740fe9c6131fe78d4",
+    "decoded_sha256": "8e02805662c506d1945011ffa5f9d714e41c4a74be02845fe8329bfe48c85894",
+    "decoded_bytes": 21664,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/button_lottery_treasure_hunt_item_3.png",
+    "source_sha256": "34a26f01acb5cbe65e129b08319b6baa48818df0dbde2ab5401b28cc4c3c49fe",
+    "decoded_sha256": "b565e8c566e3bde675b3dc296f456b273f38fecc11af786def642c5e33c405fd",
+    "decoded_bytes": 25633,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/character_lottery_result_item_s.csb",
+    "source_sha256": "7266c47c022c78c0ecb8afc3216b152957b20f631f802e280ce652243e4ba21f",
+    "decoded_sha256": "c419b223d3933e66a6da17c4c06e70b66eb550ae1c63b6d828c9e2558301340b",
+    "decoded_bytes": 52400,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/character_lottery_result_once_s.csb",
+    "source_sha256": "2b64975b258f68e14bb81dab851930a65dce5f6483f52b6c12787d4b5cdb56c7",
+    "decoded_sha256": "fb8260478962c7b450f2db83579553afca2f833a2f2af2ce78a9111157269e0d",
+    "decoded_bytes": 67040,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/character_lottery_result_s.csb",
+    "source_sha256": "b73cfb9ceab156316876f2d1a3a60cf56e1149e579894bbebf2f3fe25a914353",
+    "decoded_sha256": "97bf3c36104d5d951333a5a000dc961a68891fc5785d1aa54c64c214d6f40498",
+    "decoded_bytes": 50860,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/character_lottery_s.csb",
+    "source_sha256": "941938bd2b5079b71806a50db3f834a2ba6b0e87f3c01f1b6e23176d61354492",
+    "decoded_sha256": "b859652d6452a9571f5d2a12fdd647c731eb5dc389be737e5d0635eb37a3e067",
+    "decoded_bytes": 136428,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/equipment_lottery_result_once_s.csb",
+    "source_sha256": "018729718ef3cd7387f3ef5c8093aa6bb0633cbffd1424790619ec66260b1b80",
+    "decoded_sha256": "c35019e56d3302f5d61c47e5e7b3e012c44af6e3a2690e96abdbf61d3ed073b7",
+    "decoded_bytes": 65648,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/equipment_lottery_result_s.csb",
+    "source_sha256": "b53c6598a4559c64d6a2e07c4d13d17b47c7f2928bc3fc6076719ba756b5d8cc",
+    "decoded_sha256": "f9fad4ac0136b87cb7617d0e449a8d287d6fc95bab52bb3149069d7d7ab0bb70",
+    "decoded_bytes": 47044,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/image_info_max.png",
+    "source_sha256": "6c6d3624b32e0639a110a7027988e7b9aff8960741ed3ab6a6a8528a5793cfab",
+    "decoded_sha256": "6ba866f72755fbfbdc17efe84d241ca083b72ae55d5a9cf61a7a5e1e38b599a9",
+    "decoded_bytes": 6238,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/image_lottery_cp_01.png",
+    "source_sha256": "e117b15485e06d021bf71e0ac57dc4dcb6296d1a1ecd67d4fc6a652eec0a4bfc",
+    "decoded_sha256": "30b7767ee5fa6be4121651a89d58d8a5142329cd687a5a05b283e45828406250",
+    "decoded_bytes": 5309,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/image_lottery_cp_02.png",
+    "source_sha256": "8b8df24868654c721dd91d2b7142eab3ba415367f81ddcdd61c960800069c585",
+    "decoded_sha256": "f422a014b13bb725dc2d0fedd792a5eb9287e18086ba4f2aa3b822aa0ce664a1",
+    "decoded_bytes": 6785,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/image_lottery_cp_03.png",
+    "source_sha256": "2be6939165dd26b076e103b7e408916bb042a2870d077f9d7515073560e0d742",
+    "decoded_sha256": "7b24e59b78f00d13cdc51e15e73f2e1d9604f94f951a670a05c4feaec9262e95",
+    "decoded_bytes": 5706,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/image_total.png",
+    "source_sha256": "5427bca1fb29bc45e526e0ccdd89f5565359a6190d09748bf6b8e59fd7bf45ea",
+    "decoded_sha256": "a1b3d87a953a6667d56982027484c1cf709fe33dd3d689edd029f5d621d6c9a0",
+    "decoded_bytes": 4140,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_crystal_s.plist",
+    "source_sha256": "1397c2aac469cd046181aa80870ee0e6ed0cb2b31ef83ce8cfa133f2bfec4ad0",
+    "decoded_sha256": "d03e5a8b195c71eeeb8faa36c3e863f07a30393d6fa2d886523cc0a95b6db349",
+    "decoded_bytes": 4561,
+    "type": "other"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_crystal_s.png",
+    "source_sha256": "311e57895c07169ec4a5f689ca662cefcfeca7f175d4343de2a02de69c27c4ba",
+    "decoded_sha256": "a0ada90a05ff1e3c4d19dfd95f3cccefa7e6a79011b97a1710a06c3201d2de48",
+    "decoded_bytes": 12029,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_medal.plist",
+    "source_sha256": "517822ab18b4236f5bdb57c03df7a2705a5b26af42901a72ec672352c7502bef",
+    "decoded_sha256": "9a650aeadea61e1bc6e13950294a483802a83cf2fb1a8748b5e8aae978e525ed",
+    "decoded_bytes": 3391,
+    "type": "other"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_medal.png",
+    "source_sha256": "cb378a28935715717bf0771db5a92c5dcb76fcb8a3a97583e8b9678e280dcba0",
+    "decoded_sha256": "142b9bb1d67c2e5f502f8a07eec1c17224f5a1496b92a42df6de842f8a9f8698",
+    "decoded_bytes": 20573,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_popup_crystal_consumption_s.csb",
+    "source_sha256": "271a1a98ef1575232cb6c7f9f734e7b0ea4b35f606ee6d51d3be798f42a7e1df",
+    "decoded_sha256": "17b3b52452e54f6333ed71c44a3ed08a85e25d2e70520e66cb028c4b51c572f0",
+    "decoded_bytes": 7368,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_popup_crystal_reward_s.csb",
+    "source_sha256": "045ac89e302dc70b9b67c6517d6117f0b99c292151e6e14f22c9af049eaee3f5",
+    "decoded_sha256": "9ba224b525c44d44ee28be317c64ab5078e1298e41eac0d35cb901baa516a5f5",
+    "decoded_bytes": 7852,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_popup_item_reward_s.csb",
+    "source_sha256": "3fcd084ed1c263396a24315f2a054f0e6743dff369f1b0ef9a8495606c518b52",
+    "decoded_sha256": "d70044017314092b0af5ea7e9fd713bdfcb1082295bb27eeeeb39711c703baff",
+    "decoded_bytes": 6800,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_s.plist",
+    "source_sha256": "8229d7d5f27926a438ea07ee8ee109cbff119d059aa1b0de5e287f706a9594e9",
+    "decoded_sha256": "2a4158ad3845c08dc43b7123cfc51bf6a0f2c183f0ee3665dcf5da42a6022082",
+    "decoded_bytes": 16089,
+    "type": "other"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_s.png",
+    "source_sha256": "877b1910449e778db184b8f5881b2dae5fb5f73e64eab0232776acd97f4c328b",
+    "decoded_sha256": "69669af9099c1bb242a706ad804eb12e6fc6de660596c80c7dee594be196ac63",
+    "decoded_bytes": 113188,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack.apk",
+    "entry": "assets/en/ui/lottery/lottery_select_list_s.csb",
+    "source_sha256": "2b7731c05509e4a8cf59f3620eada645466cba80827ac639db649c4c13a28609",
+    "decoded_sha256": "147811c5688667805c658f7d0569386a8175349046bde55817c810eaa79848c5",
+    "decoded_bytes": 8744,
+    "type": "csb"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_01.png",
+    "source_sha256": "0cd63d54819469cf1b387199ae5e2789c68b706d1e2b77c36c2c1c38cbd028ac",
+    "decoded_sha256": "db3040fafbbf7d340db803f2902ad0dd2baf3f4c422d0a11980d9f80bca71605",
+    "decoded_bytes": 257659,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_01_alo.png",
+    "source_sha256": "33a610d9eff0e40d2aa78d7e1a5d5f36d8bed2c998f735979fa64defa791468d",
+    "decoded_sha256": "b715437044bda400e3e52758203aa75bdb1cdb4ca98de30ca997b9ffc46b58d4",
+    "decoded_bytes": 151581,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_01_alo_blur.png",
+    "source_sha256": "ca6d20d76fda891527bf178c4300f226d6bf8a114f93e7246db57483cd885efa",
+    "decoded_sha256": "d9c4669d041c2cc778877cd67f2847ac525b7f3a74b2855fe4aa1b5fbbe8eacd",
+    "decoded_bytes": 26993,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_01_blur.png",
+    "source_sha256": "590d3ebafc9d55d013afb94971ba12b4c48fd65b9d2c4d7d4b190b3bc1a9131a",
+    "decoded_sha256": "26f1de8fa9cce259ddd914d633e84f030b73778d094647de784efa75e08331cd",
+    "decoded_bytes": 41512,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_01_sao.png",
+    "source_sha256": "ef1e14ec52c6c75da2e2ab4bdf1cdfa615754f016004487383b4ccfc3f4135d9",
+    "decoded_sha256": "466c7551a4e7bdab40d9222db5ba43d43157fb1b089cb5daeb4df76e124e32cf",
+    "decoded_bytes": 272121,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_01_sao_blur.png",
+    "source_sha256": "674d1d451152ac77120b13188f9db644ad94f4e6426ed4878eff110000ef922f",
+    "decoded_sha256": "dc180ddd4363fa81e7eaf698ed90b6486b69b35e22cc1e08f6ca51b7d8f02cfe",
+    "decoded_bytes": 43595,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_02.png",
+    "source_sha256": "7311888aa8d0c0581a091c50c1c303dda4de32d05a81304a50bca81cc53447cc",
+    "decoded_sha256": "2863bf60d18c763543c8fe7e15115d0893eb9dc867a142b148f1f6eaf83c3092",
+    "decoded_bytes": 384408,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_02_blur.png",
+    "source_sha256": "3eae31b201a13315c61132272224ac870680749db0b1653c07557f5ec27d0643",
+    "decoded_sha256": "3a1f4b09a03871497850122191763865a39f6f7ebf2ee90ada7e6501d59acc71",
+    "decoded_bytes": 20683,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_02_blur_night.png",
+    "source_sha256": "b78ac1155cff377cd0197e83ad23ee4a500b505c2b83814325909f9035a3f586",
+    "decoded_sha256": "56081d2e94352c0fa170ca52077841be173abcfeec1fb11c79890fabd27525d8",
+    "decoded_bytes": 22099,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_02_night_a.png",
+    "source_sha256": "73c142fbac1fa4b79f3a82e991ac42ce48bc7e9ced576122e3d450c5b72f6e80",
+    "decoded_sha256": "4a2add95ea23c51aa2f5179f97a1cdf7e3f9d876dc1575194528c31f7464c254",
+    "decoded_bytes": 395302,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_02_night_b.png",
+    "source_sha256": "c6db67cca3b2d8dfcb867167b712941cf21a6248918942f9029c0e52b3ba95b7",
+    "decoded_sha256": "3f2f0dc3b0c97650733af7a4d20cfd08c26fc230eabb740600714a294e28d4fb",
+    "decoded_bytes": 414818,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03.png",
+    "source_sha256": "b19baffcb9a9d1c95e8c72bb0b2c2c41b8cbf1c8108447a700737664ce6cfe30",
+    "decoded_sha256": "b4743008486aa66a846dc68edbf11518a80f4d258a0c71278d49e2df25a42ee4",
+    "decoded_bytes": 536437,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_alo_daytime.png",
+    "source_sha256": "a8af136c4052e26d43e12ef0adda7b93cdab9b8f4f32e06a65415f79c038a0de",
+    "decoded_sha256": "39e83490781bf87c90ef49bc252de237fa05f4d6100c3fb45fe58d0dc0dd85cf",
+    "decoded_bytes": 398789,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_alo_night.png",
+    "source_sha256": "1c5f2a3e43f35534fa138eec18a99e5d68e1d0c7245b5f102be6bb3038285f67",
+    "decoded_sha256": "4e6f33997635e7ffc0a085e2bd78fb30f55fd5f4d829864271ce2d6273909c92",
+    "decoded_bytes": 493164,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_blur.png",
+    "source_sha256": "34bbfd71f1a34a3ac5af8036e8a07d0f29e96587f2ca67402006d0cf8caf0fd5",
+    "decoded_sha256": "5f93138e8b81e5e43549006dc4ea82f1f108daaf5d67e6b5110f63137a745fc4",
+    "decoded_bytes": 70402,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_blur_alo_daytime.png",
+    "source_sha256": "79be86a06f48913092942aacfdf972f808224861ea4bb19f46cf1e232dd0cd69",
+    "decoded_sha256": "f274e1039a7dc56e7bce0637e3d622a0fb04df91bb5bde3f3f5fd9462ff73468",
+    "decoded_bytes": 56511,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_blur_alo_night.png",
+    "source_sha256": "edce73f763c54ba4b38fa9994a3b6644cbd88072285983267e904fd4ae8e8dff",
+    "decoded_sha256": "ca0d44be6e1aac35de938c2b8cb4facb9e5204e280a2bf499bb82583cfd4dc46",
+    "decoded_bytes": 63967,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_blur_night.png",
+    "source_sha256": "66c5bcbce74b988ca39c0d0a5d6cf861a87fd9143935328c720b9bafa99a3aef",
+    "decoded_sha256": "fa42d983e9e7e95d2e8ac4f566373dd31a497c2d5c66a728d926c29988f66595",
+    "decoded_bytes": 72825,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_blur_sao_daytime.png",
+    "source_sha256": "96f336b087de0e7ecf398874d97a9a5d81b9cb43fb9486d7042bbda43fada0ca",
+    "decoded_sha256": "5ef07107a5380d9c604a74b83cb0f9bc11b225b0076ae1c4ec640b6e862e718c",
+    "decoded_bytes": 73666,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_blur_sao_night.png",
+    "source_sha256": "66c5bcbce74b988ca39c0d0a5d6cf861a87fd9143935328c720b9bafa99a3aef",
+    "decoded_sha256": "fa42d983e9e7e95d2e8ac4f566373dd31a497c2d5c66a728d926c29988f66595",
+    "decoded_bytes": 72825,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_sao_daytime.png",
+    "source_sha256": "c3b702b61bcad40f17edef18a42d302abc6f18b647d3610f94dde610f407148b",
+    "decoded_sha256": "cc62d434bcf33bee94aff82694736313b5730297caea532601a84eb37307a1f8",
+    "decoded_bytes": 558115,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/back_03_sao_night.png",
+    "source_sha256": "0ccaa15e1dcffee22083e3fcb3a57e419b87e6f5f2c33e5bbf0c918e14595eab",
+    "decoded_sha256": "2f52843080271bbae47fdd3fecd9eff1a810ef16463288cdff19a30563f9f3fd",
+    "decoded_bytes": 537571,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/character_dummy.png",
+    "source_sha256": "a1e61e9ed05e08edcd6afbf86498737d19295d7fc511742e1af2831b903b1601",
+    "decoded_sha256": "2f143fd74d73ad586d93812e37ffca19e55f203403026a089242302544690d73",
+    "decoded_bytes": 2375,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/character_lottery.png",
+    "source_sha256": "62cbceabbac472a81b22c6f96690151d89552d41aae003c4e1ab036c1e734dbc",
+    "decoded_sha256": "86f8bee971b00794b4dda868a4d431d7a00684248d3b916ea6643f6c76642197",
+    "decoded_bytes": 26764,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/character_lottery.ssbp",
+    "source_sha256": "db0af77d19468c863edb08e57dcf25ea2ec6090a4a03d8416cc73cc4f0de89a2",
+    "decoded_sha256": "55d6da040aa173049ce4dbc10836c7e3cde2b9a5d94645f732279991622925c4",
+    "decoded_bytes": 1678424,
+    "type": "other"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/character_lottery_2.png",
+    "source_sha256": "9a157dad991931c2d8afa7b1a623e80d51d8747bc4b32b72de91dae64ac0ff21",
+    "decoded_sha256": "80e57fb5331040632950835bbfae1b2ba874bde08aeb9a0014a453cba50bade0",
+    "decoded_bytes": 34730,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/character_lottery_dottext.png",
+    "source_sha256": "99f6e2132a107248ca1ab22167c0adf15aeef544a9f2ca736589632df1a351f1",
+    "decoded_sha256": "ff46dfc6b472d93e961873699e3af35577d22dda8d253337c171399592d2be19",
+    "decoded_bytes": 13428,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/character_lottery_sign.png",
+    "source_sha256": "a79aeab4913b5f119197554a181e6fc6594b6da5f9bad23233d3ebfe7d9cb05d",
+    "decoded_sha256": "e3c08153b001bdc52b72247991560f47e6cf4896c7d8529dbc4ea5d144ff6a63",
+    "decoded_bytes": 589,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/character_lottery_symbol.png",
+    "source_sha256": "d5fb3bd32a5a18fe2345bd78ba4f95b867c7d6c51fe27d525609b9f4c085c1eb",
+    "decoded_sha256": "54173cddb8d080f4c42a50bbb879e50420094afb8310d0372168ce5075c12bad",
+    "decoded_bytes": 46615,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/common_blooming.png",
+    "source_sha256": "10dd64aa973e81113cd85c580ec198c25b9a6e61f028d699a36f98f9410ab101",
+    "decoded_sha256": "d8659f2b9d8ec05d59cb9f973f76242fa3dac06c3ed3cc48266b2cbcb466cd48",
+    "decoded_bytes": 12481,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/still_1.png",
+    "source_sha256": "036a924a9e59e10b70283a42cf366288d3c628c5371e50944aa595783362ab5c",
+    "decoded_sha256": "c9bf153be382d3af0ec1a3d2aa6701159ec0b94796f3d335bfeaa5393ecafc8c",
+    "decoded_bytes": 665,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/still_2.png",
+    "source_sha256": "ceb60df7a782fa25eab6e717736c08b1d16a29522b415a8d47bcd6ecb865c6f7",
+    "decoded_sha256": "c0a79fd533082488a1150a2fdf6951176acb3f16a27dfe95231b3d7e3418bfea",
+    "decoded_bytes": 916,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/still_3.png",
+    "source_sha256": "2cdaf313d34f79bf8e8cb62ed0b9d8e1e8647b88a583d4799f388ad280aa04df",
+    "decoded_sha256": "27814601ca4121000d94258301ffffda181596f6a041b43a0e97230f7155f2fe",
+    "decoded_bytes": 950,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/still_4.png",
+    "source_sha256": "13b9a66c2e750b37ca874524b917682c1869a629fcd115a7bd9aac664f1dcd04",
+    "decoded_sha256": "fc937afb64451958df7e7c309718b749c19f26aec0d00b7c44770c80feba2b3b",
+    "decoded_bytes": 805,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/still_5.png",
+    "source_sha256": "b000e27a79e2b041d8d7bef0055d8e696e8ec6cba4e08b165bef4d8de357f5d9",
+    "decoded_sha256": "06e29806b19422464c2f2d8262b06bdc3236b504c8dc93ff58f28dcfb28d8663",
+    "decoded_bytes": 906,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/still_6.png",
+    "source_sha256": "aff42365d08465f4e0841a47bee5c50e1aa8464e61e9cf0436701ee08614a825",
+    "decoded_sha256": "21f4163d470c4b4a61a1fa77944bc2fd58b2fdaf97990f4862ed3f8391f014b6",
+    "decoded_bytes": 993,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/character_lottery_s/still_7.png",
+    "source_sha256": "107d2fe0b5150a463f44f8e5cb99b53508193914c1b4f85a1a187cff8cd0b0ca",
+    "decoded_sha256": "57755f7cb7946743ebf059a268419eb678389e7ce68fe9fe55f7deaae39f4e4c",
+    "decoded_bytes": 847,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/common/lottery_result_particle_s/lottery_result_particle.png",
+    "source_sha256": "5d6b933aae81cd1d30a8f3638a20eca31250f7e5705729d6f6345a115890e2a8",
+    "decoded_sha256": "015b065459e80aaff120e1c9fe7f2481dac554d634f6cf2d11434e76dbab9d35",
+    "decoded_bytes": 15949,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/common/lottery_result_particle_s/lottery_result_particle.ssbp",
+    "source_sha256": "9debb08fc63d54185a7aff186fe6fa4c5684a48709e1701516c5307576b6c961",
+    "decoded_sha256": "24a6d9d2ff81b189c338762044967039bbd7aa90418344b023f1b0b6e0b40525",
+    "decoded_bytes": 58380,
+    "type": "other"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/back_1.png",
+    "source_sha256": "59b3348fe157a65b2ff40a1acfe0ae1356a49ac09e8be37c015aff56581b72f6",
+    "decoded_sha256": "70c54839f2739ddbb289f0c371113dc7e2a2c363f5a0b9f17f89cf58ddb2fa10",
+    "decoded_bytes": 293032,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/back_2.png",
+    "source_sha256": "f62f12dbba6c1358d0ff416d415c29962d828d3c7e86fac6afefe304ddd81632",
+    "decoded_sha256": "ddd257142a3cd2d2061e913a4b8e83fc0ad6043d8d0291ea87005bd66f2f174b",
+    "decoded_bytes": 189169,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/dummy_result.png",
+    "source_sha256": "c535cd34eb3a71303b705840e491e7a1a58e300cee0309457e47ea6f930f430c",
+    "decoded_sha256": "eeb3a2b95cc9ce66afe3b559b9fe3709d22bc3bd6134704592bd6683af5ec418",
+    "decoded_bytes": 1041,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/equipment_lottery.ssbp",
+    "source_sha256": "9e840ee1b31b49ec95fb4f5452fd6ea8ae0e3e77c0d2245a46e30976844e9036",
+    "decoded_sha256": "c59ae2598c9586b08c99c0eeb1af24f10f0ed8b62c7c2175485a63002aafdfe4",
+    "decoded_bytes": 351200,
+    "type": "other"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/equipment_lottery_atlas_1.png",
+    "source_sha256": "f470a1bc4eb9a82a3992cd824e58bf571fcb2797dc3b48aa9f0bffb1d5ad14b0",
+    "decoded_sha256": "2774091253a8ba6786c507915906fcf1f9e962c6972350c4d30a5696514714d5",
+    "decoded_bytes": 101844,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/equipment_lottery_atlas_4.png",
+    "source_sha256": "5f8ef3761984e453e517010e900a53b463e8c1dd5a6b9f6058cab860b3d058bc",
+    "decoded_sha256": "fbcd7300f0ef09a00d5f05293bbd4b54ca4761d7d8e24fc07bd76089b4d04378",
+    "decoded_bytes": 25844,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/equipment_lottery_atlas_5.png",
+    "source_sha256": "6e80306d619e591a56f067979e4089801214302541360c56c78aee31af03b70e",
+    "decoded_sha256": "0bf7e235ce83e6a66a64c8b15465d4775bfecf6d761308e29b7e5a9cc78edfb1",
+    "decoded_bytes": 8609,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/equipment_lottery_atlas_8.png",
+    "source_sha256": "08502f1c73e9d7ce3ddaf95740598672e66114f4a65e4a9ed38c3556b05a7b25",
+    "decoded_sha256": "cb9f3c9d0cb7299d34f748622eb82bd24aca849dfdc1e086f2e18a28c32f86f9",
+    "decoded_bytes": 51416,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/equipment_lottery_box_atlas_1.png",
+    "source_sha256": "315246466f750e1ee0ba8f5d17ceaa96d752f8ffbb14b8ac0360346869e4fd4a",
+    "decoded_sha256": "f961e610b1d59aedc756ad9d56b5ea132ec7256c6e876f8bed2251f853c740c3",
+    "decoded_bytes": 41358,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/equipment_lottery_box_atlas_2.png",
+    "source_sha256": "e42111236b20509ac1ddad4234a5e28fd8ae6611cfb5665713d159a816aee86d",
+    "decoded_sha256": "4377882a2032ccf1e5631886c7335c841d81f50c914989e0fcce2830bb1f72cd",
+    "decoded_bytes": 42239,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/equipment_lottery_box_atlas_3.png",
+    "source_sha256": "9a1e620fc7a6414dc143070721dd63d55d25fd48571a1b1b8e3031fcdc417e2f",
+    "decoded_sha256": "64d33a73c1c70fc38e6c6f0a61379b17bc9f23a81aa056cafc10c0038eef5cd5",
+    "decoded_bytes": 49450,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/gem_atlas_1.png",
+    "source_sha256": "85965f0b42930cb0c5c2daff66ecb2fb138ab4d386dd3e61acb7a75a6967cfec",
+    "decoded_sha256": "6bf573ffd0862b68d3bee439454644e0ecbf01a947e65d720cf397987e078395",
+    "decoded_bytes": 55445,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/gem_atlas_2.png",
+    "source_sha256": "9087f460ba0aa91bbf61291bd84f1219340007d6393de505009dcfb0a5af6493",
+    "decoded_sha256": "cd2a528d5024320270fca71876358997738540849b7fcad608f4c0f6f59f0e9b",
+    "decoded_bytes": 55047,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/thunder_atlas_1.png",
+    "source_sha256": "0d3120c214babc8f66a893e0aeb49d938c55edcd8fda62c9a6d855467fbf4633",
+    "decoded_sha256": "6ae3ce3660644c6bcb6a85214b8c581927674ad92f8fd3eaeed9b776c55f720e",
+    "decoded_bytes": 88278,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/thunder_atlas_2.png",
+    "source_sha256": "56ad51a7b85db026788d1439d51d05625d54ada514ab7adc8123225abc4ac81e",
+    "decoded_sha256": "99a53780107df8036b885681d20dce7746b5415d999005f1b55635e170e51943",
+    "decoded_bytes": 88478,
+    "type": "png"
+  },
+  {
+    "pack": "split_InstallTimeAssetPack3.apk",
+    "entry": "assets/en/ss/others/equipment_lottery_s/thunder_atlas_3.png",
+    "source_sha256": "1a84f98698b450d4011c10f1bdcb423cc59f7dab50d5ae0ead1c7f63acd2d9ea",
+    "decoded_sha256": "f3c825117d0ce8a4f6880b644964f00d4313135b34a96f87731e85690e6e1811",
+    "decoded_bytes": 87563,
+    "type": "png"
+  }
+]

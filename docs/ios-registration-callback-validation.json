@@ -1,0 +1,92 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "callback": "0x42732c",
+  "clone": "0x4272d4",
+  "cases": [
+    {
+      "success": true,
+      "long_message": false,
+      "events": [
+        {
+          "name": "GameApiEvent::registerUserEventName",
+          "success": true,
+          "message": "",
+          "code": 200
+        }
+      ],
+      "flag_writes": [
+        {
+          "key": "register_user",
+          "value": 1
+        }
+      ],
+      "callback_order": [
+        "persist_registration_flag",
+        "flush",
+        "dispatch_result"
+      ],
+      "clone_destroyed": true,
+      "profile_and_formation_unchanged": true,
+      "modeled": [
+        "UserDefaults_singleton",
+        "allocation",
+        "event_name_string_constructor",
+        "free",
+        "observe_UserDefaults_flush_boundary",
+        "observe_UserDefaults_setBool_boundary",
+        "observe_event_dispatch_boundary"
+      ]
+    },
+    {
+      "success": false,
+      "long_message": false,
+      "events": [
+        {
+          "name": "GameApiEvent::registerUserEventName",
+          "success": false,
+          "message": "",
+          "code": 4294967295
+        }
+      ],
+      "flag_writes": [],
+      "callback_order": [
+        "dispatch_result"
+      ],
+      "clone_destroyed": true,
+      "profile_and_formation_unchanged": true,
+      "modeled": [
+        "allocation",
+        "event_name_string_constructor",
+        "free",
+        "observe_event_dispatch_boundary"
+      ]
+    },
+    {
+      "success": false,
+      "long_message": true,
+      "events": [
+        {
+          "name": "GameApiEvent::registerUserEventName",
+          "success": false,
+          "message": "Synthetic registration failure exceeds inline string capacity",
+          "code": 4294967295
+        }
+      ],
+      "flag_writes": [],
+      "callback_order": [
+        "dispatch_result"
+      ],
+      "clone_destroyed": true,
+      "profile_and_formation_unchanged": true,
+      "modeled": [
+        "allocation",
+        "event_name_string_constructor",
+        "free",
+        "observe_event_dispatch_boundary"
+      ]
+    }
+  ],
+  "actual_network": false,
+  "actual_UserDefaults_or_save_writes": false,
+  "physical_device_test": false
+}

@@ -1,0 +1,20 @@
+{
+  "source_commit": "31889da09dee161e0e8dff08cc75b45e5385cfa2",
+  "run_id": 41011845723,
+  "job_id": 123919253102,
+  "build_commit": "9d8c37c03666da4f846b27ed419e5bc75d194368",
+  "conclusion": "success",
+  "programs": 81,
+  "depart_admission_assertions": 34,
+  "original_host_flag_combinations": 4,
+  "original_depart_ack_cases": 3,
+  "bridge_sha256": "fea9f0f37ec1da0831270421edaac3b072d4924772844dd20a32ca63f4257a04",
+  "ipa_bytes": 15577947,
+  "ipa_sha256": "dd577ca77126e924798287eaebc7bec03c19231ba52c7124fc482706bb1d757d",
+  "build": 60926,
+  "reader_sites": 44,
+  "reader_contexts": 88,
+  "phone_installed": false,
+  "live_depart_verified": false,
+  "accounts_or_formations_changed": false
+}

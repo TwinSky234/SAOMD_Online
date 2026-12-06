@@ -1,0 +1,111 @@
+{
+  "family": "VR World Halloween Party",
+  "japanese_title": "VR世界のハロウィンパーティ",
+  "source_folder": "Extracted2/0_89004/images/lottery/004/",
+  "status": "identity_and_six_new_four_stars_verified_draw_contract_pending",
+  "variants": [
+    {
+      "source_target_id": 20041,
+      "art_file": "20041_scout_top.png",
+      "alternate_art_files": [
+        "20041_scout_top_s.png"
+      ],
+      "art_sha256": "18c56d6487888d569b9b0b6d4b6feb499ffe64fbcfe0e65523d973fd8461dd1a",
+      "alternate_art_sha256": [
+        "daa30166adf89e6095f7a7729878d5aa704280e78a050bf40a27f685c1fae04c"
+      ],
+      "title": "VR World Halloween Party — Kirito/Asuna/Sinon Rate-Up",
+      "featured_four_star_ids": [
+        34003,
+        104004,
+        144002
+      ],
+      "featured_four_star_names": [
+        "[Bloodbond] Kirito",
+        "[Gremlins at Midnight] Asuna",
+        "[Gremlin Attack] Sinon"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20042,
+      "art_file": "20042_scout_top.png",
+      "alternate_art_files": [
+        "20042_scout_top_s.png"
+      ],
+      "art_sha256": "4fa2b483ac5ab2e214f3b4fac4d4d6daad3f4a9ae572eb143a8d3284c7bc8167",
+      "alternate_art_sha256": [
+        "bd74e469e334ae86916cf3110c8c5f0176c712d5f5425c3ce9d0fcec36221852"
+      ],
+      "title": "VR World Halloween Party — Silica/Lisbeth/Yuuki Rate-Up",
+      "featured_four_star_ids": [
+        84006,
+        104005,
+        64003
+      ],
+      "featured_four_star_names": [
+        "[Young Witch of the Old Castle] Silica",
+        "[Vampire Empress] Lisbeth",
+        "[Trick or Treat] Yuuki"
+      ],
+      "playable": false
+    },
+    {
+      "source_target_id": 20043,
+      "art_file": "20043_scout_top.png",
+      "alternate_art_files": [
+        "20043_scout_top_s.png"
+      ],
+      "art_sha256": "b1208e6d1e65808f0926bf3d5ebbdb28fed238bdc84cae15c2efcb56a5997b2e",
+      "alternate_art_sha256": [
+        "d7d864a3dbc55700bfc10616bf85a68e2799615c08c158a830ea588fd3385acc"
+      ],
+      "title": "VR World Halloween Party — All Halloween Characters",
+      "featured_four_star_ids": [
+        34003,
+        104004,
+        144002,
+        84006,
+        104005,
+        64003
+      ],
+      "featured_four_star_names": [
+        "[Bloodbond] Kirito",
+        "[Gremlins at Midnight] Asuna",
+        "[Gremlin Attack] Sinon",
+        "[Young Witch of the Old Castle] Silica",
+        "[Vampire Empress] Lisbeth",
+        "[Trick or Treat] Yuuki"
+      ],
+      "playable": false
+    }
+  ],
+  "known_general_rarity_rates": {
+    "four_star": 0.04,
+    "three_star": 0.25,
+    "two_star": 0.71,
+    "note": "Contemporaneous October 2016 Gamerch pages report the standard 4/25/71 rarity distribution, but this alone does not establish the Halloween new-vs-existing four-star split or complete pool."
+  },
+  "safety_rule": "Do not activate 20041, 20042 or 20043 until the complete pool, exact new-vs-existing four-star redistribution, and prices are independently verified for this family.",
+  "sources": [
+    {
+      "kind": "original_asset",
+      "detail": "Directly inspected recovered 20041-20043 scout_top artwork and alternate _s layouts from the user's Extracted2 archive."
+    },
+    {
+      "kind": "contemporaneous_event",
+      "url": "https://gamebiz.jp/news/170995",
+      "detail": "Reports VR World Halloween Party Scout beginning 2016-10-13."
+    },
+    {
+      "kind": "contemporaneous_character_index",
+      "url": "https://sao-memorydefrag.gamerch.com/gamerch/history_create_entry",
+      "detail": "October 2016 creation history lists the six Halloween character identities."
+    },
+    {
+      "kind": "historical_name_mapping",
+      "url": "https://forum.gamer.com.tw/C.php?bsn=30599&gothis=34214&page=1&snA=7074",
+      "detail": "Maps the six Japanese Halloween names to the English character names used by the master database."
+    }
+  ]
+}

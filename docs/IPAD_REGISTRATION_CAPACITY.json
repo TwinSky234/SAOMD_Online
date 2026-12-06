@@ -1,0 +1,13 @@
+{
+  "scope": "ipad-first-registration-capacity",
+  "registration_enabled": true,
+  "previous_cap": 5,
+  "new_cap": 6,
+  "registered_players_at_verification": 5,
+  "available_slots_at_verification": 1,
+  "registration_attempts_this_hour": 0,
+  "new_account_created_by_this_change": false,
+  "existing_accounts_modified": false,
+  "requires_new_ipa": false,
+  "verified_cap_sha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683"
+}

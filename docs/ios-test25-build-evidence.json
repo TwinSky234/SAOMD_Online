@@ -1,0 +1,23 @@
+{
+  "source_commit": "6c115b5a641b3e2536a61886a78101b4656af0af",
+  "build_repository": "hihi9999yty-oss/saomd-ios-build",
+  "build_run": 41188783468,
+  "build_job": 124501069034,
+  "build_conclusion": "success",
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41188783468",
+  "bridge_sha256": "d241761192efa70d384e27cbbb497924333eacc78f3857b96f2f44498aa9aade",
+  "ipa_sha256": "0b821a358b881597a449b5111d67d3da1243945c37d45b7399698fc7588cd2f2",
+  "ipa_bytes": 15663635,
+  "bundle_identifier": "org.saomd.revival.private.startup3",
+  "display_name": "SAOMD Online Test 25 Thin",
+  "bundle_version": "60927",
+  "hooks": 51,
+  "reader_cases": 102,
+  "trampoline_cases": 102,
+  "zip_integrity_verified": true,
+  "account_or_formation_changed": false,
+  "phone_installed": false,
+  "rank_growth_activated": false,
+  "full_event_restoration_complete": false,
+  "requires_existing_resource_cache": true
+}

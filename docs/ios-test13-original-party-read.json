@@ -1,0 +1,13 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_callback": "0x4277f8",
+  "callback_vtable": "0x11b89b8",
+  "utility_callback_vtable": "0x11b8a28",
+  "borrowed_normal_registry": "GameApi+0xf8",
+  "borrowed_extra_registry": "GameApi+0x110",
+  "original_inventory_utility_reached": true,
+  "all_api_bytes_unchanged": true,
+  "vector_reassignment_called": false,
+  "actual_save_or_network_io": false,
+  "physical_device_verified": false
+}

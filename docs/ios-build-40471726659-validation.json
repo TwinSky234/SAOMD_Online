@@ -1,0 +1,36 @@
+{
+  "compiled_source": "7bba1a1c05bd4e2d83b481ac8ced7ff2c0d3e8db",
+  "packager_source": "a4f6d9d",
+  "source_archive_sha256": "3fe68735e9b7b9b06a5c9f64da5bb29ebff5283d055256e247ca0224fd9473d2",
+  "mirror_commit": "b9327a67417aeff91a2eaf5166565a750123120f",
+  "run": 40471726659,
+  "job": 122080176782,
+  "runner": "macos-15",
+  "conclusion": "success",
+  "passing_suites": 74,
+  "external_asset_checks": 19,
+  "owned_acceptance_checks": 32,
+  "normalized_hooks": 28,
+  "invocation_contexts": 56,
+  "bridge_sha256": "9db2b0ab1e3c9307b1f3a94b2af890556d3f4a0427ee35bb99b63cdd0870a1da",
+  "bridge_bytes": 11188280,
+  "ipa_sha256": "15d19143d989357c965fc84c3e2e90b527a9f49bccd5d68cb30017acdc368689",
+  "ipa_bytes": 15516923,
+  "static_resource_copy": {
+    "files": 41905,
+    "bytes": 3329810499,
+    "remote_hash_samples": 45,
+    "complete": true,
+    "hash_checked_on_first_use": true
+  },
+  "accounts_or_formations_changed": false,
+  "physical_thin_boot_verified": false,
+  "live_coop_verified": false,
+  "feature_policy": "Original progression; restore every feature. Do not globally unlock quests.",
+  "remaining_live_wiring": [
+    "Scout list and draw",
+    "Mission and Gift Box lists and claims",
+    "Shop",
+    "complete quest progression/reward save receipts"
+  ]
+}

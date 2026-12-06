@@ -1,0 +1,22 @@
+#pragma once
+#import <Foundation/Foundation.h>
+#include <stdexcept>
+inline NSArray *SAOScoutArtworkPlan(NSDictionary *catalog,bool equipmentGuide){
+ // The mandatory free weapon guide uses its original bundled poster.
+ if(equipmentGuide)return @[];
+ auto rows=catalog[@"banners"];
+ if(![rows isKindOfClass:NSArray.class]||![rows count]||[rows count]>128)
+  throw std::invalid_argument("Invalid Scout artwork catalogue");
+ NSMutableArray *keys=[NSMutableArray array];
+ for(NSDictionary *row in rows){
+  if(![row isKindOfClass:NSDictionary.class]||![row[@"art"]isKindOfClass:NSDictionary.class])
+   throw std::invalid_argument("Invalid Scout artwork row");
+  id key=row[@"art"][@"key"];
+  if(![key isKindOfClass:NSString.class]||[key rangeOfString:@"^[A-Za-z0-9_.-]+\\.(png|jpg)$" options:NSRegularExpressionSearch].location==NSNotFound)
+   throw std::invalid_argument("Invalid Scout artwork key");
+  if([row[@"clientId"]isEqual:@555001]&&[row[@"art"][@"kind"]isEqual:@"bundled-default"]&&
+     [key isEqual:@"dream_stage_default.jpg"])continue;
+  if(![keys containsObject:key])[keys addObject:key];
+ }
+ return [keys copy];
+}

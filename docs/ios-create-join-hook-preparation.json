@@ -1,0 +1,176 @@
+{
+  "original_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "prepared_sha256": "eeb4b2b0f45c5692e527d31f1f08cd62f5829ea864374273b67f9764b2944cbd",
+  "grafter_sha256": "a65241bbeaff88a03b56c52837033ca7517e9378384b0f15d1d294cd40a5fe3e",
+  "hooks": {
+    "startup_observer": "0x32a320",
+    "town_observer": "0x140858",
+    "startup_registration_driver": "0x1d6490",
+    "startup_profile_driver": "0x1d6780",
+    "startup_name_driver": "0x1d7274",
+    "coop_peer_profile_driver": "0x1d92cc",
+    "scoped_network_connect_offline_read": "0x665198",
+    "party_ready_player_property": "0x38b17c",
+    "coop_departure_update_driver": "0x1dcb5c",
+    "coop_create_driver": "0x1dcb58",
+    "coop_join_driver": "0x1dcb6c",
+    "native_outgoing_packet_array": "0x10d538",
+    "native_incoming_message_constructor": "0x1b177c",
+    "native_incoming_message_destructor": "0x1b178c",
+    "original_network_frame_observer": "0x10d0f0",
+    "network_constructor_scope": "0x10c6e8",
+    "sdk_client_constructor": "0x790650",
+    "sdk_connect": "0x790dac",
+    "sdk_select_region": "0x7925d8",
+    "native_connect_callback": "0x10dab0",
+    "native_disconnect_callback": "0x10db98",
+    "sdk_common_destructor": "0x790a34",
+    "party_room_properties": "0x38545c",
+    "sdk_room_property_publish": "0x79ad3c",
+    "party_actor_id_lookup": "0x10d8c8"
+  },
+  "branches": [
+    {
+      "offset": "0x10c6e8",
+      "target": "0x10155c000"
+    },
+    {
+      "offset": "0x10d0f0",
+      "target": "0x10155c02c"
+    },
+    {
+      "offset": "0x10d538",
+      "target": "0x10155c058"
+    },
+    {
+      "offset": "0x10d8c8",
+      "target": "0x10155c084"
+    },
+    {
+      "offset": "0x10dab0",
+      "target": "0x10155c0b0"
+    },
+    {
+      "offset": "0x10db98",
+      "target": "0x10155c0dc"
+    },
+    {
+      "offset": "0x140858",
+      "target": "0x10155c108"
+    },
+    {
+      "offset": "0x1b177c",
+      "target": "0x10155c134"
+    },
+    {
+      "offset": "0x1b178c",
+      "target": "0x10155c160"
+    },
+    {
+      "offset": "0x1d6490",
+      "target": "0x10155c18c"
+    },
+    {
+      "offset": "0x1d6780",
+      "target": "0x10155c1b8"
+    },
+    {
+      "offset": "0x1d7274",
+      "target": "0x10155c1e4"
+    },
+    {
+      "offset": "0x1d92cc",
+      "target": "0x10155c210"
+    },
+    {
+      "offset": "0x1dcb58",
+      "target": "0x10155c23c"
+    },
+    {
+      "offset": "0x1dcb5c",
+      "target": "0x10155c264"
+    },
+    {
+      "offset": "0x1dcb6c",
+      "target": "0x10155c28c"
+    },
+    {
+      "offset": "0x32a320",
+      "target": "0x10155c2b4"
+    },
+    {
+      "offset": "0x38545c",
+      "target": "0x10155c2e0"
+    },
+    {
+      "offset": "0x38b17c",
+      "target": "0x10155c30c"
+    },
+    {
+      "offset": "0x665198",
+      "target": "0x10155c338"
+    },
+    {
+      "offset": "0x790650",
+      "target": "0x10155c364"
+    },
+    {
+      "offset": "0x790a34",
+      "target": "0x10155c390"
+    },
+    {
+      "offset": "0x790dac",
+      "target": "0x10155c3bc"
+    },
+    {
+      "offset": "0x7925d8",
+      "target": "0x10155c3e8"
+    },
+    {
+      "offset": "0x79ad3c",
+      "target": "0x10155c414"
+    }
+  ],
+  "normalization": [
+    {
+      "segment": "__FRIDA_DATA0",
+      "abi": 1,
+      "count": 25,
+      "host_stride": 24,
+      "ios_stride": 20,
+      "offsets": [
+        "0x10c6e8",
+        "0x10d0f0",
+        "0x10d538",
+        "0x10d8c8",
+        "0x10dab0",
+        "0x10db98",
+        "0x140858",
+        "0x1b177c",
+        "0x1b178c",
+        "0x1d6490",
+        "0x1d6780",
+        "0x1d7274",
+        "0x1d92cc",
+        "0x1dcb58",
+        "0x1dcb5c",
+        "0x1dcb6c",
+        "0x32a320",
+        "0x38545c",
+        "0x38b17c",
+        "0x665198",
+        "0x790650",
+        "0x790a34",
+        "0x790dac",
+        "0x7925d8",
+        "0x79ad3c"
+      ]
+    }
+  ],
+  "original_sections_preserved_except_hook_words": true,
+  "hook_count": 25,
+  "ipa_packaged": false,
+  "phone_updated": false,
+  "online_enabled": false,
+  "player_data_accessed": false
+}

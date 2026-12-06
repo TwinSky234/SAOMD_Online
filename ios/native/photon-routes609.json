@@ -1,0 +1,135 @@
+{
+  "native_build": 609,
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "enabled": false,
+  "network_attempted": false,
+  "physical_device_validated": false,
+  "callbacks_fabricated": false,
+  "functions": {
+    "client_constructor": {
+      "rva": "0x790650",
+      "prefix16": "fc6fbaa9fa6701a9f85f02a9f65703a9"
+    },
+    "client_connect": {
+      "rva": "0x790dac",
+      "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "sdk_string_from_wide": {
+      "rva": "0x77b67c",
+      "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "sdk_string_destructor": {
+      "rva": "0x77b7e4",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "authentication_constructor": {
+      "rva": "0x7a08b4",
+      "prefix16": "f657bda9f44f01a9fd7b02a9fd830091"
+    },
+    "authentication_user_id_setter": {
+      "rva": "0x7a0a98",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "authentication_destructor": {
+      "rva": "0x7a0e74",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "authentication_copy": {
+      "rva": "0x10e608",
+      "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "select_region": {
+      "rva": "0x7925d8",
+      "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "network_connect_wrapper": {
+      "rva": "0x10c8e4",
+      "prefix16": "fc6fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "network_frame_dispatch": {
+      "rva": "0x10d0f0",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "sdk_peer_dispatch_wrapper": {
+      "rva": "0x790f94",
+      "prefix16": "088c40f8021140f940001fd6088c40f8"
+    },
+    "connect_return": {
+      "rva": "0x10dab0",
+      "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091"
+    },
+    "disconnect_return": {
+      "rva": "0x10db98",
+      "prefix16": "ff8300d1fd7b01a9fd43009108604a39"
+    },
+    "client_common_destructor": {
+      "rva": "0x790a34",
+      "prefix16": "f657bda9f44f01a9fd7b02a9fd830091"
+    },
+    "client_destructor": {
+      "rva": "0x790d60",
+      "prefix16": "e15700b02140199133ffff17f44fbea9"
+    },
+    "client_deleting_destructor": {
+      "rva": "0x790d6c",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "packet_uid_getter": {
+      "rva": "0x1b7030",
+      "prefix16": "410080527deeff17ff8301d1f65703a9"
+    },
+    "packet_byte_field_lookup": {
+      "rva": "0x1b1844",
+      "prefix16": "ff4301d1f44f03a9fd7b04a9fd030191"
+    },
+    "packet_object_constructor": {
+      "rva": "0x7738a0",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "packet_object_destructor": {
+      "rva": "0x773a40",
+      "prefix16": "f44fbea9fd7b01a9fd430091f30300aa"
+    },
+    "packet_hashtable_put": {
+      "rva": "0x773214",
+      "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9"
+    },
+    "packet_object_type": {
+      "rva": "0x7739e4",
+      "prefix16": "00a04039c0035fd608504079091d0012"
+    },
+    "packet_object_dimensions": {
+      "rva": "0x773a04",
+      "prefix16": "002c40b9c0035fd6081040f909600091"
+    }
+  },
+  "original_call_sites": [
+    {
+      "site": "0x10c794",
+      "target": "0x790650",
+      "return_address": "0x10c798"
+    },
+    {
+      "site": "0x10ca34",
+      "target": "0x790dac",
+      "return_address": "0x10ca38"
+    },
+    {
+      "site": "0x10caf0",
+      "target": "0x790dac",
+      "return_address": "0x10caf4"
+    },
+    {
+      "site": "0x10ce00",
+      "target": "0x7925d8",
+      "return_address": "0x10ce04"
+    }
+  ],
+  "authentication_size": 120,
+  "sdk_string_size": 24,
+  "user_id_setter_field": 96,
+  "token_field": 72,
+  "default_auth_type": 255,
+  "original_custom_auth_server": "xgmsbrez.room-defrag-us.wrightflyer.net",
+  "limitation": "Argument/ownership boundaries only. Native scheduling, callbacks, room roster and battle protocol remain unconnected."
+}

@@ -1,0 +1,11 @@
+# Cold-cache Scout artwork recovery
+
+The connected iPad running Test52 stopped at `validate-catalogue`: two catalogue attempts recorded four missing-art observations and no draw attempt. Its original tutorial15 was started and unfinished. Both catalogue endpoints returned HTTP200; the local loader required art that had never been downloaded. The public content endpoint also rejected the exact default JPEG with HTTP422 because only PNG paths were accepted.
+
+A targeted repair copied only the verified 232,227-byte default JPEG and 262,294-byte active character-banner PNG to the iPad artwork cache. Readback hashes match the signed IPA manifest. The startup ledger, owned-profile checkpoint and binding files had identical hashes before and after that repair. The user confirmed the free weapon banner appeared and the draw worked. Its one free equipment receipt is acknowledged by the server; no manual grant or replay was issued.
+
+The public content function version14 now serves the single pinned default JPEG through the existing asset URL, using a bundled static payload independently checked against the pinned SHA256. The existing Android PNG manifest/queries and PNG delivery remain unchanged. Live GET and HEAD checks verified JPEG/PNG bytes, MIME and hashes; invalid paths still return422. Two Node tests passed. No database schema or permissions changed.
+
+The native source now prepares hash-verified active Scout artwork before parsing its catalogue. Tutorial15 prepares only the shared default image and bypasses unrelated paid catalogue validation; paid banners prepare deduplicated active keys plus the shared default. Downloads remain bounded to128 entries plus one default, validate pinned filenames/length/hash, reuse cache, reject stale owners, and never touch save files. Added artwork-plan regression cases and extended the cache/download test beyond16 active files.
+
+Apple run42117348765/job127560416104 was rejected before any build step because of the GitHub account payment/spending limit. The native source has NOT been compiled or tested on Apple and no new IPA is claimed. Test52's repaired iPad installation is usable; future cold installs need the pending compiled update. Party2/3 support is outside this repair and remains unfinished.

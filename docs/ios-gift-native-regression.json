@@ -1,0 +1,41 @@
+{
+  "native_build": 609,
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "callback": "0x431594",
+  "cleanup": "0x401358",
+  "record_bytes": 64,
+  "description_offset": 24,
+  "physical_device_test": false,
+  "cases": [
+    {
+      "success": true,
+      "count_only": false,
+      "events": [
+        true
+      ],
+      "original_callback_returned": true,
+      "original_cleanup_verified": true,
+      "modeled_allocations": 1
+    },
+    {
+      "success": false,
+      "count_only": false,
+      "events": [
+        false
+      ],
+      "original_callback_returned": true,
+      "original_cleanup_verified": false,
+      "modeled_allocations": 0
+    },
+    {
+      "success": true,
+      "count_only": true,
+      "events": [
+        true
+      ],
+      "original_callback_returned": true,
+      "original_cleanup_verified": false,
+      "modeled_allocations": 0
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "source_commit": "e824bd1288dc08e1edfc2fb4a5b6481273248f5e",
+  "source_archive_sha256": "e768da3f797013d05e4dc8ed0e402e7ac5ae3f5ef8e7ad9ce7bec526b6b51aae",
+  "mirror_commit": "69d57e113ab196083785bf0e7ad246354200eb33",
+  "run": 40307567339,
+  "job": 121520360776,
+  "conclusion": "success",
+  "pass_suites": 66,
+  "private_checks": [
+    "2026-10-26T10:28:19.9650160Z PASS: 68 private Photon room identity, real slot fields, vacancies, duplicate rejection and ownership assertions.",
+    "2026-10-26T10:28:56.2619360Z PASS: 58 private Photon route, mapped ID, clean auth and SDK-object lifetime assertions; no network.",
+    "2026-10-26T10:29:06.2113860Z PASS: 67 private auto-start opt-in, complete graft set, empty/same-enrollment admission, zero constructor HTTP and profile-driven registration assertions."
+  ],
+  "bridge_sha256": "1e045e505cff58f9c55aaa4a6859dd1cca08d43df04850393e49f0b0bb58102f",
+  "compiled_hook_reader_contexts": 54,
+  "device_verified": false,
+  "live_coop_verified": false,
+  "accounts_or_formations_accessed": false,
+  "upstream_identifier_reference": {
+    "repository": "nab138/isideload",
+    "commit": "065e852b2092f1386c88195ea3a6506f6b917742",
+    "path": "isideload/src/sideload/sideloader.rs",
+    "line": 111
+  }
+}

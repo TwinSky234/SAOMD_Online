@@ -1,0 +1,1230 @@
+{
+  "apk": "split_config.arm64_v8a.apk",
+  "sha256": "3bca0af7d4ef762ca7059a4acabd41add75501cf466a3e7ce3c1d8a68ec633e8",
+  "caution": "Static string evidence only; offsets are file offsets, not function addresses. HTTP methods, schemas and live behavior are unverified.",
+  "libraries": [
+    {
+      "name": "lib/arm64-v8a/libcocos2dcpp.so",
+      "bytes": 38381824,
+      "sha256": "71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952",
+      "string_evidence": [
+        {
+          "file_offset": "0x1b4c3ce",
+          "text": "setOfflineMode"
+        },
+        {
+          "file_offset": "0x1b52540",
+          "text": "data/tips_character_lottery.bin"
+        },
+        {
+          "file_offset": "0x1b52560",
+          "text": "data/tips_equipment_lottery.bin"
+        },
+        {
+          "file_offset": "0x1b63020",
+          "text": "N8l_client32StorageLotterySelectAndOpenLayerE"
+        },
+        {
+          "file_offset": "0x1b69650",
+          "text": "N8l_client35CrystalLotteryConsumptionPopupLayerE"
+        },
+        {
+          "file_offset": "0x1b69690",
+          "text": "N8l_client30CrystalLotteryResultPopupLayerE"
+        },
+        {
+          "file_offset": "0x1b696d0",
+          "text": "N8l_client21DrawLotteryPopupLayerE"
+        },
+        {
+          "file_offset": "0x1b69870",
+          "text": "N8l_client26LotteryBonusItemPopupLayerE"
+        },
+        {
+          "file_offset": "0x1b698a0",
+          "text": "N8l_client37LotteryCharacterInformationPopupLayerE"
+        },
+        {
+          "file_offset": "0x1b69900",
+          "text": "N8l_client12LotteryLayerE"
+        },
+        {
+          "file_offset": "0x1b6a510",
+          "text": "N8l_client12LotterySceneE"
+        },
+        {
+          "file_offset": "0x1b6a990",
+          "text": "N8l_client30LotterySelectionListPopupLayerE"
+        },
+        {
+          "file_offset": "0x1b6abd0",
+          "text": "N8l_client29TutorialCharacterLotteryLayerE"
+        },
+        {
+          "file_offset": "0x1b6b290",
+          "text": "N8l_client29TutorialEquipmentLotteryLayerE"
+        },
+        {
+          "file_offset": "0x1b6caf4",
+          "text": "guild_high_score_ranking"
+        },
+        {
+          "file_offset": "0x1b6d15f",
+          "text": "guild_high_score_ranking_position"
+        },
+        {
+          "file_offset": "0x1b6d181",
+          "text": "guild_high_score_ranking_guild_count"
+        },
+        {
+          "file_offset": "0x1b6d1bc",
+          "text": "guild_user_high_score_ranking_position"
+        },
+        {
+          "file_offset": "0x1b6d1f0",
+          "text": "event_ranking_reward"
+        },
+        {
+          "file_offset": "0x1b6d389",
+          "text": "master_lottery_item_id"
+        },
+        {
+          "file_offset": "0x1b6d3bc",
+          "text": "lottery_price_list"
+        },
+        {
+          "file_offset": "0x1b6d3cf",
+          "text": "master_lottery_bonus_item_id"
+        },
+        {
+          "file_offset": "0x1b6d3fe",
+          "text": "lottery_item_list"
+        },
+        {
+          "file_offset": "0x1b6d941",
+          "text": "OfflinePartyId"
+        },
+        {
+          "file_offset": "0x1b76d70",
+          "text": "N8l_client29PeriodGuildRankingDetailLayerE"
+        },
+        {
+          "file_offset": "0x1b78600",
+          "text": "N8l_client24PeriodRankingDetailLayerE"
+        },
+        {
+          "file_offset": "0x1b792f7",
+          "text": "button_ranking_beta"
+        },
+        {
+          "file_offset": "0x1b79374",
+          "text": "image_gray_ranking_lock"
+        },
+        {
+          "file_offset": "0x1b79741",
+          "text": "node_ranking"
+        },
+        {
+          "file_offset": "0x1b7977b",
+          "text": "node_story_ranking"
+        },
+        {
+          "file_offset": "0x1b7978e",
+          "text": "node_guild_ranking"
+        },
+        {
+          "file_offset": "0x1b79862",
+          "text": "button_ranking"
+        },
+        {
+          "file_offset": "0x1b79871",
+          "text": "button_ranking_story_ranking"
+        },
+        {
+          "file_offset": "0x1b7988e",
+          "text": "button_ranking_end"
+        },
+        {
+          "file_offset": "0x1b798f5",
+          "text": "button_medal_scout_s_story_ranking"
+        },
+        {
+          "file_offset": "0x1b79942",
+          "text": "button_event_scout_s_story_ranking"
+        },
+        {
+          "file_offset": "0x1b799b6",
+          "text": "button_arrow_l_story_ranking"
+        },
+        {
+          "file_offset": "0x1b799d3",
+          "text": "button_arrow_r_story_ranking"
+        },
+        {
+          "file_offset": "0x1b79a2d",
+          "text": "text_story_page_num_story_ranking"
+        },
+        {
+          "file_offset": "0x1b79a4f",
+          "text": "page_view_story_ranking"
+        },
+        {
+          "file_offset": "0x1b79a67",
+          "text": "button_ranking_end_0"
+        },
+        {
+          "file_offset": "0x1b79b75",
+          "text": "text_event_scout_s_story_ranking_2"
+        },
+        {
+          "file_offset": "0x1b79b98",
+          "text": "num_ranking"
+        },
+        {
+          "file_offset": "0x1b79bce",
+          "text": "text_next_story_ranking"
+        },
+        {
+          "file_offset": "0x1b79be6",
+          "text": "text_complete_story_ranking"
+        },
+        {
+          "file_offset": "0x1b79e69",
+          "text": "num_ranking_end"
+        },
+        {
+          "file_offset": "0x1b7a081",
+          "text": "text_event_guild_ranking"
+        },
+        {
+          "file_offset": "0x1b7a09a",
+          "text": "text_rank_guild_ranking"
+        },
+        {
+          "file_offset": "0x1b7c574",
+          "text": "{0}lottery/ratio?master_lottery_id={1}"
+        },
+        {
+          "file_offset": "0x1b82a21",
+          "text": "guild_ranking_score"
+        },
+        {
+          "file_offset": "0x1b8f198",
+          "text": "lottery/active-list"
+        },
+        {
+          "file_offset": "0x1b8f1ac",
+          "text": "lottery/character/detail/"
+        },
+        {
+          "file_offset": "0x1b8f1c6",
+          "text": "lottery/equipment/detail/"
+        },
+        {
+          "file_offset": "0x1b8f1e0",
+          "text": "master_lottery_id"
+        },
+        {
+          "file_offset": "0x1b8f1f2",
+          "text": "lottery/tutorial-draw"
+        },
+        {
+          "file_offset": "0x1b8f208",
+          "text": "lottery/tutorial-equipment-draw"
+        },
+        {
+          "file_offset": "0x1b8f228",
+          "text": "lottery/bonus-draw"
+        },
+        {
+          "file_offset": "0x1b8f23b",
+          "text": "lottery/draw"
+        },
+        {
+          "file_offset": "0x1b8f248",
+          "text": "lottery/medal-draw"
+        },
+        {
+          "file_offset": "0x1b8f25b",
+          "text": "lottery/event-draw"
+        },
+        {
+          "file_offset": "0x1b8f26e",
+          "text": "lottery/selection-character-draw"
+        },
+        {
+          "file_offset": "0x1b8f28f",
+          "text": "lottery/selection-equipment-draw"
+        },
+        {
+          "file_offset": "0x1b8f2bb",
+          "text": "event/{0}/high-score-ranking"
+        },
+        {
+          "file_offset": "0x1b8f7ae",
+          "text": "event/{}/guild-high-score-ranking"
+        },
+        {
+          "file_offset": "0x1b8f8d0",
+          "text": "lottery/selection-item-list/{0}"
+        },
+        {
+          "file_offset": "0x1b8f8f0",
+          "text": "lottery/reward/box/{0}"
+        },
+        {
+          "file_offset": "0x1ba4160",
+          "text": "N8l_client23GuildRankingResultLayerE"
+        },
+        {
+          "file_offset": "0x1ba48a0",
+          "text": "N8l_client18RankingResultLayerE"
+        },
+        {
+          "file_offset": "0x1bab9d7",
+          "text": "acceptedPolicyOffline"
+        },
+        {
+          "file_offset": "0x1bab9ed",
+          "text": "acceptedPolicyAnnouncementOffline"
+        },
+        {
+          "file_offset": "0x1bb7a7d",
+          "text": "lottery_reward_group_ids"
+        },
+        {
+          "file_offset": "0x1bb7a96",
+          "text": "damage_parts_lottery"
+        },
+        {
+          "file_offset": "0x1bc1a71",
+          "text": "FilterCharacterInLotteryKey"
+        },
+        {
+          "file_offset": "0x1bc1a8d",
+          "text": "FilterEquipmentInLotteryKey"
+        },
+        {
+          "file_offset": "0x1bc1acf",
+          "text": "SortCharacterInLotteryKey"
+        },
+        {
+          "file_offset": "0x1bc1ae9",
+          "text": "SortEquipmentInLotteryKey"
+        },
+        {
+          "file_offset": "0x1bc2666",
+          "text": "images/lottery_equipment/{0}/lottery{0}_feature_{1}.png"
+        },
+        {
+          "file_offset": "0x1bc269e",
+          "text": "images/lottery_character/{0}/lottery{0}_feature_{1}.png"
+        },
+        {
+          "file_offset": "0x1bc2ce7",
+          "text": "images/lottery/{0}/{1}_{2}_top_s"
+        },
+        {
+          "file_offset": "0x1bc2d08",
+          "text": "images/lottery/{0}/{1}_{2}_top"
+        },
+        {
+          "file_offset": "0x1bc2d48",
+          "text": "images/lottery/image_lottery_tutorial_{0}_s"
+        },
+        {
+          "file_offset": "0x1bc43b4",
+          "text": "function_lock_{0}"
+        },
+        {
+          "file_offset": "0x1bc43c6",
+          "text": "viewed_event_lottery_{0}"
+        },
+        {
+          "file_offset": "0x1bc43df",
+          "text": "viewed_lottery_announcement_{0}"
+        },
+        {
+          "file_offset": "0x1bdd3c5",
+          "text": "p}?ui/lottery/bg_shop_egil.png"
+        },
+        {
+          "file_offset": "0x1be81e9",
+          "text": "ui/guild_menu_s/icon_ranking_{}.png"
+        },
+        {
+          "file_offset": "0x1bf0534",
+          "text": "image_ranking"
+        },
+        {
+          "file_offset": "0x1bf0542",
+          "text": "image_ranking_end"
+        },
+        {
+          "file_offset": "0x1bf0554",
+          "text": "image_guild_ranking"
+        },
+        {
+          "file_offset": "0x1bf0568",
+          "text": "image_guild_ranking_end"
+        },
+        {
+          "file_offset": "0x1bf3d7d",
+          "text": "StartLotteryEvent::eventName"
+        },
+        {
+          "file_offset": "0x1bf3d9a",
+          "text": "ShowConfirmGemLotteryEvent::eventName"
+        },
+        {
+          "file_offset": "0x1bf3dc0",
+          "text": "LotterySkillAnimationEvent::eventName"
+        },
+        {
+          "file_offset": "0x1bf3de6",
+          "text": "ShowLotteryCharacterInformationEvent::eventName"
+        },
+        {
+          "file_offset": "0x1bf3e16",
+          "text": "DrawLotteryEvent::drawLotteryEventName"
+        },
+        {
+          "file_offset": "0x1bf3e3d",
+          "text": "CrystalLotteryEvent::showCrystalLotteryEventName"
+        },
+        {
+          "file_offset": "0x1bf3e6e",
+          "text": "CrystalLotteryEvent::showCharacterLotteryEventName"
+        },
+        {
+          "file_offset": "0x1bf3ea1",
+          "text": "CrystalLotteryEvent::showCrystalPopupEventName"
+        },
+        {
+          "file_offset": "0x1bf3ed0",
+          "text": "ShowLotteryEvolutionResultEvent::eventName"
+        },
+        {
+          "file_offset": "0x1bf3efb",
+          "text": "ShowLotteryConfirmPopupEvent::showLotteryConfirmPopupEventName"
+        },
+        {
+          "file_offset": "0x1bf3f3a",
+          "text": "SelectionLotteryEvent::showCrystalSelectionLotteryEventName"
+        },
+        {
+          "file_offset": "0x1bf3f76",
+          "text": "SelectionLotteryEvent::showSelectionListEventName"
+        },
+        {
+          "file_offset": "0x1bf3fa8",
+          "text": "SelectionLotteryEvent::enableDrawSelectionEventName"
+        },
+        {
+          "file_offset": "0x1bf3fdc",
+          "text": "SelectionLotteryEvent::showProfileEventName"
+        },
+        {
+          "file_offset": "0x1bf4008",
+          "text": "SelectionLotteryEvent::fetchSelectionListEventName"
+        },
+        {
+          "file_offset": "0x1bf403b",
+          "text": "StorageLotteryEvent::showStorageListEventName"
+        },
+        {
+          "file_offset": "0x1bf4069",
+          "text": "StorageLotteryEvent::fetchStorageListEventName"
+        },
+        {
+          "file_offset": "0x1bf4098",
+          "text": "StorageLotteryEvent::pushCloseButtonEventName"
+        },
+        {
+          "file_offset": "0x1bf40c6",
+          "text": "StorageLotteryEvent::pushNextButtonEventName"
+        },
+        {
+          "file_offset": "0x1bf40f3",
+          "text": "DrawStorageLotteryEvent::drawStorageLotteryEventName"
+        },
+        {
+          "file_offset": "0x1bf4128",
+          "text": "DrawStorageLotteryEvent::storageLotteryResultEventName"
+        },
+        {
+          "file_offset": "0x1bf415f",
+          "text": "StartStorageLotteryResultEvent::startStorageLotteryResultEventName"
+        },
+        {
+          "file_offset": "0x1bf41a2",
+          "text": "LotteryBonusItemEvent::lotteryBonusItemEventName"
+        },
+        {
+          "file_offset": "0x1bf4274",
+          "text": "ui/lottery/button_lottery_medal_1.png"
+        },
+        {
+          "file_offset": "0x1bf429a",
+          "text": "ui/lottery/button_lottery_medal_2.png"
+        },
+        {
+          "file_offset": "0x1bf42c0",
+          "text": "ui/lottery/button_lottery_medal_3.png"
+        },
+        {
+          "file_offset": "0x1bf42e6",
+          "text": "ui/lottery/button_lottery_medal_4.png"
+        },
+        {
+          "file_offset": "0x1bf430c",
+          "text": "ui/lottery/button_lottery_medal_failed.png"
+        },
+        {
+          "file_offset": "0x1bf4360",
+          "text": "ui/lottery/button_lottery_event_1_3.png"
+        },
+        {
+          "file_offset": "0x1bf4388",
+          "text": "ui/lottery/button_lottery_event_1_1.png"
+        },
+        {
+          "file_offset": "0x1bf43b0",
+          "text": "ui/lottery/button_lottery_event_3_1.png"
+        },
+        {
+          "file_offset": "0x1bf43d8",
+          "text": "ui/lottery/button_lottery_event_5_1.png"
+        },
+        {
+          "file_offset": "0x1bf444f",
+          "text": "ui/lottery/button_lottery_event_2_3.png"
+        },
+        {
+          "file_offset": "0x1bf4477",
+          "text": "ui/lottery/button_lottery_event_2_1.png"
+        },
+        {
+          "file_offset": "0x1bf449f",
+          "text": "ui/lottery/button_lottery_event_4_1.png"
+        },
+        {
+          "file_offset": "0x1bf44c7",
+          "text": "ui/lottery/button_lottery_event_6_1.png"
+        },
+        {
+          "file_offset": "0x1bf4503",
+          "text": "ui/lottery/button_crystal_scout.png"
+        },
+        {
+          "file_offset": "0x1bf4527",
+          "text": "ui/lottery/button_crystal_scout_failed.png"
+        },
+        {
+          "file_offset": "0x1bf45a4",
+          "text": "ui/lottery/button_lottery_1_3.png"
+        },
+        {
+          "file_offset": "0x1bf45c6",
+          "text": "ui/lottery/button_lottery_3_3.png"
+        },
+        {
+          "file_offset": "0x1bf45e8",
+          "text": "ui/lottery/button_lottery_1_1.png"
+        },
+        {
+          "file_offset": "0x1bf460a",
+          "text": "ui/lottery/button_lottery_3_1.png"
+        },
+        {
+          "file_offset": "0x1bf462c",
+          "text": "ui/lottery/button_lottery_2_3.png"
+        },
+        {
+          "file_offset": "0x1bf464e",
+          "text": "ui/lottery/button_lottery_4_3.png"
+        },
+        {
+          "file_offset": "0x1bf4670",
+          "text": "ui/lottery/button_lottery_2_1.png"
+        },
+        {
+          "file_offset": "0x1bf4692",
+          "text": "ui/lottery/button_lottery_4_1.png"
+        },
+        {
+          "file_offset": "0x1bf46c7",
+          "text": "images/lottery/step_up/"
+        },
+        {
+          "file_offset": "0x1bf470e",
+          "text": "equipment_lottery_button"
+        },
+        {
+          "file_offset": "0x1bf4727",
+          "text": "character_lottery_button"
+        },
+        {
+          "file_offset": "0x1bf4860",
+          "text": "N8l_client13BaseLotteryUIE"
+        },
+        {
+          "file_offset": "0x1bf4e45",
+          "text": "image_lottery_retrial_background"
+        },
+        {
+          "file_offset": "0x1bf4f20",
+          "text": "N8l_client32CharacterLotteryResultItemOnceUIE"
+        },
+        {
+          "file_offset": "0x1bf53a0",
+          "text": "N8l_client28CharacterLotteryResultOnceUIE"
+        },
+        {
+          "file_offset": "0x1bf5870",
+          "text": "N8l_client24CharacterLotteryResultUIE"
+        },
+        {
+          "file_offset": "0x1bf5c04",
+          "text": "ss/lottery_character_skill/{0}/lottery_skill_{1}.ssbp"
+        },
+        {
+          "file_offset": "0x1bf6210",
+          "text": "N8l_client32CrystalLotteryConsumptionPopupUIE"
+        },
+        {
+          "file_offset": "0x1bf6500",
+          "text": "N8l_client27CrystalLotteryResultPopupUIE"
+        },
+        {
+          "file_offset": "0x1bf67b8",
+          "text": "ui/lottery_s/tittle_scout_result.png"
+        },
+        {
+          "file_offset": "0x1bf6800",
+          "text": "N8l_client28EquipmentLotteryResultOnceUIE"
+        },
+        {
+          "file_offset": "0x1bf6d90",
+          "text": "N8l_client24EquipmentLotteryResultUIE"
+        },
+        {
+          "file_offset": "0x1bf72f0",
+          "text": "N8l_client23LotteryBonusItemPopupUIE"
+        },
+        {
+          "file_offset": "0x1bf76c0",
+          "text": "N8l_client34LotteryCharacterInformationPopupUIE"
+        },
+        {
+          "file_offset": "0x1bf7d01",
+          "text": "lottery_result_particle"
+        },
+        {
+          "file_offset": "0x1bf7e60",
+          "text": "N8l_client15LotteryResultUIE"
+        },
+        {
+          "file_offset": "0x1bf84a0",
+          "text": "N8l_client27LotterySelectionListPopupUIE"
+        },
+        {
+          "file_offset": "0x1bf8970",
+          "text": "N8l_client20UserCharacterLotteryE"
+        },
+        {
+          "file_offset": "0x1bf89a0",
+          "text": "N8l_client9ReuseItemINS_31LotterySelectableItemWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1bf89e0",
+          "text": "N8l_client26LotterySelectionScrollViewE"
+        },
+        {
+          "file_offset": "0x1bf8a10",
+          "text": "N8l_client19ReuseItemScrollViewINS_31LotterySelectableItemWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1bf8b82",
+          "text": "button_lottery"
+        },
+        {
+          "file_offset": "0x1bf8d41",
+          "text": "page_lottery"
+        },
+        {
+          "file_offset": "0x1bf8d4e",
+          "text": "pageview_lottery"
+        },
+        {
+          "file_offset": "0x1bf8dd0",
+          "text": "N8l_client12TopLotteryUIE"
+        },
+        {
+          "file_offset": "0x1bf9750",
+          "text": "N8l_client26TutorialCharacterLotteryUIE"
+        },
+        {
+          "file_offset": "0x1bf9780",
+          "text": "N8l_client26TutorialEquipmentLotteryUIE"
+        },
+        {
+          "file_offset": "0x1bf97ae",
+          "text": "0Bss/others/character_lottery_s/character_lottery.ssbp"
+        },
+        {
+          "file_offset": "0x1bf98c1",
+          "text": "ss/others/common/lottery_result_particle_s/lottery_result_particle.ssbp"
+        },
+        {
+          "file_offset": "0x1bf99e5",
+          "text": "character_lottery_symbol"
+        },
+        {
+          "file_offset": "0x1bf9a52",
+          "text": "character_lottery_sign"
+        },
+        {
+          "file_offset": "0x1bf9b05",
+          "text": "images/lottery/still/{}"
+        },
+        {
+          "file_offset": "0x1bf9bd1",
+          "text": "character_lottery_curtain_atlas"
+        },
+        {
+          "file_offset": "0x1bf9bf1",
+          "text": "ss/others/character_lottery/character_lottery_curtain_atlas_3.png"
+        },
+        {
+          "file_offset": "0x1bf9c33",
+          "text": "ss/others/character_lottery/character_lottery_curtain_atlas_2.png"
+        },
+        {
+          "file_offset": "0x1bf9d20",
+          "text": "N8l_client31CharacterLotteryAnimationWidgetE"
+        },
+        {
+          "file_offset": "0x1bfa440",
+          "text": "N8l_client26BaseLotteryAnimationWidgetE"
+        },
+        {
+          "file_offset": "0x1bfafdf",
+          "text": "Bss/others/equipment_lottery_s/equipment_lottery.ssbp"
+        },
+        {
+          "file_offset": "0x1bfb01f",
+          "text": "ss/others/equipment_lottery_s/equipment_lottery_box_atlas_{}.png"
+        },
+        {
+          "file_offset": "0x1bfb0a0",
+          "text": "equipment_lottery_box_1_atlas"
+        },
+        {
+          "file_offset": "0x1bfb0be",
+          "text": "ss/others/equipment_lottery/equipment_lottery_box_1_atlas.png"
+        },
+        {
+          "file_offset": "0x1bfb0fc",
+          "text": "ss/others/equipment_lottery/equipment_lottery_box_2_atlas.png"
+        },
+        {
+          "file_offset": "0x1bfb13a",
+          "text": "ss/others/equipment_lottery/equipment_lottery_box_3_atlas.png"
+        },
+        {
+          "file_offset": "0x1bfb178",
+          "text": "equipment_lottery_item_atlas"
+        },
+        {
+          "file_offset": "0x1bfb1d0",
+          "text": "N8l_client31EquipmentLotteryAnimationWidgetE"
+        },
+        {
+          "file_offset": "0x1bfbf8c",
+          "text": "character_lottery_scene1_alo"
+        },
+        {
+          "file_offset": "0x1bfbfa9",
+          "text": "character_lottery_scene1"
+        },
+        {
+          "file_offset": "0x1bfbfc2",
+          "text": "character_lottery_scene2_alo"
+        },
+        {
+          "file_offset": "0x1bfbfdf",
+          "text": "character_lottery_scene2"
+        },
+        {
+          "file_offset": "0x1bfbff8",
+          "text": "character_lottery_scene3"
+        },
+        {
+          "file_offset": "0x1bfc015",
+          "text": "ss/others/character_lottery_s"
+        },
+        {
+          "file_offset": "0x1bfc0d0",
+          "text": "N8l_client22LotteryAnimationWidgetE"
+        },
+        {
+          "file_offset": "0x1bfc320",
+          "text": "N8l_client19LotteryCustomButtonE"
+        },
+        {
+          "file_offset": "0x1bfc347",
+          "text": ">ui/lottery_s/icon_new.png"
+        },
+        {
+          "file_offset": "0x1bfc370",
+          "text": "ui/lottery_s/image_item_thumbnail_lighting.png"
+        },
+        {
+          "file_offset": "0x1bfc3ca",
+          "text": "ui/lottery_s/image_scout_completion.png"
+        },
+        {
+          "file_offset": "0x1bfc410",
+          "text": "N8l_client23LotteryResultItemWidgetE"
+        },
+        {
+          "file_offset": "0x1bfc920",
+          "text": "N8l_client27LotterySelectableItemWidgetE"
+        },
+        {
+          "file_offset": "0x1bfd16e",
+          "text": "FooterMenuEvent::showNewLotteryIconEventName"
+        },
+        {
+          "file_offset": "0x1bfd19b",
+          "text": "FooterMenuEvent::hideNewLotteryIconEventName"
+        },
+        {
+          "file_offset": "0x1bfd439",
+          "text": "button_equipment_lottery"
+        },
+        {
+          "file_offset": "0x1bfd452",
+          "text": "button_character_lottery"
+        },
+        {
+          "file_offset": "0x1bfd522",
+          "text": "icon_lock_equipment_lottery"
+        },
+        {
+          "file_offset": "0x1bfd54e",
+          "text": "image_new_lottery_icon"
+        },
+        {
+          "file_offset": "0x1c08cfa",
+          "text": "ShowEventGuildRankingGuildScoreDetailEvent::eventName"
+        },
+        {
+          "file_offset": "0x1c08d30",
+          "text": "ShowEventGuildRankingMultiScoreDetailEvent::eventName"
+        },
+        {
+          "file_offset": "0x1c09880",
+          "text": "N8l_client19ReuseItemScrollViewINS_33EventQuestRankingRewardWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1c098d0",
+          "text": "N8l_client9ReuseItemINS_33EventQuestRankingRewardWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1c09b20",
+          "text": "list_ranking"
+        },
+        {
+          "file_offset": "0x1c09b45",
+          "text": "button_flick_tab_ranking_guild"
+        },
+        {
+          "file_offset": "0x1c09b64",
+          "text": "image_flick_tab_ranking_guild"
+        },
+        {
+          "file_offset": "0x1c09b82",
+          "text": "button_flick_tab_ranking_member"
+        },
+        {
+          "file_offset": "0x1c09ba2",
+          "text": "image_flick_tab_ranking_member"
+        },
+        {
+          "file_offset": "0x1c09bc1",
+          "text": "button_flick_tab_reward_ranking"
+        },
+        {
+          "file_offset": "0x1c09be1",
+          "text": "image_flick_tab_reward_ranking"
+        },
+        {
+          "file_offset": "0x1c09cab",
+          "text": "num_ranking_position"
+        },
+        {
+          "file_offset": "0x1c09d30",
+          "text": "N8l_client34EventQuestGuildRankingDetailWindowE"
+        },
+        {
+          "file_offset": "0x1c0a370",
+          "text": "N8l_client23EventQuestRankingLayoutINS_10MultiScoreEEE"
+        },
+        {
+          "file_offset": "0x1c0a5a0",
+          "text": "N8l_client19ReuseItemScrollViewINS_37EventQuestMultiScoreRankingWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1c0a5f0",
+          "text": "N8l_client9ReuseItemINS_37EventQuestMultiScoreRankingWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1c0a860",
+          "text": "N8l_client23EventQuestRankingLayoutINS_10GuildScoreEEE"
+        },
+        {
+          "file_offset": "0x1c0aa90",
+          "text": "N8l_client19ReuseItemScrollViewINS_37EventQuestGuildScoreRankingWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1c0aae0",
+          "text": "N8l_client9ReuseItemINS_37EventQuestGuildScoreRankingWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1c0b135",
+          "text": "list_ranking_reward"
+        },
+        {
+          "file_offset": "0x1c0b5e7",
+          "text": "list_group_ranking"
+        },
+        {
+          "file_offset": "0x1c0b60b",
+          "text": "num_ranking_percent"
+        },
+        {
+          "file_offset": "0x1c0b630",
+          "text": "N8l_client29EventQuestRankingDetailWindowE"
+        },
+        {
+          "file_offset": "0x1c0bd50",
+          "text": "N8l_client19ReuseItemScrollViewINS_27EventQuestRankingWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1c0bda0",
+          "text": "N8l_client9ReuseItemINS_27EventQuestRankingWidgetDataEEE"
+        },
+        {
+          "file_offset": "0x1c0c070",
+          "text": "N8l_client33EventQuestGuildRankingPartyWidgetE"
+        },
+        {
+          "file_offset": "0x1c0c3d4",
+          "text": "ui/common/common_ranking/image_quest_title_bg_{}.png"
+        },
+        {
+          "file_offset": "0x1c0c409",
+          "text": "ui/common/common_ranking/image_quest_level_{}.png"
+        },
+        {
+          "file_offset": "0x1c0c500",
+          "text": "N8l_client34EventQuestGuildRankingResultWidgetE"
+        },
+        {
+          "file_offset": "0x1c0cc8a",
+          "text": "button_ranking_list"
+        },
+        {
+          "file_offset": "0x1c0cc9e",
+          "text": "node_guild_member_ranking"
+        },
+        {
+          "file_offset": "0x1c0ccb8",
+          "text": "text_ranking_1"
+        },
+        {
+          "file_offset": "0x1c0ccc7",
+          "text": "text_ranking_2"
+        },
+        {
+          "file_offset": "0x1c0ccd6",
+          "text": "text_ranking_title"
+        },
+        {
+          "file_offset": "0x1c0cd07",
+          "text": "image_ranking_badge"
+        },
+        {
+          "file_offset": "0x1c0cd26",
+          "text": "image_ranking_list_line"
+        },
+        {
+          "file_offset": "0x1c0cde4",
+          "text": "images/event/ranking/badge/image_ranking_badge_{0:02d}.png"
+        },
+        {
+          "file_offset": "0x1c0ce1f",
+          "text": "images/event/ranking/list_event_ranking/button_event_ranking_list_{0:02d}.png"
+        },
+        {
+          "file_offset": "0x1c0ce70",
+          "text": "N8l_client33EventQuestGuildScoreRankingWidgetE"
+        },
+        {
+          "file_offset": "0x1c0d0d0",
+          "text": "N8l_client33EventQuestMultiScoreRankingWidgetE"
+        },
+        {
+          "file_offset": "0x1c0d4b6",
+          "text": "3Bss/ui/ranking_rise_s/ranking_rise.ssbp"
+        },
+        {
+          "file_offset": "0x1c0d4df",
+          "text": "ss/ui/result_whole_ranking/result_whole_ranking.ssbp"
+        },
+        {
+          "file_offset": "0x1c0d514",
+          "text": "node_overall_ranking"
+        },
+        {
+          "file_offset": "0x1c0d5f8",
+          "text": "ranking_rise"
+        },
+        {
+          "file_offset": "0x1c0d605",
+          "text": "node_effect_overall_ranking"
+        },
+        {
+          "file_offset": "0x1c0d621",
+          "text": "result_whole_ranking"
+        },
+        {
+          "file_offset": "0x1c0d636",
+          "text": "image_overall_ranking_base"
+        },
+        {
+          "file_offset": "0x1c0d651",
+          "text": "images/overall_ranking/image_overall_ranking_base_1.png"
+        },
+        {
+          "file_offset": "0x1c0d689",
+          "text": "node_dummy_overall_ranking"
+        },
+        {
+          "file_offset": "0x1c0d6a4",
+          "text": "images/overall_ranking/image_overall_ranking_1.png"
+        },
+        {
+          "file_offset": "0x1c0d6d7",
+          "text": "node_overall_ranking_balloon_1"
+        },
+        {
+          "file_offset": "0x1c0d6f6",
+          "text": "image_overall_ranking_balloon_1"
+        },
+        {
+          "file_offset": "0x1c0d716",
+          "text": "node_overall_ranking_balloon_2"
+        },
+        {
+          "file_offset": "0x1c0d735",
+          "text": "images/overall_ranking/image_overall_ranking_{}.png"
+        },
+        {
+          "file_offset": "0x1c0d774",
+          "text": "images/overall_ranking/image_overall_ranking_base_2.png"
+        },
+        {
+          "file_offset": "0x1c0d7ac",
+          "text": "wait_result_ranking_{}"
+        },
+        {
+          "file_offset": "0x1c0d7c3",
+          "text": "wait_result_ranking_white"
+        },
+        {
+          "file_offset": "0x1c0d8ab",
+          "text": "images/ui/image_overall_ranking_balloon_1.png"
+        },
+        {
+          "file_offset": "0x1c0d8f0",
+          "text": "N8l_client29EventQuestRankingResultWidgetE"
+        },
+        {
+          "file_offset": "0x1c0e04b",
+          "text": "text_ranking_low"
+        },
+        {
+          "file_offset": "0x1c0e05c",
+          "text": "text_ranking_hyphen_1"
+        },
+        {
+          "file_offset": "0x1c0e072",
+          "text": "text_ranking_3"
+        },
+        {
+          "file_offset": "0x1c0e081",
+          "text": "text_ranking_title_2"
+        },
+        {
+          "file_offset": "0x1c0e096",
+          "text": "text_ranking_low_2"
+        },
+        {
+          "file_offset": "0x1c0e0c8",
+          "text": "images/event/ranking/list_reword/button_reward_list_{0:02d}.png"
+        },
+        {
+          "file_offset": "0x1c0e108",
+          "text": "images/event/ranking/list_event_ranking/button_event_ranking_list_{0:02d}_2.png"
+        },
+        {
+          "file_offset": "0x1c0e1d0",
+          "text": "N8l_client29EventQuestRankingRewardWidgetE"
+        },
+        {
+          "file_offset": "0x1c0e310",
+          "text": "N8l_client29EventQuestRankingSliderWidgetE"
+        },
+        {
+          "file_offset": "0x1c0e689",
+          "text": "images/event/ranking/list_ranking/button_ranking_list_{0:02d}.png"
+        },
+        {
+          "file_offset": "0x1c0e6d0",
+          "text": "N8l_client23EventQuestRankingWidgetE"
+        },
+        {
+          "file_offset": "0x1c22e4b",
+          "text": "QuestSelectionEvent::eventRankingDetailLayer"
+        },
+        {
+          "file_offset": "0x1c22e78",
+          "text": "QuestSelectionEvent::eventGuildRankingDetailLayer"
+        },
+        {
+          "file_offset": "0x1c22f05",
+          "text": "QuestSelectionEvent::eventPvpRankingDetailLayer"
+        },
+        {
+          "file_offset": "0x1c278af",
+          "text": "images/event/ranking/list_reword/button_reward_list_00.png"
+        },
+        {
+          "file_offset": "0x1c278ea",
+          "text": "images/event/ranking/list_reword/button_reward_list_01.png"
+        },
+        {
+          "file_offset": "0x1c27925",
+          "text": "images/event/ranking/list_reword/button_reward_list_02.png"
+        },
+        {
+          "file_offset": "0x1c27960",
+          "text": "images/event/ranking/list_reword/button_reward_list_03.png"
+        },
+        {
+          "file_offset": "0x1c284b2",
+          "text": "high_score_ranking_percent_position"
+        },
+        {
+          "file_offset": "0x1c284d6",
+          "text": "high_score_ranking_member_count"
+        },
+        {
+          "file_offset": "0x1c286f9",
+          "text": "lottery_list"
+        },
+        {
+          "file_offset": "0x1c28706",
+          "text": "function_lock"
+        },
+        {
+          "file_offset": "0x1c28b6a",
+          "text": "before_ranking_position"
+        },
+        {
+          "file_offset": "0x1c28b82",
+          "text": "before_ranking_percent_position"
+        },
+        {
+          "file_offset": "0x1c28ba2",
+          "text": "ranking_around"
+        },
+        {
+          "file_offset": "0x1c5f7ca",
+          "text": "GameApiEvent::fetchLotteryActiveListEventName"
+        },
+        {
+          "file_offset": "0x1c5f7f8",
+          "text": "GameApiEvent::fetchLotteryDetailEventName"
+        },
+        {
+          "file_offset": "0x1c5f822",
+          "text": "GameApiEvent::drawLotteryEventName"
+        },
+        {
+          "file_offset": "0x1c5f845",
+          "text": "GameApiEvent::drawStorageLotteryEventName"
+        },
+        {
+          "file_offset": "0x1c5feac",
+          "text": "GameApiEvent::fetchHighScoreRankingEventName"
+        },
+        {
+          "file_offset": "0x1c60b52",
+          "text": "GameApiEvent::getSelectionLotteryItemListEventName"
+        },
+        {
+          "file_offset": "0x1c60b85",
+          "text": "GameApiEvent::getStorageLotteryItemListEventName"
+        },
+        {
+          "file_offset": "0x1c610c0",
+          "text": "N8l_client21ContributionRankingUIE"
+        },
+        {
+          "file_offset": "0x1c6af63",
+          "text": "ui_result_ranking_cont"
+        },
+        {
+          "file_offset": "0x1c6afa2",
+          "text": "result_list_player_ranking__{0}"
+        },
+        {
+          "file_offset": "0x1c6afc2",
+          "text": "result_list_player_ranking__1"
+        },
+        {
+          "file_offset": "0x1c6b000",
+          "text": "N8l_client40ResultContributionRankingAnimationWidgetE"
+        },
+        {
+          "file_offset": "0x1c6bf40",
+          "text": "node_list_player_ranking"
+        },
+        {
+          "file_offset": "0x1c6bf59",
+          "text": "ui/result/result_player_ranking/bg_{0}.png"
+        },
+        {
+          "file_offset": "0x1c6bf84",
+          "text": "ui/result/result_player_ranking/image_{0}.png"
+        },
+        {
+          "file_offset": "0x1c6bfb2",
+          "text": "ui/result/result_player_ranking/image_damage_ratio_{0}.png"
+        },
+        {
+          "file_offset": "0x1c6c050",
+          "text": "N8l_client29ResultListPlayerRankingWidgetE"
+        },
+        {
+          "file_offset": "0x1ce166a",
+          "text": "images/lottery/still"
+        }
+      ]
+    }
+  ]
+}

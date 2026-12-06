@@ -1,0 +1,77 @@
+name: R5 M7 isolated loader tests (no Android changes)
+on: [push, pull_request]
+jobs:
+  loader:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test bootstrap failures, original level gate and VFS entry selection
+        run: |
+          node --test tests/test_r5_m7_raw_loader.test.mjs tests/test_r5_kirito_only_dummy_bootstrap_pilot.test.cjs tests/test_r5_k2_native_level_mock.test.cjs tests/test_r5_k2_verified_starter_gate.test.mjs tests/test_r5_owned_native_roster_plan.mjs tests/test_r5_owned_raw_loader.test.mjs tests/test_r5_owned_native_factory_provenance.test.mjs tests/test_r5_owned_native_factory_runtime_mock.test.mjs tests/test_r5_m8_scout_raw_loader.test.mjs
+          python -m unittest discover -s tests -p test_frida_bundle_guard.py -v
+          python -m unittest tests.test_p429_town_probe_builder -v
+          python -m unittest tests.test_p430_town_restore_builder -v
+          python -m unittest tests.test_p4301_town_hotfix_builder -v
+          python -m unittest tests.test_p4302_town_visibility_only -v
+          node --check client/p429_town_probe.js
+          node --check client/p430_town_restore.js
+          node --check client/p4301_town_restore_hotfix.js
+          node --check client/p4302_town_visibility_only.js
+      - name: Build isolated raw source with locked Java dependency
+        run: |
+          npm ci --prefix tools/r5_m7 --ignore-scripts --no-audit --no-fund
+          npm run --prefix tools/r5_m7 bundle-java
+          mkdir -p generated/r5-m7
+          node tools/build_r5_m7_raw_agent.mjs tools/r5_m7/java-iife.js generated/r5-m7/agent.js
+          mkdir -p generated/r5-owned
+          node tools/build_r5_owned_raw_agent.mjs tools/r5_m7/java-iife.js generated/r5-owned/agent.js
+          test "$(head -c 4 generated/r5-owned/agent.js)" != "📦"
+          mkdir -p generated/r5-m8
+          node tools/build_r5_m8_scout_raw_agent.mjs tools/r5_m7/java-iife.js generated/r5-m8/agent.js
+          test "$(head -c 4 generated/r5-m8/agent.js)" != "📦"
+      - name: Exercise actual Linux Gadget 17.18.0 (exact version embedded in uploaded M6) script loader
+        run: |
+          curl --fail --location --max-time 60 https://github.com/frida/frida/releases/download/17.18.0/frida-gadget-17.18.0-linux-x86_64.so.xz --output generated/r5-m7/gadget.so.xz
+          xz -d generated/r5-m7/gadget.so.xz
+          echo '21594a4807fb00a598417c79c54f82eda32a0ebf74742702f4a0114dc0ebb295  generated/r5-m7/gadget.so' | sha256sum --check
+          python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-m7/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-m7/loader-smoke.json
+          python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-owned/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-owned/raw-smoke.json
+          python tools/smoke_r5_m7_gadget.py --gadget generated/r5-m7/gadget.so --agent generated/r5-m8/agent.js --java-iife tools/r5_m7/java-iife.js --report generated/r5-m8/raw-smoke.json
+          {
+            echo "github_sha=$GITHUB_SHA"
+            echo "github_run_id=$GITHUB_RUN_ID"
+            sha256sum tools/r5_m7/java-iife.js generated/r5-m8/agent.js generated/r5-m8/raw-smoke.json
+          } > generated/r5-m8/build-provenance.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SAOMD-R5-M7-AND-N-OWNED-RAW-SOURCE-NOT-APK
+          path: |
+            generated/r5-m7/agent.js
+            generated/r5-m7/loader-smoke.json
+            generated/r5-owned/agent.js
+            generated/r5-owned/raw-smoke.json
+            generated/r5-m8/agent.js
+            generated/r5-m8/raw-smoke.json
+            generated/r5-m8/build-provenance.txt
+            tools/r5_m7/java-iife.js
+            assets/dream_stage_default.jpg
+          retention-days: 14
+      - name: Publish successful M8 raw-agent run locator on push
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state=success \
+            -f context='saomd/m8-raw-agent-artifact' \
+            -f description='M8 raw agent + Java IIFE + smoke evidence ready' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

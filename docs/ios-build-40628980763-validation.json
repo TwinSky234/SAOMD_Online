@@ -1,0 +1,19 @@
+{
+  "source_commit": "9e8fc144941a2ff60f972203bbb25d64e885e9f2",
+  "archive_sha256": "d5756954a7afbd9a10145189cc1881a4eb6cf8d2cc67fa89f2358493849e7f2c",
+  "mirror_commit": "2ff5a1b1d170026973abd3a2add49fc7213ee7b1",
+  "run": 40628980763,
+  "job": 122620627945,
+  "conclusion": "success",
+  "test_executables": 77,
+  "pass_colon_lines": 76,
+  "bridge_sha256": "6796d1f5122dc5351bf49388b0a2d24df72c34cc5806074b04d3ce629563494c",
+  "signed_hook_sites": 39,
+  "graft_trampoline_contexts": 78,
+  "native_original_cached_branch_and_corrected_reply_match": true,
+  "compiled_cached_completion_flag": 1,
+  "pre_install_checkpoint_valid": true,
+  "pre_install_formation_and_members_match_prior_save": true,
+  "device_ui_verified": false,
+  "accounts_or_formations_changed_by_host": false
+}

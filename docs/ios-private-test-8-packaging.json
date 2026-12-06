@@ -1,0 +1,21 @@
+{
+  "output": "C:\\Users\\chio1\\Documents\\Codex\\2026-10-17\\referenced-chatgpt-conversation-this-is-an\\outputs\\ios-test8-update\\SAOMD-Test8-unsigned.ipa",
+  "sha256": "750093aae09d386b563d271b1ffc86ae5cea2cab36777d830a125123f38c3555",
+  "bytes": 2785602120,
+  "entries": 45987,
+  "zip_integrity_verified": true,
+  "signing_required": true,
+  "incremental_device_install": false,
+  "candidate": "SAOMD-iOS-private-test-8",
+  "source_commit": "65cb0e90646ab977c90436e74c228fcc0339de7e",
+  "base_ipa_sha256": "b470167572649d4929ee405425c431c94c988d47cbd22f579ceb2eca18602a91",
+  "bridge_sha256": "64a39d350c10cc09ef8e69b587be45e526e65fe3986bc55642555c7eea49fb0a",
+  "small_update_bytes": 3330058,
+  "small_update_sha256": "f6456279abcde03bb0ce37b74803520c98850bbc1a2480743d5de41bdcb81bd9",
+  "resource_files_preserved": 45983,
+  "original_graft_preserved": true,
+  "account_created": false,
+  "formation_changed": false,
+  "device_verified": false,
+  "live_coop_verified": false
+}

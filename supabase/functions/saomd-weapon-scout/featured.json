@@ -1,0 +1,90 @@
+[
+  {
+    "id": "archived-featured-weapons-10021-v1",
+    "title": "ALfheim Online Reborn Weapons",
+    "clientId": 1555102,
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10021_weapon_top_s.png"
+    },
+    "featured": [
+      {
+        "equipmentId": 1200114,
+        "rarity": 4,
+        "category": 2,
+        "name": "Unity Walks & Divination R4"
+      },
+      {
+        "equipmentId": 1400204,
+        "rarity": 4,
+        "category": 4,
+        "name": "Giardino R4"
+      },
+      {
+        "equipmentId": 1500184,
+        "rarity": 4,
+        "category": 5,
+        "name": "Gridarvol R4"
+      },
+      {
+        "equipmentId": 1700144,
+        "rarity": 4,
+        "category": 7,
+        "name": "L'arc Qui ne Faut R4"
+      },
+      {
+        "equipmentId": 1800154,
+        "rarity": 4,
+        "category": 8,
+        "name": "Yggdrasil Bough R4"
+      }
+    ]
+  },
+  {
+    "id": "archived-featured-weapons-10041-v1",
+    "title": "VR World Halloween Party Weapons",
+    "clientId": 1555103,
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10041_weapon_top_s.png"
+    },
+    "featured": [
+      {
+        "equipmentId": 1200134,
+        "rarity": 4,
+        "category": 2,
+        "name": "Solar Repulsor & Devil Silencer R4"
+      },
+      {
+        "equipmentId": 1300274,
+        "rarity": 4,
+        "category": 3,
+        "name": "Treat Hunter R4"
+      },
+      {
+        "equipmentId": 1400224,
+        "rarity": 4,
+        "category": 4,
+        "name": "Black Cat R4"
+      },
+      {
+        "equipmentId": 1500204,
+        "rarity": 4,
+        "category": 5,
+        "name": "Pumpkin Hammer R4"
+      },
+      {
+        "equipmentId": 1500214,
+        "rarity": 4,
+        "category": 5,
+        "name": "Devil's Slave R4"
+      },
+      {
+        "equipmentId": 1700164,
+        "rarity": 4,
+        "category": 7,
+        "name": "Devil's Spread R4"
+      }
+    ]
+  }
+]

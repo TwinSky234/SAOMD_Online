@@ -1,0 +1,28 @@
+{
+  "project_ref": "dwttylsjxqgpukszxayf",
+  "function_name": "saomd-weapon-scout",
+  "function_version": 1,
+  "function_status": "ACTIVE",
+  "function_bundle_sha256": "8ad4fdc5bffe54292eab524130397dcbcc1d7b3d7abdbcd08e7a04aca25d9f5b",
+  "authentication": "Existing private SAOMD opaque bearer; owner derived from stored token hash",
+  "platform_jwt_verification": false,
+  "handler_authentication_required_except_health": true,
+  "health_status": 200,
+  "unauthenticated_catalogue_status": 401,
+  "archive_masters_matched": 63,
+  "synthetic_contract_tests_passed": 9,
+  "schema_rollback_tests_passed": [
+    "missing receipt identity rejected",
+    "second pending receipt rejected",
+    "missing equipment master rejected",
+    "acknowledgement without readback digest rejected"
+  ],
+  "new_tables_rls_enabled": true,
+  "new_tables_anon_or_authenticated_privileges": false,
+  "security_advisors": "INFO only: RLS enabled without policies is intentional default-deny for private server tables",
+  "rollout_rows_after_validation": 0,
+  "draws_after_validation": 0,
+  "grants_after_validation": 0,
+  "existing_wallet_or_formation_writes": false,
+  "live_native_transaction_verified": false
+}

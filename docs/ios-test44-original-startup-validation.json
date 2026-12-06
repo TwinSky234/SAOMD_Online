@@ -1,0 +1,31 @@
+{
+  "candidate": "SAOMD-iOS-Test44-OriginalStartup",
+  "build": "60949",
+  "source_commit": "37a0250a41d5fc3e1d20ab440472edbcec50f21c",
+  "source_archive_sha256": "64ac7ab522457635ad3cb055e2e84c5a186591a8ba97043608955e09c53cbf2d",
+  "macos_run": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41622834069",
+  "macos_status": "success",
+  "bridge_sha256": "16653ed6d75add684cb78717ecdcbd7abdfdccaa7841564784ba2e594d53266d",
+  "ipa_sha256": "8df0e8de88f96a3b7166ce9f1a2cc9078e84e55efee1dc1d8b6ad7951ccc5bf4",
+  "ipa_bytes": 15830628,
+  "required_hook_sites": 66,
+  "reader_cases": 132,
+  "trampoline_cases": 132,
+  "native_getter_cases": 80,
+  "native_startup_continuation_cases": 8,
+  "native_tutorial_request_cases": 38,
+  "synthetic_startup_route_guard_cases": 160,
+  "zip_crc_verified": true,
+  "explicit_iphone_reset_authorized": true,
+  "iphone_local_save_staged": true,
+  "old_iphone_database_account_removed": true,
+  "other_account_snapshots_unchanged": true,
+  "resource_cache_preserved": true,
+  "keychain_reset_pending_first_launch": true,
+  "physical_fresh_tutorial_test": false,
+  "remaining": [
+    "Verify original name entry and opening battle on the fresh iPhone",
+    "Integrate/verify the original type5 equipment tutorial catalogue and free delivery",
+    "Verify native touch_guide preload and all subsequent tutorial screens"
+  ]
+}

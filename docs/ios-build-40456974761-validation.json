@@ -1,0 +1,22 @@
+{
+  "source_commit": "3fff21bdb4f5ff340ed1d712ab08ba470c59f4a2",
+  "source_archive_sha256": "467520d462e407ec16e3d2b72b9df3c778fd3aac14cef4d2f85497ce92981031",
+  "mirror_commit": "21e37c68b01f71b0ca2378807cb6e4b5d9b17319",
+  "run": 40456974761,
+  "job": 122032465270,
+  "runner": "macos-15",
+  "conclusion": "success",
+  "pass_suites": 72,
+  "current_native_acceptance_assertions": 27,
+  "bridge_bytes": 11184752,
+  "bridge_sha256": "0426f5c3406ad97992160a2cd7a3f2be2fcd8e5e4b1faade29576dea9b9af3f0",
+  "test6_uid_database_exists": true,
+  "test6_own_character_count": 1,
+  "test6_profile_failed": true,
+  "test7_is_diagnostic": true,
+  "test7_physical_loading_fixed": false,
+  "live_coop_verified": false,
+  "new_player_registered": false,
+  "formation_changed": false,
+  "private_phone_backup_uploaded": false
+}

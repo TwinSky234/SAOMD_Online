@@ -1,0 +1,17 @@
+{
+  "source_commit": "b44cc497e4430a06b7d0db9f5a420bd6ec386b7d",
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41453882878",
+  "macos_build_and_tests_passed": true,
+  "build_version": "60944",
+  "ipa_sha256": "4a8112a720e8b643eaf8d9d4941d5197d0060c420a02d175353483c3a7fc8576",
+  "ipa_bytes": 15829776,
+  "bridge_sha256": "8b5132ac89eac87015b6b965818f280c8fed5d6a5fadf57bf2728943586c9790",
+  "graft_reader_cases": 126,
+  "graft_trampoline_cases": 126,
+  "required_hook_sites": 63,
+  "guide_recovery_cases_added": 9,
+  "native_scene_ref_balance_verified": true,
+  "account_reset_included": false,
+  "phone_validation_pending": true,
+  "account_and_formation_changed": false
+}

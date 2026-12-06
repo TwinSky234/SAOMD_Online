@@ -1,0 +1,16 @@
+{
+  "build_version": "60942",
+  "source_commit": "6c97840c27d7cc9b6b2a08c1d67d24bf7e918146",
+  "ipa_bytes": 15820966,
+  "ipa_sha256": "6044ae0b96b44a51a88df67f1e029e16f0d4ca87cf83d72dd0732b2bc973b89b",
+  "explicit_current_iphone_reset": true,
+  "user_confirmed_app_closed": true,
+  "local_entries_deleted": 45,
+  "local_bytes_deleted": 1403464,
+  "downloaded_resources_preserved": true,
+  "server_accounts_deleted": 1,
+  "server_related_rows_deleted": 9,
+  "other_account_data_unchanged_verified_tables": 28,
+  "keychain_reset_pending_install": true,
+  "phone_tutorial_validation_pending": true
+}

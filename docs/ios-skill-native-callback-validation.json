@@ -1,0 +1,30 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "fetch_parser": "0x5b8a78",
+  "fetch_consumer": "0x42eeb4",
+  "update_parser": "0x5b9834",
+  "update_consumer": "0x42f268",
+  "skill_setter": "0x2314f8",
+  "bulk_parser": "0x5f133c",
+  "bulk_consumer": "0x4308f0",
+  "individual_passive_slots_verified": true,
+  "all_three_protected_levels_follow_global_skill_rank": true,
+  "verified_ranks": [
+    1,
+    2,
+    4
+  ],
+  "original_attribute_keys": [
+    "ability_hp",
+    "ability_mp",
+    "ability_defense",
+    "ability_mental",
+    "ability_critical_chance",
+    "ability_movement_speed",
+    "ability_attack",
+    "ability_attack_speed",
+    "",
+    ""
+  ],
+  "account_or_phone_accessed": false
+}

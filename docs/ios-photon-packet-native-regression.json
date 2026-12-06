@@ -1,0 +1,43 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_uid_getter": "0x1b7030",
+  "original_object_constructor": "0x7738a0",
+  "original_hashtable_put": "0x773214",
+  "scalar_dimension": 0,
+  "original_hashtable_bytes": 72,
+  "cases": [
+    {
+      "sender": 0,
+      "unrelated_field": 987654321
+    },
+    {
+      "sender": 100000000,
+      "unrelated_field": 987654321
+    },
+    {
+      "sender": 123456789,
+      "unrelated_field": 987654321
+    },
+    {
+      "sender": 2147483647,
+      "unrelated_field": 987654321
+    },
+    {
+      "sender": 4294967297,
+      "unrelated_field": 987654321
+    },
+    {
+      "sender": 18446744073709551615,
+      "unrelated_field": 987654321
+    }
+  ],
+  "packet_copy_independent": true,
+  "all_owned_buffers_freed": true,
+  "modeled": [
+    "allocation",
+    "free"
+  ],
+  "network_attempted": false,
+  "physical_device_test": false,
+  "account_or_formation_accessed": false
+}

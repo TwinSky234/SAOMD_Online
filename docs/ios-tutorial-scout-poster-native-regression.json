@@ -1,0 +1,30 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_formatter": "0x1fc264",
+  "original_top_lottery_call_site": "0x20cfa4",
+  "cases": [
+    {
+      "client_id": 4005,
+      "original_poster_name": "images/lottery/image_lottery_tutorial_4005_s.png"
+    },
+    {
+      "client_id": 555001,
+      "original_poster_name": "images/lottery/image_lottery_tutorial_555001_s.png"
+    },
+    {
+      "client_id": 555002,
+      "original_poster_name": "images/lottery/image_lottery_tutorial_555002_s.png"
+    },
+    {
+      "client_id": 555003,
+      "original_poster_name": "images/lottery/image_lottery_tutorial_555003_s.png"
+    }
+  ],
+  "modeled": [
+    "fmt_integer_string_expansion",
+    "fmt_png_suffix_expansion",
+    "free"
+  ],
+  "physical_device_test": false,
+  "account_or_formation_accessed": false
+}

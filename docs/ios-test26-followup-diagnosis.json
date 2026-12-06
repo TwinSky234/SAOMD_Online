@@ -1,0 +1,36 @@
+{
+  "installed_build_inspected": "60928",
+  "phone_observations": {
+    "missing_scout_art": 0,
+    "quest_progress_failures": 0,
+    "scout_catalogues": 2,
+    "saved_clears": 2,
+    "scout_failures": 0,
+    "objective_gift_deliveries": 2,
+    "scout_phase": "delivered"
+  },
+  "scout_fix": {
+    "ignored_field": "preview_image_path",
+    "original_arm64_regression": "passed with upgraded synthetic fixture; no account accessed",
+    "lottery_decoder": "0x6094a8",
+    "original_parser": "0x5c2c40",
+    "actual_image_field": "info.button_image_path",
+    "decoded_price_image_offset": "0x10"
+  },
+  "third_crown_fix": {
+    "earlier_missing_witnesses": "not invented",
+    "rule": "all reported hp < 1",
+    "source": "stage_status[].enemy_status[].hp",
+    "missing_or_malformed_evidence": "not awarded",
+    "original_branch": "0x1d5cf4",
+    "local_objective_and_run_isolation_tests": "passed",
+    "type": 10
+  },
+  "remaining": [
+    "Identify exact quest/chapter with residual 12/20; user question pending",
+    "macOS compile and Foundation checks for new changes",
+    "physical-device banner and crown verification"
+  ],
+  "installed_on_phone": false,
+  "account_or_formation_changed": false
+}

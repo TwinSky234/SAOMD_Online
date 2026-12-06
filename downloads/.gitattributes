@@ -1,0 +1,2 @@
+# Historical download archives in this folder use regular Git blobs.
+*.zip -filter -diff -merge -text

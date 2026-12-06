@@ -1,0 +1,22 @@
+# R5 real signed v0.5a BASE inspected; authenticated native handoff source prepared
+2026-09-29 SGT.
+
+## Exact original file / class grounding
+The user provided original signed v0.5a BASE `split-00-aligned-debugSigned-aligned-debugSigned.apk` and its actual SHA256 **9bdc021c1cb10e77a7bce4ed4f843ff1880eb961daf7e930828dfb232d5fb36b** MATCHES pinned installed BASE. APK has one 6,668,312-byte `classes.dex`, SHA256 **d0c626966a49072f02a60e98b8faafd608eef7480c162768dd18aaf521e6c783**. Byte-level DEX parsed directly; original class `Lorg/cocos2dx/lib/SaomdStandaloneOwnedProfile;` has exactly six methods with code locations:
+- `bad` 0x5F36F4; `checkHeader` 0x5F3714;
+- `checkedPartyCount` 0x5F3848; `log` 0x5F3968;
+- `ownedIndex` 0x5F3984; public static `readOnly(JSONObject,String,String,int)` 0x5F3AD0.
+- Original `SaomdStandaloneProfile.getJson` at 0x5F3BBC and `readOnlySync` at 0x5F3D30.
+
+**Actual bytecode control flow**: original `readOnlySync` validates stored public receipt against authenticated /me and /player-state, then invokes OwnedProfile.readOnly; readOnly makes one authenticated GET /v1/owned-profile, calls checkHeader, ownedIndex, compares inventory size to prior authenticated count, checks Party/Favourite and logs EXACT `v0.5a owned-profile-verified inventoryCount=N partyCount=P native-save-unchanged`. It RETURNS VOID and publishes no native UI snapshot. This is the needed R5 integration gap; do NOT ask to re-upload this BASE or repeat R4.4/native receiver inspection.
+
+## Current R5 source deliverable (NOT installed)
+Prepared conversation attachment `SAOMD-R5-v05a-Verified-Bridge-SOURCE-R1.zip` (14,110 bytes SHA256 **c8a147ec6f5059dc00e6f7166cedb9b691df0592bd718ef5b3979e541e187dbe**, 6 members, archive CRC/byte-equality PASS).
+- `docs/PINNED_V05A_DEX_AUDIT.json`: exact audited APK and original DEX method flow, no identity/token.
+- `client/r5_authenticated_snapshot_contract.mjs`: pure owned profile/Party/favourite validation following the original verifier's same-thread success signal; one Kirito master11001 level1 server value remains authoritative, dynamic earned N supported; excludes offline 952 as ownership evidence.
+- `client/standalone_boot_v05b_r5_member_selection_source_pilot.js`: new Frida source prototype; no APK builder or installer yet. It hooks existing BASE `SaomdStandaloneProfile.getJson`, `SaomdStandaloneOwnedProfile.readOnly` and exact OwnedProfile.log, correlates one ORIGINAL validated /v1/owned-profile response to the original success signal on SAME Java thread without caching/logging credential or duplicating HTTPS GET. If completed and independently validated, owned master IDs are used only within the **specific original** native virtual receiver RVA `0x11ABC4C` from original callsite return address `0x11AC6E0`; starts with separately allocated EMPTY vector fail-closed, replaces with exactly N owned matching original char pointers, retains allocations through return. No original GameApi+0xE0 vector or native objects mutated.
+- `tests/test_r5_authenticated_snapshot_contract.test.mjs`: **14/14 Node source tests PASS** locally. Agent `node --check` PASS. This is OFFLINE logic and syntax ONLY, Frida Java hook semantics and real Android UI are UNVERIFIED.
+- A matching core `client/r5_authenticated_snapshot_contract.mjs` added on GitHub branch commit `3e51ae24349b21f0cc099547cff9b7d23dbddaee`; the full self-contained pilot source remains in the ZIP.
+
+## Remaining R5 gates before one in-app acceptance test
+The scoped Member Selection hook is implementation **prototype only**: the actual local DummyDriver Kirito character remains level70; displaying authoritative SERVER level1 across Member Selection/Party, separate total-count UI, persistent player-editable Party/Favourite authenticated PUT and refresh, and future Scout-earned model hydration are NOT YET CONNECTED. Do not mistake filtering native pointers for native level1 or permanent native inventory syncing. Do not sign or install this source-only ZIP into the currently working R4.4. Next continue within R5 (NO R4.5) to finish native level/count integration and bridge refresh, then use pinned build-only + preflight and obtain fresh explicit authorization for a new R5 update. Existing v0.5a BASE can be inherited unchanged via Frida in-process hooks subject to Android viability tests; no need to repeat DEX extraction. Current installed R4.4 untouched; Scout OFF.

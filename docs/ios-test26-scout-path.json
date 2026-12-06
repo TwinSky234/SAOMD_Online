@@ -1,0 +1,35 @@
+{
+  "candidate": "SAOMD-iOS-private-test-26-thin",
+  "source_commit": "a7c8c5197289947a1d2e5d49498b1d79cee024d4",
+  "build_url": "https://github.com/hihi9999yty-oss/saomd-ios-build/actions/runs/41191621017",
+  "build_result": "success",
+  "ipa_bytes": 15666208,
+  "ipa_sha256": "49219b1c5f89b23fcb00f6c5d30c4aa3741f1d8a53d92d6b9c111f566c2e90b9",
+  "bridge_sha256": "c71d379f9fc06084e029897a75ba1d799fa0166e47d8467178f2dc8c6d9c9dae",
+  "observed": [
+    "Scout catalogue HTTP 200 from iOS build 60927",
+    "Five inspected Scout art files on phone matched manifest hashes",
+    "General resource cache reported no missing or bad-hash files"
+  ],
+  "changes": [
+    "Canonicalize Application Support before validating Scout image cache containment",
+    "Keep cache-root and per-file symlink rejection and SHA256 checks",
+    "Expose Scout request phase and missing-art counters in diagnostics",
+    "Includes f575d82 quest-clear scope and authoritative counter projection repairs"
+  ],
+  "verified": [
+    "macOS regression suite and ARM64 build passed",
+    "Scout cache parent-alias regression passed",
+    "102 graft reader cases and 102 trampoline cases passed",
+    "IPA ZIP integrity and original executable section preservation passed"
+  ],
+  "device_verified": false,
+  "account_or_formation_changed": false,
+  "original_download_screen_restored": false,
+  "limitations": [
+    "Scout display requires physical-device confirmation",
+    "No draw submitted by agent",
+    "Original downloading-screen flow remains unfinished",
+    "Other Android parity work remains pending"
+  ]
+}

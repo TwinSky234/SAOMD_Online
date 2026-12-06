@@ -1,0 +1,20 @@
+{
+  "source_commit": "7753a1a9e2af31203148c51870006e13bedfd256",
+  "archive_sha256": "24a34705ae1833a2d558afafb3c3e0ac351cdf24088d5fde972d964ae28e8aad",
+  "mirror_commit": "29111ba588b339f0636763526bc9471a200df1a6",
+  "run": 40649345403,
+  "job": 122685514323,
+  "conclusion": "success",
+  "test_executables": 78,
+  "pass_colon_lines": 77,
+  "footer_policy_assertions": 60,
+  "bridge_sha256": "c62000d2049a8eb74188f917fcd56b677cc231f7d91c87dbcb75db30916a472b",
+  "signed_hook_sites": 41,
+  "graft_trampoline_contexts": 82,
+  "original_offline_footer_loop_and_child_lookup_executed_in_emulation": true,
+  "ui_nodes_modeled": true,
+  "native_account_model_bytes_unchanged_in_emulation": true,
+  "device_ui_verified": false,
+  "live_coop_verified": false,
+  "accounts_or_formations_changed_by_host": false
+}

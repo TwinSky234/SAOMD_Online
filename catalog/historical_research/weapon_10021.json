@@ -1,0 +1,45 @@
+{
+  "source_target_id": 10021,
+  "title": "ALfheim Online Reborn Weapons",
+  "artwork": "lottery.zip/002/10021_weapon_top_s.png",
+  "evidence": "Every named featured weapon matches the original equipment master by weapon type, maximum ATK, and maximum critical chance.",
+  "featured_r4": [
+    {
+      "equipment_id": 1200114,
+      "name": "Unity Walks & Divination R4",
+      "rarity": 4,
+      "max_atk": 1241,
+      "max_crit": 1094
+    },
+    {
+      "equipment_id": 1400204,
+      "name": "Giardino R4",
+      "rarity": 4,
+      "max_atk": 1077,
+      "max_crit": 1300
+    },
+    {
+      "equipment_id": 1500184,
+      "name": "Gridarvol R4",
+      "rarity": 4,
+      "max_atk": 1156,
+      "max_crit": 1086
+    },
+    {
+      "equipment_id": 1700144,
+      "name": "L'arc Qui ne Faut R4",
+      "rarity": 4,
+      "max_atk": 1088,
+      "max_crit": 1276
+    },
+    {
+      "equipment_id": 1800154,
+      "name": "Yggdrasil Bough R4",
+      "rarity": 4,
+      "max_atk": 1272,
+      "max_crit": 834
+    }
+  ],
+  "original_draw_odds_recovered": false,
+  "status": "featured roster recovered; Test161 pins accepted weapon catalogues and requires a client update for this banner"
+}

@@ -1,0 +1,18 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "room_getter": "0x7904e0",
+  "actor_lookup": "0x10e560",
+  "player_lookup": "0x79b328",
+  "player_property_getter": "0x79fa38",
+  "uid_key": "uid",
+  "three_player_lookup_verified": true,
+  "missing_actor_rejected": true,
+  "ended_room_actor_lookup_returns_zero": true,
+  "original_lookup_objects_unchanged": true,
+  "scoped_connect_read": "0x10c908",
+  "original_offline_path_stays_offline": true,
+  "verified_scoped_path_reaches_original_connect_body": true,
+  "sdk_or_network_connect_invoked": false,
+  "actual_account_or_formation_access": false,
+  "physical_device_test": false
+}

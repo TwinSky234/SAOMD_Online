@@ -1,0 +1,69 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "original_progress_callback": "0x86538",
+  "cases": [
+    {
+      "event_code": 4,
+      "hidden_flag": 0,
+      "asset": "missing/font",
+      "calls": []
+    },
+    {
+      "event_code": 5,
+      "hidden_flag": 0,
+      "asset": "missing/font",
+      "calls": [
+        {
+          "method": "0x93c94",
+          "visible": true
+        },
+        {
+          "method": "0x939e8",
+          "completed": 1,
+          "total": 3,
+          "percent": 25.0
+        }
+      ]
+    },
+    {
+      "event_code": 5,
+      "hidden_flag": 1,
+      "asset": "missing/font",
+      "calls": [
+        {
+          "method": "0x93c94",
+          "visible": false
+        },
+        {
+          "method": "0x939e8",
+          "completed": 1,
+          "total": 3,
+          "percent": 25.0
+        }
+      ]
+    },
+    {
+      "event_code": 5,
+      "hidden_flag": 1,
+      "asset": "name-entry",
+      "calls": [
+        {
+          "method": "0x93c94",
+          "visible": true
+        },
+        {
+          "method": "0x939e8",
+          "completed": 1,
+          "total": 3,
+          "percent": 25.0
+        }
+      ]
+    }
+  ],
+  "modeled": [
+    "observe original UI show/update",
+    "libc memcmp"
+  ],
+  "physical_device_test": false,
+  "account_or_formation_accessed": false
+}

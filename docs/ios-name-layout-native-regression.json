@@ -1,0 +1,22 @@
+{
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "cases": [
+    {
+      "layout_available": false,
+      "fault_offset": "0x200598",
+      "continued": false
+    },
+    {
+      "layout_available": true,
+      "fault_offset": null,
+      "continued": true
+    }
+  ],
+  "modeled": [
+    "Cocos base initialization",
+    "director/window",
+    "layout result"
+  ],
+  "rendering_verified": false,
+  "accounts_or_formations_accessed": false
+}

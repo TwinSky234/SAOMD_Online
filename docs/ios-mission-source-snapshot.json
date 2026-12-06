@@ -1,0 +1,39 @@
+{
+  "project": "dwttylsjxqgpukszxayf",
+  "function": "saomd-missions",
+  "deployed_version_read": 10,
+  "live_function_changed": false,
+  "database_changed": false,
+  "files": [
+    {
+      "path": "supabase/functions/saomd-missions/catalog.json",
+      "sha256": "8c070ef447d6362254ed1c6a8ea53849c0746dd01ce1fa514c7f707e7a5aaf7f",
+      "bytes": 73638
+    },
+    {
+      "path": "supabase/functions/saomd-missions/contract.mjs",
+      "sha256": "75a0ff21a0e962863c7203bd1725e4fdb1afdc189e3ecf369b14d5aa820df9ad",
+      "bytes": 4464
+    },
+    {
+      "path": "supabase/functions/saomd-missions/deno.json",
+      "sha256": "8afa3eec7b26a73afbc9f764d5dabcd5e083808d822ee9a62612f68f1c0acc3d",
+      "bytes": 46
+    },
+    {
+      "path": "supabase/functions/saomd-missions/index.ts",
+      "sha256": "bb673327af38a5eb9503b6b2a447f4a8c745b00697a23fa8a169a41f090bbff8",
+      "bytes": 2424
+    },
+    {
+      "path": "supabase/functions/saomd-missions/objectives.json",
+      "sha256": "3c1e0305997ede81f20006cb53b0196fa822e9a35356ecd4467ac6a2d7e7b6de",
+      "bytes": 67361
+    },
+    {
+      "path": "supabase/functions/saomd-missions/repository.mjs",
+      "sha256": "a08f5b015e648b029364e81a618315e659ce3d883cfc40cfde5bb3fd96834674",
+      "bytes": 9496
+    }
+  ]
+}

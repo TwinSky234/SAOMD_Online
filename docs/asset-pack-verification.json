@@ -1,0 +1,50 @@
+[
+  {
+    "name": "split_InstallTimeAssetPack.apk",
+    "bytes": 1413603805,
+    "sha256": "de8eab4cd6887b7601ac1bd0dab20dd72be94e2c1e2f828397e8be787892c9ee",
+    "package": "com.bandainamcoent.saomdeu",
+    "version_code": "555",
+    "split": "InstallTimeAssetPack",
+    "manifest_matches_repository_copy": true,
+    "asset_entries": 28749,
+    "scout_named_entries": 70,
+    "english_master_bins": 1435,
+    "manifest_digest_entries": 28750,
+    "verified_digest_entries": 28750,
+    "verification_errors": [],
+    "sample_scout_image_magic": "CCZp"
+  },
+  {
+    "name": "split_InstallTimeAssetPack2.apk",
+    "bytes": 893959761,
+    "sha256": "350c2757c6ca3f790023a74ef6d17f50a56a700c29e2b40744585f592a412104",
+    "package": "com.bandainamcoent.saomdeu",
+    "version_code": "555",
+    "split": "InstallTimeAssetPack2",
+    "manifest_matches_repository_copy": true,
+    "asset_entries": 4976,
+    "scout_named_entries": 0,
+    "english_master_bins": 0,
+    "manifest_digest_entries": 4977,
+    "verified_digest_entries": 4977,
+    "verification_errors": [],
+    "sample_scout_image_magic": null
+  },
+  {
+    "name": "split_InstallTimeAssetPack3.apk",
+    "bytes": 524868845,
+    "sha256": "b84ef6c10201fba2a560ece6d0df5711ed708ae5ef3532142608f4f9585e3157",
+    "package": "com.bandainamcoent.saomdeu",
+    "version_code": "555",
+    "split": "InstallTimeAssetPack3",
+    "manifest_matches_repository_copy": true,
+    "asset_entries": 8197,
+    "scout_named_entries": 57,
+    "english_master_bins": 0,
+    "manifest_digest_entries": 8198,
+    "verified_digest_entries": 8198,
+    "verification_errors": [],
+    "sample_scout_image_magic": "CCZp"
+  }
+]

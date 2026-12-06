@@ -1,0 +1,171 @@
+{
+  "kind": "r5-r16-full-original-build555-arm64-static-evidence",
+  "evidenceDate": "2026-09-29",
+  "source": {
+    "location": "previously uploaded Library /split_config.arm64_v8a.apk",
+    "originalApkSha256": "3bca0af7d4ef762ca7059a4acabd41add75501cf466a3e7ce3c1d8a68ec633e8",
+    "entry": "lib/arm64-v8a/libcocos2dcpp.so",
+    "elfSizeBytes": 38381824,
+    "elfSha256": "71926f0e8e7428e5782eddc641cfc1591e61861d66983cc8b742b1d9aa0b6952",
+    "matchesOriginalR12PinnedHash": true
+  },
+  "method": "Independent read-only exhaustive AArch64 4-byte-aligned BL scan of original executable ELF64 LE ET_DYN PT_LOAD segment(s), with 13 exact prior original callsite=>target validations; LLVM objdump used only for bounded disassembly.",
+  "metrics": {
+    "directBlInstructionsTotal": 416246,
+    "verifiedPinnedOriginalBlPairs": 13,
+    "directOriginalReceiverCallersExactlyTwo": true
+  },
+  "directTargetCounts": {
+    "original_global_roster_getter": 21,
+    "original_master_id_getter": 1363,
+    "original_native_level_getter": 938,
+    "original_level_ui_setter": 15,
+    "original_shallow_local_vector_copy": 11,
+    "original_member_filter": 3,
+    "original_member_sort": 3,
+    "original_other_local_filter": 2,
+    "original_common_receiver": 2,
+    "candidate_per_character_predicate": 3,
+    "candidate_per_character_row_builder": 8
+  },
+  "directOriginalGlobalGetterSites": [
+    "0xb5853c",
+    "0xb59460",
+    "0xcb0154",
+    "0xda8cc4",
+    "0xdac434",
+    "0xe90df0",
+    "0xe90fa0",
+    "0xe91590",
+    "0x11218c0",
+    "0x112c7dc",
+    "0x11a7f04",
+    "0x11a91fc",
+    "0x11aa35c",
+    "0x11ac684",
+    "0x11b4c40",
+    "0x11b8d88",
+    "0x11b8e70",
+    "0x11b9d94",
+    "0x13b709c",
+    "0x13b8930",
+    "0x13ba120"
+  ],
+  "directOriginalLocalVectorCopySites": [
+    "0xcb0160",
+    "0xdac440",
+    "0xe90dfc",
+    "0xe90fac",
+    "0x11218cc",
+    "0x11a9208",
+    "0x11ac690",
+    "0x11b8d94",
+    "0x11b9da0",
+    "0x130dd98",
+    "0x130e2a0"
+  ],
+  "originalMemberFilterSites": [
+    "0x1122184",
+    "0x11a9234",
+    "0x11ac6bc"
+  ],
+  "originalMemberSortSites": [
+    "0x1122190",
+    "0x11a9240",
+    "0x11ac6c8"
+  ],
+  "originalOtherLocalFilterSites": [
+    "0xe90fb4",
+    "0x11b9da8"
+  ],
+  "originalCommonReceiverDirectCallSites": [
+    "0x11b9db4",
+    "0x11b9ebc"
+  ],
+  "originalLevelGetterToUiSetterPairsProximityOnly": [
+    [
+      "0x102ef34",
+      "0x102ef44"
+    ],
+    [
+      "0x112eae4",
+      "0x112eaf4"
+    ],
+    [
+      "0x11aed30",
+      "0x11aed40"
+    ],
+    [
+      "0x11af8d4",
+      "0x11af8e4"
+    ],
+    [
+      "0x1294670",
+      "0x1294680"
+    ],
+    [
+      "0x13ee074",
+      "0x13ee084"
+    ],
+    [
+      "0x13ef0c8",
+      "0x13ef0d8"
+    ],
+    [
+      "0x13f7a3c",
+      "0x13f7a4c"
+    ],
+    [
+      "0x13fcef4",
+      "0x13fcf04"
+    ],
+    [
+      "0x143d8fc",
+      "0x143d90c"
+    ],
+    [
+      "0x1448ee0",
+      "0x1448ef0"
+    ]
+  ],
+  "fullSiteListProvenance": {
+    "nativeLevelGetter938SitesSha256": "74a8b779dd8c788a3f9ab64a5fcf7014063322a3a7e0fc0684050beb9e5c08b7",
+    "masterIdGetter1363SitesSha256": "f1afc04f76310f5e8f26cfb75ab6f11321e8cf13d7c83c1ac71bedc662e5d167",
+    "globalGetter21SitesSha256": "4644c111d8a2f355c22b404b1fc0e98d6d2262f5dc933af322a9526ea9ecada3",
+    "sourceFormat": "SHA256 of UTF-8 newline-joined lowercase 0x hex caller RVAs, final newline"
+  },
+  "actualProtectedLevelGetter": {
+    "entry": "0xb2d224",
+    "endExclusive": "0xb2d2a0",
+    "first0x78BytesSha256": "b0c788e1b48ccb81f048c84fb471800e26d92e3d05c78018ff0139bf5bdda148",
+    "callsValidationHelperAt": "0xb2d2a0",
+    "protectedIntegerReadObserved": true,
+    "requiresIntegrityValidation": true,
+    "usesXorReconstruction": true,
+    "gameplayStatScalingFormulaProven": false
+  },
+  "additionalStaticObservation": {
+    "siblingOriginalLocalListDispatchAt": "0x11a9254",
+    "siblingVtableOffset": "0x740",
+    "observedMemberSelectionDispatchAt": "0x11ac6dc",
+    "observedMemberSelectionVtableOffset": "0x760",
+    "secondDirectReceiverCaller": "0x11b9db4",
+    "otherDirectReceiverCallerX1Unverified": "0x11b9ebc",
+    "note": "Two virtual list dispatches have independent original local-copy/filter/sort chains; neither static proximity alone nor vtable offsets prove all requested Android screen names."
+  },
+  "provenanceOnly": {
+    "fullLocalIndependentScanReportSha256": "db87cb60ca627292e7ff3aae8f94f39f89de091154c8a0eacf58344121633eb1",
+    "reportSizeBytes": 53346
+  },
+  "safety": {
+    "readOnly": true,
+    "adbUsed": false,
+    "backendContacted": false,
+    "nativeSaveChanged": false,
+    "apkSignedOrInstalled": false,
+    "scoutOrChargedDrawEnabled": false,
+    "originalScreenOwnershipProven": false,
+    "playableOwnedLevel1HydrationProven": false,
+    "readyForUserApkInstall": false
+  }
+}
