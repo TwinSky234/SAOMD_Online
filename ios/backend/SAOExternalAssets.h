@@ -1,6 +1,8 @@
 #import <Foundation/Foundation.h>
 @interface SAOExternalAssets : NSObject
 - (instancetype)initWithManifest:(NSData *)manifest expectedSHA:(NSString *)sha bundleRoot:(NSURL *)bundle supportRoot:(NSURL *)support;
+- (instancetype)initWithManifest:(NSData *)manifest expectedSHA:(NSString *)sha bundleRoot:(NSURL *)bundle
+                     supportRoot:(NSURL *)support installedStartupRows:(NSIndexSet *)startupRows;
 - (NSString *)pathForName:(NSString *)name;
 - (NSDictionary *)status;
 // Read-only integrity preflight for the existing archive. No downloads or saves.

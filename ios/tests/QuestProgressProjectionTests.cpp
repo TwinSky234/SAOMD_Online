@@ -22,6 +22,26 @@ int main(){
  // cannot clear a quest, replace a nonzero target, or admit a locked chapter.
  alignas(8)std::array<unsigned char,0x3a8> guide{};auto emptyGuide=guide;
  saomd::StoryProjection first;first.stages={10010011};
+ assert(saomd::storyWorldAvailable(1001,first));
+ assert(!saomd::storyWorldAvailable(1002,first)&&!saomd::storyWorldAvailable(1003,first));
+ assert(!saomd::storyArchiveEntryAvailable(1002002,first));
+ auto worlds=first;worlds.unlocked={1002002,saomd::firstAloQuest};
+ assert(!saomd::storyWorldAvailable(1002,worlds)&&!saomd::storyArchiveEntryAvailable(1002002,worlds));
+ worlds.cleared={1002002,1014003};
+ assert(saomd::storyWorldAvailable(1002,worlds)&&!saomd::storyWorldAvailable(1003,worlds));
+ assert(saomd::storyArchiveEntryAvailable(1002002,worlds)&&!saomd::storyArchiveEntryAvailable(saomd::firstAloQuest,worlds));
+ assert(saomd::storyChapterAnimationAvailable(1015,worlds)&&!saomd::storyChapterAnimationAvailable(1031,worlds));
+ worlds.cleared.insert(saomd::firstAloQuest);worlds.cleared.insert(1025002);worlds.unlocked.insert(saomd::firstGgoQuest);
+ assert(saomd::storyWorldAvailable(1003,worlds)&&saomd::storyArchiveEntryAvailable(saomd::firstAloQuest,worlds));
+ assert(!saomd::storyChapterAnimationAvailable(1015,worlds)&&saomd::storyChapterAnimationAvailable(1031,worlds));
+ assert(saomd::storyArchiveChapterAvailable(1002,worlds)&&!saomd::storyArchiveChapterAvailable(1003,worlds));
+ assert(!saomd::storyArchiveChapterAvailable(1031,worlds)&&!saomd::storyChapterAnimationAvailable(1001,worlds));
+ saomd::StoryProjection newChapter;
+ newChapter.unlocked={1002001};
+ assert(saomd::storyChapterAnimationAvailable(1002,newChapter)&&!saomd::storyArchiveChapterAvailable(1002,newChapter));
+ newChapter.cleared={1002001};
+ assert(!saomd::storyChapterAnimationAvailable(1002,newChapter)&&saomd::storyArchiveChapterAvailable(1002,newChapter));
+ assert(saomd::storyArchiveEntryAvailable(4801001,worlds)); // This gate is only for the main-story archive.
  assert(!saomd::repairMissingChapterGuideTarget(guide.data(),1002,1002,1001,1002,1,first)&&guide==emptyGuide);
  assert(!saomd::repairMissingChapterGuideTarget(guide.data(),1001,1002,1001,1001,1,first)&&guide==emptyGuide);
  assert(!saomd::repairMissingChapterGuideTarget(guide.data(),1001,1001,1001,1001,2,first)&&guide==emptyGuide);
@@ -85,5 +105,27 @@ int main(){
  assert(saomd::chapterComplete(1002,1,completed)&&!saomd::chapterComplete(1002,2,completed));
  for(auto q:saomd::StoryQuestMasters)if(q.chapter==1002&&q.story){completed.cleared.erase(q.quest);break;}
  assert(!saomd::chapterComplete(1002,1,completed)); // all trophies do not fabricate a story clear
- std::puts("PASS: main-story clear projection, prerequisite locks, event isolation, replay and validate-before-write checks.");
+ // A transferred installation starts with an empty native trophy tree and no
+ // local clear queue. Restore only the server-proved Normal slots, once.
+ alignas(8)std::array<unsigned char,96> transferred{},transferredHard{};
+ init(transferred,1001001,1);init(transferredHard,1001001,2);
+ Trophy restoredOne,restoredThree;restoredOne.id=1;restoredThree.id=3;
+ auto restoredTree=reinterpret_cast<TrophyTree *>(transferred.data()+0x20);
+ unsigned insertions=0;
+ auto restoreSlot=[&](void *owner,std::uint8_t slot){
+  assert(owner==restoredTree&&(slot==1||slot==3));++insertions;
+  auto &node=slot==1?restoredOne:restoredThree;
+  if(slot==1){restoredTree->begin=restoredTree->root=&node;node.parent=reinterpret_cast<std::uintptr_t>(owner)+8;}
+  else{restoredOne.right=reinterpret_cast<std::uintptr_t>(&node);node.parent=reinterpret_cast<std::uintptr_t>(&restoredOne);}
+  ++restoredTree->count;return reinterpret_cast<unsigned char *>(&node);
+ };
+ saomd::StoryProjection transferredState;transferredState.stages={10010011,10010012};
+ transferredState.clearedStages={100100101};transferredState.objectives[100100101]={1,3};
+ rows={transferred.data(),transferredHard.data()};
+ assert(saomd::projectStoryLevels(&rows,transferredState,restoreSlot)==2);
+ assert(insertions==2&&restoredOne.clear==1&&restoredThree.clear==1);
+ assert(saomd::scoutRead<std::int32_t>(transferred.data(),12)==1);
+ assert(saomd::scoutRead<std::int32_t>(transferredHard.data(),12)==0);
+ assert(saomd::projectStoryLevels(&rows,transferredState,restoreSlot)==2&&insertions==2);
+ std::puts("PASS: main-story clear projection, transfer trophy restoration, difficulty isolation, replay and validate-before-write checks.");
 }

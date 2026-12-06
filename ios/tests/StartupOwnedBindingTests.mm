@@ -21,6 +21,19 @@ int main(){@autoreleasepool{
  NSDictionary *result=confirm(profile,roster,formation);require(result&&[result[@"native_ownership_bound"]boolValue]&&[result[@"numeric_uid_bound"]boolValue]);
  require([result[@"formation"]isEqual:formation]&&[formation[@"selected_formation"]isEqual:@2]);
  NSData *saved=[NSData dataWithContentsOfURL:file];require(saved!=nil);
+ NSURL *transferFile=[dir URLByAppendingPathComponent:@"transfer-binding.json"];
+ auto transferJournal=[[SAOStartupOwnedBinding alloc]initWithURL:transferFile];
+ NSArray *transferred=@[@{@"character_id":@35001,@"backend_owned_id":@44,@"native_user_id":@37}];
+ NSArray *transferredRoster=@[@{@"id":@37,@"master":@35001,@"level":@1,@"owner":uid}];
+ auto bindTransfer=[&](SAOStartupOwnedBinding *target,NSArray *mapping,NSArray *rows){
+  return [target confirmProfile:profile identity:identity owner:owner enrollment:enrollment nativeRoster:rows
+    formation:formation transferMapping:mapping error:nil];
+ };
+ require(!bindTransfer(transferJournal,transferred,roster));
+ require(![NSFileManager.defaultManager fileExistsAtPath:transferFile.path]);
+ require(!bindTransfer(journal,transferred,transferredRoster));
+ require([bindTransfer(transferJournal,transferred,transferredRoster)[@"native_mapping"]isEqual:transferred]);
+ require([bindTransfer(transferJournal,transferred,transferredRoster)[@"native_mapping"]isEqual:transferred]);
  journal=[[SAOStartupOwnedBinding alloc]initWithURL:file];require(confirm(profile,roster,formation)!=nil);
  NSMutableDictionary *next=[formation mutableCopy];next[@"selected_formation"]=@3;require(confirm(profile,roster,next)!=nil);
  require([[NSData dataWithContentsOfURL:file]isEqual:saved]); // Selection is witnessed, never restored from this journal.

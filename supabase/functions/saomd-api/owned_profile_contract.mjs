@@ -52,9 +52,12 @@ export function ownedProfileFromRows(rows) {
   if (favorite !== null && (!Number.isSafeInteger(favorite) || !masters.has(favorite)))
     fail('Favorite is not owned');
   party.sort((a,b)=>a.slot-b.slot);
+  const title = first.display_title_id;
   return {version:1, build:555, scope:'registered-owned-profile', complete:true,
     player:{id:first.player_id, player_code:first.player_code,
-      display_name:first.display_name,rank,rank_exp:exp,diamonds},
+      display_name:first.display_name,rank,rank_exp:exp,diamonds,
+      ...(typeof first.profile_comment==='string'?{profile_comment:first.profile_comment}:{}),
+      ...(title!=null?{display_title_id:integer(title,'display title',0,2147483647)}:{})},
     favorite_character_id:favorite, formation_revision:formationRevision, inventory, party,
     // Backend-owned integer IDs are not DummyDriver's original local IDs.
     id_namespace:'backend-owned-ids-not-native-save-ids'};

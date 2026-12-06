@@ -6,6 +6,10 @@ static BOOL safe(NSString *p){return [p isKindOfClass:NSString.class]&&p.length&
  ![p.pathComponents containsObject:@".."]&&[p rangeOfString:@"\\"].location==NSNotFound&&[p rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location==NSNotFound;}
 @implementation SAOExternalAssets {NSDictionary *_files;NSSet *_dirs;NSMutableDictionary *_verified;NSURL *_root,*_bundle;NSLock *_lock;unsigned _hits,_misses,_bad;}
 - (instancetype)initWithManifest:(NSData *)data expectedSHA:(NSString *)sha bundleRoot:(NSURL *)bundle supportRoot:(NSURL *)support{
+ return [self initWithManifest:data expectedSHA:sha bundleRoot:bundle supportRoot:support installedStartupRows:nil];
+}
+- (instancetype)initWithManifest:(NSData *)data expectedSHA:(NSString *)sha bundleRoot:(NSURL *)bundle
+                     supportRoot:(NSURL *)support installedStartupRows:(NSIndexSet *)startupRows{
  if((self=[super init])){
   if(!data||data.length>16*1024*1024||![digest(data)isEqual:sha]||!bundle.isFileURL||!support.isFileURL)return nil;
   NSDictionary *m=[NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
@@ -15,12 +19,17 @@ static BOOL safe(NSString *p){return [p isKindOfClass:NSString.class]&&p.length&
   if(![_root.path isEqual:expected])return nil;
   NSData *ready=[NSData dataWithContentsOfURL:[_root URLByAppendingPathComponent:@"complete.json"]];
   NSDictionary *receipt=ready?[NSJSONSerialization JSONObjectWithData:ready options:0 error:nil]:nil;
-  if(![receipt[@"manifest_sha256"]isEqual:sha]||![receipt[@"files"]isEqual:@([m[@"files"]count])]||![receipt[@"bytes"]isEqual:m[@"total_bytes"]])return nil;
-  NSMutableDictionary *files=[NSMutableDictionary dictionary];NSMutableSet *dirs=[NSMutableSet set];unsigned long long total=0;
+  if(startupRows){
+   if(!startupRows.count||startupRows.lastIndex>=[m[@"files"]count])return nil;
+  }else if(![receipt isKindOfClass:NSDictionary.class]||![receipt[@"manifest_sha256"]isEqual:sha]||
+     ![receipt[@"files"]isEqual:@([m[@"files"]count])]||![receipt[@"bytes"]isEqual:m[@"total_bytes"]])return nil;
+  NSMutableDictionary *files=[NSMutableDictionary dictionary];NSMutableSet *dirs=[NSMutableSet set];unsigned long long total=0;NSUInteger row=0;
   for(NSDictionary *r in m[@"files"]){NSString *name=r[@"path"],*h=r[@"sha256"];id n=r[@"bytes"];
    if(!safe(name)||![name hasPrefix:@"en/"]||files[name]||![h isKindOfClass:NSString.class]||[h rangeOfString:@"^[a-f0-9]{64}$" options:NSRegularExpressionSearch].location==NSNotFound||
     ![n isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)n)==CFBooleanGetTypeID()||[n longLongValue]<0||[n doubleValue]!=[n longLongValue]||[n unsignedLongLongValue]>512*1024*1024)return nil;
-   files[name]=r;total+=[n unsignedLongLongValue];NSString *parent=name.stringByDeletingLastPathComponent;
+   total+=[n unsignedLongLongValue];NSUInteger index=row++;
+   if(startupRows&&![startupRows containsIndex:index])continue;
+   files[name]=r;NSString *parent=name.stringByDeletingLastPathComponent;
    while(parent.length&&![parent isEqual:@"."]){[dirs addObject:parent];parent=parent.stringByDeletingLastPathComponent;}
   }
   if(total!=[m[@"total_bytes"]unsignedLongLongValue])return nil;

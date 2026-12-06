@@ -1,5 +1,7 @@
 #include "ClaimService.h"
 #include "NativeOwnedSaveData.hpp"
+#include "NativeEquipmentData.hpp"
+#include "NativeUserInfo.hpp"
 #import "../backend/SAOClaimNativeJournal.h"
 #import "../backend/SAORequestContract.h"
 #include "ClaimDelivery.hpp"
@@ -40,15 +42,24 @@ extern "C" bool sao_request_original_claim(SAOBackendClient *client,const void *
       std::memcpy(&nowOwner,static_cast<const unsigned char *>(api)+0x80,8);std::memcpy(&selected,static_cast<const unsigned char *>(user)+0x90,4);
       return nowOwner==nativeOwner&&selected==formation;
     };
-    NSDictionary *(^witness)(BOOL)=^NSDictionary *(BOOL col){
+    BOOL giftClaim=[kind isEqual:@"gifts"];
+    NSDictionary *(^witness)(BOOL,BOOL)=^NSDictionary *(BOOL col,BOOL gear){
       NSDictionary *native=sao_read_original_claim_witness(image);
-      if(!col||!native)return native;
-      auto number=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74);
-      NSMutableDictionary *withCol=[native mutableCopy];
-      withCol[@"gold"]=@(number(static_cast<const unsigned char *>(user)+0xc0));
-      return withCol;
+      if(!native||(!col&&!gear))return native;
+      NSMutableDictionary *state=[native mutableCopy];
+      if(col){
+       auto number=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74);
+       state[@"gold"]=@(number(static_cast<const unsigned char *>(user)+0xc0));
+      }
+      if(gear){
+       NSDictionary *equipment=sao_read_original_equipment_witness(image);
+       if(![equipment[@"native_owner"]isEqual:state[@"native_owner"]])return nil;
+       state[@"equipment"]=equipment[@"records"];
+      }
+      return state;
     };
-    NSDictionary *before=SAOClaimWitness(witness([kind isEqual:@"gifts"]));
+    auto observed=witness(giftClaim,giftClaim);
+    NSDictionary *before=SAOClaimWitness(observed?:witness(giftClaim,NO));
     NSString *support=NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask,YES).firstObject;if(!support)return false;
     support=[NSURL fileURLWithPath:support isDirectory:YES].URLByResolvingSymlinksInPath.path;
     auto journal=[[SAOClaimNativeJournal alloc]initWithDirectory:[NSURL fileURLWithPath:[support stringByAppendingPathComponent:@"SAOMDNativeClaimIntents"] isDirectory:YES]];
@@ -59,7 +70,13 @@ extern "C" bool sao_request_original_claim(SAOBackendClient *client,const void *
     if(!encoded || encoded.length>2048)return false;
     NSArray *selection=[NSJSONSerialization JSONObjectWithData:encoded options:0 error:nil];
     if(!all && selection.count!=1)return false;
-    NSDictionary *request=@{@"version":@1,@"build":@555,@"operation":@"claim",@"kind":kind,@"ids":selection};
+    NSMutableDictionary *request=[@{@"version":@1,@"build":@555,@"operation":@"claim",@"kind":kind,@"ids":selection}mutableCopy];
+    if(giftClaim&&before[@"equipment"]){
+      auto capacity=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74)(static_cast<const unsigned char *>(user)+0x98);
+      NSArray *gear=before[@"equipment"];
+      if(capacity>=1&&capacity<=10000&&static_cast<NSUInteger>(capacity)>=gear.count)
+       request[@"equipment"]=@{@"count":@(gear.count),@"capacity":@(capacity),@"max_id":gear.lastObject[@"id"]?:@0};
+    }
     if(!SAOValidMutation(@"/saomd-missions/action",request))return false;
     if([kind isEqual:@"gifts"]){
       auto first=saomd::scoutRead<std::uintptr_t>(original,0x10),last=saomd::scoutRead<std::uintptr_t>(original,0x18),cap=saomd::scoutRead<std::uintptr_t>(original,0x20);
@@ -77,13 +94,29 @@ extern "C" bool sao_request_original_claim(SAOBackendClient *client,const void *
           // Missing original title masters must not reach native UI consumers.
           if([rewards[@"title"]count]){auto master=reinterpret_cast<void *(*)()>(image+0x66409c)();if(!master){delivery->fail();return;}
             for(NSDictionary *title in rewards[@"title"])if(!reinterpret_cast<void *(*)(void *,std::uint32_t)>(image+0xb65c)(master,[title[@"master_title_id"]unsignedIntValue])){delivery->fail();return;}}
+          const bool emptyReceipt=![reply[@"ids"]count]&&![reply[@"received_diamonds"]unsignedIntegerValue]&&
+             ![rewards[@"item"]count]&&![rewards[@"title"]count]&&!rewards[@"equipment"]&&!rewards[@"gold"];
+          if(emptyReceipt&&(giftClaim||all)){
+           auto data=saomd::nativeJSONMap(native);
+           if(delivery->deliver(data.asMap(),reinterpret_cast<saomd::ClaimParser>(image+parser))&&sameContext())
+            [client acknowledgePath:@"/saomd-missions/action" requestKey:reply[@"ios_request_key"] completion:^(NSDictionary *,NSError *){}];
+           return;
+          }
+          BOOL hasGear=rewards[@"equipment"]!=nil;
+          if(hasGear){
+           auto master=reinterpret_cast<void *(*)()>(image+0x66409c)();if(!master){delivery->fail();return;}
+           auto find=reinterpret_cast<void *(*)(void *,std::uint32_t)>(image+0xca94);
+           for(NSDictionary *row in rewards[@"equipment"])
+            if(!find(master,[row[@"master_equipment_id"]unsignedIntValue])){delivery->fail();return;}
+          }
           BOOL hasCol=rewards[@"gold"]!=nil;
           NSMutableDictionary *initial=[before mutableCopy];
           if(!hasCol)[initial removeObjectForKey:@"gold"];
+          if(!hasGear)[initial removeObjectForKey:@"equipment"];
           NSError *journalError=nil;
           NSDictionary *intent=[journal prepareOwner:owner[@"player_id"] key:reply[@"ios_request_key"] kind:kind selection:selection all:all receipt:reply before:initial error:&journalError];
           if(!intent||!sameContext()){delivery->fail();return;}
-          NSString *decision=[journal decision:intent observed:witness(hasCol) error:&journalError];
+          NSString *decision=[journal decision:intent observed:witness(hasCol,hasGear) error:&journalError];
           if(!decision){delivery->fail();return;}
           if([decision isEqual:@"apply"]){
             auto data=saomd::nativeJSONMap(native);
@@ -91,9 +124,12 @@ extern "C" bool sao_request_original_claim(SAOBackendClient *client,const void *
           }else{
             // Native resources/statuses already match the saved expected state.
             // The separate UI-only continuation must not apply rewards again.
-            if(!resume||!resume(reply)){delivery->fail();return;}
+            if(!resume||!resume(reply)){
+             delivery->fail();
+             if(giftClaim&&!hasGear)return;
+            }
           }
-          if(!sameContext()||![[journal decision:intent observed:witness(hasCol) error:&journalError]isEqual:@"confirm"])return;
+          if(!sameContext()||![[journal decision:intent observed:witness(hasCol,hasGear) error:&journalError]isEqual:@"confirm"])return;
           [client acknowledgePath:@"/saomd-missions/action" requestKey:reply[@"ios_request_key"]
             completion:^(NSDictionary *ack,NSError *ackError){
               // A failed acknowledgement stays on disk. Never issue a new

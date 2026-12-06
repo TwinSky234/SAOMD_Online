@@ -10,9 +10,13 @@
 #import <TargetConditionals.h>
 
 static NSString * const Origin = @"https://dwttylsjxqgpukszxayf.supabase.co/functions/v1";
+NSString * const SAOGuildWalletRecoveryProfilePath = @"/saomd-api/v1/owned-profile?recover_social=1&recover_guild_wallet=1";
 // This is the existing backend wire-contract version, NOT the native IPA build.
 // Native build609 must independently pass the mapped-callback compatibility gate.
 static const NSInteger ContractBuild = 555;
+static NSUInteger responseLimit(NSURL *url) {
+  return [url.path isEqual:@"/functions/v1/saomd-api/v1/device-transfer/preview"] ? 2101248 : 524288;
+}
 static NSError *failure(NSInteger code) {
   return [NSError errorWithDomain:@"org.saomd.backend" code:code userInfo:@{NSLocalizedDescriptionKey:@"Registered backend operation unavailable"}];
 }
@@ -27,6 +31,39 @@ static BOOL matches(NSString *value, NSString *pattern) {
   return r.location == 0 && r.length == value.length;
 }
 static BOOL validCredential(id value) { return matches(value, @"[A-Za-z0-9_-]{43}"); }
+static BOOL validEpExchangeNumber(id value, int64_t minimum) {
+ return [value isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)value)!=CFBooleanGetTypeID() &&
+  [value longLongValue]>=minimum && [value longLongValue]<=9007199254740991LL && [value isEqual:@([value longLongValue])];
+}
+static const NSInteger FirstEventScoutBuild = 61099;
+static NSString *scoutBuild(void) {
+ id build=NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"];
+ return matches(build,@"[1-9][0-9]{0,7}")?build:@"0";
+}
+static BOOL validScoutEventNumber(id value) {
+ return validEpExchangeNumber(value,1)&&[value longLongValue]<=UINT32_MAX;
+}
+static BOOL scoutEventMatches(id response,NSNumber *expected) {
+ return expected?validScoutEventNumber(response)&&[response isEqual:expected]:response==nil;
+}
+static BOOL validEpExchangeCatalog(NSDictionary *reply) {
+ id offers=reply[@"offers"],window=reply[@"window"];
+ if(![offers isKindOfClass:NSArray.class]||[offers count]>20)return NO;
+ if(window==NSNull.null)return [offers count]==0;
+ id available=reply[@"available_ep"],earned=reply[@"earned_ep"],granted=reply[@"granted_ep"]?:@0;
+ if(![window isKindOfClass:NSDictionary.class]||!matches(window[@"pack_id"],@"[a-z0-9][a-z0-9-]{0,119}")||
+    !validEpExchangeNumber(window[@"revision"],1)||!validEpExchangeNumber(available,0)||
+    !validEpExchangeNumber(earned,0)||!validEpExchangeNumber(granted,0)||
+    [available longLongValue]>[earned longLongValue]+[granted longLongValue])return NO;
+ for(id offer in offers){
+  if(![offer isKindOfClass:NSDictionary.class]||!matches(offer[@"offer_id"],@"[a-z0-9][a-z0-9-]{0,119}")||
+     ![offer[@"label"]isKindOfClass:NSString.class]||![offer[@"label"]length]||[offer[@"label"]length]>120||
+     !validEpExchangeNumber(offer[@"amount"],1)||!validEpExchangeNumber(offer[@"cost_ep"],1)||
+     ![offer[@"redeemed"]isKindOfClass:NSNumber.class]||
+     CFGetTypeID((__bridge CFTypeRef)offer[@"redeemed"])!=CFBooleanGetTypeID())return NO;
+ }
+ return YES;
+}
 static NSString *credentialFingerprint(NSString *credential) {
   NSData *data=[credential dataUsingEncoding:NSUTF8StringEncoding];uint8_t bytes[CC_SHA256_DIGEST_LENGTH];
   CC_SHA256(data.bytes,(CC_LONG)data.length,bytes);NSMutableString *hex=[NSMutableString string];
@@ -131,12 +168,13 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 }
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveResponse:(NSURLResponse *)response completionHandler:(void (^)(NSURLSessionResponseDisposition))complete {
   @synchronized(self) { _statuses[@(task.taskIdentifier)] = @([(NSHTTPURLResponse *)response statusCode]); }
-  complete(response.expectedContentLength > 524288 ? NSURLSessionResponseCancel : NSURLSessionResponseAllow);
+  complete(response.expectedContentLength > (int64_t)responseLimit(task.originalRequest.URL) ?
+    NSURLSessionResponseCancel : NSURLSessionResponseAllow);
 }
 - (void)URLSession:(NSURLSession *)session dataTask:(NSURLSessionDataTask *)task didReceiveData:(NSData *)data {
   @synchronized(self) {
     NSMutableData *buffer = _buffers[@(task.taskIdentifier)];
-    if (data.length > 524288 - buffer.length) [task cancel]; else [buffer appendData:data];
+    if (data.length > responseLimit(task.originalRequest.URL) - buffer.length) [task cancel]; else [buffer appendData:data];
   }
 }
 - (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
@@ -157,7 +195,11 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 static NSInteger freeCheckoutPackAmount(NSString *product) {
   if(![product isKindOfClass:NSString.class])return 0;
   return [@{@"md-5":@5,@"md-25":@25,@"md-50":@50,@"md-125":@125,@"md-250":@250,
-    @"md-360":@360,@"md-700":@700,@"bundle-9502901":@75,@"bundle-9500901":@175,@"bundle-9502601":@450}[product] integerValue];
+    @"md-360":@360,@"md-700":@700,@"bundle-9502901":@75,@"bundle-9500901":@175,@"bundle-9502601":@450,
+#define SAOMD_DIAMOND_OFFER(sku, checkout, diamonds, name, description, art, banner) @checkout:@(diamonds),
+#include "../data/RestoredDiamondShopOffers.inc"
+#undef SAOMD_DIAMOND_OFFER
+  }[product] integerValue];
 }
 @implementation SAOBackendClient {
   id<SAOAccountVault> _vault;
@@ -206,19 +248,32 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
   NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
   request.HTTPMethod = method; request.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
   [request setValue:@"application/json" forHTTPHeaderField:@"Accept"];
+  id build = NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"];
+  if (matches(build, @"[1-9][0-9]{0,9}")) [request setValue:build forHTTPHeaderField:@"X-SAOMD-Client-Build"];
   if ([path isEqual:@"/saomd-gameplay/exchange-offers"]) [request setValue:@"3" forHTTPHeaderField:@"X-SAOMD-Exchange-Catalog"];
   if ([path isEqual:@"/saomd-missions/action"]) [request setValue:@"1" forHTTPHeaderField:@"X-SAOMD-Gift-Col"];
   if (token) [request setValue:[@"Bearer " stringByAppendingString:token] forHTTPHeaderField:@"Authorization"];
   if (body) {
     NSData *data = [NSJSONSerialization dataWithJSONObject:body options:NSJSONWritingSortedKeys error:nil];
     NSUInteger limit=([path isEqual:@"/saomd-weapon-scout/draw"]||[path hasPrefix:@"/saomd-gameplay/"])&&[method isEqual:@"POST"]?2097152:4096;
+    if ([path isEqual:@"/saomd-api/v1/device-transfer/issue"]) limit=2098176;
     if (!data || data.length > limit) { completion(nil, failure(107)); return; }
     request.HTTPBody = data; [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
   }
   _sender(request, ^(NSInteger status, NSData *data, NSError *error) {
     dispatch_async(self->_queue, ^{
       BOOL createdRegistration=status==201&&[path isEqual:@"/saomd-bootstrap/register"]&&[method isEqual:@"POST"];
-      if (error || (status != 200&&!createdRegistration) || data.length < 2 || data.length > 524288) { completion(nil, failure(108)); return; }
+      if (error || (status != 200&&!createdRegistration) || data.length < 2 || data.length > responseLimit(url)) {
+        if (!error && status>=400 && status<=499 && [path hasPrefix:@"/saomd-api/v1/device-transfer/"]) {
+          id problem = data.length<=2048 ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+          id detail = [problem isKindOfClass:NSDictionary.class] ? problem[@"detail"] : nil;
+          if ([detail isKindOfClass:NSString.class] && [detail length]<=200) {
+            completion(nil,[NSError errorWithDomain:@"org.saomd.transfer" code:status userInfo:@{NSLocalizedDescriptionKey:detail}]);
+            return;
+          }
+        }
+        completion(nil, failure(108)); return;
+      }
       id reply = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
       // The original item-inventory endpoint returns a bare paginated array.
       // Accept it only for this internally generated fixed route, never as a
@@ -303,10 +358,40 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
     }];
   });
 }
+- (void)readEntryPolicyWithCompletion:(SAOReply)completion {
+  dispatch_async(_queue, ^{
+    [self sendPath:@"/saomd-bootstrap/entry" method:@"GET" body:nil credential:nil completion:^(NSDictionary *reply, NSError *error) {
+      [self finish:completion reply:reply error:error];
+    }];
+  });
+}
 - (void)readPath:(NSString *)path completion:(SAOReply)completion {
-  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-rank/profile", @"/saomd-rank/extra-progress", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-api/v1/scout/catalog?capability=step_up_v1", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
-  BOOL medalCatalog=matches(path,@"^/saomd-medal-scout/catalog[?]build=[1-9][0-9]{0,7}$");
-  if (![allowed containsObject:path] && !medalCatalog && !matches(path,@"^/saomd-rank/ranking/catalog[?]build=[1-9][0-9]{0,7}$")) {
+  BOOL ownedProfileRead = [@[@"/saomd-api/v1/owned-profile", @"/saomd-api/v1/owned-profile?recover_social=1",
+    SAOGuildWalletRecoveryProfilePath] containsObject:path];
+  NSSet *allowed = [NSSet setWithArray:@[@"/saomd-rank/profile", @"/saomd-rank/extra-progress", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/story/progress", @"/saomd-api/v1/town/hub", @"/saomd-api/v1/scout/catalog", @"/saomd-api/v1/scout/catalog?capability=step_up_v1", @"/saomd-weapon-scout/catalog", @"/saomd-multiplayer/identity", @"/saomd-shop/catalog", @"/saomd-tutorial-scout/catalog"]];
+  BOOL scopedScoutCatalog=matches(path,@"^/saomd-medal-scout/(catalog|item-catalog)[?]build=[1-9][0-9]{0,7}&event_id=[1-9][0-9]{0,9}$");
+  BOOL legacyMedalCatalog=matches(path,@"^/saomd-medal-scout/catalog[?]build=[1-9][0-9]{0,7}$");
+  NSNumber *event=scopedScoutCatalog?@([path componentsSeparatedByString:@"&event_id="].lastObject.longLongValue):nil;
+  BOOL itemCatalog=scopedScoutCatalog&&[path hasPrefix:@"/saomd-medal-scout/item-catalog?"];
+  BOOL materialCatalog=matches(path,@"^/saomd-medal-scout/material-catalog[?]build=[1-9][0-9]{0,7}&event_id=[1-9][0-9]{0,9}$");
+  NSNumber *materialEvent=materialCatalog?@([path componentsSeparatedByString:@"&event_id="].lastObject.longLongValue):nil;
+  if(materialCatalog&&(!validScoutEventNumber(materialEvent)||scoutBuild().integerValue<61105)){
+    [self finish:completion reply:nil error:failure(114)];return;
+  }
+  if((scopedScoutCatalog&&(!validScoutEventNumber(event)||scoutBuild().integerValue<FirstEventScoutBuild))||
+     (legacyMedalCatalog&&scoutBuild().integerValue>=FirstEventScoutBuild)){
+    [self finish:completion reply:nil error:failure(114)];return;
+  }
+  BOOL medalCatalog=scopedScoutCatalog||legacyMedalCatalog;
+  BOOL crystalCatalog=matches(path,@"^/saomd-gameplay/event-weapon-crystals[?]event_id=[1-9][0-9]{0,9}$");
+  BOOL crystalScoutList=[path isEqual:@"/saomd-gameplay/weapon-crystal-scouts"];
+  NSString *build=scoutBuild();
+  BOOL characterCrystalScoutList=build.integerValue>=61108&&matches(path,@"^/saomd-medal-scout/record-crystal-catalog[?]build=[1-9][0-9]{0,7}$")&&
+    [[path componentsSeparatedByString:@"?build="].lastObject isEqual:build];
+  NSNumber *crystalEvent=crystalCatalog?@([path componentsSeparatedByString:@"event_id="].lastObject.longLongValue):nil;
+  if(crystalCatalog&&!validScoutEventNumber(crystalEvent)){[self finish:completion reply:nil error:failure(114)];return;}
+  BOOL treasure=matches(path,@"^/saomd-gameplay/treasure[?]run_id=[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$");
+  if (!ownedProfileRead && ![allowed containsObject:path] && !medalCatalog && !materialCatalog && !crystalCatalog && !crystalScoutList && !characterCrystalScoutList && !treasure && !matches(path,@"^/saomd-rank/ranking/catalog[?]build=[1-9][0-9]{0,7}$")) {
     [self finish:completion reply:nil error:failure(114)]; return;
   }
   dispatch_async(_queue, ^{
@@ -316,12 +401,77 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
       id responseOwner = reply[@"player_id"] ?: reply[@"playerId"];
       if ([reply[@"player"] isKindOfClass:NSDictionary.class]) responseOwner = reply[@"player"][@"id"];
       if ([path isEqual:@"/saomd-api/v1/me"]) responseOwner = reply[@"id"];
-      BOOL ownerRequired = [@[@"/saomd-rank/extra-progress", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/owned-profile", @"/saomd-api/v1/story/progress", @"/saomd-tutorial-scout/catalog"] containsObject:path];
-      if ((responseOwner || ownerRequired || medalCatalog) && ![responseOwner isEqual:owner[@"player_id"]]) requestError = failure(116);
+      BOOL ownerRequired = ownedProfileRead || [@[@"/saomd-rank/extra-progress", @"/saomd-api/v1/me", @"/saomd-api/v1/player-state", @"/saomd-api/v1/story/progress", @"/saomd-tutorial-scout/catalog"] containsObject:path];
+      if ((responseOwner || ownerRequired || medalCatalog || materialCatalog || crystalCatalog || crystalScoutList || characterCrystalScoutList || treasure) && ![responseOwner isEqual:owner[@"player_id"]]) requestError = requestError?:failure(116);
+      if(medalCatalog&&!requestError&&(![self scoutOwnerStillCurrent:owner]||
+         ![reply[@"scope"]isEqual:itemCatalog?@"registered-item-scout":@"registered-medal-scout"]||
+         !scoutEventMatches(reply[@"event_id"],event)||![reply[@"banners"]isKindOfClass:NSArray.class]))requestError=failure(116);
+      if(crystalCatalog&&!requestError&&(![self scoutOwnerStillCurrent:owner]||
+         ![reply[@"scope"]isEqual:@"registered-event-weapon-crystals"]||
+         !scoutEventMatches(reply[@"event_id"],crystalEvent)||![reply[@"offers"]isKindOfClass:NSArray.class]))requestError=failure(116);
+      if(crystalScoutList&&!requestError&&(![self scoutOwnerStillCurrent:owner]||
+         ![reply[@"scope"]isEqual:@"registered-weapon-crystal-scouts"]||![reply[@"version"]isEqual:@1]||
+         ![reply[@"build"]isEqual:@555]||![reply[@"catalogs"]isKindOfClass:NSArray.class]||
+         [reply[@"catalogs"]count]>32))requestError=failure(116);
+      if(characterCrystalScoutList&&!requestError&&(![self scoutOwnerStillCurrent:owner]||
+         ![reply[@"scope"]isEqual:@"registered-character-record-crystals"]||![reply[@"version"]isEqual:@1]||
+         ![reply[@"build"]isEqual:@(build.integerValue)]||![reply[@"catalogs"]isKindOfClass:NSArray.class]||
+         [reply[@"catalogs"]count]>32))requestError=failure(116);
+      if(materialCatalog&&!requestError&&(![self scoutOwnerStillCurrent:owner]||
+         ![reply[@"scope"]isEqual:@"registered-material-ticket-scout"]||
+         !scoutEventMatches(reply[@"event_id"],materialEvent)||![reply[@"banners"]isKindOfClass:NSArray.class]))requestError=failure(116);
       if ([path isEqual:@"/saomd-api/v1/story/progress"] && !requestError && !SAOValidStoryProgress(reply,owner[@"player_id"])) requestError = failure(128);
       if ([path isEqual:@"/saomd-rank/profile"]&&!requestError&&!SAOValidQuestRankReply(reply,owner[@"player_id"]))requestError=failure(128);
       [self finish:completion reply:requestError ? nil : reply error:requestError];
     }];
+  });
+}
+- (void)requestSocialAction:(NSString *)action input:(NSDictionary *)input completion:(SAOReply)completion {
+ NSSet *allowed=[NSSet setWithArray:@[@"following",@"followers",@"recommended",@"follow",@"unfollow",@"remove-follower",
+  @"counts",@"supporters",@"profiles",@"playable-friends",@"coop-history",@"record-coop-history",@"guild-castle-depart",@"login-bonus",
+  @"guild-castle-status",@"guild-castle-ready",@"guild-castle-reset",@"guild-castle-invite",
+  @"follow-notifications",@"notifications",@"read-notifications",@"guild-directory",@"guild-directory-by-id",@"guild-search",@"friend-guilds",@"guild-home",@"guild-state",
+  @"guild-create",@"guild-edit",@"guild-board",@"guild-join",@"guild-leave",@"guild-kick",@"guild-decide",
+  @"guild-role",@"guild-chat",@"guild-chat-send",@"guild-requests",@"guild-management",@"guild-own-requests",@"guild-invitations",
+  @"guild-invite",@"guild-cancel-invite",@"guild-accept-invite",@"guild-cancel-join",
+  @"guild-shop",@"guild-invest",@"guild-backgrounds",@"guild-background-set",@"guild-background-upgrade",
+  @"guild-missions",@"guild-mission-claim",@"guild-bingo-rewards",@"guild-mission-contributions"]];
+ NSDictionary *body=@{@"action":action?:@"",@"input":input?:@{}};
+ NSData *bytes=[NSJSONSerialization isValidJSONObject:body]?[NSJSONSerialization dataWithJSONObject:body options:0 error:nil]:nil;
+ if(![allowed containsObject:action]||!bytes||bytes.length>4096){
+  [self finish:completion reply:nil error:failure(114)];return;
+ }
+ dispatch_async(_queue,^{
+  NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
+  if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+  [self sendPath:@"/saomd-api/v1/social/native" method:@"POST" body:body credential:owner[@"credential"]
+   completion:^(NSDictionary *reply,NSError *requestError){
+    if(!requestError&&(![reply[@"player_id"] isEqual:owner[@"player_id"]]||![reply[@"action"] isEqual:action]||
+      ![reply[@"native"] isKindOfClass:NSDictionary.class]))requestError=failure(116);
+    [self finish:completion reply:requestError?nil:reply[@"native"] error:requestError];
+   }];
+ });
+}
+- (void)issueDeviceTransfer:(NSDictionary *)packet password:(NSString *)password completion:(SAOReply)completion {
+  dispatch_async(_queue,^{
+    NSError *error=nil;
+    NSDictionary *record=[self->_vault load:&error];
+    if(error||!validOwner(record)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+    [self sendPath:@"/saomd-api/v1/device-transfer/issue" method:@"POST"
+      body:@{@"platform":@"ios",@"password":password,@"packet":packet} credential:record[@"credential"]
+      completion:^(NSDictionary *reply,NSError *problem){[self finish:completion reply:reply error:problem];}];
+  });
+}
+- (void)previewDeviceTransfer:(NSDictionary *)input completion:(SAOReply)completion {
+  dispatch_async(_queue,^{
+    [self sendPath:@"/saomd-api/v1/device-transfer/preview" method:@"POST" body:input credential:nil
+      completion:^(NSDictionary *reply,NSError *problem){[self finish:completion reply:reply error:problem];}];
+  });
+}
+- (void)completeDeviceTransfer:(NSDictionary *)input completion:(SAOReply)completion {
+  dispatch_async(_queue,^{
+    [self sendPath:@"/saomd-api/v1/device-transfer/complete" method:@"POST" body:input credential:nil
+      completion:^(NSDictionary *reply,NSError *problem){[self finish:completion reply:reply error:problem];}];
   });
 }
 - (void)readRankingEvent:(uint32_t)event completion:(SAOReply)completion {
@@ -374,7 +524,9 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
   [self sendPath:path method:@"POST" body:frozen credential:owner[@"credential"] completion:^(NSDictionary *reply,NSError *failureError){
    if(!failureError&&[reply[@"scope"]isEqual:@"registered-extra-quest-denial"]&&
       [reply[@"player_id"]isEqual:owner[@"player_id"]]&&[reply[@"run_id"]isEqual:frozen[@"run_id"]]&&
-      [@[@"This daily Extra Quest was already cleared",@"This Extra Quest is outside its schedule"] containsObject:reply[@"message"]]){
+      [@[@"This daily Extra Quest was already cleared",@"This Extra Quest is outside its schedule",
+        @"Shadowy Castle is unavailable on this build or outside its schedule",
+        @"Clear the preceding Shadowy Castle checkpoint first"] containsObject:reply[@"message"]]){
     [self finish:completion reply:nil error:[NSError errorWithDomain:@"org.saomd.extra-quest-denied" code:1 userInfo:@{NSLocalizedDescriptionKey:reply[@"message"]}]];
     return;
    }
@@ -406,20 +558,56 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
 - (void)abilityProfile:(NSNumber *)master completion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/ability-profile" body:@{@"master_character_id":master}completion:completion];}
 - (void)executeGameplay:(NSDictionary *)request completion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/execute" body:request completion:completion];}
 - (void)exchangeOffersWithCompletion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/exchange-offers" body:nil completion:completion];}
+- (void)rankingEpExchangePath:(NSString *)path event:(NSNumber *)event selection:(NSDictionary *)selection
+                   completion:(SAOReply)completion {
+ BOOL redeem=selection!=nil;
+ dispatch_async(_queue,^{
+  NSError *error=nil; NSDictionary *owner=[self->_vault load:&error];
+  if(error||!validOwner(owner)){[self finish:completion reply:nil error:error?:failure(115)];return;}
+  [self sendPath:path method:redeem?@"POST":@"GET" body:selection credential:owner[@"credential"]
+      completion:^(NSDictionary *reply,NSError *problem){
+   NSString *scope=redeem?@"ranking-ep-exchange-claim":@"ranking-ep-exchange";
+   if(!problem&&(![[self->_vault load:nil]isEqual:owner]||![reply[@"scope"]isEqual:scope]||
+     ![reply[@"player_id"]isEqual:owner[@"player_id"]]||![reply[@"event_id"]isEqual:event]||
+     (!redeem&&!validEpExchangeCatalog(reply))||
+     (redeem&&(![reply[@"pack_id"]isEqual:selection[@"pack_id"]]||
+               ![reply[@"revision"]isEqual:selection[@"revision"]]||
+               ![reply[@"offer_id"]isEqual:selection[@"offer_id"]]))))problem=failure(128);
+   [self finish:completion reply:problem?nil:reply error:problem];
+  }];
+ });
+}
+- (void)readRankingEpExchange:(uint32_t)event completion:(SAOReply)completion {
+ if(!event||event>INT32_MAX){[self finish:completion reply:nil error:failure(128)];return;}
+ [self rankingEpExchangePath:[NSString stringWithFormat:@"/saomd-gameplay/ranking-ep-exchange?event_id=%u",event]
+   event:@(event) selection:nil completion:completion];
+}
+- (void)redeemRankingEpExchange:(NSDictionary *)selection completion:(SAOReply)completion {
+ NSDictionary *frozen=weaponInput(selection);
+ if(!frozen||!validEpExchangeNumber(frozen[@"event_id"],1)||[frozen[@"event_id"]longLongValue]>INT32_MAX||
+    !validEpExchangeNumber(frozen[@"revision"],1)||[frozen[@"revision"]longLongValue]>INT32_MAX||
+    !matches(frozen[@"pack_id"],@"^[a-z0-9][a-z0-9-]{0,119}$")||!matches(frozen[@"offer_id"],@"^[a-z0-9][a-z0-9-]{0,119}$")||
+    frozen.count!=4){[self finish:completion reply:nil error:failure(128)];return;}
+ [self rankingEpExchangePath:@"/saomd-gameplay/ranking-ep-exchange/redeem"
+   event:frozen[@"event_id"] selection:frozen completion:completion];
+}
 - (void)cancelUncommittedStrengthen:(NSDictionary *)request completion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/cancel-strengthen" body:request completion:completion];}
 - (void)pendingGameplayWithCompletion:(SAOReply)completion{[self gameplayPath:@"/saomd-gameplay/pending" body:nil completion:completion];}
 - (void)acknowledgeGameplay:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion{
  if(!key||!witness){[self finish:completion reply:nil error:failure(128)];return;}[self gameplayPath:@"/saomd-gameplay/ack" body:@{@"request_key":key,@"witness":witness}completion:completion];
 }
-- (void)saveEstablishedName:(NSString *)name expectedName:(NSString *)previous owner:(NSString *)player completion:(SAOReply)completion {
+- (void)saveEstablishedName:(NSString *)name expectedName:(NSString *)previous
+                     comment:(NSString *)comment expectedComment:(NSString *)previousComment
+                       owner:(NSString *)player completion:(SAOReply)completion {
   dispatch_async(_queue, ^{
     NSDictionary *owner=[self->_vault load:nil];
-    if(!validOwner(owner)||![owner[@"player_id"]isEqual:player]||!name.length||!previous.length||
+    if(!validOwner(owner)||![owner[@"player_id"]isEqual:player]||!name.length||!previous.length||!comment||!previousComment||
        [self->_activeMutations containsObject:@"startup-name"]){
       [self finish:completion reply:nil error:failure(160)];return;
     }
     [self->_activeMutations addObject:@"startup-name"];
-    NSDictionary *body=@{@"protocol":@1,@"build":@(ContractBuild),@"display_name":name,@"expected_name":previous};
+    NSDictionary *body=@{@"protocol":@1,@"build":@(ContractBuild),@"display_name":name,@"expected_name":previous,
+      @"profile_comment":comment,@"expected_comment":previousComment};
     __block BOOL received=NO;
     [self sendPath:@"/saomd-api/v1/profile/name" method:@"POST" body:body credential:owner[@"credential"] completion:^(NSDictionary *receipt,NSError *error){
       if(received)return;received=YES;
@@ -427,10 +615,26 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
       BOOL saved=!error&&[[self->_vault load:nil]isEqual:owner]&&
         [receipt[@"scope"]isEqual:@"registered-profile-name"]&&[receipt[@"version"]isEqual:@1]&&
         [receipt[@"build"]isEqual:@(ContractBuild)]&&[receipt[@"confirmed"]isEqual:@YES]&&
-        [receipt[@"player_id"]isEqual:player]&&[receipt[@"display_name"]isEqual:name];
+        [receipt[@"player_id"]isEqual:player]&&[receipt[@"display_name"]isEqual:name]&&[receipt[@"profile_comment"]isEqual:comment];
       [self finishCoop:completion owner:owner reply:saved?receipt:nil error:saved?nil:(error?:failure(164))];
     }];
   });
+}
+- (void)saveDisplayTitle:(uint32_t)title owner:(NSString *)player completion:(SAOReply)completion {
+ dispatch_async(_queue, ^{
+  NSDictionary *owner=[self->_vault load:nil];
+  if(!validOwner(owner)||![owner[@"player_id"]isEqual:player]){
+   [self finish:completion reply:nil error:failure(160)];return;
+  }
+  NSDictionary *request=@{@"protocol":@1,@"build":@(ContractBuild),@"title_id":@(title)};
+  [self sendPath:@"/saomd-api/v1/profile/title" method:@"POST" body:request credential:owner[@"credential"]
+      completion:^(NSDictionary *receipt,NSError *error){
+   BOOL saved=!error&&[receipt[@"version"]isEqual:@1]&&[receipt[@"build"]isEqual:@(ContractBuild)]&&
+    [receipt[@"scope"]isEqual:@"registered-display-title"]&&[receipt[@"player_id"]isEqual:player]&&
+    [receipt[@"title_id"]isEqual:@(title)];
+   [self finishCoop:completion owner:owner reply:saved?receipt:nil error:saved?nil:(error?:failure(164))];
+  }];
+ });
 }
 - (void)saveFreshStartupName:(NSString *)name owner:(NSString *)player ledger:(SAOStartupLedger *)ledger completion:(SAOReply)completion {
   dispatch_async(_queue, ^{
@@ -500,13 +704,34 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
     if (error || !validOwner(owner)) { [self finish:completion reply:nil error:error ?: failure(115)]; return; }
     if ([self->_activeMutations containsObject:path]) { [self finish:completion reply:nil error:failure(119)]; return; }
     NSURL *file = [self journalForPath:path];
+    if ([path isEqual:@"/saomd-missions/action"]) {
+      // Continue an existing receipt only for its own account and claim kind.
+      // A pending Gift Box delivery cannot occupy Main or Daily's request slot.
+      NSData *legacyBytes = [NSData dataWithContentsOfURL:file];
+      NSDictionary *legacy = legacyBytes.length >= 2 && legacyBytes.length <= 8192 ?
+        [NSJSONSerialization JSONObjectWithData:legacyBytes options:0 error:nil] : nil;
+      BOOL matchingLegacy = [legacy isKindOfClass:NSDictionary.class] &&
+        [legacy[@"player_id"] isEqual:owner[@"player_id"]] &&
+        [legacy[@"path"] isEqual:path] && [legacy[@"selection"] isKindOfClass:NSDictionary.class] &&
+        [legacy[@"selection"][@"kind"] isEqual:body[@"kind"]];
+      if (!matchingLegacy)
+        file = [self journalForPath:[NSString stringWithFormat:@"%@/%@/%@",path,owner[@"player_id"],body[@"kind"]]];
+    }
     NSDictionary *pending = nil;
     if ([NSFileManager.defaultManager fileExistsAtPath:file.path]) {
       NSData *saved = [NSData dataWithContentsOfURL:file options:0 error:&error];
       if (!error && saved.length >= 2 && saved.length <= 8192) pending = [NSJSONSerialization JSONObjectWithData:saved options:0 error:&error];
+      id savedSelection=[pending isKindOfClass:NSDictionary.class]?pending[@"selection"]:nil;
+      BOOL sameSelection=[savedSelection isEqual:body];
+      if (!sameSelection && [path isEqual:@"/saomd-missions/action"] && [body[@"kind"] isEqual:@"gifts"] &&
+          [savedSelection isKindOfClass:NSDictionary.class] && SAOValidMutation(path,savedSelection)) {
+        NSMutableDictionary *old=[savedSelection mutableCopy],*current=[body mutableCopy];
+        [old removeObjectForKey:@"equipment"];[current removeObjectForKey:@"equipment"];
+        sameSelection=[old isEqual:current];
+      }
       if (error || ![pending isKindOfClass:NSDictionary.class] ||
           ![pending[@"player_id"] isEqual:owner[@"player_id"]] || ![pending[@"path"] isEqual:path] ||
-          ![pending[@"selection"] isEqual:body] || !SAOValidRequestKey(path, pending[@"request_key"]) || ![pending[@"schema"] isEqual:@1]) {
+          !sameSelection || !SAOValidRequestKey(path, pending[@"request_key"]) || ![pending[@"schema"] isEqual:@1]) {
         [self finish:completion reply:nil error:failure(120)]; return;
       }
     } else {
@@ -516,7 +741,7 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
                   @"selection":body, @"request_key":key};
       if (![self persistJournal:pending at:file error:&error]) { [self finish:completion reply:nil error:error ?: failure(121)]; return; }
     }
-    NSMutableDictionary *request = [body mutableCopy];
+    NSMutableDictionary *request = [pending[@"selection"] mutableCopy];
     if (![path isEqual:@"/saomd-tutorial-scout/claim"]) request[@"request_key"] = pending[@"request_key"];
     [self->_activeMutations addObject:path];
     [self sendPath:path method:@"POST" body:request credential:owner[@"credential"] completion:^(NSDictionary *reply, NSError *requestError) {
@@ -689,6 +914,11 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
   dispatch_async(_queue,^{
     NSError *error=nil;NSDictionary *owner=[self->_vault load:&error];
     if(error||!validOwner(owner)||!self->_scoutJournal||![frozen[0][@"owner"] isEqual:owner[@"player_id"]]||([self->_activeMutations containsObject:@"scout-transaction"]||[self weaponScoutPending:owner[@"player_id"]])){[self finish:completion reply:nil error:error?:failure(134)];return;}
+    id payment=frozen[0][@"medal"];
+    if(payment&&scoutBuild().integerValue>=FirstEventScoutBuild&&
+       (![payment isKindOfClass:NSDictionary.class]||!validScoutEventNumber(payment[@"event_id"]))){
+      [self finish:completion reply:nil error:failure(134)];return;
+    }
     NSDictionary *record=[self->_scoutJournal prepareSelection:frozen[0] before:frozen[1] nativeRoster:frozen[2] formationDigest:frozen[3] error:&error];
     [self finish:completion reply:record error:error];
   });
@@ -727,15 +957,31 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
     [self->_activeMutations addObject:@"scout-transaction"];
     if(![record[@"phase"] isEqual:@"REQUESTED"]){[self refreshScoutRecord:record owner:owner completion:completion];return;}
     NSDictionary *s=record[@"selection"],*body=nil;
-    NSString *path=@"/saomd-api/v1/gacha/draw";
+    NSString *key=record[@"request_key"],*method=@"POST",*path=@"/saomd-api/v1/gacha/draw";
+    NSNumber *event=s[@"medal"][@"event_id"];
+    BOOL item=[key hasPrefix:@"item_scout_"];
     if(s[@"medal"]){
-      NSDictionary *medal=s[@"medal"];body=@{@"banner_id":s[@"client_id"],@"request_key":record[@"request_key"],@"revision":medal[@"revision"],@"expected_medals":medal[@"before"]};
-      path=[@"/saomd-medal-scout/draw?build=" stringByAppendingString:NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"]?:@"0"];
-    }else body=@{@"banner_id":@"personal-client555",@"count":s[@"count"],@"request_key":record[@"request_key"],@"expected_catalog_digest":s[@"catalog_digest"]};
-    [self sendPath:path method:@"POST" body:body credential:owner[@"credential"] completion:^(NSDictionary *receipt,NSError *requestError){
+      NSString *build=scoutBuild();
+      if(!event&&build.integerValue>=FirstEventScoutBuild){
+        // A legacy journal has no event. Retrieve its existing receipt by
+        // request key without spending currency against a different event.
+        method=@"GET";
+        path=[NSString stringWithFormat:@"/saomd-medal-scout/legacy-draw?build=%@&request_key=%@",build,key];
+      }else{
+        NSDictionary *medal=s[@"medal"];
+        NSString *balanceKey=item?@"expected_items":@"expected_medals";
+        body=@{@"banner_id":s[@"client_id"],@"request_key":key,@"revision":medal[@"revision"],balanceKey:medal[@"before"]};
+        path=[NSString stringWithFormat:@"/saomd-medal-scout/%@?build=%@",item?@"item-draw":@"draw",build];
+        if(event)path=[path stringByAppendingFormat:@"&event_id=%@",event];
+      }
+    }else body=@{@"banner_id":@"personal-client555",@"count":s[@"count"],@"request_key":key,@"expected_catalog_digest":s[@"catalog_digest"]};
+    BOOL lookup=[method isEqual:@"GET"];
+    [self sendPath:path method:method body:body credential:owner[@"credential"] completion:^(NSDictionary *receipt,NSError *requestError){
       NSError *saveError=nil;
-      if(s[@"medal"]&&!requestError&&[receipt[@"scope"]isEqual:@"registered-medal-scout"]&&[receipt[@"declined"]isEqual:@YES]&&
-         [receipt[@"player_id"]isEqual:owner[@"player_id"]]&&[receipt[@"request_key"]isEqual:record[@"request_key"]]&&[self scoutOwnerStillCurrent:owner]){
+      if(s[@"medal"]&&!lookup&&!requestError&&[receipt[@"scope"]isEqual:item?@"registered-item-scout":@"registered-medal-scout"]&&
+         scoutEventMatches(receipt[@"event_id"],event)&&[receipt[@"declined"]isEqual:@YES]&&
+         CFGetTypeID((__bridge CFTypeRef)receipt[@"declined"])==CFBooleanGetTypeID()&&
+         [receipt[@"player_id"]isEqual:owner[@"player_id"]]&&[receipt[@"request_key"]isEqual:key]&&[self scoutOwnerStillCurrent:owner]){
         [self->_scoutJournal discardDeclinedMedalSelectionForOwner:owner[@"player_id"] requestKey:record[@"request_key"] error:&saveError];
         [self->_activeMutations removeObject:@"scout-transaction"];[self finish:completion reply:nil error:saveError?:failure(137)];return;
       }
@@ -889,6 +1135,28 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
     }];
   });
 }
+- (void)recordTownChatMissionForPlayer:(NSString *)player completion:(SAOReply)completion {
+  NSDictionary *request = @{@"version":@1, @"build":@(ContractBuild), @"operation":@"event",
+    @"kind":@"chat", @"quest_id":@0, @"stage_id":@0, @"has_supporter":@NO,
+    @"witness_at":@((long long)(NSDate.date.timeIntervalSince1970 * 1000)),
+    @"request_key":NSUUID.UUID.UUIDString.lowercaseString};
+  player = [player copy];
+  dispatch_async(_queue, ^{
+    NSError *error = nil; NSDictionary *owner = [self->_vault load:&error];
+    if (error || !validOwner(owner) || ![owner[@"player_id"] isEqual:player]) {
+      [self finish:completion reply:nil error:error ?: failure(115)]; return;
+    }
+    [self sendPath:@"/saomd-missions/action" method:@"POST" body:request credential:owner[@"credential"]
+      completion:^(NSDictionary *reply, NSError *problem) {
+        BOOL accepted = !problem && [reply[@"scope"] isEqual:@"registered-mission-gift-reply"] &&
+          [reply[@"version"] isEqual:@1] && [reply[@"build"] isEqual:@(ContractBuild)] &&
+          [reply[@"operation"] isEqual:@"event"] && [reply[@"accepted"] isEqual:@YES] &&
+          [reply[@"player_id"] isEqual:player] && [reply[@"request_key"] isEqual:request[@"request_key"]] &&
+          [reply[@"formation_changes"] isEqual:@NO];
+        [self finish:completion reply:accepted ? reply : nil error:accepted ? nil : (problem ?: failure(127))];
+      }];
+  });
+}
 - (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion {
   if (page < 0 || page > 100000) { [self finish:completion reply:nil error:failure(126)]; return; }
   [self readMissionOperation:@"gifts" page:page completion:completion];
@@ -936,6 +1204,22 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
   dispatch_async(_queue, ^{
     NSError *error = nil; NSDictionary *owner = [self->_vault load:&error];
     NSURL *file = [self journalForPath:path];
+    if ([path isEqual:@"/saomd-missions/action"] && validOwner(owner)) {
+      NSMutableArray *candidates = [NSMutableArray arrayWithObject:file];
+      for (NSString *kind in @[@"normal",@"daily",@"gifts"])
+        [candidates addObject:[self journalForPath:[NSString stringWithFormat:@"%@/%@/%@",path,owner[@"player_id"],kind]]];
+      NSMutableArray *matches = [NSMutableArray array];
+      for (NSURL *candidate in candidates) {
+        NSData *bytes = [NSData dataWithContentsOfURL:candidate];
+        NSDictionary *record = bytes.length >= 2 && bytes.length <= 8192 ?
+          [NSJSONSerialization JSONObjectWithData:bytes options:0 error:nil] : nil;
+        if ([record isKindOfClass:NSDictionary.class] &&
+            [record[@"request_key"] isEqual:key] && [record[@"player_id"] isEqual:owner[@"player_id"]] &&
+            [record[@"path"] isEqual:path]) [matches addObject:candidate];
+      }
+      if (matches.count != 1) { [self finish:completion reply:nil error:failure(125)]; return; }
+      file = matches.firstObject;
+    }
     NSData *data = [NSData dataWithContentsOfURL:file options:0 error:&error];
     NSDictionary *pending = data.length >= 2 && data.length <= 8192 ? [NSJSONSerialization JSONObjectWithData:data options:0 error:&error] : nil;
     if (error || !validOwner(owner) || ![pending isKindOfClass:NSDictionary.class] ||
@@ -948,4 +1232,5 @@ static NSInteger freeCheckoutPackAmount(NSString *product) {
 }
 #include "SAOFreeCheckout.inc"
 #include "SAOStoryClearRecovery.inc"
+#include "SAOMaterialTicketScout.inc"
 @end

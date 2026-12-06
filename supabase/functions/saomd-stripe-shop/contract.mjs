@@ -1,3 +1,5 @@
+import restoredOffers from './restored-diamond-shop-offers.json' with {type:'json'};
+
 // Prices are fixed at zero by the private server. Standard quantities come
 // from the original English Diamond A–G cards. Promo amounts come from the
 // matching original artwork and reward_content group in diamond_package.bin.
@@ -9,8 +11,25 @@ const bundles=[
  {id:'bundle-9500901',name:'New Year Great Pack Special',diamonds:175,bonus:[[20002,10],[21001,10]]},
  {id:'bundle-9502601',name:'Almighty S. H. Crystal 50 Pack',diamonds:450,bonus:[[2500,50]]}
 ].map(pack=>Object.freeze({...pack,cost:0,currency:'sgd',bonus:Object.freeze(pack.bonus.map(row=>Object.freeze(row)))}));
-export const PACKS=Object.freeze([...standard,...bundles]);
 const requireValue=(ok,message)=>{if(!ok)throw Error(message);};
+const positiveInteger=(number)=>Number.isSafeInteger(number)&&number>0&&number<=2147483647;
+const identifiers=new Set([...standard,...bundles].map(pack=>pack.id));
+const restored=restoredOffers.map(pack=>{
+ requireValue(typeof pack.id==='string'&&/^(?:bundle-[0-9]+|md-[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(pack.id)&&!identifiers.has(pack.id)&&
+  typeof pack.name==='string'&&pack.name.trim().length>0&&pack.name.length<=127&&positiveInteger(pack.diamonds)&&
+  (pack.limit==null||[1,2,3].includes(pack.limit))&&Array.isArray(pack.bonus)&&pack.bonus.length<=64,'Invalid restored package');
+ identifiers.add(pack.id);
+ const bonus=pack.bonus.map(reward=>{
+  requireValue(Array.isArray(reward)&&reward.length===3,'Invalid restored package reward');
+  const [type,id,amount]=reward;
+  requireValue(type===1&&positiveInteger(id)&&positiveInteger(amount),'Invalid restored package item');
+  return Object.freeze([id,amount]);
+ });
+ requireValue(new Set(bonus.map(([item])=>item)).size===bonus.length,'Duplicate restored package item');
+ return Object.freeze({id:pack.id,name:pack.name,diamonds:pack.diamonds,limit:pack.limit??null,
+  bonus:Object.freeze(bonus),cost:0,currency:'sgd'});
+});
+export const PACKS=Object.freeze([...standard,...bundles,...restored]);
 export const validUUID=v=>typeof v==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(v);
 export const validSessionID=v=>typeof v==='string'&&/^cs_live_[A-Za-z0-9]{10,200}$/.test(v);
 export function parseSelection(v){

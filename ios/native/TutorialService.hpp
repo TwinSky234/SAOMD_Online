@@ -13,4 +13,4 @@ extern "C" bool sao_deliver_original_tutorial_snapshot(SAOStartupLedger *,NSStri
 extern "C" bool sao_deliver_original_tutorial_progress(SAOStartupLedger *,NSString *,const void *,std::uintptr_t) noexcept;
 // Called only from original start/clear driver entries, never a scene timer.
 extern "C" bool sao_ack_original_tutorial_request(SAOStartupLedger *,NSString *,
-    const saomd::NativeValueMap &,bool clearing,const void *,std::uintptr_t,NSDictionary **diagnostic) noexcept;
+    const saomd::NativeValueMap &,bool clearing,const void *,std::uintptr_t,BOOL (^ownerIsCurrent)(void),NSDictionary **diagnostic) noexcept;

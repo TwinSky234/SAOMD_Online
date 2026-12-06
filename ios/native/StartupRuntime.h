@@ -12,6 +12,7 @@ void *sao_install_startup_runtime(void *interceptor,uintptr_t image,SAOBackendCl
 BOOL sao_uninstall_startup_runtime(void *runtime);
 NSDictionary *sao_startup_runtime_status(void *runtime);
 BOOL sao_checkpoint_owned_party(void);
+BOOL sao_read_startup_entry_policy(SAOReply completion);
 #ifdef __cplusplus
 }
 #endif

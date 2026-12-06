@@ -30,6 +30,7 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
     id s=[NSJSONSerialization JSONObjectWithData:data options:0 error:error];
     if(![s isKindOfClass:NSDictionary.class] || ![s[@"schema"] isEqual:@1] || !uuid(s[@"enrollment"]) ||
        ![@[@"OBSERVED",@"CREDENTIAL_WRITTEN",@"ACCOUNT_BOUND",@"COMPLETE"] containsObject:s[@"phase"]]){if(error)*error=invalid();return nil;}
+    if(s[@"installation_vault"]&&s[@"installation_vault"]!=(__bridge id)kCFBooleanTrue){if(error)*error=invalid();return nil;}
     if(s[@"original_flow_revision"]&&(!nonnegative(s[@"original_flow_revision"])||![s[@"original_flow_revision"]isEqual:@1])){if(error)*error=invalid();return nil;}
     if(![s[@"phase"] isEqual:@"OBSERVED"] && !digest(s[@"fingerprint"])){if(error)*error=invalid();return nil;}
     if(s[@"registration_requested"]&&
@@ -76,7 +77,18 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
     if(_state)return YES;
     // Older enrollments keep their existing startup behavior. Only a namespace
     // proven empty before registration opts into the restored original flow.
-    return [self commit:@{@"schema":@1,@"original_flow_revision":@1,@"enrollment":NSUUID.UUID.UUIDString.lowercaseString,@"phase":@"OBSERVED",@"tutorial_ids":@[],@"tutorial_progress":@[]} error:error];
+    return [self startObservationWithInstallationVault:NO error:error];
+  }
+}
+- (BOOL)startObservationWithInstallationVault:(BOOL)isolated error:(NSError **)error {
+  NSMutableDictionary *next=[@{@"schema":@1,@"original_flow_revision":@1,@"enrollment":NSUUID.UUID.UUIDString.lowercaseString,
+    @"phase":@"OBSERVED",@"tutorial_ids":@[],@"tutorial_progress":@[]} mutableCopy];
+  if(isolated)next[@"installation_vault"]=@YES;
+  return [self commit:next error:error];
+}
+- (BOOL)observeReinstallation:(NSError **)error {
+  @synchronized(self){
+    return !_state&&[self startObservationWithInstallationVault:YES error:error];
   }
 }
 - (BOOL)credentialWritten:(NSString *)fingerprint error:(NSError **)error {
@@ -172,6 +184,47 @@ static BOOL progressRecord(id p){return [p isKindOfClass:NSDictionary.class]&&[p
   @synchronized(self){if(![self snapshotForOwner:owner])return NO;
     if([_state[@"phase"] isEqual:@"COMPLETE"])return YES;
     NSMutableDictionary *next=[_state mutableCopy];next[@"phase"]=@"COMPLETE";return [self commit:next error:error];}
+}
+- (BOOL)adoptDeviceTransferOwner:(NSDictionary *)owner fingerprint:(NSString *)fingerprint
+  tutorial:(NSDictionary *)tutorial error:(NSError **)error {
+  @synchronized(self){
+    if(!_state||!uuid(owner[@"player_id"])||!match(owner[@"player_code"],@"^SAO-[A-F0-9]{20}$")||
+       !digest(fingerprint)||![tutorial isKindOfClass:NSDictionary.class]){
+      if(error)*error=invalid();return NO;
+    }
+    if(![_state[@"phase"]isEqual:@"OBSERVED"]){
+      BOOL same=[_state[@"original_registration"]isEqual:owner]&&[_state[@"fingerprint"]isEqual:fingerprint]&&
+        [_state[@"device_transfer"]isEqual:@YES];
+      if(!same&&error)*error=invalid();
+      return same;
+    }
+    NSArray *ids=tutorial[@"ids"],*progress=tutorial[@"progress"];
+    id complete=tutorial[@"complete"];
+    if(![ids isKindOfClass:NSArray.class]||ids.count>512||[NSSet setWithArray:ids].count!=ids.count||
+       ![progress isKindOfClass:NSArray.class]||progress.count>128||
+       !complete||CFGetTypeID((__bridge CFTypeRef)complete)!=CFBooleanGetTypeID()){
+      if(error)*error=invalid();return NO;
+    }
+    for(id identifier in ids)if(!tutorialID(identifier)){if(error)*error=invalid();return NO;}
+    NSMutableSet *types=[NSMutableSet set];
+    for(id row in progress){
+      if(!progressRecord(row)||[types containsObject:row[@"tutorial_type"]]||
+         ([row[@"clear_state"]boolValue]&&![ids containsObject:row[@"tutorial_type"]])){
+        if(error)*error=invalid();return NO;
+      }
+      [types addObject:row[@"tutorial_type"]];
+    }
+    NSMutableDictionary *next=[_state mutableCopy];
+    next[@"owner"]=owner[@"player_id"];
+    next[@"fingerprint"]=fingerprint;
+    next[@"phase"]=[complete boolValue]?@"COMPLETE":@"ACCOUNT_BOUND";
+    next[@"original_registration"]=owner;
+    next[@"original_flow_revision"]=@1;
+    next[@"tutorial_ids"]=ids;
+    next[@"tutorial_progress"]=progress;
+    next[@"device_transfer"]=@YES;
+    return [self commit:next error:error];
+  }
 }
 - (BOOL)recordNameIntent:(NSString *)name expectedName:(NSString *)expected owner:(NSString *)owner error:(NSError **)error {
   @synchronized(self){

@@ -20,6 +20,15 @@ int main(){using namespace saomd;alignas(8) unsigned char network[0x500]{},party
  put(network,0x334,std::uint32_t(1002001));put(party,0x80,std::uint32_t(1002001));check(false);put(network,0x334,std::uint32_t(4202021));put(party,0x80,std::uint32_t(4202021));
  put(network,0x2d8,reinterpret_cast<std::uintptr_t>(actors+2));put(network,0x3d0,std::uint64_t(0));check(true); // Original UI remains the solo-admission authority.
  require(conditionFreeCoopQuest(4202021,1)&&!conditionFreeCoopQuest(4202021,2)&&!conditionFreeCoopQuest(4202021,0));
- require(std::size(CoopFreeLevels)==4935);
+ require(std::size(CoopFreeLevels)==4956);
+ for(std::uint32_t day=0;day<7;++day){
+  const auto event=40010101+day*100;
+  const auto first=4001011+day*10;
+  for(std::uint32_t quest=first;quest<first+3;++quest){
+   require(conditionFreeCoopEvent(quest)==event);
+   require(originalCoopDifficulty(quest,2)==2&&originalCoopLevelFromDirectory(quest,1,2)==2);
+  }
+  require(!originalCoopDifficulty(first+3,1));
+ }
  std::printf("PASS: %u native Depart status, original Ready, actor membership, no-condition catalog and read-only assertions.\n",checks);
 }

@@ -21,11 +21,13 @@ static std::uint64_t sender(const void *view){return (*static_cast<Packet *const
 template<class T>static void store(void *p,unsigned offset,T value){std::memcpy(static_cast<unsigned char *>(p)+offset,&value,sizeof(value));}
 int main(){
  PhotonPacketFunctions f{construct,destroy,put,find,type,dimensions,sender};PhotonTownPacket codec(f,data);
- Packet packet{{1,{0x62,0,4}},{2,{0x6c,0,123456789}},{4,{0x69,0,1}},{5,{0x69,0,77}},{0x20,{0x69,0,760826560}}};PhotonTownSnapshot own{123456789,1,11001,1},observed;
+ Packet packet{{1,{0x62,0,4}},{2,{0x6c,0,123456789}},{4,{0x69,0,1}},{5,{0x69,0,77}},{0x20,{0x69,0,760826560}}};PhotonTownSnapshot own{123456789,1,11001,1,0,4001},observed;
  require(!codec.read(&packet,observed)&&codec.character(&packet)==1);
  require(codec.publish(&packet,own)&&live==0&&codec.read(&packet,observed));
  require(observed.owner==own.owner&&observed.character==1&&observed.master==11001&&observed.level==1&&packet.at(5).data==77);
  require(observed.nameChecksum==760826560&&packet.at(0x20).data==760826560);
+ require(observed.title==4001&&packet.at(0xc3).type==0x69);
+ packet.erase(0xc3);require(codec.read(&packet,observed)&&observed.title==0);
  packet.erase(0x20);require(codec.read(&packet,observed)&&!observed.nameChecksum);
  require(packet.at(0xc0).type==0x69&&packet.at(0xc1).type==0x69&&packet.at(0xc2).type==0x69);
  auto other=own;other.owner++;require(!codec.publish(&packet,other));other=own;other.character=2;require(!codec.publish(&packet,other));

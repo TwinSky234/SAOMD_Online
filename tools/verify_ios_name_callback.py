@@ -20,7 +20,9 @@ def check(binary):
     assert struct.unpack('<Q',read_rva(0x11b8ab8+48,8))[0]==base+0x427d48
     assert read_rva(0x1d8850,4)==bytes.fromhex('c0035fd6'),'Dummy updateUserInfo is a no-op'
     reports=[]
-    for success,present in [(ok,p) for ok in [True,False] for p in [True,False]]:
+    cases=[(ok,p,'Same comment') for ok in [True,False] for p in [True,False]]
+    cases.extend((True,True,comment) for comment in ['New comment',''])
+    for success,present,comment in cases:
         u=Uc(UC_ARCH_ARM64,UC_MODE_ARM);end=max(s.virtual_address+s.virtual_size for s in m.segments)
         u.mem_map(base,(end-base+4095)&~4095)
         for s in m.segments:
@@ -32,7 +34,7 @@ def check(binary):
         def string(p,s):
             encoded=s.encode();assert len(encoded)<=22;u.mem_write(p,encoded+bytes(23-len(encoded))+bytes([len(encoded)]))
         put(api+0x60,'<Q',user if present else 0);put(api+0x80,'<Q',12345)
-        put(functor+8,'<Q',api);string(functor+0x10,'New Player');string(functor+0x28,'Same comment')
+        put(functor+8,'<Q',api);string(functor+0x10,'New Player');string(functor+0x28,comment)
         string(user+8,'Adventurer');string(user+0x20,'Same comment')
         put(ok,'<B',success);put(response,'<i',200 if success else -1)
         old_api=bytes(u.mem_read(api,0x1000));old_user=bytes(u.mem_read(user,0x100))
@@ -56,10 +58,10 @@ def check(binary):
         assert u.reg_read(UC_ARM64_REG_PC)==stop and len(events)==1
         current=bytes(u.mem_read(user,0x100))
         assert current[8:32]==(bytes(u.mem_read(functor+0x10,24)) if present else old_user[8:32])
-        assert current[32:56]==old_user[32:56]
-        assert all(a==b for i,(a,b) in enumerate(zip(old_user,current)) if not 8<=i<32)
+        assert current[32:56]==(bytes(u.mem_read(functor+0x28,24)) if present else old_user[32:56])
+        assert all(a==b for i,(a,b) in enumerate(zip(old_user,current)) if not 8<=i<56)
         assert bytes(u.mem_read(api,0x1000))==old_api
-        reports.append(dict(success_argument=success,native_user_present=present,name_written=present,comment_unchanged=True,api_unchanged=True,events=events))
+        reports.append(dict(success_argument=success,native_user_present=present,name_written=present,comment_unchanged=current[32:56]==old_user[32:56],api_unchanged=True,events=events))
     return dict(native_sha256=sha,callback_vtable='0x11b8ab8',callback_invoke='0x427d48',
         driver_update_slot=27,dummy_method='0x1d8850',dummy_method_is_ret=True,
         callback_writes_name_even_on_failure=True,physical_device_test=False,

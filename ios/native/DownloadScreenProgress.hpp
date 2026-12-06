@@ -43,7 +43,7 @@ public:
     show(active.ui,current.visible);
     update(active.ui,static_cast<std::int32_t>(completed),static_cast<std::int32_t>(count),
       static_cast<float>(100.0*static_cast<double>(received)/static_cast<double>(size)));
-    return true;
+    return current.visible;
   }
 };
 }

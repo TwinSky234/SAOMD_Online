@@ -3,6 +3,7 @@
 #include "NativeJSON.hpp"
 #include "NativeFormationData.hpp"
 #include "ScoutRoster.hpp"
+#include "PhotonRuntime.h"
 #import "../backend/SAOCoopContract.h"
 #import "../backend/SAOCoopAbandon.h"
 #include <memory>
@@ -64,7 +65,8 @@ public:
         saomd::scoutRead<std::uint32_t>(native,0x80)!=quest_||saomd::scoutRead<std::uint8_t>(native,0x84)!=nativeDifficulty_||
         saomd::scoutRead<std::uint64_t>(native,0xa0)!=local_||saomd::scoutRead<std::uint64_t>(native,0xa8)||
         saomd::scoutRead<std::uint64_t>(native,0xb0))return false;
-      return *reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(native)+0x50)==room_.UTF8String;
+      return *reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(native)+0x50)==room_.UTF8String&&
+        sao_prepare_guild_castle_formation(quest_);
     };
     auto destroy=[&](void *native){
       // Original GameApi::clearCooperativeParty inlines Party destruction. Give
@@ -81,7 +83,7 @@ extern "C" bool sao_request_original_host_party(SAOBackendClient *client,const v
     std::uint8_t difficulty,std::uint8_t nativeDifficulty,const saomd::CoopCreateSelection *selection,BOOL(^current)(void),SAOReply completion) noexcept {
   if(!client||!container||!image||!session||!room||!selection||!current||!completion||!NSThread.isMainThread)return false;
   NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":@"publish",@"session_id":session,
-    @"room_number":room,@"quest_id":@(quest),@"difficulty":@(difficulty),@"native_difficulty":@(saomd::directoryCoopLevel(quest,nativeDifficulty))};
+    @"room_number":room,@"quest_id":@(quest),@"difficulty":@(difficulty),@"native_difficulty":@(saomd::directoryCoopLevel(quest,nativeDifficulty)),@"castle_support":@YES};
   if(!SAOValidCoopRequest(request))return false;
   try{
     auto action=std::shared_ptr<HostAction>(new HostAction(client,container,image,room,quest,difficulty,nativeDifficulty,*selection,current),[](HostAction *p){

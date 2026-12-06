@@ -1,9 +1,11 @@
 const weekdays = [40010701, 40010101, 40010201, 40010301, 40010401, 40010501, 40010601];
 const dailyEvents = [40011801, 40011901];
+// Limited story campaigns appear through their published content-pack dates.
 const permanentEvents = [40010901, 40011001, 40011101, 40019101, 40019201, 40019301, 906401,
- 402701, 409101, 419701, 419801, 419901, 420001, 420101, 455101, 455201, 455301, 455401,
+  455101, 455201, 455301, 455401,
  455501, 455601, 455701, 455801, 456101, 456201, 475001, 701401, 702501, 702601, 702701,
  800801, 905001, 100000000, 100000001];
+const eventMasterHash = '99751baab5b92c6437f659423e7b0ed27bfcabe5d3219eba1d92d71545337873';
 const dayMs = 86_400_000;
 export class ExtraQuestUnavailable extends Error {}
 
@@ -22,13 +24,31 @@ export function dailyExtraQuest(quest) {
 
 export async function readExtraQuestEvents(tx, build, player, rankings) {
  const [clock] = await tx`select statement_timestamp() as server_time,
-  not exists (select 1 from saomd.fourth_bob_finalization where event_id=460401 and closed_at is not null) as bob_open`;
+  saomd.fourth_bob_is_open() as bob_open,
+  (select ends_at from saomd.fourth_bob_schedule where event_id=460401) as bob_ends_at`;
  const now = new Date(clock.server_time).getTime(), day = utcQuestDay(clock.server_time);
  const [dated, originals, used] = await Promise.all([
   tx`with latest as (select distinct on (id) * from saomd.ios_content_packs order by id,revision desc)
-   select p.original_content_id::integer as event_id, p.ends_at, e.payload
+   select p.original_content_id::integer as event_id, p.ends_at, e.payload,
+    exists (
+     select 1 from saomd.ios_content_pack_files header
+     join saomd.ios_content_pack_files banner on (banner.pack_id,banner.revision)=(header.pack_id,header.revision)
+       and (banner.sha256,banner.byte_size)=(header.sha256,header.byte_size)
+     join saomd.event_rotation_art art on (art.logical_path,art.sha256,art.byte_size)=
+       (banner.logical_path,banner.sha256,banner.byte_size)
+     where (header.pack_id,header.revision)=(p.id,p.revision)
+       and header.logical_path='en/'||(e.payload->>'top_image')
+       and banner.logical_path='en/'||(e.payload->>'banner_image')
+    ) as header_uses_banner
    from latest p join saomd.master_records e on e.source_name='event' and e.collection='items' and e.record_key=p.original_content_id::text
-   where p.kind='event' and p.status='published' and p.enabled and p.dependencies_verified
+   where (p.kind='event' and p.id not like 'preview-61106-%' or (
+      p.kind='scout' and ${build}::integer>=61106 and p.source_sha256=${eventMasterHash}
+      and (p.id,p.original_content_id) in (('preview-61106-area',440401),('preview-61106-lesson',906301),
+       ('preview-61106-lesson-radiance',811601),('preview-61106-lesson-interlude',811701),
+       ('preview-61106-april',905601),('preview-61106-april-ordinal',402701),('preview-61106-april-rabbit',40010801))
+      and exists (select 1 from saomd.ios_preview_audience a where a.pack_id=p.id and a.player_id=${player})
+    ))
+    and p.original_content_id<>460401 and p.status='published' and p.enabled and p.dependencies_verified
     and ${build} between p.min_client_build and p.max_client_build
     and p.starts_at<=${clock.server_time} and p.ends_at>${clock.server_time}
     and exists (select 1 from saomd.ios_content_pack_files f where (f.pack_id,f.revision)=(p.id,p.revision))`,
@@ -44,11 +64,19 @@ export async function readExtraQuestEvents(tx, build, player, rankings) {
   if (!rows.has(id) || rows.get(id).seconds_left < until)
    rows.set(id, {event_id:id, seconds_left:until, banner:banner??'', top:top??''});
  };
- for (const {payload:e} of originals)
-  add(e.id, e.id===day.weekday || dailyEvents.includes(e.id) ? seconds(day.until) : 86400, e.banner_image, e.top_image);
- for (const {event_id, ends_at, payload:e} of dated)
-  add(event_id, Math.min(86400,seconds(ends_at)), e.banner_image, e.top_image);
- for (const e of rankings) add(e.event_id, e.seconds_left, e.banner, e.top);
+ for (const {payload:e} of originals) {
+  // Season 4's original banner is in the iOS archive. Its separate top image
+  // is absent from the installed manifest, and is optional for the PvP lobby.
+  if (e.id===460401) {
+   add(e.id, clock.bob_ends_at ? Math.min(604800, seconds(clock.bob_ends_at)) : 86400, e.banner_image, '');
+  } else {
+   add(e.id, e.id===day.weekday || dailyEvents.includes(e.id) ? seconds(day.until) : 86400, e.banner_image, e.top_image);
+  }
+ }
+ for (const {event_id, ends_at, header_uses_banner, payload:e} of dated)
+  add(event_id, Math.min(86400,seconds(ends_at)), e.banner_image, header_uses_banner ? e.banner_image : e.top_image);
+ // Bound the Extra Quest refresh lifetime to the native client's validation limit.
+ for (const e of rankings) add(e.event_id, Math.min(604800,e.seconds_left), e.banner, e.top);
  return {events:[...rows.values()].filter(e=>e.seconds_left>0), daily_used:used.map(r=>r.quest_id).filter(dailyExtraQuest)};
 }
 

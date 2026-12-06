@@ -5,12 +5,16 @@ bool number(id n,long long low=0,long long high=INT32_MAX){return [n isKindOfCla
 bool exact(id r,NSString *keys){if(![r isKindOfClass:NSDictionary.class])return false;auto a=[[r allKeys]sortedArrayUsingSelector:@selector(compare:)];return [a isEqual:[[keys componentsSeparatedByString:@","]sortedArrayUsingSelector:@selector(compare:)]];}
 bool pattern(id s,NSString *re){if(![s isKindOfClass:NSString.class])return false;auto r=[s rangeOfString:re options:NSRegularExpressionSearch];return r.location==0&&r.length==[s length];}
 bool rows(id array,NSString *key,NSUInteger max){if(![array isKindOfClass:NSArray.class]||[array count]>max)return false;long long last=0;for(id r in array){if(![r isKindOfClass:NSDictionary.class]||!number(r[key],last+1))return false;last=[r[key]longLongValue];}return true;}
+bool materialRows(id materials){
+ if(!rows(materials,@"master_item_id",10000))return false;
+ for(id row in materials)if(!exact(row,@"master_item_id,amount")||!number(row[@"amount"],1))return false;
+ return true;
+}
 bool witness(id w){
  if((!exact(w,@"native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments")&&!exact(w,@"native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments,attributes")&&!exact(w,@"native_owner,formation_digest,gold,diamond,capacity,characters,items,equipment,assignments,slot_skill"))||!pattern(w[@"native_owner"],@"[1-9][0-9]{0,14}")||!pattern(w[@"formation_digest"],@"[a-f0-9]{64}")||!number(w[@"gold"])||!number(w[@"diamond"])||!number(w[@"capacity"],1,10000))return false;
- if(!rows(w[@"characters"],@"id",10000)||![w[@"characters"]count]||!rows(w[@"items"],@"master_item_id",10000)||!rows(w[@"equipment"],@"id",10000)||!rows(w[@"assignments"],@"character_id",10000)||[w[@"assignments"]count]!=[w[@"characters"]count])return false;
+ if(!rows(w[@"characters"],@"id",10000)||![w[@"characters"]count]||!materialRows(w[@"items"])||!rows(w[@"equipment"],@"id",10000)||!rows(w[@"assignments"],@"character_id",10000)||[w[@"assignments"]count]!=[w[@"characters"]count])return false;
  NSMutableSet *ids=[NSMutableSet set],*masters=[NSMutableSet set],*gear=[NSMutableSet set];
  for(id r in w[@"characters"]){if(!exact(r,@"id,master_character_id,level,exp,max_exp,limit_break")||!number(r[@"master_character_id"],1)||[masters containsObject:r[@"master_character_id"]]||!number(r[@"level"],1,100)||!number(r[@"exp"])||!number(r[@"max_exp"])||!number(r[@"limit_break"],0,100))return false;[masters addObject:r[@"master_character_id"]];[ids addObject:r[@"id"]];}
- for(id r in w[@"items"])if(!exact(r,@"master_item_id,amount")||!number(r[@"amount"],1))return false;
  for(id r in w[@"equipment"]){if(!exact(r,@"id,master_equipment_id,level,favorite")||!number(r[@"master_equipment_id"],1)||!number(r[@"level"],1,1000)||![r[@"favorite"]isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)r[@"favorite"])!=CFBooleanGetTypeID())return false;[gear addObject:r[@"id"]];}
  for(id r in w[@"assignments"]){if(!exact(r,@"character_id,equipment")||![ids containsObject:r[@"character_id"]]||![r[@"equipment"]isKindOfClass:NSArray.class]||[r[@"equipment"]count]!=3)return false;for(id n in r[@"equipment"])if(!number(n)||([n intValue]&&![gear containsObject:n]))return false;}
  if(w[@"attributes"]){if(!rows(w[@"attributes"],@"id",10000)||[w[@"attributes"]count]!=[w[@"characters"]count])return false;
@@ -25,6 +29,20 @@ bool witness(id w){
 NSArray *sort(NSArray *rows,NSString *key){return [rows sortedArrayUsingComparator:^NSComparisonResult(NSDictionary *a,NSDictionary *b){return [a[key]compare:b[key]];}];}
 NSMutableDictionary *copyJSON(id r){NSData *b=[NSJSONSerialization dataWithJSONObject:r options:0 error:nil];return b?[NSJSONSerialization JSONObjectWithData:b options:NSJSONReadingMutableContainers error:nil]:nil;}
 NSDictionary *find(NSArray *rows,NSString *key,id id){for(NSDictionary *r in rows)if([r[key]isEqual:id])return r;return nil;}
+NSArray *reconciledQuestMaterials(NSDictionary *receipt){
+ NSArray *materials=receipt[@"reconciled_items"];
+ if(!materials||![receipt[@"operation"]isEqual:@"quest"]||!materialRows(materials))return nil;
+ for(NSDictionary *item in receipt[@"before"][@"items"]){
+  NSDictionary *canonical=find(materials,@"master_item_id",item[@"master_item_id"]);
+  if([item[@"amount"]longLongValue]>[canonical[@"amount"]longLongValue])return materials;
+ }
+ return nil;
+}
+bool treasureBox(id box){
+ return exact(box,@"offset,master_reward_group_id,content_id,item_id,amount")&&
+  number(box[@"offset"],0,2)&&number(box[@"master_reward_group_id"],1)&&
+  number(box[@"content_id"],1)&&number(box[@"item_id"],1)&&number(box[@"amount"],1,3);
+}
 bool exactSpend(NSArray *before,NSArray *after,NSArray *spent){
  if(![spent isKindOfClass:NSArray.class])return false;
  NSMutableDictionary *expected=[NSMutableDictionary dictionary];NSMutableSet *seen=[NSMutableSet set];
@@ -68,12 +86,26 @@ BOOL SAOValidGameplayReceipt(NSDictionary *r,NSString *owner){@try{
  if(![r isKindOfClass:NSDictionary.class]||![r[@"version"]isEqual:@1]||![r[@"build"]isEqual:@555]||![r[@"scope"]isEqual:@"registered-gameplay-reply"]||![r[@"player_id"]isEqual:owner]||![r[@"formation_changes"]isEqual:@NO]||![r[@"policy"]isEqual:@"private-gameplay-v1"]||!pattern(r[@"request_key"],@"[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}")||!witness(r[@"before"])||!witness(r[@"after"]))return NO;
  auto a=r[@"before"],b=r[@"after"],req=r[@"request"],s=req[@"selection"];
  if(![req[@"before"]isEqual:a]||![req[@"request_key"]isEqual:r[@"request_key"]]||![req[@"operation"]isEqual:r[@"operation"]])return NO;
+ NSArray *reconciled=reconciledQuestMaterials(r);
+ if(r[@"reconciled_items"]&&!reconciled)return NO;
  for(NSString *key in @[@"native_owner",@"formation_digest",@"capacity",@"assignments"])if(![a[key]isEqual:b[key]])return NO;
  if([r[@"operation"]isEqual:@"quest"]){
   if(![s[@"run_id"]isEqual:r[@"request_key"]]||![s[@"party"]isKindOfClass:NSArray.class]||[s[@"party"]count]<1||[s[@"party"]count]>3||[b[@"gold"]longLongValue]<[a[@"gold"]longLongValue]||[b[@"diamond"]longLongValue]<[a[@"diamond"]longLongValue]||[a[@"characters"]count]!=[b[@"characters"]count])return NO;
   for(NSDictionary *old in a[@"characters"]){auto now=find(b[@"characters"],@"id",old[@"id"]);if(!now||![now[@"master_character_id"]isEqual:old[@"master_character_id"]]||![now[@"limit_break"]isEqual:old[@"limit_break"]]||[now[@"level"]intValue]<[old[@"level"]intValue]||(![s[@"party"]containsObject:old[@"id"]]&&![old isEqual:now]))return NO;}
   for(NSDictionary *old in a[@"equipment"])if(![old isEqual:find(b[@"equipment"],@"id",old[@"id"])])return NO;
-  for(NSDictionary *old in a[@"items"]){auto now=find(b[@"items"],@"master_item_id",old[@"master_item_id"]);if(!now||[now[@"amount"]longLongValue]<[old[@"amount"]longLongValue])return NO;}
+  // The authenticated server baseline excludes stale local balances. The
+  // quest itself must never spend items from that authoritative inventory.
+  for(NSDictionary *old in (reconciled?:a[@"items"])){auto now=find(b[@"items"],@"master_item_id",old[@"master_item_id"]);if(!now||[now[@"amount"]longLongValue]<[old[@"amount"]longLongValue])return NO;}
+ }else if([r[@"operation"]isEqual:@"treasure"]){
+  auto reward=r[@"awards"][@"treasure"],item=reward[@"item_id"];
+  if(!exact(s,@"run_id,offset")||!pattern(s[@"run_id"],@"[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}")||
+     !treasureBox(reward)||!number(s[@"offset"],0,2)||![s[@"offset"]isEqual:reward[@"offset"]])return NO;
+  for(NSString *key in @[@"characters",@"equipment",@"gold",@"diamond"])if(![a[key]isEqual:b[key]])return NO;
+  auto old=find(a[@"items"],@"master_item_id",item),next=find(b[@"items"],@"master_item_id",item);
+  if(!next||[next[@"amount"]longLongValue]-[old[@"amount"]longLongValue]!=[reward[@"amount"]longLongValue]||
+     [b[@"items"]count]!=[a[@"items"]count]+(old?0:1))return NO;
+  for(NSDictionary *row in a[@"items"])if(![row[@"master_item_id"]isEqual:item]&&
+    ![row isEqual:find(b[@"items"],@"master_item_id",row[@"master_item_id"])])return NO;
  }else if([r[@"operation"]isEqual:@"strengthen"]){
   if(![a[@"characters"]isEqual:b[@"characters"]]||![a[@"diamond"]isEqual:b[@"diamond"]]||[a[@"equipment"]count]!=[b[@"equipment"]count]||![s[@"use_diamond"]isEqual:@NO])return NO;
   auto cost=r[@"native"][@"gold_cost"];if(!number(cost)||[a[@"gold"]longLongValue]-[b[@"gold"]longLongValue]!=[cost longLongValue])return NO;
@@ -122,6 +154,24 @@ BOOL SAOValidGameplayReceipt(NSDictionary *r,NSString *owner){@try{
    if([old[@"id"]isEqual:s[@"character_id"]]){found=YES;for(NSString *key in @[@"active",@"passive",@"values"])for(NSUInteger i=0;i<[old[key]count];++i)if([now[key][i]longLongValue]<[old[key][i]longLongValue])return NO;}
    else if(![old isEqual:now])return NO;}if(!found)return NO;
   for(NSDictionary *now in b[@"items"]){auto old=find(a[@"items"],@"master_item_id",now[@"master_item_id"]);if(!old||[old[@"amount"]longLongValue]<[now[@"amount"]longLongValue])return NO;}
+ }else if([r[@"operation"]isEqual:@"weapon-crystal"]){
+  NSDictionary *award=r[@"awards"][@"weapon_crystal"];
+  if(!exact(s,@"event_id,pack_id,revision,offer_id,master_equipment_id")||
+     !number(s[@"event_id"],1)||!number(s[@"revision"],1)||!number(s[@"master_equipment_id"])||
+     !pattern(s[@"pack_id"],@"[a-z0-9][a-z0-9-]{0,119}")||
+     !pattern(s[@"offer_id"],@"[a-z0-9][a-z0-9-]{0,119}")||
+     !exact(award,@"item_id,cost,master_equipment_id,native_id")||
+     !number(award[@"item_id"],1)||!number(award[@"cost"],1,1000)||
+     !number(award[@"master_equipment_id"],1)||!number(award[@"native_id"],1))return NO;
+  if([s[@"master_equipment_id"]longLongValue]&&![s[@"master_equipment_id"]isEqual:award[@"master_equipment_id"]])return NO;
+  for(NSString *key in @[@"gold",@"diamond",@"characters"])if(![a[key]isEqual:b[key]])return NO;
+  if([b[@"equipment"]count]!=[a[@"equipment"]count]+1||[b[@"equipment"]count]>[a[@"capacity"]unsignedIntegerValue])return NO;
+  for(NSDictionary *old in a[@"equipment"])if(![old isEqual:find(b[@"equipment"],@"id",old[@"id"])])return NO;
+  NSDictionary *added=find(b[@"equipment"],@"id",award[@"native_id"]);
+  if(find(a[@"equipment"],@"id",award[@"native_id"])||
+     ![added[@"master_equipment_id"]isEqual:award[@"master_equipment_id"]]||
+     ![added[@"level"]isEqual:@1]||![added[@"favorite"]isEqual:@NO]||
+     !exactSpend(a[@"items"],b[@"items"],@[@{@"master_item_id":award[@"item_id"],@"amount":award[@"cost"]}]))return NO;
  }else if([r[@"operation"]isEqual:@"potion"]){
   if(!exact(s,@"item_id,consumption")||!number(s[@"item_id"],3001,3003)||![s[@"consumption"]isKindOfClass:NSArray.class]||![s[@"consumption"]count]||
      ![a[@"gold"]isEqual:b[@"gold"]]||![a[@"diamond"]isEqual:b[@"diamond"]]||![a[@"equipment"]isEqual:b[@"equipment"]]||[a[@"characters"]count]!=[b[@"characters"]count])return NO;
@@ -171,6 +221,24 @@ BOOL SAOValidGameplayReceipt(NSDictionary *r,NSString *owner){@try{
  if(![r[@"operation"]isEqual:@"ability"]&&![a[@"attributes"]isEqual:b[@"attributes"]]&&(a[@"attributes"]||b[@"attributes"]))return NO;
  return YES;
  }@catch(NSException *){return NO;}}
+BOOL SAOValidTreasureOffer(NSDictionary *offer,NSString *owner,NSString *run){@try{
+ if(!exact(offer,@"version,build,scope,player_id,run_id,clear_rank,free_open_count,pay_open_count,opened,boxes")||
+    !number(offer[@"version"],1,1)||!number(offer[@"build"],555,555)||
+    ![offer[@"scope"]isEqual:@"registered-quest-treasure"]||!owner||![offer[@"player_id"]isEqual:owner]||
+    !run||![offer[@"run_id"]isEqual:run]||!number(offer[@"clear_rank"],1,4)||
+    !number(offer[@"free_open_count"],0,1)||!number(offer[@"pay_open_count"],0,0))return NO;
+ NSArray *boxes=offer[@"boxes"];if(![boxes isKindOfClass:NSArray.class]||boxes.count!=3)return NO;
+ NSMutableSet *groups=[NSMutableSet set];
+ int rank=[offer[@"clear_rank"]intValue],amount=rank==1?3:rank==2?2:1;
+ for(NSUInteger i=0;i<boxes.count;++i){
+  auto box=boxes[i];if(!treasureBox(box)||![box[@"offset"]isEqual:@(i)]||![box[@"amount"]isEqual:@(amount)])return NO;
+  [groups addObject:box[@"master_reward_group_id"]];
+ }
+ if(groups.count!=boxes.count)return NO;
+ auto opened=offer[@"opened"];
+ if(opened==NSNull.null)return [offer[@"free_open_count"]isEqual:@1];
+ return [offer[@"free_open_count"]isEqual:@0]&&treasureBox(opened)&&[boxes[[opened[@"offset"]unsignedIntegerValue]]isEqual:opened];
+ }@catch(NSException *){return NO;}}
 BOOL SAOGameplayMatchesBefore(NSDictionary *current,NSDictionary *r){
  NSDictionary *before=r[@"before"];
  if([current isEqual:before])return YES;
@@ -178,6 +246,8 @@ BOOL SAOGameplayMatchesBefore(NSDictionary *current,NSDictionary *r){
  // refresh, while the rest of the exact native witness is still current.
  if(![r[@"operation"]isEqual:@"quest"]||!number(current[@"diamond"],[before[@"diamond"]longLongValue],[r[@"after"][@"diamond"]longLongValue]))return NO;
  NSMutableDictionary *comparison=[current mutableCopy];comparison[@"diamond"]=before[@"diamond"];
+ NSArray *reconciled=reconciledQuestMaterials(r);
+ if(reconciled&&[comparison[@"items"]isEqual:reconciled])comparison[@"items"]=before[@"items"];
  return [comparison isEqual:before];
 }
 NSDictionary *SAOGameplayProjectCheckpoint(NSDictionary *snapshot,NSDictionary *r,NSString *owner){@try{

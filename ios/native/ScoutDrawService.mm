@@ -1,4 +1,5 @@
 #include "ScoutDrawData.hpp"
+#include "NativeCostumeCatalog.hpp"
 #include "ScoutDrawDelivery.hpp"
 #include "NativeJSON.hpp"
 #include "ScoutRoster.hpp"
@@ -12,10 +13,35 @@
 #import "TutorialScoutCoordinator.h"
 #include "TutorialScoutContract.hpp"
 #include "TutorialScoutScreens.hpp"
-#import "../backend/SAOScoutArt.h"
 #include <memory>
 namespace {
 BOOL(^__strong scoutProfileCommit)(NSDictionary *);
+// These stock paths report their remaining item balance in the draw result.
+constexpr std::uint32_t eventItemLotteryType=11,recordCrystalLotteryType=14,selectedCharacterCrystalLotteryType=15;
+bool itemLottery(std::uint32_t type){
+  return type==eventItemLotteryType||type==recordCrystalLotteryType||type==selectedCharacterCrystalLotteryType;
+}
+struct OriginalDrawRequest {
+  SAOOriginalScoutDrawHeader header;
+  void *api;
+  const void *user;
+  std::uint64_t uid;
+};
+OriginalDrawRequest readOriginalDrawRequest(const void *container,std::uintptr_t image){
+  auto target=saomd::scoutRead<const void *>(container,24);
+  if(!target||saomd::scoutRead<std::uintptr_t>(target,0)!=image+0x11bad78)
+    throw std::invalid_argument("Unexpected Scout callback");
+  auto api=saomd::scoutRead<void *>(target,8);
+  if(!api||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api)
+    throw std::invalid_argument("Scout API owner changed");
+  const auto type=saomd::scoutRead<std::uint32_t>(target,0x10);
+  const auto banner=saomd::scoutRead<std::uint32_t>(target,0x14);
+  const auto kind=saomd::scoutRead<std::uint32_t>(target,0x18);
+  auto user=saomd::scoutRead<const void *>(api,0x60);
+  auto uid=saomd::scoutRead<std::uint64_t>(api,0x80);
+  if(!uid||!user||!banner||(kind!=1&&kind!=2))throw std::invalid_argument("Unsupported Scout request");
+  return {{banner,kind==1?1U:11U,type},api,user,uid};
+}
 bool matches(const std::vector<saomd::ScoutRosterRow> &rows,NSArray *mapping,NSDictionary *profile){
   if(![mapping isKindOfClass:NSArray.class]||rows.size()!=mapping.count||rows.size()!=[profile[@"inventory"] count])return false;
   for(const auto &row:rows){bool found=false;
@@ -40,25 +66,33 @@ bool matches(const std::vector<saomd::ScoutRosterRow> &rows,NSArray *mapping,NSD
 // matching identity/level alone cannot prove duplicate-item delivery.
 class CapturedDraw final {
   saomd::ScoutDrawDelivery reply;
+  std::uint32_t selectedMaster_=0,currency_=0;
 public:
-  std::uintptr_t image;void *api=nullptr;std::uint32_t banner=0,count=0,route=2;std::uint64_t uid=0;const void *user=nullptr;
-  CapturedDraw(const void *container,std::uintptr_t image,bool tutorial=false):reply(container,reinterpret_cast<void *>(image+0x11bad78)),image(image){
-    void *original=nullptr;
-    std::memcpy(&original,static_cast<const unsigned char *>(container)+24,8);
-    std::memcpy(&api,static_cast<const unsigned char *>(original)+8,8);
-    std::memcpy(&banner,static_cast<const unsigned char *>(original)+0x14,4);
-    if(!api||reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api)throw std::invalid_argument("Scout API owner changed");
-    auto type=saomd::scoutRead<std::uint32_t>(original,0x10),countType=saomd::scoutRead<std::uint32_t>(original,0x18);
-    route=tutorial?4:type==11&&SAOMedalForScout(@(banner))?11:2;
-    if(type!=route||(tutorial?(banner!=4005||countType!=1):route==11?countType!=1:(countType!=1&&countType!=2)))throw std::invalid_argument("Unsupported Scout selection");
-    count=countType==1?1:11;uid=saomd::scoutRead<std::uint64_t>(api,0x80);user=saomd::scoutRead<const void *>(api,0x60);
-    if(!uid||!user)throw std::invalid_argument("Scout native owner unavailable");
+  std::uintptr_t image;void *api=nullptr;
+  std::uint32_t banner=0,quoteBanner=0,count=0,route=0;std::uint64_t uid=0;const void *user=nullptr;
+  CapturedDraw(const void *container,std::uintptr_t image,bool tutorial=false,SAOSelectedCharacterCrystalDraw choice={})
+      :reply(container,reinterpret_cast<void *>(image+0x11bad78)),image(image){
+    const auto request=readOriginalDrawRequest(container,image);
+    api=request.api;uid=request.uid;user=request.user;
+    banner=request.header.banner;count=request.header.count;route=request.header.route;
+    quoteBanner=choice.catalogBanner?choice.catalogBanner:banner;
+    const auto item=SAOItemScoutForBanner(@(quoteBanner));
+    if(choice.masterID){
+      if(tutorial||route!=selectedCharacterCrystalLotteryType||count!=1||!choice.eventID||!choice.catalogBanner||!item)
+        throw std::invalid_argument("Unsupported selectable Character Scout");
+      selectedMaster_=choice.masterID;currency_=item.unsignedIntValue;
+      return;
+    }
+    const bool supported=tutorial?(route==4&&banner==4005&&count==1):
+      route==2||(count==1&&((route==recordCrystalLotteryType&&item)||
+        (route==eventItemLotteryType&&(item||SAOMedalForScout(@(banner))))));
+    if(!supported)throw std::invalid_argument("Unsupported Scout selection");
   }
   bool live()const{return reinterpret_cast<void *(*)()>(image+0x3fbe0c)()==api&&
     saomd::scoutRead<std::uint64_t>(api,0x80)==uid&&saomd::scoutRead<const void *>(api,0x60)==user;}
   void fail(){if(live())reply.fail(reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c));}
   NSString *formation()const{return live()?sao_read_original_formation_witness(image)[@"formation_digest"]:nil;}
-  bool selectedLottery()const{
+  bool selectedLottery(std::uint32_t cost=0)const{
     if(!live())return false;
     // The real GameApi consumer dereferences the selected catalogue entry.
     // Delivering before its list has loaded would crash even with valid JSON.
@@ -69,12 +103,31 @@ public:
     bool found=false;
     for(auto at=begin;at<end;at+=8){const unsigned char *lottery=nullptr;std::memcpy(&lottery,reinterpret_cast<void *>(at),8);
       if(!lottery)return false;std::uint32_t id=0,type=0;std::memcpy(&id,lottery+0x30,4);std::memcpy(&type,lottery+0x34,4);
-      if(id==banner){if(found||type!=route)return false;found=true;}}
+      if(id!=banner)continue;
+      if(found||type!=route)return false;
+      if(selectedMaster_){
+        auto price=saomd::scoutRead<const void *>(lottery,0x18);
+        auto end=saomd::scoutRead<std::uintptr_t>(lottery,0x20);
+        auto start=reinterpret_cast<std::uintptr_t>(price);
+        if(!price||end<start||end-start<0x30||saomd::scoutRead<std::uint32_t>(price,0)!=route||
+           saomd::scoutRead<std::uint32_t>(price,4)!=1||saomd::scoutRead<std::uint32_t>(price,8)!=cost||
+           saomd::scoutRead<std::uint32_t>(price,0x28)!=currency_)return false;
+      }
+      found=true;
+    }
     return found;
   }
+  bool matchesSelection(NSDictionary *selection)const{
+    if(![selection[@"client_id"]isEqual:@(quoteBanner)]||![selection[@"count"]isEqual:@(count)]||
+       itemLottery(route)!=(selection[@"medal"]!=nil))return false;
+    if(!selectedMaster_)return true;
+    NSArray *pool=selection[@"pool"];
+    return [pool isKindOfClass:NSArray.class]&&pool.count==1&&
+      [pool.firstObject[@"characterId"]isEqual:@(selectedMaster_)]&&[selection[@"medal"][@"id"]isEqual:@(currency_)];
+  }
   bool deliver(NSDictionary *receipt,NSDictionary *selection,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
-    if((route!=2&&route!=11)||((route==11)!=(selection[@"medal"]!=nil))||![selection[@"client_id"]isEqual:@(banner)]||
-       ![selection[@"count"]isEqual:@(count)]||!selectedLottery())return false;
+    if((route!=2&&!itemLottery(route))||!matchesSelection(selection)||!selectedLottery([selection[@"cost"]unsignedIntValue]))return false;
+    if(selectedMaster_&&![receipt[@"result"][@"character_id"]isEqual:@(selectedMaster_)])return false;
     return applyBody(SAOScoutDrawData(receipt,selection,before,after,nativeBefore,nativeAfter),before,after,nativeBefore,nativeAfter);
   }
   bool deliverTutorial(NSDictionary *receipt,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
@@ -117,10 +170,16 @@ private:
     saomd::NativeValueVector items=data.at("items").asVector();
     for(std::size_t i=0;i<items.size();++i){
       auto id=[body[@"data"][@"items"][i][@"user_data_id"] unsignedIntValue];auto found=preserved.find(id);
+      auto map=items[i].asMap();
       if(found!=preserved.end()){
-        auto map=items[i].asMap();for(auto &entry:saomd::characterHydrationOverlay(found->second))map.insert_or_assign(entry.first,std::move(entry.second));
-        items[i]=saomd::NativeValue::map(std::move(map));
+        for(auto &entry:saomd::characterHydrationOverlay(found->second))map.insert_or_assign(entry.first,std::move(entry.second));
+      }else{
+        saomd::NativeValueVector colors;
+        for(NSNumber *color in SAOArchivedCostumeColors(body[@"data"][@"items"][i][@"master_character_id"]))
+          colors.push_back(saomd::NativeValue::unsignedInteger(color.unsignedIntValue));
+        if(!colors.empty())map.insert_or_assign("selectable_color_number",saomd::NativeValue::vector(std::move(colors)));
       }
+      items[i]=saomd::NativeValue::map(std::move(map));
     }
     data.insert_or_assign("items",saomd::NativeValue::vector(std::move(items)));root.insert_or_assign("data",saomd::NativeValue::map(std::move(data)));
     if(!reply.deliver(root,reinterpret_cast<saomd::ScoutDrawParser>(image+0x5c453c)))return false;
@@ -133,6 +192,11 @@ private:
     return true;
   }
 };
+}
+extern "C" bool sao_original_scout_draw_header(const void *container,std::uintptr_t image,
+    SAOOriginalScoutDrawHeader *header) noexcept {
+  if(!NSThread.isMainThread||!container||!image||!header)return false;
+  try{*header=readOriginalDrawRequest(container,image).header;return true;}catch(...){return false;}
 }
 extern "C" void sao_set_scout_profile_commit(BOOL(^commit)(NSDictionary *)){if(NSThread.isMainThread)scoutProfileCommit=[commit copy];}
 extern "C" bool sao_request_original_tutorial_scout(SAOBackendClient *client,SAOStartupLedger *ledger,
@@ -249,20 +313,19 @@ extern "C" void sao_resume_captured_scout_draw(void *handle,SAOBackendClient *cl
     return sao_deliver_captured_scout_draw(hold.get(),transaction[@"receipt"],transaction[@"selection"],transaction[@"before"],profile,transaction[@"native_before"],native);
   } completion:completion];
 }
-extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScoutNativeJournal *journal,
-    const void *container,std::uintptr_t image,NSDictionary *images,NSArray *nativeBefore,
+static bool requestScoutDraw(SAOBackendClient *client,SAOScoutNativeJournal *journal,
+    const void *container,std::uintptr_t image,std::uint32_t event,bool recordCrystalsOnly,
+    SAOSelectedCharacterCrystalDraw choice,
     BOOL(^current)(void),BOOL(^resourcesReady)(NSDictionary *selection),SAOReply completion) noexcept {
   if(!NSThread.isMainThread||!client||!journal||!container||!image||!current||!resourcesReady||!completion)return false;
   try{
-    if(![images isKindOfClass:NSDictionary.class]||![nativeBefore isKindOfClass:NSArray.class]||
-       ![NSJSONSerialization isValidJSONObject:@[images,nativeBefore]])return false;
-    NSData *bytes=[NSJSONSerialization dataWithJSONObject:@[images,nativeBefore] options:0 error:nil];
-    if(!bytes||bytes.length>2097152)return false;
-    NSArray *inputs=[NSJSONSerialization JSONObjectWithData:bytes options:0 error:nil];
     NSDictionary *owner=[[client existingPublicOwner:nil] copy];if(!owner||!current())return false;
-    auto draw=std::shared_ptr<CapturedDraw>(new CapturedDraw(container,image),[](CapturedDraw *p){
+    auto draw=std::shared_ptr<CapturedDraw>(new CapturedDraw(container,image,false,choice),[](CapturedDraw *p){
       if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
     });
+    const bool itemScout=SAOItemScoutForBanner(@(draw->quoteBanner))!=nil;
+    const bool eventScout=itemLottery(draw->route);
+    const bool selectable=draw->route==selectedCharacterCrystalLotteryType;
     SAOReply downstream=[completion copy];
     completion=^(NSDictionary *result,NSError *error){
       // A failed preflight must release the ORIGINAL pending Scout UI as well.
@@ -275,15 +338,18 @@ extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScou
       [[client existingPublicOwner:nil] isEqual:owner]&&[draw->formation() isEqual:formation];};
     NSError *(^unavailable)(void)=^NSError *{return [NSError errorWithDomain:@"org.saomd.scout-action" code:1
       userInfo:@{NSLocalizedDescriptionKey:@"Scout delivery unavailable or pending"}];};
+    if(eventScout!=(event!=0)||(recordCrystalsOnly&&(!eventScout||!itemScout))||
+       ((draw->route==recordCrystalLotteryType||selectable)&&!recordCrystalsOnly)){completion(nil,unavailable());return true;}
     // No POST before both reads and native/resource preflight. The backend
     // compares the saved catalogue digest again inside the draw transaction.
     [client pendingScoutWithCompletion:^(NSDictionary *pending,NSError *pendingError){
       if(pendingError||!live()){completion(nil,pendingError?:unavailable());return;}
       if([pending[@"pending"]boolValue]){
         NSDictionary *saved=pending[@"transaction"],*selection=saved[@"selection"];
+        NSNumber *savedEvent=selection[@"medal"][@"event_id"];
         if(![saved[@"owner"]isEqual:owner[@"player_id"]]||![saved[@"formation_digest"]isEqual:formation]||
-           [selection[@"client_id"]unsignedIntValue]!=draw->banner||[selection[@"count"]unsignedIntValue]!=draw->count||
-           ((draw->route==11)!=(selection[@"medal"]!=nil))||!resourcesReady(selection)){
+           !draw->matchesSelection(selection)||(savedEvent&&![savedEvent isEqual:@(event)])||(itemScout&&!savedEvent)||
+           !draw->selectedLottery([selection[@"cost"]unsignedIntValue])||!resourcesReady(selection)){
           completion(nil,unavailable());return;
         }
         SAOScoutNativeCoordinator *coordinator=[[SAOScoutNativeCoordinator alloc]initWithJournal:journal];coordinator.profileReady=scoutProfileCommit;
@@ -294,39 +360,41 @@ extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScou
             return live()&&resourcesReady(selection)&&draw->deliver(transaction[@"receipt"],selection,transaction[@"before"],profile,transaction[@"native_before"],mapping);
           } completion:completion];return;
       }
-    [client readPath:draw->route==11?SAOMedalCatalogPath():@"/saomd-api/v1/scout/catalog?capability=step_up_v1" completion:^(NSDictionary *catalog,NSError *catalogError){
+    [client readPath:eventScout?SAOEventScoutCatalogPath(event,itemScout):@"/saomd-api/v1/scout/catalog?capability=step_up_v1" completion:^(NSDictionary *catalog,NSError *catalogError){
       if(catalogError||!live()){completion(nil,catalogError?:unavailable());return;}
       NSDictionary *selection=nil;
       try{
-        if(draw->route==11){
-         if(![catalog[@"scope"]isEqual:@"registered-medal-scout"])throw std::invalid_argument("Medal Scout catalog unavailable");
-         for(NSDictionary *entry in catalog[@"banners"])if([entry[@"id"]isEqual:@(draw->banner)]){
-          selection=SAOMedalScoutSelection(entry,owner[@"player_id"]);break;
+        if(eventScout){
+         if(![catalog[@"scope"]isEqual:itemScout?@"registered-item-scout":@"registered-medal-scout"]||
+            ![catalog[@"player_id"]isEqual:owner[@"player_id"]]||
+            ![catalog[@"event_id"]isEqual:@(event)])throw std::invalid_argument("Event Scout catalog unavailable");
+         for(NSDictionary *entry in catalog[@"banners"])if([entry[@"id"]isEqual:@(draw->quoteBanner)]){
+          if(recordCrystalsOnly&&(!SAOCharacterRecordCrystalBanner(entry)||
+             [entry[@"draw_mode"]isEqual:@"selectable"]!=selectable))break;
+          selection=SAOMedalScoutSelection(entry,owner[@"player_id"],event,itemScout);break;
          }
          auto medal=selection[@"medal"];auto witness=sao_read_captured_scout_witness(draw.get(),formation);
          bool matchesBalance=false;
          for(NSDictionary *row in witness[@"items"])
           if([row[@"master_item_id"]isEqual:medal[@"id"]]&&[row[@"amount"]isEqual:medal[@"before"]])matchesBalance=true;
-         if(!selection||[medal[@"before"]unsignedIntValue]<10||!matchesBalance||!draw->selectedLottery())
-          throw std::invalid_argument("Medal Scout balance mismatch");
+         if(!draw->matchesSelection(selection)||[medal[@"before"]unsignedIntValue]<[selection[@"cost"]unsignedIntValue]||!matchesBalance)
+          throw std::invalid_argument("Event Scout balance mismatch");
         }else{
-         NSMutableDictionary *resolved=[inputs[0]mutableCopy];for(NSDictionary *banner in catalog[@"banners"]){
-          NSString *key=banner[@"art"][@"key"],*path=SAOScoutArtPath(key);if(path)resolved[key]=path;}
-         selection=SAOScoutSelectionData(catalog,resolved,owner[@"player_id"],draw->banner,draw->count);
+         selection=SAOScoutSelectionData(catalog,owner[@"player_id"],draw->banner,draw->count);
         }
-        if(!resourcesReady(selection)||!live())throw std::invalid_argument("Scout resources unavailable");
+        if(!draw->selectedLottery([selection[@"cost"]unsignedIntValue])||!resourcesReady(selection)||!live())
+          throw std::invalid_argument("Scout resources unavailable");
       }catch(...){completion(nil,unavailable());return;}
       [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *before,NSError *profileError){
         if(profileError||!live()){completion(nil,profileError?:unavailable());return;}
-        NSArray *nativeBefore=inputs[1];
+        NSArray *nativeBefore=nil;
         try{
           auto rows=saomd::readScoutRoster(draw->api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
-          if(!nativeBefore.count){NSMutableArray *observed=[NSMutableArray array];
-            for(const auto &row:rows){NSDictionary *found=nil;for(NSDictionary *owned in before[@"inventory"])if([owned[@"character_id"]unsignedIntValue]==row.master){if(found)throw std::invalid_argument("Duplicate owned character");found=owned;}
-              if(!found)throw std::invalid_argument("Missing owned character");
-              [observed addObject:@{@"native_user_id":@(row.id),@"character_id":@(row.master),@"backend_owned_id":found[@"backend_owned_id"]}];}
-            nativeBefore=[observed copy];
-          }
+          NSMutableArray *observed=[NSMutableArray array];
+          for(const auto &row:rows){NSDictionary *found=nil;for(NSDictionary *owned in before[@"inventory"])if([owned[@"character_id"]unsignedIntValue]==row.master){if(found)throw std::invalid_argument("Duplicate owned character");found=owned;}
+            if(!found)throw std::invalid_argument("Missing owned character");
+            [observed addObject:@{@"native_user_id":@(row.id),@"character_id":@(row.master),@"backend_owned_id":found[@"backend_owned_id"]}];}
+          nativeBefore=[observed copy];
           if(![before[@"player"][@"id"] isEqual:owner[@"player_id"]]||!matches(rows,nativeBefore,before)||
              [before[@"player"][@"diamonds"] longLongValue]!=saomd::scoutRead<std::int32_t>(draw->api,0x620))
             throw std::invalid_argument("Scout native profile mismatch");
@@ -351,4 +419,15 @@ extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScou
     }];
     }];return true;
   }catch(...){return false;}
+}
+extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScoutNativeJournal *journal,
+    const void *container,std::uintptr_t image,std::uint32_t event,bool recordCrystalsOnly,
+    BOOL(^current)(void),BOOL(^resourcesReady)(NSDictionary *selection),SAOReply completion) noexcept {
+  return requestScoutDraw(client,journal,container,image,event,recordCrystalsOnly,{},current,resourcesReady,completion);
+}
+extern "C" bool sao_request_original_selected_character_crystal_draw(SAOBackendClient *client,SAOScoutNativeJournal *journal,
+    const void *container,std::uintptr_t image,SAOSelectedCharacterCrystalDraw choice,
+    BOOL(^current)(void),BOOL(^resourcesReady)(NSDictionary *selection),SAOReply completion) noexcept {
+  if(!choice.eventID||!choice.masterID||!choice.catalogBanner)return false;
+  return requestScoutDraw(client,journal,container,image,choice.eventID,true,choice,current,resourcesReady,completion);
 }

@@ -27,6 +27,15 @@ int main(void) {
     require(!SAOValidMutation(@"/saomd-missions/action",@{@"version":@1,@"build":@555,@"operation":@"claim",@"kind":@"gifts",@"ids":@[@1,@1]}));
     require(!SAOValidMutation(@"/saomd-shop/claim",@{@"protocol":@YES,@"client_build":@555,@"product_id":@"md-5"}));
     require(!SAOValidMutation(@"/saomd-shop/claim",@{@"protocol":@1,@"client_build":@555,@"product_id":@"md-999"}));
+    NSMutableDictionary *ranking=@{@"run_id":@"11111111-1111-4111-8111-111111111111",@"outcome":@"success",
+      @"duration_ms":@1500,@"last_stage_id":@490100101}.mutableCopy;
+    require(SAOValidQuestRankCompletion(ranking));
+    ranking[@"last_stage_id"]=@491600401;
+    require(SAOValidQuestRankCompletion(ranking));
+    for(NSNumber *invalid in @[@490100100,@490100102,@491600501,@YES]){
+      ranking[@"last_stage_id"]=invalid;
+      require(!SAOValidQuestRankCompletion(ranking));
+    }
     NSString *owner = @"11111111-1111-4111-8111-111111111111";
     NSDictionary *reply = @{@"version":@1,@"build":@555,@"scope":@"registered-main-story-progress",@"playerId":owner,
       @"complete":@YES,@"acknowledged":@YES,@"clearedQuestId":@1002001,@"clearKind":@"battle",

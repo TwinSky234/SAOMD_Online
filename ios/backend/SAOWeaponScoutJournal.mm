@@ -2,6 +2,8 @@
 #import <CommonCrypto/CommonDigest.h>
 #import <TargetConditionals.h>
 #include "../native/ArchivedWeaponCatalog.hpp"
+#include "../native/WeaponStepQuote.hpp"
+#include <algorithm>
 #include <stdexcept>
 #include <cerrno>
 #include <cstdlib>
@@ -18,36 +20,64 @@ NSString *hash(NSDictionary *value){NSData *data=[NSJSONSerialization dataWithJS
 NSError *failure(){return [NSError errorWithDomain:@"org.saomd.weapon-scout-recovery" code:1 userInfo:@{NSLocalizedDescriptionKey:@"Weapon delivery is pending; saved account and equipment preserved"}];}
 void equipment(id rows,NSInteger capacity){require([rows isKindOfClass:NSArray.class]&&[rows count]<=capacity);long long last=0;
  for(id row in rows){keys(row,@[@"id",@"master_equipment_id",@"level",@"favorite"]);last=integer(row[@"id"],last+1,INT32_MAX);integer(row[@"master_equipment_id"],1,INT32_MAX);integer(row[@"level"],1,1000);require(boolean(row[@"favorite"]));}}
-bool windRequest(NSDictionary *r){return [r[@"catalog_digest"]isEqual:[NSString stringWithUTF8String:saomd::WindWeaponCatalogueDigest]];}
+const saomd::ArchivedWeaponRotation *rotationForRequest(NSDictionary *request){
+ id digest=request[@"catalog_digest"];
+ if(![digest isKindOfClass:NSString.class])return nullptr;
+ const char *value=[digest UTF8String];
+ return value?saomd::archivedWeaponRotation(std::string_view(value)):nullptr;
+}
 void request(NSDictionary *r){
  BOOL tutorial=[r[@"mode"]isEqual:@"tutorial-equipment-v1"];
+ auto rotation=rotationForRequest(r);
+ auto step=saomd::validatedWeaponStep(r[@"step_up"],rotation);
+ require((rotation&&rotation->stepCount)?step!=nullptr:r[@"step_up"]==nil);
  NSMutableArray *expected=[@[@"version",@"build",@"request_key",@"catalog_digest",@"count",@"expected_balance",@"native_owner",@"formation_digest",@"character_digest",@"equipment_capacity",@"equipment"]mutableCopy];
- if(tutorial)[expected addObject:@"mode"];keys(r,expected);
+ if(tutorial)[expected addObject:@"mode"];
+ if(step)[expected addObject:@"step_up"];
+ keys(r,expected);
  integer(r[@"version"],1,1);integer(r[@"build"],555,555);require(uuid(r[@"request_key"]));
- require([r[@"catalog_digest"]isEqual:[NSString stringWithUTF8String:saomd::ArchivedWeaponCatalogueDigest]]||(!tutorial&&windRequest(r)));
- auto count=integer(r[@"count"],1,tutorial?1:11);require(count==1||count==11);integer(r[@"expected_balance"],tutorial?0:(count==1?15:150),INT32_MAX);
+ require([r[@"catalog_digest"]isEqual:[NSString stringWithUTF8String:saomd::ArchivedWeaponCatalogueDigest]]||(!tutorial&&rotationForRequest(r)));
+ auto count=integer(r[@"count"],step?11:1,tutorial?1:11);require(count==1||count==11);
+ integer(r[@"expected_balance"],tutorial?0:step?step->cost:(count==1?15:150),INT32_MAX);
  nativeOwner(r[@"native_owner"]);require(digest(r[@"formation_digest"])&&digest(r[@"character_digest"]));
  auto capacity=integer(r[@"equipment_capacity"],1,10000);equipment(r[@"equipment"],capacity);require([r[@"equipment"]count]+count<=capacity);
 }
 NSDictionary *before(NSDictionary *r){return @{@"native_owner":r[@"native_owner"],@"wallet":r[@"expected_balance"],@"equipment_capacity":r[@"equipment_capacity"],@"formation_digest":r[@"formation_digest"],@"character_digest":r[@"character_digest"],@"equipment":r[@"equipment"]};}
 void witness(NSDictionary *w){keys(w,@[@"native_owner",@"wallet",@"equipment_capacity",@"formation_digest",@"character_digest",@"equipment"]);nativeOwner(w[@"native_owner"]);integer(w[@"wallet"],0,INT32_MAX);require(digest(w[@"formation_digest"])&&digest(w[@"character_digest"]));equipment(w[@"equipment"],integer(w[@"equipment_capacity"],1,10000));}
 NSDictionary *after(NSDictionary *r,NSDictionary *receipt,NSString *owner){
- request(r);require(uuid(owner));keys(receipt,@[@"version",@"build",@"scope",@"owner",@"request_key",@"draw_id",@"catalog_digest",@"request_fingerprint",@"count",@"cost",@"balance",@"results",@"expected_native_digest"]);
+ request(r);require(uuid(owner));
+ auto rotation=rotationForRequest(r);
+ auto step=saomd::validatedWeaponStep(r[@"step_up"],rotation);
+ NSArray *fields=@[@"version",@"build",@"scope",@"owner",@"request_key",@"draw_id",@"catalog_digest",@"request_fingerprint",@"count",@"cost",@"balance",@"results",@"expected_native_digest"];
+ if(step)fields=[fields arrayByAddingObject:@"step_up"];
+ keys(receipt,fields);
+ require(!step||[receipt[@"step_up"]isEqual:r[@"step_up"]]);
  integer(receipt[@"version"],1,1);integer(receipt[@"build"],555,555);
  require([receipt[@"scope"]isEqual:@"registered-weapon-scout-receipt"]&&[receipt[@"owner"]isEqual:owner]&&uuid(receipt[@"draw_id"])&&
   [receipt[@"request_key"]isEqual:r[@"request_key"]]&&[receipt[@"catalog_digest"]isEqual:r[@"catalog_digest"]]&&[receipt[@"request_fingerprint"]isEqual:hash(r)]);
  auto count=integer(receipt[@"count"],[r[@"count"]longLongValue],[r[@"count"]longLongValue]);
- auto expectedCost=[r[@"mode"]isEqual:@"tutorial-equipment-v1"]?0:(count==1?15:150);
+ auto expectedCost=[r[@"mode"]isEqual:@"tutorial-equipment-v1"]?0:step?step->cost:(count==1?15:150);
  auto cost=integer(receipt[@"cost"],expectedCost,expectedCost),wallet=integer(receipt[@"balance"],0,INT32_MAX);
  require([r[@"expected_balance"]longLongValue]-cost==wallet&&[receipt[@"results"]isKindOfClass:NSArray.class]&&[receipt[@"results"]count]==count);
  NSMutableArray *rows=[r[@"equipment"]mutableCopy];long long last=[rows.lastObject[@"id"]longLongValue];bool first=true;
+ unsigned position=0,r4Count=0;
  for(id row in receipt[@"results"]){keys(row,@[@"native_id",@"master_equipment_id",@"rarity",@"level",@"favorite"]);
   auto id=integer(row[@"native_id"],last+1,first?INT32_MAX:last+1);first=false;last=id;
   auto master=integer(row[@"master_equipment_id"],1,INT32_MAX),rarity=integer(row[@"rarity"],2,4);
-  require(saomd::archivedWeaponMatches(static_cast<std::uint32_t>(master),static_cast<std::uint32_t>(rarity),windRequest(r)));
+  require(saomd::archivedWeaponMatches(static_cast<std::uint32_t>(master),static_cast<std::uint32_t>(rarity),rotation));
+  if(rarity==4)++r4Count;
+  if(step&&position>=count-step->guaranteedCount){
+   require(rarity==4);
+   if(step->guaranteedEquipmentCount){
+    const auto *first=step->guaranteedEquipmentIds,*last=first+step->guaranteedEquipmentCount;
+    require(std::find(first,last,master)!=last);
+   }
+  }
+  ++position;
   integer(row[@"level"],1,1);require(boolean(row[@"favorite"])&&![row[@"favorite"]boolValue]);
   [rows addObject:@{@"id":@(id),@"master_equipment_id":@(master),@"level":@1,@"favorite":@NO}];
  }
+ require(!step||!step->maxR4||r4Count<=step->maxR4);
  NSMutableDictionary *w=[before(r)mutableCopy];w[@"wallet"]=@(wallet);w[@"equipment"]=rows;witness(w);
  require([receipt[@"expected_native_digest"]isEqual:hash(w)]);return w;
 }
@@ -108,7 +138,7 @@ NSDictionary *SAOWeaponScoutExpectedWitness(NSDictionary *r,NSDictionary *receip
 - (BOOL)discardEndedRotation:(NSDictionary *)reply owner:(NSString *)owner error:(NSError **)error{@synchronized(SAOWeaponScoutJournal.class){try{
  auto saved=[self read:owner error:error];auto request=saved[@"request"];
  keys(reply,@[@"scope",@"owner",@"request_key",@"catalog_digest"]);
- require([saved[@"owner"]isEqual:owner]&&[saved[@"phase"]isEqual:@"REQUESTED"]&&windRequest(request)&&
+ require([saved[@"owner"]isEqual:owner]&&[saved[@"phase"]isEqual:@"REQUESTED"]&&rotationForRequest(request)&&
    [reply[@"scope"]isEqual:@"registered-weapon-rotation-ended"]&&[reply[@"owner"]isEqual:owner]&&
    [reply[@"request_key"]isEqual:request[@"request_key"]]&&[reply[@"catalog_digest"]isEqual:request[@"catalog_digest"]]);
  return [NSFileManager.defaultManager removeItemAtURL:_file error:error];

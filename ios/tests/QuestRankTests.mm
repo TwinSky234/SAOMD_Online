@@ -3,7 +3,37 @@
 #include <cstdio>
 #include <cstdlib>
 static unsigned checks;static void need(bool ok){if(!ok)abort();++checks;}
+static void testShadowyCastleEntrance(){
+ std::array<unsigned char,0x188> event{};
+ std::array<std::array<unsigned char,0x60>,40> rows{};
+ std::array<unsigned char *,40> storage{};
+ for(uint32_t index=0;index<rows.size();++index){
+  const auto quest=saomd::firstShadowyCheckpoint+index,area=index/8+1;
+  auto row=rows[index].data();
+  std::memcpy(row,&quest,4);std::memcpy(row+0x14,&area,4);
+  std::memcpy(row+0x50,&saomd::shadowyCastleEvent,4);
+  storage[rows.size()-index-1]=row;
+ }
+ std::memcpy(event.data()+8,&saomd::shadowyCastleEvent,4);
+ unsigned char **vector[]={storage.data(),storage.data()+storage.size(),storage.data()+storage.size()};
+ for(uint32_t floor:{0U,3U,18U,20U,98U,100U}){
+  std::memcpy(event.data()+0x7c,&saomd::firstShadowyCheckpoint,4);
+  need(saomd::projectShadowyCastleEntrance(event.data(),vector,floor));
+  need(saomd::scoutRead<uint32_t>(event.data(),0x78)==floor);
+  need(saomd::scoutRead<uint32_t>(event.data(),0x7c)==0);
+  const uint32_t next=floor/5*2+(floor%5==3?1:0);
+  for(size_t i=0;i<rows.size();++i){
+   const bool unlocked=i/8<=std::min(floor/20,4u);
+   need(rows[i][5]==unlocked);
+   need(rows[i][0x18]==(!unlocked||i!=(next/8==i/8?next:i/8*8)));
+  }
+ }
+ auto previous=rows;
+ storage[0]=storage[1];
+ need(!saomd::projectShadowyCastleEntrance(event.data(),vector,0)&&rows==previous);
+}
 int main(){@autoreleasepool{
+ testShadowyCastleEntrance();
  NSString *owner=@"11111111-1111-4111-8111-111111111111";
  NSURL *file=[NSURL fileURLWithPath:[NSTemporaryDirectory()stringByAppendingPathComponent:[NSUUID.UUID.UUIDString stringByAppendingPathComponent:@"rank.json"]]];
  auto journal=[[SAOQuestRankJournal alloc]initWithURL:file owner:owner];NSError *error=nil;
@@ -76,6 +106,29 @@ int main(){@autoreleasepool{
  need([receipt[@"ranking"]isEqual:@{@"event_id":@402702,@"event_points":@0,
   @"enemy_damage":@14200,@"player_damage":@1440,@"native_score":@12760}]);
  need(![reopened completeObservedClear:native[@"run_id"] error:&error]);
+ auto floorContext=@{@"player_id":owner,@"party":@[@20,@18,@13]};
+ auto abandoned=[reopened beginQuest:@4801001 difficulty:@1 error:&error];
+ need(abandoned&&[reopened observeSave:@{@"last_stage_id":@480100103,@"elapsed_time":@68,@"quest_clear":@1}error:&error]);
+ need(![reopened recoverInterruptedShadowyCastleClear:&error]);
+ auto floor=[reopened beginQuest:@4801001 difficulty:@1 gameplayContext:floorContext error:&error];
+ need(floor&&[reopened observeSave:@{@"last_stage_id":@480100102,@"elapsed_time":@33,@"quest_clear":@1}error:&error]);
+ need(![reopened recoverInterruptedShadowyCastleClear:&error]);
+ need([reopened observeSave:@{@"last_stage_id":@480100103,@"elapsed_time":@56,@"quest_clear":@0}error:&error]);
+ need(![reopened recoverInterruptedShadowyCastleClear:&error]);
+ need([reopened observeSave:@{@"last_stage_id":@480100103,@"elapsed_time":@57.8,@"quest_clear":@1}
+  nativeDrops:@[@1010101] error:&error]);
+ auto floorResume=[[SAOQuestRankJournal alloc]initWithURL:file owner:owner];
+ auto floorReceipt=[floorResume recoverInterruptedShadowyCastleClear:&error];
+ need([floorReceipt[@"completion"]isEqual:@{@"run_id":floor[@"run_id"],@"duration_ms":@57800,
+  @"outcome":@"success",@"last_stage_id":@480100103}]);
+ need([floorReceipt[@"save"][@"native_drops"]isEqual:@[@1010101]]&&
+  [floorReceipt[@"gameplay_context"]isEqual:floorContext]);
+ need(![floorResume recoverInterruptedShadowyCastleClear:&error]&&[[floorResume pending:&error]containsObject:floorReceipt]);
+ need([floorResume delivered:floor[@"run_id"]error:&error]&&
+  ![[floorResume pending:&error]containsObject:floorReceipt]);
+ need([floorResume beginQuest:@4801002 difficulty:@1 gameplayContext:floorContext error:&error]!=nil);
+ need([floorResume observeSave:@{@"last_stage_id":@480100202,@"elapsed_time":@22,@"quest_clear":@1}error:&error]);
+ need([[floorResume recoverInterruptedShadowyCastleClear:&error][@"completion"][@"last_stage_id"]isEqual:@480100202]);
  put(0x1b8,uint32_t{400100});need(!saomd::pilotRankingClear(result,image,402701101,1,0,false));
  put(0x1b8,uint32_t{402702});put(0x70,-1.0f);
  need(!saomd::pilotRankingClear(result,image,402701101,1,0,false));

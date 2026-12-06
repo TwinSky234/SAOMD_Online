@@ -63,6 +63,17 @@ test('scheduled normal banner projects into fixed client slot with independent 1
  assert.equal(out.banners[0].scheduledSourceBannerId,scheduled.id);
  assert.deepEqual(out.banners[0].prices,[{count:1,cost:25},{count:11,cost:250}]);
  assert.deepEqual(out.banners[0].art,{kind:'scheduled-original',key:'20011_scout_top.png'});
+ assert.equal(out.banners[0].startsAt,Date.parse(scheduled.starts_at)/1000);
+ assert.equal(out.banners[0].endsAt,Date.parse(scheduled.ends_at)/1000);
+ assert.ok(!Object.hasOwn(defaultScoutCatalogFromRows(banner(),entries()).display,'endsAt'));
+ const extended=defaultScoutCatalogFromRows(banner({registered_live_draw_enabled:true}),entries(),
+  {...scheduled,ends_at:'2026-10-10T08:00:00+08:00'});
+ assert.equal(extended.display.endsAt,Date.parse('2026-10-10T00:00:00Z')/1000);
+ assert.equal(sha(extended.canonical),sha(b.canonical),'Display-only dates preserve in-flight draw digests');
+ const malformed=defaultScoutCatalogFromRows(banner({registered_live_draw_enabled:true}),entries(),
+  {...scheduled,ends_at:'invalid'});
+ assert.ok(!Object.hasOwn(malformed.display,'endsAt'));
+ assert.equal(sha(malformed.canonical),sha(b.canonical));
  assert.equal(out.drawsEnabled,true);
  assert.equal(b.canonical.selectedSourceBannerId,scheduled.id);
 });
@@ -99,7 +110,9 @@ test('live menu keeps Dream Stage first and exposes every supplied scheduled nor
  });
  const fallback=defaultScoutCatalogFromRows(gate,entries());
  const a=scheduledScoutCatalogFromRows(gate,entries(),scheduled(20011,'Start Dash'));
- const b=scheduledScoutCatalogFromRows(gate,entries(),scheduled(20012,'SAO Rate-Up'));
+ const rateUp=scheduled(20012,'SAO Rate-Up');
+ rateUp.draw_options.featured_character_ids=[13001];
+ const b=scheduledScoutCatalogFromRows(gate,entries(),rateUp);
  const records=[fallback,a,b].map(bundle=>({bundle,digest:sha(bundle.canonical)}));
  const out=composeLiveScoutMenu(records,sha(records.map(x=>x.bundle.canonical)));
  assert.equal(out.banners.length,3);
@@ -108,6 +121,9 @@ test('live menu keeps Dream Stage first and exposes every supplied scheduled nor
  assert.deepEqual(out.scheduledSourceTargetIds,[20011,20012]);
  assert.equal(out.banners[1].catalogDigest,records[1].digest);
  assert.equal(out.banners[2].art.key,'20012_scout_top.png');
+ assert.deepEqual(out.banners[2].featuredCharacterIds,[13001]);
+ rateUp.draw_options.featured_character_ids=[99999];
+ assert.throws(()=>scheduledScoutCatalogFromRows(gate,entries(),rateUp),/outside the configured pool/);
 });
 import {readFileSync} from 'node:fs';
 import {registeredStepUpCatalogFromRows,STEP_UP_CLIENT_BASE,STEP_UP_PILOT_ID}

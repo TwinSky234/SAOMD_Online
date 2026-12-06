@@ -4,19 +4,22 @@
 #include <iterator>
 namespace saomd {
 // Exact master IDs/images/targets from original banner.bin; not server odds.
-struct TownPromoMaster {std::uint32_t id,target;const char *image;};
+struct TownPromoMaster {std::uint32_t id,target;const char *image;std::uint8_t type=1;};
 inline constexpr TownPromoMaster TownPromoMasters[]={
  {1,20011,"images/lottery/001/20011_scout_banner.png"},
  {2,20012,"images/lottery/001/20012_scout_banner.png"},
  {3,20014,"images/lottery/001/20014_scout_banner.png"},
  {4,20013,"images/lottery/001/20013_scout_banner_01.png"},
  {5,20013,"images/lottery/001/20013_scout_banner_3_02.png"},
+ {6,10011,"images/lottery/001/10011_weapon_banner.png",2},
  {8,20021,"images/lottery/002/20021_scout_banner.png"},
  {9,20022,"images/lottery/002/20022_scout_banner.png"},
  {10,20023,"images/lottery/002/20021_scout_banner.png"},
+ {11,10021,"images/lottery/002/10021_weapon_banner.png",2},
  {13,20031,"images/lottery/003/20031_scout_banner.png"},
  {14,20032,"images/lottery/003/20032_scout_banner.png"},
  {15,20033,"images/lottery/003/20033_scout_banner.png"},
+ {16,10031,"images/lottery/003/10031_weapon_banner.png",2},
  {27,20011,"images/lottery/001/20011_scout_banner.png"},
  {28,20012,"images/lottery/001/20012_scout_banner.png"},
  {29,20014,"images/lottery/001/20014_scout_banner.png"},
@@ -28,6 +31,7 @@ inline constexpr TownPromoMaster TownPromoMasters[]={
  {39,20031,"images/lottery/003/20031_scout_banner.png"},
  {40,20032,"images/lottery/003/20032_scout_banner.png"},
  {41,20033,"images/lottery/003/20033_scout_banner.png"},
+ {110041,10041,"images/lottery/004/10041_weapon_banner.png",2},
  {120034,20034,"images/lottery/003/20034_scout_banner.png"},
  {120035,20035,"images/lottery/003/20034_scout_banner.png"},
  {120036,20036,"images/lottery/003/20034_scout_banner.png"},

@@ -13,6 +13,8 @@ typedef void (^SAOScoutArtSend)(NSURL *,NSUInteger,void (^)(NSInteger,NSData *,N
 extern "C" {
 #endif
 NSString *SAOScoutArtPath(NSString *key);
+NSString *SAOScoutArtStaticPath(NSString *key);
+void SAOScoutArtRecordLivePaths(NSDictionary<NSString *,NSString *> *paths);
 // Replace the current catalogue's original filename -> verified cache key map.
 // No alias can point at an arbitrary file or replace a main-story resource.
 BOOL SAOScoutArtSetAliases(NSDictionary<NSString *,NSString *> *aliases);

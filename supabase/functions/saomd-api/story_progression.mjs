@@ -9,6 +9,7 @@
 export const STORY_WORLD_IDS=Object.freeze([1001,1002,1003]);
 export const STORY_QUEST_TYPES=Object.freeze({Quest:'battle',Story:'story'});
 export const MISSION_UNLOCK_QUEST_ID=1002001;
+export const GUILD_UNLOCK_QUEST_ID=1002008;
 
 const stop=why=>{throw Error('story progression STOP: '+why);};
 const positive=n=>Number.isSafeInteger(n)&&n>0&&n<=Number.MAX_SAFE_INTEGER;
@@ -73,7 +74,9 @@ export function computeStoryProgress(rows,clearedIds=[]){
   lockedQuestIds:Object.freeze(lockedQuestIds),
   unlockedStageIds:Object.freeze(unlockedStages.map(x=>x.stageId).sort((a,b)=>a-b)),
   missionUnlockQuestId:MISSION_UNLOCK_QUEST_ID,
-  missionUnlocked:cleared.has(MISSION_UNLOCK_QUEST_ID)
+  missionUnlocked:cleared.has(MISSION_UNLOCK_QUEST_ID),
+  guildUnlockQuestId:GUILD_UNLOCK_QUEST_ID,
+  guildUnlocked:cleared.has(GUILD_UNLOCK_QUEST_ID)
  });
 }
 

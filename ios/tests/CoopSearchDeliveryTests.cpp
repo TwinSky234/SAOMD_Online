@@ -14,7 +14,9 @@ int main(){
  auto all=originalCoopSearchSelection("quest-board/party/search");require(!all.quest&&!all.event);
  auto event=originalCoopSearchSelection("quest-board/party/search?master_event_id=4202");require(event.event==4202&&!event.quest);
  auto quest=originalCoopSearchSelection("quest-board/party/search?quest_key=4202021&master_event_id=4202");require(quest.quest==4202021&&quest.event==4202);
- for(const char *uri:{"quest-board/party/friend","quest-board/party/guild","team-pvp/search","quest-board/party/search?", "quest-board/party/search?quest_key=-1",
+ auto friends=originalCoopSearchSelection("quest-board/party/friend");require(friends.friendsOnly&&!friends.guildOnly&&!friends.quest);
+ auto guild=originalCoopSearchSelection("quest-board/party/guild");require(guild.guildOnly&&!guild.friendsOnly&&!guild.quest);
+ for(const char *uri:{"team-pvp/search","quest-board/party/search?", "quest-board/party/search?quest_key=-1",
   "quest-board/party/search?quest_key=1&quest_key=2","quest-board/party/search?master_event_id=0","quest-board/party/search?quest_key=2147483648",
   "quest-board/party/search?quest_key=1&", "quest-board/party/search?token=1"})reject([&]{originalCoopSearchSelection(uri);});
  NativeValueMap body{{"data",NativeValue::vector({})}};std::vector<void *> copied;

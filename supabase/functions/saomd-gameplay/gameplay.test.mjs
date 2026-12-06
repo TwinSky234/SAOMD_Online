@@ -4,6 +4,7 @@ import {planPotion,planSkillSlot} from './character-upgrade.mjs';
 import {settleGameplay,cancelStrengthen} from './settlement.mjs';import {questRandom} from './rolls.mjs';
 import {exchangeOffers,planExchange} from './exchange.mjs';
 import {earnedExtraQuestBonuses} from './quest-bonuses.mjs';
+import {readTreasureOptions} from './treasure.mjs';
 test('Rainbow Essence is an opted-in offer and uses its own exact price',()=>{
  const before=witness();
  before.items.push({master_item_id:13002,amount:1000});
@@ -41,6 +42,17 @@ const masters=()=>({quest:{quest_id:1001001,difficulty:1,clear_gold:297,clear_ch
  rewards:new Map([[10101,{group_id:10101,contents:[{content_id:1010101,reward_type:1,reward_id:1001,amount:3}]}],
  [10102,{group_id:10102,contents:[{content_id:1010201,reward_type:2,reward_id:1100031,amount:1}]}]]),
  items:new Map([[1001,{master_item_id:1001}]]),equipment:new Map([[1100031,{id:1100031}]]),maxEquipmentId:102});
+test('Guild combat metadata preserves rewards and resolves defeated master identities',()=>{
+ const req=request();
+ req.selection.guild_combat={parries:3,combo:9,coop_session:owner};
+ req.selection.defeated.push({stage_id:100100101,enemy_id:99999});
+ const plan=planQuest(req,completed(),masters(),questRandom(completed()));
+ assert.deepEqual(plan.awards.guild_defeated_master_ids,[1020099]);
+ assert.equal(plan.awards.guild_party_max_rarity,1);
+ assert.deepEqual(plan.after,planQuest(request(),completed(),masters(),questRandom(completed())).after);
+ assert.throws(()=>validateRequest({...req,selection:{...req.selection,guild_combat:{parries:-1,combo:9}}}),
+  /Invalid Guild combat evidence/);
+});
 test('Extra Quest clear pays original first-clear and earned objectives together with drops and EXP',()=>{
  const run={...completed(),quest:4001091,world_id:9001,duration_ms:120000};
  const model=masters();
@@ -70,15 +82,23 @@ test('Extra Quest clear pays original first-clear and earned objectives together
  assert.throws(()=>validateRequest({...req,selection:{...req.selection,objective_evidence:{deaths:0,all_enemies_defeated:1}}}),/Invalid objective evidence/);
 });
 function store(initial=witness()){let state={value:structuredClone(initial),receipts:{},pending:null,commits:0},tail=Promise.resolve();const db={fail:false,serverDiamonds:125,serverStardust:0,tutorialEligible:false,
+ treasureEnemyLevel:15,treasureDuration:10000,
  snapshot:()=>structuredClone(state),ack:()=>{state.receipts[state.pending].acknowledged=true;state.pending=null;},
  transaction:async f=>{let unlock;const next=new Promise(r=>unlock=r),prior=tail;tail=next;await prior;const before=structuredClone(state);
   try{return await f({lockPlayer:async p=>p===owner?{registered:true,native_owner:state.value.native_owner,diamonds:db.serverDiamonds}:null,
    receipt:async(p,k)=>state.receipts[k],pending:async()=>state.pending,
-   verifyAndSeed:async(p,b,_owner,operation)=>{
+   verifyAndSeed:async(p,b,_owner,operation,reconcileQuestMaterials)=>{
     if(!db.savedItems){assert(same(state.value,b),'State changed');return;}
     assert(same({...state.value,items:b.items},b),'State changed');
-    return gameplayItemBaseline(b.items,db.savedItems,true,operation);
-   },completedRun:async(p,k)=>p===owner&&k===run?completed():null,
+    return gameplayItemBaseline(b.items,db.savedItems,true,operation,reconcileQuestMaterials);
+   },completedRun:async(p,k)=>p===owner&&k===run?{...completed(),duration_ms:db.treasureDuration}:null,
+   treasureClaim:async(p,k)=>Object.values(state.receipts).find(r=>r.player_id===p&&r.operation==='treasure'&&r.request.selection.run_id===k&&r.awards)?.awards.treasure,
+   treasureLevel:async()=>({enemy_level:db.treasureEnemyLevel,clear_s_rank_time:20,clear_a_rank_time:30,clear_b_rank_time:40}),
+   treasureGroups:async ids=>new Map(ids.map(id=>{
+    const family=Math.floor(id/100);
+    const item=family>=131?3000+family-130:1000+family-100;
+    return [id,{contents:[{content_id:id*100+1,reward_type:1,reward_id:item,amount:id%100}]}];
+   })),
    verifyExchangeFunds:async(p,offer)=>{assert.equal(p,owner);assert(db.serverStardust>=offer.cost.amount,'Not enough server-saved Stardust');},
    tutorialStrengthenEligible:async(p,id)=>p===owner&&db.tutorialEligible&&state.value.equipment.some(r=>r.id===id&&r.level===1)&&
     !Object.values(state.receipts).some(r=>r.awards?.tutorial_upgrade),
@@ -90,6 +110,53 @@ function store(initial=witness()){let state={value:structuredClone(initial),rece
    insertCancellation:async(p,r)=>{state.receipts[r.request_key]=structuredClone({...r,acknowledged:true});}
   });}catch(e){state=before;throw e;}finally{unlock();}}
  };return db;}
+test('the free Treasure Rank choice uses the quest enemy level and opens only once',async()=>{
+ const req=request();
+ req.selection.treasure_offer=true;
+ const db=store(req.before);
+ const options=()=>db.transaction(tx=>readTreasureOptions(tx,owner,run,questRandom));
+ await assert.rejects(options(),/Saved quest clear/);
+ const clear=await settleGameplay(db,owner,req,questRandom);
+ await assert.rejects(options(),/Saved quest clear/);
+ db.ack();
+ const easy=await options();
+ assert.deepEqual(await options(),easy);
+ db.treasureEnemyLevel=0;
+ assert.deepEqual(await options(),easy);
+ assert.equal(new Set(easy.boxes.map(b=>b.master_reward_group_id)).size,3);
+ assert(easy.boxes.every(b=>b.amount===3&&(b.item_id===3001||b.item_id>=1001&&b.item_id<=1006)));
+ db.treasureEnemyLevel=30;
+ assert((await options()).boxes.every(b=>b.item_id===3002||b.item_id>=1011&&b.item_id<=1016));
+ db.treasureEnemyLevel=60;
+ const hard=await options();
+ assert(hard.boxes.every(b=>b.amount===3&&(b.item_id===3003||b.item_id>=1021&&b.item_id<=1026)));
+ db.treasureDuration=25000;
+ assert((await options()).boxes.every(b=>b.amount===2));
+ db.treasureDuration=20000;
+ assert.equal((await options()).clear_rank,2); // Original time comparison is strict.
+ db.treasureDuration=10000;
+ const claim={version:1,request_key:'00000000-0000-4000-8000-000000000003',operation:'treasure',
+  before:clear.after,selection:{run_id:run,offset:1}};
+ const abandoned={...claim,request_key:'00000000-0000-4000-8000-000000000005'};
+ assert.equal((await cancelStrengthen(db,owner,abandoned)).cancelled,true);
+ assert.equal((await settleGameplay(db,owner,abandoned,questRandom)).scope,'registered-gameplay-cancelled');
+ const [opened,retry]=await Promise.all([settleGameplay(db,owner,claim,questRandom),settleGameplay(db,owner,claim,questRandom)]);
+ assert.deepEqual(opened.awards.treasure,hard.boxes[1]);
+ assert.equal(opened.after.items.find(row=>row.master_item_id===hard.boxes[1].item_id).amount,3);
+ assert.deepEqual(opened.after.assignments,clear.after.assignments);
+ assert.equal(opened.after.formation_digest,clear.after.formation_digest);
+ assert.equal(retry.replayed,true);
+ db.ack();
+ await assert.rejects(settleGameplay(db,owner,{...claim,before:opened.after,
+  request_key:'00000000-0000-4000-8000-000000000004',selection:{run_id:run,offset:2}},questRandom),/already opened/);
+ assert.equal(db.snapshot().commits,2);
+});
+test('an earlier clear with an offline chest cannot claim another chest',async()=>{
+ const req=request(),db=store(req.before);
+ await settleGameplay(db,owner,req,questRandom);
+ db.ack();
+ await assert.rejects(db.transaction(tx=>readTreasureOptions(tx,owner,run,questRandom)),/with a treasure offer/);
+});
 test('a stale quest inventory recovers saved materials and credits the new drops once',async()=>{
  const req=request();req.selection.native_drops=[1010101];
  const db=store(req.before);
@@ -101,6 +168,21 @@ test('a stale quest inventory recovers saved materials and credits the new drops
  assert.equal(replay.replayed,true);assert.equal(db.snapshot().commits,1);
  assert.throws(()=>gameplayItemBaseline(req.before.items,db.savedItems,true,'strengthen'),/Material balance changed/);
  assert.throws(()=>gameplayItemBaseline([{master_item_id:1001,amount:6}],db.savedItems,true,'quest'),/Material balance changed/);
+});
+test('a supported quest retry replaces an unsaved material with the saved inventory and awards once',async()=>{
+ const req=request();req.before.items=[{master_item_id:50004,amount:1000}];req.selection.native_drops=[1010101];
+ const db=store(req.before);
+ db.savedItems=[{master_item_id:1001,amount:8},{master_item_id:3001,amount:5}];
+ await assert.rejects(settleGameplay(db,owner,req,questRandom),/Material balance changed/);
+ assert.throws(()=>gameplayItemBaseline(req.before.items,db.savedItems,true,'potion',true),/Material balance changed/);
+ const submit=()=>settleGameplay(db,owner,req,questRandom,{reconcileQuestMaterials:true});
+ const [r,replay]=await Promise.all([submit(),submit()]);
+ assert.deepEqual(r.before.items,req.before.items);
+ assert.deepEqual(r.reconciled_items,db.savedItems);
+ assert.deepEqual(r.after.items,[{master_item_id:1001,amount:11},{master_item_id:3001,amount:5}]);
+ assert.deepEqual(r.before.assignments,r.after.assignments);
+ assert.deepEqual(replay,{...r,replayed:true});
+ assert.equal(db.snapshot().commits,1);
 });
 test('original Iron Sword tutorial is free once, without changing the party or inventory balances',async()=>{
  const before=witness();before.equipment.push({...before.equipment[0],id:8});

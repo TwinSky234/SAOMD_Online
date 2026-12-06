@@ -106,6 +106,77 @@ Nibelungen Purgatory have 63 original encounter rows in total. The exporter
 preserves their exact enemy fields and keeps the historical revision separate
 from the iOS catalogue. No historical rows are injected into gameplay.
 
+The full 1.42.93 download contains one stage master and empty tower tables.
+The build609 start check exercises the original event and quest request. Its
+offline callback reports success with an empty character list, while the
+online callback applies departure status by owned character ID. The original
+quest result parser reads floor rewards as floor numbers paired with master
+reward group IDs.
+
+The Shadowy Castle candidate covers floors 1 through 100 across 40 original
+checkpoints. Floors 1 through 20 use archived gameplay and the community guide
+linked from the wiki's Shadowy Castle in the Night event page. The later
+sections use the guide's enemy families and the original checkpoint levels and
+boss markers. A contemporary Taiwanese walkthrough corroborates the minibosses
+and the three major bosses on floors 21 through 40. The original enemy master
+confirms the selected IDs and elements. The water lungfish at floor 88 is
+inferred from the guide's description of a King of Lakes variant. Enemy counts,
+exact levels, positions and wave timing are reconstructed. The rare Ragout
+Rabbit encounter is pending verified selection and reward rules.
+
+The stage builder checks the base master checksum, verifies each complete
+checkpoint against the original quest and floor order, and adds only the
+candidate enemy vectors. It clears the remote encounter selector on those
+stages so the original client constructs local spawn lists. The native harness
+checks the spawn IDs and enemy IDs passed to resource preload for all 100
+floors. With synthetic replies, the original iOS parsers read all 14 verified
+floor and reward group pairs and accept the saved floor and next checkpoint
+fields. The original titles are Challenger of the Shadowy Castle at floor 60
+and Supreme Ruler of the Shadowy Castle at floor 100.
+
+Test 116 (61021) packages the reconstructed stage master as a verified bundle
+resource. The Apple build and all 113 hook sites passed verification. The
+rank service checks the scheduled build, checkpoint order, and final stage. It
+commits each milestone's original Gift Box entries with the rank receipt
+under the existing player lock. Tests cover all 40 checkpoint gates, a
+failed reward lookup rolling back a clear, and duplicate completion. Live
+readback confirmed 14 original reward groups with 103 entries, including
+both titles. The connected iPhone's cached event banner and title artwork
+matched the original file hashes.
+
+The server schedule is November 11 at 11:29 a.m. through November 30 at
+11:29 a.m. Singapore time for Test 116. Test 115 is excluded. The unsigned
+IPA keeps the Test 115 bundle identifier and cache. The first installed
+playthrough, live Gift Box claim, and original character departure limits
+still need verification. The rare rabbit encounter remains absent.
+
+Test 117 (61022) corrects the Shadowy Castle entrance. The original offline
+loader hid the first seven checkpoints per area and exposed the final one.
+Test 116 also set a native resume field using the available checkpoint.
+The bridge now exposes the same available checkpoint to the area card and
+Start handler while clearing the resume field. Native tests reproduce the
+floor 19 card and verify explicit starts at floors 1, 4, and 21 with the
+corresponding saved progress. The live schedule now selects Test 117 and
+retains the original end time. The active OS Episode 0 ranking also includes
+Test 117. A physical playthrough with the new build is still pending.
+
+Test 118 (61023) keeps the selected saved formation when Shadowy Castle opens.
+The original entry event could try to rewrite the party and show P100604 if
+that write failed. A native test reproduces the error and verifies that the
+saved-party path issues no write. The live schedule now serves Shadowy Castle
+to Test 118 and still includes the active OS Episode 0 ranking on that build.
+The Apple build and hook checks passed. A physical playthrough is pending.
+
+The original online Android 2.4.0 APK and the European and North American
+2.6.1 bundles list the stage master as a separate download. The 2.6.1 base
+APKs verified against Bandai Namco's signing certificate. Neither 2.6.1
+install-time asset pack includes a stage or tower master. Both English manifests
+point to a 548,218-byte `data/stage.bin` with MD5
+`81515298f03c3f5e4def9f697743ac0a`. The Korean and Traditional Chinese
+manifests list the same checksum. The original CDN hostname failed DNS
+resolution, and Wayback returned an empty index for the English stage file
+and the 2.6.1 master pack. The contents of that stage revision remain unverified.
+
 ### Quest completion and objective gifts — source candidate, not installed
 
 Source c1c2e6f added observed save/ack/result main-story completion, an owner-bound

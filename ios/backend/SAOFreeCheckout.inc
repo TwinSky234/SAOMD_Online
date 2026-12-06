@@ -36,7 +36,7 @@
       record=value;
     }
     if(ack){
-      BOOL ok=[record[@"session_id"] isEqual:ack]&&[@[@"complete",@"expired"] containsObject:record[@"terminal"]];
+      BOOL ok=[record[@"session_id"] isEqual:ack]&&[@[@"complete",@"expired",@"exhausted"] containsObject:record[@"terminal"]];
       if(ok)ok=[NSFileManager.defaultManager removeItemAtURL:file error:&error];
       [self finishCoop:completion owner:owner reply:ok?@{@"acknowledged":@YES}:nil error:ok?nil:(error?:failure(153))];return;
     }
@@ -56,6 +56,15 @@
       if(requestError||![self scoutOwnerStillCurrent:owner]||![reply[@"player_id"] isEqual:owner[@"player_id"]]){
         [self finishCoop:completion owner:owner reply:nil error:requestError?:failure(156)];return;
       }
+      BOOL exhausted=[reply[@"scope"] isEqual:@"registered-live-zero-checkout-status"]&&
+        [reply[@"status"] isEqual:@"exhausted"]&&[reply[@"credited"] isEqual:@NO]&&
+        [reply[@"product_id"] isEqual:record[@"product_id"]];
+      if(exhausted&&!status&&!reply[@"session_id"]){
+        NSError *deleteError=nil;
+        BOOL removed=[NSFileManager.defaultManager removeItemAtURL:file error:&deleteError];
+        [self finishCoop:completion owner:owner reply:removed?reply:nil error:removed?nil:(deleteError?:failure(157))];
+        return;
+      }
       BOOL valid=NO;
       if(!status){
         NSURL *url=[reply[@"checkout_url"] isKindOfClass:NSString.class]?[NSURL URLWithString:reply[@"checkout_url"]]:nil;
@@ -64,8 +73,8 @@
           [url.scheme isEqual:@"https"]&&[url.host isEqual:@"checkout.stripe.com"]&&(!url.port||url.port.integerValue==443)&&!url.user&&!url.password&&[url.path hasPrefix:@"/c/pay/"];
         if(valid){record[@"session_id"]=reply[@"session_id"];record[@"checkout_url"]=url.absoluteString;}
       }else if([reply[@"scope"] isEqual:@"registered-live-zero-checkout-status"]){
-        valid=[@[@"open",@"expired"] containsObject:reply[@"status"]]&&[reply[@"credited"] isEqual:@NO];
-        if(valid&&[reply[@"status"] isEqual:@"expired"])record[@"terminal"]=@"expired";
+        valid=exhausted||([@[@"open",@"expired"] containsObject:reply[@"status"]]&&[reply[@"credited"] isEqual:@NO]);
+        if(exhausted||(valid&&[reply[@"status"] isEqual:@"expired"]))record[@"terminal"]=reply[@"status"];
       }else if([reply[@"scope"] isEqual:@"registered-live-zero-diamond-claim"]){
         NSNumber *wallet=reply[@"diamonds"],*credited=reply[@"credited"];
         NSInteger amount=freeCheckoutPackAmount(record[@"product_id"]);

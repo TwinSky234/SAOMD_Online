@@ -7,6 +7,11 @@ extern "C" bool sao_request_original_tutorial_scout(SAOBackendClient *,SAOStartu
  BOOL(^current)(void),BOOL(^resources)(NSDictionary *),SAOReply) noexcept;
 extern "C" void sao_set_scout_profile_commit(BOOL(^commit)(NSDictionary *profile));
 extern "C" bool sao_fail_original_scout_draw(const void *container,std::uintptr_t image) noexcept;
+struct SAOOriginalScoutDrawHeader {std::uint32_t banner,count,route;};
+// Read the verified native GameApi callback at the original driver's entry.
+// This does not retain the UI, call the callback or submit a draw.
+extern "C" bool sao_original_scout_draw_header(const void *container,std::uintptr_t image,
+    SAOOriginalScoutDrawHeader *header) noexcept;
 // Capture ON ENTRY to the original driver, before any asynchronous HTTP work.
 // All handle use/destruction remains on the main/render thread. The original
 // callback container may expire after capture; the handle owns a native clone.
@@ -29,5 +34,11 @@ extern "C" void sao_resume_captured_scout_draw(void *handle,SAOBackendClient *cl
 // profile, preflight all pool resources, persist request, then submit/recover and
 // deliver. current must identify the same native scene/request generation.
 extern "C" bool sao_request_original_scout_draw(SAOBackendClient *client,SAOScoutNativeJournal *journal,
-    const void *container,std::uintptr_t image,NSDictionary *images,NSArray *nativeBefore,
+    const void *container,std::uintptr_t image,std::uint32_t event,bool recordCrystalsOnly,
+    BOOL(^current)(void),BOOL(^resourcesReady)(NSDictionary *selection),SAOReply completion) noexcept;
+struct SAOSelectedCharacterCrystalDraw {std::uint32_t eventID,masterID,catalogBanner;};
+// A stock selectable campaign can present one native banner for several
+// independently scoped, deterministic Scout quotes.
+extern "C" bool sao_request_original_selected_character_crystal_draw(SAOBackendClient *client,SAOScoutNativeJournal *journal,
+    const void *container,std::uintptr_t image,SAOSelectedCharacterCrystalDraw choice,
     BOOL(^current)(void),BOOL(^resourcesReady)(NSDictionary *selection),SAOReply completion) noexcept;

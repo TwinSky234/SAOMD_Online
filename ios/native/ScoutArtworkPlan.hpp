@@ -2,8 +2,8 @@
 #import <Foundation/Foundation.h>
 #include <stdexcept>
 inline NSArray *SAOScoutArtworkPlan(NSDictionary *catalog,bool equipmentGuide){
- // The mandatory free weapon guide must not depend on paid banner artwork.
- if(equipmentGuide)return @[@"dream_stage_default.jpg"];
+ // The mandatory free weapon guide uses its original bundled poster.
+ if(equipmentGuide)return @[];
  auto rows=catalog[@"banners"];
  if(![rows isKindOfClass:NSArray.class]||![rows count]||[rows count]>128)
   throw std::invalid_argument("Invalid Scout artwork catalogue");

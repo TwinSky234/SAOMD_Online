@@ -37,6 +37,24 @@ int main(){@autoreleasepool{
  require([SAOMergeProfileResume(snapshot,renamed,identity,owner)[@"payload"][@"user"][@"info"][@"name"]isEqual:@"Renamed"]);
  auto changed=clone(server);changed[@"formation_revision"]=@2;require(SAOMergeProfileResume(snapshot,changed,identity,owner)==nil);
  auto rank=clone(server);rank[@"player"][@"rank"]=@5;require(SAOMergeProfileResume(snapshot,rank,identity,owner)==nil);
+ auto damaged=clone(snapshot);
+ [damaged[@"payload"][@"user"][@"info"]addEntriesFromDictionary:@{
+  @"name":@"Kirito",@"rank":@255,@"rank_point":@1,@"level_rank_point":@1,@"necessary_rank_point":@1,
+  @"max_equipment_count":@1,@"gold":@100,@"main_title_id":@0,@"guild_id":@0}];
+ damaged[@"payload"][@"title"]=@[@{@"id":@3,@"master_title_id":@402711,@"slot_id":@0}];
+ auto saved=clone(server);
+ [saved[@"player"]addEntriesFromDictionary:@{@"rank":@7,@"rank_exp":@2115,@"display_title_id":@402711}];
+ saved[@"profile_recovery"]=@{@"guild_id":@1,@"gold":@4000,@"level_rank_point":@1980,@"necessary_rank_point":@2610};
+ auto repaired=SAOMergeProfileResume(damaged,saved,identity,owner);
+ NSDictionary *info=repaired[@"payload"][@"user"][@"info"];
+ require([info[@"name"]isEqual:@"Hero"]&&[info[@"rank"]isEqual:@7]&&[info[@"rank_point"]isEqual:@2115]);
+ require([info[@"main_title_id"]isEqual:@402711]&&[repaired[@"payload"][@"title"][0][@"slot_id"]isEqual:@1]);
+ require([info[@"guild_id"]isEqual:@1]&&[info[@"gold"]isEqual:@4000]&&[info[@"max_equipment_count"]isEqual:@200]);
+ require([info[@"level_rank_point"]isEqual:@1980]&&[info[@"necessary_rank_point"]isEqual:@2610]);
+ require([repaired[@"wallet"]isEqual:damaged[@"wallet"]]&&[repaired[@"payload"][@"party"]isEqual:payload[@"party"]]&&
+  [repaired[@"payload"][@"character"]isEqual:payload[@"character"]]&&[repaired[@"payload"][@"item"]isEqual:payload[@"item"]]);
+ damaged[@"payload"][@"user"][@"info"][@"max_equipment_count"]=@200;
+ require(SAOMergeProfileResume(damaged,saved,identity,owner)==nil);
  auto other=clone(owner);other[@"player_id"]=@"33333333-3333-4333-8333-333333333333";require(SAOMergeProfileResume(snapshot,server,identity,other)==nil);
  auto wire=clone(identity);wire[@"native_user_id"]=@"123456790";require(SAOMergeProfileResume(snapshot,server,wire,owner)==nil);
  // Regression: the failed Scout refreshed the native wallet before login.

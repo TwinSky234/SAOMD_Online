@@ -4,6 +4,7 @@
 #include "NativeFormationData.hpp"
 #include "CoopJoinService.hpp"
 #include "CoopFreeCatalog.hpp"
+#include "PhotonRuntime.h"
 #import "../backend/SAOCoopContract.h"
 #import "../backend/SAOCoopAbandon.h"
 #include <memory>
@@ -51,7 +52,8 @@ public:
     auto value=saomd::nativeJSONMap(response);
     // Runs the original RealDriver parser and original GameApi consumer. This
     // acknowledgement does NOT synthesize a Photon room-joined/ready event.
-    return reply_.deliver(value.asMap(),admission,reinterpret_cast<saomd::CoopJoinParser>(image_+0x5b7c7c));
+    return sao_prepare_guild_castle_formation(admission.quest)&&
+      reply_.deliver(value.asMap(),admission,reinterpret_cast<saomd::CoopJoinParser>(image_+0x5b7c7c));
   }
 };
 }
@@ -75,7 +77,7 @@ extern "C" bool sao_request_original_coop_join(SAOBackendClient *client,const vo
     std::uintptr_t image,bool byRoomKey,NSString *session,NSString *room,std::uint32_t quest,
     std::uint8_t nativeDifficulty,BOOL(^current)(void),SAOReply completion) noexcept {
  if(!client||!container||!image||!session||!room||!current||!completion||!NSThread.isMainThread)return false;
- NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":@"join",@"session_id":session,@"room_number":room};
+ NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":@"join",@"session_id":session,@"room_number":room,@"castle_support":@YES};
  if(!SAOValidCoopRequest(request))return false;
  try{
   const char *utf8=room.UTF8String;if(!utf8)return false;std::string selectedRoom(utf8);

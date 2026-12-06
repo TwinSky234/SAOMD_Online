@@ -2,6 +2,7 @@
 #include "ScoutRoster.hpp"
 #include <array>
 #include <algorithm>
+#include <optional>
 namespace saomd {
 struct NativeFormationRow {std::uint32_t id;std::array<std::uint32_t,3> characters,assists;};
 struct NativeFormationState {std::uint64_t owner;std::uint32_t selected;std::vector<NativeFormationRow> formations;};
@@ -51,5 +52,37 @@ inline NativeFormationState readNativeFormations(const void *api,const std::vect
   }
   if(!selected)throw std::invalid_argument("Selected formation is absent; never substitute formation1");
   std::sort(state.formations.begin(),state.formations.end(),[](const auto &a,const auto &b){return a.id<b.id;});return state;
+}
+// Shadowy Castle stores its three slots in the same UserParty layout as
+// standard parties, but uses a separate GameApi vector and selection.
+inline std::optional<NativeFormationRow> readNativeExtraFormation(const void *api,
+ const NativeFormationState &standard,const std::vector<ScoutRosterRow> &roster,std::uint32_t supportedId){
+  auto begin=scoutRead<std::uintptr_t>(api,0x110),end=scoutRead<std::uintptr_t>(api,0x118);
+  auto capacity=scoutRead<std::uintptr_t>(api,0x120);
+  if(end<begin||capacity<end||begin%8||end%8||capacity%8||(!begin&&capacity))
+    throw std::invalid_argument("Invalid native extra party vector");
+  if(begin==end)return std::nullopt;
+  if(end-begin!=8)throw std::invalid_argument("Unsupported native extra parties");
+  auto p=scoutRead<const void *>(reinterpret_cast<const void *>(begin),0);
+  if(!p||reinterpret_cast<std::uintptr_t>(p)%8||scoutRead<std::uint32_t>(p,0)!=supportedId||
+     std::any_of(standard.formations.begin(),standard.formations.end(),
+       [supportedId](const auto &row){return row.id==supportedId;}))
+    throw std::invalid_argument("Unsupported native extra party");
+  // The original full-profile parser leaves the owner field zero. Its
+  // account context is established by the standard witness and roster.
+  auto owner=scoutRead<std::uint64_t>(p,8);
+  if(owner&&owner!=standard.owner)throw std::invalid_argument("Native extra party owner mismatch");
+  auto owned=[&](auto id){return std::any_of(roster.begin(),roster.end(),
+    [&](const auto &member){return member.id==id&&member.owner==standard.owner;});};
+  NativeFormationRow row{supportedId,{},{}};
+  std::unordered_set<std::uint32_t> members;
+  for(std::size_t i=0;i<3;++i){
+    auto character=scoutRead<std::uint32_t>(p,0x10+i*4),assist=scoutRead<std::uint32_t>(p,0x1c+i*4);
+    if((character&&(!owned(character)||!members.insert(character).second))||
+       (assist&&(!character||!owned(assist)||!members.insert(assist).second)))
+      throw std::invalid_argument("Invalid native extra party slot");
+    row.characters[i]=character;row.assists[i]=assist;
+  }
+  return row;
 }
 }

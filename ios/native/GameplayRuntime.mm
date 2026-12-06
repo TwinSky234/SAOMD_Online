@@ -1,4 +1,5 @@
 #include "GameplayRuntime.h"
+#include "PhotonRuntime.h"
 #include "GameplayData.hpp"
 #include "ItemExchangeOffer.hpp"
 #include "NativeProfileSnapshot.hpp"
@@ -7,7 +8,9 @@
 #include "NativeCallback.hpp"
 #include "ClaimDelivery.hpp"
 #include "NativeEquipment.hpp"
+#include "QuestRankData.hpp"
 #include "frida-gum.h"
+#include <algorithm>
 #include <cstddef>
 #include <memory>
 #include <functional>
@@ -33,6 +36,10 @@ using PotionReply=std::function<void(bool,const PotionCharacters &,uint32_t,int3
 using Potion=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,PotionReply);
 using SlotReply=std::function<void(uint32_t,uint32_t,int32_t,const saomd::NativeValueVector &,bool,int32_t)>;
 using Slot=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,int32_t,SlotReply);
+using TreasureFetchReply=std::function<void(void *,bool,const std::string &)>;
+using TreasureFetch=void(*)(void *,const std::string &,const std::string &,uint64_t,TreasureFetchReply);
+using TreasureOpenReply=std::function<void(uint32_t,bool,const std::string &,int32_t)>;
+using TreasureOpen=void(*)(void *,const std::string &,const std::string &,uint64_t,const saomd::NativeValueMap &,TreasureOpenReply);
 using EvolutionConfirmation=void(*)(void *);
 NSError *failure(){return [NSError errorWithDomain:@"org.saomd.gameplay" code:1 userInfo:nil];}
 bool integer(id n,long long low=0,long long high=INT32_MAX){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;}
@@ -43,8 +50,22 @@ struct Runtime {
  bool evolutionTrace=false,evolutionBaseEligible=false;
  unsigned evolutionTaps=0,evolutionConfirms=0,evolutionRouted=0,evolutionBuilds=0,evolutionDrivers=0;
  NSString *__strong evolutionPhase=@"idle";GumInvocationListener *evolutionListeners[2]={};
+ TreasureFetch originalTreasureFetch=nullptr;
+ TreasureOpen originalTreasureOpen=nullptr;
+ NSString *__strong treasureRun=nil;
+ NSDictionary *__strong treasureOffer=nil;
+ uint32_t treasureQuest=0;
+ uint8_t treasureDifficulty=0;
+ const void *treasureModel=nullptr;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
+ bool currentTreasure(NSString *run,void *game,const void *user,uint64_t uid){
+  if(!run||![run isEqual:treasureRun]||!valid()||!game||api()!=game||
+     saomd::scoutRead<const void *>(game,0x60)!=user||saomd::scoutRead<uint64_t>(game,0x80)!=uid)return false;
+  auto state=reinterpret_cast<const unsigned char *(*)()>(image+0x10b3c)();
+  return state&&reinterpret_cast<uint32_t(*)(const void *)>(image+0x900c)(state+0x1a0)==treasureQuest&&
+   reinterpret_cast<uint8_t(*)(const void *)>(image+0xac34)(state+0x1c8)==treasureDifficulty;
+ }
  NSDictionary *snapshot(){if(!valid())return nil;return SAONativeProfileSnapshot(image,api(),SAONativeAppDefaults(image));}
  NSURL *file(){return SAOProfileStateURL([NSString stringWithFormat:@"gameplay-request-%@.json",owner[@"player_id"]]);}
  NSDictionary *pending(){auto url=file();auto a=[NSFileManager.defaultManager attributesOfItemAtPath:url.path error:nil];if(!a)return nil;
@@ -98,7 +119,11 @@ struct Runtime {
   auto number=reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74);auto setter=reinterpret_cast<void(*)(void *,int32_t)>(image+0x28680);
   auto user=saomd::scoutRead<void *>(api(),0x60);if(![receipt[@"after"][@"gold"]intValue])reinterpret_cast<void(*)(void *,int32_t)>(image+0x1d670c)(user,0);
   if(saomd::scoutRead<int32_t>(api(),0x620)!=[receipt[@"after"][@"diamond"]intValue])reinterpret_cast<void(*)(void *,int32_t)>(image+0x407734)(api(),[receipt[@"after"][@"diamond"]intValue]);
-  for(NSDictionary *item in receipt[@"before"][@"items"]){BOOL present=NO;for(NSDictionary *now in receipt[@"after"][@"items"])if([now[@"master_item_id"]isEqual:item[@"master_item_id"]])present=YES;
+  // A reconciled quest can resume from a refreshed material baseline. Clear
+  // stale positive balances from the live pre-application snapshot and leave
+  // existing zero-count tutorial objects intact.
+  NSArray *priorItems=receipt[@"reconciled_items"]?before[@"payload"][@"item"]:receipt[@"before"][@"items"];
+  for(NSDictionary *item in priorItems){if(![item[@"amount"]intValue])continue;BOOL present=NO;for(NSDictionary *now in receipt[@"after"][@"items"])if([now[@"master_item_id"]isEqual:item[@"master_item_id"]])present=YES;
    if(!present)reinterpret_cast<void(*)(void *,uint32_t,int32_t)>(image+0x3ff644)(api(),[item[@"master_item_id"]unsignedIntValue],0);}
   auto roster=saomd::readScoutRoster(api(),reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),number);
   bool gearChanged=false;auto b=saomd::scoutRead<uintptr_t>(api(),0x188),e=saomd::scoutRead<uintptr_t>(api(),0x190);
@@ -125,7 +150,7 @@ struct Runtime {
   [client executeGameplay:request completion:^(NSDictionary *receipt,NSError *error){@try{try{
    if(error||!valid()||!SAOValidGameplayReceipt(receipt,owner[@"player_id"])){
     phase=@"pending-server";++failures;
-    if(valid()&&[@[@"strengthen",@"ability",@"exchange",@"sell-equipment",@"evolve-equipment",@"potion",@"skill-slot"]containsObject:request[@"operation"]]){
+    if(valid()&&[@[@"strengthen",@"ability",@"exchange",@"sell-equipment",@"evolve-equipment",@"potion",@"skill-slot",@"treasure",@"weapon-crystal"]containsObject:request[@"operation"]]){
      [client cancelUncommittedStrengthen:request completion:^(NSDictionary *cancel,NSError *cancelError){
       @try{try{if(!cancelError&&valid()&&[cancel[@"cancelled"]isEqual:@YES]&&clear(request[@"request_key"]))phase=@"idle";}catch(...){++failures;}}@catch(NSException *){++failures;}
       busy=false;completion(nil,error?:failure());
@@ -135,11 +160,15 @@ struct Runtime {
    if([receipt[@"acknowledged"]isEqual:@YES]){if(!clear(request[@"request_key"]))throw std::runtime_error("Gameplay journal clear failed");busy=false;phase=@"idle";completion(receipt,nil);return;}
    auto observed=SAOGameplayReceiptWitness(snapshot(),receipt);if(!SAOGameplayMatchesBefore(observed,receipt)&&![observed isEqual:receipt[@"after"]])throw std::runtime_error("Gameplay native state changed");
    phase=@"applying";
+   const bool nativePotion=[request[@"operation"]isEqual:@"potion"]&&*delivered&&SAOGameplayMatchesBefore(observed,receipt);
+   // The potion consumer sets the resulting level and reports completion to
+   // the guide. Let it run against the pre-upgrade character.
+   if(nativePotion)(*delivered)(receipt);
    if(!apply(receipt)){restartRequired=true;throw std::runtime_error("Original resource application failed");}
    // The original strengthening callback consumes a delta. Models are already
    // authoritative after application, so deliver a zero-cost/no-op update to
    // dismiss its UI while retaining the exact final gear and material balances.
-   if(*delivered)(*delivered)(receipt);
+   if(!nativePotion&&*delivered)(*delivered)(receipt);
    if(![SAOGameplayReceiptWitness(snapshot(),receipt)isEqual:receipt[@"after"]]){restartRequired=true;throw std::runtime_error("Native consumer changed reward state");}
    phase=@"checkpointing";
    [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *readError){@try{try{
@@ -162,6 +191,103 @@ struct Runtime {
  void recover(){if(busy||!valid()||restartRequired||inBattle)return;@try{try{auto p=pending();if(p){++recoveries;perform(p,{},^(NSDictionary *,NSError *){});}else{auto w=SAOGameplayWitness(snapshot(),YES);for(NSDictionary *a in w[@"attributes"]){BOOL zero=YES;for(NSNumber *n in a[@"active"])if(n.unsignedIntValue)zero=NO;if(zero){ability([a[@"id"]unsignedIntValue],@[],{},^(NSDictionary *,NSError *error){if(!error)dispatch_async(dispatch_get_main_queue(),^{recover();});});break;}}}}catch(...){++failures;}}@catch(NSException *){++failures;}}
 };
 Runtime *installed=nullptr;
+
+bool projectTreasure(void *model,uintptr_t image,NSDictionary *offer){
+ if(!model)return false;
+ auto bytes=static_cast<unsigned char *>(model);
+ // The original driver constructs six eight-byte rows and three fallback
+ // groups. Preserve its unopened flags and replace the three free choices.
+ auto rows=saomd::scoutRead<uintptr_t>(model,0x78);
+ auto groups=saomd::scoutRead<uintptr_t>(model,0x90);
+ if(!rows||!groups||saomd::scoutRead<uintptr_t>(model,0x80)!=rows+48||
+    saomd::scoutRead<uintptr_t>(model,0x98)!=groups+12)return false;
+ for(size_t i=0;i<3;++i){
+  auto row=reinterpret_cast<const void *>(rows+8*i);
+  if(saomd::scoutRead<uint16_t>(row,0)!=0x100||saomd::scoutRead<uint32_t>(row,4)!=19110)return false;
+ }
+ id opened=offer[@"opened"];
+ for(size_t i=0;i<3;++i){
+  auto box=offer[@"boxes"][i];
+  auto row=reinterpret_cast<unsigned char *>(rows+8*i);
+  uint32_t group=[box[@"master_reward_group_id"]unsignedIntValue];
+  std::memcpy(row+4,&group,sizeof(group));
+  std::memcpy(reinterpret_cast<void *>(groups+4*i),&group,sizeof(group));
+  if([box isEqual:opened])row[0]=1;
+ }
+ reinterpret_cast<void(*)(void *,int32_t)>(image+0x28680)(model,[offer[@"free_open_count"]intValue]);
+ reinterpret_cast<void(*)(void *,uint8_t)>(image+0x1e37e8)(bytes+0x50,[offer[@"clear_rank"]unsignedCharValue]);
+ return true;
+}
+
+void fetchTreasure(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,TreasureFetchReply reply){
+ auto r=installed;if(!r)return;
+ auto game=r->api();auto run=r->treasureRun;
+ auto user=game?saomd::scoutRead<const void *>(game,0x60):nullptr;
+ if(prefix!="quest/treasure-reward"||!game||driver!=saomd::scoutRead<void *>(game,0x10)||
+    !r->currentTreasure(run,game,user,uid)){
+  r->originalTreasureFetch(driver,prefix,key,uid,std::move(reply));return;
+ }
+ std::shared_ptr<saomd::NativeCallback> retained;
+ try{retained=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+0x11b8228));}
+ catch(...){if(reply)reply(nullptr,false,"Unable to load treasure rewards.");return;}
+ auto route=std::make_shared<std::string>(prefix),session=std::make_shared<std::string>(key);
+ [r->client readPath:[NSString stringWithFormat:@"/saomd-gameplay/treasure?run_id=%@",run]
+  completion:^(NSDictionary *offer,NSError *error){
+   if(!r->currentTreasure(run,game,user,uid))return;
+   if(error||!SAOValidTreasureOffer(offer,r->owner[@"player_id"],run)){
+    retained->invoke<void *,bool,const std::string &>(nullptr,false,"Unable to load treasure rewards.");return;
+   }
+   TreasureFetchReply project=[r,retained,offer](void *model,bool ok,const std::string &message){
+    if(!ok||!projectTreasure(model,r->image,offer)){
+     retained->invoke<void *,bool,const std::string &>(nullptr,false,"Unable to load treasure rewards.");return;
+    }
+    r->treasureOffer=offer;
+    r->treasureModel=model;
+    retained->invoke<void *,bool,const std::string &>(model,true,message);
+   };
+   r->originalTreasureFetch(driver,*route,*session,uid,std::move(project));
+  }];
+}
+
+void openTreasure(void *driver,const std::string &prefix,const std::string &key,uint64_t uid,
+                  const saomd::NativeValueMap &body,TreasureOpenReply reply){
+ auto r=installed;if(!r)return;
+ auto game=r->api();auto model=game?saomd::scoutRead<const void *>(game,0xb0):nullptr;
+ if(prefix!="quest/treasure-reward/open"||!model||model!=r->treasureModel){
+  r->originalTreasureOpen(driver,prefix,key,uid,body,std::move(reply));return;
+ }
+ auto user=saomd::scoutRead<const void *>(game,0x60);auto run=r->treasureRun;
+ std::shared_ptr<saomd::NativeCallback> retained;
+ try{retained=std::make_shared<saomd::NativeCallback>(&reply,reinterpret_cast<void *>(r->image+0x11b8348));}
+ catch(...){if(reply)reply(0,false,"Unable to open treasure.",0);return;}
+ auto fail=[retained]{retained->invoke<uint32_t,bool,const std::string &,int32_t>(0,false,"Unable to open treasure.",0);};
+ @try{try{
+  auto input=saomd::nativeJSONDictionary(body);auto offset=input[@"offset"],type=input[@"type"];
+  if(!r->currentTreasure(run,game,user,uid)||driver!=saomd::scoutRead<void *>(game,0x10)||r->inBattle||
+     input.count!=2||!integer(offset,0,2)||!integer(type,1,1)||![r->treasureOffer[@"free_open_count"]isEqual:@1]){
+   fail();return;
+  }
+  NSDictionary *selection=@{@"run_id":run,@"offset":offset};
+  auto request=r->pending();
+  if(request){
+   if(![request[@"operation"]isEqual:@"treasure"]||![request[@"selection"]isEqual:selection]){fail();return;}
+  }else{
+   auto before=SAOGameplayWitness(r->snapshot());if(!before){fail();return;}
+   request=@{@"version":@1,@"request_key":NSUUID.UUID.UUIDString.lowercaseString,@"operation":@"treasure",
+             @"before":before,@"selection":selection};
+  }
+  auto expected=r->treasureOffer[@"boxes"][[offset unsignedIntegerValue]];
+  r->perform(request,{},^(NSDictionary *receipt,NSError *error){
+   if(!r->currentTreasure(run,game,user,uid)||saomd::scoutRead<const void *>(game,0xb0)!=model)return;
+   auto award=receipt[@"awards"][@"treasure"];
+   if(error||![award isEqual:expected]||![receipt[@"request"][@"selection"]isEqual:selection]){fail();return;}
+   auto offer=[r->treasureOffer mutableCopy];offer[@"free_open_count"]=@0;offer[@"opened"]=award;
+   r->treasureOffer=offer;
+   retained->invoke<uint32_t,bool,const std::string &,int32_t>([award[@"master_reward_group_id"]unsignedIntValue],true,"",0);
+  });
+ }catch(...){fail();}}@catch(NSException *){fail();}
+}
+
 void observeEvolutionTap(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
  if(!NSThread.isMainThread||reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,2))!=2)return;
@@ -368,12 +494,50 @@ extern "C" void *sao_install_gameplay_runtime(void *gum,uintptr_t image,SAOBacke
   gum_interceptor_revert(r->gum,reinterpret_cast<void *>(image+0x3ea92c));
  gum_interceptor_end_transaction(r->gum);
  r->evolutionTrace=installEvolutionTrace(r);
+ gpointer fetch=nullptr,open=nullptr;
+ auto fetchSite=reinterpret_cast<void *>(image+0x1dc7fc),openSite=reinterpret_cast<void *>(image+0x1dca5c);
+ gum_interceptor_begin_transaction(r->gum);
+ auto fetchStatus=gum_interceptor_replace(r->gum,fetchSite,reinterpret_cast<void *>(fetchTreasure),&fetch,&options);
+ auto openStatus=gum_interceptor_replace(r->gum,openSite,reinterpret_cast<void *>(openTreasure),&open,&options);
+ if(fetchStatus==GUM_REPLACE_OK&&fetch&&openStatus==GUM_REPLACE_OK&&open){
+  r->originalTreasureFetch=reinterpret_cast<TreasureFetch>(fetch);
+  r->originalTreasureOpen=reinterpret_cast<TreasureOpen>(open);
+ }else{
+  if(fetchStatus==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,fetchSite);
+  if(openStatus==GUM_REPLACE_OK)gum_interceptor_revert(r->gum,openSite);
+ }
+ gum_interceptor_end_transaction(r->gum);
  r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];return r;
 }
-extern "C" NSDictionary *sao_gameplay_quest_context(void){auto r=installed;if(!r||!r->valid())return nil;r->inBattle=true;
- @try{try{auto s=r->snapshot();auto f=s[@"formation"];NSMutableArray *party=[NSMutableArray array];
+extern "C" NSDictionary *sao_gameplay_quest_context(uint32_t quest){auto r=installed;if(!r||!r->valid())return nil;r->inBattle=true;
+ r->treasureRun=nil;r->treasureModel=nullptr;r->treasureOffer=nil;
+ @try{try{
+  NSMutableArray *party=[NSMutableArray array];
+  if(saomd::guildCastleEventForQuest(quest)){
+   const auto members=sao_guild_castle_battle_members(quest);
+   return members.count?@{@"player_id":r->owner[@"player_id"],@"party":members,
+      @"treasure_offer":@(r->originalTreasureFetch!=nullptr)}:nil;
+  }
+  if(saomd::shadowyCastleQuest(quest)){
+   auto api=r->api();
+   if(!api)return nil;
+   auto formation=reinterpret_cast<const void *(*)(const void *,uint32_t)>(r->image+0x403cf4)(api,saomd::shadowyCastlePartyId);
+   auto owner=saomd::scoutRead<uint64_t>(api,0x80);
+   if(!formation||saomd::scoutRead<uint64_t>(formation,8)!=owner)return nil;
+   auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(r->image+0x900c),
+                                     reinterpret_cast<saomd::ScoutLevelGetter>(r->image+0xcc74));
+   for(size_t i=0;i<3;++i){
+    auto character=saomd::scoutRead<uint32_t>(formation,0x10+4*i);
+    if(!character)continue;
+    if([party containsObject:@(character)]||std::none_of(roster.begin(),roster.end(),
+       [character,owner](const auto &row){return row.id==character&&row.owner==owner;}))return nil;
+    [party addObject:@(character)];
+   }
+   return party.count?@{@"player_id":r->owner[@"player_id"],@"party":party,@"treasure_offer":@(r->originalTreasureFetch!=nullptr)}:nil;
+  }
+  auto s=r->snapshot();auto f=s[@"formation"];
   for(NSDictionary *row in f[@"formations"])if([row[@"id"]isEqual:f[@"selected_formation"]])for(NSNumber *id in row[@"characters"])if(id.unsignedIntValue)[party addObject:id];
-  if(!party.count||party.count>3)return nil;return @{@"player_id":r->owner[@"player_id"],@"party":party,@"formation_digest":f[@"formation_digest"]};
+  if(!party.count||party.count>3)return nil;return @{@"player_id":r->owner[@"player_id"],@"party":party,@"formation_digest":f[@"formation_digest"],@"treasure_offer":@(r->originalTreasureFetch!=nullptr)};
  }catch(...){return nil;}}@catch(NSException *){return nil;}}
 extern "C" BOOL sao_gameplay_delivery_pending(void){auto r=installed;if(!r||!r->valid())return NO;@try{try{return r->busy||r->restartRequired||r->pending()!=nil;}catch(...){return YES;}}@catch(NSException *){return YES;}}
 extern "C" NSDictionary *sao_gameplay_material_refresh_witness(void){
@@ -411,6 +575,31 @@ extern "C" void sao_perform_gameplay_exchange(NSNumber *offer,SAOReply completio
   r->perform(request,{},completion);
  }catch(...){completion(nil,failure());}}@catch(NSException *){completion(nil,failure());}
 }
+extern "C" void sao_perform_weapon_crystal(NSDictionary *selection,NSArray *choices,NSString *owner,SAOReply completion){
+ auto r=installed;
+ if(!r||!r->valid()||r->inBattle||sao_gameplay_delivery_pending()||
+    ![r->owner[@"player_id"]isEqual:owner]||![selection isKindOfClass:NSDictionary.class]||
+    ![choices isKindOfClass:NSArray.class]||!choices.count||choices.count>128){completion(nil,failure());return;}
+ @try{try{
+  auto before=SAOGameplayWitness(r->snapshot());
+  auto master=reinterpret_cast<void *(*)()>(r->image+0x66409c)();
+  auto findMaster=reinterpret_cast<const void *(*)(void *,uint32_t)>(r->image+0xca94);
+  id selected=selection[@"master_equipment_id"];
+  if(!master||!before||!integer(selected)||[before[@"equipment"]count]>=[before[@"capacity"]unsignedIntegerValue]){
+   completion(nil,failure());return;
+  }
+  BOOL found=[selected longLongValue]==0;
+  for(NSDictionary *row in choices){
+   id idValue=row[@"master_equipment_id"];
+   if(!integer(idValue,1)||!findMaster(master,[idValue unsignedIntValue])){completion(nil,failure());return;}
+   if([selected isEqual:idValue])found=YES;
+  }
+  if(!found){completion(nil,failure());return;}
+  auto request=@{@"version":@1,@"request_key":NSUUID.UUID.UUIDString.lowercaseString,
+   @"operation":@"weapon-crystal",@"before":before,@"selection":selection};
+  r->perform(request,{},completion);
+ }catch(...){completion(nil,failure());}}@catch(NSException *){completion(nil,failure());}
+}
 extern "C" void sao_settle_gameplay_quest(NSDictionary *row,SAOReply completion){auto r=installed;if(!r||!r->valid()){completion(nil,failure());return;}
  r->inBattle=false;
  auto context=row[@"gameplay_context"];if(!context){completion(@{@"legacy_run_skipped":@YES},nil);return;}
@@ -421,11 +610,24 @@ extern "C" void sao_settle_gameplay_quest(NSDictionary *row,SAOReply completion)
    NSMutableDictionary *selection=[@{@"run_id":row[@"start"][@"run_id"],@"party":context[@"party"],@"defeated":row[@"save"][@"defeated"]?:@[]}mutableCopy];
    if(row[@"save"][@"native_drops"])selection[@"native_drops"]=row[@"save"][@"native_drops"];
    if(row[@"save"][@"objective_evidence"])selection[@"objective_evidence"]=row[@"save"][@"objective_evidence"];
+   if(row[@"save"][@"guild_combat"])selection[@"guild_combat"]=row[@"save"][@"guild_combat"];
+   if([context[@"treasure_offer"]isEqual:@YES]&&[row[@"completion"][@"outcome"]isEqual:@"success"])selection[@"treasure_offer"]=@YES;
    request=@{@"version":@1,@"request_key":row[@"start"][@"run_id"],@"operation":@"quest",@"before":before,@"selection":selection};}
   r->perform(request,{},completion);
  }catch(...){completion(nil,failure());}}@catch(NSException *){completion(nil,failure());}}
+extern "C" void sao_gameplay_prepare_treasure(NSDictionary *row,NSDictionary *receipt){
+ auto r=installed;if(!r||!r->originalTreasureFetch||!r->valid())return;
+ auto start=row[@"start"],selection=receipt[@"request"][@"selection"],run=start[@"run_id"];
+ if(!run||![selection[@"run_id"]isEqual:run]||![selection[@"treasure_offer"]isEqual:@YES]||
+    ![receipt[@"player_id"]isEqual:r->owner[@"player_id"]])return;
+ r->treasureQuest=[start[@"quest_id"]unsignedIntValue];
+ r->treasureDifficulty=[start[@"difficulty"]unsignedCharValue];
+ r->treasureOffer=nil;
+ r->treasureModel=nullptr;
+ r->treasureRun=run;
+}
 extern "C" NSDictionary *sao_gameplay_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"requests":@(r->requests),@"deliveries":@(r->deliveries),@"recoveries":@(r->recoveries),@"failures":@(r->failures),@"phase":r->phase,@"busy":@(r->busy),@"in_battle":@(r->inBattle),@"restart_required":@(r->restartRequired),
+ return @{@"active":@YES,@"requests":@(r->requests),@"deliveries":@(r->deliveries),@"recoveries":@(r->recoveries),@"failures":@(r->failures),@"phase":r->phase,@"busy":@(r->busy),@"in_battle":@(r->inBattle),@"restart_required":@(r->restartRequired),@"treasure_hook":@(r->originalTreasureFetch!=nullptr),
   @"evolution":@{@"trace_active":@(r->evolutionTrace),@"taps":@(r->evolutionTaps),@"base_eligible":@(r->evolutionBaseEligible),
    @"confirm_hook_active":@(r->originalEvolutionConfirmation!=nullptr),@"confirmations":@(r->evolutionConfirms),
    @"routed_confirmations":@(r->evolutionRouted),@"request_builds":@(r->evolutionBuilds),@"driver_calls":@(r->evolutionDrivers),@"phase":r->evolutionPhase}};}

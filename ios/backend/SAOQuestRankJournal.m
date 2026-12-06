@@ -3,6 +3,7 @@
 #import <TargetConditionals.h>
 #import <math.h>
 static NSError *invalidRankRun(void){return [NSError errorWithDomain:@"org.saomd.quest-rank" code:1 userInfo:nil];}
+static const uint32_t firstShadowyCheckpoint=4801001,lastShadowyCheckpoint=4801040;
 static BOOL number(id n,long long low,long long high){return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&[n doubleValue]==[n longLongValue]&&[n longLongValue]>=low&&[n longLongValue]<=high;}
 static BOOL validDrops(NSArray *drops){
  if(![drops isKindOfClass:NSArray.class]||drops.count>512)return NO;
@@ -57,7 +58,10 @@ static BOOL validCombatScore(id score){
  return [self beginQuest:quest difficulty:difficulty gameplayContext:nil error:error];
 }
 - (NSDictionary *)beginQuest:(NSNumber *)quest difficulty:(NSNumber *)difficulty gameplayContext:(NSDictionary *)context error:(NSError **)error{
- NSDictionary *start=@{@"run_id":NSUUID.UUID.UUIDString.lowercaseString,@"quest_id":quest,@"difficulty":difficulty};if(!SAOValidQuestRankStart(start)){if(error)*error=invalidRankRun();return nil;}
+ NSMutableDictionary *start=[@{@"run_id":NSUUID.UUID.UUIDString.lowercaseString,@"quest_id":quest,@"difficulty":difficulty} mutableCopy];
+ if(context[@"guild_castle_session"]||context[@"guild_ranking_session"])
+  start[@"coop_session"]=context[@"guild_castle_session"]?:context[@"guild_ranking_session"];
+ if(!SAOValidQuestRankStart(start)){if(error)*error=invalidRankRun();return nil;}
  NSMutableDictionary *state=[self read:error];if(!state)return nil;NSMutableArray *rows=state[@"runs"];
  // Only completed+delivered or abandoned uncompleted entries can be retired.
  while(rows.count>=1000){id row=rows.firstObject;if(row[@"completion"]&&(![row[@"delivered"]isEqual:@YES]||pendingRanking(row))){if(error)*error=invalidRankRun();return nil;}[rows removeObjectAtIndex:0];}
@@ -99,6 +103,9 @@ static BOOL validCombatScore(id score){
    if(number(save[@"ranking_event_id"],1,UINT32_MAX))record[@"ranking_event_id"]=save[@"ranking_event_id"];
   }
   if(number(save[@"dead_count"],0,1000))record[@"objective_evidence"]=@{@"deaths":save[@"dead_count"],@"all_enemies_defeated":allDefeated&&sawEnemy?@YES:@NO};
+  NSDictionary *guild=save[@"guild_combat"];
+  if([guild isKindOfClass:NSDictionary.class]&&number(guild[@"parries"],0,100000)&&number(guild[@"combo"],0,100000))
+   record[@"guild_combat"]=[guild copy];
   NSDictionary *score=save[@"enemy_damage"]&&save[@"player_damage"]&&save[@"event_score"]?
    @{@"enemy_damage":save[@"enemy_damage"],@"player_damage":save[@"player_damage"],@"native_score":save[@"event_score"]}:nil;
   if(validCombatScore(score))record[@"combat_score"]=score;
@@ -119,7 +126,9 @@ static BOOL validCombatScore(id score){
   if(![row[@"start"][@"quest_id"]isEqual:quest]||![row[@"start"][@"difficulty"]isEqual:difficulty])return nil;
   NSDictionary *save=row[@"save"];double seconds=[save[@"elapsed_time"]doubleValue];
   if(!save||!isfinite([elapsed doubleValue])||fabs(seconds-[elapsed doubleValue])>0.1)return nil;
-  NSDictionary *completion=@{@"run_id":row[@"start"][@"run_id"],@"outcome":[save[@"quest_clear"]boolValue]?@"success":@"failed",@"duration_ms":@((long long)llround(seconds*1000))};
+  NSMutableDictionary *completion=[@{@"run_id":row[@"start"][@"run_id"],@"outcome":[save[@"quest_clear"]boolValue]?@"success":@"failed",@"duration_ms":@((long long)llround(seconds*1000))}mutableCopy];
+  if((quest.unsignedIntValue>=firstShadowyCheckpoint&&quest.unsignedIntValue<=lastShadowyCheckpoint)||row[@"start"][@"coop_session"])
+   completion[@"last_stage_id"]=save[@"last_stage_id"];
   if(!SAOValidQuestRankCompletion(completion)||(row[@"completion"]&&![row[@"completion"]isEqual:completion]))return nil;
   if(!row[@"completion"]&&validDrops(drops)){
    NSMutableDictionary *confirmed=[save mutableCopy];
@@ -139,6 +148,24 @@ static BOOL validCombatScore(id score){
  if(!run||![start[@"run_id"]isEqual:run]||row[@"completion"]||![save[@"ranking_native_clear"]isEqual:@YES]||![save[@"quest_clear"]isEqual:@1])return nil;
  return [self completeQuest:start[@"quest_id"] difficulty:start[@"difficulty"] elapsed:save[@"elapsed_time"]
   nativeDrops:nil eventID:[save[@"ranking_event_id"]unsignedIntValue] eventPoints:0 error:error];
+}
+- (NSDictionary *)recoverInterruptedShadowyCastleClear:(NSError **)error{
+ NSDictionary *row=[self current:error],*start=row[@"start"],*save=row[@"save"],*context=row[@"gameplay_context"];
+ if(row[@"completion"]||![start[@"difficulty"]isEqual:@1]||![save[@"quest_clear"]isEqual:@1]||
+    ![context isKindOfClass:NSDictionary.class]||![context[@"player_id"]isEqual:_owner])return nil;
+ uint32_t quest=[start[@"quest_id"]unsignedIntValue];
+ if(quest<firstShadowyCheckpoint||quest>lastShadowyCheckpoint)return nil;
+ // The original checkpoints alternate three and two floors.
+ uint32_t finalStage=quest*100+((quest-firstShadowyCheckpoint)%2?2:3);
+ if(!number(save[@"last_stage_id"],finalStage,finalStage))return nil;
+ NSArray *party=context[@"party"];
+ if(![party isKindOfClass:NSArray.class]||party.count==0||party.count>3)return nil;
+ NSMutableSet *seen=[NSMutableSet setWithCapacity:party.count];
+ for(id member in party){
+  if(!number(member,1,INT32_MAX)||[seen containsObject:member])return nil;
+  [seen addObject:member];
+ }
+ return [self completeQuest:start[@"quest_id"] difficulty:start[@"difficulty"] elapsed:save[@"elapsed_time"] error:error];
 }
 - (NSArray *)pending:(NSError **)error{NSMutableDictionary *state=[self read:error];if(!state)return nil;NSMutableArray *out=[NSMutableArray array];for(NSDictionary *row in state[@"runs"])if(row[@"completion"]&&![row[@"delivered"]isEqual:@YES])[out addObject:row];return out;}
 - (NSArray *)pendingRanking:(NSError **)error {

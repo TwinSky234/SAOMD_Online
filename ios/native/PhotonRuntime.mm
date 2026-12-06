@@ -13,6 +13,7 @@
 #include "PhotonPeerTeam.hpp"
 #include "PhotonPeerRequest.hpp"
 #include "CoopPeerProfileDelivery.hpp"
+#include "NativeJSON.hpp"
 #include "CoopDeparture.hpp"
 #include "CoopUpdateDelivery.hpp"
 #include "PhotonMessageService.hpp"
@@ -23,10 +24,13 @@
 #include "CoopJoinDelivery.hpp"
 #include "CoopSearchService.hpp"
 #include "CoopControllerSession.hpp"
+#include "GameplayRuntime.h"
+#include "QuestRankRuntime.h"
 #import "../backend/SAOCoopContract.h"
 #include "frida-gum.h"
 #include <array>
 #include <atomic>
+#include <cstdlib>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -75,9 +79,19 @@ struct Runtime {
   std::unordered_map<std::uint32_t,std::uint32_t> ownedIDs;
   std::unordered_set<void *> denied;
   std::unordered_map<void *,const void *> departureAcknowledged;
+  std::unordered_map<void *,std::uint64_t> pendingCastleDepartures;
+  std::unordered_map<void *,std::uint64_t> castleReadyRequests;
   std::unordered_set<void *> endedClients;
   std::unordered_set<void *> connectionsSeen;
   saomd::CoopControllerSession controller;CreateDriver originalCreate=nullptr;JoinDriver originalJoin=nullptr;
+  struct CastleDraft {
+    std::uint32_t quest=0,previousOverride=0,previousEvent=0;
+    void *party=nullptr;
+    bool hadParty=false,locked=false;
+    std::array<std::uint32_t,6> saved{};
+  } castleDraft;
+  const void *emptyFloorParty=nullptr;
+  unsigned guildInviteRosterRequests=0,castleLocalProfiles=0;
   saomd::CoopSearchDriver originalSearch=nullptr;std::uint64_t searchGeneration=0;unsigned searches=0;
   unsigned pendingHTTP=0,createdRooms=0,joinedRooms=0,closedRooms=0,cleanupFailures=0;
   bool heartbeatPending=false;CFAbsoluteTime heartbeatAt=0;unsigned heartbeats=0;
@@ -198,6 +212,87 @@ struct Runtime {
       return peerName(reinterpret_cast<const void *(*)(const void *)>(image+0x79fa38)(player))==name;
     }catch(...){return false;}
   }
+  void *floorParty() const{
+    return reinterpret_cast<void *(*)(const void *,std::uint32_t)>(image+0x403cf4)(api,100);
+  }
+  unsigned char *questState() const{
+    return reinterpret_cast<unsigned char *(*)()>(image+0x10b3c)();
+  }
+  std::uint32_t protectedID(const void *field) const{
+    return reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c)(field);
+  }
+  void setProtectedID(void *field,std::uint32_t id) const{
+    reinterpret_cast<void (*)(void *,std::uint32_t)>(image+0xb9a0)(field,id);
+  }
+  bool prepareCastleDraft(std::uint32_t quest){
+    const auto event=saomd::conditionFreeCoopEvent(quest);
+    if(event!=450101&&event!=450201)return true;
+    if(!ready()||!controller.active()||!controller.pending()||castleDraft.party)return false;
+    auto state=questState();
+    const auto characters=sao_guild_castle_locked_characters(event);
+    if(!state||![characters isKindOfClass:NSArray.class]||characters.count>3)return false;
+    auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),
+                                      reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+    saomd::NativeFormationRow team{100,{},{}};
+    for(NSUInteger i=0;i<characters.count;++i)team.characters[i]=characters[i].unsignedIntValue;
+    saomd::photonTeamForFormation(local,team,roster,true);
+    CastleDraft next;
+    next.hadParty=floorParty()!=nullptr;
+    next.party=reinterpret_cast<void *(*)(const void *)>(image+0x403d58)(api);
+    if(!next.party||saomd::scoutRead<std::uint32_t>(next.party,0)!=100)return false;
+    const auto owner=saomd::scoutRead<std::uint64_t>(next.party,8);
+    if(owner&&owner!=local)return false;
+    next.quest=quest;
+    next.locked=characters.count!=0;
+    next.previousOverride=protectedID(state+0x240);
+    next.previousEvent=protectedID(state+0x88);
+    auto slots=static_cast<unsigned char *>(next.party)+0x10;
+    std::memcpy(next.saved.data(),slots,sizeof(next.saved));
+    if(!next.hadParty)emptyFloorParty=next.party;
+    if(emptyFloorParty==next.party&&std::all_of(next.saved.begin(),next.saved.end(),[](auto id){return id==0;}))
+      next.hadParty=false;
+    castleDraft=next;
+    std::memcpy(slots,team.characters.data(),sizeof(team.characters));
+    std::memset(slots+sizeof(team.characters),0,sizeof(team.assists));
+    setProtectedID(state+0x88,event);
+    setProtectedID(state+0x240,100);
+    sao_project_guild_castle_selection();
+    return true;
+  }
+  void restoreCastleDraft(){
+    if(!castleDraft.party)return;
+    if(reinterpret_cast<void *(*)()>(image+0x3fbe0c)()==api&&
+       saomd::scoutRead<std::uint64_t>(api,0x80)==local&&floorParty()==castleDraft.party){
+      std::memcpy(static_cast<unsigned char *>(castleDraft.party)+0x10,
+                  castleDraft.saved.data(),sizeof(castleDraft.saved));
+      if(auto state=questState()){
+        const auto event=saomd::conditionFreeCoopEvent(castleDraft.quest);
+        if(protectedID(state+0x240)==100)setProtectedID(state+0x240,castleDraft.previousOverride);
+        if(protectedID(state+0x88)==event&&castleDraft.previousEvent!=event)
+          setProtectedID(state+0x88,castleDraft.previousEvent);
+      }
+    }
+    castleDraft={};
+  }
+  saomd::NativeFormationRow castleFormation() const{
+    if(!castleDraft.party||floorParty()!=castleDraft.party)
+      throw std::invalid_argument("Castle formation unavailable");
+    saomd::NativeFormationRow row{100,{},{}};
+    const auto slots=static_cast<const unsigned char *>(castleDraft.party)+0x10;
+    std::memcpy(row.characters.data(),slots,sizeof(row.characters));
+    std::memcpy(row.assists.data(),slots+sizeof(row.characters),sizeof(row.assists));
+    return row;
+  }
+  saomd::PhotonPeerTeam localCastleTeam() const{
+    auto user=saomd::scoutRead<const unsigned char *>(api,0x60);
+    if(!controller.active()||!user||saomd::scoutRead<std::uint64_t>(user,0)!=local)
+      throw std::invalid_argument("Castle player unavailable");
+    const auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),
+      reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+    auto team=saomd::photonTeamForFormation(local,castleFormation(),roster,true);
+    team.name=saomd::readNativeDarwinString(user+8);
+    return team;
+  }
   bool publishSelectedTeam(void *sdk){
     // Original10c8e4 writes the account UID into this local player's properties
     // before invoking SDK connect. Add the same ten v1 fields Android reads.
@@ -207,17 +302,19 @@ struct Runtime {
     if(saomd::scoutRead<std::uintptr_t>(network,0)!=image+0x1193bf8)return true;
     try{
       auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
-      auto state=saomd::readNativeFormations(api,roster);auto team=saomd::selectedPhotonTeam(state,roster);
+      const bool castle=castleDraft.party&&controller.active();
+      const auto team=castle?saomd::photonTeamForFormation(local,castleFormation(),roster,true):
+        saomd::selectedPhotonTeam(saomd::readNativeFormations(api,roster),roster);
       auto player=localPhotonPlayer(sdk);
       if(!player)return false;
       auto source=reinterpret_cast<const void *(*)(const void *)>(image+0x79fa38)(player);
       auto functions=playerProperties();
       saomd::PhotonPeerProperties properties(reinterpret_cast<void *(*)(void *)>(image+0x772e78),
-        reinterpret_cast<void (*)(void *)>(image+0x772ee0),functions,team);
+        reinterpret_cast<void (*)(void *)>(image+0x772ee0),functions,team,castle);
       if(!properties.valid()||!ready())return false;
       reinterpret_cast<void (*)(void *,const void *)>(image+0x79a8e0)(player,properties.data());
       saomd::PhotonPeerTeam stored;
-      if(!saomd::readPhotonPeerTeam(functions,source,local,stored))return false;
+      if(!saomd::readPhotonPeerTeam(functions,source,local,stored,castle))return false;
       for(unsigned i=0;i<3;++i){auto a=team.characters[i],b=stored.characters[i];if(a.id!=b.id||a.master!=b.master||a.level!=b.level)return false;}
       ++peerTeamsPublished;return true;
     }catch(...){return false;}
@@ -250,7 +347,9 @@ struct Runtime {
     try{auto serializer=townPacket();auto id=serializer.character(packet);if(!id)return true;
       auto roster=saomd::readScoutRoster(api,reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
       for(const auto &row:roster)if(row.id==id&&row.owner==local){
-        if(!serializer.publish(packet,{local,row.id,row.master,row.level}))return false;++townPublished;return true;
+        auto user=saomd::scoutRead<const void *>(api,0x60);
+        auto title=user?saomd::scoutRead<std::uint32_t>(user,0x118):0;
+        if(!serializer.publish(packet,{local,row.id,row.master,row.level,0,title}))return false;++townPublished;return true;
       }
     }catch(...){}++townMetadataRejected;return false;
   }
@@ -266,9 +365,26 @@ struct Runtime {
   }
   void clearTown(void *sdk){for(auto at=townPeers.begin();at!=townPeers.end();)if(at->second.client==sdk)at=townPeers.erase(at);else ++at;}
   std::uint64_t token(void *c){auto at=clients.find(c);return at==clients.end()?0:at->second;}
-  void retire(void *c,std::uint64_t n){if(token(c)==n){clients.erase(c);departureAcknowledged.erase(c);endedClients.erase(c);connectionsSeen.erase(c);}denied.erase(c);}
+  void retire(void *c,std::uint64_t n){if(token(c)==n){clients.erase(c);departureAcknowledged.erase(c);pendingCastleDepartures.erase(c);castleReadyRequests.erase(c);endedClients.erase(c);connectionsSeen.erase(c);}denied.erase(c);}
+  NSDictionary *castleLoadout(){
+    if(!controller.active()||controller.pending())return nil;
+    const auto snapshot=sao_gameplay_material_refresh_witness();
+    if(!snapshot)return nil;
+    const auto selected=castleFormation();
+    if(!selected.characters[0])return nil;
+    NSMutableArray *loadout=[NSMutableArray arrayWithCapacity:3];
+    for(const auto character:selected.characters){
+      if(!character)continue;
+      for(NSDictionary *row in snapshot[@"assignments"])if([row[@"character_id"]isEqual:@(character)]){
+        [loadout addObject:row];break;
+      }
+    }
+    if(loadout.count!=std::count_if(selected.characters.begin(),selected.characters.end(),[](auto id){return id!=0;}))return nil;
+    return @{@"room_number":@(controller.room().room.c_str()),@"session_id":@(controller.room().session.c_str()),@"loadout":loadout};
+  }
   void closeDirectorySession(const saomd::CoopDirectoryEnd &ended){
     if(ended.session.empty())return;
+    restoreCastleDraft();
     // Retire local state even on owner drift, but never send an old room's
     // cleanup using a replacement account's credential.
     if(![[client existingPublicOwner:nil]isEqual:owner]){++cleanupFailures;return;}
@@ -321,6 +437,7 @@ struct Runtime {
     }];
   }
   void rollback(){
+    restoreCastleDraft();
     active=false;gum_interceptor_begin_transaction(gum);
     for(auto offset:replacements)gum_interceptor_revert(gum,reinterpret_cast<void *>(image+offset));
     for(auto &listener:listeners)if(listener)gum_interceptor_detach(gum,listener);
@@ -447,6 +564,29 @@ void setReady(void *network,bool value){
   if(!value&&caller()==r->image+0x388e34){r->originalReady(network,false);++r->readyResets;return;}
   if(!r->ready()||saomd::scoutRead<std::uint8_t>(network,0x298)!=5||
      !r->publishSelectedTeam(sdk)){++r->rejected;return;}
+  const auto quest=saomd::scoutRead<std::uint32_t>(network,0x334);
+  const auto event=saomd::conditionFreeCoopEvent(quest);
+  if(event==450101||event==450201){
+    const auto request=++r->castleReadyRequests[sdk];
+    if(value){
+      const auto token=r->token(sdk),generation=r->controller.generation();
+      try{
+        auto loadout=r->castleLoadout();
+        if(!loadout||!r->controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),token)){++r->rejected;return;}
+        [r->client requestSocialAction:@"guild-castle-ready" input:loadout completion:^(NSDictionary *response,NSError *error){
+          const auto found=r->castleReadyRequests.find(sdk);
+          if(found==r->castleReadyRequests.end()||found->second!=request||!r->ready()||
+             !r->controller.matches(generation)||r->token(sdk)!=token)return;
+          try{
+            if(error||![response[@"ready"]isEqual:@YES]||![r->castleLoadout() isEqual:loadout]||
+               saomd::scoutRead<std::uint8_t>(network,0x298)!=5){++r->rejected;return;}
+            r->originalReady(network,true);++r->readyChanges;
+          }catch(...){++r->rejected;}
+        }];
+      }catch(...){++r->rejected;}
+      return;
+    }
+  }
   // Original38b17c publishes boolean rd; its SDK callbacks update remote slots.
   r->originalReady(network,value);
   ++r->readyChanges;
@@ -499,12 +639,12 @@ void validatePeerProfileCallback(Runtime *r,const saomd::CoopPeerReply &callback
 }
 
 void emitPeerProfiles(Runtime *r,const std::vector<saomd::PhotonPeerTeam> &teams,const saomd::CoopPeerReply &callback,
-    NSDictionary *formation,bool progress,bool backups,bool town,const void *pvpNetwork,bool &called){
+    NSDictionary *formation,bool progress,bool backups,bool town,const void *pvpNetwork,bool &called,bool includeLocalCastle=false){
   auto localUser=saomd::scoutRead<const void *>(r->api,0x60);
   if(!localUser||!r->ready()||!formation||![sao_read_original_formation_witness(r->image)isEqual:formation])
     throw std::invalid_argument("Formation changed during peer load");
   auto selected=saomd::scoutRead<std::uint32_t>(localUser,0x90);
-  auto value=saomd::coopPeerProfilePayload(teams,r->local,selected);
+  auto value=saomd::coopPeerProfilePayload(teams,r->local,selected,r->castleDraft.party&&!town&&!pvpNetwork,includeLocalCastle);
   NSMutableArray *delivered=[NSMutableArray array];
   for(const auto &team:teams){NSMutableArray *characters=[NSMutableArray array];
     for(auto c:team.characters)[characters addObject:@{@"id":@(c.id),@"master":@(c.master),@"level":@(c.level)}];
@@ -518,6 +658,79 @@ void emitPeerProfiles(Runtime *r,const std::vector<saomd::PhotonPeerTeam> &teams
   },value.asMap(),reinterpret_cast<saomd::CoopPeerParser>(r->image+0x5b329c),progress,backups||!town,reinterpret_cast<void(*)()>(r->image+0x89140));
   if(!accepted)throw std::runtime_error("Original peer parser did not accept the complete roster");
   r->lastPeerDelivery=[delivered copy];r->peerProfileFailure.clear();++r->peerProfilesLoaded;
+}
+
+bool requestSocialProfiles(Runtime *r,void *driver,std::uint64_t uid,const std::vector<std::uint64_t> &ids,
+    const saomd::CoopPeerReply &callback,bool progress,bool backups){
+ if(!callback||!r->ready()||uid!=r->local||saomd::scoutRead<void *>(r->api,0x10)!=driver)return false;
+ NSDictionary *formation=sao_read_original_formation_witness(r->image);
+ auto user=saomd::scoutRead<const void *>(r->api,0x60);
+ if(!formation||!user)return false;
+ auto pending=std::make_shared<saomd::CoopPeerReply>(callback);
+ if(r->pendingHTTP>=16)return false;
+ ++r->pendingHTTP;
+ NSMutableArray *nativeIds=[NSMutableArray arrayWithCapacity:ids.size()];
+ for(auto id:ids)[nativeIds addObject:@(id)];
+ [r->client requestSocialAction:@"profiles" input:@{@"user_ids":nativeIds}
+  completion:^(NSDictionary *reply,NSError *error){
+   --r->pendingHTTP;
+   if(!r->ready()||r->local!=uid||saomd::scoutRead<void *>(r->api,0x10)!=driver||
+      saomd::scoutRead<const void *>(r->api,0x60)!=user)return;
+   NSArray *profiles=reply[@"profile"];
+   if(error||![profiles isKindOfClass:NSArray.class]||profiles.count>nativeIds.count||
+      ![sao_read_original_formation_witness(r->image)isEqual:formation]){
+    (*pending)(nullptr,false,std::string());return;
+   }
+   const auto selected=saomd::scoutRead<std::uint32_t>(user,0x90);
+   if(!selected){(*pending)(nullptr,false,std::string());return;}
+   NSMutableArray *output=[NSMutableArray arrayWithCapacity:profiles.count];
+   NSMutableSet *seen=[NSMutableSet setWithCapacity:profiles.count];
+   auto master=reinterpret_cast<void *(*)()>(r->image+0x66409c)();
+   for(NSDictionary *profile in profiles){
+    if(![profile isKindOfClass:NSDictionary.class]||
+       ![profile[@"info"] isKindOfClass:NSDictionary.class]||
+       ![profile[@"character"] isKindOfClass:NSDictionary.class]){
+     (*pending)(nullptr,false,std::string());return;
+    }
+    NSMutableDictionary *info=[profile[@"info"] mutableCopy];
+    NSNumber *idValue=info[@"id"];
+    auto character=profile[@"character"];
+    if(!idValue||![nativeIds containsObject:idValue]||[seen containsObject:idValue]||
+       ![character[@"user_id"] isEqual:idValue]||![character[@"id"] isKindOfClass:NSNumber.class]||
+       ![character[@"master_character_id"] isKindOfClass:NSNumber.class]||!master||
+       !reinterpret_cast<const void *(*)(void *,std::uint32_t)>(r->image+0x554c8)(master,[character[@"master_character_id"] unsignedIntValue])){
+     (*pending)(nullptr,false,std::string());return;
+    }
+    [seen addObject:idValue];
+    info[@"current_party_id"]=@(selected);
+    [output addObject:@{@"info":info,@"character":character,@"equipment":@[],@"sub_character":@[]}];
+   }
+   if(!output.count){
+    std::vector<void *> empty;
+    (*pending)(&empty,true,std::string());
+    return;
+   }
+   bool called=false;
+   try{
+    const auto response=saomd::nativeJSONMap(@{@"profile":output});
+    saomd::deliverCoopPeerProfiles([&](std::vector<void *> *rows,bool ok,const std::string &message){
+     called=true;(*pending)(rows,ok,message);
+    },response.asMap(),reinterpret_cast<saomd::CoopPeerParser>(r->image+0x5b329c),progress,backups,
+     reinterpret_cast<void(*)()>(r->image+0x89140));
+   }catch(...){if(!called)(*pending)(nullptr,false,std::string());}
+  }];
+ return true;
+}
+
+bool loadSocialProfiles(Runtime *r,void *driver,std::uint64_t uid,const std::vector<std::uint64_t> &ids,
+    const saomd::CoopPeerReply &callback,bool progress,bool backups,bool search=false){
+ if(!callback)return false;
+ if(search){
+  const auto closure=saomd::scoutRead<const void *>(&callback,24);
+  if(!closure||saomd::scoutRead<std::uintptr_t>(closure,0)!=r->image+0x11b97f8||
+     saomd::scoutRead<void *>(closure,8)!=r->api)return false;
+ }else try{validatePeerProfileCallback(r,callback,false);}catch(...){return false;}
+ return requestSocialProfiles(r,driver,uid,ids,callback,progress,backups);
 }
 
 bool deliverCompletedPvpPeerProfile(Runtime *r,void *driver,std::uint64_t uid,const std::vector<std::uint64_t> &ids,
@@ -552,8 +765,15 @@ bool deliverPeerProfiles(Runtime *r,void *driver,std::uint64_t uid,const std::ve
     auto f=r->playerProperties();
     auto master=reinterpret_cast<void *(*)()>(r->image+0x66409c)();if(!master)throw std::invalid_argument("Original masters unavailable");
     std::vector<saomd::PhotonPeerTeam> teams;
+    const bool castleLobby=scene&&!town&&!pvp&&r->castleDraft.party&&r->controller.active();
+    bool includedLocal=false;
     bool beforeSlots=false;
     for(auto id:ids){
+      if(castleLobby&&id==r->local){
+        teams.push_back(r->localCastleTeam());
+        includedLocal=true;
+        continue;
+      }
       auto number=town?saomd::photonRoomPeerActor(network,id,r->local):saomd::admittedPhotonActor(network,id,r->local);
       // Quest Board builds its request from the room's actor vector before
       // host slots settle. This grants only profile rendering. The SDK room
@@ -571,18 +791,21 @@ bool deliverPeerProfiles(Runtime *r,void *driver,std::uint64_t uid,const std::ve
       saomd::PhotonPeerTeam team;if(!claimed||observed!=id)throw std::invalid_argument("Peer metadata owner mismatch");
       if(town){auto at=r->townPeers.find(id);if(at==r->townPeers.end()||at->second.client!=sdk||at->second.generation!=r->token(sdk))throw std::invalid_argument("Town snapshot changed");
         const auto &value=at->second.value;team.owner=id;team.characters[0]={value.character,value.master,value.level};if(!team.valid())throw std::invalid_argument("Town character unavailable");
+        if(value.title&&reinterpret_cast<void *(*)(void *,std::uint32_t)>(r->image+0xb65c)(master,value.title))
+          team.title=value.title;
         team.name=r->peerName(table);
         // Original Town compares the avatar name's CRC to snapshot key0x20
         // before making it visible. Wait for matching actor data on name drift.
         if(!team.name.empty()&&reinterpret_cast<std::uint32_t(*)(const char *,std::size_t)>(r->image+0x1b16c8)(team.name.data(),team.name.size())!=value.nameChecksum)
           throw std::invalid_argument("Town peer name checksum pending");}
-      else if(!saomd::readPhotonPeerTeam(f,table,id,team))return false;
+      else if(!saomd::readPhotonPeerTeam(f,table,id,team,r->castleDraft.party&&!pvp))return false;
       else team.name=r->peerName(table);
       if(pvp&&team.name.empty())return false;
       for(auto c:team.characters)if(c.id&&!reinterpret_cast<const void *(*)(void *,std::uint32_t)>(r->image+0x554c8)(master,c.master))throw std::invalid_argument("Peer master absent");
       teams.push_back(team);
     }
-    emitPeerProfiles(r,teams,callback,formation,progress,backups,town,pvp?network:nullptr,called);
+    emitPeerProfiles(r,teams,callback,formation,progress,backups,town,pvp?network:nullptr,called,castleLobby);
+    if(includedLocal)++r->castleLocalProfiles;
     if(town)++r->townProfiles;
     if(beforeSlots)++r->partyProfilesBeforeSlots;
   }catch(const std::exception &error){r->peerProfileFailure=std::string(error.what()).substr(0,160);++r->rejected;if(!called&&callback)callback(nullptr,false,std::string());}
@@ -643,8 +866,16 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
   auto r=replacement();Depth depth(r);auto ids=saomd::photonPeerRequest(uri,64);
   auto original=[&]{r->originalPeerProfiles(driver,uri,key,uid,std::move(callback),progress,backups,third,fourth,fifth);};
   const auto dispatcher=caller()-r->image;
+  if(NSThread.isMainThread&&dispatcher==0x409320&&uri.size()>=22&&uri.size()<=23&&
+     uri.compare(0,5,"user/")==0&&uri.compare(uri.size()-8,8,"/profile")==0){
+   const auto text=uri.substr(5,uri.size()-13);
+   if(text.front()!='0'&&text.find_first_not_of("0123456789")==std::string::npos){
+    const auto id=std::stoull(text);
+    if(id<=2147483647&&id!=r->local&&loadSocialProfiles(r,driver,uid,{id},callback,progress,backups,true))return;
+   }
+  }
   const bool partyCache=dispatcher==0x41e818;
-  if(!NSThread.isMainThread||ids.empty()||std::find(ids.begin(),ids.end(),r->local)!=ids.end()||
+  if(!NSThread.isMainThread||ids.empty()||
      (dispatcher!=0x4098c8&&!partyCache)){original();return;}
   // The original GameApi dispatcher has a frame record at x29. Its saved LR
   // identifies the PartyNetwork request even before the SDK actor map is ready.
@@ -652,7 +883,46 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
   const bool dispatcherFrame=context&&context->fp>=context->sp&&context->fp-context->sp==0x160;
   auto requestCaller=dispatcherFrame?saomd::scoutRead<std::uintptr_t>(reinterpret_cast<const void *>(context->fp),8):0;
   const auto source=requestCaller>=r->image?requestCaller-r->image:0;
+  // Guild management loads applicants' profiles before it creates the
+  // Accept and Deny rows. Use the social directory even in a live Town.
+  if(dispatcher==0x4098c8&&source==0x36cb44){
+    if(loadSocialProfiles(r,driver,uid,ids,callback,progress,backups))return;
+    if(callback)callback(nullptr,false,std::string());
+    return;
+  }
+  // The original Invite dialog requests the entire guild, including this player.
+  // Its renderer skips the local user. Resolve the other members independently
+  // of Photon admission so a guildmate can be invited before joining the room.
+  if(dispatcher==0x4098c8&&source==0xf01ac){
+    ++r->guildInviteRosterRequests;
+    ids.erase(std::remove(ids.begin(),ids.end(),r->local),ids.end());
+    if(!ids.empty()&&loadSocialProfiles(r,driver,uid,ids,callback,progress,backups))return;
+    if(callback){
+      std::vector<void *> empty;
+      callback(ids.empty()?&empty:nullptr,ids.empty(),std::string());
+    }
+    return;
+  }
   const bool scene=saomd::originalCoopPeerProfileScene(dispatcher,source);
+  const bool castleLobby=scene&&r->castleDraft.party&&r->controller.active();
+  const bool includesLocal=std::find(ids.begin(),ids.end(),r->local)!=ids.end();
+  if(includesLocal&&!castleLobby){original();return;}
+  if(castleLobby&&includesLocal&&ids.size()==1){
+    bool called=false;
+    try{
+      if(!callback||!r->ready()||uid!=r->local||saomd::scoutRead<void *>(r->api,0x10)!=driver)
+        throw std::invalid_argument("Castle profile owner unavailable");
+      validatePeerProfileCallback(r,callback,partyCache);
+      emitPeerProfiles(r,{r->localCastleTeam()},callback,sao_read_original_formation_witness(r->image),
+        progress,backups,false,nullptr,called,true);
+      ++r->castleLocalProfiles;
+    }catch(const std::exception &error){
+      r->peerProfileFailure=std::string(error.what()).substr(0,160);
+      ++r->rejected;
+      if(!called&&callback)callback(nullptr,false,std::string());
+    }
+    return;
+  }
   const bool lobbyRequest=scene||(!partyCache&&source==0x387ec4);
   const bool pvpBattle=saomd::originalPvpBattlePeerProfileScene(dispatcher,source)&&sao_pvp_is_battle_result_context(r->image);
   if(saomd::originalPvpPeerProfileScene(dispatcher,source,pvpBattle)){
@@ -727,6 +997,8 @@ void peerProfiles(void *driver,const std::string &uri,const std::string &key,std
     if(callback)callback(nullptr,false,std::string());
     return;
   }
+  if(!partyCache&&!scene&&!lobbyRequest&&dispatcher==0x4098c8&&
+     loadSocialProfiles(r,driver,uid,ids,callback,progress,backups))return;
   ++r->peerOfflineFallbacks;r->peerProfileFailure="no-admitted-room-offline-fallback";
   r->lastPeerOfflineCaller=source<0xdb0000?source:0;
   original();
@@ -772,6 +1044,7 @@ void createParty(void *driver,const std::string &uri,const std::string &key,std:
       ^BOOL{return r->ready()&&r->controller.matches(generation)&&saomd::scoutRead<void *>(r->api,0x10)==driver;},
       ^(NSDictionary *,NSError *error){
         if(error)r->createFailure="host-reply-or-native-delivery";else r->createFailure.clear();
+        if(error&&r->controller.matches(generation))r->restoreCastleDraft();
         if(r->controller.finish(generation,!error)&&!error){++r->createdRooms;r->closeDirectorySession(r->controller.takeDestroyedClient());}
         --r->pendingHTTP;});
     if(started){r->createFailure="awaiting-host-reply";return;}
@@ -795,6 +1068,7 @@ void joinParty(void *driver,const std::string &uri,const std::string &key,std::u
     bool started=sao_request_original_coop_join(r->client,&callback,r->image,byKey,session,room,0,0,
       ^BOOL{return r->ready()&&r->controller.matches(generation)&&saomd::scoutRead<void *>(r->api,0x10)==driver;},
       ^(NSDictionary *,NSError *error){
+        if(error&&r->controller.matches(generation))r->restoreCastleDraft();
         if(r->controller.finish(generation,!error)&&!error){++r->joinedRooms;r->closeDirectorySession(r->controller.takeDestroyedClient());}
         --r->pendingHTTP;});
     if(started)return;
@@ -825,6 +1099,64 @@ void updateParty(void *driver,const std::string &uri,const std::string &key,std:
     if(room.size()!=5||room.find_first_not_of("0123456789")!=std::string::npos||room!=modelRoom||
        saomd::scoutRead<std::uint32_t>(party,0x20)!=std::stoul(room)||!r->publishSelectedTeam(sdk))throw std::invalid_argument("Departure room changed");
     if(saomd::scoutRead<const void *>(r->api,0xb8)!=party||!saomd::originalCoopDepartureReady(network,party,r->local))throw std::invalid_argument("Departure changed while publishing team");
+    NSDictionary *history=nil;
+    if(r->controller.active()&&r->controller.room().host&&r->controller.room().room==room&&
+       r->controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),r->token(sdk))){
+      NSMutableArray *peers=[NSMutableArray arrayWithCapacity:2];
+      for(unsigned slot=2;slot<=3;++slot){
+        const auto peer=saomd::scoutRead<std::uint64_t>(network,0x3a0+slot*24);
+        if(peer)[peers addObject:@(peer)];
+      }
+      if(peers.count)history=@{@"room_number":@(room.c_str()),
+        @"session_id":@(r->controller.room().session.c_str()),@"peer_ids":peers};
+    }
+    const auto event=saomd::conditionFreeCoopEvent(saomd::scoutRead<std::uint32_t>(party,0x80));
+    if(event==450101||event==450201){
+      if(!history)throw std::invalid_argument("Guild departure requires ready guildmates");
+      const auto token=r->token(sdk),generation=r->controller.generation();
+      auto pending=r->pendingCastleDepartures.find(sdk);
+      if(pending!=r->pendingCastleDepartures.end()&&pending->second==token)
+        throw std::invalid_argument("Guild departure already pending");
+      auto reply=std::make_shared<saomd::NativeCallback>(&callback,reinterpret_cast<void *>(r->image+0x11b9b38));
+      r->pendingCastleDepartures[sdk]=token;
+      r->departureFailure="guild-departure-approval";
+      auto loadout=r->castleLoadout();
+      if(!loadout){r->pendingCastleDepartures.erase(sdk);throw std::invalid_argument("Guild departure loadout unavailable");}
+      SAOReply acknowledge=^(NSDictionary *response,NSError *error){
+        const auto entry=r->pendingCastleDepartures.find(sdk);
+        if(entry==r->pendingCastleDepartures.end()||entry->second!=token)return;
+        r->pendingCastleDepartures.erase(entry);
+        if(!r->ready()||!r->controller.matches(generation)||r->token(sdk)!=token||
+           saomd::scoutRead<const void *>(r->api,0xb8)!=party||saomd::scoutRead<void *>(r->api,0x10)!=driver)return;
+        bool delivered=false;
+        try{
+          NSMutableArray *peers=[NSMutableArray arrayWithCapacity:2];
+          for(unsigned slot=2;slot<=3;++slot){
+            const auto peer=saomd::scoutRead<std::uint64_t>(network,0x3a0+slot*24);
+            if(peer)[peers addObject:@(peer)];
+          }
+          if(error||![response[@"approved"] isEqual:@YES]||![peers isEqual:history[@"peer_ids"]]||![r->castleLoadout()isEqual:loadout]||
+             !saomd::originalCoopDepartureReady(network,party,r->local))throw std::invalid_argument("Guild departure refused");
+          r->departureAcknowledged.emplace(sdk,party);
+          saomd::deliverOriginalCoopDeparture([&](void *p,bool ok,std::int32_t code,std::int32_t http){
+            if(delivered)return;
+            delivered=true;reply->invoke<void *,bool,std::int32_t,std::int32_t>(p,ok,code,http);
+          },reinterpret_cast<saomd::CoopUpdateParser>(r->image+0x5b6110));
+          if(delivered){r->departureFailure.clear();return;}
+        }catch(...){++r->rejected;}
+        if(!delivered){r->departureAcknowledged.erase(sdk);try{
+          reply->invoke<void *,bool,std::int32_t,std::int32_t>(nullptr,false,-1,-1);
+        }catch(...){++r->rejected;}}
+      };
+      [r->client requestSocialAction:@"guild-castle-ready" input:loadout completion:^(NSDictionary *response,NSError *error){
+        if(error||![response[@"ready"]isEqual:@YES]||!r->controller.matches(generation)||r->token(sdk)!=token){
+          acknowledge(nil,error);return;
+        }
+        [r->client requestSocialAction:@"guild-castle-depart" input:history completion:acknowledge];
+      }];
+      return;
+    }
+    if(history)[r->client requestSocialAction:@"record-coop-history" input:history completion:^(NSDictionary *,NSError *){}];
     r->departureFailure="original-acknowledgement";r->departureAcknowledged.emplace(sdk,party);ackSDK=sdk;
     saomd::deliverOriginalCoopDeparture([&](void *p,bool ok,std::int32_t code,std::int32_t http){
       if(called)throw std::runtime_error("Repeated departure callback");called=true;callback(p,ok,code,http);
@@ -1034,6 +1366,100 @@ extern "C" void *sao_install_photon_runtime(void *interceptor,uintptr_t image,SA
   }catch(const std::exception &error){installDiagnostic.reason=error.what();if(r){r->rollback();delete r;}return nullptr;}
    catch(...){installDiagnostic.reason="unknown-native-install-error";if(r){r->rollback();delete r;}return nullptr;}
 }
+extern "C" NSString *sao_guild_coop_session(uint32_t nativePartyNumber){
+ auto r=installed;
+ if(!NSThread.isMainThread||!r||!r->ready()||!r->controller.active()||
+    !r->controller.nativeLobbyBound()||!nativePartyNumber)return nil;
+ const auto &room=r->controller.room();
+ if(std::strtoul(room.room.c_str(),nullptr,10)!=nativePartyNumber)return nil;
+ return @(room.session.c_str());
+}
+extern "C" BOOL sao_prepare_guild_castle_formation(uint32_t quest){
+ auto r=installed;
+ if(!NSThread.isMainThread||!r)return NO;
+ try{return r->prepareCastleDraft(quest);}catch(...){return NO;}
+}
+extern "C" BOOL sao_is_guild_castle_formation(const void *api,const void *party){
+ auto r=installed;
+ return NSThread.isMainThread&&r&&r->api==api&&party&&party==r->castleDraft.party&&r->controller.active();
+}
+extern "C" BOOL sao_can_edit_guild_castle_formation(){
+ auto r=installed;
+ return NSThread.isMainThread&&r&&r->castleDraft.party&&!r->castleDraft.locked&&r->controller.nativeLobbyBound();
+}
+extern "C" void sao_publish_guild_castle_formation(){
+ auto r=installed;
+ if(!NSThread.isMainThread||!r||!r->castleDraft.party||!r->ready())return;
+ for(const auto &[sdk,token]:r->clients){
+  if(!r->controller.belongsTo(reinterpret_cast<std::uintptr_t>(sdk),token))continue;
+  ++r->castleReadyRequests[sdk];
+  r->originalReady(static_cast<unsigned char *>(sdk)-8,false);
+  if(!r->publishSelectedTeam(sdk))++r->rejected;
+  return;
+ }
+}
+extern "C" int sao_saved_floor_formation(const void *api,uint32_t *slots){
+ auto r=installed;
+ if(!NSThread.isMainThread||!r||r->api!=api||!slots)return 0;
+ if(!r->castleDraft.party){
+  if(!r->emptyFloorParty||r->floorParty()!=r->emptyFloorParty)return 0;
+  const std::array<std::uint32_t,6> empty{};
+  return std::memcmp(static_cast<const unsigned char *>(r->emptyFloorParty)+0x10,empty.data(),sizeof(empty))==0?-1:0;
+ }
+ if(!r->castleDraft.hadParty)return -1;
+ std::copy(r->castleDraft.saved.begin(),r->castleDraft.saved.end(),slots);
+ return 1;
+}
+extern "C" NSArray<NSNumber *> *sao_guild_castle_battle_members(uint32_t quest){
+ auto r=installed;
+ if(!NSThread.isMainThread||!r||r->castleDraft.quest!=quest||!r->ready())return nil;
+ try{
+  const auto row=r->castleFormation();
+  if(!row.characters[0])return nil;
+  NSMutableArray *members=[NSMutableArray arrayWithCapacity:3];
+  for(const auto id:row.characters)if(id)[members addObject:@(id)];
+  return [members copy];
+ }catch(...){return nil;}
+}
+extern "C" uint32_t sao_guild_castle_invite_event(){
+ auto r=installed;
+ if(!NSThread.isMainThread||!r||!r->ready()||!r->controller.nativeLobbyBound()||!r->controller.room().host||
+    !r->castleDraft.party)return 0;
+ return saomd::conditionFreeCoopEvent(r->castleDraft.quest);
+}
+extern "C" NSDictionary *sao_guild_castle_invite_context(uint32_t event){
+ if(!event||sao_guild_castle_invite_event()!=event)return nil;
+ auto r=installed;
+ const auto &room=r->controller.room();
+ return @{@"session_id":@(room.session.c_str()),@"room_number":@(room.room.c_str())};
+}
+extern "C" BOOL sao_load_castle_invite_profiles(NSArray<NSNumber *> *members,void (^completion)(BOOL)){
+ auto r=installed;
+ if(!NSThread.isMainThread||!r||!completion||!members.count||members.count>9||
+    !r->castleDraft.party||!r->controller.nativeLobbyBound()||!r->controller.room().host)return false;
+ std::vector<std::uint64_t> ids;
+ for(NSNumber *member in members){
+  if(![member isKindOfClass:NSNumber.class])return false;
+  auto id=member.unsignedLongLongValue;
+  if(id<100000000||id>INT32_MAX||id==r->local||std::find(ids.begin(),ids.end(),id)!=ids.end())return false;
+  ids.push_back(id);
+ }
+ void (^finished)(BOOL)=[completion copy];
+ auto reply=[finished,r,ids](std::vector<void *> *profiles,bool ok,const std::string &message){
+  if(ok&&profiles&&!profiles->empty()){
+   // Original fetchUserProfiles continuation writes the standard peer cache
+   // used by the Guild Member list. The popup owns completion of its load.
+   struct ProfileCache {
+    const void *unused;const void *api;std::vector<std::uint64_t> ids;std::string event;bool dungeon;
+   } cache{nullptr,r->api,ids,"GameApiEvent::castleInviteProfilesLoaded",false};
+   static_assert(offsetof(ProfileCache,ids)==0x10&&offsetof(ProfileCache,event)==0x28&&offsetof(ProfileCache,dungeon)==0x40);
+   reinterpret_cast<void(*)(void *,std::vector<void *> **,const bool *,const std::string *)>(r->image+0x42cca8)
+    (&cache,&profiles,&ok,&message);
+  }
+  finished(ok&&profiles&&profiles->size()==ids.size());
+ };
+ return requestSocialProfiles(r,saomd::scoutRead<void *>(r->api,0x10),r->local,ids,reply,false,false);
+}
 extern "C" NSDictionary *sao_photon_runtime_install_status(){
  if(!NSThread.isMainThread)return nil;
  return @{@"sdk_functions":sao_private_photon_functions_status(installDiagnostic.image)?:@{},@"stage":[NSString stringWithUTF8String:installDiagnostic.stage.c_str()]?:@"",@"reason":[NSString stringWithUTF8String:installDiagnostic.reason.c_str()]?:@"",
@@ -1088,6 +1514,8 @@ extern "C" NSDictionary *sao_photon_runtime_status(void *runtime){
     @"owned_roster_refreshes":@(r->ownedRosterRefreshes),
     @"native_connect_successes":@(r->connected),@"rejected_calls":@(r->rejected),
     @"peer_team_publications":@(r->peerTeamsPublished),@"peer_profile_consumer_installed":@(r->active),@"peer_profiles_loaded":@(r->peerProfilesLoaded),
+    @"guild_invite_roster_requests":@(r->guildInviteRosterRequests),@"castle_local_profiles":@(r->castleLocalProfiles),
+    @"castle_formation_active":@(r->castleDraft.party!=nullptr),
     @"player_name_publication_failures":@(r->playerNamePublicationFailures),@"original_ready_resets":@(r->readyResets),@"original_ready_changes":@(r->readyChanges),
     @"peer_offline_fallbacks":@(r->peerOfflineFallbacks),@"last_peer_offline_caller":@(r->lastPeerOfflineCaller),
     @"last_party_profile_caller":@(r->lastPartyProfileCaller),@"party_profiles_before_slots":@(r->partyProfilesBeforeSlots),

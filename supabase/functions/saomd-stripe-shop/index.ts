@@ -1,7 +1,7 @@
 import Stripe from 'stripe';
 import postgres from 'postgres';
-import {checkoutParameters,checkoutURL,confirmedFreeOrder,validSessionID,parseSelection} from './contract.mjs';
-import {creditConfirmedOrder} from './repository.mjs';
+import {checkoutParameters,checkoutURL,validSessionID,parseSelection} from './contract.mjs';
+import {creditConfirmedOrder,exhaustedBundle,isBundleExhausted} from './repository.mjs';
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60});
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 async function body(req:Request,limit:number){
@@ -34,7 +34,7 @@ Deno.serve(async(req:Request)=>{
  }
  if(req.method==='GET'&&(route==='/complete'||route==='/cancel'))return new Response(
   '<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>SAOMD Shop</title></head><body><h1>'+
-  (route==='/complete'?'Order received':'Checkout cancelled')+'</h1><p>'+(route==='/complete'?'Return to the game. Diamonds appear after the server confirms your free order.':'No charge was made. You can return to the game.')+'</p></body></html>',
+  (route==='/complete'?'Order received':'Checkout cancelled')+'</h1><p>'+(route==='/complete'?'Return to the game to check your free order.':'No charge was made. You can return to the game.')+'</p></body></html>',
   {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",'X-Content-Type-Options':'nosniff'}});
  if(req.method!=='POST'||!['/start','/status','/webhook'].includes(route??''))return json({error:'Not found'},404);
  try{
@@ -53,7 +53,9 @@ Deno.serve(async(req:Request)=>{
   const player=await owner(req);if(!player)return json({error:'Registered account required'},401);
   let value;try{value=JSON.parse(await body(req,1024));}catch{return json({error:'Invalid request'},422);}
   if(route==='/start'){
-   let selected;try{parseSelection(value);selected=checkoutParameters(player,value,new URL(Deno.env.get('SUPABASE_URL')!).origin+'/functions/v1/saomd-stripe-shop');}catch{return json({error:'Invalid selection or return origin'},422);}
+   let product,selected;try{product=parseSelection(value);selected=checkoutParameters(player,value,new URL(Deno.env.get('SUPABASE_URL')!).origin+'/functions/v1/saomd-stripe-shop');}catch{return json({error:'Invalid selection or return origin'},422);}
+   if(await isBundleExhausted(sql,player,product.pack,product.requestKey))
+    return json({scope:'registered-live-zero-checkout-status',...exhaustedBundle(player,product.pack)});
    const session=await stripe.checkout.sessions.create(selected.params as Stripe.Checkout.SessionCreateParams,{idempotencyKey:selected.idempotencyKey});
    if(session.livemode!==true||!validSessionID(session.id)||session.amount_total!==0||session.metadata?.player_id!==player)throw Error('Unexpected order');
    return json({scope:'registered-live-zero-checkout',player_id:player,product_id:value.product_id,session_id:session.id,checkout_url:checkoutURL(session.url),amount:0,currency:'sgd'});
@@ -62,6 +64,7 @@ Deno.serve(async(req:Request)=>{
   const session=await fetchOrder(stripe,value.session_id);
   if(session.metadata?.saomd_flow!=='free-diamonds-v1'||session.metadata?.player_id!==player||session.client_reference_id!==player)return json({error:'Order not found'},404);
   if(session.status!=='complete')return json({scope:'registered-live-zero-checkout-status',player_id:player,status:session.status,credited:false});
-  confirmedFreeOrder(session,player);return json({scope:'registered-live-zero-diamond-claim',...await creditConfirmedOrder(sql,session,player)});
+  const receipt=await creditConfirmedOrder(sql,session,player);
+  return json({scope:receipt.credited===false?'registered-live-zero-checkout-status':'registered-live-zero-diamond-claim',...receipt});
  }catch{return json({error:'Checkout unavailable; keep the same request identity and retry'},503);}
 });

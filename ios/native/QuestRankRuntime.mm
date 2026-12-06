@@ -1,6 +1,7 @@
 #include "QuestRankRuntime.h"
 #include "QuestProgressRuntime.h"
 #include "PvpRuntime.h"
+#include "PhotonRuntime.h"
 #include "QuestRankData.hpp"
 #include "GameplayRuntime.h"
 #include "ExternalAssetRuntime.h"
@@ -8,8 +9,13 @@
 #include "NativeCallback.hpp"
 #include "NativeUserInfo.hpp"
 #include "QuestRewardCatalog.hpp"
+#include "QuestProgressProjection.hpp"
+#include "RankingStoryMilestones.hpp"
+#include "CoopFreeCatalog.hpp"
+#include "PublicNoticePage.h"
 #import "../backend/SAOQuestRankJournal.h"
 #import "../backend/SAOScoutArt.h"
+#import <CoreFoundation/CoreFoundation.h>
 #include "frida-gum.h"
 #include <algorithm>
 #include <cmath>
@@ -17,6 +23,7 @@
 #include <memory>
 #include <new>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 extern "C" void sao_record_bridge_diagnostics(void);
 namespace {
@@ -66,10 +73,114 @@ constexpr uintptr_t scoreWidgetFactory=0x49475c, resultWidgetCaller=0xc416c;
 constexpr uintptr_t showScoreAnimation=0x496bec, setScoreState=0x494ffc, scoreWidgetVtable=0x11dc4d0;
 constexpr uint32_t scoreContinueState=13;
 constexpr uintptr_t extraListSort=0x30d994, extraListSortCaller=0x30ac18, extraListCountCaller=0x30b564, eventListRowVtable=0x112b738;
+constexpr uintptr_t eventQuests=0x412e74, boardBannerQuests=0x5f4f20, boardPeriodQuests=0x61f950;
 struct ExtraListRow {const void *event;std::uint32_t sortKeys[4];};
 static_assert(sizeof(ExtraListRow)==24);
 struct ExtraListSort {ExtraListRow **end;ExtraListRow *begin;};
 bool extraQuestDenied(NSError *error){return [error.domain isEqual:@"org.saomd.extra-quest-denied"];}
+using saomd::shadowyCastleEvent;
+using saomd::firstShadowyCheckpoint;
+constexpr uint32_t shadowyMilestones[]={10,20,30,40,50,60,65,70,75,80,85,90,95,100};
+bool floorInteger(id number,uint32_t maximum){
+ return [number isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)number)!=CFBooleanGetTypeID()&&
+  [number doubleValue]>=0&&[number doubleValue]<=maximum&&[number doubleValue]==[number unsignedIntValue];
+}
+bool isGuildRankingEvent(uint32_t event){
+ return event>=490101&&event<=491601&&event%100==1;
+}
+bool isGuildRankingBattle(uint32_t quest,uint8_t difficulty){
+ return difficulty==2&&isGuildRankingEvent(saomd::conditionFreeCoopEvent(quest))&&
+  saomd::originalCoopDifficulty(quest,difficulty);
+}
+NSString *guildRankingText(id value){
+ if(![value isKindOfClass:NSString.class]||![value length]||[value length]>160)return nil;
+ return [[[value stringByReplacingOccurrencesOfString:@"&" withString:@"&amp;"]
+  stringByReplacingOccurrencesOfString:@"<" withString:@"&lt;"]
+  stringByReplacingOccurrencesOfString:@">" withString:@"&gt;"];
+}
+bool guildRankingInteger(id value){
+ return [value isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)value)!=CFBooleanGetTypeID()&&
+  [value doubleValue]>=0&&[value doubleValue]<=9007199254740991.0&&[value doubleValue]==[value unsignedLongLongValue];
+}
+NSString *guildRankingDeadline(id value){
+ if(![value isKindOfClass:NSString.class]||[value length]>64)return nil;
+ NSISO8601DateFormatter *iso=[NSISO8601DateFormatter new];
+ iso.formatOptions=NSISO8601DateFormatWithInternetDateTime|NSISO8601DateFormatWithFractionalSeconds;
+ NSDate *date=[iso dateFromString:value];
+ if(!date){
+  iso.formatOptions=NSISO8601DateFormatWithInternetDateTime;
+  date=[iso dateFromString:value];
+ }
+ if(!date)return nil;
+ NSDateFormatter *local=[NSDateFormatter new];
+ local.dateStyle=NSDateFormatterMediumStyle;local.timeStyle=NSDateFormatterShortStyle;
+ local.timeZone=NSTimeZone.localTimeZone;
+ NSString *zone=[local.timeZone abbreviationForDate:date];
+ NSString *time=[local stringFromDate:date];
+ return guildRankingText(zone.length?[NSString stringWithFormat:@"%@ %@",time,zone]:time);
+}
+bool validGuildStanding(id row){
+ return [row isKindOfClass:NSDictionary.class]&&guildRankingText(row[@"guild_name"])&&
+  floorInteger(row[@"place"],INT32_MAX)&&[row[@"place"]unsignedIntValue]>0&&guildRankingInteger(row[@"score"]);
+}
+void appendGuildRankingRewards(NSMutableString *html,NSString *heading,id rows,NSNumber *track){
+ if(![rows isKindOfClass:NSArray.class]||[rows count]>128)return;
+ NSMutableString *entries=[NSMutableString string];unsigned count=0;
+ for(id row in rows){
+  if(![row isKindOfClass:NSDictionary.class]||!guildRankingInteger(row[@"target"])||
+     (track?![row[@"track"]isEqual:track]:![row[@"bracket"]isEqual:@2]))continue;
+  NSString *key=[row[@"target"]stringValue];
+  if(!track&&guildRankingInteger(row[@"maximum"])&&[row[@"maximum"]unsignedLongLongValue]>[row[@"target"]unsignedLongLongValue])
+   key=[NSString stringWithFormat:@"%@–%@",key,row[@"maximum"]];
+  id rewards=row[@"rewards"];
+  if(![rewards isKindOfClass:NSArray.class]||[rewards count]>32)continue;
+  NSMutableArray *labels=[NSMutableArray array];
+  for(id reward in rewards)if([reward isKindOfClass:NSDictionary.class]){
+   if(NSString *name=guildRankingText(reward[@"name"]))[labels addObject:name];
+  }
+  if(!labels.count)continue;
+  ++count;
+  [entries appendFormat:@"<tr><th scope='row'>%@</th><td>%@</td></tr>",key,[labels componentsJoinedByString:@" · "]];
+ }
+ if(count)[html appendFormat:@"<details><summary>%@ (%u)</summary><table>%@</table></details>",heading,count,entries];
+}
+NSString *guildRankingDocument(NSDictionary *reply){
+ NSMutableString *html=[NSMutableString stringWithString:
+  @"<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
+   "<style>body{font:16px -apple-system,sans-serif;color:#1f3040;background:#f4f7fa;margin:20px}"
+   "h1{font-size:24px}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #cfdae6}"
+   "td:last-child{font-variant-numeric:tabular-nums}summary{padding:12px 0;font-weight:600}</style></head><body>"
+   "<h1>Guild Standings</h1>"];
+ NSDictionary *season=[reply[@"season"]isKindOfClass:NSDictionary.class]?reply[@"season"]:nil;
+ if(NSString *deadline=guildRankingDeadline(season[@"ends_at"]))
+  [html appendFormat:@"<p>%@ %@</p>",[season[@"open"]isEqual:@YES]?@"Ends":@"Ended",deadline];
+ id mine=reply[@"my_guild"];
+ if(validGuildStanding(mine))
+  [html appendFormat:@"<p><strong>Your guild</strong> · %@ · Rank %@ · %@ points</p>",
+    guildRankingText(mine[@"guild_name"]),mine[@"place"],mine[@"score"]];
+ id rows=reply[@"guild_rows"];
+ if(![rows isKindOfClass:NSArray.class]||[rows count]>101)return nil;
+ NSMutableString *standings=[NSMutableString string];
+ for(id row in rows)if(validGuildStanding(row))
+  [standings appendFormat:@"<tr><td>%@</td><td>%@</td><td>%@</td></tr>",
+   row[@"place"],guildRankingText(row[@"guild_name"]),row[@"score"]];
+ if([rows count]&&!standings.length)return nil;
+ if(standings.length)[html appendFormat:@"<table><thead><tr><th>Rank</th><th>Guild</th><th>Score</th></tr></thead><tbody>%@</tbody></table>",standings];
+ else [html appendString:@"<p>No guild has recorded a score yet.</p>"];
+ appendGuildRankingRewards(html,@"Guild Placement Rewards",reply[@"placement_preview"],nil);
+ appendGuildRankingRewards(html,@"Guild Score Rewards",reply[@"milestones"],@1);
+ appendGuildRankingRewards(html,@"Personal Score Rewards",reply[@"milestones"],@2);
+ [html appendString:@"</body></html>"];
+ return html;
+}
+bool validShadowyCastleStatus(id state){
+ if(![state isKindOfClass:NSDictionary.class]||![state[@"event_id"]isEqual:@(shadowyCastleEvent)]||
+    !floorInteger(state[@"dungeon_max_floor"],100)||!floorInteger(state[@"dungeon_next_quest_key"],4801040))return false;
+ auto floor=[state[@"dungeon_max_floor"]unsignedIntValue],next=[state[@"dungeon_next_quest_key"]unsignedIntValue];
+ if(floor%5!=0&&floor%5!=3)return false;
+ auto expected=floor&&floor%20==0?0:firstShadowyCheckpoint+(floor/5)*2+(floor%5==3?1:0);
+ return next==expected;
+}
 struct PodiumPalette {void *output;const void *original;bool reward;};
 enum class PodiumArt { leaderboard, reward, badge };
 struct RankingEventView {
@@ -89,6 +200,23 @@ struct Runtime {
  std::unordered_map<uint32_t,RankingEventView> rankingViews;
  NSDictionary<NSNumber *,NSDictionary *> *__strong rankingCatalog=nil;
  NSDictionary<NSNumber *,NSNumber *> *__strong extraQuestSchedule=nil;
+ std::unordered_map<uint32_t,uint32_t> storyPoints;
+ void projectRankingStories(uint32_t event,const void *rows){
+  auto [first,last]=saomd::rankingStoryMilestones(event);
+  if(first==last||!rows)return;
+  const auto points=storyPoints.find(event);
+  const auto earned=points==storyPoints.end()?0:points->second;
+  for(auto row:saomd::questPointerVector(rows)){
+   if(saomd::scoutRead<uint32_t>(row,0x50)!=event||saomd::scoutRead<uint8_t>(row,4)!=1||
+      saomd::scoutRead<uint8_t>(row,5)>1)continue;
+   auto quest=saomd::scoutRead<uint32_t>(row,0);
+   auto match=std::lower_bound(first,last,quest,[](const auto &entry,uint32_t id){return entry.quest<id;});
+   if(match!=last&&match->quest==quest)static_cast<uint8_t *>(row)[5]=earned>=match->ep;
+  }
+ }
+ NSDictionary *__strong shadowyCastleStatus=nil;
+ NSDictionary<NSNumber *,NSDictionary *> *__strong guildCastles=nil;
+ bool shadowyCastleStageLoaded=false;
  NSTimeInterval nextRankingCatalogRead=0;
  GumInvocationListener *rankingSave=nullptr,*rankingPanel=nullptr,*podiumPalette=nullptr,*scoreWidgetMode=nullptr,*podiumTextures=nullptr,*medalTextures=nullptr;
  unsigned rankingSaveObserved=0,rankingSaveRejected=0,rankingFallback=0,rankingBoardOpens=0;
@@ -99,17 +227,120 @@ struct Runtime {
  unsigned podiumRewardPalettes=0,podiumRewardBackgrounds=0,podiumRewardBadges=0;
  unsigned podiumRewardStandardBackgrounds=0;
  unsigned medalPosterBindings=0,medalPosterFailures=0;
+ GumInvocationListener *tutorialPosterGate=nullptr;
+ unsigned tutorialPosterBindings=0,tutorialPosterFailures=0;
  unsigned podiumArtworkMissing=0,podiumDecodeFailures=0,podiumSpriteFailures=0,podiumBindingFailures=0;
  NSDictionary *__strong rankingResultTrace=nil;
  NSString *__strong rankingResultPhase=nil;
- GumInvocationListener *drop=nullptr,*featuredEvent=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
+ GumInvocationListener *drop=nullptr,*featuredEvent=nullptr,*boardEvents=nullptr;NSMutableArray<NSNumber *> *__strong nativeDrops=nil;
  unsigned dropSpawns=0,nativeDropResults=0,pvpResultsUnavailable=0,rankingAttempts=0,rankingSaved=0,rankingFailures=0;
+ uint32_t guildRankingLoading=0;
  NSTimeInterval pilotUntil=0,nextPilotRead=0;unsigned featuredEventPromotions=0;
  uint32_t rewardsQueuedThrough=0;
  bool rewardQueueBusy=false;
  NSTimer *__strong timer;bool busy=false,profileBusy=false,rankingBusy=false;unsigned starts=0,results=0,awards=0,replays=0,failures=0,projections=0;
  void *api(){return reinterpret_cast<void *(*)()>(image+0x3fbe0c)();}
  bool valid(){return NSThread.isMainThread&&current()&&[[client existingPublicOwner:nil]isEqual:owner];}
+ bool loadShadowyCastleStage(){
+  if(shadowyCastleStageLoaded)return true;
+  if(!sao_shadowy_castle_stage_bundled())return false;
+  auto master=reinterpret_cast<void *(*)()>(image+0x66409c)();
+  if(!master)return false;
+  auto stage=reinterpret_cast<const void *(*)(void *,uint32_t)>(image+0x21288)(master,480100101);
+  shadowyCastleStageLoaded=stage&&sao_shadowy_castle_stage_ready()&&
+   !reinterpret_cast<bool(*)(const void *)>(image+0x64c8ec)(stage);
+  return shadowyCastleStageLoaded;
+ }
+ bool projectGuildCastle(NSDictionary *status,bool originalData){
+  if(![status isKindOfClass:NSDictionary.class]||!floorInteger(status[@"event_id"],450201)||
+     !floorInteger(status[@"checkpoint"],15)||!floorInteger(status[@"dungeon_max_floor"],25))return false;
+  const auto eventId=[status[@"event_id"]unsignedIntValue],checkpoint=[status[@"checkpoint"]unsignedIntValue],
+   best=[status[@"dungeon_max_floor"]unsignedIntValue];
+  if(!saomd::guildCastleEvent(eventId)||!loadShadowyCastleStage())return false;
+  auto members=status[@"guild_member_status"],party=status[@"dungeon_party_member"],used=status[@"departed_characters"];
+  if(![members isKindOfClass:NSArray.class]||[members count]>10||
+     ![party isKindOfClass:NSArray.class]||[party count]>3||![used isKindOfClass:NSArray.class]||[used count]>10000||
+     !floorInteger(status[@"guild_dungeon_rank"],10))return false;
+  auto game=api();if(!game)return false;
+  auto event=reinterpret_cast<void *(*)(const void *,uint32_t)>(image+0x40a6a8)(game,eventId);
+  auto quests=reinterpret_cast<void *(*)(void *,uint32_t)>(image+0x412e74)(game,eventId);
+  if(!saomd::projectGuildCastleEntrance(event,quests,eventId,checkpoint,best,[party count]!=0))return false;
+  if(!originalData)return true;
+  auto native=saomd::nativeJSONMap(@{@"guild_member_status":members,@"guild_dungeon_rank":status[@"guild_dungeon_rank"],
+                                     @"dungeon_party_member":party});
+  reinterpret_cast<void(*)(void *,const saomd::NativeValueMap *)>(image+0x4d87cc)(event,&native.asMap());
+  reinterpret_cast<void(*)(void *,const saomd::NativeValueMap *)>(image+0x4d8a7c)(event,&native.asMap());
+  return true;
+ }
+ void projectGuildCastleCharacters(){
+  const auto selected=selectedEvent();
+  if(!saomd::guildCastleEvent(selected))return;
+  auto status=guildCastles[@(selected)];
+  if(!status)return;
+  auto used=[NSSet setWithArray:status[@"departed_characters"]];
+  auto roster=saomd::readScoutRoster(api(),reinterpret_cast<saomd::ScoutMasterGetter>(image+0x900c),
+                                    reinterpret_cast<saomd::ScoutLevelGetter>(image+0xcc74));
+  for(const auto &character:roster){
+   const bool departed=[used containsObject:@(character.id)];
+   const auto existing=saomd::scoutRead<uint32_t>(character.object,0x2bc);
+   if(existing&&!saomd::guildCastleEvent(existing))continue;
+   auto values=saomd::nativeJSONMap(@{@"master_event_id":@(selected),@"used_count":@(departed?1:0),
+                                     @"dead_count":@0,@"limit_sortie_time":@1});
+   reinterpret_cast<void(*)(const void *,const saomd::NativeValueMap *)>(image+0x232fd0)(character.object,&values.asMap());
+  }
+ }
+ bool updateGuildCastles(NSArray *statuses){
+  if(![statuses isKindOfClass:NSArray.class]||statuses.count>2)return false;
+  NSMutableDictionary *checked=[NSMutableDictionary dictionary];
+  for(NSDictionary *status in statuses)if(projectGuildCastle(status,true))checked[status[@"event_id"]]=status;
+  guildCastles=[checked copy];
+  projectGuildCastleCharacters();
+  return true;
+ }
+ void showGuildCastleRewards(void *result,uint32_t event,uint32_t prior){
+  auto status=guildCastles[@(event)];
+  auto best=[status[@"dungeon_max_floor"]unsignedIntValue];
+  if(best<=prior||saomd::scoutRead<const void *>(result,0x230)!=saomd::scoutRead<const void *>(result,0x238))return;
+  for(uint32_t floor=5;floor<=best;floor+=5)if(floor>prior){
+   const uint32_t reward[]={floor,(event==450101?8450100u:8450200u)+floor/5};
+   reinterpret_cast<void(*)(void *,const uint32_t *)>(image+0x598f74)(result,reward);
+  }
+ }
+ bool applyShadowyCastleStatus(NSDictionary *status){
+  if(!validShadowyCastleStatus(status))return false;
+  if(!shadowyCastleStatus||[status[@"dungeon_max_floor"]unsignedIntValue]>=[shadowyCastleStatus[@"dungeon_max_floor"]unsignedIntValue])
+   shadowyCastleStatus=status;
+  auto game=api();if(!game)return false;
+  auto event=reinterpret_cast<unsigned char *(*)(const void *,uint32_t)>(image+0x40a6a8)(game,shadowyCastleEvent);
+  if(!event||saomd::scoutRead<uint32_t>(event,8)!=shadowyCastleEvent)return false;
+  auto quests=reinterpret_cast<void *(*)(void *,uint32_t)>(image+0x412e74)(game,shadowyCastleEvent);
+  auto floor=[shadowyCastleStatus[@"dungeon_max_floor"]unsignedIntValue];
+  if(!saomd::projectShadowyCastleEntrance(event,quests,floor))return false;
+  sao_project_shadowy_castle_clears();
+  return true;
+ }
+ void projectShadowyCastleResult(void *result,NSDictionary *status){
+  if(!validShadowyCastleStatus(status))return;
+  applyShadowyCastleStatus(status);
+  auto rows=status[@"floor_reward"];
+  if(![rows isKindOfClass:NSArray.class]||[rows count]>14)return;
+  auto start=saomd::scoutRead<const void *>(result,0x230),end=saomd::scoutRead<const void *>(result,0x238);
+  if(start!=end)return;
+  std::vector<std::pair<uint32_t,uint32_t>> milestones;
+  for(id row in rows){
+   if(![row isKindOfClass:NSDictionary.class]||!floorInteger(row[@"floor"],100)||
+      !floorInteger(row[@"master_reward_group_id"],8480114))return;
+   auto floor=[row[@"floor"]unsignedIntValue],group=[row[@"master_reward_group_id"]unsignedIntValue];
+   if(group<8480101||shadowyMilestones[group-8480101]!=floor||
+      floor>[status[@"dungeon_max_floor"]unsignedIntValue]||
+      (!milestones.empty()&&floor<=milestones.back().first))return;
+   milestones.emplace_back(floor,group);
+  }
+  for(auto [floor,group]:milestones){
+   const uint32_t row[]={floor,group};
+   reinterpret_cast<void(*)(void *,const uint32_t *)>(image+0x598f74)(result,row);
+  }
+ }
  bool accept(NSDictionary *reply){
   if(!valid()||!SAOValidQuestRankReply(reply,owner[@"player_id"]))return false;
   if([rank isEqual:reply[@"current"]])return true;
@@ -169,6 +400,26 @@ struct Runtime {
   return event&&((event==pilotRankingEvent&&pilotOpen())||
    [rankingCatalog[@(event)][@"until"]doubleValue]>NSProcessInfo.processInfo.systemUptime);
  }
+ bool guildRankingMode(uint32_t event){
+  return isGuildRankingEvent(event)&&rankingAvailable(event)&&[rankingCatalog[@(event)][@"mode"]isEqual:@4];
+ }
+ bool openGuildRanking(uint32_t event){
+  if(!valid()||selectedEvent()!=event||!guildRankingMode(event))return false;
+  if(guildRankingLoading==event)return true;
+  guildRankingLoading=event;
+  [client readRankingEvent:event completion:^(NSDictionary *reply,NSError *error){
+   if(guildRankingLoading!=event)return;
+   guildRankingLoading=0;
+   if(!valid()||selectedEvent()!=event)return;
+   NSString *document=nil;
+   if(!error&&[reply[@"player_id"]isEqual:owner[@"player_id"]]&&[reply[@"event_id"]isEqual:@(event)]&&
+      [reply[@"mode"]isEqual:@4])document=guildRankingDocument(reply);
+   if(!document)document=@"<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>"
+    "<p>Guild standings could not load. Close this page and try again.</p>";
+   if(sao_present_guild_ranking_document(document))++rankingBoardOpens;
+  }];
+  return true;
+ }
  NSDictionary *rankingRule(uint32_t event,uint32_t quest,uint32_t difficulty){
   if(!rankingAvailable(event))return nil;
   for(NSDictionary *rule in rankingCatalog[@(event)][@"rules"]){
@@ -186,6 +437,7 @@ struct Runtime {
   auto path=[@"/saomd-rank/ranking/catalog?build=" stringByAppendingString:build];
   [client readPath:path completion:^(NSDictionary *reply,NSError *error){
    if(error||!valid()||![reply[@"scope"]isEqual:@"registered-ranking-catalog"]||
+      ![reply[@"player_id"]isEqual:owner[@"player_id"]]||
       ![reply[@"events"]isKindOfClass:NSArray.class]||[reply[@"events"]count]>256)return;
    NSMutableDictionary *catalog=[NSMutableDictionary dictionary];
    const auto now=NSProcessInfo.processInfo.systemUptime;
@@ -202,14 +454,28 @@ struct Runtime {
        [rule[@"dealt_damage_multiplier"]isKindOfClass:NSNumber.class]&&
        [rule[@"received_damage_multiplier"]isKindOfClass:NSNumber.class])
      [checked addObject:rule];
-    if(checked.count)catalog[event]=@{@"rules":checked,@"until":@(now+[seconds doubleValue])};
+    id mode=entry[@"mode"];
+    if(bool([mode isEqual:@4])!=isGuildRankingEvent([event unsignedIntValue]))continue;
+    if(checked.count)catalog[event]=@{@"rules":checked,@"until":@(now+[seconds doubleValue]),
+     @"mode":floorInteger(mode,255)?mode:@0};
    }
    rankingCatalog=catalog;
+   id points=reply[@"story_points"];
+   if([points isKindOfClass:NSArray.class]&&[points count]<=1024)for(id entry in points){
+    if(![entry isKindOfClass:NSDictionary.class])continue;
+    id event=entry[@"event_id"],amount=entry[@"points"];
+    if(![event isKindOfClass:NSNumber.class]||![amount isKindOfClass:NSNumber.class]||
+       [event longLongValue]<1||[event longLongValue]>INT32_MAX||
+       [amount longLongValue]<1||[amount longLongValue]>INT32_MAX)continue;
+    const auto eventID=[event unsignedIntValue];
+    storyPoints[eventID]=std::max(storyPoints[eventID],[amount unsignedIntValue]);
+   }
    auto extra=reply[@"extra_quests"];
    auto rows=[extra isKindOfClass:NSDictionary.class]?extra[@"events"]:nil;
    if(![rows isKindOfClass:NSArray.class]||[rows count]>512)return;
    auto used=extra[@"daily_used"];
    if(![used isKindOfClass:NSArray.class]||[used count]>13)return;
+   sao_apply_guild_castle_statuses(reply[@"guild_castles"]?:@[]);
    NSMutableDictionary *scheduled=[NSMutableDictionary dictionary];
    for(id entry in rows){
     if(![entry isKindOfClass:NSDictionary.class])continue;
@@ -218,6 +484,9 @@ struct Runtime {
        ![seconds isKindOfClass:NSNumber.class]||[seconds doubleValue]<=0||[seconds doubleValue]>604800||
        ![banner isKindOfClass:NSString.class]||![top isKindOfClass:NSString.class])continue;
     if(([banner length]&&!sao_original_event_banner_path(banner))||([top length]&&!sao_original_event_banner_path(top)))continue;
+    if([event isEqual:@(shadowyCastleEvent)]&&
+       (!loadShadowyCastleStage()||!applyShadowyCastleStatus(reply[@"floor_status"])))continue;
+    if(saomd::guildCastleEvent([event unsignedIntValue])&&!guildCastles[event])continue;
     bool crystals=[event isEqual:@40011801], cubes=[event isEqual:@40011901];
     if(crystals||cubes){
      bool complete=true;
@@ -231,6 +500,8 @@ struct Runtime {
   }];
  }
  bool showExtraQuestEvent(uint32_t event){
+  if(saomd::guildCastleEvent(event)&&!projectGuildCastle(guildCastles[@(event)],false))return false;
+  if(event==shadowyCastleEvent&&(!shadowyCastleStatus||!applyShadowyCastleStatus(shadowyCastleStatus)))return false;
   if(extraQuestSchedule)return [extraQuestSchedule[@(event)]doubleValue]>NSProcessInfo.processInfo.systemUptime;
   return event==40010901||event==40011001||event==40011101;
  }
@@ -291,8 +562,10 @@ struct Runtime {
   auto row=[journal current:nil];
   auto selection=row[@"start"];
   auto quest=rule[@"quest_id"],difficulty=rule[@"quest_difficulty"];
+  const bool guildRanking=isGuildRankingBattle([quest unsignedIntValue],[difficulty unsignedCharValue]);
   if(!state||!run||![selection[@"run_id"]isEqual:run]||row[@"completion"]||
      ![selection[@"quest_id"]isEqual:quest]||![selection[@"difficulty"]isEqual:difficulty]||
+     (guildRanking&&![row[@"gameplay_context"][@"guild_ranking_session"]isKindOfClass:NSString.class])||
      ![selectedRankingRule(state)isEqual:rule]||
      saomd::scoutRead<uint8_t>(state,0x94e)||
      reinterpret_cast<uint8_t(*)(const void *)>(image+0x2e244)(state+0x5e0)!=1)return nil;
@@ -304,20 +577,42 @@ struct Runtime {
   copyRankingCombat(witness,state,rule);
   if(![journal observeSave:witness nativeDrops:drops?:[nativeDrops copy] error:nil])return nil;
   auto complete=[journal completeQuest:quest difficulty:difficulty elapsed:@(seconds)
-   nativeDrops:drops eventID:[rule[@"event_id"]unsignedIntValue] eventPoints:points error:nil];
+   nativeDrops:drops eventID:[rule[@"event_id"]unsignedIntValue] eventPoints:guildRanking?0:points error:nil];
   if(complete){++rankingResultAccepted;nativeDrops=nil;}
   return complete;
+ }
+ NSDictionary *guildCombat(const unsigned char *state){
+  const auto game=api();
+  const auto user=game?saomd::scoutRead<const void *>(game,0x60):nullptr;
+  if(!state||!user||!saomd::scoutRead<std::uint64_t>(user,0x128))return nil;
+  const auto uid=saomd::scoutRead<std::uint64_t>(game,0x80);
+  if(!uid)return nil;
+  // The original action_counts table maps 0 to max_combo_count and 15 to parry_count.
+  const auto counter=reinterpret_cast<std::int32_t(*)(const void *,std::uint32_t,std::uint64_t)>(image+0x166f8);
+  const auto combo=counter(state,0,uid),parries=counter(state,15,uid);
+  if(combo<0||combo>100000||parries<0||parries>100000)return nil;
+  auto evidence=[@{@"combo":@(combo),@"parries":@(parries)}mutableCopy];
+  std::uint32_t quest=0;std::uint8_t difficulty=0;
+  auto session=sao_guild_coop_session(coopPartyForBattle(state,quest,difficulty));
+  if(!session)session=[journal current:nil][@"gameplay_context"][@"guild_coop_session"];
+  if(session)evidence[@"coop_session"]=session;
+  return evidence;
  }
  void observeSave(NSDictionary *value,bool multi){
   if(!valid())return;
   NSArray *drops=nativeDrops.count?[nativeDrops copy]:nil;
   auto state=gameplayState();
+  auto witness=[value mutableCopy];
+  if(auto combat=guildCombat(state))witness[@"guild_combat"]=combat;
   auto rule=selectedRankingRule(state);
   const bool pilot=pilotSelection(state)&&(!rule||pilotOpen());
   if(!pilot&&!rule){
-   if(!multi&&[journal observeSave:value nativeDrops:drops error:nil])nativeDrops=nil;
+   if(multi&&!prepareCoopSave(state,value))return;
+   if([journal observeSave:witness nativeDrops:multi?(drops?:@[]):drops error:nil])nativeDrops=nil;
    return;
   }
+  const bool guildRanking=isGuildRankingBattle([rule[@"quest_id"]unsignedIntValue],[rule[@"quest_difficulty"]unsignedCharValue]);
+  if(guildRanking&&(!multi||!prepareCoopSave(state,value)))return;
   auto row=[journal current:nil];
   auto selection=row[@"start"];
   auto quest=pilot?@(pilotRankingQuest):rule[@"quest_id"];
@@ -326,7 +621,6 @@ struct Runtime {
   ++rankingSaveObserved;
   auto stage=value[@"last_stage_id"];
   if(pilot&&stage&&![stage isEqual:@0]&&![stage isEqual:@(pilotRankingStage)]){++rankingSaveRejected;return;}
-  auto witness=[value mutableCopy];
   if(pilot)witness[@"last_stage_id"]=@(pilotRankingStage);
   else if(![stage unsignedIntValue]){
    witness[@"last_stage_id"]=@(reinterpret_cast<uint32_t(*)(const void *)>(image+0x900c)(state+0x128));
@@ -337,7 +631,7 @@ struct Runtime {
    witness[@"ranking_event_id"]=pilot?@(pilotRankingEvent):rule[@"event_id"];
    copyRankingCombat(witness,state,pilot?nil:rule);
   }
-  if(![journal observeSave:witness nativeDrops:drops error:nil]){++rankingSaveRejected;return;}
+  if(![journal observeSave:witness nativeDrops:guildRanking?(drops?:@[]):drops error:nil]){++rankingSaveRejected;return;}
   nativeDrops=nil;
   if(!pilot||![value[@"quest_clear"]isEqual:@1])return;
   NSString *run=selection[@"run_id"];
@@ -346,6 +640,51 @@ struct Runtime {
   dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{
    if(valid()&&completeObservedClear(run))recover();
   });
+ }
+ uint32_t coopPartyForBattle(const unsigned char *state,uint32_t &quest,uint8_t &difficulty){
+  if(!state||!saomd::scoutRead<uint8_t>(state,0x2d1))return 0;
+  auto game=api();
+  if(!game)return 0;
+  auto party=saomd::scoutRead<const void *>(game,0xb8);
+  if(!party||saomd::scoutRead<uintptr_t>(party,0)!=image+0x11b7ad0)return 0;
+  quest=reinterpret_cast<uint32_t(*)(const void *)>(image+0x900c)(state+0x1a0);
+  difficulty=reinterpret_cast<uint8_t(*)(const void *)>(image+0xac34)(state+0x1c8);
+  if(sao_pvp_is_battle_test_quest(quest)||!saomd::originalCoopDifficulty(quest,difficulty)||
+     saomd::scoutRead<uint32_t>(party,0x80)!=quest||saomd::scoutRead<uint8_t>(party,0x84)!=difficulty)return 0;
+  auto uid=saomd::scoutRead<uint64_t>(game,0x80);
+  for(auto offset:{0xa0,0xa8,0xb0})
+   if(uid&&saomd::scoutRead<uint64_t>(party,offset)==uid)return saomd::scoutRead<uint32_t>(party,0x20);
+  return 0;
+ }
+ bool prepareCoopSave(const unsigned char *state,NSDictionary *value){
+  uint32_t quest=0;uint8_t difficulty=0;
+  auto party=coopPartyForBattle(state,quest,difficulty);
+  auto stage=value[@"last_stage_id"],elapsed=value[@"elapsed_time"];
+  if(!party||![stage isKindOfClass:NSNumber.class]||[stage unsignedIntValue]/100!=quest||
+     ![elapsed isKindOfClass:NSNumber.class]||!([elapsed doubleValue]>0&&[elapsed doubleValue]<=86400)||
+     ![@[@1,@2] containsObject:value[@"mode"]?:NSNull.null])return false;
+  auto row=[journal current:nil];
+  auto prior=row[@"start"];
+  const bool guildRanking=isGuildRankingBattle(quest,difficulty);
+  if([prior[@"quest_id"]isEqual:@(quest)]&&[prior[@"difficulty"]isEqual:@(difficulty)]){
+   if(!row[@"completion"]&&[row[@"gameplay_context"][@"coop_party"]isEqual:@(party)]&&
+      (!guildRanking||[row[@"gameplay_context"][@"guild_ranking_session"]isKindOfClass:NSString.class]))return true;
+   if(row[@"completion"]&&[row[@"gameplay_context"][@"coop_party"]isEqual:@(party)]&&
+      [row[@"save"][@"last_stage_id"]isEqual:stage]&&[row[@"save"][@"elapsed_time"]isEqual:elapsed])return false;
+  }
+  auto context=[sao_gameplay_quest_context(quest) mutableCopy];
+  if(!context)return false;
+  context[@"coop_party"]=@(party);
+  if(auto session=sao_guild_coop_session(party)){
+   context[@"guild_coop_session"]=session;
+   if(saomd::guildCastleEventForQuest(quest))context[@"guild_castle_session"]=session;
+   if(guildRanking)context[@"guild_ranking_session"]=session;
+  }
+  if(saomd::guildCastleEventForQuest(quest)&&!context[@"guild_castle_session"])return false;
+  if(guildRanking&&!context[@"guild_ranking_session"])return false;
+  if(![journal beginQuest:@(quest) difficulty:@(difficulty) gameplayContext:context error:nil])return false;
+  ++starts;
+  return true;
  }
  bool completeObservedClear(NSString *run){
   if(![journal completeObservedClear:run error:nil])return false;
@@ -370,7 +709,7 @@ struct Runtime {
   }];
  }
  bool rankingReply(NSDictionary *reply,uint32_t event){
-  return [reply[@"event_id"]isEqual:@(event)]&&[reply[@"player_id"]isEqual:owner[@"player_id"]]&&
+  return !isGuildRankingEvent(event)&&[reply[@"event_id"]isEqual:@(event)]&&[reply[@"player_id"]isEqual:owner[@"player_id"]]&&
    (pilotReply(reply)||[reply[@"ep_source"]isEqual:@"native-drop-event-point"])&&
    [reply[@"season"]isKindOfClass:NSDictionary.class];
  }
@@ -378,12 +717,17 @@ struct Runtime {
   if(!rankingReply(reply,eventID))return;
   auto mine=[reply[@"my_result"]isKindOfClass:NSDictionary.class]?reply[@"my_result"]:nil;
   auto total=[mine[@"event_points"]unsignedIntValue];
+  if(total)storyPoints[eventID]=std::max(storyPoints[eventID],total);
+  auto rows=reinterpret_cast<const void *(*)(void *,uint32_t)>(image+eventQuests)(api(),eventID);
+  try{projectRankingStories(eventID,rows);}catch(...){}
   auto event=reinterpret_cast<unsigned char *(*)(void *,uint32_t)>(image+0x40a6a8)(api(),eventID);
   if(event){
    uint32_t fields[]={ [mine[@"place"]unsignedIntValue],[mine[@"group_size"]unsignedIntValue],[mine[@"score"]unsignedIntValue] };
    std::memcpy(event+0x64,&total,sizeof(total));
    std::memcpy(event+0x6c,fields,sizeof(fields));
-   const float percentage=0;
+   const auto percentile=mine[@"placement_percentile_bps"];
+   const auto basisPoints=[percentile isKindOfClass:NSNumber.class]?[percentile unsignedIntValue]:0;
+   const float percentage=basisPoints<=10000?basisPoints/100.0f:0.0f;
    std::memcpy(event+0x8c,&percentage,sizeof(percentage));
   }
   PlacementRewards tiers;
@@ -391,7 +735,8 @@ struct Runtime {
    auto id=static_cast<uint32_t>([row[@"key"]intValue]),group=[row[@"group"]unsignedIntValue];
    auto first=[row[@"target"]unsignedIntValue],last=[row[@"maximum"]unsignedIntValue];
    if(id&&group&&first&&last>=first&&tiers.size()<64)
-    tiers.push_back({id,eventID,group,[row[@"bracket"]unsignedCharValue],{},first,last,0});
+    tiers.push_back({id,eventID,group,[row[@"bracket"]unsignedCharValue],{},first,last,
+     std::min<unsigned>([row[@"appearance"]unsignedIntValue],5)});
   }
   EventPointRewards points;
   for(NSDictionary *milestone in reply[@"milestones"]){
@@ -437,7 +782,9 @@ struct Runtime {
   if(busy||!valid())return;busy=true;
   NSError *error=nil;auto pending=[journal pending:&error];
   if(error||!pending){busy=false;++failures;return;}
-  if(pending.count){settle(pending.firstObject,^(NSDictionary *,NSError *){busy=false;});return;}
+  if(pending.count){settle(pending.firstObject,^(NSDictionary *reply,NSError *failure){
+   busy=false;if(!failure&&reply[@"floor_status"])applyShadowyCastleStatus(reply[@"floor_status"]);
+  });return;}
   busy=false;if(profileBusy)return;profileBusy=true;auto observedAwards=awards;
   [client readPath:@"/saomd-rank/profile" completion:^(NSDictionary *reply,NSError *failure){
    profileBusy=false;if(busy||observedAwards!=awards)return;
@@ -528,6 +875,11 @@ void fetchRankings(void *driver,const std::string &prefix,const std::string &key
   r->originalRankingFetch(driver,prefix,key,uid,event,body,std::move(originalReply));return;
  }
  RankingRows empty;
+ if(r->guildRankingMode(event)){
+  r->openGuildRanking(event);
+  originalReply(&empty,true,200);
+  return;
+ }
  try{
   auto range=saomd::nativeJSONDictionary(body);
   auto first=std::max<uint64_t>(1,[range[@"offset"]unsignedLongLongValue]+1);
@@ -740,9 +1092,44 @@ void bindMedalTexture(GumInvocationContext *ctx,gpointer data){
  }catch(...){++failures;}}
  @catch(NSException *){++failures;}
 }
+void enterTutorialPosterGate(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto guide=static_cast<bool *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(bool)));
+ *guide=false;
+ if(!NSThread.isMainThread||reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx))!=r->image+0x20cec0)return;
+ auto lottery=gum_invocation_context_get_nth_argument(ctx,0);
+ *guide=lottery&&saomd::scoutRead<uint32_t>(lottery,0x30)==4005;
+}
+void leaveTutorialPosterGate(GumInvocationContext *ctx,gpointer){
+ auto guide=static_cast<const bool *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(bool)));
+ // This caller only controls the art widget. The free draw's catalogue,
+ // costs, quantity and purchase route still use the unchanged native values.
+ if(*guide)gum_invocation_context_replace_return_value(ctx,GUINT_TO_POINTER(1));
+}
 void loadPodiumTexture(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
  const auto caller=reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx));
+ if(caller==r->image+0x20cfb8&&NSThread.isMainThread&&!gum_invocation_context_get_nth_argument(ctx,2)){
+  auto filename=static_cast<const std::string *>(gum_invocation_context_get_nth_argument(ctx,1));
+  constexpr char poster[]="images/lottery/image_lottery_tutorial_4005_s.png";
+  if(!filename||*filename!=poster)return;
+  auto widget=gum_invocation_context_get_nth_argument(ctx,0);
+  auto renderer=widget?saomd::scoutRead<void *>(widget,0x470):nullptr;
+  if(!renderer||saomd::scoutRead<uintptr_t>(renderer,0)!=r->image+scale9Vtable){++r->tutorialPosterFailures;return;}
+  auto &failures=r->tutorialPosterFailures;
+  @try{try{
+   auto texture=decodeLocalTexture(r,"SAOMDBeginnerScout/4005",sao_original_startup_resource_path(@"images/lottery/image_lottery_tutorial_4005_s.png"),
+                                  512*1024,failures,failures);
+   if(!texture||!bindLocalTexture(r,renderer,texture,failures,failures))return;
+   uint32_t localTexture=0;
+   std::memcpy(static_cast<unsigned char *>(widget)+0x478,&localTexture,sizeof(localTexture));
+   reinterpret_cast<void (*)(void *)>(r->image+finishBadgeTexture)(widget);
+   static const std::string empty;
+   gum_invocation_context_replace_nth_argument(ctx,1,const_cast<std::string *>(&empty));
+   ++r->tutorialPosterBindings;
+  }catch(...){++failures;}}@catch(NSException *){++failures;}
+  return;
+ }
  const bool reward=caller==r->image+rewardRowTextureCaller||caller==r->image+rewardBadgeTextureCaller;
  if((!reward&&caller!=r->image+rowTextureCaller&&caller!=r->image+badgeTextureCaller)||
     !NSThread.isMainThread||!r->current()||gum_invocation_context_get_nth_argument(ctx,2))return;
@@ -800,7 +1187,7 @@ void loadPodiumTexture(GumInvocationContext *ctx,gpointer data){
 }
 void observeRankingMultiSave(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
- if(!r->valid()||(r->selectedEvent()!=pilotRankingEvent&&!r->rankingAvailable(r->selectedEvent()))||
+ if(!r->valid()||
     reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx))!=r->image+0x19d1c||
     gum_invocation_context_get_nth_argument(ctx,0)!=r->api())return;
  auto body=static_cast<const saomd::NativeValueMap *>(gum_invocation_context_get_nth_argument(ctx,1));
@@ -845,6 +1232,26 @@ void eventSortLeave(GumInvocationContext *ctx,gpointer data){
   ++next;
  }
 }
+struct BoardQuestCall {uint32_t event;bool hidden;};
+void boardEventEnter(GumInvocationContext *ctx,gpointer data){
+ auto r=static_cast<Runtime *>(data);
+ auto call=static_cast<BoardQuestCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(BoardQuestCall)));
+ *call={};
+ if(!r->valid()||gum_invocation_context_get_nth_argument(ctx,0)!=r->api())return;
+ call->event=static_cast<uint32_t>(reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1)));
+ auto caller=reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx));
+ if(caller!=r->image+boardBannerQuests&&caller!=r->image+boardPeriodQuests)return;
+ r->refreshRankingCatalog();
+ call->hidden=call->event&&!r->showExtraQuestEvent(call->event);
+}
+void boardEventLeave(GumInvocationContext *ctx,gpointer data){
+ auto call=static_cast<const BoardQuestCall *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(BoardQuestCall)));
+ static std::vector<void *> empty;
+ if(call->hidden)gum_invocation_context_replace_return_value(ctx,&empty);
+ else if(call->event)try{
+  static_cast<Runtime *>(data)->projectRankingStories(call->event,gum_invocation_context_get_return_value(ctx));
+ }catch(...){}
+}
 void start(GumInvocationContext *ctx,gpointer data){auto r=static_cast<Runtime *>(data);if(!r->valid()||gum_invocation_context_get_nth_argument(ctx,0)!=r->api())return;
  @try{try{auto body=gum_invocation_context_get_nth_argument(ctx,1);if(!body)return;
   auto map=saomd::nativeJSONDictionary(*static_cast<const saomd::NativeValueMap *>(body));
@@ -854,7 +1261,21 @@ void start(GumInvocationContext *ctx,gpointer data){auto r=static_cast<Runtime *
   r->presentedScore=nullptr;
   if(sao_pvp_is_battle_test_quest([q unsignedIntValue]))return;
   r->recoverInterruptedRankingSave();
-  auto selection=[r->journal beginQuest:q difficulty:d gameplayContext:sao_gameplay_quest_context() error:nil];if(!selection){++r->failures;return;}++r->starts;
+  auto context=[sao_gameplay_quest_context([q unsignedIntValue]) mutableCopy];
+  const bool guildRanking=isGuildRankingBattle([q unsignedIntValue],[d unsignedCharValue]);
+  uint32_t quest=0;uint8_t difficulty=0;
+  auto party=r->coopPartyForBattle(r->gameplayState(),quest,difficulty);
+  if(party&&[q isEqual:@(quest)]&&[d isEqual:@(difficulty)]){
+   context[@"coop_party"]=@(party);
+   if(auto session=sao_guild_coop_session(party)){
+    context[@"guild_coop_session"]=session;
+    if(saomd::guildCastleEventForQuest(quest))context[@"guild_castle_session"]=session;
+    if(guildRanking)context[@"guild_ranking_session"]=session;
+   }
+  }
+  if(saomd::guildCastleEventForQuest([q unsignedIntValue])&&!context[@"guild_castle_session"])return;
+  if(guildRanking&&!context[@"guild_ranking_session"])return;
+  auto selection=[r->journal beginQuest:q difficulty:d gameplayContext:context error:nil];if(!selection){++r->failures;return;}++r->starts;
   r->nativeDrops=[NSMutableArray array];
   [r->client startQuestRank:selection completion:^(NSDictionary *,NSError *error){if(error)++r->failures;}];
  }catch(...){++r->failures;}}@catch(NSException *){++r->failures;}
@@ -863,7 +1284,12 @@ void dropEnter(GumInvocationContext *ctx,gpointer data){
  auto r=static_cast<Runtime *>(data);
  auto id=static_cast<uint32_t *>(gum_invocation_context_get_listener_invocation_data(ctx,sizeof(uint32_t)));
  *id=0;
- if(!NSThread.isMainThread||!r->nativeDrops||reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx))!=r->image+dropFactoryCaller)return;
+ if(!NSThread.isMainThread||reinterpret_cast<uintptr_t>(gum_invocation_context_get_return_address(ctx))!=r->image+dropFactoryCaller)return;
+ if(!r->nativeDrops){
+  uint32_t quest=0;uint8_t difficulty=0;
+  if(!r->valid()||!r->coopPartyForBattle(r->gameplayState(),quest,difficulty))return;
+  r->nativeDrops=[NSMutableArray array];
+ }
  auto arg=reinterpret_cast<uintptr_t>(gum_invocation_context_get_nth_argument(ctx,1));
  if(arg>0&&arg<=INT32_MAX)*id=static_cast<uint32_t>(arg);
 }
@@ -908,6 +1334,17 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
   auto drops=sao_native_quest_result_drops(result,r->image);
   // Original result parser stores the event at +0x1b8 and drop_event_point at +0x290.
   auto event=saomd::scoutRead<uint32_t>(result,0x1b8),points=saomd::scoutRead<uint32_t>(result,0x290);
+  const bool guildRanking=isGuildRankingBattle(q.unsignedIntValue,d.unsignedCharValue);
+  if(guildRanking){
+   const auto expected=saomd::conditionFreeCoopEvent(q.unsignedIntValue);
+   auto lease=[r->journal current:nil][@"gameplay_context"][@"guild_ranking_session"];
+   // The offline result can omit its event, but the same active score rule
+   // and the recorded co-op lease must still match this native battle.
+   event=(!event||event==expected)&&[rankingRule[@"event_id"]isEqual:@(expected)]&&
+     [rankingRule[@"quest_id"]isEqual:q]&&[rankingRule[@"quest_difficulty"]isEqual:d]&&
+     [lease isKindOfClass:NSString.class]?expected:0;
+   points=0;
+  }
   bool ranked=rankingRun&&(pilot?event==pilotRankingEvent:
    [rankingRule[@"event_id"]isEqual:@(event)]&&[rankingRule[@"quest_id"]isEqual:q]&&
    [rankingRule[@"quest_difficulty"]isEqual:d]);
@@ -922,6 +1359,34 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
    auto receipt=error?nil:reply[@"receipt"];auto view=r->fallback();
    if(SAOProjectQuestRankResult(result,r->image,receipt?receipt[@"before"]:view,receipt?receipt[@"after"]:view))++r->projections;
    if(!error&&reply[@"gameplay"])sao_project_gameplay_result(result,r->image,reply[@"gameplay"]);
+   if(!error)sao_gameplay_prepare_treasure(row,reply[@"gameplay"]);
+   if(!error&&q.unsignedIntValue>=4801001&&q.unsignedIntValue<=4801040)
+    r->projectShadowyCastleResult(result,reply[@"floor_status"]);
+   if(!error&&saomd::guildCastleEventForQuest(q.unsignedIntValue)){
+    const auto castle=saomd::guildCastleEventForQuest(q.unsignedIntValue);
+    const auto prior=[r->guildCastles[@(castle)][@"dungeon_max_floor"]unsignedIntValue];
+    [r->client requestSocialAction:@"guild-castle-status" input:@{@"build":@61045}
+      completion:^(NSDictionary *state,NSError *statusError){
+       r->busy=false;
+       if(!r->valid()||r->api()!=api||saomd::scoutRead<const void *>(api,0x60)!=user)return;
+       if(!statusError&&sao_apply_guild_castle_statuses(state[@"castle_statuses"]))
+        r->showGuildCastleRewards(result,castle,prior);
+       retained->invoke<void *,bool,const std::string &>(result,ok,*heldMessage);
+      }];
+    return;
+   }
+   if(!error&&guildRanking&&ranked&&row[@"ranking"]){
+    r->busy=false;
+    r->rankingResultPhase=@"guild-score-queued";
+    r->submitRanking(row,^(NSDictionary *saved,NSError *failure){
+     if(!r->valid())return;
+     r->rankingResultPhase=!failure&&[saved[@"result"]isKindOfClass:NSDictionary.class]?
+      @"guild-score-saved":@"guild-score-unavailable";
+     sao_record_bridge_diagnostics();
+    });
+    retained->invoke<void *,bool,const std::string &>(result,ok,*heldMessage);
+    return;
+   }
    if(!error&&ranked&&(pilot||row[@"ranking"])){
     r->rankingResultPhase=@"rewards-acknowledged";sao_record_bridge_diagnostics();
     auto characters=reply[@"gameplay"][@"awards"][@"characters"];
@@ -940,6 +1405,13 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
     });
     return;
    }
+   if(!error&&event){
+    const auto [first,last]=saomd::rankingStoryMilestones(event);
+    if(first!=last){
+     r->nextRankingCatalogRead=0;
+     r->refreshRankingCatalog();
+    }
+   }
    r->busy=false;
    auto failure=extraQuestDenied(error)?std::string(error.localizedDescription.UTF8String):
     std::string("Reward delivery is pending. Please reconnect and reopen the game.");
@@ -952,6 +1424,43 @@ void fetch(void *driver,const std::string &prefix,const std::string &key,uint64_
 extern "C" void sao_observe_quest_rank_save(NSDictionary *value){
  auto r=installed;if(!r||!r->valid())return;
  r->observeSave(value,false);
+}
+extern "C" BOOL sao_apply_guild_castle_statuses(NSArray *statuses){
+ auto r=installed;if(!r||!r->valid())return NO;
+ @try{try{return r->updateGuildCastles(statuses);}catch(...){return NO;}}@catch(NSException *){return NO;}
+}
+extern "C" BOOL sao_open_guild_ranking_page(uint32_t event){
+ auto r=installed;
+ return r&&r->openGuildRanking(event);
+}
+extern "C" NSArray<NSNumber *> *sao_guild_castle_locked_characters(uint32_t event){
+ auto r=installed;
+ if(!r||!r->valid()||!saomd::guildCastleEvent(event))return nil;
+ return r->guildCastles[@(event)][@"dungeon_party_member"];
+}
+extern "C" void sao_project_guild_castle_selection(){
+ auto r=installed;
+ if(r&&r->valid())try{r->projectGuildCastleCharacters();}catch(...){}
+}
+std::vector<std::pair<uint32_t,uint32_t>> sao_verified_event_story_unlocks(){
+ auto r=installed;
+ if(!r||!r->valid())return {};
+ std::vector<std::pair<uint32_t,uint32_t>> unlocked;
+ for(const auto &milestone:saomd::RankingStoryMilestones){
+  auto points=r->storyPoints.find(milestone.event);
+  if(points!=r->storyPoints.end()&&points->second>=milestone.ep)
+   unlocked.emplace_back(milestone.event,milestone.quest);
+ }
+ return unlocked;
+}
+extern "C" BOOL sao_guild_castle_gear_locked(uint32_t character,uint32_t equipment){
+ auto r=installed;if(!r||!r->valid())return NO;
+ for(NSDictionary *status in r->guildCastles.allValues)
+  for(NSDictionary *row in status[@"locked_loadout"]){
+   if(character&&[row[@"character_id"]isEqual:@(character)])return YES;
+   if(equipment&&[row[@"equipment"]containsObject:@(equipment)])return YES;
+  }
+ return NO;
 }
 extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBackendClient *client,BOOL(^current)(void)){
  if(installed)return installed;if(!gum||!image||!client||!current||!NSThread.isMainThread||!current())return nullptr;
@@ -970,6 +1479,10 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
  r->featuredEvent=gum_make_call_listener(eventSortEnter,eventSortLeave,r,nullptr);
  if(r->featuredEvent&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+extraListSort),r->featuredEvent,nullptr)!=GUM_ATTACH_OK){
   g_object_unref(r->featuredEvent);r->featuredEvent=nullptr;
+ }
+ r->boardEvents=gum_make_call_listener(boardEventEnter,boardEventLeave,r,nullptr);
+ if(r->boardEvents&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+eventQuests),r->boardEvents,nullptr)!=GUM_ATTACH_OK){
+  g_object_unref(r->boardEvents);r->boardEvents=nullptr;
  }
  r->rankingSave=gum_make_call_listener(observeRankingMultiSave,nullptr,r,nullptr);
  if(r->rankingSave&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+multiSave),r->rankingSave,nullptr)!=GUM_ATTACH_OK){
@@ -1028,8 +1541,18 @@ extern "C" void *sao_install_quest_rank_runtime(void *gum,uintptr_t image,SAOBac
  if(r->medalTextures&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+scoutScale9FileTexture),r->medalTextures,nullptr)!=GUM_ATTACH_OK){
   g_object_unref(r->medalTextures);r->medalTextures=nullptr;
  }
- installed=r;r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];dispatch_async(dispatch_get_main_queue(),^{if(r->valid())r->recoverInterruptedRankingSave();r->recover();});return r;
+ r->tutorialPosterGate=gum_make_call_listener(enterTutorialPosterGate,leaveTutorialPosterGate,r,nullptr);
+ if(r->tutorialPosterGate&&gum_interceptor_attach(r->gum,reinterpret_cast<void *>(image+0x608ff8),r->tutorialPosterGate,nullptr)!=GUM_ATTACH_OK){
+  g_object_unref(r->tutorialPosterGate);r->tutorialPosterGate=nullptr;
+ }
+ installed=r;
+ // Only recover a Floor Clearing save during startup. A live battle must
+ // reach its normal result callback so it can supply the final drop list.
+ if(r->valid())[r->journal recoverInterruptedShadowyCastleClear:nil];
+ r->timer=[NSTimer scheduledTimerWithTimeInterval:15 repeats:YES block:^(NSTimer *){r->recover();}];
+ dispatch_async(dispatch_get_main_queue(),^{if(r->valid())r->recoverInterruptedRankingSave();r->recover();});
+ return r;
 }
 extern "C" NSDictionary *sao_quest_rank_runtime_status(void *runtime){auto r=static_cast<Runtime *>(runtime);if(!r||r!=installed)return @{@"active":@NO};
- return @{@"active":@YES,@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"podium_texture_hook":@(r->podiumTextures!=nullptr),@"medal_poster_hook":@(r->medalTextures!=nullptr),@"medal_poster_bindings":@(r->medalPosterBindings),@"medal_poster_failures":@(r->medalPosterFailures),@"podium_reward_palette_rows":@(r->podiumRewardPalettes),@"podium_reward_backgrounds_bound":@(r->podiumRewardBackgrounds),@"podium_reward_standard_backgrounds_bound":@(r->podiumRewardStandardBackgrounds),@"podium_reward_badges_bound":@(r->podiumRewardBadges),@"podium_backgrounds_bound":@(r->podiumBackgrounds),@"podium_badges_bound":@(r->podiumBadges),@"podium_artwork_missing":@(r->podiumArtworkMissing),@"podium_decode_failures":@(r->podiumDecodeFailures),@"podium_sprite_failures":@(r->podiumSpriteFailures),@"podium_binding_failures":@(r->podiumBindingFailures),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
+ return @{@"active":@YES,@"quest_board_schedule_hook":@(r->boardEvents!=nullptr),@"native_starts":@(r->starts),@"result_callbacks":@(r->results),@"pvp_results_unavailable":@(r->pvpResultsUnavailable),@"ranking_attempts":@(r->rankingAttempts),@"featured_event_active":@(r->pilotOpen()),@"featured_event_promotions":@(r->featuredEventPromotions),@"ranking_saved":@(r->rankingSaved),@"ranking_multi_save_hook":@(r->rankingSave!=nullptr),@"ranking_board_hook":@(r->originalRankingFetch!=nullptr),@"ranking_board_opens":@(r->rankingBoardOpens),@"podium_palette_hook":@(r->podiumPalette!=nullptr),@"podium_palette_rows":@(r->podiumPaletteRows),@"podium_texture_hook":@(r->podiumTextures!=nullptr),@"tutorial_poster_gate":@(r->tutorialPosterGate!=nullptr),@"tutorial_poster_bindings":@(r->tutorialPosterBindings),@"tutorial_poster_failures":@(r->tutorialPosterFailures),@"medal_poster_hook":@(r->medalTextures!=nullptr),@"medal_poster_bindings":@(r->medalPosterBindings),@"medal_poster_failures":@(r->medalPosterFailures),@"podium_reward_palette_rows":@(r->podiumRewardPalettes),@"podium_reward_backgrounds_bound":@(r->podiumRewardBackgrounds),@"podium_reward_standard_backgrounds_bound":@(r->podiumRewardStandardBackgrounds),@"podium_reward_badges_bound":@(r->podiumRewardBadges),@"podium_backgrounds_bound":@(r->podiumBackgrounds),@"podium_badges_bound":@(r->podiumBadges),@"podium_artwork_missing":@(r->podiumArtworkMissing),@"podium_decode_failures":@(r->podiumDecodeFailures),@"podium_sprite_failures":@(r->podiumSpriteFailures),@"podium_binding_failures":@(r->podiumBindingFailures),@"static_score_hook":@(r->scoreWidgetMode!=nullptr),@"static_score_widgets":@(r->staticScoreWidgets),@"static_score_shows":@(r->staticScoreShows),@"ranking_save_observed":@(r->rankingSaveObserved),@"ranking_save_rejected":@(r->rankingSaveRejected),@"ranking_save_fallback":@(r->rankingFallback),@"ranking_result_witnesses":@(r->rankingResultWitnesses),@"ranking_result_accepted":@(r->rankingResultAccepted),@"ranking_result_projections":@(r->rankingResultProjections),@"ranking_rewards_hook":@(r->originalRankingRewards!=nullptr),@"event_point_rewards_hook":@(r->originalEventPointRewards!=nullptr),@"ranking_result_trace":r->rankingResultTrace?:@{},@"ranking_result_phase":r->rankingResultPhase?:@"",@"ranking_failures":@(r->rankingFailures),@"saved_receipts":@(r->awards),@"receipt_replays":@(r->replays),@"rank_result_projections":@(r->projections),@"native_drop_spawns":@(r->dropSpawns),@"native_drop_results":@(r->nativeDropResults),@"failures":@(r->failures),@"pending_http":@(r->busy),@"current":r->rank?:@{}};
 }

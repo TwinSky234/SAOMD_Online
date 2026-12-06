@@ -1,0 +1,333 @@
+{
+  "event_id": 480101,
+  "difficulty": 1,
+  "provenance": "The original playthrough takes priority where the community guide differs. Enemy variants, levels, placement and wave timing are reconstructed. AI assignments use matching enemy families from the original stage master. Individual enemy drops are unspecified.",
+  "footage": "https://www.youtube.com/watch?v=aR9hOMhjIHc",
+  "event_reference": "https://sword-art-online-memory-defrag.fandom.com/wiki/Shadowy_Castle_In_the_Night",
+  "guide": "https://sword-art-online-memory-defrag.fandom.com/wiki/Floor_Clearing_Event:_Shadowy_Castle_in_the_Sky",
+  "enemies": {
+    "Dark Boar": {"id": 1010106, "ai": 101000101, "mode": 1},
+    "Dark Lizard": {"id": 1170106, "ai": 117000102, "mode": 1},
+    "Dark Skeleton": {"id": 1180106, "ai": 118000101, "mode": 1},
+    "Dark Wolf": {"id": 1020106, "ai": 102000101, "mode": 1},
+    "Giant Dark Boar": {"id": 1010116, "ai": 101000101, "mode": 11},
+    "Dark Elemental": {"id": 1060106, "ai": 106000101, "mode": 1},
+    "The Midnight Kobold Lord": {"id": 1040014, "ai": 104000101, "mode": 4, "appear_action_type": 19, "f011": 1, "f012": 1},
+    "Reckless Tusk": {"id": 1010021, "ai": 101000101, "mode": 1},
+    "Death Knight": {"id": 1180201, "ai": 118000101, "mode": 1},
+    "Ancient Elemental": {"id": 1060021, "ai": 106000101, "mode": 1},
+    "Giant Ancient Elemental": {"id": 1060031, "ai": 106000101, "mode": 1},
+    "Giant Dark Elemental": {"id": 1060116, "ai": 106000101, "mode": 2},
+    "Kagachi the Samurai Lord": {"id": 3010044, "ai": 301000101, "mode": 22, "appear_action_type": 6},
+    "Slime": {"id": 1440001, "ai": 144000101, "mode": 1},
+    "Holy Slime": {"id": 1440005, "ai": 144000101, "mode": 1},
+    "Dark Slime": {"id": 1440106, "ai": 144000101, "mode": 1},
+    "Giant Slime": {"id": 1440011, "ai": 144000101, "mode": 1},
+    "Giant Holy Slime": {"id": 1440115, "ai": 144000101, "mode": 1},
+    "Giant Dark Slime": {"id": 1440116, "ai": 144000101, "mode": 1},
+    "Varanus Lord": {"id": 1170021, "ai": 117000101, "mode": 1},
+    "Flame Lizard": {"id": 1170102, "ai": 117000101, "mode": 1},
+    "Light Lizard": {"id": 1170105, "ai": 117000101, "mode": 1},
+    "Giant Varanus Lord": {"id": 1170111, "ai": 117000101, "mode": 1},
+    "Giant Flame Lizard": {"id": 1170112, "ai": 117000101, "mode": 1},
+    "Giant Light Lizard": {"id": 1170115, "ai": 117000101, "mode": 1},
+    "Aqua Wolf": {"id": 1020103, "ai": 102000102, "mode": 1},
+    "Aqua Kobold": {"id": 1030103, "ai": 103000101, "mode": 2},
+    "Aqua Elemental": {"id": 1060103, "ai": 106000101, "mode": 1},
+    "Nemesis the Fatal Scythe": {"id": 1230141, "ai": 123000124, "mode": 68, "appear_action_type": 19}
+  },
+  "floors": [
+    {
+      "floor": 1,
+      "quest_id": 4801001,
+      "stage_id": 480100101,
+      "footage_start": "02:33",
+      "waves": [
+        [
+          {"enemy": "Dark Boar", "level": 65, "x": 920, "z": 148},
+          {"enemy": "Dark Boar", "level": 65, "x": 1080, "z": 265}
+        ],
+        [
+          {"enemy": "Dark Lizard", "level": 66, "x": 1280, "z": 220}
+        ]
+      ]
+    },
+    {
+      "floor": 2,
+      "quest_id": 4801001,
+      "stage_id": 480100102,
+      "footage_start": "02:54",
+      "waves": [
+        [
+          {"enemy": "Dark Wolf", "level": 66, "x": 890, "z": 143},
+          {"enemy": "Dark Skeleton", "level": 67, "x": 1140, "z": 266}
+        ],
+        [
+          {"enemy": "Dark Boar", "level": 67, "x": 1080, "z": 167},
+          {"enemy": "Dark Lizard", "level": 68, "x": 1280, "z": 258}
+        ]
+      ]
+    },
+    {
+      "floor": 3,
+      "quest_id": 4801001,
+      "stage_id": 480100103,
+      "footage_start": "03:19",
+      "waves": [
+        [
+          {"enemy": "Giant Dark Boar", "level": 70, "x": 1120, "z": 220, "boss": true}
+        ],
+        [
+          {"enemy": "Dark Lizard", "level": 68, "x": 1110, "z": 153},
+          {"enemy": "Dark Skeleton", "level": 69, "x": 1350, "z": 267}
+        ]
+      ]
+    },
+    {
+      "floor": 4,
+      "quest_id": 4801002,
+      "stage_id": 480100201,
+      "footage_start": "05:03",
+      "waves": [
+        [{"enemy": "Dark Boar", "level": 69, "x": 930, "z": 147}],
+        [
+          {"enemy": "Dark Elemental", "level": 70, "x": 1170, "z": 238},
+          {"enemy": "Dark Boar", "level": 70, "x": 1330, "z": 156}
+        ]
+      ]
+    },
+    {
+      "floor": 5,
+      "quest_id": 4801002,
+      "stage_id": 480100202,
+      "footage_start": "05:34",
+      "waves": [
+        [{"enemy": "The Midnight Kobold Lord", "level": 70, "x": 1100, "z": 160, "boss": true}]
+      ]
+    },
+    {
+      "floor": 6,
+      "quest_id": 4801003,
+      "stage_id": 480100301,
+      "footage_start": "07:40",
+      "waves": [
+        [
+          {"enemy": "Dark Elemental", "level": 67, "x": 945, "z": 150},
+          {"enemy": "Reckless Tusk", "level": 67, "x": 1080, "z": 256}
+        ],
+        [
+          {"enemy": "Ancient Elemental", "level": 68, "x": 1170, "z": 153},
+          {"enemy": "Death Knight", "level": 68, "x": 1330, "z": 245}
+        ]
+      ]
+    },
+    {
+      "floor": 7,
+      "quest_id": 4801003,
+      "stage_id": 480100302,
+      "footage_start": "08:00",
+      "waves": [
+        [
+          {"enemy": "Death Knight", "level": 67, "x": 915, "z": 252},
+          {"enemy": "Ancient Elemental", "level": 67, "x": 1050, "z": 150}
+        ],
+        [
+          {"enemy": "Reckless Tusk", "level": 68, "x": 1150, "z": 155},
+          {"enemy": "Ancient Elemental", "level": 69, "x": 1310, "z": 260}
+        ]
+      ]
+    },
+    {
+      "floor": 8,
+      "quest_id": 4801003,
+      "stage_id": 480100303,
+      "footage_start": "08:18",
+      "waves": [
+        [
+          {"enemy": "Giant Ancient Elemental", "level": 70, "x": 1130, "z": 218, "boss": true},
+          {"enemy": "Ancient Elemental", "level": 68, "x": 1025, "z": 151}
+        ],
+        [
+          {"enemy": "Reckless Tusk", "level": 69, "x": 1115, "z": 154},
+          {"enemy": "Death Knight", "level": 69, "x": 1335, "z": 258}
+        ],
+        [{"enemy": "Dark Elemental", "level": 70, "x": 1300, "z": 214}]
+      ]
+    },
+    {
+      "floor": 9,
+      "quest_id": 4801004,
+      "stage_id": 480100401,
+      "footage_start": "10:10",
+      "waves": [
+        [
+          {"enemy": "Death Knight", "level": 68, "x": 925, "z": 151},
+          {"enemy": "Dark Elemental", "level": 68, "x": 1085, "z": 253}
+        ],
+        [
+          {"enemy": "Reckless Tusk", "level": 69, "x": 1100, "z": 153},
+          {"enemy": "Ancient Elemental", "level": 69, "x": 1260, "z": 248}
+        ]
+      ]
+    },
+    {
+      "floor": 10,
+      "quest_id": 4801004,
+      "stage_id": 480100402,
+      "footage_start": "10:44",
+      "waves": [
+        [{"enemy": "Kagachi the Samurai Lord", "level": 70, "x": 1400, "z": 269, "boss": true}]
+      ]
+    },
+    {
+      "floor": 11,
+      "quest_id": 4801005,
+      "stage_id": 480100501,
+      "footage_start": "13:04",
+      "waves": [
+        [
+          {"enemy": "Reckless Tusk", "level": 76, "x": 950, "z": 145},
+          {"enemy": "Death Knight", "level": 76, "x": 1100, "z": 255}
+        ],
+        [
+          {"enemy": "Dark Elemental", "level": 77, "x": 1130, "z": 260},
+          {"enemy": "Ancient Elemental", "level": 77, "x": 1300, "z": 160}
+        ]
+      ]
+    },
+    {
+      "floor": 12,
+      "quest_id": 4801005,
+      "stage_id": 480100502,
+      "footage_start": "13:28",
+      "waves": [
+        [
+          {"enemy": "Ancient Elemental", "level": 77, "x": 940, "z": 145},
+          {"enemy": "Ancient Elemental", "level": 77, "x": 1080, "z": 260}
+        ],
+        [
+          {"enemy": "Reckless Tusk", "level": 77, "x": 1120, "z": 155},
+          {"enemy": "Dark Elemental", "level": 78, "x": 1290, "z": 255}
+        ],
+        [{"enemy": "Death Knight", "level": 78, "x": 1300, "z": 209}]
+      ]
+    },
+    {
+      "floor": 13,
+      "quest_id": 4801005,
+      "stage_id": 480100503,
+      "footage_start": "14:16",
+      "waves": [
+        [
+          {"enemy": "Ancient Elemental", "level": 77, "x": 940, "z": 154},
+          {"enemy": "Giant Dark Elemental", "level": 79, "x": 1090, "z": 252, "boss": true}
+        ],
+        [
+          {"enemy": "Reckless Tusk", "level": 78, "x": 1140, "z": 153},
+          {"enemy": "Death Knight", "level": 78, "x": 1250, "z": 253}
+        ]
+      ]
+    },
+    {
+      "floor": 14,
+      "quest_id": 4801006,
+      "stage_id": 480100601,
+      "footage_start": "16:04",
+      "waves": [
+        [
+          {"enemy": "Slime", "level": 76, "x": 950, "z": 156},
+          {"enemy": "Dark Slime", "level": 76, "x": 1070, "z": 245}
+        ],
+        [
+          {"enemy": "Holy Slime", "level": 77, "x": 1150, "z": 154},
+          {"enemy": "Dark Slime", "level": 77, "x": 1300, "z": 254}
+        ]
+      ]
+    },
+    {
+      "floor": 15,
+      "quest_id": 4801006,
+      "stage_id": 480100602,
+      "footage_start": "16:43",
+      "waves": [
+        [
+          {"enemy": "Giant Slime", "level": 78, "x": 950, "z": 155},
+          {"enemy": "Giant Dark Slime", "level": 79, "x": 1100, "z": 253},
+          {"enemy": "Giant Holy Slime", "level": 79, "x": 1275, "z": 215, "boss": true}
+        ]
+      ]
+    },
+    {
+      "floor": 16,
+      "quest_id": 4801007,
+      "stage_id": 480100701,
+      "footage_start": "18:01",
+      "waves": [
+        [
+          {"enemy": "Varanus Lord", "level": 77, "x": 935, "z": 150},
+          {"enemy": "Varanus Lord", "level": 77, "x": 1075, "z": 250}
+        ],
+        [{"enemy": "Light Lizard", "level": 77, "x": 1260, "z": 219}]
+      ]
+    },
+    {
+      "floor": 17,
+      "quest_id": 4801007,
+      "stage_id": 480100702,
+      "footage_start": "18:22",
+      "waves": [
+        [
+          {"enemy": "Flame Lizard", "level": 76, "x": 940, "z": 250},
+          {"enemy": "Varanus Lord", "level": 77, "x": 1085, "z": 152}
+        ],
+        [
+          {"enemy": "Flame Lizard", "level": 78, "x": 1135, "z": 160},
+          {"enemy": "Light Lizard", "level": 78, "x": 1310, "z": 250}
+        ]
+      ]
+    },
+    {
+      "floor": 18,
+      "quest_id": 4801007,
+      "stage_id": 480100703,
+      "footage_start": "18:50",
+      "waves": [
+        [
+          {"enemy": "Giant Flame Lizard", "level": 79, "x": 945, "z": 152},
+          {"enemy": "Giant Light Lizard", "level": 79, "x": 1120, "z": 259, "boss": true}
+        ],
+        [
+          {"enemy": "Light Lizard", "level": 79, "x": 1110, "z": 161},
+          {"enemy": "Giant Varanus Lord", "level": 79, "x": 1260, "z": 244}
+        ]
+      ]
+    },
+    {
+      "floor": 19,
+      "quest_id": 4801008,
+      "stage_id": 480100801,
+      "footage_start": "20:04",
+      "waves": [
+        [
+          {"enemy": "Aqua Wolf", "level": 76, "x": 935, "z": 145},
+          {"enemy": "Aqua Kobold", "level": 77, "x": 1065, "z": 250},
+          {"enemy": "Aqua Elemental", "level": 77, "x": 1250, "z": 204}
+        ],
+        [
+          {"enemy": "Aqua Wolf", "level": 78, "x": 1160, "z": 145},
+          {"enemy": "Aqua Kobold", "level": 79, "x": 1310, "z": 252},
+          {"enemy": "Aqua Elemental", "level": 79, "x": 1370, "z": 205}
+        ]
+      ]
+    },
+    {
+      "floor": 20,
+      "quest_id": 4801008,
+      "stage_id": 480100802,
+      "footage_start": "20:37",
+      "waves": [
+        [{"enemy": "Nemesis the Fatal Scythe", "level": 80, "x": 1230, "z": 185, "boss": true}]
+      ]
+    }
+  ]
+}

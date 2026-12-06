@@ -2,7 +2,7 @@
 #include <cassert>
 #include <cstdio>
 int main(){@autoreleasepool{
- assert([SAOScoutArtworkPlan(nil,true)isEqual:@[@"dream_stage_default.jpg"]]);
+ assert([SAOScoutArtworkPlan(nil,true)count]==0);
  NSDictionary *defaultBanner=@{@"clientId":@555001,@"art":@{@"kind":@"bundled-default",@"key":@"dream_stage_default.jpg"}};
  NSDictionary *catalog=@{@"banners":@[defaultBanner,@{@"art":@{@"key":@"event.png"}},@{@"art":@{@"key":@"event.png"}}]};
  assert(([SAOScoutArtworkPlan(catalog,false)isEqual:@[@"event.png"]]));

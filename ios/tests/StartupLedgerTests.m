@@ -70,6 +70,22 @@ int main(){@autoreleasepool{
   require([ledger completeOriginalTutorialForOwner:owner error:&error]);
   ledger=[[SAOStartupLedger alloc]initWithURL:file error:&error];require([[ledger snapshotForOwner:owner][@"phase"] isEqual:@"COMPLETE"]);
   require(![ledger bindOwner:owner fingerprint:hash created:YES error:&error]);
+  NSDictionary *transferredOwner=@{@"player_id":owner,@"player_code":@"SAO-AAAAAAAAAAAAAAAAAAAA"};
+  NSDictionary *transferredTutorial=@{@"ids":@[@3],@"progress":@[cleared],@"complete":@YES};
+  require(![ledger adoptDeviceTransferOwner:transferredOwner fingerprint:hash tutorial:transferredTutorial error:nil]);
+  NSURL *transferFile=[root URLByAppendingPathComponent:@"transferred.json"];
+  SAOStartupLedger *transferLedger=[[SAOStartupLedger alloc]initWithURL:transferFile error:nil];
+  require([transferLedger observeBeforeStartup:YES credentialExists:NO gameDataExists:NO formationExists:NO error:nil]);
+  NSString *enrollment=[transferLedger freshRegistrationState][@"enrollment"];
+  require(![transferLedger adoptDeviceTransferOwner:transferredOwner fingerprint:hash
+    tutorial:@{@"ids":@[],@"progress":@[cleared],@"complete":@YES} error:nil]);
+  require([[transferLedger freshRegistrationState][@"phase"]isEqual:@"OBSERVED"]);
+  require([transferLedger adoptDeviceTransferOwner:transferredOwner fingerprint:hash tutorial:transferredTutorial error:nil]);
+  transferLedger=[[SAOStartupLedger alloc]initWithURL:transferFile error:nil];
+  NSDictionary *adopted=[transferLedger snapshotForOwner:owner];
+  require([adopted[@"device_transfer"]isEqual:@YES]&&[adopted[@"phase"]isEqual:@"COMPLETE"]);
+  require([adopted[@"enrollment"]isEqual:enrollment]&&[adopted[@"tutorial_progress"]isEqual:@[cleared]]);
+  require([transferLedger adoptDeviceTransferOwner:transferredOwner fingerprint:hash tutorial:transferredTutorial error:nil]);
   [@"corrupt" writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil];error=nil;
   require(![[SAOStartupLedger alloc]initWithURL:file error:&error]&&error);
   require([root.path hasPrefix:NSTemporaryDirectory()]&&[root.lastPathComponent hasPrefix:@"saomd-startup-test-"]);

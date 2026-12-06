@@ -22,18 +22,27 @@ static NSArray *promos(NSDictionary *hub,NSInteger now){
   throw std::invalid_argument("Invalid Town promotion metadata");
  number(hub[@"revision"],1,INT32_MAX);NSMutableArray *active=[NSMutableArray array];std::set<std::uint32_t> ids;
  for(id row in hub[@"promos"]){
-  if(![row isKindOfClass:NSDictionary.class]||![row[@"kind"]isEqual:@"scout"])
+  if(![row isKindOfClass:NSDictionary.class]||![@[@"scout",@"weapon"] containsObject:row[@"kind"]])
    throw std::invalid_argument("Unsupported Town promotion");
   auto id=number(row[@"master_banner_id"],1,UINT32_MAX),target=number(row[@"source_target_id"],1,UINT32_MAX);
   auto start=epoch(row[@"starts_at"]),end=epoch(row[@"ends_at"]);
   const auto *master=saomd::townPromoMaster(static_cast<std::uint32_t>(id));
-  if(!master||master->target!=target||!ids.insert(static_cast<std::uint32_t>(id)).second||end<=start)
+  if(!master||master->type!=([row[@"kind"]isEqual:@"weapon"]?2:1)||master->target!=target||!ids.insert(static_cast<std::uint32_t>(id)).second||end<=start)
    throw std::invalid_argument("Town promotion does not match original master");
   NSString *logical=[NSString stringWithUTF8String:master->image],*key=logical.lastPathComponent;
   if(![row[@"image_file"]isEqual:key]||![row[@"cache_path"]isEqual:[@"banner-preview/" stringByAppendingString:key]])
    throw std::invalid_argument("Town promotion image does not match original master");
   number(row[@"manifest_revision"],1,INT32_MAX);
-  if(start<=now&&now<end)[active addObject:@{@"id":@(id),@"closed_at":@(end),@"logical":logical,@"key":key}];
+  if(start<=now&&now<end){
+   NSMutableDictionary *entry=[@{@"id":@(id),@"closed_at":@(end),@"logical":logical,@"key":key}mutableCopy];
+   if(master->type==2){
+    auto client=number(row[@"scout_client_id"],555101,1555103);
+    auto expected=master->target==10011?555101:master->target==10021?1555102:master->target==10031?1555101:1555103;
+    if(client!=expected)throw std::invalid_argument("Town weapon promotion target does not match");
+    entry[@"target"]=@(client);
+   }
+   [active addObject:entry];
+  }
  }
  return active;
 }
@@ -46,7 +55,7 @@ NSDictionary *SAOTownPromoData(NSDictionary *hub,NSDictionary *paths,NSInteger n
  for(NSDictionary *row in promos(hub,now)){
   NSString *path=paths[row[@"key"]];
   if(![path isKindOfClass:NSString.class]||!path.isAbsolutePath||![path.lastPathComponent isEqual:row[@"key"]])
-   throw std::invalid_argument("Town promotion image has not been verified");
+   continue;
   // Original Town caller14132c requests position2 from GameApi4127e0.
   // BannerWidget's layout argument is a separate field, not this position.
   [banners addObject:@{@"id":row[@"id"],@"position":@2,@"closed_at":row[@"closed_at"]}];aliases[row[@"logical"]]=row[@"key"];
@@ -61,14 +70,20 @@ NSDictionary *SAOTownScoutRoutes(NSDictionary *hub,NSDictionary *catalog,NSInteg
   if([key isKindOfClass:NSString.class])validationPaths[key]=[@"/validated-metadata/" stringByAppendingString:key];}
  SAOScoutCatalogData(catalog,validationPaths);
  NSMutableDictionary *active=[NSMutableDictionary dictionary],*routes=[NSMutableDictionary dictionary];
- for(NSDictionary *row in promos(hub,now))active[row[@"id"]]=row;
+ for(NSDictionary *row in promos(hub,now)){
+  active[row[@"id"]]=row;
+  if(row[@"target"]){
+   auto master=saomd::townPromoMaster([row[@"id"]unsignedIntValue]);
+   routes[[row[@"id"]stringValue]]=@{@"source":@(master->target),@"target":row[@"target"],@"closed_at":row[@"closed_at"],@"type":@2};
+  }
+ }
  for(NSDictionary *banner in catalog[@"banners"]){id promo=banner[@"townPromo"];if(!promo||promo==NSNull.null)continue;
   if(![promo isKindOfClass:NSDictionary.class])throw std::invalid_argument("Invalid Town Scout target");
   NSNumber *id=@(number(promo[@"masterBannerId"],1,UINT32_MAX));NSDictionary *row=active[id];if(!row)continue;
   auto master=saomd::townPromoMaster(id.unsignedIntValue);
   if(!master||![promo[@"sourceTargetId"]isEqual:@(master->target)]||![promo[@"imageFile"]isEqual:row[@"key"]]||
     ![promo[@"actionKind"]isEqual:@"scout"]||routes[id.stringValue])throw std::invalid_argument("Ambiguous Town Scout route");
-  routes[id.stringValue]=@{@"source":@(master->target),@"target":banner[@"clientId"],@"closed_at":row[@"closed_at"]};
+  routes[id.stringValue]=@{@"source":@(master->target),@"target":banner[@"clientId"],@"closed_at":row[@"closed_at"],@"type":@1};
  }
  return routes;
 }

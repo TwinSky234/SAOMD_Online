@@ -7,6 +7,7 @@ import stat
 import zipfile
 
 PREFIX = 'Payload/QAGL.app/'
+APP_DISPLAY_NAME = 'SAOMD_Revive'
 VERSION = 'ios-v8-en-1'
 EXECUTABLE_SHA = '3073798751e1d3e66a7797e3c41318f2f76dc7bab037bec4bcfca6208df89b6d'
 

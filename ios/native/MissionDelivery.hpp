@@ -34,6 +34,21 @@ struct MissionRow {
 using MissionSetter = void (*)(NativeMission *, std::uint32_t);
 using MissionVector = std::vector<NativeMission *>;
 
+struct NativeGuildMission {
+  std::uint32_t group = 0, position = 0, master_id = 0;
+  std::int32_t starts = 0, expires = -1, guild_expires = -1;
+  std::uint64_t contributor = 0;
+  std::int32_t contributor_rank = 0, padding = 0;
+  std::string contributor_name;
+  std::int32_t progress = 0, current = 0, target = 0, status = 0, bingo = 0;
+};
+static_assert(sizeof(NativeGuildMission) == 0x58);
+static_assert(offsetof(NativeGuildMission, contributor_name) == 0x28);
+static_assert(offsetof(NativeGuildMission, progress) == 0x40);
+static_assert(offsetof(NativeGuildMission, bingo) == 0x50);
+using GuildMissionVector = std::vector<NativeGuildMission *>;
+using GuildMissionOwners = std::vector<std::unique_ptr<NativeGuildMission>>;
+
 class MissionDelivery final {
   NativeCallback callback_;
   MissionSetter setter_;
@@ -61,25 +76,31 @@ public:
     : callback_(container, vtable), setter_(setter) {
     if (!setter_) throw std::invalid_argument("Missing original mission setter");
   }
-  void deliver(const std::vector<MissionRow> &normal_rows, const std::vector<MissionRow> &daily_rows) {
+  void deliver(const std::vector<MissionRow> &normal_rows, const std::vector<MissionRow> &daily_rows,
+               GuildMissionOwners guild_rows = {}) {
     if (consumed_) throw std::runtime_error("Original mission callback already consumed");
     std::vector<std::unique_ptr<NativeMission>> ownership;
-    MissionVector normal, daily, challenge, guild;
+    MissionVector normal, daily, challenge;
+    GuildMissionVector guild;
     append(normal_rows, false, setter_, ownership, normal);
     append(daily_rows, true, setter_, ownership, daily);
+    guild.reserve(guild_rows.size());
+    for (const auto &record : guild_rows) guild.push_back(record.get());
     consumed_ = true;
     // The original GameApi clears its old records and takes these pointers.
     // Temporary vector storage stays owned here and is released after the call.
     for (auto &record : ownership) record.release();
-    callback_.invoke<MissionVector *, MissionVector *, MissionVector *, MissionVector *, bool>(
+    for (auto &record : guild_rows) record.release();
+    callback_.invoke<MissionVector *, MissionVector *, MissionVector *, GuildMissionVector *, bool>(
       &normal, &daily, &challenge, &guild, true);
   }
   void fail() {
     if (consumed_) return;
     consumed_ = true;
     MissionVector empty;
-    callback_.invoke<MissionVector *, MissionVector *, MissionVector *, MissionVector *, bool>(
-      &empty, &empty, &empty, &empty, false);
+    GuildMissionVector guild;
+    callback_.invoke<MissionVector *, MissionVector *, MissionVector *, GuildMissionVector *, bool>(
+      &empty, &empty, &empty, &guild, false);
   }
 };
 }

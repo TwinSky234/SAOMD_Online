@@ -111,7 +111,7 @@ NSDictionary *SAOScoutDrawData(NSDictionary *r,NSDictionary *s,NSDictionary *bef
   }
   require(copies.count==now.count);for(NSNumber *master in now)require([copies[master] isEqual:now[master][@"copies"]]);
   // Only original LotteryResult fields; never any profile/formation payload.
-  return @{@"data":@{@"items":items,@"remain_resource":medal?r[@"medals_after"]:after[@"player"][@"diamonds"]}};
+  return @{@"data":@{@"items":items,@"remain_resource":medal?SAOItemScoutAfterBalance(r,s):after[@"player"][@"diamonds"]}};
 }
 NSDictionary *SAOTutorialScoutDrawData(NSDictionary *r,NSDictionary *before,NSDictionary *after,NSArray *nativeBefore,NSArray *nativeAfter){
   require([r isKindOfClass:NSDictionary.class]&&[r[@"scope"]isEqual:@"reconstructed-free-tutorial-scout"]&&

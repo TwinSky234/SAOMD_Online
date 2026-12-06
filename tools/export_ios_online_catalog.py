@@ -13,6 +13,7 @@ HASHES={
  'event_quest_2':'8dd51db8cc2c222992e270eb32485b1737a9623200e3cd6b3b4d17860c4b45c4',
  'event_floor_reward':'ae029a3bc327ed8e8211eb4200966edb72f98c0dd48c0acd1435bd08b0239352',
  'reward_content':'16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf',
+ 'title':'516a7ee75949aef540d1b2932ce195463b6f6ed9b15fd67548895cce3889e223',
  'quest':'c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b',
  'quest_level':'a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc',
  'event_pvp_rank_condition':'9a6ec89d1fd4a884d4519c0058e98b4b117ef5f9032445042d724ed2f870aae2',
@@ -23,6 +24,9 @@ HISTORICAL_HASHES = {
     'stage': '301a0b4256a866d0532dd3919376aca74205a46c5293cdcd1a9c9ce3147b2f86',
     'event': '30e65577b5537fc7d0317d6d29796f48ea0d5fad95370e23660a27dd73785573',
     'event_quest_2': '92fdcff2b738cb1646e273f38266215b30c9f95cb48ae4874128b480e47b0a21',
+    'event_floor_reward': '67b2554bcee015473734e4f8eb56561c13a48e1d29861bd3e6d028e192d641a0',
+    'reward_content': 'b73173db0443069e78e94584f69571fe297b7560bac91342cb739805480d3961',
+    'title': 'd70d62e119a12dc71cd857a5710e79976334992926078ebc27c93e64e2439253',
     'tower': 'bbfef4a4d5d11994026af1dbc9a9a4ed2d3b3ea42e82d555dcb8110f073feaf2',
     'tower_floor': 'bbfef4a4d5d11994026af1dbc9a9a4ed2d3b3ea42e82d555dcb8110f073feaf2',
 }
@@ -54,12 +58,15 @@ def historical_floor_catalog(pack, current):
             if hashlib.sha256(raw).hexdigest() != expected:
                 raise ValueError(f'Original 1.42.93 master mismatch: {name}')
             if name not in ('tower', 'tower_floor'):
-                tables[name] = Decoder(decode_ccz(raw), master_schema(name)).decode()['items']
+                tables[name] = Decoder(decode_ccz(raw), master_schema(name)).decode()
 
-    links = by_id(tables['event_quest_2'], 'id')
-    stages = by_id(tables['stage'], 'quest_id')
+    links = by_id(tables['event_quest_2']['items'], 'id')
+    stages = by_id(tables['stage']['items'], 'quest_id')
+    floor_rewards = by_id(tables['event_floor_reward']['f000'], 'event_id')
+    rewards = by_id(tables['reward_content']['items'], 'group_id')
+    titles = by_id(tables['title']['items'], 'id')
     dungeons = []
-    for event in tables['event']:
+    for event in tables['event']['items']:
         if event['type'] not in (7, 11, 17):
             continue
         event_id = event['id']
@@ -82,6 +89,8 @@ def historical_floor_catalog(pack, current):
             'type_raw': event['type'],
             'floors_without_archived_enemies': [row['floor'] for row in floors if not row['f009']],
             'floors_with_archived_enemies_raw': [row for row in floors if row['f009']],
+            'floor_milestones': floor_milestones(event_id, floor_rewards[event_id]['f000'],
+                                                 {row['floor'] for row in floors}, rewards, titles),
         })
     return {
         'version': '1.42.93',
@@ -100,6 +109,30 @@ def by_id(rows, key):
     return index
 
 
+def floor_milestones(event_id, rows, numbered_floors, rewards, titles):
+    milestones = []
+    for row in sorted(by_id(rows, 'floor').values(), key=lambda row: (row['quantity'], row['floor'])):
+        floor = row['quantity']
+        if row['event_id'] != event_id or floor not in numbered_floors:
+            raise ValueError(f'Unknown or foreign milestone floor: {event_id}/{floor}')
+        group = rewards.get(row['reward'])
+        if not group or not group['contents']:
+            raise ValueError(f'Missing milestone reward group: {event_id}/{floor}')
+        contents = []
+        for content in group['contents']:
+            if content['group'] != row['reward']:
+                raise ValueError(f'Foreign reward in milestone group {row["reward"]}')
+            reward = dict(content)
+            if content['reward_type'] == 101:
+                title = titles.get(content['reward_id'])
+                if not title or not title['name'] or content['amount'] != 1:
+                    raise ValueError(f'Invalid title in milestone group {row["reward"]}')
+                reward['title'] = title
+            contents.append(reward)
+        milestones.append({'floor': floor, 'master': row, 'rewards': contents})
+    return milestones
+
+
 def event_modes(tables, events, stages):
     quests = by_id(tables['quest']['items'], 'quest_id')
     levels = by_id(tables['quest_level']['items'], 'quest_id')
@@ -108,6 +141,7 @@ def event_modes(tables, events, stages):
     ranks = by_id(tables['event_pvp_rank_condition']['event_pvp_rank_conditions'], 'event_id')
     rank_rewards = by_id(tables['event_pvp_rank_first_reach_reward']['event_pvp_rank_first_reach_rewards'], 'event_id')
     rewards = by_id(tables['reward_content']['items'], 'group_id')
+    titles = by_id(tables['title']['items'], 'id')
     dungeons = []
     pvp = []
     for event in events:
@@ -153,14 +187,14 @@ def event_modes(tables, events, stages):
         if kind == 7 and [stage['floor_raw'] for stage in numbered_stages] != list(range(1, 101)):
             raise ValueError(f'Standard dungeon {event_id} must contain floors 1 through 100')
         milestones = floor_rewards[event_id]['f000']
-        if any(row['event_id'] != event_id or row['reward'] not in rewards for row in milestones):
-            raise ValueError(f'Unknown or foreign dungeon reward for event {event_id}')
         missing = [stage['floor_raw'] for stage in numbered_stages if not stage['enemies']]
         dungeons.append({
             'event_id': event_id,
             'event_type_raw': kind,
             'quests': details,
             'floor_rewards_raw': milestones,
+            'floor_milestones': floor_milestones(event_id, milestones,
+                                                 {stage['floor_raw'] for stage in numbered_stages}, rewards, titles),
             'floors_with_archived_enemies': len(numbered_stages) - len(missing),
             'floors_without_archived_enemies': missing,
         })

@@ -4,6 +4,7 @@
 NSDictionary *SAOGameplayWitness(NSDictionary *snapshot,BOOL attributes=NO,NSDictionary *slot=nil);
 NSDictionary *SAOGameplayReceiptWitness(NSDictionary *snapshot,NSDictionary *receipt);
 BOOL SAOValidGameplayReceipt(NSDictionary *receipt,NSString *owner);
+BOOL SAOValidTreasureOffer(NSDictionary *offer,NSString *owner,NSString *run);
 BOOL SAOGameplayMatchesBefore(NSDictionary *witness,NSDictionary *validatedReceipt);
 NSDictionary *SAOGameplayProjectCheckpoint(NSDictionary *snapshot,NSDictionary *receipt,NSString *owner);
 NSDictionary *SAOGameplayResourcePayload(NSDictionary *receipt);

@@ -69,6 +69,34 @@ int main(){@autoreleasepool{
   }];
  assert(reopened&&progressFor(reopened,@[@"110085_medal_top.png"],current).count==0);
  assert([[NSData dataWithContentsOfFile:[reopened pathForKey:@"110085_medal_top.png"]]isEqual:bytes]);
+ // A poster absent from the app's static manifest arrives through its archive pin.
+ NSString *firstSHA=manifest[@"files"][@"test.png"][@"sha256"];
+ NSString *secondSHA=@"3608bca1e44ea6c4d268eb6db02260269892c0b42b86bbf1e77a6fa16c3c9282";
+ NSURL *liveRoot=[base URLByAppendingPathComponent:@"live" isDirectory:YES];
+ __block unsigned liveSends=0;
+ SAOScoutArtStore *(^liveStore)(NSString *)=^SAOScoutArtStore *(NSString *pin){
+  NSDictionary *pins=@{
+   @"new_poster.png":@{@"bytes":@3,@"sha256":pin,@"source":@"archive",@"path":@"003/new_poster.png"},
+   @"missing.png":@{@"bytes":@3,@"sha256":firstSHA,@"source":@"asset"}
+  };
+  NSData *data=[NSJSONSerialization dataWithJSONObject:@{@"schema":@1,@"version":@"ios-scout-art-live-1",@"files":pins}
+   options:0 error:nil];
+  return [[SAOScoutArtStore alloc]initWithManifest:data root:liveRoot sender:^(NSURL *url,NSUInteger limit,void(^done)(NSInteger,NSData *,NSError *)){
+   ++liveSends;assert(limit==3);
+   if([url.path hasSuffix:@"/asset"]){done(404,nil,nil);return;}
+   assert([url.path hasSuffix:@"/archive"]);
+   NSArray *items=[NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO].queryItems;
+   assert([items[0]value]&&[[items[0]value]isEqual:@"003/new_poster.png"]&&[[items[1]value]isEqual:pin]);
+   done(200,[pin isEqual:firstSHA]?bytes:[@"xyz"dataUsingEncoding:NSUTF8StringEncoding],nil);
+  }];
+ };
+ NSDictionary *live=prepare(liveStore(firstSHA),@[@"missing.png",@"new_poster.png"],current,NO);
+ assert(live.count==1&&liveSends==2);
+ NSString *prior=live[@"new_poster.png"];
+ assert([prepare(liveStore(firstSHA),@[@"new_poster.png"],current,YES)[@"new_poster.png"]isEqual:prior]&&liveSends==2);
+ NSString *changed=prepare(liveStore(secondSHA),@[@"new_poster.png"],current,YES)[@"new_poster.png"];
+ assert(changed&&![changed isEqual:prior]&&liveSends==3);
+ assert([[NSData dataWithContentsOfFile:prior]isEqual:bytes]);
  assert([fm removeItemAtURL:base error:nil]);
  puts("PASS: selective artwork download verifies pins, reuses cache, rejects stale owners/traversal/symlinks and writes no save data.");
 }return 0;}

@@ -1,4 +1,18 @@
 import {confirmedFreeOrder} from './contract.mjs';
+
+export async function isBundleExhausted(sql,player,pack,requestKey){
+ if(!pack.limit)return false;
+ const [row]=await sql`select exists(select 1 from saomd.currency_ledger
+  where player_id=${player} and reason=${'stripe-zero:'+pack.id}
+   and request_key is distinct from ${'stripe-zero:'+requestKey}
+  offset ${pack.limit-1}) as exhausted`;
+ return row.exhausted;
+}
+
+export function exhaustedBundle(player,pack){
+ return {player_id:player,product_id:pack.id,status:'exhausted',credited:false};
+}
+
 export async function creditConfirmedOrder(sql,session,expectedOwner=null){
  const order=confirmedFreeOrder(session,expectedOwner);
  return sql.begin(async tx=>{
@@ -14,6 +28,7 @@ export async function creditConfirmedOrder(sql,session,expectedOwner=null){
    if(prior.length!==1||prior[0].reason!==reason||Number(prior[0].delta)!==order.pack.diamonds)throw Error('Order identity conflict');
    return {player_id:order.player,product_id:order.pack.id,diamonds:balance,credited:order.pack.diamonds,receipt_id:prior[0].id,replayed:true};
   }
+  if(await isBundleExhausted(tx,order.player,order.pack,order.requestKey))return exhaustedBundle(order.player,order.pack);
   const after=balance+order.pack.diamonds;if(after>2147483647)throw Error('Wallet capacity reached');
   const receipt=crypto.randomUUID();
   await tx`update saomd.players set diamonds=${after} where id=${order.player}`;

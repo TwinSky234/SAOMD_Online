@@ -67,6 +67,41 @@ int main(void) {
     }
     require(sent == before, @"rejected paths made no HTTP call");
 
+    NSArray *guildReads = @[
+      @{@"action":@"guild-management", @"input":@{}},
+      @{@"action":@"guild-directory-by-id", @"input":@{@"id":@"42,43"}},
+      @{@"action":@"guild-invitations", @"input":@{}}
+    ];
+    for (NSDictionary *guildRead in guildReads) {
+      NSString *action = guildRead[@"action"];
+      NSUInteger priorSends = sent;
+      reply = @{@"player_id":owner()[@"player_id"], @"action":action, @"native":@{@"data":@[]}};
+      finished=NO;
+      [client requestSocialAction:action input:guildRead[@"input"] completion:complete];
+      waitFor(^BOOL{ return finished; });
+      require(!failure && [result isEqual:reply[@"native"]] && sent == priorSends+1,
+        [action stringByAppendingString:@" reaches the native social endpoint"]);
+      require([last.URL.path hasSuffix:@"/saomd-api/v1/social/native"] && [last.HTTPMethod isEqual:@"POST"],
+        @"guild reads use the native social POST route");
+      require([[NSJSONSerialization JSONObjectWithData:last.HTTPBody options:0 error:nil] isEqual:guildRead],
+        @"guild action and input reach the transport intact");
+    }
+    before = sent;
+
+    NSString *guildRecovery = @"/saomd-api/v1/owned-profile?recover_social=1&recover_guild_wallet=1";
+    require([SAOGuildWalletRecoveryProfilePath isEqual:guildRecovery], @"resume uses the exact Guild wallet recovery route");
+    reply = @{@"player":@{@"id":owner()[@"player_id"]}, @"profile_recovery":@{@"gold":@50000}};
+    finished=NO; [client readPath:SAOGuildWalletRecoveryProfilePath completion:complete];
+    waitFor(^BOOL{ return finished; });
+    require(!failure && [result isEqual:reply] && sent == before+1, @"Guild wallet recovery reaches the profile endpoint");
+    require([last.URL.query isEqual:@"recover_social=1&recover_guild_wallet=1"], @"Guild recovery sends both query flags");
+    for (NSDictionary *invalidOwner in @[@{}, @{@"id":@"22222222-2222-4222-8222-222222222222"}]) {
+      reply = @{@"player":invalidOwner}; finished=NO;
+      [client readPath:SAOGuildWalletRecoveryProfilePath completion:complete];
+      waitFor(^BOOL{ return finished; });
+      require(failure && !result, @"Guild recovery requires the saved owner");
+    }
+
     reply = @{@"player_id":@"22222222-2222-4222-8222-222222222222"};
     finished=NO; failure=nil; [client readPath:@"/saomd-api/v1/player-state" completion:complete]; waitFor(^BOOL{ return finished; });
     require(failure && !result, @"mismatched response owner rejected");
@@ -193,6 +228,14 @@ int main(void) {
     [story acknowledgePath:@"/saomd-api/v1/story/clear" requestKey:storyKey completion:complete]; waitFor(^BOOL{ return finished; });
     require(!failure, @"original story consumer can acknowledge persisted clear");
     require([claimVault.record isEqual:owner()], @"story retries preserve account and formation");
+    // Regression fixture from an interrupted Gift Box acknowledgement. Opening
+    // another mission kind must neither reuse nor discard this older receipt.
+    NSURL *legacyGiftFile=[journalRoot URLByAppendingPathComponent:@"75e8c725c77f04da25bebfbb62a7041a2b5b0803f6c1d8b621e9e2c33f7b85b4.json"];
+    NSDictionary *legacyGift=@{@"schema":@1,@"player_id":owner()[@"player_id"],@"path":@"/saomd-missions/action",
+      @"request_key":@"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      @"selection":@{@"version":@1,@"build":@555,@"operation":@"claim",@"kind":@"gifts",@"ids":@[@910]}};
+    NSData *legacyGiftBytes=[NSJSONSerialization dataWithJSONObject:legacyGift options:0 error:nil];
+    require([legacyGiftBytes writeToURL:legacyGiftFile atomically:YES],@"interrupted Gift fixture saved");
     __block NSInteger liveMaterial=17; __block NSUInteger inventoryPages=0;
     __block NSString *missionKey;
     SAOSend materialSender=^(NSURLRequest *request,void (^done)(NSInteger,NSData *,NSError *)){
@@ -229,6 +272,8 @@ int main(void) {
     finished=NO;failure=nil;
     [materials acknowledgePath:@"/saomd-missions/action" requestKey:missionKey completion:complete];waitFor(^BOOL{return finished;});
     require(!failure && [claimVault.record isEqual:owner()],@"material acknowledgement preserves account and formation");
+    require([[NSData dataWithContentsOfURL:legacyGiftFile]isEqual:legacyGiftBytes],
+      @"Main claim and acknowledgement preserve the interrupted Gift receipt byte for byte");
     __block NSUInteger coopRequests=0;
     SAOSend coopSender=^(NSURLRequest *request,void (^done)(NSInteger,NSData *,NSError *)){
       ++coopRequests;NSDictionary *b=[NSJSONSerialization JSONObjectWithData:request.HTTPBody options:0 error:nil];

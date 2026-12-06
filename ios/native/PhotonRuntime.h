@@ -22,6 +22,16 @@ BOOL sao_refresh_photon_runtime_profile(void *runtime,NSDictionary *ownedProfile
 NSDictionary *sao_photon_runtime_status(void *runtime);
 // Bounded install diagnostics only: stage/offset/result, no account values.
 NSDictionary *sao_photon_runtime_install_status(void);
+NSString *sao_guild_coop_session(uint32_t nativePartyNumber);
+BOOL sao_prepare_guild_castle_formation(uint32_t quest);
+BOOL sao_is_guild_castle_formation(const void *api,const void *party);
+BOOL sao_can_edit_guild_castle_formation(void);
+void sao_publish_guild_castle_formation(void);
+int sao_saved_floor_formation(const void *api,uint32_t *sixSlots);
+NSArray<NSNumber *> *sao_guild_castle_battle_members(uint32_t quest);
+NSDictionary *sao_guild_castle_invite_context(uint32_t event);
+uint32_t sao_guild_castle_invite_event(void);
+BOOL sao_load_castle_invite_profiles(NSArray<NSNumber *> *members, void (^completion)(BOOL));
 #ifdef __cplusplus
 }
 #endif

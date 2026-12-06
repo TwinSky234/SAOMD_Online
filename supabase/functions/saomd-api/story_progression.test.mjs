@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
- STORY_WORLD_IDS,MISSION_UNLOCK_QUEST_ID,
+ STORY_WORLD_IDS,MISSION_UNLOCK_QUEST_ID,GUILD_UNLOCK_QUEST_ID,
  computeStoryProgress,validateStoryClearRequest,validateMainStoryClear,
  firstUnlockAppearance
 } from './story_progression.mjs';
@@ -45,6 +45,17 @@ test('Quest 2-1 battle clear unlocks next Story node and Mission',()=>{
  assert.equal(MISSION_UNLOCK_QUEST_ID,1002001);
  assert.equal(p.missionUnlocked,true);
  assert.deepEqual(p.unlockedQuestIds,[1001001,1002001,1002002]);
+});
+
+test('Guild eligibility requires clearing Quest 2-8',()=>{
+ const gate={quest_id:GUILD_UNLOCK_QUEST_ID,stage_id:100200801,required_cleared_quest:1002003};
+ const catalog=[...rows,gate];
+ const before=[1001001,1002001,1002002,1002003];
+ assert.ok(computeStoryProgress(catalog,before).unlockedQuestIds.includes(1002008));
+ assert.equal(computeStoryProgress(catalog,before).guildUnlocked,false);
+ const after=computeStoryProgress(catalog,[...before,1002008]);
+ assert.equal(after.guildUnlockQuestId,1002008);
+ assert.equal(after.guildUnlocked,true);
 });
 
 test('story clear validates original type and canonical first appearance',()=>{

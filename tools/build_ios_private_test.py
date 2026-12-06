@@ -17,6 +17,7 @@ import subprocess
 import zipfile
 from normalize_ios_graft import normalize
 from prepare_ios_photon_hooks import HOOKS as PRIVATE_HOOKS
+from prepare_ios_external_assets import APP_DISPLAY_NAME
 
 ARM64_SHA = '30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e'
 FAT_SHA = '3073798751e1d3e66a7797e3c41318f2f76dc7bab037bec4bcfca6208df89b6d'
@@ -43,7 +44,7 @@ def main():
     parser.add_argument('--scout-art-manifest', type=Path)
     parser.add_argument('--external-assets-manifest', type=Path)
     parser.add_argument('--verified-cache-report', type=Path)
-    parser.add_argument('--display-name', default='SAOMD Online Test 22 Thin')
+    parser.add_argument('--display-name', help=argparse.SUPPRESS)  # Retain old build-script arguments.
     parser.add_argument('--candidate-name', default='SAOMD-iOS-private-test-22-thin')
     parser.add_argument('--build-version', default='60926')
     parser.add_argument('--reset-owner')
@@ -54,7 +55,7 @@ def main():
         assert args.reset_fingerprint and re.fullmatch(r'[a-f0-9]{64}',args.reset_fingerprint)
     if not re.fullmatch(r'[0-9]{1,9}',args.build_version):
         raise ValueError('Build version must contain digits only')
-    if not re.fullmatch(r'[A-Za-z0-9 -]{1,80}',args.display_name) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',args.candidate_name):
+    if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',args.candidate_name):
         raise ValueError('Invalid candidate label')
     external = None
     if args.external_assets_manifest or args.verified_cache_report:
@@ -135,7 +136,7 @@ def main():
             assert actual == expected_section, key
         info = plistlib.loads(source.read(PREFIX + 'Info.plist'))
         info.update(plistlib.loads(fragment.read_bytes()))
-        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName=args.display_name,
+        info.update(CFBundleIdentifier=IDENTIFIER, CFBundleDisplayName=APP_DISPLAY_NAME, CFBundleName=APP_DISPLAY_NAME,
                     CFBundleVersion=args.build_version, MinimumOSVersion='15.0',
                     UIFileSharingEnabled=True, LSSupportsOpeningDocumentsInPlace=True)
         info.pop('CFBundleURLTypes', None)

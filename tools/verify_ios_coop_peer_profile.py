@@ -49,7 +49,8 @@ def check(binary,snapshot,ipa):
             if not node:return {}
             left,right=m.read(node,'<QQ');return tree(left)|{m.read(node+0x20,'<I')[0]:character(m.read(node+0x28,'<Q')[0])}|tree(right)
         user=m.read(p,'<Q')[0]
-        return dict(owner=m.read(user,'<Q')[0],name=m.string_bytes(user+8).decode('utf8'),leader=character(m.read(p+8,'<Q')[0]),
+        leader=m.read(p+8,'<Q')[0]
+        return dict(owner=m.read(user,'<Q')[0],name=m.string_bytes(user+8).decode('utf8'),leader=character(leader) if leader else None,
             backups=tree(m.read(p+0x50,'<Q')[0]),render_backups=bool(m.read(p+0xa8,'<B')[0]))
     results=[]
     for selected,flag in [(None,1),(2,1),(2,0)]:
@@ -63,9 +64,19 @@ def check(binary,snapshot,ipa):
         assert result['backups']=={2:dict(id=2,master=25002,level=100,owner=987654321),3:dict(id=1,master=35001,level=90,owner=987654321)}
         assert result['render_backups']==bool(flag)
         assert bytes(m.u.mem_read(m.api,0x700))==api_before and bytes(m.u.mem_read(local,0x158))==user_before
-    assert writes==[2,0,2,2],writes
+    castle_row=dict(info=dict(id=U32(123456789),name='Castle host',current_party_id=U32(2)),
+        character={},equipment=[],sub_character=[])
+    m.put(closure+0x30,'<BB',1,0)
+    m.call(0x5b329c,closure,0,native_map(m,dict(profile=[castle_row,row])),response)
+    assert callbacks[-1]['success'] and len(callbacks[-1]['profiles'])==2
+    castle,peer=map(inspect,callbacks[-1]['profiles'])
+    assert castle['owner']==123456789 and castle['name']=='Castle host'
+    assert castle['leader'] is None and castle['backups']=={}
+    assert peer['owner']==987654321 and peer['leader']['master']==11001
+    assert bytes(m.u.mem_read(m.api,0x700))==api_before and bytes(m.u.mem_read(local,0x158))==user_before
+    assert writes==[2,0,2,2,2,2],writes
     return dict(native_sha256=NATIVE_SHA,original_parser='0x5b329c',original_preference_write_values=writes,
-        profiles=results,unsafe_omitted_party_preference=0,preserving_incoming_party_preference=2,
+        profiles=results,empty_castle_host=castle,unsafe_omitted_party_preference=0,preserving_incoming_party_preference=2,
         original_request_flag_controls_backup_rendering=True,local_UserInfo_and_GameApi_unchanged=True,
         actual_preferences_or_account_writes=False,modeled=sorted(m.modeled),physical_device_test=False,actual_network=False)
 

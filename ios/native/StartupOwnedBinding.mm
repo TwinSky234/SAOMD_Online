@@ -12,6 +12,12 @@ bool canonical(NSURL *url){return [[url.URLByResolvingSymlinksInPath.path string
 - (instancetype)initWithURL:(NSURL *)file {if((self=[super init])){if(!file.isFileURL)return nil;_file=[file copy];}return self;}
 - (NSDictionary *)confirmProfile:(NSDictionary *)profile identity:(NSDictionary *)identity owner:(NSDictionary *)owner
     enrollment:(NSString *)enrollment nativeRoster:(NSArray *)rows formation:(NSDictionary *)formation error:(NSError **)error {
+ return [self confirmProfile:profile identity:identity owner:owner enrollment:enrollment nativeRoster:rows
+   formation:formation transferMapping:nil error:error];
+}
+- (NSDictionary *)confirmProfile:(NSDictionary *)profile identity:(NSDictionary *)identity owner:(NSDictionary *)owner
+    enrollment:(NSString *)enrollment nativeRoster:(NSArray *)rows formation:(NSDictionary *)formation
+    transferMapping:(NSArray *)transferMapping error:(NSError **)error {
  @synchronized(self){@try{try{
   auto reject=[&]()->NSDictionary *{if(error)*error=invalid();return nil;};
   if(!SAOValidMultiplayerIdentity(identity,owner)||!pattern(enrollment,@"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")||
@@ -19,8 +25,10 @@ bool canonical(NSURL *url){return [[url.URLByResolvingSymlinksInPath.path string
      !pattern(formation[@"formation_digest"],@"^[a-f0-9]{64}$"))return reject();
   auto uid=SAOMultiplayerWireUserID(identity,owner);
   if(![formation[@"native_owner"]isEqual:identity[@"native_user_id"]]||!integer(formation[@"selected_formation"],1,INT32_MAX))return reject();
-  NSArray *previous=@[];NSFileManager *fm=NSFileManager.defaultManager;
-  if([fm fileExistsAtPath:_file.path]){
+  NSFileManager *fm=NSFileManager.defaultManager;
+  BOOL bound=[fm fileExistsAtPath:_file.path];
+  NSArray *previous=transferMapping?:@[];
+  if(bound){
    NSDictionary *attrs=[fm attributesOfItemAtPath:_file.path error:error];
    if(![attrs[NSFileType]isEqual:NSFileTypeRegular]||[attrs fileSize]>2097152||!canonical(_file))return reject();
    NSData *bytes=[NSData dataWithContentsOfURL:_file options:0 error:error];id saved=bytes?[NSJSONSerialization JSONObjectWithData:bytes options:0 error:error]:nil;
@@ -28,7 +36,10 @@ bool canonical(NSURL *url){return [[url.URLByResolvingSymlinksInPath.path string
       ![saved[@"enrollment"]isEqual:enrollment]||![saved[@"wire_uid"]isEqual:identity[@"native_user_id"]]||![saved[@"mapping"]isKindOfClass:NSArray.class])return reject();
    previous=saved[@"mapping"];
   }
-  NSArray *mapping=SAOScoutNativeMapping(previous,profile);std::vector<saomd::ScoutRosterRow> roster;
+  NSArray *mapping=SAOScoutNativeMapping(previous,profile);
+  if(transferMapping&&(![transferMapping isKindOfClass:NSArray.class]||
+     transferMapping.count!=mapping.count||![mapping isEqual:SAOScoutNativeMapping(transferMapping,profile)]))return reject();
+  std::vector<saomd::ScoutRosterRow> roster;
   for(id row in rows){
    if(![row isKindOfClass:NSDictionary.class]||!integer(row[@"id"],1,4096)||!integer(row[@"master"],1,INT32_MAX)||
       !integer(row[@"level"],1,1000)||![row[@"owner"]isEqual:identity[@"native_user_id"]])return reject();

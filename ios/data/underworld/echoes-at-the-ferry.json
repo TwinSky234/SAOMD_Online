@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "echoes-at-the-ferry",
+  "title": "Echoes at the Ferry",
+  "pages": [
+    {
+      "scene": "The Empty Ledger",
+      "speaker": "Eugeo",
+      "portrait": "eugeo",
+      "line": "I heard the ferry bell from the road. I counted three rings, the signal for someone still aboard. But the boat was tied up when I got here."
+    },
+    {
+      "scene": "The Empty Ledger",
+      "speaker": "Eydis",
+      "portrait": "eydis",
+      "line": "It rang from under the dock. I lowered a lantern, but the light stopped at the waterline. Here, look at the ferryman’s book."
+    },
+    {
+      "scene": "The Empty Ledger",
+      "speaker": "Eugeo",
+      "portrait": "eugeo",
+      "line": "Every line has a name except the last one. The ink’s dry all around it, but the paper in that spot is wet."
+    },
+    {
+      "scene": "The Empty Ledger",
+      "speaker": "Eydis",
+      "portrait": "eydis",
+      "line": "Then let’s leave it blank. If somebody’s still waiting, we should ask their name before we write it down."
+    },
+    {
+      "scene": "A Place on the Boat",
+      "speaker": "Eugeo",
+      "portrait": "eugeo",
+      "line": "Someone scratched a message into the spare oar. ‘Mira. One seat for the way home.’ It’s so small the ferryman must have missed it."
+    },
+    {
+      "scene": "A Place on the Boat",
+      "speaker": "Eydis",
+      "portrait": "eydis",
+      "line": "Say it aloud, Eugeo. I’ll hold the rope. If the current pulls, let the oar go. We can always carve another."
+    },
+    {
+      "scene": "A Place on the Boat",
+      "speaker": "Eugeo",
+      "portrait": "eugeo",
+      "line": "Mira! There’s a seat for you. Take your time. We’ll keep the boat here."
+    },
+    {
+      "scene": "A Place on the Boat",
+      "speaker": "Eydis",
+      "portrait": "eydis",
+      "line": "There. The lantern lit up the riverbed that time. Hand me the oar. I think someone on the far bank is waiting for this boat."
+    },
+    {
+      "scene": "The Last Crossing",
+      "speaker": "Eugeo",
+      "portrait": "eugeo",
+      "line": "When you crossed, I heard the bell once from the other bank. That’s the signal that everyone made it. Did you see Mira?"
+    },
+    {
+      "scene": "The Last Crossing",
+      "speaker": "Eydis",
+      "portrait": "eydis",
+      "line": "I found a woman waiting with a small coat over her arm. She took the oar and sat down on the dock. I stayed with her until the fog lifted."
+    },
+    {
+      "scene": "The Last Crossing",
+      "speaker": "Eugeo",
+      "portrait": "eugeo",
+      "line": "I’ve written Mira’s name in the book. I think I’ll leave the lantern out tonight. In case anyone else misses the last ferry."
+    }
+  ]
+}

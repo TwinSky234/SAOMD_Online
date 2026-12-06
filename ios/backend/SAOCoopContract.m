@@ -10,6 +10,10 @@ BOOL SAOValidCoopRequest(NSDictionary *r){
     @"join":@[@"room_number"],@"heartbeat":@[@"room_number"],@"leave":@[@"room_number"],@"close":@[@"room_number"]};
   id action=r[@"action"];if(![action isKindOfClass:NSString.class])return NO;NSArray *fields=extras[action];if(!fields)return NO;
   NSMutableSet *keys=[NSMutableSet setWithArray:@[@"protocol",@"client_build",@"action",@"session_id"]];[keys addObjectsFromArray:fields];
+  if([action isEqual:@"search"] && boolean(r[@"guild_only"],YES))[keys addObject:@"guild_only"];
+  if([action isEqual:@"search"] && boolean(r[@"friends_only"],YES))[keys addObject:@"friends_only"];
+  if(r[@"guild_only"]&&r[@"friends_only"])return NO;
+  if(( [action isEqual:@"publish"]||[action isEqual:@"join"] )&&boolean(r[@"castle_support"],YES))[keys addObject:@"castle_support"];
   if(![keys isEqual:[NSSet setWithArray:r.allKeys]])return NO;
   if([action isEqual:@"search"])return number(r[@"quest_id"],0,INT32_MAX);
   if(!match(r[@"room_number"],@"^[0-9]{5}$"))return NO;

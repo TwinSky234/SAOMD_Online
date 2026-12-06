@@ -33,9 +33,17 @@ def build(ipa):
     approved=[];seen=set();f=tables['quest']
     for t in f.table_vector(f.root(),0):
         q=f.scalar_u32(t,3);assert q not in seen;seen.add(q);ls=levels.get(q,[])
-        if len(events[q])==1 and f.scalar_u8(t,5)==3 and not conditions.get(q,[]) and ls and len({d for d,_ in ls})==len(ls) and all(0<d<256 and stage>0 for d,stage in ls):
+        if len(events[q])!=1 or conditions.get(q,[]) or not ls:
+            continue
+        event=next(iter(events[q]))
+        mode=f.scalar_u8(t,5)
+        # QuestBoardPeriodTopLayer includes native difficulty 2 and 3 rows
+        # for the weekday enhancement events (including the mode-5 rows).
+        weekday=40010101<=event<=40010701 and (event-40010101)%100==0
+        board_enhancement=weekday and mode==5 and all(d in (2,3) for d,_ in ls)
+        if (mode==3 or board_enhancement) and len({d for d,_ in ls})==len(ls) and all(0<d<256 and stage>0 for d,stage in ls):
             assert len(ls)==1, "Export each original difficulty explicitly before enabling multi-level create"
-            approved.append((q,len(ls),ls[0][0],next(iter(events[q]))))
+            approved.append((q,len(ls),ls[0][0],event))
     return sorted(approved)
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('ipa',type=Path);p.add_argument('--header',type=Path,required=True);p.add_argument('--report',type=Path,required=True);a=p.parse_args()

@@ -24,14 +24,16 @@ public:
   if(!current()||!SAOValidCoopReply(reply,request))return false;NSMutableArray *records=[NSMutableArray array];
   for(NSDictionary *row in reply[@"parties"]){
    auto q=[row[@"quest_id"]unsignedIntValue];auto level=saomd::originalCoopLevelFromDirectory(q,[row[@"native_difficulty"]unsignedIntValue],[row[@"difficulty"]unsignedIntValue]);
-   if(!level||
-      (selection_.event&&selection_.event!=saomd::conditionFreeCoopEvent(q)))continue;
+   const auto event=saomd::conditionFreeCoopEvent(q);
+   if(!level||(selection_.event&&selection_.event!=event))continue;
+   const bool guildOnly=event==450101||event==450201||saomd::guildRankingCoopEvent(event);
    // Directory member counts are not native admitted slot IDs. Only the known
    // host occupies a slot; actual guests are resolved by Photon after joining.
    NSNumber *host=@([row[@"host_user_id"]longLongValue]);
    [records addObject:@{@"id":row[@"party_id"],@"user_id":host,@"room_name":@"",@"room_key":row[@"room_number"],@"status":@1,
     @"quest_key":@(q),@"quest_level":@(level),@"assets_version":@"",@"user_slot1":host,@"user_slot2":@0,@"user_slot3":@0,
-    @"user_slot1_lock":@0,@"user_slot2_lock":@0,@"user_slot3_lock":@0,@"comment":@""}];
+    @"user_slot1_lock":@(guildOnly?4:0),@"user_slot2_lock":@(guildOnly?4:0),@"user_slot3_lock":@(guildOnly?4:0),
+    @"master_event_id":@(guildOnly?event:0),@"comment":@""}];
   }
   auto data=saomd::nativeJSONMap(@{@"data":records});return callback_.deliver(data.asMap(),reinterpret_cast<saomd::CoopSearchParser>(image_+0x5b71b0));
  }
@@ -40,7 +42,13 @@ public:
 extern "C" bool sao_request_original_coop_search(SAOBackendClient *client,const void *container,std::uintptr_t image,
  const saomd::CoopSearchSelection *selection,BOOL(^current)(void),SAOReply completion) noexcept {
  if(!client||!container||!image||!selection||!current||!completion||!NSThread.isMainThread)return false;
- NSDictionary *request=@{@"protocol":@1,@"client_build":@555,@"action":@"search",@"session_id":NSUUID.UUID.UUIDString.lowercaseString,@"quest_id":@(selection->quest)};
+ NSMutableDictionary *payload=[@{@"protocol":@1,@"client_build":@555,@"action":@"search",
+  @"session_id":NSUUID.UUID.UUIDString.lowercaseString,@"quest_id":@(selection->quest)} mutableCopy];
+ const bool guildRanking=saomd::guildRankingCoopEvent(selection->event)||
+   saomd::guildRankingCoopEvent(saomd::conditionFreeCoopEvent(selection->quest));
+ if(selection->guildOnly||guildRanking)payload[@"guild_only"]=@YES;
+ else if(selection->friendsOnly)payload[@"friends_only"]=@YES;
+ NSDictionary *request=[payload copy];
  if(!SAOValidCoopRequest(request))return false;
  try{
   auto action=std::shared_ptr<SearchAction>(new SearchAction(client,container,image,*selection,current),[](SearchAction *p){if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});});

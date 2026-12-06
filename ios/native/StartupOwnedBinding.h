@@ -7,5 +7,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable NSDictionary *)confirmProfile:(NSDictionary *)profile identity:(NSDictionary *)identity
     owner:(NSDictionary *)owner enrollment:(NSString *)enrollment nativeRoster:(NSArray *)roster
     formation:(NSDictionary *)formation error:(NSError **)error;
+// Used for a verified transfer whose destination has no prior binding.
+- (nullable NSDictionary *)confirmProfile:(NSDictionary *)profile identity:(NSDictionary *)identity
+    owner:(NSDictionary *)owner enrollment:(NSString *)enrollment nativeRoster:(NSArray *)roster
+    formation:(NSDictionary *)formation transferMapping:(nullable NSArray *)transferMapping error:(NSError **)error;
 @end
 NS_ASSUME_NONNULL_END

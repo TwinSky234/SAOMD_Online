@@ -7,9 +7,18 @@ import {DEFAULT_ID,defaultScoutCatalogFromRows,scheduledScoutCatalogFromRows,com
 import {computeStoryProgress,validateStoryClearRequest,validateStoryMasterRequest,validateMainStoryClear} from "./story_progression.mjs";
 import {validateTownPresenceInput} from "./town_presence_contract.mjs";
 import {validateProfileName,profileNameDecision} from "./profile_name_contract.mjs";
+import {GuildError, guildDirectory, guildHome, createGuild, joinGuild, decideGuildRequest, leaveGuild, changeGuildRole, editGuild, removeGuildMember, guildChat, postGuildChat} from "./guild_repository.mjs";
+import {SocialError, friendProfiles, updateFollow, supporterProfiles, followNotifications, markFollowNotificationsRead} from "./social_repository.mjs";
+import {nativeSocial} from "./native_social.mjs";
+import {DeviceTransferError, issueDeviceTransfer, previewDeviceTransfer, completeDeviceTransfer} from "./device_transfer.mjs";
+import {recordGuildLogin} from "./guild_missions.mjs";
+import {queueClosedCastleRewards} from "../_shared/guild_castles.mjs";
+import {rankCost} from "../saomd-rank/reconstructed_rank.mjs";
+import {entryDecision,readEntryPolicy} from "../_shared/entry_policy.mjs";
 const sql=postgres(Deno.env.get("SUPABASE_DB_URL")!,{prepare:false,max:1,idle_timeout:10,connect_timeout:10,max_lifetime:60,types:{bigint:{to:20,from:[20],serialize:String,parse:(x:string)=>{const n=Number(x);if(!Number.isSafeInteger(n))throw Error("Integer exceeds JSON range");return n;}}}});
 class ApiError extends Error { constructor(public status:number,message:string){super(message);} }
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+const androidTransferEnabled=Deno.env.get("SAOMD_ANDROID_TRANSFER_ENABLED")==="1";
 function fail(status:number,message:string):never{throw new ApiError(status,message);}
 const str=(v:unknown,name:string,min=1,max=100):string=>typeof v==="string"&&v.length>=min&&v.length<=max?v:fail(422,`Invalid ${name}`);
 const integer=(v:unknown,name:string,min:number,max:number):number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=min&&v<=max?v:fail(422,`Invalid ${name}`);
@@ -54,6 +63,26 @@ async function registeredStepUpRecord(db: any, user: string, fallback: any) {
   return {source,pool,bundle,digest:await digest(JSON.stringify(bundle.canonical))};
  }catch{return null;}
 }
+// Town promotions follow the same banner windows and account eligibility as Scout.
+async function scheduledTownPromos(db:any, user:string) {
+ return db`select b.id,b.name,p.source_target_id as historical_source_id,
+   p.master_banner_id,p.image_file,p.action_kind,
+   floor(extract(epoch from b.starts_at))::integer as starts_at_epoch,
+   floor(extract(epoch from b.ends_at))::integer as ends_at_epoch,
+   ('banner-preview/'||p.image_file) as manifest_path,1 as manifest_revision
+  from saomd.banners b
+  join saomd.town_promo_catalog p
+   on p.source_target_id=case when b.id=${STEP_UP_PILOT_ID} then 21181 else b.historical_source_id end
+  join saomd.registered_scout_rollout gate on gate.player_id=${user} and gate.enabled
+  where b.active and b.registered_live_draw_enabled and b.starts_at<=now() and b.ends_at>now()
+    and (exists (select 1 from saomd.scout_archive_urls a
+          where a.archive_path=replace(p.image_path,'images/lottery/','') and a.byte_size between 1 and 4194304)
+       or exists (select 1 from saomd.content_assets a where a.path='banner-preview/'||p.image_file
+          and a.active and a.mime_type='image/png' and a.data is not null and a.size_bytes between 1 and 4194304))
+    and ((b.provenance in ('historical_verified','personal_standard_fallback') and b.draw_options is not null and b.step_rules is null)
+       or (b.id=${STEP_UP_PILOT_ID} and gate.max_count=11 and b.step_rules is not null))
+  order by b.starts_at desc,b.id limit 13`;
+}
 function sameRuleRequest(a:any,b:any){
  if(a==null||b==null)return a==null&&b==null;
  return (a.sequence??null)===(b.sequence??null)&&a.revision===b.revision&&a.cost===b.cost;
@@ -75,24 +104,61 @@ Deno.serve(async req=>{
  try{
   const url=new URL(req.url),path=url.pathname.split("/saomd-api").pop()||"/",method=req.method;
   if(path==="/health"&&method==="GET"){await sql`select 1 from saomd.players limit 1`;return response({status:"ok",client_protocol:"custom-v1",runtime:"supabase-edge"});}
+  const entry = entryDecision(req.headers, await readEntryPolicy(sql,Deno.env.get("SAOMD_ENTRY_POLICY")));
+  if (entry.status !== 200) return response(entry, entry.status);
+  if(method==="POST"&&path==="/v1/device-transfer/preview"){
+   const request=await body(req,2048);
+   if(request.platform==="android"&&!androidTransferEnabled)fail(409,"Android Data Transfer is not available in this build.");
+   return response(await previewDeviceTransfer(sql,request));
+  }
+  if(method==="POST"&&path==="/v1/device-transfer/complete")
+   return response(await completeDeviceTransfer(sql,await body(req,1024)));
   const authorization=req.headers.get("Authorization")??"";
   if(!authorization.startsWith("Bearer "))fail(401,"Bearer token required");
   const token=authorization.slice(7);if(token.length<32||token.length>256)fail(401,"Invalid token");
-  const users=await sql`select id,player_code from saomd.players where token_sha256=${await digest(token)}`;
+  const credentialHash=await digest(token);
+  const users=await sql`select id,player_code from saomd.players where token_sha256=${credentialHash}`;
   if(!users.length)fail(401,"Invalid token");const user=users[0].id;
+  if(method==="POST"&&path==="/v1/device-transfer/issue"){
+   const request=await body(req,2*1024*1024+1024);
+   if(request.platform==="android"&&!androidTransferEnabled)fail(409,"Android Data Transfer is not available in this build.");
+   return response(await issueDeviceTransfer(sql,user,credentialHash,request));
+  }
   if(method==="GET"&&path==="/v1/me")return response((await sql`select id,display_name,diamonds,created_at from saomd.players where id=${user}`)[0]);
   if(method==="POST"&&path==="/v1/profile/name"){
    let change;try{change=validateProfileName(await body(req));}catch{return fail(422,"Invalid name request");}
    const result=await sql.begin(async tx=>{
     // Ownership comes ONLY from the authenticated token, never request JSON.
-    // Lock the same player row used by formation/scout mutations; touch only
-    // display_name. No starter/default party, inventory or wallet is written.
-    const rows=await tx`select id,player_code,display_name from saomd.players where id=${user} for update`;
+    const rows=await tx`select id,player_code,display_name,profile_comment from saomd.players where id=${user} for update`;
     if(rows.length!==1||!rows[0].player_code)fail(409,"Registered account required");
-    let decision;try{decision=profileNameDecision(rows[0].display_name,change);}catch{return fail(409,"Display name changed");}
-    if(decision==="update")await tx`update saomd.players set display_name=${change.displayName} where id=${user} and display_name=${change.expectedName}`;
-    return {version:1,build:555,scope:"registered-profile-name",player_id:user,display_name:change.displayName,confirmed:true};
+    let decision;try{decision=profileNameDecision(rows[0].display_name,change,rows[0].profile_comment);}catch{return fail(409,"Player profile changed");}
+    const edit=change.profileComment!==undefined;
+    if(decision==="update")await tx`update saomd.players
+      set display_name=${change.displayName},profile_comment=${edit?change.profileComment:rows[0].profile_comment} where id=${user}`;
+    return {version:1,build:555,scope:"registered-profile-name",player_id:user,display_name:change.displayName,confirmed:true,
+      ...(edit?{profile_comment:change.profileComment}:{})};
    });return response(result);
+  }
+  if(method==="POST"&&path==="/v1/profile/title"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const request=await body(req);
+   fields(request,["protocol","build","title_id"]);
+   integer(request.protocol,"protocol",1,1);
+   integer(request.build,"build",555,555);
+   const title=integer(request.title_id,"title",0,2147483647);
+   const result=await sql.begin(async tx=>{
+    const registered=await tx`select id from saomd.players where id=${user} and player_code is not null for update`;
+    if(registered.length!==1)fail(409,"Registered account required");
+    if(title){
+     const earned=await tx`select title_id from saomd.player_titles where player_id=${user} and title_id=${title} for key share`;
+     if(!earned.length)fail(422,"Title must be earned by this player");
+    }
+    const saved=await tx`update saomd.player_profile set display_title_id=${title||null}, display_title_set_at=now() where player_id=${user}
+      returning coalesce(display_title_id,0) as title_id`;
+    if(saved.length!==1)fail(409,"Profile unavailable");
+    return {version:1,build:555,scope:"registered-display-title",player_id:user,title_id:saved[0].title_id};
+   });
+   return response(result);
   }
   if(method==="GET"&&path==="/v1/player-state"){
    // One query keeps wallet and complete ownership in the same MVCC snapshot.
@@ -103,19 +169,140 @@ Deno.serve(async req=>{
     player:{id:first.player_id,display_name:first.display_name,diamonds:first.diamonds},
     inventory:rows.filter(r=>r.native_id!==null).map(r=>({character_id:r.character_id,native_id:r.native_id,copies:r.copies,level:r.level}))});
   }
+  if(path==="/v1/social/native"&&method==="POST"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const request=await body(req,4096);
+   fields(request,["action","input"]);
+   const action=str(request.action,"Social action",1,32);
+   if(!request.input||Array.isArray(request.input)||typeof request.input!=="object")fail(422,"Invalid social input");
+   return response({player_id:user,action,native:await nativeSocial(sql,user,action,request.input)});
+  }
+  if(path.startsWith("/v1/social/")){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const {limit,offset}=page(url,50,30);
+   if(path==="/v1/social/friends"&&method==="GET"){
+    const view=url.searchParams.get("view")??"friends";
+    if(!["friends","following","followers","search"].includes(view))fail(422,"Invalid Friends view");
+    const nativeId=view==="search"?integer(Number(url.searchParams.get("id")),"player ID",100000000,2147483647):0;
+    return response({players:await friendProfiles(sql,user,view,nativeId,limit,offset)});
+   }
+   if(path==="/v1/social/follow"&&method==="POST"){
+    const request=await body(req,1024);
+    fields(request,["native_user_id","follow"]);
+    const nativeId=integer(request.native_user_id,"player ID",100000000,2147483647);
+    if(typeof request.follow!=="boolean")fail(422,"Invalid Follow action");
+    return response(await updateFollow(sql,user,nativeId,request.follow));
+   }
+   if(path==="/v1/social/supporters"&&method==="GET")
+    return response({supporters:await supporterProfiles(sql,user,limit,offset)});
+   if(path==="/v1/social/notifications"&&method==="GET")
+    return response({notifications:await followNotifications(sql,user,limit,offset)});
+   if(path==="/v1/social/notifications"&&method==="POST"){
+    const request=await body(req,2048);
+    fields(request,["ids"]);
+    if(!Array.isArray(request.ids)||request.ids.length>50)fail(422,"Invalid notification IDs");
+    return response(await markFollowNotificationsRead(sql,user,request.ids.map(id=>integer(id,"notification ID",1,Number.MAX_SAFE_INTEGER))));
+   }
+  }
+  if(path==="/v1/guild"&&method==="GET"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const query=url.searchParams.get("name")??"";
+   if([...query].length>10||/[\p{Cc}\p{Cs}]/u.test(query))fail(422,"Invalid Guild search");
+   return response(await guildDirectory(sql,user,query));
+  }
+  if(path==="/v1/guild/home"&&method==="GET"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   return response(await guildHome(sql,user));
+  }
+  if(path==="/v1/guild/chat"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   if(method==="GET"){
+    const {limit}=page(url,50,30);
+    const cursor=url.searchParams.get("before");
+    const before=cursor===null?null:integer(Number(cursor),"Guild chat cursor",1,Number.MAX_SAFE_INTEGER);
+    return response({messages:await guildChat(sql,user,limit,before)});
+   }
+   if(method==="POST"){
+    const request=await body(req,2048);
+    fields(request,["request_key","message"]);
+    const message=str(request.message,"Guild chat message",1,256).trim();
+    if(!message||/[\p{Cc}\p{Cs}]/u.test(message))fail(422,"Invalid Guild chat message");
+    return response({message:await postGuildChat(sql,user,key(request.request_key),message)});
+   }
+  }
+  if(path==="/v1/guild"&&method==="POST"){
+   if(!users[0].player_code)fail(409,"Registered account required");
+   const request=await body(req,2048);
+   const guildId=()=>integer(request.guild_id,"Guild ID",1,Number.MAX_SAFE_INTEGER);
+   const playerByNativeId=async()=>{
+    const uid=integer(request.native_user_id,"player ID",100000000,2147483647);
+    const [other]=await sql`select player_id from saomd.multiplayer_identities where native_user_id=${uid}`;
+    if(!other)fail(404,"Player unavailable");
+    return other.player_id;
+   };
+   switch(request.action){
+    case "create": {
+     fields(request,["action","name","icon_id","mood","requires_approval"]);
+     const name=str(request.name,"Guild name",1,20).trim();
+     if(!name||[...name].length>10||/[\p{Cc}\p{Cs}]/u.test(name)||typeof request.requires_approval!=="boolean")
+      fail(422,"Invalid Guild details");
+     return response(await createGuild(sql,user,{name,icon_id:integer(request.icon_id,"Guild icon",1,3),
+      mood:integer(request.mood,"Guild mood",0,255),requires_approval:request.requires_approval}));
+    }
+    case "join":
+     fields(request,["action","guild_id"]);
+     return response(await joinGuild(sql,user,guildId()));
+    case "edit": {
+     fields(request,["action","guild_id","name","icon_id","mood","requires_approval","board"]);
+     const name=request.name===undefined?undefined:str(request.name,"Guild name",1,20).trim();
+     if(name!==undefined&&(!name||[...name].length>10||/[\p{Cc}\p{Cs}]/u.test(name)))
+      fail(422,"Invalid Guild name");
+     if(request.requires_approval!==undefined&&typeof request.requires_approval!=="boolean")
+      fail(422,"Invalid Guild approval rule");
+     const board=request.board===undefined?undefined:str(request.board,"Guild notice",0,256);
+     if(board?.includes("\0"))fail(422,"Invalid Guild notice");
+     return response(await editGuild(sql,user,guildId(),{name,board,
+      icon_id:request.icon_id===undefined?undefined:integer(request.icon_id,"Guild icon",1,3),
+      mood:request.mood===undefined?undefined:integer(request.mood,"Guild mood",0,255),
+      requires_approval:request.requires_approval}));
+    }
+    case "remove":
+     fields(request,["action","guild_id","native_user_id"]);
+     return response(await removeGuildMember(sql,user,await playerByNativeId(),guildId()));
+    case "approve":
+    case "deny":
+     fields(request,["action","guild_id","native_user_id"]);
+     return response(await decideGuildRequest(sql,user,await playerByNativeId(),guildId(),request.action==="approve"));
+    case "leave":
+     fields(request,["action"]);
+     return response(await leaveGuild(sql,user));
+    case "role":
+     fields(request,["action","guild_id","native_user_id","role"]);
+     if(!["commander","vice_commander","member"].some(role=>role===request.role))fail(422,"Invalid Guild role");
+     return response(await changeGuildRole(sql,user,await playerByNativeId(),guildId(),request.role));
+    default: return fail(422,"Invalid Guild action");
+   }
+  }
   if(method==="GET"&&path==="/v1/owned-profile"){
    // A single SELECT observes the complete owned roster, current rank, and
    // party together; native offline DummyDriver members are never included.
    if(!users[0].player_code)fail(409,"Registered account required");
-   const rows=await sql`select p.id as player_id,p.player_code,p.display_name,p.diamonds,
+   const rows=await sql`select p.id as player_id,p.player_code,p.display_name,p.profile_comment,p.diamonds,
        progress.player_rank,progress.rank_exp,profile.favorite_character_id,
-       formation.revision as formation_revision,
+       case when profile.display_title_set_at is not null then coalesce(profile.display_title_id,0) end as display_title_id,
+       formation.revision as formation_revision,coalesce(guild.guild_id,0) as guild_id,
+       wallet.gold as saved_gold,rank_state.exp_into_rank,
        i.character_id,i.native_id,i.level,i.copies,
        c.name as character_name,c.rarity,c.sprite_image,party.slot as party_slot
      from saomd.players p
      join saomd.player_progress progress on progress.player_id=p.id
      join saomd.player_profile profile on profile.player_id=p.id
      join saomd.player_formation_revisions formation on formation.player_id=p.id
+     left join saomd.guild_members guild on guild.player_id=p.id
+     left join saomd.gameplay_wallets wallet on wallet.player_id=p.id
+     left join saomd.player_rank_policy rank_state on rank_state.player_id=p.id
+       and rank_state.player_rank=progress.player_rank
+       and rank_state.legacy_rank_exp+rank_state.total_new_exp=progress.rank_exp
      left join saomd.inventory i on i.player_id=p.id
      left join saomd.characters c on c.id=i.character_id
      left join saomd.player_party_slots party
@@ -124,7 +311,26 @@ Deno.serve(async req=>{
    let owned;
    try { owned=ownedProfileFromRows(rows); }
    catch { return fail(409,"Registered owned profile is incomplete"); }
-   return response(owned);
+   if(url.searchParams.get("recover_social")!=="1")return response(owned);
+   const first=rows[0];
+   const recovery:Record<string,number>={guild_id:first.guild_id};
+   if(Number.isSafeInteger(first.saved_gold)&&first.saved_gold>=0)recovery.gold=first.saved_gold;
+   if(url.searchParams.get("recover_guild_wallet")==="1"&&Number.isSafeInteger(first.saved_gold)){
+    const [investment]=await sql`select receipt.gold_before from saomd.guild_investment_receipts receipt
+      join saomd.gameplay_wallets wallet on wallet.player_id=receipt.player_id
+      where receipt.player_id=${user} and receipt.recorded_at=wallet.updated_at
+        and receipt.gold_after=wallet.gold and wallet.gold=${first.saved_gold} limit 1`;
+    if(investment)recovery.guild_investment_gold_before=investment.gold_before;
+   }
+   if(url.searchParams.get("recover_guild_wallet")==="1"){
+    try{await recordGuildLogin(sql,user);}catch{console.warn("Guild login progress could not be recorded");}
+    try{await queueClosedCastleRewards(sql,user);}catch{console.warn("Guild castle rewards could not be queued");}
+   }
+   if(Number.isSafeInteger(first.exp_into_rank)&&first.exp_into_rank>=0&&first.exp_into_rank<=first.rank_exp){
+    recovery.level_rank_point=first.rank_exp-first.exp_into_rank;
+    recovery.necessary_rank_point=recovery.level_rank_point+(rankCost(first.player_rank)??0);
+   }
+   return response({...owned,profile_recovery:recovery});
   }
   if(method==="PUT"&&path==="/v1/party"){
    if(!users[0].player_code)fail(409,"Registered account required");
@@ -375,7 +581,8 @@ Deno.serve(async req=>{
    const cfg=await sql`select mission_visible,shop_visible,announcement_placement,revision
      from saomd.town_hub_config where id=1`;
    if(cfg.length!==1)fail(409,"Town hub configuration unavailable");
-   const promos=await sql`select b.id,b.name,b.historical_source_id,
+   const promos=Number(req.headers.get('X-SAOMD-Client-Build'))>=61068 ?
+     await scheduledTownPromos(sql,user) : await sql`select b.id,b.name,b.historical_source_id,
        p.master_banner_id,p.image_file,p.action_kind,
        extract(epoch from b.starts_at)::double precision as starts_at_epoch,
        extract(epoch from b.ends_at)::double precision as ends_at_epoch,
@@ -424,11 +631,6 @@ Deno.serve(async req=>{
      and b.starts_at is not null and b.ends_at is not null
      and b.starts_at<=now() and b.ends_at>now()
      and b.step_rules is null and b.draw_options is not null
-     and exists (
-       select 1 from saomd.content_assets a
-       where a.path='banner-preview/21181_scout_top_s.png'
-         and a.active and a.data is not null
-     )
      order by b.starts_at desc,b.id asc limit 128`;
    const records:any[]=[{bundle:fallback,digest:await digest(JSON.stringify(fallback.canonical))}];
    for(const source of scheduled){
@@ -452,7 +654,9 @@ Deno.serve(async req=>{
    const pilotEnabled=baseCatalog.drawsEnabled===true&&
      rollout.length===1&&rollout[0].enabled===true;
    const pilotMaxCount=pilotEnabled?Number(rollout[0].max_count):0;
-   const promoRows=await sql`select s.banner_id,s.source_target_id,s.manifest_path,
+   const promoRows=Number(req.headers.get('X-SAOMD-Client-Build'))>=61068
+    ? (await scheduledTownPromos(sql,user)).map((row:any)=>({...row,banner_id:row.id,source_target_id:row.historical_source_id}))
+    : await sql`select s.banner_id,s.source_target_id,s.manifest_path,
        s.manifest_revision,p.master_banner_id,p.image_file,p.action_kind
      from saomd.town_promo_status s
      join saomd.town_promo_catalog p on p.source_target_id=s.source_target_id
@@ -758,5 +962,5 @@ Deno.serve(async req=>{
    return response({version:1,build:555,scope:"p437-two-player-town-presence",left:true});
   }
   fail(404,"Route not found");
- }catch(e){if(e instanceof ApiError)return response({detail:e.message},e.status);console.error("API failed",e instanceof Error?e.name:"error");return response({detail:"Internal server error"},500);}
+ }catch(e){if(e instanceof ApiError||e instanceof GuildError||e instanceof SocialError||e instanceof DeviceTransferError)return response({detail:e.message},e.status);console.error("API failed",e instanceof Error?e.name:"error");return response({detail:"Internal server error"},500);}
 });

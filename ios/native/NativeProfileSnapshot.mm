@@ -5,12 +5,19 @@
 #include "NativeUserInfoData.hpp"
 #include "NativeEquipmentData.hpp"
 #include "NativeFormationData.hpp"
+#include "QuestRankData.hpp"
 #include "NativeTitles.hpp"
 #include "PhotonOwnership.hpp"
+#include "PhotonRuntime.h"
 #include "OwnedCheckpointData.hpp"
 #import "../backend/SAOProfileResumeCheckpoint.h"
 namespace {
 void require(bool value){if(!value)throw std::invalid_argument("Native roster checkpoint unavailable");}
+NSDictionary *partyPayload(const saomd::NativeFormationRow &party){
+ NSMutableArray *slots=[NSMutableArray arrayWithCapacity:3];
+ for(unsigned i=0;i<3;++i)[slots addObject:@{@"slot_id":@(i+1),@"character_id":@(party.characters[i]),@"assist_character_id":@(party.assists[i])}];
+ return @{@"party_id":@(party.id),@"info":slots};
+}
 }
 NSURL *SAOProfileStateURL(NSString *name){
  NSURL *support=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject.URLByResolvingSymlinksInPath;
@@ -23,21 +30,25 @@ NSDictionary *SAONativeProfileSnapshot(std::uintptr_t image,const void *api,NSDi
  auto roster=saomd::readScoutRoster(api,unsignedNumber,number);
  auto user=saomd::readNativeUserInfo(api,number);
  auto formation=saomd::readNativeFormations(api,roster);
+ std::array<std::uint32_t,6> savedFloorSlots{};
+ const auto castle=sao_saved_floor_formation(api,savedFloorSlots.data());
+ std::optional<saomd::NativeFormationRow> extraParty;
+ if(castle==0)extraParty=saomd::readNativeExtraFormation(api,formation,roster,saomd::shadowyCastlePartyId);
+ if(castle>0)extraParty=saomd::NativeFormationRow{saomd::shadowyCastlePartyId,
+  {savedFloorSlots[0],savedFloorSlots[1],savedFloorSlots[2]},
+  {savedFloorSlots[3],savedFloorSlots[4],savedFloorSlots[5]}};
  auto gear=saomd::readNativeEquipment(api,roster);
  auto characters=saomd::readNativeCharacterSave(api,unsignedNumber,number,
   reinterpret_cast<saomd::ScoutMasterGetter>(image+0x36148),reinterpret_cast<saomd::NativeFlagGetter>(image+0x9494),
   reinterpret_cast<saomd::NativeActiveSkillMasters>(image+0x230f74),reinterpret_cast<saomd::NativePassiveSkillMasters>(image+0x231608));
- // Extra-party mode has a distinct unverified schema. Refuse a checkpoint
- // instead of silently replacing any such formations with an empty array.
- require(saomd::scoutRead<std::uintptr_t>(api,0x110)==saomd::scoutRead<std::uintptr_t>(api,0x118));
  id selected=preferences[@"OfflinePartyId"];
  require([selected isKindOfClass:NSNumber.class]&&[selected unsignedIntValue]==formation.selected);
  NSMutableDictionary *info=[SAONativeUserInfoWitness(user)mutableCopy];require(info!=nil);
  for(NSString *key in @[@"schema",@"scope",@"complete_account_export",@"native_owner",@"user_info_digest"])[info removeObjectForKey:key];
  info[@"id"]=@(user.owner);info[@"guild_id"]=@(user.guild);
  NSMutableArray *parties=[NSMutableArray array],*rows=[NSMutableArray array],*equipment=[NSMutableArray array],*items=[NSMutableArray array],*titles=[NSMutableArray array],*locks=[NSMutableArray array];
- for(const auto &party:formation.formations){NSMutableArray *slots=[NSMutableArray array];for(unsigned i=0;i<3;++i)[slots addObject:@{@"slot_id":@(i+1),@"character_id":@(party.characters[i]),@"assist_character_id":@(party.assists[i])}];
-  [parties addObject:@{@"party_id":@(party.id),@"info":slots}];}
+ for(const auto &party:formation.formations)[parties addObject:partyPayload(party)];
+ NSArray *extra=extraParty?@[partyPayload(*extraParty)]:@[];
  NSArray *saved=SAONativeCharacterSaveWitness(characters)[@"records"];require(saved.count==characters.records.size());
  for(NSDictionary *character in saved){NSMutableDictionary *row=[character mutableCopy];row[@"user_id"]=@(user.owner);
   NSMutableArray *active=[NSMutableArray array],*passive=[NSMutableArray array];
@@ -56,7 +67,7 @@ NSDictionary *SAONativeProfileSnapshot(std::uintptr_t image,const void *api,NSDi
   require([scanner scanLongLong:&id]&&scanner.isAtEnd&&id>0&&id<=UINT32_MAX);[locks addObject:@(id)];}
  [locks sortUsingSelector:@selector(compare:)];
  auto wallet=saomd::scoutRead<std::int32_t>(api,0x620);require(wallet>=0);
- return @{@"payload":@{@"user":@{@"info":info,@"data":@{}},@"character":rows,@"party":parties,@"extra_party":@[],@"equipment":equipment,@"item":items,@"title":titles,@"function_lock":locks},
+ return @{@"payload":@{@"user":@{@"info":info,@"data":@{}},@"character":rows,@"party":parties,@"extra_party":extra,@"equipment":equipment,@"item":items,@"title":titles,@"function_lock":locks},
   @"wallet":@(wallet),@"preferences":preferences,@"formation":SAONativeFormationWitness(formation)};
 }
 bool SAOLinkPrivateProfileEquipment(const saomd::StartupUserAllView &data){try{

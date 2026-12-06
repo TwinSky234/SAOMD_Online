@@ -14,6 +14,12 @@ bool walletAmount(id n){
  return [n isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)n)!=CFBooleanGetTypeID()&&
   [n longLongValue]>=0&&[n longLongValue]<=INT32_MAX&&[n doubleValue]==[n longLongValue];
 }
+bool demoUserRefresh(NSDictionary *info,NSDictionary *player){
+ const auto rank=[player[@"rank"] intValue];
+ return rank>0&&rank<255&&[info[@"rank"]isEqual:@255]&&[info[@"rank_point"]isEqual:@1]&&
+  [info[@"level_rank_point"]isEqual:@1]&&[info[@"necessary_rank_point"]isEqual:@1]&&
+  [info[@"max_equipment_count"]isEqual:@1];
+}
 }
 @implementation SAOProfileResumeCheckpoint {NSURL *_file;}
 - (instancetype)initWithURL:(NSURL *)file{if((self=[super init])){if(!canonical(file))return nil;_file=file;}return self;}
@@ -67,8 +73,41 @@ NSDictionary *SAOMergeProfileResume(NSDictionary *snapshot,NSDictionary *server,
  require([base[@"formation_revision"]isEqual:server[@"formation_revision"]]);
  NSMutableDictionary *next=[NSJSONSerialization JSONObjectWithData:[NSJSONSerialization dataWithJSONObject:payload options:0 error:nil]options:NSJSONReadingMutableContainers error:nil];
  NSMutableDictionary *info=next[@"user"][@"info"];
+ NSDictionary *recovery=[server[@"profile_recovery"]isKindOfClass:NSDictionary.class]?server[@"profile_recovery"]:nil;
+ const bool repair=demoUserRefresh(info,server[@"player"]);
  for(NSArray *pair in @[@[@"name",@"display_name"],@[@"rank",@"rank"],@[@"rank_point",@"rank_exp"]]){
-  id value=merge(base[@"player"][pair[1]],info[pair[0]],server[@"player"][pair[1]]);require(value!=nil);info[pair[0]]=value;
+  id value=repair?server[@"player"][pair[1]]:merge(base[@"player"][pair[1]],info[pair[0]],server[@"player"][pair[1]]);
+  require(value!=nil);info[pair[0]]=value;
+ }
+ if(walletAmount(recovery[@"guild_id"]))info[@"guild_id"]=recovery[@"guild_id"];
+ if(walletAmount(recovery[@"gold"])&&walletAmount(recovery[@"guild_investment_gold_before"])&&
+    [info[@"gold"]isEqual:recovery[@"guild_investment_gold_before"]])
+  info[@"gold"]=recovery[@"gold"];
+ if(repair){
+  // Only the overwritten profile fields are rebuilt. Wallet, owned roster,
+  // equipment, title inventory, and selected formation use their normal merge.
+  info[@"max_equipment_count"]=@200;
+  for(NSString *key in @[@"gold",@"level_rank_point",@"necessary_rank_point"])
+   if(walletAmount(recovery[key]))info[key]=recovery[key];
+ }
+ id comment=server[@"player"][@"profile_comment"];
+ if(comment){
+  require([comment isKindOfClass:NSString.class]&&[comment lengthOfBytesUsingEncoding:NSUTF8StringEncoding]<=256);
+  info[@"comment"]=comment;
+ }
+ NSNumber *title=server[@"player"][@"display_title_id"];
+ if([title isKindOfClass:NSNumber.class]&&[title longLongValue]>=0&&[title longLongValue]<=INT32_MAX){
+  NSMutableDictionary *selected=nil;
+  if(title.unsignedIntValue)for(NSMutableDictionary *row in next[@"title"]){
+   if([row[@"master_title_id"]isEqual:title]){selected=row;break;}
+  }
+  if(selected||!title.unsignedIntValue){
+   for(NSMutableDictionary *row in next[@"title"]){
+    if(row==selected)row[@"slot_id"]=@1;
+    else if([row[@"slot_id"]unsignedIntValue]==1)row[@"slot_id"]=@0;
+   }
+   info[@"main_title_id"]=title;
+  }
  }
  id priorWallet=base[@"player"][@"diamonds"],localWallet=snapshot[@"wallet"],serverWallet=server[@"player"][@"diamonds"];
  id wallet=merge(priorWallet,localWallet,serverWallet);

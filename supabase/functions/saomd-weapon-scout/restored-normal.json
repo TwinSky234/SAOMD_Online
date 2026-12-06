@@ -1,0 +1,1646 @@
+[
+  {
+    "id": "archived-normal-weapons-10051-v1",
+    "sourceTargetId": 10051,
+    "clientId": 1610051,
+    "title": "Fairy Realm’s Harvest Prayer Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10051_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "005/10051_weapon_top_s.png",
+      "sha256": "04b7cc69cc160dc435dd9b98d9231e3c1bc96a7fd7294aa946f8888d587b71a6",
+      "bytes": 280871
+    },
+    "r4BasisPoints": 800,
+    "featured": [
+      {
+        "equipmentId": 1400254,
+        "name": "Gaia Knife R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100324,
+        "name": "Eden's Edge R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1800244,
+        "name": "Eden's Stave R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500264,
+        "name": "Harvest R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10061-v1",
+    "sourceTargetId": 10061,
+    "clientId": 1610061,
+    "title": "Burning Fire Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10061_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "006/10061_weapon_top_s.png",
+      "sha256": "3f56c7e20dc12de0e251c00003311440dbe85e6d45cb85922897beb7a8d261ef",
+      "bytes": 311181
+    },
+    "r4BasisPoints": 800,
+    "featured": [
+      {
+        "equipmentId": 1800204,
+        "name": "Conflagration R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500224,
+        "name": "Ignitia R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100294,
+        "name": "Supernova Friction R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1600164,
+        "name": "Explosive Hecate R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10071-v1",
+    "sourceTargetId": 10071,
+    "clientId": 1610071,
+    "title": "Christmas Gifts Weapons I",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10071_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "007/10071_weapon_top_s.png",
+      "sha256": "d4b8b4062fbdc4d650b60d658f70867316429a105d8e3ce97bbcc539baff1445",
+      "bytes": 325042
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1200144,
+        "name": "Holy Caliber & Jingle Blade R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300204,
+        "name": "Brilliant Fleuret R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1800254,
+        "name": "Radiant Tree R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100344,
+        "name": "Freudeschwert R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500274,
+        "name": "Jingle All the Way R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10072-v1",
+    "sourceTargetId": 10072,
+    "clientId": 1610072,
+    "title": "Christmas Gifts Weapons II",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10072_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "007/10072_weapon_top_s.png",
+      "sha256": "9b4396c2a7a1ee6a1692b2e0abfc0c94b493314086729234537e8e39a03a7aff",
+      "bytes": 323287
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1400264,
+        "name": "Reindeer Dagger R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1600184,
+        "name": "Holy Night's Shot R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400274,
+        "name": "Holy Dagger R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100334,
+        "name": "Ringing Blade R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10081-v1",
+    "sourceTargetId": 10081,
+    "clientId": 1610081,
+    "title": "New Year’s First Dance Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10081_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "008/10081_weapon_top_s.png",
+      "sha256": "1b2559ee83fdc060fbeb75e1744acbcf550284e96cdc4ff4d102f51b84c9293e",
+      "bytes": 297266
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100444,
+        "name": "Amenohohi R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300224,
+        "name": "Sunlight Rapier R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400294,
+        "name": "Blessed Pine R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1700204,
+        "name": "Demonbane Greatbow R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1800284,
+        "name": "Exorcist's Hairpin R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10091-v1",
+    "sourceTargetId": 10091,
+    "clientId": 1610091,
+    "title": "Deep Sea God’s Guidance Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10091_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "009/10091_weapon_top_s.png",
+      "sha256": "ebc7dfb82de9abf6316d22a5c570865c1481b9b0d6cd18d901ff381d72b8f8c6",
+      "bytes": 208769
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1800214,
+        "name": "Marine Baton R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300194,
+        "name": "Aquarius Edge R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500234,
+        "name": "Sea God's Mallet R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100384,
+        "name": "Mercury Edge R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10101-v1",
+    "sourceTargetId": 10101,
+    "clientId": 1610101,
+    "title": "Hollow Realization Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10101_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "010/10101_weapon_top_s.png",
+      "sha256": "deab0ff81293330153c90f7bf3cd54a6e0d74cea309592795740a15b57ecceb8",
+      "bytes": 264349
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1200154,
+        "name": "Elder Sword & Seeker Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300284,
+        "name": "Hexagramme R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100274,
+        "name": "Tyrfing R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300294,
+        "name": "Rusty Nail R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10111-v1",
+    "sourceTargetId": 10111,
+    "clientId": 1610111,
+    "title": "Valentine’s Day 2017 Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10111_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "011/10111_weapon_top_s.png",
+      "sha256": "911486dfc472498a64c5e1f8424e3107365c81d9935ee2f540c2d8bf333761e2",
+      "bytes": 255223
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1300244,
+        "name": "Treasured Rapier R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400334,
+        "name": "Love Cake Knife R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1700224,
+        "name": "Cupid's Passion R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100504,
+        "name": "Chocolate Grater R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10131-v1",
+    "sourceTargetId": 10131,
+    "clientId": 1610131,
+    "title": "The Accelerating Reality Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10131_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "013/10131_weapon_top_s.png",
+      "sha256": "8e3195175163ca8c4941cab051941ca38f51648bb0bd46777915c74863c05984",
+      "bytes": 209195
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100514,
+        "name": "Heroic Promise R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300254,
+        "name": "Courage R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1600214,
+        "name": "Advancer R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400344,
+        "name": "Edge of Repent R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500324,
+        "name": "Elater R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10141-v1",
+    "sourceTargetId": 10141,
+    "clientId": 1610141,
+    "title": "Hooray ★ Love Cheers Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10141_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "014/10141_weapon_top_s.png",
+      "sha256": "bea527be90ebc68a5690ef63bb7f327ac3bc2d0ea208aaf402b7c944c907610f",
+      "bytes": 249043
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1700234,
+        "name": "Lovely Paltian R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100414,
+        "name": "Angel Claymore R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400194,
+        "name": "Lilting Horn R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500334,
+        "name": "Twerling Mace R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300164,
+        "name": "Yellow Mangoesh R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10151-v1",
+    "sourceTargetId": 10151,
+    "clientId": 1610151,
+    "title": "Spring Breeze Hina-Matsuri Festival Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10151_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "015/10151_weapon_top_s.png",
+      "sha256": "26c4fdd38536af0e61e17edf5c651d30c417e0bdfdf224047b3d97a28595268f",
+      "bytes": 242424
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100594,
+        "name": "Paired Blossoms R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400364,
+        "name": "Blade of Bight Festival R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300324,
+        "name": "Breeze of the Fortunate Pattern R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10161-v1",
+    "sourceTargetId": 10161,
+    "clientId": 1610161,
+    "title": "Deadly Beautiful Kunoichi Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10161_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "016/10161_weapon_top_s.png",
+      "sha256": "76965a3362c8b2dba81681a4cdc8ac01a08d965ead1ec21dacf8d8ee994e66be",
+      "bytes": 269692
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1300234,
+        "name": "Sword of Causality R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100464,
+        "name": "Draconic Blade of the end R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400324,
+        "name": "Ephemeral Cursed Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1800294,
+        "name": "Six-petaled Stave R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500314,
+        "name": "Lotus of Dominant R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10171-v1",
+    "sourceTargetId": 10171,
+    "clientId": 1610171,
+    "title": "Alicization – The Knights’ Encounter Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10171_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "017/10171_weapon_top_s.png",
+      "sha256": "144276465599b664a46343fae045b2ed80ad6ba16491577e0de43cf5beeacc9c",
+      "bytes": 256955
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100484,
+        "name": "Blue Rose Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100494,
+        "name": "Fragrant Olive Sword R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10181-v1",
+    "sourceTargetId": 10181,
+    "clientId": 1610181,
+    "title": "Enduring Love in Another Space Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10181_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "018/10181_weapon_top_s.png",
+      "sha256": "514f55409f8e200ecd2dcfa970dc5fc1a98d48216fd2a2f62122904d5a037bf9",
+      "bytes": 259580
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100584,
+        "name": "Shining Nemesis R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1800304,
+        "name": "Venus Heart R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400384,
+        "name": "Purple Star Baselard R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500374,
+        "name": "Glorious Mic R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1700244,
+        "name": "Cobalt Tristan R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300304,
+        "name": "Espada of Sword Dance R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10191-v1",
+    "sourceTargetId": 10191,
+    "clientId": 1610191,
+    "title": "Blooming School Life Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10191_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "019/10191_weapon_top_s.png",
+      "sha256": "0801e692a962ef686730e6b64e908a0553ced95362d0fb81d855f429efa76107",
+      "bytes": 252873
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100604,
+        "name": "Sakura Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500384,
+        "name": "Sakura Mace R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1700254,
+        "name": "Sakura Rain Bow R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10201-v1",
+    "sourceTargetId": 10201,
+    "clientId": 1610201,
+    "title": "Princess from the Virtual World Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10201_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "020/10201_weapon_top_s.png",
+      "sha256": "b6c5ef021b813a9064b1b05d30a47fe5ac5651aa75ed3df9616a35e936755824",
+      "bytes": 266443
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1400374,
+        "name": "Mermaid Knife R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100574,
+        "name": "Glass Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1800314,
+        "name": "Red Wolf Buster R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300314,
+        "name": "Butterfly Rapier R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500364,
+        "name": "Tulip Mace R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1600234,
+        "name": "Apple Shooter R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10211-v1",
+    "sourceTargetId": 10211,
+    "clientId": 1610211,
+    "title": "To Your Heart – Maid in Balmy Breeze Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10211_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "021/10211_weapon_top_s.png",
+      "sha256": "2fd58b80ec99bd2a40ac872fd74e22a87156e43da10676646b61632a538f69b0",
+      "bytes": 276338
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100614,
+        "name": "Tea Time Saber R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1800334,
+        "name": "Candle Stick R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400394,
+        "name": "Sugar Kukuri R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500394,
+        "name": "Smash Brush R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1700264,
+        "name": "Sweet Shooter R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300344,
+        "name": "Crested Espada R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10221-v1",
+    "sourceTargetId": 10221,
+    "clientId": 1610221,
+    "title": "Beautiful Girls Playing in the Water Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10221_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "022/10221_weapon_top_s.png",
+      "sha256": "97427766d8d29a6b2ba0fb926a08865ce32749a5cd3d02cd2304a32e98d49752",
+      "bytes": 267991
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1500424,
+        "name": "Cox Hammer R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100674,
+        "name": "Fisher's Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400424,
+        "name": "Splash Dagger R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10241-v1",
+    "sourceTargetId": 10241,
+    "clientId": 1610241,
+    "title": "Poetry of Constellation Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10241_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "024/10241_weapon_top_s.png",
+      "sha256": "ab04e794e106f4e3e068ad2c365f0e01b484accb5247758d17f7082eb2103155",
+      "bytes": 269122
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100624,
+        "name": "Aries Gradius R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1900014,
+        "name": "Libra Hastam R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1900024,
+        "name": "Leo Hastam R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300354,
+        "name": "Gemini Gradius R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10251-v1",
+    "sourceTargetId": 10251,
+    "clientId": 1610251,
+    "title": "Eternal Love – Dreaming Brides Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10251_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "025/10251_weapon_top_s.png",
+      "sha256": "eb563fe548149a648bfa00c236b2cf0160c12bb6f0fdc20b7b9c7bbc1391b91d",
+      "bytes": 289612
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100634,
+        "name": "June Blade R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300364,
+        "name": "Eternal Symphony R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400404,
+        "name": "Wishing Bouquet R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500404,
+        "name": "Promised Heart R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1700274,
+        "name": "Kiss of Cupid R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10271-v1",
+    "sourceTargetId": 10271,
+    "clientId": 1610271,
+    "title": "Workers’ Cosplay Paradise Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10271_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "027/10271_weapon_top_s.png",
+      "sha256": "3871fe11c0c5da7f6827667a08e8113eaa184395207138ca2fc6b65ef74f36e8",
+      "bytes": 216695
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1600244,
+        "name": "Police Rifle R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300374,
+        "name": "Injection Rapier R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500434,
+        "name": "Parfait Club R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100664,
+        "name": "Railways Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400414,
+        "name": "Airplane Dagger R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1900034,
+        "name": "Wisdom Spear R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10281-v1",
+    "sourceTargetId": 10281,
+    "clientId": 1610281,
+    "title": "Raindrops Concerto Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10281_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "028/10281_weapon_top_s.png",
+      "sha256": "ddc127f32e7d87bd220841e23a9ba00588f4f86fc8ce2826d48b13e0062431c1",
+      "bytes": 241374
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1700284,
+        "name": "Rain-making Long Bow R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1200164,
+        "name": "Dual Hydrangea Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100654,
+        "name": "Paraguas Sword R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10291-v1",
+    "sourceTargetId": 10291,
+    "clientId": 1610291,
+    "title": "Tropical Dream Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10291_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "029/10291_weapon_top_s.png",
+      "sha256": "112f48e4c5843a9033977efa77bdc244653679e415af7a98eb79878cadd3015c",
+      "bytes": 254597
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100734,
+        "name": "Sea Horse Saber R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400434,
+        "name": "Hibiscus Cutter R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300394,
+        "name": "Beach Stinger R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100704,
+        "name": "Anchor's Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1200194,
+        "name": "Dark Palm Sword & Denfare Slicer R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10301-v1",
+    "sourceTargetId": 10301,
+    "clientId": 1610301,
+    "title": "Yukata Night Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10301_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "030/10301_weapon_top_s.png",
+      "sha256": "96a249a6b5001fcc2aa777e18d12ce25e790e183ed97161c3cfa11790053e696",
+      "bytes": 283689
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1300414,
+        "name": "Willowy Figure R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400444,
+        "name": "Lespedeza Dewdrop R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1600264,
+        "name": "Summer Bloomer R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1900084,
+        "name": "Zinnia Bouquet R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1200204,
+        "name": "Dual Melodious Twins R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10311-v1",
+    "sourceTargetId": 10311,
+    "clientId": 1610311,
+    "title": "Promised Night of the Stars Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10311_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "031/10311_weapon_top_s.png",
+      "sha256": "9bde86f2d557bb21eac7404cd9c909d273def752a9fd57265f301ad37333d42b",
+      "bytes": 269895
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1400454,
+        "name": "Oathkeeper R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1200224,
+        "name": "Dual Galactic Lights R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300404,
+        "name": "Fairy's Star R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10321-v1",
+    "sourceTargetId": 10321,
+    "clientId": 1610321,
+    "title": "Character Enhancement Vote Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10321_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "032/10321_weapon_top_s.png",
+      "sha256": "88b3367dd3651466da904e6a5119ef7270781d0cff0225bb7187e1e2ca98fcbd",
+      "bytes": 269307
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1300464,
+        "name": "Sword of Causality+1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100564,
+        "name": "Angel Claymore+1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300454,
+        "name": "Gemini Gradius+1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100554,
+        "name": "Fisher's Sword+1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100794,
+        "name": "Glass Sword+1 R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10331-v1",
+    "sourceTargetId": 10331,
+    "clientId": 1610331,
+    "title": "Beaming Summer Gals Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10331_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "033/10331_weapon_top_s.png",
+      "sha256": "0f36c43bfbf76667f4ca8550702d408cb20b1a9addec331169f8629926e2ac2f",
+      "bytes": 256005
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1300434,
+        "name": "Lily Main Gauche R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1900124,
+        "name": "Island Spear R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1600274,
+        "name": "Marin Shot R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400464,
+        "name": "Sunflower Edge R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500444,
+        "name": "Beach Buster R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10341-v1",
+    "sourceTargetId": 10341,
+    "clientId": 1610341,
+    "title": "The Stormy Sea Jolly Roger Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10341_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "034/10341_weapon_top_s.png",
+      "sha256": "86bfa2f59da35f97f76201885946eefc24fcfb89d40f4a42dbc916da56c183a6",
+      "bytes": 289271
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1300444,
+        "name": "Ocean Espada R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400474,
+        "name": "Pirate Dagger R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1600284,
+        "name": "Harbor Rifle R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100744,
+        "name": "Jolly Roger Sabre R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1200214,
+        "name": "Inshore Sword x Offshore Sword R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10351-v1",
+    "sourceTargetId": 10351,
+    "clientId": 1610351,
+    "title": "Summer Night Festa Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10351_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "035/10351_weapon_top_s.png",
+      "sha256": "97ea568609752b9625bc5191537a84fe682a7f568cff323f987a681e234e90e4",
+      "bytes": 250573
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100724,
+        "name": "Windcatcher R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300424,
+        "name": "Raijin R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1900104,
+        "name": "Divine Shiner R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10371-v1",
+    "sourceTargetId": 10371,
+    "clientId": 1610371,
+    "title": "Proof of Trust × Bonds of Fate Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10371_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "037/10371_weapon_top_s.png",
+      "sha256": "0259c085d834ce07c1d259188c9372931834e8698b65fc9d9ba4bd78a5c338f7",
+      "bytes": 258361
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1700304,
+        "name": "Gusisnautar R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100874,
+        "name": "Eradicate Saber R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1200254,
+        "name": "Enlightenment x Shadow Eliminator R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300514,
+        "name": "Dazzling Blink R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10401-v1",
+    "sourceTargetId": 10401,
+    "clientId": 1610401,
+    "title": "Alicization – The World Spins with Swords Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10401_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "040/10401_weapon_top_s.png",
+      "sha256": "5cdacaa9130d628a858bbeb57ad20ff8604407e9f0c3624ad550a6ed5dc785fa",
+      "bytes": 261479
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100924,
+        "name": "Eternal Ice R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100914,
+        "name": "Eternal Immortality R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10411-v1",
+    "sourceTargetId": 10411,
+    "clientId": 1610411,
+    "title": "First Anniversary Countdown Vote Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10411_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "041/10411_weapon_top_s.png",
+      "sha256": "e1634256a48f71b848e23a9f3b3c3fd7cc3acfa8e48be604c270cb74e8273264",
+      "bytes": 202329
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100884,
+        "name": "Heroic Promise +1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300524,
+        "name": "Courage +1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100894,
+        "name": "Fragrant Olive Sword +1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100904,
+        "name": "Tea Time Saber +1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1900144,
+        "name": "Leo Hastam +1 R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10421-v1",
+    "sourceTargetId": 10421,
+    "clientId": 1610421,
+    "title": "Memory of Friendship & Passing of Time Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10421_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "042/10421_weapon_top_s.png",
+      "sha256": "8f84ac5ee57164b60b7251ccd1e80907a6f58b8444a1c6a0d3d14412fed154a1",
+      "bytes": 248959
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1300534,
+        "name": "Atlantis Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100934,
+        "name": "Siderite Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400514,
+        "name": "Carnwennan R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500494,
+        "name": "Planetary Mace R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10431-v1",
+    "sourceTargetId": 10431,
+    "clientId": 1610431,
+    "title": "Chivalric Mens’ Uproarious Banquet Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10431_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "043/10431_weapon_top_s.png",
+      "sha256": "a02f3e8b44d6df796ae76477aff41c304da75bf951d5967fcba2160df8638793",
+      "bytes": 223521
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100834,
+        "name": "Akatsuki R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500464,
+        "name": "Great Number R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10441-v1",
+    "sourceTargetId": 10441,
+    "clientId": 1610441,
+    "title": "Moonlight Halloween Parade Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10441_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "044/10441_weapon_top_s.png",
+      "sha256": "79261961774e1cb9157b35c5afa98f772046b6f6930303278427e61ceab57e0c",
+      "bytes": 244562
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1100804,
+        "name": "Werewolf Fang R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1200234,
+        "name": "Demon's Blade × Bat Espada R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100814,
+        "name": "Pumpkin Blade R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1800354,
+        "name": "Nightmare Wand R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10451-v1",
+    "sourceTargetId": 10451,
+    "clientId": 1610451,
+    "title": "Happy Halloween Night Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10451_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "045/10451_weapon_top_s.png",
+      "sha256": "7806a160a4fb469f53cb99a8880ced0609e2408905d0061c2a8a55a973a457ee",
+      "bytes": 231705
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1600294,
+        "name": "Trick or Bullet R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400484,
+        "name": "Chat Noir R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1500454,
+        "name": "Devil Stuff R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300474,
+        "name": "Machinery Sword R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10461-v1",
+    "sourceTargetId": 10461,
+    "clientId": 1610461,
+    "title": "Baton of Friendship! Sports Festival Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10461_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "046/10461_weapon_top_s.png",
+      "sha256": "bb55d41821b73907ea88320216708c2b39aad069d7afc490d1948abf9f5ec63d",
+      "bytes": 230528
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1300484,
+        "name": "Victory Fleuret R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1400494,
+        "name": "Champion Dagger R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100824,
+        "name": "Glorious Blade R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1900134,
+        "name": "Winner's Spear R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  },
+  {
+    "id": "archived-normal-weapons-10481-v1",
+    "sourceTargetId": 10481,
+    "clientId": 1610481,
+    "title": "Great Enhancement Vote Weapons",
+    "art": {
+      "kind": "scheduled-original",
+      "key": "10481_weapon_top_s.png"
+    },
+    "poster": {
+      "path": "048/10481_weapon_top_s.png",
+      "sha256": "126e1712c216c2faa62ac65bd772b535f00e065ecfe3125112a22b61b13101a7",
+      "bytes": 217099
+    },
+    "r4BasisPoints": 400,
+    "featured": [
+      {
+        "equipmentId": 1200274,
+        "name": "Dual Hydrangea Sword+1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100884,
+        "name": "Heroic Promise +1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300524,
+        "name": "Courage +1 R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100894,
+        "name": "Fragrant Olive Sword +1 R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ]
+  }
+]

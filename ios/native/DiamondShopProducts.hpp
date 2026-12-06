@@ -34,16 +34,19 @@ struct DiamondShopOffer {
  const char *banner;
 };
 inline constexpr DiamondShopOffer diamondShopOffers[]={
- {"BNEI0271_tier.8package3.qagl","bundle-9502901","Rainbow Essence Pack","75 Memory Diamonds + Rainbow Essence x3","image_diamond_shop_list_28.png","202004_announce_pack_4.png"},
- {"BNEI0271_tier.18package1.qagl","bundle-9500901","New Year Great Pack Special","175 Memory Diamonds + upgrade materials","image_diamond_shop_list_14.png","201901_announce_pack_2.png"},
- {"BNEI0271_tier.45package10.qagl","bundle-9502601","Almighty S. H. Crystal 50 Pack","450 Memory Diamonds + Almighty Hacking Crystal x50","image_diamond_shop_list_29.png","202004_announce_pack_1.png"},
- {"md-5","md-5","Memory Diamond A","Get 5 Memory Diamonds","image_diamond_shop_list_1.png",nullptr},
- {"md-25","md-25","Memory Diamond B","Get 25 Memory Diamonds","image_diamond_shop_list_1.png",nullptr},
- {"md-50","md-50","Memory Diamond C","Get 50 Memory Diamonds","image_diamond_shop_list_1.png",nullptr},
- {"md-125","md-125","Memory Diamond D","Get 125 Memory Diamonds","image_diamond_shop_list_1.png",nullptr},
- {"md-250","md-250","Memory Diamond E","Get 250 Memory Diamonds","image_diamond_shop_list_1.png",nullptr},
- {"md-360","md-360","Memory Diamond F","Get 360 Memory Diamonds","image_diamond_shop_list_1.png",nullptr},
- {"md-700","md-700","Memory Diamond G","Get 700 Memory Diamonds","image_diamond_shop_list_1.png",nullptr},
+ {"BNEI0271_tier.8package3.qagl","bundle-9502901","Rainbow Essence Pack","75 Memory Diamonds + Rainbow Essence x3","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_31.png","images/diamond_shop/package_banner/202004_announce_pack_4.png"},
+ {"BNEI0271_tier.18package1.qagl","bundle-9500901","New Year Great Pack Special","175 Memory Diamonds + upgrade materials","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_14.png","images/diamond_shop/package_banner/201901_announce_pack_2.png"},
+ {"BNEI0271_tier.45package10.qagl","bundle-9502601","Almighty S. H. Crystal 50 Pack","450 Memory Diamonds + Almighty Hacking Crystal x50","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_28.png","images/diamond_shop/package_banner/202004_announce_pack_1.png"},
+#define SAOMD_DIAMOND_OFFER(sku, checkout, diamonds, name, description, art, banner) {sku,checkout,name,description,art,banner},
+#include "../data/RestoredDiamondShopOffers.inc"
+#undef SAOMD_DIAMOND_OFFER
+ {"md-5","md-5","Memory Diamond A","Get 5 Memory Diamonds","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",nullptr},
+ {"md-25","md-25","Memory Diamond B","Get 25 Memory Diamonds","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",nullptr},
+ {"md-50","md-50","Memory Diamond C","Get 50 Memory Diamonds","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",nullptr},
+ {"md-125","md-125","Memory Diamond D","Get 125 Memory Diamonds","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",nullptr},
+ {"md-250","md-250","Memory Diamond E","Get 250 Memory Diamonds","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",nullptr},
+ {"md-360","md-360","Memory Diamond F","Get 360 Memory Diamonds","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",nullptr},
+ {"md-700","md-700","Memory Diamond G","Get 700 Memory Diamonds","images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",nullptr},
 };
 inline std::vector<DiamondShopProduct> diamondShopProducts(){
  std::vector<DiamondShopProduct> products;
@@ -53,8 +56,7 @@ inline std::vector<DiamondShopProduct> diamondShopProducts(){
   row.id=offer.sku;row.name=offer.name;row.description=offer.description;
   // The native renderer takes the substring after the last slash. A bare
   // filename yields an empty string and the row fails the artwork check.
-  row.art="images/diamond_shop/list_ver_1_16/";
-  row.art+=offer.art;
+  row.art=offer.art;
   row.displayPrice="S$0.00";row.currency="SGD";
   products.push_back(std::move(row));
  }

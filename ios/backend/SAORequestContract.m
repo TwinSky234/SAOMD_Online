@@ -31,11 +31,19 @@ BOOL SAOValidRequestKey(NSString *path, id key) {
   return [key rangeOfString:pattern options:NSRegularExpressionSearch].location != NSNotFound;
 }
 BOOL SAOValidQuestRankStart(NSDictionary *body){
- return [body isKindOfClass:NSDictionary.class]&&keys(body,@[@"run_id",@"quest_id",@"difficulty"])&&
+ if(![body isKindOfClass:NSDictionary.class])return NO;
+ id session=body[@"coop_session"];
+ return (session?(keys(body,@[@"run_id",@"quest_id",@"difficulty",@"coop_session"])&&
+  [session isKindOfClass:NSString.class]&&SAOValidRequestKey(@"rank",session)):
+  keys(body,@[@"run_id",@"quest_id",@"difficulty"]))&&
   SAOValidRequestKey(@"rank",body[@"run_id"])&&integer(body[@"quest_id"],1,21474836)&&integer(body[@"difficulty"],1,255);
 }
 BOOL SAOValidQuestRankCompletion(NSDictionary *body){
- return [body isKindOfClass:NSDictionary.class]&&keys(body,@[@"run_id",@"outcome",@"duration_ms"])&&
+ if(![body isKindOfClass:NSDictionary.class])return NO;
+ id lastStage=body[@"last_stage_id"];
+ BOOL guildRankingStage=integer(lastStage,490100101,491600401)&&[lastStage longLongValue]%100==1;
+ return (lastStage?(keys(body,@[@"run_id",@"outcome",@"duration_ms",@"last_stage_id"])&&
+   (integer(lastStage,480100101,480104003)||integer(lastStage,450100101,450201502)||guildRankingStage)):keys(body,@[@"run_id",@"outcome",@"duration_ms"]))&&
   SAOValidRequestKey(@"rank",body[@"run_id"])&&[@[@"success",@"failed",@"give_up"]containsObject:body[@"outcome"]]&&
   integer(body[@"duration_ms"],[body[@"outcome"]isEqual:@"success"]?1:0,86400000);
 }
@@ -84,7 +92,15 @@ BOOL SAOValidMutation(NSString *path, NSDictionary *body) {
       integer(body[@"build"],555,555) && [body[@"revision"] isEqual:@"approximate-seven-v1"];
   }
   if ([path isEqual:@"/saomd-missions/action"]) {
-    return keys(body,@[@"version",@"build",@"operation",@"kind",@"ids"]) && integer(body[@"version"],1,1) &&
+    NSArray *fields=@[@"version",@"build",@"operation",@"kind",@"ids"];
+    id gear=body[@"equipment"];
+    if(gear){
+      if(![body[@"kind"]isEqual:@"gifts"]||![gear isKindOfClass:NSDictionary.class]||
+         !keys(gear,@[@"count",@"capacity",@"max_id"])||!integer(gear[@"capacity"],1,10000)||
+         !integer(gear[@"count"],0,[gear[@"capacity"]longLongValue])||!integer(gear[@"max_id"],0,INT32_MAX))return NO;
+      fields=[fields arrayByAddingObject:@"equipment"];
+    }
+    return keys(body,fields) && integer(body[@"version"],1,1) &&
       integer(body[@"build"],555,555) && [body[@"operation"] isEqual:@"claim"] &&
       [@[@"normal",@"daily",@"gifts"] containsObject:body[@"kind"]] && ids(body[@"ids"],100);
   }

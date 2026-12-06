@@ -7,6 +7,31 @@
 #include <map>
 namespace saomd {
 struct StoryProjection {std::set<std::uint32_t> unlocked,cleared,stages,clearedStages;std::map<std::uint32_t,std::set<unsigned>> objectives;};
+inline constexpr std::uint32_t firstAloQuest=1015001, firstGgoQuest=1031001;
+inline bool storyWorldAvailable(std::uint32_t world,const StoryProjection &state){
+ switch(world){
+  case 1001:return true;
+  case 1002:return state.unlocked.count(firstAloQuest)&&state.cleared.count(1014003);
+  case 1003:return storyWorldAvailable(1002,state)&&state.unlocked.count(firstGgoQuest)&&state.cleared.count(1025002);
+  default:return false;
+ }
+}
+inline bool storyArchiveEntryAvailable(std::uint32_t quest,const StoryProjection &state){
+ auto master=storyQuestMaster(quest);
+ return !master||state.cleared.count(quest);
+}
+inline bool storyArchiveChapterAvailable(std::uint32_t chapter,const StoryProjection &state){
+ return std::any_of(std::begin(StoryQuestMasters),std::end(StoryQuestMasters),[&](const auto &quest){
+  return quest.chapter==chapter&&state.cleared.count(quest.quest);
+ });
+}
+inline bool storyChapterAnimationAvailable(std::uint32_t chapter,const StoryProjection &state){
+ // Chapter 1 is directed by the opening tutorial.
+ if(chapter==1001||storyArchiveChapterAvailable(chapter,state))return false;
+ for(const auto &quest:StoryQuestMasters)if(quest.chapter==chapter)
+  return storyWorldAvailable(quest.world,state)&&state.unlocked.count(quest.quest);
+ return false;
+}
 struct ChapterTrophies {unsigned earned=0,total=0;bool known=false;};
 inline ChapterTrophies chapterTrophies(std::uint32_t chapter,unsigned difficulty,const StoryProjection &state){
  ChapterTrophies out;if(difficulty<1||difficulty>2)return out;
@@ -28,9 +53,11 @@ inline std::vector<void *> questPointerVector(const void *vector){
 struct QuestScalarEdit {void *object;bool playable,clear;};
 // Validate the entire vector before writing any row. Only proven main-story
 // identities participate; event quests and every formation/character are ignored.
-inline unsigned projectStoryLevels(const void *vector,const StoryProjection &state){
+using StoryTrophyInserter=std::function<unsigned char *(void *,std::uint8_t)>;
+inline unsigned projectStoryLevels(const void *vector,const StoryProjection &state,const StoryTrophyInserter &insertTrophy={}){
  std::vector<QuestScalarEdit> edits;
  std::vector<std::pair<unsigned char *,bool>> trophyEdits;
+ std::vector<std::pair<void *,std::uint8_t>> missingTrophies;
  for(auto object:questPointerVector(vector)){
   auto key=scoutRead<std::uint32_t>(object,0);if(!storyQuestMaster(key))continue;
   auto level=scoutRead<std::uint8_t>(object,4),playable=scoutRead<std::uint8_t>(object,5);
@@ -39,14 +66,24 @@ inline unsigned projectStoryLevels(const void *vector,const StoryProjection &sta
   edits.push_back({object,state.stages.count(key*10+level)!=0,state.clearedStages.count(key*100+level)!=0});
   auto stage=key*100+level;auto proof=state.objectives.find(stage);
   {
-   unsigned last=0;
+   unsigned last=0;std::set<unsigned> present;
    for(auto node:nativeQuestTree(static_cast<unsigned char *>(object)+0x20,256)){
     auto id=scoutRead<std::uint8_t>(node,0x19),flag=scoutRead<std::uint8_t>(node,0x1a);
     if(id<1||id>3||id<=last||flag>1)throw std::invalid_argument("Invalid original trophy record");last=id;
+    present.insert(id);
     bool earned=state.clearedStages.count(stage)&&proof!=state.objectives.end()&&proof->second.count(id);
     trophyEdits.emplace_back(const_cast<unsigned char *>(static_cast<const unsigned char *>(node))+0x1a,earned);
    }
+   if(insertTrophy&&state.clearedStages.count(stage)&&proof!=state.objectives.end())
+    for(auto slot:proof->second){
+     if(slot<1||slot>3)throw std::invalid_argument("Invalid saved trophy slot");
+     if(!present.count(slot))missingTrophies.emplace_back(static_cast<unsigned char *>(object)+0x20,slot);
+    }
   }
+ }
+ for(auto missing:missingTrophies){auto node=insertTrophy(missing.first,missing.second);
+  if(!node||node[0x19]!=missing.second)throw std::invalid_argument("Original trophy insertion failed");
+  node[0x1a]=1;
  }
  for(auto edit:trophyEdits)*edit.first=edit.second;
  for(auto edit:edits){auto bytes=static_cast<unsigned char *>(edit.object);bytes[5]=edit.playable;
@@ -56,7 +93,7 @@ inline unsigned projectStoryLevels(const void *vector,const StoryProjection &sta
  }
  return static_cast<unsigned>(edits.size());
 }
-inline unsigned projectStoryLevelTree(const void *tree,const StoryProjection &state){unsigned n=0;for(auto node:nativeQuestTree(tree,4096))n+=projectStoryLevels(static_cast<const unsigned char *>(node)+0x38,state);return n;}
+inline unsigned projectStoryLevelTree(const void *tree,const StoryProjection &state,const StoryTrophyInserter &insertTrophy={}){unsigned n=0;for(auto node:nativeQuestTree(tree,4096))n+=projectStoryLevels(static_cast<const unsigned char *>(node)+0x38,state,insertTrophy);return n;}
 struct ExtraQuestClear {
  unsigned bestMilliseconds=0,trophies=0;
  void merge(ExtraQuestClear other){

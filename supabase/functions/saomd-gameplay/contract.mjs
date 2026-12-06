@@ -32,13 +32,24 @@ export function validateRequest(input){
   const fields=['run_id','party','defeated'];
   if(s?.native_drops!==undefined)fields.push('native_drops');
   if(s?.objective_evidence!==undefined)fields.push('objective_evidence');
+  if(s?.treasure_offer!==undefined)fields.push('treasure_offer');
+  if(s?.guild_combat!==undefined)fields.push('guild_combat');
   need(exact(s,fields.join(','))&&s.run_id===input.request_key&&Array.isArray(s.party)&&s.party.length>0&&s.party.length<=3&&new Set(s.party).size===s.party.length&&s.party.every(id=>before.characters.some(r=>r.id===id)),'Invalid deployed party');
   need(Array.isArray(s.defeated)&&s.defeated.length<=10000&&s.defeated.every(r=>exact(r,'stage_id,enemy_id')&&integer(r.stage_id)&&integer(r.enemy_id,1)),'Invalid defeated enemies');
   if(s.native_drops!==undefined)need(Array.isArray(s.native_drops)&&s.native_drops.length<=512&&s.native_drops.every(id=>integer(id,1)),'Invalid native drop evidence');
+  if(s.treasure_offer!==undefined)need(s.treasure_offer===true,'Invalid treasure offer marker');
+  if(s.guild_combat!==undefined){
+   const e=s.guild_combat;
+   need((exact(e,'parries,combo')||exact(e,'parries,combo,coop_session')&&uuid(e.coop_session))&&
+    integer(e.parries,0,100000)&&integer(e.combo,0,100000),'Invalid Guild combat evidence');
+  }
   if(s.objective_evidence!==undefined){
    const e=s.objective_evidence;
    need(exact(e,'deaths,all_enemies_defeated')&&integer(e.deaths,0,1000)&&typeof e.all_enemies_defeated==='boolean','Invalid objective evidence');
   }
+ }else if(input.operation==='treasure'){
+  need(exact(s,'run_id,offset')&&uuid(s.run_id)&&s.run_id!==input.request_key&&
+   integer(s.offset,0,2)&&!before.attributes,'Invalid treasure selection');
  }else if(input.operation==='strengthen'){
   need(exact(s,'equipment_id,level,use_diamond')&&integer(s.equipment_id,1)&&integer(s.level,2,1000)&&s.use_diamond===false,'Only original material strengthening is supported');
  }else if(input.operation==='sell-equipment'){
@@ -60,17 +71,25 @@ export function validateRequest(input){
  }else if(input.operation==='skill-slot'){
   need(exact(s,'character_id,slot,choose_master_item_id')&&before.slot_skill?.character_id===s.character_id&&
    before.slot_skill.slot===s.slot&&integer(s.choose_master_item_id),'Invalid skill slot selection');
+ }else if(input.operation==='weapon-crystal'){
+  const slug=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9-]{0,119}$/.test(value);
+  need(exact(s,'event_id,pack_id,revision,offer_id,master_equipment_id')&&!before.attributes&&
+   integer(s.event_id,1)&&integer(s.revision,1)&&slug(s.pack_id)&&slug(s.offer_id)&&
+   integer(s.master_equipment_id),'Invalid Weapon Record Crystal selection');
  }else if(input.operation==='exchange'){
   need(exact(s,'offer_id')&&!before.attributes&&
     (integer(s.offer_id,12001,12007)||[12050,4001,5001].includes(s.offer_id)),'Invalid exchange selection');
  }else throw Error('Unsupported gameplay operation');
  return structuredClone({...input,before});
 }
-export function gameplayItemBaseline(before,saved,hasWallet,operation){
+export function hasUnsavedMaterials(before,saved){
+ const amounts=new Map(saved.map(row=>[row.master_item_id,row.amount]));
+ return before.some(row=>row.amount>(amounts.get(row.master_item_id)??0));
+}
+export function gameplayItemBaseline(before,saved,hasWallet,operation,reconcileQuestMaterials=false){
  const native=new Map(before.map(row=>[row.master_item_id,row.amount]));
  if(hasWallet&&operation==='quest'){
-  const authoritative=new Map(saved.map(row=>[row.master_item_id,row.amount]));
-  need(before.every(row=>row.amount<=(authoritative.get(row.master_item_id)??0)),'Material balance changed');
+  need(reconcileQuestMaterials||!hasUnsavedMaterials(before,saved),'Material balance changed');
   return saved;
  }
  need((!hasWallet||saved.length===before.length)&&saved.every(row=>native.get(row.master_item_id)===row.amount),'Material balance changed');
@@ -98,6 +117,12 @@ export function planQuest(request,run,masters,random,startingItems=request.befor
  }
  if(!awards.characters.length)awards.character_exp=0;
  const proof=resolveDefeated(request.selection.defeated,masters.stages,difficulty);
+ if(request.selection.guild_combat){
+  awards.guild_party_max_rarity=Math.max(...request.selection.party.map(id=>
+   masters.characters.get(before.characters.find(row=>row.id===id).master_character_id).rarity));
+  awards.guild_defeated_master_ids=proof.defeated.map(enemy=>masters.stages.find(stage=>stage.id===enemy.stage_id)
+   .f009.find(row=>row.difficulty===difficulty&&row.local_enemy_id===enemy.enemy_id).enemy_id);
+ }
  const chest=request.selection.native_drops===undefined
   ? questChestPlan(quest,difficulty,masters.stages,masters.drops,masters.rewards,random,proof.defeated)
   : matchNativeDrops(request.selection.native_drops,proof.defeated,masters,difficulty);

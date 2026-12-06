@@ -38,6 +38,7 @@
 #import <UIKit/UIKit.h>
 #import "../backend/SAOCoopContract.h"
 #import "../backend/SAOFreshEnrollment.h"
+#import "DeviceTransfer.h"
 #include "frida-gum.h"
 #include <atomic>
 #include <array>
@@ -55,7 +56,7 @@ struct StartupRuntime {
   GumInterceptor *gum;std::uintptr_t image;SAOBackendClient *__strong client;SAOStartupLedger *__strong ledger;
   NSString *__strong enrollment;Register originalRegister=nullptr;saomd::StartupProfileDelegate originalProfile=nullptr;
   EditName originalName=nullptr;
-  void(*originalSceneChange)(void *,std::uint32_t,std::uint32_t,std::uint32_t)=nullptr;bool introHook=false,introRouted=false;unsigned introRoutes=0,introAttempts=0,scoutGuideRepairs=0,equipmentGuideRepairs=0,nativeGuideRepairs=0;NSDictionary *__strong introObservation;unsigned introPhase=0;std::array<unsigned,32> introPhases{};
+  bool(*originalSceneChange)(void *,std::uint32_t,std::uint32_t,std::uint32_t)=nullptr;bool introHook=false,introRouted=false;unsigned introRoutes=0,introAttempts=0,scoutGuideRepairs=0,equipmentGuideRepairs=0,nativeGuideRepairs=0;NSDictionary *__strong introObservation;unsigned introPhase=0;std::array<unsigned,32> introPhases{};
   std::array<void *,4> originalTutorial{};unsigned tutorialHookMask=0,tutorialReads=0,tutorialReplies=0,tutorialFailures=0;
   void(*originalIntroUpdate)(void *,float)=nullptr;bool introUpdateHook=false,introResourcesPending=false;
   unsigned introResourceWaits=0,introResourceFailures=0;CFAbsoluteTime introResourceRetryAt=0;
@@ -144,7 +145,9 @@ void tutorialMutation(bool clearing,void *driver,const std::string &prefix,const
  auto r=current();Depth depth(r);NSString *owner=tutorialOwner(r,driver,uid);
  if(!owner){reinterpret_cast<EditName>(r->originalTutorial[clearing?3:2])(driver,prefix,key,uid,body,std::move(callback));return;}
  NSDictionary *diagnostic=nil;
- bool handled=sao_ack_original_tutorial_request(r->ledger,owner,body,clearing,&callback,r->image,&diagnostic);
+ bool handled=sao_ack_original_tutorial_request(r->ledger,owner,body,clearing,&callback,r->image,^BOOL{
+  return installed==r&&[tutorialOwner(r,driver,uid)isEqual:owner];
+ },&diagnostic);
  r->lastTutorialRequest=diagnostic;
  if(![diagnostic[@"saved"]boolValue])r->lastTutorialFailure=diagnostic;
  if(handled){if([diagnostic[@"saved"]boolValue])++r->tutorialReplies;else ++r->tutorialFailures;return;}
@@ -174,14 +177,21 @@ void introUpdate(void *scene,float delta){
  auto r=current();Depth depth(r);
  if(!r->active||!NSThread.isMainThread||!scene||saomd::scoutRead<std::uintptr_t>(scene,0)!=r->image+0x1277f68){r->originalIntroUpdate(scene,delta);return;}
  auto phase=saomd::scoutRead<std::uint8_t>(scene,0x308);r->introPhase=phase;
- // The executable can create InitializeScene itself, before the Title ->
- // Town route and before private registration. Waiting for originalSceneChange
- // made the startup listener inert for exactly the fresh-player flow.
- if(!r->introRouted&&phase>=1&&phase<=10){
+ // Phase 14 follows native Name Entry. The full release must be available
+ // before the tutorial battle, movie, or Town can request further assets.
+ if(phase>=14&&sao_finish_first_install_resources(scene)){
+  reinterpret_cast<void (*)(void *,float)>(r->image+0x228800)(scene,delta);return;
+ }
+ // Link Start can enter InitializeScene directly. Both an unregistered
+ // installation and its registered-but-unfinished retry need the native intro.
+ if(!r->introRouted&&phase>=1&&phase<=10&&sao_link_start_resources_ready()){
   auto state=[r->ledger freshRegistrationState];auto owner=[r->client existingPublicOwner:nil];
   auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
-  if(SAOOriginalIntroBeforeRegistration(state,owner,r->enrollment,saomd::emptyStartupProfile(api))){
+  const bool empty=saomd::emptyStartupProfile(api);
+  if(SAOOriginalIntroBeforeRegistration(state,owner,r->enrollment,empty)){
    r->introRouted=true;++r->preOwnerIntroAdmissions;
+  }else if(SAOOriginalIntroAdmission(state,owner,r->enrollment,SAONativeAppDefaults(r->image),empty)){
+   r->introRouted=true;++r->introRoutes;
   }
  }
  if(phase<r->introPhases.size()&&r->introPhases[phase]<UINT32_MAX)++r->introPhases[phase];
@@ -230,10 +240,10 @@ void afterIntroOffline(GumInvocationContext *ctx,gpointer data){
   ++r->introPreferenceReads;gum_invocation_context_replace_return_value(ctx,nullptr);
  }
 }
-void originalSceneChange(void *scene,std::uint32_t destination,std::uint32_t argument,std::uint32_t extra){
+bool originalSceneChange(void *scene,std::uint32_t destination,std::uint32_t argument,std::uint32_t extra){
  auto r=current();Depth depth(r);
  if(!NSThread.isMainThread||!r->active||!scene||destination!=2||
-    saomd::scoutRead<std::uintptr_t>(scene,0)!=r->image+0x1173550){r->originalSceneChange(scene,destination,argument,extra);return;}
+    saomd::scoutRead<std::uintptr_t>(scene,0)!=r->image+0x1173550)return r->originalSceneChange(scene,destination,argument,extra);
  ++r->introAttempts;
  auto owner=[r->client existingPublicOwner:nil];auto state=[r->ledger snapshotForOwner:owner[@"player_id"]];
  auto preferences=SAONativeAppDefaults(r->image);bool context=ownedNetworkContext(r);
@@ -244,13 +254,17 @@ void originalSceneChange(void *scene,std::uint32_t destination,std::uint32_t arg
   [state[@"original_registration"][@"player_code"]isEqual:owner[@"player_code"]];
  r->introObservation=@{@"native_phase":@(saomd::scoutRead<std::uint8_t>(scene,0x308)),@"owned_context":@(context),
   @"enrollment_matches":@(enrolled),@"pending_original_intro":@(pending),@"native_profile_empty":@(empty)};
- if(!r->introRouted&&SAOOriginalIntroAdmission(state,owner,r->enrollment,preferences,empty)){
-  // Native InitializeScene owns the pre-profile startup sequence. Requiring
-  // a Town-loaded profile here creates a circular wait. This only selects UI;
-  // authenticated profile/name/Scout/Photon guards remain unchanged.
-  r->introRouted=true;++r->introRoutes;r->originalSceneChange(scene,3,0,0);return;
+ if(!r->introRouted&&sao_link_start_resources_ready()&&
+    SAOOriginalIntroAdmission(state,owner,r->enrollment,preferences,empty)){
+  // StartScene also requests the title during boot. Only redirect after the
+  // title has accepted Link Start and opened the verified startup archive.
+  // Profile, name, Scout and Photon keep their authenticated guards.
+  r->introRouted=true;
+  if(r->originalSceneChange(scene,3,0,0)){++r->introRoutes;return true;}
+  r->introRouted=false;
+  return false;
  }
- r->originalSceneChange(scene,destination,argument,extra);
+ return r->originalSceneChange(scene,destination,argument,extra);
 }
 bool commitScoutProfile(StartupRuntime *r,NSDictionary *server){@try{try{
  if(!ownedNetworkContext(r)||!server)return false;
@@ -317,6 +331,7 @@ void afterProfileScene(GumInvocationContext *,gpointer data){checkpoint(static_c
 void registration(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,RegisterReply callback){
   auto r=current();Depth depth(r);
   if(!r->context(driver,uid)){r->originalRegister(driver,prefix,key,uid,std::move(callback));return;}
+  if(SAODeviceTransferAwaitingCompletion()){callback(false,std::string(),-1);return;}
   auto generation=++r->generation;++r->pending;
   bool started=sao_register_original_fresh_player(r->client,r->ledger,&callback,r->image,
     ^BOOL{return r->context(driver,uid)&&r->generation==generation;},^(NSDictionary *reply,NSError *error){
@@ -324,8 +339,9 @@ void registration(void *driver,const std::string &prefix,const std::string &key,
     });
   if(!started){--r->pending;++r->failures;callback(false,std::string(),-1);}
 }
-void profile(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::StartupUserAllReply callback){
-  auto r=current();Depth depth(r);
+void loadStartupProfile(StartupRuntime *r,void *driver,const std::string &prefix,const std::string &key,
+                        std::uint64_t uid,saomd::StartupUserAllReply callback){
+  Depth depth(r);
   if(NSThread.isMainThread&&r->active&&uid<=1&&[r->client existingPublicOwner:nil]){
     auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();auto target=saomd::scoutRead<void *>(&callback,24);
     if(api&&target&&saomd::scoutRead<std::uintptr_t>(target,0)==r->image+0x11b8668&&saomd::scoutRead<void *>(target,8)==api&&saomd::scoutRead<void *>(api,0x10)==driver){
@@ -342,6 +358,16 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
     }
     r->originalProfile(driver,prefix,key,uid,std::move(callback));return;
   }
+  if(SAODeviceTransferAwaitingCompletion()){
+    saomd::StartupUserAllView empty;callback(empty,false,std::string());return;
+  }
+  const std::string resourcePrefix=prefix,resourceKey=key;
+  auto resumeProfile=std::make_shared<saomd::StartupUserAllReply>(callback);
+  auto resourceGeneration=r->generation;
+  if(!sao_first_install_name_phase()&&sao_gate_game_resources(^{
+    if(installed==r&&r->active&&r->generation==resourceGeneration&&r->context(driver,uid))
+      loadStartupProfile(r,driver,resourcePrefix,resourceKey,uid,std::move(*resumeProfile));
+  }))return;
   // The empty fresh-profile service also covers offline startup paths that
   // skip the registration driver. It captures this callback first, then saves
   // the enrollment/credential and completes registration before profile HTTP.
@@ -381,6 +407,9 @@ void profile(void *driver,const std::string &prefix,const std::string &key,std::
     });
   if(!started){--r->pending;++r->failures;saomd::StartupUserAllView empty;callback(empty,false,std::string());}
 }
+void profile(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,saomd::StartupUserAllReply callback){
+  loadStartupProfile(current(),driver,prefix,key,uid,std::move(callback));
+}
 void name(void *driver,const std::string &prefix,const std::string &key,std::uint64_t uid,const saomd::NativeValueMap &body,NameReply callback){
   auto r=current();Depth depth(r);
   NSDictionary *state=[r->ledger freshRegistrationState];
@@ -413,6 +442,22 @@ void name(void *driver,const std::string &prefix,const std::string &key,std::uin
   if(!started){--r->pending;++r->failures;}
 }
 }
+extern "C" BOOL sao_read_startup_entry_policy(SAOReply completion){
+ auto r=installed;
+ if(!r||!r->active||!NSThread.isMainThread||!completion)return NO;
+ [r->client readEntryPolicyWithCompletion:completion];
+ return YES;
+}
+extern "C" BOOL sao_can_stage_first_install_resources(void){
+ auto r=installed;
+ if(!r||!r->active||!NSThread.isMainThread||SAODeviceTransferAwaitingCompletion())return NO;
+ auto state=[r->ledger freshRegistrationState];
+ auto owner=[r->client existingPublicOwner:nil];
+ auto api=reinterpret_cast<void *(*)()>(r->image+0x3fbe0c)();
+ auto empty=saomd::emptyStartupProfile(api);
+ return SAOOriginalIntroBeforeRegistration(state,owner,r->enrollment,empty)||
+        SAOOriginalIntroAdmission(state,owner,r->enrollment,SAONativeAppDefaults(r->image),empty);
+}
 extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,SAOBackendClient *client,SAOStartupLedger *ledger){
   if(!interceptor||!image||!client||!ledger||!NSThread.isMainThread||installed)return nullptr;
   NSDictionary *state=[ledger freshRegistrationState],*owner=[client existingPublicOwner:nil];
@@ -438,7 +483,7 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
   }
   if(ok){
     auto code=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x228ae8),reinterpret_cast<void *>(originalSceneChange),&original,&options);
-    r->introHook=code==GUM_REPLACE_OK;r->originalSceneChange=reinterpret_cast<void(*)(void *,std::uint32_t,std::uint32_t,std::uint32_t)>(original);ok=r->introHook&&original;
+    r->introHook=code==GUM_REPLACE_OK;r->originalSceneChange=reinterpret_cast<bool(*)(void *,std::uint32_t,std::uint32_t,std::uint32_t)>(original);ok=r->introHook&&original;
   }
   if(ok){
     original=nullptr;auto code=gum_interceptor_replace(r->gum,reinterpret_cast<void *>(image+0x721558),reinterpret_cast<void *>(introUpdate),&original,&options);
@@ -471,6 +516,7 @@ extern "C" void *sao_install_startup_runtime(void *interceptor,uintptr_t image,S
   }
   gum_interceptor_end_transaction(r->gum);
   if(!ok){if(r->introOffline)g_object_unref(r->introOffline);if(r->profileEvent)g_object_unref(r->profileEvent);delete r;return nullptr;}g_object_ref(r->gum);r->active=true;installed=r;
+  sao_bind_starter_resource_trace(r->ledger);
   r->checkpointTimer=[NSTimer scheduledTimerWithTimeInterval:5 repeats:YES block:^(NSTimer *){checkpoint(r);}];
   r->backgroundObserver=[NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *){checkpoint(r);}];
   return r;

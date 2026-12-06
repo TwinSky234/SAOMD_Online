@@ -9,6 +9,7 @@
 #include "FreshOwnedProfileData.hpp"
 #include "NativeCapacityDefaults.hpp"
 #include "ScoutDrawData.hpp"
+#include "NativeCostumeCatalog.hpp"
 #include "PhotonOwnership.hpp"
 #import "WeaponScoutStartupCoordinator.h"
 #include "WeaponScoutWitness.hpp"
@@ -91,6 +92,13 @@ public:
    require([checkpoint isEqual:weaponProjection]);
   }
   if(gameplayReceipt){stage_=23;require(checkpoint&&!weaponTransaction&&SAOValidGameplayReceipt(gameplayReceipt,owner_[@"player_id"]));checkpoint=SAOGameplayProjectCheckpoint(checkpoint,gameplayReceipt,owner_[@"player_id"]);require(checkpoint!=nil);}
+  const bool transferring=[checkpoint[@"device_transfer_pending"]isEqual:@YES];
+  if(transferring){
+   stage_=35;
+   require([[ledger_ snapshotForOwner:owner_[@"player_id"]][@"device_transfer"]isEqual:@YES]);
+   auto selected=[checkpoint[@"formation"][@"selected_formation"]intValue];
+   require(SAORestoreTransferPartySelection(image_,selected));
+  }
   NSDictionary *preferences=SAONativeAppDefaults(image_);require(preferences!=nil);
   NSDictionary *resume=nil;BOOL migration=checkpoint==nil;
   if(checkpoint){
@@ -125,6 +133,17 @@ public:
    if(auto recovered=SAOGameplayMaterialRecovery(repaired[@"item"],savedMaterials))repaired[@"item"]=recovered;
   }
   auto info=SAONativeCapacityDefaults(repaired[@"user"][@"info"]);require(info!=nil);repaired[@"user"][@"info"]=info;
+  // Recovery witnesses describe an exact preexisting payload. Migrate the
+  // cosmetic choices on an ordinary resume, after any pending delivery.
+  if(!weaponTransaction&&!gameplayReceipt&&!scoutTransaction){
+   for(NSMutableDictionary *character in repaired[@"character"]){
+    NSArray *available=SAOArchivedCostumeColors(character[@"master_character_id"]);
+    if(!available.count)continue;
+    auto colors=[NSMutableOrderedSet orderedSetWithArray:character[@"selectable_color_number"]?:@[]];
+    [colors addObjectsFromArray:available];
+    character[@"selectable_color_number"]=colors.array;
+   }
+  }
   NSDictionary *payload=repaired,*profile=resume[@"runtime_profile"];
   auto selected=[payload[@"user"][@"info"][@"current_party_id"]unsignedIntValue];require(selected>0&&[preferences[@"OfflinePartyId"]unsignedIntValue]==selected);
   if(weaponTransaction){
@@ -144,8 +163,13 @@ public:
    auto rows=saomd::readScoutRoster(api_,reinterpret_cast<saomd::ScoutMasterGetter>(image_+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image_+0xcc74));
    NSMutableArray *native=[NSMutableArray array];for(const auto &row:rows)[native addObject:@{@"id":@(row.id),@"master":@(row.master),@"level":@(row.level),@"owner":identity[@"native_user_id"]}];
    stage_=94;auto owned=[[SAOStartupOwnedBinding alloc]initWithURL:SAOProfileStateURL(@"startup-owned-binding-v1.json")];
-   NSMutableDictionary *candidate=[[owned confirmProfile:profile identity:identity owner:owner_ enrollment:enrollment_ nativeRoster:native formation:observed[@"formation"] error:nil]mutableCopy];
-   stage_=95;if(!candidate||!SAOEnsureNativeRegistrationMarker(image_,wire))return false;candidate[@"backend_profile"]=server;candidate[@"profile_load_path"]=migration?@"verified-test3-migration":(recoveredQuarantine?@"revalidated-quarantined-checkpoint":@"same-owner-checkpoint");
+   NSMutableDictionary *candidate=[[owned confirmProfile:profile identity:identity owner:owner_ enrollment:enrollment_ nativeRoster:native
+     formation:observed[@"formation"] transferMapping:transferring?resume[@"mapping"]:nil error:nil]mutableCopy];
+   if(!candidate)return false;
+   stage_=95;if(!SAOEnsureNativeRegistrationMarker(image_,wire,transferring))return false;
+   candidate[@"backend_profile"]=server;
+   candidate[@"profile_load_path"]=transferring?@"verified-device-transfer":migration?@"verified-test3-migration":
+     (recoveredQuarantine?@"revalidated-quarantined-checkpoint":@"same-owner-checkpoint");
    // Commit the complete snapshot already compared to the parser readback,
    // before the original wallet setter emits a reentrant UI notification.
    // Do not walk all protected native models a second time inside that event.
@@ -172,10 +196,17 @@ public:
     auto view=saomd::startupProfileReadbackView(data,wire,[resume[@"wallet"]intValue]);
     stage_=76;expected=SAONativeProfileSnapshot(image_,view.data(),preferences);
     stage_=77;if(!migration&&![expected[@"payload"]isEqual:payload])return false;
+    // The parser's verified extra party is private until the handoff.
+    // Bind it to the same wire owner used by the native Floor Clearing editor.
+    if(data.extraParties[0]!=data.extraParties[1]){
+     auto party=saomd::scoutRead<unsigned char *>(reinterpret_cast<const void *>(data.extraParties[0]),0);
+     std::memcpy(party+8,&wire,sizeof(wire));
+    }
     stage_=78;auto rows=saomd::readScoutRoster(view.data(),reinterpret_cast<saomd::ScoutMasterGetter>(image_+0x900c),reinterpret_cast<saomd::ScoutLevelGetter>(image_+0xcc74));
     return SAOPhotonOwnedRoster(profile,resume[@"mapping"],owner_,wire,wire,rows);
    },[&](const saomd::StartupUserAllView &){
     stage_=80;NSMutableDictionary *intent=[expected mutableCopy];intent[@"identity"]=identity;intent[@"mapping"]=resume[@"mapping"];intent[@"backend_profile"]=server;
+    if(transferring)intent[@"device_transfer_pending"]=@YES;
     return current()&&[journal writeSnapshot:intent owner:owner_ enrollment:enrollment_ error:nil];
    },saomd::originalStartupProfileDisposal(image_));
   return transferred&&activation.activated()?binding:nil;
@@ -192,7 +223,8 @@ extern "C" bool sao_request_owned_profile_resume(SAOBackendClient *client,SAOSta
    NSDictionary *receipt=[pendingGameplay[@"pending"]isEqual:@YES]?pendingGameplay[@"receipt"]:nil;
    [client pendingScoutWithCompletion:^(NSDictionary *pendingScout,NSError *scoutError){
    NSDictionary *scoutTransaction=scoutError?nil:pendingScout[@"transaction"];
-   [client readPath:@"/saomd-api/v1/owned-profile" completion:^(NSDictionary *profile,NSError *error){if(error){action->fail();completion(nil,error);return;}
+   NSString *profilePath=receipt||scoutTransaction?@"/saomd-api/v1/owned-profile":SAOGuildWalletRecoveryProfilePath;
+   [client readPath:profilePath completion:^(NSDictionary *profile,NSError *error){if(error){action->fail();completion(nil,error);return;}
    [client ensureMultiplayerIdentityWithCompletion:^(NSDictionary *identity,NSError *identityError){NSDictionary *reply=nil;
     if(!identityError)@try{try{reply=action->load(profile,identity,activate,nil,nil,receipt,scoutTransaction,pendingGameplay[@"saved_materials"]);if(receipt&&!action->verifyGameplayCheckpoint(receipt,profile))reply=nil;}catch(...){reply=nil;}}@catch(NSException *e){reply=nil;}
     if(reply&&receipt){[client acknowledgeGameplay:receipt[@"request_key"]witness:receipt[@"after"]completion:^(NSDictionary *,NSError *ackError){completion(ackError?nil:reply,ackError);}];return;}

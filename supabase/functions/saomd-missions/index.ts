@@ -21,8 +21,10 @@ Deno.serve(async(req:Request)=>{
   const users=await sql`select id from saomd.players where token_sha256=${hash} and player_code is not null`;
   if(users.length!==1)return json({error:'Registered account required'},401);
   let value;try{value=await read(req);}catch{return json({error:'Invalid request'},422);}
+  const header=req.headers.get('X-SAOMD-Client-Build')??'';
+  const clientBuild=/^[1-9][0-9]{0,7}$/.test(header)?Number(header):0;
   try{return json({version:1,build:555,scope:'registered-mission-gift-reply',player_id:users[0].id,
-   request_key:value.request_key??null,...await action(sql,users[0].id,value,catalog,objectives,new Date(),req.headers.get("X-SAOMD-Gift-Col")==="1"),formation_changes:false});}
+   request_key:value.request_key??null,...await action(sql,users[0].id,value,catalog,objectives,new Date(),req.headers.get("X-SAOMD-Gift-Col")==="1",clientBuild>=61067,clientBuild),formation_changes:false});}
   catch{return json({error:'Mission or gift request not accepted; retain any existing claim key'},409);}
  }catch{return json({error:'Service unavailable'},503);}
 });

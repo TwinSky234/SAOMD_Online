@@ -1,6 +1,9 @@
 import {rankCost,beginRankState,validateRankState,RANK_POLICY} from './reconstructed_rank.mjs';
 import {settleRunRank} from './rank_awards.mjs';
 import {requireUnusedDailyQuest} from './extra_quest_schedule.mjs';
+import {isShadowyCastleQuest,readShadowyCastle,settleShadowyCastle,validShadowyCastleStage} from './shadowy_castle.mjs';
+import {castleQuest,validGuildCastleStage} from '../_shared/guild_castles.mjs';
+import {guildRankingQuest,validGuildRankingStage} from './guild_ranking_store.mjs';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 export const MASTER_SHA='a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc';
 export function rankView(state){
@@ -44,14 +47,20 @@ export async function readState(tx,player,existing){
  const state=rows[0]??beginRankState(existing.rank,existing.rank_exp);validateRankState(state);
  need(state.rank===existing.rank,'Rank changed outside its policy');return state;
 }
-export async function settleRank(sql,player,run,completion){
+export async function settleRank(sql,player,run,completion,lastStage){
  return sql.begin(async tx=>{
   const existing=await lockedPlayer(tx,player);
   const runs=await tx`select quest_id,difficulty,started_at,receipt from saomd.quest_rank_runs where player_id=${player} and run_id=${run} for update`;
   need(runs.length===1,'Owned started run required');const started=runs[0];
   const master=await masterFor(tx,Number(started.quest_id),Number(started.difficulty));
+  const shadowy=isShadowyCastleQuest(master.quest_id);
+  need(shadowy?validShadowyCastleStage(master.quest_id,lastStage,completion.outcome):
+   castleQuest(master.quest_id)?validGuildCastleStage(master.quest_id,lastStage,completion.outcome):
+   guildRankingQuest(master.quest_id)?validGuildRankingStage(master.quest_id,master.difficulty,lastStage):lastStage===undefined,
+   'Invalid final stage for this quest');
   if(master.extra_quest&&completion.outcome==='success'&&!started.receipt)
    await requireUnusedDailyQuest(tx,player,run,master.quest_id,started.started_at);
+  const floorBefore=shadowy?await readShadowyCastle(tx,player):null;
   const before=await readState(tx,player,existing);
   const receipt=await settleRunRank({transaction:async f=>f({
    lockPlayer:async()=>existing,
@@ -73,6 +82,8 @@ export async function settleRank(sql,player,run,completion){
    }
   })},player,run,completion,master);
   const current=rankView(await readState(tx,player,await lockedPlayer(tx,player)));
-  return {version:1,build:555,scope:'registered-quest-rank',player_id:player,run_id:run,receipt,current,extra_quest:master.extra_quest,formation_changes:false};
+  const floor=floorBefore?await settleShadowyCastle(tx,player,floorBefore):null;
+  return {version:1,build:555,scope:'registered-quest-rank',player_id:player,run_id:run,receipt,current,
+   extra_quest:master.extra_quest,formation_changes:false,...(floor?{floor_status:floor}:{})};
  });
 }

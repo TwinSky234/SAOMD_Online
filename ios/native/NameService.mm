@@ -42,27 +42,32 @@ extern "C" bool sao_ack_original_saved_name(SAOStartupLedger *ledger,NSString *o
 namespace {
 class CapturedName final {
   saomd::NameDelivery reply;std::uintptr_t image;const void *api,*user;
-  std::string name,comment,previous;
+  std::string name,comment,previous,previousComment;
 public:
-  CapturedName(const void *container,std::uintptr_t base,bool allowEmpty):reply(container,reinterpret_cast<void *>(base+0x11b8ab8)),image(base){
+  CapturedName(const void *container,std::uintptr_t base,bool allowEmpty,bool editProfile=false):reply(container,reinterpret_cast<void *>(base+0x11b8ab8)),image(base){
     auto original=saomd::scoutRead<const void *>(container,24);api=saomd::scoutRead<const void *>(original,8);
     if(!api||reinterpret_cast<void *(*)()>(base+0x3fbe0c)()!=api)throw std::invalid_argument("Name API owner unavailable");
     user=saomd::scoutRead<const void *>(api,0x60);
     if(!user&&(!allowEmpty||!saomd::emptyStartupProfile(api)))throw std::invalid_argument("Name native user unavailable");
     name=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(original)+0x10);
     comment=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(original)+0x28);
-    if(user)previous=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+8);
+    if(user){
+      previous=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+8);
+      previousComment=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20);
+    }
     if(name.empty()||name.size()>128||name.find('\0')!=std::string::npos||
-       (user?comment!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20):!comment.empty()))
+       comment.size()>256||comment.find('\0')!=std::string::npos||(!editProfile&&comment!=previousComment))
       throw std::invalid_argument("Name/comment context changed");
   }
   NSString *requested(){return [[NSString alloc]initWithBytes:name.data() length:name.size() encoding:NSUTF8StringEncoding];}
   NSString *expected(){return [[NSString alloc] initWithBytes:previous.data() length:previous.size() encoding:NSUTF8StringEncoding];}
+  NSString *requestedComment(){return [[NSString alloc] initWithBytes:comment.data() length:comment.size() encoding:NSUTF8StringEncoding];}
+  NSString *expectedComment(){return [[NSString alloc] initWithBytes:previousComment.data() length:previousComment.size() encoding:NSUTF8StringEncoding];}
   bool applySavedName(NSString *saved){
     if(!NSThread.isMainThread||![saved isEqual:requested()]||
       reinterpret_cast<void *(*)()>(image+0x3fbe0c)()!=api||saomd::scoutRead<const void *>(api,0x60)!=user||
       (user?(previous!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+8)||
-       comment!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20)):!saomd::emptyStartupProfile(api)))return false;
+       previousComment!=*reinterpret_cast<const std::string *>(static_cast<const unsigned char *>(user)+0x20)):!saomd::emptyStartupProfile(api)))return false;
     if(!reply.acknowledgeSavedName(true))return false;
     // The original427d48 explicitly tolerates no UserInfo and dispatches the
     // same successful event with null data. Init names the player BEFORE the
@@ -104,12 +109,13 @@ extern "C" bool sao_save_original_established_name(SAOBackendClient *client,NSSt
     const void *container,std::uintptr_t image,BOOL(^current)(void),void(^completion)(BOOL)) noexcept {
   if(!client||!owner||!container||!image||!current||!completion||!NSThread.isMainThread||!current())return false;
   try{
-    auto pending=std::shared_ptr<CapturedName>(new CapturedName(container,image,false),[](CapturedName *p){
+    auto pending=std::shared_ptr<CapturedName>(new CapturedName(container,image,false,true),[](CapturedName *p){
       if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
     });
     NSString *name=pending->requested(),*previous=pending->expected();
-    if(!name||!previous.length)return false;
-    [client saveEstablishedName:name expectedName:previous owner:owner completion:^(NSDictionary *receipt,NSError *error){
+    NSString *comment=pending->requestedComment(),*previousComment=pending->expectedComment();
+    if(!name||!previous.length||!comment||!previousComment)return false;
+    [client saveEstablishedName:name expectedName:previous comment:comment expectedComment:previousComment owner:owner completion:^(NSDictionary *receipt,NSError *error){
       if(!current()||![[client existingPublicOwner:nil][@"player_id"]isEqual:owner]){completion(NO);return;}
       BOOL applied=NO;
       try{applied=!error&&pending->applySavedName(receipt[@"display_name"]);}catch(...){}

@@ -22,7 +22,80 @@ int main(){@autoreleasepool{
  auto newerWallet=copy(snapshot);newerWallet[@"wallet"]=@126;need(!SAOGameplayProjectCheckpoint(newerWallet,staleQuest,f[@"owner"]));
  auto changedInventory=copy(snapshot);changedInventory[@"payload"][@"item"][0][@"amount"]=@1;
  need(!SAOGameplayProjectCheckpoint(changedInventory,staleQuest,f[@"owner"]));
+ auto contaminated=copy(snapshot);
+ NSDictionary *foreignKey=@{@"master_item_id":@50004,@"amount":@1000};
+ [contaminated[@"payload"][@"item"]addObject:foreignKey];
+ auto reconciledQuest=copy(quest);
+ reconciledQuest[@"before"]=SAOGameplayWitness(contaminated);
+ reconciledQuest[@"request"][@"before"]=reconciledQuest[@"before"];
+ need(!SAOValidGameplayReceipt(reconciledQuest,f[@"owner"]));
+ NSDictionary *savedPotion=@{@"master_item_id":@3001,@"amount":@1};
+ reconciledQuest[@"reconciled_items"]=@[quest[@"before"][@"items"][0],savedPotion];
+ [reconciledQuest[@"after"][@"items"]addObject:savedPotion];
+ need(SAOValidGameplayReceipt(reconciledQuest,f[@"owner"]));
+ auto repaired=SAOGameplayProjectCheckpoint(contaminated,reconciledQuest,f[@"owner"]);
+ need([SAOGameplayWitness(repaired)isEqual:reconciledQuest[@"after"]]);
+ need([repaired[@"formation"]isEqual:snapshot[@"formation"]]);
+ need(![repaired[@"payload"][@"item"]containsObject:foreignKey]);
+ need([SAOGameplayProjectCheckpoint(repaired,reconciledQuest,f[@"owner"])isEqual:repaired]);
+ auto refreshed=copy(snapshot);[refreshed[@"payload"][@"item"]addObject:savedPotion];
+ NSDictionary *emptyKey=@{@"master_item_id":@50004,@"amount":@0};
+ [refreshed[@"payload"][@"item"]addObject:emptyKey];
+ auto repairedRefreshed=SAOGameplayProjectCheckpoint(refreshed,reconciledQuest,f[@"owner"]);
+ need([SAOGameplayWitness(repairedRefreshed)isEqual:reconciledQuest[@"after"]]);
+ need([repairedRefreshed[@"payload"][@"item"]containsObject:emptyKey]);
+ auto mixed=copy(contaminated);[mixed[@"payload"][@"item"]addObject:savedPotion];
+ need(!SAOGameplayProjectCheckpoint(mixed,reconciledQuest,f[@"owner"]));
+ auto corruptReconcile=copy(reconciledQuest);[corruptReconcile[@"after"][@"items"]removeLastObject];
+ need(!SAOValidGameplayReceipt(corruptReconcile,f[@"owner"]));
+ for(NSArray *invalidBaseline in @[@[savedPotion,savedPotion],@[savedPotion,quest[@"before"][@"items"][0]],@[emptyKey]]){
+  corruptReconcile=copy(reconciledQuest);corruptReconcile[@"reconciled_items"]=invalidBaseline;
+  need(!SAOValidGameplayReceipt(corruptReconcile,f[@"owner"]));
+ }
+ auto unnecessary=copy(quest);unnecessary[@"reconciled_items"]=quest[@"before"][@"items"];
+ need(!SAOValidGameplayReceipt(unnecessary,f[@"owner"]));
  auto payload=SAOGameplayResourcePayload(quest);need(payload!=nil);need([payload[@"equipment"]count]==0);need([payload[@"gold"]isEqual:@1297]);need([payload[@"diamond"]isEqual:@125]);need([payload[@"received_gift_count"]isEqual:@0]);
+  auto crystalSnapshot=copy(snapshot);
+  [crystalSnapshot[@"payload"][@"item"]addObject:@{@"master_item_id":@30125,@"amount":@10}];
+  auto weaponCrystal=copy(quest);
+  weaponCrystal[@"operation"]=@"weapon-crystal";
+  weaponCrystal[@"before"]=SAOGameplayWitness(crystalSnapshot);
+  weaponCrystal[@"after"]=copy(weaponCrystal[@"before"]);
+  [weaponCrystal[@"after"][@"items"]removeLastObject];
+  [weaponCrystal[@"after"][@"equipment"]addObject:@{@"id":@30000,@"master_equipment_id":@1102134,@"level":@1,@"favorite":@NO}];
+  weaponCrystal[@"request"]=@{@"version":@1,@"request_key":weaponCrystal[@"request_key"],@"operation":@"weapon-crystal",
+   @"before":weaponCrystal[@"before"],@"selection":@{@"event_id":@423801,@"pack_id":@"ranking-423801",
+    @"revision":@1,@"offer_id":@"weapon-crystal",@"master_equipment_id":@1102134}};
+  weaponCrystal[@"awards"]=@{@"weapon_crystal":@{@"item_id":@30125,@"cost":@10,@"master_equipment_id":@1102134,@"native_id":@30000}};
+  auto weaponProjected=SAOGameplayProjectCheckpoint(crystalSnapshot,weaponCrystal,f[@"owner"]);
+  need([SAOGameplayWitness(weaponProjected)isEqual:weaponCrystal[@"after"]]);
+  need([weaponProjected[@"formation"]isEqual:crystalSnapshot[@"formation"]]);
+  need([SAOGameplayResourcePayload(weaponCrystal)[@"equipment"]count]==1);
+  auto wrongCrystal=copy(weaponCrystal);
+  wrongCrystal[@"request"][@"selection"][@"master_equipment_id"]=@1400804;
+  need(!SAOValidGameplayReceipt(wrongCrystal,f[@"owner"]));
+ auto run=quest[@"request_key"];
+ NSArray *boxes=@[@{@"offset":@0,@"master_reward_group_id":@10103,@"content_id":@1010301,@"item_id":@1001,@"amount":@3},
+                  @{@"offset":@1,@"master_reward_group_id":@10203,@"content_id":@1020301,@"item_id":@1002,@"amount":@3},
+                  @{@"offset":@2,@"master_reward_group_id":@13103,@"content_id":@1310301,@"item_id":@3001,@"amount":@3}];
+ auto offer=[@{@"version":@1,@"build":@555,@"scope":@"registered-quest-treasure",@"player_id":f[@"owner"],
+   @"run_id":run,@"clear_rank":@1,@"free_open_count":@1,@"pay_open_count":@0,@"opened":NSNull.null,@"boxes":boxes}mutableCopy];
+ need(SAOValidTreasureOffer(offer,f[@"owner"],run));need(!SAOValidTreasureOffer(offer,@"foreign",run));
+ offer[@"opened"]=boxes[2];need(!SAOValidTreasureOffer(offer,f[@"owner"],run));
+ offer[@"free_open_count"]=@0;need(SAOValidTreasureOffer(offer,f[@"owner"],run));
+ auto treasure=copy(quest);treasure[@"operation"]=@"treasure";treasure[@"request_key"]=@"00000000-0000-4000-8000-000000000003";
+ treasure[@"before"]=SAOGameplayWitness(after);treasure[@"after"]=copy(treasure[@"before"]);
+ [treasure[@"after"][@"items"]addObject:@{@"master_item_id":@3001,@"amount":@3}];
+ treasure[@"request"]=@{@"version":@1,@"request_key":treasure[@"request_key"],@"operation":@"treasure",
+   @"before":treasure[@"before"],@"selection":@{@"run_id":run,@"offset":@2}};
+ treasure[@"awards"]=@{@"treasure":boxes[2]};
+ auto chest=SAOGameplayProjectCheckpoint(after,treasure,f[@"owner"]);need(chest!=nil);
+ need([chest[@"formation"]isEqual:after[@"formation"]]);
+ need([SAOGameplayProjectCheckpoint(chest,treasure,f[@"owner"])isEqual:chest]);
+ auto invalidChest=copy(treasure);invalidChest[@"request"][@"selection"][@"offset"]=@1;
+ need(!SAOValidGameplayReceipt(invalidChest,f[@"owner"]));
+ invalidChest=copy(treasure);invalidChest[@"after"][@"gold"]=@1298;
+ need(!SAOValidGameplayReceipt(invalidChest,f[@"owner"]));
  auto upgraded=SAOGameplayProjectCheckpoint(after,f[@"strengthen"],f[@"owner"]);need(upgraded!=nil);need([upgraded[@"payload"][@"equipment"][0][@"level"]isEqual:@2]);need([upgraded[@"payload"][@"equipment"][0][@"favorite"]isEqual:@YES]);need([upgraded[@"formation"]isEqual:snapshot[@"formation"]]);
  auto staleSpend=copy(after);staleSpend[@"wallet"]=@0;need(!SAOGameplayProjectCheckpoint(staleSpend,f[@"strengthen"],f[@"owner"]));
  need([upgraded[@"payload"][@"user"][@"info"][@"gold"]isEqual:@947]);need([upgraded[@"payload"][@"character"]isEqual:after[@"payload"][@"character"]]);

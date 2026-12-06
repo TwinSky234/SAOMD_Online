@@ -32,10 +32,12 @@ public:
   return transferred_;
  }
 };
-struct CoopSearchSelection {std::uint32_t quest=0,event=0;};
+struct CoopSearchSelection {std::uint32_t quest=0,event=0;bool guildOnly=false,friendsOnly=false;};
 inline CoopSearchSelection originalCoopSearchSelection(const std::string &uri){
  const std::string base="quest-board/party/search";CoopSearchSelection out;
  if(uri==base)return out;
+ if(uri=="quest-board/party/guild"){out.guildOnly=true;return out;}
+ if(uri=="quest-board/party/friend"){out.friendsOnly=true;return out;}
  if(uri.size()>256||uri.compare(0,base.size()+1,base+"?"))throw std::invalid_argument("Unsupported original search route");
  std::size_t at=base.size()+1;bool quest=false,event=false;
  while(at<uri.size()){

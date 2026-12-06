@@ -3,7 +3,7 @@
 #include "ScoutRoster.hpp"
 namespace saomd {
 struct PhotonTownSnapshot {
- std::uint64_t owner=0;std::uint32_t character=0,master=0,level=0,nameChecksum=0;
+ std::uint64_t owner=0;std::uint32_t character=0,master=0,level=0,nameChecksum=0,title=0;
  bool valid()const{return owner>=100000000&&owner<=INT32_MAX&&character&&character<=4096&&master&&master<=INT32_MAX&&level&&level<=1000;}
 };
 // Android's original type4 snapshot plus its v1 public character extension.
@@ -29,13 +29,14 @@ public:
   integer(packet,0x20,value.nameChecksum); // The original reader also defaults an absent key to zero.
   if(!value.character||!integer(packet,0xc0,version)||version!=1||
      !integer(packet,0xc1,value.master)||!integer(packet,0xc2,value.level)||!value.valid())return false;
+  integer(packet,0xc3,value.title);
   out=value;return true;
  }
  bool publish(void *packet,const PhotonTownSnapshot &value)const{
   if(!packet||!value.valid()||character(packet)!=value.character)return false;
   const void *view=packet;if(f_.sender(&view)!=value.owner)return false;
-  put(packet,0xc0,1);put(packet,0xc1,value.master);put(packet,0xc2,value.level);
-  PhotonTownSnapshot observed;return read(packet,observed)&&observed.owner==value.owner&&observed.character==value.character&&observed.master==value.master&&observed.level==value.level;
+  put(packet,0xc0,1);put(packet,0xc1,value.master);put(packet,0xc2,value.level);put(packet,0xc3,value.title);
+  PhotonTownSnapshot observed;return read(packet,observed)&&observed.owner==value.owner&&observed.character==value.character&&observed.master==value.master&&observed.level==value.level&&observed.title==value.title;
  }
 };
 // The actor list is separate from co-op's host-assigned u1..u6 slots.

@@ -1,6 +1,7 @@
 #import "SAOScoutNativeJournal.h"
 #import <TargetConditionals.h>
 #include "../native/ScoutDrawData.hpp"
+#include "../native/MedalScoutData.hpp"
 #include "../native/TutorialScoutContract.hpp"
 #include <stdexcept>
 namespace {
@@ -12,7 +13,10 @@ void keys(id d,NSArray *allowed){need([d isKindOfClass:NSDictionary.class]&&[d c
 void allowed(id d,NSArray *fields){need([d isKindOfClass:NSDictionary.class]);for(id k in d)need([fields containsObject:k]);}
 void profileFields(NSDictionary *profile){
   allowed(profile,@[@"version",@"build",@"scope",@"complete",@"player",@"formation_revision",@"inventory",@"party",@"favorite_character_id",@"id_namespace"]);
-  allowed(profile[@"player"],@[@"id",@"player_code",@"display_name",@"rank",@"rank_exp",@"diamonds"]);
+  allowed(profile[@"player"],@[@"id",@"player_code",@"display_name",@"rank",@"rank_exp",@"diamonds",@"profile_comment",@"display_title_id"]);
+  id comment=profile[@"player"][@"profile_comment"];
+  need(!comment||([comment isKindOfClass:NSString.class]&&[comment lengthOfBytesUsingEncoding:NSUTF8StringEncoding]<=256));
+  if(id title=profile[@"player"][@"display_title_id"])number(title,0,INT32_MAX);
   for(id row in profile[@"inventory"])allowed(row,@[@"character_id",@"backend_owned_id",@"level",@"copies",@"rarity",@"name",@"sprite_image"]);
   for(id row in profile[@"party"])keys(row,@[@"slot",@"character_id",@"backend_owned_id"]);
 }
@@ -43,7 +47,20 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
   NSDictionary *selection=transaction[@"selection"];
   need([selection isKindOfClass:NSDictionary.class]);
   NSDictionary *medal=selection[@"medal"];
-  NSString *prefix=tutorial?@"tutorial_scout_":medal?@"medal_":@"scout_";
+  BOOL item=SAOItemScoutForBanner(selection[@"client_id"])!=nil;
+  need(!medal||[medal isKindOfClass:NSDictionary.class]);
+  NSArray *selectionFields=tutorial?@[@"owner",@"client_id",@"revision",@"cost",@"count",@"pool"]:
+   medal?@[@"owner",@"client_id",@"cost",@"count",@"pool",@"medal"]:@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"];
+  keys(selection,selectionFields);
+  if(medal){
+   keys(medal,medal[@"event_id"]?@[@"id",@"revision",@"before",@"event_id"]:@[@"id",@"revision",@"before"]);
+   NSNumber *currency=item?SAOItemScoutForBanner(selection[@"client_id"]):SAOMedalForScout(selection[@"client_id"]);
+   number(medal[@"id"],1,INT32_MAX);
+   need([currency isEqual:medal[@"id"]]);
+   if(medal[@"event_id"])number(medal[@"event_id"],1,UINT32_MAX);
+  }
+  need(!item||medal[@"event_id"]);
+  NSString *prefix=tutorial?@"tutorial_scout_":medal?(item?@"item_scout_":@"medal_"):@"scout_";
   NSString *keyPattern=[NSString stringWithFormat:@"^%@[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$",prefix];
   need([transaction[@"phase"] isEqual:@"RECEIPT"]&&
     pattern(transaction[@"request_key"],keyPattern)&&
@@ -58,8 +75,6 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
     body=SAOTutorialScoutDrawData(transaction[@"receipt"],transaction[@"before"],after,transaction[@"native_before"],mapping);
   }else body=SAOScoutDrawData(transaction[@"receipt"],transaction[@"selection"],transaction[@"before"],after,transaction[@"native_before"],mapping);
   number(transaction[@"schema"],1,1);profileFields(transaction[@"before"]);profileFields(after);
-  keys(transaction[@"selection"],tutorial?@[@"owner",@"client_id",@"revision",@"cost",@"count",@"pool"]:
-   medal?@[@"owner",@"client_id",@"cost",@"count",@"pool",@"medal"]:@[@"owner",@"client_id",@"catalog_digest",@"cost",@"count",@"pool"]);
   for(id row in transaction[@"selection"][@"pool"])keys(row,@[@"characterId",@"rarity"]);
   for(id row in transaction[@"native_before"])keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
   for(id row in mapping)keys(row,@[@"character_id",@"backend_owned_id",@"native_user_id"]);
@@ -73,7 +88,8 @@ NSDictionary *expected(NSDictionary *transaction,NSDictionary *after,NSArray *ma
   for(NSDictionary *row in before[@"items"])amounts[row[@"master_item_id"]]=row[@"amount"];
   if(medal){
    auto id=medal[@"id"];
-   need([amounts[id]isEqual:medal[@"before"]]);amounts[id]=transaction[@"receipt"][@"medals_after"];
+   NSNumber *balance=SAOItemScoutAfterBalance(transaction[@"receipt"],selection);
+   need([amounts[id]isEqual:medal[@"before"]]&&balance);amounts[id]=balance;
   }
   for(NSDictionary *item in body[@"data"][@"items"]){NSNumber *id=item[@"character_replace_item_id"];auto amount=[item[@"replace_item_amount"] longLongValue];
     if(amount){auto total=[amounts[id] longLongValue]+amount;need(total<=INT32_MAX);amounts[id]=@(total);}}

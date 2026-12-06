@@ -114,12 +114,12 @@ public:
         // Apply only nonconflicting authenticated profile fields. The original
         // decoder preserves every other UserInfo field/selected formation.
         stage_=115;NSDictionary *nextInfo=SAONativeCapacityDefaults(merged[@"payload"][@"user"][@"info"]);if(!nextInfo)return false;
-        auto overlay=saomd::nativeJSONMap(@{@"name":nextInfo[@"name"],@"rank":nextInfo[@"rank"],@"rank_point":nextInfo[@"rank_point"],@"party_capacity":nextInfo[@"party_capacity"]});
+        auto overlay=saomd::nativeJSONMap(@{@"name":nextInfo[@"name"],@"comment":nextInfo[@"comment"],@"rank":nextInfo[@"rank"],@"rank_point":nextInfo[@"rank_point"],@"party_capacity":nextInfo[@"party_capacity"]});
         reinterpret_cast<void(*)(const void *,const saomd::NativeValueMap *)>(image_+0x4bdf58)(user_,&overlay.asMap());
         NSDictionary *updated=sao_read_original_user_info_witness(image_);if(!updated)return false;
         NSMutableDictionary *previous=[info_ mutableCopy],*now=[updated mutableCopy];
-        for(NSString *field in @[@"name",@"rank",@"rank_point",@"party_capacity",@"user_info_digest"]){[previous removeObjectForKey:field];[now removeObjectForKey:field];}
-        if(![updated[@"party_capacity"]isEqual:nextInfo[@"party_capacity"]]||![previous isEqual:now]||![updated[@"name"]isEqual:nextInfo[@"name"]]||![updated[@"rank"]isEqual:nextInfo[@"rank"]]||![updated[@"rank_point"]isEqual:nextInfo[@"rank_point"]])return false;
+        for(NSString *field in @[@"name",@"comment",@"rank",@"rank_point",@"party_capacity",@"user_info_digest"]){[previous removeObjectForKey:field];[now removeObjectForKey:field];}
+        if(![updated[@"party_capacity"]isEqual:nextInfo[@"party_capacity"]]||![previous isEqual:now]||![updated[@"name"]isEqual:nextInfo[@"name"]]||![updated[@"comment"]isEqual:nextInfo[@"comment"]]||![updated[@"rank"]isEqual:nextInfo[@"rank"]]||![updated[@"rank_point"]isEqual:nextInfo[@"rank_point"]])return false;
         info_=[updated copy];
         auto next=[binding mutableCopy];next[@"backend_profile"]=profile;next[@"profile_load_path"]=@"retained-native-profile";binding=next;
         stage_=116;if(!SAOEnsureNativeRegistrationMarker(image_,uid_))return false;
@@ -142,7 +142,13 @@ public:
       if(delivered){completion(binding,nil);return true;}
       return false;
     }
-    auto overlay=std::make_shared<saomd::NativeValue>(saomd::nativeJSONMap(@{@"name":name,@"rank":player[@"rank"],@"rank_point":player[@"rank_exp"]}));
+    NSMutableDictionary *profileFields=[@{@"name":name,@"rank":player[@"rank"],@"rank_point":player[@"rank_exp"]} mutableCopy];
+    id comment=player[@"profile_comment"];
+    if(comment){
+      if(![comment isKindOfClass:NSString.class]||[comment lengthOfBytesUsingEncoding:NSUTF8StringEncoding]>256)return false;
+      profileFields[@"comment"]=comment;
+    }
+    auto overlay=std::make_shared<saomd::NativeValue>(saomd::nativeJSONMap(profileFields));
     auto self=shared_from_this();auto completed=std::make_shared<std::atomic<bool>>(false);
     saomd::StartupUserAllReply reply=[self,overlay,completed,profile,player,name,identity,activateCoop,completion](const saomd::StartupUserAllView &data,bool ok,const std::string &message){
       if(completed->exchange(true))return;

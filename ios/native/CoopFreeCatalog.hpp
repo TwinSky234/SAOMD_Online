@@ -8,6 +8,27 @@ namespace saomd {
 // carry the original master difficulty byte (confirmed by the live request).
 struct CoopFreeLevel {std::uint32_t quest;std::uint8_t levels,masterDifficulty;std::uint32_t event;};
 inline constexpr CoopFreeLevel CoopFreeLevels[]={
+ {4001011,1,2,40010101},
+ {4001012,1,2,40010101},
+ {4001013,1,2,40010101},
+ {4001021,1,2,40010201},
+ {4001022,1,2,40010201},
+ {4001023,1,2,40010201},
+ {4001031,1,2,40010301},
+ {4001032,1,2,40010301},
+ {4001033,1,2,40010301},
+ {4001041,1,2,40010401},
+ {4001042,1,2,40010401},
+ {4001043,1,2,40010401},
+ {4001051,1,2,40010501},
+ {4001052,1,2,40010501},
+ {4001053,1,2,40010501},
+ {4001061,1,2,40010601},
+ {4001062,1,2,40010601},
+ {4001063,1,2,40010601},
+ {4001071,1,2,40010701},
+ {4001072,1,2,40010701},
+ {4001073,1,2,40010701},
  {4002001,1,1,400201},
  {4002002,1,1,400201},
  {4002003,1,1,400201},
@@ -4958,6 +4979,9 @@ inline std::uint32_t conditionFreeCoopEvent(std::uint32_t quest){
  auto first=std::begin(CoopFreeLevels),last=std::end(CoopFreeLevels);
  auto row=std::lower_bound(first,last,quest,[](const auto &a,std::uint32_t b){return a.quest<b;});
  return row!=last&&row->quest==quest?row->event:0;
+}
+inline constexpr bool guildRankingCoopEvent(std::uint32_t event){
+ return event>=490101&&event<=491601&&event%100==1;
 }
 inline std::uint8_t originalCoopDifficulty(std::uint32_t quest,std::uint8_t nativeDifficulty){
  auto expected=conditionFreeCoopDifficulty(quest,1);

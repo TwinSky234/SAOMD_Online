@@ -1,6 +1,7 @@
 /** Public bootstrap service (deployment requires verify_jwt=false). No draw writes. */
 import postgres from 'postgres';
 import {manifestFor, parseManifestRequest, parseRegistration, publicPlayer} from './contract.mjs';
+import {entryDecision,entryPolicy,readEntryPolicy} from '../_shared/entry_policy.mjs';
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, {
   prepare: false, max: 2, idle_timeout: 10, connect_timeout: 10, max_lifetime: 60,
@@ -10,6 +11,11 @@ const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, {
     return value;
   }}}
 });
+const DEFAULT_REGISTERED_PLAYER_CAP = 20;
+const registeredPlayerCap = Number(Deno.env.get('SAOMD_NEW_PLAYER_CAP') ?? DEFAULT_REGISTERED_PLAYER_CAP);
+const validRegisteredPlayerCap = Number.isSafeInteger(registeredPlayerCap) &&
+  registeredPlayerCap >= 1 && registeredPlayerCap <= 2147483647;
+console.info('SAOMD total and hourly registration cap', validRegisteredPlayerCap ? registeredPlayerCap : 'invalid configuration');
 const JSON_HEADERS = {'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 class ApiError extends Error {
   constructor(public status: number, message: string){super(message);}
@@ -58,9 +64,7 @@ async function register(req:Request):Promise<Response>{
   if(Deno.env.get('SAOMD_ENABLE_PLAYER_REGISTRATION')!=='true')reject(503,'New registration is not enabled');
   const pepper=Deno.env.get('SAOMD_REGISTRATION_RATE_PEPPER');
   if(!pepper||pepper.length<32)reject(503,'Registration rate limiting is not configured');
-  const cap=setting('SAOMD_NEW_PLAYER_CAP',1000,1,100000);
-  const hourly=setting('SAOMD_GLOBAL_REGISTRATIONS_PER_HOUR',60,1,10000);
-  const perClient=setting('SAOMD_CLIENT_REGISTRATIONS_PER_HOUR',8,1,1000);
+  if(!validRegisteredPlayerCap) throw new Error('Invalid server configuration: SAOMD_NEW_PLAYER_CAP');
   const diamonds=setting('SAOMD_NEW_PLAYER_DIAMONDS',0,0,10000);
   // The platform must sanitize CF-Connecting-IP; if it is absent, all callers
   // share the conservative 'unknown' quota. This is defense in depth, not a WAF.
@@ -74,13 +78,13 @@ async function register(req:Request):Promise<Response>{
     const retry=await tx`select id,player_code from saomd.players where token_sha256=${tokenHash}`;
     if(retry.length)return {row:retry[0],created:false};
     const count=await tx`select count(*)::integer as total from saomd.players where player_code is not null`;
-    if(count[0].total>=cap)reject(503,'Registration capacity reached');
-    for (const [bucket,limit] of [[globalBucket,hourly],[ipBucket,perClient]] as const) {
+    if(count[0].total>=registeredPlayerCap)reject(503,'Registration capacity reached');
+    for (const bucket of [globalBucket,ipBucket]) {
       const updated=await tx`insert into saomd.registration_quota(bucket_sha256,window_start,hits)
         values(${bucket},${hour.toISOString()},1)
         on conflict(bucket_sha256,window_start) do update
         set hits=registration_quota.hits+1
-        where registration_quota.hits<${limit}
+        where registration_quota.hits<${registeredPlayerCap}
         returning hits`;
       if(!updated.length)reject(429,'Registration temporarily rate limited');
     }
@@ -89,7 +93,12 @@ async function register(req:Request):Promise<Response>{
       const inserted=await tx`insert into saomd.players(id,display_name,token_sha256,diamonds,player_code)
         values(${id},${'Adventurer'},${tokenHash},${diamonds},${code})
         on conflict do nothing returning id,player_code`;
-      if(inserted.length)return {row:inserted[0],created:true};
+      if(inserted.length){
+        // Publish both Scout permissions in the same transaction as the player.
+        await tx`insert into saomd.registered_scout_rollout(player_id,enabled,max_count) values(${id},true,11)`;
+        await tx`insert into saomd.weapon_scout_rollout(player_id,enabled,max_count) values(${id},true,11)`;
+        return {row:inserted[0],created:true};
+      }
       const concurrent=await tx`select id,player_code from saomd.players where token_sha256=${tokenHash}`;
       if(concurrent.length)return {row:concurrent[0],created:false};
     }
@@ -119,7 +128,20 @@ Deno.serve(async req=>{
   try {
     const url=new URL(req.url);
     const path=url.pathname.split('/saomd-bootstrap').pop()||'/';
-    if(req.method==='POST'&&path==='/register')return await register(req);
+    if(req.method==='GET'&&path==='/entry/status'){
+      const raw=await readEntryPolicy(sql,Deno.env.get('SAOMD_ENTRY_POLICY'));
+      const policy=entryPolicy(raw);
+      const {maintenance,minimum_build,maintenance_start_unix,maintenance_end_unix}=policy;
+      const response=json({maintenance,minimum_build,maintenance_start_unix,maintenance_end_unix,
+        message:maintenance?entryDecision(req.headers,raw).message:undefined});
+      response.headers.set('Access-Control-Allow-Origin','https://saomd-live.vercel.app');
+      return response;
+    }
+    if(req.method==='GET'&&path==='/entry')return json(entryDecision(req.headers,await readEntryPolicy(sql,Deno.env.get('SAOMD_ENTRY_POLICY'))));
+    if(req.method==='POST'&&path==='/register'){
+      const entry=entryDecision(req.headers,await readEntryPolicy(sql,Deno.env.get('SAOMD_ENTRY_POLICY')));
+      return entry.status===200?await register(req):json(entry,entry.status);
+    }
     if(req.method==='GET'&&path==='/manifest')return await manifest(url);
     return json({error:'Not found'},404);
   } catch(e) {

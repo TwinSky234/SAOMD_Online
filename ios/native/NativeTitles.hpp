@@ -25,6 +25,19 @@ inline std::vector<NativeTitleRow> readNativeTitles(const void *api,ScoutMasterG
  }
  std::sort(out.begin(),out.end(),[](const auto &a,const auto &b){return a.id<b.id;});return out;
 }
+inline void normalizeNativeDisplayTitleSlots(const void *api,std::uint32_t selected,ScoutMasterGetter number){
+ const auto titles=readNativeTitles(api,number);
+ if(selected&&std::none_of(titles.begin(),titles.end(),[selected](const auto &title){return title.id==selected;}))
+  throw std::invalid_argument("Display title is unavailable");
+ const auto first=scoutRead<std::uintptr_t>(api,0x1a8),last=scoutRead<std::uintptr_t>(api,0x1b0);
+ for(auto at=first;at<last;at+=sizeof(void *)){
+  auto title=scoutRead<unsigned char *>(reinterpret_cast<const void *>(at),0);
+  if(scoutRead<std::uint32_t>(title,0x64)==1&&number(title+0x10)!=selected){
+   const std::uint32_t clear=0;
+   std::memcpy(title+0x64,&clear,sizeof(clear));
+  }
+ }
+}
 struct NativeMissionStatus {std::uint32_t id,status;};
 inline std::vector<NativeMissionStatus> readNativeMissionStatuses(const void *api,bool daily){
  if(!api)throw std::invalid_argument("Mission context unavailable");auto offset=daily?0x3a8:0x390;

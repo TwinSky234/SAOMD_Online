@@ -79,6 +79,9 @@ UIViewController *checkoutPresenter() {
   self.busy=NO;
   if(![self owned])return;
   if(error){[self message:@"Could not prepare checkout. Reopen the Diamond Shop to recover your order." title:@"Diamond Shop"];return;}
+  if([reply[@"status"]isEqual:@"exhausted"]){
+   [self message:@"You’ve reached the purchase limit for this pack." title:@"Diamond Shop"];return;
+  }
   [self openCheckout:reply];
  }];
 }
@@ -93,11 +96,16 @@ UIViewController *checkoutPresenter() {
    return;
   }
   if([reply[@"scope"]isEqual:@"registered-live-zero-diamond-claim"]){[self receive:reply];return;}
-  if([reply[@"status"]isEqual:@"expired"]){
+  BOOL exhausted=[reply[@"status"]isEqual:@"exhausted"];
+  if(exhausted&&!reply[@"ios_session_id"]){
+   self.busy=NO;[self message:@"You’ve reached the purchase limit for this pack." title:@"Diamond Shop"];return;
+  }
+  if(exhausted||[reply[@"status"]isEqual:@"expired"]){
    [self.client acknowledgeFreeDiamondCheckout:reply[@"ios_session_id"] completion:^(NSDictionary *ack,NSError *failure){
-    if(!failure&&product&&[self owned]){[self startOrder:product];return;}
+    if(!failure&&!exhausted&&product&&[self owned]){[self startOrder:product];return;}
     self.busy=NO;
-    if(failure)[self message:@"Reopen the Diamond Shop to clear the expired order." title:@"Diamond Shop"];
+    if(failure)[self message:@"Reopen the Diamond Shop to finish closing the order." title:@"Diamond Shop"];
+    else if(exhausted)[self message:@"You’ve reached the purchase limit for this pack." title:@"Diamond Shop"];
    }];
    return;
   }

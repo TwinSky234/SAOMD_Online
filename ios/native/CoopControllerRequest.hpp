@@ -30,8 +30,20 @@ inline CoopCreateSelection originalCoopCreateSelection(const NativeValueMap &bod
  result.level=static_cast<std::uint8_t>(integer("level",1,255));
  result.difficulty=originalCoopDifficulty(result.quest,result.level);
  if(!result.difficulty)throw std::invalid_argument("Original entry requirements not integrated");
- for(unsigned i=0;i<3;++i)result.locks[i]=integer("user_slot"+std::to_string(i+1)+"_lock",0,1);
  result.event=integer("master_event_id",0,INT32_MAX);
+ const auto questEvent=conditionFreeCoopEvent(result.quest);
+ const bool guildCastle=questEvent==450101||questEvent==450201;
+ const bool guildRanking=result.difficulty==2&&guildRankingCoopEvent(questEvent);
+ if(guildCastle&&result.event!=questEvent)throw std::invalid_argument("Guild castle event does not match the quest");
+ if(guildRanking&&result.event!=questEvent)throw std::invalid_argument("Guild ranking event does not match the quest");
+ for(unsigned i=0;i<3;++i){
+  const auto field="user_slot"+std::to_string(i+1)+"_lock";
+  const auto lock=integer(field,0,guildCastle||guildRanking?4:1);
+  // The original mode-4 Guild battle launcher pins each slot to Guild Only.
+  if(guildRanking&&lock!=4)throw std::invalid_argument(field+": Guild ranking requires Guild Only");
+  if(lock>1&&lock!=4)throw std::invalid_argument(field+": Unsupported guild room slot");
+  result.locks[i]=lock;
+ }
  result.comment=coopRequestString(coopRequestField(body,"comment"),512);result.assets=coopRequestString(coopRequestField(body,"assets_version"),256);return result;
 }
 inline std::string originalCoopJoinRoom(const NativeValueMap &body,bool byKey){

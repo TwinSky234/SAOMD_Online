@@ -10,13 +10,20 @@ export function dayWindow(now=new Date()){
 export function parseRequest(v){
  if(!v||typeof v!=='object'||Array.isArray(v)||v.version!==1||v.build!==555||
     typeof v.operation!=='string'||!['list','gifts','claim','event','bonus'].includes(v.operation))throw Error('Invalid mission request');
- const allowed={list:[],gifts:['page'],claim:['kind','ids','request_key'],event:['kind','quest_id','stage_id','has_supporter','witness_at','request_key'],bonus:['stage_id','slots']};
+ const allowed={list:[],gifts:['page'],claim:['kind','ids','request_key','equipment'],event:['kind','quest_id','stage_id','has_supporter','witness_at','request_key'],bonus:['stage_id','slots']};
  if(Object.keys(v).some(k=>!['version','build','operation',...allowed[v.operation]].includes(k)))throw Error('Unexpected field');
  if(v.operation==='gifts'&&(!Number.isSafeInteger(v.page)||v.page<0||v.page>100000))throw Error('Invalid page');
  if(['event','claim'].includes(v.operation)&&!/^[a-zA-Z0-9_-]{20,100}$/.test(v.request_key||''))throw Error('Invalid request key');
  if(v.operation==='claim'){
   if(!['normal','daily','gifts'].includes(v.kind)||!Array.isArray(v.ids)||v.ids.length>100||
    new Set(v.ids).size!==v.ids.length||v.ids.some(n=>!Number.isSafeInteger(n)||n<1||n>0xffffffff))throw Error('Invalid claim selection');
+  if(v.equipment!==undefined){
+   const gear=v.equipment;
+   if(v.kind!=='gifts'||!gear||Object.keys(gear).sort().join(',')!=='capacity,count,max_id'||
+      ![gear.count,gear.capacity,gear.max_id].every(Number.isSafeInteger)||
+      gear.capacity<1||gear.capacity>10000||gear.count<0||gear.count>gear.capacity||
+      gear.max_id<gear.count||gear.max_id>2147483647)throw Error('Invalid equipment capacity witness');
+  }
  }
  if(v.operation==='event'){
   if(!['quest','chat'].includes(v.kind)||typeof v.has_supporter!=='boolean'||!Number.isSafeInteger(v.witness_at)||v.witness_at<1||!Number.isSafeInteger(v.quest_id)||!Number.isSafeInteger(v.stage_id)||
@@ -34,8 +41,16 @@ export function missionRows(catalog,state,window){
   const id=m.master_mission_id;
   if(m.required_mission&&!claimed.has('normal:once:'+m.required_mission))continue;
   let progress=0,target=Number(m.clear_conditions);
+  if(m.mission_type===70||m.mission_type===82)target=1;
   if(!Number.isSafeInteger(target)||target<1)continue;
-  if(m.mission_type===1)progress=state.loginDays;
+  if(m.mission_type===1){
+   // Assault Team milestones use the same once-per-reset logins as the Special Login Bonus.
+   const assaultCrystal=catalog.rewards[String(m.reward_id)]?.some(r=>r.reward_type===1&&r.reward_id===30006);
+   progress=assaultCrystal?state.bonusLoginDays??0:state.loginDays;
+  }
+  else if(m.mission_type===2)progress=state.followCount??0;
+  else if(m.mission_type===70)progress=state.joinedGuild?1:0;
+  else if(m.mission_type===82)progress=state.issuedTransfer?1:0;
   else if(m.mission_type===6)progress=state.playerRank??0;
   else if(m.mission_type===8)progress=state.scouted;
   else if(m.mission_type===10){

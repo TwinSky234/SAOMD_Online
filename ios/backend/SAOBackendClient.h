@@ -4,6 +4,7 @@
 NS_ASSUME_NONNULL_BEGIN
 typedef void (^SAOReply)(NSDictionary * _Nullable reply, NSError * _Nullable error);
 typedef void (^SAOSend)(NSURLRequest *request, void (^complete)(NSInteger status, NSData * _Nullable data, NSError * _Nullable error));
+FOUNDATION_EXPORT NSString * const SAOGuildWalletRecoveryProfilePath;
 @class SAOStartupLedger;
 
 @protocol SAOAccountVault <NSObject>
@@ -38,9 +39,17 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 - (void)registerFreshPlayerWithLedger:(SAOStartupLedger *)ledger completion:(SAOReply)completion;
 // Fresh enrollment only: freeze expected/name before HTTP; confirm through a
 // subsequent owned-profile read. No generic rename or formation merge path.
-- (void)saveEstablishedName:(NSString *)name expectedName:(NSString *)previous owner:(NSString *)player completion:(SAOReply)completion;
+- (void)saveEstablishedName:(NSString *)name expectedName:(NSString *)previous
+                     comment:(NSString *)comment expectedComment:(NSString *)previousComment
+                       owner:(NSString *)player completion:(SAOReply)completion;
 - (void)saveFreshStartupName:(NSString *)name owner:(NSString *)owner ledger:(SAOStartupLedger *)ledger completion:(SAOReply)completion;
+- (void)saveDisplayTitle:(uint32_t)title owner:(NSString *)player completion:(SAOReply)completion;
 - (void)readPath:(NSString *)path completion:(SAOReply)completion;
+- (void)readEntryPolicyWithCompletion:(SAOReply)completion;
+- (void)requestSocialAction:(NSString *)action input:(NSDictionary *)input completion:(SAOReply)completion;
+- (void)issueDeviceTransfer:(NSDictionary *)packet password:(NSString *)password completion:(SAOReply)completion;
+- (void)previewDeviceTransfer:(NSDictionary *)input completion:(SAOReply)completion;
+- (void)completeDeviceTransfer:(NSDictionary *)input completion:(SAOReply)completion;
 - (void)startQuestRank:(NSDictionary *)selection completion:(SAOReply)completion;
 - (void)completeQuestRank:(NSDictionary *)selection completion:(SAOReply)completion;
 - (void)readRankingEvent:(uint32_t)event completion:(SAOReply)completion;
@@ -50,10 +59,13 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 - (void)abilityProfile:(NSNumber *)master completion:(SAOReply)completion;
 - (void)executeGameplay:(NSDictionary *)request completion:(SAOReply)completion;
 - (void)exchangeOffersWithCompletion:(SAOReply)completion;
+- (void)readRankingEpExchange:(uint32_t)event completion:(SAOReply)completion;
+- (void)redeemRankingEpExchange:(NSDictionary *)selection completion:(SAOReply)completion;
 - (void)cancelUncommittedStrengthen:(NSDictionary *)request completion:(SAOReply)completion;
 - (void)pendingGameplayWithCompletion:(SAOReply)completion;
 - (void)acknowledgeGameplay:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion;
 - (void)readMissionListWithCompletion:(SAOReply)completion;
+- (void)recordTownChatMissionForPlayer:(NSString *)player completion:(SAOReply)completion;
 - (void)readGiftPage:(NSInteger)page completion:(SAOReply)completion;
 // Explicit free-order action only. A persisted request is reused until its
 // completed/expired session is acknowledged; network retries never start a new order.
@@ -93,6 +105,8 @@ BOOL SAOAccountResetMatches(NSDictionary *record,NSString *owner,NSString *finge
 // Call only AFTER committing and reading back the complete native checkpoint.
 - (void)checkpointWeaponScout:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion;
 - (void)acknowledgeWeaponScout:(NSString *)key witness:(NSDictionary *)witness completion:(SAOReply)completion;
+// A saved material ticket draw can be replayed without spending a second ticket.
+- (void)redeemMaterialTicket:(nullable NSDictionary *)selection event:(uint32_t)event completion:(SAOReply)completion;
 // Calls only allowlisted registered operations. Party/formation merge is blocked.
 - (void)mutatePath:(NSString *)path body:(NSDictionary *)body
           expectedScope:(nullable NSString *)scope completion:(SAOReply)completion;

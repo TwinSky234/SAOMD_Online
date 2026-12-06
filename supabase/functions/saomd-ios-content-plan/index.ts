@@ -15,7 +15,8 @@ Deno.serve(async(req:Request)=>{
   const [snapshot]=await sql`
    with selected as (
     select distinct on (id) * from saomd.ios_content_packs
-    where status='published' and min_client_build<=${Number(build)} and max_client_build>=${Number(build)}
+    where status='published' and id not like 'preview-61106-%'
+      and min_client_build<=${Number(build)} and max_client_build>=${Number(build)}
     order by id,revision desc
    )
    select to_char(statement_timestamp() at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as server_time,

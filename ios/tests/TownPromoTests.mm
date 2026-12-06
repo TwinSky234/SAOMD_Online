@@ -22,7 +22,7 @@ int main(){@autoreleasepool{
  }
  bool duplicate=false;try{SAOTownPromoKeys(hub(@[row,row]),1100);}catch(...){duplicate=true;}assert(duplicate);
  for(NSDictionary *paths in @[@{},@{@"20021_scout_banner.png":@"relative.png"},@{@"20021_scout_banner.png":@"/cache/other.png"}]){
-  bool rejected=false;try{SAOTownPromoData(h,paths,1100);}catch(...){rejected=true;}assert(rejected);
+  assert([SAOTownPromoData(h,paths,1100)[@"payload"][@"banners"]count]==0);
  }
  NSString *digest=[@"a" stringByPaddingToLength:64 withString:@"a" startingAtIndex:0];
  NSDictionary *promo=@{@"masterBannerId":@10,@"sourceTargetId":@20023,@"imageFile":@"20021_scout_banner.png",@"actionKind":@"scout"};
@@ -32,6 +32,11 @@ int main(){@autoreleasepool{
   @"pool":@[@{@"characterId":@35001,@"weight":@100,@"rarity":@5}],@"prices":@[@{@"count":@1,@"cost":@25},@{@"count":@11,@"cost":@250}]};
  NSDictionary *catalog=@{@"scope":@"registered-live-scout-catalog",@"version":@1,@"build":@555,@"defaultBannerId":@"personal-client555",@"defaultClientId":@555001,
   @"refresh":@"on-every-scout-open",@"catalogDigest":digest,@"drawsEnabled":@NO,@"pilotMaxCount":@0,@"banners":@[banner]};
+ NSDictionary *weapon=@{@"kind":@"weapon",@"source_target_id":@10021,@"master_banner_id":@11,
+  @"image_file":@"10021_weapon_banner.png",@"cache_path":@"banner-preview/10021_weapon_banner.png",
+  @"manifest_revision":@1,@"starts_at":@1000,@"ends_at":@2000,@"scout_client_id":@1555102};
+ auto weaponRoutes=SAOTownScoutRoutes(hub(@[weapon]),catalog,1100);
+ assert([weaponRoutes[@"11"][@"target"]isEqual:@1555102]&&[weaponRoutes[@"11"][@"type"]isEqual:@2]);
  auto routes=SAOTownScoutRoutes(h,catalog,1100);assert([routes[@"10"][@"target"]isEqual:@555001]);
  NSDictionary *owner=@{@"player_id":@"synthetic"};SAOSetTownScoutRoutes(owner,routes);
  assert([SAOTownScoutRoute(owner,10,1100)isEqual:routes[@"10"]]);assert(!SAOTownScoutRoute(owner,10,2000));assert(!SAOTownScoutRoute(@{@"player_id":@"other"},10,1100));

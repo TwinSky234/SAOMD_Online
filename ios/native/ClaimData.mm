@@ -21,7 +21,7 @@ NSDictionary *SAOClaimNativeData(NSDictionary *reply,NSString *kind,NSArray *sel
   if(!all && selection.count!=1)throw std::invalid_argument("Single claim selection missing");
   NSDictionary *source=reply[@"current"];
   if(![source isKindOfClass:NSDictionary.class])throw std::invalid_argument("Missing current claim rewards");
-  for(id key in source)if(![@[@"diamond",@"item",@"title",@"gold"] containsObject:key])
+  for(id key in source)if(![@[@"diamond",@"item",@"title",@"gold",@"equipment"] containsObject:key])
     throw std::invalid_argument("Unsupported reward/profile field");
   number(source[@"diamond"],0,INT32_MAX);
   NSNumber *wallet=reply[@"ios_authoritative_diamonds"];number(wallet,0,INT32_MAX);
@@ -30,6 +30,20 @@ NSDictionary *SAOClaimNativeData(NSDictionary *reply,NSString *kind,NSArray *sel
   if(source[@"gold"]){
     if(![kind isEqual:@"gifts"]||!received.count)throw std::invalid_argument("Unexpected Col claim");
     number(source[@"gold"],1,INT32_MAX);current[@"gold"]=source[@"gold"];
+  }
+  if(source[@"equipment"]){
+    if(![kind isEqual:@"gifts"]||!received.count||![source[@"equipment"]isKindOfClass:NSArray.class]||
+       ![source[@"equipment"]count]||[source[@"equipment"]count]>100)
+      throw std::invalid_argument("Invalid Gift Box equipment");
+    NSMutableArray *gear=[NSMutableArray array];NSMutableSet *seen=[NSMutableSet set];
+    for(id row in source[@"equipment"]){
+      if(![row isKindOfClass:NSDictionary.class]||[seen containsObject:row[@"id"]]||
+         ![row[@"favorite"]isEqual:@NO])throw std::invalid_argument("Invalid gift equipment record");
+      number(row[@"id"],1,INT32_MAX);number(row[@"master_equipment_id"],1,INT32_MAX);number(row[@"level"],1,1);
+      [seen addObject:row[@"id"]];
+      [gear addObject:@{@"id":row[@"id"],@"master_equipment_id":row[@"master_equipment_id"],@"level":@1,@"favorite":@NO}];
+    }
+    current[@"equipment"]=gear;
   }
   id freshItems=reply[@"ios_authoritative_items"];
   if(![freshItems isKindOfClass:NSArray.class] || [freshItems count]>512)
@@ -84,7 +98,9 @@ static NSArray *claimSorted(NSArray *rows,NSString *key){return [rows sortedArra
 NSDictionary *SAOClaimWitness(NSDictionary *s){
  NSArray *fields=@[@"native_owner",@"formation_digest",@"wallet",@"items",@"titles",@"normal_missions",@"daily_missions",@"gift_count"];
  claimNeed([s isKindOfClass:NSDictionary.class]);
- claimKeys(s,s[@"gold"]?[fields arrayByAddingObject:@"gold"]:fields);
+ if(s[@"gold"])fields=[fields arrayByAddingObject:@"gold"];
+ if(s[@"equipment"])fields=[fields arrayByAddingObject:@"equipment"];
+ claimKeys(s,fields);
  NSString *owner=s[@"native_owner"],*formation=s[@"formation_digest"];
  claimNeed([owner isKindOfClass:NSString.class]&&[owner rangeOfString:@"^(0|[1-9][0-9]{0,19})$" options:NSRegularExpressionSearch].location!=NSNotFound);
  claimNeed(owner.length<20||[owner compare:@"18446744073709551615"]!=NSOrderedDescending);
@@ -105,6 +121,17 @@ NSDictionary *SAOClaimWitness(NSDictionary *s){
   }
   out[group]=claimSorted(copy,idKey);
  }
+ if(s[@"equipment"]){
+  NSArray *rows=s[@"equipment"];claimNeed([rows isKindOfClass:NSArray.class]&&rows.count<=10000);
+  NSMutableSet *seen=[NSMutableSet set];
+  for(NSDictionary *row in rows){
+   claimKeys(row,@[@"id",@"master_equipment_id",@"level",@"favorite"]);
+   number(row[@"id"],1,INT32_MAX);number(row[@"master_equipment_id"],1,INT32_MAX);number(row[@"level"],1,1000);
+   claimNeed([row[@"favorite"]isKindOfClass:NSNumber.class]&&CFGetTypeID((__bridge CFTypeRef)row[@"favorite"])==CFBooleanGetTypeID());
+   claimNeed(![seen containsObject:row[@"id"]]);[seen addObject:row[@"id"]];
+  }
+  out[@"equipment"]=claimSorted(rows,@"id");
+ }
  return [out copy];
 }
 NSDictionary *SAOClaimExpectedWitness(NSDictionary *reply,NSString *kind,NSArray *selection,BOOL all,NSDictionary *source){
@@ -118,6 +145,10 @@ NSDictionary *SAOClaimExpectedWitness(NSDictionary *reply,NSString *kind,NSArray
  NSMutableDictionary *titles=[NSMutableDictionary dictionary];for(NSDictionary *row in before[@"titles"])titles[row[@"id"]]=row;
  for(NSDictionary *row in rewards[@"title"]){claimNeed(!titles[row[@"id"]]);titles[row[@"id"]]=@{@"id":row[@"id"],@"master_title_id":row[@"master_title_id"],@"slot_id":@0,@"received_time":@0,@"party_ids":@[]};}
  after[@"titles"]=titles.allValues;
+ if(rewards[@"equipment"]){
+  claimNeed(before[@"equipment"]!=nil);
+  after[@"equipment"]=[before[@"equipment"] arrayByAddingObjectsFromArray:rewards[@"equipment"]];
+ }
  NSArray *received=IDs(reply[@"ids"]);
  if([kind isEqual:@"gifts"]){auto remaining=[before[@"gift_count"]longLongValue]-(long long)received.count;claimNeed(remaining>=0);after[@"gift_count"]=@(remaining);}
  else{NSString *group=[kind isEqual:@"daily"]?@"daily_missions":@"normal_missions";NSMutableArray *rows=[NSMutableArray array];

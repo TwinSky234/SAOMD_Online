@@ -20,7 +20,9 @@ extern "C" bool sao_register_original_fresh_player(SAOBackendClient *client,SAOS
   if(!client||!ledger||!container||!image||!current||!completion||!NSThread.isMainThread)return false;
   try{
     NSDictionary *state=[ledger freshRegistrationState];NSString *enrollment=[state[@"enrollment"] copy];
-    if(!enrollment||[state[@"phase"] isEqual:@"COMPLETE"]||!current())return false;
+    BOOL transferred=[state[@"device_transfer"]isEqual:@YES]&&
+      [[client existingPublicOwner:nil]isEqual:state[@"original_registration"]];
+    if(!enrollment||([state[@"phase"]isEqual:@"COMPLETE"]&&!transferred)||!current())return false;
     auto reply=std::shared_ptr<saomd::RegistrationDelivery>(new saomd::RegistrationDelivery(container,reinterpret_cast<void *>(image+0x11b8818)),[](saomd::RegistrationDelivery *p){
       if(NSThread.isMainThread)delete p;else dispatch_async(dispatch_get_main_queue(),^{delete p;});
     });

@@ -1,6 +1,24 @@
 #import "SAOScoutArt.h"
 #import <CommonCrypto/CommonDigest.h>
 static NSDictionary *originalAliases,*townAliases;
+static NSMutableDictionary<NSString *,NSString *> *livePaths;
+void SAOScoutArtRecordLivePaths(NSDictionary<NSString *,NSString *> *paths){
+ @synchronized(NSBundle.class){
+  if(!livePaths)livePaths=[NSMutableDictionary dictionary];
+  [livePaths addEntriesFromDictionary:paths];
+ }
+}
+static NSString *liveScoutArtPath(NSString *key){
+ if(![key isKindOfClass:NSString.class])return nil;
+ @synchronized(NSBundle.class){
+  NSString *path=livePaths[key];
+  if(!path)return nil;
+  NSURL *file=[NSURL fileURLWithPath:path];
+  NSDictionary *attrs=[NSFileManager.defaultManager attributesOfItemAtPath:path error:nil];
+  return [attrs[NSFileType]isEqual:NSFileTypeRegular]&&
+   [file.URLByResolvingSymlinksInPath.path isEqual:file.path]?path.stringByStandardizingPath:nil;
+ }
+}
 static BOOL validOriginalAlias(NSString *name){
  return [name isKindOfClass:NSString.class]&&name.length<=512&&
   [name hasPrefix:@"images/lottery/"]&&[name hasSuffix:@".png"]&&
@@ -36,8 +54,8 @@ NSURL *SAOScoutArtCacheRoot(NSURL *support){
 }
 static NSString *cachedScoutArtPath(NSString *key){
  if(![key isKindOfClass:NSString.class]||[key rangeOfString:@"^[A-Za-z0-9_.-]+\\.(png|jpg)$" options:NSRegularExpressionSearch].location==NSNotFound)return nil;
- if([key isEqual:@"10011_weapon_top_s.png"])
-  return [NSBundle.mainBundle pathForResource:@"10011_weapon_top_s" ofType:@"png"];
+ if([@[@"10011_weapon_top_s.png",@"10021_weapon_top_s.png",@"10041_weapon_top_s.png",@"10031_weapon_top_s.png"] containsObject:key])
+  return [NSBundle.mainBundle pathForResource:key.stringByDeletingPathExtension ofType:@"png"].stringByStandardizingPath;
  static NSDictionary *manifest;static NSMutableDictionary *verified;static NSURL *root;static dispatch_once_t once;
  dispatch_once(&once,^{
   NSData *data=[NSData dataWithContentsOfURL:[NSBundle.mainBundle.bundleURL URLByAppendingPathComponent:@"SAOMDScoutArt.json"]];
@@ -61,6 +79,16 @@ static NSString *cachedScoutArtPath(NSString *key){
  }
 }
 NSString *SAOScoutArtPath(NSString *key){
+ return liveScoutArtPath(key)?:SAOScoutArtStaticPath(key);
+}
+NSString *SAOScoutArtStaticPath(NSString *key){
+ if([key isEqual:@"SAOMDEventScout.png"])
+  return [NSBundle.mainBundle pathForResource:@"SAOMDEventScout" ofType:@"png"];
+ if([key isKindOfClass:NSString.class]&&
+    [key rangeOfString:@"^[0-9]{5}_(scout|weapon)_banner(_[0-9]+)?[.]png$" options:NSRegularExpressionSearch].location!=NSNotFound){
+  NSString *promo=[NSBundle.mainBundle pathForResource:key.stringByDeletingPathExtension ofType:@"png" inDirectory:@"SAOMDTown"];
+  if(promo)return promo.stringByStandardizingPath;
+ }
  NSString *cached=cachedScoutArtPath(key);
  if(cached||![key isKindOfClass:NSString.class]||
    [key rangeOfString:@"^11008[5-7]_medal_top[.]png$" options:NSRegularExpressionSearch].location==NSNotFound)return cached;

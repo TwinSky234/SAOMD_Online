@@ -23,6 +23,7 @@ int main(){@autoreleasepool{
  for(NSString *path in @[@"Documents/SAOMD-iOS-Diagnostics.json",@"Support/payment_log.db",@"Support/memories/json/cacert.pem",@"Support/839542950962827.oa-cnlzrag.oa-cnlzrag-hf.jevtugsylre.arg.txt",@"Support/839542950962827fae1b7818b754d38ad0e4d42fbc99397.fingerprint",@"Caches/kwlist.dat"]){put(root,path,NO);}
  put(cache,[bundle stringByAppendingString:@"/com.apple.metal"],YES);
  put(cache,[bundle stringByAppendingString:@"/Cache.db"],NO);
+ put(cache,@"restriction.dat",NO);
  NSDictionary *sdk=@{@"SKPurchaseIntentUpdatesLastChecked":@123,@"adj_adservices_tracked":@YES,@"adj_install_tracked":@YES,@"com.facebook.sdk.kits.bitmask":@3,@"com.facebook.sdk:FBSDKSettingsBitmask":@3};
  NSDictionary *result=inspect(sdk);require(CFGetTypeID((__bridge CFTypeRef)result[@"game_data_exists"])==CFBooleanGetTypeID());require(CFGetTypeID((__bridge CFTypeRef)result[@"formation_exists"])==CFBooleanGetTypeID());require(![result[@"game_data_exists"]boolValue]);require([result[@"save_inspection"][@"readable"]boolValue]);
  require([result[@"save_inspection"][@"recognized_initialization_entries"]unsignedIntegerValue]>=15);
@@ -35,6 +36,10 @@ int main(){@autoreleasepool{
  // The current blocked pilot wrote this encrypted native save after launch.
  put(support,@"memories/json/app_data/user_default",NO);result=inspect(sdk);
  require([result[@"game_data_exists"]boolValue]&&[result[@"save_inspection"][@"native_app_data_present"]boolValue]);
+ require([result[@"native_defaults_only"]boolValue]);
+ put(support,@"memories/json/app_data/owned_profile",NO);
+ require(![inspect(sdk)[@"native_defaults_only"]boolValue]);
+ require([fm removeItemAtURL:[support URLByAppendingPathComponent:@"memories/json/app_data/owned_profile"]error:nil]);
  NSData *saved=[NSData dataWithContentsOfURL:[support URLByAppendingPathComponent:@"memories/json/app_data/user_default"]];
  require([saved isEqual:[@"unchanged sentinel" dataUsingEncoding:NSUTF8StringEncoding]]);
  require([fm removeItemAtURL:[support URLByAppendingPathComponent:@"memories/json/app_data/user_default"]error:nil]);

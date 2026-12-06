@@ -21,8 +21,19 @@ static void pump(BOOL(^done)(void)){NSDate *limit=[NSDate dateWithTimeIntervalSi
 int main(){@autoreleasepool{
  NSDictionary *config=@{@"schema":@1,@"enabled":@YES,@"native_build":@609,@"original_arm64_sha256":@"30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e"};
  NSString *bundle=@"org.saomd.revival.private";
+ NSURL *reinstallURL=[NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:
+   [@"saomd-reinstall-" stringByAppendingString:NSUUID.UUID.UUIDString]]];
+ SAOStartupLedger *reinstalled=[[SAOStartupLedger alloc]initWithURL:reinstallURL error:nil];
+ require([reinstalled observeReinstallation:nil]);
+ require(![reinstalled observeReinstallation:nil]);
+ NSDictionary *reinstallState=[reinstalled freshRegistrationState];
+ require([reinstallState[@"phase"]isEqual:@"OBSERVED"]&&[reinstallState[@"installation_vault"]isEqual:@YES]);
+ reinstalled=[[SAOStartupLedger alloc]initWithURL:reinstallURL error:nil];
+ require([[reinstalled freshRegistrationState]isEqual:reinstallState]);
+ require([NSFileManager.defaultManager removeItemAtURL:reinstallURL error:nil]);
  NSArray *hooks=SAORequiredPrivateOnlineHooks();NSArray *grafts=@[@{@"abi":@1,@"ios_record_size":@20,@"hook_count":@(hooks.count),@"hook_offsets":hooks}];
- require(hooks.count==113 && [hooks containsObject:@"0xab6b68"] && [hooks containsObject:@"0xa64d78"] && [hooks containsObject:@"0xb3f3f0"] && [hooks containsObject:@"0x49475c"] && [hooks containsObject:@"0x496bec"] && [hooks containsObject:@"0x51dff0"] && [hooks containsObject:@"0x1dee0c"] && [hooks containsObject:@"0x4100dc"] && [hooks containsObject:@"0x62d8e8"] && [hooks containsObject:@"0xf4040"] && [hooks containsObject:@"0x30d994"] && [hooks containsObject:@"0xd2d8"] && [hooks containsObject:@"0x2c5a68"] && [hooks containsObject:@"0x5d4e8"] && [hooks containsObject:@"0x1dcf1c"] && [hooks containsObject:@"0x1dd770"] && [hooks containsObject:@"0x3ea51c"] && [hooks containsObject:@"0x3ea92c"] && [hooks containsObject:@"0x4080c0"] && [hooks containsObject:@"0x1d92c0"] && [hooks containsObject:@"0x1d8e78"] && [hooks containsObject:@"0x3a92a8"]);require([hooks containsObject:@"0x1dfeb0"] && [hooks containsObject:@"0x1dfebc"]);require([hooks containsObject:@"0x4eaba4"] && [hooks containsObject:@"0x41452c"]);require([hooks containsObject:@"0x163c8c"]);require([hooks containsObject:@"0x2d8150"]);require([SAOPrivateOnlinePolicy(config,bundle,grafts,YES,YES)isEqual:@"ready"]);
+ for(NSString *hook in @[@"0xfd734",@"0x40f15c",@"0x1409e4",@"0x407abc",@"0x407d00",@"0x712714",@"0x71384c",@"0x713030",@"0x464e08"])require([hooks containsObject:hook]);
+ require(hooks.count==132 && [hooks containsObject:@"0xa29da8"] && [hooks containsObject:@"0x1dc7fc"] && [hooks containsObject:@"0x1dca5c"] && [hooks containsObject:@"0x412e74"] && [hooks containsObject:@"0x115570"] && [hooks containsObject:@"0x566ff4"] && [hooks containsObject:@"0x2ea3e8"] && [hooks containsObject:@"0xab6b68"] && [hooks containsObject:@"0xa64d78"] && [hooks containsObject:@"0xb3f3f0"] && [hooks containsObject:@"0x49475c"] && [hooks containsObject:@"0x496bec"] && [hooks containsObject:@"0x51dff0"] && [hooks containsObject:@"0x1dee0c"] && [hooks containsObject:@"0x4100dc"] && [hooks containsObject:@"0x62d8e8"] && [hooks containsObject:@"0xf4040"] && [hooks containsObject:@"0x30d994"] && [hooks containsObject:@"0xd2d8"] && [hooks containsObject:@"0x2c5a68"] && [hooks containsObject:@"0x5d4e8"] && [hooks containsObject:@"0x1dcf1c"] && [hooks containsObject:@"0x1dd770"] && [hooks containsObject:@"0x3ea51c"] && [hooks containsObject:@"0x3ea92c"] && [hooks containsObject:@"0x4080c0"] && [hooks containsObject:@"0x1d92c0"] && [hooks containsObject:@"0x1d8e78"] && [hooks containsObject:@"0x3a92a8"]);require([hooks containsObject:@"0x1dfeb0"] && [hooks containsObject:@"0x1dfebc"]);require([hooks containsObject:@"0x4eaba4"] && [hooks containsObject:@"0x41452c"]);require([hooks containsObject:@"0x163c8c"]);require([hooks containsObject:@"0x2d8150"]);require([SAOPrivateOnlinePolicy(config,bundle,grafts,YES,YES)isEqual:@"ready"]);
  for(NSString *pvpHook in @[@"0xadac8",@"0x1e0a94",@"0x1e0a98",@"0x1e0a9c",@"0x1e0aa0",@"0x1e0aa4",@"0x40e5a4",@"0xe00d8",@"0x6d88c8",@"0x2bc900",@"0x2bcc48",@"0x1a03f0"])require([hooks containsObject:pvpHook]);
  require([hooks containsObject:@"0x175b68"]&&[hooks containsObject:@"0x1d854c"]&&[hooks containsObject:@"0x748890"]);
  require(SAOPrivateOnlineConfiguration(@{},@"org.saomd.revival.hookprobe")==nil);
@@ -73,6 +84,13 @@ int main(){@autoreleasepool{
  PrivateVault *orphan=[PrivateVault new];orphan.record=@{@"credential":[@"" stringByPaddingToLength:43 withString:@"z" startingAtIndex:0]};
  refused=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,orphan,directory(),facts,never,install);
  require(![refused[@"startup_hooks_active"]boolValue]&&orphan.writes==0&&installs==1);
+ NSDictionary *defaults=@{@"before_startup":@YES,@"game_data_exists":@YES,@"formation_exists":@NO,@"native_defaults_only":@YES};
+ refused=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,[PrivateVault new],directory(),defaults,never,install);
+ require([refused[@"reason"]isEqual:@"existing-or-unknown-save"]&&installs==1);
+ NSDictionary *reopen=SAOBootstrapPrivateOnline(config,bundle,grafts,YES,vault,root,defaults,never,
+  ^BOOL(SAOBackendClient *candidate,SAOStartupLedger *ledger){[candidate close];return YES;});
+ require([reopen[@"startup_hooks_active"]boolValue]&&installs==1&&vault.writes==0);
+ require([observedBefore isEqual:[NSData dataWithContentsOfURL:[root URLByAppendingPathComponent:@"startup-ledger-v1.json"]]]);
  NSString *credential=[@"" stringByPaddingToLength:43 withString:@"x" startingAtIndex:0];
  NSURL *resume=directory();SAOStartupLedger *resumeLedger=[[SAOStartupLedger alloc]initWithURL:[resume URLByAppendingPathComponent:@"startup-ledger-v1.json"] error:nil];
  require([resumeLedger observeBeforeStartup:YES credentialExists:NO gameDataExists:NO formationExists:NO error:nil]);

@@ -9,7 +9,7 @@ inline bool SAOOriginalIntroBeforeRegistration(NSDictionary *state,NSDictionary 
   [@[@"OBSERVED",@"CREDENTIAL_WRITTEN"]containsObject:state[@"phase"]];
 }
 inline bool SAOOriginalIntroPending(NSDictionary *state,NSString *owner,NSDictionary *preferences){
- if(![state[@"phase"]isEqual:@"ACCOUNT_BOUND"]||![state[@"original_flow_revision"]isEqual:@1]||
+ if([state[@"device_transfer"]isEqual:@YES]||![state[@"phase"]isEqual:@"ACCOUNT_BOUND"]||![state[@"original_flow_revision"]isEqual:@1]||
     ![state[@"original_registration"][@"player_id"]isEqual:owner]||![preferences isKindOfClass:NSDictionary.class])return false;
  // These native flags remain false until the original screens complete. Do
  // not infer completion from the existence of a backend starter/name default.

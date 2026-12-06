@@ -13,6 +13,37 @@ int main(){
  require(selection.quest==4202021&&selection.level==2&&selection.difficulty==2&&selection.locks[1]==1&&selection.comment=="Let's play"&&selection.assets=="actual-version");
  require(directoryCoopLevel(selection.quest,selection.level)==1&&originalCoopLevelFromDirectory(selection.quest,1,2)==2);
  require(!originalCoopDifficulty(4202021,1)&&!originalCoopLevelFromDirectory(4202021,2,2)&&!originalCoopLevelFromDirectory(4202021,1,1));
+ for(const auto event:{450101,450201}){
+  auto guild=create;
+  guild["quest_key"]=NativeValue::signedInteger((event-1)*10+1);
+  guild["master_event_id"]=NativeValue::signedInteger(event);
+  for(const char *field:{"user_slot1_lock","user_slot2_lock","user_slot3_lock"})guild[field]=NativeValue::signedInteger(4);
+  const auto room=originalCoopCreateSelection(guild);
+  require((room.event==event&&room.level==2&&room.locks==std::array<std::uint32_t,3>{4,4,4}));
+  guild["master_event_id"]=NativeValue::signedInteger(event==450101?450201:450101);
+  reject([&]{originalCoopCreateSelection(guild);});
+ }
+ require(!guildRankingCoopEvent(450101)&&!guildRankingCoopEvent(490102)&&!guildRankingCoopEvent(491701));
+ for(auto [quest,event]:{std::pair{4901001,490101},std::pair{4916004,491601}}){
+  auto guild=create;
+  guild["quest_key"]=NativeValue::signedInteger(quest);
+  guild["master_event_id"]=NativeValue::signedInteger(event);
+  for(const char *field:{"user_slot1_lock","user_slot2_lock","user_slot3_lock"})
+   guild[field]=NativeValue::signedInteger(4);
+  const auto room=originalCoopCreateSelection(guild);
+  require((room.event==event&&room.level==2&&room.difficulty==2&&room.locks==std::array<std::uint32_t,3>{4,4,4}));
+  for(int wrongEvent:{0,450101,event+100}){
+   guild["master_event_id"]=NativeValue::signedInteger(wrongEvent);
+   reject([&]{originalCoopCreateSelection(guild);});
+  }
+  guild["master_event_id"]=NativeValue::signedInteger(event);
+  for(int wrongLock:{0,1,2,3}){
+   guild["user_slot2_lock"]=NativeValue::signedInteger(wrongLock);
+   reject([&]{originalCoopCreateSelection(guild);});
+  }
+ }
+ auto ordinary=create;ordinary["user_slot2_lock"]=NativeValue::signedInteger(4);
+ reject([&]{originalCoopCreateSelection(ordinary);});
  for(const auto &row:CoopFreeLevels){require(originalCoopDifficulty(row.quest,row.masterDifficulty)==row.masterDifficulty);require(directoryCoopLevel(row.quest,row.masterDifficulty)==1);require(originalCoopLevelFromDirectory(row.quest,1,row.masterDifficulty)==row.masterDifficulty);}
  // A borrowed old-ABI map may have hashes from the game's implementation.
  // Reads must use the entries, without altering/rebuilding the original buckets.

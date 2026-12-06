@@ -39,5 +39,21 @@ int main(){
  roster[0].owner=78;reject([&]{read();});roster[0].owner=77;
  put(api,0x100,reinterpret_cast<std::uintptr_t>(parties)+1);reject([&]{read();});put(api,0x100,reinterpret_cast<std::uintptr_t>(parties+2));
  require(read().selected==2&&saomd::scoutRead<std::uint32_t>(user,0x90)==2);
+ auto readExtra=[&]{return saomd::readNativeExtraFormation(api,read(),roster,100);};
+ require(!readExtra());
+ alignas(8) unsigned char extra[40]{};
+ void *extraParties[]={extra};
+ auto extraStart=reinterpret_cast<std::uintptr_t>(extraParties);
+ put(api,0x110,extraStart);put(api,0x118,extraStart+8);put(api,0x120,extraStart+8);
+ put(extra,0,std::uint32_t(100));put(extra,0x14,std::uint32_t(8));put(extra,0x20,std::uint32_t(7));
+ auto restored=readExtra();
+ require(restored&&restored->id==100&&restored->characters[1]==8&&restored->assists[1]==7);
+ put(extra,8,std::uint64_t(77));require(readExtra().has_value());
+ put(extra,8,std::uint64_t(78));reject([&]{readExtra();});put(extra,8,std::uint64_t(77));
+ put(extra,0,std::uint32_t(200));reject([&]{readExtra();});put(extra,0,std::uint32_t(100));
+ put(extra,0x20,std::uint32_t(8));reject([&]{readExtra();});put(extra,0x20,std::uint32_t(7));
+ put(extra,0x14,std::uint32_t(10));reject([&]{readExtra();});put(extra,0x14,std::uint32_t(8));
+ put(extra,0x14,std::uint32_t(0));reject([&]{readExtra();});put(extra,0x20,std::uint32_t(0));
+ require(readExtra()->characters[0]==0&&read().selected==2);
  printf("PASS: %u read-only native selected formation, all-party roster and ownership preservation assertions.\n",checks);
 }

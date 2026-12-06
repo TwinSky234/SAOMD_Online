@@ -17,7 +17,7 @@ int main(){
   require(!screen.progress(token,0,2147483648ULL,0,100));require(updates==0);
   require(screen.progress(token,0,3,0,100));require(percent==0&&done==0&&total==3);
   require(screen.progress(token,1,3,25,100));require(std::fabs(percent-25)<0.01f&&done==1);
-  current.visible=false;require(screen.progress(token,1,3,25,100));require(!shown);current.visible=true;
+  current.visible=false;require(!screen.progress(token,1,3,25,100));require(!shown);current.visible=true;
   require(!screen.progress(token,0,3,25,100));require(!screen.progress(token,1,3,24,100));
   require(!screen.progress(token,1,4,25,100));require(!screen.progress(token,1,3,25,101));
   current.callable=&other;require(!screen.progress(token,2,3,75,100));current.callable=&callable;
@@ -37,5 +37,8 @@ int main(){
   require(screen.leaving(&layer));require(!screen.progress(late,2,2,100,100));
   auto again=screen.entered(&layer);require(again!=late);
   require(!screen.progress(late,2,2,100,100));require(screen.progress(again,0,2,0,100));
+  auto nextPhase=screen.entered(&layer);
+  require(nextPhase!=again&&screen.progress(nextPhase,0,5,0,200));
+  require(!screen.progress(again,2,2,100,100));
   std::printf("Original Download screen progress/lifetime checks: %u passed (synthetic, no native scene/network)\n",checks);
 }

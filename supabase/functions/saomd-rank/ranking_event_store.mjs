@@ -1,3 +1,5 @@
+import {guildRankingBoard,guildRankingBuild,guildRankingEvent,hasGuildRankingDeparture,queueGuildRankingRewards} from './guild_ranking_store.mjs';
+
 const hashes = {
  event: '99751baab5b92c6437f659423e7b0ed27bfcabe5d3219eba1d92d71545337873',
  event_quest_2: '8dd51db8cc2c222992e270eb32485b1737a9623200e3cd6b3b4d17860c4b45c4',
@@ -7,7 +9,17 @@ const hashes = {
  event_ranking_reward: '192ceee623558699d5e64450cf87eb2338657b25c2f556dec96e665d9abe53ed',
  reward_content: '16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf'
 };
+const storyQuestMaster = 'c308f44c2e126305e6ad7017be00ab0f0888a63a6a0f90fbb405503ce2349e6b';
+const storyQuestLevelMaster = 'a7753d5314997ad4e50b5e1bd8b439c3b840f8ef5d93707e9acdb148bbc685bc';
 const int = (value, low, high) => Number.isSafeInteger(value) && value >= low && value <= high;
+const festRankingEvents = new Set([409901,410601,412901]);
+
+// The recovered Fest tiers use hundredths of a percent with 0.1% boundaries.
+// Use the player's position among eligible entrants, rounded up to that precision.
+export function festRankingPercentile(place, count) {
+ if (!int(count,1,2147483647) || !int(place,1,count)) return null;
+ return 10*Math.max(1,Math.ceil(1000*(place-1)/count));
+}
 export const rankingPilot = {
  event:402702, pack:'ranking-os-episode-0-pilot', revision:1, quest:4027011, difficulty:1,
  ep:50, scoreRewardGroup:3001901, scoreRewardTarget:20000
@@ -57,6 +69,18 @@ export function eventScore(rule, elapsedMs, evidence) {
  return scoreParts(rule, elapsedMs, evidence)?.score ?? null;
 }
 
+// Reconstructed awards for verified clears whose native result contains zero EP.
+// Clear-score bands distinguish stages that share the same native difficulty ID.
+function reconstructedEventPoints(clearScore) {
+ if (clearScore >= 500000) return 500;
+ if (clearScore >= 300000) return 400;
+ if (clearScore >= 200000) return 300;
+ if (clearScore >= 100000) return 150;
+ if (clearScore >= 50000) return 100;
+ if (clearScore >= 20000) return 50;
+ return 25;
+}
+
 function rewardRows(event, originals) {
  return [
   ...(originals.event_point_reward?.points ?? []).filter(r => r.event_id === event)
@@ -65,7 +89,8 @@ function rewardRows(event, originals) {
    .map(r => ({kind: 'score', key: String(r.f000), track: track.local_id, target: r.score, group: r.reward_group_id}))),
   ...(originals.event_ranking_reward?.rewards ?? []).filter(r => r.event_id === event)
    .map(r => ({kind: 'place', key: String(r.local_id), bracket: r.f003, target: r.minimum_required_rank,
-    maximum: r.maximum_required_rank, group: r.reward_group_id}))
+   maximum: r.maximum_required_rank, group: r.reward_group_id,
+   ...(r.f003===4 && festRankingEvents.has(event) ? {appearance:r.f006} : {})}))
  ].filter(r => int(r.target, 1, 2147483647) && int(r.group, 1, 4294967295));
 }
 
@@ -79,8 +104,14 @@ async function originalEvent(tx, id) {
      new Set(rows.map(r => r.source_name)).size !== rows.length) return null;
  const originals = Object.fromEntries(rows.map(row => [row.source_name, row.payload]));
  if (originals.event?.id !== id || originals.event?.is_ranking !== 1 || !originals.event_quest_score?.quest_scores?.length) return null;
+ const rewards = rewardRows(id, originals);
+ if (id===100000002 && !rewards.some(row=>row.kind==='place'||row.kind==='ep')) {
+  const reconstructed = await tx`select kind, rule_id::text as key, target, maximum, reward_group_id::integer as "group"
+   from saomd.reconstructed_event_ranking_rewards where event_id=${id} order by kind,rule_id`;
+  rewards.push(...reconstructed.map(row=>row.kind==='place'?{...row,bracket:3}:row));
+ }
  return {master: originals.event, quests: originals.event_quest_2?.quests ?? [],
-  scores: originals.event_quest_score.quest_scores, rewards: rewardRows(id, originals)};
+  scores: originals.event_quest_score.quest_scores, rewards};
 }
 
 async function season(tx, event) {
@@ -125,7 +156,17 @@ export async function readRankingCatalog(tx, build) {
  )
  select p.original_content_id::integer as event_id, p.id as pack_id, p.revision,
    greatest(0,floor(extract(epoch from p.ends_at-statement_timestamp())))::integer as seconds_left,
-   e.payload->>'banner_image' as banner, e.payload->>'top_image' as top,
+   e.payload->>'banner_image' as banner,
+   case when exists (
+    select 1 from saomd.ios_content_pack_files header
+    join saomd.ios_content_pack_files banner on (banner.pack_id,banner.revision)=(header.pack_id,header.revision)
+      and (banner.sha256,banner.byte_size)=(header.sha256,header.byte_size)
+    join saomd.event_rotation_art verified on (verified.logical_path,verified.sha256,verified.byte_size)=
+      (banner.logical_path,banner.sha256,banner.byte_size)
+    where (header.pack_id,header.revision)=(p.id,p.revision)
+      and header.logical_path='en/'||(e.payload->>'top_image')
+      and banner.logical_path='en/'||(e.payload->>'banner_image')
+   ) then e.payload->>'banner_image' else e.payload->>'top_image' end as top,
    e.payload->>'store_label' as store_label,
    (e.payload->>'type')::integer as mode, q.payload->'quest_scores' as rules
  from active p
@@ -135,7 +176,12 @@ export async function readRankingCatalog(tx, build) {
  join saomd.master_records q on q.source_name='event_quest_score' and q.collection='items'
    and q.record_key=p.original_content_id::text
  join saomd.asset_sources qs on qs.name=q.source_name and qs.source_sha256=${hashes.event_quest_score}
- where e.payload->>'is_ranking'='1' and e.payload->>'type' in ('3','6')
+ where e.payload->>'is_ranking'='1' and (
+   e.payload->>'type' in ('3','6') or (
+    e.payload->>'type'='4' and ${build}>=${guildRankingBuild}
+    and p.original_content_id between 490101 and 491601
+    and (p.original_content_id-490101)%100=0
+   ))
  order by event_id`;
 }
 
@@ -246,10 +292,83 @@ async function rankingStandings(tx, window, event, player, requestedRun) {
  return withRankingBonuses(event,rows);
 }
 
+// Preserve the best earned EP total for story unlocks across event reruns.
+// Only settled battle receipts count. Exchange-only credits never unlock story chapters.
+export async function readRankingStoryPoints(tx, player) {
+ return tx`with source_pins(name,sha256) as (
+  values ('event',${hashes.event}::text), ('event_quest_2',${hashes.event_quest_2}),
+    ('event_point_reward',${hashes.event_point_reward}), ('reward_content',${hashes.reward_content}),
+    ('quest',${storyQuestMaster}), ('quest_level',${storyQuestLevelMaster})
+ ), master_is_current as (
+  select count(*)=6 as valid from source_pins p
+  where exists (select 1 from saomd.asset_sources s where s.name=p.name and s.source_sha256=p.sha256)
+ ), regular_runs as (
+  select q.run_id,q.quest_id,q.difficulty,q.started_at,q.completed_at,
+    (q.receipt#>>'{identity,duration_ms}')::integer as duration_ms
+  from saomd.quest_rank_runs q
+  join saomd.gameplay_receipts g on (g.player_id,g.request_key)=(q.player_id,q.run_id)
+  where q.player_id=${player} and q.receipt#>>'{identity,outcome}'='success'
+    and q.receipt#>>'{identity,duration_ms}' ~ '^[1-9][0-9]{0,7}$'
+    and g.operation='quest' and g.receipt->>'scope'='registered-gameplay-reply'
+    and g.acknowledged_at>=q.completed_at
+ ), candidates as (
+  select distinct r.run_id,p.id,p.revision,p.original_content_id as event_id,
+   coalesce(rate.points,saomd.regular_event_ep_amount(level.data,r.duration_ms)) as points
+  from regular_runs r
+  join saomd.ios_content_packs p on p.kind='event' and p.status='published' and p.enabled
+    and p.dependencies_verified and p.source_sha256=${hashes.event}
+    and r.started_at>=p.starts_at and r.completed_at<p.ends_at
+  join saomd.master_records e on e.source_name='event' and e.collection='items' and e.record_key=p.original_content_id::text
+    and e.payload->>'is_ranking'='0' and e.payload->>'type' in ('3','6','8')
+  join saomd.master_records ep on ep.source_name='event_point_reward' and ep.collection='items' and ep.record_key=e.record_key
+  join saomd.master_records members on members.source_name='event_quest_2' and members.collection='items' and members.record_key=e.record_key
+    and members.payload->'quests' @> jsonb_build_array(jsonb_build_object('event_id',p.original_content_id,'quest_id',r.quest_id))
+  join saomd.master_records quest on quest.source_name='quest' and quest.collection='items' and quest.record_key=r.quest_id::text and lower(quest.payload->>'type')='quest'
+  join saomd.master_records levels on levels.source_name='quest_level' and levels.collection='items' and levels.record_key=r.quest_id::text
+  cross join lateral jsonb_array_elements(levels.payload->'levels') level(data)
+  left join saomd.verified_event_ep_exchange_quest_rates rate on
+    (rate.pack_id,rate.revision,rate.quest_id,rate.difficulty)=(p.id,p.revision,r.quest_id,r.difficulty)
+  where level.data->'difficulty'=to_jsonb(r.difficulty) and (select valid from master_is_current)
+    and exists (
+      select 1
+      from jsonb_array_elements(ep.payload->'points') milestone
+      join saomd.master_records reward on reward.source_name='reward_content' and reward.collection='items'
+        and reward.payload->>'group_id'=milestone->>'reward_group_id'
+      cross join lateral jsonb_array_elements(reward.payload->'contents') story
+      where milestone->'event_id'=to_jsonb(p.original_content_id) and story->>'reward_type'='11'
+        and members.payload->'quests' @> jsonb_build_array(jsonb_build_object('event_id',p.original_content_id,'quest_id',story->'reward_id'))
+    )
+ ), unambiguous as (
+  select c.*, count(*) over (partition by run_id) as matches
+  from candidates c
+ ), regular_totals as (
+  select event_id,sum(points) as points from unambiguous where matches=1 group by event_id,id,revision
+ ), season_totals as (
+  select p.original_content_id as event_id,sum(a.event_points) as points
+  from saomd.ranking_event_attempts a join saomd.ios_content_packs p
+    on (p.id,p.revision)=(a.pack_id,a.revision)
+  where a.player_id=${player} and p.kind='ranking' and p.source_sha256=${hashes.event_quest_score}
+  group by p.original_content_id,a.pack_id,a.revision
+  union all
+  select event_id,points from regular_totals
+ )
+ select event_id::integer,least(max(points),2147483647)::integer as points
+ from season_totals where points>0 group by event_id order by event_id`;
+}
+
 export async function readRankingEvent(tx, player, id, requestedRun = null) {
  const event = await originalEvent(tx, id);
  if (!event) return null;
  const scheduled = await season(tx, id);
+ if (event.master.type===4&&guildRankingEvent(id)) {
+  const guild=await guildRankingBoard(tx,scheduled,player);
+  const groups=await rewardContents(tx,event.rewards);
+  const rewards=event.rewards.map(r=>({...r,rewards:groups.get(r.group)??[]}));
+  return {version:1,scope:'registered-ranking-event',player_id:player,event_id:id,name:event.master.name,
+   mode:4,ep_source:'guild-scores',season:scheduled??null,rows:[],my_result:null,...guild,
+   placement_preview:rewards.filter(r=>r.kind==='place'&&r.bracket===2),
+   milestones:rewards};
+ }
  const pilot = pilotRule(event, scheduled);
  const window = scheduled?.id===rankingPilot.pack&&!pilot ? null : scheduled;
  const rows = pilot ? await pilotStandings(tx, window, pilot, player, requestedRun,event) :
@@ -259,8 +378,11 @@ export async function readRankingEvent(tx, player, id, requestedRun = null) {
  const mine = rows.find(row => row.mine);
  const attempt = mine?.requested_attempt ?? null;
  const publicRows = rows.map(({requested_attempt, ...row}) => row);
+ const myResult = publicRows.find(row => row.mine) ?? null;
+ if (myResult && festRankingEvents.has(id))
+  myResult.placement_percentile_bps = festRankingPercentile(myResult.place,myResult.group_size);
  return {version:1, scope:'registered-ranking-event', player_id:player, event_id:id, name:event.master.name,
-  mode:event.master.type, ep_source:pilot?'pilot-50-per-clear':'native-drop-event-point', season:window ?? null, rows:publicRows, my_result:publicRows.find(row => row.mine) ?? null,
+  mode:event.master.type, ep_source:pilot?'pilot-50-per-clear':'native-drop-event-point', season:window ?? null, rows:publicRows, my_result:myResult,
   requested_attempt:attempt, placement_preview:event.rewards.filter(r=>r.kind==='place'),
   ...(pilot ? {quest_id:pilot.quest_id, difficulty:pilot.quest_difficulty} : {}),
   milestones:rewards.map(r => ({...r, rewards:byGroup.get(r.group) ?? []}))};
@@ -274,7 +396,8 @@ export async function saveRankingResult(tx, player, run, evidence) {
   where a.player_id=${player} and a.run_id=${run} and p.original_content_id=${evidence.event_id}`)[0];
  if (previous) return previous;
  const event = await originalEvent(tx, evidence.event_id);
- if (!event || ![3,6].includes(event.master.type)) return null;
+ const guild=event?.master.type===4&&guildRankingEvent(evidence.event_id);
+ if (!event || (!guild&&![3,6].includes(event.master.type))) return null;
  const window = await season(tx, evidence.event_id);
  if (!window?.open) return null;
  const pilot=pilotRule(event,window);
@@ -290,13 +413,15 @@ export async function saveRankingResult(tx, player, run, evidence) {
      and r.completed_at<${window.ends_at} and g.acknowledged_at>=r.completed_at
      and g.acknowledged_at<${window.ends_at} and r.receipt#>>'{identity,outcome}'='success'`)[0];
  if (!owned || !event.quests.some(q => q.quest_id === owned.quest_id)) return null;
+ if (guild&&!await hasGuildRankingDeparture(tx,player,run,window)) return null;
  const rules = event.scores.filter(q => q.event_id === evidence.event_id &&
   q.quest_id === owned.quest_id && q.quest_difficulty === owned.difficulty);
  if (rules.length !== 1) return null;
  const score = scoreParts(rules[0], owned.elapsed, evidence);
  if (!score) return null;
  const legacyPilotQuest=pilot&&pilot.quest_id===owned.quest_id&&pilot.quest_difficulty===owned.difficulty;
- const points = legacyPilotQuest ? rankingPilot.ep : evidence.event_points;
+ const points = guild ? 0 : (legacyPilotQuest ? rankingPilot.ep :
+  evidence.event_points || reconstructedEventPoints(rules[0].clear_score));
  // Ranking uses only a matched settlement; the older practice endpoint
  // cannot create a row here. Retried native callbacks never count EP twice.
  await tx`insert into saomd.ranking_event_attempts(player_id, run_id, pack_id, revision,
@@ -312,14 +437,16 @@ export async function saveRankingResult(tx, player, run, evidence) {
 }
 
 
-export function eligibleRankingMilestones(milestones, standing, closed) {
+export function eligibleRankingMilestones(milestones, standing, closed, eventID) {
  if (!standing) return [];
  const immediate = milestones.filter(r => (r.kind === 'ep' && standing.total_ep >= r.target) ||
   (r.kind === 'score' && r.key === 'pilot-first' && standing.score >= r.target));
- // Bracket 3 is the ordinary placement table. Other original tables encode
- // team/percent conditions and stay visible in the archive without a payout.
- const placement = closed ? milestones.filter(r => r.kind === 'place' && r.bracket === 3 &&
-   standing.place >= r.target && standing.place <= r.maximum) : [];
+ const percentile = festRankingEvents.has(eventID) ? festRankingPercentile(standing.place,standing.group_size) : null;
+ const placement = closed ? milestones.filter(r => {
+  if (r.kind !== 'place') return false;
+  const position = r.bracket === 3 ? standing.place : (r.bracket === 4 ? percentile : null);
+  return position !== null && position >= r.target && position <= r.maximum;
+ }) : [];
  return placement.length === 1 ? [...immediate, placement[0]] : immediate;
 }
 
@@ -332,13 +459,16 @@ async function queueSeasonRewards(tx, player, window, requireClosed) {
  if (!state?.enabled || (requireClosed && !state.closed)) return 0;
  const pilot = pilotRule(event, window);
  if (window.id===rankingPilot.pack && !pilot) return 0;
- const standing = pilot ? (await pilotStandings(tx, window, pilot, player)).find(row => row.mine) : (await tx`select place, total_ep from saomd.ranking_event_standings
-  where pack_id=${window.id} and revision=${window.revision} and player_id=${player}`)[0];
+ const standing = pilot ? (await pilotStandings(tx, window, pilot, player)).find(row => row.mine) : (await tx`select s.place, s.total_ep,
+  case when ${festRankingEvents.has(event.master.id)} then (select count(*) from saomd.ranking_event_standings t
+   where (t.pack_id,t.revision)=(s.pack_id,s.revision)) end as group_size
+  from saomd.ranking_event_standings s where s.pack_id=${window.id} and s.revision=${window.revision}
+  and s.player_id=${player}`)[0];
  const milestones = eligibleRankingMilestones(seasonRewards(event, pilot),
-  pilot && standing ? {...standing,total_ep:standing.event_points} : standing, state.closed);
+  pilot && standing ? {...standing,total_ep:standing.event_points} : standing, state.closed, event.master.id);
  const contents = await rewardContents(tx, milestones);
  const gifts = milestones.flatMap(row => (contents.get(row.group) ?? []).filter(r =>
-   [1,3,4,101].includes(r.type) && int(r.content_id, 1, 4294967295) &&
+   ([1,3,4,101].includes(r.type) || (row.kind==='place' && r.type===2)) && int(r.content_id, 1, 4294967295) &&
    int(r.id, 0, 4294967295) && int(r.amount, 1, 2147483647)).map(r => ({
     source_key:`ranking:${window.id}:${window.revision}:${row.kind}:${row.key}:${r.content_id}`,
     reason_id:row.kind==='place'?4001:3001, reward_type:r.type, reward_id:r.id, amount:r.amount
@@ -353,6 +483,7 @@ async function queueSeasonRewards(tx, player, window, requireClosed) {
 
 export async function queueRankingRewards(tx, player, id) {
  const window = await season(tx, id);
+ if(guildRankingEvent(id))return queueGuildRankingRewards(tx,window,player);
  return window ? queueSeasonRewards(tx, player, {...window,original_content_id:id},false) : 0;
 }
 

@@ -1,0 +1,111 @@
+{
+  "frida": {
+    "file": "frida/frida-gum-devkit-17.24.3-ios-arm64.tar.xz",
+    "sha256": "5d1b4c9aad03a059e6154bbc773a612e5baff3f868e9263be6dd2af1b6761115",
+    "bytes": 8397384,
+    "download_url": "https://github.com/frida/frida/releases/download/17.24.3/frida-gum-devkit-17.24.3-ios-arm64.tar.xz",
+    "metadata_url": "https://api.github.com/repos/frida/frida/releases/tags/17.24.3"
+  },
+  "python": {
+    "implementation": "CPython (standard ABI)",
+    "versions": [
+      "3.11",
+      "3.12",
+      "3.13",
+      "3.14"
+    ],
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "wheels": {
+      "lief": [
+        {
+          "file": "wheelhouse/lief-0.17.0-cp311-cp311-macosx_11_0_arm64.whl",
+          "sha256": "5634aaaf3381c409284229dd7b9987e847f96cda38d14a8861e979cfdf7c789f",
+          "bytes": 2994390,
+          "download_url": "https://files.pythonhosted.org/packages/18/06/b239e134190e451829cc4f21381f8485028e109f97d72804a1735e59c7d6/lief-0.17.0-cp311-cp311-macosx_11_0_arm64.whl",
+          "metadata_url": "https://pypi.org/pypi/lief/0.17.0/json"
+        },
+        {
+          "file": "wheelhouse/lief-0.17.0-cp311-cp311-macosx_11_0_x86_64.whl",
+          "sha256": "c491b40224bdc357c92f76179889c12ac3121b94f665e39827694b6665d0b656",
+          "bytes": 3096963,
+          "download_url": "https://files.pythonhosted.org/packages/c9/98/724ce37834a03953f0d17d9b24faef1d2a5f351f738c395a776f460be4dd/lief-0.17.0-cp311-cp311-macosx_11_0_x86_64.whl",
+          "metadata_url": "https://pypi.org/pypi/lief/0.17.0/json"
+        },
+        {
+          "file": "wheelhouse/lief-0.17.0-cp312-cp312-macosx_11_0_arm64.whl",
+          "sha256": "b3314afd2c8739b2891cae666cd4bb08e14aa0b4c5b08f012a09e82ff362bd36",
+          "bytes": 2993993,
+          "download_url": "https://files.pythonhosted.org/packages/43/3b/ddc5036a168498ac17dd052c3d2aeaa0e8ed0bd019a300cc5de7e6aafe39/lief-0.17.0-cp312-cp312-macosx_11_0_arm64.whl",
+          "metadata_url": "https://pypi.org/pypi/lief/0.17.0/json"
+        },
+        {
+          "file": "wheelhouse/lief-0.17.0-cp312-cp312-macosx_11_0_x86_64.whl",
+          "sha256": "1bba12f5c20486d9f463bd999705c537a12976b9e3912388b232e8d12ae41c6c",
+          "bytes": 3106807,
+          "download_url": "https://files.pythonhosted.org/packages/fc/ab/9297a768ffbaa3c2b43280beb9dff55c843a3077bfd62d9acbb2fae7a726/lief-0.17.0-cp312-cp312-macosx_11_0_x86_64.whl",
+          "metadata_url": "https://pypi.org/pypi/lief/0.17.0/json"
+        },
+        {
+          "file": "wheelhouse/lief-0.17.0-cp313-cp313-macosx_11_0_arm64.whl",
+          "sha256": "580f09dfa152d8a15f2cce6578f0a945b0e5ba6148de614857620b087c62fbdd",
+          "bytes": 3000794,
+          "download_url": "https://files.pythonhosted.org/packages/a0/a7/a4e4bf099efc9d4a75bc3f34fc4bb7b206ca7e34109e43ff436cc5c9dc3f/lief-0.17.0-cp313-cp313-macosx_11_0_arm64.whl",
+          "metadata_url": "https://pypi.org/pypi/lief/0.17.0/json"
+        },
+        {
+          "file": "wheelhouse/lief-0.17.0-cp313-cp313-macosx_11_0_x86_64.whl",
+          "sha256": "d97c08dbfbb8a380347ca45b1f3efcf56f0d54d149e12d1cf16ad40abe039afd",
+          "bytes": 3106935,
+          "download_url": "https://files.pythonhosted.org/packages/3f/93/4c212e4aa295c7121a9d06c676c03ddd2886550293995b600b936176e575/lief-0.17.0-cp313-cp313-macosx_11_0_x86_64.whl",
+          "metadata_url": "https://pypi.org/pypi/lief/0.17.0/json"
+        },
+        {
+          "file": "wheelhouse/lief-0.17.0-cp314-cp314-macosx_11_0_arm64.whl",
+          "sha256": "4c1e2774a68f8d78043a684675e700c978656efdfbceb5177e262e7b93aa2e41",
+          "bytes": 3000280,
+          "download_url": "https://files.pythonhosted.org/packages/fc/89/23d7f9df028fa599ea31f23b1142cef7f47e70b84845484e4fcfd393ffc2/lief-0.17.0-cp314-cp314-macosx_11_0_arm64.whl",
+          "metadata_url": "https://pypi.org/pypi/lief/0.17.0/json"
+        },
+        {
+          "file": "wheelhouse/lief-0.17.0-cp314-cp314-macosx_11_0_x86_64.whl",
+          "sha256": "630df2bc20c531ca5610db4a2ca393fab4699a6834ff6d7b937eb795d72592c7",
+          "bytes": 3108890,
+          "download_url": "https://files.pythonhosted.org/packages/39/7b/57a246db93cb5b196d233b343438217554c506a99111033762a3aa1e6d02/lief-0.17.0-cp314-cp314-macosx_11_0_x86_64.whl",
+          "metadata_url": "https://pypi.org/pypi/lief/0.17.0/json"
+        }
+      ],
+      "capstone": [
+        {
+          "file": "wheelhouse/capstone-5.0.9-py3-none-macosx_10_9_universal2.whl",
+          "sha256": "58a874d9a6cb15122135b1385a782e5b54c8a4d9396161b6498465046d2e0442",
+          "bytes": 2195391,
+          "download_url": "https://files.pythonhosted.org/packages/da/f3/43f4dbfc36c7740d512621a9d42b276ac21bb6ca7cb974d4c8a19060d387/capstone-5.0.9-py3-none-macosx_10_9_universal2.whl",
+          "metadata_url": "https://pypi.org/pypi/capstone/5.0.9/json"
+        }
+      ],
+      "unicorn": [
+        {
+          "file": "wheelhouse/unicorn-2.1.4-cp37-abi3-macosx_10_9_x86_64.whl",
+          "sha256": "2a6f738fab5fabffa56af1e7bbf16ea1e91466c342f8dc64f125bd70f36c6b80",
+          "bytes": 12958220,
+          "download_url": "https://files.pythonhosted.org/packages/c8/a7/92b47771e2107a201632a199cec91e8a81ee8a071ca6b7e7d600d8c61ac9/unicorn-2.1.4-cp37-abi3-macosx_10_9_x86_64.whl",
+          "metadata_url": "https://pypi.org/pypi/unicorn/2.1.4/json"
+        },
+        {
+          "file": "wheelhouse/unicorn-2.1.4-cp37-abi3-macosx_11_0_arm64.whl",
+          "sha256": "d6c93e0f60328d8f4a1792af3f834137a28050fcc2305f2ec01efe8558a9844e",
+          "bytes": 12142730,
+          "download_url": "https://files.pythonhosted.org/packages/6c/ae/4943c6f8524d729ec7d5e69df6407ea05d710fe77471d91cecf3fc64eb57/unicorn-2.1.4-cp37-abi3-macosx_11_0_arm64.whl",
+          "metadata_url": "https://pypi.org/pypi/unicorn/2.1.4/json"
+        }
+      ]
+    }
+  },
+  "build_handoff": {
+    "SAOMD_Revive-61115-Mac-source.zip": "754c2d6b3151184f5d65536c69b2336c04b39cd6b5f779e5051e70080c4a3375",
+    "SAOMD_Revive-61115-build-inputs.zip": "171dd59a74f686ed7b92115c49f8d85599dfee57977a3f31aaa7ffafc9d775b3"
+  }
+}

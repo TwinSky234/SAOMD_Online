@@ -2,7 +2,7 @@
 static BOOL matches(NSString *s,NSString *pattern){return [s rangeOfString:pattern options:NSRegularExpressionSearch].location!=NSNotFound;}
 NSDictionary *SAOInspectStartupSave(NSURL *documents,NSURL *support,NSURL *cache,NSDictionary *preferences,NSString *bundle){
  NSFileManager *fm=NSFileManager.defaultManager;
- __block BOOL readable=YES,legacy=NO,native=NO;
+ __block BOOL readable=YES,legacy=NO,native=NO,onlyNativeDefaults=NO;
  __block NSUInteger recognized=0;
  NSMutableDictionary *unknown=[@{@"documents":@0,@"support":@0,@"cache":@0,@"bridge_state":@0,@"preferences":@0}mutableCopy];
  void(^bad)(NSString *)=^(NSString *area){unknown[area]=@([unknown[area]unsignedIntegerValue]+1);};
@@ -30,7 +30,8 @@ NSDictionary *SAOInspectStartupSave(NSURL *documents,NSURL *support,NSURL *cache
   NSURL *url=[support URLByAppendingPathComponent:name];
   if([name isEqual:@"SAOMDOnline"]){
    for(NSString *child in list(url)){
-    if([child isEqual:@"startup-ledger-v1.json"]&&leaf([url URLByAppendingPathComponent:child],NO))recognized++;else bad(@"bridge_state");
+    if([@[@"startup-ledger-v1.json",@"device-transfer-pending-v1.json"] containsObject:child]&&
+       leaf([url URLByAppendingPathComponent:child],NO))recognized++;else bad(@"bridge_state");
    }
   }else if([name isEqual:@"SAOMDResources"]){
    // Download-only cache namespaces, never native account/formation storage.
@@ -50,7 +51,13 @@ NSDictionary *SAOInspectStartupSave(NSURL *documents,NSURL *support,NSURL *cache
      NSURL *item=[json URLByAppendingPathComponent:entry];
      if([entry isEqual:@"cacert.pem"]&&leaf(item,NO)){recognized++;continue;}
      if([entry isEqual:@"app_data"]){
-      NSArray *files=list(item);if(files.count){native=YES;bad(@"support");}else recognized++;
+      NSArray *files=list(item);
+      if(files.count){
+       native=YES;bad(@"support");
+       // Report this shape separately. It is still game data without an
+       // existing ledger that proves the installation started empty.
+       onlyNativeDefaults=[files isEqualToArray:@[@"user_default"]]&&leaf([item URLByAppendingPathComponent:@"user_default"],NO);
+      }else recognized++;
      }else bad(@"support");
     }
    }
@@ -64,6 +71,7 @@ NSDictionary *SAOInspectStartupSave(NSURL *documents,NSURL *support,NSURL *cache
  }
  NSSet *systemCaches=[NSSet setWithArray:@[@"com.apple.dyld",@"WebKit",@"com.apple.WebKit.GPU",@"com.apple.WebKit.Networking",@"com.plausiblelabs.crashreporter.data"]];
  NSSet *urlCache=[NSSet setWithArray:@[@"com.apple.metal",@"com.apple.opengl",@"com.apple.metalfe",@"fsCachedData"]];
+ NSSet *systemCacheFiles=[NSSet setWithArray:@[@"kwlist.dat",@"restriction.dat"]];
  NSSet *urlCacheFiles=[NSSet setWithArray:@[@"Cache.db",@"Cache.db-wal",@"Cache.db-shm"]];
  for(NSString *name in list(cache)){
   NSURL *url=[cache URLByAppendingPathComponent:name];
@@ -73,10 +81,11 @@ NSDictionary *SAOInspectStartupSave(NSURL *documents,NSURL *support,NSURL *cache
     NSURL *item=[url URLByAppendingPathComponent:entry];
     if(([urlCache containsObject:entry]&&leaf(item,YES))||([urlCacheFiles containsObject:entry]&&leaf(item,NO)))recognized++;else bad(@"cache");
    }
-  }else if(([systemCaches containsObject:name]&&leaf(url,YES))||([name isEqual:@"kwlist.dat"]&&leaf(url,NO)))recognized++;
+  }else if(([systemCaches containsObject:name]&&leaf(url,YES))||([systemCacheFiles containsObject:name]&&leaf(url,NO)))recognized++;
   else bad(@"cache");
  }
  NSUInteger total=0;for(NSNumber *count in unknown.allValues)total+=count.unsignedIntegerValue;
  return @{@"game_data_exists":@((BOOL)(!readable||total!=0)),@"formation_exists":@((BOOL)(preferences[@"OfflinePartyId"]!=nil)),
+  @"native_defaults_only":@((BOOL)(readable&&onlyNativeDefaults&&total==1)),
   @"save_inspection":@{@"schema":@1,@"readable":@(readable),@"unknown_entry_counts":unknown,@"recognized_initialization_entries":@(recognized),@"legacy_xml_present":@(legacy),@"native_app_data_present":@(native)}};
 }

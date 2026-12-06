@@ -1,4 +1,5 @@
 import {stepPlan} from "./step_up.mjs";
+import {scoutDisplayWindow} from "../_shared/scout_display_window.mjs";
 
 /* Stable build-555 in-game Scout catalogue v2.
  *
@@ -100,6 +101,10 @@ export function defaultScoutCatalogFromRows(banner,pool,scheduled=null){
  if(!Number.isSafeInteger(totalWeight)||totalWeight<1||
     totalWeight>0x7fffffff)fail('weight overflow');
  const selected=scheduled??banner;
+ const featured=scheduled?.draw_options?.featured_character_ids;
+ if(featured!==undefined&&(!Array.isArray(featured)||featured.length>24||
+    new Set(featured).size!==featured.length||featured.some(id=>!seen.has(id))))
+  fail('featured character is outside the configured pool');
  const singleCost=scheduledOptions?scheduledOptions.single:banner.cost;
  const elevenCost=scheduledOptions?scheduledOptions.eleven:banner.cost*11;
  const scheduledSourceBannerId=scheduled?scheduled.id:null;
@@ -130,7 +135,9 @@ export function defaultScoutCatalogFromRows(banner,pool,scheduled=null){
     {kind:'scheduled-original',key:scheduled.historical_art_file}:
     {kind:'bundled-default',key:'dream_stage_default.jpg'},
    prices:[{count:1,cost:singleCost},{count:11,cost:elevenCost}],
-   poolCount:rows.length,totalWeight
+   poolCount:rows.length,totalWeight,
+   ...scoutDisplayWindow(scheduled?.starts_at,scheduled?.ends_at),
+   ...(featured!==undefined?{featuredCharacterIds:[...featured]}:{})
   }
  };
 }
@@ -187,6 +194,7 @@ export function registeredStepUpCatalogFromRows(fallback, banner, pool, complete
    elevenCost:plan.cost,artKey:'21181_scout_top_s.png',stepUp},
   display:{...base.display,clientId,isDefault:false,mode:'step_up',name:banner.name,
    scheduledSourceBannerId:banner.id,scheduledSourceTargetId:21181,stepUp,prices,
+   ...scoutDisplayWindow(banner.starts_at,banner.ends_at),
    description:'Archive test. Reopen Scout after each draw to load the next step.',
    art:{kind:'scheduled-original',key:'21181_scout_top_s.png'}},
   plan

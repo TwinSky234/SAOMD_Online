@@ -1,0 +1,844 @@
+[
+  {
+    "id": "archived-step-up-weapons-11181-v1",
+    "sourceTargetId": 11181,
+    "clientId": 1711181,
+    "title": "Promised Sword Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 1,
+    "offBannerR4": false,
+    "featured": [
+      {"equipmentId": 1101554, "name": "Black Trainee Sword R4", "rarity": 4, "category": 1},
+      {"equipmentId": 1101564, "name": "Platinous Oak R4", "rarity": 4, "category": 1}
+    ],
+    "steps": [
+      {"cost": 100, "r4BasisPoints": 400, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11181_weapon_top_s.png",
+       "poster": {"path": "118/11181_weapon_top_s.png", "sha256": "24de591e39253934c98782c41ffa93ab2ac3353221226266526eaf3986818a12", "bytes": 223433}},
+      {"cost": 150, "r4BasisPoints": 400, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11181_weapon_top_s.png",
+       "poster": {"path": "118/11181_weapon_top_s.png", "sha256": "24de591e39253934c98782c41ffa93ab2ac3353221226266526eaf3986818a12", "bytes": 223433}},
+      {"cost": 150, "r4BasisPoints": 800, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11181_weapon_top_s.png",
+       "poster": {"path": "118/11181_weapon_top_s.png", "sha256": "24de591e39253934c98782c41ffa93ab2ac3353221226266526eaf3986818a12", "bytes": 223433}}
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-10132-v1",
+    "sourceTargetId": 10132,
+    "clientId": 1710132,
+    "title": "The Accelerating Reality Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 0,
+    "offBannerR4": true,
+    "featured": [
+      {"equipmentId": 1100514, "name": "Heroic Promise R4", "rarity": 4, "category": 1},
+      {"equipmentId": 1300254, "name": "Courage R4", "rarity": 4, "category": 1},
+      {"equipmentId": 1600214, "name": "Advancer R4", "rarity": 4, "category": 1},
+      {"equipmentId": 1400344, "name": "Edge of Repent R4", "rarity": 4, "category": 1},
+      {"equipmentId": 1500324, "name": "Elater R4", "rarity": 4, "category": 1}
+    ],
+    "steps": [
+      {"cost": 150, "r4BasisPoints": 0, "guaranteedCount": 1, "maxR4": 1, "guaranteedEquipmentIds": [], "artKey": "10132_weapon_top_s.png",
+       "poster": {"path": "013/10132_weapon_top_s.png", "sha256": "793c91944da644687d7241523f551db49574abd8e499248a7ad2273e0ca5dbcf", "bytes": 222291}},
+      {"cost": 1, "r4BasisPoints": 0, "guaranteedCount": 1, "maxR4": 1, "guaranteedEquipmentIds": [], "artKey": "10134_weapon_top_s.png",
+       "poster": {"path": "013/10134_weapon_top_s.png", "sha256": "d15332dbd113795e2ece018ed42e8a19bb632644122d8c4ec7beb9cb092d0adc", "bytes": 222818}}
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-11301-v1",
+    "sourceTargetId": 11301,
+    "clientId": 1711301,
+    "title": "Eternal Singing Voice Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 6,
+    "offBannerR4": false,
+    "featured": [
+      {"equipmentId": 1300854, "name": "Enhance Incarnate Flame Courage R4", "rarity": 4, "category": 1},
+      {"equipmentId": 1101704, "name": "Enhance Incarnate Sword of Heart R4", "rarity": 4, "category": 1},
+      {"equipmentId": 1101714, "name": "Enhance Incarnate Last Promise R4", "rarity": 4, "category": 1}
+    ],
+    "steps": [
+      {"cost": 100, "r4BasisPoints": 400, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11301_weapon_top_s.png",
+       "poster": {"path": "130/11301_weapon_top_s.png", "sha256": "55983127bb1e386ac6156698fe5445bc3e77dd5d006aa19bc7c1dac49efae780", "bytes": 219781}},
+      {"cost": 150, "r4BasisPoints": 400, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11301_weapon_top_s.png",
+       "poster": {"path": "130/11301_weapon_top_s.png", "sha256": "55983127bb1e386ac6156698fe5445bc3e77dd5d006aa19bc7c1dac49efae780", "bytes": 219781}},
+      {"cost": 100, "r4BasisPoints": 600, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11301_weapon_top_s.png",
+       "poster": {"path": "130/11301_weapon_top_s.png", "sha256": "55983127bb1e386ac6156698fe5445bc3e77dd5d006aa19bc7c1dac49efae780", "bytes": 219781}},
+      {"cost": 150, "r4BasisPoints": 400, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11301_weapon_top_s.png",
+       "poster": {"path": "130/11301_weapon_top_s.png", "sha256": "55983127bb1e386ac6156698fe5445bc3e77dd5d006aa19bc7c1dac49efae780", "bytes": 219781}},
+      {"cost": 150, "r4BasisPoints": 400, "guaranteedCount": 1, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11301_weapon_top_s.png",
+       "poster": {"path": "130/11301_weapon_top_s.png", "sha256": "55983127bb1e386ac6156698fe5445bc3e77dd5d006aa19bc7c1dac49efae780", "bytes": 219781}},
+      {"cost": 150, "r4BasisPoints": 800, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11301_weapon_top_s.png",
+       "poster": {"path": "130/11301_weapon_top_s.png", "sha256": "55983127bb1e386ac6156698fe5445bc3e77dd5d006aa19bc7c1dac49efae780", "bytes": 219781}}
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-11591-v1",
+    "sourceTargetId": 11591,
+    "clientId": 1711591,
+    "title": "Hand in Hand Children's Day Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 6,
+    "offBannerR4": false,
+    "featured": [
+      {"equipmentId": 1400764, "name": "Fish Scale Sword +1 R4", "rarity": 4, "category": 1},
+      {"equipmentId": 1101974, "name": "Self Defense Blade +1 R4", "rarity": 4, "category": 1}
+    ],
+    "steps": [
+      {"cost": 100, "r4BasisPoints": 400, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11591_weapon_top_s.png",
+       "poster": {"path": "159/11591_weapon_top_s.png", "sha256": "65d7f026f45f26cf37d2dc8f034ec2a5eca214dd53412a9dfb27657c47949829", "bytes": 246187}},
+      {"cost": 150, "r4BasisPoints": 400, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11591_weapon_top_s.png",
+       "poster": {"path": "159/11591_weapon_top_s.png", "sha256": "65d7f026f45f26cf37d2dc8f034ec2a5eca214dd53412a9dfb27657c47949829", "bytes": 246187}},
+      {"cost": 100, "r4BasisPoints": 600, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11591_weapon_top_s.png",
+       "poster": {"path": "159/11591_weapon_top_s.png", "sha256": "65d7f026f45f26cf37d2dc8f034ec2a5eca214dd53412a9dfb27657c47949829", "bytes": 246187}},
+      {"cost": 150, "r4BasisPoints": 400, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11591_weapon_top_s.png",
+       "poster": {"path": "159/11591_weapon_top_s.png", "sha256": "65d7f026f45f26cf37d2dc8f034ec2a5eca214dd53412a9dfb27657c47949829", "bytes": 246187}},
+      {"cost": 150, "r4BasisPoints": 400, "guaranteedCount": 1, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11591_weapon_top_s.png",
+       "poster": {"path": "159/11591_weapon_top_s.png", "sha256": "65d7f026f45f26cf37d2dc8f034ec2a5eca214dd53412a9dfb27657c47949829", "bytes": 246187}},
+      {"cost": 150, "r4BasisPoints": 800, "guaranteedCount": 0, "maxR4": 0, "guaranteedEquipmentIds": [], "artKey": "11591_weapon_top_s.png",
+       "poster": {"path": "159/11591_weapon_top_s.png", "sha256": "65d7f026f45f26cf37d2dc8f034ec2a5eca214dd53412a9dfb27657c47949829", "bytes": 246187}}
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-10551-v1",
+    "sourceTargetId": 10551,
+    "clientId": 1710551,
+    "title": "White Christmas Footsteps in the Snow Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 1,
+    "offBannerR4": false,
+    "featured": [
+      {
+        "equipmentId": 1800364,
+        "name": "Wreath on Chimney R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1300564,
+        "name": "Present for You R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100994,
+        "name": "Twinkle Christmas Eve R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1100984,
+        "name": "Reindeer Horn R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ],
+    "steps": [
+      {
+        "cost": 100,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "10551_weapon_top_s.png",
+        "poster": {
+          "path": "055/10551_weapon_top_s.png",
+          "sha256": "d4be7d6a2631b24c2570c4063da2b43cf5bcba1b8061a983f30e4b076f1f5175",
+          "bytes": 251146
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "10551_weapon_top_s.png",
+        "poster": {
+          "path": "055/10551_weapon_top_s.png",
+          "sha256": "d4be7d6a2631b24c2570c4063da2b43cf5bcba1b8061a983f30e4b076f1f5175",
+          "bytes": 251146
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 800,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "10551_weapon_top_s.png",
+        "poster": {
+          "path": "055/10551_weapon_top_s.png",
+          "sha256": "d4be7d6a2631b24c2570c4063da2b43cf5bcba1b8061a983f30e4b076f1f5175",
+          "bytes": 251146
+        }
+      }
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-11211-v1",
+    "sourceTargetId": 11211,
+    "clientId": 1711211,
+    "title": "The Snowy Gunners Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 6,
+    "offBannerR4": false,
+    "featured": [
+      {
+        "equipmentId": 1600364,
+        "name": "Bell Sounds R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 4000094,
+        "name": "Bullet Gift R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ],
+    "steps": [
+      {
+        "cost": 100,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11211_weapon_top_s.png",
+        "poster": {
+          "path": "121/11211_weapon_top_s.png",
+          "sha256": "dfd052f69571f29be6c181f262e64e9121921ecca423f8b247aa2ad9aac024fd",
+          "bytes": 240192
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11211_weapon_top_s.png",
+        "poster": {
+          "path": "121/11211_weapon_top_s.png",
+          "sha256": "dfd052f69571f29be6c181f262e64e9121921ecca423f8b247aa2ad9aac024fd",
+          "bytes": 240192
+        }
+      },
+      {
+        "cost": 100,
+        "r4BasisPoints": 600,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11211_weapon_top_s.png",
+        "poster": {
+          "path": "121/11211_weapon_top_s.png",
+          "sha256": "dfd052f69571f29be6c181f262e64e9121921ecca423f8b247aa2ad9aac024fd",
+          "bytes": 240192
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11211_weapon_top_s.png",
+        "poster": {
+          "path": "121/11211_weapon_top_s.png",
+          "sha256": "dfd052f69571f29be6c181f262e64e9121921ecca423f8b247aa2ad9aac024fd",
+          "bytes": 240192
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 1,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11211_weapon_top_s.png",
+        "poster": {
+          "path": "121/11211_weapon_top_s.png",
+          "sha256": "dfd052f69571f29be6c181f262e64e9121921ecca423f8b247aa2ad9aac024fd",
+          "bytes": 240192
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 800,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11211_weapon_top_s.png",
+        "poster": {
+          "path": "121/11211_weapon_top_s.png",
+          "sha256": "dfd052f69571f29be6c181f262e64e9121921ecca423f8b247aa2ad9aac024fd",
+          "bytes": 240192
+        }
+      }
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-11201-v1",
+    "sourceTargetId": 11201,
+    "clientId": 1711201,
+    "title": "Pure-Hearted Novice Trainee Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 6,
+    "offBannerR4": false,
+    "featured": [
+      {
+        "equipmentId": 1101574,
+        "name": "Page Trainee's Black Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1101584,
+        "name": "Page Trainee's Blue Sword R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ],
+    "steps": [
+      {
+        "cost": 100,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11201_weapon_top_s.png",
+        "poster": {
+          "path": "120/11201_weapon_top_s.png",
+          "sha256": "07b72e14529f4d16c49ae84176cad660f1a6ce8668204383be59ab912631c249",
+          "bytes": 213705
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11201_weapon_top_s.png",
+        "poster": {
+          "path": "120/11201_weapon_top_s.png",
+          "sha256": "07b72e14529f4d16c49ae84176cad660f1a6ce8668204383be59ab912631c249",
+          "bytes": 213705
+        }
+      },
+      {
+        "cost": 100,
+        "r4BasisPoints": 600,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11201_weapon_top_s.png",
+        "poster": {
+          "path": "120/11201_weapon_top_s.png",
+          "sha256": "07b72e14529f4d16c49ae84176cad660f1a6ce8668204383be59ab912631c249",
+          "bytes": 213705
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11201_weapon_top_s.png",
+        "poster": {
+          "path": "120/11201_weapon_top_s.png",
+          "sha256": "07b72e14529f4d16c49ae84176cad660f1a6ce8668204383be59ab912631c249",
+          "bytes": 213705
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 1,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11201_weapon_top_s.png",
+        "poster": {
+          "path": "120/11201_weapon_top_s.png",
+          "sha256": "07b72e14529f4d16c49ae84176cad660f1a6ce8668204383be59ab912631c249",
+          "bytes": 213705
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 800,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "11201_weapon_top_s.png",
+        "poster": {
+          "path": "120/11201_weapon_top_s.png",
+          "sha256": "07b72e14529f4d16c49ae84176cad660f1a6ce8668204383be59ab912631c249",
+          "bytes": 213705
+        }
+      }
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-15361-v1",
+    "sourceTargetId": 15361,
+    "clientId": 1715361,
+    "title": "Nostalgic Memories -GGO- Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 6,
+    "offBannerR4": false,
+    "featured": [
+      {
+        "equipmentId": 1600524,
+        "name": "Unfolding Truth Hecate II R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ],
+    "steps": [
+      {
+        "cost": 20,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "15361_weapon_top_s.png",
+        "poster": {
+          "path": "536/15361_weapon_top_s.png",
+          "sha256": "926efbd1c93f715aca1e444d4db6aa355b66f1fd66f4a037e39f48f7159e812f",
+          "bytes": 204584
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "15361_weapon_top_s.png",
+        "poster": {
+          "path": "536/15361_weapon_top_s.png",
+          "sha256": "926efbd1c93f715aca1e444d4db6aa355b66f1fd66f4a037e39f48f7159e812f",
+          "bytes": 204584
+        }
+      },
+      {
+        "cost": 20,
+        "r4BasisPoints": 600,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "15361_weapon_top_s.png",
+        "poster": {
+          "path": "536/15361_weapon_top_s.png",
+          "sha256": "926efbd1c93f715aca1e444d4db6aa355b66f1fd66f4a037e39f48f7159e812f",
+          "bytes": 204584
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "15361_weapon_top_s.png",
+        "poster": {
+          "path": "536/15361_weapon_top_s.png",
+          "sha256": "926efbd1c93f715aca1e444d4db6aa355b66f1fd66f4a037e39f48f7159e812f",
+          "bytes": 204584
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 1,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [
+          1600524
+        ],
+        "artKey": "15361_weapon_top_s.png",
+        "poster": {
+          "path": "536/15361_weapon_top_s.png",
+          "sha256": "926efbd1c93f715aca1e444d4db6aa355b66f1fd66f4a037e39f48f7159e812f",
+          "bytes": 204584
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 800,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "15361_weapon_top_s.png",
+        "poster": {
+          "path": "536/15361_weapon_top_s.png",
+          "sha256": "926efbd1c93f715aca1e444d4db6aa355b66f1fd66f4a037e39f48f7159e812f",
+          "bytes": 204584
+        }
+      }
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-13291-v1",
+    "sourceTargetId": 13291,
+    "clientId": 1713291,
+    "title": "Hero Rises Highflying Prayer Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 6,
+    "offBannerR4": false,
+    "featured": [
+      {
+        "equipmentId": 1200654,
+        "name": "Unlock Sacred Power Night Sky Sword x Blue Rose Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1301224,
+        "name": "Unlock Sacred Power Radiant Light R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1102284,
+        "name": "Unlock Sacred Power Fragrant Olive Sword R4",
+        "rarity": 4,
+        "category": 1
+      },
+      {
+        "equipmentId": 1102274,
+        "name": "Unlock Sacred Power Blue Rose Sword R4",
+        "rarity": 4,
+        "category": 1
+      }
+    ],
+    "steps": [
+      {
+        "cost": 100,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "13291_weapon_top_s.png",
+        "poster": {
+          "path": "329/13291_weapon_top_s.png",
+          "sha256": "cf8baeec043e2fb22ef7f3e3bb019d4055e4a0c09cbdaadac1a94fd25c6cfa13",
+          "bytes": 219227
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "13291_weapon_top_s.png",
+        "poster": {
+          "path": "329/13291_weapon_top_s.png",
+          "sha256": "cf8baeec043e2fb22ef7f3e3bb019d4055e4a0c09cbdaadac1a94fd25c6cfa13",
+          "bytes": 219227
+        }
+      },
+      {
+        "cost": 100,
+        "r4BasisPoints": 600,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "13291_weapon_top_s.png",
+        "poster": {
+          "path": "329/13291_weapon_top_s.png",
+          "sha256": "cf8baeec043e2fb22ef7f3e3bb019d4055e4a0c09cbdaadac1a94fd25c6cfa13",
+          "bytes": 219227
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "13291_weapon_top_s.png",
+        "poster": {
+          "path": "329/13291_weapon_top_s.png",
+          "sha256": "cf8baeec043e2fb22ef7f3e3bb019d4055e4a0c09cbdaadac1a94fd25c6cfa13",
+          "bytes": 219227
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 1,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "13291_weapon_top_s.png",
+        "poster": {
+          "path": "329/13291_weapon_top_s.png",
+          "sha256": "cf8baeec043e2fb22ef7f3e3bb019d4055e4a0c09cbdaadac1a94fd25c6cfa13",
+          "bytes": 219227
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 800,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "13291_weapon_top_s.png",
+        "poster": {
+          "path": "329/13291_weapon_top_s.png",
+          "sha256": "cf8baeec043e2fb22ef7f3e3bb019d4055e4a0c09cbdaadac1a94fd25c6cfa13",
+          "bytes": 219227
+        }
+      }
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-12791-v1",
+    "sourceTargetId": 12791,
+    "clientId": 1712791,
+    "title": "Under Sunny Skies Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 6,
+    "offBannerR4": true,
+    "featured": [
+      {
+        "equipmentId": 1102354,
+        "name": "Ornamental Fragrant Olive Blade R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 2
+      }
+    ],
+    "offBannerWeapons": [
+      {
+        "equipmentId": 1101554,
+        "name": "Black Trainee Sword R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      },
+      {
+        "equipmentId": 1101564,
+        "name": "Platinous Oak R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      },
+      {
+        "equipmentId": 1600364,
+        "name": "Bell Sounds R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      },
+      {
+        "equipmentId": 1300854,
+        "name": "Enhance Incarnate Flame Courage R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      },
+      {
+        "equipmentId": 1400764,
+        "name": "Fish Scale Sword +1 R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      }
+    ],
+    "steps": [
+      {
+        "cost": 100,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "12791_weapon_top_s.png",
+        "poster": {
+          "path": "279/12791_weapon_top_s.png",
+          "sha256": "dc6e6ba7613d54862fb40712e577d15d793c33053fc7e83baf8d4dbe139c2058",
+          "bytes": 206360
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "12791_weapon_top_s.png",
+        "poster": {
+          "path": "279/12791_weapon_top_s.png",
+          "sha256": "dc6e6ba7613d54862fb40712e577d15d793c33053fc7e83baf8d4dbe139c2058",
+          "bytes": 206360
+        }
+      },
+      {
+        "cost": 100,
+        "r4BasisPoints": 600,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "12791_weapon_top_s.png",
+        "poster": {
+          "path": "279/12791_weapon_top_s.png",
+          "sha256": "dc6e6ba7613d54862fb40712e577d15d793c33053fc7e83baf8d4dbe139c2058",
+          "bytes": 206360
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "12791_weapon_top_s.png",
+        "poster": {
+          "path": "279/12791_weapon_top_s.png",
+          "sha256": "dc6e6ba7613d54862fb40712e577d15d793c33053fc7e83baf8d4dbe139c2058",
+          "bytes": 206360
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 400,
+        "guaranteedCount": 1,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [
+          1102354
+        ],
+        "artKey": "12791_weapon_top_s.png",
+        "poster": {
+          "path": "279/12791_weapon_top_s.png",
+          "sha256": "dc6e6ba7613d54862fb40712e577d15d793c33053fc7e83baf8d4dbe139c2058",
+          "bytes": 206360
+        }
+      },
+      {
+        "cost": 150,
+        "r4BasisPoints": 800,
+        "guaranteedCount": 0,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "12791_weapon_top_s.png",
+        "poster": {
+          "path": "279/12791_weapon_top_s.png",
+          "sha256": "dc6e6ba7613d54862fb40712e577d15d793c33053fc7e83baf8d4dbe139c2058",
+          "bytes": 206360
+        }
+      }
+    ]
+  },
+  {
+    "id": "archived-step-up-weapons-10381-v1",
+    "sourceTargetId": 10381,
+    "clientId": 1710381,
+    "title": "1st Anniversary Weapons Step-Up",
+    "revision": 1,
+    "repeatFrom": 0,
+    "offBannerR4": true,
+    "featured": [
+      {
+        "equipmentId": 1700304,
+        "name": "Gusisnautar R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 2
+      },
+      {
+        "equipmentId": 1100874,
+        "name": "Eradicate Saber R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 2
+      },
+      {
+        "equipmentId": 1200254,
+        "name": "Enlightenment x Shadow Eliminator R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 2
+      },
+      {
+        "equipmentId": 1300514,
+        "name": "Dazzling Blink R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 2
+      }
+    ],
+    "offBannerWeapons": [
+      {
+        "equipmentId": 1400324,
+        "name": "Ephemeral Cursed Sword R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      },
+      {
+        "equipmentId": 1300364,
+        "name": "Eternal Symphony R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      },
+      {
+        "equipmentId": 1100614,
+        "name": "Tea Time Saber R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      },
+      {
+        "equipmentId": 1500374,
+        "name": "Glorious Mic R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      },
+      {
+        "equipmentId": 1900024,
+        "name": "Leo Hastam R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      },
+      {
+        "equipmentId": 1200164,
+        "name": "Dual Hydrangea Sword R4",
+        "rarity": 4,
+        "category": 1,
+        "weight": 1
+      }
+    ],
+    "steps": [
+      {
+        "cost": 150,
+        "r4BasisPoints": 560,
+        "guaranteedCount": 1,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "10381_weapon_top_s.png",
+        "poster": {
+          "path": "038/10381_weapon_top_s.png",
+          "sha256": "f6cf9a1e7699691fb99f7454eef8abc8428f08bf9d842b91d0ff5a510cb0151d",
+          "bytes": 268070
+        }
+      },
+      {
+        "cost": 1,
+        "r4BasisPoints": 560,
+        "guaranteedCount": 1,
+        "maxR4": 0,
+        "guaranteedEquipmentIds": [],
+        "artKey": "10382_weapon_top_s.png",
+        "poster": {
+          "path": "038/10382_weapon_top_s.png",
+          "sha256": "85e6a865c7647774a67a3a5ad8455ab4afff0d0e2f5e415a7ed9c0c015845831",
+          "bytes": 272209
+        }
+      }
+    ]
+  }
+]

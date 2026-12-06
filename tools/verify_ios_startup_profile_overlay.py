@@ -66,9 +66,17 @@ def check(binary,snapshot):
     repaired=read();assert repaired==dict(zero,party_capacity=100)
     assert m.string_bytes(user+8)==b'Registered Hero' and m.string_bytes(user+0x20)==comment
     assert bytes(m.u.mem_read(m.api,0x700))==api_before and writes==[2,2,2]
+    # Established players can save or clear their comment without altering
+    # the selected formation, guild, rank, or any other user data.
+    for value in ('Town profile comment',''):
+        m.call(0x4bdf58,user,native_map(m,dict(comment=value)))
+        assert m.string_bytes(user+0x20)==value.encode()
+        assert read()==repaired and m.string_bytes(user+8)==b'Registered Hero'
+        assert m.read(user+0x128,'<Q')[0]==0x123456789abcdef
+        assert bytes(m.u.mem_read(m.api,0x700))==api_before
     return dict(native_sha256=NATIVE_SHA,decoder='0x4bdf58',before=before,after=after,
         capacity_repair=repaired,capacity_repair_preserved_other_fields=True,preserved_owner=77,preserved_guild_id=str(0x123456789abcdef),preserved_selected_formation=2,
-        original_preference_write_values=writes,all_GameApi_vector_and_identity_bytes_unchanged=True,
+        original_preference_write_values=writes,all_GameApi_vector_and_identity_bytes_unchanged=True,profile_comment_edit_and_clear_verified=True,
         original_profile_failure_events=events,failure_callback_preserved_all_GameApi_fields=True,
         modeled=sorted(m.modeled),actual_preferences_or_account_writes=False,actual_network=False,physical_device_test=False)
 

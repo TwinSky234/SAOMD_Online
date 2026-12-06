@@ -1,0 +1,1326 @@
+{
+  "archive": {
+    "diamond_package_sha256": "3c621ef8220f42777a5c13ac968da271162777649e56a93b90706fc757b24b3a",
+    "reward_content_sha256": "16cbf3840a4ab6ef6d5507af74488e23cd3752ee99efde50d302ecf0329abedf",
+    "reward_content_json_sha256": "e3337cb3a927970f6d695c7d2b4264b05227bce46f613a08f04adc450ad0ea05",
+    "sku_rows": 1339,
+    "unique_reward_groups": 73,
+    "verified_bundle_groups": 27,
+    "excluded_reward_group_conflict": 9509901,
+    "exclusion_reason": "The available 2019 poster promises 100 Almighty Sacred Hacking Crystals. Its mapped group instead contains a type-17 character reward."
+  },
+  "offers": [
+    {
+      "id": "md-5",
+      "sku": "md-5",
+      "diamonds": 5,
+      "name": "Memory Diamond A",
+      "description": "5 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+      "banner": null,
+      "limit": null,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_1.png",
+          "sha256": "6a0a22901dfe6f6a4ce9516d1eab61028d4f4116a156539706f3d68a10001142",
+          "bytes": 18780
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+          "sha256": "276cddaa1a238dc133b5bae745f89c772fb8196c7290e6e925e0978853831e57",
+          "bytes": 12156
+        }
+      }
+    },
+    {
+      "id": "md-25",
+      "sku": "md-25",
+      "diamonds": 25,
+      "name": "Memory Diamond B",
+      "description": "25 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+      "banner": null,
+      "limit": null,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_2.png",
+          "sha256": "986a918692069886bc28dbbcd4887904bc33c043d085c4dd40e75261e85aaf9e",
+          "bytes": 19225
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+          "sha256": "276cddaa1a238dc133b5bae745f89c772fb8196c7290e6e925e0978853831e57",
+          "bytes": 12156
+        }
+      }
+    },
+    {
+      "id": "md-50",
+      "sku": "md-50",
+      "diamonds": 50,
+      "name": "Memory Diamond C",
+      "description": "50 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+      "banner": null,
+      "limit": null,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_3.png",
+          "sha256": "e6f956c2e08b5cdf350cf55efc41b75aee639b7032d345cf8c1d620b61d2c16d",
+          "bytes": 19167
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+          "sha256": "276cddaa1a238dc133b5bae745f89c772fb8196c7290e6e925e0978853831e57",
+          "bytes": 12156
+        }
+      }
+    },
+    {
+      "id": "md-125",
+      "sku": "md-125",
+      "diamonds": 125,
+      "name": "Memory Diamond D",
+      "description": "125 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+      "banner": null,
+      "limit": null,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_4.png",
+          "sha256": "2d322102c176baad34746201b79f3ab2e3a560126df8cfee519e079072f62fb1",
+          "bytes": 19095
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+          "sha256": "276cddaa1a238dc133b5bae745f89c772fb8196c7290e6e925e0978853831e57",
+          "bytes": 12156
+        }
+      }
+    },
+    {
+      "id": "md-250",
+      "sku": "md-250",
+      "diamonds": 250,
+      "name": "Memory Diamond E",
+      "description": "250 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+      "banner": null,
+      "limit": null,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_5.png",
+          "sha256": "1deaefb7965a7696fdf437a32105489e0641a45d0399cefe194fb70b77f5ce47",
+          "bytes": 19089
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+          "sha256": "276cddaa1a238dc133b5bae745f89c772fb8196c7290e6e925e0978853831e57",
+          "bytes": 12156
+        }
+      }
+    },
+    {
+      "id": "md-360",
+      "sku": "md-360",
+      "diamonds": 360,
+      "name": "Memory Diamond F",
+      "description": "360 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+      "banner": null,
+      "limit": null,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_6.png",
+          "sha256": "36f0be9cb1e2daf93aa6b42b649038b477198ab771a98417bb22ca7b0037750c",
+          "bytes": 19091
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+          "sha256": "276cddaa1a238dc133b5bae745f89c772fb8196c7290e6e925e0978853831e57",
+          "bytes": 12156
+        }
+      }
+    },
+    {
+      "id": "md-700",
+      "sku": "md-700",
+      "diamonds": 700,
+      "name": "Memory Diamond G",
+      "description": "700 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+      "banner": null,
+      "limit": null,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_7.png",
+          "sha256": "3b83c8a807c7132bcb26dc409d17bc079c9e8e719bb9fcc971f452de739cf427",
+          "bytes": 19415
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_1.png",
+          "sha256": "276cddaa1a238dc133b5bae745f89c772fb8196c7290e6e925e0978853831e57",
+          "bytes": 12156
+        }
+      }
+    },
+    {
+      "id": "md-first-50",
+      "sku": "md-first-50",
+      "diamonds": 50,
+      "name": "Memory Diamond One-Time Offer A",
+      "description": "50 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_2.png",
+      "banner": null,
+      "limit": 1,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_first_1.png",
+          "sha256": "01371c227d6015f069de82fd49ca92c15ae29d79f9991028f771a8380c3c5258",
+          "bytes": 25716
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_2.png",
+          "sha256": "cb19f457d465824ba93f4bdb6014f208ceb4b6b50011ca10192a36999020b090",
+          "bytes": 15717
+        }
+      }
+    },
+    {
+      "id": "md-first-400",
+      "sku": "md-first-400",
+      "diamonds": 400,
+      "name": "Memory Diamond One-Time Offer B",
+      "description": "400 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_2.png",
+      "banner": null,
+      "limit": 1,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_first_2.png",
+          "sha256": "47516e2cfbe1fd0a2cb16a048989dd6b8c68d32a02c67a3f175cf09d395bb511",
+          "bytes": 26129
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_2.png",
+          "sha256": "cb19f457d465824ba93f4bdb6014f208ceb4b6b50011ca10192a36999020b090",
+          "bytes": 15717
+        }
+      }
+    },
+    {
+      "id": "md-sale-175",
+      "sku": "md-sale-175",
+      "diamonds": 175,
+      "name": "Memory Diamond Sale A",
+      "description": "175 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_3.png",
+      "banner": null,
+      "limit": 2,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_sale_1.png",
+          "sha256": "a0bf2c1966b585a432a24774e0e49315e4029be614baab657d7ba844e301a500",
+          "bytes": 26495
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_3.png",
+          "sha256": "df15b3adfe6b4756e9d0873a5080a82afe8d78289ffbb4f20c70afc28f95c50c",
+          "bytes": 15750
+        }
+      }
+    },
+    {
+      "id": "md-sale-450",
+      "sku": "md-sale-450",
+      "diamonds": 450,
+      "name": "Memory Diamond Sale B",
+      "description": "450 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_3.png",
+      "banner": null,
+      "limit": 2,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_sale_2.png",
+          "sha256": "11217ff2ae95bb81e2bde771ebc21d9a94b8893e387d8e1fb8346c41c2e30884",
+          "bytes": 26736
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_3.png",
+          "sha256": "df15b3adfe6b4756e9d0873a5080a82afe8d78289ffbb4f20c70afc28f95c50c",
+          "bytes": 15750
+        }
+      }
+    },
+    {
+      "id": "md-sale-650",
+      "sku": "md-sale-650",
+      "diamonds": 650,
+      "name": "Memory Diamond Sale C",
+      "description": "650 Memory Diamonds",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_3.png",
+      "banner": null,
+      "limit": 2,
+      "bonus": [],
+      "evidence": {
+        "card": {
+          "path": "images/diamond_shop/image_diamond_shop_list_emergency_sale_3.png",
+          "sha256": "765ab10ae8387edc53d86f379c6942781f0dc6f60b1b5f3c749c02e4571e0977",
+          "bytes": 26286
+        },
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_3.png",
+          "sha256": "df15b3adfe6b4756e9d0873a5080a82afe8d78289ffbb4f20c70afc28f95c50c",
+          "bytes": 15750
+        }
+      }
+    },
+    {
+      "id": "bundle-9500101",
+      "sku": "BNEI0271_tier.40package1.qagl",
+      "diamonds": 400,
+      "name": "The 1st Anniversary Memorial Pack",
+      "description": "400 Memory Diamonds + 10 Assault Team Record Crystals and 1 Rainbow Essence",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_4.png",
+      "banner": "images/diamond_shop/package_banner/201708_announce_pack.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30006,
+          10
+        ],
+        [
+          1,
+          12050,
+          1
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9500101,
+        "reward_content_ids": [
+          950010101,
+          950010102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_4.png",
+          "sha256": "f0e581079ed9550758aa476c23ca86f6b89be08d65492268f6f6036fada2e2dd",
+          "bytes": 16804
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201708_announce_pack.png",
+          "sha256": "c0a030b965f962066996c59a10d438a0f155544fc7501a22846376867b6a5eee",
+          "bytes": 95926
+        }
+      }
+    },
+    {
+      "id": "bundle-9500201",
+      "sku": "BNEI0271_tier.40package2.qagl",
+      "diamonds": 400,
+      "name": "Happy Christmas Pack",
+      "description": "400 Memory Diamonds + 10 Christmas Record Crystals and 1 Rainbow Essence",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_7.png",
+      "banner": "images/diamond_shop/package_banner/201712_announce_pack.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30012,
+          10
+        ],
+        [
+          1,
+          12050,
+          1
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9500201,
+        "reward_content_ids": [
+          950020101,
+          950020102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_7.png",
+          "sha256": "213453cd86afbcc29365b776f3e00d9962461e67e12b179429b75410013ae1a3",
+          "bytes": 16443
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201712_announce_pack.png",
+          "sha256": "f8ebd68ecb02874de5dec17658c4510e6c7da32708d57e26aeb0320a9f1ab371",
+          "bytes": 92052
+        }
+      }
+    },
+    {
+      "id": "bundle-9500301",
+      "sku": "BNEI0271_tier.56package1.qagl",
+      "diamonds": 800,
+      "name": "New Year Limited Deal",
+      "description": "800 Memory Diamonds + 10 2018 Record Crystals and 2 Rainbow Essences",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_8.png",
+      "banner": "images/diamond_shop/package_banner/201801_announce_pack.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30013,
+          10
+        ],
+        [
+          1,
+          12050,
+          2
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9500301,
+        "reward_content_ids": [
+          950030101,
+          950030102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_8.png",
+          "sha256": "3710971a8fcff12c15fa1ee0709f704a66048b83295b18be9843193419634763",
+          "bytes": 16992
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201801_announce_pack.png",
+          "sha256": "9e06e0766bbd934651a7a30958d2bdeff88627ead29e9b668d468392aa92ca74",
+          "bytes": 86779
+        }
+      }
+    },
+    {
+      "id": "bundle-9500401",
+      "sku": "BNEI0271_tier.40package3.qagl",
+      "diamonds": 400,
+      "name": "The 2nd Anniversary Memorial Pack",
+      "description": "400 Memory Diamonds + 10 Selectable ★5 Character Record Crystals and 1 Rainbow Essence",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_9.png",
+      "banner": "images/diamond_shop/package_banner/201809_announce_pack_1.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30040,
+          10
+        ],
+        [
+          1,
+          12050,
+          1
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9500401,
+        "reward_content_ids": [
+          950040101,
+          950040102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_9.png",
+          "sha256": "280c3c4b4c90f87163e9d81ed14275e1499b01a2a28444e4975531d1337bb1d7",
+          "bytes": 16980
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201809_announce_pack_1.png",
+          "sha256": "fc2855b92aff5a307a12b02156300a0da01b847bd5e14cd601f06c781b49e277",
+          "bytes": 95383
+        }
+      }
+    },
+    {
+      "id": "bundle-9500501",
+      "sku": "BNEI0271_tier.20package1.qagl",
+      "diamonds": 200,
+      "name": "Access Key Celebration Pack",
+      "description": "200 Memory Diamonds + 10 Selectable ★4 Weapon Record Crystals and 1 Rainbow Essence",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_10.png",
+      "banner": "images/diamond_shop/package_banner/201905_announce_pack_1.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30041,
+          10
+        ],
+        [
+          1,
+          12050,
+          1
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9500501,
+        "reward_content_ids": [
+          950050101,
+          950050102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_10.png",
+          "sha256": "a3815f723a121f6e601f54d59a2243e9ec7ed3ec0d52e73d7efe91120f52a555",
+          "bytes": 16753
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201905_announce_pack_1.png",
+          "sha256": "1781a7ae9efd1d525758cd19660a6e1dd4d754bb336fc611de1a83f28897c27d",
+          "bytes": 90694
+        }
+      }
+    },
+    {
+      "id": "bundle-9500601",
+      "sku": "BNEI0271_tier.56package2.qagl",
+      "diamonds": 800,
+      "name": "Black Friday Special Pack",
+      "description": "800 Memory Diamonds + 100 Almighty Sacred Hacking Crystals and 2 Rainbow Essences",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_11.png",
+      "banner": "images/diamond_shop/package_banner/201811_announce_pack.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          2500,
+          100
+        ],
+        [
+          1,
+          12050,
+          2
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9500601,
+        "reward_content_ids": [
+          950060101,
+          950060102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_11.png",
+          "sha256": "e7da440556f8191c7f105b9fa69ffcf1f1fcec00fda6756b6e9d257a343c3fb6",
+          "bytes": 17366
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201811_announce_pack.png",
+          "sha256": "e8c0ffe34747c688126c9d7ff5ea7d0f640e8240d00460a7bb4dc26d0610c3b7",
+          "bytes": 90354
+        }
+      }
+    },
+    {
+      "id": "bundle-9500701",
+      "sku": "BNEI0271_tier.56package3.qagl",
+      "diamonds": 850,
+      "name": "Christmas Special Pack",
+      "description": "850 Memory Diamonds + 100 Almighty Sacred Hacking Crystals",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_12.png",
+      "banner": "images/diamond_shop/package_banner/201812_announce_pack.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          2500,
+          100
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9500701,
+        "reward_content_ids": [
+          950070101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_12.png",
+          "sha256": "eca044d335bc54d80ae1b88efe38bee759477c9a687b8fb5b1558b3db3be97ca",
+          "bytes": 18393
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201812_announce_pack.png",
+          "sha256": "840e746be21509e1bf0715dc565d72f9b2a10eb37125a957ad2713bf22e60ddc",
+          "bytes": 94980
+        },
+        "variants": [
+          {
+            "sku": "BNEI0271_tier.56package6.qagl",
+            "banner": {
+              "path": "images/diamond_shop/package_banner/201906_announce_pack.png",
+              "sha256": "349fa231add57df177f1f0d94a24a9ae952c2adf24e8a3bd84ada0ab077b85b7",
+              "bytes": 97134
+            }
+          },
+          {
+            "sku": "BNEI0271_tier.56package5.qagl",
+            "banner": {
+              "path": "images/diamond_shop/package_banner/201907_announce_pack.png",
+              "sha256": "7e0c6bcc4045ddfeadcc41ea6e7de2aaf421842111a248cfef7ef2bef7d1a3b8",
+              "bytes": 98939
+            }
+          },
+          {
+            "sku": "BNEI0271_tier.56package4.qagl",
+            "banner": {
+              "path": "images/diamond_shop/package_banner/201912_announce_pack_1.png",
+              "sha256": "ec41bd7c12427ba12055e41fc96df64df9183cba1d8f6772e5246a739b45be80",
+              "bytes": 96399
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bundle-9500801",
+      "sku": "BNEI0271_tier.45package7.qagl",
+      "diamonds": 450,
+      "name": "New Year Great Pack Premium",
+      "description": "450 Memory Diamonds + 100 Almighty Sacred Hacking Crystals",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_13.png",
+      "banner": "images/diamond_shop/package_banner/202001_announce_pack_1.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          2500,
+          100
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9500801,
+        "reward_content_ids": [
+          950080101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_13.png",
+          "sha256": "402907a6caf778553f6285fb42d021f446141b470012f550b7344c669746a883",
+          "bytes": 18075
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202001_announce_pack_1.png",
+          "sha256": "9b4cd05d024f28b5592ac8f90e7e1521f36b8772afbf7e81553edbc9b9c4da1d",
+          "bytes": 87335
+        }
+      }
+    },
+    {
+      "id": "bundle-9500901",
+      "sku": "BNEI0271_tier.18package1.qagl",
+      "diamonds": 175,
+      "name": "New Year Great Pack Special",
+      "description": "175 Memory Diamonds + 10 Upgrade Crystals and 10 Golden Upgrade Crystals",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_14.png",
+      "banner": "images/diamond_shop/package_banner/201901_announce_pack_2.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          20002,
+          10
+        ],
+        [
+          1,
+          21001,
+          10
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9500901,
+        "reward_content_ids": [
+          950090101,
+          950090102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_14.png",
+          "sha256": "198c8c31dc2c8592778d614325c7a692f06de8677f1a05baa462594d02fda33f",
+          "bytes": 17056
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201901_announce_pack_2.png",
+          "sha256": "130f5ba8353b5cbac1a37deaadc1de3c0af06d287468c56064fa0ab1a9938b49",
+          "bytes": 100009
+        }
+      }
+    },
+    {
+      "id": "bundle-9501001",
+      "sku": "BNEI0271_tier.8package1.qagl",
+      "diamonds": 75,
+      "name": "New Year Great Pack Regular",
+      "description": "75 Memory Diamonds + 3 Rainbow Essences",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_15.png",
+      "banner": "images/diamond_shop/package_banner/201901_announce_pack_3.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          12050,
+          3
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9501001,
+        "reward_content_ids": [
+          950100101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_15.png",
+          "sha256": "9e927a484eb5f96e4b039d69b0f28e6a63ba299848eb4470aaefd560c7caf554",
+          "bytes": 16803
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201901_announce_pack_3.png",
+          "sha256": "bcbaa297613ae250e62a6b7f708af62762689a7b6692210637d1b39c2aca52d5",
+          "bytes": 89836
+        },
+        "variants": [
+          {
+            "sku": "BNEI0271_tier.8package2.qagl",
+            "banner": {
+              "path": "images/diamond_shop/package_banner/202001_announce_pack_3.png",
+              "sha256": "da25b8b217df0d2477eed72e73dcdbb4d5912ba2d156450d829a2ff50c295ea7",
+              "bytes": 82690
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bundle-9501401",
+      "sku": "BNEI0271_tier.45package2.qagl",
+      "diamonds": 450,
+      "name": "Global 2nd Anniversary Special Pack",
+      "description": "450 Memory Diamonds + 4 ★6 Character Record Crystals",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_17.png",
+      "banner": "images/diamond_shop/package_banner/201902_announce_pack_1.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30050,
+          4
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9501401,
+        "reward_content_ids": [
+          950140101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_17.png",
+          "sha256": "4b14fbbc78762faf00cd794aef0fc6d802e0873c4f77c3ee08c2be828da43b1f",
+          "bytes": 16519
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201902_announce_pack_1.png",
+          "sha256": "8f780bc56aa7c5a1f251b849e19187554d61c244c8bbef54aefe4dcca504d343",
+          "bytes": 89328
+        },
+        "variants": [
+          {
+            "sku": "BNEI0271_tier.45package3.qagl",
+            "banner": {
+              "path": "images/diamond_shop/package_banner/201902_announce_pack_2.png",
+              "sha256": "1c4872fae94cf5409d8e202a994127835087e50271c4b2a65775ef3bd2676d6d",
+              "bytes": 90021
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bundle-9501501",
+      "sku": "BNEI0271_tier.45package4.qagl",
+      "diamonds": 450,
+      "name": "4 R6 Record Crystal Pack +1 Extra",
+      "description": "450 Memory Diamonds + 5 ★6 Character Record Crystals",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_17.png",
+      "banner": "images/diamond_shop/package_banner/201904_announce_pack_1.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30050,
+          5
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9501501,
+        "reward_content_ids": [
+          950150101,
+          950150102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_17.png",
+          "sha256": "4b14fbbc78762faf00cd794aef0fc6d802e0873c4f77c3ee08c2be828da43b1f",
+          "bytes": 16519
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201904_announce_pack_1.png",
+          "sha256": "f56a0bf1f9a33f27fbf0d73c6654d9fb5b30d57c0b93fd4e46be2b0e482f4438",
+          "bytes": 89583
+        }
+      }
+    },
+    {
+      "id": "bundle-9501601",
+      "sku": "BNEI0271_tier.45package5.qagl",
+      "diamonds": 450,
+      "name": "R6 Character Record Crystal Pack Vol. 2",
+      "description": "450 Memory Diamonds + 4 ★6 Character Record Crystals Vol. 2",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_18.png",
+      "banner": "images/diamond_shop/package_banner/201908_announce_pack_1.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30069,
+          4
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9501601,
+        "reward_content_ids": [
+          950160101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_18.png",
+          "sha256": "e196e368a23b180c187455f6eeb5f7e3ae54e8c4e4ac966bcb8bf1041db6cbea",
+          "bytes": 16811
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201908_announce_pack_1.png",
+          "sha256": "15cd4f0f7a530b0c5b7969d0919dbe8841caf38b8d3d8643f4a9284e4b5e3fc4",
+          "bytes": 84108
+        }
+      }
+    },
+    {
+      "id": "bundle-9501701",
+      "sku": "BNEI0271_tier.45package6.qagl",
+      "diamonds": 450,
+      "name": "R6 Character Record Crystal Special Pack +1",
+      "description": "450 Memory Diamonds + 5 ★6 Character Record Crystals Vol. 2",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_18.png",
+      "banner": "images/diamond_shop/package_banner/201908_announce_pack_2.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30069,
+          5
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9501701,
+        "reward_content_ids": [
+          950170101,
+          950170102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_18.png",
+          "sha256": "e196e368a23b180c187455f6eeb5f7e3ae54e8c4e4ac966bcb8bf1041db6cbea",
+          "bytes": 16811
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201908_announce_pack_2.png",
+          "sha256": "18fb9f47d54656228456f870cad89e2d79ced9c0d55d781dbfba54429f5b1664",
+          "bytes": 85595
+        }
+      }
+    },
+    {
+      "id": "bundle-9501801",
+      "sku": "BNEI0271_tier.40package4.qagl",
+      "diamonds": 400,
+      "name": "3rd Anniversary Memorial Character Pack",
+      "description": "400 Memory Diamonds + 10 Selectable ★6 Character Record Crystals and 1 Rainbow Essence",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_19.png",
+      "banner": "images/diamond_shop/package_banner/201909_announce_pack_1.png",
+      "limit": 2,
+      "bonus": [
+        [
+          1,
+          30071,
+          10
+        ],
+        [
+          1,
+          12050,
+          1
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9501801,
+        "reward_content_ids": [
+          950180101,
+          950180102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_19.png",
+          "sha256": "d75c7d2f42f310f9c708fa9158cda36f0ae097c389d5d90613e42314168d65b5",
+          "bytes": 17347
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201909_announce_pack_1.png",
+          "sha256": "b971d3062ec68bd61b242993a95280c7df63ef957a92c8431f677af0b4679bf6",
+          "bytes": 93190
+        }
+      }
+    },
+    {
+      "id": "bundle-9501901",
+      "sku": "BNEI0271_tier.20package2.qagl",
+      "diamonds": 200,
+      "name": "3rd Anniversary Memorial Weapon Pack",
+      "description": "200 Memory Diamonds + 10 Selectable ★4 Weapon Record Crystals and 1 Rainbow Essence",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_20.png",
+      "banner": "images/diamond_shop/package_banner/201909_announce_pack_2.png",
+      "limit": 2,
+      "bonus": [
+        [
+          1,
+          30072,
+          10
+        ],
+        [
+          1,
+          12050,
+          1
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9501901,
+        "reward_content_ids": [
+          950190101,
+          950190102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_20.png",
+          "sha256": "d740b1021e6de766b1637da4cbf819c045444e9c8b384f6f638a04aa0e73b31a",
+          "bytes": 17238
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201909_announce_pack_2.png",
+          "sha256": "e144af4700f38072fdbfa34d3a9fd0625f85a2101f37ef4ce8244ecaca952207",
+          "bytes": 96198
+        }
+      }
+    },
+    {
+      "id": "bundle-9502001",
+      "sku": "BNEI0271_tier.19package1.qagl",
+      "diamonds": 180,
+      "name": "5 R4 Weapon Record Crystals Pack",
+      "description": "180 Memory Diamonds + 5 ★4 Weapon Record Crystals Vol. 2",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_22.png",
+      "banner": "images/diamond_shop/package_banner/201909_announce_pack_3.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30074,
+          5
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9502001,
+        "reward_content_ids": [
+          950200101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_22.png",
+          "sha256": "39738f771da9bcb550daa5d430dae7336769239a4e339a2c20e5b4d5425d1a27",
+          "bytes": 16808
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/201909_announce_pack_3.png",
+          "sha256": "e869e6b6a145744a27441082af500d07b6182a320e12122ca8a4f5310aeb8248",
+          "bytes": 92660
+        }
+      }
+    },
+    {
+      "id": "bundle-9502101",
+      "sku": "BNEI0271_tier.18package2.qagl",
+      "diamonds": 175,
+      "name": "New Year Great Pack Special - Access Keys",
+      "description": "175 Memory Diamonds + 2 Treasure Trove, 2 Ruins and 2 Hidden Village Access Keys",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_24.png",
+      "banner": "images/diamond_shop/package_banner/202001_announce_pack_2.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          50001,
+          2
+        ],
+        [
+          1,
+          50002,
+          2
+        ],
+        [
+          1,
+          50003,
+          2
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9502101,
+        "reward_content_ids": [
+          950210101,
+          950210102,
+          950210103
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_24.png",
+          "sha256": "6806545b874a93257e9e5458ce5398904386e7cd9248f6d556082d67352b8fd7",
+          "bytes": 18504
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202001_announce_pack_2.png",
+          "sha256": "25e08189ec2ab1aa7479a4f18c61f6fc0b0e5cdee4583613c1c96cac634b14ef",
+          "bytes": 89124
+        }
+      }
+    },
+    {
+      "id": "bundle-9502201",
+      "sku": "BNEI0271_tier.20package3.qagl",
+      "diamonds": 200,
+      "name": "Global 3rd Anniversary Weapon Pack",
+      "description": "200 Memory Diamonds + 10 ★4 Weapon Record Crystals Vol. 3 and 1 Rainbow Essence",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_25.png",
+      "banner": "images/diamond_shop/package_banner/202001_announce_pack_4.png",
+      "limit": 2,
+      "bonus": [
+        [
+          1,
+          30083,
+          10
+        ],
+        [
+          1,
+          12050,
+          1
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9502201,
+        "reward_content_ids": [
+          950220101,
+          950220102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_25.png",
+          "sha256": "b26669d1a02ca5832e2b765a6ed8cd8d34469e7e5c1897c7fe316d0d0d323031",
+          "bytes": 16822
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202001_announce_pack_4.png",
+          "sha256": "c1dd38ebb03076993cf103269dae58527d9096f62d70c97f88ec8b18baba26b8",
+          "bytes": 100232
+        }
+      }
+    },
+    {
+      "id": "bundle-9502301",
+      "sku": "BNEI0271_tier.45package8.qagl",
+      "diamonds": 450,
+      "name": "4 R6 Character Record Crystals (Vol. 3) Pack",
+      "description": "450 Memory Diamonds + 4 ★6 Character Record Crystals Vol. 3",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_26.png",
+      "banner": "images/diamond_shop/package_banner/202002_announce_pack_1.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30084,
+          4
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9502301,
+        "reward_content_ids": [
+          950230101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_26.png",
+          "sha256": "58a3d1be687a49df76084f0fffce7c859aafe755118e2c59e0e84e50b31381bb",
+          "bytes": 16403
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202002_announce_pack_1.png",
+          "sha256": "18d9983dbb94c33c0cade2c96069e1fd5fa169f137b67d24029d7ffac3c8b6c0",
+          "bytes": 84088
+        }
+      }
+    },
+    {
+      "id": "bundle-9502401",
+      "sku": "BNEI0271_tier.45package9.qagl",
+      "diamonds": 450,
+      "name": "4 R6 Character Record Crystals (Vol. 3) Special Pack +1",
+      "description": "450 Memory Diamonds + 5 ★6 Character Record Crystals Vol. 3",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_26.png",
+      "banner": "images/diamond_shop/package_banner/202002_announce_pack_2.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          30084,
+          5
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9502401,
+        "reward_content_ids": [
+          950240101,
+          950240102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_26.png",
+          "sha256": "58a3d1be687a49df76084f0fffce7c859aafe755118e2c59e0e84e50b31381bb",
+          "bytes": 16403
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202002_announce_pack_2.png",
+          "sha256": "0a185d3d0704aaf55fcd5575243d8025f3a928b37ba54a8f8bad47b16042fb50",
+          "bytes": 85744
+        }
+      }
+    },
+    {
+      "id": "bundle-9502501",
+      "sku": "BNEI0271_tier.20package4.qagl",
+      "diamonds": 200,
+      "name": "P5R Collab Special Pack",
+      "description": "200 Memory Diamonds + 10 P5R Collab ★4 Weapon Record Crystals and 1 Rainbow Essence",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_27.png",
+      "banner": "images/diamond_shop/package_banner/202002_announce_pack_3.png",
+      "limit": 3,
+      "bonus": [
+        [
+          1,
+          30086,
+          10
+        ],
+        [
+          1,
+          12050,
+          1
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9502501,
+        "reward_content_ids": [
+          950250101,
+          950250102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_27.png",
+          "sha256": "ccbe7a808262aeb9c38533c1b21651cfc5a734ee1d76a19077f0c1fd23f09d71",
+          "bytes": 16968
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202002_announce_pack_3.png",
+          "sha256": "b5fdcf70a874044f2405c3520bfa9c202e47f486ec1fb64144e0bddc72dfb77a",
+          "bytes": 80235
+        }
+      }
+    },
+    {
+      "id": "bundle-9502601",
+      "sku": "BNEI0271_tier.45package10.qagl",
+      "diamonds": 450,
+      "name": "Almighty S. H. Crystal 50 Pack",
+      "description": "450 Memory Diamonds + 50 Almighty Sacred Hacking Crystals",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_28.png",
+      "banner": "images/diamond_shop/package_banner/202004_announce_pack_1.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          2500,
+          50
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9502601,
+        "reward_content_ids": [
+          950260101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_28.png",
+          "sha256": "db9f015884a830019adb8c1f606549e7abecb9aab7226d095734c61222adcee3",
+          "bytes": 19319
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202004_announce_pack_1.png",
+          "sha256": "1dfa90837e792938fcfbf46c1437e870ace3542a29ad488741f809da3d6cf80b",
+          "bytes": 88815
+        }
+      }
+    },
+    {
+      "id": "bundle-9502701",
+      "sku": "BNEI0271_tier.18package3.qagl",
+      "diamonds": 175,
+      "name": "Access Key Pack",
+      "description": "175 Memory Diamonds + 2 Treasure Trove, 2 Ruins and 2 Hidden Village Access Keys",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_29.png",
+      "banner": "images/diamond_shop/package_banner/202004_announce_pack_2.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          50001,
+          2
+        ],
+        [
+          1,
+          50002,
+          2
+        ],
+        [
+          1,
+          50003,
+          2
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9502701,
+        "reward_content_ids": [
+          950270101,
+          950270102,
+          950270103
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_29.png",
+          "sha256": "d800035cf62176801ae255a9d1bf78335533e1788c7a520b391cbea91a04dd8f",
+          "bytes": 19091
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202004_announce_pack_2.png",
+          "sha256": "b1a664d704a93458182bce33ce7253947c0a984f45c3b550b5f4fcdf9345c2e8",
+          "bytes": 91939
+        }
+      }
+    },
+    {
+      "id": "bundle-9502901",
+      "sku": "BNEI0271_tier.8package3.qagl",
+      "diamonds": 75,
+      "name": "Rainbow Essence Pack",
+      "description": "75 Memory Diamonds + 3 Rainbow Essences",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_31.png",
+      "banner": "images/diamond_shop/package_banner/202004_announce_pack_4.png",
+      "limit": null,
+      "bonus": [
+        [
+          1,
+          12050,
+          3
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9502901,
+        "reward_content_ids": [
+          950290101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_31.png",
+          "sha256": "863f613ee978253705cd17ca1e87a0c4c60740ddb3b3f75236f104931d7099d2",
+          "bytes": 17305
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202004_announce_pack_4.png",
+          "sha256": "2186e3546880ccb721c1dc5da8b825abb631f25d6c1901465c3554328524878e",
+          "bytes": 85252
+        }
+      }
+    },
+    {
+      "id": "bundle-9503101",
+      "sku": "BNEI0271_tier.26package1.qagl",
+      "diamonds": 250,
+      "name": "Beginners' Support Pack A",
+      "description": "250 Memory Diamonds + 10 Beginners’ Support ★6 Character Record Crystals",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_33.png",
+      "banner": "images/diamond_shop/package_banner/202005_announce_pack_1.png",
+      "limit": 1,
+      "bonus": [
+        [
+          1,
+          30098,
+          10
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9503101,
+        "reward_content_ids": [
+          950310101
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_33.png",
+          "sha256": "d32673931b3fcf790a3105becc988a4fcdccf02bad107d317d88516dd85d2620",
+          "bytes": 17060
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202005_announce_pack_1.png",
+          "sha256": "cc320a39e849ec6f81abb92ba0e714a91bab251bb2c112505ec127cb5f864542",
+          "bytes": 84629
+        }
+      }
+    },
+    {
+      "id": "bundle-9503201",
+      "sku": "BNEI0271_tier.45package11.qagl",
+      "diamonds": 450,
+      "name": "Beginners' Support Pack B",
+      "description": "450 Memory Diamonds + 10 Beginners’ Support ★6 Character and 10 Selectable ★4 Weapon Record Crystals",
+      "art": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_34.png",
+      "banner": "images/diamond_shop/package_banner/202005_announce_pack_2.png",
+      "limit": 1,
+      "bonus": [
+        [
+          1,
+          30098,
+          10
+        ],
+        [
+          1,
+          30099,
+          10
+        ]
+      ],
+      "evidence": {
+        "reward_group_id": 9503201,
+        "reward_content_ids": [
+          950320101,
+          950320102
+        ],
+        "art": {
+          "path": "images/diamond_shop/list_ver_1_16/image_diamond_shop_list_34.png",
+          "sha256": "df3e97ca8167d15a57ea8615d4affc57672ccd3dcd9ece0d13c0e30ed809c0dc",
+          "bytes": 17881
+        },
+        "banner": {
+          "path": "images/diamond_shop/package_banner/202005_announce_pack_2.png",
+          "sha256": "91feae2e340182a5863d6f140381b445ef52c5b917dd146c5a53bc7da7382807",
+          "bytes": 83753
+        }
+      }
+    }
+  ]
+}
