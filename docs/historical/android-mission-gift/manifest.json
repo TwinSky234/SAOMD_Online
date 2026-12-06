@@ -1,0 +1,49 @@
+{
+  "base_commit": "68b1a2e503ffbcca803d0c9fe90b4336a69e4ca2",
+  "base_branch": "restore/p44869-original-multiplayer",
+  "purpose": "Historical Android Mission/Gift and Notice development source. Apply only over the base commit or preserve on a separate source branch. No backend deployment or source-worktree changes.",
+  "patch": "SAOMD_Online-68b1a2e-mission-gift-history.patch",
+  "sha256": "b9c2a73abae61de6f54f577c68781d3ff2ffbe33a5ae90123834d0b754f12bb3",
+  "validation": "Applied to an isolated reconstruction of the exact Git base; all resulting files matched source bytes after newline normalization or the documented machine-path redaction.",
+  "tracked_changes": [
+    "client/p436_registered_story_bridge.js",
+    "docs/PROJECT_STATE.md",
+    "supabase/functions/saomd-coop/contract.mjs",
+    "tests/test_p436_registered_story_bridge.test.mjs",
+    "tests/test_quest_coop_directory.cjs"
+  ],
+  "added_sources": [
+    "android/java/org/cocos2dx/lib/SaomdMissions.java",
+    "client/mission_gift_bridge.js",
+    "client/mission_gift_jni.c",
+    "client/mission_gift_jni.js",
+    "client/notice_string.js",
+    "docs/IOS_PORT_STATE.md",
+    "supabase/functions/saomd-missions/catalog.json",
+    "supabase/functions/saomd-missions/contract.mjs",
+    "supabase/functions/saomd-missions/contract.test.mjs",
+    "supabase/functions/saomd-missions/deno.json",
+    "supabase/functions/saomd-missions/index.ts",
+    "supabase/functions/saomd-missions/objectives.json",
+    "supabase/functions/saomd-missions/repository.mjs",
+    "supabase/functions/saomd-missions/repository.test.mjs",
+    "supabase/migrations/20261024152249_mission_gift_claims.sql",
+    "tests/test_notice_string.test.mjs",
+    "tools/audit_ios_native.py",
+    "tools/build_mission_gift_candidate.py",
+    "tools/build_mission_gift_catalog.py",
+    "tools/verify_mission_gift_response.py",
+    "tools/verify_mission_jni.py",
+    "tools/verify_mission_title_slot.py"
+  ],
+  "redactions": [
+    {
+      "path": "docs/IOS_PORT_STATE.md",
+      "local_path_prefixes": 1
+    }
+  ],
+  "excluded": [
+    "Ignored caches, local diagnostics, generated binaries, APK/IPA archives and credentials"
+  ],
+  "runtime_tested": false
+}

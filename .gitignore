@@ -14,3 +14,7 @@ client-capture*.jsonl
 upload-parts/
 
 bluestacks-saomd-info*.json
+
+# Local Mac compilation outputs
+/artifacts/
+/vendor/

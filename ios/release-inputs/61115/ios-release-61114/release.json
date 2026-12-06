@@ -1,0 +1,13 @@
+{
+  "name": "SAOMD_Revive",
+  "build": 61114,
+  "baseline_build": 61113,
+  "bytes": 35896965,
+  "sha256": "b31f2d4b5a50eb4bfe4f782df0c4d78efa00efcdcf2478882c21f9db12e87efc",
+  "verified_graft_hooks": 159,
+  "verified_trampolines": 318,
+  "unchanged_archive_entries": 346,
+  "original_shop_art_added": 47,
+  "verified_shop_products": 39,
+  "on_device_verified": false
+}

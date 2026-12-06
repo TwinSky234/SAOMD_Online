@@ -1,96 +1,27 @@
-# SAOMD_Online
+# SAOMD_Revive
 
-## SAOMD_Revive iOS build 61115
+This private repository contains the SAO Memory Defrag restoration source, recovered data, backend functions and migrations, and the build 61115 Mac compilation inputs.
 
-Use the [Mac compilation handoff](docs/IOS_61115_MAC_HANDOFF.md) to build the regular online iPhone app and verify its IPA. The [conversation archive](docs/handoff/saomd-conversation/README.md) records the restoration work and device test history.
+## Build the iPhone app on a Mac
 
-Personal-use SAO Memory Defrag data recovery and backend work.
+Use Xcode with the iPhoneOS SDK and CPython 3.11 through 3.14.
 
-**Status:** the Supabase database and custom Edge API are live, and the restored build555 Android client is now substantially integrated beyond the original offline baseline. Scout/ownership/story work is documented in `docs/PROJECT_STATE.md`. The original Town **MULTI** button now opens the game's original multiplayer Quest Board; **Form Co-op Party** reaches original event and quest/difficulty selection. The current multiplayer blocker is at **Now Connecting**, before confirmed Photon room creation. Current verified device/runtime milestone remains **P4.48.60**. **P4.48.61 is now prepared as a read-only Menu + Town Shop mapping probe** before any activation patch. See `docs/P44861_MENU_SHOP_PROBE.md`; multiplayer/Photon work is temporarily paused.
+~~~bash
+git clone https://github.com/TwinSky234/SAOMD_Online.git
+cd SAOMD_Online
+bash tools/build_ios_61115_macos.sh
+~~~
 
-## What works
+The command creates and verifies an unsigned SAOMD_Revive build 61115 IPA. Its path, size, and SHA-256 are printed at completion. Read the [Mac compilation handoff](docs/IOS_61115_MAC_HANDOFF.md) for prerequisites, source selection, verification, and installation.
 
-- Decode FlatBuffers and XXTEA strings using the uploaded `fb/fb.py` key and repository schemas.
-- Import **132 decoded files / 155,046 top-level records** into PostgreSQL, preserving JSON and source/schema hashes.
-- Query **955 characters, 2,810 equipment records, 6,096 quests**, and all other decoded collections.
-- Authenticated personal currency, weighted character draws, inventory, saved draw details, and currency ledger.
-- Solo ranking submissions, best results, full run history, and quest-clear counters.
-- Atomic writes, retry protection, private database schema, and player isolation.
+The committed release source and prepared app inputs are sufficient for this build. Python packaging dependencies and Frida are fetched from their normal sources during compilation.
 
-A personal experimental banner contains 899 imported rarity-4+ character records with equal weight. It costs 25 personal diamonds per pull. This is explicitly **not a recovered official scout pool**: there are no verified official rates, pity, guarantees, duplicate exchange, or step-up rules. Equipment catalog data is imported; weapon draws are not implemented.
+## Find the project context
 
-## Setup locally
+- [Conversation archive and continuation notes](docs/handoff/saomd-conversation/README.md) contains the feature history, questions, user answers, and screenshots.
+- [Mac compilation handoff](docs/IOS_61115_MAC_HANDOFF.md) describes how the source becomes the IPA.
+- [Project checkout map](docs/REPOSITORY_STATE.md) explains the current source, exact release snapshot, and historical Android branches.
 
-Requires Python 3.12 and Docker Compose (or an existing PostgreSQL database).
+The current development source is in ios/, backend functions and migrations are in supabase/, and recovered catalogs and schemas are in catalog/, fb/, and generated/. The exact 61115 compilation snapshot is in ios/release-reference/61115/. Prepared app inputs and their hashes are in ios/release-inputs/61115/.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
-
-docker compose up -d db
-export DATABASE_URL='postgresql://saomd:local-development-only@127.0.0.1:5432/saomd'
-python -m backend.manage init-db
-python -m tools.decode_assets --output decoded --allow-partial
-# Read decoded/manifest.json before explicitly accepting the known gaps:
-python -m backend.manage import-assets --directory decoded --allow-incomplete
-python -m backend.manage seed-personal
-python -m backend.manage create-player --name 'Personal player' --diamonds 10000
-python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
-```
-
-Save the token printed by `create-player` privately. The database stores only its SHA-256 hash. Open `http://127.0.0.1:8000/docs`, choose **Authorize**, and enter the token. This is a test interface for the custom backend, not the game client.
-
-`docker compose up --build api` is an alternative after initialization. Local Docker credentials are development-only. The API and database bind to localhost in Compose.
-
-### Try a scout
-
-Set `SAOMD_TOKEN` privately in your terminal, then:
-
-```bash
-curl http://127.0.0.1:8000/v1/gacha/draw \
-  -H "Authorization: Bearer $SAOMD_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"banner_id":"personal-all-4plus","count":10,"request_key":"my-first-scout-001"}'
-```
-
-Reuse the same request key only when retrying that exact operation. It returns the original draw without charging again; a different request with that key is rejected. Use a new key for another scout.
-
-The admin-only CLI can add personal currency:
-
-```bash
-python -m backend.manage credit PLAYER_UUID 10000 --request-key manual-credit-001
-```
-
-There is no purchase or billing integration.
-
-## Supabase
-
-The existing **SAOMD** project now hosts both the database and API:
-
-`https://dwttylsjxqgpukszxayf.supabase.co/functions/v1/saomd-api`
-
-Use this base URL in place of `http://127.0.0.1:8000` in the examples. Your private player token is delivered separately and is never committed here. The personal account starts with 10,000 diamonds. Python hosting is optional for local development.
-
-See [deployment results](docs/DEPLOYMENT.md) and [Supabase operations](docs/SUPABASE.md). Client integration is now active for restored Scout/story/Town flows; multiplayer work is currently focused on the original Photon client/session lifecycle before room creation.
-
-## Conversion gaps
-
-Of 154 `.bin` files: 139 now decode (including the seven CCZp containers), 13 lack a matching schema, and two fail their supplied schema. The additional 290 preload records are verified locally; the live database remains at its previous 155,046-record import. See [docs/ASSET_REPORT.md](docs/ASSET_REPORT.md) and the machine-readable [conversion report](docs/conversion-report.json).
-
-Unknown schema fields are omitted from JSON and listed in each report entry. Original `.bin` files are retained. `fNNN` fields retain their original names; no meaning is invented. The supplied converter remains available for JSON→BIN, but schema gaps mean round-tripping arbitrary assets is not guaranteed lossless.
-
-## Original app integration
-
-The base APK and native libraries are available and substantial build555 integration work has now been device-verified. The original MULTI front-end, Quest Board, event selection, and quest/difficulty selection are reachable. The Photon `Client*` investigation remains the multiplayer blocker, but it is temporarily paused while P4.48.61 maps the original disabled Menu controls and Town Shop so they can be restored safely with narrow/static changes. See [docs/CLIENT_INTEGRATION.md](docs/CLIENT_INTEGRATION.md), [docs/CLIENT_TESTING.md](docs/CLIENT_TESTING.md), and [docs/P44860_MULTIPLAYER_HANDOVER.md](docs/P44860_MULTIPLAYER_HANDOVER.md). Custom `/v1/` endpoints do not impersonate unverified original endpoints.
-
-## Verification and downloadable data
-
-```bash
-# Converter tests only:
-python -m pytest tests/test_decoder.py -q
-# Full suite: use a DISPOSABLE PostgreSQL database; it resets the saomd schema.
-TEST_DATABASE_URL='postgresql://...' ALLOW_TEST_DB_RESET=1 python -m pytest -q
-```
-
-The GitHub Actions workflow runs the full suite against PostgreSQL 17, converts/imports the actual assets, checks the committed gap report, and uploads decoded JSON plus a compressed SQL export as `saomd-personal-data`. This export contains master data and personal banner/event definitions, with no player tokens or accounts. Download it from a successful workflow run's **Artifacts** section. Import the SQL into a fresh database; do not overwrite an existing deployment with it.
+The first native Mac compilation and device test remain pending. The supplied packaging inputs were verified against the released IPA contents.

@@ -1,0 +1,500 @@
+{
+  "schema": 1,
+  "id": "archived-start-dash-weapons-v1",
+  "ruleStatus": "archived-reconstruction-not-verified-official-server",
+  "title": "Start Dash Weapons (Archive Reconstruction)",
+  "single": {
+    "count": 1,
+    "diamonds": 15
+  },
+  "multi": {
+    "count": 11,
+    "diamonds": 150
+  },
+  "guaranteedRarity": null,
+  "duplicatePolicy": "separate-owned-equipment-instance",
+  "equipmentMasterSha256": "749cbd7d70ebc7ef56fe14c96f72568172d4b809cd09448dbe1a1dba066c7feb",
+  "sources": [
+    {
+      "repository": "https://github.com/Expugn/S-argo_Data_v2",
+      "revision": "cf48045c1e538f0f8e948f152f4b1aa2d2d97f09",
+      "paths": [
+        "data/Banners.xml",
+        "data/new_Settings_(2.5).xml"
+      ]
+    },
+    {
+      "repository": "https://github.com/Expugn/S-argo",
+      "revision": "299ae6d6b49948214f1d4ff0976e88bb1f28648b",
+      "paths": [
+        "src/main/java/io/github/spugn/Sargo/Objects/CopperWeapon.java",
+        "src/main/java/io/github/spugn/Sargo/Objects/SilverWeapon.java",
+        "src/main/java/io/github/spugn/Sargo/WeaponScout/WeaponScout.java"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "rarity": 2,
+      "basisPoints": 7100,
+      "withinTier": "uniform",
+      "weapons": [
+        {
+          "equipmentId": 1100112,
+          "name": "Gust Katana R2",
+          "archivedName": "Gust Katana",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100092,
+          "name": "Brave Gemsword R2",
+          "archivedName": "Brave Gemsword",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100082,
+          "name": "Queen's Knightsword R2",
+          "archivedName": "Queen's Knightsword",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1400082,
+          "name": "Flame Knife R2",
+          "archivedName": "Flame Knife",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1400062,
+          "name": "Assault Dagger R2",
+          "archivedName": "Assault Dagger",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1400072,
+          "name": "Wind Dagger R2",
+          "archivedName": "Wind Dagger",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1900042,
+          "name": "Mithril Spear R2",
+          "archivedName": "Mithril Spear",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1900052,
+          "name": "Darkness Glaive R2",
+          "archivedName": "Darkness Glaive",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1300082,
+          "name": "Mithril Rapier R2",
+          "archivedName": "Mithril Rapier",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1300072,
+          "name": "Flame Rapier R2",
+          "archivedName": "Flame Rapier",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1200052,
+          "name": "Q. Knightsword & B. Gemsword R2",
+          "archivedName": "Q. Knightsword x B. Gemsword",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1500082,
+          "name": "Mithril Mace R2",
+          "archivedName": "Mithril Mace",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1500062,
+          "name": "War Pick R2",
+          "archivedName": "War Pick",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1500072,
+          "name": "Aqua Mace R2",
+          "archivedName": "Aqua Mace",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1800082,
+          "name": "Ethereal Staff R2",
+          "archivedName": "Ethereal Staff",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1800072,
+          "name": "Evil Wand R2",
+          "archivedName": "Evil Wand",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1800062,
+          "name": "Flame Wand R2",
+          "archivedName": "Flame Wand",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1700062,
+          "name": "Aqua Spread R2",
+          "archivedName": "Aqua Spread",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1700082,
+          "name": "Dark Bow R2",
+          "archivedName": "Dark Bow",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1700072,
+          "name": "Flame Shooter R2",
+          "archivedName": "Flame Shooter",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1600062,
+          "name": "Stealth Rifle R2",
+          "archivedName": "Stealth Rifle",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1600082,
+          "name": "Double-Stack Magazine R2",
+          "archivedName": "Double-Stack Magazine",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 1600072,
+          "name": "Precision Rifle R2",
+          "archivedName": "Precision Rifle",
+          "rarity": 2,
+          "category": 1
+        },
+        {
+          "equipmentId": 4100042,
+          "name": "Eliza R2",
+          "archivedName": "Eliza",
+          "rarity": 2,
+          "category": 1
+        }
+      ]
+    },
+    {
+      "rarity": 3,
+      "basisPoints": 2500,
+      "withinTier": "uniform",
+      "weapons": [
+        {
+          "equipmentId": 1100123,
+          "name": "Moonlit Sword R3",
+          "archivedName": "Moonlit Sword",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100153,
+          "name": "Ice Blade R3",
+          "archivedName": "Ice Blade",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100143,
+          "name": "Carmine Katana R3",
+          "archivedName": "Carmine Katana",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100133,
+          "name": "Artisan's Longsword R3",
+          "archivedName": "Artisan's Longsword",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1400103,
+          "name": "Misericorde R3",
+          "archivedName": "Misericorde",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1400093,
+          "name": "Moonlight Kukri R3",
+          "archivedName": "Moonlight Kukri",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1400113,
+          "name": "Midnight Kris R3",
+          "archivedName": "Midnight Kris",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1900073,
+          "name": "Petra Twins R3",
+          "archivedName": "Petra Twins",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1900063,
+          "name": "Gale Halbert R3",
+          "archivedName": "Gale Halbert",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1300093,
+          "name": "Chivalrous Rapier R3",
+          "archivedName": "Chivalrous Rapier",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1300103,
+          "name": "Earth Dragon Stinger R3",
+          "archivedName": "Earth Dragon Stinger",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1300113,
+          "name": "Brave Rapier R3",
+          "archivedName": "Brave Rapier",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1200063,
+          "name": "Dual Artisan's Swords R3",
+          "archivedName": "Dual Artisan's Swords",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1500113,
+          "name": "Bloody Club R3",
+          "archivedName": "Bloody Club",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1500093,
+          "name": "Barbarian Mace R3",
+          "archivedName": "Barbarian Mace",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1500103,
+          "name": "Gale Zaghnal R3",
+          "archivedName": "Gale Zaghnal",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1800103,
+          "name": "Tidal Rod R3",
+          "archivedName": "Tidal Rod",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1800113,
+          "name": "Crystal Wand R3",
+          "archivedName": "Crystal Wand",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1800093,
+          "name": "Emerald Rod R3",
+          "archivedName": "Emerald Rod",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1700093,
+          "name": "Chivalrous Bow R3",
+          "archivedName": "Chivalrous Bow",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1700103,
+          "name": "Petra Bow R3",
+          "archivedName": "Petra Bow",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1700113,
+          "name": "Falcon Shooter R3",
+          "archivedName": "Falcon Shooter",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1600093,
+          "name": "Pale Shooter R3",
+          "archivedName": "Pale Shooter",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1600113,
+          "name": "Behemoth Sniper R3",
+          "archivedName": "Behemoth Sniper",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 1600103,
+          "name": "Long-Range Barrett R3",
+          "archivedName": "Long-Range Barrett",
+          "rarity": 3,
+          "category": 1
+        },
+        {
+          "equipmentId": 4000053,
+          "name": "Rebecca R3",
+          "archivedName": "Rebecca",
+          "rarity": 3,
+          "category": 1
+        }
+      ]
+    },
+    {
+      "rarity": 4,
+      "basisPoints": 400,
+      "withinTier": "uniform",
+      "weapons": [
+        {
+          "equipmentId": 1200074,
+          "name": "Elucidator & Dark Repulsor R4",
+          "archivedName": "Elucidator x Dark Repulser",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1300124,
+          "name": "Lambent Light R4",
+          "archivedName": "Lambent Light",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1400124,
+          "name": "Ebony Dagger R4",
+          "archivedName": "Ebony Dagger",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1500124,
+          "name": "Star Mace R4",
+          "archivedName": "Star Mace",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100184,
+          "name": "Classic Bound Tachi R4",
+          "archivedName": "Classic Bound Tachi",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1500134,
+          "name": "Atom Smasher R4",
+          "archivedName": "Atom Smasher",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100164,
+          "name": "Tempest Sabre R4",
+          "archivedName": "Tempest Sabre",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1600124,
+          "name": "Hecate II R4",
+          "archivedName": "Hectate II",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100174,
+          "name": "Obsidian Sword R4",
+          "archivedName": "Obsidian Sword",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1400134,
+          "name": "Sword Breaker R4",
+          "archivedName": "Sword Breaker",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100194,
+          "name": "Invaria R4",
+          "archivedName": "Invaria",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1100214,
+          "name": "Sword of Hogni R4",
+          "archivedName": "Sword of Hogni",
+          "rarity": 4,
+          "category": 1
+        },
+        {
+          "equipmentId": 1800124,
+          "name": "Soul of Shamrock R4",
+          "archivedName": "Soul of Shamrock",
+          "rarity": 4,
+          "category": 1
+        }
+      ]
+    }
+  ]
+}

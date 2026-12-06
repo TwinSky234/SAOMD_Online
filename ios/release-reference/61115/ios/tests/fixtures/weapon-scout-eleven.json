@@ -1,0 +1,221 @@
+{
+  "owner": "12345678-1234-1234-1234-123456789abc",
+  "request": {
+    "version": 1,
+    "build": 555,
+    "request_key": "11111111-1111-1111-1111-111111111111",
+    "catalog_digest": "7e63e1436c431c52283161dc44aef698fe335ad29601fe9d5fc49629676d2795",
+    "count": 11,
+    "expected_balance": 500,
+    "native_owner": "999000001",
+    "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "character_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "equipment_capacity": 300,
+    "equipment": [
+      {
+        "id": 8,
+        "master_equipment_id": 1100011,
+        "level": 20,
+        "favorite": true
+      }
+    ]
+  },
+  "before": {
+    "native_owner": "999000001",
+    "wallet": 500,
+    "equipment_capacity": 300,
+    "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "character_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "equipment": [
+      {
+        "id": 8,
+        "master_equipment_id": 1100011,
+        "level": 20,
+        "favorite": true
+      }
+    ]
+  },
+  "receipt": {
+    "version": 1,
+    "build": 555,
+    "scope": "registered-weapon-scout-receipt",
+    "owner": "12345678-1234-1234-1234-123456789abc",
+    "request_key": "11111111-1111-1111-1111-111111111111",
+    "draw_id": "22222222-2222-2222-2222-222222222222",
+    "catalog_digest": "7e63e1436c431c52283161dc44aef698fe335ad29601fe9d5fc49629676d2795",
+    "request_fingerprint": "377baa76e80fbddbe70d609c6d5b8bcc37725ab5f98866b22017662e8b5d1dad",
+    "count": 11,
+    "cost": 150,
+    "balance": 350,
+    "results": [
+      {
+        "native_id": 9,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 10,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 11,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 12,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 13,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 14,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 15,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 16,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 17,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 18,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "native_id": 19,
+        "master_equipment_id": 1300124,
+        "rarity": 4,
+        "level": 1,
+        "favorite": false
+      }
+    ],
+    "expected_native_digest": "58f2b13d35f4cabba272facc7fd9845a2887189d7b5b102095f7e69460e93f91"
+  },
+  "after": {
+    "native_owner": "999000001",
+    "wallet": 350,
+    "equipment_capacity": 300,
+    "formation_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "character_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "equipment": [
+      {
+        "id": 8,
+        "master_equipment_id": 1100011,
+        "level": 20,
+        "favorite": true
+      },
+      {
+        "id": 9,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 10,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 11,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 12,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 13,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 14,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 15,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 16,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 17,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 18,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      },
+      {
+        "id": 19,
+        "master_equipment_id": 1300124,
+        "level": 1,
+        "favorite": false
+      }
+    ]
+  },
+  "ack": {
+    "version": 1,
+    "build": 555,
+    "scope": "registered-weapon-scout-ack",
+    "owner": "12345678-1234-1234-1234-123456789abc",
+    "request_key": "11111111-1111-1111-1111-111111111111",
+    "draw_id": "22222222-2222-2222-2222-222222222222",
+    "acknowledged": true
+  }
+}
