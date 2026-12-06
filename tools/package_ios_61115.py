@@ -18,7 +18,7 @@ root = Path(__file__).resolve().parents[1]
 repo = root
 inputs = root / "ios/release-inputs/61115"
 out = args.output_dir.resolve()
-out.mkdir(parents=True, exist_ok=True)
+out.mkdir(parents=True, exist_ok=False)
 bridge_dir = args.bridge_dir.resolve()
 sys.path.insert(0, str(repo / "tools"))
 from prepare_ios_external_assets import PREFIX
