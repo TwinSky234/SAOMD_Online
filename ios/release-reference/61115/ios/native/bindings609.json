@@ -1,0 +1,6116 @@
+{
+  "native_build": 609,
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "shared_driver_base_rtti": "N8l_client10BaseDriverE",
+  "runtime_validated": false,
+  "enabled": false,
+  "slots": [
+    {
+      "slot": 0,
+      "method": null,
+      "real": "0x57416c",
+      "dummy": "0x1d5470",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 1,
+      "method": null,
+      "real": "0x574170",
+      "dummy": "0x1d54a0",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 2,
+      "method": "fetchQuestResult",
+      "real": "0x574184",
+      "dummy": "0x1d5630",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 3,
+      "method": "fetchQuestResultParty",
+      "real": "0x580b80",
+      "dummy": "0x1dd668",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 4,
+      "method": "fetchAllQuests",
+      "real": "0x575734",
+      "dummy": "0x1d9db8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 5,
+      "method": "fetchAllEventQuests",
+      "real": "0x5759fc",
+      "dummy": "0x1dae08",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 6,
+      "method": "fetchLastQuest",
+      "real": "0x57546c",
+      "dummy": "0x1d9cc0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 7,
+      "method": "fetchWorldIds",
+      "real": "0x575cb8",
+      "dummy": "0x1db904",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 8,
+      "method": "fetchAreaList",
+      "real": "0x575f80",
+      "dummy": "0x1db9d4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 9,
+      "method": "fetchQuestList",
+      "real": "0x5764e0",
+      "dummy": "0x1dbf10",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 10,
+      "method": "startQuest",
+      "real": "0x576808",
+      "dummy": "0x1dc4c8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 11,
+      "method": "saveQuest",
+      "real": "0x576ac4",
+      "dummy": "0x1dc720",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 12,
+      "method": "fetchTreasureReward",
+      "real": "0x576d68",
+      "dummy": "0x1dc7fc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 13,
+      "method": "openTreasureReward",
+      "real": "0x577030",
+      "dummy": "0x1dca5c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 14,
+      "method": "savePlayedDirection",
+      "real": "0x5772ec",
+      "dummy": "0x1dd17c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 15,
+      "method": "fetchQuestDetail",
+      "real": "0x57758c",
+      "dummy": "0x1dd18c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 16,
+      "method": "callRegisterUser",
+      "real": "0x57782c",
+      "dummy": "0x1d6490",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 17,
+      "method": "fetchUser",
+      "real": "0x577b90",
+      "dummy": "0x1d6550",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 18,
+      "method": "fetchUserAll",
+      "real": "0x577e98",
+      "dummy": "0x1d6780",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 19,
+      "method": "fetchTownData",
+      "real": "0x578184",
+      "dummy": "0x1d6bc4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 20,
+      "method": "fetchTutorialAll",
+      "real": "0x57846c",
+      "dummy": "0x1d6cf8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 21,
+      "method": "fetchUserItems",
+      "real": "0x578a10",
+      "dummy": "0x1d6dcc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 22,
+      "method": "fetchUserCharacters",
+      "real": "0x578cfc",
+      "dummy": "0x1d72c4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 23,
+      "method": "fetchUserParties",
+      "real": "0x579008",
+      "dummy": "0x1d8200",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 24,
+      "method": "editInformationUser",
+      "real": "0x578754",
+      "dummy": "0x1d7274",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 25,
+      "method": "updateUserParty",
+      "real": "0x579310",
+      "dummy": "0x1d854c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 26,
+      "method": "insertUserParty",
+      "real": "0x5795e4",
+      "dummy": "0x1d884c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 27,
+      "method": "updateUserInfo",
+      "real": "0x5798b8",
+      "dummy": "0x1d8850",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 28,
+      "method": "updateUserEquipment",
+      "real": "0x57bd30",
+      "dummy": "0x1d8e88",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 29,
+      "method": "fetchFollowingList",
+      "real": "0x57a3d0",
+      "dummy": "0x1d8854",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 30,
+      "method": "fetchFollowerList",
+      "real": "0x57a6ac",
+      "dummy": "0x1d8a0c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 31,
+      "method": "followAFriend",
+      "real": "0x57a988",
+      "dummy": "0x1d8b84",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 32,
+      "method": "unFollowAFriend",
+      "real": "0x57ac44",
+      "dummy": "0x1d8b88",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 33,
+      "method": "removeAFollower",
+      "real": "0x57af00",
+      "dummy": "0x1d8b8c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 34,
+      "method": "fetchRecommendFriendList",
+      "real": "0x57b1bc",
+      "dummy": "0x1d8b90",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 35,
+      "method": "fetchUserEquipments",
+      "real": "0x57b498",
+      "dummy": "0x1d8b94",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 36,
+      "method": "sellEquipment",
+      "real": "0x57b7a0",
+      "dummy": "0x1d8e78",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 37,
+      "method": "strengthenEquipment",
+      "real": "0x57ba5c",
+      "dummy": "0x1d8e7c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 38,
+      "method": "updateUserTitle",
+      "real": "0x57c58c",
+      "dummy": "0x1d92bc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 39,
+      "method": "evolveEquipment",
+      "real": "0x57c860",
+      "dummy": "0x1d92c0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 40,
+      "method": "exchangeEquipment",
+      "real": "0x57cb1c",
+      "dummy": "0x1d92c4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 41,
+      "method": "fetchExchangableEquipmentList",
+      "real": "0x57cdd8",
+      "dummy": "0x1d92c8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 42,
+      "method": "setFavoriteEquipment",
+      "real": "0x57c014",
+      "dummy": "0x1d8e80",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 43,
+      "method": "cancelFavoriteEquipment",
+      "real": "0x57c2d0",
+      "dummy": "0x1d8e84",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 44,
+      "method": "fetchUserProfiles",
+      "real": "0x57d09c",
+      "dummy": "0x1d92cc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 45,
+      "method": "updateCurrentPartyId",
+      "real": "0x579b74",
+      "dummy": "0x1dcb20",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 46,
+      "method": "changeCharacterIllustration",
+      "real": "0x579e58",
+      "dummy": "0x1dcb30",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 47,
+      "method": "updateSelectedActiveSkill",
+      "real": "0x57a114",
+      "dummy": "0x1dcb40",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 48,
+      "method": "fetchDailyBonus",
+      "real": "0x57d4b4",
+      "dummy": "0x1dcb50",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 49,
+      "method": "receiveGiftBox",
+      "real": "0x57d790",
+      "dummy": "0x1dcb54",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 50,
+      "method": "createCooperativeParty",
+      "real": "0x57da58",
+      "dummy": "0x1dcb58",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 51,
+      "method": "updateCooperativeParty",
+      "real": "0x57dd10",
+      "dummy": "0x1dcb5c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 52,
+      "method": "leaveCooperativeParty",
+      "real": "0x57dfc8",
+      "dummy": "0x1dcb60",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 53,
+      "method": "fetchCooperativeParty",
+      "real": "0x57e280",
+      "dummy": "0x1dcb64",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 54,
+      "method": "searchCooperativeParty",
+      "real": "0x57e538",
+      "dummy": "0x1dcb68",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 55,
+      "method": "joinCooperativeParty",
+      "real": "0x57e7f0",
+      "dummy": "0x1dcb6c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 56,
+      "method": "matchingCooperativeParty",
+      "real": "0x57eaac",
+      "dummy": "0x1dcb70",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 57,
+      "method": "fetchAbilityBoardProgress",
+      "real": "0x57ed68",
+      "dummy": "0x1dcb74",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 58,
+      "method": "updateAbilityBoardProgress",
+      "real": "0x57f048",
+      "dummy": "0x1dcf0c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 59,
+      "method": "unLockAbilityBoardLimitBreak",
+      "real": "0x57f304",
+      "dummy": "0x1dcf14",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 60,
+      "method": "changeAbilityBoardLimitBreakDirection",
+      "real": "0x57f5c0",
+      "dummy": "0x1dcf18",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 61,
+      "method": "releaseSlotSkill",
+      "real": "0x57f87c",
+      "dummy": "0x1dcf1c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 62,
+      "method": "evolveCharacter",
+      "real": "0x57fb48",
+      "dummy": "0x1dcfd8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 63,
+      "method": "fetchUnreceivedGiftBoxAmount",
+      "real": "0x57fe04",
+      "dummy": "0x1dcf10",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 64,
+      "method": "sellGiftsInGiftBox",
+      "real": "0x58c1f0",
+      "dummy": "0x1dfec0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 65,
+      "method": "fetchUnreceivedGiftsPaging",
+      "real": "0x5800ec",
+      "dummy": "0x1dd07c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 66,
+      "method": "startMultiPlay",
+      "real": "0x5803ec",
+      "dummy": "0x1dd510",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 67,
+      "method": "saveMultiPlay",
+      "real": "0x580688",
+      "dummy": "0x1dd578",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 68,
+      "method": "continueQuest",
+      "real": "0x580904",
+      "dummy": "0x1dd5f0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 69,
+      "method": "filterPlayableUser",
+      "real": "0x580e44",
+      "dummy": "0x1dd66c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 70,
+      "method": "fetchPlayableFriends",
+      "real": "0x5810e4",
+      "dummy": "0x1dd76c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 71,
+      "method": "addExpCharacterByUsingItem",
+      "real": "0x581384",
+      "dummy": "0x1dd770",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 72,
+      "method": "releaseEventQuestByUsingItem",
+      "real": "0x581640",
+      "dummy": "0x1dd774",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 73,
+      "method": "sellItems",
+      "real": "0x5818fc",
+      "dummy": "0x1dd778",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 74,
+      "method": "fetchListSupporterSelection",
+      "real": "0x581bb8",
+      "dummy": "0x1dd77c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 75,
+      "method": "fetchFriendNotification",
+      "real": "0x581e98",
+      "dummy": "0x1dd944",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 76,
+      "method": "setNotificationRead",
+      "real": "0x582130",
+      "dummy": "0x1de908",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 77,
+      "method": "fetchFollowingCount",
+      "real": "0x582260",
+      "dummy": "0x1de90c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 78,
+      "method": "fetchFollowerCount",
+      "real": "0x58253c",
+      "dummy": "0x1de9c4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 79,
+      "method": "saveChatLog",
+      "real": "0x582818",
+      "dummy": "0x1dea3c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 80,
+      "method": "fetchAnnouncementList",
+      "real": "0x582ab8",
+      "dummy": "0x1dea40",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 81,
+      "method": "fetchAnnouncementDetail",
+      "real": "0x58336c",
+      "dummy": "0x1dea44",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 82,
+      "method": "getAwardFromAnnouncement",
+      "real": "0x583bf4",
+      "dummy": "0x1dea48",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 83,
+      "method": "fetchLotteryActiveList",
+      "real": "0x582d98",
+      "dummy": "0x1dea4c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 84,
+      "method": "fetchLotteryDetail",
+      "real": "0x583084",
+      "dummy": "0x1dea50",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 85,
+      "method": "drawLottery",
+      "real": "0x58364c",
+      "dummy": "0x1dea54",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 86,
+      "method": "getSelectionLotteryItemList",
+      "real": "0x5929ac",
+      "dummy": "0x1e0ab8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 87,
+      "method": "fetchIslandAreaList",
+      "real": "0x583914",
+      "dummy": "0x1dea58",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 88,
+      "method": "startIslandArea",
+      "real": "0x583ebc",
+      "dummy": "0x1ded24",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 89,
+      "method": "fetchEventHighScoreRanking",
+      "real": "0x584178",
+      "dummy": "0x1dee0c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 90,
+      "method": "fetchUserTutorialProgress",
+      "real": "0x584444",
+      "dummy": "0x1df264",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 91,
+      "method": "startTutorial",
+      "real": "0x5846c0",
+      "dummy": "0x1df4a8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 92,
+      "method": "stepTutorial",
+      "real": "0x58493c",
+      "dummy": "0x1df4b8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 93,
+      "method": "clearTutorial",
+      "real": "0x584bb8",
+      "dummy": "0x1df4c8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 94,
+      "method": "fetchTutorialEvaluationEnabled",
+      "real": "0x584e34",
+      "dummy": "0x1df4d8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 95,
+      "method": "fetchMission",
+      "real": "0x5850c8",
+      "dummy": "0x1df4dc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 96,
+      "method": "receiveMissionReward",
+      "real": "0x5853a8",
+      "dummy": "0x1df4e0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 97,
+      "method": "receiveAllMissionReward",
+      "real": "0x585664",
+      "dummy": "0x1df4e4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 98,
+      "method": "receiveGuildMissionReward",
+      "real": "0x585920",
+      "dummy": "0x1df4e8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 99,
+      "method": "fetchGuildMissionBingoReward",
+      "real": "0x585bdc",
+      "dummy": "0x1df4ec",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 100,
+      "method": "fetchGuildMissionContribution",
+      "real": "0x585ea8",
+      "dummy": "0x1df4f0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 101,
+      "method": "fetchMissionStatus",
+      "real": "0x586174",
+      "dummy": "0x1df4f4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 102,
+      "method": "fetchReleaseIds",
+      "real": "0x58642c",
+      "dummy": "0x1df5f0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 103,
+      "method": "saveReleaseId",
+      "real": "0x5866e4",
+      "dummy": "0x1df6e0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 104,
+      "method": "start",
+      "real": "0x586b10",
+      "dummy": "0x1df82c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 105,
+      "method": "fetchBanners",
+      "real": "0x586df0",
+      "dummy": "0x1df8f8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 106,
+      "method": "saveBannerLog",
+      "real": "0x5870ac",
+      "dummy": "0x1df97c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 107,
+      "method": "fetchMaintenanceInformation",
+      "real": "0x58699c",
+      "dummy": "0x1df6e4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 108,
+      "method": "consumeItemToExpandEquipmentLimit",
+      "real": "0x587878",
+      "dummy": "0x1df980",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 109,
+      "method": "fetchMultiPlayHistoryList",
+      "real": "0x58759c",
+      "dummy": "0x1df984",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 110,
+      "method": "fetchClearedQuestKeyList",
+      "real": "0x576224",
+      "dummy": "0x1df98c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 111,
+      "method": "fetchEventQuestList",
+      "real": "0x5885bc",
+      "dummy": "0x1df988",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 112,
+      "method": "fetchEventDetail",
+      "real": "0x587b34",
+      "dummy": "0x1dfbc0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 113,
+      "method": "startDungeon",
+      "real": "0x587dd0",
+      "dummy": "0x1dfbc4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 114,
+      "method": "resetDungeon",
+      "real": "0x588074",
+      "dummy": "0x1dfca0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 115,
+      "method": "resetDungeonBossContinuation",
+      "real": "0x588318",
+      "dummy": "0x1dfd18",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 116,
+      "method": "saveStoryQuest",
+      "real": "0x5888a0",
+      "dummy": "0x1dfd90",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 117,
+      "method": "unlockReleaseLevel",
+      "real": "0x588b64",
+      "dummy": "0x1dfda4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 118,
+      "method": "fetchUserAnnouncementList",
+      "real": "0x588e04",
+      "dummy": "0x1dfdfc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 119,
+      "method": "fetchUserAnnouncementDetail",
+      "real": "0x5890e4",
+      "dummy": "0x1dfe00",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 120,
+      "method": "recieveRewardFromUserAnnouncement",
+      "real": "0x5893c4",
+      "dummy": "0x1dfe04",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 121,
+      "method": null,
+      "real": "0x589688",
+      "dummy": "0x1dfe08",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 122,
+      "method": "sendPush",
+      "real": "0x5897e0",
+      "dummy": "0x1dfe0c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 123,
+      "method": null,
+      "real": "0x589a5c",
+      "dummy": "0x1dfe10",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 124,
+      "method": null,
+      "real": "0x589c38",
+      "dummy": "0x1dfe14",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 125,
+      "method": null,
+      "real": "0x589da8",
+      "dummy": "0x1dfe18",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 126,
+      "method": null,
+      "real": "0x589f08",
+      "dummy": "0x1dfe1c",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 127,
+      "method": null,
+      "real": "0x58a078",
+      "dummy": "0x1dfe20",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 128,
+      "method": null,
+      "real": "0x58a0a4",
+      "dummy": "0x1dfe24",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 129,
+      "method": null,
+      "real": "0x58a214",
+      "dummy": "0x1dfe28",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 130,
+      "method": null,
+      "real": "0x58a41c",
+      "dummy": "0x1dfe2c",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 131,
+      "method": null,
+      "real": "0x58a574",
+      "dummy": "0x1dfe30",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 132,
+      "method": null,
+      "real": "0x58a6f8",
+      "dummy": "0x1dfe34",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 133,
+      "method": null,
+      "real": "0x58a850",
+      "dummy": "0x1dfe38",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 134,
+      "method": null,
+      "real": "0x58a9e0",
+      "dummy": "0x1dfe3c",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 135,
+      "method": null,
+      "real": "0x58ab38",
+      "dummy": "0x1dfe40",
+      "confidence": "unresolved"
+    },
+    {
+      "slot": 136,
+      "method": "filterLimitedProductList",
+      "real": "0x58ac90",
+      "dummy": "0x1dfeac",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 137,
+      "method": "fetchExchangableItemList",
+      "real": "0x58af4c",
+      "dummy": "0x1dfeb0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 138,
+      "method": "fetchGuildShopItemList",
+      "real": "0x58b210",
+      "dummy": "0x1dfeb4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 139,
+      "method": "fetchExchangableEventItemList",
+      "real": "0x58b4d4",
+      "dummy": "0x1dfeb8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 140,
+      "method": "exchangeItems",
+      "real": "0x58bf0c",
+      "dummy": "0x1dfebc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 141,
+      "method": "createGuild",
+      "real": "0x58b798",
+      "dummy": "0x1dfec4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 142,
+      "method": "updateGuild",
+      "real": "0x58ba14",
+      "dummy": "0x1dfec8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 143,
+      "method": "dismissGuild",
+      "real": "0x58bc90",
+      "dummy": "0x1dfecc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 144,
+      "method": "joinGuildRequest",
+      "real": "0x58c4d4",
+      "dummy": "0x1dfed0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 145,
+      "method": "cancelJoinGuildRequest",
+      "real": "0x58c750",
+      "dummy": "0x1dfed4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 146,
+      "method": "leaveGuild",
+      "real": "0x58c9cc",
+      "dummy": "0x1dfed8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 147,
+      "method": "kickGuildMember",
+      "real": "0x58cc48",
+      "dummy": "0x1dfedc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 148,
+      "method": "approvalJoinGuildRequest",
+      "real": "0x58cec4",
+      "dummy": "0x1dfee0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 149,
+      "method": "changeGuildMemberRole",
+      "real": "0x58d140",
+      "dummy": "0x1dfee4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 150,
+      "method": "inviteGuildRequest",
+      "real": "0x58d3bc",
+      "dummy": "0x1dfee8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 151,
+      "method": "cancelInviteGuildRequest",
+      "real": "0x58d638",
+      "dummy": "0x1dfeec",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 152,
+      "method": "approvalInviteGuildRequest",
+      "real": "0x58d8b4",
+      "dummy": "0x1dfef0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 153,
+      "method": "fetchGuildData",
+      "real": "0x58db30",
+      "dummy": "0x1dfef4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 154,
+      "method": "fetchGuildChat",
+      "real": "0x58de18",
+      "dummy": "0x1dfef8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 155,
+      "method": "saveGuildChatLog",
+      "real": "0x58e0d0",
+      "dummy": "0x1dfefc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 156,
+      "method": "saveGuildCol",
+      "real": "0x58e34c",
+      "dummy": "0x1dff00",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 157,
+      "method": "fetchGuildRequests",
+      "real": "0x58e5c8",
+      "dummy": "0x1dff04",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 158,
+      "method": "searchGuild",
+      "real": "0x58e880",
+      "dummy": "0x1dff08",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 159,
+      "method": "updateGuildBoard",
+      "real": "0x58eb38",
+      "dummy": "0x1dff0c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 160,
+      "method": "fetchNotificationAll",
+      "real": "0x58edb4",
+      "dummy": "0x1dff10",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 161,
+      "method": "fetchGuildItem",
+      "real": "0x58f06c",
+      "dummy": "0x1dff14",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 162,
+      "method": "fetchGuildItemSetting",
+      "real": "0x58f324",
+      "dummy": "0x1dff18",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 163,
+      "method": "updateGuildItemSetting",
+      "real": "0x58f5dc",
+      "dummy": "0x1dff1c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 164,
+      "method": "searchRecommendGuild",
+      "real": "0x58f858",
+      "dummy": "0x1dff20",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 165,
+      "method": "fetchJoinGuildRequest",
+      "real": "0x58fb10",
+      "dummy": "0x1dff24",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 166,
+      "method": "fetchUserJoinGuildRequest",
+      "real": "0x58fdc8",
+      "dummy": "0x1dff28",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 167,
+      "method": "fetchUserGuildRequest",
+      "real": "0x590080",
+      "dummy": "0x1dff2c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 168,
+      "method": "fetchUserInviteGuildRequest",
+      "real": "0x590338",
+      "dummy": "0x1dff30",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 169,
+      "method": "fetchEventGuildScore",
+      "real": "0x5905f0",
+      "dummy": "0x1dff34",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 170,
+      "method": "fetchEventMultiScore",
+      "real": "0x5908a8",
+      "dummy": "0x1dff38",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 171,
+      "method": "inviteGuildEvent",
+      "real": "0x590b60",
+      "dummy": "0x1e0a90",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 172,
+      "method": "matchingPvp",
+      "real": "0x590e18",
+      "dummy": "0x1e0a94",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 173,
+      "method": "updateMatchingPvp",
+      "real": "0x5910d0",
+      "dummy": "0x1e0a98",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 174,
+      "method": "cancelMatchingPvp",
+      "real": "0x591388",
+      "dummy": "0x1e0a9c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 175,
+      "method": "fetchPvpNpcProfile",
+      "real": "0x591640",
+      "dummy": "0x1e0aa0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 176,
+      "method": "availablePvp",
+      "real": "0x591be8",
+      "dummy": "0x1e0aa4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 177,
+      "method": "sendGpdataLog",
+      "real": "0x591ea0",
+      "dummy": "0x1e0aa8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 178,
+      "method": "checkExistedTables",
+      "real": "0x592158",
+      "dummy": "0x1e0aac",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 179,
+      "method": "checkGuildDungeonStatus",
+      "real": "0x59243c",
+      "dummy": "0x1e0ab0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 180,
+      "method": "checkPairDungeonStatus",
+      "real": "0x5926f4",
+      "dummy": "0x1e0ab4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 181,
+      "method": "fetchQuestReward",
+      "real": "0x592c98",
+      "dummy": "0x1e0abc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 182,
+      "method": "fetchLotteryStorage",
+      "real": "0x592f60",
+      "dummy": "0x1e0b70",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 183,
+      "method": "openQuestReward",
+      "real": "0x593228",
+      "dummy": "0x1e0b74",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 184,
+      "method": "fetchRewardBox",
+      "real": "0x5934f0",
+      "dummy": "0x1e0b78",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 185,
+      "method": "resetRewardBox",
+      "real": "0x5937b8",
+      "dummy": "0x1e0c90",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 186,
+      "method": "nextRewardBox",
+      "real": "0x593a80",
+      "dummy": "0x1e0c94",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 187,
+      "method": "fetchBattleActionLog",
+      "real": "0x591924",
+      "dummy": "0x1e0c98",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 188,
+      "method": "fetchGuildBackgroundList",
+      "real": "0x593d48",
+      "dummy": "0x1e0c9c",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 189,
+      "method": "updateGuildBackgroundSetting",
+      "real": "0x59400c",
+      "dummy": "0x1e0ca0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 190,
+      "method": "updateLeveUpForGuildBackground",
+      "real": "0x5942d0",
+      "dummy": "0x1e0ca4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 191,
+      "method": "bulkUnlockAbilityBoard",
+      "real": "0x594594",
+      "dummy": "0x1e0ca8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 192,
+      "method": "updateSelectedCharacterColorNumber",
+      "real": "0x59484c",
+      "dummy": "0x1e0cac",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 193,
+      "method": "retireRaid",
+      "real": "0x594b08",
+      "dummy": "0x1e0cbc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 194,
+      "method": "fetchRaidReward",
+      "real": "0x594dc4",
+      "dummy": "0x1e0ccc",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 195,
+      "method": "fetchSortieStatus",
+      "real": "0x59507c",
+      "dummy": "0x1e0cd0",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 196,
+      "method": "createTeamPvpParty",
+      "real": "0x595334",
+      "dummy": "0x1e0cd4",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 197,
+      "method": "matchingTeamPvpCooperativeParty",
+      "real": "0x5955ec",
+      "dummy": "0x1e0cd8",
+      "confidence": "named-closure-reference"
+    },
+    {
+      "slot": 198,
+      "method": "getMatchingTeamPartyInfo",
+      "real": "0x5958a4",
+      "dummy": "0x1e0cdc",
+      "confidence": "named-closure-reference"
+    }
+  ],
+  "callbacks": [
+    {
+      "owner": "GameApi",
+      "method": "exchangeItems",
+      "vtable": "0x11b7b00",
+      "clone": "0x420700",
+      "destroy": "0x4207b0",
+      "invoke": "0x4207e0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchLastQuest",
+      "vtable": "0x11b7c08",
+      "clone": "0x4214a0",
+      "destroy": "0x4214f4",
+      "invoke": "0x4214f8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchAllQuests",
+      "vtable": "0x11b7c98",
+      "clone": "0x421608",
+      "destroy": "0x42165c",
+      "invoke": "0x421660"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchAllEventQuests",
+      "vtable": "0x11b7d28",
+      "clone": "0x422aa8",
+      "destroy": "0x422afc",
+      "invoke": "0x422b00"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchWorldIds",
+      "vtable": "0x11b7db8",
+      "clone": "0x423ae4",
+      "destroy": "0x423b38",
+      "invoke": "0x423b3c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchAreaList",
+      "vtable": "0x11b7e48",
+      "clone": "0x423d68",
+      "destroy": "0x423dbc",
+      "invoke": "0x423dc0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchQuestLevelList",
+      "vtable": "0x11b7ed8",
+      "clone": "0x424228",
+      "destroy": "0x4242c4",
+      "invoke": "0x4242f4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "startQuest",
+      "vtable": "0x11b7f68",
+      "clone": "0x42476c",
+      "destroy": "0x4247fc",
+      "invoke": "0x424824"
+    },
+    {
+      "owner": "GameApi",
+      "method": "startQuestTutorial",
+      "vtable": "0x11b7ff8",
+      "clone": "0x424a34",
+      "destroy": "0x424a88",
+      "invoke": "0x424a8c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "saveQuest",
+      "vtable": "0x11b8078",
+      "clone": "0x424b74",
+      "destroy": "0x424bc8",
+      "invoke": "0x424bcc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchQuestResult",
+      "vtable": "0x11b8108",
+      "clone": "0x424d44",
+      "destroy": "0x424d98",
+      "invoke": "0x424d9c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchQuestResultParty",
+      "vtable": "0x11b8198",
+      "clone": "0x424fe0",
+      "destroy": "0x425034",
+      "invoke": "0x425038"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchTreasureReward",
+      "vtable": "0x11b8228",
+      "clone": "0x42511c",
+      "destroy": "0x425170",
+      "invoke": "0x425174"
+    },
+    {
+      "owner": "GameApi",
+      "method": "savePlayedReleaseDirection",
+      "vtable": "0x11b82b8",
+      "clone": "0x42526c",
+      "destroy": "0x4252c0",
+      "invoke": "0x4252c4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "openTreasureReward",
+      "vtable": "0x11b8348",
+      "clone": "0x4253d8",
+      "destroy": "0x42542c",
+      "invoke": "0x425430"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchQuestDetail",
+      "vtable": "0x11b83d8",
+      "clone": "0x4255ec",
+      "destroy": "0x425688",
+      "invoke": "0x4256b8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchPvpQuestDetail",
+      "vtable": "0x11b8468",
+      "clone": "0x425b10",
+      "destroy": "0x425bac",
+      "invoke": "0x425bdc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "sendData",
+      "vtable": "0x11b84e8",
+      "clone": "0x425de0",
+      "destroy": "0x425e5c",
+      "invoke": "0x425e84"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchCurrentUser",
+      "vtable": "0x11b8568",
+      "clone": "0x426014",
+      "destroy": "0x426068",
+      "invoke": "0x42606c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUser",
+      "vtable": "0x11b85e8",
+      "clone": "0x4261bc",
+      "destroy": "0x426210",
+      "invoke": "0x426214"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchCurrentUserAll",
+      "vtable": "0x11b8668",
+      "clone": "0x4262f8",
+      "destroy": "0x42634c",
+      "invoke": "0x426350"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchTownData",
+      "vtable": "0x11b86f8",
+      "clone": "0x426720",
+      "destroy": "0x426774",
+      "invoke": "0x426778"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchTutorialAll",
+      "vtable": "0x11b8788",
+      "clone": "0x4270f0",
+      "destroy": "0x427144",
+      "invoke": "0x427148"
+    },
+    {
+      "owner": "GameApi",
+      "method": "callRegisterUser",
+      "vtable": "0x11b8818",
+      "clone": "0x4272d4",
+      "destroy": "0x427328",
+      "invoke": "0x42732c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserItems",
+      "vtable": "0x11b88a8",
+      "clone": "0x4274f8",
+      "destroy": "0x42754c",
+      "invoke": "0x427550"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserCharacters",
+      "vtable": "0x11b8928",
+      "clone": "0x427664",
+      "destroy": "0x4276b8",
+      "invoke": "0x4276bc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserParties",
+      "vtable": "0x11b89b8",
+      "clone": "0x4277a0",
+      "destroy": "0x4277f4",
+      "invoke": "0x4277f8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserParties",
+      "vtable": "0x11b8a28",
+      "clone": "0x4279c8",
+      "destroy": "0x427a1c",
+      "invoke": "0x427a20"
+    },
+    {
+      "owner": "GameApi",
+      "method": "editUserInformation",
+      "vtable": "0x11b8ab8",
+      "clone": "0x427ca4",
+      "destroy": "0x427d20",
+      "invoke": "0x427d48"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateUserParty",
+      "vtable": "0x11b8b38",
+      "clone": "0x427fd8",
+      "destroy": "0x42803c",
+      "invoke": "0x428040"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateCurrentPartyId",
+      "vtable": "0x11b8bb8",
+      "clone": "0x428204",
+      "destroy": "0x428258",
+      "invoke": "0x42825c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "changeCharacterIllustration",
+      "vtable": "0x11b8c38",
+      "clone": "0x4283a8",
+      "destroy": "0x4283fc",
+      "invoke": "0x428400"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateSelectedActiveSkill",
+      "vtable": "0x11b8cb8",
+      "clone": "0x42853c",
+      "destroy": "0x428590",
+      "invoke": "0x428594"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchFollowingList",
+      "vtable": "0x11b8d38",
+      "clone": "0x4286f8",
+      "destroy": "0x42874c",
+      "invoke": "0x428750"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchFollowerList",
+      "vtable": "0x11b8dc8",
+      "clone": "0x428a88",
+      "destroy": "0x428adc",
+      "invoke": "0x428ae0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "followAFriend",
+      "vtable": "0x11b8e48",
+      "clone": "0x428e18",
+      "destroy": "0x428e6c",
+      "invoke": "0x428e70"
+    },
+    {
+      "owner": "GameApi",
+      "method": "unFollowAFriend",
+      "vtable": "0x11b8ec8",
+      "clone": "0x428ff0",
+      "destroy": "0x429044",
+      "invoke": "0x429048"
+    },
+    {
+      "owner": "GameApi",
+      "method": "removeAFollower",
+      "vtable": "0x11b8f48",
+      "clone": "0x4291c4",
+      "destroy": "0x429218",
+      "invoke": "0x42921c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchRecommendFriendList",
+      "vtable": "0x11b8fc8",
+      "clone": "0x429398",
+      "destroy": "0x4293ec",
+      "invoke": "0x4293f0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchRecommendFriendList",
+      "vtable": "0x11b9048",
+      "clone": "0x4294fc",
+      "destroy": "0x429550",
+      "invoke": "0x429554"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserEquipments",
+      "vtable": "0x11b90c8",
+      "clone": "0x429694",
+      "destroy": "0x4296e8",
+      "invoke": "0x4296ec"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserEquipmentsAndCharactersUtil",
+      "vtable": "0x11b9148",
+      "clone": "0x4298dc",
+      "destroy": "0x4299c0",
+      "invoke": "0x429a0c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserEquipmentsAndCharactersUtil",
+      "vtable": "0x11b91b8",
+      "clone": "0x429eb0",
+      "destroy": "0x429f68",
+      "invoke": "0x429fb4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "sellEquipment",
+      "vtable": "0x11b9248",
+      "clone": "0x42a0d4",
+      "destroy": "0x42a128",
+      "invoke": "0x42a12c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateUserEquipmentCharacter",
+      "vtable": "0x11b92c8",
+      "clone": "0x42a7ac",
+      "destroy": "0x42a828",
+      "invoke": "0x42a850"
+    },
+    {
+      "owner": "GameApi",
+      "method": "setFavoriteEquipment",
+      "vtable": "0x11b9468",
+      "clone": "0x42ad84",
+      "destroy": "0x42add8",
+      "invoke": "0x42addc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "cancelFavoriteEquipment",
+      "vtable": "0x11b94e8",
+      "clone": "0x42af40",
+      "destroy": "0x42af94",
+      "invoke": "0x42af98"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateUserTitle",
+      "vtable": "0x11b9568",
+      "clone": "0x42b0f8",
+      "destroy": "0x42b15c",
+      "invoke": "0x42b160"
+    },
+    {
+      "owner": "GameApi",
+      "method": "removeUserTitle",
+      "vtable": "0x11b95e8",
+      "clone": "0x42b374",
+      "destroy": "0x42b3d8",
+      "invoke": "0x42b3dc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "evolveEquipment",
+      "vtable": "0x11b9668",
+      "clone": "0x42b604",
+      "destroy": "0x42b6e0",
+      "invoke": "0x42b710"
+    },
+    {
+      "owner": "GameApi",
+      "method": "exchangeEquipment",
+      "vtable": "0x11b96e8",
+      "clone": "0x42be1c",
+      "destroy": "0x42bee8",
+      "invoke": "0x42bf18"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchExchangableEquipmentList",
+      "vtable": "0x11b9768",
+      "clone": "0x42c518",
+      "destroy": "0x42c56c",
+      "invoke": "0x42c570"
+    },
+    {
+      "owner": "GameApi",
+      "method": "searchUserProfile",
+      "vtable": "0x11b97f8",
+      "clone": "0x42c97c",
+      "destroy": "0x42c9d0",
+      "invoke": "0x42c9d4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserProfiles",
+      "vtable": "0x11b9888",
+      "clone": "0x42cc04",
+      "destroy": "0x42cc80",
+      "invoke": "0x42cca8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "receiveGiftBox",
+      "vtable": "0x11b9908",
+      "clone": "0x42cf9c",
+      "destroy": "0x42d03c",
+      "invoke": "0x42d06c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "createCooperativeParty",
+      "vtable": "0x11b9998",
+      "clone": "0x42d4e4",
+      "destroy": "0x42d538",
+      "invoke": "0x42d53c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchCooperativeParty",
+      "vtable": "0x11b9a28",
+      "clone": "0x42d6b8",
+      "destroy": "0x42d70c",
+      "invoke": "0x42d710"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchRaidCooperativeParty",
+      "vtable": "0x11b9ab8",
+      "clone": "0x42d8e8",
+      "destroy": "0x42d9a0",
+      "invoke": "0x42d9ec"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateCooperativeParty",
+      "vtable": "0x11b9b38",
+      "clone": "0x42da94",
+      "destroy": "0x42dae8",
+      "invoke": "0x42daec"
+    },
+    {
+      "owner": "GameApi",
+      "method": "leaveCooperativeParty",
+      "vtable": "0x11b9bc8",
+      "clone": "0x42dc70",
+      "destroy": "0x42dcc4",
+      "invoke": "0x42dcc8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "changeCooperativePartyRoomMaster",
+      "vtable": "0x11b9c48",
+      "clone": "0x42dd1c",
+      "destroy": "0x42dd70",
+      "invoke": "0x42dd74"
+    },
+    {
+      "owner": "GameApi",
+      "method": "searchCooperativeParty",
+      "vtable": "0x11b9cc8",
+      "clone": "0x42de90",
+      "destroy": "0x42dee4",
+      "invoke": "0x42dee8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "joinCooperativePartyById",
+      "vtable": "0x11b9d58",
+      "clone": "0x42e1b4",
+      "destroy": "0x42e208",
+      "invoke": "0x42e20c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "joinCooperativePartyById",
+      "vtable": "0x11b9dd8",
+      "clone": "0x42e474",
+      "destroy": "0x42e4c8",
+      "invoke": "0x42e4cc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "joinCooperativePartyByRoomKey",
+      "vtable": "0x11b9e68",
+      "clone": "0x42e5ec",
+      "destroy": "0x42e640",
+      "invoke": "0x42e644"
+    },
+    {
+      "owner": "GameApi",
+      "method": "joinCooperativePartyByRoomKey",
+      "vtable": "0x11b9ed8",
+      "clone": "0x42e8ac",
+      "destroy": "0x42e900",
+      "invoke": "0x42e904"
+    },
+    {
+      "owner": "GameApi",
+      "method": "matchingCooperativeParty",
+      "vtable": "0x11b9f68",
+      "clone": "0x42ea24",
+      "destroy": "0x42ea78",
+      "invoke": "0x42ea7c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "matchingCooperativeParty",
+      "vtable": "0x11b9fd8",
+      "clone": "0x42ece4",
+      "destroy": "0x42ed38",
+      "invoke": "0x42ed3c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchAbilityBoardProgress",
+      "vtable": "0x11ba068",
+      "clone": "0x42ee5c",
+      "destroy": "0x42eeb0",
+      "invoke": "0x42eeb4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateAbilityBoardProgressBase",
+      "vtable": "0x11ba0f8",
+      "clone": "0x42f188",
+      "destroy": "0x42f238",
+      "invoke": "0x42f268"
+    },
+    {
+      "owner": "GameApi",
+      "method": "unLockAbilityBoardLimitBreak",
+      "vtable": "0x11ba188",
+      "clone": "0x42f9c4",
+      "destroy": "0x42fa18",
+      "invoke": "0x42fa1c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "changeAbilityBoardLimitBreakDirection",
+      "vtable": "0x11ba218",
+      "clone": "0x4300f0",
+      "destroy": "0x430144",
+      "invoke": "0x430148"
+    },
+    {
+      "owner": "GameApi",
+      "method": "bulkUnlockAbilityBoard",
+      "vtable": "0x11ba2a8",
+      "clone": "0x430810",
+      "destroy": "0x4308c0",
+      "invoke": "0x4308f0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "releaseSlotSkill",
+      "vtable": "0x11ba338",
+      "clone": "0x430f5c",
+      "destroy": "0x430fb0",
+      "invoke": "0x430fb4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "evolveCharacter",
+      "vtable": "0x11ba3c8",
+      "clone": "0x431258",
+      "destroy": "0x4312bc",
+      "invoke": "0x4312c0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUnreceivedGiftBoxPaging",
+      "vtable": "0x11ba448",
+      "clone": "0x43153c",
+      "destroy": "0x431590",
+      "invoke": "0x431594"
+    },
+    {
+      "owner": "GameApi",
+      "method": "startMultiPlay",
+      "vtable": "0x11ba4d8",
+      "clone": "0x431740",
+      "destroy": "0x4317d0",
+      "invoke": "0x4317f8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "addExpCharacterByUsingItem",
+      "vtable": "0x11ba568",
+      "clone": "0x431bb8",
+      "destroy": "0x431c0c",
+      "invoke": "0x431c10"
+    },
+    {
+      "owner": "GameApi",
+      "method": "releaseEventQuestByUsingItem",
+      "vtable": "0x11ba5f8",
+      "clone": "0x431f4c",
+      "destroy": "0x431fa0",
+      "invoke": "0x431fa4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "sellItems",
+      "vtable": "0x11ba678",
+      "clone": "0x4321dc",
+      "destroy": "0x432230",
+      "invoke": "0x432234"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchClearedQuestKeyList",
+      "vtable": "0x11ba6f8",
+      "clone": "0x432498",
+      "destroy": "0x4324ec",
+      "invoke": "0x4324f0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "saveMultiPlay",
+      "vtable": "0x11ba778",
+      "clone": "0x432754",
+      "destroy": "0x4327a8",
+      "invoke": "0x4327ac"
+    },
+    {
+      "owner": "GameApi",
+      "method": "continueQuest",
+      "vtable": "0x11ba7f8",
+      "clone": "0x432940",
+      "destroy": "0x432994",
+      "invoke": "0x432998"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchListQuestSupporter",
+      "vtable": "0x11ba888",
+      "clone": "0x432b1c",
+      "destroy": "0x432b70",
+      "invoke": "0x432b74"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchFriendNotifications",
+      "vtable": "0x11ba918",
+      "clone": "0x432df0",
+      "destroy": "0x432e44",
+      "invoke": "0x432e48"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchFollowingCount",
+      "vtable": "0x11ba9a8",
+      "clone": "0x433020",
+      "destroy": "0x433074",
+      "invoke": "0x433078"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchFollowerCount",
+      "vtable": "0x11baa38",
+      "clone": "0x43315c",
+      "destroy": "0x4331b0",
+      "invoke": "0x4331b4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "saveChatLog",
+      "vtable": "0x11baab8",
+      "clone": "0x433308",
+      "destroy": "0x4333e0",
+      "invoke": "0x433410"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchAnnouncementData",
+      "vtable": "0x11bab38",
+      "clone": "0x433588",
+      "destroy": "0x4335dc",
+      "invoke": "0x4335e0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchAnnouncementDetailData",
+      "vtable": "0x11babc8",
+      "clone": "0x43387c",
+      "destroy": "0x4338d0",
+      "invoke": "0x4338d4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "getAwardFromAnnouncement",
+      "vtable": "0x11bac58",
+      "clone": "0x433ad4",
+      "destroy": "0x433b28",
+      "invoke": "0x433b2c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchLotteryActiveList",
+      "vtable": "0x11bace8",
+      "clone": "0x433d58",
+      "destroy": "0x433dac",
+      "invoke": "0x433db0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "drawLottery",
+      "vtable": "0x11bad78",
+      "clone": "0x4341c8",
+      "destroy": "0x43422c",
+      "invoke": "0x434230"
+    },
+    {
+      "owner": "GameApi",
+      "method": "startIslandArea",
+      "vtable": "0x11bae08",
+      "clone": "0x434e58",
+      "destroy": "0x434eac",
+      "invoke": "0x434eb0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchEventHighScoreRanking",
+      "vtable": "0x11bae98",
+      "clone": "0x435114",
+      "destroy": "0x435168",
+      "invoke": "0x43516c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserTutorialProgress",
+      "vtable": "0x11baf28",
+      "clone": "0x4354e0",
+      "destroy": "0x435534",
+      "invoke": "0x435538"
+    },
+    {
+      "owner": "GameApi",
+      "method": "startTutorial",
+      "vtable": "0x11bafa8",
+      "clone": "0x43566c",
+      "destroy": "0x4356c0",
+      "invoke": "0x4356c4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "clearTutorial",
+      "vtable": "0x11bb028",
+      "clone": "0x435928",
+      "destroy": "0x43597c",
+      "invoke": "0x435980"
+    },
+    {
+      "owner": "GameApi",
+      "method": "clearEvaluationTutorial",
+      "vtable": "0x11bb0a8",
+      "clone": "0x435a94",
+      "destroy": "0x435ae8",
+      "invoke": "0x435aec"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchMission",
+      "vtable": "0x11bb128",
+      "clone": "0x435c00",
+      "destroy": "0x435c54",
+      "invoke": "0x435c58"
+    },
+    {
+      "owner": "GameApi",
+      "method": "receiveNormalMissionReward",
+      "vtable": "0x11bb1b8",
+      "clone": "0x435ddc",
+      "destroy": "0x435e30",
+      "invoke": "0x435e34"
+    },
+    {
+      "owner": "GameApi",
+      "method": "receiveDailyMissionReward",
+      "vtable": "0x11bb248",
+      "clone": "0x436004",
+      "destroy": "0x436058",
+      "invoke": "0x43605c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "receiveAllNormalMissionReward",
+      "vtable": "0x11bb2c8",
+      "clone": "0x43622c",
+      "destroy": "0x436280",
+      "invoke": "0x436284"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchMissionStatusForFeatureRelease",
+      "vtable": "0x11bb348",
+      "clone": "0x436494",
+      "destroy": "0x4364e8",
+      "invoke": "0x4364ec"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchReleaseIds",
+      "vtable": "0x11bb3d8",
+      "clone": "0x436878",
+      "destroy": "0x4368cc",
+      "invoke": "0x4368d0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "saveReleaseId",
+      "vtable": "0x11bb468",
+      "clone": "0x4369bc",
+      "destroy": "0x436a10",
+      "invoke": "0x436a14"
+    },
+    {
+      "owner": "GameApi",
+      "method": "receiveAllDailyMissionReward",
+      "vtable": "0x11bb4e8",
+      "clone": "0x436b10",
+      "destroy": "0x436b64",
+      "invoke": "0x436b68"
+    },
+    {
+      "owner": "GameApi",
+      "method": "receiveGuildMissionReward",
+      "vtable": "0x11bb568",
+      "clone": "0x436d78",
+      "destroy": "0x436dcc",
+      "invoke": "0x436dd0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchGuildMissionContribution",
+      "vtable": "0x11bb5e8",
+      "clone": "0x4370a8",
+      "destroy": "0x4370fc",
+      "invoke": "0x437100"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchGuildMissionBingoReward",
+      "vtable": "0x11bb678",
+      "clone": "0x437374",
+      "destroy": "0x4373c8",
+      "invoke": "0x4373cc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "checkMaintenanceWithUpdate",
+      "vtable": "0x11bb708",
+      "clone": "0x4377f0",
+      "destroy": "0x43786c",
+      "invoke": "0x437894"
+    },
+    {
+      "owner": "GameApi",
+      "method": "start",
+      "vtable": "0x11bb798",
+      "clone": "0x437f78",
+      "destroy": "0x437ff4",
+      "invoke": "0x43801c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchBanners",
+      "vtable": "0x11bb828",
+      "clone": "0x438244",
+      "destroy": "0x438298",
+      "invoke": "0x43829c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "consumeItemToExpandEquipmentLimit",
+      "vtable": "0x11bb8b8",
+      "clone": "0x438488",
+      "destroy": "0x4384ec",
+      "invoke": "0x4384f0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchMultiplayHistory",
+      "vtable": "0x11bb948",
+      "clone": "0x4386b0",
+      "destroy": "0x438704",
+      "invoke": "0x438708"
+    },
+    {
+      "owner": "GameApi",
+      "method": "startDungeon",
+      "vtable": "0x11bb9c8",
+      "clone": "0x4387e8",
+      "destroy": "0x43883c",
+      "invoke": "0x438840"
+    },
+    {
+      "owner": "GameApi",
+      "method": "resetDungeon",
+      "vtable": "0x11bba58",
+      "clone": "0x438a30",
+      "destroy": "0x438a84",
+      "invoke": "0x438a88"
+    },
+    {
+      "owner": "GameApi",
+      "method": "resetDungeonBossContinuation",
+      "vtable": "0x11bbad8",
+      "clone": "0x438c04",
+      "destroy": "0x438c58",
+      "invoke": "0x438c5c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "saveStoryQuest",
+      "vtable": "0x11bbb58",
+      "clone": "0x438d8c",
+      "destroy": "0x438de0",
+      "invoke": "0x438de4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "unlockReleaseLevel",
+      "vtable": "0x11bbbd8",
+      "clone": "0x438f00",
+      "destroy": "0x438f64",
+      "invoke": "0x438f68"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserAnnouncementData",
+      "vtable": "0x11bbc68",
+      "clone": "0x439260",
+      "destroy": "0x4392b4",
+      "invoke": "0x4392b8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserAnnouncementDetailData",
+      "vtable": "0x11bbcf8",
+      "clone": "0x4394e0",
+      "destroy": "0x439534",
+      "invoke": "0x439538"
+    },
+    {
+      "owner": "GameApi",
+      "method": "recieveRewardFromUserAnnouncement",
+      "vtable": "0x11bbd78",
+      "clone": "0x439738",
+      "destroy": "0x43978c",
+      "invoke": "0x439790"
+    },
+    {
+      "owner": "GameApi",
+      "method": "confirmAge",
+      "vtable": "0x11bbe08",
+      "clone": "0x4398d0",
+      "destroy": "0x439924",
+      "invoke": "0x439928"
+    },
+    {
+      "owner": "GameApi",
+      "method": "confirmAge",
+      "vtable": "0x11bbe98",
+      "clone": "0x439a70",
+      "destroy": "0x439ac4",
+      "invoke": "0x439ac8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "verifyAge",
+      "vtable": "0x11bbf18",
+      "clone": "0x439bdc",
+      "destroy": "0x439c30",
+      "invoke": "0x439c34"
+    },
+    {
+      "owner": "GameApi",
+      "method": "verifyAge",
+      "vtable": "0x11bbf98",
+      "clone": "0x439da0",
+      "destroy": "0x439df4",
+      "invoke": "0x439df8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryOrder",
+      "vtable": "0x11bc018",
+      "clone": "0x439f0c",
+      "destroy": "0x439f60",
+      "invoke": "0x439f64"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryOrder",
+      "vtable": "0x11bc0a8",
+      "clone": "0x43a1c4",
+      "destroy": "0x43a218",
+      "invoke": "0x43a21c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryOrder",
+      "vtable": "0x11bc128",
+      "clone": "0x43a3ac",
+      "destroy": "0x43a400",
+      "invoke": "0x43a404"
+    },
+    {
+      "owner": "GameApi",
+      "method": "registerAge",
+      "vtable": "0x11bc1a8",
+      "clone": "0x43a52c",
+      "destroy": "0x43a580",
+      "invoke": "0x43a584"
+    },
+    {
+      "owner": "GameApi",
+      "method": "registerAge",
+      "vtable": "0x11bc228",
+      "clone": "0x43a654",
+      "destroy": "0x43a6a8",
+      "invoke": "0x43a6ac"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryTransactionHistory",
+      "vtable": "0x11bc2a8",
+      "clone": "0x43a7c0",
+      "destroy": "0x43a814",
+      "invoke": "0x43a818"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryTransactionHistory",
+      "vtable": "0x11bc338",
+      "clone": "0x43a970",
+      "destroy": "0x43a9c4",
+      "invoke": "0x43a9c8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "requestMigration",
+      "vtable": "0x11bc3b8",
+      "clone": "0x43aadc",
+      "destroy": "0x43ab30",
+      "invoke": "0x43ab34"
+    },
+    {
+      "owner": "GameApi",
+      "method": "requestMigration",
+      "vtable": "0x11bc438",
+      "clone": "0x43ac04",
+      "destroy": "0x43ac58",
+      "invoke": "0x43ac5c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryBalance",
+      "vtable": "0x11bc4b8",
+      "clone": "0x43ad70",
+      "destroy": "0x43adc4",
+      "invoke": "0x43adc8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryBalance",
+      "vtable": "0x11bc548",
+      "clone": "0x43aef8",
+      "destroy": "0x43af4c",
+      "invoke": "0x43af50"
+    },
+    {
+      "owner": "GameApi",
+      "method": "submit",
+      "vtable": "0x11bc5c8",
+      "clone": "0x43b064",
+      "destroy": "0x43b0b8",
+      "invoke": "0x43b0bc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "submit",
+      "vtable": "0x11bc648",
+      "clone": "0x43b190",
+      "destroy": "0x43b1e4",
+      "invoke": "0x43b1e8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "getPurchaseAlertSetting",
+      "vtable": "0x11bc6c8",
+      "clone": "0x43b2fc",
+      "destroy": "0x43b350",
+      "invoke": "0x43b354"
+    },
+    {
+      "owner": "GameApi",
+      "method": "getPurchaseAlertSetting",
+      "vtable": "0x11bc758",
+      "clone": "0x43b45c",
+      "destroy": "0x43b4b0",
+      "invoke": "0x43b4b4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updatePurchaseAlertSetting",
+      "vtable": "0x11bc7d8",
+      "clone": "0x43b5bc",
+      "destroy": "0x43b610",
+      "invoke": "0x43b614"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updatePurchaseAlertSetting",
+      "vtable": "0x11bc858",
+      "clone": "0x43b6e4",
+      "destroy": "0x43b738",
+      "invoke": "0x43b73c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryTicketStatus",
+      "vtable": "0x11bc8d8",
+      "clone": "0x43b844",
+      "destroy": "0x43b898",
+      "invoke": "0x43b89c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryTicketStatus",
+      "vtable": "0x11bc968",
+      "clone": "0x43beec",
+      "destroy": "0x43bf40",
+      "invoke": "0x43bf44"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryProductList",
+      "vtable": "0x11bc9e8",
+      "clone": "0x43c04c",
+      "destroy": "0x43c0a0",
+      "invoke": "0x43c0a4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryProductList",
+      "vtable": "0x11bca68",
+      "clone": "0x43c868",
+      "destroy": "0x43c8bc",
+      "invoke": "0x43c8c0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "queryProductList",
+      "vtable": "0x11bcb08",
+      "clone": "0x43c9e4",
+      "destroy": "0x43ca38",
+      "invoke": "0x43ca3c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchExchangableItemList",
+      "vtable": "0x11bcb88",
+      "clone": "0x43cd50",
+      "destroy": "0x43cda4",
+      "invoke": "0x43cda8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchExchangableEventItemList",
+      "vtable": "0x11bcc18",
+      "clone": "0x43d058",
+      "destroy": "0x43d0ac",
+      "invoke": "0x43d0b0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "exchangeItems",
+      "vtable": "0x11bcc98",
+      "clone": "0x43d25c",
+      "destroy": "0x43d2d8",
+      "invoke": "0x43d300"
+    },
+    {
+      "owner": "GameApi",
+      "method": "exchangeItems",
+      "vtable": "0x11bcd18",
+      "clone": "0x43d400",
+      "destroy": "0x43d454",
+      "invoke": "0x43d458"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchGuildShopItemList",
+      "vtable": "0x11bcd98",
+      "clone": "0x43d52c",
+      "destroy": "0x43d580",
+      "invoke": "0x43d584"
+    },
+    {
+      "owner": "GameApi",
+      "method": "investGuildShop",
+      "vtable": "0x11bce28",
+      "clone": "0x43d834",
+      "destroy": "0x43d888",
+      "invoke": "0x43d88c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "sellGiftsInGiftBox",
+      "vtable": "0x11bcea8",
+      "clone": "0x43da84",
+      "destroy": "0x43dad8",
+      "invoke": "0x43dadc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "createGuild",
+      "vtable": "0x11bcf38",
+      "clone": "0x43dbcc",
+      "destroy": "0x43dc20",
+      "invoke": "0x43dc24"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateGuild",
+      "vtable": "0x11bcfb8",
+      "clone": "0x43dd10",
+      "destroy": "0x43dd64",
+      "invoke": "0x43dd68"
+    },
+    {
+      "owner": "GameApi",
+      "method": "joinGuildRequest",
+      "vtable": "0x11bd038",
+      "clone": "0x43de3c",
+      "destroy": "0x43de90",
+      "invoke": "0x43de94"
+    },
+    {
+      "owner": "GameApi",
+      "method": "leaveGuild",
+      "vtable": "0x11bd0c8",
+      "clone": "0x43e008",
+      "destroy": "0x43e05c",
+      "invoke": "0x43e060"
+    },
+    {
+      "owner": "GameApi",
+      "method": "changeGuild",
+      "vtable": "0x11bd148",
+      "clone": "0x43e134",
+      "destroy": "0x43e188",
+      "invoke": "0x43e18c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "kickGuildMember",
+      "vtable": "0x11bd1c8",
+      "clone": "0x43e260",
+      "destroy": "0x43e2b4",
+      "invoke": "0x43e2b8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "approvalJoinGuildRequest",
+      "vtable": "0x11bd248",
+      "clone": "0x43e3cc",
+      "destroy": "0x43e420",
+      "invoke": "0x43e424"
+    },
+    {
+      "owner": "GameApi",
+      "method": "denialJoinGuildRequest",
+      "vtable": "0x11bd2c8",
+      "clone": "0x43e538",
+      "destroy": "0x43e58c",
+      "invoke": "0x43e590"
+    },
+    {
+      "owner": "GameApi",
+      "method": "changeGuildMemberRole",
+      "vtable": "0x11bd348",
+      "clone": "0x43e6a4",
+      "destroy": "0x43e708",
+      "invoke": "0x43e70c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "inviteGuildRequest",
+      "vtable": "0x11bd3c8",
+      "clone": "0x43e814",
+      "destroy": "0x43e868",
+      "invoke": "0x43e86c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "cancelInviteGuildRequest",
+      "vtable": "0x11bd448",
+      "clone": "0x43e980",
+      "destroy": "0x43e9d4",
+      "invoke": "0x43e9d8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "approvalInviteGuildRequest",
+      "vtable": "0x11bd4c8",
+      "clone": "0x43eaec",
+      "destroy": "0x43eb40",
+      "invoke": "0x43eb44"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchGuildData",
+      "vtable": "0x11bd548",
+      "clone": "0x43ec18",
+      "destroy": "0x43ec6c",
+      "invoke": "0x43ec70"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchGuildChat",
+      "vtable": "0x11bd5d8",
+      "clone": "0x43ef14",
+      "destroy": "0x43ef68",
+      "invoke": "0x43ef6c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "saveGuildChat",
+      "vtable": "0x11bd668",
+      "clone": "0x43f1f0",
+      "destroy": "0x43f244",
+      "invoke": "0x43f248"
+    },
+    {
+      "owner": "GameApi",
+      "method": "saveGuildCol",
+      "vtable": "0x11bd6e8",
+      "clone": "0x43f31c",
+      "destroy": "0x43f370",
+      "invoke": "0x43f374"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchGuildRequests",
+      "vtable": "0x11bd768",
+      "clone": "0x43f448",
+      "destroy": "0x43f49c",
+      "invoke": "0x43f4a0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "searchGuild",
+      "vtable": "0x11bd7e8",
+      "clone": "0x43f7d0",
+      "destroy": "0x43f824",
+      "invoke": "0x43f828"
+    },
+    {
+      "owner": "GameApi",
+      "method": "searchGuild",
+      "vtable": "0x11bd868",
+      "clone": "0x43fc74",
+      "destroy": "0x43fcc8",
+      "invoke": "0x43fccc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "searchFriendGuild",
+      "vtable": "0x11bd8e8",
+      "clone": "0x440094",
+      "destroy": "0x4400e8",
+      "invoke": "0x4400ec"
+    },
+    {
+      "owner": "GameApi",
+      "method": "searchRecommendGuild",
+      "vtable": "0x11bd968",
+      "clone": "0x4403c8",
+      "destroy": "0x44041c",
+      "invoke": "0x440420"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateGuildBoard",
+      "vtable": "0x11bd9e8",
+      "clone": "0x4406ec",
+      "destroy": "0x440740",
+      "invoke": "0x440744"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateGuildItemSetting",
+      "vtable": "0x11bda98",
+      "clone": "0x440820",
+      "destroy": "0x440874",
+      "invoke": "0x440878"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchNotificationAll",
+      "vtable": "0x11bdb18",
+      "clone": "0x440ad0",
+      "destroy": "0x440b24",
+      "invoke": "0x440b28"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserJoinGuildRequests",
+      "vtable": "0x11bdb98",
+      "clone": "0x4410c8",
+      "destroy": "0x44111c",
+      "invoke": "0x441120"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserGuildRequest",
+      "vtable": "0x11bdc18",
+      "clone": "0x4413a0",
+      "destroy": "0x4413f4",
+      "invoke": "0x4413f8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchUserInviteGuildRequest",
+      "vtable": "0x11bdc98",
+      "clone": "0x441680",
+      "destroy": "0x4416d4",
+      "invoke": "0x4416d8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchEventGuildScore",
+      "vtable": "0x11bdd18",
+      "clone": "0x441a90",
+      "destroy": "0x441ae4",
+      "invoke": "0x441ae8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchEventMultiScore",
+      "vtable": "0x11bdd98",
+      "clone": "0x4429a0",
+      "destroy": "0x4429f4",
+      "invoke": "0x4429f8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "inviteGuildEvent",
+      "vtable": "0x11bde18",
+      "clone": "0x4436b4",
+      "destroy": "0x443708",
+      "invoke": "0x44370c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "matchingPvp",
+      "vtable": "0x11bde98",
+      "clone": "0x44382c",
+      "destroy": "0x443880",
+      "invoke": "0x443884"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateMatchingPvp",
+      "vtable": "0x11bdf18",
+      "clone": "0x443d00",
+      "destroy": "0x443d54",
+      "invoke": "0x443d58"
+    },
+    {
+      "owner": "GameApi",
+      "method": "cancelMatchingPvp",
+      "vtable": "0x11bdf98",
+      "clone": "0x444050",
+      "destroy": "0x4440a4",
+      "invoke": "0x4440a8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchPvpNpcProfile",
+      "vtable": "0x11be018",
+      "clone": "0x4441bc",
+      "destroy": "0x444210",
+      "invoke": "0x444214"
+    },
+    {
+      "owner": "GameApi",
+      "method": "availablePvp",
+      "vtable": "0x11be098",
+      "clone": "0x444470",
+      "destroy": "0x4444c4",
+      "invoke": "0x4444c8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "sendGpdataLog",
+      "vtable": "0x11be118",
+      "clone": "0x4445dc",
+      "destroy": "0x444630",
+      "invoke": "0x444634"
+    },
+    {
+      "owner": "GameApi",
+      "method": "checkExistedTables",
+      "vtable": "0x11be198",
+      "clone": "0x444748",
+      "destroy": "0x44479c",
+      "invoke": "0x4447a0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "checkGuildDungeonStatus",
+      "vtable": "0x11be218",
+      "clone": "0x4448b4",
+      "destroy": "0x444908",
+      "invoke": "0x44490c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "checkPairDungeonStatus",
+      "vtable": "0x11be298",
+      "clone": "0x444a2c",
+      "destroy": "0x444a80",
+      "invoke": "0x444a84"
+    },
+    {
+      "owner": "GameApi",
+      "method": "getSelectionLotteryItemList",
+      "vtable": "0x11be318",
+      "clone": "0x444ba4",
+      "destroy": "0x444bf8",
+      "invoke": "0x444bfc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "getStorageLotteryItemList",
+      "vtable": "0x11be3a8",
+      "clone": "0x444cf8",
+      "destroy": "0x444d4c",
+      "invoke": "0x444d50"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchQuestReward",
+      "vtable": "0x11be438",
+      "clone": "0x444e78",
+      "destroy": "0x444ecc",
+      "invoke": "0x444ed0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "openQuestReward",
+      "vtable": "0x11be4b8",
+      "clone": "0x444ff8",
+      "destroy": "0x44504c",
+      "invoke": "0x445050"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchRewardBox",
+      "vtable": "0x11be538",
+      "clone": "0x44529c",
+      "destroy": "0x4452f0",
+      "invoke": "0x4452f4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "resetRewardBox",
+      "vtable": "0x11be5c8",
+      "clone": "0x44549c",
+      "destroy": "0x4454f0",
+      "invoke": "0x4454f4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "nextRewardBox",
+      "vtable": "0x11be648",
+      "clone": "0x445614",
+      "destroy": "0x445668",
+      "invoke": "0x44566c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchGuildBackgroundList",
+      "vtable": "0x11be6c8",
+      "clone": "0x445834",
+      "destroy": "0x445888",
+      "invoke": "0x44588c"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateGuildBackgroundSetting",
+      "vtable": "0x11be758",
+      "clone": "0x445b54",
+      "destroy": "0x445ba8",
+      "invoke": "0x445bac"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateLeveUpForGuildBackground",
+      "vtable": "0x11be7d8",
+      "clone": "0x445d64",
+      "destroy": "0x445db8",
+      "invoke": "0x445dbc"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateSelectedCharacterColorNumber",
+      "vtable": "0x11be858",
+      "clone": "0x446050",
+      "destroy": "0x4460a4",
+      "invoke": "0x4460a8"
+    },
+    {
+      "owner": "GameApi",
+      "method": "retireRaid",
+      "vtable": "0x11be8d8",
+      "clone": "0x44620c",
+      "destroy": "0x446260",
+      "invoke": "0x446264"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchRaidReward",
+      "vtable": "0x11be958",
+      "clone": "0x44643c",
+      "destroy": "0x446490",
+      "invoke": "0x446494"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchSortieUserProfiles",
+      "vtable": "0x11be9d8",
+      "clone": "0x44670c",
+      "destroy": "0x446788",
+      "invoke": "0x4467b0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchSortieStatus",
+      "vtable": "0x11bea58",
+      "clone": "0x446a08",
+      "destroy": "0x446a5c",
+      "invoke": "0x446a60"
+    },
+    {
+      "owner": "GameApi",
+      "method": "unequip",
+      "vtable": "0x11bead8",
+      "clone": "0x446e74",
+      "destroy": "0x446ef0",
+      "invoke": "0x446f18"
+    },
+    {
+      "owner": "GameApi",
+      "method": "unequips",
+      "vtable": "0x11beb58",
+      "clone": "0x44729c",
+      "destroy": "0x447318",
+      "invoke": "0x447340"
+    },
+    {
+      "owner": "GameApi",
+      "method": "unequips",
+      "vtable": "0x11bebd8",
+      "clone": "0x447704",
+      "destroy": "0x4477a8",
+      "invoke": "0x4477f4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "createTeamPvpParty",
+      "vtable": "0x11bec58",
+      "clone": "0x44785c",
+      "destroy": "0x4478b0",
+      "invoke": "0x4478b4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "joinTeamPvpPartyByRoom",
+      "vtable": "0x11becd8",
+      "clone": "0x447c68",
+      "destroy": "0x447cbc",
+      "invoke": "0x447cc0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "joinTeamPvpPartyByNumber",
+      "vtable": "0x11bed58",
+      "clone": "0x447ee8",
+      "destroy": "0x447f3c",
+      "invoke": "0x447f40"
+    },
+    {
+      "owner": "GameApi",
+      "method": "updateCooperativeTeamPvpParty",
+      "vtable": "0x11bedd8",
+      "clone": "0x448168",
+      "destroy": "0x4481bc",
+      "invoke": "0x4481c0"
+    },
+    {
+      "owner": "GameApi",
+      "method": "matchingTeamPvpParty",
+      "vtable": "0x11bee58",
+      "clone": "0x4483fc",
+      "destroy": "0x448450",
+      "invoke": "0x448454"
+    },
+    {
+      "owner": "GameApi",
+      "method": "fetchCooperativeTeamPvpParty",
+      "vtable": "0x11beed8",
+      "clone": "0x448b6c",
+      "destroy": "0x448bc0",
+      "invoke": "0x448bc4"
+    },
+    {
+      "owner": "GameApi",
+      "method": "leaveCooperativeTeamPvpParty",
+      "vtable": "0x11bef58",
+      "clone": "0x448cf4",
+      "destroy": "0x448d48",
+      "invoke": "0x448d4c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestResult",
+      "vtable": "0x1216bc0",
+      "clone": "0x595d78",
+      "destroy": "0x595e5c",
+      "invoke": "0x595ea8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestResult",
+      "vtable": "0x1216c50",
+      "clone": "0x599734",
+      "destroy": "0x5997ec",
+      "invoke": "0x599838"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchLastQuest",
+      "vtable": "0x1216ce0",
+      "clone": "0x599f28",
+      "destroy": "0x599fcc",
+      "invoke": "0x59a018"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchLastQuest",
+      "vtable": "0x1216d60",
+      "clone": "0x59a394",
+      "destroy": "0x59a44c",
+      "invoke": "0x59a498"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAllQuests",
+      "vtable": "0x1216de0",
+      "clone": "0x59a688",
+      "destroy": "0x59a72c",
+      "invoke": "0x59a778"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAllQuests",
+      "vtable": "0x1216e60",
+      "clone": "0x59bfec",
+      "destroy": "0x59c0a4",
+      "invoke": "0x59c0f0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAllEventQuests",
+      "vtable": "0x1216ee0",
+      "clone": "0x59c3ac",
+      "destroy": "0x59c464",
+      "invoke": "0x59c4b0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAllEventQuests",
+      "vtable": "0x1216f60",
+      "clone": "0x59ec70",
+      "destroy": "0x59ed28",
+      "invoke": "0x59ed74"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchWorldIds",
+      "vtable": "0x1216fe0",
+      "clone": "0x59f024",
+      "destroy": "0x59f0c8",
+      "invoke": "0x59f114"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchWorldIds",
+      "vtable": "0x1217060",
+      "clone": "0x59f510",
+      "destroy": "0x59f5c8",
+      "invoke": "0x59f614"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAreaList",
+      "vtable": "0x12170e0",
+      "clone": "0x59f7f4",
+      "destroy": "0x59f898",
+      "invoke": "0x59f8e4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAreaList",
+      "vtable": "0x1217160",
+      "clone": "0x5a0264",
+      "destroy": "0x5a031c",
+      "invoke": "0x5a0368"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchClearedQuestKeyList",
+      "vtable": "0x12171e0",
+      "clone": "0x5a0550",
+      "destroy": "0x5a0608",
+      "invoke": "0x5a0654"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchClearedQuestKeyList",
+      "vtable": "0x1217260",
+      "clone": "0x5a0940",
+      "destroy": "0x5a09f8",
+      "invoke": "0x5a0a44"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestList",
+      "vtable": "0x12172e0",
+      "clone": "0x5a0c34",
+      "destroy": "0x5a0cb0",
+      "invoke": "0x5a0cd8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestList",
+      "vtable": "0x1217360",
+      "clone": "0x5a1a58",
+      "destroy": "0x5a1b10",
+      "invoke": "0x5a1b5c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startQuest",
+      "vtable": "0x12173e0",
+      "clone": "0x5a1d8c",
+      "destroy": "0x5a1e44",
+      "invoke": "0x5a1e90"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startQuest",
+      "vtable": "0x1217460",
+      "clone": "0x5a2128",
+      "destroy": "0x5a21e0",
+      "invoke": "0x5a222c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveQuest",
+      "vtable": "0x12174e0",
+      "clone": "0x5a2420",
+      "destroy": "0x5a24c4",
+      "invoke": "0x5a2510"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveQuest",
+      "vtable": "0x1217560",
+      "clone": "0x5a26f4",
+      "destroy": "0x5a27ac",
+      "invoke": "0x5a27f8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchTreasureReward",
+      "vtable": "0x12175e0",
+      "clone": "0x5a29e4",
+      "destroy": "0x5a2a88",
+      "invoke": "0x5a2ad4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchTreasureReward",
+      "vtable": "0x1217660",
+      "clone": "0x5a3190",
+      "destroy": "0x5a3248",
+      "invoke": "0x5a3294"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "openTreasureReward",
+      "vtable": "0x12176e0",
+      "clone": "0x5a347c",
+      "destroy": "0x5a3534",
+      "invoke": "0x5a3580"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "openTreasureReward",
+      "vtable": "0x1217760",
+      "clone": "0x5a38b8",
+      "destroy": "0x5a3970",
+      "invoke": "0x5a39bc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "savePlayedDirection",
+      "vtable": "0x12177e0",
+      "clone": "0x5a3bac",
+      "destroy": "0x5a3c50",
+      "invoke": "0x5a3c9c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "savePlayedDirection",
+      "vtable": "0x1217860",
+      "clone": "0x5a3e10",
+      "destroy": "0x5a3ec8",
+      "invoke": "0x5a3f14"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestDetail",
+      "vtable": "0x12178e0",
+      "clone": "0x5a40e4",
+      "destroy": "0x5a4188",
+      "invoke": "0x5a41d4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestDetail",
+      "vtable": "0x1217960",
+      "clone": "0x5a4b14",
+      "destroy": "0x5a4bcc",
+      "invoke": "0x5a4c18"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "callRegisterUser",
+      "vtable": "0x12179e0",
+      "clone": "0x5a4e10",
+      "destroy": "0x5a4ec8",
+      "invoke": "0x5a4f14"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "callRegisterUser",
+      "vtable": "0x1217a60",
+      "clone": "0x5a50f8",
+      "destroy": "0x5a51b0",
+      "invoke": "0x5a51fc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUser",
+      "vtable": "0x1217ae0",
+      "clone": "0x5a546c",
+      "destroy": "0x5a5550",
+      "invoke": "0x5a559c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUser",
+      "vtable": "0x1217b60",
+      "clone": "0x5a58c4",
+      "destroy": "0x5a59a8",
+      "invoke": "0x5a59f4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserAll",
+      "vtable": "0x1217be0",
+      "clone": "0x5a5be4",
+      "destroy": "0x5a5cc8",
+      "invoke": "0x5a5d14"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserAll",
+      "vtable": "0x1217c60",
+      "clone": "0x5a726c",
+      "destroy": "0x5a7324",
+      "invoke": "0x5a7370"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchTownData",
+      "vtable": "0x1217ce0",
+      "clone": "0x5a7610",
+      "destroy": "0x5a76f4",
+      "invoke": "0x5a7740"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchTownData",
+      "vtable": "0x1217d60",
+      "clone": "0x5a8df8",
+      "destroy": "0x5a8eb0",
+      "invoke": "0x5a8efc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchTutorialAll",
+      "vtable": "0x1217de0",
+      "clone": "0x5a9138",
+      "destroy": "0x5a921c",
+      "invoke": "0x5a9268"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchTutorialAll",
+      "vtable": "0x1217e60",
+      "clone": "0x5a95b4",
+      "destroy": "0x5a966c",
+      "invoke": "0x5a96b8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "editInformationUser",
+      "vtable": "0x1217ee0",
+      "clone": "0x5a9874",
+      "destroy": "0x5a992c",
+      "invoke": "0x5a9978"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "editInformationUser",
+      "vtable": "0x1217f60",
+      "clone": "0x5a9ab4",
+      "destroy": "0x5a9b6c",
+      "invoke": "0x5a9bb8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserItems",
+      "vtable": "0x1217fe0",
+      "clone": "0x5a9d9c",
+      "destroy": "0x5a9e80",
+      "invoke": "0x5a9ecc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserItems",
+      "vtable": "0x1218060",
+      "clone": "0x5aa338",
+      "destroy": "0x5aa3f0",
+      "invoke": "0x5aa43c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserCharacters",
+      "vtable": "0x12180e0",
+      "clone": "0x5aa624",
+      "destroy": "0x5aa708",
+      "invoke": "0x5aa754"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserCharacters",
+      "vtable": "0x1218160",
+      "clone": "0x5aab1c",
+      "destroy": "0x5aac00",
+      "invoke": "0x5aac4c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserParties",
+      "vtable": "0x12181e0",
+      "clone": "0x5aae3c",
+      "destroy": "0x5aaf20",
+      "invoke": "0x5aaf6c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserParties",
+      "vtable": "0x1218260",
+      "clone": "0x5ab430",
+      "destroy": "0x5ab514",
+      "invoke": "0x5ab560"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateUserParty",
+      "vtable": "0x12182e0",
+      "clone": "0x5ab6f0",
+      "destroy": "0x5ab7a8",
+      "invoke": "0x5ab7f4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateUserParty",
+      "vtable": "0x1218360",
+      "clone": "0x5ab930",
+      "destroy": "0x5aba14",
+      "invoke": "0x5aba60"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "insertUserParty",
+      "vtable": "0x12183e0",
+      "clone": "0x5abc10",
+      "destroy": "0x5abcc8",
+      "invoke": "0x5abd14"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "insertUserParty",
+      "vtable": "0x1218460",
+      "clone": "0x5abe50",
+      "destroy": "0x5abf34",
+      "invoke": "0x5abf80"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateUserInfo",
+      "vtable": "0x12184e0",
+      "clone": "0x5ac130",
+      "destroy": "0x5ac1e8",
+      "invoke": "0x5ac234"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateUserInfo",
+      "vtable": "0x1218560",
+      "clone": "0x5ac370",
+      "destroy": "0x5ac428",
+      "invoke": "0x5ac474"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateCurrentPartyId",
+      "vtable": "0x12185e0",
+      "clone": "0x5ac604",
+      "destroy": "0x5ac6e8",
+      "invoke": "0x5ac734"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateCurrentPartyId",
+      "vtable": "0x1218660",
+      "clone": "0x5ac878",
+      "destroy": "0x5ac95c",
+      "invoke": "0x5ac9a8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "changeCharacterIllustration",
+      "vtable": "0x12186e0",
+      "clone": "0x5acb30",
+      "destroy": "0x5acbe8",
+      "invoke": "0x5acc34"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "changeCharacterIllustration",
+      "vtable": "0x1218760",
+      "clone": "0x5acd70",
+      "destroy": "0x5ace28",
+      "invoke": "0x5ace74"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateSelectedActiveSkill",
+      "vtable": "0x12187e0",
+      "clone": "0x5acff4",
+      "destroy": "0x5ad0ac",
+      "invoke": "0x5ad0f8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateSelectedActiveSkill",
+      "vtable": "0x1218860",
+      "clone": "0x5ad20c",
+      "destroy": "0x5ad2c4",
+      "invoke": "0x5ad310"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFollowingList",
+      "vtable": "0x12188e0",
+      "clone": "0x5ad4e0",
+      "destroy": "0x5ad598",
+      "invoke": "0x5ad5e4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFollowingList",
+      "vtable": "0x1218960",
+      "clone": "0x5ad924",
+      "destroy": "0x5ad9dc",
+      "invoke": "0x5ada28"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFollowerList",
+      "vtable": "0x12189e0",
+      "clone": "0x5adb94",
+      "destroy": "0x5adc4c",
+      "invoke": "0x5adc98"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFollowerList",
+      "vtable": "0x1218a60",
+      "clone": "0x5adf78",
+      "destroy": "0x5ae030",
+      "invoke": "0x5ae07c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "followAFriend",
+      "vtable": "0x1218ae0",
+      "clone": "0x5ae1e8",
+      "destroy": "0x5ae2a0",
+      "invoke": "0x5ae2ec"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "followAFriend",
+      "vtable": "0x1218b60",
+      "clone": "0x5ae428",
+      "destroy": "0x5ae4e0",
+      "invoke": "0x5ae52c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "unFollowAFriend",
+      "vtable": "0x1218be0",
+      "clone": "0x5ae72c",
+      "destroy": "0x5ae7e4",
+      "invoke": "0x5ae830"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "unFollowAFriend",
+      "vtable": "0x1218c60",
+      "clone": "0x5ae96c",
+      "destroy": "0x5aea24",
+      "invoke": "0x5aea70"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "removeAFollower",
+      "vtable": "0x1218ce0",
+      "clone": "0x5aec18",
+      "destroy": "0x5aecd0",
+      "invoke": "0x5aed1c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "removeAFollower",
+      "vtable": "0x1218d60",
+      "clone": "0x5aee58",
+      "destroy": "0x5aef10",
+      "invoke": "0x5aef5c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchRecommendFriendList",
+      "vtable": "0x1218de0",
+      "clone": "0x5af104",
+      "destroy": "0x5af1bc",
+      "invoke": "0x5af208"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchRecommendFriendList",
+      "vtable": "0x1218e60",
+      "clone": "0x5af4e8",
+      "destroy": "0x5af5a0",
+      "invoke": "0x5af5ec"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserEquipments",
+      "vtable": "0x1218ee0",
+      "clone": "0x5af7bc",
+      "destroy": "0x5af8a0",
+      "invoke": "0x5af8ec"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserEquipments",
+      "vtable": "0x1218f60",
+      "clone": "0x5afd1c",
+      "destroy": "0x5afe00",
+      "invoke": "0x5afe4c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sellEquipment",
+      "vtable": "0x1218fe0",
+      "clone": "0x5afff8",
+      "destroy": "0x5b00b0",
+      "invoke": "0x5b00fc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sellEquipment",
+      "vtable": "0x1219060",
+      "clone": "0x5b02ac",
+      "destroy": "0x5b0364",
+      "invoke": "0x5b03b0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "strengthenEquipment",
+      "vtable": "0x12190e0",
+      "clone": "0x5b0560",
+      "destroy": "0x5b0618",
+      "invoke": "0x5b0664"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "strengthenEquipment",
+      "vtable": "0x1219160",
+      "clone": "0x5b07b4",
+      "destroy": "0x5b0898",
+      "invoke": "0x5b08e4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateUserEquipment",
+      "vtable": "0x12191e0",
+      "clone": "0x5b0a9c",
+      "destroy": "0x5b0b80",
+      "invoke": "0x5b0bcc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateUserEquipment",
+      "vtable": "0x1219260",
+      "clone": "0x5b0d10",
+      "destroy": "0x5b0df4",
+      "invoke": "0x5b0e40"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "setFavoriteEquipment",
+      "vtable": "0x12192e0",
+      "clone": "0x5b0ff0",
+      "destroy": "0x5b10a8",
+      "invoke": "0x5b10f4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "setFavoriteEquipment",
+      "vtable": "0x1219360",
+      "clone": "0x5b1230",
+      "destroy": "0x5b12e8",
+      "invoke": "0x5b1334"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "cancelFavoriteEquipment",
+      "vtable": "0x12193e0",
+      "clone": "0x5b14b4",
+      "destroy": "0x5b156c",
+      "invoke": "0x5b15b8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "cancelFavoriteEquipment",
+      "vtable": "0x1219460",
+      "clone": "0x5b16f4",
+      "destroy": "0x5b17ac",
+      "invoke": "0x5b17f8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateUserTitle",
+      "vtable": "0x12194e0",
+      "clone": "0x5b1978",
+      "destroy": "0x5b1a30",
+      "invoke": "0x5b1a7c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateUserTitle",
+      "vtable": "0x1219560",
+      "clone": "0x5b1bb8",
+      "destroy": "0x5b1c9c",
+      "invoke": "0x5b1ce8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "evolveEquipment",
+      "vtable": "0x12195e0",
+      "clone": "0x5b1e80",
+      "destroy": "0x5b1f38",
+      "invoke": "0x5b1f84"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "evolveEquipment",
+      "vtable": "0x1219660",
+      "clone": "0x5b20d4",
+      "destroy": "0x5b218c",
+      "invoke": "0x5b21d8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "exchangeEquipment",
+      "vtable": "0x12196e0",
+      "clone": "0x5b2388",
+      "destroy": "0x5b2440",
+      "invoke": "0x5b248c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "exchangeEquipment",
+      "vtable": "0x1219760",
+      "clone": "0x5b25dc",
+      "destroy": "0x5b2694",
+      "invoke": "0x5b26e0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchExchangableEquipmentList",
+      "vtable": "0x12197e0",
+      "clone": "0x5b2920",
+      "destroy": "0x5b29f0",
+      "invoke": "0x5b2a3c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchExchangableEquipmentList",
+      "vtable": "0x1219860",
+      "clone": "0x5b2e54",
+      "destroy": "0x5b2f38",
+      "invoke": "0x5b2f84"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserProfiles",
+      "vtable": "0x12198e0",
+      "clone": "0x5b316c",
+      "destroy": "0x5b3250",
+      "invoke": "0x5b329c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserProfiles",
+      "vtable": "0x1219960",
+      "clone": "0x5b4804",
+      "destroy": "0x5b48e8",
+      "invoke": "0x5b4934"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchDailyBonus",
+      "vtable": "0x12199e0",
+      "clone": "0x5b4ae0",
+      "destroy": "0x5b4b98",
+      "invoke": "0x5b4be4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchDailyBonus",
+      "vtable": "0x1219a60",
+      "clone": "0x5b5054",
+      "destroy": "0x5b510c",
+      "invoke": "0x5b5158"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "receiveGiftBox",
+      "vtable": "0x1219ae0",
+      "clone": "0x5b536c",
+      "destroy": "0x5b5450",
+      "invoke": "0x5b549c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "receiveGiftBox",
+      "vtable": "0x1219b60",
+      "clone": "0x5b571c",
+      "destroy": "0x5b57d4",
+      "invoke": "0x5b5820"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "createCooperativeParty",
+      "vtable": "0x1219be0",
+      "clone": "0x5b59f0",
+      "destroy": "0x5b5aa8",
+      "invoke": "0x5b5af4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "createCooperativeParty",
+      "vtable": "0x1219c60",
+      "clone": "0x5b5d8c",
+      "destroy": "0x5b5e44",
+      "invoke": "0x5b5e90"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateCooperativeParty",
+      "vtable": "0x1219ce0",
+      "clone": "0x5b600c",
+      "destroy": "0x5b60c4",
+      "invoke": "0x5b6110"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateCooperativeParty",
+      "vtable": "0x1219d60",
+      "clone": "0x5b635c",
+      "destroy": "0x5b6414",
+      "invoke": "0x5b6460"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "leaveCooperativeParty",
+      "vtable": "0x1219de0",
+      "clone": "0x5b657c",
+      "destroy": "0x5b6634",
+      "invoke": "0x5b6680"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "leaveCooperativeParty",
+      "vtable": "0x1219e60",
+      "clone": "0x5b6820",
+      "destroy": "0x5b68d8",
+      "invoke": "0x5b6924"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchCooperativeParty",
+      "vtable": "0x1219ee0",
+      "clone": "0x5b6aa4",
+      "destroy": "0x5b6b5c",
+      "invoke": "0x5b6ba8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchCooperativeParty",
+      "vtable": "0x1219f60",
+      "clone": "0x5b6e30",
+      "destroy": "0x5b6ee8",
+      "invoke": "0x5b6f34"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "searchCooperativeParty",
+      "vtable": "0x1219fe0",
+      "clone": "0x5b70ac",
+      "destroy": "0x5b7164",
+      "invoke": "0x5b71b0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "searchCooperativeParty",
+      "vtable": "0x121a060",
+      "clone": "0x5b75d8",
+      "destroy": "0x5b7690",
+      "invoke": "0x5b76dc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "searchCooperativeParty",
+      "vtable": "0x121a0d0",
+      "clone": "0x5b793c",
+      "destroy": "0x5b7990",
+      "invoke": "0x5b7994"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "joinCooperativeParty",
+      "vtable": "0x121a160",
+      "clone": "0x5b7b78",
+      "destroy": "0x5b7c30",
+      "invoke": "0x5b7c7c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "joinCooperativeParty",
+      "vtable": "0x121a1e0",
+      "clone": "0x5b8054",
+      "destroy": "0x5b810c",
+      "invoke": "0x5b8158"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "matchingCooperativeParty",
+      "vtable": "0x121a260",
+      "clone": "0x5b82a4",
+      "destroy": "0x5b835c",
+      "invoke": "0x5b83a8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "matchingCooperativeParty",
+      "vtable": "0x121a2e0",
+      "clone": "0x5b86c0",
+      "destroy": "0x5b8778",
+      "invoke": "0x5b87c4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAbilityBoardProgress",
+      "vtable": "0x121a360",
+      "clone": "0x5b8974",
+      "destroy": "0x5b8a2c",
+      "invoke": "0x5b8a78"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAbilityBoardProgress",
+      "vtable": "0x121a3e0",
+      "clone": "0x5b944c",
+      "destroy": "0x5b9504",
+      "invoke": "0x5b9550"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateAbilityBoardProgress",
+      "vtable": "0x121a460",
+      "clone": "0x5b9730",
+      "destroy": "0x5b97e8",
+      "invoke": "0x5b9834"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateAbilityBoardProgress",
+      "vtable": "0x121a4e0",
+      "clone": "0x5b9bac",
+      "destroy": "0x5b9c64",
+      "invoke": "0x5b9cb0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "unLockAbilityBoardLimitBreak",
+      "vtable": "0x121a560",
+      "clone": "0x5b9edc",
+      "destroy": "0x5b9f94",
+      "invoke": "0x5b9fe0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "unLockAbilityBoardLimitBreak",
+      "vtable": "0x121a5e0",
+      "clone": "0x5ba370",
+      "destroy": "0x5ba428",
+      "invoke": "0x5ba474"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "changeAbilityBoardLimitBreakDirection",
+      "vtable": "0x121a660",
+      "clone": "0x5ba69c",
+      "destroy": "0x5ba754",
+      "invoke": "0x5ba7a0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "changeAbilityBoardLimitBreakDirection",
+      "vtable": "0x121a6e0",
+      "clone": "0x5bab24",
+      "destroy": "0x5babdc",
+      "invoke": "0x5bac28"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "releaseSlotSkill",
+      "vtable": "0x121a760",
+      "clone": "0x5bae54",
+      "destroy": "0x5baf0c",
+      "invoke": "0x5baf58"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "releaseSlotSkill",
+      "vtable": "0x121a7e0",
+      "clone": "0x5bb244",
+      "destroy": "0x5bb2fc",
+      "invoke": "0x5bb348"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "evolveCharacter",
+      "vtable": "0x121a860",
+      "clone": "0x5bb4f4",
+      "destroy": "0x5bb5ac",
+      "invoke": "0x5bb5f8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "evolveCharacter",
+      "vtable": "0x121a8e0",
+      "clone": "0x5bb794",
+      "destroy": "0x5bb84c",
+      "invoke": "0x5bb898"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUnreceivedGiftBoxAmount",
+      "vtable": "0x121a960",
+      "clone": "0x5bbaa4",
+      "destroy": "0x5bbb88",
+      "invoke": "0x5bbbd4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUnreceivedGiftBoxAmount",
+      "vtable": "0x121a9e0",
+      "clone": "0x5bbe10",
+      "destroy": "0x5bbec8",
+      "invoke": "0x5bbf14"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUnreceivedGiftsPaging",
+      "vtable": "0x121aa60",
+      "clone": "0x5bc08c",
+      "destroy": "0x5bc180",
+      "invoke": "0x5bc1cc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUnreceivedGiftsPaging",
+      "vtable": "0x121aae0",
+      "clone": "0x5bc968",
+      "destroy": "0x5bca20",
+      "invoke": "0x5bca6c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startMultiPlay",
+      "vtable": "0x121ab60",
+      "clone": "0x5bcbf0",
+      "destroy": "0x5bcca8",
+      "invoke": "0x5bccf4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startMultiPlay",
+      "vtable": "0x121abe0",
+      "clone": "0x5bcf24",
+      "destroy": "0x5bcfc8",
+      "invoke": "0x5bd014"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveMultiPlay",
+      "vtable": "0x121ac60",
+      "clone": "0x5bd130",
+      "destroy": "0x5bd1d4",
+      "invoke": "0x5bd220"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveMultiPlay",
+      "vtable": "0x121ace0",
+      "clone": "0x5bd39c",
+      "destroy": "0x5bd440",
+      "invoke": "0x5bd48c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "continueQuest",
+      "vtable": "0x121ad60",
+      "clone": "0x5bd5a8",
+      "destroy": "0x5bd64c",
+      "invoke": "0x5bd698"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "continueQuest",
+      "vtable": "0x121ade0",
+      "clone": "0x5bd814",
+      "destroy": "0x5bd8b8",
+      "invoke": "0x5bd904"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestResultParty",
+      "vtable": "0x121ae60",
+      "clone": "0x5bda84",
+      "destroy": "0x5bdb28",
+      "invoke": "0x5bdb74"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestResultParty",
+      "vtable": "0x121aee0",
+      "clone": "0x5bdd90",
+      "destroy": "0x5bde48",
+      "invoke": "0x5bde94"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "filterPlayableUser",
+      "vtable": "0x121af60",
+      "clone": "0x5be074",
+      "destroy": "0x5be118",
+      "invoke": "0x5be164"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "filterPlayableUser",
+      "vtable": "0x121afe0",
+      "clone": "0x5be370",
+      "destroy": "0x5be428",
+      "invoke": "0x5be474"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchPlayableFriends",
+      "vtable": "0x121b060",
+      "clone": "0x5be678",
+      "destroy": "0x5be71c",
+      "invoke": "0x5be768"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchPlayableFriends",
+      "vtable": "0x121b0e0",
+      "clone": "0x5be970",
+      "destroy": "0x5bea28",
+      "invoke": "0x5bea74"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "addExpCharacterByUsingItem",
+      "vtable": "0x121b160",
+      "clone": "0x5bec78",
+      "destroy": "0x5bed30",
+      "invoke": "0x5bed7c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "addExpCharacterByUsingItem",
+      "vtable": "0x121b1e0",
+      "clone": "0x5bf57c",
+      "destroy": "0x5bf634",
+      "invoke": "0x5bf680"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "releaseEventQuestByUsingItem",
+      "vtable": "0x121b260",
+      "clone": "0x5bf818",
+      "destroy": "0x5bf8d0",
+      "invoke": "0x5bf91c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "releaseEventQuestByUsingItem",
+      "vtable": "0x121b2e0",
+      "clone": "0x5bfa44",
+      "destroy": "0x5bfafc",
+      "invoke": "0x5bfb48"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sellItems",
+      "vtable": "0x121b360",
+      "clone": "0x5bfc84",
+      "destroy": "0x5bfd3c",
+      "invoke": "0x5bfd88"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sellItems",
+      "vtable": "0x121b3e0",
+      "clone": "0x5bfec0",
+      "destroy": "0x5bff78",
+      "invoke": "0x5bffc4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchListSupporterSelection",
+      "vtable": "0x121b460",
+      "clone": "0x5c0198",
+      "destroy": "0x5c0250",
+      "invoke": "0x5c029c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchListSupporterSelection",
+      "vtable": "0x121b4e0",
+      "clone": "0x5c0710",
+      "destroy": "0x5c07c8",
+      "invoke": "0x5c0814"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFriendNotification",
+      "vtable": "0x121b560",
+      "clone": "0x5c0a28",
+      "destroy": "0x5c0acc",
+      "invoke": "0x5c0b18"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFriendNotification",
+      "vtable": "0x121b5e0",
+      "clone": "0x5c0ee0",
+      "destroy": "0x5c0f98",
+      "invoke": "0x5c0fe4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "setNotificationRead",
+      "vtable": "0x121b660",
+      "clone": "0x5c1124",
+      "destroy": "0x5c115c",
+      "invoke": "0x5c1160"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "setNotificationRead",
+      "vtable": "0x121b6e0",
+      "clone": "0x5c11b4",
+      "destroy": "0x5c11ec",
+      "invoke": "0x5c11f0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFollowingCount",
+      "vtable": "0x121b760",
+      "clone": "0x5c1368",
+      "destroy": "0x5c1420",
+      "invoke": "0x5c146c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFollowingCount",
+      "vtable": "0x121b7e0",
+      "clone": "0x5c1684",
+      "destroy": "0x5c173c",
+      "invoke": "0x5c1788"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFollowerCount",
+      "vtable": "0x121b860",
+      "clone": "0x5c1904",
+      "destroy": "0x5c19bc",
+      "invoke": "0x5c1a08"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchFollowerCount",
+      "vtable": "0x121b8e0",
+      "clone": "0x5c1bc0",
+      "destroy": "0x5c1c78",
+      "invoke": "0x5c1cc4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveChatLog",
+      "vtable": "0x121b960",
+      "clone": "0x5c1e40",
+      "destroy": "0x5c1ee4",
+      "invoke": "0x5c1f30"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveChatLog",
+      "vtable": "0x121b9e0",
+      "clone": "0x5c2044",
+      "destroy": "0x5c20fc",
+      "invoke": "0x5c2148"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAnnouncementList",
+      "vtable": "0x121ba60",
+      "clone": "0x5c2344",
+      "destroy": "0x5c23fc",
+      "invoke": "0x5c2448"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAnnouncementList",
+      "vtable": "0x121bae0",
+      "clone": "0x5c282c",
+      "destroy": "0x5c28e4",
+      "invoke": "0x5c2930"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchLotteryActiveList",
+      "vtable": "0x121bb60",
+      "clone": "0x5c2b10",
+      "destroy": "0x5c2bf4",
+      "invoke": "0x5c2c40"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchLotteryActiveList",
+      "vtable": "0x121bbe0",
+      "clone": "0x5c334c",
+      "destroy": "0x5c3404",
+      "invoke": "0x5c3450"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchLotteryDetail",
+      "vtable": "0x121bc60",
+      "clone": "0x5c3658",
+      "destroy": "0x5c373c",
+      "invoke": "0x5c3788"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchLotteryDetail",
+      "vtable": "0x121bce0",
+      "clone": "0x5c3a04",
+      "destroy": "0x5c3abc",
+      "invoke": "0x5c3b08"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAnnouncementDetail",
+      "vtable": "0x121bd60",
+      "clone": "0x5c3c80",
+      "destroy": "0x5c3d38",
+      "invoke": "0x5c3d84"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchAnnouncementDetail",
+      "vtable": "0x121bde0",
+      "clone": "0x5c4128",
+      "destroy": "0x5c41e0",
+      "invoke": "0x5c422c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "drawLottery",
+      "vtable": "0x121be60",
+      "clone": "0x5c440c",
+      "destroy": "0x5c44f0",
+      "invoke": "0x5c453c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "drawLottery",
+      "vtable": "0x121bee0",
+      "clone": "0x5c5864",
+      "destroy": "0x5c591c",
+      "invoke": "0x5c5968"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchIslandAreaList",
+      "vtable": "0x121bf60",
+      "clone": "0x5c5b80",
+      "destroy": "0x5c5c38",
+      "invoke": "0x5c5c84"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchIslandAreaList",
+      "vtable": "0x121bfe0",
+      "clone": "0x5c63a8",
+      "destroy": "0x5c6460",
+      "invoke": "0x5c64ac"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "getAwardFromAnnouncement",
+      "vtable": "0x121c060",
+      "clone": "0x5c66ac",
+      "destroy": "0x5c6790",
+      "invoke": "0x5c67dc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "getAwardFromAnnouncement",
+      "vtable": "0x121c0e0",
+      "clone": "0x5c6bfc",
+      "destroy": "0x5c6cb4",
+      "invoke": "0x5c6d00"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startIslandArea",
+      "vtable": "0x121c160",
+      "clone": "0x5c6ea8",
+      "destroy": "0x5c6f60",
+      "invoke": "0x5c6fac"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startIslandArea",
+      "vtable": "0x121c1e0",
+      "clone": "0x5c7204",
+      "destroy": "0x5c72bc",
+      "invoke": "0x5c7308"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startIslandArea",
+      "vtable": "0x121c250",
+      "clone": "0x5c7888",
+      "destroy": "0x5c7958",
+      "invoke": "0x5c79a4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startIslandArea",
+      "vtable": "0x121c2d0",
+      "clone": "0x5c7ac0",
+      "destroy": "0x5c7b90",
+      "invoke": "0x5c7bdc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventHighScoreRanking",
+      "vtable": "0x121c360",
+      "clone": "0x5c7d5c",
+      "destroy": "0x5c7e40",
+      "invoke": "0x5c7e8c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventHighScoreRanking",
+      "vtable": "0x121c3e0",
+      "clone": "0x5c8aa0",
+      "destroy": "0x5c8b58",
+      "invoke": "0x5c8ba4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserTutorialProgress",
+      "vtable": "0x121c460",
+      "clone": "0x5c8d54",
+      "destroy": "0x5c8df8",
+      "invoke": "0x5c8e44"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserTutorialProgress",
+      "vtable": "0x121c4e0",
+      "clone": "0x5c8fec",
+      "destroy": "0x5c9090",
+      "invoke": "0x5c90dc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startTutorial",
+      "vtable": "0x121c560",
+      "clone": "0x5c9254",
+      "destroy": "0x5c92f8",
+      "invoke": "0x5c9344"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startTutorial",
+      "vtable": "0x121c5e0",
+      "clone": "0x5c9458",
+      "destroy": "0x5c94fc",
+      "invoke": "0x5c9548"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "stepTutorial",
+      "vtable": "0x121c660",
+      "clone": "0x5c96b4",
+      "destroy": "0x5c9758",
+      "invoke": "0x5c97a4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "stepTutorial",
+      "vtable": "0x121c6e0",
+      "clone": "0x5c98b8",
+      "destroy": "0x5c995c",
+      "invoke": "0x5c99a8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "clearTutorial",
+      "vtable": "0x121c760",
+      "clone": "0x5c9b14",
+      "destroy": "0x5c9bb8",
+      "invoke": "0x5c9c04"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "clearTutorial",
+      "vtable": "0x121c7e0",
+      "clone": "0x5c9d18",
+      "destroy": "0x5c9dbc",
+      "invoke": "0x5c9e08"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchTutorialEvaluationEnabled",
+      "vtable": "0x121c860",
+      "clone": "0x5c9fd8",
+      "destroy": "0x5ca090",
+      "invoke": "0x5ca0dc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchTutorialEvaluationEnabled",
+      "vtable": "0x121c8e0",
+      "clone": "0x5ca308",
+      "destroy": "0x5ca3ac",
+      "invoke": "0x5ca3f8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchMission",
+      "vtable": "0x121c960",
+      "clone": "0x5ca5c8",
+      "destroy": "0x5ca680",
+      "invoke": "0x5ca6cc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchMission",
+      "vtable": "0x121c9e0",
+      "clone": "0x5cb070",
+      "destroy": "0x5cb128",
+      "invoke": "0x5cb174"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "receiveMissionReward",
+      "vtable": "0x121ca60",
+      "clone": "0x5cb380",
+      "destroy": "0x5cb438",
+      "invoke": "0x5cb484"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "receiveMissionReward",
+      "vtable": "0x121cae0",
+      "clone": "0x5cc000",
+      "destroy": "0x5cc0b8",
+      "invoke": "0x5cc104"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "receiveAllMissionReward",
+      "vtable": "0x121cb60",
+      "clone": "0x5cc2b0",
+      "destroy": "0x5cc368",
+      "invoke": "0x5cc3b4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "receiveAllMissionReward",
+      "vtable": "0x121cbe0",
+      "clone": "0x5cccd4",
+      "destroy": "0x5ccd8c",
+      "invoke": "0x5ccdd8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "receiveGuildMissionReward",
+      "vtable": "0x121cc60",
+      "clone": "0x5ccf84",
+      "destroy": "0x5cd03c",
+      "invoke": "0x5cd088"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "receiveGuildMissionReward",
+      "vtable": "0x121cce0",
+      "clone": "0x5cda6c",
+      "destroy": "0x5cdb24",
+      "invoke": "0x5cdb70"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildMissionBingoReward",
+      "vtable": "0x121cd60",
+      "clone": "0x5cdd80",
+      "destroy": "0x5cde64",
+      "invoke": "0x5cdeb0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildMissionBingoReward",
+      "vtable": "0x121cde0",
+      "clone": "0x5ce30c",
+      "destroy": "0x5ce3c4",
+      "invoke": "0x5ce410"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildMissionContribution",
+      "vtable": "0x121ce60",
+      "clone": "0x5ce620",
+      "destroy": "0x5ce704",
+      "invoke": "0x5ce750"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildMissionContribution",
+      "vtable": "0x121cee0",
+      "clone": "0x5ceb24",
+      "destroy": "0x5cebdc",
+      "invoke": "0x5cec28"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchMissionStatus",
+      "vtable": "0x121cf60",
+      "clone": "0x5cee34",
+      "destroy": "0x5ceeec",
+      "invoke": "0x5cef38"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchMissionStatus",
+      "vtable": "0x121cfe0",
+      "clone": "0x5cf130",
+      "destroy": "0x5cf1e8",
+      "invoke": "0x5cf234"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchReleaseIds",
+      "vtable": "0x121d060",
+      "clone": "0x5cf420",
+      "destroy": "0x5cf4d8",
+      "invoke": "0x5cf524"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchReleaseIds",
+      "vtable": "0x121d0e0",
+      "clone": "0x5cf750",
+      "destroy": "0x5cf808",
+      "invoke": "0x5cf854"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveReleaseId",
+      "vtable": "0x121d160",
+      "clone": "0x5cf9dc",
+      "destroy": "0x5cfa94",
+      "invoke": "0x5cfae0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveReleaseId",
+      "vtable": "0x121d1e0",
+      "clone": "0x5cfc5c",
+      "destroy": "0x5cfd14",
+      "invoke": "0x5cfd60"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchMaintenanceInformation",
+      "vtable": "0x121d260",
+      "clone": "0x5cff44",
+      "destroy": "0x5cfffc",
+      "invoke": "0x5d0048"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "start",
+      "vtable": "0x121d2e0",
+      "clone": "0x5d0240",
+      "destroy": "0x5d02f8",
+      "invoke": "0x5d0344"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "start",
+      "vtable": "0x121d360",
+      "clone": "0x5d06cc",
+      "destroy": "0x5d0784",
+      "invoke": "0x5d07d0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchBanners",
+      "vtable": "0x121d3e0",
+      "clone": "0x5d09f8",
+      "destroy": "0x5d0ab0",
+      "invoke": "0x5d0afc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchBanners",
+      "vtable": "0x121d460",
+      "clone": "0x5d0e78",
+      "destroy": "0x5d0f30",
+      "invoke": "0x5d0f7c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveBannerLog",
+      "vtable": "0x121d4e0",
+      "clone": "0x5d112c",
+      "destroy": "0x5d11d0",
+      "invoke": "0x5d121c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveBannerLog",
+      "vtable": "0x121d560",
+      "clone": "0x5d1398",
+      "destroy": "0x5d1450",
+      "invoke": "0x5d149c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "showMessageErrorCommon",
+      "vtable": "0x121d5e0",
+      "clone": "0x5d1574",
+      "destroy": "0x5d15ac",
+      "invoke": "0x5d15b0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchMultiPlayHistoryList",
+      "vtable": "0x121d660",
+      "clone": "0x5d1730",
+      "destroy": "0x5d17e8",
+      "invoke": "0x5d1834"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchMultiPlayHistoryList",
+      "vtable": "0x121d6e0",
+      "clone": "0x5d1b14",
+      "destroy": "0x5d1bcc",
+      "invoke": "0x5d1c18"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "consumeItemToExpandEquipmentLimit",
+      "vtable": "0x121d760",
+      "clone": "0x5d1de8",
+      "destroy": "0x5d1ea0",
+      "invoke": "0x5d1eec"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "consumeItemToExpandEquipmentLimit",
+      "vtable": "0x121d7e0",
+      "clone": "0x5d2178",
+      "destroy": "0x5d2230",
+      "invoke": "0x5d227c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventDetail",
+      "vtable": "0x121d860",
+      "clone": "0x5d2468",
+      "destroy": "0x5d250c",
+      "invoke": "0x5d2558"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventDetail",
+      "vtable": "0x121d8e0",
+      "clone": "0x5d2a24",
+      "destroy": "0x5d2adc",
+      "invoke": "0x5d2b28"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startDungeon",
+      "vtable": "0x121d960",
+      "clone": "0x5d2d08",
+      "destroy": "0x5d2dac",
+      "invoke": "0x5d2df8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "startDungeon",
+      "vtable": "0x121d9e0",
+      "clone": "0x5d3034",
+      "destroy": "0x5d30ec",
+      "invoke": "0x5d3138"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "resetDungeon",
+      "vtable": "0x121da60",
+      "clone": "0x5d32e4",
+      "destroy": "0x5d3388",
+      "invoke": "0x5d33d4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "resetDungeon",
+      "vtable": "0x121dae0",
+      "clone": "0x5d3558",
+      "destroy": "0x5d3610",
+      "invoke": "0x5d365c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "resetDungeonBossContinuation",
+      "vtable": "0x121db60",
+      "clone": "0x5d37e4",
+      "destroy": "0x5d3888",
+      "invoke": "0x5d38d4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "resetDungeonBossContinuation",
+      "vtable": "0x121dbe0",
+      "clone": "0x5d3a58",
+      "destroy": "0x5d3b10",
+      "invoke": "0x5d3b5c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventQuestList",
+      "vtable": "0x121dc60",
+      "clone": "0x5d3d48",
+      "destroy": "0x5d3e2c",
+      "invoke": "0x5d3e78"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventQuestList",
+      "vtable": "0x121dce0",
+      "clone": "0x5d4dd0",
+      "destroy": "0x5d4eb4",
+      "invoke": "0x5d4f00"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveStoryQuest",
+      "vtable": "0x121dd60",
+      "clone": "0x5d508c",
+      "destroy": "0x5d515c",
+      "invoke": "0x5d51a8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveStoryQuest",
+      "vtable": "0x121dde0",
+      "clone": "0x5d53c0",
+      "destroy": "0x5d54a4",
+      "invoke": "0x5d54f0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "unlockReleaseLevel",
+      "vtable": "0x121de60",
+      "clone": "0x5d56e0",
+      "destroy": "0x5d5784",
+      "invoke": "0x5d57d0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "unlockReleaseLevel",
+      "vtable": "0x121dee0",
+      "clone": "0x5d59d0",
+      "destroy": "0x5d5a88",
+      "invoke": "0x5d5ad4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserAnnouncementList",
+      "vtable": "0x121df60",
+      "clone": "0x5d5cac",
+      "destroy": "0x5d5d64",
+      "invoke": "0x5d5db0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserAnnouncementList",
+      "vtable": "0x121dfe0",
+      "clone": "0x5d6228",
+      "destroy": "0x5d62e0",
+      "invoke": "0x5d632c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserAnnouncementDetail",
+      "vtable": "0x121e060",
+      "clone": "0x5d64b0",
+      "destroy": "0x5d6568",
+      "invoke": "0x5d65b4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserAnnouncementDetail",
+      "vtable": "0x121e0e0",
+      "clone": "0x5d680c",
+      "destroy": "0x5d68c4",
+      "invoke": "0x5d6910"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "recieveRewardFromUserAnnouncement",
+      "vtable": "0x121e160",
+      "clone": "0x5d6af0",
+      "destroy": "0x5d6bd4",
+      "invoke": "0x5d6c20"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "recieveRewardFromUserAnnouncement",
+      "vtable": "0x121e1e0",
+      "clone": "0x5d6f58",
+      "destroy": "0x5d7010",
+      "invoke": "0x5d705c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sendPush",
+      "vtable": "0x121e260",
+      "clone": "0x5d71a0",
+      "destroy": "0x5d7244",
+      "invoke": "0x5d7290"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sendPush",
+      "vtable": "0x121e2e0",
+      "clone": "0x5d73a4",
+      "destroy": "0x5d7448",
+      "invoke": "0x5d7494"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "filterLimitedProductList",
+      "vtable": "0x121e360",
+      "clone": "0x5d7664",
+      "destroy": "0x5d771c",
+      "invoke": "0x5d7768"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "filterLimitedProductList",
+      "vtable": "0x121e3e0",
+      "clone": "0x5d7bf4",
+      "destroy": "0x5d7cac",
+      "invoke": "0x5d7cf8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchExchangableItemList",
+      "vtable": "0x121e460",
+      "clone": "0x5d7f20",
+      "destroy": "0x5d7ff0",
+      "invoke": "0x5d803c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchExchangableItemList",
+      "vtable": "0x121e4e0",
+      "clone": "0x5d8488",
+      "destroy": "0x5d856c",
+      "invoke": "0x5d85b8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildShopItemList",
+      "vtable": "0x121e560",
+      "clone": "0x5d87a0",
+      "destroy": "0x5d8870",
+      "invoke": "0x5d88bc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildShopItemList",
+      "vtable": "0x121e5e0",
+      "clone": "0x5d95a4",
+      "destroy": "0x5d9688",
+      "invoke": "0x5d96d4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchExchangableEventItemList",
+      "vtable": "0x121e660",
+      "clone": "0x5d9858",
+      "destroy": "0x5d9928",
+      "invoke": "0x5d9974"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchExchangableEventItemList",
+      "vtable": "0x121e6e0",
+      "clone": "0x5d9c9c",
+      "destroy": "0x5d9d80",
+      "invoke": "0x5d9dcc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "createGuild",
+      "vtable": "0x121e760",
+      "clone": "0x5d9f50",
+      "destroy": "0x5d9ff4",
+      "invoke": "0x5da040"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "createGuild",
+      "vtable": "0x121e7e0",
+      "clone": "0x5da1d0",
+      "destroy": "0x5da274",
+      "invoke": "0x5da2c0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateGuild",
+      "vtable": "0x121e860",
+      "clone": "0x5da430",
+      "destroy": "0x5da4d4",
+      "invoke": "0x5da520"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateGuild",
+      "vtable": "0x121e8e0",
+      "clone": "0x5da650",
+      "destroy": "0x5da6f4",
+      "invoke": "0x5da740"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "dismissGuild",
+      "vtable": "0x121e960",
+      "clone": "0x5da8b0",
+      "destroy": "0x5da954",
+      "invoke": "0x5da9a0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "dismissGuild",
+      "vtable": "0x121e9e0",
+      "clone": "0x5daad0",
+      "destroy": "0x5dab74",
+      "invoke": "0x5dabc0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "exchangeItems",
+      "vtable": "0x121ea60",
+      "clone": "0x5dad30",
+      "destroy": "0x5dae14",
+      "invoke": "0x5dae60"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "exchangeItems",
+      "vtable": "0x121eae0",
+      "clone": "0x5dafb8",
+      "destroy": "0x5db09c",
+      "invoke": "0x5db0e8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sellGiftsInGiftBox",
+      "vtable": "0x121eb60",
+      "clone": "0x5db278",
+      "destroy": "0x5db35c",
+      "invoke": "0x5db3a8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sellGiftsInGiftBox",
+      "vtable": "0x121ebe0",
+      "clone": "0x5db540",
+      "destroy": "0x5db624",
+      "invoke": "0x5db670"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "joinGuildRequest",
+      "vtable": "0x121ec60",
+      "clone": "0x5db858",
+      "destroy": "0x5db8fc",
+      "invoke": "0x5db948"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "joinGuildRequest",
+      "vtable": "0x121ece0",
+      "clone": "0x5dbadc",
+      "destroy": "0x5dbb80",
+      "invoke": "0x5dbbcc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "cancelJoinGuildRequest",
+      "vtable": "0x121ed60",
+      "clone": "0x5dbd44",
+      "destroy": "0x5dbde8",
+      "invoke": "0x5dbe34"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "cancelJoinGuildRequest",
+      "vtable": "0x121ede0",
+      "clone": "0x5dbf48",
+      "destroy": "0x5dbfec",
+      "invoke": "0x5dc038"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "leaveGuild",
+      "vtable": "0x121ee60",
+      "clone": "0x5dc1a4",
+      "destroy": "0x5dc248",
+      "invoke": "0x5dc294"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "leaveGuild",
+      "vtable": "0x121eee0",
+      "clone": "0x5dc3c4",
+      "destroy": "0x5dc468",
+      "invoke": "0x5dc4b4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "kickGuildMember",
+      "vtable": "0x121ef60",
+      "clone": "0x5dc624",
+      "destroy": "0x5dc6c8",
+      "invoke": "0x5dc714"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "kickGuildMember",
+      "vtable": "0x121efe0",
+      "clone": "0x5dc828",
+      "destroy": "0x5dc8cc",
+      "invoke": "0x5dc918"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "approvalJoinGuildRequest",
+      "vtable": "0x121f060",
+      "clone": "0x5dca84",
+      "destroy": "0x5dcb28",
+      "invoke": "0x5dcb74"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "approvalJoinGuildRequest",
+      "vtable": "0x121f0e0",
+      "clone": "0x5dcc88",
+      "destroy": "0x5dcd2c",
+      "invoke": "0x5dcd78"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "changeGuildMemberRole",
+      "vtable": "0x121f160",
+      "clone": "0x5dcee4",
+      "destroy": "0x5dcf88",
+      "invoke": "0x5dcfd4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "changeGuildMemberRole",
+      "vtable": "0x121f1e0",
+      "clone": "0x5dd104",
+      "destroy": "0x5dd1a8",
+      "invoke": "0x5dd1f4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "inviteGuildRequest",
+      "vtable": "0x121f260",
+      "clone": "0x5dd364",
+      "destroy": "0x5dd408",
+      "invoke": "0x5dd454"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "inviteGuildRequest",
+      "vtable": "0x121f2e0",
+      "clone": "0x5dd568",
+      "destroy": "0x5dd60c",
+      "invoke": "0x5dd658"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "cancelInviteGuildRequest",
+      "vtable": "0x121f360",
+      "clone": "0x5dd7c4",
+      "destroy": "0x5dd868",
+      "invoke": "0x5dd8b4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "cancelInviteGuildRequest",
+      "vtable": "0x121f3e0",
+      "clone": "0x5dd9c8",
+      "destroy": "0x5dda6c",
+      "invoke": "0x5ddab8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "approvalInviteGuildRequest",
+      "vtable": "0x121f460",
+      "clone": "0x5ddc24",
+      "destroy": "0x5ddcc8",
+      "invoke": "0x5ddd14"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "approvalInviteGuildRequest",
+      "vtable": "0x121f4e0",
+      "clone": "0x5dde44",
+      "destroy": "0x5ddee8",
+      "invoke": "0x5ddf34"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildData",
+      "vtable": "0x121f560",
+      "clone": "0x5de108",
+      "destroy": "0x5de1ec",
+      "invoke": "0x5de238"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildData",
+      "vtable": "0x121f5e0",
+      "clone": "0x5de534",
+      "destroy": "0x5de5ec",
+      "invoke": "0x5de638"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildChat",
+      "vtable": "0x121f660",
+      "clone": "0x5de81c",
+      "destroy": "0x5de8d4",
+      "invoke": "0x5de920"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildChat",
+      "vtable": "0x121f710",
+      "clone": "0x5def84",
+      "destroy": "0x5df03c",
+      "invoke": "0x5df088"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveGuildChatLog",
+      "vtable": "0x121f790",
+      "clone": "0x5df1f4",
+      "destroy": "0x5df298",
+      "invoke": "0x5df2e4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveGuildChatLog",
+      "vtable": "0x121f810",
+      "clone": "0x5df414",
+      "destroy": "0x5df4b8",
+      "invoke": "0x5df504"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveGuildCol",
+      "vtable": "0x121f890",
+      "clone": "0x5df674",
+      "destroy": "0x5df718",
+      "invoke": "0x5df764"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "saveGuildCol",
+      "vtable": "0x121f910",
+      "clone": "0x5df894",
+      "destroy": "0x5df938",
+      "invoke": "0x5df984"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildRequests",
+      "vtable": "0x121f990",
+      "clone": "0x5dfaf4",
+      "destroy": "0x5dfbac",
+      "invoke": "0x5dfbf8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildRequests",
+      "vtable": "0x121fa10",
+      "clone": "0x5dfd2c",
+      "destroy": "0x5dfde4",
+      "invoke": "0x5dfe30"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "searchGuild",
+      "vtable": "0x121fa90",
+      "clone": "0x5dffa8",
+      "destroy": "0x5e0060",
+      "invoke": "0x5e00ac"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "searchGuild",
+      "vtable": "0x121fb10",
+      "clone": "0x5e01e0",
+      "destroy": "0x5e0298",
+      "invoke": "0x5e02e4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateGuildBoard",
+      "vtable": "0x121fb90",
+      "clone": "0x5e045c",
+      "destroy": "0x5e0500",
+      "invoke": "0x5e054c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateGuildBoard",
+      "vtable": "0x121fc10",
+      "clone": "0x5e067c",
+      "destroy": "0x5e0720",
+      "invoke": "0x5e076c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchNotificationAll",
+      "vtable": "0x121fc90",
+      "clone": "0x5e08dc",
+      "destroy": "0x5e0994",
+      "invoke": "0x5e09e0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchNotificationAll",
+      "vtable": "0x121fd10",
+      "clone": "0x5e0b14",
+      "destroy": "0x5e0bcc",
+      "invoke": "0x5e0c18"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildItem",
+      "vtable": "0x121fd90",
+      "clone": "0x5e0d90",
+      "destroy": "0x5e0e48",
+      "invoke": "0x5e0e94"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildItem",
+      "vtable": "0x121fe10",
+      "clone": "0x5e0fc8",
+      "destroy": "0x5e1080",
+      "invoke": "0x5e10cc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildItemSetting",
+      "vtable": "0x121fe90",
+      "clone": "0x5e1244",
+      "destroy": "0x5e12fc",
+      "invoke": "0x5e1348"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildItemSetting",
+      "vtable": "0x121ff10",
+      "clone": "0x5e147c",
+      "destroy": "0x5e1534",
+      "invoke": "0x5e1580"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateGuildItemSetting",
+      "vtable": "0x121ff90",
+      "clone": "0x5e16f8",
+      "destroy": "0x5e179c",
+      "invoke": "0x5e17e8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateGuildItemSetting",
+      "vtable": "0x1220010",
+      "clone": "0x5e1918",
+      "destroy": "0x5e19bc",
+      "invoke": "0x5e1a08"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "searchRecommendGuild",
+      "vtable": "0x1220090",
+      "clone": "0x5e1b78",
+      "destroy": "0x5e1c30",
+      "invoke": "0x5e1c7c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "searchRecommendGuild",
+      "vtable": "0x1220110",
+      "clone": "0x5e1db0",
+      "destroy": "0x5e1e68",
+      "invoke": "0x5e1eb4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchJoinGuildRequest",
+      "vtable": "0x1220190",
+      "clone": "0x5e202c",
+      "destroy": "0x5e20e4",
+      "invoke": "0x5e2130"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchJoinGuildRequest",
+      "vtable": "0x1220210",
+      "clone": "0x5e2264",
+      "destroy": "0x5e231c",
+      "invoke": "0x5e2368"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserJoinGuildRequest",
+      "vtable": "0x1220290",
+      "clone": "0x5e24e0",
+      "destroy": "0x5e2598",
+      "invoke": "0x5e25e4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserJoinGuildRequest",
+      "vtable": "0x1220310",
+      "clone": "0x5e2718",
+      "destroy": "0x5e27d0",
+      "invoke": "0x5e281c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserGuildRequest",
+      "vtable": "0x1220390",
+      "clone": "0x5e2994",
+      "destroy": "0x5e2a4c",
+      "invoke": "0x5e2a98"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserGuildRequest",
+      "vtable": "0x1220410",
+      "clone": "0x5e2bcc",
+      "destroy": "0x5e2c84",
+      "invoke": "0x5e2cd0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserInviteGuildRequest",
+      "vtable": "0x1220490",
+      "clone": "0x5e2e48",
+      "destroy": "0x5e2f00",
+      "invoke": "0x5e2f4c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchUserInviteGuildRequest",
+      "vtable": "0x1220510",
+      "clone": "0x5e3080",
+      "destroy": "0x5e3138",
+      "invoke": "0x5e3184"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventGuildScore",
+      "vtable": "0x1220590",
+      "clone": "0x5e32fc",
+      "destroy": "0x5e33b4",
+      "invoke": "0x5e3400"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventGuildScore",
+      "vtable": "0x1220610",
+      "clone": "0x5e3518",
+      "destroy": "0x5e35d0",
+      "invoke": "0x5e361c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventMultiScore",
+      "vtable": "0x1220690",
+      "clone": "0x5e3794",
+      "destroy": "0x5e384c",
+      "invoke": "0x5e3898"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchEventMultiScore",
+      "vtable": "0x1220710",
+      "clone": "0x5e39b0",
+      "destroy": "0x5e3a68",
+      "invoke": "0x5e3ab4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "inviteGuildEvent",
+      "vtable": "0x1220790",
+      "clone": "0x5e3c2c",
+      "destroy": "0x5e3ce4",
+      "invoke": "0x5e3d30"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "inviteGuildEvent",
+      "vtable": "0x1220810",
+      "clone": "0x5e3e48",
+      "destroy": "0x5e3f00",
+      "invoke": "0x5e3f4c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "matchingPvp",
+      "vtable": "0x1220890",
+      "clone": "0x5e40c4",
+      "destroy": "0x5e417c",
+      "invoke": "0x5e41c8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "matchingPvp",
+      "vtable": "0x1220910",
+      "clone": "0x5e42e0",
+      "destroy": "0x5e4398",
+      "invoke": "0x5e43e4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateMatchingPvp",
+      "vtable": "0x1220990",
+      "clone": "0x5e455c",
+      "destroy": "0x5e4614",
+      "invoke": "0x5e4660"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateMatchingPvp",
+      "vtable": "0x1220a10",
+      "clone": "0x5e4778",
+      "destroy": "0x5e4830",
+      "invoke": "0x5e487c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "cancelMatchingPvp",
+      "vtable": "0x1220a90",
+      "clone": "0x5e49f4",
+      "destroy": "0x5e4aac",
+      "invoke": "0x5e4af8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "cancelMatchingPvp",
+      "vtable": "0x1220b10",
+      "clone": "0x5e4c10",
+      "destroy": "0x5e4cc8",
+      "invoke": "0x5e4d14"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchPvpNpcProfile",
+      "vtable": "0x1220b90",
+      "clone": "0x5e4e8c",
+      "destroy": "0x5e4f70",
+      "invoke": "0x5e4fbc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchPvpNpcProfile",
+      "vtable": "0x1220c10",
+      "clone": "0x5e5c60",
+      "destroy": "0x5e5d44",
+      "invoke": "0x5e5d90"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchBattleActionLog",
+      "vtable": "0x1220c90",
+      "clone": "0x5e5f3c",
+      "destroy": "0x5e5ff4",
+      "invoke": "0x5e6040"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchBattleActionLog",
+      "vtable": "0x1220d10",
+      "clone": "0x5e6484",
+      "destroy": "0x5e653c",
+      "invoke": "0x5e6588"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "availablePvp",
+      "vtable": "0x1220d90",
+      "clone": "0x5e6774",
+      "destroy": "0x5e682c",
+      "invoke": "0x5e6878"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "availablePvp",
+      "vtable": "0x1220e10",
+      "clone": "0x5e6990",
+      "destroy": "0x5e6a48",
+      "invoke": "0x5e6a94"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sendGpdataLog",
+      "vtable": "0x1220e90",
+      "clone": "0x5e6c0c",
+      "destroy": "0x5e6cc4",
+      "invoke": "0x5e6d10"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "sendGpdataLog",
+      "vtable": "0x1220f10",
+      "clone": "0x5e6e18",
+      "destroy": "0x5e6ed0",
+      "invoke": "0x5e6f1c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "checkExistedTables",
+      "vtable": "0x1220f90",
+      "clone": "0x5e7080",
+      "destroy": "0x5e7164",
+      "invoke": "0x5e71b0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "checkExistedTables",
+      "vtable": "0x1221010",
+      "clone": "0x5e72e0",
+      "destroy": "0x5e73c4",
+      "invoke": "0x5e7410"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "checkGuildDungeonStatus",
+      "vtable": "0x1221090",
+      "clone": "0x5e7590",
+      "destroy": "0x5e7648",
+      "invoke": "0x5e7694"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "checkGuildDungeonStatus",
+      "vtable": "0x1221110",
+      "clone": "0x5e77ac",
+      "destroy": "0x5e7864",
+      "invoke": "0x5e78b0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "checkPairDungeonStatus",
+      "vtable": "0x1221190",
+      "clone": "0x5e7a28",
+      "destroy": "0x5e7ae0",
+      "invoke": "0x5e7b2c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "checkPairDungeonStatus",
+      "vtable": "0x1221210",
+      "clone": "0x5e7c44",
+      "destroy": "0x5e7cfc",
+      "invoke": "0x5e7d48"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "getSelectionLotteryItemList",
+      "vtable": "0x1221290",
+      "clone": "0x5e7f24",
+      "destroy": "0x5e8008",
+      "invoke": "0x5e8054"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "getSelectionLotteryItemList",
+      "vtable": "0x1221310",
+      "clone": "0x5e82ec",
+      "destroy": "0x5e83a4",
+      "invoke": "0x5e83f0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestReward",
+      "vtable": "0x1221390",
+      "clone": "0x5e858c",
+      "destroy": "0x5e8670",
+      "invoke": "0x5e86bc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchQuestReward",
+      "vtable": "0x1221410",
+      "clone": "0x5e8ee4",
+      "destroy": "0x5e8f9c",
+      "invoke": "0x5e8fe8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchLotteryStorage",
+      "vtable": "0x1221490",
+      "clone": "0x5e916c",
+      "destroy": "0x5e9250",
+      "invoke": "0x5e929c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchLotteryStorage",
+      "vtable": "0x1221510",
+      "clone": "0x5e99f8",
+      "destroy": "0x5e9ab0",
+      "invoke": "0x5e9afc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "openQuestReward",
+      "vtable": "0x1221590",
+      "clone": "0x5e9c80",
+      "destroy": "0x5e9d64",
+      "invoke": "0x5e9db0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "openQuestReward",
+      "vtable": "0x1221610",
+      "clone": "0x5ea624",
+      "destroy": "0x5ea6dc",
+      "invoke": "0x5ea728"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchRewardBox",
+      "vtable": "0x1221690",
+      "clone": "0x5ea910",
+      "destroy": "0x5ea9f4",
+      "invoke": "0x5eaa40"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchRewardBox",
+      "vtable": "0x1221710",
+      "clone": "0x5ed124",
+      "destroy": "0x5ed1dc",
+      "invoke": "0x5ed228"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "resetRewardBox",
+      "vtable": "0x1221790",
+      "clone": "0x5ed3ac",
+      "destroy": "0x5ed490",
+      "invoke": "0x5ed4dc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "resetRewardBox",
+      "vtable": "0x1221810",
+      "clone": "0x5ed618",
+      "destroy": "0x5ed6d0",
+      "invoke": "0x5ed71c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "nextRewardBox",
+      "vtable": "0x1221890",
+      "clone": "0x5ed89c",
+      "destroy": "0x5ed980",
+      "invoke": "0x5ed9cc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "nextRewardBox",
+      "vtable": "0x1221910",
+      "clone": "0x5efc78",
+      "destroy": "0x5efd30",
+      "invoke": "0x5efd7c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildBackgroundList",
+      "vtable": "0x1221990",
+      "clone": "0x5eff64",
+      "destroy": "0x5f0048",
+      "invoke": "0x5f0094"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchGuildBackgroundList",
+      "vtable": "0x1221a10",
+      "clone": "0x5f05c0",
+      "destroy": "0x5f0678",
+      "invoke": "0x5f06c4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateGuildBackgroundSetting",
+      "vtable": "0x1221a90",
+      "clone": "0x5f0864",
+      "destroy": "0x5f0948",
+      "invoke": "0x5f0994"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateGuildBackgroundSetting",
+      "vtable": "0x1221b10",
+      "clone": "0x5f0aac",
+      "destroy": "0x5f0b64",
+      "invoke": "0x5f0bb0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateLeveUpForGuildBackground",
+      "vtable": "0x1221b90",
+      "clone": "0x5f0d1c",
+      "destroy": "0x5f0e00",
+      "invoke": "0x5f0e4c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateLeveUpForGuildBackground",
+      "vtable": "0x1221c10",
+      "clone": "0x5f0f64",
+      "destroy": "0x5f101c",
+      "invoke": "0x5f1068"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "bulkUnlockAbilityBoard",
+      "vtable": "0x1221c90",
+      "clone": "0x5f1238",
+      "destroy": "0x5f12f0",
+      "invoke": "0x5f133c"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "bulkUnlockAbilityBoard",
+      "vtable": "0x1221d10",
+      "clone": "0x5f16e0",
+      "destroy": "0x5f1798",
+      "invoke": "0x5f17e4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateSelectedCharacterColorNumber",
+      "vtable": "0x1221d90",
+      "clone": "0x5f19a8",
+      "destroy": "0x5f1a60",
+      "invoke": "0x5f1aac"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "updateSelectedCharacterColorNumber",
+      "vtable": "0x1221e10",
+      "clone": "0x5f1bc0",
+      "destroy": "0x5f1c78",
+      "invoke": "0x5f1cc4"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "retireRaid",
+      "vtable": "0x1221e90",
+      "clone": "0x5f1e30",
+      "destroy": "0x5f1ee8",
+      "invoke": "0x5f1f34"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "retireRaid",
+      "vtable": "0x1221f10",
+      "clone": "0x5f2070",
+      "destroy": "0x5f2128",
+      "invoke": "0x5f2174"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchRaidReward",
+      "vtable": "0x1221f90",
+      "clone": "0x5f22f4",
+      "destroy": "0x5f23ac",
+      "invoke": "0x5f23f8"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchRaidReward",
+      "vtable": "0x1222010",
+      "clone": "0x5f2510",
+      "destroy": "0x5f25c8",
+      "invoke": "0x5f2614"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchSortieStatus",
+      "vtable": "0x1222090",
+      "clone": "0x5f278c",
+      "destroy": "0x5f2844",
+      "invoke": "0x5f2890"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "fetchSortieStatus",
+      "vtable": "0x1222110",
+      "clone": "0x5f29a8",
+      "destroy": "0x5f2a60",
+      "invoke": "0x5f2aac"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "createTeamPvpParty",
+      "vtable": "0x1222190",
+      "clone": "0x5f2c24",
+      "destroy": "0x5f2cdc",
+      "invoke": "0x5f2d28"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "createTeamPvpParty",
+      "vtable": "0x1222210",
+      "clone": "0x5f2e40",
+      "destroy": "0x5f2ef8",
+      "invoke": "0x5f2f44"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "matchingTeamPvpCooperativeParty",
+      "vtable": "0x1222290",
+      "clone": "0x5f30bc",
+      "destroy": "0x5f3174",
+      "invoke": "0x5f31c0"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "matchingTeamPvpCooperativeParty",
+      "vtable": "0x1222310",
+      "clone": "0x5f32d8",
+      "destroy": "0x5f3390",
+      "invoke": "0x5f33dc"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "getMatchingTeamPartyInfo",
+      "vtable": "0x1222390",
+      "clone": "0x5f3554",
+      "destroy": "0x5f360c",
+      "invoke": "0x5f3658"
+    },
+    {
+      "owner": "RealDriver",
+      "method": "getMatchingTeamPartyInfo",
+      "vtable": "0x1222410",
+      "clone": "0x5f3770",
+      "destroy": "0x5f3828",
+      "invoke": "0x5f3874"
+    }
+  ]
+}

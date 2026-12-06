@@ -1,0 +1,1503 @@
+{
+  "native_build": 609,
+  "native_sha256": "30e8c558f98cb9aa59d932324c10f21e8349ecc051e716edbc0d7820f7dd1d3e",
+  "enabled": false,
+  "physical_device_validated": false,
+  "limitation": "RTTI/function identities only; not verified connection/callback behavior",
+  "classes": [
+    {
+      "rtti": "N8l_client12NetworkLogicE",
+      "tables": [
+        {
+          "vtable": "0x1099918",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0xd8efc0",
+              "prefix16": "200020d4200020d4200020d4200020d4",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0xd8efc4",
+              "prefix16": "200020d4200020d4200020d4f85fbca9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 2,
+              "rva": "0x10d678",
+              "prefix16": "c0035fd6ffc300d1f44f01a9fd7b02a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 3,
+              "rva": "0x10d67c",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 4,
+              "rva": "0x10d6e0",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 5,
+              "rva": "0x10d744",
+              "prefix16": "c0035fd6f44fbea9fd7b01a9fd430091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 6,
+              "rva": "0x10d748",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 7,
+              "rva": "0x10d778",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 8,
+              "rva": "0x10d854",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 9,
+              "rva": "0x10d930",
+              "prefix16": "ff0303d1fc6f06a9fa6707a9f85f08a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 10,
+              "rva": "0x10dab0",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 11,
+              "rva": "0x10db98",
+              "prefix16": "ff8300d1fd7b01a9fd43009108604a39",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 12,
+              "rva": "0x10dbe0",
+              "prefix16": "ff8301d1f85f02a9f65703a9f44f04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 13,
+              "rva": "0x10e09c",
+              "prefix16": "c0035fd6ffc300d1f44f01a9fd7b02a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 14,
+              "rva": "0x10de4c",
+              "prefix16": "ff8301d1f65703a9f44f04a9fd7b05a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 15,
+              "rva": "0x10df5c",
+              "prefix16": "ff4301d1f65702a9f44f03a9fd7b04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 16,
+              "rva": "0x10e0a0",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 17,
+              "rva": "0x10e1a8",
+              "prefix16": "c0035fd6c0035fd6ff8302d1f85f06a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 18,
+              "rva": "0x10e1ac",
+              "prefix16": "c0035fd6ff8302d1f85f06a9f65707a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 19,
+              "rva": "0x384f8",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 20,
+              "rva": "0x384fc",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 21,
+              "rva": "0x38500",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 22,
+              "rva": "0x38504",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 23,
+              "rva": "0x10e120",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 24,
+              "rva": "0x10e1a4",
+              "prefix16": "c0035fd6c0035fd6c0035fd6ff8302d1",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 25,
+              "rva": "0x38508",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 26,
+              "rva": "0x3850c",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 27,
+              "rva": "0x38510",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 28,
+              "rva": "0x38514",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 29,
+              "rva": "0x10cdd4",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 30,
+              "rva": "0x38518",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 31,
+              "rva": "0x10d0f0",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            }
+          ]
+        },
+        {
+          "vtable": "0x1180fb0",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0xd8efc0",
+              "prefix16": "200020d4200020d4200020d4200020d4",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0xd8efc4",
+              "prefix16": "200020d4200020d4200020d4f85fbca9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 2,
+              "rva": "0x10d678",
+              "prefix16": "c0035fd6ffc300d1f44f01a9fd7b02a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 3,
+              "rva": "0x10d67c",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 4,
+              "rva": "0x10d6e0",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 5,
+              "rva": "0x10d744",
+              "prefix16": "c0035fd6f44fbea9fd7b01a9fd430091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 6,
+              "rva": "0x10d748",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 7,
+              "rva": "0x10d778",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 8,
+              "rva": "0x10d854",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 9,
+              "rva": "0x10d930",
+              "prefix16": "ff0303d1fc6f06a9fa6707a9f85f08a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 10,
+              "rva": "0x10dab0",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 11,
+              "rva": "0x10db98",
+              "prefix16": "ff8300d1fd7b01a9fd43009108604a39",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 12,
+              "rva": "0x10dbe0",
+              "prefix16": "ff8301d1f85f02a9f65703a9f44f04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 13,
+              "rva": "0x10e09c",
+              "prefix16": "c0035fd6ffc300d1f44f01a9fd7b02a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 14,
+              "rva": "0x10de4c",
+              "prefix16": "ff8301d1f65703a9f44f04a9fd7b05a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 15,
+              "rva": "0x10df5c",
+              "prefix16": "ff4301d1f65702a9f44f03a9fd7b04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 16,
+              "rva": "0x10e0a0",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 17,
+              "rva": "0x10e1a8",
+              "prefix16": "c0035fd6c0035fd6ff8302d1f85f06a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 18,
+              "rva": "0x10e1ac",
+              "prefix16": "c0035fd6ff8302d1f85f06a9f65707a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 19,
+              "rva": "0x384f8",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 20,
+              "rva": "0x384fc",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 21,
+              "rva": "0x38500",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 22,
+              "rva": "0x38504",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 23,
+              "rva": "0x10e120",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 24,
+              "rva": "0x10e1a4",
+              "prefix16": "c0035fd6c0035fd6c0035fd6ff8302d1",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 25,
+              "rva": "0x38508",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 26,
+              "rva": "0x3850c",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 27,
+              "rva": "0x38510",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 28,
+              "rva": "0x38514",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 29,
+              "rva": "0x10cdd4",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 30,
+              "rva": "0x38518",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 31,
+              "rva": "0x10d0f0",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            }
+          ]
+        },
+        {
+          "vtable": "0x1193d88",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0xd8efc0",
+              "prefix16": "200020d4200020d4200020d4200020d4",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0xd8efc4",
+              "prefix16": "200020d4200020d4200020d4f85fbca9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 2,
+              "rva": "0x10d678",
+              "prefix16": "c0035fd6ffc300d1f44f01a9fd7b02a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 3,
+              "rva": "0x10d67c",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 4,
+              "rva": "0x10d6e0",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 5,
+              "rva": "0x10d744",
+              "prefix16": "c0035fd6f44fbea9fd7b01a9fd430091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 6,
+              "rva": "0x10d748",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 7,
+              "rva": "0x10d778",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 8,
+              "rva": "0x10d854",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 9,
+              "rva": "0x10d930",
+              "prefix16": "ff0303d1fc6f06a9fa6707a9f85f08a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 10,
+              "rva": "0x10dab0",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 11,
+              "rva": "0x10db98",
+              "prefix16": "ff8300d1fd7b01a9fd43009108604a39",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 12,
+              "rva": "0x10dbe0",
+              "prefix16": "ff8301d1f85f02a9f65703a9f44f04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 13,
+              "rva": "0x10e09c",
+              "prefix16": "c0035fd6ffc300d1f44f01a9fd7b02a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 14,
+              "rva": "0x10de4c",
+              "prefix16": "ff8301d1f65703a9f44f04a9fd7b05a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 15,
+              "rva": "0x10df5c",
+              "prefix16": "ff4301d1f65702a9f44f03a9fd7b04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 16,
+              "rva": "0x10e0a0",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 17,
+              "rva": "0x10e1a8",
+              "prefix16": "c0035fd6c0035fd6ff8302d1f85f06a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 18,
+              "rva": "0x10e1ac",
+              "prefix16": "c0035fd6ff8302d1f85f06a9f65707a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 19,
+              "rva": "0x384f8",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 20,
+              "rva": "0x384fc",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 21,
+              "rva": "0x38500",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 22,
+              "rva": "0x38504",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 23,
+              "rva": "0x10e120",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 24,
+              "rva": "0x10e1a4",
+              "prefix16": "c0035fd6c0035fd6c0035fd6ff8302d1",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 25,
+              "rva": "0x38508",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 26,
+              "rva": "0x3850c",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 27,
+              "rva": "0x38510",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 28,
+              "rva": "0x38514",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 29,
+              "rva": "0x10cdd4",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 30,
+              "rva": "0x38518",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 31,
+              "rva": "0x10d0f0",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rtti": "N8l_client11TownNetworkE",
+      "tables": [
+        {
+          "vtable": "0x1099788",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0x36c60",
+              "prefix16": "018300f0210023911f0000142f060014",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0x36dbc",
+              "prefix16": "fd7bbfa9fd030091018300f021002391",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 2,
+              "rva": "0x10d678",
+              "prefix16": "c0035fd6ffc300d1f44f01a9fd7b02a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 3,
+              "rva": "0x384a0",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 4,
+              "rva": "0x384cc",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 5,
+              "rva": "0x10d744",
+              "prefix16": "c0035fd6f44fbea9fd7b01a9fd430091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 6,
+              "rva": "0x10d748",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 7,
+              "rva": "0x10d778",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 8,
+              "rva": "0x10d854",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 9,
+              "rva": "0x10d930",
+              "prefix16": "ff0303d1fc6f06a9fa6707a9f85f08a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 10,
+              "rva": "0x10dab0",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 11,
+              "rva": "0x10db98",
+              "prefix16": "ff8300d1fd7b01a9fd43009108604a39",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 12,
+              "rva": "0x3769c",
+              "prefix16": "ff8301d1f85f02a9f65703a9f44f04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 13,
+              "rva": "0x37848",
+              "prefix16": "ff4306d1fc6f14a9f85f15a9f65716a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 14,
+              "rva": "0x3725c",
+              "prefix16": "ff8306d1fc6f14a9fa6715a9f85f16a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 15,
+              "rva": "0x37008",
+              "prefix16": "ff8301d1f85f02a9f65703a9f44f04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 16,
+              "rva": "0x10e0a0",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 17,
+              "rva": "0x10e1a8",
+              "prefix16": "c0035fd6c0035fd6ff8302d1f85f06a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 18,
+              "rva": "0x10e1ac",
+              "prefix16": "c0035fd6ff8302d1f85f06a9f65707a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 19,
+              "rva": "0x384f8",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 20,
+              "rva": "0x384fc",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 21,
+              "rva": "0x38500",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 22,
+              "rva": "0x38504",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 23,
+              "rva": "0x10e120",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 24,
+              "rva": "0x10e1a4",
+              "prefix16": "c0035fd6c0035fd6c0035fd6ff8302d1",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 25,
+              "rva": "0x38508",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 26,
+              "rva": "0x3850c",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 27,
+              "rva": "0x38510",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 28,
+              "rva": "0x38514",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 29,
+              "rva": "0x10cdd4",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 30,
+              "rva": "0x38518",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 31,
+              "rva": "0x10d0f0",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 32,
+              "rva": "0x36e18",
+              "prefix16": "ff4305d1f44f13a9fd7b14a9fd030591",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 33,
+              "rva": "0x10ce90",
+              "prefix16": "ff8305d1fc6f13a9f44f14a9fd7b15a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 34,
+              "rva": "0x10e5f0",
+              "prefix16": "01900c39c0035fd608804c3948000034",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 35,
+              "rva": "0x10c89c",
+              "prefix16": "ff8300d1fd7b01a9fd43009108844c39",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 36,
+              "rva": "0x10e5f8",
+              "prefix16": "08804c39480000341f800c39c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 37,
+              "rva": "0x37fbc",
+              "prefix16": "ff0302d1f85f04a9f65705a9f44f06a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 38,
+              "rva": "0x36dd8",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rtti": "N8l_client12PartyNetworkE",
+      "tables": [
+        {
+          "vtable": "0x1193bf8",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0x38471c",
+              "prefix16": "617000f021c034910d000014f44fbea9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0x3848a8",
+              "prefix16": "fd7bbfa9fd030091617000f021c03491",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 2,
+              "rva": "0x10d678",
+              "prefix16": "c0035fd6ffc300d1f44f01a9fd7b02a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 3,
+              "rva": "0x385b7c",
+              "prefix16": "ff8301d1f85f02a9f65703a9f44f04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 4,
+              "rva": "0x385a24",
+              "prefix16": "ff8301d1f85f02a9f65703a9f44f04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 5,
+              "rva": "0x10d744",
+              "prefix16": "c0035fd6f44fbea9fd7b01a9fd430091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 6,
+              "rva": "0x10d748",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 7,
+              "rva": "0x38a97c",
+              "prefix16": "ff0302d1f85f04a9f65705a9f44f06a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 8,
+              "rva": "0x10d854",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 9,
+              "rva": "0x10d930",
+              "prefix16": "ff0303d1fc6f06a9fa6707a9f85f08a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 10,
+              "rva": "0x10dab0",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 11,
+              "rva": "0x10db98",
+              "prefix16": "ff8300d1fd7b01a9fd43009108604a39",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 12,
+              "rva": "0x10dbe0",
+              "prefix16": "ff8301d1f85f02a9f65703a9f44f04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 13,
+              "rva": "0x10e09c",
+              "prefix16": "c0035fd6ffc300d1f44f01a9fd7b02a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 14,
+              "rva": "0x385084",
+              "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 15,
+              "rva": "0x10df5c",
+              "prefix16": "ff4301d1f65702a9f44f03a9fd7b04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 16,
+              "rva": "0x10e0a0",
+              "prefix16": "ffc300d1f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 17,
+              "rva": "0x10e1a8",
+              "prefix16": "c0035fd6c0035fd6ff8302d1f85f06a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 18,
+              "rva": "0x10e1ac",
+              "prefix16": "c0035fd6ff8302d1f85f06a9f65707a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 19,
+              "rva": "0x384f8",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 20,
+              "rva": "0x384fc",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 21,
+              "rva": "0x38500",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 22,
+              "rva": "0x38504",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 23,
+              "rva": "0x38545c",
+              "prefix16": "ff0303d1fa6707a9f85f08a9f65709a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 24,
+              "rva": "0x385734",
+              "prefix16": "ff8301d1f85f02a9f65703a9f44f04a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 25,
+              "rva": "0x38508",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 26,
+              "rva": "0x3850c",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 27,
+              "rva": "0x38510",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 28,
+              "rva": "0x38514",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 29,
+              "rva": "0x10cdd4",
+              "prefix16": "ff0301d1f44f02a9fd7b03a9fdc30091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 30,
+              "rva": "0x38518",
+              "prefix16": "c0035fd6c0035fd6c0035fd6c0035fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 31,
+              "rva": "0x387cc0",
+              "prefix16": "e923bd6df44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 32,
+              "rva": "0x384e6c",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 33,
+              "rva": "0x384920",
+              "prefix16": "ffc306d1fc6f18a9f44f19a9fd7b1aa9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 34,
+              "rva": "0x385ea8",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30301aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 35,
+              "rva": "0x38491c",
+              "prefix16": "e01ff617ffc306d1fc6f18a9f44f19a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 36,
+              "rva": "0x38b4a8",
+              "prefix16": "ff8300d1fd7b01a9fd43009108804c39",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 37,
+              "rva": "0x3885fc",
+              "prefix16": "ff0302d1f85f04a9f65705a9f44f06a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 38,
+              "rva": "0x3848c4",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rtti": "N9ExitGames13LoadBalancing6ClientE",
+      "tables": [
+        {
+          "vtable": "0x128d518",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0x790d60",
+              "prefix16": "e15700b02140199133ffff17f44fbea9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0x790d6c",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 2,
+              "rva": "0x796748",
+              "prefix16": "001440f9080040f9030940f960001fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 3,
+              "rva": "0x7926b8",
+              "prefix16": "fc6fbaa9fa6701a9f85f02a9f65703a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 4,
+              "rva": "0x79511c",
+              "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 5,
+              "rva": "0x795638",
+              "prefix16": "fc6fbaa9fa6701a9f85f02a9f65703a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 6,
+              "rva": "0x790dac",
+              "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 7,
+              "rva": "0x790f80",
+              "prefix16": "c802805208b001b9088c40f8010d40f9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 8,
+              "rva": "0x790f94",
+              "prefix16": "088c40f8021140f940001fd6088c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 9,
+              "rva": "0x790fa0",
+              "prefix16": "088c40f8011540f920001fd6088c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 10,
+              "rva": "0x790fac",
+              "prefix16": "088c40f8051940f9a0001fd6088c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 11,
+              "rva": "0x790fb8",
+              "prefix16": "088c40f8011d40f920001fd6088c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 12,
+              "rva": "0x790fc4",
+              "prefix16": "088c40f8012140f920001fd6088c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 13,
+              "rva": "0x790fd0",
+              "prefix16": "088c40f8012540f920001fd6088c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 14,
+              "rva": "0x790fdc",
+              "prefix16": "088c40f8012940f920001fd6088c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 15,
+              "rva": "0x790fe8",
+              "prefix16": "088c40f8012d40f920001fd6088c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 16,
+              "rva": "0x790ff4",
+              "prefix16": "088c40f8013140f920001fd6088c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 17,
+              "rva": "0x791000",
+              "prefix16": "088c40f8013540f920001fd6098c40f8",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 18,
+              "rva": "0x79100c",
+              "prefix16": "098c40f8223940f940001fd6f44fbea9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 19,
+              "rva": "0x791018",
+              "prefix16": "f44fbea9fd7b01a9fd430091ff8300d1",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 20,
+              "rva": "0x7910c4",
+              "prefix16": "f44fbea9fd7b01a9fd430091ff4303d1",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 21,
+              "rva": "0x791220",
+              "prefix16": "fc6fbaa9fa6701a9f85f02a9f65703a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 22,
+              "rva": "0x791794",
+              "prefix16": "fc6fbaa9fa6701a9f85f02a9f65703a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 23,
+              "rva": "0x791d34",
+              "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 24,
+              "rva": "0x79218c",
+              "prefix16": "f657bda9f44f01a9fd7b02a9fd830091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 25,
+              "rva": "0x79231c",
+              "prefix16": "f44fbea9fd7b01a9fd430091ff8300d1",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 26,
+              "rva": "0x7923f8",
+              "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 27,
+              "rva": "0x7924d0",
+              "prefix16": "f44fbea9fd7b01a9fd430091ff8300d1",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 28,
+              "rva": "0x796758",
+              "prefix16": "08b041b91f3d0071e1000054fd7bbfa9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 29,
+              "rva": "0x792584",
+              "prefix16": "e80301aa09b041b93f1d007101020054",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 30,
+              "rva": "0x79678c",
+              "prefix16": "002000912e1e001408b041b91f3d0071",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 31,
+              "rva": "0x7925d8",
+              "prefix16": "f85fbca9f65701a9f44f02a9fd7b03a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 32,
+              "rva": "0x796784",
+              "prefix16": "00200091c71f0014002000912e1e0014",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 33,
+              "rva": "0x796794",
+              "prefix16": "08b041b91f3d0071e1000054fd7bbfa9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 34,
+              "rva": "0x7967c0",
+              "prefix16": "08b041b91f3d0071e1000054fd7bbfa9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 35,
+              "rva": "0x7967ec",
+              "prefix16": "e00301aae10302aace0c0014e00301aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 36,
+              "rva": "0x7967f8",
+              "prefix16": "e00301aad80c0014fd7bbfa9fd030091",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 37,
+              "rva": "0x796800",
+              "prefix16": "fd7bbfa9fd030091486000b008213791",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 38,
+              "rva": "0x796874",
+              "prefix16": "fd7bbfa9fd030091486000b008613791",
+              "semantic_name_verified": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rtti": "N9ExitGames13LoadBalancing8ListenerE",
+      "tables": [
+        {
+          "vtable": "0x1099a78",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0xd8efc8",
+              "prefix16": "200020d4200020d4f85fbca9f65701a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0xd8efcc",
+              "prefix16": "200020d4f85fbca9f65701a9f44f02a9",
+              "semantic_name_verified": false
+            }
+          ]
+        },
+        {
+          "vtable": "0x1181110",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0xd8efc8",
+              "prefix16": "200020d4200020d4f85fbca9f65701a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0xd8efcc",
+              "prefix16": "200020d4f85fbca9f65701a9f44f02a9",
+              "semantic_name_verified": false
+            }
+          ]
+        },
+        {
+          "vtable": "0x1193ee8",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0xd8efc8",
+              "prefix16": "200020d4200020d4f85fbca9f65701a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0xd8efcc",
+              "prefix16": "200020d4f85fbca9f65701a9f44f02a9",
+              "semantic_name_verified": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rtti": "N9ExitGames6Photon10PhotonPeerE",
+      "tables": [
+        {
+          "vtable": "0x128cb38",
+          "offset_to_top": 0,
+          "functions": [
+            {
+              "slot": 0,
+              "rva": "0x77d9e0",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 1,
+              "rva": "0x77da30",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 2,
+              "rva": "0x77da94",
+              "prefix16": "000c40f9080040f9031540f960001fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 3,
+              "rva": "0x77daa4",
+              "prefix16": "f44fbea9fd7b01a9fd430091ff8300d1",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 4,
+              "rva": "0x77db38",
+              "prefix16": "000c40f9080040f9022540f940001fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 5,
+              "rva": "0x77db48",
+              "prefix16": "000c40f9080040f9012940f920001fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 6,
+              "rva": "0x77db58",
+              "prefix16": "000c40f9080040f9063940f9e5031f32",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 7,
+              "rva": "0x77db6c",
+              "prefix16": "000c40f9080040f9012d40f920001fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 8,
+              "rva": "0x77db7c",
+              "prefix16": "000c40f9080040f9013140f920001fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 9,
+              "rva": "0x77db8c",
+              "prefix16": "000c40f9080040f9013540f920001fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 10,
+              "rva": "0x77db9c",
+              "prefix16": "000c40f9080040f9014140f920001fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 11,
+              "rva": "0x77dbac",
+              "prefix16": "000c40f9080040f9013d40f920001fd6",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 12,
+              "rva": "0x77dbdc",
+              "prefix16": "f44fbea9fd7b01a9fd430091f30300aa",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 13,
+              "rva": "0x77dc08",
+              "prefix16": "000c40f9e83d0014fc6fbca9f65701a9",
+              "semantic_name_verified": false
+            },
+            {
+              "slot": 14,
+              "rva": "0x77dc10",
+              "prefix16": "fc6fbca9f65701a9f44f02a9fd7b03a9",
+              "semantic_name_verified": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
