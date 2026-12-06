@@ -29,6 +29,10 @@
     "ios-release-61115/Underworld/eydis.png": {
       "bytes": 698548,
       "sha256": "12b2d20d50b3e3e0d12d1a0ed396e249cae50f791197d1b753fbcdf19e462dbc"
+    },
+    "ios-release-61115/Underworld/echoes-at-the-ferry.json": {
+      "bytes": 2729,
+      "sha256": "bfb06a4c1473279754896d12db8ac8364973d67d001845fdc53be6d04764fa29"
     }
   },
   "compiler_source": {

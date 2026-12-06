@@ -49,7 +49,7 @@ assert all(marker in code for marker in (
 ))
 (out / "bridge-verification.json").write_text(json.dumps(proof, indent=2) + "\n")
 
-chapter_file = repo / "ios/data/underworld/echoes-at-the-ferry.json"
+chapter_file = inputs / "ios-release-61115/Underworld/echoes-at-the-ferry.json"
 chapter_bytes = chapter_file.read_bytes()
 chapter = json.loads(chapter_bytes)
 assert chapter["version"] == 1 and chapter["id"] == chapter_file.stem
