@@ -6,6 +6,8 @@ This private repository contains the SAO Memory Defrag restoration source, recov
 
 Use Xcode with the iPhoneOS SDK and CPython 3.11 through 3.14.
 
+This builds an IPA for a physical iPhone or iPad. The recovered game executable has no iPhone Simulator build, and its original engine source is not in this repository. See [Simulator compatibility](docs/IOS_61115_MAC_HANDOFF.md#iphone-simulator-compatibility) before choosing an Xcode run destination.
+
 ~~~bash
 git clone https://github.com/TwinSky234/SAOMD_Online.git
 cd SAOMD_Online

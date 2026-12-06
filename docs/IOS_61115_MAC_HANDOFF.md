@@ -49,6 +49,24 @@ The recovered game executable and prepared app resources come from the committed
 
 The app's runtime service configuration comes from its Info.plist and bootstrap code. Historical labels such as diagnostic-only remain in bridge metadata. Login, saved progress, multiplayer, and runtime resource downloads use the existing services.
 
+## iPhone Simulator compatibility
+
+The current build produces an IPA for a physical iPhone or iPad. It cannot produce the full game for Xcode's iPhone Simulator from the committed inputs.
+
+The binary audit on 7 December 2026 found the following in the prepared 61114 app and the released 61115 app.
+
+| Component | Recovered build target |
+| --- | --- |
+| `Payload/QAGL.app/QAGL` | One ARM64 executable, with `LC_VERSION_MIN_IPHONEOS`, minimum 8.0 and SDK 14.4. Its bytes are retained unchanged between these two builds. |
+| `Payload/QAGL.app/Frameworks/SaomdBridge.dylib` | One ARM64 dynamic library, with `LC_BUILD_VERSION` platform 2 (`iOS`), minimum 15.0 and SDK 16.4. |
+| App metadata | `CFBundleSupportedPlatforms` is `[iPhoneOS]`, `DTPlatformName` is `iphoneos`, and `MinimumOSVersion` is 15.0. |
+
+Neither native image contains an iOS Simulator platform 7 build or an x86_64 slice. The two ARM64 platforms also require distinct builds on an Apple silicon Mac. Apple's [TN3117](https://developer.apple.com/documentation/technotes/tn3117-resolving-build-errors-for-apple-silicon) documents why precompiled iOS device libraries must be rebuilt for the Simulator target.
+
+The repository contains the restoration bridge source and prepared game executable. It has no original game-engine source or Xcode app project that can rebuild that executable for Simulator. Switching the bridge's SDK or changing the app's platform metadata would leave this dependency unresolved. The existing macOS host tests exercise individual restoration components and do not launch the full game.
+
+A full Simulator port requires an authorized Simulator-compatible game executable and its dependencies, or the original game-engine source and dependencies to build against the `iphonesimulator` SDK. It would then need separate hook-offset verification, packaging and gameplay tests on a Mac. Until those inputs exist, compile 61115 using the documented script and test the signed IPA on a physical iPhone or iPad. Simulator support has not been implemented or verified.
+
 ## Verification and output
 
 The input verifier checks SHA-256 and size for the packaging inputs and SHA-256 for every release compiler source file. The packager checks the base IPA, the newly compiled bridge, all 159 required hook offsets, 318 ARM64 reader cases, and 318 trampoline cases. It validates the ZIP, retained game executable, and episode artwork.
