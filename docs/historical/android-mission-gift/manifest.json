@@ -2,7 +2,7 @@
   "base_commit": "68b1a2e503ffbcca803d0c9fe90b4336a69e4ca2",
   "base_branch": "restore/p44869-original-multiplayer",
   "purpose": "Historical Android Mission/Gift and Notice development source. Apply only over the base commit or preserve on a separate source branch. No backend deployment or source-worktree changes.",
-  "patch": "SAOMD_Online-68b1a2e-mission-gift-history.patch",
+  "patch": "changes.patch",
   "sha256": "b9c2a73abae61de6f54f577c68781d3ff2ffbe33a5ae90123834d0b754f12bb3",
   "validation": "Applied to an isolated reconstruction of the exact Git base; all resulting files matched source bytes after newline normalization or the documented machine-path redaction.",
   "tracked_changes": [
