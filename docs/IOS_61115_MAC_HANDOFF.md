@@ -1,5 +1,7 @@
 # SAOMD_Revive 61115 Mac handoff
 
+[Conversation archive and Mac continuation notes](handoff/saomd-conversation/README.md)
+
 This branch captures the current iOS client and backend source based on f8256a9dd6b5afa17a2e664155bc55889b42b84f. The Underworld episode **Echoes at the Ferry** is included. The release compiler snapshot in the Mac source ZIP records the precise native files used for build 61115.
 
 ## Build 61115 on a Mac
