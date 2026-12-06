@@ -394,3 +394,5 @@ so what i want is the enitre of this conversation to put it on GitHub so that my
 
 
 [Previous part](conversation-08.md) · [Mac handoff and index](README.md)
+
+[Next part](conversation-10.md)

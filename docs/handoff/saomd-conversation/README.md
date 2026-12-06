@@ -8,7 +8,7 @@ The current request is to compile the regular online SAOMD_Revive build 61115 on
 
 ## Conversation archive
 
-The chronological transcript ends at the user's request to put this conversation on GitHub. It contains 976 user messages and 3,329 Codex messages, including 258 responses to Codex's questions. The archive includes 126 distinct images, including 91 user image references and 35 images from Codex messages. One account transfer ID is redacted. Superseded build instructions were removed from this archive.
+The chronological transcript ends at the user's request to update the entire GitHub repository for cloning on the Mac. It contains 979 user messages and 3,340 Codex messages, including 258 responses to Codex's questions. The archive includes 126 distinct images, including 91 user image references and 35 images from Codex messages. One account transfer ID is redacted. Superseded build instructions were removed from this archive.
 
 | Part | First message | Last message | Messages |
 | --- | --- | --- | ---: |
@@ -21,3 +21,4 @@ The chronological transcript ends at the user's request to put this conversation
 | [Part 7](conversation-07.md) | 2026-11-09 19:45 SGT | 2026-11-13 03:20 SGT | 555 |
 | [Part 8](conversation-08.md) | 2026-11-13 03:20 SGT | 2026-11-28 21:36 SGT | 495 |
 | [Part 9](conversation-09.md) | 2026-11-28 21:38 SGT | 2026-12-06 23:05 SGT | 72 |
+| [Part 10](conversation-10.md) | 2026-12-06 23:05 SGT | 2026-12-06 23:34 SGT | 14 |
